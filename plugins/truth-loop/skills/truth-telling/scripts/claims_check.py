@@ -61,7 +61,8 @@ def claim_definitions(path: str, id_re: re.Pattern) -> tuple[dict[str, str], lis
     # design specs). Weak counts only for an id no strong line defines (a review-log table that lists
     # C-MOCK-10 in its first cell refers to it, it doesn't redefine it); weak repeats never flag.
     strong_re = re.compile(r"^\s*(?:#{1,6}\s+|\*\*|-\s+\*\*|\|\s*\*\*)\s*(" + id_re.pattern + r")\b(.*)$")
-    weak_re = re.compile(r"^\s*\|\s*`?(" + id_re.pattern + r")`?\s*\|(.*)$")
+    # a weak cell may hold a numeric range: `| T-HARD-1..10 |` defines T-HARD-1 … T-HARD-10
+    weak_re = re.compile(r"^\s*\|\s*`?(" + id_re.pattern + r")(?:\s*(?:\.\.|–|—)\s*(\d+))?`?\s*\|(.*)$")
     pin_re = re.compile(r"^\s*(?:>\s*)?(?:\*\*)?source(?:\*\*)?:\s*(\S+)\s+sha256:([0-9a-f]{64})", re.I)
     weak: dict[str, str] = {}
     with open(path, encoding="utf-8", errors="replace") as f:
@@ -80,7 +81,13 @@ def claim_definitions(path: str, id_re: re.Pattern) -> tuple[dict[str, str], lis
                 continue
             m = weak_re.match(line)
             if m:
-                weak.setdefault(m.group(1), m.group(2).split("|")[0].strip())
+                first, end, rest = m.group(1), m.group(2), m.group(3).split("|")[0].strip()
+                head = re.match(r"^(.*?)(\d+)$", first)
+                if end and head and int(end) > int(head.group(2)) and int(end) - int(head.group(2)) <= 200:
+                    for n in range(int(head.group(2)), int(end) + 1):
+                        weak.setdefault(f"{head.group(1)}{n}", rest)
+                else:
+                    weak.setdefault(first, rest)
     return defs, dups, pins, weak
 
 

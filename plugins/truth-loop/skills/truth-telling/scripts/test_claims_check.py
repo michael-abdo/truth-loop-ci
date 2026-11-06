@@ -132,6 +132,16 @@ def test_table_row_definitions(repo):
     assert code == 1 and rep["findings"]["orphan_claims"] == ["T-V-03"]
 
 
+def test_table_row_range(repo):
+    # `| T-H-1..3 |` defines T-H-1, T-H-2, T-H-3 (the REDACTED's test plan writes T-HARD-1..10)
+    (repo / "docs" / "x-claims.md").write_text("| ID | What |\n|---|---|\n| T-H-1..3 | hardening items |\n")
+    (repo / "tests" / "test_vault.py").write_text('"""T-H-1 T-H-2"""\n')
+    (repo / "tests" / "test_audit.py").write_text('"""T-H-3"""\n')
+    code, rep = check(repo, "--id-pattern", r"T-[A-Z]+-[0-9]+", "--no-fixtures")
+    assert code == 0, rep
+    assert rep["counts"]["claims"] == 3 and rep["counts"]["table_row_definitions"] == 3
+
+
 def test_bad_input_exit_2(repo):
     p = subprocess.run([sys.executable, SCRIPT, "--claims", str(repo / "nope.md"), "--tests", str(repo / "tests")],
                        capture_output=True, text=True)
