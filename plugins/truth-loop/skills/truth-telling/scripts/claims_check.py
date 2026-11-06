@@ -56,24 +56,32 @@ def claim_definitions(path: str, id_re: re.Pattern) -> tuple[dict[str, str], lis
     defs: dict[str, str] = {}
     dups: list[str] = []
     pins: list[dict] = []
-    head_re = re.compile(r"^\s*(?:#{1,6}\s+|\*\*|-\s+\*\*|\|\s*\*\*)\s*(" + id_re.pattern + r")\b(.*)$")
+    # STRONG definition = a header or a bold lead (`#### C-PII-01 · …`, `**C-PII-01**`); duplicates flag.
+    # WEAK definition = the plain first cell of a table row (`| T-VAULT-1 | asserts … |`, the mini REDACTED's
+    # design specs). Weak counts only for an id no strong line defines (a review-log table that lists
+    # C-MOCK-10 in its first cell refers to it, it doesn't redefine it); weak repeats never flag.
+    strong_re = re.compile(r"^\s*(?:#{1,6}\s+|\*\*|-\s+\*\*|\|\s*\*\*)\s*(" + id_re.pattern + r")\b(.*)$")
+    weak_re = re.compile(r"^\s*\|\s*`?(" + id_re.pattern + r")`?\s*\|(.*)$")
     pin_re = re.compile(r"^\s*(?:>\s*)?(?:\*\*)?source(?:\*\*)?:\s*(\S+)\s+sha256:([0-9a-f]{64})", re.I)
+    weak: dict[str, str] = {}
     with open(path, encoding="utf-8", errors="replace") as f:
         for line in f:
             m = pin_re.match(line)
             if m:
                 pins.append({"path": m.group(1), "sha256": m.group(2), "claims_file": path})
                 continue
-            m = head_re.match(line)
-            if not m:
+            m = strong_re.match(line)
+            if m:
+                cid, title = m.group(1), m.group(2).strip(" ·*:|-").strip()
+                if cid in defs:
+                    dups.append(cid)
+                else:
+                    defs[cid] = title
                 continue
-            cid = m.group(1)
-            title = m.group(2).strip(" ·*:|-").strip()
-            if cid in defs:
-                dups.append(cid)
-            else:
-                defs[cid] = title
-    return defs, dups, pins
+            m = weak_re.match(line)
+            if m:
+                weak.setdefault(m.group(1), m.group(2).split("|")[0].strip())
+    return defs, dups, pins, weak
 
 
 def test_files(roots: list[str], globs: list[str]) -> list[str]:
@@ -120,18 +128,23 @@ def run(claims: list[str], tests: list[str], fixtures: str | None, id_pattern: s
     defs: dict[str, str] = {}
     dups: list[str] = []
     pins: list[dict] = []
+    weak_all: dict[str, str] = {}
     sources = []
     for c in claims:
         if not os.path.isfile(c):
             return {"ok": False, "error": f"claims file missing: {c}", "exit": 2}
-        d, du, p = claim_definitions(c, id_re)
+        d, du, p, w = claim_definitions(c, id_re)
         for k in d:
             if k in defs:
                 dups.append(k)
         dups += du
         defs.update({k: v for k, v in d.items() if k not in defs})
+        for k, v in w.items():
+            weak_all.setdefault(k, v)
         pins += p
         sources.append({"path": os.path.relpath(c, root), "sha256": sha256_file(c)})
+    weak_used = sorted(k for k in weak_all if k not in defs)
+    defs.update({k: weak_all[k] for k in weak_used})
 
     # a near-miss counts as malformed only inside a DEFINED area (C-CONN-XX when CONN exists);
     # C-TT-VAC in an undefined area is a test double, not a typo (warehouse test_verdict_vacuity.py)
@@ -189,6 +202,7 @@ def run(claims: list[str], tests: list[str], fixtures: str | None, id_pattern: s
             "claims_with_tests": sum(1 for v in by_claim.values() if v),
             "known_bad": sum(1 for k in defs if k in kb),
             "source_pins": len(pins),
+            "table_row_definitions": len(weak_used),
         },
         "fixtures_checked": not no_fixtures,
         "findings": findings,

@@ -46,7 +46,7 @@ def check(repo, *extra):
 def test_healthy_repo_passes_and_writes_map(repo):
     code, rep = check(repo, "--map-out", str(repo / "claims-map.json"))
     assert code == 0 and rep["ok"], rep
-    assert rep["counts"] == {"claims": 2, "test_files": 2, "claims_with_tests": 2, "known_bad": 2, "source_pins": 1}
+    assert rep["counts"] == {"claims": 2, "test_files": 2, "claims_with_tests": 2, "known_bad": 2, "source_pins": 1, "table_row_definitions": 0}
     m = json.load(open(repo / "claims-map.json"))
     assert m["header"].startswith("GENERATED") and m["hash"] == rep["map_hash"]
     assert m["claims"]["C-V-01"]["tests"] == ["tests/test_vault.py"]
@@ -113,6 +113,23 @@ def test_malformed_id_never_silently_skipped(repo):
     (repo / "tests" / "test_vault.py").write_text('def test_c_v_01():\n    """@claim C-V-01; Judge("C-TT-VAC")"""\n    assert True\n')
     code, rep = check(repo)
     assert code == 0 and rep["findings"]["malformed_ids"] == {}
+
+
+def test_table_row_definitions(repo):
+    # the mini REDACTED defines claims as table rows in its design specs: `| T-VAULT-1 | asserts | red today | green at |`
+    (repo / "docs" / "x-claims.md").write_text(
+        "#### C-V-01 · strong\n**C-V-02** strong\n\n| ID | Asserts |\n|---|---|\n| T-V-03 | weak def |\n"
+        "\n## review log\n| C-V-01 | a later note about C-V-01 (reference, not a redefinition) |\n")
+    (repo / "tests" / "test_t.py").write_text('def test_t_v_03():\n    """T-V-03"""\n')
+    (repo / "fixtures" / "known-bad" / "T-V-03.json").write_text("{}")
+    code, rep = check(repo, "--id-pattern", r"[CT]-[A-Z]+-[0-9]+")
+    assert code == 0, rep
+    assert rep["counts"]["claims"] == 3 and rep["counts"]["table_row_definitions"] == 1
+    assert rep["findings"]["duplicate_ids"] == []
+    # an untested table-row claim still reads as an orphan
+    (repo / "tests" / "test_t.py").write_text("def test_none():\n    pass\n")
+    code, rep = check(repo, "--id-pattern", r"[CT]-[A-Z]+-[0-9]+")
+    assert code == 1 and rep["findings"]["orphan_claims"] == ["T-V-03"]
 
 
 def test_bad_input_exit_2(repo):
