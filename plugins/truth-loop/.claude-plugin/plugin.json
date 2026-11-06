@@ -1,0 +1,7 @@
+{
+  "name": "truth-loop",
+  "description": "Truth-Telling loop (claims, tests that fail today, different-model review, handoff file) plus an execute loop that builds against those locked tests",
+  "author": {
+    "name": "Mike Abdo"
+  }
+}
