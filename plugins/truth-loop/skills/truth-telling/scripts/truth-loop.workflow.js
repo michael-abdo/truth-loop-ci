@@ -130,9 +130,10 @@ log(`tests: ${tests.r.test_files.length} files · red today ${tests.r.red_today.
 // ---- 2b. claims_check: the claim↔test map, computed by a tool, never taken from the author -------
 const scriptDirEarly = A.scripts_dir || '~/.claude/skills/truth-telling/scripts'
 const FIXTURES = A.fixtures_dir || 'fixtures/known-bad'
+const MAP = A.map_path || `docs/specs/${A.slug}-claims-map.json` // repo-relative; a plugin inside a bigger repo passes its own
 const CHECK_SCHEMA = { type: 'object', properties: { ok: { type: 'boolean' }, exit: { type: 'number' }, report: { type: 'string' } }, required: ['ok', 'exit', 'report'] }
 const claimsCheckPrompt = (wt, branch) => `Mechanical task, no judgment. In the worktree ${wt} (branch ${branch}), run EXACTLY:
-python3 ${scriptDirEarly}/claims_check.py --root ${wt} --claims ${wt}/${claims.r.claims_path} ${(tests.r.test_files || []).map((f) => `--tests ${wt}/${f}`).join(' ')} --fixtures ${wt}/${FIXTURES} --map-out ${wt}/docs/specs/${A.slug}-claims-map.json
+python3 ${scriptDirEarly}/claims_check.py --root ${wt} --claims ${wt}/${claims.r.claims_path} ${(tests.r.test_files || []).map((f) => `--tests ${wt}/${f}`).join(' ')} --fixtures ${wt}/${FIXTURES} --map-out ${wt}/${MAP}
 Return ok (true only when the exit code is 0), exit, and the printed JSON verbatim in report. Do not edit any file.
 ${SAFETY}`
 const check1 = await agent(claimsCheckPrompt(WT('tests'), tests.r.branch), { label: 'claims-check', phase: 'Tests', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })
@@ -186,8 +187,8 @@ const scriptDir = A.scripts_dir || '~/.claude/skills/truth-telling/scripts'
 const authoredBy = { claims: claims.model, tests: tests.model, review: reviewModelUsed }
 const allIds = [...(review.final_red_today || []), ...(review.final_green_today || [])]
 const handoffPrompt = `Mechanical task, no judgment. In the review worktree ${WT('review')} (branch ${review.branch}), run EXACTLY:
-python3 ${scriptDir}/write_handoff.py --root ${WT('review')} --slug ${A.slug} --claims-path ${claims.r.claims_path} --claims-commit ${claims.r.sha} --test-command ${JSON.stringify(tests.r.run_command)} ${(review.final_test_files || []).map((f) => `--test-file ${f}`).join(' ')} ${allIds.map((i) => `--test-id ${JSON.stringify(i)}`).join(' ')} ${(review.final_red_today || []).map((i) => `--failing ${JSON.stringify(i)}`).join(' ')} --authored-by '${JSON.stringify(authoredBy)}' --claims-map docs/specs/${A.slug}-claims-map.json --out ${WT('review')}/${HANDOFF}
-Then run the test command once and confirm the failing ids match the --failing list; report any mismatch in mismatch. Then git add ${HANDOFF} docs/specs/${A.slug}-claims-map.json and commit both ("docs: truth-loop handoff + claims map for ${A.slug}"). No push.
+python3 ${scriptDir}/write_handoff.py --root ${WT('review')} --slug ${A.slug} --claims-path ${claims.r.claims_path} --claims-commit ${claims.r.sha} --test-command ${JSON.stringify(tests.r.run_command)} ${(review.final_test_files || []).map((f) => `--test-file ${f}`).join(' ')} ${allIds.map((i) => `--test-id ${JSON.stringify(i)}`).join(' ')} ${(review.final_red_today || []).map((i) => `--failing ${JSON.stringify(i)}`).join(' ')} --authored-by '${JSON.stringify(authoredBy)}' --claims-map ${MAP} --out ${WT('review')}/${HANDOFF}
+Then run the test command once and confirm the failing ids match the --failing list; report any mismatch in mismatch. Then git add ${HANDOFF} ${MAP} and commit both ("docs: truth-loop handoff + claims map for ${A.slug}"). No push.
 ${SAFETY}
 Return the structured result.`
 const handoff = await agent(handoffPrompt, { label: 'handoff', phase: 'Handoff', model: 'sonnet', effort: 'medium', schema: { type: 'object', properties: { sha: { type: 'string' }, handoff_path: { type: 'string' }, mismatch: { type: 'string' } }, required: ['sha', 'handoff_path', 'mismatch'] } })

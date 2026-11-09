@@ -117,6 +117,8 @@ runner has proved itself. Schema `truth-pipeline-config/1`, example
 `docs/pipeline-config.example.toml`, checker `pipeline_config.py` (build step 5). A project's filled
 config lives in its own repo at `.truth/pipeline.toml`, every value citing that project's CI design
 doc. The plugin stays project-agnostic: it names no company, repo, cloud account or test command.
+Checker: `skills/pipeline/scripts/agnostic_check.py --root <plugin> --deny <list>` (claims C-AGN-01…03);
+the deny list names the forbidden words, so it lives outside the plugin, in the user's own config.
 
 | Runner kind | Data | Proves itself by (each = a ledger `gate` row, stage `infra:<runner>`) | Typical shape |
 |---|---|---|---|

@@ -1,0 +1,1 @@
+{"claim": "C-AGN-03", "deny_text": "# only comments and blanks\n\n   \n# nothing to check\n", "expect_exit": 2, "why": "zero entries checks nothing; nothing checked must never read as clean"}

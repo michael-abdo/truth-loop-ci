@@ -1,0 +1,1 @@
+{"claim": "C-AGN-01", "deny": ["acmecorp", "widgets/", "spec 99"], "plant": {"file": "docs/notes.md", "line_no": 3, "text": "numbers come from the AcmeCorp dashboard"}, "expect_exit": 1, "expect_entry": "acmecorp", "why": "one planted company name on one line must come back as file:line, exit 1"}

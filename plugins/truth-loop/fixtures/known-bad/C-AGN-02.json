@@ -1,0 +1,1 @@
+{"claim": "C-AGN-02", "deny_relpath_inside_root": ".truth/agnostic-deny.txt", "deny": ["acmecorp"], "expect_exit": 2, "why": "a deny list inside the scanned tree leaks the names it forbids; the checker must refuse it"}
