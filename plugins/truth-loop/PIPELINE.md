@@ -68,6 +68,10 @@ layers onto these tiers (the REDACTED mapping lives in `REDACTEDprojects/REDACTE
 
 A layer may move up the table, never down, without a decision record.
 
+The five cover test infra too, with no sixth: canaries = I3 for the runner; proof rows on the
+current infra hash = I4; a different model reviews the workflow / terraform diff = I2; runner ↔
+proof ↔ gate rows linked = M1; the admin read-back and the written approval = V5.
+
 ## Stage by stage
 
 | Box | Output artifact | Gate before the next box | Checker |
@@ -79,8 +83,8 @@ A layer may move up the table, never down, without a decision record.
 | Agents · Claim | claims file, hash-pinned to the spec | M1: every requirement ↔ ≥1 claim | `claims_check --spec` (extend) |
 | Agents · Test | failing tests, known-bad fixtures, handoff JSON | I3 · M1: claim ↔ test · I2: different-model review | `claims_check` + review ✅ |
 | Agents · Build | code in a worktree | I2: spec, rules, tests lenses find no blocker (tests lens checks test-gaming) | lenses ✅ |
-| Codebase | merged commit + ledger `gate` row | I4: fresh run, locked tests + fixtures unchanged, every handoff id green | `check_handoff` + `REDACTED` ✅ |
-| Staging | deployed build | 🟣 **Openclaw validate UI**: every pass/fail check from Spec passes on the real UI | openclaw run 🆕 |
+| Codebase | merged commit + ledger `gate` row | I4: fresh run, locked tests + fixtures unchanged, every handoff id green, **on the runner `.truth/pipeline.toml` names for the tier** (sharded: the merge check, never one shard) | `check_handoff` + `REDACTED` ✅ on a proven runner 🆕 |
+| Staging | deployed build, on the environment the config names | 🟣 **Openclaw validate UI**: every pass/fail check from Spec passes on the real UI | openclaw run 🆕 |
 | Mike Test | Mike's pass/fail run | the same checks, by hand | Mike |
 | Demo to stakeholders | sign-off against the decision | V5: stakeholders say yes, or the element goes back to Design Docs | ledger `signoff` |
 | (loop) | status pills: *verified* (Codebase gate) / *validated* (Demo sign-off) | M1: pill = latest result, generated, never hand-edited | ledger `pills` |
@@ -104,6 +108,41 @@ directions. Any orphan or stale hash = red.
 | unit: files allowed, test ids to turn green | orchestrator | I4 |
 | rules file (short, human-written) | builders repo | I2 rules lens |
 
+## Where gates run: test infra (`<repo>/.truth/pipeline.toml`)
+
+The pipeline owns two things about tests: the tests, and the machines that run them in parallel.
+A gate's green counts only when the config names the runner for that gate and tier, and the
+runner has proved itself. Schema `truth-pipeline-config/1`, example
+`docs/pipeline-config.example.toml`, checker `pipeline_config.py` (build step 5). The REDACTED's filled
+config comes from `REDACTED/42-ci-buildout-plan.md` (`REDACTEDprojects/REDACTED/pipeline.toml`).
+
+| Runner kind | Data | Proves itself by (each = a ledger `gate` row, stage `infra:<runner>`) | REDACTED (REDACTED) |
+|---|---|---|---|
+| `local` | synthetic | nothing; its green stays advisory for tier A | Mike's Mac, `REDACTED` |
+| `ci-hosted` | synthetic only | lint: 0 `secrets.`, every action SHA-pinned · a red canary turns the check red · a killed shard → `SHARD_MISSING` · a dropped test → `COVERAGE_GAP` · zero tests → `EMPTY_SAMPLE` · ids and statuses equal to the serial anchor three runs running | GitHub Actions, 7–8 shards, `ci/merge-check.sh`, ER-1 (§5) |
+| `self-hosted-ephemeral` | real, after the approval sign-offs | egress, IMDS, inbound, destroy canaries · planted-address LEAK canary every run · mutant gate once per release · output = counts and hashes only | E2 runner in REDACTED AWS, `result.json` (§7) |
+
+Rules:
+1. **Infra is a product.** Its plan enters at Agents · Spec with requirement ids and one
+   default-FAIL proof per element. Canaries = its known-bad fixtures. Workflow and terraform text =
+   its build. The proof run = its Codebase gate. Bring-up on synthetic data = its Staging. The admin
+   read-back = its Mike Test. Written approval + the first real row = its Demo, as `signoff` rows.
+   Same boxes, same ledger, same trail.
+2. **Proof rows pin the infra hash.** Inputs of an `infra:<runner>` row = the runner's files
+   (workflow, shard plan, merge script, terraform, allow-list, AMI id). Any infra edit changes the
+   hash; `resume` re-runs the proof before the runner serves a gate again. A green from a runner
+   with a stale or missing proof row = red.
+3. **Parallel = sharded, and one shard means nothing.** On a sharded runner the Codebase gate is
+   the merge check: every shard present, every handoff id green across the merge, count ≥ the
+   anchor, ids and statuses equal to the serial run. A label without an equality record reads
+   `advisory`, never PASS. An `ENV` row = red and one clean full re-run; never retry-to-green.
+4. **Tier picks the runner.** `[gates]` maps gate × tier → runner. Tier A merges run on the proven
+   shared runner; tier A nightlies and releases on the real-data runner once it exists; tier C may
+   stop at `local`. A tier moves up only.
+5. **Secrets.** `ci-hosted` holds zero repo secrets (generated per run). `self-hosted-ephemeral`
+   holds the one static key its design names, rotated, and never a production key. Real data on a
+   hosted runner = `pipeline_config.py` exit 1.
+
 ## The ledger (`skills/pipeline/scripts/ledger.py`) — what makes the pipeline resumable
 
 | Where | What | Git |
@@ -122,7 +161,7 @@ Claims `docs/specs/ledger-claims.md` (C-LEDGER-01…06) · tests `skills/pipelin
 | Table | Row = | Serves |
 |---|---|---|
 | artifact | a file at a sha at a stage | Trail |
-| gate | one checker run: stage, pass/fail, hash of inputs on disk, model | Gate, Inspect, resume |
+| gate | one checker run: stage, pass/fail, hash of inputs on disk, model (stage `infra:<runner>` = a runner proof) | Gate, Inspect, resume |
 | link | element→requirement→claim→test→commit edge, pinned | Trail |
 | item | one inspection finding, open/closed | Inspect |
 | signoff | stakeholder verdict on an element against its decision | Validate |
@@ -142,10 +181,13 @@ Claims `docs/specs/ledger-claims.md` (C-LEDGER-01…06) · tests `skills/pipelin
 2. `spec_check.py`: requirement ids (`R-<AREA>-NN`), non-goals, open questions, element ids cited, one human-verifiable pass/fail per element
 3. `claims_check --spec`: every requirement ↔ ≥1 claim
 4. `write_handoff` hashes `fixtures/known-bad/**`; `check_handoff` re-checks them
-5. `dashboard_match.py`: MCP (Read) pulls today's numbers into a hash-pinned fixture; spec formulas must reproduce them
-6. `pipeline.workflow.js`: phases design-signoff → spec → dashboard-match → claim → test → review → handoff → build → codebase → staging (openclaw) → mike-test → demo → trail, each behind `resume`
-7. skills `specify`, `pipeline`, `stage`, `trail` as thin wrappers; `truth-telling` and `execute` keep working alone
-8. dogfood: run the pipeline on the pipeline; rename plugin → Product Development Pipeline, `plugin.json` 2.0.0
+5. `pipeline_config.py`: validates `.truth/pipeline.toml`; exit 1 on an unknown key, a gate naming an unknown runner, a tier-A gate on a runner without passing `infra:<runner>` rows on the current hash, or real data on a hosted runner
+6. `dashboard_match.py`: MCP (Read) pulls today's numbers into a hash-pinned fixture; spec formulas must reproduce them
+7. `pipeline.workflow.js`: phases design-signoff → spec → dashboard-match → claim → test → review → handoff → build → **infra-proof** → codebase (on the configured runner) → staging (openclaw) → mike-test → demo → trail, each behind `resume`
+8. skills `specify`, `pipeline`, `stage`, `trail` as thin wrappers; `truth-telling` and `execute` keep working alone
+9. dogfood: run the pipeline on the pipeline; first infra through the pipeline = REDACTED REDACTED Phase 1 (hosted shards, ER-1); rename plugin → Product Development Pipeline, `plugin.json` 2.0.0
+
+(Renumbered 2026-11-09: step 5 added; the first `CONFORMANCE.md` cites the old numbers.)
 
 Grow in place (A): `claims_check --spec`, fixtures in the hash set, test-gaming line in the tests
 lens, spec checklist in review. Add at the edges (B): `specify`, `stage`, `validate`, `trail`.

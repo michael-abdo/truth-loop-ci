@@ -1,0 +1,43 @@
+# <repo>/.truth/pipeline.toml — where each gate runs and what proves the runner.
+# Schema truth-pipeline-config/1. Read by pipeline.workflow.js; checked by
+# skills/pipeline/scripts/pipeline_config.py (build step 5). Unknown key = exit 1.
+# Rules: PIPELINE.md → "Where gates run". A worked, cited copy: REDACTEDprojects/REDACTED/pipeline.toml.
+schema = "truth-pipeline-config/1"
+
+[project]
+slug = "my-repo"
+# the layer knob: project layers → tiers (A all five · B all but V5 · C skip the spec inspection)
+tiers = { A = ["core"], B = ["collection"], C = ["interfaces"] }
+
+[tests]
+command = "npm test"                  # default test_command for every handoff
+anchor = "ci/anchor/serial.xml"       # serial junit a sharded run must equal (the equality record)
+
+[runners.local]
+kind = "local"
+data = "synthetic"
+proof = []                            # none; a local green stays advisory for tier A
+
+[runners.ci]
+kind = "ci-hosted"
+data = "synthetic"                    # "real" on a hosted runner = exit 1
+workflow = ".github/workflows/ci.yml"
+shards = "ci/shard-plan.json"
+merge = "ci/merge-check.sh"           # SHARD_MISSING · COVERAGE_GAP · EMPTY_SAMPLE · anchor diff
+proof = ["lint-workflow", "red-canary", "shard-missing", "coverage-gap", "empty-sample", "equality-x3"]
+
+[runners.realdata]
+kind = "self-hosted-ephemeral"
+data = "real"
+workflow = ".github/workflows/realdata.yml"
+infra = "infra/realdata"              # terraform, packer, launcher; part of the proof hash
+result_schema = "rd-result/1"         # counts and hashes only; an unknown key = SCHEMA_VIOLATION
+proof = ["egress", "imds", "inbound", "destroy", "leak-planted", "leak-mutant"]
+approvals = ["owner", "counsel", "account", "data-go"]   # ledger signoff rows needed before apply / first real row
+
+[gates]
+# gate → runner per tier. A runner serves a gate only with passing gate rows (stage infra:<runner>)
+# whose input hash equals the runner's files on disk now.
+codebase = { A = "ci", B = "ci", C = "local" }
+nightly  = { A = "realdata", B = "ci", C = "ci" }
+release  = { A = "realdata", B = "ci", C = "ci" }
