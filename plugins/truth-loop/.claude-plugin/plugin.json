@@ -1,6 +1,6 @@
 {
   "name": "truth-loop",
-  "description": "Truth-Telling loop (claims, tests that fail today, different-model review, handoff file) plus an execute loop that builds against those locked tests",
+  "description": "Product Development Pipeline: stakeholders → design docs → agents (spec, claim, test, build) → codebase → staging → demo, with a resumable ledger. v1 skills: truth-telling (claims, tests that fail today, different-model review, handoff) and execute (build against the locked tests). Spine: PIPELINE.md.",
   "author": {
     "name": "Mike Abdo"
   }

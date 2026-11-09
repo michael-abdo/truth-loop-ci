@@ -4,6 +4,8 @@
 >
 > **One line:** missing proof = UNKNOWN, and UNKNOWN never shows green.
 
+**Place in the pipeline:** the plugin's `PIPELINE.md` (Product Development Pipeline) = the one source of truth for stages, loops, gates and the ledger. This doc = the doctrine behind the **Agents · Claim → Agents · Test** boxes (evidence classes, rules R1–R18, loopholes, compliance suite). Where the two differ on stages or process, `PIPELINE.md` wins.
+
 **Status:** v2.3 (reorganized around ★ The Loop, 2026-10-14) · v2.2 tautology lens (80ceaaf) · v2.1 audited for false claims (a707d2a) · v2 first-principles rewrite 2026-10-14 (d7b5f0f) · supersedes 763ef8d · **Next target: Dating (REDACTED)** — not yet applied.
 **Scope:** domain-agnostic. Applies to any automated system that reports its own success (dating, hiring, trading, CRM).
 **Self-standard:** this doctrine obeys its own rules. Every rule below states a claim, an observable violation, a detecting test, and a known-bad fixture that must make the test go red. §6 holds the doctrine's own compliance suite.
@@ -489,6 +491,10 @@ Rows C-21…C-31 detect the §2.7 types. Coverage is partial by design: T8 (R8, 
 ---
 
 ## 7. The process: Design → Build → Harden
+
+> Stage order, gates and sign-offs live in `PIPELINE.md`; this section only says how ★ The Loop
+> scales inside the pipeline. Design here = Agents · Spec / Claim · Build = Agents · Build →
+> Codebase · Harden = Staging → Demo and after.
 
 **The phases run ★ The Loop at different scales:** Design runs it once on the one e2e path (walking skeleton) · Build runs it per increment, for each new criterion · Harden runs step 5 daily and re-enters steps 1–4 for every bug.
 

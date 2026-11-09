@@ -1,39 +1,48 @@
-# truth-loop
+# Product Development Pipeline (plugin `truth-loop`, v2 in progress)
 
-Two skills. One contract between them.
+Stakeholders → Mike → Design Docs → Agents (Spec · Claim · Test · Build) → Codebase → Staging →
+Mike Test → Demo. **`PIPELINE.md` in this folder = the one source of truth**: the diagram, the three
+validation loops, the five invariants, the stage table, the ledger, the build order.
 
-| Skill | Does |
-|---|---|
-| `truth-telling` | Agent 1 writes invariant claims. A new agent writes tests that fail today. A third agent on a different model reviews. Last step writes the handoff file. |
-| `execute` | Builds against that handoff, one unit at a time, with the tests locked. |
+## Skills
+
+| Skill | Pipeline boxes | Status |
+|---|---|---|
+| `truth-telling` | Agents · Claim → Agents · Test (+ different-model review, handoff file) | v1 ✅ installed |
+| `execute` | Agents · Build → Codebase, against the locked handoff | v1 ✅ installed |
+| `pipeline` | the whole chain as one resumable workflow over the ledger | v2 🛠 ledger done |
+| `specify`, `stage`, `trail` | Spec + inspection · Staging + openclaw · orphans + pills | v2 ⏳ |
 
 ## The contract: `docs/specs/<slug>-handoff.json`
 
 `claims_path`, `claims_commit_sha`, `test_command`, `test_files[]` (path + sha256), `test_ids[]`,
-`baseline` (ids failing today), `authored_by` (models). Hashes come from `scripts/write_handoff.py`
-reading disk, not from agent reports.
+`baseline` (ids failing today), `authored_by` (models), `claims_map` (path, sha256, map_hash).
+Hashes come from `write_handoff.py` reading disk, never from agent reports. Test files stay
+read-only; `check_handoff.py` re-hashes them, and any edit or missing file fails the unit. A unit
+finishes only when every listed test id runs green. Agents commit, never push, never send email.
 
-Rules: test files stay read-only. `scripts/check_handoff.py` re-hashes them. A change or a missing
-file fails the unit. A unit finishes only when every listed test id runs green. Agents commit, never
-push, never send email.
+## The ledger: `<repo>/.truth/`
+
+`ledger.db` (SQLite index, gitignored) + `ledger.jsonl` (append-only record, committed).
+`skills/pipeline/scripts/ledger.py --repo R --slug S resume --stage ST --input …` says whether a
+box may skip. Details and claims in `PIPELINE.md`.
 
 ## Install
 
-Mike's other plugins load from directory marketplaces (see `extraKnownMarketplaces` in
-`~/.claude/settings.json`). This folder's parent holds a marketplace file:
-`REDACTEDMike/2025-2030/Systems/claude/plugins/.claude-plugin/marketplace.json`.
-
-Add to `~/.claude/settings.json`:
+Directory marketplace `REDACTEDMike/2025-2030/Systems/claude/plugins/.claude-plugin/marketplace.json`.
+In `~/.claude/settings.json` (merge into existing objects):
 
 ```json
 "extraKnownMarketplaces": { "REDACTED": { "source": { "source": "directory", "path": "REDACTEDMike/2025-2030/Systems/claude/plugins" } } },
 "enabledPlugins": { "truth-loop@REDACTED": true }
 ```
 
-(Merge into the existing objects.) Then `/plugin install truth-loop@REDACTED` or restart.
-The old `~/.claude/skills/truth-telling` and `truth-build-loop` stay untouched; disable them when
-you pick the plugin, since the names `truth-telling` would clash.
+Then `/plugin install truth-loop@REDACTED` or restart. The plugin renames to
+Product Development Pipeline when v2 merges (after 2026-11-12).
 
 ## Tests
 
-`python3 -m pytest skills/execute/scripts/test_check_handoff.py`
+```
+python3 -m pytest skills/truth-telling/scripts/test_claims_check.py skills/execute/scripts/test_check_handoff.py skills/pipeline/scripts/test_ledger.py
+python3 skills/truth-telling/scripts/claims_check.py --root . --claims docs/specs/ledger-claims.md --tests skills/pipeline/scripts --fixtures fixtures/known-bad --id-pattern 'C-LEDGER-[0-9]+'
+```

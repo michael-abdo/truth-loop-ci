@@ -1,0 +1,167 @@
+# Product Development Pipeline — stakeholders → codebase → demo
+
+**This file = the one source of truth for the pipeline.** Project docs link here; they never copy it.
+Owner: Mike. Source sketch: Mike's "Master" board, 2026-11-09 13:45. Status: v2 build, branch
+`truth-loop/v2`. **Truth-Telling** (v1, `main`, installed, runs Thursday 2026-11-12) covers the
+Claim → Test → Build → Codebase boxes; the plugin takes this name at merge.
+
+## The pipeline
+
+```mermaid
+flowchart LR
+  SH["Stakeholders<br/>MCPs (Read)"]
+  MK["Mike<br/>• Process<br/>• Research"]
+  DD["Design Docs"]
+  SP["Agents<br/>• Spec<br/>• Define human-verifiable pass/fail"]
+  CL["Agents<br/>• Claim"]
+  TS["Agents<br/>• Test"]
+  BD["Agents<br/>• Build"]
+  CB["Codebase"]
+  ST["Staging"]
+  MT["Mike Test"]
+  DM["Demo to stakeholders"]
+
+  SH --> MK --> DD --> SP --> CL --> TS --> BD --> CB --> ST --> MT --> DM
+
+  DD -. "Sign-off from stakeholders" .-> SH
+  SP -. "Validate formulas match current dashboards" .-> SH
+  ST -. "Openclaw validate UI" .-> SP
+
+  linkStyle 10 stroke:#d9534f,stroke-width:2px,color:#d9534f
+  linkStyle 11 stroke:#3cb371,stroke-width:2px,color:#3cb371
+  linkStyle 12 stroke:#9b59b6,stroke-width:2px,color:#9b59b6
+```
+
+Three validation loops, each closing back to an earlier box:
+
+| Loop | From → to | What it checks | Who runs it |
+|---|---|---|---|
+| 🔴 Sign-off from stakeholders | Design Docs → Stakeholders | the design answers what stakeholders asked | stakeholders |
+| 🟢 Validate formulas match current dashboards | Spec → Stakeholders / MCPs (Read) | the spec's formulas reproduce today's dashboard numbers, read by MCP and pinned by hash | agents, via read-only MCPs |
+| 🟣 Openclaw validate UI | Staging → Spec | the human-verifiable pass/fail written at Spec holds on the real UI | openclaw, then Mike Test |
+
+## The rule
+Each box ends with one gate: one script or one inspection. A red gate blocks the next box.
+Humans sign where intent enters or leaves: Design Docs, Mike Test, Demo.
+
+## The five invariants
+Keep an invariant only if its failure, with all others holding, lets a wrong result ship.
+27 candidates reduced to these.
+
+| ID | Invariant (one checker each) | Status |
+|---|---|---|
+| **M1 Trail** | Every design element ↔ requirement ↔ claim ↔ test ↔ shipped commit, in both directions, each link pinned to its upstream hash. Status pills come from test results, never from hand edits. | 🟡 `claims_check` covers claim↔test; ledger `orphans` walks the rest. Extend. |
+| **I2 Inspect** | No artifact moves to the next box until an agent that did not author it, on a different model, inspects it against that box's checklist and every finding closes. Covers spec, claims, tests and code. | 🟡 Exists for claims, tests, code. Missing for spec. |
+| **I3 Red** | Every claim owns a known-bad fixture that turns its test red. | ✅ |
+| **I4 Gate** | Before merge, a fresh run re-hashes the locked tests and fixtures and turns every handoff test id green. No merge without it. | 🟡 Tests + claims map hashed; fixtures join in v2. |
+| **V5 Validate** | Every design element names its human-verifiable pass/fail: who confirms and how. It runs three times: stakeholders sign the Design Docs, openclaw runs it on Staging, stakeholders say yes at the Demo. A pill shows *verified* (tests green) and *validated* (stakeholders said yes). Verification proves we built it right; validation proves we built the right thing. | 🆕 ledger `signoff` rows exist; stages pending. |
+
+## The layer knob (scale gates by risk, like DAL / ASIL)
+The gates cost time. Apply them in proportion to what a wrong number costs. A project maps its own
+layers onto these tiers (the REDACTED mapping lives in `REDACTEDprojects/REDACTED/PIPELINE.md`).
+
+| Tier | Holds | Gates |
+|---|---|---|
+| A | PII, money, the numbers people quote | all five |
+| B | plumbing: collection, cleaning, matching | all but V5 (stakeholders validate the numbers downstream, not the plumbing) |
+| C | surfaces: interfaces, activation | skip the spec inspection (I2 on spec); keep I2 on code, I3, I4, M1 |
+
+A layer may move up the table, never down, without a decision record.
+
+## Stage by stage
+
+| Box | Output artifact | Gate before the next box | Checker |
+|---|---|---|---|
+| Stakeholders · MCPs (Read) | what stakeholders said + what the systems show (read-only MCP pulls, hash-pinned) | captured, sources named | Mike |
+| Mike · Process · Research | decision record | human-confirmed | Mike |
+| Design Docs | design elements with ids, each citing a decision | 🔴 **Sign-off from stakeholders** · M1: element cites a decision | ledger `signoff` + trail lint |
+| Agents · Spec | spec: requirements with ids, non-goals, open questions, **human-verifiable pass/fail per element** | 🟢 **Validate formulas match current dashboards** · I2: a different model inspects the spec · M1: every element reaches a requirement | `dashboard_match.py` 🆕 + `spec_check.py` 🆕 + spec inspection 🆕 |
+| Agents · Claim | claims file, hash-pinned to the spec | M1: every requirement ↔ ≥1 claim | `claims_check --spec` (extend) |
+| Agents · Test | failing tests, known-bad fixtures, handoff JSON | I3 · M1: claim ↔ test · I2: different-model review | `claims_check` + review ✅ |
+| Agents · Build | code in a worktree | I2: spec, rules, tests lenses find no blocker (tests lens checks test-gaming) | lenses ✅ |
+| Codebase | merged commit + ledger `gate` row | I4: fresh run, locked tests + fixtures unchanged, every handoff id green | `check_handoff` + `REDACTED` ✅ |
+| Staging | deployed build | 🟣 **Openclaw validate UI**: every pass/fail check from Spec passes on the real UI | openclaw run 🆕 |
+| Mike Test | Mike's pass/fail run | the same checks, by hand | Mike |
+| Demo to stakeholders | sign-off against the decision | V5: stakeholders say yes, or the element goes back to Design Docs | ledger `signoff` |
+| (loop) | status pills: *verified* (Codebase gate) / *validated* (Demo sign-off) | M1: pill = latest result, generated, never hand-edited | ledger `pills` |
+
+Across every gate the trail lint walks element → requirement → claim → test → commit in both
+directions. Any orphan or stale hash = red.
+
+## Spec vs claim vs test (why three artifacts)
+- **Spec** = the blueprint: what, where, how, for the builder. Changes when the design changes.
+- **Claim** = one always/never sentence that can fail, like a building code line. Outlives refactors.
+- **Test** = the inspector's tape measure for one claim. **Known-bad fixture** = a stair built wrong
+  on purpose, proving the tape can say no.
+- **Human-verifiable pass/fail** = the check a stakeholder can run in ten seconds on the real UI.
+
+## The build packet (what the builder receives)
+
+| Part | From | Serves |
+|---|---|---|
+| spec section + requirement ids + pass/fail checks | Agents · Spec | I2, M1, V5 |
+| locked tests + fixtures, hashes | Agents · Test | I4, I3 |
+| unit: files allowed, test ids to turn green | orchestrator | I4 |
+| rules file (short, human-written) | builders repo | I2 rules lens |
+
+## The ledger (`skills/pipeline/scripts/ledger.py`) — what makes the pipeline resumable
+
+| Where | What | Git |
+|---|---|---|
+| `<repo>/.truth/ledger.db` | SQLite index: artifact, gate, link, item, signoff | ignored |
+| `<repo>/.truth/ledger.jsonl` | append-only record of every write; `rebuild` replays it | committed |
+
+The db answers fast (resume point, orphans, pills); the jsonl survives clones and merges and makes
+the db disposable. `resume --stage S --input …` skips a box only when its latest gate passed on the
+exact bytes now on disk; any upstream change re-runs that box and every box below it, because each
+box's inputs include the artifacts above it. Open findings block resume. Pills and orphans derive;
+no command sets them; an empty trail reads `unknown`, never zero.
+Claims `docs/specs/ledger-claims.md` (C-LEDGER-01…06) · tests `skills/pipeline/scripts/test_ledger.py`
+· fixtures `fixtures/known-bad/`.
+
+| Table | Row = | Serves |
+|---|---|---|
+| artifact | a file at a sha at a stage | Trail |
+| gate | one checker run: stage, pass/fail, hash of inputs on disk, model | Gate, Inspect, resume |
+| link | element→requirement→claim→test→commit edge, pinned | Trail |
+| item | one inspection finding, open/closed | Inspect |
+| signoff | stakeholder verdict on an element against its decision | Validate |
+
+## Cut from the candidate list, and why
+
+| Cut | Reason |
+|---|---|
+| provenance trailers | Audit value only. The ledger links commits to test ids. Keep as a hook. |
+| decision metadata lint | Upstream. M1 already demands a parent for every element. |
+| general mutation testing | Known-bad fixtures already form one targeted mutant per claim. General mutation adds noise (Google: 85% unproductive at first) and research rates it a partial proxy. |
+| held-out tests | EvilGenie found held-out tests add little beyond an LLM judge; the code lens serves as that judge. **Reverse this cut** once a builder shows gaming. |
+| builder file scope | The code inspection sees the whole diff. Fixture tampering falls under I4 once fixtures join the hash set. |
+
+## Build order (v2)
+1. ✅ `ledger.py` + claims + tests + fixtures (13 tests, `claims_check` ok, 4 planted faults go red)
+2. `spec_check.py`: requirement ids (`R-<AREA>-NN`), non-goals, open questions, element ids cited, one human-verifiable pass/fail per element
+3. `claims_check --spec`: every requirement ↔ ≥1 claim
+4. `write_handoff` hashes `fixtures/known-bad/**`; `check_handoff` re-checks them
+5. `dashboard_match.py`: MCP (Read) pulls today's numbers into a hash-pinned fixture; spec formulas must reproduce them
+6. `pipeline.workflow.js`: phases design-signoff → spec → dashboard-match → claim → test → review → handoff → build → codebase → staging (openclaw) → mike-test → demo → trail, each behind `resume`
+7. skills `specify`, `pipeline`, `stage`, `trail` as thin wrappers; `truth-telling` and `execute` keep working alone
+8. dogfood: run the pipeline on the pipeline; rename plugin → Product Development Pipeline, `plugin.json` 2.0.0
+
+Grow in place (A): `claims_check --spec`, fixtures in the hash set, test-gaming line in the tests
+lens, spec checklist in review. Add at the edges (B): `specify`, `stage`, `validate`, `trail`.
+
+## Against the standards (2026-11-09 search, secondary sources only)
+- Safety-critical (DO-178C, ISO 26262, IEC 62304, FDA 820.30 / ISO 13485 7.3): they mandate the bidirectional trace, verifier ≠ author scaled by risk, reviews at every stage, and validation separate from verification. The five match that shape. They also mandate structural coverage, risk-control traces and process audits; omitted on purpose.
+- Mainstream (Google, agile): merge gate = review + owner + tests; no trace matrix. The trail exceeds mainstream, justified because agents write the code and need the trail humans keep in their heads.
+
+## Sources
+Research run 2026-11-09 (deep-research, 21 sources, 17 verified claims). Verified: Just et al.
+FSE 2014 and Gay/Salahirad ICST 2023 (mutation limits); Petrovic et al. TSE 2021 (Google
+per-change mutation); NASA SEL-93-003 (Litton inspections, 76% fewer integration trouble
+reports); Anthropic long-running harness post; Gloaguen et al. arXiv 2602.11988 (context
+files); Spec Kit and Kiro docs; SpecBench and EvilGenie preprints. Unverified by that run:
+ISO 29148, 29119, DO-178C, 26262, 62304, FDA design controls, V-model, BDD, DoR/DoD, ADRs,
+IV&V, EARS.
+
+Deep doctrine for the Claim → Test boxes (evidence classes, rules R1–R18, loophole register):
+`skills/truth-telling/references/TRUTH-TELLING-DESIGN.md`.
