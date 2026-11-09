@@ -1,0 +1,174 @@
+{
+  "claim": "C-CFG-08",
+  "base": "H0",
+  "variants": [
+    {
+      "name": "a_db_without_jsonl_is_no_ledger",
+      "delete": [
+        ".truth/ledger.jsonl"
+      ],
+      "tree_identical": true,
+      "expect_exit": 2,
+      "expect_codes": [],
+      "expect_verdicts": {
+        "codebase.A": "unknown",
+        "codebase.B": "unknown",
+        "codebase.C": "advisory",
+        "nightly.A": "unknown",
+        "nightly.B": "unknown",
+        "nightly.C": "unknown",
+        "release.A": "unknown",
+        "release.B": "unknown",
+        "release.C": "unknown"
+      },
+      "expect_report": {
+        "ledger.present": false,
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 0,
+          "advisory": 1,
+          "fail": 0,
+          "unknown": 8,
+          "findings": 0
+        }
+      }
+    },
+    {
+      "name": "b_jsonl_only_fail_row_decides",
+      "jsonl_raw_append": [
+        {
+          "op": "gate",
+          "id": 13,
+          "slug": "my-repo",
+          "stage": "infra:ci",
+          "checker": "red-canary",
+          "status": "fail",
+          "input_hash": {
+            "@input_hash": [
+              ".github/workflows/ci.yml",
+              "ci/shard-plan.json",
+              "ci/merge-check.sh"
+            ]
+          },
+          "inputs": {
+            "@inputs": [
+              ".github/workflows/ci.yml",
+              "ci/shard-plan.json",
+              "ci/merge-check.sh"
+            ]
+          },
+          "report": null,
+          "model": null,
+          "at": "2026-01-01T00:00:00"
+        }
+      ],
+      "tree_identical": true,
+      "expect_exit": 1,
+      "expect_codes": [
+        "PROOF_FAILED"
+      ],
+      "expect_findings": [
+        {
+          "code": "PROOF_FAILED",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "red-canary",
+          "gate_id": 13
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "fail",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "fail",
+        "nightly.C": "fail",
+        "release.A": "pass",
+        "release.B": "fail",
+        "release.C": "fail"
+      }
+    },
+    {
+      "name": "b2_db_only_fail_row_never_counts",
+      "db_raw_insert": [
+        {
+          "slug": "my-repo",
+          "stage": "infra:ci",
+          "checker": "red-canary",
+          "status": "fail",
+          "inputs": [
+            ".github/workflows/ci.yml",
+            "ci/shard-plan.json",
+            "ci/merge-check.sh"
+          ]
+        }
+      ],
+      "tree_identical": true,
+      "expect_exit": 0,
+      "expect_codes": [],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "pass",
+        "release.B": "pass",
+        "release.C": "pass"
+      },
+      "expect_report": {
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 8,
+          "advisory": 1,
+          "fail": 0,
+          "unknown": 0,
+          "findings": 0
+        },
+        "runners.ci.proofs.red-canary.status": "pass",
+        "runners.ci.proofs.red-canary.gate_id": 2
+      }
+    },
+    {
+      "name": "c_repo_without_ledger_stays_byte_identical",
+      "no_ledger": true,
+      "tree_identical": true,
+      "expect_exit": 2,
+      "expect_codes": [],
+      "expect_report": {
+        "ledger.present": false
+      }
+    },
+    {
+      "name": "d_two_runs_print_identical_stdout",
+      "compare_runs": true,
+      "tree_identical": true,
+      "expect_exit": 0,
+      "expect_codes": [],
+      "expect_report": {
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 8,
+          "advisory": 1,
+          "fail": 0,
+          "unknown": 0,
+          "findings": 0
+        }
+      }
+    },
+    {
+      "name": "e_source_with_import_sqlite3_planted_fails_static_check",
+      "kind": "static",
+      "plant": {
+        "line_no": 1,
+        "text": "import sqlite3"
+      },
+      "expect_violation": "sqlite3"
+    }
+  ],
+  "why": "The checker reads the ledger only through ledger.py's replay of the committed jsonl, never the disposable ledger.db, writes nothing under the repo, and prints the same bytes twice; a db reader passes (a) and (b2) wrongly and misses (b), a checker that calls Ledger(repo) on the real repo creates .truth files, and the static rule must itself turn red on a planted import."
+}

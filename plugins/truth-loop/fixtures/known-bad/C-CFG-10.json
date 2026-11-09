@@ -1,0 +1,149 @@
+{
+  "claim": "C-CFG-10",
+  "base": "H0",
+  "variants": [
+    {
+      "name": "a_last_gate_last_tier_broken_flips_ok",
+      "config_edits": [
+        {
+          "old": "release  = { A = \"realdata\", B = \"ci\", C = \"ci\" }\n",
+          "new": "release  = { A = \"realdata\", B = \"ci\", C = \"nope\" }\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "UNKNOWN_RUNNER"
+      ],
+      "expect_findings": [
+        {
+          "code": "UNKNOWN_RUNNER",
+          "path": "gates.release.C",
+          "gate": "release",
+          "tier": "C",
+          "runner": "nope"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "pass",
+        "release.B": "pass",
+        "release.C": "fail"
+      },
+      "expect_report": {
+        "ok": false,
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 7,
+          "advisory": 1,
+          "fail": 1,
+          "unknown": 0,
+          "findings": 1
+        }
+      }
+    },
+    {
+      "name": "b_five_gates_defect_on_the_fifth_all_fifteen_listed",
+      "config_edits": [
+        {
+          "old": "codebase = { A = \"ci\", B = \"ci\", C = \"local\" }\nnightly  = { A = \"realdata\", B = \"ci\", C = \"ci\" }\nrelease  = { A = \"realdata\", B = \"ci\", C = \"ci\" }\n",
+          "new": "codebase = { A = \"ci\", B = \"ci\", C = \"local\" }\nnightly  = { A = \"realdata\", B = \"ci\", C = \"ci\" }\nrelease  = { A = \"realdata\", B = \"ci\", C = \"ci\" }\ngate-four = { A = \"realdata\", B = \"ci\", C = \"ci\" }\ngate-five = { A = \"realdata\", B = \"ci\", C = \"nope\" }\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "UNKNOWN_RUNNER"
+      ],
+      "expect_findings": [
+        {
+          "code": "UNKNOWN_RUNNER",
+          "path": "gates.gate-five.C",
+          "gate": "gate-five",
+          "tier": "C",
+          "runner": "nope"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "pass",
+        "release.B": "pass",
+        "release.C": "pass",
+        "gate-four.A": "pass",
+        "gate-four.B": "pass",
+        "gate-four.C": "pass",
+        "gate-five.A": "pass",
+        "gate-five.B": "pass",
+        "gate-five.C": "fail"
+      },
+      "expect_report": {
+        "ok": false,
+        "counts": {
+          "gates": 5,
+          "mappings": 15,
+          "pass": 13,
+          "advisory": 1,
+          "fail": 1,
+          "unknown": 0,
+          "findings": 1
+        }
+      }
+    },
+    {
+      "name": "c_seventh_proof_name_drives_the_enumeration",
+      "config_edits": [
+        {
+          "old": "proof = [\"lint-workflow\", \"red-canary\", \"shard-missing\", \"coverage-gap\", \"empty-sample\", \"equality-x3\"]\n",
+          "new": "proof = [\"lint-workflow\", \"red-canary\", \"shard-missing\", \"coverage-gap\", \"empty-sample\", \"equality-x3\", \"extra\"]\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "PROOF_MISSING"
+      ],
+      "expect_findings": [
+        {
+          "code": "PROOF_MISSING",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "extra"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "fail",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "fail",
+        "nightly.C": "fail",
+        "release.A": "pass",
+        "release.B": "fail",
+        "release.C": "fail"
+      },
+      "expect_report": {
+        "runners.ci.proven": false
+      },
+      "expect_proofs_listed": {
+        "ci": [
+          "lint-workflow",
+          "red-canary",
+          "shard-missing",
+          "coverage-gap",
+          "empty-sample",
+          "equality-x3",
+          "extra"
+        ]
+      }
+    }
+  ],
+  "why": "Exit 0 and ok true need every mapping passed, zero unknown and at least one mapping; the report must list every gate with all three tiers, every runner with every proof name the config lists, and counts that sum; one broken tier on the last gate flips ok, and a seventh proof name with no row reads PROOF_MISSING while the proofs map still lists all seven."
+}

@@ -1,0 +1,100 @@
+{
+  "claim": "C-CFG-06",
+  "base": "H0",
+  "variants": [
+    {
+      "name": "a_tier_A_mapped_to_local",
+      "config_edits": [
+        {
+          "old": "codebase = { A = \"ci\", B = \"ci\", C = \"local\" }\n",
+          "new": "codebase = { A = \"local\", B = \"ci\", C = \"local\" }\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "ADVISORY_RUNNER"
+      ],
+      "expect_findings": [
+        {
+          "code": "ADVISORY_RUNNER",
+          "path": "gates.codebase.A",
+          "gate": "codebase",
+          "tier": "A",
+          "runner": "local"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "pass",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "pass",
+        "release.B": "pass",
+        "release.C": "pass"
+      },
+      "expect_report": {
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 7,
+          "advisory": 1,
+          "fail": 1,
+          "unknown": 0,
+          "findings": 1
+        }
+      }
+    },
+    {
+      "name": "b_tier_A_on_local_with_no_ledger_still_exit_1",
+      "config_edits": [
+        {
+          "old": "codebase = { A = \"ci\", B = \"ci\", C = \"local\" }\n",
+          "new": "codebase = { A = \"local\", B = \"ci\", C = \"local\" }\n"
+        }
+      ],
+      "delete": [
+        ".truth/ledger.jsonl",
+        ".truth/ledger.db"
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "ADVISORY_RUNNER"
+      ],
+      "expect_findings": [
+        {
+          "code": "ADVISORY_RUNNER",
+          "path": "gates.codebase.A",
+          "gate": "codebase",
+          "tier": "A",
+          "runner": "local"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "unknown",
+        "codebase.C": "advisory",
+        "nightly.A": "unknown",
+        "nightly.B": "unknown",
+        "nightly.C": "unknown",
+        "release.A": "unknown",
+        "release.B": "unknown",
+        "release.C": "unknown"
+      },
+      "expect_report": {
+        "ledger.present": false,
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 0,
+          "advisory": 1,
+          "fail": 1,
+          "unknown": 7,
+          "findings": 1
+        }
+      }
+    }
+  ],
+  "why": "A tier-A gate on a local runner must read ADVISORY_RUNNER with exit 1 even when no ledger exists (a defect outranks unknown); a local green proves itself by nothing and cannot carry the tier that holds PII and money."
+}

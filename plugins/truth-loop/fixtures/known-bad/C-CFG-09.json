@@ -1,0 +1,155 @@
+{
+  "claim": "C-CFG-09",
+  "base": "H0",
+  "variants": [
+    {
+      "name": "a_gates_section_emptied",
+      "config_edits": [
+        {
+          "old": "codebase = { A = \"ci\", B = \"ci\", C = \"local\" }\nnightly  = { A = \"realdata\", B = \"ci\", C = \"ci\" }\nrelease  = { A = \"realdata\", B = \"ci\", C = \"ci\" }\n",
+          "new": ""
+        }
+      ],
+      "expect_exit": 2,
+      "expect_codes": [],
+      "expect_reason_contains": "zero gates",
+      "expect_report": {
+        "counts.mappings": 0,
+        "counts.gates": 0,
+        "gates": {}
+      }
+    },
+    {
+      "name": "b_gates_section_removed",
+      "config_edits": [
+        {
+          "old": "[gates]\n# gate \u2192 runner per tier. A runner serves a gate only with passing gate rows (stage infra:<runner>)\n# whose input hash equals the runner's files on disk now.\ncodebase = { A = \"ci\", B = \"ci\", C = \"local\" }\nnightly  = { A = \"realdata\", B = \"ci\", C = \"ci\" }\nrelease  = { A = \"realdata\", B = \"ci\", C = \"ci\" }\n",
+          "new": ""
+        }
+      ],
+      "expect_exit": 2,
+      "expect_codes": [],
+      "expect_reason_contains": "zero gates",
+      "expect_report": {
+        "counts.mappings": 0,
+        "gates": {}
+      }
+    },
+    {
+      "name": "c_config_path_does_not_exist",
+      "config_arg": "missing",
+      "skip_enumeration": true,
+      "expect_exit": 2,
+      "expect_codes": [],
+      "expect_report": {
+        "runners": {},
+        "gates": {},
+        "counts.mappings": 0
+      }
+    },
+    {
+      "name": "d_config_does_not_parse",
+      "config_edits": [
+        {
+          "old": "schema = \"truth-pipeline-config/1\"\n",
+          "new": "schema = \"truth-pipeline-config/1\n"
+        }
+      ],
+      "skip_enumeration": true,
+      "expect_exit": 2,
+      "expect_codes": [],
+      "expect_reason_contains": "parse",
+      "expect_report": {
+        "runners": {},
+        "gates": {},
+        "counts.mappings": 0
+      }
+    },
+    {
+      "name": "e_no_ledger_eight_unknown_exit_2",
+      "delete": [
+        ".truth/ledger.jsonl",
+        ".truth/ledger.db"
+      ],
+      "expect_exit": 2,
+      "expect_codes": [],
+      "expect_verdicts": {
+        "codebase.A": "unknown",
+        "codebase.B": "unknown",
+        "codebase.C": "advisory",
+        "nightly.A": "unknown",
+        "nightly.B": "unknown",
+        "nightly.C": "unknown",
+        "release.A": "unknown",
+        "release.B": "unknown",
+        "release.C": "unknown"
+      },
+      "expect_report": {
+        "ledger.present": false,
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 0,
+          "advisory": 1,
+          "fail": 0,
+          "unknown": 8,
+          "findings": 0
+        }
+      }
+    },
+    {
+      "name": "f_no_ledger_plus_unknown_key_findings_win",
+      "config_edits": [
+        {
+          "old": "kind = \"ci-hosted\"\n",
+          "new": "kind = \"ci-hosted\"\nretries = 3\n"
+        }
+      ],
+      "delete": [
+        ".truth/ledger.jsonl",
+        ".truth/ledger.db"
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "UNKNOWN_KEY"
+      ],
+      "expect_findings": [
+        {
+          "code": "UNKNOWN_KEY",
+          "path": "runners.ci.retries",
+          "key": "retries"
+        }
+      ],
+      "expect_verdicts": {
+        "nightly.A": "unknown",
+        "release.A": "unknown",
+        "codebase.C": "advisory"
+      },
+      "expect_report": {
+        "ledger.present": false,
+        "counts.pass": 0
+      },
+      "expect_count_sums": [
+        {
+          "keys": [
+            "fail",
+            "unknown"
+          ],
+          "total": 8
+        }
+      ]
+    },
+    {
+      "name": "g_config_path_is_a_directory",
+      "config_arg": "dir",
+      "skip_enumeration": true,
+      "expect_exit": 2,
+      "expect_codes": [],
+      "expect_report": {
+        "runners": {},
+        "gates": {}
+      }
+    }
+  ],
+  "why": "A config that is missing, unparsable or holds zero gates, or a non-local mapping whose ledger does not exist, checked nothing and must exit 2 with ok false and a reason, never 0; a finding in the same run still wins with exit 1; every exit prints one JSON object, never a traceback."
+}
