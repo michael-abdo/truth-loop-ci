@@ -4,7 +4,7 @@
   agnostic_check.py --root <plugin dir> --deny <deny list kept OUTSIDE the root>
 
 Deny list: one entry per line; blank lines and `#` comments skipped; entries match case-insensitively,
-bounded by non-alphanumerics on either side (`REDACTED` hits `REDACTED`, `REDACTED/`, `(REDACTED)`, never `tpos`).
+bounded by non-alphanumerics on either side (`acme` hits `ACME`, `acme/`, `(acme)`, never `acmes`).
 The list names the words the plugin may not hold, so it lives outside the plugin; a list under --root = exit 2.
 
 Exit 0  no hit; prints files_scanned and entries.
