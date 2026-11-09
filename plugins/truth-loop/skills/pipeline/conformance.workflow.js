@@ -68,14 +68,20 @@ const VERDICT = { type: 'object', properties: { items: { type: 'array', items: {
 
 const RULES = `Read-only: no edits, no git writes, no push, no network. Plugin folder: ${P} (branch truth-loop/v2). Source of truth: ${P}/PIPELINE.md, read it first. You may run pytest and the plugin's python scripts with -I; quote exit codes. Grading rule: "done" = a checker exists on disk AND it blocks the next box (non-zero exit, workflow phase gating, or a skill step that refuses to continue), with file:line proof. "partial" = something exists but does not block, or covers only part of the item's text. "missing" = nothing on disk. A doc sentence or a TODO never counts as evidence. Items owned by a human (checker: Mike) count as done only if the plugin records the human verdict somewhere (ledger signoff/gate row or a workflow pause); otherwise partial with the gap "no record of the human step".`
 
-const results = await pipeline(GROUPS,
-  g => agent(`${RULES}
+const auditPrompt = (g, retry) => `${RULES}
 
 Audit group ${g.key}. For each item below, say whether the plugin follows it today.
 ${g.items.map(([id, title, text]) => `- ${id} · ${title}: ${text}`).join('\n')}
 
-Look in: PIPELINE.md, README.md, skills/*/SKILL.md, skills/*/*.workflow.js, skills/*/scripts/*.py, docs/specs/*, fixtures/known-bad/*. Return one entry per item id, nothing else.`,
-    { label: `audit:${g.key}`, phase: 'Audit', schema: AUDIT }),
+Look in: PIPELINE.md, README.md, skills/*/SKILL.md, skills/*/*.workflow.js, skills/*/scripts/*.py, docs/specs/*, docs/*.toml, fixtures/known-bad/*. Return one entry per item id, nothing else.${retry ? `\n\nRETRY: the first auditor returned an empty items list. An empty list is never a valid answer: every item id above (${g.items.map(i => i[0]).join(', ')}) needs one entry, graded missing with the search commands you ran as evidence when nothing exists.` : ''}`
+
+// an auditor that returns no entry for an item is a loop defect, not a grade: retry once before defaulting to "missing"
+const complete = (g, a) => a && Array.isArray(a.items) && g.items.every(([id]) => a.items.some(i => i.id === id))
+
+const results = await pipeline(GROUPS,
+  g => agent(auditPrompt(g, false), { label: `audit:${g.key}`, phase: 'Audit', schema: AUDIT })
+    .then(a => complete(g, a) ? a : (log(`${g.key}: auditor returned ${a && a.items ? a.items.length : 0} of ${g.items.length} entries, retrying once`),
+      agent(auditPrompt(g, true), { label: `audit-retry:${g.key}`, phase: 'Audit', schema: AUDIT }))),
   (audit, g) => {
     if (!audit) return null
     const contested = audit.items.filter(i => i.status !== 'missing')
