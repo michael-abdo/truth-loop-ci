@@ -77,6 +77,6 @@ Only then report. Push only if Mike has authorized pushes for this repo.
 9th-grade English, E-Prime, tables. Lead with ids green / total, units verified / blocked, tamper
 count. Asks last, each with the exact reply word. Nothing needed from him means say so.
 
-## References
+## Adapting to a project
 
-`references/REDACTED-day-harness.js` and `references/REDACTED-build-tick.md`: the REDACTED originals this was adapted from (project-specific; for ideas only, e.g. an hourly `/loop` tick with a state file).
+A project may wrap this loop in its own day harness (units per day from a build plan) and an hourly `/loop` tick with a state file. Those wrappers live in the project's repo, never in this plugin.

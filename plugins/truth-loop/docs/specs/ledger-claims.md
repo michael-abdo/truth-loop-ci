@@ -1,7 +1,7 @@
 # Ledger claims — the resumable pipeline's record (truth-loop v2)
 
-Written against `REDACTEDprojects/REDACTED/PIPELINE.md` (REDACTED tree, draft 2026-11-09; pin it once that
-doc freezes). Scope: `skills/pipeline/scripts/ledger.py`. Tests: `skills/pipeline/scripts/test_ledger.py`.
+Written against this plugin's `PIPELINE.md` → "The ledger" (draft 2026-11-09; pin it once that
+section freezes). Scope: `skills/pipeline/scripts/ledger.py`. Tests: `skills/pipeline/scripts/test_ledger.py`.
 Known-bad fixtures: `fixtures/known-bad/C-LEDGER-NN.json`.
 
 #### C-LEDGER-01 · Replay fidelity

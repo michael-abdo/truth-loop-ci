@@ -116,7 +116,7 @@ def test_malformed_id_never_silently_skipped(repo):
 
 
 def test_table_row_definitions(repo):
-    # the mini REDACTED defines claims as table rows in its design specs: `| T-VAULT-1 | asserts | red today | green at |`
+    # some projects define claims as table rows in their design specs: `| T-VAULT-1 | asserts | red today | green at |`
     (repo / "docs" / "x-claims.md").write_text(
         "#### C-V-01 · strong\n**C-V-02** strong\n\n| ID | Asserts |\n|---|---|\n| T-V-03 | weak def |\n"
         "\n## review log\n| C-V-01 | a later note about C-V-01 (reference, not a redefinition) |\n")
@@ -133,7 +133,7 @@ def test_table_row_definitions(repo):
 
 
 def test_table_row_range(repo):
-    # `| T-H-1..3 |` defines T-H-1, T-H-2, T-H-3 (the REDACTED's test plan writes T-HARD-1..10)
+    # `| T-H-1..3 |` defines T-H-1, T-H-2, T-H-3 (a test plan may write a range like T-HARD-1..10)
     (repo / "docs" / "x-claims.md").write_text("| ID | What |\n|---|---|\n| T-H-1..3 | hardening items |\n")
     (repo / "tests" / "test_vault.py").write_text('"""T-H-1 T-H-2"""\n')
     (repo / "tests" / "test_audit.py").write_text('"""T-H-3"""\n')

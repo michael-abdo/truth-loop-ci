@@ -1,7 +1,8 @@
 # <repo>/.truth/pipeline.toml — where each gate runs and what proves the runner.
 # Schema truth-pipeline-config/1. Read by pipeline.workflow.js; checked by
 # skills/pipeline/scripts/pipeline_config.py (build step 5). Unknown key = exit 1.
-# Rules: PIPELINE.md → "Where gates run". A worked, cited copy: REDACTEDprojects/REDACTED/pipeline.toml.
+# Rules: PIPELINE.md → "Where gates run". A project keeps its filled copy at <repo>/.truth/pipeline.toml,
+# each value citing that project's own CI design doc. This plugin names no project.
 schema = "truth-pipeline-config/1"
 
 [project]

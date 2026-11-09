@@ -57,8 +57,8 @@ def claim_definitions(path: str, id_re: re.Pattern) -> tuple[dict[str, str], lis
     dups: list[str] = []
     pins: list[dict] = []
     # STRONG definition = a header or a bold lead (`#### C-PII-01 · …`, `**C-PII-01**`); duplicates flag.
-    # WEAK definition = the plain first cell of a table row (`| T-VAULT-1 | asserts … |`, the mini REDACTED's
-    # design specs). Weak counts only for an id no strong line defines (a review-log table that lists
+    # WEAK definition = the plain first cell of a table row (`| T-VAULT-1 | asserts … |`, the style some
+    # projects' design specs use). Weak counts only for an id no strong line defines (a review-log table that lists
     # C-MOCK-10 in its first cell refers to it, it doesn't redefine it); weak repeats never flag.
     strong_re = re.compile(r"^\s*(?:#{1,6}\s+|\*\*|-\s+\*\*|\|\s*\*\*)\s*(" + id_re.pattern + r")\b(.*)$")
     # a weak cell may hold a numeric range: `| T-HARD-1..10 |` defines T-HARD-1 … T-HARD-10

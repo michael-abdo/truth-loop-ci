@@ -58,7 +58,8 @@ Keep an invariant only if its failure, with all others holding, lets a wrong res
 
 ## The layer knob (scale gates by risk, like DAL / ASIL)
 The gates cost time. Apply them in proportion to what a wrong number costs. A project maps its own
-layers onto these tiers (the REDACTED mapping lives in `REDACTEDprojects/REDACTED/PIPELINE.md`).
+layers onto these tiers in its own repo (`[project].tiers` in `.truth/pipeline.toml`); the plugin
+names no project.
 
 | Tier | Holds | Gates |
 |---|---|---|
@@ -113,14 +114,15 @@ directions. Any orphan or stale hash = red.
 The pipeline owns two things about tests: the tests, and the machines that run them in parallel.
 A gate's green counts only when the config names the runner for that gate and tier, and the
 runner has proved itself. Schema `truth-pipeline-config/1`, example
-`docs/pipeline-config.example.toml`, checker `pipeline_config.py` (build step 5). The REDACTED's filled
-config comes from `REDACTED/42-ci-buildout-plan.md` (`REDACTEDprojects/REDACTED/pipeline.toml`).
+`docs/pipeline-config.example.toml`, checker `pipeline_config.py` (build step 5). A project's filled
+config lives in its own repo at `.truth/pipeline.toml`, every value citing that project's CI design
+doc. The plugin stays project-agnostic: it names no company, repo, cloud account or test command.
 
-| Runner kind | Data | Proves itself by (each = a ledger `gate` row, stage `infra:<runner>`) | REDACTED (REDACTED) |
+| Runner kind | Data | Proves itself by (each = a ledger `gate` row, stage `infra:<runner>`) | Typical shape |
 |---|---|---|---|
-| `local` | synthetic | nothing; its green stays advisory for tier A | Mike's Mac, `REDACTED` |
-| `ci-hosted` | synthetic only | lint: 0 `secrets.`, every action SHA-pinned · a red canary turns the check red · a killed shard → `SHARD_MISSING` · a dropped test → `COVERAGE_GAP` · zero tests → `EMPTY_SAMPLE` · ids and statuses equal to the serial anchor three runs running | GitHub Actions, 7–8 shards, `ci/merge-check.sh`, ER-1 (§5) |
-| `self-hosted-ephemeral` | real, after the approval sign-offs | egress, IMDS, inbound, destroy canaries · planted-address LEAK canary every run · mutant gate once per release · output = counts and hashes only | E2 runner in REDACTED AWS, `result.json` (§7) |
+| `local` | synthetic | nothing; its green stays advisory for tier A | a developer's machine, the project's test command |
+| `ci-hosted` | synthetic only | lint: 0 `secrets.`, every action SHA-pinned · a red canary turns the check red · a killed shard → `SHARD_MISSING` · a dropped test → `COVERAGE_GAP` · zero tests → `EMPTY_SAMPLE` · ids and statuses equal to the serial anchor three runs running | a hosted CI service, N shards, one merge script, an equality record against the serial anchor |
+| `self-hosted-ephemeral` | real, after the approval sign-offs | egress, IMDS, inbound, destroy canaries · planted-address LEAK canary every run · mutant gate once per release · output = counts and hashes only | one throwaway VM per job in the project's own cloud account, a result file of counts and hashes only |
 
 Rules:
 1. **Infra is a product.** Its plan enters at Agents · Spec with requirement ids and one
@@ -185,7 +187,7 @@ Claims `docs/specs/ledger-claims.md` (C-LEDGER-01…06) · tests `skills/pipelin
 6. `dashboard_match.py`: MCP (Read) pulls today's numbers into a hash-pinned fixture; spec formulas must reproduce them
 7. `pipeline.workflow.js`: phases design-signoff → spec → dashboard-match → claim → test → review → handoff → build → **infra-proof** → codebase (on the configured runner) → staging (openclaw) → mike-test → demo → trail, each behind `resume`
 8. skills `specify`, `pipeline`, `stage`, `trail` as thin wrappers; `truth-telling` and `execute` keep working alone
-9. dogfood: run the pipeline on the pipeline; first infra through the pipeline = REDACTED REDACTED Phase 1 (hosted shards, ER-1); rename plugin → Product Development Pipeline, `plugin.json` 2.0.0
+9. dogfood: run the pipeline on the pipeline; first infra through the pipeline = the first adopting project's hosted sharded CI; rename plugin → Product Development Pipeline, `plugin.json` 2.0.0
 
 (Renumbered 2026-11-09: step 5 added; the first `CONFORMANCE.md` cites the old numbers.)
 
