@@ -1,0 +1,1 @@
+{"claim": "C-LEDGER-06", "links": [["element:E-1", "requirement:R-1"]], "why": "a requirement with no claim below it must surface as an orphan"}

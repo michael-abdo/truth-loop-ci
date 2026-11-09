@@ -1,0 +1,1 @@
+{"claim": "C-LEDGER-03", "missing_path": "does-not-exist.md", "why": "a gate on a missing file must exit 2 and write no row"}

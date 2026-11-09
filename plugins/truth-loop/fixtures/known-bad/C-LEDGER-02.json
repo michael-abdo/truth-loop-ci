@@ -1,0 +1,1 @@
+{"claim": "C-LEDGER-02", "edit_file": "claims.md", "append": "one more byte\n", "why": "an input edited after a pass must stop the skip"}
