@@ -1,0 +1,162 @@
+{
+  "claim": "C-SPEC-10",
+  "why": "every finding carries file (as given), line (int ≥1 or null per code), requirement (id or null per code), code (closed set), detail",
+  "schema": {
+    "finding_keys": [
+      "file",
+      "line",
+      "requirement",
+      "code",
+      "detail"
+    ],
+    "codes": [
+      "malformed_id",
+      "duplicate_id",
+      "missing_non_goals",
+      "empty_non_goals",
+      "missing_open_questions",
+      "empty_open_questions",
+      "question_without_default",
+      "duplicate_section",
+      "no_element_cited",
+      "unknown_element",
+      "uncited_element",
+      "no_design_docs",
+      "no_pass_fail",
+      "multiple_pass_fail",
+      "placeholder_pass_fail"
+    ],
+    "null_line_codes": [
+      "missing_non_goals",
+      "missing_open_questions",
+      "no_design_docs"
+    ],
+    "requirement_codes": [
+      "duplicate_id",
+      "no_element_cited",
+      "unknown_element",
+      "no_pass_fail",
+      "multiple_pass_fail",
+      "placeholder_pass_fail"
+    ],
+    "requirement_regex": "^R-[A-Z0-9]+-[0-9]{2,}$"
+  },
+  "cases": [
+    {
+      "name": "duplicate_id_findings",
+      "spec_text": "# Acme totals page — spec\n\n## Requirements\n\n#### R-ACME-01 · Totals card shows the month sum\nElements: E-ACME-01\nThe card sums the `amount` column for the picked month.\nPass/fail: open /totals; the card number equals the month report's sum for the same month.\n\n#### R-ACME-01 · Empty month shows \"no data\"\nElements: E-ACME-01, E-ACME-02\nPass/fail: pick a month with zero rows; the card reads \"no data\", never 0.\n\n## Non-goals\n- Export to spreadsheet.\n\n## Open questions\n- Which months appear in the picker? Default: the last 12.\n",
+      "design_text": "# Acme totals page — design\n\n#### E-ACME-01 · Totals card\nCites decision D-ACME-01.\n\n#### E-ACME-02 · Empty state\nCites decision D-ACME-01.\n",
+      "argv_extra": [],
+      "env": {},
+      "expect_exit": 1,
+      "expect_findings": [
+        {
+          "code": "duplicate_id",
+          "line": 10,
+          "requirement": "R-ACME-01",
+          "file": "spec"
+        }
+      ],
+      "expect_error_prefix": null,
+      "why": ""
+    },
+    {
+      "name": "unknown_element_findings",
+      "spec_text": "# Acme totals page — spec\n\n## Requirements\n\n#### R-ACME-01 · Totals card shows the month sum\nElements: E-ACME-01\nThe card sums the `amount` column for the picked month.\nPass/fail: open /totals; the card number equals the month report's sum for the same month.\n\n#### R-ACME-02 · Empty month shows \"no data\"\nElements: E-ACME-01, E-ACME-07\nPass/fail: pick a month with zero rows; the card reads \"no data\", never 0.\n\n## Non-goals\n- Export to spreadsheet.\n\n## Open questions\n- Which months appear in the picker? Default: the last 12.\n",
+      "design_text": "# Acme totals page — design\n\n#### E-ACME-01 · Totals card\nCites decision D-ACME-01.\n\n#### E-ACME-02 · Empty state\nCites decision D-ACME-01.\n",
+      "argv_extra": [],
+      "env": {},
+      "expect_exit": 1,
+      "expect_findings": [
+        {
+          "code": "unknown_element",
+          "line": 11,
+          "requirement": "R-ACME-02",
+          "file": "spec",
+          "detail": "E-ACME-07"
+        }
+      ],
+      "expect_error_prefix": null,
+      "why": "",
+      "expect_counts": {
+        "elements_defined": 2,
+        "elements_cited": 2
+      },
+      "findings_mode": "subset",
+      "allowed_codes": [
+        "unknown_element",
+        "uncited_element"
+      ],
+      "expect_code_counts": {
+        "unknown_element": 1
+      }
+    },
+    {
+      "name": "uncited_element_findings",
+      "spec_text": "# Acme totals page — spec\n\n## Requirements\n\n#### R-ACME-01 · Totals card shows the month sum\nElements: E-ACME-01\nThe card sums the `amount` column for the picked month.\nPass/fail: open /totals; the card number equals the month report's sum for the same month.\n\n#### R-ACME-02 · Empty month shows \"no data\"\nElements: E-ACME-01, E-ACME-02\nPass/fail: pick a month with zero rows; the card reads \"no data\", never 0.\n\n## Non-goals\n- Export to spreadsheet.\n\n## Open questions\n- Which months appear in the picker? Default: the last 12.\n",
+      "design_text": "# Acme totals page — design\n\n#### E-ACME-01 · Totals card\nCites decision D-ACME-01.\n\n#### E-ACME-02 · Empty state\nCites decision D-ACME-01.\n\n#### E-ACME-03 · Picker\nCites decision D-ACME-02.\n",
+      "argv_extra": [],
+      "env": {},
+      "expect_exit": 1,
+      "expect_findings": [
+        {
+          "code": "uncited_element",
+          "line": 9,
+          "requirement": null,
+          "file": "design",
+          "detail": "E-ACME-03"
+        }
+      ],
+      "expect_error_prefix": null,
+      "why": ""
+    },
+    {
+      "name": "no_design_docs_finding",
+      "spec_text": "# Acme totals page — spec\n\n## Requirements\n\n#### R-ACME-01 · Totals card shows the month sum\nElements: E-ACME-01\nThe card sums the `amount` column for the picked month.\nPass/fail: open /totals; the card number equals the month report's sum for the same month.\n\n#### R-ACME-02 · Empty month shows \"no data\"\nElements: E-ACME-01, E-ACME-02\nPass/fail: pick a month with zero rows; the card reads \"no data\", never 0.\n\n## Non-goals\n- Export to spreadsheet.\n\n## Open questions\n- Which months appear in the picker? Default: the last 12.\n",
+      "design_text": null,
+      "argv_extra": [],
+      "env": {},
+      "expect_exit": 1,
+      "expect_findings": [
+        {
+          "code": "no_design_docs",
+          "line": null,
+          "requirement": null,
+          "file": "spec"
+        }
+      ],
+      "expect_error_prefix": null,
+      "why": ""
+    },
+    {
+      "name": "relative_paths_echoed_unchanged",
+      "spec_text": "# Acme totals page — spec\n\n## Requirements\n\n#### R-ACME-01 · Totals card shows the month sum\nElements: E-ACME-01\nThe card sums the `amount` column for the picked month.\nPass/fail: open /totals; the card number equals the month report's sum for the same month.\n\n#### R-ACME-01 · Empty month shows \"no data\"\nElements: E-ACME-01, E-ACME-02\nPass/fail: pick a month with zero rows; the card reads \"no data\", never 0.\n\n## Non-goals\n- Export to spreadsheet.\n\n## Open questions\n- Which months appear in the picker? Default: the last 12.\n",
+      "design_text": "# Acme totals page — design\n\n#### E-ACME-01 · Totals card\nCites decision D-ACME-01.\n\n#### E-ACME-02 · Empty state\nCites decision D-ACME-01.\n\n#### E-ACME-03 · Picker\nCites decision D-ACME-02.\n",
+      "argv_extra": [],
+      "env": {},
+      "expect_exit": 1,
+      "expect_findings": [
+        {
+          "code": "duplicate_id",
+          "line": 10,
+          "requirement": "R-ACME-01",
+          "file": "spec"
+        },
+        {
+          "code": "uncited_element",
+          "line": 9,
+          "requirement": null,
+          "file": "design",
+          "detail": "E-ACME-03"
+        }
+      ],
+      "expect_error_prefix": null,
+      "why": "paths passed as ./spec.md and ./design.md come back character for character",
+      "relative": true,
+      "expect_files": [
+        "./spec.md",
+        "./design.md"
+      ]
+    }
+  ]
+}
