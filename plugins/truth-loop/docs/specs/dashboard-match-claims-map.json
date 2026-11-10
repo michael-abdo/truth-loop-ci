@@ -1,94 +1,94 @@
 {
   "claims": {
     "C-DASH-01": {
-      "known_bad": "fixtures/known-bad/C-DASH-01.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DASH-01.json",
       "tests": [
-        "skills/pipeline/scripts/test_dashboard_match.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_dashboard_match.py"
       ],
       "title": "A pull record is accepted only in the one documented shape"
     },
     "C-DASH-02": {
-      "known_bad": "fixtures/known-bad/C-DASH-02.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DASH-02.json",
       "tests": [
-        "skills/pipeline/scripts/test_dashboard_match.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_dashboard_match.py"
       ],
       "title": "Formula lines parse by the closed grammar and count only inside a requirement"
     },
     "C-DASH-03": {
-      "known_bad": "fixtures/known-bad/C-DASH-03.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DASH-03.json",
       "tests": [
-        "skills/pipeline/scripts/test_dashboard_match.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_dashboard_match.py"
       ],
       "title": "The spec names its record and the record's hash; nothing else can"
     },
     "C-DASH-04": {
-      "known_bad": "fixtures/known-bad/C-DASH-04.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DASH-04.json",
       "tests": [
-        "skills/pipeline/scripts/test_dashboard_match.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_dashboard_match.py"
       ],
       "title": "Age comes from `pulled_at` against a stated or system now, and only that"
     },
     "C-DASH-05": {
-      "known_bad": "fixtures/known-bad/C-DASH-05.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DASH-05.json",
       "tests": [
-        "skills/pipeline/scripts/test_dashboard_match.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_dashboard_match.py"
       ],
       "title": "Every formula is evaluated as IEEE double and compared exactly as stated"
     },
     "C-DASH-06": {
-      "known_bad": "fixtures/known-bad/C-DASH-06.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DASH-06.json",
       "tests": [
-        "skills/pipeline/scripts/test_dashboard_match.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_dashboard_match.py"
       ],
       "title": "Exit says what happened: 0 only after at least one clean comparison"
     },
     "C-DASH-07": {
-      "known_bad": "fixtures/known-bad/C-DASH-07.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DASH-07.json",
       "tests": [
-        "skills/pipeline/scripts/test_dashboard_match.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_dashboard_match.py"
       ],
       "title": "The JSON names the bytes it judged and every finding carries its anchor"
     },
     "C-DASH-08": {
-      "known_bad": "fixtures/known-bad/C-DASH-08.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DASH-08.json",
       "tests": [
-        "skills/pipeline/scripts/test_dashboard_match.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_dashboard_match.py"
       ],
       "title": "The checker leaves the world as it found it and says the same thing twice"
     },
     "C-DASH-09": {
-      "known_bad": "fixtures/known-bad/C-DASH-09.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DASH-09.json",
       "tests": [
-        "skills/pipeline/scripts/test_dashboard_match.py",
-        "skills/pipeline/scripts/test_pin_pull.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_dashboard_match.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_pin_pull.py"
       ],
       "title": "The pin writer changes one line from the bytes on disk, or nothing"
     },
     "C-DASH-10": {
-      "known_bad": "fixtures/known-bad/C-DASH-10.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DASH-10.json",
       "tests": [
-        "skills/pipeline/scripts/test_dashboard_match.py",
-        "skills/pipeline/scripts/test_pin_pull.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_dashboard_match.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_pin_pull.py"
       ],
       "title": "`--check` only looks, and the writer's JSON tells the exact outcome"
     },
     "C-DASH-11": {
-      "known_bad": "fixtures/known-bad/C-DASH-11.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DASH-11.json",
       "tests": [
-        "skills/pipeline/scripts/test_dashboard_match.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_dashboard_match.py"
       ],
       "title": "A match enters the ledger only as a gate row the phase writes, and `resume` trusts only exact bytes"
     },
     "C-DASH-12": {
-      "known_bad": "fixtures/known-bad/C-DASH-12.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-DASH-12.json",
       "tests": [
-        "skills/pipeline/scripts/test_dashboard_match.py",
-        "skills/pipeline/scripts/test_pin_pull.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_dashboard_match.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_pin_pull.py"
       ],
       "title": "Both scripts fail closed and take their scope from the documents alone"
     }
   },
-  "hash": "c4b32e61cf6b40ae662d188bef684d2d9b956768bd47360a83924e9752fb5a46",
+  "hash": "799dce7b4d8be84c9c918dcc059bb85cb4bf64c662f246131f71bd07b4e6c4db",
   "header": "GENERATED by claims_check.py \u2014 do not edit; a wrong map gets a generator fix",
   "id_pattern": "C-DASH-[0-9]+",
   "report": {
@@ -111,17 +111,17 @@
       "unknown_ids": {}
     },
     "fixtures_checked": true,
-    "map_hash": "c4b32e61cf6b40ae662d188bef684d2d9b956768bd47360a83924e9752fb5a46",
+    "map_hash": "799dce7b4d8be84c9c918dcc059bb85cb4bf64c662f246131f71bd07b4e6c4db",
     "ok": true
   },
   "sources": [
     {
-      "path": "docs/specs/dashboard-match-claims.md",
+      "path": "plugins/truth-loop/docs/specs/dashboard-match-claims.md",
       "sha256": "5310742f0b7808b1b50ea6125ddbd6920c45741d925a44ac11ff032bec8f9615"
     }
   ],
   "tests": {
-    "skills/pipeline/scripts/test_dashboard_match.py": [
+    "plugins/truth-loop/skills/pipeline/scripts/test_dashboard_match.py": [
       "C-DASH-01",
       "C-DASH-02",
       "C-DASH-03",
@@ -135,7 +135,7 @@
       "C-DASH-11",
       "C-DASH-12"
     ],
-    "skills/pipeline/scripts/test_pin_pull.py": [
+    "plugins/truth-loop/skills/pipeline/scripts/test_pin_pull.py": [
       "C-DASH-09",
       "C-DASH-10",
       "C-DASH-12"
