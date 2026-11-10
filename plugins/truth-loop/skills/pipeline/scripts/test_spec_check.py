@@ -4,14 +4,19 @@ Claims: docs/specs/spec-check-claims.md, C-SPEC-01 … C-SPEC-16. Each test name
 name and carries an `@claim` tag; known-bad fixtures sit at fixtures/known-bad/C-SPEC-<nn>.json.
 Evidence floor (claims §0.6): every run is a separate `python3 -I` subprocess started in an empty cwd;
 every assertion reads the exit code AND the parsed stdout JSON; expected lines, ids, codes and digests
-come from the fixture text the test wrote (R17), never from the script's output. The green §0.5
-baseline is asserted before every one-change B_f (T2 guard). spec_check.py does not exist yet, so every
-test reads RED today; nothing here imports the script in-process.
+come from the fixture text the test wrote (R17), never from the script's output. Each case's expected
+findings are the whole list: one extra or one missing finding fails the case (no subset mode). The green
+§0.5 baseline is asserted before every one-change B_f (T2 guard). The variant test re-runs every C-SPEC-01
+… 08 case under a random area name and 1-3 filler lines above each document's title, so a checker that
+hard-codes the fixtures' area or line numbers fails; it prints its seed, and SPEC_CHECK_TEST_SEED=<seed>
+replays one run. spec_check.py does not exist yet, so every test reads RED today; nothing here imports
+the script in-process.
 """
 import ast
 import hashlib
 import json
 import os
+import random
 import re
 import shutil
 import subprocess
@@ -183,7 +188,9 @@ def finding_matches(e, g, run):
 
 
 def assert_findings(obj, case, run):
-    """Whole-finding comparison: code, line, requirement, file (mapped to the path passed), detail."""
+    """Whole-list comparison: code, line, requirement, file (mapped to the path passed), detail; every
+    expected finding present once, nothing extra."""
+    assert not {"findings_mode", "allowed_codes", "expect_code_counts"} & set(case), "every case compares the whole finding list"
     got = list(obj["findings"])
     unmatched = list(got)
     for e in case.get("expect_findings", []):
@@ -191,12 +198,7 @@ def assert_findings(obj, case, run):
         hit = next((g for g in unmatched if finding_matches(e, g, run)), None)
         assert hit is not None, f"expected {e} (file -> {expected_file(e['file'], run)!r}); got {got}"
         unmatched.remove(hit)
-    if case.get("findings_mode", "exact") == "exact":
-        assert unmatched == [], f"unexpected extra findings: {unmatched}"
-    if case.get("allowed_codes") is not None:
-        assert all(g["code"] in case["allowed_codes"] for g in got), got
-    for code, n in case.get("expect_code_counts", {}).items():
-        assert sum(1 for g in got if g["code"] == code) == n, (code, n, got)
+    assert unmatched == [], f"unexpected extra findings: {unmatched}"
 
 
 def assert_exit2(p, case):
@@ -423,6 +425,64 @@ def test_C_SPEC_08_exactly_one_real_pass_fail_line_per_requirement(baseline, tmp
     assert_case(p, run, case)
 
 
+# ---- C-SPEC-01 … 08 again under a random area name and line offset (no fixture echo, claims §0.6) ---------
+VARIANT_SEED = os.environ.get("SPEC_CHECK_TEST_SEED") or os.urandom(8).hex()
+VARIANT_CHARS = "ABCFGHIJKLMQSUVWXYZ"  # no E: never ACME; no D/N/O/P/R/T: never none, todo, tbd, pass
+VARIANT_FILLER = ["This paragraph sits above the title.", "It moves every line below it down by one.",
+                  "Checkers count lines from the top of the file."]
+VARIANT_CASES = [(f"C-SPEC-{n:02d}", c) for n in range(1, 9) for c in cases(f"C-SPEC-{n:02d}")]
+
+
+def swap_area(obj, area):
+    """Every ACME / Acme / acme in the case's strings becomes the variant area in the same case form."""
+    if isinstance(obj, str):
+        return obj.replace("ACME", area).replace("Acme", area.capitalize()).replace("acme", area.lower())
+    if isinstance(obj, list):
+        return [swap_area(x, area) for x in obj]
+    if isinstance(obj, dict):
+        return {k: swap_area(x, area) for k, x in obj.items()}
+    return obj
+
+
+def shift_lines(case, rng):
+    """1-3 filler lines above each document's title, drawn per file; every expected line moves by its file's shift."""
+    def pad(text):
+        if not isinstance(text, str):
+            return text, 0
+        k = rng.randint(1, 3)
+        return "\n".join(VARIANT_FILLER[:k]) + "\n" + text, k
+    case["spec_text"], spec_shift = pad(case["spec_text"])
+    design = case.get("design_text")
+    if isinstance(design, list):
+        padded = [pad(d) for d in design]
+        case["design_text"], design_shifts = [d for d, _ in padded], [k for _, k in padded]
+    else:
+        case["design_text"], k = pad(design)
+        design_shifts = [k]
+    for e in case.get("expect_findings", []):
+        if e.get("line") is not None:
+            key = e["file"]
+            e["line"] += spec_shift if key == "spec" else design_shifts[0 if key == "design" else int(key.split(":")[1])]
+    return {"spec": spec_shift, "design": design_shifts}
+
+
+@pytest.mark.parametrize("cid,case", VARIANT_CASES, ids=[f"{cid[-2:]}-{c['name']}" for cid, c in VARIANT_CASES])
+def test_C_SPEC_01_to_08_hold_for_any_area_and_line_offset(baseline, tmp_path, cid, case):
+    """@claim C-SPEC-01, C-SPEC-02, C-SPEC-03, C-SPEC-04, C-SPEC-05, C-SPEC-06, C-SPEC-07, C-SPEC-08 (variant) —
+    each case under a random area name, with 1-3 filler lines above each document's title, gives the same
+    verdict; every expected line moves by its own file's shift. A checker that hard-codes the fixtures' area
+    or counts lines from the first header fails here."""
+    assert_baseline(baseline)
+    rng = random.Random(f"{VARIANT_SEED}:{cid}:{case['name']}")
+    area = rng.choice(VARIANT_CHARS) + "".join(rng.choice(VARIANT_CHARS + "0123456789") for _ in range(rng.randint(2, 5)))
+    v = swap_area(case, area)
+    shifts = shift_lines(v, rng)
+    print(f"variant: SPEC_CHECK_TEST_SEED={VARIANT_SEED} area={area} shifts={shifts}")
+    assert "ACME" not in json.dumps(v, ensure_ascii=False).upper(), "precondition: the variant still names the fixture area"
+    p, run = run_case(tmp_path, v)
+    assert_case(p, run, v)
+
+
 # ---- C-SPEC-10 finding schema ------------------------------------------------------------------------------
 @pytest.mark.parametrize("case", cases("C-SPEC-10"), ids=case_ids)
 def test_C_SPEC_10_every_finding_carries_file_line_requirement_and_code(baseline, tmp_path, case):
@@ -516,10 +576,11 @@ def test_C_SPEC_12_one_json_object_exact_keys_definition_order(baseline, tmp_pat
 
 # ---- C-SPEC-13 the hashes name the bytes checked ---------------------------------------------------------
 def test_C_SPEC_13_sha256_of_the_raw_bytes_computed_by_the_test(baseline, tmp_path):
-    """@claim C-SPEC-13 — spec/design sha256 equal the test's own hashlib over the bytes it wrote; bytes, not decoded text."""
+    """@claim C-SPEC-13 — spec/design sha256 equal the test's own hashlib over the bytes it wrote; bytes, not decoded
+    text; with two design docs each digest names its own file, in CLI order."""
     assert_baseline(baseline)
     fx = fixture("C-SPEC-13")
-    case = fx["cases"][0]
+    case = case_named("C-SPEC-13", "baseline")
     run = materialize(tmp_path, case)
     spec_bytes = run["spec_path"].read_bytes()
     design_bytes = run["design_paths"][0].read_bytes()
@@ -545,6 +606,20 @@ def test_C_SPEC_13_sha256_of_the_raw_bytes_computed_by_the_test(baseline, tmp_pa
     run["spec_path"].write_bytes(stray)
     obj4 = assert_case(run_cli(run["argv"], run["cwd"]), run, case)
     assert obj4["spec"]["sha256"] == hashlib.sha256(stray).hexdigest() != first
+    # two different design docs: design[i].sha256 is the digest of the i-th --design file; swapping the flags
+    # swaps the list (never one doc's digest for all, never sorted by path)
+    split = case_named("C-SPEC-13", "split_design_docs")
+    (tmp_path / "split").mkdir()
+    srun = materialize(tmp_path / "split", split)
+    digests = [sha256_path(p) for p in srun["design_paths"]]
+    assert len(set(digests)) == len(digests) >= 2, "precondition: the design docs differ"
+    sobj = assert_case(run_cli(srun["argv"], srun["cwd"]), srun, split)
+    assert sobj["design"] == [{"path": a, "sha256": h} for a, h in zip(srun["design_args"], digests)], sobj["design"]
+    swapped = srun["design_args"][::-1]
+    wrun = dict(srun, design_args=swapped,
+                argv=["--spec", srun["spec_arg"]] + [x for d in swapped for x in ("--design", d)] + split.get("argv_extra", []))
+    wobj = assert_case(run_cli(wrun["argv"], wrun["cwd"]), wrun, split)
+    assert wobj["design"] == sobj["design"][::-1], wobj["design"]
 
 
 # ---- C-SPEC-14 deterministic, idempotent, read-only -------------------------------------------------------
@@ -577,9 +652,18 @@ def test_C_SPEC_14_source_imports_no_network_module():
     assert imported_modules(SCRIPT) & banned == set()
 
 
+def test_C_SPEC_14_source_spawns_no_process():
+    """@claim C-SPEC-14 — the script's ast imports no process module and names no process-spawning call (os.system,
+    os.popen, the exec/spawn families, fork): a child process could reach the network or write files."""
+    fx = fixture("C-SPEC-14")
+    assert imported_modules(SCRIPT) & set(fx["process_modules"]) == set()
+    assert names_in_source(SCRIPT, set(fx["process_names"])) == set()
+
+
 # ---- C-SPEC-15 scope from the document, never from the caller --------------------------------------------
 def test_C_SPEC_15_unknown_flags_exit_2_and_never_print_ok_true(baseline, tmp_path):
-    """@claim C-SPEC-15 — the parser accepts only --spec, --design, -h/--help; every other flag exits 2 without a green token."""
+    """@claim C-SPEC-15 — the parser accepts only --spec, --design, -h/--help; every other flag, a repeated --spec
+    and a help run exit 2 without a green token (a help run checked nothing)."""
     assert_baseline(baseline)
     assert os.path.isfile(SCRIPT), f"{SCRIPT} missing: an unknown flag 'exits 2' only because the interpreter cannot open the file"
     fx = fixture("C-SPEC-15")
@@ -595,10 +679,17 @@ def test_C_SPEC_15_unknown_flags_exit_2_and_never_print_ok_true(baseline, tmp_pa
             assert json.loads(out.strip())["ok"] is False
     p = run_cli(["--design", run["design_args"][0]], run["cwd"])  # --spec is required
     assert p.returncode == 2 and not re.search(r'"ok"\s*:\s*true', p.stdout.decode("utf-8", "replace"))
+    # --spec twice, a clean spec on either side: exit 2, never the clean spec's green (first or last wins)
+    (tmp_path / "clean").mkdir()
+    clean = materialize(tmp_path / "clean", case_named("C-SPEC-09", "baseline_green"))
+    for first, second in ((run["spec_arg"], clean["spec_arg"]), (clean["spec_arg"], run["spec_arg"])):
+        p = run_cli(["--spec", first, "--spec", second, "--design", clean["design_args"][0]], run["cwd"])
+        out = p.stdout.decode("utf-8", "replace")
+        assert p.returncode == 2 and not re.search(r'"ok"\s*:\s*true', out), (first, second, p.returncode, out[:200])
     for flag in fx["help_flags"]:
         p = run_cli([flag], run["cwd"])
         usage = (p.stdout + p.stderr).decode("utf-8", "replace")
-        assert p.returncode == 0 and "--spec" in usage and "--design" in usage and '"ok"' not in usage, usage[:300]
+        assert p.returncode == 2 and "--spec" in usage and "--design" in usage and '"ok"' not in usage, (p.returncode, usage[:300])
 
 
 def test_C_SPEC_15_environment_variables_change_nothing(baseline, tmp_path):
@@ -622,7 +713,7 @@ def test_C_SPEC_15_sidecar_config_beside_the_spec_changes_nothing(baseline, tmp_
 
 
 def test_C_SPEC_15_source_never_reads_the_environment():
-    """@claim C-SPEC-15 — the ast holds no environ / getenv / putenv attribute, name or import."""
+    """@claim C-SPEC-15 — the ast holds no environ / environb / getenv / getenvb / putenv attribute, name or import."""
     wanted = set(fixture("C-SPEC-15")["forbidden_names"])
     assert names_in_source(SCRIPT, wanted) == set()
 
@@ -638,6 +729,14 @@ def test_C_SPEC_16_stdlib_only_imports_and_shebang():
     assert first == fx["shebang"], first
     mods = imported_modules(SCRIPT)
     assert mods and mods <= set(sys.stdlib_module_names), sorted(mods - set(sys.stdlib_module_names))
+
+
+def test_C_SPEC_16_source_holds_no_dynamic_import():
+    """@claim C-SPEC-16 — no importlib import and no __import__ / import_module / exec / eval name: every module the
+    script loads shows in its import statements, so the import checks of C-SPEC-14 and C-SPEC-16 see them all."""
+    fx = fixture("C-SPEC-16")
+    assert "importlib" not in imported_modules(SCRIPT)
+    assert names_in_source(SCRIPT, set(fx["dynamic_names"])) == set()
 
 
 def test_C_SPEC_16_planted_sibling_module_bites_without_I_and_never_with_it(baseline, tmp_path):
@@ -689,3 +788,21 @@ def test_C_SPEC_16_unreadable_design_file_exits_2_with_the_exit_2_object(baselin
     finally:
         os.chmod(run["design_paths"][0], 0o644)
     assert_exit2(p, {"expect_error_prefix": fx["unreadable_design_tokens"]})
+
+
+def test_C_SPEC_16_unexpected_exception_ends_in_exit_2_internal_error(baseline, tmp_path):
+    """@claim C-SPEC-16 — a fault no read check names (a planted hashlib whose digests raise, loaded without -I)
+    ends in exit 2 with `internal_error: <type>` in the three-key object, never a traceback with exit 1."""
+    assert_baseline(baseline)
+    fx = fixture("C-SPEC-16")
+    case = case_named("C-SPEC-16", "baseline")
+    run = materialize(tmp_path, case)
+    fault = tmp_path / "fault"
+    fault.mkdir()
+    copy = fault / "spec_check.py"
+    shutil.copyfile(SCRIPT, copy)
+    (fault / "hashlib.py").write_text(fx["fault_body"], encoding="utf-8")
+    p = run_cli(run["argv"], fault, isolated=False, script=str(copy))
+    stderr = p.stderr.decode("utf-8", "replace")
+    assert fx["fault_marker"] in stderr, f"precondition: the planted hashlib never loaded; exit {p.returncode}; stderr {stderr[-300:]!r}"
+    assert_exit2(p, {"expect_error_prefix": fx["fault_tokens"]})

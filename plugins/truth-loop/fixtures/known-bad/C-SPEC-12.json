@@ -37,7 +37,7 @@
       "expect_exit": 0,
       "expect_findings": [],
       "expect_error_prefix": null,
-      "why": "",
+      "why": "R-ACME-02 is defined first: requirement_ids keep definition order, never sorted",
       "expect_requirement_ids": [
         "R-ACME-02",
         "R-ACME-01"
@@ -57,7 +57,7 @@
       "expect_error_prefix": [
         "zero_requirements"
       ],
-      "why": "",
+      "why": "both headers malformed: exit 2, and the object lacks requirement_ids, counts and findings (never an empty list)",
       "expect_absent_keys": [
         "requirement_ids",
         "counts",
@@ -73,7 +73,7 @@
       "expect_exit": 0,
       "expect_findings": [],
       "expect_error_prefix": null,
-      "why": "",
+      "why": "the baseline prints one object with the exact key sets",
       "expect_requirement_ids": [
         "R-ACME-01",
         "R-ACME-02"

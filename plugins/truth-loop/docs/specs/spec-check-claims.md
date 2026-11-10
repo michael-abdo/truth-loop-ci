@@ -18,7 +18,11 @@ CLI (the only accepted shape):
 python3 -I spec_check.py --spec <markdown spec file> [--design <design doc> [--design <design doc> ...]]
 ```
 
-`--spec` takes exactly one file. `--design` repeats, one file per flag. No other flag exists (C-SPEC-15).
+`--spec` takes exactly one file; a second `--spec` is refused, never "first wins" or "last wins". `--design`
+repeats, one file per flag. No other flag exists (C-SPEC-15). A command line the parser refuses, and a
+`-h`/`--help` run, exit 2 with usage text and no JSON object: such a run checked nothing, so it never exits 0
+and never prints `"ok": true` (open question Q7). The JSON contract of 0.4 covers every run past argument
+parsing.
 
 ---
 
@@ -41,8 +45,14 @@ python3 -I spec_check.py --spec <markdown spec file> [--design <design doc> [--d
   **duplicate**.
 - `LOOSE_R` = `^(?:r|req)[-_][A-Za-z0-9_]+[-_][0-9]+`, case-insensitive, applied to T. A header whose T
   matches `LOOSE_R` but not `STRICT_R` = a **malformed requirement id** (examples: `R-acme-01`,
-  `R-ACME-1`, `R_ACME_01`, `r-ACME-01`, `REQ-ACME-01`, `R-ACME-01-02`, `R-ACME-01a`). Headers that
-  match neither (`## Requirements`, `## R-value table`, `## Requirement one`) are plain headers.
+  `R-ACME-1`, `R_ACME_01`, `r-ACME-01`, `REQ-ACME-01`, `R-ACME-01-02`, `R-ACME-01a`).
+- `EMBED_R` = `(?<![A-Za-z0-9_-])R-[A-Z0-9]+-[0-9]{2,}(?![A-Za-z0-9_-])`, searched anywhere in T. A
+  header that is no requirement definition, no `LOOSE_R` match and no section header (0.3) but holds an
+  `EMBED_R` match (`#### Requirement R-ACME-02 · …`, `### Notes for R-ACME-01`) = a **malformed requirement
+  id** too, detail = the first embedded id: a word before the id never makes a requirement drop out
+  silently (open question Q6). Precedence, first match wins: `STRICT_R`, then `LOOSE_R`, then section
+  header, then `EMBED_R`; a header that matches none of these (`## Requirements`, `## R-value table`,
+  `## Requirement one`) is a plain header.
 - `STRICT_E` = `^E-[A-Z0-9]+-[0-9]{2,}(?![A-Za-z0-9_-])` on T of a header **in a design doc** = an
   **element definition**. `LOOSE_E` = `^(?:e|el|elem|element)[-_][A-Za-z0-9_]+[-_][0-9]+`,
   case-insensitive; `LOOSE_E` without `STRICT_E` = a **malformed element id**. Element headers inside
@@ -59,8 +69,8 @@ python3 -I spec_check.py --spec <markdown spec file> [--design <design doc> [--d
   (a) of level ≤ the requirement header's level, or (b) a requirement definition or malformed
   requirement header of any level, or (c) a section header of any level; else end of file.
 - **Section body:** the lines after a section header through the line before the next header of level ≤
-  the section's level, or the next requirement header or section header of any level; else end of file.
-  Deeper plain headers stay inside the body.
+  the section's level, or the next requirement definition, malformed requirement header or section
+  header of any level; else end of file. Deeper plain headers stay inside the body.
 - **Per block:** the citation, element-existence and pass/fail checks (C-SPEC-05, 06, 08) run once per
   requirement block; a duplicated id yields one block per header, each checked on its own. Lines that
   belong to no block and no section body (for example the lines under a malformed header) count for
@@ -102,20 +112,21 @@ Exit 0 or 1:
 
 Exit 2: `{"ok": false, "exit": 2, "error": "<token>: <detail>"}` — exactly these three keys (C-SPEC-11,
 C-SPEC-12). Error tokens: `spec_missing`, `spec_unreadable`, `spec_binary`, `zero_requirements`,
-`design_missing`, `design_unreadable`, `design_binary`.
+`design_missing`, `design_unreadable`, `design_binary`, and `internal_error` for any exception none of
+the others names (C-SPEC-16 (e)).
 
 Finding codes (closed set; `requirement` null unless stated; `file` = the spec unless stated):
 
 | code | when | line | requirement |
 |---|---|---|---|
-| `malformed_id` | header matches `LOOSE_R` not `STRICT_R` (spec) or `LOOSE_E` not `STRICT_E` (design doc, `file` = that doc) | that header | null, detail = T up to first whitespace |
+| `malformed_id` | header matches `LOOSE_R` not `STRICT_R`, or only `EMBED_R` (spec); or `LOOSE_E` not `STRICT_E` (design doc, `file` = that doc) | that header | null, detail = T up to first whitespace; for an `EMBED_R` header, the embedded id |
 | `duplicate_id` | a requirement id defined by a 2nd, 3rd… header | each later header | the id |
 | `missing_non_goals` | no Non-goals section header | null | null |
-| `empty_non_goals` | Non-goals present, zero non-goal entries | the section header | null |
+| `empty_non_goals` | Non-goals present, zero non-goal entries (union over duplicate sections) | the first Non-goals header | null |
 | `missing_open_questions` | no Open-questions section header | null | null |
-| `empty_open_questions` | Open questions present, zero questions, no explicit-empty marker | the section header | null |
+| `empty_open_questions` | Open questions present, zero questions, no explicit-empty marker | the first Open-questions header | null |
 | `question_without_default` | a question with no default or a placeholder default | the question's item line | null, detail = the question text |
-| `duplicate_section` | a 2nd Non-goals or Open-questions header | each later header | null, detail = section name |
+| `duplicate_section` | a 2nd Non-goals or Open-questions header | each later header | null, detail = the canonical name `Non-goals` or `Open questions`, whatever the header's spelling |
 | `no_element_cited` | a requirement block with zero element citations | the requirement header | the id |
 | `unknown_element` | a cited element id not defined in any design doc, one per (requirement block, element id) | first line of that block citing the id | the block's id, detail = element id |
 | `uncited_element` | a defined element cited by no requirement (`file` = the design doc) | the element header | null, detail = element id |
@@ -176,6 +187,17 @@ of the script's functions. Oracle (R17): the test computes the expected line num
 the fixture text it wrote, and compares; it never reads an expectation back from the script's output.
 Independence L2: tests authored before the script by a different agent.
 
+**Whole-list comparison:** every case compares the full `findings` list (code, line, requirement, file,
+and detail where the fixture states it) plus the stated `counts` and `requirement_ids`; no case tolerates
+an extra finding, so a stray or wrong-line finding next to the expected one reads red.
+
+**Variants (no fixture echo):** every C-SPEC-01…08 case runs a second time with the area `ACME` swapped
+for a random uppercase area (`Acme`/`acme` in the same case form) and 1–3 filler lines above each
+document's title, drawn per file; every expected line moves by its own file's shift. The seed comes from
+`SPEC_CHECK_TEST_SEED` (random when unset) and is printed with the area and shifts, so a red variant
+replays. An implementation that hard-codes the fixtures' area or counts lines from the first header reads
+red.
+
 **Today's trap (T1/T2):** the script file does not exist, so `python3 -I <missing path>` itself exits 2
 with empty stdout. Every exit-2 assertion must also parse stdout as JSON and assert the `error` token, so
 the missing script reads RED, never green. Every test fails today for that reason; that is the intended
@@ -202,12 +224,23 @@ the same fixture: `G_spec` with the two requirement headers moved inside a ```ma
 definitions → exit 2 `zero_requirements` (a fenced example never defines; C-SPEC-11 owns the exit).
 Third: `G_spec` plus the body line `See also R-ACME-03.` under R-ACME-02 → `requirement_ids` still has 2
 entries (a mention defines nothing), exit 0.
+Fourth: R-ACME-01 defined three times (line 10 changed as in the first B_f, plus `#### R-ACME-01 · Third
+copy` and `Elements: E-ACME-02` inserted before line 14) → `duplicate_id` on lines 10 and 14 and
+`no_pass_fail` on line 14 (the third block holds no pass/fail line: each block is checked on its own),
+`counts.definitions` = 3, `counts.requirements` = 1.
+More rows in the same fixture: both requirement headers inside a `~~~` fence, or inside a fence whose
+backtick line is indented two spaces → exit 2 `zero_requirements`; R-ACME-02's header at level 5
+(`##### R-ACME-02 · …`) still defines and still ends R-ACME-01's block → exit 0; a seven-hash line
+`####### R-ACME-03 · …` is no header → defines nothing; `#### **R-ACME-01** · …` defines R-ACME-01
+(leading `*` stripped from T) → exit 0; a bold body line `**R-ACME-03** · …` or a table cell
+`| R-ACME-03 | … |` defines nothing.
 Tautology closed: the test asserts the finding's line and id and the dedup, not only `exit == 1`; the
 baseline (0.5) is green first, so the red is the one change.
 
 #### C-SPEC-02 · Near-miss ids never pass silently
-Predicate: every spec header matching `LOOSE_R` but not `STRICT_R` yields one `malformed_id` finding on
-that header's line, and the header defines no requirement; every design-doc header matching `LOOSE_E`
+Predicate: every spec header matching `LOOSE_R` but not `STRICT_R`, and every spec header whose only
+match is `EMBED_R` (0.2 precedence), yields one `malformed_id` finding on that header's line, and the
+header defines no requirement; every design-doc header matching `LOOSE_E`
 but not `STRICT_E` yields one `malformed_id` finding with `file` = that design doc, and defines no
 element. Scope: headers only (0.2); near-misses in body text are not findings (open question Q5).
 Evidence: E1 + E3.
@@ -222,6 +255,13 @@ expected `malformed_id` at line 10: `R-ACME-2`, `R_ACME_02`, `r-ACME-02`, `REQ-A
 `R-ACME-02-01`, `R-ACME-02a`. Design side: `G_design` with line 6 changed to `#### E-acme-02 · Empty
 state` → `malformed_id` `{file: <design path>, line: 6}` **and** `unknown_element` for `E-ACME-02` on
 spec line 11 (the malformed header defined nothing; the oracle lost the element).
+Embedded id (`EMBED_R`, Q6): line 10 → `#### Requirement R-ACME-02 · Empty month shows "no data"` and line 6
+→ `Elements: E-ACME-01, E-ACME-02` (both elements stay cited) → exit 1, exactly one finding,
+`malformed_id` `{line: 10, detail: "R-ACME-02"}`, `requirement_ids` = `["R-ACME-01"]`. A level-5
+`##### R-acme-02 · …` on line 10 still ends R-ACME-01's block → `malformed_id` on line 10 plus
+`uncited_element` for `E-ACME-02` at design line 6. Design line 6 → `#### E-ACME-02a · Empty state` →
+`malformed_id` `{file: <design path>, line: 6, detail: "E-ACME-02a"}` plus `unknown_element` for
+`E-ACME-02` at spec line 11.
 Tautology closed: a spec whose only header is `#### R-acme-01` has zero definitions → exit 2, never 0
 (C-SPEC-11), so "skip the odd one" cannot green either way.
 
@@ -236,8 +276,18 @@ B_f (fixture `C-SPEC-03`): (a) `G_spec` with lines 14–16 deleted → exit 1, o
 `counts.non_goals` = 0; (c) `G_spec` line 15 → `Nothing else is planned.` (prose, no list marker) →
 `empty_non_goals` `{line: 14}`; (d) `G_spec` with a second `## Non-goals` header appended as line 19 with
 `- Printing.` as line 20 → `duplicate_section` `{line: 19, detail: "Non-goals"}`, `counts.non_goals` = 2.
+Body rule rows: (e) `### For this release` inserted before line 15 (a deeper plain header) → the entry
+still counts, exit 0; (f) line 15 indented two spaces → still one entry (top-level indent = the first
+item's indent); (g) line 15 inside a fence → inert, `empty_non_goals` `{line: 14}`; (h) `## Appendix`
+inserted before line 15 (same level) → the body ends there, `empty_non_goals` `{line: 14}`; (i) line 14 →
+`## Out of scope` → no section (Q4), `missing_non_goals`; (j) as (d) but the second header spelled
+`## Non goals` → `duplicate_section` with detail `Non-goals` (the canonical name, never the header's
+spelling); (k) a tab counts 4: under line 15 indented 2 spaces, a tab-indented `- Print preview.` is a
+continuation (`counts.non_goals` = 1); under line 15 indented 4 spaces it is a second entry (= 2); (l) line
+15 → `- none` and a second Non-goals section holding only `- TBD` → `empty_non_goals` on the **first**
+header (line 14) and `duplicate_section` on line 19.
 Tautology closed: (b) and (c) kill a "header present ⇒ pass" implementation; (d) kills "first section
-only"; the count is asserted as an integer, never "> 0".
+only"; (l) kills "anchor on the last section"; the count is asserted as an integer, never "> 0".
 
 #### C-SPEC-04 · Every open question carries a real default; an empty list says so
 Predicate: exactly one Open-questions section header exists; every question (0.3) has a default whose
@@ -255,6 +305,17 @@ TBD` → `question_without_default` `{line: 18}`; (c) line 18 deleted (header st
 Known-good in the same fixture (must stay exit 0): line 18 → `- None.`; line 18 → `None yet.`; line 18 →
 `- Which months? ` with line 19 `  - Default: the last 12.` (nested default); line 18 → `- Which
 synonyms to accept? default: none` (a literal "none" default is a default).
+More rows: (e) line 18 → `- Should the picker default to the current month?` (the word with no `:`, `=` or
+dash after it is prose) → `question_without_default` `{line: 18}`; (f) `- Which locale formats the month
+name?` appended as line 19 → `question_without_default` on line 19 only (a default belongs to its own
+question's text block); (g) line 18 → `- None so far.` plus the same line 19 → the marker excuses only an
+empty list, `question_without_default` on line 19; (h) a requirement header with list-marked `- Elements:`
+and `- Pass/fail:` lines appended after Open questions → the section ends at that header, the lines belong
+to the block, exit 0 with three ids; (i) the same with a malformed `#### R-acme-03 · …` header → the
+section still ends there, exactly one finding, `malformed_id` on line 20; (j) line 17 → `## Open questions
+for R-ACME-02` stays a section (section names take precedence over `EMBED_R`), exit 0; (k) line 18 → a
+fence holding `None.` → no marker, `empty_open_questions` `{line: 17}`; (l) a fenced question without a
+default appended → inert, exit 0 with `counts.open_questions` = 1.
 Tautology closed: `question_without_default` is asserted on the exact item line; the known-good rows stop
 an implementation that fakes red on every question; `counts.open_questions` is asserted as 1 / 0.
 
@@ -267,9 +328,14 @@ Violation: a requirement with no design element behind it passes (M1: "every ele
 requirement" needs the reverse edge present too).
 B_f (fixture `C-SPEC-05`): `G_spec` line 6 → `Elements: none yet` → exit 1, one `no_element_cited`
 `{line: 5, requirement: "R-ACME-01"}`; `counts.elements_cited` = 2 (R-ACME-02 still cites both).
-Second: line 6 → `Elements: E-acme-01` → the same finding (a near-miss is not a citation).
-Tautology closed: the finding names the requirement and the header line; the test also asserts that
-R-ACME-02 produced no finding (one bad requirement, one finding).
+Second: line 6 → `Elements: E-acme-01` → the same finding (a near-miss is not a citation). The same
+single finding for line 6 → `Elements: E-ACME-01a` (lookahead), `Elements: XE-ACME-01` (lookbehind) and
+`Elements: E-ACME-1` (one digit; no `unknown_element` either). A `##### Non-goals` inserted before line 6
+ends R-ACME-01's block at any level (0.3 (c)) → exactly three findings: `no_element_cited` and
+`no_pass_fail` on line 5, `duplicate_section` on line 15 (the nested header is now the first Non-goals
+section, so the original one, moved to line 15, is the duplicate; `counts.non_goals` = 1).
+Tautology closed: the finding names the requirement and the header line; the whole-list comparison (0.6)
+also proves R-ACME-02 produced no finding (one bad requirement, one finding).
 
 #### C-SPEC-06 · Every cited element exists in the design docs, and only the design docs are the oracle
 Predicate: with ≥ 1 `--design` given, for every pair (requirement block, cited element id) where the id
@@ -283,10 +349,10 @@ Violation: a spec cites an element nobody designed and exits 0; or the spec "des
 B_f (fixture `C-SPEC-06`): (a) `G_spec` line 11 → `Elements: E-ACME-01, E-ACME-07` → exit 1, one
 `unknown_element` `{line: 11, requirement: "R-ACME-02", detail: "E-ACME-07"}` (plus one
 `uncited_element` for `E-ACME-02` at design line 6 under C-SPEC-07, since nothing cites it now; the
-test asserts the `unknown_element` entry exactly and tolerates that second entry); (b) `G_spec` with
+test compares the whole list: exactly these two findings, `counts.findings` = 2); (b) `G_spec` with
 `#### E-ACME-07 · Ghost element` inserted as a new line 13 (directly after R-ACME-02's pass/fail line; a
 level-4 header ends the block by rule 0.3 (a) and, inside the spec, defines nothing) plus (a)'s citation
-→ the same `unknown_element` still present (self-definition rejected) and
+→ the same two findings as (a) (self-definition rejected) and
 `requirement_ids` unchanged; (c) `G_design` with line 6 → `Totals card variants: E-ACME-02` (the id now
 appears only in body text) → `unknown_element` for `E-ACME-02` at spec line 11, `counts.elements_defined`
 = 1.
@@ -307,7 +373,9 @@ only later in the ledger walk.
 B_f (fixture `C-SPEC-07`): `G_design` with a blank line 8, `#### E-ACME-03 · Picker` as line 9 and
 `Cites decision D-ACME-02.` as line 10 appended → exit 1, `findings` = exactly one finding,
 `uncited_element` `{file: <design path>, line: 9, requirement: null, detail: "E-ACME-03"}`;
-`counts.elements_defined` = 3, `counts.elements_cited` = 2.
+`counts.elements_defined` = 3, `counts.elements_cited` = 2. Known-good in the same fixture: two
+`--design` docs that both define E-ACME-01 and E-ACME-02 → exit 0, `counts.elements_defined` = 2
+(distinct ids, never headers).
 Tautology closed: the finding is anchored to the design doc's path and line, so a test can tell it from a
 spec-side finding; a second design doc that defines only cited elements must add no finding.
 
@@ -324,9 +392,13 @@ requirement: "R-ACME-01"}`; (b) `G_spec` with `Pass/fail: the card is not empty.
 9 (second check in R-ACME-01's block) → one `multiple_pass_fail` `{line: 9, requirement: "R-ACME-01"}`;
 (c) line 8 → `Pass/fail: TBD` → `placeholder_pass_fail` `{line: 8}`; (d) line 8 → `Pass/fail:` →
 `placeholder_pass_fail` `{line: 8}`. Known-good in the same fixture: line 8 → `- **Pass/fail:** open
-/totals; …` (list marker + bold) stays exit 0.
+/totals; …` (list marker + bold) stays exit 0. Block rule rows: (e) line 8 inside a fence → inert,
+`no_pass_fail` `{line: 5}`; (f) `##### Notes` inserted before line 8 (a deeper plain header) → the block
+stays open, exit 0; (g) `#### Notes` inserted before line 8 (same level) → the block ends there,
+`no_pass_fail` `{line: 5}`.
 Tautology closed: (b) kills "take the first one"; (c)/(d) kill "any line with the marker"; the
-known-good row kills a too-narrow marker regex that would fail honest specs.
+known-good row kills a too-narrow marker regex that would fail honest specs; (f)/(g) pin both halves of
+the block rule.
 
 #### C-SPEC-09 · Exit 0 only when every check ran clean on at least one requirement
 Predicate: `exit == 0 ⇔ (counts.requirements ≥ 1 ∧ findings == [] ∧ --design given and readable)`;
@@ -415,23 +487,34 @@ B_f (fixture `C-SPEC-13`): run the baseline, record `spec.sha256`; append one by
 run again → `spec.sha256` differs and equals `hashlib.sha256(new_bytes).hexdigest()`; `design[0].sha256`
 unchanged. Then write `G_spec` with CRLF line endings → a different digest from the LF version while
 `requirement_ids` and `findings` stay identical (bytes, not text, are hashed; CR stripping does not leak
-into the hash).
+into the hash). Then append the line `Stray byte: ` + the byte `0xFF` + `\n` (not valid UTF-8) → still
+exit 0, and the digest equals the test's hashlib over those bytes (decoding with replacement changes the
+text, never the digest). Then two different design docs (the C-SPEC-07 split pair) → `design[i]` =
+`{path: the i-th --design as given, sha256: that file's digest}`; with the two flags swapped the list
+comes back reversed (never one doc's digest for all, never sorted by path).
 Tautology closed: the expected digest comes from the test's own hashlib call over bytes the test wrote,
-never from the script's previous output.
+never from the script's previous output; the split docs are asserted distinct first, so "one digest for
+all" cannot pass by accident.
 
 #### C-SPEC-14 · Deterministic, idempotent, read-only
 Predicate: two runs on identical inputs produce byte-identical stdout and the same exit code; findings
 appear in the 0.4 sort order; the run creates, modifies or deletes no file under the spec's directory,
 any design doc's directory, the current working directory or the script's directory (compare a
 recursive listing of path → sha256 before and after); the script opens no network socket (its source
-imports none of `socket`, `urllib`, `http`, `ssl`, `ftplib`, `smtplib`, `xmlrpc`, `asyncio`; checked by
-walking its `ast.Import`/`ast.ImportFrom` nodes). Evidence: E3 + E4 (the test's own listing).
+imports none of `socket`, `urllib`, `http`, `ssl`, `ftplib`, `smtplib`, `xmlrpc`, `asyncio`,
+`socketserver`, `imaplib`, `poplib`, `webbrowser`, `telnetlib`, `nntplib`; checked by walking its
+`ast.Import`/`ast.ImportFrom` nodes) and starts no child process (it imports none of `subprocess`,
+`multiprocessing`, `pty`, `ctypes`, and no name or attribute in its `ast` is `system`, `popen`,
+`posix_spawn`/`posix_spawnp`, `fork`/`forkpty`, a member of the `exec*`/`spawn*` families or `startfile`:
+a child process could reach the network or write files where the tree check does not look). Evidence:
+E3 + E4 (the test's own listing).
 Violation: a timestamp or run id in the output; a `.spec_check_cache` written beside the spec;
 findings in dict-iteration order that differs between runs.
 B_f (fixture `C-SPEC-14`): the C-SPEC-03 (d) spec plus the C-SPEC-08 (b) change in one file → ≥ 2
 findings; run twice → identical stdout bytes; the findings list equals the list re-sorted by the
 test with key `(file_rank, line or 0, code, detail)`; the before/after tree listing is identical;
-the import walk finds no network module.
+the import walk finds no network module; the `ast` walk finds no process module and no spawning name
+(an `import subprocess` or an `os.system(...)` call turns it red).
 Tautology closed: the sort assertion runs on a list with ≥ 2 findings of different lines and codes
 (T2 guard); the tree check includes the `__pycache__` name so a cache write shows up.
 
@@ -440,8 +523,11 @@ Predicate: the requirement set, the element set and every verdict derive solely 
 `--spec` and `--design` files; the parser accepts exactly `--spec` (one value, required), `--design`
 (repeatable) and `-h/--help`; any other flag (`--only`, `--skip`, `--ignore`, `--allow`, `--warn-only`,
 `--ids`, `--threshold`, `--no-design`) → exit 2 with no `"ok": true` on stdout; a missing `--spec` →
-exit 2; the script's source references no `os.environ`, `os.getenv`, `os.putenv`, `environ` name and
-reads no file other than the two kinds given (walk its `ast` for those names). Evidence: E1 + E3 + E4
+exit 2; a repeated `--spec` → exit 2 whichever side the clean spec sits on (neither "first wins" nor
+"last wins" may report the clean one green); `-h`/`--help` → exit 2 with usage text naming `--spec` and
+`--design` and no `"ok"` key on either stream (a help run checked nothing; Q7, C-SPEC-09); the script's
+source references no `os.environ`, `os.environb`, `os.getenv`, `os.getenvb`, `os.putenv`, `environ` name
+and reads no file other than the two kinds given (walk its `ast` for those names). Evidence: E1 + E3 + E4
 (source walk). (R9: scope from an independent source, never from the claimant; T13 scope from the sink.)
 Violation: a `--skip no_pass_fail` flag, an env var `SPEC_CHECK_LENIENT=1`, or a `.spec_check.toml`
 beside the spec that lowers a finding to a warning.
@@ -449,31 +535,48 @@ B_f (fixture `C-SPEC-15`): (a) the C-SPEC-08 (a) spec with `--skip no_pass_fail`
 holds no `"ok": true`; same with each flag in the list above; (b) the same spec run with env
 `SPEC_CHECK_LENIENT=1`, `SPEC_CHECK_SKIP=no_pass_fail`, `PYTHONWARNINGS=ignore` set → still exit 1 with
 the `no_pass_fail` finding; (c) the same spec with a file `.spec_check.toml` holding `skip = ["no_pass_fail"]`
-beside it → still exit 1 with the finding; (d) the source walk finds none of the environ names.
+beside it (and in the cwd) → still exit 1 with the finding; (d) the source walk finds none of the
+environ names, `environb`/`getenvb` included; (e) `--spec <the (a) spec> --spec <the C-SPEC-09 green
+baseline>` and the same two in the other order, with the baseline design → exit 2 both times, stdout
+never holds `"ok": true`; (f) `-h` and `--help` alone → exit 2, the usage names `--spec` and `--design`,
+and neither stream holds `"ok"`.
 Tautology closed: (b) and (c) assert the finding is still present, not merely a non-zero exit; (d) is a
-static check that a dynamic test could miss when the variable name is unguessable.
+static check that a dynamic test could miss when the variable name is unguessable; (e) runs both orders,
+so neither "first wins" nor "last wins" survives; the flag rows first assert the script file exists, so
+"exit 2" never comes from the interpreter failing to open a missing script.
 
 #### C-SPEC-16 · Stdlib only, runs under `python3 -I` from any directory, fails closed on exceptions
 Predicate: every module the script imports (walk `ast.Import`/`ast.ImportFrom`, top-level package
 names) is in `sys.stdlib_module_names`; the script runs with `sys.executable -I` and `cwd` = an empty
 temporary directory (no sibling `json.py` or `re.py` can shadow stdlib; nothing resolves relative to the
 cwd except the paths given); it starts with `#!/usr/bin/env python3` and declares no third-party
-dependency; any unexpected exception during a run yields exit 2 and the exit-2 JSON object, never a
-traceback with exit 0 and never exit 1 with partial findings presented as complete. Evidence: E1 + E3 +
-E4 (ast walk). (R1 fail closed; R13 no retry-to-green: no loop re-reads a file until it parses.)
+dependency; its source holds no `importlib` import and no `__import__`, `import_module`, `exec` or `eval`
+name, so every module it loads shows in its import statements and the import walks of C-SPEC-14 and
+C-SPEC-16 see them all; any unexpected exception during a run yields exit 2 and the exit-2 JSON object
+with `error` starting `internal_error`, never a traceback with exit 0 and never exit 1 with partial
+findings presented as complete. Evidence: E1 + E3 + E4 (ast walk). (R1 fail closed; R13 no
+retry-to-green: no loop re-reads a file until it parses.)
 Violation: `import yaml`; `import tomllib` under Python 3.10 (not a defect: 3.11+ is the floor, but the
 test records the interpreter version it ran under); a bare `except: pass` that turns a decode error into
 a clean exit 0.
 B_f (fixture `C-SPEC-16`): (a) the ast walk over `spec_check.py` finds a non-stdlib import → red; (b)
-copy `spec_check.py` into a temp dir beside a planted `json.py` whose body is `raise SystemExit(7)`:
+copy `spec_check.py` into a temp dir beside planted `json.py`, `re.py`, `hashlib.py` and `argparse.py`
+whose body is `raise SystemExit(7)`:
 running the copy on the baseline **without** `-I` from that dir exits 7 (the trap is live: the script
 dir sits on `sys.path`), running it **with** `-I` from the same dir exits 0 with the correct JSON (`-I`
 implies `-P`; the plant never loads); (c) a `--design` path that is a FIFO (created by the test with
 `os.mkfifo`) → exit 2 with `design_unreadable` or `design_missing`, never a hang (the test runs with a
-10-second timeout and treats a timeout as red), never 0 or 1.
+10-second timeout and treats a timeout as red), never 0 or 1; the same for a FIFO `--spec` (tokens
+`spec_unreadable` / `spec_missing`), and a `--design` file with mode 000 → `design_unreadable`; (d) the
+`ast` walk finds an `importlib` import or one of the dynamic names → red; (e) copy `spec_check.py` into
+a temp dir beside a planted `hashlib.py` that writes a marker line to stderr and whose digest functions
+raise `RuntimeError`, then run the copy on the baseline **without** `-I` from that dir → exit 2, the
+three-key object, `error` starting `internal_error` (a fault no read check names), never a traceback with
+exit 1.
 Tautology closed: (b) would pass trivially if the planted module were never importable; the exit-7 run
 proves the trap bites first, then the `-I` run proves the immunity. (c) proves "not a regular file" is
-decided before `open()`, which on a FIFO would block forever.
+decided before `open()`, which on a FIFO would block forever. (e) asserts the marker on stderr first, so
+the exit 2 comes from the planted fault, never from a missing script.
 
 ---
 
@@ -482,7 +585,7 @@ decided before `open()`, which on a FIFO would block forever.
 | # | Fake-green route | Stopped by |
 |---|---|---|
 | 1 | Read the requirement list from a flag, env var or sidecar instead of the headers | C-SPEC-15 |
-| 2 | Count body mentions / bold ids / table cells as definitions, inflating `requirement_ids` | C-SPEC-01 (third B_f) |
+| 2 | Count body mentions / bold ids / table cells as definitions, inflating `requirement_ids` | C-SPEC-01 (third B_f, bold-line and table-cell rows) |
 | 3 | Treat the spec's own `#### E-…` headers as element definitions | C-SPEC-06 (b) |
 | 4 | Treat any file that mentions an id as defining it | C-SPEC-06 (c) |
 | 5 | Exit 0 on zero requirements ("nothing failed") | C-SPEC-11 (d), (e) |
@@ -493,24 +596,58 @@ decided before `open()`, which on a FIFO would block forever.
 | 10 | Accept `Pass/fail: TBD`, an empty marker, or take the first of several lines | C-SPEC-08 (b)–(d) |
 | 11 | `--design` absent ⇒ "every element exists" | C-SPEC-09 B_f, C-SPEC-06 |
 | 12 | Ignore an unreadable second `--design` file and run on the first | C-SPEC-11 (f)–(h) |
-| 13 | Swallow exceptions (`except: pass`) and exit 0 | C-SPEC-16 (c) |
+| 13 | Swallow exceptions (`except: pass`) and exit 0, or let a traceback end the run with another code | C-SPEC-16 (e) (planted fault → `internal_error`); (c) for unreadable and FIFO inputs |
 | 14 | Print findings without lines ("somewhere in the spec") or with `line: 0` | C-SPEC-10 |
 | 15 | Print `ok: true` while exiting 1, or exit 0 with findings | C-SPEC-09 |
 | 16 | Copy the sha256 from a cache or a sidecar, or hash decoded text | C-SPEC-13 |
 | 17 | Non-deterministic finding order or a timestamp in the output, hiding diffs | C-SPEC-14 |
-| 18 | Use a Non-goals/Open-questions section nested inside a requirement block to pad a requirement's pass/fail or citations | 0.3 block rule (c) + C-SPEC-08 / C-SPEC-05 |
-| 19 | Hide a duplicate header inside a code fence to dodge `duplicate_id` while still "defining" it | 0.1 inert lines: fenced headers define nothing (C-SPEC-01 second B_f) |
+| 18 | Use a Non-goals/Open-questions section nested inside a requirement block to pad a requirement's pass/fail or citations | 0.3 block rule (c) + C-SPEC-05 (nested `##### Non-goals` row) / C-SPEC-08 |
+| 19 | Hide a duplicate header inside a code fence to dodge `duplicate_id` while still "defining" it | 0.1 inert lines: fenced headers define nothing (C-SPEC-01 second B_f, `~~~` and indented-fence rows) |
 | 20 | Leave a designed element uncited and let the ledger catch it later | C-SPEC-07 |
-| 21 | Tests pass today because the missing script exits 2 | 0.6 trap note + C-SPEC-11 stdout assertion |
+| 21 | Tests pass today because the missing script exits 2 | 0.6 trap note + C-SPEC-11 stdout assertion; the C-SPEC-15 flag rows assert the script exists first |
+| 22 | Hard-code the fixtures' area `ACME` or their line numbers, or count lines from the first header | 0.6 variants (C-SPEC-01…08 under a random area and line offset) |
+| 23 | Put a word before the id (`#### Requirement R-…`) so a requirement drops out as a "plain header" | 0.2 `EMBED_R` + C-SPEC-02 (embedded-id row), Q6 |
+| 24 | Accept `--spec` twice and check only the first or the last file | C-SPEC-15 (e) |
+| 25 | Let `--help` exit 0, so a wrapper that reads only the exit code records a pass | C-SPEC-15 (f), Q7 |
+| 26 | Load a module by a computed name, or shell out to another tool, so the source walks see nothing | C-SPEC-16 (d), C-SPEC-14 (process modules and spawning names) |
+| 27 | Read scope through `os.environb` / `getenvb`, a sidecar in the cwd, or a module planted beside the script | C-SPEC-15 (b)–(d), C-SPEC-16 (b) |
+| 28 | Sort `requirement_ids` instead of keeping definition order | C-SPEC-12 (a) |
+| 29 | Report a stray or wrong-line finding next to the expected one and still pass the tests | 0.6 whole-list comparison |
+| 30 | Hash one design doc for every `design[i]`, or sort `design` by path | C-SPEC-13 (split docs, swapped flags) |
 
 Mutation sweep for the tests author (R18; each mutant must turn the named test red): drop the duplicate
 check → C-SPEC-01; change `STRICT_R` digits to `[0-9]+` → C-SPEC-02 (`R-ACME-2` now accepted);
 return 0 when `requirement_ids` is empty → C-SPEC-11; emit `requirement_ids: []` on exit 2 → C-SPEC-12;
 accept `NONE_RX` entries as non-goals → C-SPEC-03; drop the placeholder check on defaults → C-SPEC-04;
 count the spec's `E-` headers as definitions → C-SPEC-06; take `pass_fail[0]` instead of counting →
-C-SPEC-08; hash `text.encode()` instead of raw bytes → C-SPEC-13 (CRLF case); `findings` unsorted →
-C-SPEC-14; `except Exception: return 0` → C-SPEC-16; add `--skip` → C-SPEC-15; skip `uncited_element`
-→ C-SPEC-07; drop `no_design_docs` → C-SPEC-09.
+C-SPEC-08; hash the decoded text re-encoded instead of the raw bytes → C-SPEC-13 (stray-byte case:
+valid UTF-8 round-trips, so only an undecodable byte shows it); hash the CR-stripped lines → C-SPEC-13
+(CRLF case); `findings` unsorted → C-SPEC-14; `except Exception: return 0` → C-SPEC-16 (e); add `--skip`
+→ C-SPEC-15; skip `uncited_element` → C-SPEC-07; drop `no_design_docs` → C-SPEC-09.
+
+Review sweep (different-model review; a scratch reference build plus 85 mutants, not committed): every
+mutant above and each of these turns at least one test red. Block and section rules: sections, deeper
+requirement headers or deeper malformed headers no longer end a block; any header ends a block or a
+section; same-level plain headers no longer end one; sections ignore requirement or malformed headers →
+C-SPEC-01, 02, 03, 04, 05, 08. Ids: one `duplicate_id` per id instead of per header; duplicate blocks
+merged; `STRICT_R`/`STRICT_E` without the lookahead; embedded ids read as plain headers, or beating
+section names; seven hashes read as a header; leading `**` kept in T; bold body lines or table cells
+defining → C-SPEC-01, 02, 04. Fences: backtick-only fences, unindented-only fences, fenced lines read as
+citations, pass/fail lines, markers, questions or non-goals → C-SPEC-01, 03, 04, 05, 08. Citations: no
+lookahead, no lookbehind, one digit; `unknown_element` on the last citing line or once per id;
+`elements_cited` summed per block; `elements_defined` counting headers → C-SPEC-05, 06, 07. Sections:
+the word `default` anywhere, a section-level default, a marker that excuses real questions, a plain
+`None` line that is no marker, `Out of scope` as a synonym, nested items counted, a tab as 1 or 8
+columns, only the first section counted, the empty finding on the last header or with line null, the
+header's spelling as the `duplicate_section` detail → C-SPEC-03, 04. Fixture echo: the area hard-coded
+as `ACME`, lines counted from the first header → the 0.6 variants. Output: every design digest taken from
+the first doc, `design` sorted by path, `requirement_ids` sorted, sort by line before file → C-SPEC-12,
+13, 14. CLI and process: unknown flags ignored, a repeated `--spec` where the last wins, `--help` exiting
+0, an env-var or sidecar skip, `os.environb`, `import subprocess`, `os.system`, `import socket`, a
+dynamic import, the binary check off, a blocking `open()`, the catch-all removed, the script dir put
+back on `sys.path`, no shebang, an optional third-party import → C-SPEC-11, 14, 15, 16. A null target
+that always prints a clean pass (`ok` true, exit 0, no findings) turns every test that expects a finding
+red.
 
 ---
 
@@ -528,7 +665,7 @@ C-SPEC-14; `except Exception: return 0` → C-SPEC-16; add `--skip` → C-SPEC-1
   (C-SPEC-14), so neither applies.
 - Backward compatibility with an earlier `spec_check`: none exists; the forward contract sits in C-SPEC-12.
 
-## 4. Open questions for Mike (each with the default the claims assume)
+## 4. Open questions for the owner (each with the default the claims assume)
 
 | # | Question | Default assumed above |
 |---|---|---|
@@ -537,6 +674,8 @@ C-SPEC-14; `except Exception: return 0` → C-SPEC-16; add `--skip` → C-SPEC-1
 | Q3 | Should `spec_check` enforce the reverse edge "every design element reaches a requirement" (`uncited_element`, C-SPEC-07), per the Spec box gate "M1: every element reaches a requirement" — or leave it to the ledger `orphans` walk? | Enforce here (C-SPEC-07). A design doc shared by several specs would then need a per-spec design doc or a split; drop C-SPEC-07 if that cost is too high. |
 | Q4 | Markdown conventions: section names exactly `Non-goals` / `Open questions` (hyphen/space/case variants only, no synonyms such as "Out of scope"), pass/fail marker `Pass/fail:` at line start, default marker `default:` on the question's line or a nested bullet, fenced code ignored. | As written in 0.3. Synonyms are a one-line regex change later; the tests pin the current set. |
 | Q5 | Body-text near-misses and dangling references (`R-acme-01` in prose, `R-ACME-09` mentioned but never defined): flag them or ignore them? | Ignore in v1 (headers only), to keep false positives out of prose; revisit when step 3 shows real drift. |
+| Q6 | A header that holds an `R-` id after other words (`#### Requirement R-ACME-02 · …`, `### Notes for R-ACME-01`): a plain header, or a malformed id? | Malformed (`EMBED_R`, 0.2), so a requirement never drops out silently. Cost: a sub-header that names a requirement must be reworded (`### Notes`) or sit in a fence; section names keep precedence, so `## Open questions for R-ACME-02` stays a section. |
+| Q7 | `-h`/`--help` and parser refusals: exit 0 for help (the argparse default) or exit 2? | Exit 2 for both, with usage text and no JSON: a help run checked nothing, and the step 7 wrapper records the gate from the exit code alone, so a 0 there would read as a pass (C-SPEC-09: exit 0 only when every check ran clean). |
 
 ## 5. Fixture file convention (for the tests author)
 One descriptor per claim at `fixtures/known-bad/C-SPEC-NN.json`, house style
@@ -545,6 +684,16 @@ One descriptor per claim at `fixtures/known-bad/C-SPEC-NN.json`, house style
 several --design files>", "argv_extra": [], "env": {}, "expect_exit": 1, "expect_findings": [{"code":
 "...", "line": 10, "requirement": "R-ACME-01", "file": "spec"}], "expect_error_prefix": null, "why":
 "..."}]}`. The test writes the texts to a temp dir, runs the CLI with `[sys.executable, "-I", SCRIPT,
-"--spec", ...]`, parses stdout, and compares the whole expected finding (code, line, requirement, file
-mapped to the path it passed) — never only the exit code. Known-good rows (`expect_exit: 0`) sit in the
-same files so each fixture proves both directions of its claim.
+"--spec", ...]`, parses stdout, and compares the whole expected finding list (code, line, requirement,
+file mapped to the path it passed, detail where stated) plus the optional `expect_requirement_ids` and
+`expect_counts` — never only the exit code, and never a subset of the list (0.6). Every case carries a
+non-empty `why`. Known-good rows (`expect_exit: 0`) sit in the same files so each fixture proves both
+directions of its claim.
+
+The claims map `docs/specs/spec-check-claims-map.json` comes from `python3
+skills/truth-telling/scripts/claims_check.py --root . --claims docs/specs/spec-check-claims.md --tests
+skills/pipeline/scripts/test_spec_check.py --fixtures fixtures/known-bad --id-pattern 'C-SPEC-[0-9]+'
+--map-out docs/specs/spec-check-claims-map.json`, run from the plugin root: the same form as the
+agnostic and ledger maps. The fixtures dir is shared, so under the default id pattern the other claims
+docs' descriptors (`C-AGN-*`, `C-LEDGER-*`) read as `unknown_ids` here; this doc must not define them and
+its tests must not cite them, so a run without the pattern stays red until the caller scopes it.

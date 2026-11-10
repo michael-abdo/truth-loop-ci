@@ -1,6 +1,6 @@
 {
   "claim": "C-SPEC-16",
-  "why": "stdlib only, immune to sibling-module shadowing under -I, fails closed (exit 2 + JSON) on anything it cannot read",
+  "why": "stdlib only, immune to sibling-module shadowing under -I, no dynamic import, fails closed (exit 2 + JSON) on anything it cannot read and on any unexpected exception",
   "cases": [
     {
       "name": "baseline",
@@ -11,7 +11,7 @@
       "expect_exit": 0,
       "expect_findings": [],
       "expect_error_prefix": null,
-      "why": "",
+      "why": "the baseline pair, used for the plant, FIFO, unreadable and planted-fault runs",
       "expect_requirement_ids": [
         "R-ACME-01",
         "R-ACME-02"
@@ -53,5 +53,16 @@
   "timeout_seconds": 10,
   "unreadable_design_tokens": [
     "design_unreadable"
+  ],
+  "dynamic_names": [
+    "__import__",
+    "import_module",
+    "exec",
+    "eval"
+  ],
+  "fault_body": "import sys\n\nsys.stderr.write(\"planted hashlib loaded\\n\")\n\n\ndef _boom(*args, **kwargs):\n    raise RuntimeError(\"planted fault\")\n\n\nsha256 = new = file_digest = sha1 = sha224 = sha384 = sha512 = md5 = blake2b = blake2s = sha3_256 = sha3_512 = _boom\n",
+  "fault_marker": "planted hashlib loaded",
+  "fault_tokens": [
+    "internal_error"
   ]
 }

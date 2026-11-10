@@ -75,7 +75,7 @@
         }
       ],
       "expect_error_prefix": null,
-      "why": "",
+      "why": "no --design and no pass/fail line in R-ACME-01: the other checks still report next to no_design_docs",
       "expect_requirement_ids": [
         "R-ACME-01",
         "R-ACME-02"

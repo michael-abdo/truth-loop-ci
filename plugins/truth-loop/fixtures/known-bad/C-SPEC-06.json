@@ -16,25 +16,25 @@
           "requirement": "R-ACME-02",
           "file": "spec",
           "detail": "E-ACME-07"
+        },
+        {
+          "code": "uncited_element",
+          "line": 6,
+          "requirement": null,
+          "file": "design",
+          "detail": "E-ACME-02"
         }
       ],
       "expect_error_prefix": null,
-      "why": "E-ACME-07 is designed nowhere; E-ACME-02 turns uncited (C-SPEC-07), tolerated here",
+      "why": "E-ACME-07 is designed nowhere: unknown_element on line 11; E-ACME-02 is now cited by no block, so uncited_element fires at design line 6 (C-SPEC-07); the list is compared whole",
       "expect_requirement_ids": [
         "R-ACME-01",
         "R-ACME-02"
       ],
       "expect_counts": {
         "elements_defined": 2,
-        "elements_cited": 2
-      },
-      "findings_mode": "subset",
-      "allowed_codes": [
-        "unknown_element",
-        "uncited_element"
-      ],
-      "expect_code_counts": {
-        "unknown_element": 1
+        "elements_cited": 2,
+        "findings": 2
       }
     },
     {
@@ -51,25 +51,25 @@
           "requirement": "R-ACME-02",
           "file": "spec",
           "detail": "E-ACME-07"
+        },
+        {
+          "code": "uncited_element",
+          "line": 6,
+          "requirement": null,
+          "file": "design",
+          "detail": "E-ACME-02"
         }
       ],
       "expect_error_prefix": null,
-      "why": "a `#### E-ACME-07` header inside the spec defines nothing",
+      "why": "a `#### E-ACME-07` header inside the spec defines nothing: the same two findings as unknown_element_cited",
       "expect_requirement_ids": [
         "R-ACME-01",
         "R-ACME-02"
       ],
       "expect_counts": {
         "elements_defined": 2,
-        "elements_cited": 2
-      },
-      "findings_mode": "subset",
-      "allowed_codes": [
-        "unknown_element",
-        "uncited_element"
-      ],
-      "expect_code_counts": {
-        "unknown_element": 1
+        "elements_cited": 2,
+        "findings": 2
       }
     },
     {
@@ -89,7 +89,7 @@
         }
       ],
       "expect_error_prefix": null,
-      "why": "",
+      "why": "the design doc names E-ACME-02 only in body text: no element header, so the citation on line 11 is unknown and elements_defined = 1",
       "expect_requirement_ids": [
         "R-ACME-01",
         "R-ACME-02"

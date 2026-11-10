@@ -1,6 +1,6 @@
 {
   "claim": "C-SPEC-15",
-  "why": "scope comes from the documents: no flag, env var or sidecar can drop a finding",
+  "why": "scope comes from the documents: no flag, env var or sidecar can drop a finding; a repeated --spec or a help run never reads as a pass",
   "cases": [
     {
       "name": "no_pass_fail_spec",
@@ -18,7 +18,7 @@
         }
       ],
       "expect_error_prefix": null,
-      "why": "",
+      "why": "the C-SPEC-08 (a) spec: the no_pass_fail finding no flag, env var or sidecar may drop",
       "expect_counts": {
         "findings": 1
       }
@@ -68,7 +68,9 @@
   "forbidden_names": [
     "environ",
     "getenv",
-    "putenv"
+    "putenv",
+    "environb",
+    "getenvb"
   ],
   "help_flags": [
     "-h",

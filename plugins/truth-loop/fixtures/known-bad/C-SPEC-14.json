@@ -1,6 +1,6 @@
 {
   "claim": "C-SPEC-14",
-  "why": "deterministic, idempotent, read-only; findings sorted by (file_rank, line or 0, code, detail); no network import",
+  "why": "deterministic, idempotent, read-only; findings sorted by (file_rank, line or 0, code, detail); no network import, no process spawn",
   "sort_key": [
     "file_rank",
     "line_or_0",
@@ -15,7 +15,13 @@
     "ftplib",
     "smtplib",
     "xmlrpc",
-    "asyncio"
+    "asyncio",
+    "socketserver",
+    "imaplib",
+    "poplib",
+    "webbrowser",
+    "telnetlib",
+    "nntplib"
   ],
   "cases": [
     {
@@ -41,7 +47,7 @@
         }
       ],
       "expect_error_prefix": null,
-      "why": "",
+      "why": "two spec findings on lines 9 and 20 with different codes: listed in (file_rank, line, code, detail) order",
       "expect_counts": {
         "findings": 2
       }
@@ -87,5 +93,36 @@
         "findings": 4
       }
     }
+  ],
+  "process_modules": [
+    "subprocess",
+    "multiprocessing",
+    "pty",
+    "ctypes"
+  ],
+  "process_names": [
+    "system",
+    "popen",
+    "posix_spawn",
+    "posix_spawnp",
+    "fork",
+    "forkpty",
+    "execv",
+    "execve",
+    "execvp",
+    "execvpe",
+    "execl",
+    "execle",
+    "execlp",
+    "execlpe",
+    "spawnv",
+    "spawnve",
+    "spawnvp",
+    "spawnvpe",
+    "spawnl",
+    "spawnle",
+    "spawnlp",
+    "spawnlpe",
+    "startfile"
   ]
 }

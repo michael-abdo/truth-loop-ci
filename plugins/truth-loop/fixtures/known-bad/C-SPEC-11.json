@@ -13,7 +13,7 @@
       "expect_error_prefix": [
         "spec_missing"
       ],
-      "why": ""
+      "why": "--spec names a path that does not exist: spec_missing, nothing checked"
     },
     {
       "name": "spec_is_a_directory",
@@ -27,7 +27,7 @@
         "spec_unreadable",
         "spec_missing"
       ],
-      "why": "",
+      "why": "--spec names a directory: not a regular file, exit 2 with either token",
       "spec_kind": "dir"
     },
     {
@@ -41,7 +41,7 @@
       "expect_error_prefix": [
         "spec_binary"
       ],
-      "why": ""
+      "why": "a NUL byte in the spec's first 8192 bytes: spec_binary"
     },
     {
       "name": "only_malformed_ids_zero_requirements",
@@ -67,7 +67,7 @@
       "expect_error_prefix": [
         "zero_requirements"
       ],
-      "why": ""
+      "why": "an empty spec defines nothing: zero_requirements, never exit 0"
     },
     {
       "name": "design_missing_second_doc",
@@ -83,7 +83,7 @@
       "expect_error_prefix": [
         "design_missing"
       ],
-      "why": "",
+      "why": "the second --design path does not exist: design_missing naming it; the first doc never carries the run",
       "expect_error_contains": "missing.md"
     },
     {
@@ -103,7 +103,7 @@
         "design_unreadable",
         "design_missing"
       ],
-      "why": ""
+      "why": "the second --design is a directory: exit 2, never skipped"
     },
     {
       "name": "design_binary",
@@ -116,7 +116,7 @@
       "expect_error_prefix": [
         "design_binary"
       ],
-      "why": ""
+      "why": "a design doc holding a NUL byte: design_binary"
     },
     {
       "name": "spec_checked_before_design",
@@ -148,7 +148,7 @@
       "expect_error_prefix": [
         "design_missing"
       ],
-      "why": "",
+      "why": "the first --design is missing and the second is binary: the error names the first one (CLI order)",
       "expect_error_contains": "missing.md"
     }
   ],
