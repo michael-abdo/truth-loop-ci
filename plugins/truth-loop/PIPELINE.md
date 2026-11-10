@@ -84,7 +84,7 @@ proof ↔ gate rows linked = M1; the admin read-back and the written approval = 
 | Agents · Claim | claims file, hash-pinned to the spec | M1: every requirement ↔ ≥1 claim | `claims_check --spec` (extend) |
 | Agents · Test | failing tests, known-bad fixtures, handoff JSON | I3 · M1: claim ↔ test · I2: different-model review | `claims_check` + review ✅ |
 | Agents · Build | code in a worktree | I2: spec, rules, tests lenses find no blocker (tests lens checks test-gaming) | lenses ✅ |
-| Codebase | merged commit + ledger `gate` row | I4: fresh run, locked tests + fixtures unchanged, every handoff id green, **on the runner `.truth/pipeline.toml` names for the tier** (sharded: the merge check, never one shard) | `check_handoff` + `REDACTED` ✅ on a proven runner 🆕 |
+| Codebase | merged commit + ledger `gate` row | I4: fresh run, locked tests + fixtures unchanged, every handoff id green, **on the runner `.truth/pipeline.toml` names for the tier** (sharded: the merge check, never one shard) | `check_handoff` + the repo's ship-test command ✅ on a proven runner 🆕 |
 | Staging | deployed build, on the environment the config names | 🟣 **Openclaw validate UI**: every pass/fail check from Spec passes on the real UI | openclaw run 🆕 |
 | Mike Test | Mike's pass/fail run | the same checks, by hand | Mike |
 | Demo to stakeholders | sign-off against the decision | V5: stakeholders say yes, or the element goes back to Design Docs | ledger `signoff` |
