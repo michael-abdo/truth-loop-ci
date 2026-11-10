@@ -6,7 +6,8 @@
 Hashes the pull record's bytes and writes one line, `> pull: <path from the spec's folder> sha256:<hex>`,
 into the spec: it replaces the one existing pin line in place, or inserts the line after the first
 header when none exists. It refuses (exit 1, no write) when two or more pin lines exist, when the record
-fails the format check, or when the spec would change in any byte besides that one line. `--check` runs
+fails the format check, when the path from the spec's folder cannot sit in a pin line the checker
+accepts (for example whitespace in it), or when the spec would change in any byte besides that one line. `--check` runs
 the same computation and writes nothing.
 
 Contract (claims C-DASH-09, 10):
@@ -35,6 +36,8 @@ SCHEMA = "truth-dashboard-pull/1"
 HEADER_RX = re.compile(r"^(#{1,6})\s+(.*\S)\s*$")
 PIN_CANDIDATE_RX = re.compile(r"^\s*>\s*pull\s*:")
 KEY_RX = re.compile(r"[a-z][a-z0-9_]*")
+# the checker's well-formed pin (its PIN_RX); the writer never writes a line this rejects
+PIN_RX = re.compile(r"\s*>\s*pull:\s*(\S+)\s+sha256:([0-9a-f]{64})\s*")
 
 
 class UsageError(Exception):
@@ -299,6 +302,8 @@ def run(spec_path, pull_path, check):
         return refusal("record_invalid: " + "; ".join("%s %s" % f for f in found))
     if first_header is None:
         return refusal("no_header")
+    if not PIN_RX.fullmatch(pin):
+        return refusal("path_not_pinnable")
     try:
         action, new = plan(old, spans, first_header, pins, pin)
     except Refuse as exc:
