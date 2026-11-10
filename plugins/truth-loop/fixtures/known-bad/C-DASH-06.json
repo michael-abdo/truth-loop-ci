@@ -1,0 +1,222 @@
+{
+  "claim": "C-DASH-06",
+  "cases": [
+    {
+      "name": "no_formulas",
+      "script": "dashboard_match.py",
+      "why": "loophole 2: a spec with no formula candidate is exit 2, never a vacuous 0",
+      "spec_edits": [
+        {
+          "line": 14,
+          "delete": true
+        },
+        {
+          "line": 9,
+          "delete": true
+        }
+      ],
+      "expect_exit": 2,
+      "expect_error_prefix": "no_formulas",
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "zero_requirements",
+      "script": "dashboard_match.py",
+      "why": "no requirement definition is exit 2 (checked before no_formulas)",
+      "spec_edits": [
+        {
+          "line": 6,
+          "text": "R-ACME-01 · Active share tracks sessions"
+        },
+        {
+          "line": 11,
+          "text": "R-ACME-02 · Total splits into channels"
+        }
+      ],
+      "expect_exit": 2,
+      "expect_error_prefix": "zero_requirements",
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "spec_missing",
+      "script": "dashboard_match.py",
+      "why": "R1: a missing spec is exit 2 spec_missing",
+      "spec_kind": "missing",
+      "expect_exit": 2,
+      "expect_error_prefix": "spec_missing",
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "spec_is_directory",
+      "script": "dashboard_match.py",
+      "why": "a directory is unreadable",
+      "spec_kind": "dir",
+      "expect_exit": 2,
+      "expect_error_prefix": "spec_unreadable",
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "spec_chmod0",
+      "script": "dashboard_match.py",
+      "why": "an unreadable spec is exit 2, not a traceback",
+      "spec_kind": "chmod0",
+      "expect_exit": 2,
+      "expect_error_prefix": "spec_unreadable",
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "spec_binary_nul",
+      "script": "dashboard_match.py",
+      "why": "a NUL byte at offset 10 marks the spec binary",
+      "spec_edits": [
+        {
+          "line": 1,
+          "text": "# Sessions<BYTE:00> board — spec"
+        }
+      ],
+      "expect_exit": 2,
+      "expect_error_prefix": "spec_binary",
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "stale_but_matching",
+      "script": "dashboard_match.py",
+      "why": "loophole 9: both formulas match, the record is stale: exit 1",
+      "argv_extra": [
+        "--now",
+        "2026-11-11T16:04:05Z"
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_STALE",
+          "detail": "age_hours=25.0 max_age_hours=24.0"
+        }
+      ]
+    },
+    {
+      "name": "only_candidate_malformed",
+      "script": "dashboard_match.py",
+      "why": "a lone malformed candidate is exit 1 with formulas 0, never exit 2 (a candidate existed)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sum()"
+        },
+        {
+          "line": 14,
+          "delete": true
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_MALFORMED",
+          "detail": "active = sum()"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "only_candidate_outside",
+      "script": "dashboard_match.py",
+      "why": "loophole 18: a lone outside candidate is exit 1 with formulas 0",
+      "spec_edits": [
+        {
+          "line": 14,
+          "delete": true
+        },
+        {
+          "line": 9,
+          "delete": true
+        },
+        {
+          "line": 3,
+          "insert": "Formula: active = 41"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 3,
+          "requirement": null,
+          "code": "FORMULA_OUTSIDE_REQUIREMENT",
+          "detail": "active = 41"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    }
+  ],
+  "refused_argv": [
+    [
+      "--spec",
+      "SPEC",
+      "--max-age",
+      "-1"
+    ],
+    [
+      "--spec",
+      "SPEC",
+      "--bogus"
+    ],
+    [
+      "-h"
+    ],
+    [
+      "--now",
+      "2026-11-10T16:00:00Z"
+    ],
+    [
+      "--spec",
+      "SPEC",
+      "--spec",
+      "SPEC"
+    ]
+  ],
+  "env": {
+    "DASH_MATCH_IGNORE": "MISMATCH,PULL_STALE",
+    "TRUTH_LOOP_TOLERANCE": "1e9",
+    "DASH_MAX_AGE": "999999",
+    "NO_COLOR": "1",
+    "PYTHONWARNINGS": "ignore"
+  },
+  "sidecars": {
+    "dashboard_match.toml": "[dashboard_match]\nmax_age = 999999\nignore = [\"PULL_STALE\", \"MISMATCH\"]\ntolerance = 1e9\n",
+    "dashboard_match.json": "{\"max_age\": 999999, \"ignore\": [\"PULL_STALE\", \"MISMATCH\"], \"tolerance\": 1e9}\n",
+    ".dashboard-match.toml": "max_age = 999999\nignore = [\"PULL_STALE\", \"MISMATCH\"]\ntolerance = 1e9\n"
+  }
+}

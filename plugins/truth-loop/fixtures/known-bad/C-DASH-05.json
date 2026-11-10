@@ -1,0 +1,613 @@
+{
+  "claim": "C-DASH-05",
+  "cases": [
+    {
+      "name": "abs_tol_2_green",
+      "script": "dashboard_match.py",
+      "why": "B_o: difference 1.0 is inside ± 2",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "abs_tol_half_mismatch",
+      "script": "dashboard_match.py",
+      "why": "loophole 1: ± 0.5 must fail for difference 1.0",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.4 ± 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=40.0 difference=1.0 tolerance=0.5"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "zero_division",
+      "script": "dashboard_match.py",
+      "why": "division by zero is a finding, never a traceback",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d / 0"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_ERROR",
+          "detail": "zero_division"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "overflow_product",
+      "script": "dashboard_match.py",
+      "why": "a non-finite intermediate is overflow",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = 1e200 * 1e200"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_ERROR",
+          "detail": "overflow"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "overflow_literal",
+      "script": "dashboard_match.py",
+      "why": "a literal float() turns into inf is overflow",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = 1e400"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_ERROR",
+          "detail": "overflow"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "missing_key_in_expression",
+      "script": "dashboard_match.py",
+      "why": "loophole 15: a missing key never reads as 0",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * missing_key"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "UNKNOWN_KEY",
+          "detail": "missing_key"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "ghost_lhs",
+      "script": "dashboard_match.py",
+      "why": "an lhs absent from the record is UNKNOWN_KEY",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: ghost = sessions_30d"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "UNKNOWN_KEY",
+          "detail": "ghost"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "ghost_lhs_reported_first",
+      "script": "dashboard_match.py",
+      "why": "the lhs is reported before keys in the expression",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: ghost = other_ghost"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "UNKNOWN_KEY",
+          "detail": "ghost"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "exact_match_green",
+      "script": "dashboard_match.py",
+      "why": "B_o: 100 * 0.41 == 41.0 under isclose",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.41"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "exact_tiny_diff",
+      "script": "dashboard_match.py",
+      "why": "exact means isclose(rel_tol=1e-9): a 1e-7 difference fails",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = 41.0000001"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=41.0000001 difference=1.0000000116860974e-07 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "rel_tol_2pct_mismatch",
+      "script": "dashboard_match.py",
+      "why": "loophole 13: 2 % of lhs 41 is 0.82 < 1.0",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.4 ± 2%"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=40.0 difference=1.0 tolerance=2%"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "rel_tol_3pct_green",
+      "script": "dashboard_match.py",
+      "why": "3 % of 41 is 1.23 >= 1.0",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.4 ± 3%"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "round_half_even_sum",
+      "script": "dashboard_match.py",
+      "why": "loophole 14: round(2.5) + round(3.5) + 35 is 41 half to even, 42 half up",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = round(2.5) + round(3.5) + 35"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "round_half_even_web",
+      "script": "dashboard_match.py",
+      "why": "round(60.5) is 60 half to even",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: web = round(60.5)"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "round_digits_product",
+      "script": "dashboard_match.py",
+      "why": "round(0.125, 2) * 500 is 60.0",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: web = round(0.125, 2) * 500"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "rel_zero_lhs_green",
+      "script": "dashboard_match.py",
+      "why": "relative tolerance against lhs 0 passes result 0",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10,
+          "zero": 0
+        }
+      },
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: zero = sessions_30d - 100 ± 5%"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "rel_zero_lhs_mismatch",
+      "script": "dashboard_match.py",
+      "why": "loophole 13: 5 % of 0 passes nothing but 0",
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10,
+          "zero": 0
+        }
+      },
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: zero = sessions_30d - 99 ± 5%"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=zero expected=0.0 actual=1.0 difference=1.0 tolerance=5%"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "both_wrong_two_mismatches",
+      "script": "dashboard_match.py",
+      "why": "loophole 16: a finding on one formula never skips another; line order",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.4 ± 0.5"
+        },
+        {
+          "line": 14,
+          "text": "Formula: sessions_30d = sum(web, app)"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=40.0 difference=1.0 tolerance=0.5"
+        },
+        {
+          "file": "spec",
+          "line": 14,
+          "requirement": "R-ACME-02",
+          "code": "MISMATCH",
+          "detail": "lhs=sessions_30d expected=100.0 actual=90.0 difference=10.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "unary_minus_green",
+      "script": "dashboard_match.py",
+      "why": "unary minus evaluates as IEEE negation",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = -(-sessions_30d) * 0.4 ± 2"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "abs_green",
+      "script": "dashboard_match.py",
+      "why": "abs is math.fabs",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = abs(0 - sessions_30d) * 0.4 ± 2"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "min_parses_green",
+      "script": "dashboard_match.py",
+      "why": "min over floats",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = min(sessions_30d, 41)"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "rel_tol_against_lhs_mismatch",
+      "script": "dashboard_match.py",
+      "why": "loophole 13: 5 % is taken of lhs 41 (2.05 < 2.1), not of result 43.1 (2.155 would pass)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.431 ± 5%"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=43.1 difference=2.1000000000000014 tolerance=5%"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "rel_tol_against_lhs_green",
+      "script": "dashboard_match.py",
+      "why": "B_o of rel_tol_against_lhs_mismatch: 2.0 <= 5 % of lhs 41 passes, while 5 % of result 39 (1.95) would fail",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.39 ± 5%"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "rel_tol_negative_lhs_green",
+      "script": "dashboard_match.py",
+      "why": "relative tolerance uses abs(lhs): lhs -41, result -40, 1.0 <= 2.05; a signed t / 100 * lhs is negative and fails",
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": -41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      },
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = -sessions_30d * 0.4 ± 5%"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "exact_isclose_not_equal_green",
+      "script": "dashboard_match.py",
+      "why": "exact means math.isclose(rel_tol=1e-9): 100 * 4.1 / 10 is 40.99999999999999, != 41.0 yet passes",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 4.1 / 10"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    }
+  ]
+}

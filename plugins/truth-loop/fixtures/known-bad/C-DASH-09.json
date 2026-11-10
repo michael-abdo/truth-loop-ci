@@ -1,0 +1,423 @@
+{
+  "claim": "C-DASH-09",
+  "cases": [
+    {
+      "name": "unpinned_inserts_g_spec",
+      "script": "pin_pull.py",
+      "why": "G_spec_unpinned + G_pull reproduces G_spec byte for byte (the §0.7 contract)",
+      "expect_exit": 0,
+      "expect_action": "inserted",
+      "expect_bytes": "G_spec",
+      "checker": {
+        "exit": 0,
+        "codes": []
+      },
+      "spec_edits": [
+        {
+          "line": 2,
+          "delete": true
+        }
+      ]
+    },
+    {
+      "name": "zero_hash_replaced",
+      "script": "pin_pull.py",
+      "why": "one candidate with a stale hash is replaced in place",
+      "expect_exit": 0,
+      "expect_action": "replaced",
+      "expect_bytes": "G_spec",
+      "checker": {
+        "exit": 0,
+        "codes": []
+      },
+      "spec_edits": [
+        {
+          "line": 2,
+          "text": "> pull: G_pull.json sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      ]
+    },
+    {
+      "name": "malformed_pin_replaced",
+      "script": "pin_pull.py",
+      "why": "a malformed candidate is still the one candidate: replaced",
+      "expect_exit": 0,
+      "expect_action": "replaced",
+      "expect_bytes": "G_spec",
+      "checker": {
+        "exit": 0,
+        "codes": []
+      },
+      "spec_edits": [
+        {
+          "line": 2,
+          "text": "> pull: G_pull.json sha256=<H>"
+        }
+      ]
+    },
+    {
+      "name": "drifted_pin_replaced",
+      "script": "pin_pull.py",
+      "why": "the hash comes from the bytes on disk, so a drifted pin is replaced with the new hash; the checker then passes the hash gate and evaluates the new bytes (app 31: sessions_30d = web + app + email is 101, a MISMATCH, never PULL_HASH_DRIFT)",
+      "expect_exit": 0,
+      "expect_action": "replaced",
+      "expect_bytes": "G_spec",
+      "checker": {
+        "exit": 1,
+        "codes": [
+          "MISMATCH"
+        ]
+      },
+      "repin": false,
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 31,
+          "email": 10
+        }
+      }
+    },
+    {
+      "name": "duplicate_pin_refused",
+      "script": "pin_pull.py",
+      "why": "two candidates: the writer refuses rather than guess",
+      "expect_exit": 1,
+      "expect_action": "none",
+      "expect_bytes": "identical",
+      "also_check": true,
+      "spec_edits": [
+        {
+          "line": 3,
+          "insert": "> pull: G_pull.json sha256:<H>"
+        }
+      ],
+      "expect_reason": "pin_duplicate"
+    },
+    {
+      "name": "record_missing_tool_refused",
+      "script": "pin_pull.py",
+      "why": "loophole 24: a record that fails R-DASH-01 is never pinned",
+      "expect_exit": 1,
+      "expect_action": "none",
+      "expect_bytes": "identical",
+      "also_check": true,
+      "spec_edits": [
+        {
+          "line": 2,
+          "delete": true
+        }
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      },
+      "expect_reason_prefix": "record_invalid: SOURCES_UNNAMED sources[0]: tool"
+    },
+    {
+      "name": "record_not_json_refused",
+      "script": "pin_pull.py",
+      "why": "bytes that do not parse are never pinned",
+      "expect_exit": 1,
+      "expect_action": "none",
+      "expect_bytes": "identical",
+      "also_check": true,
+      "spec_edits": [
+        {
+          "line": 2,
+          "delete": true
+        }
+      ],
+      "pull_text": "{\"schema\": ",
+      "expect_reason_prefix": "record_invalid: PULL_INVALID not_json"
+    },
+    {
+      "name": "stale_record_still_written",
+      "script": "pin_pull.py",
+      "why": "Q3: the writer checks format only; the checker flags the age later",
+      "expect_exit": 0,
+      "expect_action": "inserted",
+      "expect_bytes": "G_spec",
+      "checker": {
+        "exit": 1,
+        "codes": [
+          "PULL_STALE"
+        ]
+      },
+      "spec_edits": [
+        {
+          "line": 2,
+          "delete": true
+        }
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-09T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      }
+    },
+    {
+      "name": "crlf_unpinned_inserted",
+      "script": "pin_pull.py",
+      "why": "loophole 22: the inserted line takes the header's CRLF; no other byte changes",
+      "expect_exit": 0,
+      "expect_action": "inserted",
+      "expect_bytes": "G_spec_crlf",
+      "checker": {
+        "exit": 0,
+        "codes": []
+      },
+      "spec_edits": [
+        {
+          "line": 2,
+          "delete": true
+        }
+      ],
+      "spec_crlf": true
+    },
+    {
+      "name": "no_final_newline_preserved",
+      "script": "pin_pull.py",
+      "why": "loophole 22: no trailing newline is added",
+      "expect_exit": 0,
+      "expect_action": "inserted",
+      "expect_bytes": "G_spec_no_final_newline",
+      "checker": {
+        "exit": 0,
+        "codes": []
+      },
+      "spec_edits": [
+        {
+          "line": 2,
+          "delete": true
+        }
+      ],
+      "spec_strip_final_newline": true,
+      "expect_tail_newline": false
+    },
+    {
+      "name": "title_only_header",
+      "script": "pin_pull.py",
+      "why": "a header without a terminator at EOF gets \\n first, then the pin line",
+      "expect_exit": 0,
+      "expect_action": "inserted",
+      "expect_bytes": "pin_written",
+      "checker": {
+        "exit": 2,
+        "error_prefix": "zero_requirements"
+      },
+      "spec_text": "# Title",
+      "expect_bytes_text": "# Title\n> pull: G_pull.json sha256:<H>\n"
+    },
+    {
+      "name": "no_header_refused",
+      "script": "pin_pull.py",
+      "why": "no header, no insertion point: refuse",
+      "expect_exit": 1,
+      "expect_action": "none",
+      "expect_bytes": "identical",
+      "also_check": true,
+      "spec_text": "Just text, no header.\nAnother line.\n",
+      "expect_reason": "no_header"
+    },
+    {
+      "name": "record_in_parent_dir",
+      "script": "pin_pull.py",
+      "why": "the pin path is the relative path from the spec's directory, with forward slashes",
+      "expect_exit": 0,
+      "expect_action": "inserted",
+      "expect_bytes": "pin_written",
+      "checker": {
+        "exit": 0,
+        "codes": []
+      },
+      "spec_edits": [
+        {
+          "line": 2,
+          "delete": true
+        }
+      ],
+      "pull_name": "../rec/G_pull.json",
+      "expect_pin_path": "../rec/G_pull.json"
+    },
+    {
+      "name": "trailing_whitespace_preserved",
+      "script": "pin_pull.py",
+      "why": "loophole 22: a trailing space and a tab survive byte for byte",
+      "expect_exit": 0,
+      "expect_action": "inserted",
+      "expect_bytes": "pin_written",
+      "checker": {
+        "exit": 0,
+        "codes": []
+      },
+      "spec_edits": [
+        {
+          "line": 17,
+          "text": "- Trends. "
+        },
+        {
+          "line": 20,
+          "text": "- Which board? Default: the sessions board.\t"
+        },
+        {
+          "line": 2,
+          "delete": true
+        }
+      ],
+      "expect_contains": [
+        "- Trends. \n",
+        "the sessions board.\t\n"
+      ]
+    },
+    {
+      "name": "fenced_example_pin_ignored",
+      "script": "pin_pull.py",
+      "why": "an example pin inside a ``` fence is inert, never the candidate: the writer inserts after the title and leaves the fenced line as it was",
+      "expect_exit": 0,
+      "expect_action": "inserted",
+      "expect_bytes": "pin_written",
+      "checker": {
+        "exit": 0,
+        "codes": []
+      },
+      "spec_edits": [
+        {
+          "line": 18,
+          "insert": "```"
+        },
+        {
+          "line": 19,
+          "insert": "> pull: example.json sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "line": 20,
+          "insert": "```"
+        },
+        {
+          "line": 2,
+          "delete": true
+        }
+      ],
+      "expect_bytes_text": "# Sessions board — spec\n> pull: G_pull.json sha256:<H>\n\n## Requirements\n\n#### R-ACME-01 · Active share tracks sessions\nElements: E-ACME-01\nPass/fail: open the sessions board; the active card reads 41 of 100.\nFormula: active = sessions_30d * 0.4 ± 2\n\n#### R-ACME-02 · Total splits into channels\nElements: E-ACME-02\nPass/fail: the board total equals the sum of the three channel cards.\nFormula: sessions_30d = sum(web, app, email)\n\n## Non-goals\n- Trends.\n```\n> pull: example.json sha256:0000000000000000000000000000000000000000000000000000000000000000\n```\n\n## Open questions\n- Which board? Default: the sessions board.\n"
+    },
+    {
+      "name": "fenced_header_skipped",
+      "script": "pin_pull.py",
+      "why": "a header inside a fence is inert: the pin goes after the first non-inert header (the title), not after the fenced `## Example`",
+      "expect_exit": 0,
+      "expect_action": "inserted",
+      "expect_bytes": "pin_written",
+      "checker": {
+        "exit": 0,
+        "codes": []
+      },
+      "spec_edits": [
+        {
+          "line": 1,
+          "insert": "```"
+        },
+        {
+          "line": 2,
+          "insert": "## Example"
+        },
+        {
+          "line": 3,
+          "insert": "```"
+        },
+        {
+          "line": 5,
+          "delete": true
+        }
+      ],
+      "expect_bytes_text": "```\n## Example\n```\n# Sessions board — spec\n> pull: G_pull.json sha256:<H>\n\n## Requirements\n\n#### R-ACME-01 · Active share tracks sessions\nElements: E-ACME-01\nPass/fail: open the sessions board; the active card reads 41 of 100.\nFormula: active = sessions_30d * 0.4 ± 2\n\n#### R-ACME-02 · Total splits into channels\nElements: E-ACME-02\nPass/fail: the board total equals the sum of the three channel cards.\nFormula: sessions_30d = sum(web, app, email)\n\n## Non-goals\n- Trends.\n\n## Open questions\n- Which board? Default: the sessions board.\n"
+    },
+    {
+      "name": "record_two_findings_in_checker_order",
+      "script": "pin_pull.py",
+      "why": "the reason lists every stage-V finding in the checker's order (same null line: by code), so PULL_INVALID precedes SOURCES_UNNAMED",
+      "expect_exit": 1,
+      "expect_action": "none",
+      "expect_bytes": "identical",
+      "also_check": true,
+      "spec_edits": [
+        {
+          "line": 2,
+          "delete": true
+        }
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "Active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      },
+      "expect_reason": "record_invalid: PULL_INVALID key_malformed:Active; SOURCES_UNNAMED sources[0]: tool"
+    }
+  ],
+  "refused_argv": [
+    [
+      "--spec",
+      "SPEC",
+      "--pull",
+      "PULL",
+      "--sha256",
+      "0000000000000000000000000000000000000000000000000000000000000000"
+    ],
+    [
+      "--spec",
+      "SPEC",
+      "--pull",
+      "PULL",
+      "--hash",
+      "0000000000000000000000000000000000000000000000000000000000000000"
+    ]
+  ]
+}

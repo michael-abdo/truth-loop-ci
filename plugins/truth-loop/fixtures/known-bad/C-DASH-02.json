@@ -1,0 +1,594 @@
+{
+  "claim": "C-DASH-02",
+  "cases": [
+    {
+      "name": "outside_before_requirements",
+      "script": "dashboard_match.py",
+      "why": "loophole 18: a formula above the first requirement is reported, never silently counted",
+      "spec_edits": [
+        {
+          "line": 3,
+          "insert": "Formula: active = sessions_30d * 0.4"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 3,
+          "requirement": null,
+          "code": "FORMULA_OUTSIDE_REQUIREMENT",
+          "detail": "active = sessions_30d * 0.4"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "power_operator_malformed",
+      "script": "dashboard_match.py",
+      "why": "exponentiation is outside the closed grammar",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d ** 0.4"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_MALFORMED",
+          "detail": "active = sessions_30d ** 0.4"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "empty_sum_malformed",
+      "script": "dashboard_match.py",
+      "why": "loophole 3: an empty aggregate has no value and may never read as 0",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sum()"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_MALFORMED",
+          "detail": "active = sum()"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "signed_tolerance_malformed",
+      "script": "dashboard_match.py",
+      "why": "a signed tolerance does not parse",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.4 ± -1"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_MALFORMED",
+          "detail": "active = sessions_30d * 0.4 ± -1"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "double_percent_malformed",
+      "script": "dashboard_match.py",
+      "why": "a doubled percent sign does not parse",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.4 ± 2%%"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_MALFORMED",
+          "detail": "active = sessions_30d * 0.4 ± 2%%"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "uppercase_key_malformed",
+      "script": "dashboard_match.py",
+      "why": "keys are lower-case only",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: Active = sessions_30d"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_MALFORMED",
+          "detail": "Active = sessions_30d"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "double_equals_malformed",
+      "script": "dashboard_match.py",
+      "why": "a comparison is not an assignment",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active == sessions_30d"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_MALFORMED",
+          "detail": "active == sessions_30d"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "max_parses_then_mismatch",
+      "script": "dashboard_match.py",
+      "why": "max() parses with its arity; the comparison then fails on its own merits",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = max(sessions_30d, 41)"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=100.0 difference=59.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "min_parses_green",
+      "script": "dashboard_match.py",
+      "why": "B_o: min() parses and matches exactly",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = min(sessions_30d, 41)"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "round_with_digits_green",
+      "script": "dashboard_match.py",
+      "why": "round(x, n) with an integer n parses and matches",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = round(sessions_30d * 0.41, 0)"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "round_fractional_digits_malformed",
+      "script": "dashboard_match.py",
+      "why": "round takes a non-negative integer literal only",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = round(sessions_30d, 1.5)"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_MALFORMED",
+          "detail": "active = round(sessions_30d, 1.5)"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "round_no_args_malformed",
+      "script": "dashboard_match.py",
+      "why": "round needs one expression",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = round()"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_MALFORMED",
+          "detail": "active = round()"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "abs_two_args_malformed",
+      "script": "dashboard_match.py",
+      "why": "abs takes exactly one expression",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = abs(1, 2)"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_MALFORMED",
+          "detail": "active = abs(1, 2)"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "duplicate_lhs_later_line",
+      "script": "dashboard_match.py",
+      "why": "the second formula for a key is reported, never silently overriding the first",
+      "spec_edits": [
+        {
+          "line": 10,
+          "insert": "Formula: active = 41"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 10,
+          "requirement": "R-ACME-01",
+          "code": "DUPLICATE_FORMULA",
+          "detail": "active"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "fenced_formula_inert",
+      "script": "dashboard_match.py",
+      "why": "loophole 17: a formula inside a fence is neither evaluated nor a duplicate",
+      "spec_edits": [
+        {
+          "line": 14,
+          "insert": "```"
+        },
+        {
+          "line": 16,
+          "insert": "```"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 1,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "commented_block_formula_inert",
+      "script": "dashboard_match.py",
+      "why": "loophole 17: a formula inside an HTML comment block is inert",
+      "spec_edits": [
+        {
+          "line": 14,
+          "insert": "<!--"
+        },
+        {
+          "line": 16,
+          "insert": "-->"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 1,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "same_line_comment_not_candidate",
+      "script": "dashboard_match.py",
+      "why": "a same-line comment never starts with the marker, so it defines nothing",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "spec_edits": [
+        {
+          "line": 15,
+          "insert": "<!-- Formula: web = 1 -->"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "bold_list_marker_is_candidate",
+      "script": "dashboard_match.py",
+      "why": "Q5: list and bold decoration around the marker still make a candidate",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "- **Formula:** active = sessions_30d * 0.4 ± 2"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "marker_after_text_not_candidate",
+      "script": "dashboard_match.py",
+      "why": "a marker after other text is prose, not a candidate",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "See the Formula: active = 1 line above."
+        }
+      ],
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 1,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "plus_minus_alias",
+      "script": "dashboard_match.py",
+      "why": "+- is the ASCII alias of ±",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.4 +- 2"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "unary_minus_nested_parens",
+      "script": "dashboard_match.py",
+      "why": "unary minus and nested parentheses are in the grammar",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = -(-sessions_30d) * (0.2 + 0.2) ± 2"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "same_level_header_ends_block",
+      "script": "dashboard_match.py",
+      "why": "a header of the definition's own level ends the block: a formula under `#### Notes` belongs to no requirement and is reported, never evaluated under R-ACME-02",
+      "spec_edits": [
+        {
+          "line": 15,
+          "insert": "#### Notes"
+        },
+        {
+          "line": 16,
+          "insert": "Formula: web = 60"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 16,
+          "requirement": null,
+          "code": "FORMULA_OUTSIDE_REQUIREMENT",
+          "detail": "web = 60"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "deeper_header_stays_inside",
+      "script": "dashboard_match.py",
+      "why": "B_o of same_level_header_ends_block: a deeper `##### Note` stays inside R-ACME-02, so its formula is evaluated (formulas 3)",
+      "spec_edits": [
+        {
+          "line": 15,
+          "insert": "##### Note"
+        },
+        {
+          "line": 16,
+          "insert": "Formula: web = 60"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 3,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "id_with_suffix_not_a_definition",
+      "script": "dashboard_match.py",
+      "why": "STRICT_R's lookahead: `R-ACME-02b` is no requirement id, so the header only ends R-ACME-01's block and line 14 belongs to none",
+      "spec_edits": [
+        {
+          "line": 11,
+          "text": "#### R-ACME-02b · Total splits into channels"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_requirement_ids": [
+        "R-ACME-01"
+      ],
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 14,
+          "requirement": null,
+          "code": "FORMULA_OUTSIDE_REQUIREMENT",
+          "detail": "sessions_30d = sum(web, app, email)"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "tilde_fenced_formula_inert",
+      "script": "dashboard_match.py",
+      "why": "loophole 17: `~~~` toggles fence state like ```; a wrong formula inside a tilde fence is inert",
+      "spec_edits": [
+        {
+          "line": 15,
+          "insert": "~~~"
+        },
+        {
+          "line": 16,
+          "insert": "Formula: web = 1"
+        },
+        {
+          "line": 17,
+          "insert": "~~~"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    }
+  ]
+}

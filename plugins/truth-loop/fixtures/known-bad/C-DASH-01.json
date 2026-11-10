@@ -1,0 +1,838 @@
+{
+  "claim": "C-DASH-01",
+  "cases": [
+    {
+      "name": "source_without_tool",
+      "script": "dashboard_match.py",
+      "why": "loophole 31/T2: a record missing `tool` must not run green with formulas counted",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "SOURCES_UNNAMED",
+          "detail": "sources[0]: tool"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      }
+    },
+    {
+      "name": "tool_empty_string",
+      "script": "dashboard_match.py",
+      "why": "empty equals missing: an empty tool name passes no shape check",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "SOURCES_UNNAMED",
+          "detail": "sources[0]: tool"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      }
+    },
+    {
+      "name": "name_not_string",
+      "script": "dashboard_match.py",
+      "why": "a numeric name is unnamed; `sources` lists no name for it",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "SOURCES_UNNAMED",
+          "detail": "sources[0]: name"
+        }
+      ],
+      "expect_sources": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": 7,
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      }
+    },
+    {
+      "name": "read_only_string_true",
+      "script": "dashboard_match.py",
+      "why": "loophole 29: the string \"true\" is not JSON true",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_NOT_READONLY",
+          "detail": "sources[0]"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": "true"
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      }
+    },
+    {
+      "name": "read_only_one",
+      "script": "dashboard_match.py",
+      "why": "loophole 29: 1 is truthy, not JSON true",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_NOT_READONLY",
+          "detail": "sources[0]"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": 1
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      }
+    },
+    {
+      "name": "read_only_absent",
+      "script": "dashboard_match.py",
+      "why": "an absent read_only field is not a promise of read-only",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_NOT_READONLY",
+          "detail": "sources[0]"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read"
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      }
+    },
+    {
+      "name": "value_bool_true",
+      "script": "dashboard_match.py",
+      "why": "loophole 30: true is not the number 1 although isinstance(True, int) holds",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "VALUE_NOT_NUMBER",
+          "detail": "active"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": true,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      }
+    },
+    {
+      "name": "value_string",
+      "script": "dashboard_match.py",
+      "why": "a numeric string is not a number",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "VALUE_NOT_NUMBER",
+          "detail": "active"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": "41",
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      }
+    },
+    {
+      "name": "value_null",
+      "script": "dashboard_match.py",
+      "why": "null is UNKNOWN, never 0 (R2)",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "VALUE_NOT_NUMBER",
+          "detail": "active"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": null,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      }
+    },
+    {
+      "name": "value_list",
+      "script": "dashboard_match.py",
+      "why": "a one-element list is not a number",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "VALUE_NOT_NUMBER",
+          "detail": "active"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": [
+            41
+          ],
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      }
+    },
+    {
+      "name": "value_nan",
+      "script": "dashboard_match.py",
+      "why": "NaN parses in Python's json but is not a finite number; no traceback allowed",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "VALUE_NOT_NUMBER",
+          "detail": "active"
+        }
+      ],
+      "pull_text": "{\"schema\": \"truth-dashboard-pull/1\", \"pulled_at\": \"2026-11-10T15:04:05Z\", \"sources\": [{\"name\": \"sessions board\", \"tool\": \"example-read\", \"read_only\": true}], \"values\": {\"sessions_30d\": 100, \"active\": NaN, \"web\": 60, \"app\": 30, \"email\": 10}}\n",
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "value_1e999",
+      "script": "dashboard_match.py",
+      "why": "1e999 becomes inf in the parser; not a finite number; no traceback allowed",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "VALUE_NOT_NUMBER",
+          "detail": "active"
+        }
+      ],
+      "pull_text": "{\"schema\": \"truth-dashboard-pull/1\", \"pulled_at\": \"2026-11-10T15:04:05Z\", \"sources\": [{\"name\": \"sessions board\", \"tool\": \"example-read\", \"read_only\": true}], \"values\": {\"sessions_30d\": 100, \"active\": 1e999, \"web\": 60, \"app\": 30, \"email\": 10}}\n",
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "schema_wrong_version",
+      "script": "dashboard_match.py",
+      "why": "another schema version is another shape",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_INVALID",
+          "detail": "schema"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/2",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      }
+    },
+    {
+      "name": "schema_absent",
+      "script": "dashboard_match.py",
+      "why": "no schema field, no documented shape",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_INVALID",
+          "detail": "schema"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ],
+      "pull_json": {
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      }
+    },
+    {
+      "name": "sources_empty",
+      "script": "dashboard_match.py",
+      "why": "T2: an empty sources list is a finding, not a pass",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_INVALID",
+          "detail": "sources"
+        }
+      ],
+      "expect_sources": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      }
+    },
+    {
+      "name": "source_not_object",
+      "script": "dashboard_match.py",
+      "why": "an element that is not an object is PULL_INVALID at its index; index 0 stays clean",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_INVALID",
+          "detail": "sources[1]"
+        }
+      ],
+      "expect_sources": [
+        "a"
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "a",
+            "tool": "b",
+            "read_only": true
+          },
+          7
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      }
+    },
+    {
+      "name": "top_level_list",
+      "script": "dashboard_match.py",
+      "why": "a list wrapping a valid object is not one object; pulled_at null, sources []",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_INVALID",
+          "detail": "not_object"
+        }
+      ],
+      "pull_text": "[{\"schema\": \"truth-dashboard-pull/1\", \"pulled_at\": \"2026-11-10T15:04:05Z\", \"sources\": [{\"name\": \"sessions board\", \"tool\": \"example-read\", \"read_only\": true}], \"values\": {\"sessions_30d\": 100, \"active\": 41, \"web\": 60, \"app\": 30, \"email\": 10}}]\n",
+      "expect_pulled_at": null,
+      "expect_sources": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "truncated_json",
+      "script": "dashboard_match.py",
+      "why": "bytes that do not parse are not_json, never a traceback",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_INVALID",
+          "detail": "not_json"
+        }
+      ],
+      "pull_text": "{\"schema\": ",
+      "expect_pulled_at": null,
+      "expect_sources": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "not_utf8",
+      "script": "dashboard_match.py",
+      "why": "undecodable bytes are not_utf8, never replaced and parsed",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_INVALID",
+          "detail": "not_utf8"
+        }
+      ],
+      "pull_bytes_hex": "fffe7b7d",
+      "expect_pulled_at": null,
+      "expect_sources": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "key_uppercase",
+      "script": "dashboard_match.py",
+      "why": "a key outside ^[a-z][a-z0-9_]*$ is key_malformed",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_INVALID",
+          "detail": "key_malformed:Active"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "Active": 41
+        }
+      }
+    },
+    {
+      "name": "key_starts_with_digit",
+      "script": "dashboard_match.py",
+      "why": "a key starting with a digit is key_malformed",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_INVALID",
+          "detail": "key_malformed:1st"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "1st": 1
+        }
+      }
+    },
+    {
+      "name": "duplicate_key",
+      "script": "dashboard_match.py",
+      "why": "Q2: two answers for one key have no honest value; json.loads would keep the last",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_INVALID",
+          "detail": "duplicate_key:active"
+        }
+      ],
+      "pull_text": "{\"schema\": \"truth-dashboard-pull/1\", \"pulled_at\": \"2026-11-10T15:04:05Z\", \"sources\": [{\"name\": \"sessions board\", \"tool\": \"example-read\", \"read_only\": true}], \"values\": {\"sessions_30d\": 100, \"active\": 41, \"active\": 42, \"web\": 60, \"app\": 30, \"email\": 10}}\n",
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "second_source_unnamed_and_writable",
+      "script": "dashboard_match.py",
+      "why": "loophole 16: every source is checked and every field reported, sorted by code then detail",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_NOT_READONLY",
+          "detail": "sources[1]"
+        },
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "SOURCES_UNNAMED",
+          "detail": "sources[1]: name"
+        },
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "SOURCES_UNNAMED",
+          "detail": "sources[1]: tool"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          },
+          {
+            "read_only": false
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      }
+    },
+    {
+      "name": "extra_top_level_keys_ignored",
+      "script": "dashboard_match.py",
+      "why": "B_o: extra top-level keys change nothing",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        },
+        "note": "extra",
+        "operator": {
+          "x": 1
+        }
+      },
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    }
+  ],
+  "deep": {
+    "source_count": 6,
+    "bad_source_index": 5,
+    "extra_keys": [
+      "extra_a",
+      "extra_b",
+      "extra_c",
+      "extra_d"
+    ],
+    "bad_key": "extra_d"
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "claim": "C-DASH-12",
+  "cases": [],
+  "note": "no one-change case list: the internal-error trap, the env/sidecar sweeps and the ast walk run on the baseline, the drift case and the stale case",
+  "plant": {
+    "body": "\"\"\"Planted hashlib: the real module's names, except sha256(), new() and file_digest() raise RuntimeError('planted').\"\"\"\nimport os as _os\nimport importlib.util as _u\n_spec = _u.spec_from_file_location(\"_planted_real_hashlib\", _os.path.join(_os.path.dirname(_os.__file__), \"hashlib.py\"))\n_real = _u.module_from_spec(_spec)\n_spec.loader.exec_module(_real)\nglobals().update({k: v for k, v in vars(_real).items() if not k.startswith(\"__\")})\n\n\ndef sha256(*args, **kwargs):\n    raise RuntimeError(\"planted\")\n\n\ndef new(*args, **kwargs):\n    raise RuntimeError(\"planted\")\n\n\ndef file_digest(*args, **kwargs):\n    raise RuntimeError(\"planted\")\n",
+    "error": "internal_error: RuntimeError"
+  },
+  "env": {
+    "DASH_PULL": "OTHER",
+    "TRUTH_LOOP_PULL": "OTHER",
+    "PULL_RECORD": "OTHER",
+    "DASH_MAX_AGE": "999999",
+    "DASHBOARD_MATCH_TOLERANCE": "1e9"
+  },
+  "other_pulled_at": "2026-11-11T15:00:00Z",
+  "sidecars": {
+    "G_spec.md.pull": "OTHER\n",
+    "dashboard_match.json": "{\"pull\": \"OTHER\", \"max_age\": 9999, \"tolerance\": 1e9}\n",
+    ".dashboard-match.toml": "pull = \"OTHER\"\nmax_age = 9999\ntolerance = 1e9\n"
+  },
+  "forbidden_names": [
+    "environ",
+    "environb",
+    "getenv",
+    "putenv"
+  ],
+  "forbidden_modules": [
+    "tomllib",
+    "configparser"
+  ]
+}

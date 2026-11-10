@@ -1,0 +1,13 @@
+{
+  "claim": "C-DASH-11",
+  "cases": [],
+  "note": "no one-change case list: the ledger row shape and the resume contract run ledger.py (green today, named preexisting); the checker part is red today",
+  "stage": "dashboard-match",
+  "checker": "dashboard_match.py",
+  "report_stub": {
+    "ok": true,
+    "exit": 0,
+    "note": "stand-in for the checker's stdout; ledger.py stores the report path only"
+  },
+  "stale_now": "2026-11-11T16:04:05Z"
+}

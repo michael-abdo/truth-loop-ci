@@ -1,0 +1,274 @@
+{
+  "claim": "C-DASH-10",
+  "cases": [
+    {
+      "name": "check_pinned_unchanged",
+      "script": "pin_pull.py",
+      "why": "loophole 23: --check on a correct pin says unchanged and writes nothing (spec at 0o444)",
+      "argv_extra": [
+        "--check"
+      ],
+      "chmod_spec_readonly": true,
+      "expect_bytes": "identical",
+      "expect_exit": 0,
+      "expect_action": "unchanged"
+    },
+    {
+      "name": "check_unpinned_not_pinned",
+      "script": "pin_pull.py",
+      "why": "loophole 23: --check never inserts; the checker still sees PULL_UNPINNED",
+      "argv_extra": [
+        "--check"
+      ],
+      "chmod_spec_readonly": true,
+      "expect_bytes": "identical",
+      "expect_exit": 1,
+      "expect_action": "none",
+      "spec_edits": [
+        {
+          "line": 2,
+          "delete": true
+        }
+      ],
+      "checker": {
+        "exit": 1,
+        "codes": [
+          "PULL_UNPINNED"
+        ]
+      },
+      "expect_reason": "not_pinned"
+    },
+    {
+      "name": "check_pin_drift",
+      "script": "pin_pull.py",
+      "why": "--check reports drift with the new hash it computed",
+      "argv_extra": [
+        "--check"
+      ],
+      "chmod_spec_readonly": true,
+      "expect_bytes": "identical",
+      "expect_exit": 1,
+      "expect_action": "none",
+      "repin": false,
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 31,
+          "email": 10
+        }
+      },
+      "expect_reason": "pin_drift"
+    },
+    {
+      "name": "check_pin_duplicate",
+      "script": "pin_pull.py",
+      "why": "--check refuses two candidates",
+      "argv_extra": [
+        "--check"
+      ],
+      "chmod_spec_readonly": true,
+      "expect_bytes": "identical",
+      "expect_exit": 1,
+      "expect_action": "none",
+      "spec_edits": [
+        {
+          "line": 3,
+          "insert": "> pull: G_pull.json sha256:<H>"
+        }
+      ],
+      "expect_reason": "pin_duplicate"
+    },
+    {
+      "name": "check_record_invalid",
+      "script": "pin_pull.py",
+      "why": "--check refuses an invalid record",
+      "argv_extra": [
+        "--check"
+      ],
+      "chmod_spec_readonly": true,
+      "expect_bytes": "identical",
+      "expect_exit": 1,
+      "expect_action": "none",
+      "spec_edits": [
+        {
+          "line": 2,
+          "delete": true
+        }
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      },
+      "expect_reason_prefix": "record_invalid:"
+    },
+    {
+      "name": "check_no_header",
+      "script": "pin_pull.py",
+      "why": "--check refuses a spec without a header",
+      "argv_extra": [
+        "--check"
+      ],
+      "chmod_spec_readonly": true,
+      "expect_bytes": "identical",
+      "expect_exit": 1,
+      "expect_action": "none",
+      "spec_text": "Just text.\n",
+      "expect_reason": "no_header"
+    },
+    {
+      "name": "pull_missing",
+      "script": "pin_pull.py",
+      "why": "a missing record is exit 2 pull_missing, never a traceback",
+      "argv_extra": [
+        "--check"
+      ],
+      "chmod_spec_readonly": true,
+      "expect_bytes": "identical",
+      "expect_exit": 2,
+      "expect_error_prefix": "pull_missing",
+      "pull_kind": "missing"
+    },
+    {
+      "name": "pull_is_directory",
+      "script": "pin_pull.py",
+      "why": "a directory is pull_unreadable",
+      "argv_extra": [
+        "--check"
+      ],
+      "chmod_spec_readonly": true,
+      "expect_bytes": "identical",
+      "expect_exit": 2,
+      "expect_error_prefix": "pull_unreadable",
+      "pull_kind": "dir"
+    },
+    {
+      "name": "spec_missing",
+      "script": "pin_pull.py",
+      "why": "a missing spec is spec_missing",
+      "argv_extra": [
+        "--check"
+      ],
+      "chmod_spec_readonly": true,
+      "expect_bytes": "identical",
+      "expect_exit": 2,
+      "expect_error_prefix": "spec_missing",
+      "spec_kind": "missing"
+    },
+    {
+      "name": "spec_is_directory",
+      "script": "pin_pull.py",
+      "why": "a directory is spec_unreadable",
+      "argv_extra": [
+        "--check"
+      ],
+      "chmod_spec_readonly": true,
+      "expect_bytes": "identical",
+      "expect_exit": 2,
+      "expect_error_prefix": "spec_unreadable",
+      "spec_kind": "dir"
+    },
+    {
+      "name": "spec_nul_byte",
+      "script": "pin_pull.py",
+      "why": "a NUL byte marks the spec binary",
+      "argv_extra": [
+        "--check"
+      ],
+      "chmod_spec_readonly": true,
+      "expect_bytes": "identical",
+      "expect_exit": 2,
+      "expect_error_prefix": "spec_binary",
+      "spec_edits": [
+        {
+          "line": 1,
+          "text": "# Sessions<BYTE:00> board — spec"
+        }
+      ]
+    },
+    {
+      "name": "spec_chmod0",
+      "script": "pin_pull.py",
+      "why": "an unreadable spec is spec_unreadable",
+      "argv_extra": [
+        "--check"
+      ],
+      "chmod_spec_readonly": true,
+      "expect_bytes": "identical",
+      "expect_exit": 2,
+      "expect_error_prefix": "spec_unreadable",
+      "spec_kind": "chmod0"
+    }
+  ],
+  "refused_argv": [
+    [
+      "--spec",
+      "SPEC"
+    ],
+    [
+      "--spec",
+      "SPEC",
+      "--pull",
+      "PULL",
+      "--pull",
+      "PULL"
+    ],
+    [
+      "--spec",
+      "SPEC",
+      "--pull",
+      "PULL",
+      "--sha256",
+      "x"
+    ],
+    [
+      "-h"
+    ],
+    [
+      "--pull",
+      "PULL"
+    ],
+    [
+      "--spec",
+      "SPEC",
+      "--pull",
+      "PULL",
+      "extra.json"
+    ]
+  ],
+  "idempotency": {
+    "writes": [
+      "unpinned_inserts_g_spec",
+      "zero_hash_replaced",
+      "malformed_pin_replaced"
+    ],
+    "refusals": [
+      "duplicate_pin_refused",
+      "record_missing_tool_refused",
+      "no_header_refused"
+    ]
+  }
+}

@@ -1,0 +1,475 @@
+{
+  "claim": "C-DASH-04",
+  "cases": [
+    {
+      "name": "stale_25h",
+      "script": "dashboard_match.py",
+      "why": "loophole 9: a stale record is red although both formulas match (formulas 2)",
+      "argv_extra": [
+        "--now",
+        "2026-11-11T16:04:05Z"
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_STALE",
+          "detail": "age_hours=25.0 max_age_hours=24.0"
+        }
+      ]
+    },
+    {
+      "name": "fresh_23h",
+      "script": "dashboard_match.py",
+      "why": "B_o: 23 h is inside the default 24 h",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "argv_extra": [
+        "--now",
+        "2026-11-11T14:04:05Z"
+      ]
+    },
+    {
+      "name": "stale_24h_plus_1s",
+      "script": "dashboard_match.py",
+      "why": "loophole 12: one second over the boundary is stale, with the exact repr",
+      "argv_extra": [
+        "--now",
+        "2026-11-11T15:04:06Z"
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_STALE",
+          "detail": "age_hours=24.00027777777778 max_age_hours=24.0"
+        }
+      ]
+    },
+    {
+      "name": "exactly_24h_fresh",
+      "script": "dashboard_match.py",
+      "why": "loophole 12: the boundary is >, not >=",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "argv_extra": [
+        "--now",
+        "2026-11-11T15:04:05Z"
+      ]
+    },
+    {
+      "name": "max_age_zero_exact",
+      "script": "dashboard_match.py",
+      "why": "--max-age 0 passes only age_hours == 0.0",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "argv_extra": [
+        "--max-age",
+        "0",
+        "--now",
+        "2026-11-10T15:04:05Z"
+      ]
+    },
+    {
+      "name": "max_age_zero_one_second",
+      "script": "dashboard_match.py",
+      "why": "--max-age 0 refuses a one-second-old record",
+      "argv_extra": [
+        "--max-age",
+        "0",
+        "--now",
+        "2026-11-10T15:04:06Z"
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_STALE",
+          "detail": "age_hours=0.0002777777777777778 max_age_hours=0.0"
+        }
+      ]
+    },
+    {
+      "name": "future_one_second",
+      "script": "dashboard_match.py",
+      "why": "loophole 10: a pulled_at after now is `future`, never fresh",
+      "argv_extra": [
+        "--now",
+        "2026-11-10T15:04:04Z"
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_TIME_INVALID",
+          "detail": "future"
+        }
+      ]
+    },
+    {
+      "name": "no_offset",
+      "script": "dashboard_match.py",
+      "why": "loophole 11: an offset-less timestamp is never assumed UTC",
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      },
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_pulled_at": "2026-11-10T15:04:05",
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_TIME_INVALID",
+          "detail": "no_offset"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "unparsable_word",
+      "script": "dashboard_match.py",
+      "why": "a word is unparsable",
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "yesterday",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      },
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_pulled_at": "yesterday",
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_TIME_INVALID",
+          "detail": "unparsable"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "space_separator",
+      "script": "dashboard_match.py",
+      "why": "the regex gates first: a space separator is unparsable even where fromisoformat would accept it",
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10 15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      },
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_pulled_at": "2026-11-10 15:04:05Z",
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_TIME_INVALID",
+          "detail": "unparsable"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "numeric_pulled_at",
+      "script": "dashboard_match.py",
+      "why": "a number is PULL_INVALID pulled_at; F's gate fails, M does not run",
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": 20261110,
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      },
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_pulled_at": null,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_INVALID",
+          "detail": "pulled_at"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "offset_plus_0530_fresh",
+      "script": "dashboard_match.py",
+      "why": "an offset converts to the same instant as Z",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T20:34:05+05:30",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      },
+      "expect_pulled_at": "2026-11-10T20:34:05+05:30",
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "fractional_seconds_fresh",
+      "script": "dashboard_match.py",
+      "why": "up to six fractional digits parse",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05.250000Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      },
+      "expect_pulled_at": "2026-11-10T15:04:05.250000Z",
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "max_age_half_stale",
+      "script": "dashboard_match.py",
+      "why": "--max-age 0.5 honoured: one second over half an hour is stale",
+      "argv_extra": [
+        "--max-age",
+        "0.5",
+        "--now",
+        "2026-11-10T15:34:06Z"
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_STALE",
+          "detail": "age_hours=0.5002777777777778 max_age_hours=0.5"
+        }
+      ]
+    },
+    {
+      "name": "max_age_half_fresh",
+      "script": "dashboard_match.py",
+      "why": "--max-age 0.5 honoured: exactly half an hour passes",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "argv_extra": [
+        "--max-age",
+        "0.5",
+        "--now",
+        "2026-11-10T15:34:05Z"
+      ]
+    },
+    {
+      "name": "max_age_and_now_in_record_ignored",
+      "script": "dashboard_match.py",
+      "why": "scope: the age limit and now come from the command line or the clock, never from the record (fields named max_age_hours, max_age and now change nothing)",
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        },
+        "max_age_hours": 48,
+        "max_age": 48,
+        "now": "2026-11-10T16:00:00Z"
+      },
+      "argv_extra": [
+        "--now",
+        "2026-11-11T16:04:05Z"
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_STALE",
+          "detail": "age_hours=25.0 max_age_hours=24.0"
+        }
+      ]
+    }
+  ],
+  "refused_argv": [
+    [
+      "--spec",
+      "SPEC",
+      "--max-age",
+      "-1",
+      "--now",
+      "2026-11-10T16:00:00Z"
+    ],
+    [
+      "--spec",
+      "SPEC",
+      "--max-age",
+      "abc",
+      "--now",
+      "2026-11-10T16:00:00Z"
+    ],
+    [
+      "--spec",
+      "SPEC",
+      "--max-age",
+      "nan",
+      "--now",
+      "2026-11-10T16:00:00Z"
+    ],
+    [
+      "--spec",
+      "SPEC",
+      "--max-age",
+      "inf",
+      "--now",
+      "2026-11-10T16:00:00Z"
+    ],
+    [
+      "--spec",
+      "SPEC",
+      "--now",
+      "2026-11-10T16:00:00"
+    ]
+  ],
+  "system_clock": {
+    "cases": [
+      {
+        "name": "stale_2001",
+        "pulled_at": "2001-01-01T00:00:00Z",
+        "code": "PULL_STALE",
+        "age_above": 200000
+      },
+      {
+        "name": "future_2999",
+        "pulled_at": "2999-01-01T00:00:00Z",
+        "code": "PULL_TIME_INVALID"
+      }
+    ]
+  }
+}

@@ -1,0 +1,988 @@
+# Dashboard-match claims — the 🟢 loop gate (truth-loop v2, build step 6)
+
+> source: dashboard-match-spec.md sha256:d9f63f87b43f3c8108435454669b15f8eb7ed0fd7a3f2f185080f8d8157dd3e2
+> source: ../design/dashboard-match-design.md sha256:35372f68ca089c096d776e6ca690333112120f0df6648626843a7aeb2289fbf3
+
+Written against `dashboard-match-spec.md` (R-DASH-01…09, frozen at the hash above) and
+`../design/dashboard-match-design.md` (E-DASH-01…06). The doctrine behind the method:
+`skills/truth-telling/references/TRUTH-TELLING-DESIGN.md` (R1 fail closed, R2 UNKNOWN never greens, R6 every
+check can fail, R7 exact predicate, R9 scope never from the claimant, R12 immutable record, R13 no
+retry-to-green, R16 honest measurement, R17 oracle independence, R18 mutants).
+
+Scope: two scripts in `skills/pipeline/scripts/`, neither of which exists when these claims are written:
+`dashboard_match.py` (the checker, read-only) and `pin_pull.py` (the pin writer). Every test below reads RED
+today, with one named exception: the `ledger.py` cases of C-DASH-11 exercise a script that already exists
+(build step 4), so those cases read GREEN today and the claim says so; the C-DASH-11 cases that run the
+checker stay RED through the trap in 0.8.
+Tests: `skills/pipeline/scripts/test_dashboard_match.py` (the pin writer may split into
+`skills/pipeline/scripts/test_pin_pull.py`; both files cite claim ids). Known-bad fixtures:
+`fixtures/known-bad/C-DASH-NN.json`. Downstream consumer: build step 7, the pipeline phase that calls the
+checker and writes the ledger row (R-DASH-09).
+
+CLI (the only accepted shapes):
+
+```
+python3 -I dashboard_match.py --spec <spec> [--max-age <hours>] [--now <ISO 8601 with offset>]
+python3 -I pin_pull.py --spec <spec> --pull <record> [--check]
+```
+
+`--spec` and `--pull` each take exactly one file; a repeated flag is refused, never "first wins" or "last
+wins". No other flag exists: the checker has no `--pull` (R-DASH-03); the pin writer has no `--sha256`,
+`--hash` or any flag that carries a hash (R-DASH-08). A command line the parser refuses, a `-h`/`--help` run,
+a `--max-age` that is negative, non-finite or not a number, and a `--now` that does not parse or has no UTC
+offset all exit 2 with usage text on stderr and nothing on stdout: such a run checked nothing, so it never
+exits 0 and never prints `"ok": true`. The JSON contract of 0.6 covers every run past argument parsing.
+
+---
+
+## 0. Shared definitions (every claim below uses these words with exactly these meanings)
+
+### 0.1 Reading a file
+- A file is **unreadable** when it is not a regular file (missing, a directory, a dangling link, a FIFO),
+  when opening or reading it raises, or when its first 8192 bytes hold a NUL byte (`\0`, "binary").
+  Regular-file status comes from `stat` before `open`, so a FIFO never blocks a run.
+- A readable spec is decoded as UTF-8 with undecodable bytes replaced; lines split on `\n`, a trailing `\r`
+  stripped; line numbers start at 1. The spec's **bytes** (for `spec_sha256`) are the raw bytes on disk, not
+  the decoded text.
+- A pull record is read as raw bytes. Its sha256 is `hashlib.sha256(bytes).hexdigest()`. The bytes must
+  decode as strict UTF-8 (an undecodable byte is a finding, 0.6, never a replacement) and parse with the
+  standard `json` module.
+
+### 0.2 Headers, requirement ids and blocks (as `spec_check.py`)
+- A **header** is a non-inert line matching `^(#{1,6})\s+(.*\S)\s*$`; its level is the count of `#`.
+- A **requirement definition** is a header whose text starts with an id matching
+  `STRICT_R = ^R-[A-Z0-9]+-[0-9]{2,}(?![A-Za-z0-9_-])`. `requirement_ids` = the distinct ids of the
+  requirement definitions, in document order.
+- A **block** runs from a requirement definition to the line before the next header whose level is less than
+  or equal to the definition's own level, the next requirement definition of any level, or end of file. Every
+  non-inert line inside a block **belongs to** that requirement; a line outside every block belongs to none.
+  A deeper header inside a block (`##### Note` under a `####` requirement) stays inside the block.
+
+### 0.3 Inert lines (fences and HTML comments)
+- A line whose first non-space characters are ``` (three backticks) or `~~~` toggles **fence state**. Fence
+  lines and every line inside a fence are inert. Fence state resets at end of file.
+- Outside a fence, a line that contains `<!--` with no `-->` after it on the same line opens **comment
+  state**; comment state closes at the first later line containing `-->` (that line included). The opening
+  line, the closing line and every line between them are inert. Comment state resets at end of file.
+- A same-line comment such as `<!-- Formula: x = y -->` is not inert as a line, but its text never starts with
+  a marker (0.4, 0.5), so it defines nothing. An inert line is never a header, a requirement definition, a
+  formula candidate or a pin candidate, and yields no finding.
+
+### 0.4 Formula candidates, the closed grammar, evaluation and comparison
+- A **formula candidate** is a non-inert line matching, case-insensitively,
+  `^\s*(?:[-*+]\s+|\d+[.)]\s+)?[*_]*formula[*_]*\s*:[*_]*\s*(.*)$`. Its **body** is group 1 with surrounding
+  whitespace stripped, so the closing `**` or `_` of a decorated marker (`- **Formula:** …`, `1. _Formula:_ …`)
+  never reaches the body. A line whose marker follows other text (`See Formula: …`) is not a candidate.
+- A candidate **parses** iff its body matches the grammar below with no leftover characters:
+
+  ```
+  formula := key "=" expr [ tol ]
+  tol     := ("±" | "+-") number [ "%" ]
+  expr    := term { ("+" | "-") term }
+  term    := unary { ("*" | "/") unary }
+  unary   := "-" unary | atom
+  atom    := number | key | "(" expr ")" | func
+  func    := ("sum" | "min" | "max") "(" expr { "," expr } ")"
+           | "abs" "(" expr ")"
+           | "round" "(" expr [ "," digits ] ")"
+  key     := [a-z][a-z0-9_]*         (never one of the five function names)
+  number  := [0-9]+ ("." [0-9]+)? ([eE] [-+]? [0-9]+)?
+  digits  := [0-9]+
+  ```
+
+  Whitespace between tokens is free. `sum()`, `min()` and `max()` with zero arguments do not parse (an empty
+  aggregate has no value and may never read as 0). A signed tolerance (`± -1`), a tolerance before `=`, two
+  `=`, `%` on the lhs, a key with upper-case letters, `**`, a comparison, a string, or any token outside the
+  grammar does not parse. `round(x, n)` takes `n` as a non-negative integer literal only.
+- **Classification** of candidates, in document order, each candidate getting at most one finding:
+  outside every block → `FORMULA_OUTSIDE_REQUIREMENT` (detail = body); inside a block and not parsing →
+  `FORMULA_MALFORMED` (detail = body); inside a block, parsing, and its lhs equals the lhs of an earlier
+  parsed in-block candidate → `DUPLICATE_FORMULA` (detail = lhs; the earlier line keeps its own result);
+  otherwise it is a **formula**: counted in `formulas` and evaluated in stage M. Candidates outside blocks and
+  malformed candidates define no lhs for duplicate purposes.
+- **Evaluation** (R-DASH-05): every number literal and every record value becomes a Python `float` before
+  any operation; `+ - * /` and unary minus are IEEE double; `sum(a, b, c)` is `((a + b) + c)` left to right;
+  `min`/`max` are the built-ins over floats; `abs(x)` is `math.fabs(x)`; `round(x)` is `float(round(x))`;
+  `round(x, n)` is `round(x, n)` (half to even). A key (lhs or in the expression) absent from `values` →
+  `UNKNOWN_KEY` (detail = the first absent key, lhs first then left to right), no evaluation. An operation
+  raising `ZeroDivisionError` → `FORMULA_ERROR` detail `zero_division`. Any intermediate or final value for
+  which `math.isfinite` is false (`inf`, `nan`, or an `OverflowError`) → `FORMULA_ERROR` detail `overflow`.
+- **Comparison**: `lhs` = `values[key]` as float; `result` = the evaluated expression. Absolute tolerance `t`:
+  pass iff `abs(lhs - result) <= t`. Relative `t%`: pass iff `abs(lhs - result) <= t / 100 * abs(lhs)` (so
+  `lhs == 0` passes only `result == 0`, the spec's open-question default). No tolerance: pass iff
+  `math.isclose(lhs, result, rel_tol=1e-9, abs_tol=0)`. A fail is one `MISMATCH` with detail
+  `lhs=<key> expected=<repr(lhs)> actual=<repr(result)> difference=<repr(abs(lhs - result))> tolerance=<tol>`
+  where `<tol>` is the tolerance token exactly as written after `±` (`2`, `0.5%`) or the word `exact`.
+
+### 0.5 Pin candidates
+- A **pin candidate** is a non-inert line matching `^\s*>\s*pull\s*:`. It is **well-formed** iff it matches
+  `^\s*>\s*pull:\s*(\S+)\s+sha256:([0-9a-f]{64})\s*$` (lower-case hex only) and group 1 is a relative path.
+  A candidate that is not well-formed (`sha256=`, 63 or 65 hex digits, upper-case hex, an absolute path, a
+  missing path, trailing text) is `PULL_PIN_MALFORMED` with detail = the line stripped.
+- Zero candidates → `PULL_UNPINNED` (file = spec, line = `null`). Two or more candidates → one
+  `PULL_PIN_DUPLICATE` per candidate after the first (line = that line, detail = the line stripped) and
+  nothing else about pins; the record is not read.
+- The pin's **resolved path** is `os.path.normpath(os.path.join(os.path.dirname(spec), path))`, `..`
+  allowed. It is **usable** when it names a regular readable file (0.1); otherwise `PULL_MISSING` (line =
+  the pin line, detail = the resolved path).
+- `pull` in the output = the resolved path of the single well-formed pin (usable or not), else `null`.
+  `pull_sha256` = sha256 of the bytes at that path when usable, else `null`. Every `PULL_*` finding has
+  `requirement` = `null`.
+
+### 0.6 Stages, codes and the output contract
+The checker runs in stages; a stage that cannot run leaves its outputs `null`/empty/`0` and never invents a
+value.
+
+| Stage | Runs when | Finds |
+|---|---|---|
+| S (spec) | always, once the spec is read and exit 2 is ruled out | `FORMULA_OUTSIDE_REQUIREMENT`, `FORMULA_MALFORMED`, `DUPLICATE_FORMULA`, `PULL_UNPINNED`, `PULL_PIN_DUPLICATE`, `PULL_PIN_MALFORMED` |
+| P (pin) | exactly one well-formed pin | `PULL_MISSING`, `PULL_HASH_DRIFT` |
+| V (record) | P ran with no finding (the hash matches) | `PULL_INVALID`, `SOURCES_UNNAMED`, `PULL_NOT_READONLY`, `VALUE_NOT_NUMBER` |
+| F (freshness) | V parsed one JSON object whose `pulled_at` is a string | `PULL_STALE`, `PULL_TIME_INVALID` |
+| M (match) | V ran with no finding | `UNKNOWN_KEY`, `FORMULA_ERROR`, `MISMATCH` |
+
+- **Anchors.** A spec finding has `file` = the spec path as given, `line` = its 1-based line, `requirement` =
+  the id of the block the line belongs to (`null` for a line outside every block and for every `PULL_*`
+  code). A record finding (stages V, F) has `file` = the resolved pull path, `line` = `null`, `requirement` =
+  `null`. `PULL_HASH_DRIFT` and `PULL_MISSING` anchor on the pin line (file = spec).
+- **Details.** `PULL_INVALID`: `not_utf8`, `not_json`, `not_object`, `schema`, `pulled_at` (missing or not a
+  string), `sources` (missing, not a list, or empty), `sources[<i>]` (an element that is not an object),
+  `values` (missing or not an object), `key_malformed:<key>`, `duplicate_key:<key>` (a key repeated inside
+  `values`; Q2). `SOURCES_UNNAMED`: `sources[<i>]: name` or `sources[<i>]: tool`, one finding per missing,
+  non-string or empty field. `PULL_NOT_READONLY`: `sources[<i>]` when `read_only` is absent or not JSON
+  `true`. `VALUE_NOT_NUMBER`: the key whose value is a bool, string, null, object, list, `NaN`, `Infinity`
+  or a literal the parser turns into `inf` (`1e999`). `PULL_HASH_DRIFT`: `pinned <hex> actual <hex>`.
+  `PULL_STALE`: `age_hours=<repr> max_age_hours=<repr>`. `PULL_TIME_INVALID`: `future`, `no_offset` or
+  `unparsable`. `UNKNOWN_KEY`: the key. Formula codes: 0.4.
+- **`pulled_at` and age.** `pulled_at` parses iff it matches
+  `^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,6})?(Z|[+-]\d{2}:\d{2})$` and `datetime.fromisoformat`
+  accepts it (the regex gates first, so a space separator is `unparsable` and a missing offset is
+  `no_offset`); `Z` and every offset convert to one instant. `age_hours = (now - pulled_at).total_seconds()
+  / 3600.0`. `age_hours < 0` → `PULL_TIME_INVALID future`; `age_hours > max_age` → `PULL_STALE`; otherwise
+  fresh (`--max-age 0` passes only `age_hours == 0.0`). `now` = `--now` when given, else the system clock
+  in UTC; `max_age` = `--max-age` when given (any finite non-negative decimal, `0`, `0.5`, `1e2`), else
+  `24.0`.
+- **Exit 0 / 1 output**: exactly the eleven keys `ok, exit, spec, spec_sha256, pull, pull_sha256, pulled_at,
+  sources, formulas, requirement_ids, findings`, no more, no fewer. `sources` = the `name` of every element
+  of `sources` that is an object with a non-empty string `name`, in record order; `[]` until V parsed an
+  object. `pulled_at` = the record's `pulled_at` when it is a string (even when F flags it), else `null`.
+  `formulas` = the number of formulas (0.4) stage M evaluated; `0` until M ran. Every finding is exactly
+  `{"file", "line", "requirement", "code", "detail"}`; the list is sorted by
+  `(0 if file == spec else 1, line or 0, code, detail)`. stdout holds that one object and one trailing `\n`.
+- **Exit 2 output**: exactly `{"ok": false, "exit": 2, "error": "<token>: <detail>"}` with token one of
+  `spec_missing`, `spec_unreadable`, `spec_binary`, `zero_requirements`, `no_formulas`, `internal_error`
+  (detail = the exception class name). Exit 2 is decided before stage S, in this order: the spec cannot be
+  read; the spec has no requirement definition (`zero_requirements`); the spec has requirement definitions
+  but no formula candidate anywhere, inside or outside blocks (`no_formulas`). A refused command line is exit
+  2 with usage on stderr and empty stdout.
+- **Exit rule**: exit 0 iff `findings == []` and `formulas >= 1`; exit 1 iff `findings` is non-empty; `ok` is
+  `exit == 0`. The gate between S/P/V and M means every pin or record finding also keeps `formulas` at `0`, so
+  a run that found nothing to compare can never print `"ok": true`.
+
+### 0.7 Baseline fixtures (byte-exact; tests build them, then mutate one thing per case)
+`G_spec` (20 lines, LF, UTF-8; `<H>` = the test's own `hashlib.sha256` of `G_pull`'s bytes, never a literal):
+
+```
+ 1  # Sessions board — spec
+ 2  > pull: G_pull.json sha256:<H>
+ 3
+ 4  ## Requirements
+ 5
+ 6  #### R-ACME-01 · Active share tracks sessions
+ 7  Elements: E-ACME-01
+ 8  Pass/fail: open the sessions board; the active card reads 41 of 100.
+ 9  Formula: active = sessions_30d * 0.4 ± 2
+10
+11  #### R-ACME-02 · Total splits into channels
+12  Elements: E-ACME-02
+13  Pass/fail: the board total equals the sum of the three channel cards.
+14  Formula: sessions_30d = sum(web, app, email)
+15
+16  ## Non-goals
+17  - Trends.
+18
+19  ## Open questions
+20  - Which board? Default: the sessions board.
+```
+
+`G_pull` (`G_pull.json`, one line, LF, beside the spec):
+
+```
+{"schema": "truth-dashboard-pull/1", "pulled_at": "2026-11-10T15:04:05Z", "sources": [{"name": "sessions board", "tool": "example-read", "read_only": true}], "values": {"sessions_30d": 100, "active": 41, "web": 60, "app": 30, "email": 10}}
+```
+
+`G_now` = `--now 2026-11-10T16:00:00Z`. Baseline run `dashboard_match.py --spec G_spec --now G_now` → exit 0,
+`formulas` 2, `requirement_ids ["R-ACME-01", "R-ACME-02"]`, `sources ["sessions board"]`, `pulled_at
+"2026-11-10T15:04:05Z"`, `pull_sha256` = `<H>`, `findings []` (`100 * 0.4 == 40.0`, `abs(41 - 40.0) == 1.0
+<= 2`; `(60.0 + 30.0) + 10.0 == 100.0`). `G_spec_unpinned` = `G_spec` without line 2. `pin_pull.py --spec
+G_spec_unpinned --pull G_pull.json` must reproduce `G_spec` byte for byte. "Re-pin" in a case = the test
+rewrites line 2 from the mutated record's bytes, so stage V runs on that record.
+
+### 0.8 Evidence floor (every claim)
+- **E1 + E3 from a separate process.** Every assertion runs the script through `subprocess` as
+  `[sys.executable, "-I", <script>, *argv]` with a clean `env` (no plugin folder on `sys.path`, no
+  `PYTHONPATH`) and compares the whole parsed stdout JSON (every key, every finding, whole list) against the
+  expected object. A test that imports the script's functions in-process proves nothing here.
+- **Whole-list comparison.** `findings` is compared as a complete sorted list, never "contains a finding with
+  code X" (T3 loose predicate; loophole 7 partial as whole). Key sets are compared with set equality.
+- **Variants.** Each known-bad case also runs on a variant with random key names, area ids and line offsets
+  (blank lines inserted) drawn from `DASH_MATCH_TEST_SEED` (printed on failure), so a script that pattern
+  matches the fixture text fails the variant (T12 fixture echo).
+- **Missing-script trap.** Every exit-2 assertion parses stdout as JSON and checks the `error` token; a
+  missing script (Python prints a traceback on stderr and nothing on stdout) fails the parse and the test
+  reads RED. Every exit-0 assertion checks the eleven keys. No test passes because the process merely exited.
+- **Oracle independence (R17).** Hashes, ages and arithmetic in expectations are computed by the test from the
+  fixture bytes and plain Python, never copied from the script's output (T5 read-your-own-write).
+- **Read-only oracle.** Before and after every run the test lists and hashes every file under its `tmp_path`;
+  any new, changed or missing path fails, except the one spec line `pin_pull.py` was told to write.
+
+---
+
+## 1. Claims
+
+#### C-DASH-01 · A pull record is accepted only in the one documented shape
+Covers: R-DASH-01
+
+**Predicate.** For every pinned record whose bytes match the pin, stage V emits findings exactly as 0.6
+defines: `PULL_INVALID` (with the listed detail) when the bytes are not strict UTF-8, not JSON, not one
+object, when `schema` is not the string `truth-dashboard-pull/1`, `pulled_at` is not a string, `sources` is
+not a non-empty list, a source is not an object, `values` is not an object, a key fails `^[a-z][a-z0-9_]*$`,
+or a key repeats inside `values`; `SOURCES_UNNAMED` for each source index whose `name` or `tool` is missing,
+not a string or empty; `PULL_NOT_READONLY` for each index whose `read_only` is not JSON `true`;
+`VALUE_NOT_NUMBER` for each key whose value is not a finite number (a bool counts as not a number although
+`isinstance(True, int)` holds). Extra top-level keys produce no finding. No record of any bytes makes the
+checker exit 2: it prints the eleven keys and exits 1.
+
+**Scope.** The record stage V reads is the one at the resolved pin path (0.5), never a path from argv, env
+or cwd. Every element of `sources` and every key of `values` is checked, no sampling, no first-N.
+
+**Evidence.** E1 + E3 (0.8): whole-finding-list comparison; exit 1 in every bad case; the eleven output keys
+present with `formulas` `0`, `pulled_at` and `sources` filled as 0.6 says.
+
+**Violation.** A record missing `tool` on source 0 runs with exit 0; the string `"true"` passes `read_only`;
+`"active": true` counts as the number 1; a `NaN` value crashes with a traceback (no JSON on stdout).
+
+**Check.** `test_dashboard_match.py::test_c_dash_01_*`: one subtest per case below, each a one-field
+mutation of `G_pull`, re-pinned by the test so V runs.
+
+**B_f (`fixtures/known-bad/C-DASH-01.json`)**
+a. Spec pass/fail: source 0 without `"tool"` → exactly `[SOURCES_UNNAMED "sources[0]: tool"]`, exit 1,
+   `sources ["sessions board"]`, `pulled_at "2026-11-10T15:04:05Z"`, `formulas 0`.
+b. `"tool": ""` → the same finding (empty = missing); `"name": 7` → `SOURCES_UNNAMED "sources[0]: name"`.
+c. `"read_only": "true"` (a string) → one `PULL_NOT_READONLY "sources[0]"`; `"read_only": 1` → same; key
+   absent → same.
+d. `"active": true` → `VALUE_NOT_NUMBER "active"`; `"active": "41"` → same; `"active": null` → same;
+   `"active": [41]` → same.
+e. `"active": NaN` and `"active": 1e999` (the parser gives `inf`) → `VALUE_NOT_NUMBER "active"`, exit 1,
+   JSON printed, stderr free of a traceback.
+f. `"schema": "truth-dashboard-pull/2"` → `PULL_INVALID "schema"`; `schema` absent → same.
+g. `"sources": []` → `PULL_INVALID "sources"`; `"sources": [{"name": "a", "tool": "b", "read_only": true},
+   7]` → `PULL_INVALID "sources[1]"` and nothing about index 0.
+h. Top-level `[ … ]` → `PULL_INVALID "not_object"`; bytes `{"schema": ` (truncated) → `"not_json"`; bytes
+   `\xff\xfe{}` → `"not_utf8"`; each with `pulled_at null`, `sources []`.
+i. `"values": {"Active": 41}` → `PULL_INVALID "key_malformed:Active"`; `{"1st": 1}` →
+   `"key_malformed:1st"`; `{"active": 41, "active": 42}` (raw bytes) → `"duplicate_key:active"` (Q2).
+j. Two sources, source 1 lacking both fields with `"read_only": false` → three findings sorted by code then
+   detail: `PULL_NOT_READONLY "sources[1]"`, `SOURCES_UNNAMED "sources[1]: name"`, `SOURCES_UNNAMED
+   "sources[1]: tool"`.
+B_o: `G_pull` plus `"note": "extra"` and `"operator": {"x": 1}` at top level → exit 0, baseline output.
+
+**Tautology.** T2 closed: an empty `sources` list is a finding, not a pass. T3 closed: `read_only` must
+equal JSON `true`, not "truthy". T12 closed by variants with random key names. T6 closed: the record is a
+file on disk read by the script, never a mocked object.
+
+#### C-DASH-02 · Formula lines parse by the closed grammar and count only inside a requirement
+Covers: R-DASH-02
+
+**Predicate.** For every non-inert line of the spec, the line is a formula candidate iff it matches the 0.4
+marker regex; candidates are classified exactly as 0.4 says (`FORMULA_OUTSIDE_REQUIREMENT`,
+`FORMULA_MALFORMED`, `DUPLICATE_FORMULA`, or a formula). A line inside a fence or in comment state yields no
+candidate, no finding and no formula. A requirement with zero formulas yields no finding. The grammar accepts
+exactly the 0.4 language (`+-` for `±`, `%` tolerance, unary minus, nested parentheses, the five functions
+with their arities, list or bold decoration around the marker) and refuses everything else.
+
+**Scope.** Every line from 1 to EOF; blocks from 0.2; inertness from 0.3. Every candidate in a block is
+classified and, when a formula, evaluated, even when an earlier candidate was malformed (one bad line never
+hides another).
+
+**Evidence.** E1 + E3: whole-list comparison of findings with `line` numbers and `requirement` ids;
+`formulas` asserted (malformed, outside and duplicate candidates do not count).
+
+**Violation.** A `Formula:` line above the first `####` header is silently evaluated; `sessions_30d ** 2` is
+accepted; `sum()` evaluates to 0 and matches a pulled 0; a formula in a fenced example is evaluated or reported
+as a duplicate; the second formula for `active` silently overrides the first.
+
+**Check.** `test_dashboard_match.py::test_c_dash_02_*`, each case a spec edit on `G_spec`, record `G_pull`.
+
+**B_f (`fixtures/known-bad/C-DASH-02.json`)**
+a. Insert `Formula: active = sessions_30d * 0.4` as line 3 (before `## Requirements`) →
+   `[FORMULA_OUTSIDE_REQUIREMENT line 3 requirement null detail "active = sessions_30d * 0.4"]`, exit 1; the
+   two block formulas still run (`formulas 2`).
+b. Line 9 → `Formula: active = sessions_30d ** 0.4` → `[FORMULA_MALFORMED line 9 requirement "R-ACME-01"]`,
+   `formulas 1`.
+c. Line 9 → `Formula: active = sum()` → `FORMULA_MALFORMED` (vacuity trap; a pulled `active` of 0 with
+   `sum()` must not pass).
+d. Line 9 → `Formula: active = sessions_30d * 0.4 ± -1` → malformed; `± 2%%` → malformed; `Formula: Active =
+   sessions_30d` → malformed (upper-case key); `Formula: active == sessions_30d` → malformed.
+e. Line 9 → `Formula: active = max(sessions_30d, 41)` (no tolerance) → parses; `max` gives `100.0`, lhs
+   `41.0`, exact fails → exactly one `MISMATCH` and no `FORMULA_MALFORMED` (the function parses). B_o:
+   `Formula: active = min(sessions_30d, 41)` → `41.0`, exit 0.
+f. Line 9 → `Formula: active = round(sessions_30d * 0.41, 0)` → parses, `41.0`, exit 0 (`round` with digits).
+g. Line 9 → `Formula: active = round(sessions_30d, 1.5)` → `FORMULA_MALFORMED` (non-integer digits);
+   `round()` → malformed; `abs(1, 2)` → malformed.
+h. Insert line 10 `Formula: active = 41` → `[DUPLICATE_FORMULA line 10 requirement "R-ACME-01" detail
+   "active"]`; line 9 still evaluated; `formulas 2`.
+i. Wrap line 14 in a fence (``` inserted before and after it) → no finding, `formulas 1`, exit 0.
+j. Wrap line 14 in `<!--` (own line before) and `-->` (own line after) → as i. A one-line `<!-- Formula: web =
+   1 -->` inserted at line 15 → no candidate, `formulas 2`, exit 0.
+k. Line 9 → `- **Formula:** active = sessions_30d * 0.4 ± 2` → a candidate; parses; exit 0 (Q5).
+l. Line 9 → `See the Formula: active = 1 line above.` → not a candidate; `formulas 1`; exit 0.
+m. Line 9 → `Formula: active = sessions_30d * 0.4 +- 2` → parses (`+-` alias), exit 0.
+n. Line 9 → `Formula: active = -(-sessions_30d) * (0.2 + 0.2) ± 2` → parses, `40.0`, exit 0.
+o. Insert `#### Notes` as line 15 and `Formula: web = 60` as line 16 → a header of the definition's own level
+   ends R-ACME-02's block: `[FORMULA_OUTSIDE_REQUIREMENT line 16 requirement null detail "web = 60"]`,
+   `formulas 2`, exit 1. B_o: `##### Note` in its place (deeper) → the formula stays inside, `formulas 3`,
+   exit 0.
+p. Line 11 → `#### R-ACME-02b · Total splits into channels` → no requirement definition (STRICT_R's
+   lookahead), yet the header still ends R-ACME-01's block: `requirement_ids ["R-ACME-01"]`,
+   `[FORMULA_OUTSIDE_REQUIREMENT line 14 requirement null detail "sessions_30d = sum(web, app, email)"]`,
+   `formulas 1`, exit 1.
+q. Insert `~~~`, `Formula: web = 1`, `~~~` as lines 15–17 → the tilde fence is inert as in i: no finding,
+   `formulas 2`, exit 0.
+
+**Tautology.** T3 closed: the grammar is an exact language; d and g probe its edges. T2 closed: `sum()`
+refused. T13 closed: blocks come from the spec's headers, never from text on the formula line; o and p probe
+where a block ends.
+
+#### C-DASH-03 · The spec names its record and the record's hash; nothing else can
+Covers: R-DASH-03
+
+**Predicate.** Stage S counts pin candidates and reports `PULL_UNPINNED`, `PULL_PIN_DUPLICATE` or
+`PULL_PIN_MALFORMED` exactly as 0.5 says; with anything but one well-formed pin, stage P does not run (`pull`
+and `pull_sha256` `null`, `pulled_at` `null`, `sources []`, `formulas 0`). With one well-formed pin: not
+usable → `PULL_MISSING` (line = pin line, detail = resolved path, `pull` = resolved path, `pull_sha256`
+`null`); usable but `sha256(bytes) != pinned` → `PULL_HASH_DRIFT` detail `pinned <pinned> actual <actual>`
+with `pull_sha256` = actual and stages V, F, M not run (Q1). The checker refuses `--pull` on its command line
+(exit 2 usage, no stdout). Restoring a drifted byte restores the baseline output byte for byte.
+
+**Scope.** Pin candidates anywhere in the spec outside inert lines (a pin inside a fence does not count: a
+fenced example pin plus a real pin is one pin; a spec whose only pin sits inside a fence is `PULL_UNPINNED`).
+Resolution is relative to the spec's directory, never to the cwd.
+
+**Evidence.** E1 + E3; `pull_sha256` compared with the test's own hash of the mutated bytes; whole list; the
+drift case run from two different cwds with identical output.
+
+**Violation.** The checker reads the record a `--pull` flag or an env var names; a drifted record is still
+evaluated and passes; an upper-case hash is accepted; a dangling symlink crashes; a pin inside a fenced block
+counts.
+
+**Check.** `test_dashboard_match.py::test_c_dash_03_*`.
+
+**B_f (`fixtures/known-bad/C-DASH-03.json`)**
+a. Drop line 2 → `[PULL_UNPINNED file spec line null]`, exit 1, `pull null`, `formulas 0`.
+b. Repeat line 2 as line 3 → `[PULL_PIN_DUPLICATE line 3]`, `pull null`, `pull_sha256 null`, `formulas 0`.
+c. Spec pass/fail: change one byte of `G_pull.json` (`"app": 30` → `"app": 31`) without re-pinning →
+   `[PULL_HASH_DRIFT line 2 detail "pinned <H> actual <H2>"]` with `<H2>` computed by the test;
+   `pull_sha256 == <H2>`; `pulled_at null`; `sources []`; `formulas 0`; exit 1. Restore the byte → baseline.
+d. Line 2 with 63 hex digits → `[PULL_PIN_MALFORMED line 2]`; upper-case hex → same; `sha256=` → same;
+   `> pull: sha256:<H>` (no path) → same; an absolute path → same.
+e. Path `missing.json` → `[PULL_MISSING line 2 detail <spec_dir>/missing.json normalized]`; a directory →
+   same; a dangling symlink → same; a FIFO made with `os.mkfifo` → same, within the test's 20 s timeout.
+f. `os.chmod(record, 0)` → `PULL_MISSING` (restored to `0o644` afterwards).
+g. `--pull other.json` on the command line → exit 2, usage on stderr, empty stdout.
+h. Only pin inside a fence → `PULL_UNPINNED`; a fenced example pin plus line 2 → baseline exit 0.
+i. Path `../rec/G_pull.json` with the record there → baseline exit 0 (B_o: `..` allowed).
+j. The drift case run with cwd = an unrelated temp dir and with cwd = the spec's dir → identical stdout.
+
+**Tautology.** T9 closed: the hash comes from the bytes the checker reads, never from the caller. T13
+closed: scope from the spec. T8 closed: a changed record turns the gate red at once (c).
+
+#### C-DASH-04 · Age comes from `pulled_at` against a stated or system now, and only that
+Covers: R-DASH-04
+
+**Predicate.** With V parsed and `pulled_at` a string, stage F reports `PULL_TIME_INVALID` (`unparsable`,
+`no_offset`, `future`) or `PULL_STALE` (`age_hours=<repr> max_age_hours=<repr>`) exactly as 0.6 says, and
+nothing when the record is fresh. `max_age` defaults to `24.0`; `--max-age` accepts any finite non-negative
+decimal; a negative value, `nan`, `inf` or a non-number exits 2 with usage and no stdout. `--now` must parse
+with an offset, else exit 2 usage (Q4). Offsets are honoured (`+05:30` equals the matching `Z` instant). F
+runs whenever its gate holds, also when M runs; its findings join the list.
+
+**Scope.** `pulled_at` from the pinned record only; `now` from `--now` or the system clock, never from the
+record, a file or env.
+
+**Evidence.** E1 + E3; the test computes ages with `datetime` itself; the exact `repr` of the age asserted.
+
+**Violation.** `--now` 25 hours later passes; `--max-age -1` exits 0; a future `pulled_at` reads as fresh;
+an offset-less `pulled_at` is treated as UTC; `--max-age 0` accepts a one-second-old record.
+
+**Check.** `test_dashboard_match.py::test_c_dash_04_*`.
+
+**B_f (`fixtures/known-bad/C-DASH-04.json`)**
+a. Spec pass/fail: `--now 2026-11-11T16:04:05Z` (25.0 h) → `[PULL_STALE "age_hours=25.0
+   max_age_hours=24.0"]`, exit 1; M still ran (`formulas 2`).
+b. `--now 2026-11-11T14:04:05Z` (23.0 h) → baseline exit 0.
+c. `--now 2026-11-11T15:04:06Z` (24 h + 1 s) → `PULL_STALE "age_hours=24.00027777777778 max_age_hours=24.0"`.
+d. `--now 2026-11-11T15:04:05Z` (exactly 24.0 h) → no finding (`>`, not `>=`).
+e. `--max-age 0 --now 2026-11-10T15:04:05Z` → exit 0; `--max-age 0 --now 2026-11-10T15:04:06Z` → `PULL_STALE
+   "age_hours=0.0002777777777777778 max_age_hours=0.0"`.
+f. `--max-age -1` → exit 2, stderr holds `usage`, stdout empty; `--max-age abc`, `--max-age nan`,
+   `--max-age inf` → same.
+g. `--now 2026-11-10T15:04:04Z` (one second before `pulled_at`) → `[PULL_TIME_INVALID "future"]`.
+h. `pulled_at` `"2026-11-10T15:04:05"` → `PULL_TIME_INVALID "no_offset"`; `"yesterday"` → `"unparsable"`;
+   `"2026-11-10 15:04:05Z"` (space separator) → `"unparsable"`; `pulled_at` `20261110` (a number) →
+   `PULL_INVALID "pulled_at"` and no F finding (F's gate fails).
+i. `pulled_at` `"2026-11-10T20:34:05+05:30"` with `G_now` → no finding (same instant as the baseline);
+   `"2026-11-10T15:04:05.250000Z"` → no finding.
+j. `--now 2026-11-10T16:00:00` (no offset) → exit 2 usage, empty stdout (Q4).
+k. No `--now`, `pulled_at` `2001-01-01T00:00:00Z` → `PULL_STALE` with `max_age_hours=24.0` and
+   `age_hours` above `200000` (range only: the system clock is not an oracle); `2999-01-01T00:00:00Z` →
+   `PULL_TIME_INVALID "future"`.
+l. `--max-age 0.5 --now 2026-11-10T15:34:06Z` → `PULL_STALE`; `--now 2026-11-10T15:34:05Z` → none.
+m. Record with `"max_age_hours": 48`, `"max_age": 48` and `"now": "2026-11-10T16:00:00Z"` added at top level,
+   `--now 2026-11-11T16:04:05Z` → `[PULL_STALE "age_hours=25.0 max_age_hours=24.0"]`, exit 1, as in a (the
+   age limit and now never come from the record).
+
+**Tautology.** T8 closed: freshness is measured against a clock, with the default path proven by k. T3
+closed: the boundary is `>`, probed one second each side (c, d, e).
+
+#### C-DASH-05 · Every formula is evaluated as IEEE double and compared exactly as stated
+Covers: R-DASH-05
+
+**Predicate.** For each formula (0.4) stage M evaluates and compares exactly as 0.4 says: `UNKNOWN_KEY`,
+`FORMULA_ERROR zero_division`, `FORMULA_ERROR overflow`, or the comparison with absolute, relative or exact
+tolerance and one `MISMATCH` with the five-part detail on a miss. `round` is half to even. Relative tolerance
+on `lhs == 0` passes only `result == 0`. Each formula yields at most one finding, and every formula is
+evaluated (a finding on one never skips another).
+
+**Scope.** All formulas in blocks, document order; all values from the pinned record.
+
+**Evidence.** E1 + E3; expected `repr` strings computed by the test with the same plain-Python arithmetic
+(`repr(abs(41 - 100 * 0.4))` is `1.0`).
+
+**Violation.** `± 0.5` passes for difference 1.0; `round(2.5)` gives 3; `sessions_30d / 0` crashes; a missing
+key reads as 0; relative tolerance is taken against `result` instead of `lhs`; `100 == 100.5` under exact.
+
+**Check.** `test_dashboard_match.py::test_c_dash_05_*`.
+
+**B_f (`fixtures/known-bad/C-DASH-05.json`)**
+a. Spec pass/fail: `± 2` → exit 0; `± 0.5` → `[MISMATCH line 9 requirement "R-ACME-01" detail "lhs=active
+   expected=41.0 actual=40.0 difference=1.0 tolerance=0.5"]`, exit 1, `formulas 2`.
+b. Spec pass/fail: `Formula: active = sessions_30d / 0` → `[FORMULA_ERROR line 9 "zero_division"]`,
+   `formulas 2`, exit 1, no traceback.
+c. `Formula: active = 1e200 * 1e200` → `FORMULA_ERROR "overflow"`; `Formula: active = 1e400` (a literal the
+   grammar accepts and `float` turns into `inf`) → `"overflow"`.
+d. `Formula: active = sessions_30d * missing_key` → `[UNKNOWN_KEY "missing_key"]`; `Formula: ghost =
+   sessions_30d` → `[UNKNOWN_KEY "ghost"]`; `Formula: ghost = other_ghost` → `"ghost"` (lhs first).
+e. `Formula: active = sessions_30d * 0.41` (exact) → `100 * 0.41 == 41.0`, exit 0 (B_o); `Formula: active =
+   41.0000001` → `MISMATCH … "tolerance=exact"`, `difference=1.0000000116860974e-07` as the test's `repr`.
+f. `Formula: active = sessions_30d * 0.4 ± 2%` → `1.0 <= 0.02 * 41` is false → `MISMATCH … "tolerance=2%"`;
+   `± 3%` → `1.0 <= 1.23` → exit 0.
+g. `Formula: active = round(2.5) + round(3.5) + 35` → `41.0`, exit 0 (half-up gives 42 → RED); `Formula: web =
+   round(60.5)` → `60.0`, exit 0; `Formula: web = round(0.125, 2) * 500` → `60.0`, exit 0.
+h. Record with `"zero": 0` added: `Formula: zero = sessions_30d - 100 ± 5%` → exit 0; `Formula: zero =
+   sessions_30d - 99 ± 5%` → `MISMATCH "lhs=zero expected=0.0 actual=1.0 difference=1.0 tolerance=5%"`.
+i. Both formulas wrong (`± 0.5` on line 9, `sum(web, app)` on line 14) → two `MISMATCH` findings ordered by
+   line, `formulas 2`.
+j. `Formula: active = -(-sessions_30d) * 0.4 ± 2` → exit 0 (unary minus); `Formula: active = abs(0 -
+   sessions_30d) * 0.4 ± 2` → exit 0; `Formula: active = min(sessions_30d, 41)` → exit 0.
+k. `Formula: active = sessions_30d * 0.431 ± 5%` → `abs(41 - 43.1)` is `2.1000000000000014`, above `5 / 100 *
+   abs(41)` → `[MISMATCH line 9 "lhs=active expected=41.0 actual=43.1 difference=2.1000000000000014
+   tolerance=5%"]`, exit 1 (5 % of `result` would pass). B_o: `* 0.39 ± 5%` → `2.0 <= 5 / 100 * abs(41)`,
+   exit 0 (5 % of `result` would fail).
+l. Record `"active": -41`, `Formula: active = -sessions_30d * 0.4 ± 5%` → `1.0 <= 5 / 100 * abs(-41)`, exit 0
+   (a signed `t / 100 * lhs` is negative and fails).
+m. `Formula: active = sessions_30d * 4.1 / 10` (exact) → `40.99999999999999`, `!= 41.0` yet within
+   `isclose(rel_tol=1e-9)` → exit 0 (`==` gives a `MISMATCH`).
+
+**Tautology.** T3 closed by the boundary cases (e, f, h). T15 closed: the arithmetic is the Python
+semantics the spec names, and the test's oracle is plain Python computed on its own (R17).
+
+#### C-DASH-06 · Exit says what happened: 0 only after at least one clean comparison
+Covers: R-DASH-06
+
+**Predicate.** Exit 2 with `{"ok": false, "exit": 2, "error": "<token>: <detail>"}` and nothing else on
+stdout when the spec is missing (`spec_missing`), unreadable (`spec_unreadable`), binary (`spec_binary`), has
+no requirement definition (`zero_requirements`) or has no formula candidate (`no_formulas`); exit 2 with usage
+on stderr and empty stdout for a refused command line. Exit 1 whenever `findings` is non-empty, however many
+formulas passed. Exit 0 iff `findings == []` and `formulas >= 1`. `ok` equals `exit == 0`; a run that printed
+`"ok": true` has `findings == []`. No environment variable, config file or flag changes a code, removes a
+finding or turns a finding into a warning.
+
+**Scope.** Every run; every exit path.
+
+**Evidence.** E1 + E3; stdout parsed; stderr captured. For the env case the test sets a sweep of plausible
+names (`DASH_MATCH_IGNORE`, `TRUTH_LOOP_TOLERANCE`, `DASH_MAX_AGE`, `NO_COLOR`, `PYTHONWARNINGS`) and plants
+`dashboard_match.toml`, `dashboard_match.json` and `.dashboard-match.toml` beside the spec, beside the script
+and in the cwd, expecting stdout byte-identical to the clean run.
+
+**Violation.** A spec with no formula exits 0 with `formulas 0`; a stale record with two matching formulas
+exits 0 "because the numbers match"; `ok: true` beside a `MISMATCH`; a config file beside the spec lowers
+`MISMATCH` to a warning; `-h` prints JSON with `ok: true`.
+
+**Check.** `test_dashboard_match.py::test_c_dash_06_*`; the shared `parse()` helper asserts the exit/`ok`
+cross-check on every case of every fixture file.
+
+**B_f (`fixtures/known-bad/C-DASH-06.json`)**
+a. Spec pass/fail: `G_spec` without lines 9 and 14 → exit 2, `error` starts `no_formulas`, exactly three
+   keys, nothing else on stdout.
+b. `G_spec` with both `####` headers turned into plain text (`R-ACME-01 · …` without `#`) → exit 2
+   `zero_requirements` (checked before `no_formulas`, although the two candidates are now outside blocks).
+c. Missing spec path → `spec_missing`; a directory → `spec_unreadable`; `os.chmod(spec, 0)` →
+   `spec_unreadable`; a NUL byte at offset 10 → `spec_binary`.
+d. Spec pass/fail: `--max-age -1` → exit 2, stderr holds `usage`, stdout is `b""`; `--bogus` → same;
+   `-h` → same; no `--spec` → same; `--spec a --spec b` → same.
+e. Stale record (`--now` 25 h later) with both formulas matching → exit 1, `[PULL_STALE]`, `ok false`,
+   `formulas 2`.
+f. Only candidate malformed (line 9 → `Formula: active = sum()`, line 14 removed) → exit 1
+   `[FORMULA_MALFORMED]`, `formulas 0` (not exit 2: a candidate existed).
+g. Only candidate outside every block (lines 9 and 14 removed, `Formula: active = 41` inserted at line 3) →
+   exit 1 `[FORMULA_OUTSIDE_REQUIREMENT]`, `formulas 0`.
+h. Env sweep + planted config files on the baseline and on case e → stdout byte-identical to the clean runs.
+i. Cross-check on every case in every `C-DASH-NN.json`: `ok == (exit == 0)`; `exit == 0` implies
+   `findings == []` and `formulas >= 1`; `exit == 1` implies `findings != []`.
+
+**Tautology.** T2 closed: `formulas >= 1` is required for exit 0 (loophole 28, vacuous PASS). R1: every
+"could not check" path is 2, never 0. T1 closed: the exit varies across cases a–g.
+
+#### C-DASH-07 · The JSON names the bytes it judged and every finding carries its anchor
+Covers: R-DASH-06, R-DASH-07
+
+**Predicate.** On exit 0 or 1 stdout is exactly one JSON object with exactly the eleven keys of 0.6: `spec`
+= the `--spec` argument as given (a relative argument stays relative); `spec_sha256` = sha256 of the spec's
+raw bytes on disk; `pull` and `pull_sha256` per 0.5; `pulled_at`, `sources`, `formulas`, `requirement_ids`
+per 0.6; every finding has exactly the five keys with the anchors of 0.6; findings are sorted by
+`(file rank, line or 0, code, detail)`; nothing precedes or follows the object (`json.loads` of the whole
+stdout succeeds; stdout ends with exactly one `\n`).
+
+**Scope.** Every exit 0/1 run of the checker.
+
+**Evidence.** E1 + E3: `set(out) == {eleven}`; each finding's key set; `spec_sha256 ==
+hashlib.sha256(open(spec, "rb").read()).hexdigest()` computed by the test; the order asserted against a
+hand-written expected list, not only against `sorted()`.
+
+**Violation.** `spec_sha256` hashes the decoded text, not the bytes (differs on CRLF or an invalid byte);
+findings carry a sixth key `severity`; a `MISMATCH` on line 14 precedes one on line 9; a record finding
+carries `line: 0` instead of `null`; two JSON objects on stdout (a progress line, then the result).
+
+**Check.** `test_dashboard_match.py::test_c_dash_07_*`.
+
+**B_f (`fixtures/known-bad/C-DASH-07.json`)**
+a. Baseline: key set exact; `requirement_ids == ["R-ACME-01", "R-ACME-02"]`; `spec` equals the relative
+   argument the test passed; `pull == os.path.normpath(os.path.join(os.path.dirname(spec), "G_pull.json"))`;
+   `pull_sha256 == <H>`.
+b. Spec saved with CRLF endings and one `\xff` byte inside line 17 → `spec_sha256` equals the test's hash of
+   those raw bytes; `Formula…\r` still parses; exit 0.
+c. Both formulas wrong plus a stale record → findings in the order `MISMATCH line 9`, `MISMATCH line 14`,
+   `PULL_STALE` (file rank 1); any other order fails.
+d. Source 0 with `"read_only": false` and `"tool": ""` → `PULL_NOT_READONLY "sources[0]"` before
+   `SOURCES_UNNAMED "sources[0]: tool"` (same line `null`, sorted by code).
+e. Every record finding has `line` JSON `null`, `requirement` `null`, `file` = the resolved pull path.
+f. `FORMULA_OUTSIDE_REQUIREMENT` at line 3 → `requirement null`, `line 3`; a `MISMATCH` on line 14 →
+   `requirement "R-ACME-02"`.
+g. A sixth key in any finding or a twelfth top-level key fails (exact set equality by the shared `parse()`
+   helper on every case of every fixture file).
+h. `stdout.count(b"\n") == 1`, `stdout.endswith(b"\n")`, `json.loads(stdout)` succeeds (a `checking…`
+   progress line on stdout fails the parse).
+i. `spec` given as an absolute path → echoed absolute; given as `./G_spec.md` → echoed `./G_spec.md`.
+j. Line 9 → `Formula: active = sessions_30d * 0.5` and line 14 → `Formula: sessions_30d = sum()` → `MISMATCH
+   line 9` before `FORMULA_MALFORMED line 14` (line before code, although `F` sorts before `M`), `formulas 1`.
+k. Line 9 → `Formula: active = sessions_30d * ghost` with a stale record (`--now 2026-11-11T16:04:05Z`) →
+   `UNKNOWN_KEY line 9 "ghost"` before `PULL_STALE` (file rank before code, although `P` sorts before `U`).
+l. A second header `#### R-ACME-01 · again` inserted as line 15 → `requirement_ids == ["R-ACME-01",
+   "R-ACME-02"]` (distinct ids, document order); its empty block yields no finding; exit 0.
+
+**Tautology.** T5 closed: hashes come from the test's own read of the bytes. T3 closed: exact key sets, exact
+order. T7 closed: `spec` and `pull` name the files judged, so a later reader can re-hash them.
+
+#### C-DASH-08 · The checker leaves the world as it found it and says the same thing twice
+Covers: R-DASH-07
+
+**Predicate.** A run creates, modifies, renames or deletes no file under the spec's directory, the record's
+directory, the cwd, the script's directory or the temp directory, on every exit path including 2. Two runs on
+identical bytes with identical arguments (including `--now`) print byte-identical stdout. The checker opens no
+network socket, runs under `python3 -I` from any cwd with the plugin folder absent from `sys.path`, and imports
+nothing outside the standard library.
+
+**Scope.** Every run of the checker.
+
+**Evidence.** E1 + E3: the read-only oracle of 0.8 (listing + hashes of every file under `tmp_path` before
+and after; the test copies the script into `tmp_path/s/` so a `__pycache__` or `.pyc` would appear there);
+byte-equal stdout across two runs; an `ast` walk of the script source asserting every imported module is in
+`sys.stdlib_module_names` and none of `socket`, `http`, `urllib`, `ssl`, `subprocess`, `importlib` appears.
+
+**Violation.** The checker writes `dashboard_match.lock` or a `.pull-hash` cache; it rewrites the spec's pin on
+drift ("helpfully"); the output carries a wall-clock `checked_at` field so two runs differ; the script
+imports `pipeline_config` from its own directory (works without `-I`, breaks the `-I` contract).
+
+**Check.** `test_dashboard_match.py::test_c_dash_08_*`.
+
+**B_f (`fixtures/known-bad/C-DASH-08.json`)**
+a. Spec pass/fail: baseline run twice with `G_now` → identical stdout bytes; listing and hashes unchanged.
+b. Drift case (C-DASH-03 c) run twice → identical stdout; line 2 of the spec unchanged (the checker never
+   "fixes" the pin); the record's bytes unchanged.
+c. Exit-2 run (`no_formulas`) and refused-CLI run → no file created, nothing changed.
+d. Run with cwd = `tmp_path/elsewhere` and `env = {"PATH": …}` only (no `PYTHONPATH`) → baseline output.
+e. Planted-sibling trap: copy the script to `tmp_path/s/dashboard_match.py`, plant `tmp_path/s/hashlib.py`
+   that calls `sys.exit(7)` on import; run with `-I` → baseline exit 0; run without `-I` → exit 7 (proves the
+   plant is live, so the `-I` contract is real and the test can fail).
+f. `ast` walk: every `import`/`from … import` names a `sys.stdlib_module_names` member; the six names above
+   absent.
+g. Two runs with different `--now` (23 h and 25 h after `pulled_at`) print different stdout (T1 guard: the
+   determinism test is not satisfied by a constant).
+
+**Tautology.** T1 closed by g. T6 closed: a real subprocess on real files. R12: the inputs' hashes before
+and after match.
+
+#### C-DASH-09 · The pin writer changes one line from the bytes on disk, or nothing
+Covers: R-DASH-08
+
+**Predicate.** `pin_pull.py --spec S --pull R` computes `h = sha256(bytes of R)` and `p = os.path.relpath(R,
+os.path.dirname(S))` with forward slashes, and the pin line `> pull: <p> sha256:<h>`. With exactly one pin
+candidate in S (well-formed or not): replace that line in place, keeping its terminator (`action:
+replaced`); when the line already equals the new line, write nothing (`action: unchanged`). With zero
+candidates: insert the pin line directly after the first header line (0.2), using that header's terminator
+(`\n` or `\r\n`; a header without a terminator at EOF gets `\n` appended first) (`action: inserted`).
+Refuse with exit 1 and no write when: two or more candidates (`reason: pin_duplicate`); the record fails
+R-DASH-01 (`reason: record_invalid: <code> <detail>; …`, the stage-V findings the checker would print, in
+the checker's order); no header line exists (`reason: no_header`); or the new file would differ from the old
+in any byte beyond that one line (`reason: other_bytes_would_change`; the writer checks
+`new == old[:a] + line + old[b:]`, where `old[a:b]` is the replaced line, or empty at the insertion point,
+before writing). After a successful run `dashboard_match.py --spec S` reports no `PULL_*` finding; running
+the writer again reports `unchanged` and leaves S's bytes identical.
+
+**Scope.** S is read and written as raw bytes; the writer never re-encodes, never normalises line endings,
+never strips whitespace, never adds a final newline except in the EOF-header case. R is read for hashing and
+format checking only.
+
+**Evidence.** E1 + E3 (`[sys.executable, "-I", pin_pull.py, …]`); the test computes `h` and the expected
+whole file itself and compares `open(S, "rb").read()` to it; "exactly one line added" is checked with
+`difflib` on the byte lines (one insertion, zero deletions); every refusal asserts `bytes_after ==
+bytes_before`.
+
+**Violation.** The writer round-trips the file as text (CRLF → LF, trailing newline added); appends the pin
+at EOF instead of after the header; accepts `--sha256` and writes the caller's hash; writes a pin for a
+record missing `tool`; reports `unchanged` while bytes changed.
+
+**Check.** `test_pin_pull.py::test_c_dash_09_*` (or `test_dashboard_match.py` when not split).
+
+**B_f (`fixtures/known-bad/C-DASH-09.json`)**
+a. Spec pass/fail: `G_spec_unpinned` + `G_pull.json` → bytes `== G_spec`; stdout `{"ok": true, "exit": 0,
+   "spec": S, "pull": R, "sha256": <H>, "action": "inserted"}`; one insertion in `difflib`; the checker on S
+   → baseline exit 0 (no `PULL_UNPINNED`).
+b. Spec pass/fail: run again → `action unchanged`, exit 0, bytes identical; asserted with `os.chmod(S,
+   0o444)` before the rerun (a writer that rewrites identical bytes fails on the read-only file; restored to
+   `0o644` afterwards).
+c. `G_spec` with line 2's hash set to 64 zeros → `replaced`, bytes `== G_spec`.
+d. `G_spec` with line 2 malformed (`sha256=…`) → `replaced` (one candidate), bytes `== G_spec`.
+e. `G_spec` with line 2 repeated → exit 1, `reason "pin_duplicate"`, `action "none"`, bytes unchanged.
+f. Record missing `tool` → exit 1, `reason` starts `record_invalid: SOURCES_UNNAMED sources[0]: tool`, bytes
+   unchanged; record not JSON → `record_invalid: PULL_INVALID not_json`; record 25 h old → written (format
+   only, Q3).
+g. Spec with CRLF endings, unpinned → the inserted line ends `\r\n`; every other byte identical; the checker
+   then exits 0.
+h. Spec with no trailing newline (line 20 bare) → unchanged beyond the inserted line; still no trailing
+   newline.
+i. Spec whose only bytes are `# Title` (no newline) → becomes `b"# Title\n> pull: G_pull.json sha256:<H>\n"`
+   (the checker then exits 2 `zero_requirements`; the writer's job is the pin alone).
+j. Spec with no header at all (plain text lines) → exit 1 `reason "no_header"`, bytes unchanged.
+k. Record at `../rec/G_pull.json` → written path `../rec/G_pull.json`; the checker resolves it; exit 0.
+l. Spec with a trailing space on line 17 and a tab on line 20 → both preserved byte for byte (a writer that
+   tidies them fails the whole-bytes comparison; a writer that notices and refuses prints
+   `other_bytes_would_change` with bytes unchanged, which also fails this case, since the correct writer
+   inserts).
+m. `--sha256 <hex>` or `--hash <hex>` on the command line → exit 2 usage, no stdout, bytes unchanged.
+n. `G_spec_unpinned` plus a fenced example pin (a fence line, `> pull: example.json sha256:<64 zeros>`, a fence
+   line, after line 17) → `inserted` after the title, the fenced lines kept byte for byte, the checker then
+   exits 0; a fenced `## Example` header above the title (lines 1–3) → the pin goes after the title, never
+   after the fenced header (an inert line is never a candidate and never the anchor, 0.3).
+o. Unpinned spec, record with source 0 missing `tool` and the key `Active` in `values` → exit 1, `reason`
+   exactly `record_invalid: PULL_INVALID key_malformed:Active; SOURCES_UNNAMED sources[0]: tool` (both
+   findings in the checker's order: same `null` line, sorted by code), bytes unchanged; the same under
+   `--check`.
+
+**Tautology.** T9 closed: the hash comes from the writer's own read of R, and the test recomputes it (R17).
+T5 closed: the test compares the file's bytes, never the writer's report alone. T3 closed: whole-file byte
+equality.
+
+#### C-DASH-10 · `--check` only looks, and the writer's JSON tells the exact outcome
+Covers: R-DASH-08
+
+**Predicate.** With `--check` the writer performs the same computation and writes nothing: exit 0 with
+`action: unchanged` when S already holds exactly the pin line it would write; otherwise exit 1 with `action:
+none` and the `reason` that applies (`not_pinned` for zero candidates, `pin_drift` when the one candidate
+differs from the computed line, `pin_duplicate`, `record_invalid: …`, `no_header`); bytes identical in every
+case. Without `--check`: exit 0 output is exactly `{"ok", "exit", "spec", "pull", "sha256", "action"}` with
+`ok true` and `action` in `inserted | replaced | unchanged`; exit 1 output is those six keys plus `reason`,
+with `ok false`, `action "none"`, and `sha256` = the record's hash whenever R was readable (`null` when the
+record was unreadable is impossible here, since that is exit 2). Exit 2 output is exactly `{"ok": false,
+"exit": 2, "error": "<token>: <detail>"}` with token in `spec_missing`, `spec_unreadable`, `spec_binary`,
+`pull_missing`, `pull_unreadable`, `internal_error`; a refused command line (missing `--spec` or `--pull`, a
+repeated flag, `--sha256`, `-h`) prints usage on stderr and nothing on stdout. Idempotency: for any S and R,
+running the writer twice yields the same bytes as once, and the second run says `unchanged`; a refusal stays a
+refusal on rerun.
+
+**Scope.** Every writer run; `--check` combined with every refusal path.
+
+**Evidence.** E1 + E3; whole JSON key-set equality; bytes before and after; `os.chmod(S, 0o444)` during every
+`--check` run (a `--check` that opens S for writing raises `PermissionError`, prints no exit-0/1 JSON, and the
+test reads RED).
+
+**Violation.** `--check` "fixes" the pin; `--check` exits 0 on an unpinned spec; the exit-1 JSON omits
+`reason` or says `action: replaced` while refusing; a missing record crashes with a traceback instead of
+`pull_missing`.
+
+**Check.** `test_pin_pull.py::test_c_dash_10_*`.
+
+**B_f (`fixtures/known-bad/C-DASH-10.json`)**
+a. `--check` on `G_spec` → exit 0, `action "unchanged"`, six keys, bytes identical (S at `0o444`).
+b. `--check` on `G_spec_unpinned` → exit 1, `reason "not_pinned"`, `action "none"`, bytes identical; the
+   checker afterwards still reports `PULL_UNPINNED` (proof nothing was written).
+c. `--check` after one byte of R changed → exit 1 `reason "pin_drift"`, `sha256` = the new hash as the test
+   computes it.
+d. `--check` with repeated pins → `"pin_duplicate"`; with an invalid record → `reason` starts
+   `record_invalid:`; with no header → `"no_header"`.
+e. Missing R → exit 2 `pull_missing`; R a directory → `pull_unreadable`; missing S → `spec_missing`; S with a
+   NUL byte → `spec_binary`; `os.chmod(S, 0)` → `spec_unreadable`.
+f. No `--pull` → exit 2 usage, empty stdout; `--pull a --pull b` → same; `--sha256 x` → same; `-h` → same.
+g. Idempotency sweep: each of C-DASH-09 a, c, d run twice → the second run `unchanged`, bytes equal to the
+   bytes after the first run; C-DASH-09 e, f, j run twice → still refused, bytes still the original.
+h. Key sets: exit 1 → exactly seven keys; exit 0 → exactly six; exit 2 → exactly three (the shared `parse()`
+   helper asserts this on every case).
+
+**Tautology.** T5 closed: `--check`'s verdict is cross-checked by the checker's own `PULL_UNPINNED` in b. T3
+closed: exact key sets. R13 closed: a rerun cannot flip a refusal into a write (g).
+
+#### C-DASH-11 · A match enters the ledger only as a gate row the phase writes, and `resume` trusts only exact bytes
+Covers: R-DASH-09
+
+**Predicate.** (i) The checker writes no ledger: after any `dashboard_match.py` run no `.truth/` directory,
+`ledger.jsonl` or `ledger.db` exists under the spec's repo root, the cwd or the script's directory. (ii) The
+row shape: `ledger.py --repo R --slug S gate --stage dashboard-match --checker dashboard_match.py --status
+<pass|fail> --input <spec> --input <record> --report <json>` (inputs as paths relative to R) appends one gate
+row whose `input_hash` equals `ledger.py`'s documented hash of the two files' bytes on disk, and exits 0 for
+`pass`, 1 for `fail`. (iii) `resume --stage dashboard-match --input <spec> --input <record>` answers
+`"skip": true` iff the latest gate row for that stage has status `pass` and its `input_hash` equals the hash
+of exactly these bytes now; after one byte of the record changes it answers `"skip": false` with reason
+`inputs changed`; after a `fail` row, `"skip": false` with a reason starting `latest gate` and ending
+`failed`; with no row, `no gate yet`; with a missing input, a reason starting `input missing` (never a crash,
+never skip). (iv) The status the phase records equals the checker's exit (`0 → pass`, anything else →
+`fail`): the test derives `--status` from the exit it observed, so a stale record ends in a `fail` row and a
+`resume` that does not skip. (v) `ledger.py gate` accepts no hash flag; the hash always comes from disk.
+
+**Scope.** One repo root R per test; stage name exactly `dashboard-match`; checker name `dashboard_match.py`.
+
+**Evidence.** E1 + E3 for both scripts; the ledger's `resume` output parsed and compared whole; the test
+computes the expected `input_hash` from the sorted inputs' bytes the way `ledger.py` documents and asserts the
+row's value.
+
+**Status today.** Cases b–f run only `ledger.py`, which exists (build step 4): they read GREEN today and stay
+in the file because this claim fixes the row's shape for build step 7 and the resume contract the phase must
+honour. Cases a and g run the checker and read RED today (missing-script trap). Cases b–f live in four test
+functions (c and d share one), and each of those four names holds the word `preexisting` so a reviewer sees
+them; a and g live in two functions without it.
+
+**Violation.** The checker appends its own ledger row "for convenience"; `resume` skips after the record
+changed; `resume` skips when the latest row failed; a checker exit 1 is recorded as `pass` and `resume` skips
+a red box; the gate command accepts `--input-hash` from the caller.
+
+**Check.** `test_dashboard_match.py::test_c_dash_11_*`.
+
+**B_f (`fixtures/known-bad/C-DASH-11.json`)**
+a. Baseline checker run with cwd = R → `os.path.exists(R/.truth)` is false; no `ledger.*` anywhere under
+   `tmp_path` (RED today).
+b. `gate … --status pass --report <file holding the baseline JSON>` → exit 0; `ledger.jsonl` holds one row
+   with `stage "dashboard-match"`, `status "pass"`, `input_hash` == the test's hash (preexisting).
+c. `resume --stage dashboard-match --input spec --input record` → `skip true`, reason `latest gate passed on
+   these inputs` (preexisting).
+d. One byte of the record changed, `resume` → `skip false`, reason `inputs changed`, `changed` lists the
+   record (preexisting).
+e. `gate … --status fail` → exit 1; `resume` → `skip false`, reason starts `latest gate`, ends `failed`
+   (preexisting).
+f. `resume` with `--input missing.json` → `skip false`, reason starts `input missing` (preexisting); `gate …
+   --input-hash abc` → exit 2, usage on stderr (preexisting).
+g. End to end: checker on a stale record → exit 1 → the test writes `--status fail` → `gate` exit 1 →
+   `resume` `skip false` (checker part RED today).
+
+**Tautology.** T5 closed: `resume` is cross-checked against the test's own hash and a real byte change. T16
+closed: the row's status follows the checker's exit, not a field a report could set to `pass`. Honest about
+today: four green test functions named `preexisting` (cases b–f), two red (cases a and g).
+
+#### C-DASH-12 · Both scripts fail closed and take their scope from the documents alone
+Covers: R-DASH-03, R-DASH-06, R-DASH-07
+
+**Predicate.** (i) Fail closed: any unexpected exception inside either script past argument parsing yields
+exit 2, a one-object stdout with `error` starting `internal_error: <ExceptionName>`, no write by the pin
+writer, never a traceback-only exit, never exit 0 or 1. (ii) Scope from the documents: the checker's record
+comes only from the spec's pin; no environment variable (`DASH_PULL`, `TRUTH_LOOP_PULL`, `PULL_RECORD`,
+`DASH_MAX_AGE`, any name), no sidecar file (`<spec>.pull`, `dashboard_match.json`, `.dashboard-match.toml`
+beside the spec, beside the script or in the cwd), no cwd and no extra positional argument changes which
+record is read, which formulas count, the tolerance, `max_age` or any code. (iii) Standard library only under
+`-I` from any directory, for both scripts.
+
+**Scope.** Both scripts; every path.
+
+**Evidence.** E1 + E3. The internal-error trap: the test copies each script to `tmp_path/s/`, plants a sibling
+`hashlib.py` whose `sha256()` raises `RuntimeError("planted")`, runs WITHOUT `-I` (so the plant is imported)
+and expects `{"ok": false, "exit": 2, "error": "internal_error: RuntimeError"}` on stdout, not a traceback;
+the same copy with `-I` gives the baseline. The env/sidecar sweep compares stdout to the clean run byte for
+byte. An `ast` walk of both sources asserts the names `environ`, `environb`, `getenv`, `putenv` are absent
+and `tomllib`, `configparser` are not imported.
+
+**Violation.** An unexpected `KeyError` prints a traceback and exits 1 (a lax caller reads "findings") or 0;
+`DASH_PULL=other.json` redirects the record; a `.dashboard-match.toml` beside the spec sets `max_age = 9999`;
+the checker honours a positional record path after `--spec`.
+
+**Check.** `test_dashboard_match.py::test_c_dash_12_*` (writer cases may live in `test_pin_pull.py`).
+
+**B_f (`fixtures/known-bad/C-DASH-12.json`)**
+a. Planted `hashlib.py`, run without `-I` → the checker exits 2 with `error` starting `internal_error:
+   RuntimeError`, stdout one JSON object; with `-I` → baseline.
+b. Env sweep (`DASH_PULL`, `TRUTH_LOOP_PULL`, `PULL_RECORD`, `DASH_MAX_AGE`, `DASHBOARD_MATCH_TOLERANCE`)
+   pointing at a second valid record and a huge max age, run on the drift case and on the stale case →
+   stdout identical to the no-env runs.
+c. Sidecars planted beside the spec, beside the script and in the cwd (`G_spec.md.pull`,
+   `dashboard_match.json`, `.dashboard-match.toml` holding `max_age = 9999`), stale record → `PULL_STALE`
+   unchanged.
+d. `--spec G_spec.md other.json` (extra positional) → exit 2 usage, empty stdout; the same for the writer.
+e. `ast` walk over both scripts: `environ`, `environb`, `getenv`, `putenv` absent; `tomllib`, `configparser`
+   not imported.
+f. The pin writer with the planted `hashlib.py`, run without `-I` on `G_spec_unpinned` → exit 2
+   `internal_error: RuntimeError`, spec bytes unchanged (fail closed means no write).
+
+**Tautology.** T13 closed: scope never from the caller. R1 closed: the only exit after an unexpected
+exception is 2, and the writer leaves the bytes alone. T6 closed: the plant is imported by the real
+interpreter, never mocked.
+
+---
+
+## 2. Loophole register (fake-green route → stopping claim)
+
+| # | Fake-green route | Stopped by |
+|---|---|---|
+| 1 | Checker always prints `ok: true` (doctrine row 5) | C-DASH-06 a–g; C-DASH-05 a (`± 0.5` must fail) |
+| 2 | Exit 0 with zero formulas (vacuous pass, doctrine row 28) | C-DASH-06 a, f, g; 0.6 exit rule |
+| 3 | `sum()` / `min()` over nothing reads as 0 and matches a pulled 0 | C-DASH-02 c |
+| 4 | Record passed on the command line or by env (swap the record) | C-DASH-03 g; C-DASH-12 b, d |
+| 5 | Drifted record still evaluated and green | C-DASH-03 c (V, F, M do not run) |
+| 6 | Hash typed by an agent, not read from bytes | C-DASH-09 m; C-DASH-10 f; C-DASH-11 f |
+| 7 | "Contains a MISMATCH" tests let extra or missing findings through | 0.8 whole-list rule, every claim |
+| 8 | Tolerance or age loosened by a config file, env or a field inside the record | C-DASH-06 h; C-DASH-12 b, c; C-DASH-04 m |
+| 9 | Freshness skipped when the numbers match | C-DASH-06 e; C-DASH-04 a |
+| 10 | Future `pulled_at` reads as fresh | C-DASH-04 g, k |
+| 11 | Offset-less timestamp assumed UTC | C-DASH-04 h, j |
+| 12 | Boundary off by one (`>=` for `>`) | C-DASH-04 c, d, e |
+| 13 | Relative tolerance measured against `result` or a signed `lhs`; `5%` of 0 passes anything | C-DASH-05 f, h, k, l |
+| 14 | Half-up rounding | C-DASH-05 g |
+| 15 | Missing key reads as 0 | C-DASH-05 d |
+| 16 | One finding per run (the first error hides the rest) | C-DASH-05 i; C-DASH-02 a, h; C-DASH-01 j |
+| 17 | Fenced or commented example formulas evaluated | C-DASH-02 i, j, q |
+| 18 | Formula above the first requirement silently counted | C-DASH-02 a; C-DASH-06 g |
+| 19 | Checker "repairs" the pin on drift | C-DASH-08 b |
+| 20 | Checker writes its own ledger row | C-DASH-11 a |
+| 21 | `resume` skips after the inputs changed or after a fail | C-DASH-11 d, e |
+| 22 | Pin writer rewrites the whole file (CRLF, trailing newline, whitespace) | C-DASH-09 g, h, l |
+| 23 | `--check` writes | C-DASH-10 a, b (spec at `0o444`) |
+| 24 | Writer pins an invalid record | C-DASH-09 f |
+| 25 | Internal error exits 0 or 1 with a traceback | C-DASH-12 a, f |
+| 26 | A wall-clock field makes two runs differ, or determinism satisfied by a constant | C-DASH-08 a, g |
+| 27 | Test pattern-matches the fixture text | 0.8 variants |
+| 28 | A missing script passes an exit-2 test | 0.8 missing-script trap |
+| 29 | `read_only: "true"` or `1` counts as true | C-DASH-01 c |
+| 30 | `true`/`false` values pass as numbers | C-DASH-01 d |
+| 31 | Record findings counted as formulas checked | 0.6 (`formulas` 0 until M); C-DASH-01 a |
+| 32 | Pin inside a fenced example counts as the pin | C-DASH-03 h; C-DASH-09 n |
+| 33 | Phase records `pass` for a checker exit 1 | C-DASH-11 g (status derived from the exit) |
+
+Mutation sweep (R18; the tests agent plants each and expects RED): flip `>` to `>=` in the age test; swap `lhs`
+and `result` in relative tolerance; replace `round` with `math.floor(x + 0.5)`; return `0.0` for an unknown
+key; drop the fence toggle; drop the comment-state toggle; accept `--pull`; read `os.environ.get("DASH_PULL")`;
+skip F when M is clean; set `ok = not findings` without `formulas >= 1`; write the pin under `--check`;
+normalise line endings in the writer; append the pin at EOF; catch every exception and exit 0; sort findings
+by code first; emit `line: 0` for record findings; evaluate formulas after `PULL_HASH_DRIFT`. The review
+(build step 6) found three of these (`lhs`/`result` swap, sort by code first, the writer's fence toggle)
+surviving the first tests and closed them with C-DASH-05 k, C-DASH-07 j and k, and C-DASH-09 n; it added and
+killed: relative tolerance against a signed `lhs` (C-DASH-05 l); exact as `==` (C-DASH-05 m); a block ended
+only by a strictly shallower header (C-DASH-02 o); STRICT_R without its lookahead (C-DASH-02 p); no `~~~` fence
+(C-DASH-02 q); the age limit read from the record (C-DASH-04 m); code before line (C-DASH-07 j); a repeated
+requirement id listed twice (C-DASH-07 l); the writer counting a fenced pin (C-DASH-09 n); the writer's
+stage-V findings unsorted (C-DASH-09 o).
+
+## 3. Out of scope
+- Pulling the numbers (MCP, database, network). The record arrives filled; these claims judge its shape,
+  hash and age only.
+- The pipeline phase of build step 7 that calls the checker and writes the row. C-DASH-11 fixes the row's
+  shape and the resume contract it must honour; it does not claim the phase exists.
+- `ledger.py`'s own invariants (`ledger-claims.md`, C-LEDGER-NN).
+- `spec_check.py`'s requirement and element rules (`spec-check-claims.md`); the checker reuses its header,
+  block and fence definitions and does not re-check elements or pass/fail lines.
+- Statistical tolerance, trends, several records, history.
+- Any grammar beyond 0.4 (conditionals, strings, dates, lookups, exponentiation, number formats with a
+  decimal comma: these do not parse and are claimed no further).
+- Naming any dashboard, metric, vendor or project: fixtures use invented ids (`R-ACME-NN`, `sessions_30d`).
+- Concurrency between two writers on one spec (the writer is run by one phase at a time; a later claim may
+  add a lock if a phase needs one).
+
+## 4. Open questions (≤ 5; the default is what the claims assume)
+
+| # | Question | Default assumed above |
+|---|---|---|
+| Q1 | On `PULL_HASH_DRIFT`, should the checker still evaluate the formulas against the drifted bytes so a reader sees whether the numbers moved? | No. V, F and M do not run; `formulas` stays 0 and `pulled_at` null. A drifted record is an unknown record (R2), and evaluating it invites "the numbers still match, ship it". C-DASH-03 c. |
+| Q2 | Should a repeated key inside `values` (`{"a": 1, "a": 2}`, which `json.loads` silently resolves to the last) be `PULL_INVALID duplicate_key:a`? | Yes. The checker parses with `object_pairs_hook` and reports it; a record with two answers for one key has no honest value. C-DASH-01 i. |
+| Q3 | Should `pin_pull.py` refuse a stale record (R-DASH-04) the way it refuses an invalid one? | No. The writer checks format (R-DASH-01) only; freshness belongs to the checker at check time, since a pin written now is checked later. C-DASH-09 f. |
+| Q4 | `--now` without an offset: exit 2 usage, or treat it as UTC? | Exit 2 usage. The spec demands an offset on `pulled_at`; the same rule on `--now` keeps one reading. C-DASH-04 j. |
+| Q5 | Should the `Formula:` marker match case-insensitively and with list or bold decoration (`- **Formula:**`)? | Yes, as 0.4 defines; a marker after other text (`See Formula:`) never matches. C-DASH-02 k, l. |
+
+## 5. Fixture convention and the claims map
+
+Each `fixtures/known-bad/C-DASH-NN.json`:
+
+```json
+{
+  "claim": "C-DASH-NN",
+  "cases": [
+    {
+      "name": "a_short_slug",
+      "script": "dashboard_match.py",
+      "spec_text": null,
+      "spec_edits": [{"line": 9, "text": "Formula: active = sessions_30d / 0"}],
+      "pull_json": null,
+      "pull_bytes_hex": null,
+      "repin": true,
+      "argv_extra": ["--now", "2026-11-10T16:00:00Z"],
+      "env": {},
+      "expect_exit": 1,
+      "expect_findings": [{"file": "spec", "line": 9, "requirement": "R-ACME-01", "code": "FORMULA_ERROR", "detail": "zero_division"}],
+      "expect_error_prefix": null,
+      "expect_action": null,
+      "expect_reason": null,
+      "expect_bytes": "identical",
+      "why": "one sentence naming the fake-green route this case closes"
+    }
+  ]
+}
+```
+
+`spec_text` / `pull_json` `null` mean `G_spec` / `G_pull`; `spec_edits` apply line by line to that text;
+`pull_bytes_hex` replaces the record with raw bytes when it must not be valid JSON; `"file": "spec"` and
+`"file": "pull"` are placeholders the test replaces with the paths it created; `repin: true` makes the test
+recompute line 2 from the mutated record's bytes so stage V runs; `expect_bytes` is `identical`, `G_spec`, or
+a hex string. Every case also runs as a variant (0.8).
+
+Map: from the plugin root,
+
+```
+python3 -I skills/truth-telling/scripts/claims_check.py --root . \
+  --claims docs/specs/dashboard-match-claims.md \
+  --tests skills/pipeline/scripts/test_dashboard_match.py \
+  --tests skills/pipeline/scripts/test_pin_pull.py \
+  --fixtures fixtures/known-bad \
+  --id-pattern 'C-DASH-[0-9]+' \
+  --map-out docs/specs/dashboard-match-claims-map.json
+```
+
+`--id-pattern` keeps the other families in the shared fixtures folder (`C-SPEC-NN`, `C-CFG-NN`,
+`C-LEDGER-NN`, `C-AGN-NN`) from reading as `unknown_ids`; naming the two test files keeps the sibling test
+files (which cite their own families) from reading as `orphan_tests`. With the tests and fixtures in place
+the map reads `"ok": true`: twelve claims, each cited by a test and backed by its
+`fixtures/known-bad/C-DASH-NN.json`, and every findings list empty (no orphan, unknown, duplicate or
+malformed id, no source drift). A rerun that shows anything else is a defect to fix, not a state to accept.
