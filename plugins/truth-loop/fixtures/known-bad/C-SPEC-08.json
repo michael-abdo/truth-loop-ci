@@ -412,6 +412,39 @@
       "expect_counts": {
         "findings": 2
       }
+    },
+    {
+      "name": "two_placeholder_lines_in_one_block",
+      "spec_text": "# Acme totals page — spec\n\n## Requirements\n\n#### R-ACME-01 · Totals card shows the month sum\nElements: E-ACME-01\nThe card sums the `amount` column for the picked month.\nPass/fail: TBD\nPass/fail: TODO\n\n#### R-ACME-02 · Empty month shows \"no data\"\nElements: E-ACME-01, E-ACME-02\nPass/fail: pick a month with zero rows; the card reads \"no data\", never 0.\n\n## Non-goals\n- Export to spreadsheet.\n\n## Open questions\n- Which months appear in the picker? Default: the last 12.\n",
+      "design_text": "# Acme totals page — design\n\n#### E-ACME-01 · Totals card\nCites decision D-ACME-01.\n\n#### E-ACME-02 · Empty state\nCites decision D-ACME-01.\n",
+      "argv_extra": [],
+      "env": {},
+      "expect_exit": 1,
+      "expect_findings": [
+        {
+          "code": "placeholder_pass_fail",
+          "line": 8,
+          "requirement": "R-ACME-01",
+          "file": "spec"
+        },
+        {
+          "code": "multiple_pass_fail",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "file": "spec"
+        },
+        {
+          "code": "placeholder_pass_fail",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "file": "spec"
+        }
+      ],
+      "expect_error_prefix": null,
+      "why": "line 8 → `Pass/fail: TBD` and `Pass/fail: TODO` inserted as line 9: both lines are placeholders, so each earns its own placeholder_pass_fail (8 and 9) and the extra line 9 is also multiple_pass_fail; one placeholder never stands for the block's other pass/fail lines",
+      "expect_counts": {
+        "findings": 3
+      }
     }
   ]
 }

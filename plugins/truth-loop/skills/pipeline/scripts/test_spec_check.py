@@ -9,8 +9,9 @@ findings are the whole list: one extra or one missing finding fails the case (no
 §0.5 baseline is asserted before every one-change B_f (T2 guard). The variant test re-runs every C-SPEC-01
 … 08 case under a random area name and 1-3 filler lines above each document's title, so a checker that
 hard-codes the fixtures' area or line numbers fails; it prints its seed, and SPEC_CHECK_TEST_SEED=<seed>
-replays one run. spec_check.py does not exist yet, so every test reads RED today; nothing here imports
-the script in-process.
+replays one run. These tests were written before spec_check.py existed and read RED until it was built;
+a missing script still reads RED (every exit-2 assertion parses stdout). Nothing here imports the script
+in-process.
 """
 import ast
 import hashlib
@@ -459,12 +460,14 @@ def later_placeholder_lines(case):
 LATER_PLACEHOLDER_CASES = [c for c in cases("C-SPEC-08") if later_placeholder_lines(c)]
 
 
-@pytest.mark.parametrize("case", LATER_PLACEHOLDER_CASES, ids=case_ids)
+# an empty derived list would skip silently (pytest's empty parameter set); the sentinel row runs and fails the precondition
+@pytest.mark.parametrize("case", LATER_PLACEHOLDER_CASES or [{"name": "no_later_placeholder_rows"}], ids=case_ids)
 def test_C_SPEC_08_every_pass_fail_line_is_checked_for_placeholder_content(baseline, tmp_path, case):
-    """@claim C-SPEC-08 — placeholder content on a pass/fail line AFTER a real one in the same block (TBD, TODO, ...,
-    empty; as the second or the third line; in either block) still yields placeholder_pass_fail on that line, beside
-    the multiple_pass_fail the extra line earns; the first line never speaks for the block. The later lines come from
-    the test's own 0.3 regex over the fixture text, never from the script's output."""
+    """@claim C-SPEC-08 — placeholder content on a pass/fail line AFTER another one in the same block (TBD, TODO, ...,
+    empty; as the second or the third line; in either block; after a real line or after another placeholder) still
+    yields placeholder_pass_fail on that line, beside the multiple_pass_fail the extra line earns; neither the first
+    line nor one placeholder speaks for the block. The later lines come from the test's own 0.3 regex over the
+    fixture text, never from the script's output."""
     assert_baseline(baseline)
     assert len(LATER_PLACEHOLDER_CASES) >= 4, "precondition: the fixture holds the later-placeholder rows"
     later = later_placeholder_lines(case)
@@ -615,22 +618,31 @@ def error_token(obj):
 
 
 ORDER_CASES = [c for c in cases("C-SPEC-11") if c.get("expect_design_fault_tokens")]
+# the closed design-side token set of claims 0.4; the detail after the token is free text and may name any path
+DESIGN_FAULT = re.compile(r"\bdesign_(?:missing|unreadable|binary)\b")
 
 
-@pytest.mark.parametrize("case", ORDER_CASES, ids=case_ids)
+def design_fault_named(obj, run):
+    """True when the error names a design-side token anywhere (the spec path, the one path the detail must
+    hold, is cut out first, so a temp-dir name can never fake a hit)."""
+    return bool(DESIGN_FAULT.search(obj["error"].replace(run["spec_arg"], "")))
+
+
+# an empty derived list would skip silently (pytest's empty parameter set); the sentinel row runs and fails the precondition
+@pytest.mark.parametrize("case", ORDER_CASES or [{"name": "no_order_rows"}], ids=case_ids)
 def test_C_SPEC_11_zero_requirements_decided_before_any_design_path(baseline, tmp_path, case):
     """@claim C-SPEC-11, C-SPEC-09 — a spec that defines zero requirements beside a missing, directory or binary
     --design path (the only one, or the second of two): checks stop at the first condition in the order spec, then
-    design paths, so the run exits 2 with the token zero_requirements, the three-key object, and no design path in the
-    error. The same design input beside the green baseline spec exits 2 with its own design_* token, so the order,
-    not a harmless design, decided the verdict (tautology closed)."""
+    design paths, so the run exits 2 with the token zero_requirements, the three-key object, and no design_* token
+    anywhere in the error (a design check that ran would name one). The same design input beside the green baseline
+    spec exits 2 with its own design_* token, so the order, not a harmless design, decided the verdict (tautology
+    closed). Which paths the free-text detail names is not claimed, so it is not asserted."""
     assert_baseline(baseline)
     assert len(ORDER_CASES) >= 4, "precondition: the fixture holds the order rows"
     p, run = run_case(tmp_path, case)
     obj = assert_case(p, run, case)
     assert set(obj) == EXIT2_KEYS and error_token(obj) == "zero_requirements", obj
-    for d in run["design_args"]:
-        assert d not in obj["error"] and os.path.basename(d) not in obj["error"], (d, obj["error"])
+    assert not design_fault_named(obj, run), obj["error"]
     (tmp_path / "good").mkdir()
     good = dict(case_named("C-SPEC-09", "baseline_green"), design_text=case["design_text"])
     grun = materialize(tmp_path / "good", good)
@@ -640,8 +652,9 @@ def test_C_SPEC_11_zero_requirements_decided_before_any_design_path(baseline, tm
 
 def test_C_SPEC_11_zero_requirements_decided_before_an_unreadable_design(baseline, tmp_path):
     """@claim C-SPEC-11, C-SPEC-09 — zero requirements beside a regular design file that cannot be opened (chmod 000):
-    exit 2, zero_requirements, the three-key object, the design path unnamed; the same unreadable file beside the
-    green baseline spec is design_unreadable, so the design fault is real and only the order kept it out of the run."""
+    exit 2, zero_requirements, the three-key object, no design_* token anywhere in the error; the same unreadable file
+    beside the green baseline spec is design_unreadable, so the design fault is real and only the order kept it out
+    of the run."""
     assert_baseline(baseline)
     if os.geteuid() == 0:
         pytest.skip("root opens anything; this case needs an unprivileged user (skip ≠ pass)")
@@ -658,8 +671,38 @@ def test_C_SPEC_11_zero_requirements_decided_before_an_unreadable_design(baselin
         os.chmod(design, 0o644)
     obj = assert_exit2(p, case)
     assert set(obj) == EXIT2_KEYS and error_token(obj) == "zero_requirements", obj
-    assert str(design) not in obj["error"], obj["error"]
+    assert not design_fault_named(obj, run), obj["error"]
     assert_exit2(g, {"expect_error_prefix": case["expect_design_fault_tokens"]})
+
+
+def test_C_SPEC_11_zero_requirements_without_any_design_flag_exits_2(baseline, tmp_path):
+    """@claim C-SPEC-11, C-SPEC-09 — a spec that defines zero requirements, run with no --design flag at all: the
+    C-SPEC-11 input checks come before every finding, no_design_docs included, so the run exits 2 with the token
+    zero_requirements and the three-key object, never exit 1 with requirement_ids: [] and a lone no_design_docs.
+    Both branches are live (tautology closed): the same spec beside the baseline design is zero_requirements too, and
+    the green baseline spec with no --design exits 1 with exactly one no_design_docs finding, so the order decided
+    the verdict, not a dead branch."""
+    assert_baseline(baseline)
+    case = case_named("C-SPEC-11", "zero_requirements_without_design")
+    assert case["design_text"] is None and "--design" not in case["argv_extra"], "precondition: the run passes no --design"
+    assert not [t for _, t in headers_outside_fences(case["spec_text"]) if STRICT_R.match(t)], "precondition: zero requirement definitions"
+    (tmp_path / "bare").mkdir()
+    run = materialize(tmp_path / "bare", case)
+    assert "--design" not in run["argv"], run["argv"]
+    obj = assert_case(run_cli(run["argv"], run["cwd"]), run, case)
+    assert set(obj) == EXIT2_KEYS and error_token(obj) == "zero_requirements", obj
+    with_design = case_named("C-SPEC-11", "only_malformed_ids_zero_requirements")
+    assert with_design["spec_text"] == case["spec_text"] and isinstance(with_design["design_text"], str), "precondition: the same spec, one design doc"
+    (tmp_path / "with_design").mkdir()
+    wrun = materialize(tmp_path / "with_design", with_design)
+    wobj = assert_case(run_cli(wrun["argv"], wrun["cwd"]), wrun, with_design)
+    assert error_token(wobj) == "zero_requirements", wobj
+    no_design = case_named("C-SPEC-09", "no_design_flag")
+    assert no_design["design_text"] is None and no_design["spec_text"] == case_named("C-SPEC-09", "baseline_green")["spec_text"], "precondition: the green spec, no --design"
+    (tmp_path / "no_design").mkdir()
+    nrun = materialize(tmp_path / "no_design", no_design)
+    nobj = assert_case(run_cli(nrun["argv"], nrun["cwd"]), nrun, no_design)
+    assert nobj["exit"] == 1 and [f["code"] for f in nobj["findings"]] == ["no_design_docs"], nobj
 
 
 # ---- C-SPEC-12 one JSON object shaped for step 3 -------------------------------------------------------
