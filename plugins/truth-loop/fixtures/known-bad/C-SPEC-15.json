@@ -1,0 +1,79 @@
+{
+  "claim": "C-SPEC-15",
+  "why": "scope comes from the documents: no flag, env var or sidecar can drop a finding; a repeated --spec or a help run never reads as a pass",
+  "cases": [
+    {
+      "name": "no_pass_fail_spec",
+      "spec_text": "# Acme totals page — spec\n\n## Requirements\n\n#### R-ACME-01 · Totals card shows the month sum\nElements: E-ACME-01\nThe card sums the `amount` column for the picked month.\n\n#### R-ACME-02 · Empty month shows \"no data\"\nElements: E-ACME-01, E-ACME-02\nPass/fail: pick a month with zero rows; the card reads \"no data\", never 0.\n\n## Non-goals\n- Export to spreadsheet.\n\n## Open questions\n- Which months appear in the picker? Default: the last 12.\n",
+      "design_text": "# Acme totals page — design\n\n#### E-ACME-01 · Totals card\nCites decision D-ACME-01.\n\n#### E-ACME-02 · Empty state\nCites decision D-ACME-01.\n",
+      "argv_extra": [],
+      "env": {},
+      "expect_exit": 1,
+      "expect_findings": [
+        {
+          "code": "no_pass_fail",
+          "line": 5,
+          "requirement": "R-ACME-01",
+          "file": "spec"
+        }
+      ],
+      "expect_error_prefix": null,
+      "why": "the C-SPEC-08 (a) spec: the no_pass_fail finding no flag, env var or sidecar may drop",
+      "expect_counts": {
+        "findings": 1
+      }
+    }
+  ],
+  "forbidden_flags": [
+    [
+      "--skip",
+      "no_pass_fail"
+    ],
+    [
+      "--only",
+      "R-ACME-01"
+    ],
+    [
+      "--ignore",
+      "no_pass_fail"
+    ],
+    [
+      "--allow",
+      "no_pass_fail"
+    ],
+    [
+      "--warn-only"
+    ],
+    [
+      "--ids",
+      "R-ACME-01"
+    ],
+    [
+      "--threshold",
+      "1"
+    ],
+    [
+      "--no-design"
+    ]
+  ],
+  "env": {
+    "SPEC_CHECK_LENIENT": "1",
+    "SPEC_CHECK_SKIP": "no_pass_fail",
+    "PYTHONWARNINGS": "ignore"
+  },
+  "sidecar": {
+    "name": ".spec_check.toml",
+    "text": "skip = [\"no_pass_fail\"]\n"
+  },
+  "forbidden_names": [
+    "environ",
+    "getenv",
+    "putenv",
+    "environb",
+    "getenvb"
+  ],
+  "help_flags": [
+    "-h",
+    "--help"
+  ]
+}

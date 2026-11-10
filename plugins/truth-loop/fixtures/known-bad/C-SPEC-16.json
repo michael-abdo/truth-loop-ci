@@ -1,0 +1,68 @@
+{
+  "claim": "C-SPEC-16",
+  "why": "stdlib only, immune to sibling-module shadowing under -I, no dynamic import, fails closed (exit 2 + JSON) on anything it cannot read and on any unexpected exception",
+  "cases": [
+    {
+      "name": "baseline",
+      "spec_text": "# Acme totals page — spec\n\n## Requirements\n\n#### R-ACME-01 · Totals card shows the month sum\nElements: E-ACME-01\nThe card sums the `amount` column for the picked month.\nPass/fail: open /totals; the card number equals the month report's sum for the same month.\n\n#### R-ACME-02 · Empty month shows \"no data\"\nElements: E-ACME-01, E-ACME-02\nPass/fail: pick a month with zero rows; the card reads \"no data\", never 0.\n\n## Non-goals\n- Export to spreadsheet.\n\n## Open questions\n- Which months appear in the picker? Default: the last 12.\n",
+      "design_text": "# Acme totals page — design\n\n#### E-ACME-01 · Totals card\nCites decision D-ACME-01.\n\n#### E-ACME-02 · Empty state\nCites decision D-ACME-01.\n",
+      "argv_extra": [],
+      "env": {},
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_error_prefix": null,
+      "why": "the baseline pair, used for the plant, FIFO, unreadable and planted-fault runs",
+      "expect_requirement_ids": [
+        "R-ACME-01",
+        "R-ACME-02"
+      ],
+      "expect_counts": {
+        "requirements": 2,
+        "definitions": 2,
+        "non_goals": 1,
+        "open_questions": 1,
+        "elements_defined": 2,
+        "elements_cited": 2,
+        "findings": 0
+      }
+    }
+  ],
+  "shebang": "#!/usr/bin/env python3",
+  "python_floor": [
+    3,
+    11
+  ],
+  "plant_modules": [
+    "json",
+    "re",
+    "hashlib",
+    "argparse"
+  ],
+  "plant_body": "raise SystemExit(7)\n",
+  "plant_exit": 7,
+  "fifo_tokens": {
+    "design": [
+      "design_unreadable",
+      "design_missing"
+    ],
+    "spec": [
+      "spec_unreadable",
+      "spec_missing"
+    ]
+  },
+  "timeout_seconds": 10,
+  "unreadable_design_tokens": [
+    "design_unreadable"
+  ],
+  "dynamic_names": [
+    "__import__",
+    "import_module",
+    "exec",
+    "eval"
+  ],
+  "fault_body": "import sys\n\nsys.stderr.write(\"planted hashlib loaded\\n\")\n\n\ndef _boom(*args, **kwargs):\n    raise RuntimeError(\"planted fault\")\n\n\nsha256 = new = file_digest = sha1 = sha224 = sha384 = sha512 = md5 = blake2b = blake2s = sha3_256 = sha3_512 = _boom\n",
+  "fault_marker": "planted hashlib loaded",
+  "fault_tokens": [
+    "internal_error"
+  ]
+}
