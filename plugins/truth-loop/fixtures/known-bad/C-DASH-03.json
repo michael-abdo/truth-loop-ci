@@ -1,0 +1,512 @@
+{
+  "claim": "C-DASH-03",
+  "cases": [
+    {
+      "name": "unpinned",
+      "script": "dashboard_match.py",
+      "why": "no pin, no record: stage P never runs and nothing is evaluated",
+      "spec_edits": [
+        {
+          "line": 2,
+          "delete": true
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_UNPINNED",
+          "detail": "<any>"
+        }
+      ],
+      "expect_pull": null,
+      "expect_pull_sha256": null,
+      "expect_pulled_at": null,
+      "expect_sources": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "duplicate_pin",
+      "script": "dashboard_match.py",
+      "why": "two pins name two records; the checker reads neither",
+      "spec_edits": [
+        {
+          "line": 3,
+          "insert": "> pull: G_pull.json sha256:<H>"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 3,
+          "requirement": null,
+          "code": "PULL_PIN_DUPLICATE",
+          "detail": "> pull: G_pull.json sha256:<H>"
+        }
+      ],
+      "expect_pull": null,
+      "expect_pull_sha256": null,
+      "expect_pulled_at": null,
+      "expect_sources": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "hash_drift",
+      "script": "dashboard_match.py",
+      "why": "loophole 5: a record changed under its pin is an unknown record; V, F, M do not run (Q1)",
+      "repin": false,
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 31,
+          "email": 10
+        }
+      },
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 2,
+          "requirement": null,
+          "code": "PULL_HASH_DRIFT",
+          "detail": "pinned <PIN> actual <ACT>"
+        }
+      ],
+      "expect_pulled_at": null,
+      "expect_sources": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "pin_63_hex",
+      "script": "dashboard_match.py",
+      "why": "63 hex digits are not a sha256",
+      "spec_edits": [
+        {
+          "line": 2,
+          "text": "> pull: G_pull.json sha256:<H63>"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 2,
+          "requirement": null,
+          "code": "PULL_PIN_MALFORMED",
+          "detail": "> pull: G_pull.json sha256:<H63>"
+        }
+      ],
+      "expect_pull": null,
+      "expect_pull_sha256": null,
+      "expect_pulled_at": null,
+      "expect_sources": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "pin_uppercase_hex",
+      "script": "dashboard_match.py",
+      "why": "upper-case hex is not the documented form",
+      "spec_edits": [
+        {
+          "line": 2,
+          "text": "> pull: G_pull.json sha256:<HUP>"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 2,
+          "requirement": null,
+          "code": "PULL_PIN_MALFORMED",
+          "detail": "> pull: G_pull.json sha256:<HUP>"
+        }
+      ],
+      "expect_pull": null,
+      "expect_pull_sha256": null,
+      "expect_pulled_at": null,
+      "expect_sources": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "pin_equals_sign",
+      "script": "dashboard_match.py",
+      "why": "sha256= is not sha256:",
+      "spec_edits": [
+        {
+          "line": 2,
+          "text": "> pull: G_pull.json sha256=<H>"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 2,
+          "requirement": null,
+          "code": "PULL_PIN_MALFORMED",
+          "detail": "> pull: G_pull.json sha256=<H>"
+        }
+      ],
+      "expect_pull": null,
+      "expect_pull_sha256": null,
+      "expect_pulled_at": null,
+      "expect_sources": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "pin_without_path",
+      "script": "dashboard_match.py",
+      "why": "a pin without a path names no record",
+      "spec_edits": [
+        {
+          "line": 2,
+          "text": "> pull: sha256:<H>"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 2,
+          "requirement": null,
+          "code": "PULL_PIN_MALFORMED",
+          "detail": "> pull: sha256:<H>"
+        }
+      ],
+      "expect_pull": null,
+      "expect_pull_sha256": null,
+      "expect_pulled_at": null,
+      "expect_sources": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "pin_absolute_path",
+      "script": "dashboard_match.py",
+      "why": "an absolute path is not a relative pin",
+      "spec_edits": [
+        {
+          "line": 2,
+          "text": "> pull: /abs/G_pull.json sha256:<H>"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 2,
+          "requirement": null,
+          "code": "PULL_PIN_MALFORMED",
+          "detail": "> pull: /abs/G_pull.json sha256:<H>"
+        }
+      ],
+      "expect_pull": null,
+      "expect_pull_sha256": null,
+      "expect_pulled_at": null,
+      "expect_sources": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "pin_trailing_text",
+      "script": "dashboard_match.py",
+      "why": "trailing text is not part of the form",
+      "spec_edits": [
+        {
+          "line": 2,
+          "text": "> pull: G_pull.json sha256:<H> trailing"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 2,
+          "requirement": null,
+          "code": "PULL_PIN_MALFORMED",
+          "detail": "> pull: G_pull.json sha256:<H> trailing"
+        }
+      ],
+      "expect_pull": null,
+      "expect_pull_sha256": null,
+      "expect_pulled_at": null,
+      "expect_sources": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "record_missing",
+      "script": "dashboard_match.py",
+      "why": "a pin to a missing file is PULL_MISSING with the resolved path",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 2,
+          "requirement": null,
+          "code": "PULL_MISSING",
+          "detail": "<pull>"
+        }
+      ],
+      "expect_pull_sha256": null,
+      "expect_pulled_at": null,
+      "expect_sources": [],
+      "spec_edits": [
+        {
+          "line": 2,
+          "text": "> pull: missing.json sha256:<H>"
+        }
+      ],
+      "pull_name": "missing.json",
+      "pull_kind": "missing",
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "record_is_directory",
+      "script": "dashboard_match.py",
+      "why": "a directory is not a readable regular file",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 2,
+          "requirement": null,
+          "code": "PULL_MISSING",
+          "detail": "<pull>"
+        }
+      ],
+      "expect_pull_sha256": null,
+      "expect_pulled_at": null,
+      "expect_sources": [],
+      "pull_kind": "dir",
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "record_dangling_symlink",
+      "script": "dashboard_match.py",
+      "why": "a dangling link is not a regular file and never crashes",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 2,
+          "requirement": null,
+          "code": "PULL_MISSING",
+          "detail": "<pull>"
+        }
+      ],
+      "expect_pull_sha256": null,
+      "expect_pulled_at": null,
+      "expect_sources": [],
+      "pull_kind": "dangling",
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "record_fifo",
+      "script": "dashboard_match.py",
+      "why": "a FIFO is never opened (stat before open), so no hang",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 2,
+          "requirement": null,
+          "code": "PULL_MISSING",
+          "detail": "<pull>"
+        }
+      ],
+      "expect_pull_sha256": null,
+      "expect_pulled_at": null,
+      "expect_sources": [],
+      "pull_kind": "fifo",
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "record_unreadable_chmod0",
+      "script": "dashboard_match.py",
+      "why": "an unreadable file is PULL_MISSING, not a traceback",
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 2,
+          "requirement": null,
+          "code": "PULL_MISSING",
+          "detail": "<pull>"
+        }
+      ],
+      "expect_pull_sha256": null,
+      "expect_pulled_at": null,
+      "expect_sources": [],
+      "pull_kind": "chmod0",
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "pin_only_inside_fence",
+      "script": "dashboard_match.py",
+      "why": "loophole 32: a pin inside a fence never counts",
+      "spec_edits": [
+        {
+          "line": 2,
+          "text": "```"
+        },
+        {
+          "line": 3,
+          "insert": "> pull: G_pull.json sha256:<H>"
+        },
+        {
+          "line": 4,
+          "insert": "```"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_UNPINNED",
+          "detail": "<any>"
+        }
+      ],
+      "expect_pull": null,
+      "expect_pull_sha256": null,
+      "expect_pulled_at": null,
+      "expect_sources": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "fenced_example_pin_plus_real_pin",
+      "script": "dashboard_match.py",
+      "why": "B_o: a fenced example pin plus the real pin is one pin",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "spec_edits": [
+        {
+          "line": 21,
+          "insert": "```"
+        },
+        {
+          "line": 22,
+          "insert": "> pull: example.json sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "line": 23,
+          "insert": "```"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "record_in_parent_dir",
+      "script": "dashboard_match.py",
+      "why": "B_o: `..` resolves relative to the spec's directory",
+      "expect_exit": 0,
+      "expect_findings": [],
+      "expect_formulas": 2,
+      "spec_edits": [
+        {
+          "line": 2,
+          "text": "> pull: ../rec/G_pull.json sha256:<H>"
+        }
+      ],
+      "pull_name": "../rec/G_pull.json",
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    }
+  ],
+  "refused_argv": [
+    [
+      "--spec",
+      "SPEC",
+      "--pull",
+      "other.json"
+    ],
+    [
+      "--spec",
+      "SPEC",
+      "--now",
+      "2026-11-10T16:00:00Z",
+      "--pull",
+      "other.json"
+    ]
+  ]
+}

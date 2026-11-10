@@ -1,0 +1,41 @@
+{
+  "claim": "C-DASH-08",
+  "cases": [],
+  "note": "no one-change case list: the read-only, determinism and -I checks run on the baseline and on the C-DASH-03 drift case",
+  "plant": {
+    "body": "import sys\nsys.exit(7)\n",
+    "exit": 7
+  },
+  "banned_modules": [
+    "socket",
+    "http",
+    "urllib",
+    "ssl",
+    "subprocess",
+    "importlib"
+  ],
+  "banned_names": [
+    "system",
+    "popen",
+    "spawn",
+    "spawnl",
+    "spawnv",
+    "posix_spawn",
+    "fork",
+    "forkpty",
+    "execv",
+    "execve",
+    "execl",
+    "execlp",
+    "execvp",
+    "__import__",
+    "import_module",
+    "exec",
+    "eval",
+    "startfile"
+  ],
+  "two_nows": {
+    "fresh": "2026-11-11T14:04:05Z",
+    "stale": "2026-11-11T16:04:05Z"
+  }
+}
