@@ -1,7 +1,7 @@
 ---
 name: truth-telling
 description: >-
-  Run Mike's Truth-Telling loop (Systems/claude/TRUTH-TELLING-DESIGN.md) on any feature or backend:
+  Run Mike's Truth-Telling loop (references/TRUTH-TELLING-DESIGN.md) on any feature or backend:
   three SEPARATE agents in sequence — (1) a Fable max-effort agent writes the invariant CLAIMS,
   (2) a NEW Fable max-effort agent writes TESTS from those claims that fail today and pass only when
   every claim holds (known-bad fixtures + mutation proof), (3) a third agent on a DIFFERENT model
@@ -17,8 +17,8 @@ This skill turns Mike's doctrine into a repeatable, three-agent run. The doctrin
 **the worst outcome is a false positive** — a check says PASS while reality says FAIL. Every step
 below exists to stop one way a green light could lie.
 
-**Doctrine:** `references/TRUTH-TELLING-DESIGN.md` (a link to the canonical
-`REDACTEDMike/2025-2030/Systems/claude/TRUTH-TELLING-DESIGN.md`). The agents read it themselves; you
+**Doctrine:** `references/TRUTH-TELLING-DESIGN.md` (the copy bundled with this skill; pass
+`doctrine: <path>` to the workflow to point at another). The agents read it themselves; you
 only need ★ The Loop, §3 (rules R1–R18), §4 (loophole register) and §7 (Design → Build → Harden).
 
 ## Why three separate agents
@@ -41,7 +41,7 @@ find in 60 seconds):
 | Field | Example |
 |---|---|
 | `target` | "backend that persists per-part review labels (`metadata.qa.parts`)" |
-| `repo` | `REDACTEDMike/2025-2030/REDACTED` |
+| `repo` | `/path/to/the/repo` (absolute) |
 | `base` | the live branch, e.g. `feat/framing-health` |
 | `context_paths` | the code, specs and UI files the claims must cover |
 | `claims_path` | `docs/specs/<slug>-claims.md` |

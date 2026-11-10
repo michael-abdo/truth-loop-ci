@@ -15,7 +15,9 @@ const A = args || {}
 const need = ['target', 'repo', 'base', 'claims_path', 'slug']
 const missing = need.filter((k) => !A[k])
 if (missing.length) throw new Error(`truth-telling-loop: missing args ${missing.join(', ')}`)
-const DOCTRINE = A.doctrine || 'REDACTEDMike/2025-2030/Systems/claude/TRUTH-TELLING-DESIGN.md'
+// doctrine ships with the skill at references/TRUTH-TELLING-DESIGN.md; no home-directory default
+const DOCTRINE = A.doctrine || (A.scripts_dir ? `${A.scripts_dir}/../references/TRUTH-TELLING-DESIGN.md` : null)
+if (!DOCTRINE) throw new Error('truth-telling-loop: pass doctrine (a path) or scripts_dir (this skill\'s scripts/ folder)')
 const CTX = (A.context_paths || []).map((p) => `  - ${p}`).join('\n') || '  - (find the relevant code yourself)'
 const CONSTRAINTS = A.constraints || '(read the repo CLAUDE.md files; they bind)'
 const TEST_HINT = A.test_hint || "(use the repo's existing test runner and conventions)"

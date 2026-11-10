@@ -103,13 +103,13 @@ def test_source_drift(repo):
 
 
 def test_malformed_id_never_silently_skipped(repo):
-    # found by a live mutant on the warehouse: C-CONN-01 → C-CONN-XX slipped through as "no id here"
+    # found by a live mutant on a sibling project: C-CONN-01 → C-CONN-XX slipped through as "no id here"
     (repo / "tests" / "test_vault.py").write_text('def test_c_v_01():\n    """@claim C-V-XX"""\n    assert True\n')
     code, rep = check(repo)
     assert code == 1
     assert rep["findings"]["malformed_ids"] == {"C-V-XX": ["tests/test_vault.py"]}
     assert rep["findings"]["orphan_tests"] == ["tests/test_vault.py"]
-    # an id in an area no claim defines is a test double (the warehouse's C-TT-VAC), never a typo
+    # an id in an area no claim defines is a test double (a sibling project's C-TT-VAC), never a typo
     (repo / "tests" / "test_vault.py").write_text('def test_c_v_01():\n    """@claim C-V-01; Judge("C-TT-VAC")"""\n    assert True\n')
     code, rep = check(repo)
     assert code == 0 and rep["findings"]["malformed_ids"] == {}

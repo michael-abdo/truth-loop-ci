@@ -154,7 +154,7 @@ def run(claims: list[str], tests: list[str], fixtures: str | None, id_pattern: s
     defs.update({k: weak_all[k] for k in weak_used})
 
     # a near-miss counts as malformed only inside a DEFINED area (C-CONN-XX when CONN exists);
-    # C-TT-VAC in an undefined area is a test double, not a typo (warehouse test_verdict_vacuity.py)
+    # C-TT-VAC in an undefined area is a test double, not a typo (seen in a sibling project's vacuity test)
     areas = {k.split("-")[1] for k in defs if k.count("-") >= 2}
     files = test_files(tests, globs)
     by_test: dict[str, list[str]] = {}

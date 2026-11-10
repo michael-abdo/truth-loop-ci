@@ -29,15 +29,15 @@ box may skip. Details and claims in `PIPELINE.md`.
 
 ## Install
 
-Directory marketplace `REDACTEDMike/2025-2030/Systems/claude/plugins/.claude-plugin/marketplace.json`.
-In `~/.claude/settings.json` (merge into existing objects):
+Directory marketplace `<plugins dir>/.claude-plugin/marketplace.json`, where `<plugins dir>` is the
+folder that holds this plugin. In `~/.claude/settings.json` (merge into existing objects):
 
 ```json
-"extraKnownMarketplaces": { "REDACTED": { "source": { "source": "directory", "path": "REDACTEDMike/2025-2030/Systems/claude/plugins" } } },
-"enabledPlugins": { "truth-loop@REDACTED": true }
+"extraKnownMarketplaces": { "<marketplace>": { "source": { "source": "directory", "path": "<plugins dir>" } } },
+"enabledPlugins": { "truth-loop@<marketplace>": true }
 ```
 
-Then `/plugin install truth-loop@REDACTED` or restart. The plugin renames to
+Then `/plugin install truth-loop@<marketplace>` or restart. The plugin renames to
 Product Development Pipeline when v2 merges (after 2026-11-12).
 
 ## Tests
