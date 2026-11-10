@@ -43,7 +43,10 @@ const TESTS_SCHEMA = {
   type: 'object',
   properties: {
     sha: { type: 'string' }, branch: { type: 'string' },
-    test_files: { type: 'array', items: { type: 'string' } },
+    // Fix 2026-11-10: one path per item, no spaces/parens — a Tests agent once returned prose here
+    // ("…C-DASH-01.json .. C-DASH-12.json (12 fixtures, 139 cases)") and the claims-check command built
+    // from it died with a usage error.
+    test_files: { type: 'array', items: { type: 'string', pattern: '^[^\\s()]+$' }, description: 'repo-relative test file paths only, one per item; no prose, no fixture lists' },
     claims_covered: { type: 'array', items: { type: 'string' } },
     uncovered_claims: { type: 'array', items: { type: 'string' } },
     red_today: { type: 'array', items: { type: 'string' } },
@@ -134,13 +137,24 @@ const scriptDirEarly = A.scripts_dir || '~/.claude/skills/truth-telling/scripts'
 const FIXTURES = A.fixtures_dir || 'fixtures/known-bad'
 const MAP = A.map_path || `docs/specs/${A.slug}-claims-map.json` // repo-relative; a plugin inside a bigger repo passes its own
 const CHECK_SCHEMA = { type: 'object', properties: { ok: { type: 'boolean' }, exit: { type: 'number' }, report: { type: 'string' } }, required: ['ok', 'exit', 'report'] }
+// Paths the authors return may be absolute (any worktree prefix) and may list non-test files; both checks
+// use the same repo-relative, test-file-only list (fix 2026-11-10: check1 used the raw list before).
+const rel = (f) => { let s = String(f); for (const p of [WT('review'), WT('tests'), WT('claims'), A.repo]) { if (s.startsWith(p + '/')) s = s.slice(p.length + 1) } return s }
+const isTestFile = (f) => /(^|\/)test_[^/]*\.py$|\.(test|spec)\.(ts|js)$/.test(f)
+const idPattern = A.id_pattern ? ` --id-pattern '${A.id_pattern}'` : ''
+const testFiles1 = (tests.r.test_files || []).map(rel).filter(isTestFile)
+if (!testFiles1.length) throw new Error(`claims-check: the Tests agent returned no test file path (got ${JSON.stringify(tests.r.test_files)}) — nothing to check, no review`)
 const claimsCheckPrompt = (wt, branch) => `Mechanical task, no judgment. In the worktree ${wt} (branch ${branch}), run EXACTLY:
-python3 ${scriptDirEarly}/claims_check.py --root ${wt} --claims ${wt}/${claims.r.claims_path} ${(tests.r.test_files || []).map((f) => `--tests ${wt}/${f}`).join(' ')} --fixtures ${wt}/${FIXTURES} --map-out ${wt}/${MAP}
+python3 ${scriptDirEarly}/claims_check.py --root ${wt} --claims ${wt}/${claims.r.claims_path} ${testFiles1.map((f) => `--tests ${wt}/${f}`).join(' ')} --fixtures ${wt}/${FIXTURES}${idPattern} --map-out ${wt}/${MAP}
 Return ok (true only when the exit code is 0), exit, and the printed JSON verbatim in report. Do not edit any file.
 ${SAFETY}`
 const check1 = await agent(claimsCheckPrompt(WT('tests'), tests.r.branch), { label: 'claims-check', phase: 'Tests', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })
 if (!check1) throw new Error('claims-check: agent failed to run claims_check.py after the tests phase')
 log(`claims-check after tests: ${check1.ok ? 'ok' : 'FINDINGS'} — ${check1.report.slice(0, 400)}`)
+// Exit 1 = findings: real input for the reviewer, who must fix them. Exit 2 (or anything else) = the tool
+// never ran (usage error, missing file): the review would start blind, so stop here (fix 2026-11-10: a run
+// once went on to Review after "unrecognized arguments").
+if (!check1.ok && check1.exit !== 1) throw new Error(`claims-check did not run (exit ${check1.exit}) — fix the command, no review. Report: ${check1.report.slice(0, 1200)}`)
 
 // ---- 3. Review + fix on a DIFFERENT model -----------------------------------------------------
 phase('Review')
@@ -180,10 +194,7 @@ if (!review) throw new Error('review: no model answered — stop and tell Mike')
 // Fix 2026-11-09: authors may return absolute paths and a `cd <abs> &&` run command; check1's prompt stays as it
 // was (cached), check2 and the handoff use repo-relative paths, a test-file filter, and the slug's id pattern so
 // other claim families' fixtures never read as unknown ids.
-const rel = (f) => { let s = String(f); for (const p of [WT('review'), WT('tests'), WT('claims'), A.repo]) { if (s.startsWith(p + '/')) s = s.slice(p.length + 1) } return s }
-const isTestFile = (f) => /(^|\/)test_[^/]*\.py$|\.(test|spec)\.(ts|js)$/.test(f)
 const relTestFiles = ((review.final_test_files && review.final_test_files.length ? review.final_test_files : tests.r.test_files) || []).map(rel).filter(isTestFile)
-const idPattern = A.id_pattern ? ` --id-pattern '${A.id_pattern}'` : ''
 const runCmd = String(tests.r.run_command || '').replace(/^cd\s+\S+\s*&&\s*/, '')
 const claimsCheckPromptFixed = (wt, branch) => `Mechanical task, no judgment. In the worktree ${wt} (branch ${branch}), run EXACTLY:
 python3 ${scriptDirEarly}/claims_check.py --root ${wt} --claims ${wt}/${claims.r.claims_path} ${relTestFiles.map((f) => `--tests ${wt}/${f}`).join(' ')} --fixtures ${wt}/${FIXTURES}${idPattern} --map-out ${wt}/${MAP}
