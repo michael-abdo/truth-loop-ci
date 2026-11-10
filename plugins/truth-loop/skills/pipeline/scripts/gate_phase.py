@@ -84,13 +84,19 @@ def refuse(message):
     sys.exit(2)
 
 
+class Seconds(float):
+    """A timeout that keeps the text it was typed as, so a report can print it as given."""
+    text = ""
+
+
 def positive_number(text):
     try:
-        value = float(text)
+        value = Seconds(text)
     except ValueError:
         raise argparse.ArgumentTypeError(f"not a number: {text}")
     if not math.isfinite(value) or value <= 0:
         raise argparse.ArgumentTypeError(f"must be a finite number greater than 0: {text}")
+    value.text = text
     return value
 
 
@@ -100,7 +106,7 @@ def build_parser():
     p.add_argument("--slug", required=True)
     p.add_argument("--stage", required=True)
     p.add_argument("--input", action="append", required=True, dest="inputs")
-    p.add_argument("--timeout", type=positive_number, default=float(DEFAULT_TIMEOUT))
+    p.add_argument("--timeout", type=positive_number, default=None)
     p.add_argument("--force", action="store_true")
     p.add_argument("--inspection", action="store_true")
     p.add_argument("--model")
@@ -131,11 +137,15 @@ def parse(argv):
         for name in ("model", "independent_of", "status", "report_file"):
             if getattr(a, name) is None:
                 refuse("--inspection needs --model, --independent-of, --status and --report-file")
+        if a.timeout is not None:
+            refuse("an inspection runs no checker; --timeout does not apply")
     else:
         if not dashed or not tail:
             refuse("a checker run needs -- followed by the checker command")
         if any(getattr(a, n) is not None for n in ("model", "independent_of", "status", "report_file")):
             refuse("--model, --independent-of, --status and --report-file belong to --inspection")
+        if a.timeout is None:
+            a.timeout = positive_number(str(DEFAULT_TIMEOUT))
     return a, tail
 
 
@@ -144,20 +154,17 @@ def inside(root, path):
 
 
 def resolve_inputs(repo, given):
-    """Each input as a repo-relative path; a path that leaves the repo (by name or by symlink) is a usage refusal."""
+    """Each input as a repo-relative path. A path whose own name leaves the repo, or whose symlink target does,
+    is a usage refusal; the driver never rewrites an outside name into an inside one."""
     real_repo = os.path.realpath(repo)
     rels = set()
     for item in given:
         joined = os.path.abspath(os.path.join(repo, item))
-        real = os.path.realpath(joined)
-        if not inside(real_repo, real):
+        if not inside(repo, joined):
             refuse(f"--input outside the repo: {item}")
-        rel = os.path.relpath(joined, repo)
-        if rel == os.pardir or rel.startswith(os.pardir + os.sep) or os.path.isabs(rel):
-            rel = os.path.relpath(joined, real_repo)
-        if rel == os.pardir or rel.startswith(os.pardir + os.sep) or os.path.isabs(rel):
-            rel = os.path.relpath(real, real_repo)
-        rels.add(rel)
+        if not inside(real_repo, os.path.realpath(joined)):
+            refuse(f"--input resolves outside the repo: {item}")
+        rels.add(os.path.relpath(joined, repo))
     return sorted(rels)
 
 
@@ -205,7 +212,7 @@ def stderr_part(raw):
 
 
 def seconds_text(n):
-    return str(int(n)) if n == int(n) else repr(n)
+    return n.text or (str(int(n)) if n == int(n) else repr(n))
 
 
 def run_checker(argv, repo, timeout):

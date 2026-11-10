@@ -10,17 +10,17 @@ export const meta = {
 
 // ---- inputs -----------------------------------------------------------------------------------
 // repo: the adopting repo (its .truth/ ledger) · slug: the feature slug · spec: the spec path, repo-relative
-// design: the design docs the spec cites, repo-relative · scripts_dir: this plugin's skills/pipeline/scripts
-// inspector_model / author_model: the two models I2 needs to differ · max_age_hours: dashboard_match --max-age
+// design: the design docs the spec cites, repo-relative · scripts_dir (optional): the folder holding the driver and
+// the checkers, default <repo>/skills/pipeline/scripts · inspector_model / author_model (optional, defaults opus /
+// fable; the default is logged): the two models I2 needs to differ · max_age_hours (optional): dashboard_match --max-age
 const A = args || {}
 for (const k of ['repo', 'slug', 'spec', 'design']) if (!A[k]) throw new Error(`pipeline: missing arg ${k}`)
 if (!Array.isArray(A.design) || !A.design.length) throw new Error('pipeline: design must be a non-empty list of paths')
-if (!A.scripts_dir) throw new Error('pipeline: pass scripts_dir (the plugin\'s skills/pipeline/scripts folder)')
-const S = A.scripts_dir
+const S = A.scripts_dir || `${A.repo}/skills/pipeline/scripts`
 const INSPECTOR = A.inspector_model || 'opus'
 const AUTHOR = A.author_model || 'fable'
 const MAX_AGE = A.max_age_hours == null ? 24 : A.max_age_hours
-const REPORT_DIR = A.inspection_dir || `${A.repo}/.truth/inspections`
+const REPORT_DIR = `${A.repo}/docs/inspections`
 
 const DRIVER_SCHEMA = {
   type: 'object',
@@ -35,7 +35,7 @@ const SAFETY = `Mechanical task, no judgment. Run the command EXACTLY as written
 Copy the driver's stdout JSON fields into the structured result (ok, exit, slug, stage, skipped, status, row_id,
 input_hash, error if present). Edit no file. No commits, no pushes.`
 
-// every gate goes through the driver; the workflow holds no gate logic of its own
+// every gate goes through the driver, which holds the gate logic; the workflow only orders the phases
 const inputs = [A.spec, ...A.design].map((p) => `--input ${p}`).join(' ')
 const designs = A.design.map((p) => `--design ${p}`).join(' ')
 const stop = (name, r) => {
@@ -52,6 +52,8 @@ log(`spec: row ${specRow.row_id} ${specRow.skipped ? 'skipped (resume)' : specRo
 
 // ---- 2. spec-inspection (I2: a model that did not write the spec reads it) ----------------------
 phase('Spec inspection')
+if (!A.author_model) log(`spec-inspection: author_model not passed; the inspection row will record independent_of ${AUTHOR}, an assumption`)
+// cheap pre-check before the costly inspector runs; the driver stays the authority and refuses the same pair
 if (String(INSPECTOR).trim().toLowerCase() === String(AUTHOR).trim().toLowerCase()) throw new Error(`pipeline: inspector_model equals author_model (${AUTHOR}); I2 needs two models`)
 const INSPECT_SCHEMA = { type: 'object', properties: { verdict: { type: 'string', enum: ['pass', 'fail'] }, report: { type: 'string' } }, required: ['verdict', 'report'] }
 const inspection = await agent(`Use your maximum reasoning depth. You did NOT write this spec; inspect it (I2).
