@@ -182,10 +182,10 @@ Claims `docs/specs/ledger-claims.md` (C-LEDGER-01…06) · tests `skills/pipelin
 
 ## Build order (v2)
 1. ✅ `ledger.py` + claims + tests + fixtures (13 tests, `claims_check` ok, 4 planted faults go red)
-2. `spec_check.py`: requirement ids (`R-<AREA>-NN`), non-goals, open questions, element ids cited, one human-verifiable pass/fail per element
+2. ✅ `spec_check.py`: requirement ids (`R-<AREA>-NN`), non-goals, open questions, element ids cited, one human-verifiable pass/fail per element (2 truth-loop rounds, 16 claims, 258 locked tests, `check_handoff` ok)
 3. `claims_check --spec`: every requirement ↔ ≥1 claim
 4. `write_handoff` hashes `fixtures/known-bad/**`; `check_handoff` re-checks them
-5. `pipeline_config.py`: validates `.truth/pipeline.toml`; exit 1 on an unknown key, a gate naming an unknown runner, a tier-A gate on a runner without passing `infra:<runner>` rows on the current hash, or real data on a hosted runner
+5. ✅ `pipeline_config.py`: validates `.truth/pipeline.toml`; exit 1 on an unknown key, a gate naming an unknown runner, a tier-A gate on a runner without passing `infra:<runner>` rows on the current hash, or real data on a hosted runner (2 truth-loop rounds, 115 locked tests, `check_handoff` ok)
 6. `dashboard_match.py`: MCP (Read) pulls today's numbers into a hash-pinned fixture; spec formulas must reproduce them
 7. `pipeline.workflow.js`: phases design-signoff → spec → dashboard-match → claim → test → review → handoff → build → **infra-proof** → codebase (on the configured runner) → staging (openclaw) → mike-test → demo → trail, each behind `resume`
 8. skills `specify`, `pipeline`, `stage`, `trail` as thin wrappers; `truth-telling` and `execute` keep working alone
