@@ -1,0 +1,48 @@
+# Gate phase driver — design elements (build step 7, first slice)
+
+Design doc for the part of build step 7 (`pipeline.workflow.js`, "each behind `resume`") that every
+phase shares: run one checker, record one ledger `gate` row from the checker's real exit code, skip
+the phase when the ledger already holds a pass on exactly these inputs. PIPELINE.md decisions cited:
+D-PIPE-STAGES = the stage table ("Gate before the next box" + "Checker" columns; the Codebase row's
+"merged commit + ledger `gate` row"), D-PIPE-LEDGER = the ledger section (`resume` skips a box only
+when its latest gate passed on the inputs now on disk), D-PIPE-BUILD = build order step 7,
+D-PIPE-INVARIANTS = I2 (a different model inspects), D-PIPE-AGNOSTIC = CLAUDE.md §1.
+
+#### E-GATE-01 · One driver for every phase
+Cites decision D-PIPE-BUILD (step 7: phases "each behind `resume`"). A single script,
+`gate_phase.py`, takes the repo, slug, stage name, the input files and a checker command. Every
+pipeline phase calls it the same way, so the workflow JS holds no gate logic of its own and the
+ledger row shape stays identical across stages.
+
+#### E-GATE-02 · Status comes from the exit code, never from a report
+Cites decision D-PIPE-STAGES (the checker column: each gate has one checker whose exit decides).
+The driver maps the checker's exit code to the row's status: 0 → `pass`, anything else → `fail`.
+No flag, environment variable or parsed field can turn a non-zero exit into a pass. The checker's
+stdout is stored as the row's report text, verbatim, for humans and for `orphans`.
+
+#### E-GATE-03 · Resume before run
+Cites decision D-PIPE-LEDGER (`resume` answers skip only on a passed gate with the same input
+hashes). Before running the checker the driver asks the ledger; a `skip: true` answer ends the phase
+with exit 0 and writes no new row. A stale or failed latest row runs the checker. `--force` runs the
+checker even when resume says skip, and still records a row.
+
+#### E-GATE-04 · The checker runs sandboxed from the driver
+Cites decision D-PIPE-AGNOSTIC and the doctrine rule "no agent-reported success": the driver runs the
+checker as a subprocess with a fixed argument list (no shell), cwd = the repo, a timeout, and captures
+stdout and stderr separately. The driver never imports the checker. A checker that cannot start, is
+killed by the timeout, or prints no stdout still yields a row (status `fail`) with the reason in the
+report.
+
+#### E-GATE-05 · Model-inspection gates carry the model name
+Cites decision D-PIPE-INVARIANTS (I2: a different model inspects the spec and the build). A gate row
+produced from an agent's inspection (status given to the driver, not computed from a subprocess) must
+name the model in the row's `model` column and must name the model it was independent from, so the
+ledger can show that two different models touched the box. The driver refuses an inspection row whose
+inspecting model equals the author model.
+
+#### E-GATE-06 · The pipeline workflow is the only caller of the Spec-box gates
+Cites decision D-PIPE-STAGES (row "Agents · Spec": `dashboard_match.py` + `spec_check.py` + spec
+inspection) and D-PIPE-BUILD (step 7). `pipeline.workflow.js` runs, in order and each through the
+driver: `spec` (spec_check.py), `spec-inspection` (a different-model agent reads the spec against the
+design doc), `dashboard-match` (dashboard_match.py). A failed row stops the workflow before the Claim
+box. Later phases (claim → test → review → handoff → build → …) join in later slices.
