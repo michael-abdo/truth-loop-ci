@@ -175,7 +175,19 @@ if (!review) {
 if (!review) throw new Error('review: no model answered — stop and tell Mike')
 
 // ---- 3b. claims_check again, on the reviewed tree; findings block the handoff ------------------
-const check2 = await agent(claimsCheckPrompt(WT('review'), review.branch), { label: 'claims-check-final', phase: 'Review', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })
+// Fix 2026-11-09: authors may return absolute paths and a `cd <abs> &&` run command; check1's prompt stays as it
+// was (cached), check2 and the handoff use repo-relative paths, a test-file filter, and the slug's id pattern so
+// other claim families' fixtures never read as unknown ids.
+const rel = (f) => { let s = String(f); for (const p of [WT('review'), WT('tests'), WT('claims'), A.repo]) { if (s.startsWith(p + '/')) s = s.slice(p.length + 1) } return s }
+const isTestFile = (f) => /(^|\/)test_[^/]*\.py$|\.(test|spec)\.(ts|js)$/.test(f)
+const relTestFiles = ((review.final_test_files && review.final_test_files.length ? review.final_test_files : tests.r.test_files) || []).map(rel).filter(isTestFile)
+const idPattern = A.id_pattern ? ` --id-pattern '${A.id_pattern}'` : ''
+const runCmd = String(tests.r.run_command || '').replace(/^cd\s+\S+\s*&&\s*/, '')
+const claimsCheckPromptFixed = (wt, branch) => `Mechanical task, no judgment. In the worktree ${wt} (branch ${branch}), run EXACTLY:
+python3 ${scriptDirEarly}/claims_check.py --root ${wt} --claims ${wt}/${claims.r.claims_path} ${relTestFiles.map((f) => `--tests ${wt}/${f}`).join(' ')} --fixtures ${wt}/${FIXTURES}${idPattern} --map-out ${wt}/${MAP}
+Return ok (true only when the exit code is 0), exit, and the printed JSON verbatim in report. Do not edit any file.
+${SAFETY}`
+const check2 = await agent(claimsCheckPromptFixed(WT('review'), review.branch), { label: 'claims-check-final', phase: 'Review', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })
 if (!check2) throw new Error('claims-check: agent failed to run claims_check.py after review')
 log(`claims-check after review: ${check2.ok ? 'ok' : 'FINDINGS'} — ${check2.report.slice(0, 400)}`)
 if (!check2.ok) throw new Error(`claims-check still reports findings after review — no handoff. Report: ${check2.report.slice(0, 1500)}`)
@@ -187,8 +199,8 @@ const scriptDir = A.scripts_dir || '~/.claude/skills/truth-telling/scripts'
 const authoredBy = { claims: claims.model, tests: tests.model, review: reviewModelUsed }
 const allIds = [...(review.final_red_today || []), ...(review.final_green_today || [])]
 const handoffPrompt = `Mechanical task, no judgment. In the review worktree ${WT('review')} (branch ${review.branch}), run EXACTLY:
-python3 ${scriptDir}/write_handoff.py --root ${WT('review')} --slug ${A.slug} --claims-path ${claims.r.claims_path} --claims-commit ${claims.r.sha} --test-command ${JSON.stringify(tests.r.run_command)} ${(review.final_test_files || []).map((f) => `--test-file ${f}`).join(' ')} ${allIds.map((i) => `--test-id ${JSON.stringify(i)}`).join(' ')} ${(review.final_red_today || []).map((i) => `--failing ${JSON.stringify(i)}`).join(' ')} --authored-by '${JSON.stringify(authoredBy)}' --claims-map ${MAP} --out ${WT('review')}/${HANDOFF}
-Then run the test command once and confirm the failing ids match the --failing list; report any mismatch in mismatch. Then git add ${HANDOFF} ${MAP} and commit both ("docs: truth-loop handoff + claims map for ${A.slug}"). No push.
+python3 ${scriptDir}/write_handoff.py --root ${WT('review')} --slug ${A.slug} --claims-path ${claims.r.claims_path} --claims-commit ${claims.r.sha} --test-command ${JSON.stringify(runCmd)} ${(review.final_test_files || []).map((f) => `--test-file ${rel(f)}`).join(' ')} ${allIds.map((i) => `--test-id ${JSON.stringify(i)}`).join(' ')} ${(review.final_red_today || []).map((i) => `--failing ${JSON.stringify(i)}`).join(' ')} --authored-by '${JSON.stringify(authoredBy)}' --claims-map ${MAP} --out ${WT('review')}/${HANDOFF}
+Then, from ${WT('review')}, run the test command once and confirm the failing ids match the --failing list; report any mismatch in mismatch. Then git add ${HANDOFF} ${MAP} and commit both ("docs: truth-loop handoff + claims map for ${A.slug}"). No push.
 ${SAFETY}
 Return the structured result.`
 const handoff = await agent(handoffPrompt, { label: 'handoff', phase: 'Handoff', model: 'sonnet', effort: 'medium', schema: { type: 'object', properties: { sha: { type: 'string' }, handoff_path: { type: 'string' }, mismatch: { type: 'string' } }, required: ['sha', 'handoff_path', 'mismatch'] } })
