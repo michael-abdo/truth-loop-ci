@@ -351,7 +351,181 @@
             "PULL_UNPINNED"
           ]
         }
+      },
+      {
+        "name": "check_newline_in_record_name",
+        "script": "pin_pull.py",
+        "why": "a newline inside the file name: the pin line the writer would write spans two lines, and the checker reads `> pull: G` at line 2 as PULL_PIN_MALFORMED under --check",
+        "argv_extra": [
+          "--check"
+        ],
+        "chmod_spec_readonly": true,
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "G\npull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        }
+      },
+      {
+        "name": "check_carriage_return_in_record_name",
+        "script": "pin_pull.py",
+        "why": "a carriage return inside the file name is whitespace to the pin regex: the same refusal under --check",
+        "argv_extra": [
+          "--check"
+        ],
+        "chmod_spec_readonly": true,
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "G\rpull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        }
+      },
+      {
+        "name": "check_no_break_space_in_record_folder",
+        "script": "pin_pull.py",
+        "why": "U+00A0 in the folder name is whitespace to the pin regex's \\S under str semantics: the same refusal under --check",
+        "argv_extra": [
+          "--check"
+        ],
+        "chmod_spec_readonly": true,
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "rec\u00a0dir/G_pull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        }
+      },
+      {
+        "name": "check_vertical_tab_in_record_name",
+        "script": "pin_pull.py",
+        "why": "a vertical tab inside the file name is whitespace to the pin regex: the same refusal under --check",
+        "argv_extra": [
+          "--check"
+        ],
+        "chmod_spec_readonly": true,
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "G\u000bpull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        }
       }
-    ]
+    ],
+    "decided_after_no_header_before_plan": {
+      "why": "C-DASH-10 i: under --check too, the refusal is decided after no_header and before the plan: a spec already pinned to another path, or by a malformed line that already holds the whitespace path, never reaches replaced / unchanged; a spec without a header answers no_header first",
+      "cases": [
+        {
+          "name": "check_pinned_to_another_path_then_whitespace_record",
+          "why": "line 2 pins G_pull.json (absent) with the record's hash while the record sits at `G pull.json`: path_not_pinnable, never pin_drift (a writer without the guard answers pin_drift)",
+          "script": "pin_pull.py",
+          "expect_exit": 1,
+          "expect_action": "none",
+          "expect_bytes": "identical",
+          "argv_extra": [
+            "--check"
+          ],
+          "chmod_spec_readonly": true,
+          "expect_reason": "path_not_pinnable",
+          "pull_name": "G pull.json",
+          "checker": {
+            "exit": 1,
+            "codes": [
+              "PULL_MISSING"
+            ]
+          }
+        },
+        {
+          "name": "check_malformed_pin_already_holding_the_whitespace_path",
+          "why": "line 2 already reads `> pull: G pull.json sha256:<H>`, the exact line the writer would compute: still path_not_pinnable with exit 1, never exit 0 unchanged (a writer without the guard blesses a spec the checker reads as PULL_PIN_MALFORMED)",
+          "script": "pin_pull.py",
+          "expect_exit": 1,
+          "expect_action": "none",
+          "expect_bytes": "identical",
+          "argv_extra": [
+            "--check"
+          ],
+          "chmod_spec_readonly": true,
+          "expect_reason": "path_not_pinnable",
+          "spec_edits": [
+            {
+              "line": 2,
+              "text": "> pull: G pull.json sha256:<H>"
+            }
+          ],
+          "pull_name": "G pull.json",
+          "checker": {
+            "exit": 1,
+            "codes": [
+              "PULL_PIN_MALFORMED"
+            ]
+          }
+        },
+        {
+          "name": "check_no_header_decided_before_the_whitespace_path",
+          "why": "no header and a record at `G pull.json`: no_header wins, the path is decided after it",
+          "script": "pin_pull.py",
+          "expect_exit": 1,
+          "expect_action": "none",
+          "expect_bytes": "identical",
+          "argv_extra": [
+            "--check"
+          ],
+          "chmod_spec_readonly": true,
+          "expect_reason": "no_header",
+          "spec_text": "Just text, no header.\nAnother line.\n",
+          "pull_name": "G pull.json",
+          "checker": {
+            "exit": 2,
+            "error_prefix": "zero_requirements"
+          }
+        }
+      ]
+    }
   }
 }

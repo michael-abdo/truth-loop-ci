@@ -1294,3 +1294,112 @@ def test_c_dash_07_only_a_newline_ends_a_line_so_anchors_never_shift(baseline, t
     exp = [expected_finding(e, run) for e in case["expect_findings"]]
     assert obj["findings"] == exp and [f["line"] for f in obj["findings"]] == [9, 14], obj["findings"]
     assert obj["formulas"] == 2 and obj["spec_sha256"] == sha256(run["spec_path"].read_bytes()), obj
+
+
+# ---- round 2, tests step: evidence of a second shape for the three mutants the locked tests let live ----------
+# claims §0.1, written as escapes so each character is visible: the nine that sit inside a line (only `\n` ends one)
+SEPARATORS = "\u2028\u2029\u0085\x0b\x0c\x1c\x1d\x1e\r"
+# the single-separator cases of C-DASH-07 m (one character each; the fixture names it under `separator`)
+SEPARATOR_CASES = [c for c in cases("C-DASH-07") if "separator" in c]
+for _case in SEPARATOR_CASES:  # plain Python behind their one MISMATCH detail (check_oracles reads this dict)
+    MISMATCH_ORACLE[("C-DASH-07", _case["name"])] = [("active", 41.0, 100 * 0.5, "exact")]
+ZONE_PROBE = "import time; print(time.strftime('%z'))"  # the C library's offset under TZ, e.g. +1400 (not datetime's)
+
+
+def zone_offset_hours(tz):
+    """The offset a fresh `python3 -I` sees under TZ=<tz>, read from the C library's %z (a different probe from
+    the datetime one above): a zone this machine knows reports the fixture's offset; an unknown one reads +0000."""
+    probe = subprocess.run([sys.executable, "-I", "-c", ZONE_PROBE], env=dict(BASE_ENV, TZ=tz), capture_output=True, text=True, timeout=TIMEOUT)
+    s = probe.stdout.strip()
+    assert probe.returncode == 0 and re.fullmatch(r"[+-]\d{4}", s), (tz, probe.returncode, s, probe.stderr[-200:])
+    return (1 if s[0] == "+" else -1) * (int(s[1:3]) + int(s[3:5]) / 60.0)
+
+
+def test_c_dash_04_default_now_agrees_with_an_explicit_utc_now_under_every_zone(baseline, tmp_path):
+    """@claim C-DASH-04 — C-DASH-04 n (§0.6), a second shape: every distance of the fixture's true_utc_default
+    sub-list (23.5 h, 24.5 h, 20 h, 27 h before the test's own t0 = datetime.now(timezone.utc), floored to the
+    second) is judged three ways. (1) `--now t0`, no TZ: age exactly the distance, the PULL_STALE detail equal
+    to the test's own datetime arithmetic (check_oracles). (2) `--now t0` under TZ=Pacific/Kiritimati (+14:00)
+    and TZ=America/Chicago (-06:00 / -05:00), each zone first proven known through the C library's %z: stdout
+    byte-identical to (1), so TZ never enters once now is given. (3) no --now under each zone: the verdict of
+    (1), a reported age between the distance and the distance plus the time the run took, and the two zones'
+    ages within that elapsed time of each other (one instant, read twice). A default now of
+    datetime.now().replace(tzinfo=timezone.utc) adds the zone's offset to the age: 14 h east the 20 h and the
+    23.5 h records read stale (exit 1 for an expected 0), 6 h west the 24.5 h and the 27 h records read fresh,
+    and every stale age it does report lands outside its bounds."""
+    from datetime import timedelta, timezone
+    assert_baseline(baseline)
+    fx = fixture("C-DASH-04")["true_utc_default"]
+    offsets = [o for z in fx["zones"] for o in z["offsets_hours"]]
+    assert any(o >= 1 for o in offsets) and any(o <= -1 for o in offsets), "fixture precondition: a zone east and a zone west of Greenwich"
+    for zone in fx["zones"]:
+        seen = zone_offset_hours(zone["tz"])
+        assert seen in zone["offsets_hours"], f"precondition: {zone['tz']} is not a zone this machine knows (offset {seen}); an unknown TZ falls back to UTC and would prove nothing"
+    assert {s["verdict"] for s in fx["cases"]} == {"fresh", "stale"} and len(fx["cases"]) >= 4, "fixture precondition: both verdicts, four distances"
+    for sub in fx["cases"]:
+        hours = float(sub["hours_before_now"])
+        stale = sub["verdict"] == "stale"
+        assert (hours > 24.0) if stale else (hours < 24.0), sub
+        t0 = datetime.now(timezone.utc).replace(microsecond=0)  # floored: the true age never falls below `hours`
+        pulled = t0 - timedelta(hours=hours)
+        iso, now_iso = pulled.strftime("%Y-%m-%dT%H:%M:%SZ"), t0.strftime("%Y-%m-%dT%H:%M:%SZ")
+        stale_finding = {"file": "pull", "line": None, "requirement": None, "code": "PULL_STALE", "detail": f"age_hours={hours!r} max_age_hours=24.0"}
+        explicit = {"name": sub["name"] + "_explicit_now", "pull_json": dict(G_PULL, pulled_at=iso), "argv_extra": ["--now", now_iso],
+                    "expect_exit": 1 if stale else 0, "expect_formulas": 2, "expect_pulled_at": iso,
+                    "expect_findings": [stale_finding] if stale else []}
+        check_oracles("C-DASH-04", explicit)  # R17: the literal detail equals the test's own datetime arithmetic
+        root = tmp_path / sub["name"] / "explicit"
+        root.mkdir(parents=True)
+        p, run = run_case(root, explicit)
+        assert_case(p, run, explicit)
+        for zone in fx["zones"]:  # (2) the explicit now under either zone: the same bytes out
+            q = run_checked(root, run["argv"], run["cwd"], env=dict(BASE_ENV, TZ=zone["tz"]))
+            assert q.returncode == p.returncode and q.stdout == p.stdout, (zone["tz"], q.stdout, p.stdout)
+        ages = {}
+        for zone in fx["zones"]:  # (3) the default now under either zone
+            default = dict(explicit, name=sub["name"] + "_default_now_" + zone["slug"], argv_extra=[],
+                           expect_findings=[dict(stale_finding, detail="<any>")] if stale else [])
+            zroot = tmp_path / sub["name"] / zone["slug"]
+            zroot.mkdir()
+            p, run = run_case(zroot, default, env=dict(BASE_ENV, TZ=zone["tz"]))
+            elapsed = (datetime.now(timezone.utc) - t0).total_seconds() / 3600.0
+            assert stale or hours + elapsed < 24.0, (hours, elapsed)  # one verdict held for the whole run
+            obj = assert_case(p, run, default)
+            if stale:
+                m = re.fullmatch(r"age_hours=(\S+) max_age_hours=24\.0", obj["findings"][0]["detail"])
+                assert m, obj["findings"]
+                ages[zone["slug"]] = float(m.group(1))
+                assert hours <= ages[zone["slug"]] <= hours + elapsed, (zone["tz"], ages[zone["slug"]], hours, elapsed)
+        if stale:
+            assert max(ages.values()) - min(ages.values()) <= elapsed, (ages, elapsed)
+
+
+@pytest.mark.parametrize("case", SEPARATOR_CASES, ids=case_ids)
+def test_c_dash_07_each_separator_alone_inside_line_8_leaves_the_anchor_at_9(baseline, tmp_path, case):
+    """@claim C-DASH-07 — C-DASH-07 m (§0.1), one separator at a time: U+2028, U+2029, U+0085, \\x0b, \\x0c, \\x1c,
+    \\x1d, \\x1e or a lone \\r inside line 8 (text follows it), line 9 → `Formula: active = sessions_30d * 0.5`
+    → findings exactly [MISMATCH line 9 R-ACME-01 "lhs=active expected=41.0 actual=50.0 difference=9.0
+    tolerance=exact"] (the test's own arithmetic), formulas 2, exit 1, spec_sha256 of the raw bytes, the other
+    keys the baseline's. Preconditions: the nine cases cover the nine characters of §0.1 once each; the one
+    character sits inside line 8 of the bytes written and nowhere else; split("\\n") puts the formulas at 9 and
+    14 while str.splitlines() puts them at 10 and 15. A checker that honours any one of these as a line end
+    reports the anchor at 10 and fails here, the failing case naming the character it honoured."""
+    assert_baseline(baseline)
+    sep = case["separator"]
+    assert len(sep) == 1 and sep in SEPARATORS, repr(sep)
+    assert sorted(c["separator"] for c in SEPARATOR_CASES) == sorted(SEPARATORS), "fixture precondition: each of the nine separators once"
+    check_oracles("C-DASH-07", case)
+    assert [(f["code"], f["line"], f["requirement"]) for f in case["expect_findings"]] == [("MISMATCH", 9, "R-ACME-01")], case["expect_findings"]
+    run = materialize(tmp_path, case)
+    text = run["spec_bytes"].decode("utf-8")  # strict: every separator is valid UTF-8
+    lines = text.split("\n")
+    assert sep in lines[7] and sep not in "".join(lines[:7] + lines[8:]), "fixture precondition: the separator sits inside line 8 only"
+    assert 0 < lines[7].index(sep) < len(lines[7]) - 1, "fixture precondition: text on both sides of the separator"
+    assert [i + 1 for i, ln in enumerate(lines) if ln.startswith("Formula:")] == [9, 14]
+    assert [i + 1 for i, ln in enumerate(text.splitlines()) if ln.startswith("Formula:")] == [10, 15], "fixture precondition: splitlines() would shift both anchors"
+    p = run_checked(tmp_path, run["argv"], run["cwd"])
+    obj = assert_case(p, run, case)
+    assert obj["findings"] == [expected_finding(case["expect_findings"][0], run)] and obj["findings"][0]["line"] == 9, obj["findings"]
+    assert obj["findings"][0]["detail"] == mismatch_detail("active", 41.0, 100 * 0.5, "exact"), obj["findings"][0]
+    assert obj["formulas"] == 2 and obj["requirement_ids"] == G_REQUIREMENT_IDS, obj
+    assert obj["spec_sha256"] == sha256(run["spec_path"].read_bytes()) and sep.encode("utf-8") in run["spec_path"].read_bytes(), obj["spec_sha256"]

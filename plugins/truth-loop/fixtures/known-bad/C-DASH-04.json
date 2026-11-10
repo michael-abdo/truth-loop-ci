@@ -503,6 +503,18 @@
         "hours_before_now": 24.5,
         "verdict": "stale",
         "why": "a wall clock 6 h west stamped UTC would read this record 18.5 h old: fresh"
+      },
+      {
+        "name": "fresh_20h_before_now",
+        "hours_before_now": 20.0,
+        "verdict": "fresh",
+        "why": "a wall clock 14 h east stamped UTC would read this record 34 h old: stale; --now = the test's own t0 reads it 20.0 h old under any TZ"
+      },
+      {
+        "name": "stale_27h_before_now",
+        "hours_before_now": 27.0,
+        "verdict": "stale",
+        "why": "a wall clock 6 h west stamped UTC would read this record 21 h old: fresh, and one 14 h east 41 h old, outside [27, 27 + elapsed]; --now = the test's own t0 reads it 27.0 h old under any TZ"
       }
     ]
   }

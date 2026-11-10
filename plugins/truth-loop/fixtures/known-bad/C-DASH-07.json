@@ -305,6 +305,285 @@
         "--now",
         "2026-11-10T16:00:00Z"
       ]
+    },
+    {
+      "name": "line_separator_u2028_inside_line_8_keeps_the_anchor_at_9",
+      "script": "dashboard_match.py",
+      "why": "loophole 35 (C-DASH-07 m, section 0.1), one separator at a time: a U+2028 LINE SEPARATOR inside line 8 (text follows it) ends no line, so the MISMATCH anchor stays at 9; str.splitlines() would put it at 10",
+      "separator": "\u2028",
+      "spec_edits": [
+        {
+          "line": 8,
+          "text": "Pass/fail: open the sessions board;\u2028 the active card reads 41 of 100."
+        },
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "paragraph_separator_u2029_inside_line_8_keeps_the_anchor_at_9",
+      "script": "dashboard_match.py",
+      "why": "loophole 35 (C-DASH-07 m, section 0.1), one separator at a time: a U+2029 PARAGRAPH SEPARATOR inside line 8 (text follows it) ends no line, so the MISMATCH anchor stays at 9; str.splitlines() would put it at 10",
+      "separator": "\u2029",
+      "spec_edits": [
+        {
+          "line": 8,
+          "text": "Pass/fail: open the sessions board;\u2029 the active card reads 41 of 100."
+        },
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "next_line_u0085_inside_line_8_keeps_the_anchor_at_9",
+      "script": "dashboard_match.py",
+      "why": "loophole 35 (C-DASH-07 m, section 0.1), one separator at a time: a U+0085 NEXT LINE inside line 8 (text follows it) ends no line, so the MISMATCH anchor stays at 9; str.splitlines() would put it at 10",
+      "separator": "\u0085",
+      "spec_edits": [
+        {
+          "line": 8,
+          "text": "Pass/fail: open the sessions board;\u0085 the active card reads 41 of 100."
+        },
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "vertical_tab_x0b_inside_line_8_keeps_the_anchor_at_9",
+      "script": "dashboard_match.py",
+      "why": "loophole 35 (C-DASH-07 m, section 0.1), one separator at a time: a \\x0b vertical tab inside line 8 (text follows it) ends no line, so the MISMATCH anchor stays at 9; str.splitlines() would put it at 10",
+      "separator": "\u000b",
+      "spec_edits": [
+        {
+          "line": 8,
+          "text": "Pass/fail: open the sessions board;\u000b the active card reads 41 of 100."
+        },
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "form_feed_x0c_inside_line_8_keeps_the_anchor_at_9",
+      "script": "dashboard_match.py",
+      "why": "loophole 35 (C-DASH-07 m, section 0.1), one separator at a time: a \\x0c form feed inside line 8 (text follows it) ends no line, so the MISMATCH anchor stays at 9; str.splitlines() would put it at 10",
+      "separator": "\f",
+      "spec_edits": [
+        {
+          "line": 8,
+          "text": "Pass/fail: open the sessions board;\f the active card reads 41 of 100."
+        },
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "file_separator_x1c_inside_line_8_keeps_the_anchor_at_9",
+      "script": "dashboard_match.py",
+      "why": "loophole 35 (C-DASH-07 m, section 0.1), one separator at a time: a \\x1c file separator inside line 8 (text follows it) ends no line, so the MISMATCH anchor stays at 9; str.splitlines() would put it at 10",
+      "separator": "\u001c",
+      "spec_edits": [
+        {
+          "line": 8,
+          "text": "Pass/fail: open the sessions board;\u001c the active card reads 41 of 100."
+        },
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "group_separator_x1d_inside_line_8_keeps_the_anchor_at_9",
+      "script": "dashboard_match.py",
+      "why": "loophole 35 (C-DASH-07 m, section 0.1), one separator at a time: a \\x1d group separator inside line 8 (text follows it) ends no line, so the MISMATCH anchor stays at 9; str.splitlines() would put it at 10",
+      "separator": "\u001d",
+      "spec_edits": [
+        {
+          "line": 8,
+          "text": "Pass/fail: open the sessions board;\u001d the active card reads 41 of 100."
+        },
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "record_separator_x1e_inside_line_8_keeps_the_anchor_at_9",
+      "script": "dashboard_match.py",
+      "why": "loophole 35 (C-DASH-07 m, section 0.1), one separator at a time: a \\x1e record separator inside line 8 (text follows it) ends no line, so the MISMATCH anchor stays at 9; str.splitlines() would put it at 10",
+      "separator": "\u001e",
+      "spec_edits": [
+        {
+          "line": 8,
+          "text": "Pass/fail: open the sessions board;\u001e the active card reads 41 of 100."
+        },
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "lone_cr_inside_line_8_keeps_the_anchor_at_9",
+      "script": "dashboard_match.py",
+      "why": "loophole 35 (C-DASH-07 m, section 0.1), one separator at a time: a lone \\r (no \\n after it) inside line 8 (text follows it) ends no line, so the MISMATCH anchor stays at 9; str.splitlines() would put it at 10",
+      "separator": "\r",
+      "spec_edits": [
+        {
+          "line": 8,
+          "text": "Pass/fail: open the sessions board;\r the active card reads 41 of 100."
+        },
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
     }
   ]
 }

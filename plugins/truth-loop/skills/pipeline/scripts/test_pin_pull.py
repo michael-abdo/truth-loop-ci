@@ -606,3 +606,130 @@ def test_c_dash_10_check_refuses_a_path_with_whitespace_with_the_seven_keys_and_
         assert set(obj) == WRITER_EXIT1_KEYS and len(obj) == 7, sorted(obj)
         plain = run_checked(root, [a for a in run["argv"] if a != "--check"], run["cwd"], script=WRITER)
         assert parse_writer(plain) == obj and spec_bytes_now(run) == run["before"], (parse_writer(plain), obj)
+
+
+# ---- round 2, tests step: the refusal from the checker's own mouth, and its place in the order ----------------
+WHITESPACE_KINDS = {" ", "\t", "\n", "\r", "\u00a0", "\x0b"}  # the six the fixtures' path_not_pinnable cases hold
+
+
+def forged_pin_is_malformed_to_the_checker(root, run):
+    """R17, from the checker's side: the line the writer would have written, `> pull: <relpath> sha256:<h>`, forged
+    by the test into line 2 of a G_spec copy (beside a copy of the record at that relative path) is exactly
+    [PULL_PIN_MALFORMED line 2] to the checker, with no record read (pull null, formulas 0). So the refusal is
+    the only thing standing between the writer and a line the checker rejects (C-DASH-09 p). Returns relpath."""
+    rel, pin = pin_line_for(run["spec_arg"], run["pull_arg"], sha256(run["rec_bytes"]))
+    forged = root / "forged"
+    (forged / rel).parent.mkdir(parents=True, exist_ok=True)
+    (forged / rel).write_bytes(run["rec_bytes"])
+    lines = G_SPEC_TEXT.split("\n")
+    lines[1] = pin.decode("utf-8")
+    spec = forged / "G_spec.md"
+    spec.write_bytes("\n".join(lines).encode("utf-8"))
+    cp = run_checked(root, ["--spec", str(spec), "--now", G_NOW], run["cwd"])
+    cobj = parse(cp)
+    assert cp.returncode == 1 and [(f["code"], f["line"]) for f in cobj["findings"]] == [("PULL_PIN_MALFORMED", 2)], (rel, cobj["findings"])
+    assert cobj["pull"] is None and cobj["pull_sha256"] is None and cobj["formulas"] == 0, cobj
+    return rel
+
+
+def assert_refused_before_plan(root, p, run, case):
+    """Exit 1 and exactly the seven keys with the case's reason (sha256 = the test's hash of R, spec and pull as
+    given); S's bytes identical; the checker's verdict on the untouched S as the case names it (the codes, or an
+    exit-2 token); and the identical object from the other mode (--check added, or dropped when the case ran
+    with it) with S at 0o444, bytes still identical: the refusal never depends on the flag."""
+    obj = parse_writer(p)
+    assert p.returncode == 1, (p.returncode, obj, p.stderr[-300:])
+    assert obj == {"ok": False, "exit": 1, "spec": run["spec_arg"], "pull": run["pull_arg"], "sha256": sha256(run["rec_bytes"]),
+                   "action": "none", "reason": case["expect_reason"]}, obj
+    after = spec_bytes_now(run)
+    assert after == run["before"], "a refusal changed the spec: " + first_difference(after or b"", run["before"])
+    chk = case["checker"]
+    cp = run_checked(root, ["--spec", run["spec_arg"], "--now", G_NOW], run["cwd"])
+    cobj = parse(cp)
+    assert cp.returncode == chk["exit"], (cp.returncode, chk, cobj)
+    if chk["exit"] == 2:
+        assert cobj["error"].split(":", 1)[0] == chk["error_prefix"], cobj["error"]
+    else:
+        assert [f["code"] for f in cobj["findings"]] == chk["codes"], cobj["findings"]
+    other = [a for a in run["argv"] if a != "--check"] if "--check" in run["argv"] else run["argv"] + ["--check"]
+    with readonly_spec(run, True):
+        p2 = run_checked(root, other, run["cwd"], script=WRITER)
+    assert parse_writer(p2) == obj and spec_bytes_now(run) == run["before"], (parse_writer(p2), obj)
+    return obj
+
+
+def test_c_dash_09_six_whitespace_kinds_refused_and_the_forged_pin_malformed_to_the_checker_in_order(baseline, writer_baseline, tmp_path):
+    """@claim C-DASH-09 — C-DASH-09 p, a second shape. Every case of the fixture's path_not_pinnable sub-list (a
+    space, a tab, a newline, a carriage return, U+00A0 and \\x0b in the record's name or folder): the seven keys
+    with reason path_not_pinnable, bytes identical, the checker still PULL_UNPINNED, and the line the writer
+    would have written, forged by the test into line 2 of a G_spec copy, is exactly [PULL_PIN_MALFORMED line 2]
+    to the checker. The decided_after_no_header_before_plan sub-list fixes the order: a spec pinned to another
+    path with the record at `G pull.json` answers path_not_pinnable, never replaced (the checker on the untouched
+    S: PULL_MISSING); a malformed line 2 that already holds `> pull: G pull.json sha256:<h>` answers
+    path_not_pinnable with exit 1, never exit 0 unchanged (the checker: PULL_PIN_MALFORMED); a spec without a
+    header answers no_header (the checker: exit 2 zero_requirements); each the same under --check. A writer
+    without the guard writes the malformed line, or blesses one already there, and fails here."""
+    assert_baseline(baseline)
+    assert_writer_baseline(writer_baseline)
+    fx = fixture("C-DASH-09")["path_not_pinnable"]
+    kinds = set()
+    for case in fx["cases"]:
+        root = tmp_path / "unpinned" / case["name"]
+        root.mkdir(parents=True)
+        p, run = run_writer_case(root, case)
+        rel = pin_path_of(run)
+        kinds |= {ch for ch in rel if ch.isspace()}
+        assert_path_not_pinnable(root, p, run)
+        assert forged_pin_is_malformed_to_the_checker(root, run) == rel
+    assert kinds >= WHITESPACE_KINDS, sorted(map(repr, kinds))  # fixture precondition: all six kinds, not one twice
+    ordered = fx["decided_after_no_header_before_plan"]["cases"]
+    assert [c["expect_reason"] for c in ordered] == ["path_not_pinnable", "path_not_pinnable", "no_header"], "fixture precondition: the order"
+    assert [c["checker"].get("codes", c["checker"].get("error_prefix")) for c in ordered] == [["PULL_MISSING"], ["PULL_PIN_MALFORMED"], "zero_requirements"]
+    for case in ordered:
+        assert "--check" not in case.get("argv_extra", []), "fixture precondition: write mode here"
+        root = tmp_path / "ordered" / case["name"]
+        root.mkdir(parents=True)
+        p, run = run_writer_case(root, case)
+        assert " " in pin_path_of(run), pin_path_of(run)
+        assert_refused_before_plan(root, p, run, case)
+        if case["expect_reason"] == "path_not_pinnable":
+            assert forged_pin_is_malformed_to_the_checker(root, run) == pin_path_of(run)
+    assert kinds >= WHITESPACE_KINDS and len(ordered) == 3
+
+
+def test_c_dash_10_check_never_answers_not_pinned_pin_drift_or_unchanged_for_a_path_it_could_not_pin(baseline, writer_baseline, tmp_path):
+    """@claim C-DASH-10 — C-DASH-10 i, a second shape. Under --check with S at 0o444: every case of the fixture's
+    path_not_pinnable sub-list (six whitespace kinds) answers path_not_pinnable with the seven keys, never
+    not_pinned; the plain run prints the identical object and writes nothing; the forged line is
+    [PULL_PIN_MALFORMED line 2] to the checker. The decided_after_no_header_before_plan sub-list: a spec pinned
+    to another path answers path_not_pinnable, never pin_drift; a malformed line 2 already holding the whitespace
+    path answers path_not_pinnable with exit 1 and seven keys, never exit 0 unchanged with six; a spec without a
+    header answers no_header; bytes identical throughout and the checker's verdict on the untouched S as named.
+    A writer without the guard answers not_pinned, pin_drift or exit 0 unchanged under --check and fails here."""
+    assert_baseline(baseline)
+    assert_writer_baseline(writer_baseline)
+    fx = fixture("C-DASH-10")["path_not_pinnable"]
+    kinds = set()
+    for case in fx["cases"]:
+        assert "--check" in case.get("argv_extra", []) and case.get("chmod_spec_readonly") is True, "fixture precondition"
+        root = tmp_path / "unpinned" / case["name"]
+        root.mkdir(parents=True)
+        p, run = run_writer_case(root, case)
+        kinds |= {ch for ch in pin_path_of(run) if ch.isspace()}
+        obj = assert_path_not_pinnable(root, p, run)
+        assert obj["exit"] == 1 and obj["reason"] not in ("not_pinned", "pin_drift") and set(obj) == WRITER_EXIT1_KEYS, obj
+        forged_pin_is_malformed_to_the_checker(root, run)
+        plain = run_checked(root, [a for a in run["argv"] if a != "--check"], run["cwd"], script=WRITER)
+        assert parse_writer(plain) == obj and spec_bytes_now(run) == run["before"], (parse_writer(plain), obj)
+    assert kinds >= WHITESPACE_KINDS, sorted(map(repr, kinds))
+    ordered = fx["decided_after_no_header_before_plan"]["cases"]
+    assert [c["expect_reason"] for c in ordered] == ["path_not_pinnable", "path_not_pinnable", "no_header"], "fixture precondition: the order"
+    for case in ordered:
+        assert "--check" in case["argv_extra"] and case["chmod_spec_readonly"] is True, "fixture precondition: --check at 0o444"
+        root = tmp_path / "ordered" / case["name"]
+        root.mkdir(parents=True)
+        p, run = run_writer_case(root, case)
+        obj = assert_refused_before_plan(root, p, run, case)
+        assert obj["exit"] == 1 and obj["reason"] not in ("not_pinned", "pin_drift") and set(obj) == WRITER_EXIT1_KEYS, obj
+        if case["expect_reason"] == "path_not_pinnable":
+            assert forged_pin_is_malformed_to_the_checker(root, run) == pin_path_of(run)
