@@ -125,7 +125,50 @@
         "release.B": "pass",
         "release.C": "pass"
       }
+    },
+    {
+      "name": "e_real_data_on_unused_hosted_runner",
+      "config_edits": [
+        {
+          "old": "approvals = [\"owner\", \"counsel\", \"account\", \"data-go\"]   # ledger signoff rows needed before apply / first real row\n",
+          "new": "approvals = [\"owner\", \"counsel\", \"account\", \"data-go\"]   # ledger signoff rows needed before apply / first real row\n\n[runners.runner-a]\nkind = \"ci-hosted\"\ndata = \"real\"\nworkflow = \".github/workflows/ci.yml\"\nproof = [\"red-canary\"]\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "REAL_DATA_ON_HOSTED"
+      ],
+      "expect_findings": [
+        {
+          "code": "REAL_DATA_ON_HOSTED",
+          "path": "runners.runner-a.data",
+          "runner": "runner-a"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "pass",
+        "release.B": "pass",
+        "release.C": "pass"
+      },
+      "expect_report": {
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 8,
+          "advisory": 1,
+          "fail": 0,
+          "unknown": 0,
+          "findings": 1
+        },
+        "runners.runner-a.used_by": []
+      }
     }
   ],
-  "why": "data takes exactly synthetic or real, and real belongs only on the self-hosted-ephemeral runner; real on ci-hosted or local, or any other spelling, must exit 1 under its exact code so a shared hosted runner never touches real data."
+  "why": "data takes exactly synthetic or real, and real belongs only on the self-hosted-ephemeral runner; real on ci-hosted or local, or any other spelling, must exit 1 under its exact code so a shared hosted runner never touches real data. The data rule covers every runner table, used by a mapping or not (e)."
 }

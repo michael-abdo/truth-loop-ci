@@ -149,7 +149,57 @@
         "runners": {},
         "gates": {}
       }
+    },
+    {
+      "name": "h_jsonl_replay_raises_reads_unknown",
+      "jsonl_text_append": "<<<<<<< HEAD\n",
+      "tree_identical": true,
+      "expect_exit": 2,
+      "expect_codes": [],
+      "expect_verdicts": {
+        "codebase.A": "unknown",
+        "codebase.B": "unknown",
+        "codebase.C": "advisory",
+        "nightly.A": "unknown",
+        "nightly.B": "unknown",
+        "nightly.C": "unknown",
+        "release.A": "unknown",
+        "release.B": "unknown",
+        "release.C": "unknown"
+      },
+      "expect_report": {
+        "ledger.present": true,
+        "ledger.gate_rows": null,
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 0,
+          "advisory": 1,
+          "fail": 0,
+          "unknown": 8,
+          "findings": 0
+        }
+      },
+      "expect_proof_verdicts": {
+        "ci": {
+          "lint-workflow": "unknown",
+          "red-canary": "unknown",
+          "shard-missing": "unknown",
+          "coverage-gap": "unknown",
+          "empty-sample": "unknown",
+          "equality-x3": "unknown"
+        },
+        "realdata": {
+          "egress": "unknown",
+          "imds": "unknown",
+          "inbound": "unknown",
+          "destroy": "unknown",
+          "leak-planted": "unknown",
+          "leak-mutant": "unknown"
+        }
+      },
+      "expect_reason_contains": "ledger"
     }
   ],
-  "why": "A config that is missing, unparsable or holds zero gates, or a non-local mapping whose ledger does not exist, checked nothing and must exit 2 with ok false and a reason, never 0; a finding in the same run still wins with exit 1; every exit prints one JSON object, never a traceback."
+  "why": "A config that is missing, unparsable or holds zero gates, or a non-local mapping whose ledger does not exist, checked nothing and must exit 2 with ok false and a reason, never 0; a finding in the same run still wins with exit 1; every exit prints one JSON object, never a traceback. A jsonl the replay refuses (a conflict marker line) reads unknown, never a partial read and never pass (h)."
 }

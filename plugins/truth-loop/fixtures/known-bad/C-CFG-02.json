@@ -177,7 +177,53 @@
           "findings": 9
         }
       }
+    },
+    {
+      "name": "d_gate_missing_tier_reads_missing_key",
+      "config_edits": [
+        {
+          "old": "release  = { A = \"realdata\", B = \"ci\", C = \"ci\" }\n",
+          "new": "release  = { A = \"realdata\", B = \"ci\" }\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "MISSING_KEY"
+      ],
+      "expect_findings": [
+        {
+          "code": "MISSING_KEY",
+          "path": "gates.release.C",
+          "key": "C"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "pass",
+        "release.B": "pass",
+        "release.C": "fail"
+      },
+      "expect_report": {
+        "gates.release.C.runner": null,
+        "gates.release.C.findings": [
+          "MISSING_KEY"
+        ],
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 7,
+          "advisory": 1,
+          "fail": 1,
+          "unknown": 0,
+          "findings": 1
+        }
+      }
     }
   ],
-  "why": "A mapping onto a runner [runners] never defines (a typo, a case slip, a renamed runner, an emptied table) must read UNKNOWN_RUNNER with exit 1 on that exact gate and tier; a check that iterates runners and asks whether some gate uses them passes an empty [runners] vacuously."
+  "why": "A mapping onto a runner [runners] never defines (a typo, a case slip, a renamed runner, an emptied table) must read UNKNOWN_RUNNER with exit 1 on that exact gate and tier; a check that iterates runners and asks whether some gate uses them passes an empty [runners] vacuously. A gate that maps only two tiers reads MISSING_KEY on the absent tier and still lists it: runner null, verdict fail (d)."
 }

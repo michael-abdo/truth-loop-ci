@@ -94,7 +94,45 @@
           "findings": 1
         }
       }
+    },
+    {
+      "name": "c_local_on_tiers_B_and_C_reads_advisory",
+      "config_edits": [
+        {
+          "old": "codebase = { A = \"ci\", B = \"ci\", C = \"local\" }\n",
+          "new": "codebase = { A = \"ci\", B = \"local\", C = \"local\" }\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_codes": [],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "advisory",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "pass",
+        "release.B": "pass",
+        "release.C": "pass"
+      },
+      "expect_report": {
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 7,
+          "advisory": 2,
+          "fail": 0,
+          "unknown": 0,
+          "findings": 0
+        },
+        "runners.local.used_by": [
+          "codebase.B",
+          "codebase.C"
+        ],
+        "runners.local.proven": null
+      }
     }
   ],
-  "why": "A tier-A gate on a local runner must read ADVISORY_RUNNER with exit 1 even when no ledger exists (a defect outranks unknown); a local green proves itself by nothing and cannot carry the tier that holds PII and money."
+  "why": "A tier-A gate on a local runner must read ADVISORY_RUNNER with exit 1 even when no ledger exists (a defect outranks unknown); a local green proves itself by nothing and cannot carry the tier that holds PII and money. Local on tiers B and C reads advisory twice, never pass (c)."
 }

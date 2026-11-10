@@ -156,7 +156,75 @@
         "release.B": "pass",
         "release.C": "pass"
       }
+    },
+    {
+      "name": "f_real_data_runner_with_empty_approvals",
+      "config_edits": [
+        {
+          "old": "approvals = [\"owner\", \"counsel\", \"account\", \"data-go\"]   # ledger signoff rows needed before apply / first real row\n",
+          "new": "approvals = []\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "BAD_VALUE"
+      ],
+      "expect_findings": [
+        {
+          "code": "BAD_VALUE",
+          "path": "runners.realdata.approvals",
+          "got": []
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "advisory",
+        "nightly.A": "fail",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "fail",
+        "release.B": "pass",
+        "release.C": "pass"
+      }
+    },
+    {
+      "name": "g_unknown_kind_keys_checked_against_union",
+      "config_edits": [
+        {
+          "old": "kind = \"ci-hosted\"\n",
+          "new": "kind = \"hosted\"\nretries = 3\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "UNKNOWN_KEY",
+        "UNKNOWN_KIND"
+      ],
+      "expect_findings": [
+        {
+          "code": "UNKNOWN_KIND",
+          "path": "runners.ci.kind",
+          "got": "hosted"
+        },
+        {
+          "code": "UNKNOWN_KEY",
+          "path": "runners.ci.retries",
+          "key": "retries"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "fail",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "fail",
+        "nightly.C": "fail",
+        "release.A": "pass",
+        "release.B": "fail",
+        "release.C": "fail"
+      }
     }
   ],
-  "why": "kind takes three byte-exact values and each kind has its own required and forbidden keys; aliases like hosted or CI-hosted, a proof name on a local runner, a workflow on local, or an ephemeral runner without approvals must each exit 1 with the exact code and turn every mapping onto that runner red."
+  "why": "kind takes three byte-exact values and each kind has its own required and forbidden keys; aliases like hosted or CI-hosted, a proof name on a local runner, a workflow on local, or an ephemeral runner without approvals must each exit 1 with the exact code and turn every mapping onto that runner red. Empty approvals with real data read BAD_VALUE (f); an unknown kind still gets its keys checked against the union (g)."
 }

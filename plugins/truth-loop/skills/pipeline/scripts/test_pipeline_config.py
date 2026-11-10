@@ -12,13 +12,15 @@ Fixture shape (fixtures/known-bad/<claim id>.json, one file per claim C-CFG-01..
 Each variant = H0 plus one change:
   config_toml (full text) | config_edits [{old, new}] (anchors verbatim from the example, exactly one hit each)
   files_create [{file, text}] | append {file, text} | delete [paths] | no_ledger | ledger_rows [...] (replaces
-  the 12 H0 rows) | ledger_append [...] | ledger_item {stage, checker, text} | jsonl_raw_append [records]
+  the 12 H0 rows) | ledger_append [...] | ledger_item {stage, checker, text, close?} (close true = closed through
+  ledger.py) | jsonl_raw_append [records] | jsonl_text_append "raw text" (a line the replay must refuse)
   db_raw_insert [rows] | config_arg "missing"|"dir" | tree_identical | compare_runs
   kind "static" + plant {line_no, text} + expect_violation (the static rule's own mutant).
 Expectations: expect_exit, expect_codes (the exact multiset), expect_findings (partial dicts; a key ending in
 "~" means substring), expect_finding_keys, expect_verdicts, expect_report {dotted.path: value},
-expect_reason_contains, expect_proof_verdicts ("pass" | "stale" | "!pass"), expect_proofs_listed,
+expect_reason_contains, expect_proof_verdicts (one of PROOF_VERDICTS, or "!<verdict>"), expect_proofs_listed,
 stale_hash_files, expect_moves_contains, expect_count_sums, skip_enumeration.
+Proof verdicts (claims §0.4): pass | missing | failed | stale | open | unknown.
 """
 import json
 import os
@@ -55,6 +57,8 @@ H0_COUNTS = {"gates": 3, "mappings": 9, "pass": 8, "advisory": 1, "fail": 0, "un
 H0_USED_BY = {"ci": ["codebase.A", "codebase.B", "nightly.B", "nightly.C", "release.B", "release.C"],
               "realdata": ["nightly.A", "release.A"], "local": ["codebase.C"]}
 VERDICTS = {"pass", "advisory", "fail", "unknown"}
+PROOF_VERDICTS = {"pass", "missing", "failed", "stale", "open", "unknown"}
+MOVE_KEYS = {"layer", "from", "to", "direction", "decision"}
 COUNT_KEYS = ["gates", "mappings", "pass", "advisory", "fail", "unknown", "findings"]
 REPORT_KEYS = ["ok", "exit", "schema", "repo", "config", "ledger", "runners", "gates", "tier_moves", "counts", "findings", "reason"]
 RUNNER_KEYS = ["kind", "data", "used_by", "files", "current_hash", "proofs", "proven"]
@@ -127,7 +131,9 @@ def build_repo(repo, v=None):
             recs.setdefault((row["stage"], row["checker"]), []).append(rec)
         if "ledger_item" in v:
             it = v["ledger_item"]
-            L.item(SLUG, recs[(it["stage"], it["checker"])][-1]["id"], it["text"])
+            item = L.item(SLUG, recs[(it["stage"], it["checker"])][-1]["id"], it["text"])
+            if it.get("close"):
+                L.close_item(item["id"], "reviewer")
         L.db.close()
     if "append" in v:
         with open(os.path.join(repo, v["append"]["file"]), "a", encoding="utf-8") as f:
@@ -137,6 +143,9 @@ def build_repo(repo, v=None):
     for rec in v.get("jsonl_raw_append", []):
         with open(os.path.join(repo, ".truth", "ledger.jsonl"), "a", encoding="utf-8") as f:
             f.write(json.dumps(resolve_placeholders(repo, rec), sort_keys=True) + "\n")
+    if "jsonl_text_append" in v:  # raw text, not a record: Ledger.rebuild() must refuse it
+        with open(os.path.join(repo, ".truth", "ledger.jsonl"), "a", encoding="utf-8") as f:
+            f.write(v["jsonl_text_append"])
     for row in v.get("db_raw_insert", []):  # a row the db holds and the jsonl never saw: it must not count
         digest, rows = ledger.input_hash(repo, row["inputs"])
         db = sqlite3.connect(os.path.join(repo, ".truth", "ledger.db"))
@@ -259,6 +268,22 @@ def check_shape(code, rep):
         assert info["proven"] in (True, False, None), (r, info["proven"])
         for p, st in info["proofs"].items():
             assert isinstance(st, dict) and set(st) >= set(PROOF_KEYS), (r, p, st)
+            assert st["verdict"] in PROOF_VERDICTS, (r, p, st["verdict"])
+        if info["kind"] == "local":  # proves itself by nothing: no proof read, proven null (Q2)
+            assert info["proofs"] == {} and info["proven"] is None, (r, info)
+        if info["proven"] is True:  # proven = at least one proof and every proof verdict pass (C-CFG-05)
+            assert info["proofs"] and all(st["verdict"] == "pass" for st in info["proofs"].values()), (r, info["proofs"])
+    for g, tiers in gates.items():  # the verdict ties to the runner's state (§0.3), never to "no finding" alone
+        for t, m in tiers.items():
+            info = runners.get(m["runner"]) if isinstance(m["runner"], str) else None
+            if m["verdict"] == "pass":
+                assert m["findings"] == [] and info is not None and info["proven"] is True, (g, t, m, info)
+            elif m["verdict"] == "advisory":
+                assert t != "A" and m["findings"] == [] and info is not None and info["kind"] == "local", (g, t, m, info)
+            elif m["verdict"] == "fail":
+                assert m["findings"], f"{g}.{t} reads fail with no finding code that drove it"
+            else:
+                assert m["findings"] == [], (g, t, m)
     for fnd in findings:
         assert isinstance(fnd, dict), fnd
         assert isinstance(fnd.get("code"), str) and isinstance(fnd.get("path"), str) and isinstance(fnd.get("message"), str), fnd
@@ -268,6 +293,10 @@ def check_shape(code, rep):
     assert isinstance(tm, dict) and isinstance(tm.get("checked"), bool), tm
     if tm["checked"]:
         assert isinstance(tm.get("moves"), list), tm
+        for mv in tm["moves"]:
+            assert isinstance(mv, dict) and set(mv) == MOVE_KEYS and mv["direction"] in ("up", "down", "new"), mv
+        ud = tm.get("unused_decisions")
+        assert isinstance(ud, list) and all(isinstance(i, int) and not isinstance(i, bool) for i in ud), tm
     else:
         assert isinstance(tm.get("reason"), str), tm
     if code == 0:
@@ -483,8 +512,8 @@ def test_C_CFG_05_unused_runner_reported_with_empty_used_by_and_no_finding(tmp_p
     assert code == 0 and rep["counts"] == H0_COUNTS, (code, rep["findings"], rep["counts"])
     info = rep["runners"]["runner-a"]
     assert info["used_by"] == [] and sorted(info["proofs"]) == ["red-canary"], info
-    # no row exists for (my-repo, infra:runner-a, red-canary): the proof cannot read pass, so proven reads false, still no finding
-    assert info["proofs"]["red-canary"]["verdict"] != "pass" and info["proofs"]["red-canary"]["gate_id"] is None, info["proofs"]
+    # no row exists for (my-repo, infra:runner-a, red-canary): the proof reads missing, so proven reads false, still no finding
+    assert info["proofs"]["red-canary"]["verdict"] == "missing" and info["proofs"]["red-canary"]["gate_id"] is None, info["proofs"]
     assert info["proven"] is False, info
     enumeration(rep, text)
 
@@ -539,6 +568,7 @@ def test_C_CFG_07_previous_tiers_equal_to_tiers_checked_true_zero_moves(tmp_path
     check_shape(code, rep)
     assert code == 0 and rep["counts"] == H0_COUNTS, (code, rep["findings"], rep["reason"])
     assert rep["tier_moves"]["checked"] is True and rep["tier_moves"]["moves"] == [], rep["tier_moves"]
+    assert rep["tier_moves"]["unused_decisions"] == [], rep["tier_moves"]
     enumeration(rep, text)
 
 

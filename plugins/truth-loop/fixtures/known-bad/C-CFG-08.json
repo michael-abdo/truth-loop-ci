@@ -87,6 +87,12 @@
         "release.A": "pass",
         "release.B": "fail",
         "release.C": "fail"
+      },
+      "expect_report": {
+        "runners.ci.proofs.red-canary.verdict": "failed",
+        "runners.ci.proofs.red-canary.gate_id": 13,
+        "runners.ci.proofs.red-canary.status": "fail",
+        "runners.ci.proofs.red-canary.at": "2026-01-01T00:00:00"
       }
     },
     {
@@ -170,5 +176,5 @@
       "expect_violation": "sqlite3"
     }
   ],
-  "why": "The checker reads the ledger only through ledger.py's replay of the committed jsonl, never the disposable ledger.db, writes nothing under the repo, and prints the same bytes twice; a db reader passes (a) and (b2) wrongly and misses (b), a checker that calls Ledger(repo) on the real repo creates .truth files, and the static rule must itself turn red on a planted import."
+  "why": "The checker reads the ledger only through ledger.py's replay of the committed jsonl, never the disposable ledger.db, writes nothing under the repo, and prints the same bytes twice; a db reader passes (a) and (b2) wrongly and misses (b), a checker that calls Ledger(repo) on the real repo creates .truth files, and the static rule must itself turn red on a planted import. The proof entry's at comes from the row (b), never from the run's clock."
 }
