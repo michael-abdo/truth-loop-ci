@@ -15,6 +15,15 @@ def sha256(path):
     return h.hexdigest()
 
 
+def well_formed_id(test_id):
+    """A runner id: `<path>::<name>` with a non-empty name, no whitespace, balanced [] (parametrized ids)."""
+    if "::" not in test_id or not test_id.rsplit("::", 1)[1].strip():
+        return False
+    if any(c.isspace() for c in test_id):
+        return False
+    return test_id.count("[") == test_id.count("]")
+
+
 def main(argv=None):
     a = argparse.ArgumentParser()
     a.add_argument("--root", default=".")
@@ -28,7 +37,15 @@ def main(argv=None):
     a.add_argument("--authored-by", required=True, help='JSON, e.g. {"claims":"fable","tests":"fable","review":"opus"}')
     a.add_argument("--claims-map", help="claims-map.json written by claims_check.py --map-out (repo-relative); its hash and report get embedded")
     a.add_argument("--out", help="default docs/specs/<slug>-handoff.json under root")
+    a.add_argument("--expect-count", type=int, help="refuse unless exactly this many distinct test ids arrived (catches a shell that dropped or split ids)")
     n = a.parse_args(argv)
+
+    bad = [i for i in n.test_id if not well_formed_id(i)]
+    if bad:
+        sys.exit(f"malformed test ids (blank name, whitespace, or unbalanced []): {bad[:5]}")
+    distinct = list(dict.fromkeys(n.test_id))
+    if n.expect_count is not None and len(distinct) != n.expect_count:
+        sys.exit(f"expected {n.expect_count} distinct test ids, got {len(distinct)}; the shell dropped or split ids (zsh globs unquoted [...])")
 
     root = os.path.abspath(n.root)
     claims_map = None
