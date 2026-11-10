@@ -2,7 +2,7 @@
   "version": 1,
   "slug": "pipeline-config-r2",
   "claims_path": "plugins/truth-loop/docs/specs/pipeline-config-claims.md",
-  "claims_commit_sha": "8432e96",
+  "claims_commit_sha": "4d1a56dfe69eb152c11f63cfc69c70a6f8d3d672",
   "test_command": "python3 -m pytest -q plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py",
   "test_files": [
     {
@@ -292,7 +292,7 @@
     "tests": "fable",
     "review": "opus"
   },
-  "tests_worktree_head": "d3078e096b7b18b505ab56ac4fa069b33065d015",
+  "tests_worktree_head": "546b5a73b7520e93aa0951f4050976cfb6e5357c",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/pipeline-config-claims-map.json",
     "sha256": "5c708dcb8e65035da162e5984c5ba27b6e5db86a4a3884be25b5f994771c7e1a",
