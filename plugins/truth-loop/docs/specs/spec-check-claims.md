@@ -466,7 +466,10 @@ first definition; `counts.requirements == len(requirement_ids)`. On exit 2 the k
 absent (never `[]`), so a consumer that indexes it fails loudly instead of reading an empty requirement
 set as "all requirements covered" (metric honesty: empty set ⇒ UNKNOWN). Evidence: E1 + E3. Backward
 compatibility: later versions may add keys; they never remove, rename or retype these, and never change
-the id order rule.
+the id order rule. Exception (CLI section, Q7): a command line the parser refuses, and a `-h`/`--help` run,
+print no JSON object at all — exit 2, usage text on stderr naming `--spec` and `--design`, empty stdout,
+`"ok"` on neither stream — so this claim, like the whole 0.4 contract, covers every run past argument
+parsing.
 Violation: `requirement_ids: []` on exit 2; ids in alphabetical rather than definition order; a progress
 line printed before the JSON.
 B_f (fixture `C-SPEC-12`): (a) `G_spec` with the two requirement blocks swapped (R-ACME-02 first) →

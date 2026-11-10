@@ -88,5 +88,112 @@
         "findings": 0
       }
     }
-  ]
+  ],
+  "refusals": {
+    "why": "a command line the parser refuses, and a -h/--help run, print no JSON object at all: exit 2, usage text on stderr naming --spec and --design, empty stdout, and \"ok\" on neither stream (CLI section, Q7); the JSON contract covers every run past argument parsing. SPEC and DESIGN stand for the green baseline paths, so the refusal comes from the command line alone",
+    "usage_names": [
+      "--spec",
+      "--design"
+    ],
+    "cases": [
+      {
+        "name": "help_short",
+        "argv": [
+          "-h"
+        ],
+        "why": "a help run checks nothing"
+      },
+      {
+        "name": "help_long",
+        "argv": [
+          "--help"
+        ],
+        "why": "a help run checks nothing"
+      },
+      {
+        "name": "help_after_valid_flags",
+        "argv": [
+          "--spec",
+          "SPEC",
+          "--design",
+          "DESIGN",
+          "--help"
+        ],
+        "why": "help beside a complete command line still checks nothing: never the pair's green"
+      },
+      {
+        "name": "no_arguments",
+        "argv": [],
+        "why": "--spec is required"
+      },
+      {
+        "name": "spec_flag_missing",
+        "argv": [
+          "--design",
+          "DESIGN"
+        ],
+        "why": "--spec is required"
+      },
+      {
+        "name": "spec_flag_without_value",
+        "argv": [
+          "--spec"
+        ],
+        "why": "--spec needs one value"
+      },
+      {
+        "name": "design_flag_without_value",
+        "argv": [
+          "--spec",
+          "SPEC",
+          "--design"
+        ],
+        "why": "--design needs one value"
+      },
+      {
+        "name": "spec_given_twice",
+        "argv": [
+          "--spec",
+          "SPEC",
+          "--spec",
+          "SPEC",
+          "--design",
+          "DESIGN"
+        ],
+        "why": "a second --spec is refused, never first-wins or last-wins, even when both name the same green spec"
+      },
+      {
+        "name": "unknown_flag",
+        "argv": [
+          "--spec",
+          "SPEC",
+          "--design",
+          "DESIGN",
+          "--lenient"
+        ],
+        "why": "no other flag exists (C-SPEC-15)"
+      },
+      {
+        "name": "stray_positional",
+        "argv": [
+          "--spec",
+          "SPEC",
+          "--design",
+          "DESIGN",
+          "extra.md"
+        ],
+        "why": "a bare path is not a flag the parser knows"
+      },
+      {
+        "name": "flag_as_value",
+        "argv": [
+          "--spec",
+          "SPEC",
+          "--design",
+          "--spec"
+        ],
+        "why": "a flag where a file path belongs"
+      }
+    ]
+  }
 }
