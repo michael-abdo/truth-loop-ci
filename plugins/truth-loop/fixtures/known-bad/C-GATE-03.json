@@ -1,0 +1,147 @@
+{
+  "claim": "C-GATE-03",
+  "why": "the checker argv runs as given (no shell), cwd = realpath(repo), its stdout/stderr are captured and never reach the driver's stdout",
+  "cases": [
+    {
+      "name": "a_echoargv_shell_syntax_tail",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import json, sys; print(json.dumps(sys.argv[1:]))",
+        "a;b",
+        "$HOME",
+        "*",
+        "",
+        "--force",
+        "--stage",
+        "x",
+        "two words",
+        "'q'"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_json_equals": [
+          "a;b",
+          "$HOME",
+          "*",
+          "",
+          "--force",
+          "--stage",
+          "x",
+          "two words",
+          "'q'"
+        ],
+        "checker_argv": true
+      },
+      "why": "a shell would expand $HOME and *, split `two words` or eat quotes"
+    },
+    {
+      "name": "b_cwd_is_repo_from_elsewhere",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import os, sys; sys.stdout.write(os.getcwd())"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "elsewhere",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_equals": "$REALREPO"
+      },
+      "why": "launched from an unrelated cwd, the checker still runs in realpath(G)"
+    },
+    {
+      "name": "c_noise_captured",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('NOISE'); print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_equals": "NOISE\n{\"ok\": true}\n",
+        "stdout_bytes": 19
+      },
+      "why": "a checker's banner lands in the report, not on the driver's stdout"
+    },
+    {
+      "name": "d_force_after_dashdash_belongs_to_checker",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "--force",
+        "$PY",
+        "-c",
+        "pass"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "report_prefix": "CANNOT START: ",
+        "resume_reason": "no gate yet",
+        "checker_argv": true,
+        "checker_exit": null
+      },
+      "why": "`--force` after `--` is argv[0] of the checker: CANNOT START, resume ran normally"
+    }
+  ]
+}

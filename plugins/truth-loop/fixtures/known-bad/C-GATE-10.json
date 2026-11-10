@@ -1,0 +1,160 @@
+{
+  "claim": "C-GATE-10",
+  "why": "a checker that cannot start yields a fail row prefixed `CANNOT START: ` (a verdict, not a driver error); the default timeout is 600 and --help names it",
+  "cases": [
+    {
+      "name": "a_missing_binary",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$REPO/no/such/binary"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_exit": null,
+        "report_prefix": "CANNOT START: ",
+        "no_error_key": true,
+        "stdout_bytes": 0,
+        "stderr_bytes": 0,
+        "checker_argv": true,
+        "row_checker": "binary"
+      },
+      "why": "argv[0] does not exist"
+    },
+    {
+      "name": "b_noexec_script",
+      "setup": [
+        {
+          "write": "tools/noexec.sh",
+          "text": "#!/bin/sh\necho hi\n"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$REPO/tools/noexec.sh"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_exit": null,
+        "report_prefix": "CANNOT START: ",
+        "report_contains": "Permission denied",
+        "no_error_key": true
+      },
+      "why": "a 0644 file with a shebang: Permission denied"
+    },
+    {
+      "name": "c_directory_as_argv0",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$REPO/docs"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_exit": null,
+        "report_prefix": "CANNOT START: ",
+        "no_error_key": true
+      },
+      "why": "a directory cannot start; the OS text varies"
+    },
+    {
+      "name": "d_help_names_600",
+      "setup": [],
+      "flags": [
+        "--help"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "help_contains": [
+          "600",
+          "--timeout"
+        ]
+      },
+      "why": "--help is a refusal whose text names the 600 default and --timeout"
+    },
+    {
+      "name": "known_good_sleep1_default_timeout",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import time; time.sleep(1)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_exit": 0
+      },
+      "why": "SLEEP(1) with no --timeout passes: no premature kill"
+    }
+  ]
+}

@@ -1,0 +1,300 @@
+{
+  "claim": "C-GATE-07",
+  "why": "report = stdout (UTF-8, errors=replace, capped at 65536 bytes with a note) + a stderr tail of at most 4096 bytes behind one fixed separator; report_bytes is the stored text's UTF-8 length",
+  "cases": [
+    {
+      "name": "a_big_70000_0",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.buffer.write(b'a'*70000); sys.stderr.buffer.write(b'e'*0)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_template": {
+          "a": 65536,
+          "truncated": 4464,
+          "e": null
+        },
+        "stdout_bytes": 70000
+      },
+      "why": "70000 bytes of stdout: the first 65536 then `…[truncated 4464 bytes]`"
+    },
+    {
+      "name": "b_big_65536_0",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.buffer.write(b'a'*65536); sys.stderr.buffer.write(b'e'*0)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_template": {
+          "a": 65536,
+          "truncated": null,
+          "e": null
+        },
+        "stdout_bytes": 65536
+      },
+      "why": "exactly the cap: no note"
+    },
+    {
+      "name": "c_big_65537_0",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.buffer.write(b'a'*65537); sys.stderr.buffer.write(b'e'*0)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_template": {
+          "a": 65536,
+          "truncated": 1,
+          "e": null
+        },
+        "stdout_bytes": 65537
+      },
+      "why": "one byte over: `…[truncated 1 bytes]`"
+    },
+    {
+      "name": "d_big_10_5000",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.buffer.write(b'a'*10); sys.stderr.buffer.write(b'e'*5000)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_template": {
+          "a": 10,
+          "truncated": null,
+          "e": 4096
+        },
+        "stdout_bytes": 10,
+        "stderr_bytes": 5000
+      },
+      "why": "stderr tail is the first 4096 of 5000 bytes"
+    },
+    {
+      "name": "e_big_10_3",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.buffer.write(b'a'*10); sys.stderr.buffer.write(b'e'*3)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_template": {
+          "a": 10,
+          "truncated": null,
+          "e": 3
+        },
+        "stderr_bytes": 3
+      },
+      "why": "a short stderr is kept whole behind the separator"
+    },
+    {
+      "name": "f_big_0_0",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.buffer.write(b'a'*0); sys.stderr.buffer.write(b'e'*0)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_equals": "",
+        "report_bytes": 0
+      },
+      "why": "nothing on either stream: report is the empty string, report_bytes 0, status still pass"
+    },
+    {
+      "name": "g_big_0_7",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.buffer.write(b'a'*0); sys.stderr.buffer.write(b'e'*7)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_template": {
+          "a": 0,
+          "truncated": null,
+          "e": 7
+        }
+      },
+      "why": "empty stdout with stderr: only the separator and the tail"
+    },
+    {
+      "name": "h_invalid_utf8",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.buffer.write(b'\\xff\\xfe ok\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_equals": "�� ok\n",
+        "stdout_bytes": 6
+      },
+      "why": "invalid bytes decode with U+FFFD; stdout_bytes counts raw bytes"
+    },
+    {
+      "name": "i_ok_exact",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_equals": "{\"ok\": true}\n",
+        "report_bytes": 13
+      },
+      "why": "the OK stub's stdout verbatim, trailing newline kept, report_bytes 13"
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "claim": "C-GATE-15",
+  "why": "the sqlite gate table and the jsonl agree row for row after every driver run, the driver reads the store ledger.py reads, and its source names no jsonl/sqlite writer",
+  "cases": [
+    {
+      "name": "a_ok_then_bad1_counts_agree",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; print('{}'); sys.exit(1)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 2,
+        "store_counts": 2
+      },
+      "why": "two driver rows: count(db) == count(jsonl gate lines) == 2, dicts equal per row",
+      "pre_runs": [
+        {
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "b_jsonl_only_pass_line_is_ignored",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "fail",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        },
+        {
+          "append_fake_gate_line": {
+            "status": "pass",
+            "id": 2
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "sentinel": true,
+        "resume_reason": "latest gate 1 failed",
+        "stores_agree": false,
+        "jsonl_gate_lines": 3,
+        "sqlite_rows": 2
+      },
+      "why": "a pass line that only the jsonl holds (the test's direct append) never makes the driver skip: resume reads sqlite, and the driver reads what ledger.py reads"
+    }
+  ],
+  "walk_cases": [
+    {
+      "name": "c1_open_jsonl_added",
+      "mutate": {
+        "file": "driver",
+        "append": "\nopen(os.path.join(repo, \".truth\", \"ledger.jsonl\"), \"a\")\n"
+      },
+      "expect": {
+        "walk_ok": false
+      },
+      "why": "an `open(... 'ledger.jsonl' ..., 'a')` call added to the driver"
+    },
+    {
+      "name": "c2_sqlite_connect_added",
+      "mutate": {
+        "file": "driver",
+        "append": "\nsqlite3.connect(\"x\")\n"
+      },
+      "expect": {
+        "walk_ok": false
+      },
+      "why": "a `sqlite3.connect(...)` call added"
+    },
+    {
+      "name": "c3_ledger_db_literal",
+      "mutate": {
+        "file": "driver",
+        "append": "\nDB = \"ledger.db\"\n"
+      },
+      "expect": {
+        "walk_ok": false
+      },
+      "why": "the literal `ledger.db` appears"
+    },
+    {
+      "name": "real_driver",
+      "mutate": null,
+      "expect": {
+        "walk_ok": true
+      },
+      "why": "the unmutated driver passes the extended walk"
+    }
+  ],
+  "mutation_note": "M6: a driver copy that appends the row with open(jsonl, 'a') turns (a) red (counts 1 vs 2) and the walk red"
+}

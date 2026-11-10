@@ -1,0 +1,295 @@
+{
+  "claim": "C-GATE-04",
+  "why": "a latest pass row on these exact bytes with no open item skips the checker: no row, exit 0, skipped true, status null; driver rows and ledger.py rows resume alike",
+  "cases": [
+    {
+      "name": "a_prior_ledger_pass_skips_bad1",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; print('{}'); sys.exit(1)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": null,
+        "skipped": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "sentinel": false,
+        "row_id": null,
+        "checker_null": true,
+        "report_bytes": null,
+        "resume_reason": "latest gate passed on these inputs"
+      },
+      "why": "the spec's own line: a ledger.py pass row, then BAD1 → skip, nothing written"
+    },
+    {
+      "name": "b_prior_pass_skips_sentinel",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": null,
+        "skipped": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "sentinel": false,
+        "row_id": null,
+        "checker_null": true,
+        "report_bytes": null,
+        "resume_reason": "latest gate passed on these inputs"
+      },
+      "why": "the sentinel never appears on a skip"
+    },
+    {
+      "name": "c_open_item_runs",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        },
+        {
+          "ledger_item": {
+            "gate": 1,
+            "text": "open finding"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "sentinel": true,
+        "resume_reason_prefix": "1 open finding"
+      },
+      "why": "an open finding on the pass row: the checker runs"
+    },
+    {
+      "name": "d_changed_byte_runs",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        },
+        {
+          "append_bytes": "docs/acme-spec.md",
+          "text": "!"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "sentinel": true,
+        "resume_reason": "inputs changed",
+        "resume_changed": [
+          "docs/acme-spec.md"
+        ]
+      },
+      "why": "one byte changed in the spec: inputs changed, the checker runs"
+    },
+    {
+      "name": "e_other_stage_pass_does_not_skip",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "dashboard-match",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "sentinel": true,
+        "resume_reason": "no gate yet"
+      },
+      "why": "a pass on dashboard-match never skips spec"
+    },
+    {
+      "name": "f_driver_pass_row_skips",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; print('{}'); sys.exit(1)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": null,
+        "skipped": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "sentinel": false,
+        "row_id": null,
+        "checker_null": true,
+        "report_bytes": null,
+        "resume_reason": "latest gate passed on these inputs"
+      },
+      "why": "a pass row the driver wrote resumes like a ledger.py row",
+      "pre_runs": [
+        {
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ]
+        }
+      ]
+    }
+  ]
+}

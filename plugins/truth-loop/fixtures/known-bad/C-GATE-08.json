@@ -1,0 +1,95 @@
+{
+  "claim": "C-GATE-08",
+  "why": "the driver's AST holds a subprocess.run(cwd=…, capture_output=True, timeout=…) call without shell=True, no shell/exec/import-by-name calls, stdlib + sibling ledger imports only, and no ledger.jsonl/ledger.db literal",
+  "cases": [
+    {
+      "name": "a_shell_true",
+      "mutate": {
+        "file": "driver",
+        "replace": "subprocess.run(",
+        "with": "subprocess.run(shell=True, "
+      },
+      "expect": {
+        "walk_ok": false
+      },
+      "why": "shell=True on the run call"
+    },
+    {
+      "name": "b_os_system",
+      "mutate": {
+        "file": "driver",
+        "replace": "subprocess.run(",
+        "with": "os.system("
+      },
+      "expect": {
+        "walk_ok": false
+      },
+      "why": "the run call replaced by os.system: no sandbox call left, a banned call added"
+    },
+    {
+      "name": "c_import_requests",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport requests\n"
+      },
+      "expect": {
+        "walk_ok": false
+      },
+      "why": "a third-party import"
+    },
+    {
+      "name": "d_dunder_import",
+      "mutate": {
+        "file": "driver",
+        "append": "\n__import__(sys.argv[0])\n"
+      },
+      "expect": {
+        "walk_ok": false
+      },
+      "why": "import by a runtime name"
+    },
+    {
+      "name": "e_timeout_removed",
+      "mutate": {
+        "file": "driver",
+        "re": "\\btimeout\\s*=",
+        "with": "timeout_="
+      },
+      "expect": {
+        "walk_ok": false
+      },
+      "why": "no timeout keyword on the run call"
+    },
+    {
+      "name": "f_capture_output_removed",
+      "mutate": {
+        "file": "driver",
+        "re": "capture_output\\s*=\\s*True",
+        "with": "capture_output=False"
+      },
+      "expect": {
+        "walk_ok": false
+      },
+      "why": "output no longer captured"
+    },
+    {
+      "name": "g_exec_open",
+      "mutate": {
+        "file": "driver",
+        "append": "\nexec(open(sys.argv[0]).read())\n"
+      },
+      "expect": {
+        "walk_ok": false
+      },
+      "why": "exec of file text"
+    },
+    {
+      "name": "real_driver",
+      "mutate": null,
+      "expect": {
+        "walk_ok": true
+      },
+      "why": "the unmutated driver passes the walk"
+    }
+  ]
+}

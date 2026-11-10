@@ -1,0 +1,90 @@
+{
+  "claim": "C-GATE-21",
+  "why": "the jsonl only grows: one line per verdict, old bytes a prefix of the new, refusals and skips change nothing, rebuild replays every line",
+  "sequence": [
+    {
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; print('{}'); sys.exit(1)"
+      ],
+      "force": false
+    },
+    {
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "force": false
+    },
+    {
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "force": true
+    },
+    {
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; print('{}'); sys.exit(1)"
+      ],
+      "force": true
+    }
+  ],
+  "statuses": [
+    "fail",
+    "pass",
+    "pass",
+    "fail"
+  ],
+  "skip_step": {
+    "checker": [
+      "$PY",
+      "-c",
+      "print('{\"ok\": true}')"
+    ],
+    "why": "(b) after a pass, OK without --force skips: +0 lines, bytes equal"
+  },
+  "refusals": [
+    {
+      "kind": "usage",
+      "flags": [
+        "--stage",
+        "Spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "why": "(c) a usage refusal leaves the bytes equal"
+    },
+    {
+      "kind": "error",
+      "inspection": {
+        "model": "opus",
+        "independent_of": "opus",
+        "status": "pass",
+        "report_text": "fine\n"
+      },
+      "why": "(c) a same_model error object leaves the bytes equal"
+    }
+  ],
+  "rebuild": {
+    "replayed": 4,
+    "why": "(d) rebuild replays 4 lines, dump equal, resume equal before/after"
+  },
+  "junk": {
+    "text": "junk\n",
+    "why": "(e) a garbage trailer: the driver may refuse (error object) or append after it; the old bytes stay a prefix (5 bytes; the doc says 7)"
+  },
+  "mutation_note": "M11: a driver copy that rewrites the latest matching row turns step 3 red"
+}

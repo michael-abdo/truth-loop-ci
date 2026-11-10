@@ -1,0 +1,63 @@
+{
+  "claim": "C-GATE-22",
+  "why": "slug, stage and repo isolate: a pass elsewhere never skips here; the driver reaches only R/.truth/",
+  "isolation": [
+    {
+      "name": "a_other_slug_runs",
+      "kind": "slug",
+      "first": {
+        "slug": "acme",
+        "checker": [
+          "$PY",
+          "-c",
+          "print('{\"ok\": true}')"
+        ]
+      },
+      "second": {
+        "slug": "beta",
+        "checker": [
+          "$PY",
+          "-c",
+          "open('$SENTINEL', 'a').write('x\\n')"
+        ]
+      },
+      "why": "a pass for slug acme never skips slug beta"
+    },
+    {
+      "name": "b_other_stage_runs",
+      "kind": "stage",
+      "first": {
+        "stage": "spec",
+        "checker": [
+          "$PY",
+          "-c",
+          "print('{\"ok\": true}')"
+        ]
+      },
+      "second": {
+        "stage": "dashboard-match",
+        "checker": [
+          "$PY",
+          "-c",
+          "open('$SENTINEL', 'a').write('x\\n')"
+        ]
+      },
+      "why": "a pass on spec never skips dashboard-match"
+    },
+    {
+      "name": "c_other_repo_runs",
+      "kind": "repo",
+      "why": "a byte-identical second repo keeps its own ledger; R1's jsonl stays unchanged"
+    },
+    {
+      "name": "d_cwd_is_other_repo",
+      "kind": "cwd",
+      "why": "cwd = R1 with --repo R2: the row lands in R2/.truth, R1/.truth never appears"
+    },
+    {
+      "name": "e_home_and_cache_stay_empty",
+      "kind": "home",
+      "why": "HOME and XDG_CACHE_HOME stay empty after a pass and a skip"
+    }
+  ]
+}

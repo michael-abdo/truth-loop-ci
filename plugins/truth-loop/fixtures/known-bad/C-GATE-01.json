@@ -1,0 +1,875 @@
+{
+  "claim": "C-GATE-01",
+  "why": "a refused command line exits 2 with usage on stderr, prints nothing, runs nothing, creates nothing (not even .truth/)",
+  "cases": [
+    {
+      "name": "a_stage_capitalized",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "Spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "the spec's own line: `Spec` fails ^[a-z][a-z0-9-]*$; no lowercasing"
+    },
+    {
+      "name": "a_stage_leading_digit",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "1spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "`1spec` fails the regex"
+    },
+    {
+      "name": "a_stage_underscore",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec_x",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "`spec_x` fails the regex"
+    },
+    {
+      "name": "a_stage_dot",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec.x",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "`spec.x` fails the regex"
+    },
+    {
+      "name": "a_stage_leading_dash",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "-spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "`-spec` fails the regex"
+    },
+    {
+      "name": "a_stage_empty",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "an empty stage fails the regex"
+    },
+    {
+      "name": "b_no_dashdash",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "checker words as plain positionals with no `--`: refused",
+      "no_dashdash": true
+    },
+    {
+      "name": "c_dashdash_then_nothing",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "`--` followed by nothing names no checker"
+    },
+    {
+      "name": "d_input_parent_dir",
+      "setup": [
+        {
+          "write_outside": "outside.md",
+          "text": "x\n"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--input",
+        "../outside.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "`../outside.md` resolves outside R even though the file exists"
+    },
+    {
+      "name": "d2_input_symlink_pointing_outside",
+      "setup": [
+        {
+          "write_outside": "outside.md",
+          "text": "x\n"
+        },
+        {
+          "symlink": "docs/link.md",
+          "target": "$OUTSIDE/outside.md"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--input",
+        "docs/link.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "a symlink inside R whose realpath lies outside R (resolved before the 0.1 test)"
+    },
+    {
+      "name": "e_input_absolute_elsewhere",
+      "setup": [
+        {
+          "write_outside": "outside.md",
+          "text": "x\n"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--input",
+        "$OUTSIDE/outside.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "an absolute path outside R (a file the test wrote beside G)"
+    },
+    {
+      "name": "f_input_is_repo_itself",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--input",
+        "."
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "`--input .` resolves to R itself (A != R fails)"
+    },
+    {
+      "name": "g_inspection_with_dashdash",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "pass"
+      ],
+      "inspection": {
+        "model": "a",
+        "independent_of": "b",
+        "status": "pass",
+        "report_text": "r\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "the inspection shape and `--` together"
+    },
+    {
+      "name": "h_inspection_status_maybe",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "a",
+        "independent_of": "b",
+        "status": "maybe",
+        "report_text": "r\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "`--status maybe` is outside pass|fail"
+    },
+    {
+      "name": "h2_inspection_missing_model",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": null,
+        "independent_of": "b",
+        "status": "pass",
+        "report_text": "r\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "`--inspection` without `--model`"
+    },
+    {
+      "name": "h3_inspection_missing_independent_of",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "a",
+        "independent_of": null,
+        "status": "pass",
+        "report_text": "r\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "`--inspection` without `--independent-of`"
+    },
+    {
+      "name": "h4_inspection_missing_report_file",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "a",
+        "independent_of": "b",
+        "status": "pass",
+        "report_text": null,
+        "omit_report_file": true
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "`--inspection` without `--report-file`"
+    },
+    {
+      "name": "i_timeout_zero",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "0"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "`--timeout 0` is refused, never clamped"
+    },
+    {
+      "name": "j_timeout_negative",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "-5"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "`--timeout -5` is refused"
+    },
+    {
+      "name": "k_timeout_non_numeric",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "fast"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "`--timeout fast` is refused"
+    },
+    {
+      "name": "l_help",
+      "setup": [],
+      "flags": [
+        "--help"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "`--help` exits 2 with usage on stderr, nothing on stdout"
+    },
+    {
+      "name": "l2_dash_h",
+      "setup": [],
+      "flags": [
+        "-h"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "`-h` is the same refusal"
+    },
+    {
+      "name": "m_missing_repo",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "`--repo` missing",
+      "omit": [
+        "--repo"
+      ]
+    },
+    {
+      "name": "m2_missing_slug",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "`--slug` missing",
+      "omit": [
+        "--slug"
+      ]
+    },
+    {
+      "name": "m3_missing_stage",
+      "setup": [],
+      "flags": [
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "`--stage` missing"
+    },
+    {
+      "name": "m4_missing_input",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0
+      },
+      "why": "no `--input` at all"
+    },
+    {
+      "name": "known_good_stage_spec_ok",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "truth_dir": true
+      },
+      "why": "the valid shape is accepted: one JSON object, .truth/ now exists"
+    },
+    {
+      "name": "known_good_stage_dashboard_match",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "dashboard-match",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1
+      },
+      "why": "`dashboard-match` matches the regex"
+    },
+    {
+      "name": "known_good_stage_a1_b2",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "a1-b2",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1
+      },
+      "why": "`a1-b2` matches the regex"
+    }
+  ]
+}

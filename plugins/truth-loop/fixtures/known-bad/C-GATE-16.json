@@ -1,0 +1,205 @@
+{
+  "claim": "C-GATE-16",
+  "why": "an inspection row carries checker=inspection, model=M.strip(), status as given, report = 'independent_of: A\\n' + the file bytes; a missing file is report_unreadable with no row",
+  "cases": [
+    {
+      "name": "a_fail_verdict_recorded_as_given",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "fail",
+        "report_text": "reasons: the pass/fail line does not run in ten seconds\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_null": true,
+        "row_checker": "inspection",
+        "row_model": "opus",
+        "report_equals": "independent_of: fable\nreasons: the pass/fail line does not run in ten seconds\n"
+      },
+      "why": "the spec's own line: opus inspects fable's spec, verdict fail, reasons file"
+    },
+    {
+      "name": "b_pass_verdict",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report_text": "fine\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_null": true,
+        "row_checker": "inspection",
+        "row_model": "opus",
+        "report_equals": "independent_of: fable\nfine\n"
+      },
+      "why": "--status pass → exit 0, ok true, row pass"
+    },
+    {
+      "name": "c_report_file_missing",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report_text": null,
+        "report_missing": true
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "report_unreadable: ",
+        "rows_added": 0,
+        "sentinel": false,
+        "jsonl_absent": true
+      },
+      "why": "a verdict without its reasons is not recorded: error object report_unreadable, exit 2, no row"
+    },
+    {
+      "name": "d_report_file_empty",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report_text": ""
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_null": true,
+        "row_checker": "inspection",
+        "report_equals": "independent_of: fable\n",
+        "report_bytes": 22
+      },
+      "why": "an empty file is allowed: report is the independent_of line alone (22 bytes; the claims doc's `21` miscounts the literal)"
+    },
+    {
+      "name": "e_model_stripped",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": " opus ",
+        "independent_of": "fable",
+        "status": "pass",
+        "report_text": "fine\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_null": true,
+        "row_checker": "inspection",
+        "row_model": "opus"
+      },
+      "why": "`--model ' opus '` lands as `opus`"
+    },
+    {
+      "name": "f_text_never_decides",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "fail",
+        "report_text": "status: pass\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_null": true,
+        "row_checker": "inspection",
+        "report_equals": "independent_of: fable\nstatus: pass\n"
+      },
+      "why": "a report saying `status: pass` under --status fail records fail"
+    }
+  ],
+  "mutation_note": "M2: dropping the independent_of line turns (a), (b), (d), (f) red"
+}

@@ -1,0 +1,72 @@
+{
+  "claim": "C-GATE-25",
+  "why": "pipeline.workflow.js exists, parses under node --check, names the three Spec-box phases in order through gate_phase.py, and stops on ok false",
+  "cases": [
+    {
+      "name": "a_inspection_phase_before_spec",
+      "mutate": {
+        "file": "workflow",
+        "prepend": "// gate_phase.py --stage spec-inspection\n"
+      },
+      "expect": {
+        "walk_ok": false
+      },
+      "why": "a gate_phase.py line with --stage spec-inspection placed first"
+    },
+    {
+      "name": "b_inspection_flag_removed",
+      "mutate": {
+        "file": "workflow",
+        "replace": "--inspection",
+        "with": "--inspectio"
+      },
+      "expect": {
+        "walk_ok": false
+      },
+      "why": "--inspection removed"
+    },
+    {
+      "name": "c_stray_brace",
+      "mutate": {
+        "file": "workflow",
+        "append": "\n}\n"
+      },
+      "expect": {
+        "walk_ok": false
+      },
+      "why": "a stray } appended: node --check fails"
+    },
+    {
+      "name": "d_throw_removed",
+      "mutate": {
+        "file": "workflow",
+        "re": "\\bthrow\\b",
+        "with": "return"
+      },
+      "expect": {
+        "walk_ok": false
+      },
+      "why": "throw replaced by return: no stop path"
+    },
+    {
+      "name": "e_dashboard_stage_misspelt",
+      "mutate": {
+        "file": "workflow",
+        "replace": "--stage dashboard-match",
+        "with": "--stage dashboard_match"
+      },
+      "expect": {
+        "walk_ok": false
+      },
+      "why": "--stage dashboard_match instead of dashboard-match"
+    },
+    {
+      "name": "real_workflow",
+      "mutate": null,
+      "expect": {
+        "walk_ok": true
+      },
+      "why": "the real file passes"
+    }
+  ]
+}

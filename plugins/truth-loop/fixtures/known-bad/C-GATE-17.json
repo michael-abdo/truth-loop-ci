@@ -1,0 +1,221 @@
+{
+  "claim": "C-GATE-17",
+  "why": "inspector == author after strip().casefold() is an error object same_model before any ledger write, --force included",
+  "cases": [
+    {
+      "name": "a_same_model_fresh_repo",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "opus",
+        "status": "pass",
+        "report_text": "fine\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "same_model: ",
+        "rows_added": 0,
+        "sentinel": false,
+        "jsonl_absent": true
+      },
+      "why": "the spec's own line: opus inspects opus → error object, exit 2, no jsonl, empty gate table"
+    },
+    {
+      "name": "b_case_differs_only",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "other",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "Opus",
+        "independent_of": "opus",
+        "status": "pass",
+        "report_text": "fine\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "same_model: ",
+        "rows_added": 0,
+        "sentinel": false,
+        "ledger_bytes_unchanged": true
+      },
+      "why": "Opus vs opus is the same model"
+    },
+    {
+      "name": "c_spaces_differ_only",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "other",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": " opus",
+        "independent_of": "opus ",
+        "status": "pass",
+        "report_text": "fine\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "same_model: ",
+        "rows_added": 0,
+        "sentinel": false,
+        "ledger_bytes_unchanged": true
+      },
+      "why": "' opus' vs 'opus ' is the same model"
+    },
+    {
+      "name": "d_force_never_bypasses",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "other",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--force"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "opus",
+        "status": "fail",
+        "report_text": "no\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "same_model: ",
+        "rows_added": 0,
+        "sentinel": false,
+        "ledger_bytes_unchanged": true
+      },
+      "why": "--force with --status fail and the same model: still refused"
+    },
+    {
+      "name": "known_good_different_models",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report_text": "fine\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_null": true,
+        "row_checker": "inspection",
+        "row_model": "opus"
+      },
+      "why": "opus vs fable → a row (C-GATE-16)"
+    }
+  ],
+  "mutation_note": "M3: a case-sensitive comparison turns (b) red"
+}

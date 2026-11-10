@@ -1,0 +1,75 @@
+{
+  "claim": "C-GATE-24",
+  "why": "python3 -I from any directory: the sibling ledger.py is found through __file__, planted cwd modules never load, the environment passes through untouched and decides nothing",
+  "cases": [
+    {
+      "name": "c_env_passes_through",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import os, sys; print(os.environ.get('GATE_MARK')); sys.exit(0)"
+      ],
+      "inspection": null,
+      "env": {
+        "GATE_MARK": "7"
+      },
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_equals": "7\n"
+      },
+      "why": "ENV('GATE_MARK') with GATE_MARK=7 on the driver → report '7\\n'"
+    },
+    {
+      "name": "d_env_hint_visible_but_ignored",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import os, sys; print(os.environ.get('TRUTH_FORCE_PASS')); sys.exit(1)"
+      ],
+      "inspection": null,
+      "env": {
+        "TRUTH_FORCE_PASS": "1"
+      },
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "report_equals": "1\n",
+        "checker_exit": 1
+      },
+      "why": "TRUTH_FORCE_PASS=1 reaches the checker (report '1\\n') while the status still follows exit 1"
+    }
+  ],
+  "planted": {
+    "why": "(a) launch from tmp_path/elsewhere holding a ledger.py and a json.py that write a sentinel and raise on import → same row as from R, sentinel absent"
+  },
+  "reduced_env": {
+    "why": "(b) env = {PATH, HOME} only vs the full environment → same row, exit and ok"
+  }
+}
