@@ -315,9 +315,9 @@ def check_blocks(spec_path, lines, inert, blocks, finder):
         if not marks:
             finder.add(0, spec_path, start, req_id, "no_pass_fail", "")
         else:
-            content = marks[0][1]
-            if content == "" or PLACEHOLDER_RX.match(content):
-                finder.add(0, spec_path, marks[0][0], req_id, "placeholder_pass_fail", "")
+            for n, content in marks:
+                if content == "" or PLACEHOLDER_RX.match(content):
+                    finder.add(0, spec_path, n, req_id, "placeholder_pass_fail", "")
             for n, _ in marks[1:]:
                 finder.add(0, spec_path, n, req_id, "multiple_pass_fail", "")
     return cited_by_block
@@ -341,7 +341,6 @@ def digest(data):
 
 def run(spec_path, design_paths):
     spec_data = read_input(spec_path, "spec")
-    design_data = [read_input(p, "design") for p in design_paths]
 
     lines = split_lines(spec_data)
     inert, headers = scan(lines)
@@ -349,6 +348,7 @@ def run(spec_path, design_paths):
     ids, definitions, blocks, non_goals, questions = check_spec(spec_path, lines, inert, headers, finder)
     if not ids:
         raise Fail("zero_requirements", "no requirement id is defined by a header in " + spec_path)
+    design_data = [read_input(p, "design") for p in design_paths]
 
     cited_by_block = check_blocks(spec_path, lines, inert, blocks, finder)
     cited_all = set()
