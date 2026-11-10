@@ -1,0 +1,275 @@
+{
+  "claim": "C-GATE-19",
+  "why": "every outcome leaves TREE(G) (everything but .truth/), the input mtimes, the launch cwd and HOME untouched",
+  "cases": [
+    {
+      "name": "a_ok",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "why": "pass"
+    },
+    {
+      "name": "b_bad1",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; print('{}'); sys.exit(1)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "why": "fail"
+    },
+    {
+      "name": "c_timeout",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "1"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import time; time.sleep(5)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "report_prefix": "TIMEOUT after 1s",
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "why": "timeout"
+    },
+    {
+      "name": "d_missing_binary",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$REPO/no/such/binary"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "report_prefix": "CANNOT START: ",
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "why": "cannot start"
+    },
+    {
+      "name": "e_skip",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": null,
+        "skipped": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "sentinel": false,
+        "row_id": null,
+        "checker_null": true,
+        "report_bytes": null,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "why": "skip after a pass",
+      "pre_runs": [
+        {
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "f_usage_refusal",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "Spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "why": "refusal"
+    },
+    {
+      "name": "g_ledger_unwritable",
+      "setup": [
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "ledger_unwritable: ",
+        "rows_added": 0,
+        "sentinel": false,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "why": "error object; TREE still excludes .truth/"
+    },
+    {
+      "name": "h_inspection",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report_text": "fine\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_null": true,
+        "row_checker": "inspection",
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "why": "inspection pass"
+    }
+  ],
+  "mutation_note": "M8: a driver copy that writes R/.gate_phase.last.json turns every case red"
+}

@@ -1,0 +1,265 @@
+{
+  "claim": "C-GATE-05",
+  "why": "resume says run, or --force says run: the checker runs once and exactly one row lands; --force changes only the skip decision",
+  "cases": [
+    {
+      "name": "a_fresh_repo_bad1",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; print('{}'); sys.exit(1)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "resume_reason": "no gate yet",
+        "resume_oracle": true
+      },
+      "why": "no .truth/ = no gate yet: row 1 fail, exit 1"
+    },
+    {
+      "name": "b_latest_failed_runs_again",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; print('{}'); sys.exit(1)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "resume_reason": "latest gate 1 failed",
+        "resume_gate_id": 1,
+        "row_id": 2
+      },
+      "why": "after a fail row, BAD1 again: row 2, reason latest gate 1 failed",
+      "pre_runs": [
+        {
+          "checker": [
+            "$PY",
+            "-c",
+            "import sys; print('{}'); sys.exit(1)"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "c_inputs_changed_runs",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        },
+        {
+          "append_bytes": "docs/acme-design.md",
+          "text": "!"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "resume_reason": "inputs changed",
+        "resume_changed": [
+          "docs/acme-design.md"
+        ]
+      },
+      "why": "a prior ledger.py pass, then one byte appended to the design: inputs changed"
+    },
+    {
+      "name": "d_force_records_checker_fail",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--force"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; print('{}'); sys.exit(1)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "resume_skip": true,
+        "resume_oracle": true
+      },
+      "why": "the spec's own --force line: prior pass + --force + BAD1 → new fail row while resume.skip stays true"
+    },
+    {
+      "name": "e_force_records_pass",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--force"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "resume_skip": true,
+        "row_id": 2
+      },
+      "why": "prior pass + --force + OK → a new pass row (force never withholds the row)"
+    },
+    {
+      "name": "f_force_starts_checker_once",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--force"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "sentinel": true,
+        "sentinel_lines": 1
+      },
+      "why": "prior pass + --force + SENTINEL → exactly one sentinel line"
+    }
+  ]
+}

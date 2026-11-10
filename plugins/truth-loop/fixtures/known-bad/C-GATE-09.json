@@ -1,0 +1,174 @@
+{
+  "claim": "C-GATE-09",
+  "why": "a timeout kills the checker, records a fail row whose report starts `TIMEOUT after <n>s`, costs no more than n + 2 seconds, and leaves no live child",
+  "cases": [
+    {
+      "name": "a_sleep5_timeout1",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "1"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import time; time.sleep(5)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_exit": null,
+        "report_prefix": "TIMEOUT after 1s",
+        "max_wall": 3.0,
+        "seconds_min": 1.0
+      },
+      "why": "the spec's own line: SLEEP(5) under --timeout 1"
+    },
+    {
+      "name": "b_late_sentinel_never_written",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "1"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import time; time.sleep(3); open('$LATE', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_exit": null,
+        "report_prefix": "TIMEOUT after 1s",
+        "max_wall": 3.0,
+        "late_sentinel_after": 4.0
+      },
+      "why": "the child is dead: a sentinel due at +3s never appears, checked at +4s"
+    },
+    {
+      "name": "c_partial_output_kept",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "1"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys, time; print('partial', flush=True); time.sleep(5)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_exit": null,
+        "report_prefix": "TIMEOUT after 1s",
+        "report_contains": "partial",
+        "max_wall": 3.0
+      },
+      "why": "bytes captured before the kill follow the prefix"
+    },
+    {
+      "name": "d_timeout_1_5",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "1.5"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import time; time.sleep(5)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_exit": null,
+        "report_prefix": "TIMEOUT after 1.5s",
+        "max_wall": 3.5,
+        "seconds_min": 1.5
+      },
+      "why": "a fractional timeout is printed as given"
+    },
+    {
+      "name": "known_good_short_sleep",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "5"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import time; time.sleep(0.2)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_exit": 0,
+        "report_equals": ""
+      },
+      "why": "SLEEP(0.2) under --timeout 5: pass, no prefix, checker.exit 0"
+    }
+  ]
+}

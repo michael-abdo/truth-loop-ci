@@ -1,0 +1,196 @@
+{
+  "claim": "C-GATE-11",
+  "why": "the checker object reports the real argv, exit code, raw byte counts and a bounded float seconds; the row's checker column is basename(argv[0])",
+  "cases": [
+    {
+      "name": "a_big_counts_raw",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.buffer.write(b'a'*70000); sys.stderr.buffer.write(b'e'*5000)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "stdout_bytes": 70000,
+        "stderr_bytes": 5000,
+        "report_bytes_lt": 70000
+      },
+      "why": "byte counts are raw, not capped: 70000/5000 while report_bytes < 70000"
+    },
+    {
+      "name": "b_kill9_exit_minus_9",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import os, signal; os.kill(os.getpid(), signal.SIGKILL)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_exit": -9
+      },
+      "why": "a signal death reports -9"
+    },
+    {
+      "name": "c_echoargv_argv_equals_tail",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import json, sys; print(json.dumps(sys.argv[1:]))",
+        "a;b",
+        "$HOME",
+        "*",
+        "",
+        "--force",
+        "--stage",
+        "x",
+        "two words",
+        "'q'"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_argv": true
+      },
+      "why": "checker.argv equals the 9-element tail"
+    },
+    {
+      "name": "d_sleep_0_3_seconds_bounded",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import time; time.sleep(0.3)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "seconds_min": 0.3,
+        "seconds_le_wall": true
+      },
+      "why": "0.3 <= seconds <= wall, at most three decimals"
+    },
+    {
+      "name": "e_script_run_directly",
+      "setup": [
+        {
+          "write": "tools/fake_check.py",
+          "text": "#!/usr/bin/env python3\nprint('ok')\n",
+          "mode": "0755"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$REPO/tools/fake_check.py"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_checker": "fake_check.py"
+      },
+      "why": "a script run directly names itself in the checker column"
+    },
+    {
+      "name": "e2_interpreter_run",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_checker": "$PYBASE"
+      },
+      "why": "$PY -c … names the interpreter's basename"
+    }
+  ]
+}

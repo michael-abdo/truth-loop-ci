@@ -1,0 +1,182 @@
+{
+  "claim": "C-GATE-23",
+  "why": "no verdict from absence: an empty ledger runs, a skip/refusal/error has status null, silence stays an empty report with the exit code's status",
+  "cases": [
+    {
+      "name": "a_empty_truth_dir_runs",
+      "setup": [
+        {
+          "mkdir": ".truth"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "sentinel": true,
+        "resume_reason": "no gate yet",
+        "row_id": 1
+      },
+      "why": "an empty .truth/ directory (no files) is `no gate yet`: the checker runs, row 1"
+    },
+    {
+      "name": "b_skip_has_null_status",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": null,
+        "skipped": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "sentinel": false,
+        "row_id": null,
+        "checker_null": true,
+        "report_bytes": null,
+        "resume_reason": "latest gate passed on these inputs"
+      },
+      "why": "a skip prints status null and row_id null by identity",
+      "pre_runs": [
+        {
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "c_silent_pass",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.buffer.write(b'a'*0); sys.stderr.buffer.write(b'e'*0)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_equals": "",
+        "report_bytes": 0,
+        "stdout_bytes": 0
+      },
+      "why": "BIG(0,0): pass, report '', report_bytes 0, stdout_bytes 0"
+    },
+    {
+      "name": "d_silent_fail",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.exit(1)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "report_equals": "",
+        "report_bytes": 0,
+        "stdout_bytes": 0
+      },
+      "why": "a silent stub exiting 1: fail, report ''"
+    },
+    {
+      "name": "e_missing_input_no_row",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--input",
+        "docs/missing.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "input_missing: docs/missing.md",
+        "rows_added": 0,
+        "sentinel": false,
+        "jsonl_absent": true
+      },
+      "why": "a missing input is an error object with status null and no row (C-GATE-02 (a) re-cited)"
+    }
+  ],
+  "mutation_note": "M9: a driver copy that skips when len(rows) == 0 turns (a) red"
+}

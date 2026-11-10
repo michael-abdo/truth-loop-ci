@@ -1,0 +1,182 @@
+{
+  "claim": "C-GATE-02",
+  "why": "inputs hash exactly as ledger.py hashes them (bytes + rel path, sorted, deduplicated); a missing or directory input is an input_missing error object before any checker runs",
+  "cases": [
+    {
+      "name": "a_input_missing_file",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--input",
+        "docs/missing.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "input_missing: docs/missing.md",
+        "rows_added": 0,
+        "sentinel": false,
+        "jsonl_absent": true
+      },
+      "why": "a never-written input: error object input_missing, no checker, no jsonl, zero gate rows"
+    },
+    {
+      "name": "b_input_is_directory",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--input",
+        "docs"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "input_missing: docs",
+        "rows_added": 0,
+        "sentinel": false,
+        "jsonl_absent": true
+      },
+      "why": "a directory input is not hashable"
+    },
+    {
+      "name": "e_relative_and_absolute_spelling",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "$REPO/docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "inputs_oracle": true,
+        "inputs_len": 2
+      },
+      "why": "the same file named twice (relative + absolute) gives length-2 rows equal to the oracle"
+    },
+    {
+      "name": "f_flag_order_reversed",
+      "setup": [],
+      "flags": [
+        "--input",
+        "docs/acme-design.md",
+        "--input",
+        "docs/acme-spec.md",
+        "--stage",
+        "spec"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "inputs_oracle": true,
+        "inputs_len": 2
+      },
+      "why": "reversed flag order gives the same rows and digest"
+    },
+    {
+      "name": "known_good_default_inputs",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "inputs_oracle": true,
+        "inputs_len": 2
+      },
+      "why": "the default flags hash to the oracle rows and digest, and the row carries them"
+    }
+  ],
+  "two_run_cases": {
+    "c_hash_follows_bytes": {
+      "append_to": "docs/acme-spec.md",
+      "text": "!",
+      "why": "one byte appended after the oracle was taken: the stdout input_hash follows the new bytes"
+    },
+    "d_same_bytes_other_name": {
+      "copy": [
+        "docs/acme-spec.md",
+        "docs/acme-spec-copy.md"
+      ],
+      "why": "same bytes under another path: a different digest (path is part of the row)"
+    }
+  }
+}

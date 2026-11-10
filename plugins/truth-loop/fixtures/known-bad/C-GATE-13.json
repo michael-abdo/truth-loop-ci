@@ -1,0 +1,213 @@
+{
+  "claim": "C-GATE-13",
+  "why": "an unopenable or unwritable ledger stops the run before any checker starts: error object ledger_unwritable, exit 2, sentinel absent, ledger bytes unchanged",
+  "cases": [
+    {
+      "name": "a_jsonl_is_a_directory",
+      "setup": [
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "ledger_unwritable: ",
+        "rows_added": 0,
+        "sentinel": false
+      },
+      "why": "the spec's own line: ledger.jsonl is a directory"
+    },
+    {
+      "name": "b_truth_is_a_file",
+      "setup": [
+        {
+          "touch": ".truth"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "ledger_unwritable: ",
+        "rows_added": 0,
+        "sentinel": false,
+        "truth_dir": false
+      },
+      "why": ".truth is a regular file: makedirs fails inside ledger.py, the driver maps it"
+    },
+    {
+      "name": "c_db_is_a_directory",
+      "setup": [
+        {
+          "mkdir": ".truth/ledger.db"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "ledger_unwritable: ",
+        "rows_added": 0,
+        "sentinel": false
+      },
+      "why": "ledger.db is a directory: sqlite cannot open it"
+    },
+    {
+      "name": "d_jsonl_read_only",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "other",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        },
+        {
+          "chmod": ".truth/ledger.jsonl",
+          "mode": "0444"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "ledger_unwritable: ",
+        "rows_added": 0,
+        "sentinel": false,
+        "ledger_bytes_unchanged": true
+      },
+      "why": "a valid ledger whose jsonl is mode 0444: refused before the checker (skipped as root)",
+      "skip_if_root": true
+    },
+    {
+      "name": "known_good_prior_ledger_writable",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "other",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "sentinel": true,
+        "row_id": 2
+      },
+      "why": "a valid writable .truth/ from a prior ledger.py gate: the checker runs and a row lands"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "claim": "C-GATE-26",
+  "why": "the workflow writes no ledger row except through gate_phase.py: no ledger.py write verb, no jsonl/db/sqlite, every --stage line is a driver line",
+  "cases": [
+    {
+      "name": "a_direct_ledger_gate",
+      "mutate": {
+        "file": "workflow",
+        "append": "\n// ledger.py --repo ${repo} --slug ${slug} gate --stage spec-inspection\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "ledger.py write verb"
+      },
+      "why": "a ledger.py ... gate --stage spec-inspection line added"
+    },
+    {
+      "name": "b_append_jsonl_fast_path",
+      "mutate": {
+        "file": "workflow",
+        "append": "\nfs.appendFileSync(`${repo}/.truth/ledger.jsonl`, \"x\");\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": ".truth/ with a write verb"
+      },
+      "why": "fs.appendFileSync on .truth/ledger.jsonl added"
+    },
+    {
+      "name": "c_stage_string_without_driver",
+      "mutate": {
+        "file": "workflow",
+        "append": "\nconst extra = \"--stage claim\";\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "--stage without gate_phase.py"
+      },
+      "why": "a --stage claim string on a line without gate_phase.py"
+    },
+    {
+      "name": "real_workflow",
+      "mutate": null,
+      "expect": {
+        "walk_ok": true
+      },
+      "why": "the real file passes"
+    }
+  ]
+}
