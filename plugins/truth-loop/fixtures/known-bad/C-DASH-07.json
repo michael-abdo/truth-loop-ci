@@ -260,6 +260,51 @@
         "--now",
         "2026-11-10T16:00:00Z"
       ]
+    },
+    {
+      "name": "exotic_separators_keep_one_line",
+      "script": "dashboard_match.py",
+      "why": "loophole 35 (C-DASH-07 m, §0.1): U+2028, U+2029, U+0085 and \\x0b inside line 8, \\x0c, \\x1c, \\x1d, \\x1e and a lone \\r inside line 13 end no line (only \\n does), so the two MISMATCH anchors stay at 9 and 14; str.splitlines() would put them at 13 and 23",
+      "spec_edits": [
+        {
+          "line": 8,
+          "text": "Pass/fail: open the sessions board;\u2028 the active card\u2029 reads 41\u0085 of\u000b 100."
+        },
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.5"
+        },
+        {
+          "line": 13,
+          "text": "Pass/fail: the board total\f equals the sum\u001c of the\u001d three channel\u001e cards\r today."
+        },
+        {
+          "line": 14,
+          "text": "Formula: sessions_30d = sum(web, app)"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        },
+        {
+          "file": "spec",
+          "line": 14,
+          "requirement": "R-ACME-02",
+          "code": "MISMATCH",
+          "detail": "lhs=sessions_30d expected=100.0 actual=90.0 difference=10.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
     }
   ]
 }

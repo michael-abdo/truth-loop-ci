@@ -419,5 +419,81 @@
       "--hash",
       "0000000000000000000000000000000000000000000000000000000000000000"
     ]
-  ]
+  ],
+  "path_not_pinnable": {
+    "why": "C-DASH-09 p (loophole 36): whitespace in the path from the spec's folder fits no well-formed pin line (§0.5), so the writer refuses before planning, in write mode and under --check, and writes nothing",
+    "cases": [
+      {
+        "name": "space_in_record_folder",
+        "script": "pin_pull.py",
+        "why": "`rec dir/G_pull.json` would be read back as PULL_PIN_MALFORMED: refused as path_not_pinnable, the spec stays unpinned",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "rec dir/G_pull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        }
+      },
+      {
+        "name": "space_in_record_name",
+        "script": "pin_pull.py",
+        "why": "a space in the file name itself: the same refusal",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "G pull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        }
+      },
+      {
+        "name": "tab_in_record_name",
+        "script": "pin_pull.py",
+        "why": "a tab is whitespace too (\\s in the pin regex): the same refusal",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "G\tpull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        }
+      }
+    ],
+    "pinnable_contrast": {
+      "name": "space_in_shared_folder",
+      "folder": "with space",
+      "why": "spec and record together in a folder with a space: the pin path is G_pull.json, so the baseline insert goes through (the refusal is about the relative path, never the absolute one)"
+    }
+  }
 }

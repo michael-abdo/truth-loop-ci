@@ -534,3 +534,75 @@ def test_c_dash_09_and_10_hold_for_any_keys_area_and_line_offset(baseline, write
     assert "ACME" not in json.dumps(v, ensure_ascii=False) and "active" not in v["spec_text"], "precondition: the variant renamed the fixture"
     p, run = run_writer_case(tmp_path, v)
     assert_writer_case(tmp_path, p, run, v, named=False)
+
+
+# ---- round 2 (tightening): the writer's path_not_pinnable refusal (C-DASH-09 p, C-DASH-10 i) ---------------
+def pin_path_of(run):
+    """The path the writer would put in the pin line (C-DASH-09): relpath from the spec's folder, forward slashes."""
+    return os.path.relpath(run["pull_arg"], os.path.dirname(run["spec_arg"]) or ".").replace(os.sep, "/")
+
+
+def assert_path_not_pinnable(root, p, run):
+    """Exit 1 and exactly the seven keys with reason path_not_pinnable (sha256 = the test's hash of R, spec and
+    pull echoed as given); S's bytes identical; the checker afterwards still PULL_UNPINNED (nothing was written)."""
+    obj = parse_writer(p)
+    assert p.returncode == 1, (p.returncode, obj, p.stderr[-300:])
+    assert obj == {"ok": False, "exit": 1, "spec": run["spec_arg"], "pull": run["pull_arg"], "sha256": sha256(run["rec_bytes"]),
+                   "action": "none", "reason": "path_not_pinnable"}, obj
+    after = spec_bytes_now(run)
+    assert after == run["before"], "a refusal changed the spec: " + first_difference(after or b"", run["before"])
+    cp = run_checked(root, ["--spec", run["spec_arg"], "--now", G_NOW], run["cwd"])
+    cobj = parse(cp)
+    assert cp.returncode == 1 and [f["code"] for f in cobj["findings"]] == ["PULL_UNPINNED"], cobj["findings"]
+    return obj
+
+
+def test_c_dash_09_a_path_with_whitespace_is_refused_as_path_not_pinnable_and_nothing_is_written(baseline, writer_baseline, tmp_path):
+    """@claim C-DASH-09 — C-DASH-09 p: an unpinned spec and a record at `rec dir/G_pull.json`, `G pull.json` or
+    `G<TAB>pull.json` (whitespace in the path from the spec's folder, which no well-formed pin line of §0.5 can
+    hold): exit 1, stdout exactly the seven keys with reason "path_not_pinnable" and action "none", sha256 =
+    the test's hash of R, bytes identical, the checker afterwards still PULL_UNPINNED; the same files under
+    --check (S at 0o444) print the identical object. Contrast: spec and record together in a folder named
+    `with space` → inserted, bytes == G_spec (the pin path is G_pull.json: the refusal is about the relative
+    path, never the absolute one). A writer without this guard writes a line the checker reads as
+    PULL_PIN_MALFORMED and fails the read-only oracle here."""
+    assert_baseline(baseline)
+    assert_writer_baseline(writer_baseline)
+    fx = fixture("C-DASH-09")["path_not_pinnable"]
+    for case in fx["cases"]:
+        root = tmp_path / case["name"]
+        root.mkdir()
+        p, run = run_writer_case(root, case)
+        assert re.search(r"\s", pin_path_of(run)), pin_path_of(run)  # precondition: the relative path holds whitespace
+        obj = assert_path_not_pinnable(root, p, run)
+        with readonly_spec(run, True):
+            p2 = run_checked(root, run["argv"] + ["--check"], run["cwd"], script=WRITER)
+        assert parse_writer(p2) == obj and spec_bytes_now(run) == run["before"], (parse_writer(p2), obj)
+    contrast = fx["pinnable_contrast"]
+    root = tmp_path / contrast["folder"]
+    root.mkdir()
+    p, run = run_writer_case(root, WRITER_BASELINE_CASE)
+    assert " " in run["pull_arg"] and pin_path_of(run) == "G_pull.json", (run["pull_arg"], pin_path_of(run))
+    obj = assert_writer_case(root, p, run, WRITER_BASELINE_CASE)
+    assert obj["action"] == "inserted" and run["spec_path"].read_bytes() == g_spec_bytes(sha256(run["rec_bytes"]))
+
+
+def test_c_dash_10_check_refuses_a_path_with_whitespace_with_the_seven_keys_and_writes_nothing(baseline, writer_baseline, tmp_path):
+    """@claim C-DASH-10 — C-DASH-10 i: `--check` with S at 0o444 on an unpinned spec whose record sits at `rec
+    dir/G_pull.json`, `G pull.json` or `G<TAB>pull.json`: exit 1, exactly the seven keys, reason
+    "path_not_pinnable", action "none", sha256 = the test's hash, bytes identical, the checker still
+    PULL_UNPINNED; the plain run on the same files prints the identical object and also writes nothing (the
+    refusal does not depend on --check). A writer without the guard answers `not_pinned` under --check and
+    inserts a malformed pin without it."""
+    assert_baseline(baseline)
+    assert_writer_baseline(writer_baseline)
+    fx = fixture("C-DASH-10")["path_not_pinnable"]
+    for case in fx["cases"]:
+        assert "--check" in case.get("argv_extra", []) and case.get("chmod_spec_readonly") is True, "fixture precondition"
+        root = tmp_path / case["name"]
+        root.mkdir()
+        p, run = run_writer_case(root, case)
+        obj = assert_path_not_pinnable(root, p, run)
+        assert set(obj) == WRITER_EXIT1_KEYS and len(obj) == 7, sorted(obj)
+        plain = run_checked(root, [a for a in run["argv"] if a != "--check"], run["cwd"], script=WRITER)
+        assert parse_writer(plain) == obj and spec_bytes_now(run) == run["before"], (parse_writer(plain), obj)

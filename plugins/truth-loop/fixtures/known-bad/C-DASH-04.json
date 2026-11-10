@@ -471,5 +471,39 @@
         "code": "PULL_TIME_INVALID"
       }
     ]
+  },
+  "true_utc_default": {
+    "why": "C-DASH-04 n (loophole 34): no --now; the default now is datetime.now(timezone.utc), a true instant, never the local wall time stamped UTC, so the verdict and the age are the same under any TZ",
+    "zones": [
+      {
+        "tz": "Pacific/Kiritimati",
+        "slug": "east_plus_14",
+        "offsets_hours": [
+          14.0
+        ]
+      },
+      {
+        "tz": "America/Chicago",
+        "slug": "west_minus_6",
+        "offsets_hours": [
+          -6.0,
+          -5.0
+        ]
+      }
+    ],
+    "cases": [
+      {
+        "name": "fresh_23_5h_before_now",
+        "hours_before_now": 23.5,
+        "verdict": "fresh",
+        "why": "a wall clock 14 h east stamped UTC would read this record 37.5 h old: stale"
+      },
+      {
+        "name": "stale_24_5h_before_now",
+        "hours_before_now": 24.5,
+        "verdict": "stale",
+        "why": "a wall clock 6 h west stamped UTC would read this record 18.5 h old: fresh"
+      }
+    ]
   }
 }

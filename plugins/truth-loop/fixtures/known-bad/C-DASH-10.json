@@ -270,5 +270,88 @@
       "record_missing_tool_refused",
       "no_header_refused"
     ]
+  },
+  "path_not_pinnable": {
+    "why": "C-DASH-10 i (loophole 36): --check on a record whose path from the spec's folder holds whitespace refuses with path_not_pinnable, the seven keys and identical bytes; the plain run prints the identical object",
+    "cases": [
+      {
+        "name": "check_space_in_record_folder",
+        "script": "pin_pull.py",
+        "why": "--check never answers not_pinned for a path it could not pin",
+        "argv_extra": [
+          "--check"
+        ],
+        "chmod_spec_readonly": true,
+        "expect_bytes": "identical",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "rec dir/G_pull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        }
+      },
+      {
+        "name": "check_space_in_record_name",
+        "script": "pin_pull.py",
+        "why": "a space in the file name itself: the same refusal under --check",
+        "argv_extra": [
+          "--check"
+        ],
+        "chmod_spec_readonly": true,
+        "expect_bytes": "identical",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "G pull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        }
+      },
+      {
+        "name": "check_tab_in_record_name",
+        "script": "pin_pull.py",
+        "why": "a tab is whitespace too: the same refusal under --check",
+        "argv_extra": [
+          "--check"
+        ],
+        "chmod_spec_readonly": true,
+        "expect_bytes": "identical",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "G\tpull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        }
+      }
+    ]
   }
 }

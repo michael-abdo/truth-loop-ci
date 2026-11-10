@@ -1227,3 +1227,70 @@ def test_c_dash_01_to_07_hold_for_any_keys_area_and_line_offset(baseline, tmp_pa
     assert "ACME" not in json.dumps(v, ensure_ascii=False) and "active" not in v["spec_text"], "precondition: the variant renamed the fixture"
     p, run = run_case(tmp_path, v)
     assert_case(p, run, v)
+
+
+# ---- round 2 (tightening): the claim sentences added for the mutants the locked tests let live --------------
+# plain Python behind the MISMATCH details of C-DASH-07 m (check_oracles reads this dict when a test runs)
+MISMATCH_ORACLE[("C-DASH-07", "exotic_separators_keep_one_line")] = [("active", 41.0, 100 * 0.5, "exact"),
+                                                                    ("sessions_30d", 100.0, 60.0 + 30.0, "exact")]
+# claims §0.1: each of these sits inside a line; only `\n` ends one (str.splitlines() would split on every one)
+NOT_LINE_ENDS = "  \u0085\x0b\x0c\x1c\x1d\x1e\r"
+OFFSET_PROBE = "import datetime; print(datetime.datetime.now().astimezone().utcoffset().total_seconds() / 3600)"
+
+
+def test_c_dash_04_default_now_is_a_true_utc_instant_under_any_process_time_zone(baseline, tmp_path):
+    """@claim C-DASH-04 — C-DASH-04 n (§0.6): no --now; TZ=Pacific/Kiritimati (+14:00) and TZ=America/Chicago
+    (-06:00, -05:00 in summer) in the checker's environment, each zone first proven known to this machine: a
+    record pulled 23.5 h before the test's own datetime.now(timezone.utc) is fresh (exit 0, no finding) and one
+    pulled 24.5 h before is PULL_STALE against max_age_hours=24.0, under either zone, the reported age between
+    the ages the test computed from its own clock before and after the run. A checker whose default now is the
+    local wall time stamped UTC reads the fresh record stale 14 h east of Greenwich and the stale record fresh
+    6 h west of it."""
+    from datetime import timedelta, timezone
+    assert_baseline(baseline)
+    fx = fixture("C-DASH-04")["true_utc_default"]
+    for zone in fx["zones"]:
+        env = dict(BASE_ENV, TZ=zone["tz"])
+        probe = subprocess.run([sys.executable, "-I", "-c", OFFSET_PROBE], env=env, capture_output=True, text=True, timeout=TIMEOUT)
+        assert probe.returncode == 0 and float(probe.stdout) in zone["offsets_hours"], \
+            f"precondition: {zone['tz']} is not a zone this machine knows (offset {probe.stdout!r}); an unknown TZ falls back to UTC and would prove nothing"
+        for sub in fx["cases"]:
+            root = tmp_path / zone["slug"] / sub["name"]
+            root.mkdir(parents=True)
+            stale = sub["verdict"] == "stale"
+            t0 = datetime.now(timezone.utc).replace(microsecond=0)  # floored, so the true age never falls below lo
+            pulled = t0 - timedelta(hours=sub["hours_before_now"])
+            iso = pulled.strftime("%Y-%m-%dT%H:%M:%SZ")
+            case = {"name": sub["name"], "pull_json": dict(G_PULL, pulled_at=iso), "argv_extra": [],
+                    "expect_exit": 1 if stale else 0, "expect_formulas": 2, "expect_pulled_at": iso,
+                    "expect_findings": [{"file": "pull", "line": None, "requirement": None, "code": "PULL_STALE", "detail": "<any>"}] if stale else []}
+            p, run = run_case(root, case, env=env)
+            t1 = datetime.now(timezone.utc)
+            lo, hi = (t0 - pulled).total_seconds() / 3600.0, (t1 - pulled).total_seconds() / 3600.0
+            assert (lo > 24.0) if stale else (hi < 24.0), (zone["tz"], sub["name"], lo, hi)  # one verdict held for the whole run
+            obj = assert_case(p, run, case)
+            if stale:
+                m = re.fullmatch(r"age_hours=(\S+) max_age_hours=24\.0", obj["findings"][0]["detail"])
+                assert m and lo <= float(m.group(1)) <= hi, (zone["tz"], obj["findings"][0]["detail"], lo, hi)
+
+
+def test_c_dash_07_only_a_newline_ends_a_line_so_anchors_never_shift(baseline, tmp_path):
+    """@claim C-DASH-07 — C-DASH-07 m (§0.1): U+2028, U+2029, U+0085 and \\x0b inside line 8, \\x0c, \\x1c, \\x1d,
+    \\x1e and a lone \\r inside line 13, both formulas wrong → findings exactly [MISMATCH line 9 R-ACME-01,
+    MISMATCH line 14 R-ACME-02] with the test's own details in hand-written order, formulas 2, exit 1,
+    spec_sha256 of the raw bytes. Precondition asserted first: str.splitlines() of the decoded spec puts the
+    two formulas at lines 13 and 23 while split("\\n") puts them at 9 and 14, so a checker that splits with
+    splitlines() reports shifted anchors and fails here."""
+    assert_baseline(baseline)
+    case = case_named("C-DASH-07", "exotic_separators_keep_one_line")
+    check_oracles("C-DASH-07", case)
+    run = materialize(tmp_path, case)
+    text = run["spec_bytes"].decode("utf-8")  # strict: every separator in the case is valid UTF-8 (U+0085 is C2 85)
+    assert all(ch in text for ch in NOT_LINE_ENDS), "fixture precondition: every separator of §0.1 is present"
+    assert [i + 1 for i, ln in enumerate(text.split("\n")) if ln.startswith("Formula:")] == [9, 14]
+    assert [i + 1 for i, ln in enumerate(text.splitlines()) if ln.startswith("Formula:")] == [13, 23], "fixture precondition: splitlines() would shift both anchors"
+    p = run_checked(tmp_path, run["argv"], run["cwd"])
+    obj = assert_case(p, run, case)
+    exp = [expected_finding(e, run) for e in case["expect_findings"]]
+    assert obj["findings"] == exp and [f["line"] for f in obj["findings"]] == [9, 14], obj["findings"]
+    assert obj["formulas"] == 2 and obj["spec_sha256"] == sha256(run["spec_path"].read_bytes()), obj
