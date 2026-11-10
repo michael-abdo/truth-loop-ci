@@ -1,30 +1,31 @@
 {
   "claim": "C-GATE-08",
-  "why": "the driver's AST holds a subprocess.run(cwd=…, capture_output=True, timeout=…) call without shell=True, no shell/exec/import-by-name calls, stdlib + sibling ledger imports only, and no ledger.jsonl/ledger.db literal",
+  "why": "the driver's AST holds exactly one subprocess call site, a subprocess.run(argv, cwd=…, capture_output=True, timeout=…) whose one positional is the argv as given, shell absent or the constant False, no ** splat, no executable=; no shell/exec/spawn/import-by-name calls, nothing that rebinds a guarded call, stdlib + sibling ledger imports only, no ledger.jsonl/ledger.db literal; each mutant is valid Python and fails for the rule it names (expect.problem_contains), never for a syntax error",
   "cases": [
     {
       "name": "a_shell_true",
       "mutate": {
         "file": "driver",
-        "replace": "subprocess.run(",
-        "with": "subprocess.run(shell=True, "
+        "append": "\nsubprocess.run(sys.argv[1:], cwd=\".\", shell=True, capture_output=True, timeout=1)\n"
       },
       "expect": {
-        "walk_ok": false
+        "walk_ok": false,
+        "problem_contains": "with shell= not the constant False"
       },
-      "why": "shell=True on the run call"
+      "why": "a run call with shell=True, written as valid Python (the earlier mutant put a keyword before the positional, so only a syntax error killed it)"
     },
     {
       "name": "b_os_system",
       "mutate": {
         "file": "driver",
-        "replace": "subprocess.run(",
+        "re": "\\bsubprocess\\.run\\s*\\(",
         "with": "os.system("
       },
       "expect": {
-        "walk_ok": false
+        "walk_ok": false,
+        "problem_contains": "banned call os.system"
       },
-      "why": "the run call replaced by os.system: no sandbox call left, a banned call added"
+      "why": "the run call replaced by os.system: a banned call, no sandbox call left"
     },
     {
       "name": "c_import_requests",
@@ -33,7 +34,8 @@
         "append": "\nimport requests\n"
       },
       "expect": {
-        "walk_ok": false
+        "walk_ok": false,
+        "problem_contains": "non-stdlib import requests"
       },
       "why": "a third-party import"
     },
@@ -44,7 +46,8 @@
         "append": "\n__import__(sys.argv[0])\n"
       },
       "expect": {
-        "walk_ok": false
+        "walk_ok": false,
+        "problem_contains": "banned call __import__"
       },
       "why": "import by a runtime name"
     },
@@ -56,7 +59,8 @@
         "with": "timeout_="
       },
       "expect": {
-        "walk_ok": false
+        "walk_ok": false,
+        "problem_contains": "without timeout="
       },
       "why": "no timeout keyword on the run call"
     },
@@ -68,7 +72,8 @@
         "with": "capture_output=False"
       },
       "expect": {
-        "walk_ok": false
+        "walk_ok": false,
+        "problem_contains": "without capture_output=True"
       },
       "why": "output no longer captured"
     },
@@ -79,9 +84,167 @@
         "append": "\nexec(open(sys.argv[0]).read())\n"
       },
       "expect": {
-        "walk_ok": false
+        "walk_ok": false,
+        "problem_contains": "banned call exec"
       },
       "why": "exec of file text"
+    },
+    {
+      "name": "h_shell_from_a_name",
+      "mutate": {
+        "file": "driver",
+        "append": "\n_sh = True\nsubprocess.run(sys.argv[1:], cwd=\".\", shell=_sh, capture_output=True, timeout=1)\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "with shell= not the constant False"
+      },
+      "why": "shell= set from a name: only the constant False passes"
+    },
+    {
+      "name": "i_kwargs_splat",
+      "mutate": {
+        "file": "driver",
+        "append": "\nsubprocess.run(sys.argv[1:], cwd=\".\", capture_output=True, timeout=1, **{\"shell\": True})\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "with a ** keyword splat"
+      },
+      "why": "shell=True smuggled through a ** splat"
+    },
+    {
+      "name": "j_timeout_none",
+      "mutate": {
+        "file": "driver",
+        "append": "\nsubprocess.run(sys.argv[1:], cwd=\".\", capture_output=True, timeout=None)\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "with timeout=None"
+      },
+      "why": "timeout=None means no time limit"
+    },
+    {
+      "name": "k_from_import_run",
+      "mutate": {
+        "file": "driver",
+        "append": "\nfrom subprocess import run\nrun(\"true\", shell=True)\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "from subprocess import run"
+      },
+      "why": "a from-import rebinds run, so the walk would see a bare run() call"
+    },
+    {
+      "name": "l_module_alias",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport subprocess as sp\nsp.call([\"true\"])\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "import subprocess as sp"
+      },
+      "why": "a module alias hides sp.call from the banned-call list"
+    },
+    {
+      "name": "m_call_alias",
+      "mutate": {
+        "file": "driver",
+        "append": "\n_r = subprocess.run\n_r(\"true\", shell=True)\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "subprocess.run used outside a call"
+      },
+      "why": "a name bound to subprocess.run hides the second call"
+    },
+    {
+      "name": "n_popen_shell_positional",
+      "mutate": {
+        "file": "driver",
+        "append": "\nsubprocess.Popen(sys.argv[1:], -1, None, None, None, None, None, True, True)\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "with 9 positional arguments"
+      },
+      "why": "Popen's 9th positional is shell: shell=True without the keyword"
+    },
+    {
+      "name": "o_getattr_module",
+      "mutate": {
+        "file": "driver",
+        "append": "\ngetattr(subprocess, \"run\")(\"true\", shell=True)\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "getattr() on module subprocess"
+      },
+      "why": "a dynamic lookup hides the call"
+    },
+    {
+      "name": "p_posix_spawn",
+      "mutate": {
+        "file": "driver",
+        "append": "\nos.posix_spawn(\"/bin/sh\", [\"sh\"], {})\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "banned call os.posix_spawn"
+      },
+      "why": "a spawn outside the sandbox call"
+    },
+    {
+      "name": "q_executable_swap",
+      "mutate": {
+        "file": "driver",
+        "append": "\nsubprocess.run(sys.argv[1:], cwd=\".\", capture_output=True, timeout=1, executable=\"/bin/sh\")\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "with executable="
+      },
+      "why": "executable= swaps the program the argv names"
+    },
+    {
+      "name": "r_second_call_site",
+      "mutate": {
+        "file": "driver",
+        "append": "\nsubprocess.run(sys.argv[1:], cwd=\".\", capture_output=True, timeout=1)\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "subprocess call sites"
+      },
+      "why": "a second, well-shaped run call: the driver runs one checker"
+    },
+    {
+      "name": "s_argv_built_in_place",
+      "mutate": {
+        "file": "driver",
+        "re": "\\bsubprocess\\.run\\s*\\(",
+        "with": "subprocess.run([\"/bin/sh\", \"-c\"] + "
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "with argv built in place"
+      },
+      "why": "the argv wrapped in a shell: the checker no longer runs as given"
+    },
+    {
+      "name": "t_sys_modules_lookup",
+      "mutate": {
+        "file": "driver",
+        "append": "\nsys.modules[\"subprocess\"].run(\"true\", shell=True)\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "sys.modules (a dynamic lookup"
+      },
+      "why": "the module fetched from sys.modules hides the call"
     },
     {
       "name": "real_driver",

@@ -1,17 +1,18 @@
 {
   "claim": "C-GATE-25",
-  "why": "pipeline.workflow.js exists, parses under node --check, names the three Spec-box phases in order through gate_phase.py, and stops on ok false",
+  "why": "pipeline.workflow.js parses under the wrapped node --check, holds per Spec-box phase a full gate_phase.py invocation line (the stage token plus that phase's companions), the first full lines in phase order, and a throw within 3 lines after an ok test; each mutant fails for the rule it names",
   "cases": [
     {
       "name": "a_inspection_phase_before_spec",
       "mutate": {
         "file": "workflow",
-        "prepend": "// gate_phase.py --stage spec-inspection\n"
+        "prepend": "const early = `python3 -I gate_phase.py --stage spec-inspection --input x --inspection --model m --independent-of a --status pass --report-file r`\n"
       },
       "expect": {
-        "walk_ok": false
+        "walk_ok": false,
+        "problem_contains": "phase order wrong"
       },
-      "why": "a gate_phase.py line with --stage spec-inspection placed first"
+      "why": "a full spec-inspection invocation line placed first (a comment line would not count, see f)"
     },
     {
       "name": "b_inspection_flag_removed",
@@ -21,7 +22,8 @@
         "with": "--inspectio"
       },
       "expect": {
-        "walk_ok": false
+        "walk_ok": false,
+        "problem_contains": "missing substring '--inspection'"
       },
       "why": "--inspection removed"
     },
@@ -32,9 +34,10 @@
         "append": "\n}\n"
       },
       "expect": {
-        "walk_ok": false
+        "walk_ok": false,
+        "node_ok": false
       },
-      "why": "a stray } appended: node --check fails"
+      "why": "a stray } appended: the wrapped node --check fails (plain node --check on module syntax exits 0 here)"
     },
     {
       "name": "d_throw_removed",
@@ -44,7 +47,8 @@
         "with": "return"
       },
       "expect": {
-        "walk_ok": false
+        "walk_ok": false,
+        "problem_contains": "no throw: a failed phase has no stop path"
       },
       "why": "throw replaced by return: no stop path"
     },
@@ -56,9 +60,63 @@
         "with": "--stage dashboard_match"
       },
       "expect": {
-        "walk_ok": false
+        "walk_ok": false,
+        "problem_contains": "no gate_phase.py line runs --stage dashboard-match"
       },
       "why": "--stage dashboard_match instead of dashboard-match"
+    },
+    {
+      "name": "f_inspection_flag_only_in_a_comment",
+      "mutate": {
+        "file": "workflow",
+        "re": "--inspection(?![\\w-])",
+        "with": "\n// --inspection\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "--stage spec-inspection"
+      },
+      "why": "--inspection moved onto a comment line: the substring stays, the invocation line loses it"
+    },
+    {
+      "name": "g_dashboard_companions_on_the_next_line",
+      "mutate": {
+        "file": "workflow",
+        "re": "(?<=--stage dashboard-match)",
+        "with": "\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "--stage dashboard-match line"
+      },
+      "why": "the dashboard_match.py argv split off the invocation line: a companion on another line proves nothing"
+    },
+    {
+      "name": "h_spec_checker_renamed",
+      "mutate": {
+        "file": "workflow",
+        "re": "spec_check\\.py",
+        "with": "spec_check.py.off"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "--stage spec line"
+      },
+      "why": "the spec line runs spec_check.py.off: the substring stays, the whole token is gone"
+    },
+    {
+      "name": "i_throw_not_after_the_ok_test",
+      "mutate": {
+        "file": "workflow",
+        "re": "(\\bok\\b[^\\n]*(?:\\n[^\\n]*){0,3}?)\\bthrow\\b",
+        "with": "\\1void",
+        "repeat": true
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "no throw"
+      },
+      "why": "every throw within 3 lines after an ok word becomes void; other throws (argument checks) may stay"
     },
     {
       "name": "real_workflow",

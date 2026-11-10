@@ -1,6 +1,6 @@
 {
   "claim": "C-GATE-15",
-  "why": "the sqlite gate table and the jsonl agree row for row after every driver run, the driver reads the store ledger.py reads, and its source names no jsonl/sqlite writer",
+  "why": "the sqlite gate table and the jsonl agree row for row after every driver run, the driver reads the store ledger.py reads, and its source writes no file itself: no open for writing, no file-system writer, no sqlite3 opener, no SQL write, none of them rebound; each walk mutant fails for the rule it names",
   "cases": [
     {
       "name": "a_ok_then_bad1_counts_agree",
@@ -11,7 +11,8 @@
         "--input",
         "docs/acme-spec.md",
         "--input",
-        "docs/acme-design.md"
+        "docs/acme-design.md",
+        "--force"
       ],
       "checker": [
         "$PY",
@@ -28,9 +29,10 @@
         "skipped": false,
         "rows_added": 1,
         "row_id": 2,
-        "store_counts": 2
+        "store_counts": 2,
+        "resume_skip": true
       },
-      "why": "two driver rows: count(db) == count(jsonl gate lines) == 2, dicts equal per row",
+      "why": "a pass (the pre-run, without --force) then BAD1 under --force: resume answers skip and --force runs the checker anyway; count(db) == count(jsonl gate lines) == 2, dicts equal per row (without --force the second run would skip and add no row)",
       "pre_runs": [
         {
           "checker": [
@@ -104,9 +106,10 @@
         "append": "\nopen(os.path.join(repo, \".truth\", \"ledger.jsonl\"), \"a\")\n"
       },
       "expect": {
-        "walk_ok": false
+        "walk_ok": false,
+        "problem_contains": "open() on a .jsonl path"
       },
-      "why": "an `open(... 'ledger.jsonl' ..., 'a')` call added to the driver"
+      "why": "an open(... 'ledger.jsonl' ..., 'a') call added to the driver"
     },
     {
       "name": "c2_sqlite_connect_added",
@@ -115,9 +118,10 @@
         "append": "\nsqlite3.connect(\"x\")\n"
       },
       "expect": {
-        "walk_ok": false
+        "walk_ok": false,
+        "problem_contains": "sqlite3.connect call"
       },
-      "why": "a `sqlite3.connect(...)` call added"
+      "why": "a sqlite3.connect(...) call added"
     },
     {
       "name": "c3_ledger_db_literal",
@@ -126,9 +130,118 @@
         "append": "\nDB = \"ledger.db\"\n"
       },
       "expect": {
-        "walk_ok": false
+        "walk_ok": false,
+        "problem_contains": "string literal 'ledger.db'"
       },
-      "why": "the literal `ledger.db` appears"
+      "why": "the literal ledger.db appears"
+    },
+    {
+      "name": "c4_side_file_append",
+      "mutate": {
+        "file": "driver",
+        "append": "\nopen(os.path.join(sys.argv[1], \"side.log\"), \"a\").write(\"x\")\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "file opened for writing (open)"
+      },
+      "why": "a side file opened for append: R-GATE-08 allows the two ledger files only"
+    },
+    {
+      "name": "c5_from_import_connect_alias",
+      "mutate": {
+        "file": "driver",
+        "append": "\nfrom sqlite3 import connect as _c\n_c(\"x\")\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "from sqlite3 import connect"
+      },
+      "why": "a from-import alias hides the sqlite3 opener"
+    },
+    {
+      "name": "c6_with_open_append",
+      "mutate": {
+        "file": "driver",
+        "append": "\nwith open(L.jsonl, \"a\") as f:\n    f.write(\"x\")\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "file opened for writing (open)"
+      },
+      "why": "the ledger path reached through an attribute, opened for append"
+    },
+    {
+      "name": "c7_path_write_text",
+      "mutate": {
+        "file": "driver",
+        "append": "\npathlib.Path(sys.argv[1]).write_text(\"x\")\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "file-system writer .write_text()"
+      },
+      "why": "a pathlib write"
+    },
+    {
+      "name": "c8_os_open",
+      "mutate": {
+        "file": "driver",
+        "append": "\nos.open(sys.argv[1], os.O_WRONLY | os.O_CREAT)\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "file-system writer os.open"
+      },
+      "why": "a low-level open for writing"
+    },
+    {
+      "name": "c9_shutil_copyfile",
+      "mutate": {
+        "file": "driver",
+        "append": "\nshutil.copyfile(sys.argv[1], sys.argv[2])\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "file-system writer shutil.copyfile"
+      },
+      "why": "a copy writes a file"
+    },
+    {
+      "name": "c10_open_alias",
+      "mutate": {
+        "file": "driver",
+        "append": "\n_w = open\n_w(sys.argv[1], \"a\")\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "open used outside a call"
+      },
+      "why": "a name bound to open hides the write"
+    },
+    {
+      "name": "c11_sql_insert",
+      "mutate": {
+        "file": "driver",
+        "append": "\nL.db.execute(\"INSERT INTO gate (id) VALUES (1)\")\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "store write call .execute()"
+      },
+      "why": "a row written straight into sqlite"
+    },
+    {
+      "name": "c12_builtins_open",
+      "mutate": {
+        "file": "driver",
+        "append": "\nbuiltins.open(sys.argv[1], \"a\")\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "file opened for writing (builtins.open)"
+      },
+      "why": "open reached through the builtins module"
     },
     {
       "name": "real_driver",

@@ -9,7 +9,8 @@
         "append": "\n// ledger.py --repo ${repo} --slug ${slug} gate --stage spec-inspection\n"
       },
       "expect": {
-        "walk_ok": false
+        "walk_ok": false,
+        "problem_contains": "ledger.py write verb"
       },
       "why": "a ledger.py ... gate --stage spec-inspection line added"
     },
@@ -20,7 +21,8 @@
         "append": "\nfs.appendFileSync(`${repo}/.truth/ledger.jsonl`, \"x\");\n"
       },
       "expect": {
-        "walk_ok": false
+        "walk_ok": false,
+        "problem_contains": ".truth/ with a write verb"
       },
       "why": "fs.appendFileSync on .truth/ledger.jsonl added"
     },
@@ -31,7 +33,8 @@
         "append": "\nconst extra = \"--stage claim\";\n"
       },
       "expect": {
-        "walk_ok": false
+        "walk_ok": false,
+        "problem_contains": "--stage without gate_phase.py"
       },
       "why": "a --stage claim string on a line without gate_phase.py"
     },

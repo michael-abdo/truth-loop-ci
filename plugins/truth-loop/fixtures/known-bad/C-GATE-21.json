@@ -84,7 +84,7 @@
   },
   "junk": {
     "text": "junk\n",
-    "why": "(e) a garbage trailer: the driver may refuse (error object) or append after it; the old bytes stay a prefix (5 bytes; the doc says 7)"
+    "why": "(e) a 5-byte garbage trailer after a pass row, then OK --force: the driver may refuse (error object) or append after it; the old bytes stay a prefix"
   },
   "mutation_note": "M11: a driver copy that rewrites the latest matching row turns step 3 red"
 }

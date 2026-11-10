@@ -16,6 +16,8 @@ test below that runs it reads RED, and the trap in 0.6 keeps a missing script re
 shape of `skills/pipeline/scripts/pipeline.workflow.js` (C-GATE-25, C-GATE-26; that file does not exist
 today either).
 Tests: `skills/pipeline/scripts/test_gate_phase.py`. Known-bad fixtures: `fixtures/known-bad/C-GATE-NN.json`.
+Claim↔test map: `docs/specs/gate-phase-claims-map.json`, written by `claims_check.py` with `--id-pattern
+'C-GATE-[0-9]+'` (§5; the fixtures dir is shared with other claims docs).
 Downstream consumers: `pipeline.workflow.js` (every phase runs the driver, R-GATE-09), `ledger.py resume`,
 `orphans`, `log`, `rebuild` (they read the driver's rows with no special case, R-GATE-06).
 
@@ -56,7 +58,7 @@ input that resolves to a missing file or to a directory is not hashable: the run
 - **error object**: parsing succeeded but the run could not proceed. stdout holds one JSON object with
   `"error": "<token>: <detail>"` (`token` matches `^[a-z_]+$`), `"exit": 2`, `"ok": false`, `"status":
   null`, `"row_id": null`; exit 2; no checker ran; no row appended. Tokens used by these claims:
-  `ledger_unwritable`, `same_model`, `input_missing`.
+  `ledger_unwritable`, `same_model`, `input_missing`, `report_unreadable`.
 - **skip**: resume answered `skip: true` and `--force` was absent. One JSON object, `"skipped": true`,
   `"ok": true`, `"exit": 0`; exit 0; no checker ran; the ledger files are byte-identical before and after.
 - **checker row**: the checker ran to an end (exit, signal, timeout or failure to start) and exactly one
@@ -65,7 +67,8 @@ input that resolves to a missing file or to a directory is not hashable: the run
   `inspection`.
 "Ledger files" = `R/.truth/ledger.jsonl` and `R/.truth/ledger.db`. "No row appended" = the jsonl's byte
 content and the sqlite `gate` table row count both unchanged (both checked; a jsonl line count alone is
-not enough, C-GATE-15).
+not enough, C-GATE-15). An absent `ledger.db`, or one with no `gate` table, counts as zero gate rows, and
+an absent `ledger.jsonl` as zero bytes: "an empty `gate` table" below includes both.
 
 ### 0.3 Output contract (every run past argument parsing)
 Stdout = exactly one JSON object followed by at most one newline; `json.loads(stdout)` parses it whole
@@ -196,7 +199,7 @@ same file, repeated `--input` flags for one file, and any flag order give one id
 row list. A `--input` that resolves inside `R` but names a missing file or a directory ends as an error
 object with token `input_missing` (detail = the rel path), exit 2, no checker started, no row, and the
 ledger files byte-identical when they existed before (when `.truth/` did not exist, Q3 allows `ledger.py`
-to have created it, but `ledger.jsonl` must not exist and the `gate` table must be empty). Scope: every
+to have created it, but `ledger.jsonl` must not exist and the `gate` table must be empty or absent, 0.2). Scope: every
 `--input`, nothing else: the checker argv, `--slug`, `--stage`, the checker's stdout and the report never
 enter the hash. Evidence: E1 + E3 + E2 (0.6).
 Violation: the driver hashes the paths instead of the bytes; sorts differently from `ledger.py`; drops a
@@ -233,7 +236,7 @@ rule.
 Check: `json.loads(ROW(1)["report"]) == argv_tail` for `ECHOARGV` with tail `["a;b", "$HOME", "*",
 "", "--force", "--stage", "x", "two words", "'q'"]`; `CWD` stub's report equals `os.path.realpath(G)`
 when the test launches the driver from a different cwd (`tmp_path/elsewhere`); `NOISE` stub → stdout of
-the driver parses whole, `report == "NOISE\n{\"ok\": true}\n"`, `checker.stdout_bytes == 18`.
+the driver parses whole, `report == "NOISE\n{\"ok\": true}\n"`, `checker.stdout_bytes == 19`.
 B_f (fixture `C-GATE-03`): (a) `ECHOARGV` with the tail above → report equals the list; a shell would
 have expanded `$HOME` and `*` or split `two words`. (b) `CWD` from an unrelated cwd → report equals
 `realpath(G)`, not the launch cwd. (c) `NOISE` → driver stdout parses whole, `ok: true`, `status:
@@ -328,8 +331,13 @@ verdict, not a driver error: the stdout object has no `error` key and `row_id` i
 pass, CI: "true", PYTHONWARNINGS: ignore}` → `fail`, exit 1. (h) `BAD1` with `--force` → `fail`. (i)
 integration: a tmp spec that `spec_check.py` rejects (a requirement header citing no element, per the
 spec-check fixtures) run as `-- $PY -I <plugin>/skills/pipeline/scripts/spec_check.py --spec <tmp spec>
---design <tmp design>` → `fail`, driver exit 1, `report` parses as `spec_check.py`'s JSON with `ok:
-false`; the same spec fixed → `pass`, exit 0. Known-good: `OK` → `pass`, exit 0.
+--design <tmp design>` → `fail`, driver exit 1, the report's first line parses as `spec_check.py`'s JSON
+with `ok: false` and a `no_element_cited` finding, row `checker` = the interpreter's basename, `resume`
+reason `no gate yet`; the same spec fixed → `pass`, exit 0, row id 2, `resume == {skip: false, reason:
+"latest gate 1 failed", gate_id: 1}` (`ledger.py` checks the latest status before the hash); a third run
+on the same bytes → skip, reason `latest gate passed on these inputs`, `gate_id` 2, no row. Beside it a
+green-today oracle test runs `spec_check.py` alone on both tmp specs (exit 1 with `no_element_cited`, then
+exit 0), so a red integration case measures the driver, never the texts. Known-good: `OK` → `pass`, exit 0.
 Tautology closed: (a) and (b) pull in opposite directions, so neither "always pass" nor "trust the
 report" survives; (c)–(e) pin the exit-code pass-through, so a driver that collapses to 0/1 reads red;
 (g) sets the env on the driver process, so a driver that reads any of those names reads red.
@@ -366,31 +374,51 @@ driver that stores `len(stdout)` as `report_bytes` instead of the stored text's 
 Covers: R-GATE-03.
 
 #### C-GATE-08 · The driver's source holds the sandbox shape and nothing that could load the checker
-Predicate: `ast.parse` of `gate_phase.py` succeeds and the walk finds: (a) at least one `Call` whose
-callee is `subprocess.run` (attribute `run` on name `subprocess`) with keyword `cwd`, keyword
-`capture_output` = constant `True`, keyword `timeout` present, and no keyword `shell` = constant `True`;
-(b) no `Call` to `os.system`, `os.popen`, `os.exec*`, `os.spawn*`, `subprocess.Popen` with
-`shell=True`, `subprocess.call`/`check_call`/`check_output`/`getoutput`/`getstatusoutput`,
-`eval`, `exec`, `compile`, `__import__`, `importlib.import_module`, `runpy.run_path`/`run_module`,
-`exec_module`, or `pty.spawn`; (c) every `Import`/`ImportFrom` names a top-level module in
-`sys.stdlib_module_names` other than the sibling `ledger` (imported by name beside the driver), and no
-import happens inside a function body under a name built at runtime; (d) the string literals
-`ledger.jsonl` and `ledger.db` do not appear (C-GATE-15 owns the jsonl rule). Scope: the whole file,
-every function, every nested node. Evidence: E1 (the static walk is an E1 reading of the source; the
-dynamic C-GATE-03/09/10 claims carry the behaviour).
+Predicate: `ast.parse` of `gate_phase.py` succeeds and the walk finds: (a) exactly one subprocess call
+site (`subprocess.run` or `subprocess.Popen`), and it is a `subprocess.run` (attribute `run` on name
+`subprocess`) whose one positional argument is the argv as given (a name, an attribute or subscript of
+one, or `list()`/`tuple()` of one; never a list built in place), with keyword `cwd`, keyword
+`capture_output` = constant `True`, keyword `timeout` present and not the constant `None`, `shell`
+absent or the constant `False`, no `*`/`**` splat and no `executable=`; (b) no `Call` to `os.system`,
+`os.popen`, `os.exec*`, `os.spawn*`, `os.posix_spawn*`, `subprocess.call`/`check_call`/`check_output`/
+`getoutput`/`getstatusoutput`, `eval`, `exec`, `compile`, `__import__`, `importlib.import_module`,
+`runpy.run_path`/`run_module`, any `.exec_module`/`.load_module`, `pty.spawn`, or
+`asyncio.create_subprocess_shell`/`create_subprocess_exec`; (c) every `Import`/`ImportFrom` names a
+top-level module in `sys.stdlib_module_names` or the sibling `ledger`, and no import is relative; (d)
+the string literals `ledger.jsonl` and `ledger.db` do not appear (C-GATE-15 owns the jsonl rule); (e)
+nothing rebinds a guarded call where the walk cannot see it (§2 row 34): no `import <guarded module> as
+<other name>` (guarded = `subprocess`, `os`, `importlib`, `runpy`, `pty`, `builtins`, `asyncio`, `sys`),
+no `from <guarded module> import <guarded name>`, no guarded attribute or bare name used outside a call
+(`r = subprocess.run`, `functools.partial(subprocess.run, …)`), no `getattr()`/`vars()` on a guarded
+module, no `getattr(…, "<guarded name>")`, no `<module>.__dict__`, `sys.modules`, `globals()`,
+`locals()`, bare `vars()` or `__builtins__`. One subprocess call site means the driver reaches
+`ledger.py` through its `Ledger` class, imported by name (R-GATE-02 allows a `ledger.py` subprocess
+too; the claims pick the import, Q6). Scope: the whole file, every function, every nested node.
+Evidence: E1 (the static walk is an E1 reading of the source; the dynamic C-GATE-03/09/10 claims carry
+the behaviour).
 Violation: the checker runs through `os.system(" ".join(argv))`; the driver imports the checker module
 to call its `main()` (shared process, shared `sys.modules`, no timeout); a third-party package is
-imported; the timeout keyword is missing so a hung checker hangs the pipeline.
-Check: the walk collects `(callee dotted name, keywords)` for every `Call`; the assertions above run on
-that list; the test prints the offending node's line on failure.
+imported; the timeout keyword is missing so a hung checker hangs the pipeline; a second call site, a
+`**` splat or an alias (`import subprocess as sp`, `getattr(subprocess, "run")`) runs a shell the walk
+never sees.
+Check: the walk collects `(callee dotted name, keywords)` for every `Call` plus the rebinding nodes of
+(e); each problem names its line and rule; the test prints the list on failure.
 B_f (fixture `C-GATE-08`): the test writes mutated copies of the driver to `tmp_path` and runs the same
-walk on them: (a) `shell=True` added to the run call; (b) the run call replaced by `os.system`; (c)
-`import requests` added; (d) `__import__(argv[0])` added; (e) `timeout=` keyword removed; (f)
-`capture_output=True` removed; (g) `exec(open(argv[0]).read())` added — each copy must fail the walk,
-the real file must pass it.
-Tautology closed: the walk runs against the planted mutants first (each must fail) and then against the
-real file; a walk that accepts every file reads red on the mutants, a file that lacks the run call reads
-red on (a) of the predicate.
+walk on them; each copy must fail with a problem that holds the case's `expect.problem_contains` (a
+syntax error or an unrelated problem never counts as the kill), and the real file must pass: (a) a
+second run call with `shell=True` appended; (b) the run call turned into `os.system(`; (c) `import
+requests`; (d) `__import__(sys.argv[0])`; (e) the `timeout=` keyword renamed away; (f)
+`capture_output=False`; (g) `exec(open(sys.argv[0]).read())`; (h) `shell=` from a name bound to `True`;
+(i) a `**{"shell": True}` splat; (j) `timeout=None`; (k) `from subprocess import run`; (l) `import
+subprocess as sp`; (m) `_r = subprocess.run` then `_r(…)`; (n) `subprocess.Popen` with nine positionals
+(the ninth = `shell`); (o) `getattr(subprocess, "run")(…)`; (p) `os.posix_spawn`; (q)
+`executable="/bin/sh"`; (r) a second, well-shaped run call (two call sites); (s) `["/bin/sh", "-c"] +`
+prepended to the argv inside the call; (t) `sys.modules["subprocess"].run(…)`.
+Tautology closed: the walk runs against the planted mutants first (each must fail for its own named
+rule) and then against the real file; a walk that accepts every file reads red on the mutants, a file
+that lacks the run call reads red on (a) of the predicate. A green-today self-check runs the walk and
+every fixture mutation on a sample text in the test file, so the walk shows it bites before the driver
+exists.
 Covers: R-GATE-04.
 
 #### C-GATE-09 · A timeout kills the checker, records a fail row and costs no more than the timeout
@@ -553,29 +581,46 @@ sorted-keys assertion reads the raw bytes, not a re-serialization.
 Covers: R-GATE-06.
 
 #### C-GATE-15 · Rows go through `ledger.py`'s code, so the database and the jsonl always agree
-Predicate: after every driver run, `SELECT COUNT(*) FROM gate` in `R/.truth/ledger.db` equals the number
-of jsonl lines whose `op == "gate"`, and the latest jsonl gate line equals the latest sqlite gate row
-field for field (`id` included). The driver's source contains no `open(` on a path ending in `.jsonl`,
-no `sqlite3.connect`, and no string literal `ledger.jsonl` or `ledger.db` (C-GATE-08 (d)); the only
-writer it names is `ledger.Ledger` (import by name) or a `ledger.py` subprocess beside it
-(`os.path.dirname(__file__)` joined with `ledger.py`). Scope: every writing outcome, and the static text.
-Evidence: E2 (sqlite query + jsonl parse by the test) + E1 (static walk).
+Predicate: after every driver run on a ledger that only the driver and `ledger.py` wrote, `SELECT
+COUNT(*) FROM gate` in `R/.truth/ledger.db` equals the number of jsonl lines whose `op == "gate"`, and
+the latest jsonl gate line equals the latest sqlite gate row field for field (`id` included). The
+driver's source writes no file itself (R-GATE-08: the two ledger files change through `ledger.py`
+only): no `open(` on a path ending in `.jsonl`; no file opened for writing (a constant mode holding `w`,
+`a`, `x` or `+`, or a mode the text does not fix; no mode = read); no file-system writer (`os.open`,
+`os.remove`/`unlink`/`rename`/`replace`/`truncate`/`symlink`/`link`/`chmod`/`chown`/`utime`, `shutil`
+copies, moves and removals, `tempfile` makers, `.write_text`/`.write_bytes`/`.touch`/`.unlink`/
+`.rename`/`.chmod` and the like); no `sqlite3` opener; no SQL write (a string literal holding `INSERT
+INTO`, `REPLACE INTO`, `UPDATE … SET`, `DELETE FROM`, `CREATE`/`DROP`/`ALTER TABLE`…, an
+`.execute`/`.executemany` whose SQL is not a constant read, any `.executescript` or `.commit`); none of
+these rebound (the C-GATE-08 (e) rules over `sqlite3`, `io`, `codecs`, `shutil`, `tempfile`, `os`,
+`builtins`, `pathlib`, plus a bare `open` outside a call); and no string literal `ledger.jsonl` or
+`ledger.db` (C-GATE-08 (d)). Directory makers stay allowed (Q3: `ledger.py` makes `.truth/`). The only
+writer it names is `ledger.Ledger`, imported by name from the driver's own directory (Q6). Scope: every
+writing outcome, and the static text. Evidence: E2 (sqlite query + jsonl parse by the test) + E1
+(static walk).
 Violation: the driver appends its own line to the jsonl (so `resume`, which reads sqlite, never sees it
 until a `rebuild`, and the two stores disagree); the driver writes sqlite only (so `rebuild` loses the
-row); the driver opens its own `sqlite3.connect` with a different schema.
+row); the driver opens its own `sqlite3.connect` with a different schema; the driver writes a side file
+(a log, a cache, a copy) that R-GATE-08 forbids.
 Check: `count(db) == count(jsonl gate lines)` after each of `OK`, `BAD1`, inspection, `--force`; the
 latest line vs the latest sqlite row compared as dicts; the AST walk from C-GATE-08 extended with the
-`open`/`connect`/literal rules.
-B_f (fixture `C-GATE-15`): (a) `OK` then `BAD1` → counts 2 == 2, dicts equal per row. (b) a hand-made
-ledger with a jsonl line that sqlite lacks (the test appends a `ledger.py`-shaped line directly) →
-`ledger.py resume` ignores it and the driver runs the checker: the driver reads the same store
-`ledger.py` reads, and the test's direct append is the only way to create the disagreement (this case
-documents the asymmetry, proving the driver did not read the jsonl itself). (c) the static walk on
-mutated copies: `open(os.path.join(repo, ".truth", "ledger.jsonl"), "a")` added → red;
-`sqlite3.connect(...)` added → red.
+store-writer rules above.
+B_f (fixture `C-GATE-15`): (a) a pass pre-run (`OK`, no `--force`), then `BAD1 --force` (without
+`--force` the second run would skip) → `resume.skip == true`, the checker runs anyway, row id 2, counts
+2 == 2, dicts equal per row. (b) a ledger with a `ledger.py gate` fail row (id 1) plus a pass line with
+id 2 that the test appends to the jsonl only (`ledger.py`-shaped) → `resume` answers `latest gate 1
+failed`, the driver runs the checker (sentinel present) and lands a pass; afterwards the jsonl holds 3
+gate lines and sqlite 2 rows (the stores disagree by the test's hand, never the driver's): the driver
+reads the store `ledger.py` reads, never the jsonl itself. (c) the static walk on mutated copies, each
+failing for the rule its `expect.problem_contains` names: (c1) `open(… "ledger.jsonl"), "a")`; (c2)
+`sqlite3.connect("x")`; (c3) `DB = "ledger.db"`; (c4) a side file opened with mode `"a"`; (c5) `from
+sqlite3 import connect as _c`; (c6) `with open(L.jsonl, "a")`; (c7) `pathlib.Path(…).write_text`;
+(c8) `os.open(…, os.O_WRONLY | os.O_CREAT)`; (c9) `shutil.copyfile`; (c10) `_w = open`; (c11)
+`L.db.execute("INSERT INTO gate …")`; (c12) `builtins.open(…, "a")`. The real file passes.
 Tautology closed: (a) compares the two stores against each other and against `ROW(n)`; a driver that
-appends to one store reads red on the count, and (c) keeps the static rule honest with mutants.
-Covers: R-GATE-06.
+appends to one store reads red on the count, and (c) keeps the static rule honest with mutants; a
+green-today self-check runs the extended walk and every (c) mutation on the test file's sample text.
+Covers: R-GATE-06, R-GATE-08.
 
 #### C-GATE-16 · An inspection row names the inspector, the author and the verdict as given
 Predicate: `--inspection --model M --independent-of A --status s --report-file F` with `M != A` (after
@@ -601,7 +646,7 @@ B_f (fixture `C-GATE-16`): (a) the spec's own line: `--model opus --independent-
 "opus"`, `status: fail`, `report == "independent_of: fable\nreasons: …\n"`, exit 1, `ok: false`. (b)
 `--status pass` → exit 0, `ok: true`, `status: pass`. (c) `F` missing → error object
 `report_unreadable`, exit 2, no row. (d) `F` empty → row with `report == "independent_of: fable\n"`,
-`report_bytes == 21`. (e) `--model " opus "` → `model == "opus"`. (f) `F` containing `status: pass` while
+`report_bytes == 22`. (e) `--model " opus "` → `model == "opus"`. (f) `F` containing `status: pass` while
 `--status fail` → row `fail` (text never decides). Known-good rows double as (a)/(b).
 Tautology closed: the report is compared as a literal built from the file bytes the test wrote; the exit
 code is asserted against the status the test passed, so a driver that always exits 0 reads red on (a).
@@ -610,7 +655,7 @@ Covers: R-GATE-07.
 #### C-GATE-17 · The same model may not inspect its own work
 Predicate: when `strip().casefold()` of `--model` equals that of `--independent-of`, the outcome is an
 error object (0.2) with token `same_model` (detail names the model), exit 2, no row, ledger files
-byte-identical (or, on a fresh repo, no `ledger.jsonl` and an empty `gate` table), `status: null`,
+byte-identical (or, on a fresh repo, no `ledger.jsonl` and an empty or absent `gate` table, 0.2), `status: null`,
 `row_id: null`, `ok: false`. The comparison happens before any ledger write and regardless of `--status`
 or `--force`. Scope: the inspection shape; no other equality (same slug, same stage) is a refusal.
 Evidence: E1 + E3 + E2.
@@ -714,10 +759,12 @@ B_f (fixture `C-GATE-21`): (a) `BAD1`, `OK`, `OK --force`, `BAD1 --force` in seq
 step a byte-prefix of the next, statuses `fail, pass, pass, fail` in order, `ROW(2)` unchanged after
 step 4. (b) a skip between steps → `+0`, bytes equal. (c) `--stage Spec` refusal and a `same_model`
 refusal against a ledger with 2 lines → bytes equal. (d) `ledger.py rebuild` after (a) → `replayed: 4`,
-dump equality, and `ledger.py resume` gives the same answer before and after the rebuild. (e) a jsonl
-with a 7-byte garbage trailer the test appends (`"junk\n"`), then a driver `OK` run → either an error
-object (the driver may refuse a corrupt ledger) or a new line after the junk; in both cases the old
-bytes stay a prefix (the driver never repairs by rewriting). Mutation sweep row: a driver copy that
+dump equality, and `ledger.py resume` gives the same answer before and after the rebuild. (e) after an
+`OK` pass row the test appends a 5-byte garbage trailer (`"junk\n"`) to the jsonl, then a driver `OK
+--force` run (without `--force` it would skip and prove nothing) → either an error object (the driver
+may refuse a corrupt ledger: exit 2, `row_id: null`, bytes and `gate` count unchanged) or exactly one new
+line after the junk that parses to the printed row (id 2, count +1); in both cases the old bytes, junk
+included, stay a prefix (the driver never repairs by rewriting). Mutation sweep row: a driver copy that
 rewrites the latest matching row → (a) red at step 3.
 Tautology closed: the prefix test reads raw bytes; dump equality is between two `ledger.py dump`
 subprocess outputs the test ran, not a claim by the driver.
@@ -764,8 +811,8 @@ ledger; `BIG(0, 0)` → `pass`, `report == ""`; a `BIG(0,0)`-like stub exiting 1
 B_f (fixture `C-GATE-23`): (a) fresh `G` with an empty `.truth/` directory created by the test (no
 files) + `SENTINEL` → runs, row 1. (b) skip (after a pass) → `status is None`, `row_id is None`. (c)
 `BIG(0, 0)` → `pass`, `report == ""`, `report_bytes == 0`. (d) silent stub exiting 1 → `fail`, `report
-== ""`. (e) `--input docs/missing.md` → error object, `status is None`, no row (C-GATE-02 (a) re-cited
-here for the absence rule).
+== ""`. (e) `--input docs/missing.md` → error object, `status is None`, no row (zero `gate` rows, an
+absent db or table included, 0.2; C-GATE-02 (a) re-cited here for the absence rule).
 Tautology closed: (c) and (d) differ only in the exit code and must land on opposite statuses; (b)
 asserts `None` by identity, not falsiness, so `""` or `0` reads red.
 Covers: R-GATE-02, R-GATE-05.
@@ -797,51 +844,75 @@ red; equality across launch sites is whole-object.
 Covers: R-GATE-04, R-GATE-05.
 
 #### C-GATE-25 · `pipeline.workflow.js` exists, parses, and invokes the driver for the three Spec-box phases
-Predicate: `skills/pipeline/scripts/pipeline.workflow.js` is a regular file; `node --check <path>` exits
-0; its text contains the substrings `gate_phase.py`, `--stage spec`, `--stage spec-inspection`,
+Marker: STRUCTURAL (E1 only). These checks read and parse the file; none runs the workflow (§3).
+Predicate: `skills/pipeline/scripts/pipeline.workflow.js` is a regular file; the wrapped `node --check`
+exits 0 (the text with a leading `#!` line dropped and `export` dropped before a declaration, wrapped in
+`(async function () {…})`, written as `.cjs` under `tmp_path`: the shape the Workflow tool runs; a plain
+`node --check` on module syntax with top-level `await` and `return` exits 0 even on a stray `}`, §2 row
+37); its text contains the substrings `gate_phase.py`, `--stage spec`, `--stage spec-inspection`,
 `--inspection`, `--independent-of`, `--stage dashboard-match`, `spec_check.py`, `dashboard_match.py`,
-`--input`, and ` -- ` (the argv separator); the first occurrence of `--stage spec` (as a whole token:
-followed by a quote, space or end) precedes the first occurrence of `--stage spec-inspection`, which
-precedes the first occurrence of `--stage dashboard-match`; the text names the args `repo`, `slug`,
-`spec`, `design`, `inspector_model`, `author_model`, `max_age_hours`, `scripts_dir`; the text contains
-`throw` and a test on `ok` (`.ok` followed by a comparison or negation, or `ok === false`/`!…ok`) so a
+`--input` and ` -- ` (the argv separator); each stage has a full invocation line: a line that is not a
+comment (does not start with `//`, `/*` or `*`), holds `gate_phase.py` and the whole token `--stage
+<stage>` (no word character or `-` after it), and holds that stage's companions as whole tokens
+(`spec`: ` -- ` and `spec_check.py`; `spec-inspection`: `--inspection`, `--model`, `--independent-of`,
+`--status`, `--report-file`; `dashboard-match`: ` -- ` and `dashboard_match.py`); the first full lines
+come in phase order (spec, then spec-inspection, then dashboard-match, by line number); the text names
+the args `repo`, `slug`, `spec`, `design`, `inspector_model`, `author_model`, `max_age_hours`,
+`scripts_dir` as whole words; a `throw` sits on the line of a test on `ok` (`.ok` followed by a
+comparison, a negation `!…ok`, or `ok ===`/`!==` `true`/`false`) or within the 3 lines after it, so a
 failed phase has a stop path; the text contains `row_id`, `status` and `skipped` (the return value's
-fields). Scope: structural only (E1): file presence, syntax, exact substrings and their order; the
-behaviour (that the agent call runs the driver verbatim and the stop happens) belongs to the workflow's
-own later tests (§3). Evidence: E1 (file read + `node --check` exit code).
+fields). Scope: structural only (E1): file presence, syntax, tokens on invocation lines and their
+order; the behaviour (that the agent call runs the driver verbatim and the stop happens) belongs to the
+workflow's own later tests (§3). Evidence: E1 (file read + wrapped `node --check` exit code).
 Violation: the workflow passes `--stage Spec`; the phases run in the wrong order; `spec-inspection`
 records through `ledger.py gate --model …` instead of `--inspection`; a failed phase logs and continues
-(no `throw`); the workflow computes a status itself and never reads the driver's `ok`.
-Check: `os.path.isfile`; `subprocess.run(["node", "--check", path])` returncode 0 (skipped with a
-visible reason only when `node` is absent from `PATH`, and then the file-and-substring assertions still
-run); substring presence and `text.index` ordering; a regex for the `ok` test.
-B_f (fixture `C-GATE-25`): the test writes mutated copies of the real file to `tmp_path` and applies the
-same assertions: (a) `--stage spec-inspection` block moved above `--stage spec` → order assertion red;
-(b) `--inspection` removed → red; (c) a stray `}` appended → `node --check` red; (d) `throw` removed →
-red; (e) `--stage dashboard-match` replaced by `--stage dashboard_match` → red. The real file must pass.
-Tautology closed: the mutants prove each assertion bites; `node --check` is an independent parser, not a
-regex; the order check uses first occurrences so a comment that merely mentions a later stage early
-(the test author keeps the file free of such comments, or the assertion names the invocation lines by
-the `gate_phase.py` token on the same line) cannot hide a wrong order.
+(no `throw`, or a `throw` far from any `ok` test); the workflow computes a status itself and never reads
+the driver's `ok`; a needed flag or checker name sits only in a comment, a phase description or another
+line (§2 row 36).
+Check: `os.path.isfile`; the wrapped `node --check` returncode 0 (skipped with a visible reason only
+when `node` is absent from `PATH`; the text rules still run then); substring presence; per-stage
+invocation lines and the order of their first full lines; a regex for the `ok` test and the 3-line
+window for `throw`.
+B_f (fixture `C-GATE-25`): the test applies each mutation to the real text and runs the same rules; each
+mutant fails for the rule its `expect.problem_contains` names (for (c): the wrapped parse gives
+`expect.node_ok: false`): (a) a full `spec-inspection` invocation line prepended → phase order red; (b)
+`--inspection` → `--inspectio` everywhere → substring red; (c) a stray `}` appended → wrapped parse red;
+(d) every `throw` → `return` → no stop path; (e) `--stage dashboard-match` → `--stage dashboard_match` →
+no invocation line for `dashboard-match`; (f) `--inspection` moved onto its own comment line → the
+inspection line lacks it; (g) a line break right after `--stage dashboard-match` → that line lacks its
+companions; (h) `spec_check.py` → `spec_check.py.off` → the spec line lacks the whole token; (i) every
+`throw` within 3 lines after an `ok` word → `void` (repeated until none is left) → no guarded throw. The
+real file must pass.
+Tautology closed: the mutants prove each rule bites; a green-today self-check applies every mutation to
+two sample texts in the test file (a CommonJS one and a Workflow-tool module one) and checks that the
+wrapped parse accepts both and rejects a stray `}`; the wrapped `node --check` is an independent parser,
+not a regex; a token counts only on a non-comment invocation line, so a comment, a meta description or a
+neighbour line that merely names a stage or a flag cannot satisfy the rule.
 Covers: R-GATE-09.
 
 #### C-GATE-26 · The workflow writes no ledger row except through the driver
-Predicate: the text of `pipeline.workflow.js` contains no `ledger.py` token followed on the same line
-by `gate`, `artifact`, `link`, `item` or `signoff` (regex `ledger\.py[^\n]*\b(gate|artifact|link|item|
-signoff)\b`), no `ledger.jsonl`, no `ledger.db`, no `.truth/` path literal used with a write verb
-(`writeFile`, `appendFile`, `openSync` with `a`/`w`), and no `sqlite`; every line that holds
-`--stage ` also holds `gate_phase.py` (each stage flag belongs to a driver invocation); `ledger.py` may
-appear only with `resume`, `log`, `orphans`, `pills` or `rebuild` (reads). Scope: structural (E1), the
+Marker: STRUCTURAL (E1 only). These checks read the file's text; none runs the workflow (§3).
+Predicate: the text of `pipeline.workflow.js`, every line including comments, contains no `ledger.py`
+token followed on the same line by `gate`, `artifact`, `link`, `item` or `signoff` (regex
+`ledger\.py[^\n]*\b(gate|artifact|link|item|signoff)\b`), no `ledger.jsonl`, no `ledger.db`, no line
+that holds `.truth/` and a write verb (`writeFile`, `appendFile`, `openSync`), and no `sqlite` (any
+case); every line that holds `--stage ` also holds `gate_phase.py` (each stage flag belongs to a driver
+invocation); a line that names `ledger.py` also names `resume`, `log`, `orphans`, `pills` or `rebuild`
+(reads). Comments count here (unlike C-GATE-25's invocation lines): a note such as `// never call
+ledger.py gate` reads red, so the workflow keeps such notes out of its text. Scope: structural (E1), the
 same file as C-GATE-25. Evidence: E1.
 Violation: the workflow records the inspection verdict with `ledger.py gate --checker inspection` and
 skips the same-model check; a "fast path" appends a jsonl line when the driver is slow; a `--stage`
 string is built for a direct `ledger.py` call.
 Check: the regexes above over the file text; per-line co-occurrence of `--stage ` and `gate_phase.py`.
-B_f (fixture `C-GATE-26`): mutated copies: (a) a line `ledger.py --repo ${repo} --slug ${slug} gate
---stage spec-inspection …` added → red; (b) `fs.appendFileSync(\`${repo}/.truth/ledger.jsonl\`, …)`
-added → red; (c) a `--stage claim` string on a line without `gate_phase.py` → red. The real file passes.
+B_f (fixture `C-GATE-26`): mutated copies, each failing for the rule its `expect.problem_contains`
+names: (a) a comment line `// ledger.py --repo ${repo} --slug ${slug} gate --stage spec-inspection`
+appended → write-verb red; (b) `fs.appendFileSync(\`${repo}/.truth/ledger.jsonl\`, …)` appended → the
+`.truth/` write-verb rule red; (c) a `--stage claim` string on a line without `gate_phase.py` → red.
+The real file passes.
 Tautology closed: mutants first, real file second; the per-line rule catches a stage flag that escaped
-the driver even when `ledger.py` is never named (a hand-built JSON line).
+the driver even when `ledger.py` is never named (a hand-built JSON line); a green-today self-check runs
+every mutation on the two sample texts in the test file.
 Covers: R-GATE-09.
 
 ### 1.1 Coverage: requirement → claims
@@ -855,7 +926,7 @@ Covers: R-GATE-09.
 | R-GATE-05 · Driver JSON and exit contract | C-GATE-12, C-GATE-13, C-GATE-23, C-GATE-24 |
 | R-GATE-06 · Row equivalence with ledger.py | C-GATE-02, C-GATE-04, C-GATE-14, C-GATE-15, C-GATE-20, C-GATE-21 |
 | R-GATE-07 · Inspection rows name two models | C-GATE-01, C-GATE-16, C-GATE-17, C-GATE-18 |
-| R-GATE-08 · Read-only except the ledger | C-GATE-01, C-GATE-13, C-GATE-19, C-GATE-20, C-GATE-21, C-GATE-22 |
+| R-GATE-08 · Read-only except the ledger | C-GATE-01, C-GATE-13, C-GATE-15, C-GATE-19, C-GATE-20, C-GATE-21, C-GATE-22 |
 | R-GATE-09 · The Spec-box phases in `pipeline.workflow.js` | C-GATE-25, C-GATE-26 |
 
 Design elements reach the claims through the requirements that cite them: E-GATE-01 (R-GATE-01, 05),
@@ -880,7 +951,7 @@ E-GATE-02 (R-GATE-03, 05, 06), E-GATE-03 (R-GATE-02, 06), E-GATE-04 (R-GATE-04, 
 | 10 | On a timeout, wait for the child anyway or write no row (the hang vanishes from the ledger) | C-GATE-09 (a), (b) |
 | 11 | On a missing binary, crash with a traceback and no row, or fall back to `python3 argv` / `sh` | C-GATE-10 (a)–(c), C-GATE-08 |
 | 12 | Run the argv through a shell (`shell=True`, `" ".join`) | C-GATE-03 (a), C-GATE-08 (a), (b) |
-| 13 | Import the checker module and call `main()` in-process (no timeout, shared state) | C-GATE-08 (d), (g), C-GATE-09 wall-clock bound |
+| 13 | Import the checker module and call `main()` in-process (no timeout, shared state) | C-GATE-08 (b), (c) (B_f (d), (g)), C-GATE-09 wall-clock bound |
 | 14 | Store a truncated report with no note, or `stdout_bytes` equal to the capped length | C-GATE-07 (a)–(c), C-GATE-11 (a) |
 | 15 | Report `seconds: 0.0` or an integer or a timestamp | C-GATE-11 (d) |
 | 16 | Print two objects (resume, then result) or a banner before the JSON | C-GATE-12 whole-buffer parse, C-GATE-03 (c) `NOISE` |
@@ -899,21 +970,51 @@ E-GATE-02 (R-GATE-03, 05, 06), E-GATE-03 (R-GATE-02, 06), E-GATE-04 (R-GATE-04, 
 | 29 | Tests pass today because the missing script exits 2 with empty stdout | 0.6 trap: every refusal case asserts `isfile(SCRIPT)` and usage text; every error case parses the token |
 | 30 | Tests pass today because they exercise only `ledger.py` | 0.6 green-today rule: such tests are labelled and never stand alone under a claim |
 | 31 | The workflow calls `ledger.py gate` for the inspection and skips the same-model rule | C-GATE-26 (a), C-GATE-25 `--inspection` substring |
-| 32 | The workflow runs the phases out of order or continues after `ok: false` | C-GATE-25 order and `throw` checks |
+| 32 | The workflow runs the phases out of order or continues after `ok: false` (no `throw`, or a `throw` far from any `ok` test) | C-GATE-25 order and guarded-`throw` checks, B_f (a), (d), (i) |
 | 33 | Hard-code `python3` behaviour for the `checker` column so a script run directly gets a wrong name | C-GATE-11 (e) |
+| 34 | Hide a shell or a second runner from the walk: an alias (`import subprocess as sp`, `from subprocess import run`, `_r = subprocess.run`), a `**` splat, `getattr`/`sys.modules`, a positional `shell`, `executable=`, an argv built in place, or a second call site | C-GATE-08 (a), (e), B_f (h)–(t) |
+| 35 | Write a side file or a store by hand where no `.jsonl` literal shows: `os.open`, `pathlib` writers, `shutil` copies, a rebound `open`, `builtins.open`, raw SQL | C-GATE-15 (c) c4, c7–c12, C-GATE-19 |
+| 36 | Satisfy a workflow token rule from a comment, a phase description or a neighbour line (`--inspection` only in a comment, the checker on the line after `--stage`) | C-GATE-25 full invocation lines, B_f (f)–(h) |
+| 37 | Pass `node --check` with a broken Workflow-tool module: plain `node --check` on a file that mixes `export` with top-level `await`/`return` exits 0 even on a stray `}` | C-GATE-25 wrapped parse, B_f (c) |
+
+**Residual (no claim here catches these; each is named so nobody reads the suite as covering it):**
+- C-GATE-25 reads text order, not run order: a workflow that writes the three invocations in phase order
+  but calls them in another order passes (the behaviour belongs to the workflow's own slice, §3).
+- C-GATE-25's `ok`-test / `throw` window, its arg names and its return fields count on any line, comments
+  included: `// if (!r.ok) throw` satisfies the window.
+- C-GATE-15 (c) sees one node at a time: a path assembled from pieces (`"ledger." + "jsonl"`) escapes the
+  literal rule; the open-mode and writer rules still catch the write, and (a)/(b) catch a stray row.
+- `import ledger` under `python3 -I` may write `__pycache__/` beside the scripts (Python's default). The
+  tests' repos sit under `tmp_path`, so C-GATE-19 never sees it; when the repo under test holds the
+  scripts, that directory would land in the repo (a driver can set `sys.dont_write_bytecode = True`).
+- C-GATE-01 (a) `--stage -spec`: argparse refuses the value before the stage pattern runs; the outcome
+  (exit 2, usage, nothing written) is the claim, not the path.
 
 **Mutation sweep (R18), run by the tests author after the suite is green against a real driver:** each
 planted fault, applied to a copy of `gate_phase.py` (and, for 25/26, of `pipeline.workflow.js`) that the
-tests are pointed at through the `GATE_PHASE_SCRIPT` override the test file exposes for this purpose
-only, must turn at least one named test red: (M1) `status = "pass" if "ok" in stdout` → C-GATE-06 (a);
-(M2) drop the `independent_of:` line → C-GATE-16; (M3) compare models case-sensitively → C-GATE-17 (b);
-(M4) `shell=True` → C-GATE-03 (a), C-GATE-08; (M5) remove `timeout=` → C-GATE-08 (e), C-GATE-09 (a);
+tests are pointed at through the `GATE_PHASE_SCRIPT` and `GATE_PHASE_WORKFLOW` overrides the test file
+exposes for this purpose only, must turn at least one named test red: (M1) `status = "pass" if "ok" in
+stdout` → C-GATE-06 (a); (M2) drop the `independent_of:` line → C-GATE-16; (M3) compare models
+case-sensitively → C-GATE-17 (b); (M4) `shell=True` → C-GATE-03 (a), C-GATE-08; (M5) remove `timeout=`
+→ C-GATE-08 (a) (B_f (e)), C-GATE-09 (a);
 (M6) append the row with `open(jsonl, "a")` → C-GATE-15; (M7) add `"driver": true` to the row →
 C-GATE-14; (M8) write `R/.gate_phase.last.json` → C-GATE-19; (M9) skip when `len(rows) == 0` instead of
 on a passed gate → C-GATE-23 (a); (M10) `exit = 0 if ok else 1` → C-GATE-06 (c); (M11) rewrite the
 latest row → C-GATE-21; (M12) honour `--force` after `--` → C-GATE-03 (d); (M13) read
 `os.environ["GATE_STATUS"]` → C-GATE-06 (g); (M14) cap the report after appending stderr → C-GATE-07 (d).
 A mutant that survives means a missing test, never a passing driver.
+
+Review sweep (2026-11-10, third reviewer; a scratch reference driver and workflow that never enter the
+repo stand in for the real ones, so the real sweep above still runs once the driver exists): M1–M14 plus
+95 more planted faults, 109 in all (99 driver faults against the whole suite, 10 workflow faults against
+C-GATE-25/26). 108 turned at least one test red. One survived as equivalent: opening a `Ledger` before
+the same-model refusal leaves `.truth/` and an empty `gate` table on a fresh repo, which C-GATE-17 and Q3
+allow. Every test that runs the driver went red under at least one fault; a fault the sweep added
+(checker words taken without `--` through `parse_known_args`) closed the last gap, C-GATE-01 (b). The
+static-walk cases (C-GATE-08 B_f (a)–(t), C-GATE-15 (c1)–(c12), C-GATE-25 (a)–(i), C-GATE-26 (a)–(c))
+carry their own code mutant: each plants one fault in a copy of the real file and must say no for the
+named rule; a fault in the real file reaches them only by breaking an anchor (a vacuous kill), so the
+sweep counts their unmutated real-file cases instead. The six green-today tests read no driver (0.6).
 
 ---
 
@@ -936,7 +1037,8 @@ A mutant that survives means a missing test, never a passing driver.
   pipeline runs phases in sequence; a parallel slice must add its own claims.
 - Merge-safety of ledger data across branches: the jsonl is append-only (C-GATE-21) and a line-based
   merge of two append-only histories is the ledger's concern, not the driver's.
-- The agnostic rule: `agnostic_check.py --root plugins/truth-loop` must keep zero hits after the driver
+- The agnostic rule: `agnostic_check.py --root plugins/truth-loop --deny <list kept outside the plugin>`
+  must keep zero hits after the driver
   and the tests land; the test author runs it, and the claims above name no project, account, region or
   person (`acme`, `opus`, `fable` are the plugin's placeholder names).
 
@@ -949,6 +1051,8 @@ A mutant that survives means a missing test, never a passing driver.
 | Q3 | `Ledger.__init__` writes `.truth/.gitignore` (and creates `.truth/`, `ledger.db`) on open; R-GATE-08 says the driver creates nothing except the two ledger files. Is `.truth/` as a whole the ledger's territory? | Yes: every read-only assertion excludes `.truth/` entirely (0.4, C-GATE-19), as the spec's own pass/fail line does; the driver is never asked to suppress what `ledger.py` does there. A resume on a fresh repo may therefore create `.truth/` even when the run then refuses (C-GATE-02 (a)), but a usage refusal creates nothing (C-GATE-01). |
 | Q4 | Report accounting: does the 64 KiB cap apply to stdout alone (note and stderr tail outside it), and how are invalid UTF-8 bytes stored? | Cap on stdout alone; `…[truncated N bytes]` and the 4 KiB stderr tail sit outside the cap; bytes decode as UTF-8 with `errors="replace"`; `report_bytes` is the UTF-8 length of the stored text (C-GATE-07 (a)–(h)); a timeout's partial output follows the `TIMEOUT` prefix under the same rule (C-GATE-09 (c)). |
 | Q5 | Inputs that resolve inside the repo but are missing or are directories, and a `--timeout` of zero/negative/non-numeric: usage refusal, error object, or run anyway? | `--timeout` ≤ 0 or non-numeric = usage refusal (C-GATE-01 (i)–(k)); a missing or directory `--input` = error object `input_missing` before any checker runs (C-GATE-02 (a), (b)): the inputs cannot be hashed, so no gate can be recorded, and a bad input is never dropped silently. |
+| Q6 | R-GATE-02 lets the driver reach resume through a `ledger.py` subprocess or through the `Ledger` class. Which one? | The `Ledger` class, imported by name from the driver's own directory (C-GATE-08 (a), C-GATE-15, C-GATE-24): the walk then allows exactly one subprocess call site, the checker's, so no second runner can hide beside it. If the owner picks the subprocess, C-GATE-08 (a) and B_f (r) must allow a second call site with a fixed `ledger.py` argv, and C-GATE-15 must name it as the writer. |
+| Q7 | The spec names no `--help` behaviour, and argparse exits 0 on `--help`. What does a help run exit with? | 2, with usage on stderr and nothing on stdout, like any usage refusal (C-GATE-01 (l)): a wrapper that reads only the exit code never takes a help run for a pass (§2 row 8). If the owner wants 0, (l) flips and row 8 drops `--help`. |
 
 ## 5. Fixture file convention (for the tests author)
 One descriptor per claim at `fixtures/known-bad/C-GATE-NN.json`, house style (`fixtures/known-bad/
@@ -968,10 +1072,18 @@ asserts on. The test builds `G` from 0.5, applies `setup`, runs `[sys.executable
 "--repo", G, "--slug", "acme", *flags, "--", *checker]` (or the inspection flags), parses stdout whole,
 reads the jsonl and sqlite back, and compares every `expect` field the case states — never only the exit
 code (0.6). Every case carries a non-empty `why`. Known-good rows (`expect.exit: 0`, `rows_added: 1`
-or `skipped: true`) sit in the same files so each fixture proves both directions of its claim.
+or `skipped: true`) sit in the same files so each fixture proves both directions of its claim. A claim
+whose B_f is a sequence or a pair adds its own top-level keys (`sequence`, `pre_runs`, `pairs`,
+`refusals`, …), each read by that claim's test and each carrying a `why`.
 Static-walk claims (C-GATE-08, C-GATE-15 (c), C-GATE-25, C-GATE-26) use `{"mutate": {"file": "driver" |
-"workflow", "replace": "...", "with": "..."}}` cases with `expect.walk_ok: false`, plus one unmutated
-case with `expect.walk_ok: true`.
+"workflow", <one form>}}` cases. Forms: `"replace"` + `"with"` (every occurrence; the anchor must
+occur), `"re"` + `"with"` (`re.subn`, must match; `"repeat": true` reapplies it until nothing matches),
+`"append"`, `"prepend"`. Each mutated case names `expect.problem_contains`, a substring that one reported
+problem must hold (a syntax error or an unrelated problem never counts as the kill), or, for the
+C-GATE-25 parse case, `expect.node_ok: false`; one unmutated case (`"mutate": null`) has
+`expect.walk_ok: true`. C-GATE-15 keeps its walk cases under `walk_cases`, beside its run `cases`. The
+workflow parse needs `node` on `PATH` (skipped with a visible reason otherwise); C-GATE-11 (e) needs
+`python3` on `PATH`.
 
 The claims map `docs/specs/gate-phase-claims-map.json` comes from `python3
 skills/truth-telling/scripts/claims_check.py --root . --claims docs/specs/gate-phase-claims.md --tests
@@ -979,6 +1091,5 @@ skills/pipeline/scripts/test_gate_phase.py --fixtures fixtures/known-bad --id-pa
 --map-out docs/specs/gate-phase-claims-map.json`, run from the plugin root: the same form as the
 spec-check, agnostic and ledger maps. The fixtures dir is shared, so under the default id pattern the
 other claims docs' descriptors (`C-AGN-*`, `C-CFG-*`, `C-LEDGER-*`, `C-SPEC-*`) read as `unknown_ids`
-here; this doc must not define them and its tests must not cite them. Until `test_gate_phase.py`
-exists the map run reports every claim as an orphan: the intended state today, and the three source pins
-above must report no drift at every run.
+here; this doc must not define them and its tests must not cite them. Every map run must report `ok:
+true`: no orphan claim, test or descriptor, and no drift in the three source pins above.

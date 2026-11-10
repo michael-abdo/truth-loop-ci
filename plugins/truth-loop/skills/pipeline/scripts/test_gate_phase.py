@@ -534,9 +534,13 @@ def latest_pair(repo):
 
 
 def assert_stores_agree(repo):
+    """count(db) == count(jsonl gate lines) and the latest pair equal. An absent ledger.db or gate table counts as
+    zero rows (claims 0.2): a run refused before ledger.py opened the store leaves none, and that agrees with an
+    absent or empty jsonl."""
     recs = gate_records(repo)
     rows = sqlite_gate_rows(repo)
-    assert rows is not None, "sqlite gate table missing while jsonl lines exist"
+    assert rows is not None or not recs, "sqlite gate table missing while jsonl lines exist"
+    rows = rows or []
     assert len(recs) == len(rows), (len(recs), len(rows))
     if recs:
         rec = recs[-1][1]
@@ -743,7 +747,8 @@ def check_outcome(site, out, case, oracle_resume=None):
         assert out.after["gates"] == out.after["count"] == exp["store_counts"], (out.after["gates"], out.after["count"])
     if exp.get("ledger_bytes_unchanged") or exp["rows_added"] == 0:
         assert out.after["jsonl"] == out.before["jsonl"], "ledger bytes changed without a row"
-        assert out.after["count"] == out.before["count"]
+        # an absent db/table counts as zero rows (claims 0.2, Q3: opening a Ledger may create an empty one)
+        assert (out.after["count"] or 0) == (out.before["count"] or 0), (out.before["count"], out.after["count"])
     if exp.get("jsonl_absent"):
         assert not os.path.exists(jsonl_path(site.repo))
     if "row_id" in exp:
@@ -904,7 +909,22 @@ def dotted(node):
 
 BANNED_CALLS = {"os.system", "os.popen", "subprocess.call", "subprocess.check_call", "subprocess.check_output",
                 "subprocess.getoutput", "subprocess.getstatusoutput", "eval", "exec", "compile", "__import__",
-                "importlib.import_module", "runpy.run_path", "runpy.run_module", "pty.spawn"}
+                "importlib.import_module", "runpy.run_path", "runpy.run_module", "pty.spawn",
+                "asyncio.create_subprocess_shell", "asyncio.create_subprocess_exec"}
+BANNED_PREFIXES = ("os.exec", "os.spawn", "os.posix_spawn")
+BANNED_SUFFIXES = (".exec_module", ".load_module")
+SANDBOX_CALLS = ("subprocess.run", "subprocess.Popen")
+# The walk judges a call by its dotted name, so whatever rebinds a guarded call hides it from the walk: an
+# `import m as x` alias, a `from m import <guarded name>`, a reference outside a call (`r = subprocess.run`,
+# functools.partial(subprocess.run, …)), getattr()/vars() on the module, `m.__dict__`, `sys.modules[…]`,
+# globals()/locals() (claims §2 row 34). Each of those is a problem in itself.
+GUARDED_MODULES = {"subprocess", "os", "importlib", "runpy", "pty", "builtins", "asyncio", "sys"}
+GUARDED_NAMES = {"run", "Popen", "call", "check_call", "check_output", "getoutput", "getstatusoutput", "system",
+                 "popen", "import_module", "run_path", "run_module", "spawn", "eval", "exec", "compile",
+                 "__import__", "spec_from_file_location", "module_from_spec", "SourceFileLoader", "exec_module",
+                 "load_module", "create_subprocess_shell", "create_subprocess_exec", "modules", "*"}
+GUARDED_NAME_PREFIXES = ("exec", "spawn", "posix_spawn")
+GUARDED_BARE = {"eval", "exec", "compile", "__import__"}
 
 
 def kw(call, name):
@@ -914,8 +934,113 @@ def kw(call, name):
     return None
 
 
-def is_true(node):
-    return isinstance(node, ast.Constant) and node.value is True
+def is_const(node, value):
+    return isinstance(node, ast.Constant) and node.value is value
+
+
+def plain_ref(node):
+    """A name, an attribute chain on a name, or a subscript of one: a value the driver holds, not one it builds."""
+    if isinstance(node, ast.Name):
+        return True
+    if isinstance(node, (ast.Attribute, ast.Subscript)):
+        return plain_ref(node.value)
+    return False
+
+
+def argv_shape_ok(node):
+    """R-GATE-04 runs the checker argv as given: the one positional is that value (a plain reference, or list()/
+    tuple() of one), never a list built in place such as ["/bin/sh", "-c"] + argv."""
+    if plain_ref(node):
+        return True
+    return (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in ("list", "tuple")
+            and len(node.args) == 1 and not node.keywords and plain_ref(node.args[0]))
+
+
+def sandbox_problems(call, name):
+    """What keeps one subprocess.run / Popen call from the R-GATE-04 shape `run(argv, cwd=…, shell=False,
+    capture_output=True, timeout=…)`: one plain positional (Popen's 9th positional is `shell`), no ** splat that
+    could carry shell=True, `shell` absent or the constant False, no `executable=` (it swaps the program)."""
+    out = []
+    if any(isinstance(a, ast.Starred) for a in call.args):
+        out.append("with a * positional splat")
+    elif len(call.args) != 1:
+        out.append(f"with {len(call.args)} positional arguments (only the argv may be positional)")
+    elif not argv_shape_ok(call.args[0]):
+        out.append("with argv built in place (only a name, attribute or subscript, or list()/tuple() of one)")
+    if any(k.arg is None for k in call.keywords):
+        out.append("with a ** keyword splat")
+    shell = kw(call, "shell")
+    if shell is not None and not is_const(shell.value, False):
+        out.append("with shell= not the constant False")
+    if kw(call, "executable") is not None:
+        out.append("with executable=")
+    if name == "subprocess.run":
+        if kw(call, "cwd") is None:
+            out.append("without cwd=")
+        cap = kw(call, "capture_output")
+        if cap is None or not is_const(cap.value, True):
+            out.append("without capture_output=True")
+        t = kw(call, "timeout")
+        if t is None:
+            out.append("without timeout=")
+        elif is_const(t.value, None):
+            out.append("with timeout=None")
+    return out
+
+
+def callee_ids(tree_):
+    return {id(n.func) for n in ast.walk(tree_) if isinstance(n, ast.Call)}
+
+
+def rebinding_problems(tree_, modules, names, prefixes, attr_refs, bare_refs):
+    """The alias rules both walks share (see GUARDED_MODULES). `modules` are top-level module names, `names` the
+    guarded names a from-import or a constant getattr() may not fetch, `attr_refs(dotted)` says whether an
+    attribute may not appear outside a call, `bare_refs` the bare names that may not appear outside a call."""
+    problems = []
+    callees = callee_ids(tree_)
+    prefixes = tuple(prefixes) or ("\0",)
+    for node in ast.walk(tree_):
+        line = getattr(node, "lineno", "?")
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.asname and alias.asname != alias.name and alias.name.split(".")[0] in modules:
+                    problems.append(f"line {line}: import {alias.name} as {alias.asname} "
+                                    "(an alias hides calls from the walk)")
+        elif isinstance(node, ast.ImportFrom) and (node.module or "").split(".")[0] in modules:
+            for alias in node.names:
+                if alias.name in names or alias.name.startswith(prefixes):
+                    problems.append(f"line {line}: from {node.module} import {alias.name} (rebinds a guarded call)")
+        elif isinstance(node, ast.Attribute):
+            name = dotted(node)
+            if name and id(node) not in callees and attr_refs(name):
+                problems.append(f"line {line}: {name} used outside a call (an alias hides the call from the walk)")
+            if node.attr == "__dict__" and isinstance(node.value, ast.Name) and node.value.id in modules:
+                problems.append(f"line {line}: {node.value.id}.__dict__ (a dynamic lookup hides a call from the walk)")
+            if name == "sys.modules":
+                problems.append(f"line {line}: sys.modules (a dynamic lookup hides a call from the walk)")
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
+            if node.id in bare_refs and id(node) not in callees:
+                problems.append(f"line {line}: {node.id} used outside a call (an alias hides the call from the walk)")
+            if node.id == "__builtins__":
+                problems.append(f"line {line}: __builtins__ (a dynamic lookup hides a call from the walk)")
+        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+            fn, args = node.func.id, node.args
+            if fn in ("globals", "locals") or (fn == "vars" and not args):
+                problems.append(f"line {line}: {fn}() (a dynamic lookup hides a call from the walk)")
+            elif fn in ("getattr", "vars") and args and isinstance(args[0], ast.Name) and args[0].id in modules:
+                problems.append(f"line {line}: {fn}() on module {args[0].id} "
+                                "(a dynamic lookup hides a call from the walk)")
+            elif (fn == "getattr" and len(args) >= 2 and isinstance(args[1], ast.Constant)
+                  and isinstance(args[1].value, str)
+                  and (args[1].value in names or args[1].value.startswith(prefixes))):
+                problems.append(f"line {line}: getattr(…, {args[1].value!r}) "
+                                "(a dynamic lookup hides a call from the walk)")
+    return problems
+
+
+def _guarded_attr(name):
+    return (name in SANDBOX_CALLS or (name in BANNED_CALLS and "." in name) or name.startswith(BANNED_PREFIXES)
+            or name.endswith(BANNED_SUFFIXES))
 
 
 def walk_driver(text):
@@ -925,27 +1050,19 @@ def walk_driver(text):
         tree_ = ast.parse(text)
     except SyntaxError as e:
         return [f"syntax error: {e}"]
-    good_run = False
+    good_run, sites = False, 0
     for node in ast.walk(tree_):
         if isinstance(node, ast.Call):
             name = dotted(node.func)
             line = getattr(node, "lineno", "?")
-            if name == "subprocess.run":
-                shell = kw(node, "shell")
-                cap = kw(node, "capture_output")
-                if shell is not None and is_true(shell.value):
-                    problems.append(f"line {line}: subprocess.run with shell=True")
-                elif kw(node, "cwd") is not None and cap is not None and is_true(cap.value) and kw(node, "timeout") is not None:
-                    good_run = True
-                else:
-                    problems.append(f"line {line}: subprocess.run without cwd= / capture_output=True / timeout=")
-            elif name == "subprocess.Popen":
-                shell = kw(node, "shell")
-                if shell is not None and is_true(shell.value):
-                    problems.append(f"line {line}: subprocess.Popen with shell=True")
-            elif name in BANNED_CALLS or (name and (name.startswith("os.exec") or name.startswith("os.spawn"))):
+            if name in SANDBOX_CALLS:
+                sites += 1
+                found = sandbox_problems(node, name)
+                problems += [f"line {line}: {name} {p}" for p in found]
+                good_run = good_run or (name == "subprocess.run" and not found)
+            elif name in BANNED_CALLS or (name and name.startswith(BANNED_PREFIXES)):
                 problems.append(f"line {line}: banned call {name}")
-            elif name and name.endswith(".exec_module"):
+            elif name and name.endswith(BANNED_SUFFIXES):
                 problems.append(f"line {line}: banned call {name}")
         elif isinstance(node, ast.Import):
             for alias in node.names:
@@ -960,43 +1077,142 @@ def walk_driver(text):
             for lit in ("ledger.jsonl", "ledger.db"):
                 if lit in node.value:
                     problems.append(f"line {node.lineno}: string literal {lit!r}")
+    problems += rebinding_problems(tree_, GUARDED_MODULES, GUARDED_NAMES, GUARDED_NAME_PREFIXES, _guarded_attr,
+                                   GUARDED_BARE)
+    if sites > 1:
+        problems.append(f"{sites} subprocess call sites (the driver runs one checker)")
     if not good_run:
         problems.append("no subprocess.run call with cwd=, capture_output=True and timeout=")
     return problems
 
 
+# C-GATE-15 (c): the driver writes no file itself (R-GATE-08: the two ledger files change through ledger.py only),
+# so no open for writing anywhere, no file-system writer, no sqlite3 opener, no SQL write, and none of them rebound.
+# Directory makers stay allowed (claims Q3: ledger.py creates .truth/ on open; a mkdir writes no file).
+STORE_MODULES = {"sqlite3", "io", "codecs", "shutil", "tempfile", "os", "builtins", "pathlib"}
+WRITE_METHODS = {"write_text", "write_bytes", "touch", "unlink", "rename", "rmdir", "symlink_to", "hardlink_to",
+                 "chmod", "lchmod"}
+SQL_METHODS = {"execute", "executemany", "executescript", "commit"}
+STORE_NAMES = {"connect", "Connection", "open", "fdopen", "FileIO", "copy", "copy2", "copyfile", "copytree", "move",
+               "rmtree", "remove", "unlink", "rename", "renames", "replace", "truncate", "symlink", "link", "chmod",
+               "chown", "utime", "mkstemp", "mkdtemp", "NamedTemporaryFile", "TemporaryFile", "SpooledTemporaryFile",
+               "TemporaryDirectory", "*"} | WRITE_METHODS | SQL_METHODS
+MODULE_OPENERS = {"io.open", "io.FileIO", "builtins.open", "codecs.open", "os.fdopen", "gzip.open", "bz2.open",
+                  "lzma.open", "tarfile.open"}
+FS_WRITERS = {"os.open", "os.remove", "os.unlink", "os.rename", "os.renames", "os.replace", "os.truncate",
+              "os.symlink", "os.link", "os.chmod", "os.chown", "os.lchown", "os.utime", "os.mkfifo", "os.mknod",
+              "shutil.copy", "shutil.copy2", "shutil.copyfile", "shutil.copytree", "shutil.copymode",
+              "shutil.copystat", "shutil.move", "shutil.rmtree", "shutil.chown", "shutil.make_archive",
+              "shutil.unpack_archive", "tempfile.mkstemp", "tempfile.mkdtemp", "tempfile.NamedTemporaryFile",
+              "tempfile.TemporaryFile", "tempfile.SpooledTemporaryFile", "tempfile.TemporaryDirectory"}
+SQL_WRITE = re.compile(r"\b(?:INSERT\s+(?:OR\s+\w+\s+)?INTO|REPLACE\s+INTO|UPDATE\s+\w+\s+SET|DELETE\s+FROM|"
+                       r"(?:CREATE|DROP|ALTER)\s+(?:TABLE|INDEX|VIEW|TRIGGER))\b", re.I)
+
+
+def is_sqlite_opener(name):
+    return bool(name) and name.split(".")[0] == "sqlite3" and name.rsplit(".", 1)[-1] in ("connect", "Connection")
+
+
+def open_mode_node(call):
+    """(is an open call, the mode node or None). Builtin open and the module openers take the mode second; a
+    method such as pathlib.Path(...).open takes it first. os.open is a file-system writer, judged elsewhere."""
+    f = call.func
+    name = dotted(f)
+    if (isinstance(f, ast.Name) and f.id == "open") or name in MODULE_OPENERS:
+        pos = 1
+    elif isinstance(f, ast.Attribute) and f.attr == "open" and not (
+            isinstance(f.value, ast.Name) and f.value.id in sys.stdlib_module_names):
+        pos = 0
+    else:
+        return False, None
+    k = kw(call, "mode")
+    return True, call.args[pos] if len(call.args) > pos else (k.value if k is not None else None)
+
+
+def opens_for_writing(call):
+    """True when the call opens a file in a mode that may write: a constant holding w, a, x or +, or a mode the
+    text does not fix (a variable is never trusted). No mode = "r"."""
+    is_open, mode = open_mode_node(call)
+    if not is_open or mode is None:
+        return False
+    if not (isinstance(mode, ast.Constant) and isinstance(mode.value, str)):
+        return True
+    return any(c in mode.value for c in "wax+")
+
+
+def _store_attr(name):
+    last = name.rsplit(".", 1)[-1]
+    return (is_sqlite_opener(name) or name in MODULE_OPENERS or name in FS_WRITERS
+            or ("." in name and (last in WRITE_METHODS or last in SQL_METHODS)))
+
+
 def walk_driver_extended(text):
-    """C-GATE-15 (c): the C-GATE-08 walk plus the open()/sqlite3.connect rules."""
+    """C-GATE-15 (c): the C-GATE-08 walk plus the store-writer rules."""
     problems = walk_driver(text)
     try:
         tree_ = ast.parse(text)
     except SyntaxError:
         return problems
     for node in ast.walk(tree_):
-        if isinstance(node, ast.Call):
-            name = dotted(node.func)
-            if name == "sqlite3.connect":
-                problems.append(f"line {node.lineno}: sqlite3.connect call")
-            elif name == "open":
-                for sub in ast.walk(node):
-                    if isinstance(sub, ast.Constant) and isinstance(sub.value, str) and sub.value.endswith(".jsonl"):
-                        problems.append(f"line {node.lineno}: open() on a .jsonl path")
+        if isinstance(node, ast.Constant) and isinstance(node.value, str) and SQL_WRITE.search(node.value):
+            problems.append(f"line {node.lineno}: SQL write statement in a string literal")
+        if not isinstance(node, ast.Call):
+            continue
+        name = dotted(node.func)
+        line = node.lineno
+        method = node.func.attr if isinstance(node.func, ast.Attribute) else None
+        if is_sqlite_opener(name):
+            problems.append(f"line {line}: {name} call")
+        elif name in FS_WRITERS:
+            problems.append(f"line {line}: file-system writer {name}")
+        elif method in WRITE_METHODS:
+            problems.append(f"line {line}: file-system writer .{method}()")
+        elif method in SQL_METHODS:
+            sql = node.args[0] if node.args else None
+            if method in ("executescript", "commit") or not (
+                    isinstance(sql, ast.Constant) and isinstance(sql.value, str)) or SQL_WRITE.search(sql.value):
+                problems.append(f"line {line}: store write call .{method}()")
+        if open_mode_node(node)[0]:
+            for sub in ast.walk(node):
+                if isinstance(sub, ast.Constant) and isinstance(sub.value, str) and sub.value.endswith(".jsonl"):
+                    problems.append(f"line {line}: open() on a .jsonl path")
+                    break
+            if opens_for_writing(node):
+                problems.append(f"line {line}: file opened for writing ({name or 'open'})")
+    problems += rebinding_problems(tree_, STORE_MODULES, STORE_NAMES, (), _store_attr, {"open"})
     return problems
 
 
 def mutate_text(text, m):
+    """The fixture mutation forms of claims §5: replace (every occurrence), re (re.subn; `repeat` reapplies it
+    until nothing matches), append, prepend. Each must change the text."""
     if "replace" in m:
         assert m["replace"] in text, f"mutation anchor missing: {m['replace']!r}"
         return text.replace(m["replace"], m["with"])
     if "re" in m:
         new, n = re.subn(m["re"], m["with"], text)
         assert n > 0, f"mutation regex matched nothing: {m['re']!r}"
+        if m.get("repeat"):
+            for _ in range(100):
+                new, n = re.subn(m["re"], m["with"], new)
+                if n == 0:
+                    break
+            else:
+                raise AssertionError(f"repeated mutation never settles: {m['re']!r}")
         return new
     if "append" in m:
         return text + m["append"]
     if "prepend" in m:
         return m["prepend"] + text
     raise AssertionError(f"unknown mutation: {m}")
+
+
+def assert_named_problem(case, problems):
+    """A mutant must fail for the rule it plants, never for an accident such as a syntax error (a vacuous kill):
+    `expect.problem_contains` names a substring one problem must hold."""
+    want = case["expect"].get("problem_contains")
+    assert want, f"case {case['name']} names no expect.problem_contains"
+    assert any(want in p for p in problems), f"mutant {case['name']}: no problem holds {want!r}: {problems}"
 
 
 def read_text(path):
@@ -1010,24 +1226,73 @@ WF_SUBSTRINGS = ["gate_phase.py", "--stage spec", "--stage spec-inspection", "--
 WF_ARGS = ["repo", "slug", "spec", "design", "inspector_model", "author_model", "max_age_hours", "scripts_dir"]
 WF_FIELDS = ["row_id", "status", "skipped"]
 OK_TEST = re.compile(r"\.ok\s*(?:===|!==|==|!=)|!\s*(?:[A-Za-z_$][\w$]*\.)*ok\b|\bok\s*(?:===|!==|==|!=)\s*(?:true|false)")
+WF_STAGES = ("spec", "spec-inspection", "dashboard-match")
+# claims C-GATE-25: an invocation line of a stage = a non-comment line holding gate_phase.py and the whole token
+# `--stage <stage>`; a full one also holds every companion of that stage. Each stage needs a full invocation line,
+# and the first full lines come in phase order, so a token that only a comment, a description or another line
+# carries proves nothing (claims §2 row 36).
+WF_COMPANIONS = {"spec": (" -- ", "spec_check.py"),
+                 "spec-inspection": ("--inspection", "--model", "--independent-of", "--status", "--report-file"),
+                 "dashboard-match": (" -- ", "dashboard_match.py")}
+COMMENT_LINE = re.compile(r"^\s*(?://|/\*|\*)")
+GUARD_WINDOW = 3  # a throw counts as the stop path when it follows an ok test on that line or the next 3
 
 
-def first_token(text, token):
-    m = re.search(re.escape(token) + r"(?![\w-])", text)
-    return m.start() if m else None
+def has_token(line, token):
+    """A spaced token (" -- ") matches as a substring; a bare one only as a whole token."""
+    if token != token.strip():
+        return token in line
+    return re.search(r"(?<![\w.-])" + re.escape(token) + r"(?![\w.-])", line) is not None
+
+
+def invocation_lines(text, stage):
+    """(line number, line) for every non-comment line holding gate_phase.py and the whole token --stage <stage>."""
+    tok = re.compile(re.escape(f"--stage {stage}") + r"(?![\w-])")
+    return [(i, ln) for i, ln in enumerate(text.splitlines(), 1)
+            if not COMMENT_LINE.match(ln) and "gate_phase.py" in ln and tok.search(ln)]
+
+
+def guarded_throw(text):
+    """True when some ok test has a `throw` after it, on its own line or within the GUARD_WINDOW lines below."""
+    for m in OK_TEST.finditer(text):
+        end = m.end()
+        for _ in range(GUARD_WINDOW + 1):
+            nl = text.find("\n", end)
+            if nl == -1:
+                end = len(text)
+                break
+            end = nl + 1
+        if re.search(r"\bthrow\b", text[m.start():end]):
+            return True
+    return False
 
 
 def workflow_text_problems(text):
-    """C-GATE-25's structural rules over the workflow text (node --check is separate)."""
+    """C-GATE-25's structural rules over the workflow text (the wrapped node --check runs apart)."""
     problems = [f"missing substring {s!r}" for s in WF_SUBSTRINGS if s not in text]
-    order = [first_token(text, t) for t in ("--stage spec", "--stage spec-inspection", "--stage dashboard-match")]
-    if None in order:
-        problems.append(f"stage tokens missing: {order}")
-    elif not (order[0] < order[1] < order[2]):
-        problems.append(f"phase order wrong: spec@{order[0]} spec-inspection@{order[1]} dashboard-match@{order[2]}")
+    first_full = {}
+    for stage in WF_STAGES:
+        needs = WF_COMPANIONS[stage]
+        lines = invocation_lines(text, stage)
+        full = [i for i, ln in lines if all(has_token(ln, n) for n in needs)]
+        if not lines:
+            problems.append(f"no gate_phase.py line runs --stage {stage}")
+        elif not full:
+            for i, ln in lines:
+                missing = [n for n in needs if not has_token(ln, n)]
+                problems.append(f"--stage {stage} line {i} lacks {missing}: {ln.strip()[:100]!r}")
+        else:
+            first_full[stage] = full[0]
+    if len(first_full) == len(WF_STAGES):
+        a, b, c = (first_full[s] for s in WF_STAGES)
+        if not a < b < c:
+            problems.append(f"phase order wrong: first full invocation lines spec@{a} spec-inspection@{b} "
+                            f"dashboard-match@{c}")
     problems += [f"missing arg name {a!r}" for a in WF_ARGS if not re.search(rf"\b{a}\b", text)]
     if not re.search(r"\bthrow\b", text):
         problems.append("no throw: a failed phase has no stop path")
+    elif not guarded_throw(text):
+        problems.append(f"no throw within {GUARD_WINDOW} lines after an ok test: a failed phase has no stop path")
     if not OK_TEST.search(text):
         problems.append("no test on ok")
     problems += [f"missing field {f!r}" for f in WF_FIELDS if f not in text]
@@ -1058,19 +1323,25 @@ def workflow_ledger_problems(text):
     return problems
 
 
-def node_check(path):
-    """node --check exit status: True (ok), False (syntax error), None (node absent from PATH)."""
+# Plain `node --check x.js` cannot judge a Workflow-tool script: such a file mixes `export const meta` with
+# top-level `await` and `return`, node's module detection gives up, and the check exits 0 even on a stray `}`
+# (claims §2 row 37). So the check parses the text the way the runtime runs it: shebang dropped, `export` dropped
+# before a declaration, the body wrapped in an async function, written as .cjs under tmp_path, then `node --check`.
+EXPORT_DECL = re.compile(r"^export\s+(?=(?:const|let|var|function|async|class)\b)", re.M)
+
+
+def node_check_text(text, tmp_dir, name="workflow"):
+    """The wrapped `node --check`: True (parses), False (syntax error), None (node absent from PATH)."""
     node = shutil.which("node")
     if node is None:
         return None
+    if text.startswith("#!"):
+        text = text.split("\n", 1)[1] if "\n" in text else ""
+    path = os.path.join(str(tmp_dir), f"{name}.wrapped.cjs")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("(async function () {\n" + EXPORT_DECL.sub("", text) + "\n})\n")
     p = subprocess.run([node, "--check", path], capture_output=True, timeout=TIMEOUT)
     return p.returncode == 0
-
-
-def workflow_ok(path):
-    """(text problems, node verdict) for one workflow file; the caller decides skip vs. red."""
-    text = read_text(path)
-    return workflow_text_problems(text) + workflow_ledger_problems(text), node_check(path)
 
 
 # ---- sample texts for the self-checks of the static walks (green today, never alone under a claim) -------------
@@ -1108,12 +1379,45 @@ function phase(cmd) {
 }
 
 module.exports = function pipeline({ repo, slug, spec, design, inspector_model, author_model, max_age_hours, scripts_dir }) {
+  if (!repo || !slug || !spec || !design) throw new Error("pipeline: missing arg");
   const py = "python3 -I";
   const r1 = phase(`${py} ${scripts_dir}/gate_phase.py --repo ${repo} --slug ${slug} --stage spec --input ${spec} --input ${design} -- ${py} ${scripts_dir}/spec_check.py --spec ${spec} --design ${design}`);
   const r2 = phase(`${py} ${scripts_dir}/gate_phase.py --repo ${repo} --slug ${slug} --stage spec-inspection --input ${spec} --input ${design} --inspection --model ${inspector_model} --independent-of ${author_model} --status pass --report-file ${repo}/.truth/inspection.txt`);
   const r3 = phase(`${py} ${scripts_dir}/gate_phase.py --repo ${repo} --slug ${slug} --stage dashboard-match --input ${spec} --input ${design} -- ${py} ${scripts_dir}/dashboard_match.py --spec ${spec} --max-age ${max_age_hours}`);
   return [r1, r2, r3];
 };
+'''
+
+# The same rules in Workflow-tool module syntax (export const meta, top-level await and return), the form the real
+# workflow takes; plain `node --check` cannot judge this form (claims §2 row 37), the wrapped check can.
+SAMPLE_WORKFLOW_ESM = '''// sample workflow text for the self-check (not the workflow): module syntax, three phases through the driver
+export const meta = {
+  name: 'sample',
+  description: 'three Spec-box phases, each one driver run',
+  phases: [{ title: 'Spec' }, { title: 'Spec inspection' }, { title: 'Dashboard match' }],
+}
+
+const A = args || {}
+for (const k of ['repo', 'slug', 'spec', 'design']) if (!A[k]) throw new Error(`sample: missing arg ${k}`)
+const S = A.scripts_dir
+const INSPECTOR = A.inspector_model
+const AUTHOR = A.author_model
+const MAX_AGE = A.max_age_hours
+const SCHEMA = { type: 'object', required: ['ok', 'row_id', 'status', 'skipped'] }
+const results = []
+const stop = (name, r) => {
+  if (!r || r.ok !== true) throw new Error(`sample stopped at ${name}`)
+  results.push({ phase: name, row_id: r.row_id, status: r.status, skipped: r.skipped })
+}
+
+phase('Spec')
+stop('spec', await agent(`python3 -I ${S}/gate_phase.py --repo ${A.repo} --slug ${A.slug} --stage spec --input ${A.spec} -- python3 -I ${S}/spec_check.py --spec ${A.spec}`, { schema: SCHEMA }))
+phase('Spec inspection')
+stop('spec-inspection', await agent(`python3 -I ${S}/gate_phase.py --repo ${A.repo} --slug ${A.slug} --stage spec-inspection --input ${A.spec} --inspection --model ${INSPECTOR} --independent-of ${AUTHOR} --status pass --report-file ${A.repo}/inspection.txt`, { schema: SCHEMA }))
+phase('Dashboard match')
+stop('dashboard-match', await agent(`python3 -I ${S}/gate_phase.py --repo ${A.repo} --slug ${A.slug} --stage dashboard-match --input ${A.spec} -- python3 -I ${S}/dashboard_match.py --spec ${A.spec} --max-age ${MAX_AGE}`, { schema: SCHEMA }))
+
+return results
 '''
 
 
@@ -1235,7 +1539,9 @@ def test_C_GATE_06_i_spec_check_verdicts_on_the_tmp_specs(tmp_path):
 def test_C_GATE_06_i_integration_real_spec_check_through_the_driver(site):
     """@claim C-GATE-06 (i) — the driver around the real spec_check.py: the rejected spec lands a fail row (driver
     exit 1, report's first line = spec_check's JSON with ok false, checker column = the interpreter's basename);
-    the fixed spec lands a pass row (exit 0) after resume says `inputs changed` for docs/spec.md."""
+    the fixed spec lands a pass row (exit 0) after resume says `latest gate 1 failed` (ledger.py checks the latest
+    status before the hash, so a failed gate answers first); a third run on the same bytes skips with
+    `latest gate passed on these inputs` and adds no row."""
     integ = fixture("C-GATE-06")["integration"]
     write_file(site.path("docs/spec.md"), integ["bad_spec"])
     write_file(site.path("docs/design.md"), integ["design"])
@@ -1254,8 +1560,13 @@ def test_C_GATE_06_i_integration_real_spec_check_through_the_driver(site):
     rec2 = expect_row(site, out2, "pass", 0, row_id=2)
     assert json.loads(rec2["report"].splitlines()[0])["ok"] is True, rec2["report"][:200]
     assert out2.obj["checker"]["exit"] == 0
-    assert out2.obj["resume"]["reason"] == "inputs changed" and out2.obj["resume"]["changed"] == ["docs/spec.md"]
+    assert out2.obj["resume"]["reason"] == "latest gate 1 failed", out2.obj["resume"]
+    assert out2.obj["resume"]["skip"] is False and out2.obj["resume"].get("gate_id") == 1, out2.obj["resume"]
     assert rec2["input_hash"] != rec["input_hash"]
+    out3 = drive(site, flags, checker=checker)
+    expect_skip(site, out3)
+    assert out3.obj["resume"]["reason"] == "latest gate passed on these inputs", out3.obj["resume"]
+    assert out3.obj["resume"].get("gate_id") == 2, out3.obj["resume"]
 
 
 @pytest.mark.parametrize("case", cases("C-GATE-07"), ids=case_ids)
@@ -1268,10 +1579,13 @@ def test_C_GATE_07_report_is_stdout_verbatim_capped_and_annotated(site, case):
 
 @pytest.mark.parametrize("case", cases("C-GATE-08"), ids=case_ids)
 def test_C_GATE_08_driver_source_holds_the_sandbox_shape(tmp_path, case):
-    """@claim C-GATE-08 — the AST walk over gate_phase.py: a subprocess.run with cwd=, capture_output=True and
-    timeout= and no shell=True; no os.system/popen/exec*/spawn*, no eval/exec/compile/__import__/importlib/runpy,
-    stdlib + sibling `ledger` imports only, no ledger.jsonl/ledger.db literal. Each fixture mutant (written to
-    tmp_path) fails the walk; the real file passes it."""
+    """@claim C-GATE-08 — the AST walk over gate_phase.py: exactly one subprocess call site, a subprocess.run whose
+    one positional is the argv as given, with cwd=, capture_output=True, a timeout= that is not None, shell absent or
+    the constant False, no ** splat, no executable=; no os.system/popen/exec*/spawn*/posix_spawn*, no
+    eval/exec/compile/__import__/importlib/runpy/asyncio subprocesses; nothing that rebinds a guarded call (an
+    `import … as`, a from-import, a reference outside a call, getattr/vars/__dict__/sys.modules/globals); stdlib +
+    sibling `ledger` imports only, no ledger.jsonl/ledger.db literal. Each fixture mutant (written to tmp_path) fails
+    the walk for the rule it plants (`expect.problem_contains`, never a syntax error); the real file passes it."""
     text = read_text(SCRIPT)
     if case["mutate"] is not None:
         mutant = tmp_path / f"gate_phase_{case['name']}.py"
@@ -1281,21 +1595,23 @@ def test_C_GATE_08_driver_source_holds_the_sandbox_shape(tmp_path, case):
     if case["expect"]["walk_ok"]:
         assert problems == [], problems
     else:
-        assert problems, f"mutant {case['name']} passed the walk"
+        assert_named_problem(case, problems)
 
 
 def test_C_GATE_08_walk_self_check_on_a_sample_text():
     """@claim C-GATE-08 — GREEN-TODAY: self-check of the static walk against a sample text (not the driver; sits
-    beside the driver cases above). The sample passes; every fixture mutation applied to the sample fails, so the
-    walk bites on each planted shape before the driver exists."""
+    beside the driver cases above). The sample passes; every fixture mutation applied to the sample fails for the
+    rule it names, so the walk bites on each planted shape before the driver exists."""
     assert walk_driver(SAMPLE_DRIVER) == []
-    survivors = []
+    misses = []
     for case in cases("C-GATE-08"):
         if case["mutate"] is None:
             continue
-        if not walk_driver(mutate_text(SAMPLE_DRIVER, case["mutate"])):
-            survivors.append(case["name"])
-    assert survivors == [], survivors
+        problems = walk_driver(mutate_text(SAMPLE_DRIVER, case["mutate"]))
+        want = case["expect"].get("problem_contains")
+        if not want or not any(want in p for p in problems):
+            misses.append((case["name"], want, problems))
+    assert misses == [], misses
 
 
 @pytest.mark.parametrize("case", cases("C-GATE-09"), ids=case_ids)
@@ -1391,8 +1707,12 @@ def test_C_GATE_15_sqlite_and_jsonl_agree_and_the_driver_reads_what_ledger_py_re
 
 @pytest.mark.parametrize("case", fixture("C-GATE-15")["walk_cases"], ids=case_ids)
 def test_C_GATE_15_c_driver_source_names_no_store_writer(tmp_path, case):
-    """@claim C-GATE-15 (c) — the extended walk over gate_phase.py: no open() on a .jsonl path, no sqlite3.connect,
-    no ledger.jsonl / ledger.db literal; each fixture mutant written to tmp_path fails, the real file passes."""
+    """@claim C-GATE-15 (c) — the extended walk over gate_phase.py: the C-GATE-08 walk plus no file opened for
+    writing (any w/a/x/+ mode, or a mode the text does not fix), no open() on a .jsonl path, no file-system writer
+    (os.open/remove/rename…, shutil copies and moves, tempfile makers, Path.write_text/touch/unlink…), no sqlite3
+    opener, no SQL write (in a literal or through .execute/.executemany/.executescript/.commit), none of them
+    rebound; directory makers stay allowed (ledger.py makes .truth/). Each fixture mutant written to tmp_path fails
+    for the rule it names (`expect.problem_contains`); the real file passes."""
     text = read_text(SCRIPT)
     if case["mutate"] is not None:
         mutant = tmp_path / f"gate_phase_{case['name']}.py"
@@ -1402,16 +1722,23 @@ def test_C_GATE_15_c_driver_source_names_no_store_writer(tmp_path, case):
     if case["expect"]["walk_ok"]:
         assert problems == [], problems
     else:
-        assert problems, f"mutant {case['name']} passed the extended walk"
+        assert_named_problem(case, problems)
 
 
 def test_C_GATE_15_c_walk_self_check_on_a_sample_text():
     """@claim C-GATE-15 (c) — GREEN-TODAY: self-check of the extended walk against a sample text (not the driver;
-    sits beside the driver cases above). The sample passes; every fixture mutation applied to it fails."""
+    sits beside the driver cases above). The sample passes; every fixture mutation applied to it fails for the rule
+    it names."""
     assert walk_driver_extended(SAMPLE_DRIVER) == []
-    survivors = [c["name"] for c in fixture("C-GATE-15")["walk_cases"]
-                 if c["mutate"] is not None and not walk_driver_extended(mutate_text(SAMPLE_DRIVER, c["mutate"]))]
-    assert survivors == [], survivors
+    misses = []
+    for case in fixture("C-GATE-15")["walk_cases"]:
+        if case["mutate"] is None:
+            continue
+        problems = walk_driver_extended(mutate_text(SAMPLE_DRIVER, case["mutate"]))
+        want = case["expect"].get("problem_contains")
+        if not want or not any(want in p for p in problems):
+            misses.append((case["name"], want, problems))
+    assert misses == [], misses
 
 
 @pytest.mark.parametrize("case", cases("C-GATE-16"), ids=case_ids)
@@ -1727,75 +2054,82 @@ def test_C_GATE_24_b_reduced_environment_gives_the_same_row(site):
     assert out_g.proc.returncode == out_r2.proc.returncode == 1
 
 
-def _mutant_workflow(tmp_path, case, text):
-    path = tmp_path / f"workflow_{case['name']}.js"
-    path.write_text(text, encoding="utf-8")
-    return str(path)
+WORKFLOW_SAMPLES = (("cjs", SAMPLE_WORKFLOW), ("esm", SAMPLE_WORKFLOW_ESM))
 
 
 @pytest.mark.parametrize("case", cases("C-GATE-25"), ids=case_ids)
 def test_C_GATE_25_workflow_names_the_three_phases_in_order_and_stops_on_ok_false(tmp_path, case):
-    """@claim C-GATE-25 — pipeline.workflow.js exists, names the three Spec-box phases (spec, spec-inspection,
-    dashboard-match) in that order through gate_phase.py with --inspection / --independent-of, spec_check.py and
-    dashboard_match.py behind ` -- `, tests ok and throws, exposes the eight args and the three result fields; each
-    fixture mutant fails the text rules or `node --check`; the real file passes the text rules."""
+    """@claim C-GATE-25 — STRUCTURAL (E1, R-GATE-09): pipeline.workflow.js exists and, per stage, holds a full
+    invocation line (a non-comment line with gate_phase.py, the whole token `--stage <stage>` and that stage's
+    companions: ` -- ` + spec_check.py; --inspection --model --independent-of --status --report-file; ` -- ` +
+    dashboard_match.py); the first full lines come in phase order; a `throw` follows an ok test within 3 lines; the
+    eight args and the three result fields are named; the wrapped `node --check` parses it. Each fixture mutant fails
+    for the rule it names (`expect.problem_contains`, or `expect.node_ok` for the parse rule); the real file passes.
+    Behaviour (the agent runs the driver verbatim, the stop happens) belongs to the workflow's own later tests."""
     text = read_text(WORKFLOW)
     if case["mutate"] is not None:
         text = mutate_text(text, case["mutate"])
-        path = _mutant_workflow(tmp_path, case, text)
-    else:
-        path = WORKFLOW
     problems = workflow_text_problems(text)
-    if case["expect"]["walk_ok"]:
+    expect = case["expect"]
+    if expect["walk_ok"]:
         assert problems == [], problems
-        node = node_check(path)
-        assert node is not False, "node --check rejects the real workflow"
-    else:
-        if problems:
-            return
-        node = node_check(path)
+        node = node_check_text(text, tmp_path, case["name"])
         if node is None:
-            pytest.skip(f"node absent from PATH: mutant {case['name']} is caught by node --check only")
-        assert node is False, f"mutant {case['name']} passed the text rules and node --check"
+            pytest.skip("node absent from PATH: the text rules passed, the wrapped node --check did not run")
+        assert node is True, "the wrapped node --check rejects the real workflow"
+    elif "node_ok" in expect:
+        node = node_check_text(text, tmp_path, case["name"])
+        if node is None:
+            pytest.skip(f"node absent from PATH: mutant {case['name']} is caught by the wrapped node --check only")
+        assert node is expect["node_ok"], f"mutant {case['name']}: the wrapped node --check gave {node}"
+    else:
+        assert_named_problem(case, problems)
 
 
-def test_C_GATE_25_real_workflow_parses_under_node():
-    """@claim C-GATE-25 — `node --check pipeline.workflow.js` exits 0 (skipped with a reason when node is absent)."""
-    assert os.path.isfile(WORKFLOW), f"workflow missing at {WORKFLOW}: pipeline.workflow.js is not built yet (red by design)"
-    node = node_check(WORKFLOW)
+def test_C_GATE_25_real_workflow_parses_under_node(tmp_path):
+    """@claim C-GATE-25 — STRUCTURAL (E1, R-GATE-09): the wrapped `node --check` (shebang and `export` before a
+    declaration dropped, body inside an async function, written as .cjs) exits 0 on pipeline.workflow.js; skipped
+    with a reason only when node is absent from PATH."""
+    text = read_text(WORKFLOW)
+    node = node_check_text(text, tmp_path, "real")
     if node is None:
         pytest.skip("node absent from PATH")
-    assert node is True, "node --check failed on the workflow"
+    assert node is True, "the wrapped node --check failed on the workflow"
 
 
 def test_C_GATE_25_walk_self_check_on_a_sample_text(tmp_path):
-    """@claim C-GATE-25 — GREEN-TODAY: self-check of the workflow text rules against a sample text (not the
-    workflow; sits beside the workflow cases above). The sample passes; every fixture mutation applied to it fails the
-    text rules or, for the stray brace alone, `node --check`."""
-    assert workflow_text_problems(SAMPLE_WORKFLOW) == []
-    survivors, node_only = [], []
-    for case in cases("C-GATE-25"):
-        if case["mutate"] is None:
-            continue
-        mutated = mutate_text(SAMPLE_WORKFLOW, case["mutate"])
-        if workflow_text_problems(mutated):
-            continue
-        node = node_check(_mutant_workflow(tmp_path, case, mutated))
-        if node is None:
-            node_only.append(case["name"])
-        elif node is not False:
-            survivors.append(case["name"])
-    assert survivors == [], survivors
-    assert node_only in ([], ["c_stray_brace"]), node_only
-    if node_only:
-        pytest.skip("node absent from PATH: the stray-brace mutant is caught by node --check only")
+    """@claim C-GATE-25 — STRUCTURAL (E1, R-GATE-09): GREEN-TODAY: self-check of the workflow rules against two
+    sample texts (a CommonJS one and a Workflow-tool module one; neither is the workflow, and this sits beside the
+    workflow cases above). Both pass the text rules; every fixture mutation applied to each fails for the rule it
+    names; the wrapped node --check accepts both and rejects each node_ok mutant and a stray closing brace."""
+    misses = []
+    for label, sample in WORKFLOW_SAMPLES:
+        assert workflow_text_problems(sample) == [], (label, workflow_text_problems(sample))
+        for case in cases("C-GATE-25"):
+            if case["mutate"] is None or "node_ok" in case["expect"]:
+                continue
+            problems = workflow_text_problems(mutate_text(sample, case["mutate"]))
+            want = case["expect"].get("problem_contains")
+            if not want or not any(want in p for p in problems):
+                misses.append((label, case["name"], want, problems))
+    assert misses == [], misses
+    if shutil.which("node") is None:
+        pytest.skip("node absent from PATH: the text rules ran, the wrapped node --check self-check did not")
+    for label, sample in WORKFLOW_SAMPLES:
+        assert node_check_text(sample, tmp_path, f"sample_{label}") is True, label
+        assert node_check_text(sample + "\n}\n", tmp_path, f"sample_{label}_brace") is False, label
+        for case in cases("C-GATE-25"):
+            if case["mutate"] is not None and "node_ok" in case["expect"]:
+                got = node_check_text(mutate_text(sample, case["mutate"]), tmp_path, f"sample_{label}_{case['name']}")
+                assert got is case["expect"]["node_ok"], (label, case["name"], got)
 
 
 @pytest.mark.parametrize("case", cases("C-GATE-26"), ids=case_ids)
 def test_C_GATE_26_workflow_writes_no_ledger_row_except_through_the_driver(case):
-    """@claim C-GATE-26 — the workflow text names no `ledger.py … gate|artifact|link|item|signoff`, no ledger.jsonl
-    / ledger.db / sqlite, no .truth/ write verb, and every `--stage ` line is a gate_phase.py line; each fixture
-    mutant fails, the real file passes."""
+    """@claim C-GATE-26 — STRUCTURAL (E1, R-GATE-09): the workflow text names no `ledger.py … gate|artifact|link|
+    item|signoff`, no ledger.jsonl / ledger.db / sqlite, no .truth/ write verb, and every `--stage ` line is a
+    gate_phase.py line; each fixture mutant fails for the rule it names (`expect.problem_contains`), the real file
+    passes."""
     text = read_text(WORKFLOW)
     if case["mutate"] is not None:
         text = mutate_text(text, case["mutate"])
@@ -1803,13 +2137,21 @@ def test_C_GATE_26_workflow_writes_no_ledger_row_except_through_the_driver(case)
     if case["expect"]["walk_ok"]:
         assert problems == [], problems
     else:
-        assert problems, f"mutant {case['name']} passed the ledger rules"
+        assert_named_problem(case, problems)
 
 
 def test_C_GATE_26_walk_self_check_on_a_sample_text():
-    """@claim C-GATE-26 — GREEN-TODAY: self-check of the ledger rules against a sample text (not the workflow; sits
-    beside the workflow cases above). The sample passes; every fixture mutation applied to it fails."""
-    assert workflow_ledger_problems(SAMPLE_WORKFLOW) == []
-    survivors = [c["name"] for c in cases("C-GATE-26")
-                 if c["mutate"] is not None and not workflow_ledger_problems(mutate_text(SAMPLE_WORKFLOW, c["mutate"]))]
-    assert survivors == [], survivors
+    """@claim C-GATE-26 — STRUCTURAL (E1, R-GATE-09): GREEN-TODAY: self-check of the ledger rules against the two
+    sample texts (not the workflow; sits beside the workflow cases above). Both pass; every fixture mutation applied
+    to each fails for the rule it names."""
+    misses = []
+    for label, sample in WORKFLOW_SAMPLES:
+        assert workflow_ledger_problems(sample) == [], (label, workflow_ledger_problems(sample))
+        for case in cases("C-GATE-26"):
+            if case["mutate"] is None:
+                continue
+            problems = workflow_ledger_problems(mutate_text(sample, case["mutate"]))
+            want = case["expect"].get("problem_contains")
+            if not want or not any(want in p for p in problems):
+                misses.append((label, case["name"], want, problems))
+    assert misses == [], misses
