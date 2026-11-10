@@ -200,6 +200,21 @@ lens, spec checklist in review. Add at the edges (B): `specify`, `stage`, `valid
 - Safety-critical (DO-178C, ISO 26262, IEC 62304, FDA 820.30 / ISO 13485 7.3): they mandate the bidirectional trace, verifier ≠ author scaled by risk, reviews at every stage, and validation separate from verification. The five match that shape. They also mandate structural coverage, risk-control traces and process audits; omitted on purpose.
 - Mainstream (Google, agile): merge gate = review + owner + tests; no trace matrix. The trail exceeds mainstream, justified because agents write the code and need the trail humans keep in their heads.
 
+### Standards gaps → decisions (2026-11-10, from `docs/symmetry/v-model-compare.md` §4)
+Seven places where the V-model and its standards hold something this pipeline lacked. Each row = one decision, taken with a before/after example of the real artifact. Every change below enters through the truth loop (claims → locked tests → different-model review → build); none gets hand-written.
+
+| # | Gap (standard) | Decision | What changes | Status |
+|---|---|---|---|---|
+| 1 | Verification by test only; standards allow Test / Analysis / Inspection / Demonstration per requirement | **Declare the method.** Each requirement carries a `Method:` tag (T/A/I/D); the gate checks the matching evidence row, not only a pytest id | `spec_check.py` rule + `claims_check --spec`; ledger `link` edge names the method | pending loop |
+| 2 | Tool qualification (DO-330): a checker that can hide a failure must prove itself | **Prove the checkers.** `[tools]` table in `pipeline.toml`: role + proof row per checker (planted fault turned it red, pinned to the checker's hash); a gate whose checker has no fresh proof row = red | `pipeline_config.py` keys; ledger `gate` stage `tool:<checker>` | pending loop |
+| 3 | Undeletable core gates + tailoring rationale | **Name the core.** A tier that drops I3, I4 or M1 fails config; every tier row carries a reason line | `pipeline_config.py` | pending loop |
+| 4 | Tier derived from stated inputs (DAL / ASIL), not hand-set | **Derive from inputs.** Each layer states three inputs: cost of a wrong number, who quotes it, how fast anyone notices; the checker computes A/B/C and refuses a hand-set tier below the computed one | `pipeline_config.py` `[layers.<name>]` inputs | pending loop |
+| 5 | ISO 29148 requirement shape: rationale, source, priority per requirement; assumptions, interfaces, glossary per spec | **Add them.** Each `R-<AREA>-NN` block gains `Why:` / `Asked by:` / `Priority:`; each spec gains Assumptions, Interfaces, Glossary sections | `spec_check.py` rules | pending loop |
+| 6 | Configuration + problem management: a sign-off names the exact set it blessed; every red finding tracked to a close | **Add both rows.** Ledger `baseline` (named set of artifact shas) and `problem` (stage, text, opened, closed-by) tables; a `signoff` must name a baseline; a changed baseline member flips *validated* → *unknown*; an open `problem` blocks the Demo box | `ledger.py` tables + claims C-LEDGER-07… | pending loop |
+| 7 | Flatness: one Spec level, one Claim/Test level; standards layer system → component with a test kind per layer | **Two levels.** Elements and requirements carry `level: system|component`; tests carry `kind: unit|acceptance`; a system element with only unit tests reads red; pills split *verified (unit)* / *verified (end to end)* | `spec_check.py`, `claims_check`, ledger `pills` | pending loop |
+
+Also from that compare: "the standards validate at every layer" fell (refuted 0–3; validation sits at the ends); the different-model inspector (I2) has no standards twin and stays as this pipeline's own rule.
+
 ## Sources
 Research run 2026-11-09 (deep-research, 21 sources, 17 verified claims). Verified: Just et al.
 FSE 2014 and Gay/Salahirad ICST 2023 (mutation limits); Petrovic et al. TSE 2021 (Google
