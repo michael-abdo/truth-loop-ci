@@ -18,6 +18,7 @@ environment variable, no home-directory file and no network; the report holds no
 """
 import argparse
 import json
+import math
 import os
 import shutil
 import sys
@@ -205,8 +206,6 @@ def check_runner(col, name, tbl):
             v = tbl[k]
             if not isinstance(v, str):
                 col.add("BAD_TYPE", dotted(path, k), f"{k} must be a string", sc, expected="string", got=type_name(v))
-            elif not v.strip():
-                col.add("BAD_VALUE", dotted(path, k), f"{k} must not be empty", sc, got=v)
     if "approvals" in tbl and "approvals" in allowed:
         a = tbl["approvals"]
         ap = dotted(path, "approvals")
@@ -402,8 +401,12 @@ def runner_files(repo, tbl, kind):
         if k not in tbl:
             continue
         v = tbl[k]
-        if not isinstance(v, str) or not v.strip():
+        if not isinstance(v, str):
             complete = False
+            continue
+        if not v.strip():
+            complete = False
+            missing.append((k, v))
             continue
         full = os.path.join(repo, v)
         if k == "infra":
@@ -596,10 +599,21 @@ def check(repo, config_arg):
     return rep
 
 
+def finite(v):
+    """Strict JSON: a non-finite float reads as its text form."""
+    if isinstance(v, float) and not math.isfinite(v):
+        return repr(v)
+    if isinstance(v, dict):
+        return {k: finite(x) for k, x in v.items()}
+    if isinstance(v, (list, tuple)):
+        return [finite(x) for x in v]
+    return v
+
+
 def main(argv=None):
     repo, config = "", None
     try:
-        ap = Parser(add_help=False)
+        ap = Parser(add_help=False, allow_abbrev=False)
         ap.add_argument("--repo", required=True)
         ap.add_argument("--config")
         n = ap.parse_args(argv)
@@ -612,7 +626,7 @@ def main(argv=None):
         rep = base_report(os.path.abspath(repo) if repo else "", os.path.abspath(config) if config else "", "", False)
         rep["reason"] = f"internal error: {type(e).__name__}: {e}"
         sys.stderr.write(f"internal error: {type(e).__name__}: {e}\n")
-    sys.stdout.write(json.dumps(rep, default=str) + "\n")
+    sys.stdout.write(json.dumps(finite(rep), default=str, allow_nan=False) + "\n")
     return rep["exit"]
 
 
