@@ -254,6 +254,16 @@ def relative_path(spec_path, pull_path):
     return os.path.relpath(pull_path, base).replace(os.sep, "/")
 
 
+def pinnable(path):
+    """True when the path survives the pin line's grammar untouched: no whitespace anywhere (the
+    line's own padding would absorb it at either end) and no `<!--` left open after the last one
+    (scan() would read the rest of the line as a comment, so the checker would never see the pin)."""
+    if not path or any(ch.isspace() for ch in path):
+        return False
+    start = path.rfind("<!--")
+    return start < 0 or "-->" in path[start + 4:]
+
+
 # ---- the writer ---------------------------------------------------------------------------------------
 def plan(old, spans, first_header, pins, pin):
     """(action, new bytes or None, reason when the answer under --check differs from the write)."""
@@ -302,7 +312,7 @@ def run(spec_path, pull_path, check):
         return refusal("record_invalid: " + "; ".join("%s %s" % f for f in found))
     if first_header is None:
         return refusal("no_header")
-    if not PIN_RX.fullmatch(pin):
+    if not pinnable(relative_path(spec_path, pull_path)) or not PIN_RX.fullmatch(pin):
         return refusal("path_not_pinnable")
     try:
         action, new = plan(old, spans, first_header, pins, pin)
