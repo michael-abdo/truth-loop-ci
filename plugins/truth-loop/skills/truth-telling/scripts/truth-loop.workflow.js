@@ -141,11 +141,15 @@ const CHECK_SCHEMA = { type: 'object', properties: { ok: { type: 'boolean' }, ex
 // use the same repo-relative, test-file-only list (fix 2026-11-10: check1 used the raw list before).
 const rel = (f) => { let s = String(f); for (const p of [WT('review'), WT('tests'), WT('claims'), A.repo]) { if (s.startsWith(p + '/')) s = s.slice(p.length + 1) } return s }
 const isTestFile = (f) => /(^|\/)test_[^/]*\.py$|\.(test|spec)\.(ts|js)$/.test(f)
+// Fix 2026-11-10 (run wf_5a413cc2-13b): the Claims agent returned its claims_path ABSOLUTE (claims-worktree prefix),
+// both claims-check commands glued `${wt}/` in front of it (a doubled path, exit 2) and the round died at the handoff.
+// The claims path is the orchestrator's arg; the agent's copy only confirms it.
+const CLAIMS_REL = rel(claims.r.claims_path || A.claims_path)
 const idPattern = A.id_pattern ? ` --id-pattern '${A.id_pattern}'` : ''
 const testFiles1 = (tests.r.test_files || []).map(rel).filter(isTestFile)
 if (!testFiles1.length) throw new Error(`claims-check: the Tests agent returned no test file path (got ${JSON.stringify(tests.r.test_files)}) — nothing to check, no review`)
 const claimsCheckPrompt = (wt, branch) => `Mechanical task, no judgment. In the worktree ${wt} (branch ${branch}), run EXACTLY:
-python3 ${scriptDirEarly}/claims_check.py --root ${wt} --claims ${wt}/${claims.r.claims_path} ${testFiles1.map((f) => `--tests ${wt}/${f}`).join(' ')} --fixtures ${wt}/${FIXTURES}${idPattern} --map-out ${wt}/${MAP}
+python3 ${scriptDirEarly}/claims_check.py --root ${wt} --claims ${wt}/${CLAIMS_REL} ${testFiles1.map((f) => `--tests ${wt}/${f}`).join(' ')} --fixtures ${wt}/${FIXTURES}${idPattern} --map-out ${wt}/${MAP}
 Return ok (true only when the exit code is 0), exit, and the printed JSON verbatim in report. Do not edit any file.
 ${SAFETY}`
 const check1 = await agent(claimsCheckPrompt(WT('tests'), tests.r.branch), { label: 'claims-check', phase: 'Tests', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })
@@ -197,7 +201,7 @@ if (!review) throw new Error('review: no model answered — stop and tell Mike')
 const relTestFiles = ((review.final_test_files && review.final_test_files.length ? review.final_test_files : tests.r.test_files) || []).map(rel).filter(isTestFile)
 const runCmd = String(tests.r.run_command || '').replace(/^cd\s+\S+\s*&&\s*/, '')
 const claimsCheckPromptFixed = (wt, branch) => `Mechanical task, no judgment. In the worktree ${wt} (branch ${branch}), run EXACTLY:
-python3 ${scriptDirEarly}/claims_check.py --root ${wt} --claims ${wt}/${claims.r.claims_path} ${relTestFiles.map((f) => `--tests ${wt}/${f}`).join(' ')} --fixtures ${wt}/${FIXTURES}${idPattern} --map-out ${wt}/${MAP}
+python3 ${scriptDirEarly}/claims_check.py --root ${wt} --claims ${wt}/${CLAIMS_REL} ${relTestFiles.map((f) => `--tests ${wt}/${f}`).join(' ')} --fixtures ${wt}/${FIXTURES}${idPattern} --map-out ${wt}/${MAP}
 Return ok (true only when the exit code is 0), exit, and the printed JSON verbatim in report. Do not edit any file.
 ${SAFETY}`
 const check2 = await agent(claimsCheckPromptFixed(WT('review'), review.branch), { label: 'claims-check-final', phase: 'Review', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })
@@ -212,7 +216,7 @@ const scriptDir = A.scripts_dir || '~/.claude/skills/truth-telling/scripts'
 const authoredBy = { claims: claims.model, tests: tests.model, review: reviewModelUsed }
 const allIds = [...(review.final_red_today || []), ...(review.final_green_today || [])]
 const handoffPrompt = `Mechanical task, no judgment. In the review worktree ${WT('review')} (branch ${review.branch}), run EXACTLY the command below, copied byte for byte into ONE Bash call. Never retype, shorten, or loop over the ids, and never put them in a shell array: zsh expands unquoted [...] and drops parametrized ids (observed: 115 ids became 12). The script refuses the file unless exactly ${allIds.length} distinct well-formed ids arrive; a refusal means your shell changed the command — re-run it verbatim, do not edit the ids.
-python3 ${scriptDir}/write_handoff.py --root ${WT('review')} --slug ${A.slug} --claims-path ${claims.r.claims_path} --claims-commit ${review.sha || claims.r.sha} --test-command ${JSON.stringify(runCmd)} ${(review.final_test_files || []).map((f) => `--test-file ${rel(f)}`).join(' ')} ${allIds.map((i) => `--test-id ${JSON.stringify(i)}`).join(' ')} ${(review.final_red_today || []).map((i) => `--failing ${JSON.stringify(i)}`).join(' ')} --authored-by '${JSON.stringify(authoredBy)}' --claims-map ${MAP} --expect-count ${allIds.length} --out ${WT('review')}/${HANDOFF}
+python3 ${scriptDir}/write_handoff.py --root ${WT('review')} --slug ${A.slug} --claims-path ${CLAIMS_REL} --claims-commit ${review.sha || claims.r.sha} --test-command ${JSON.stringify(runCmd)} ${(review.final_test_files || []).map((f) => `--test-file ${rel(f)}`).join(' ')} ${allIds.map((i) => `--test-id ${JSON.stringify(i)}`).join(' ')} ${(review.final_red_today || []).map((i) => `--failing ${JSON.stringify(i)}`).join(' ')} --authored-by '${JSON.stringify(authoredBy)}' --claims-map ${MAP} --expect-count ${allIds.length} --out ${WT('review')}/${HANDOFF}
 Then, from ${WT('review')}, run the test command once and confirm the failing ids match the --failing list; report any mismatch in mismatch. Then git add ${HANDOFF} ${MAP} and commit both ("docs: truth-loop handoff + claims map for ${A.slug}"). No push.
 ${SAFETY}
 Return the structured result.`
