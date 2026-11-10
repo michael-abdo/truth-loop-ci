@@ -150,6 +150,141 @@
       ],
       "why": "the first --design is missing and the second is binary: the error names the first one (CLI order)",
       "expect_error_contains": "missing.md"
+    },
+    {
+      "name": "zero_requirements_beats_missing_design",
+      "spec_text": "# Acme totals page — spec\n\n## Requirements\n\n#### R-acme-01 · Totals card shows the month sum\nElements: E-ACME-01\nThe card sums the `amount` column for the picked month.\nPass/fail: open /totals; the card number equals the month report's sum for the same month.\n\n#### R-acme-02 · Empty month shows \"no data\"\nElements: E-ACME-01, E-ACME-02\nPass/fail: pick a month with zero rows; the card reads \"no data\", never 0.\n\n## Non-goals\n- Export to spreadsheet.\n\n## Open questions\n- Which months appear in the picker? Default: the last 12.\n",
+      "design_text": [
+        null
+      ],
+      "argv_extra": [],
+      "env": {},
+      "expect_exit": 2,
+      "expect_findings": [],
+      "expect_error_prefix": [
+        "zero_requirements"
+      ],
+      "why": "both headers malformed AND the only --design path missing: checks stop at the first condition in the order spec, then design paths, so the token is zero_requirements, never design_missing; the design path is never named",
+      "expect_absent_keys": [
+        "requirement_ids",
+        "counts",
+        "findings"
+      ],
+      "expect_design_fault_tokens": [
+        "design_missing"
+      ]
+    },
+    {
+      "name": "empty_spec_beats_missing_design",
+      "spec_text": "",
+      "design_text": [
+        null
+      ],
+      "argv_extra": [],
+      "env": {},
+      "expect_exit": 2,
+      "expect_findings": [],
+      "expect_error_prefix": [
+        "zero_requirements"
+      ],
+      "why": "a zero-byte spec AND a missing --design path: zero_requirements wins; the empty spec defines nothing and the design is never read",
+      "expect_absent_keys": [
+        "requirement_ids",
+        "counts",
+        "findings"
+      ],
+      "expect_design_fault_tokens": [
+        "design_missing"
+      ]
+    },
+    {
+      "name": "zero_requirements_beats_directory_design",
+      "spec_text": "# Acme totals page — spec\n\n## Requirements\n\n#### R-acme-01 · Totals card shows the month sum\nElements: E-ACME-01\nThe card sums the `amount` column for the picked month.\nPass/fail: open /totals; the card number equals the month report's sum for the same month.\n\n#### R-acme-02 · Empty month shows \"no data\"\nElements: E-ACME-01, E-ACME-02\nPass/fail: pick a month with zero rows; the card reads \"no data\", never 0.\n\n## Non-goals\n- Export to spreadsheet.\n\n## Open questions\n- Which months appear in the picker? Default: the last 12.\n",
+      "design_text": [
+        {
+          "kind": "dir"
+        }
+      ],
+      "argv_extra": [],
+      "env": {},
+      "expect_exit": 2,
+      "expect_findings": [],
+      "expect_error_prefix": [
+        "zero_requirements"
+      ],
+      "why": "both headers malformed AND --design names a directory: zero_requirements, never the design's token",
+      "expect_absent_keys": [
+        "requirement_ids",
+        "counts",
+        "findings"
+      ],
+      "expect_design_fault_tokens": [
+        "design_unreadable",
+        "design_missing"
+      ]
+    },
+    {
+      "name": "zero_requirements_beats_binary_design",
+      "spec_text": "# Acme totals page — spec\n\n## Requirements\n\n#### R-acme-01 · Totals card shows the month sum\nElements: E-ACME-01\nThe card sums the `amount` column for the picked month.\nPass/fail: open /totals; the card number equals the month report's sum for the same month.\n\n#### R-acme-02 · Empty month shows \"no data\"\nElements: E-ACME-01, E-ACME-02\nPass/fail: pick a month with zero rows; the card reads \"no data\", never 0.\n\n## Non-goals\n- Export to spreadsheet.\n\n## Open questions\n- Which months appear in the picker? Default: the last 12.\n",
+      "design_text": "# Acme design\u0000\n#### E-ACME-01\n",
+      "argv_extra": [],
+      "env": {},
+      "expect_exit": 2,
+      "expect_findings": [],
+      "expect_error_prefix": [
+        "zero_requirements"
+      ],
+      "why": "both headers malformed AND the design doc holds a NUL byte: zero_requirements, never design_binary",
+      "expect_absent_keys": [
+        "requirement_ids",
+        "counts",
+        "findings"
+      ],
+      "expect_design_fault_tokens": [
+        "design_binary"
+      ]
+    },
+    {
+      "name": "zero_requirements_beats_missing_second_design",
+      "spec_text": "# Acme totals page — spec\n\n## Requirements\n\n#### R-acme-01 · Totals card shows the month sum\nElements: E-ACME-01\nThe card sums the `amount` column for the picked month.\nPass/fail: open /totals; the card number equals the month report's sum for the same month.\n\n#### R-acme-02 · Empty month shows \"no data\"\nElements: E-ACME-01, E-ACME-02\nPass/fail: pick a month with zero rows; the card reads \"no data\", never 0.\n\n## Non-goals\n- Export to spreadsheet.\n\n## Open questions\n- Which months appear in the picker? Default: the last 12.\n",
+      "design_text": [
+        "# Acme totals page — design\n\n#### E-ACME-01 · Totals card\nCites decision D-ACME-01.\n\n#### E-ACME-02 · Empty state\nCites decision D-ACME-01.\n",
+        null
+      ],
+      "argv_extra": [],
+      "env": {},
+      "expect_exit": 2,
+      "expect_findings": [],
+      "expect_error_prefix": [
+        "zero_requirements"
+      ],
+      "why": "both headers malformed, a readable first design and a missing second one: zero_requirements; neither design path is read or named",
+      "expect_absent_keys": [
+        "requirement_ids",
+        "counts",
+        "findings"
+      ],
+      "expect_design_fault_tokens": [
+        "design_missing"
+      ]
+    },
+    {
+      "name": "zero_requirements_without_design",
+      "spec_text": "# Acme totals page — spec\n\n## Requirements\n\n#### R-acme-01 · Totals card shows the month sum\nElements: E-ACME-01\nThe card sums the `amount` column for the picked month.\nPass/fail: open /totals; the card number equals the month report's sum for the same month.\n\n#### R-acme-02 · Empty month shows \"no data\"\nElements: E-ACME-01, E-ACME-02\nPass/fail: pick a month with zero rows; the card reads \"no data\", never 0.\n\n## Non-goals\n- Export to spreadsheet.\n\n## Open questions\n- Which months appear in the picker? Default: the last 12.\n",
+      "design_text": null,
+      "argv_extra": [],
+      "env": {},
+      "expect_exit": 2,
+      "expect_findings": [],
+      "expect_error_prefix": [
+        "zero_requirements"
+      ],
+      "why": "the (d) spec (both requirement headers malformed) with no --design flag at all: zero_requirements is a spec condition and stops the run before C-SPEC-09's no_design_docs finding, so the run exits 2 with the three-key object, never exit 1 with requirement_ids: []",
+      "expect_absent_keys": [
+        "requirement_ids",
+        "counts",
+        "findings"
+      ]
     }
   ],
   "live": [
@@ -177,5 +312,22 @@
     "expect_error_prefix": [
       "spec_unreadable"
     ]
+  },
+  "unreadable_design_zero_requirements": {
+    "name": "zero_requirements_beats_chmod_000_design",
+    "spec_text": "# Acme totals page — spec\n\n## Requirements\n\n#### R-acme-01 · Totals card shows the month sum\nElements: E-ACME-01\nThe card sums the `amount` column for the picked month.\nPass/fail: open /totals; the card number equals the month report's sum for the same month.\n\n#### R-acme-02 · Empty month shows \"no data\"\nElements: E-ACME-01, E-ACME-02\nPass/fail: pick a month with zero rows; the card reads \"no data\", never 0.\n\n## Non-goals\n- Export to spreadsheet.\n\n## Open questions\n- Which months appear in the picker? Default: the last 12.\n",
+    "design_text": "# Acme totals page — design\n\n#### E-ACME-01 · Totals card\nCites decision D-ACME-01.\n\n#### E-ACME-02 · Empty state\nCites decision D-ACME-01.\n",
+    "expect_error_prefix": [
+      "zero_requirements"
+    ],
+    "expect_absent_keys": [
+      "requirement_ids",
+      "counts",
+      "findings"
+    ],
+    "expect_design_fault_tokens": [
+      "design_unreadable"
+    ],
+    "why": "both headers malformed AND the design doc chmod 000 (the test strips its mode bits): zero_requirements, never design_unreadable; the same unreadable doc beside the green spec is design_unreadable"
   }
 }
