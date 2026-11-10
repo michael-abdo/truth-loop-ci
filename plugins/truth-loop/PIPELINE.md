@@ -186,7 +186,7 @@ Claims `docs/specs/ledger-claims.md` (C-LEDGER-01…06) · tests `skills/pipelin
 3. `claims_check --spec`: every requirement ↔ ≥1 claim
 4. `write_handoff` hashes `fixtures/known-bad/**`; `check_handoff` re-checks them
 5. ✅ `pipeline_config.py`: validates `.truth/pipeline.toml`; exit 1 on an unknown key, a gate naming an unknown runner, a tier-A gate on a runner without passing `infra:<runner>` rows on the current hash, or real data on a hosted runner (2 truth-loop rounds, 115 locked tests, `check_handoff` ok)
-6. `dashboard_match.py`: MCP (Read) pulls today's numbers into a hash-pinned fixture; spec formulas must reproduce them
+6. 🟡 `dashboard_match.py` + `pin_pull.py`: spec formulas must reproduce a hash-pinned pull record (built 2026-11-10: 1 truth-loop round, 12 claims, 348 locked tests, execute loop green, merge `159501e`). **3 proof gaps open** — the tests lens found three mutants the locked tests let live: system clock swapped for local time, `split("\n")` swapped for `splitlines()`, the `path_not_pinnable` guard deleted. Code already does the right thing; the tests cannot prove it. Closes when a tightening truth round lands those tests and kills the mutants; ✅ only then.
 7. `pipeline.workflow.js`: phases design-signoff → spec → dashboard-match → claim → test → review → handoff → build → **infra-proof** → codebase (on the configured runner) → staging (openclaw) → mike-test → demo → trail, each behind `resume`
 8. skills `specify`, `pipeline`, `stage`, `trail` as thin wrappers; `truth-telling` and `execute` keep working alone
 9. dogfood: run the pipeline on the pipeline; first infra through the pipeline = the first adopting project's hosted sharded CI; rename plugin → Product Development Pipeline, `plugin.json` 2.0.0
