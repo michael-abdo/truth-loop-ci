@@ -85,10 +85,33 @@ def split_lines(data):
     return out
 
 
+def inert_flags(texts):
+    """Claims §0.3, one flag per line: a line whose first non-space characters are ``` or ~~~ toggles fence
+    state (fence lines and lines inside a fence are inert); outside a fence a line holding `<!--` with no `-->`
+    after it opens comment state, which ends on the first later line holding `-->` (both lines inert)."""
+    out, fence, comment = [], False, False
+    for t in texts:
+        if comment:
+            out.append(True)
+            comment = "-->" not in t
+        elif t.lstrip().startswith(("```", "~~~")):
+            fence = not fence
+            out.append(True)
+        elif fence:
+            out.append(True)
+        else:
+            i = t.rfind("<!--")
+            comment = i >= 0 and "-->" not in t[i + 4:]
+            out.append(comment)
+    return out
+
+
 def oracle(old, pin):
     """The writer's verdict and the new bytes, from the claims alone: ("inserted" | "replaced" | "unchanged",
-    new_bytes) or ("pin_duplicate" | "no_header", None). Record validity is stage V's business, not this one's."""
-    lines = split_lines(old)
+    new_bytes) or ("pin_duplicate" | "no_header", None). Pin candidates and headers are non-inert lines only
+    (§0.2, §0.3, §0.5). Record validity is stage V's business, not this one's."""
+    texts = [ln[0].decode("utf-8", "replace") for ln in split_lines(old)]
+    lines = [ln for ln, dead in zip(split_lines(old), inert_flags(texts)) if not dead]
     cands = [ln for ln in lines if PIN_CANDIDATE_RE.match(ln[0].decode("utf-8", "replace"))]
     if len(cands) >= 2:
         return "pin_duplicate", None
@@ -337,8 +360,10 @@ def test_c_dash_09_unpinned_plus_record_reproduces_g_spec_byte_for_byte(baseline
 def test_c_dash_09_one_line_from_the_bytes_on_disk_or_nothing(baseline, writer_baseline, tmp_path, case):
     """@claim C-DASH-09 — zero candidates insert after the first header (LF, CRLF, no final newline, a bare
     `# Title`, `../rec/…`, trailing whitespace kept); one candidate (zeros, `sha256=`, a drifted hash) is
-    replaced in place to G_spec; two candidates, an invalid record (missing tool, not JSON) or no header
-    refuse with exit 1 and identical bytes; a stale record is still pinned (Q3) and the checker flags it."""
+    replaced in place to G_spec; a fenced pin or a fenced header is inert (never the candidate, never the
+    anchor); two candidates, an invalid record (missing tool, not JSON; the reason lists stage-V findings in
+    the checker's order) or no header refuse with exit 1 and identical bytes; a stale record is still pinned
+    (Q3) and the checker flags it."""
     assert_baseline(baseline)
     assert_writer_baseline(writer_baseline)
     needs_unprivileged(case)

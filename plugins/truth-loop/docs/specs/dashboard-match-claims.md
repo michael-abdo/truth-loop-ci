@@ -70,8 +70,9 @@ exits 0 and never prints `"ok": true`. The JSON contract of 0.6 covers every run
 
 ### 0.4 Formula candidates, the closed grammar, evaluation and comparison
 - A **formula candidate** is a non-inert line matching, case-insensitively,
-  `^\s*(?:[-*+]\s+|\d+[.)]\s+)?[*_]*formula[*_]*\s*:\s*(.*)$`. Its **body** is group 1 with surrounding
-  whitespace stripped. A line whose marker follows other text (`See Formula: …`) is not a candidate.
+  `^\s*(?:[-*+]\s+|\d+[.)]\s+)?[*_]*formula[*_]*\s*:[*_]*\s*(.*)$`. Its **body** is group 1 with surrounding
+  whitespace stripped, so the closing `**` or `_` of a decorated marker (`- **Formula:** …`, `1. _Formula:_ …`)
+  never reaches the body. A line whose marker follows other text (`See Formula: …`) is not a candidate.
 - A candidate **parses** iff its body matches the grammar below with no leftover characters:
 
   ```
@@ -338,9 +339,20 @@ k. Line 9 → `- **Formula:** active = sessions_30d * 0.4 ± 2` → a candidate;
 l. Line 9 → `See the Formula: active = 1 line above.` → not a candidate; `formulas 1`; exit 0.
 m. Line 9 → `Formula: active = sessions_30d * 0.4 +- 2` → parses (`+-` alias), exit 0.
 n. Line 9 → `Formula: active = -(-sessions_30d) * (0.2 + 0.2) ± 2` → parses, `40.0`, exit 0.
+o. Insert `#### Notes` as line 15 and `Formula: web = 60` as line 16 → a header of the definition's own level
+   ends R-ACME-02's block: `[FORMULA_OUTSIDE_REQUIREMENT line 16 requirement null detail "web = 60"]`,
+   `formulas 2`, exit 1. B_o: `##### Note` in its place (deeper) → the formula stays inside, `formulas 3`,
+   exit 0.
+p. Line 11 → `#### R-ACME-02b · Total splits into channels` → no requirement definition (STRICT_R's
+   lookahead), yet the header still ends R-ACME-01's block: `requirement_ids ["R-ACME-01"]`,
+   `[FORMULA_OUTSIDE_REQUIREMENT line 14 requirement null detail "sessions_30d = sum(web, app, email)"]`,
+   `formulas 1`, exit 1.
+q. Insert `~~~`, `Formula: web = 1`, `~~~` as lines 15–17 → the tilde fence is inert as in i: no finding,
+   `formulas 2`, exit 0.
 
 **Tautology.** T3 closed: the grammar is an exact language; d and g probe its edges. T2 closed: `sum()`
-refused. T13 closed: blocks come from the spec's headers, never from text on the formula line.
+refused. T13 closed: blocks come from the spec's headers, never from text on the formula line; o and p probe
+where a block ends.
 
 #### C-DASH-03 · The spec names its record and the record's hash; nothing else can
 Covers: R-DASH-03
@@ -426,6 +438,9 @@ k. No `--now`, `pulled_at` `2001-01-01T00:00:00Z` → `PULL_STALE` with `max_age
    `age_hours` above `200000` (range only: the system clock is not an oracle); `2999-01-01T00:00:00Z` →
    `PULL_TIME_INVALID "future"`.
 l. `--max-age 0.5 --now 2026-11-10T15:34:06Z` → `PULL_STALE`; `--now 2026-11-10T15:34:05Z` → none.
+m. Record with `"max_age_hours": 48`, `"max_age": 48` and `"now": "2026-11-10T16:00:00Z"` added at top level,
+   `--now 2026-11-11T16:04:05Z` → `[PULL_STALE "age_hours=25.0 max_age_hours=24.0"]`, exit 1, as in a (the
+   age limit and now never come from the record).
 
 **Tautology.** T8 closed: freshness is measured against a clock, with the default path proven by k. T3
 closed: the boundary is `>`, probed one second each side (c, d, e).
@@ -470,6 +485,14 @@ i. Both formulas wrong (`± 0.5` on line 9, `sum(web, app)` on line 14) → two 
    line, `formulas 2`.
 j. `Formula: active = -(-sessions_30d) * 0.4 ± 2` → exit 0 (unary minus); `Formula: active = abs(0 -
    sessions_30d) * 0.4 ± 2` → exit 0; `Formula: active = min(sessions_30d, 41)` → exit 0.
+k. `Formula: active = sessions_30d * 0.431 ± 5%` → `abs(41 - 43.1)` is `2.1000000000000014`, above `5 / 100 *
+   abs(41)` → `[MISMATCH line 9 "lhs=active expected=41.0 actual=43.1 difference=2.1000000000000014
+   tolerance=5%"]`, exit 1 (5 % of `result` would pass). B_o: `* 0.39 ± 5%` → `2.0 <= 5 / 100 * abs(41)`,
+   exit 0 (5 % of `result` would fail).
+l. Record `"active": -41`, `Formula: active = -sessions_30d * 0.4 ± 5%` → `1.0 <= 5 / 100 * abs(-41)`, exit 0
+   (a signed `t / 100 * lhs` is negative and fails).
+m. `Formula: active = sessions_30d * 4.1 / 10` (exact) → `40.99999999999999`, `!= 41.0` yet within
+   `isclose(rel_tol=1e-9)` → exit 0 (`==` gives a `MISMATCH`).
 
 **Tautology.** T3 closed by the boundary cases (e, f, h). T15 closed: the arithmetic is the Python
 semantics the spec names, and the test's oracle is plain Python computed on its own (R17).
@@ -561,6 +584,12 @@ g. A sixth key in any finding or a twelfth top-level key fails (exact set equali
 h. `stdout.count(b"\n") == 1`, `stdout.endswith(b"\n")`, `json.loads(stdout)` succeeds (a `checking…`
    progress line on stdout fails the parse).
 i. `spec` given as an absolute path → echoed absolute; given as `./G_spec.md` → echoed `./G_spec.md`.
+j. Line 9 → `Formula: active = sessions_30d * 0.5` and line 14 → `Formula: sessions_30d = sum()` → `MISMATCH
+   line 9` before `FORMULA_MALFORMED line 14` (line before code, although `F` sorts before `M`), `formulas 1`.
+k. Line 9 → `Formula: active = sessions_30d * ghost` with a stale record (`--now 2026-11-11T16:04:05Z`) →
+   `UNKNOWN_KEY line 9 "ghost"` before `PULL_STALE` (file rank before code, although `P` sorts before `U`).
+l. A second header `#### R-ACME-01 · again` inserted as line 15 → `requirement_ids == ["R-ACME-01",
+   "R-ACME-02"]` (distinct ids, document order); its empty block yields no finding; exit 0.
 
 **Tautology.** T5 closed: hashes come from the test's own read of the bytes. T3 closed: exact key sets, exact
 order. T7 closed: `spec` and `pull` name the files judged, so a later reader can re-hash them.
@@ -662,6 +691,14 @@ l. Spec with a trailing space on line 17 and a tab on line 20 → both preserved
    `other_bytes_would_change` with bytes unchanged, which also fails this case, since the correct writer
    inserts).
 m. `--sha256 <hex>` or `--hash <hex>` on the command line → exit 2 usage, no stdout, bytes unchanged.
+n. `G_spec_unpinned` plus a fenced example pin (a fence line, `> pull: example.json sha256:<64 zeros>`, a fence
+   line, after line 17) → `inserted` after the title, the fenced lines kept byte for byte, the checker then
+   exits 0; a fenced `## Example` header above the title (lines 1–3) → the pin goes after the title, never
+   after the fenced header (an inert line is never a candidate and never the anchor, 0.3).
+o. Unpinned spec, record with source 0 missing `tool` and the key `Active` in `values` → exit 1, `reason`
+   exactly `record_invalid: PULL_INVALID key_malformed:Active; SOURCES_UNNAMED sources[0]: tool` (both
+   findings in the checker's order: same `null` line, sorted by code), bytes unchanged; the same under
+   `--check`.
 
 **Tautology.** T9 closed: the hash comes from the writer's own read of R, and the test recomputes it (R17).
 T5 closed: the test compares the file's bytes, never the writer's report alone. T3 closed: whole-file byte
@@ -740,8 +777,9 @@ row's value.
 
 **Status today.** Cases b–f run only `ledger.py`, which exists (build step 4): they read GREEN today and stay
 in the file because this claim fixes the row's shape for build step 7 and the resume contract the phase must
-honour. Cases a and g run the checker and read RED today (missing-script trap). The test names the green-today
-cases with the word `preexisting` so a reviewer sees them.
+honour. Cases a and g run the checker and read RED today (missing-script trap). Cases b–f live in four test
+functions (c and d share one), and each of those four names holds the word `preexisting` so a reviewer sees
+them; a and g live in two functions without it.
 
 **Violation.** The checker appends its own ledger row "for convenience"; `resume` skips after the record
 changed; `resume` skips when the latest row failed; a checker exit 1 is recorded as `pass` and `resume` skips
@@ -767,7 +805,7 @@ g. End to end: checker on a stale record → exit 1 → the test writes `--statu
 
 **Tautology.** T5 closed: `resume` is cross-checked against the test's own hash and a real byte change. T16
 closed: the row's status follows the checker's exit, not a field a report could set to `pass`. Honest about
-today: five green cases named `preexisting`, two red.
+today: four green test functions named `preexisting` (cases b–f), two red (cases a and g).
 
 #### C-DASH-12 · Both scripts fail closed and take their scope from the documents alone
 Covers: R-DASH-03, R-DASH-06, R-DASH-07
@@ -828,16 +866,16 @@ interpreter, never mocked.
 | 5 | Drifted record still evaluated and green | C-DASH-03 c (V, F, M do not run) |
 | 6 | Hash typed by an agent, not read from bytes | C-DASH-09 m; C-DASH-10 f; C-DASH-11 f |
 | 7 | "Contains a MISMATCH" tests let extra or missing findings through | 0.8 whole-list rule, every claim |
-| 8 | Tolerance or age loosened by a config file or env | C-DASH-06 h; C-DASH-12 b, c |
+| 8 | Tolerance or age loosened by a config file, env or a field inside the record | C-DASH-06 h; C-DASH-12 b, c; C-DASH-04 m |
 | 9 | Freshness skipped when the numbers match | C-DASH-06 e; C-DASH-04 a |
 | 10 | Future `pulled_at` reads as fresh | C-DASH-04 g, k |
 | 11 | Offset-less timestamp assumed UTC | C-DASH-04 h, j |
 | 12 | Boundary off by one (`>=` for `>`) | C-DASH-04 c, d, e |
-| 13 | Relative tolerance measured against `result`; `5%` of 0 passes anything | C-DASH-05 f, h |
+| 13 | Relative tolerance measured against `result` or a signed `lhs`; `5%` of 0 passes anything | C-DASH-05 f, h, k, l |
 | 14 | Half-up rounding | C-DASH-05 g |
 | 15 | Missing key reads as 0 | C-DASH-05 d |
 | 16 | One finding per run (the first error hides the rest) | C-DASH-05 i; C-DASH-02 a, h; C-DASH-01 j |
-| 17 | Fenced or commented example formulas evaluated | C-DASH-02 i, j |
+| 17 | Fenced or commented example formulas evaluated | C-DASH-02 i, j, q |
 | 18 | Formula above the first requirement silently counted | C-DASH-02 a; C-DASH-06 g |
 | 19 | Checker "repairs" the pin on drift | C-DASH-08 b |
 | 20 | Checker writes its own ledger row | C-DASH-11 a |
@@ -852,7 +890,7 @@ interpreter, never mocked.
 | 29 | `read_only: "true"` or `1` counts as true | C-DASH-01 c |
 | 30 | `true`/`false` values pass as numbers | C-DASH-01 d |
 | 31 | Record findings counted as formulas checked | 0.6 (`formulas` 0 until M); C-DASH-01 a |
-| 32 | Pin inside a fenced example counts as the pin | C-DASH-03 h |
+| 32 | Pin inside a fenced example counts as the pin | C-DASH-03 h; C-DASH-09 n |
 | 33 | Phase records `pass` for a checker exit 1 | C-DASH-11 g (status derived from the exit) |
 
 Mutation sweep (R18; the tests agent plants each and expects RED): flip `>` to `>=` in the age test; swap `lhs`
@@ -860,7 +898,14 @@ and `result` in relative tolerance; replace `round` with `math.floor(x + 0.5)`; 
 key; drop the fence toggle; drop the comment-state toggle; accept `--pull`; read `os.environ.get("DASH_PULL")`;
 skip F when M is clean; set `ok = not findings` without `formulas >= 1`; write the pin under `--check`;
 normalise line endings in the writer; append the pin at EOF; catch every exception and exit 0; sort findings
-by code first; emit `line: 0` for record findings; evaluate formulas after `PULL_HASH_DRIFT`.
+by code first; emit `line: 0` for record findings; evaluate formulas after `PULL_HASH_DRIFT`. The review
+(build step 6) found three of these (`lhs`/`result` swap, sort by code first, the writer's fence toggle)
+surviving the first tests and closed them with C-DASH-05 k, C-DASH-07 j and k, and C-DASH-09 n; it added and
+killed: relative tolerance against a signed `lhs` (C-DASH-05 l); exact as `==` (C-DASH-05 m); a block ended
+only by a strictly shallower header (C-DASH-02 o); STRICT_R without its lookahead (C-DASH-02 p); no `~~~` fence
+(C-DASH-02 q); the age limit read from the record (C-DASH-04 m); code before line (C-DASH-07 j); a repeated
+requirement id listed twice (C-DASH-07 l); the writer counting a fenced pin (C-DASH-09 n); the writer's
+stage-V findings unsorted (C-DASH-09 o).
 
 ## 3. Out of scope
 - Pulling the numbers (MCP, database, network). The record arrives filled; these claims judge its shape,
@@ -937,6 +982,7 @@ python3 -I skills/truth-telling/scripts/claims_check.py --root . \
 
 `--id-pattern` keeps the other families in the shared fixtures folder (`C-SPEC-NN`, `C-CFG-NN`,
 `C-LEDGER-NN`, `C-AGN-NN`) from reading as `unknown_ids`; naming the two test files keeps the sibling test
-files (which cite their own families) from reading as `orphan_tests`. Today the map shows twelve
-`orphan_claims` and twelve `missing_known_bad`: the truthful state before the tests agent runs, not a defect
-in this file.
+files (which cite their own families) from reading as `orphan_tests`. With the tests and fixtures in place
+the map reads `"ok": true`: twelve claims, each cited by a test and backed by its
+`fixtures/known-bad/C-DASH-NN.json`, and every findings list empty (no orphan, unknown, duplicate or
+malformed id, no source drift). A rerun that shows anything else is a defect to fix, not a state to accept.

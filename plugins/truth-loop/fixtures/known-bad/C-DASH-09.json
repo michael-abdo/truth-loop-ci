@@ -58,13 +58,15 @@
     {
       "name": "drifted_pin_replaced",
       "script": "pin_pull.py",
-      "why": "the hash comes from the bytes on disk, so a drifted pin is replaced with the new hash",
+      "why": "the hash comes from the bytes on disk, so a drifted pin is replaced with the new hash; the checker then passes the hash gate and evaluates the new bytes (app 31: sessions_30d = web + app + email is 101, a MISMATCH, never PULL_HASH_DRIFT)",
       "expect_exit": 0,
       "expect_action": "replaced",
       "expect_bytes": "G_spec",
       "checker": {
-        "exit": 0,
-        "codes": []
+        "exit": 1,
+        "codes": [
+          "MISMATCH"
+        ]
       },
       "repin": false,
       "pull_json": {
@@ -303,6 +305,101 @@
         "- Trends. \n",
         "the sessions board.\t\n"
       ]
+    },
+    {
+      "name": "fenced_example_pin_ignored",
+      "script": "pin_pull.py",
+      "why": "an example pin inside a ``` fence is inert, never the candidate: the writer inserts after the title and leaves the fenced line as it was",
+      "expect_exit": 0,
+      "expect_action": "inserted",
+      "expect_bytes": "pin_written",
+      "checker": {
+        "exit": 0,
+        "codes": []
+      },
+      "spec_edits": [
+        {
+          "line": 18,
+          "insert": "```"
+        },
+        {
+          "line": 19,
+          "insert": "> pull: example.json sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "line": 20,
+          "insert": "```"
+        },
+        {
+          "line": 2,
+          "delete": true
+        }
+      ],
+      "expect_bytes_text": "# Sessions board — spec\n> pull: G_pull.json sha256:<H>\n\n## Requirements\n\n#### R-ACME-01 · Active share tracks sessions\nElements: E-ACME-01\nPass/fail: open the sessions board; the active card reads 41 of 100.\nFormula: active = sessions_30d * 0.4 ± 2\n\n#### R-ACME-02 · Total splits into channels\nElements: E-ACME-02\nPass/fail: the board total equals the sum of the three channel cards.\nFormula: sessions_30d = sum(web, app, email)\n\n## Non-goals\n- Trends.\n```\n> pull: example.json sha256:0000000000000000000000000000000000000000000000000000000000000000\n```\n\n## Open questions\n- Which board? Default: the sessions board.\n"
+    },
+    {
+      "name": "fenced_header_skipped",
+      "script": "pin_pull.py",
+      "why": "a header inside a fence is inert: the pin goes after the first non-inert header (the title), not after the fenced `## Example`",
+      "expect_exit": 0,
+      "expect_action": "inserted",
+      "expect_bytes": "pin_written",
+      "checker": {
+        "exit": 0,
+        "codes": []
+      },
+      "spec_edits": [
+        {
+          "line": 1,
+          "insert": "```"
+        },
+        {
+          "line": 2,
+          "insert": "## Example"
+        },
+        {
+          "line": 3,
+          "insert": "```"
+        },
+        {
+          "line": 5,
+          "delete": true
+        }
+      ],
+      "expect_bytes_text": "```\n## Example\n```\n# Sessions board — spec\n> pull: G_pull.json sha256:<H>\n\n## Requirements\n\n#### R-ACME-01 · Active share tracks sessions\nElements: E-ACME-01\nPass/fail: open the sessions board; the active card reads 41 of 100.\nFormula: active = sessions_30d * 0.4 ± 2\n\n#### R-ACME-02 · Total splits into channels\nElements: E-ACME-02\nPass/fail: the board total equals the sum of the three channel cards.\nFormula: sessions_30d = sum(web, app, email)\n\n## Non-goals\n- Trends.\n\n## Open questions\n- Which board? Default: the sessions board.\n"
+    },
+    {
+      "name": "record_two_findings_in_checker_order",
+      "script": "pin_pull.py",
+      "why": "the reason lists every stage-V finding in the checker's order (same null line: by code), so PULL_INVALID precedes SOURCES_UNNAMED",
+      "expect_exit": 1,
+      "expect_action": "none",
+      "expect_bytes": "identical",
+      "also_check": true,
+      "spec_edits": [
+        {
+          "line": 2,
+          "delete": true
+        }
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "Active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      },
+      "expect_reason": "record_invalid: PULL_INVALID key_malformed:Active; SOURCES_UNNAMED sources[0]: tool"
     }
   ],
   "refused_argv": [

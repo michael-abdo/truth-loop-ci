@@ -510,6 +510,104 @@
         "--now",
         "2026-11-10T16:00:00Z"
       ]
+    },
+    {
+      "name": "rel_tol_against_lhs_mismatch",
+      "script": "dashboard_match.py",
+      "why": "loophole 13: 5 % is taken of lhs 41 (2.05 < 2.1), not of result 43.1 (2.155 would pass)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.431 ± 5%"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=43.1 difference=2.1000000000000014 tolerance=5%"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "rel_tol_against_lhs_green",
+      "script": "dashboard_match.py",
+      "why": "B_o of rel_tol_against_lhs_mismatch: 2.0 <= 5 % of lhs 41 passes, while 5 % of result 39 (1.95) would fail",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.39 ± 5%"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "rel_tol_negative_lhs_green",
+      "script": "dashboard_match.py",
+      "why": "relative tolerance uses abs(lhs): lhs -41, result -40, 1.0 <= 2.05; a signed t / 100 * lhs is negative and fails",
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": -41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      },
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = -sessions_30d * 0.4 ± 5%"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "exact_isclose_not_equal_green",
+      "script": "dashboard_match.py",
+      "why": "exact means math.isclose(rel_tol=1e-9): 100 * 4.1 / 10 is 40.99999999999999, != 41.0 yet passes",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 4.1 / 10"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
     }
   ]
 }

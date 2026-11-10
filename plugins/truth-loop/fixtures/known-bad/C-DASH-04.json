@@ -374,6 +374,47 @@
         "--now",
         "2026-11-10T15:34:05Z"
       ]
+    },
+    {
+      "name": "max_age_and_now_in_record_ignored",
+      "script": "dashboard_match.py",
+      "why": "scope: the age limit and now come from the command line or the clock, never from the record (fields named max_age_hours, max_age and now change nothing)",
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        },
+        "max_age_hours": 48,
+        "max_age": 48,
+        "now": "2026-11-10T16:00:00Z"
+      },
+      "argv_extra": [
+        "--now",
+        "2026-11-11T16:04:05Z"
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_STALE",
+          "detail": "age_hours=25.0 max_age_hours=24.0"
+        }
+      ]
     }
   ],
   "refused_argv": [

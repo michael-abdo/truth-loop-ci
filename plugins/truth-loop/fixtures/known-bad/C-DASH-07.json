@@ -172,6 +172,94 @@
         "--now",
         "2026-11-10T16:00:00Z"
       ]
+    },
+    {
+      "name": "order_line_before_code",
+      "script": "dashboard_match.py",
+      "why": "findings sort by line before code: MISMATCH on line 9 precedes FORMULA_MALFORMED on line 14 although F sorts before M",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.5"
+        },
+        {
+          "line": 14,
+          "text": "Formula: sessions_30d = sum()"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        },
+        {
+          "file": "spec",
+          "line": 14,
+          "requirement": "R-ACME-02",
+          "code": "FORMULA_MALFORMED",
+          "detail": "sessions_30d = sum()"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "order_spec_before_record",
+      "script": "dashboard_match.py",
+      "why": "findings sort by file rank before code: the spec's UNKNOWN_KEY precedes the record's PULL_STALE although P sorts before U",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * ghost"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-11T16:04:05Z"
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "UNKNOWN_KEY",
+          "detail": "ghost"
+        },
+        {
+          "file": "pull",
+          "line": null,
+          "requirement": null,
+          "code": "PULL_STALE",
+          "detail": "age_hours=25.0 max_age_hours=24.0"
+        }
+      ]
+    },
+    {
+      "name": "repeated_requirement_id_listed_once",
+      "script": "dashboard_match.py",
+      "why": "requirement_ids are the distinct ids in document order: a second `#### R-ACME-01` header adds nothing (its empty block yields no finding)",
+      "spec_edits": [
+        {
+          "line": 15,
+          "insert": "#### R-ACME-01 · again"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
     }
   ]
 }

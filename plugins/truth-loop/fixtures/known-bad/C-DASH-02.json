@@ -482,6 +482,113 @@
         "--now",
         "2026-11-10T16:00:00Z"
       ]
+    },
+    {
+      "name": "same_level_header_ends_block",
+      "script": "dashboard_match.py",
+      "why": "a header of the definition's own level ends the block: a formula under `#### Notes` belongs to no requirement and is reported, never evaluated under R-ACME-02",
+      "spec_edits": [
+        {
+          "line": 15,
+          "insert": "#### Notes"
+        },
+        {
+          "line": 16,
+          "insert": "Formula: web = 60"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 16,
+          "requirement": null,
+          "code": "FORMULA_OUTSIDE_REQUIREMENT",
+          "detail": "web = 60"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "deeper_header_stays_inside",
+      "script": "dashboard_match.py",
+      "why": "B_o of same_level_header_ends_block: a deeper `##### Note` stays inside R-ACME-02, so its formula is evaluated (formulas 3)",
+      "spec_edits": [
+        {
+          "line": 15,
+          "insert": "##### Note"
+        },
+        {
+          "line": 16,
+          "insert": "Formula: web = 60"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 3,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "id_with_suffix_not_a_definition",
+      "script": "dashboard_match.py",
+      "why": "STRICT_R's lookahead: `R-ACME-02b` is no requirement id, so the header only ends R-ACME-01's block and line 14 belongs to none",
+      "spec_edits": [
+        {
+          "line": 11,
+          "text": "#### R-ACME-02b · Total splits into channels"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_requirement_ids": [
+        "R-ACME-01"
+      ],
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 14,
+          "requirement": null,
+          "code": "FORMULA_OUTSIDE_REQUIREMENT",
+          "detail": "sessions_30d = sum(web, app, email)"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "tilde_fenced_formula_inert",
+      "script": "dashboard_match.py",
+      "why": "loophole 17: `~~~` toggles fence state like ```; a wrong formula inside a tilde fence is inert",
+      "spec_edits": [
+        {
+          "line": 15,
+          "insert": "~~~"
+        },
+        {
+          "line": 16,
+          "insert": "Formula: web = 1"
+        },
+        {
+          "line": 17,
+          "insert": "~~~"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
     }
   ]
 }

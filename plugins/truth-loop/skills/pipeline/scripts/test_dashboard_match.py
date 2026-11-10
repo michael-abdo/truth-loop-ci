@@ -407,8 +407,14 @@ MISMATCH_ORACLE = {
     ("C-DASH-05", "rel_tol_2pct_mismatch"): [("active", 41.0, 100 * 0.4, "2%")],
     ("C-DASH-05", "rel_zero_lhs_mismatch"): [("zero", 0.0, 100.0 - 99, "5%")],
     ("C-DASH-05", "both_wrong_two_mismatches"): [("active", 41.0, 100 * 0.4, "0.5"), ("sessions_30d", 100.0, 60.0 + 30.0, "exact")],
+    ("C-DASH-05", "rel_tol_against_lhs_mismatch"): [("active", 41.0, 100 * 0.431, "5%")],
     ("C-DASH-07", "order_mismatch_then_stale"): [("active", 41.0, 100 * 0.4, "0.5"), ("sessions_30d", 100.0, 60.0 + 30.0, "exact")],
     ("C-DASH-07", "mismatch_in_second_block"): [("sessions_30d", 100.0, 60.0 + 30.0, "exact")],
+    ("C-DASH-07", "order_line_before_code"): [("active", 41.0, 100 * 0.5, "exact")],
+}
+# why each red case that splits two readings of the rule is red under the claims' reading (asserted first)
+RED_ORACLE = {
+    "rel_tol_against_lhs_mismatch": abs(41.0 - 100 * 0.431) > 5 / 100 * abs(41.0) and abs(41.0 - 100 * 0.431) <= 5 / 100 * abs(100 * 0.431),
 }
 # why each green arithmetic case is green, in plain Python (asserted before the script runs)
 GREEN_ORACLE = {
@@ -425,6 +431,11 @@ GREEN_ORACLE = {
     "abs_green": abs(41.0 - math.fabs(0 - 100.0) * 0.4) <= 2,
     "unary_minus_nested_parens": abs(41.0 - (-(-100.0) * (0.2 + 0.2))) <= 2,
     "plus_minus_alias": abs(41.0 - 100 * 0.4) <= 2,
+    # relative tolerance is taken of abs(lhs): green here, red if taken of result or of a signed lhs
+    "rel_tol_against_lhs_green": abs(41.0 - 100 * 0.39) <= 5 / 100 * abs(41.0) and abs(41.0 - 100 * 0.39) > 5 / 100 * abs(100 * 0.39),
+    "rel_tol_negative_lhs_green": abs(-41.0 - (-(100.0) * 0.4)) <= 5 / 100 * abs(-41.0) and not abs(-41.0 - (-(100.0) * 0.4)) <= 5 / 100 * -41.0,
+    # exact is math.isclose, never ==: green here, red under ==
+    "exact_isclose_not_equal_green": math.isclose(41.0, 100.0 * 4.1 / 10.0, rel_tol=1e-9, abs_tol=0) and 100.0 * 4.1 / 10.0 != 41.0,
 }
 
 
@@ -438,6 +449,9 @@ def check_oracles(cid, case):
     if case["name"] in GREEN_ORACLE:
         assert GREEN_ORACLE[case["name"]] is True, f"the arithmetic behind {case['name']} does not hold"
         assert case["expect_exit"] == 0, case["name"]
+    if case["name"] in RED_ORACLE:
+        assert RED_ORACLE[case["name"]] is True, f"the arithmetic behind {case['name']} does not hold"
+        assert case["expect_exit"] == 1, case["name"]
     argv = case.get("argv_extra", [])
     now = flag_value(argv, "--now")
     pj = case.get("pull_json")
@@ -626,8 +640,9 @@ def test_c_dash_01_every_source_and_every_key_is_checked_not_sampled(baseline, t
 def test_c_dash_02_formula_candidates_classified_by_the_closed_grammar(baseline, tmp_path, case):
     """@claim C-DASH-02 — FORMULA_OUTSIDE_REQUIREMENT above the first block; FORMULA_MALFORMED for **, sum(),
     a signed or doubled tolerance, an upper-case key, ==, round(x, 1.5), round(), abs(1, 2); DUPLICATE_FORMULA
-    on the later lhs; fenced and commented lines inert; decorated markers count, a marker after text does not;
-    `formulas` counts only the evaluated formulas."""
+    on the later lhs; ``` / ~~~ fenced and commented lines inert; decorated markers count, a marker after text
+    does not; a header of the definition's own level ends its block, a deeper one does not; `R-ACME-02b`
+    defines no requirement; `formulas` counts only the evaluated formulas."""
     assert_baseline(baseline)
     check_oracles("C-DASH-02", case)
     p, run = run_case(tmp_path, case)
@@ -654,23 +669,31 @@ def test_c_dash_03_pin_candidates_and_the_hash_gate(baseline, tmp_path, case):
 
 
 def test_c_dash_03_drift_then_restore_gives_the_baseline_byte_for_byte(baseline, tmp_path):
-    """@claim C-DASH-03 — one byte of the record changed under its pin: PULL_HASH_DRIFT with the test's two
-    hashes and nothing evaluated; the byte restored: stdout identical to a fresh baseline run."""
+    """@claim C-DASH-03 — the pinned pair is green first; one byte of the record changed under its pin:
+    PULL_HASH_DRIFT with the test's two hashes, nothing evaluated, stdout unlike the green run; the byte
+    restored: the green object again, stdout byte-identical to the run before the drift (same paths, so the
+    whole output compares, not only the findings)."""
     assert_baseline(baseline)
     case = case_named("C-DASH-03", "hash_drift")
     assert case["repin"] is False and case["pull_json"]["values"]["app"] != G_PULL["values"]["app"], "precondition: a changed byte, the old pin"
     run = materialize(tmp_path, case)
+    drifted_bytes = run["rec_bytes"]
+    assert len(drifted_bytes) == len(G_PULL_BYTES) and sum(a != b for a, b in zip(drifted_bytes, G_PULL_BYTES)) == 1, "precondition: exactly one byte differs"
+    run["pull_path"].write_bytes(G_PULL_BYTES)  # the record its pin names: green
+    run["rec_bytes"] = G_PULL_BYTES
+    first = run_checked(tmp_path, run["argv"], run["cwd"])
+    assert_case(first, run, dict(BASELINE_CASE))
+    run["pull_path"].write_bytes(drifted_bytes)  # one byte changed under the pin
+    run["rec_bytes"] = drifted_bytes
     drifted = run_checked(tmp_path, run["argv"], run["cwd"])
     obj = assert_case(drifted, run, case)
-    assert obj["findings"][0]["detail"] == f"pinned {run['pin_hash']} actual {sha256(run['rec_bytes'])}"
-    run["pull_path"].write_bytes(G_PULL_BYTES)  # restore
+    assert obj["findings"][0]["detail"] == f"pinned {run['pin_hash']} actual {sha256(drifted_bytes)}"
+    assert drifted.stdout != first.stdout
+    run["pull_path"].write_bytes(G_PULL_BYTES)  # the byte restored
     run["rec_bytes"] = G_PULL_BYTES
     restored = run_checked(tmp_path, run["argv"], run["cwd"])
     assert_case(restored, run, dict(BASELINE_CASE))
-    fresh = materialize(tmp_path / "fresh", BASELINE_CASE)
-    (tmp_path / "fresh").mkdir(exist_ok=True)
-    fresh_p = run_checked(tmp_path / "fresh", fresh["argv"], fresh["cwd"])
-    assert json.loads(fresh_p.stdout)["findings"] == json.loads(restored.stdout)["findings"] == []
+    assert restored.stdout == first.stdout and restored.returncode == first.returncode == 0, (restored.stdout[:300], first.stdout[:300])
 
 
 def test_c_dash_03_drift_output_identical_from_two_cwds(baseline, tmp_path):
@@ -705,7 +728,8 @@ def test_c_dash_03_pull_flag_is_refused(baseline, tmp_path):
 def test_c_dash_04_freshness_boundaries_and_time_formats(baseline, tmp_path, case):
     """@claim C-DASH-04 — PULL_STALE with the exact repr of the age the test computed; 24.0 h passes, 24 h + 1 s
     fails; --max-age 0 and 0.5 honoured; one second before pulled_at is `future`; no offset / a word / a space
-    separator are PULL_TIME_INVALID; a numeric pulled_at is PULL_INVALID with no F finding; +05:30 equals Z."""
+    separator are PULL_TIME_INVALID; a numeric pulled_at is PULL_INVALID with no F finding; +05:30 equals Z;
+    max_age / now fields inside the record change nothing."""
     assert_baseline(baseline)
     check_oracles("C-DASH-04", case)
     p, run = run_case(tmp_path, case)
@@ -754,8 +778,9 @@ def test_c_dash_04_system_clock_default_and_default_max_age(baseline, tmp_path):
 def test_c_dash_05_evaluation_and_comparison_as_stated(baseline, tmp_path, case):
     """@claim C-DASH-05 — ± 0.5 fails for difference 1.0 (five-part detail with the test's reprs); / 0 is
     FORMULA_ERROR zero_division; 1e200 * 1e200 and 1e400 are overflow; an absent key is UNKNOWN_KEY (lhs
-    first); exact uses isclose(rel_tol=1e-9); relative tolerance is taken against lhs (5 % of 0 passes only
-    0); round is half to even; two wrong formulas give two findings in line order."""
+    first); exact uses isclose(rel_tol=1e-9), never == (100 * 4.1 / 10 passes); relative tolerance is taken
+    against abs(lhs) (5 % of 0 passes only 0; 43.1 fails and 39.0 passes against 41; lhs -41 passes -40);
+    round is half to even; two wrong formulas give two findings in line order."""
     assert_baseline(baseline)
     check_oracles("C-DASH-05", case)
     p, run = run_case(tmp_path, case)
@@ -796,7 +821,8 @@ def test_c_dash_06_refused_command_lines_print_no_json(baseline, tmp_path):
 def test_c_dash_06_environment_and_config_files_change_nothing(baseline, tmp_path):
     """@claim C-DASH-06 — a sweep of plausible environment names plus dashboard_match.toml / .json /
     .dashboard-match.toml beside the spec, beside the script and in the cwd: stdout byte-identical to the clean
-    run, on the baseline and on the stale case."""
+    run, on the baseline and on the stale case. Each clean run sees no sidecar (the planted files are removed
+    after each noisy run, so the stale case's clean run is clean too)."""
     assert_baseline(baseline)
     fx = fixture("C-DASH-06")
     copy = tmp_path / "s" / "dashboard_match.py"
@@ -805,14 +831,17 @@ def test_c_dash_06_environment_and_config_files_change_nothing(baseline, tmp_pat
     for name, case in (("clean", BASELINE_CASE), ("stale", case_named("C-DASH-06", "stale_but_matching"))):
         (tmp_path / name).mkdir()
         run = materialize(tmp_path / name, case)
+        planted = [d / fn for d in (run["docs"], copy.parent, run["cwd"]) for fn in fx["sidecars"]]
+        assert not any(p.exists() for p in planted), "precondition: the clean run sees no sidecar"
         clean = run_checked(tmp_path, run["argv"], run["cwd"], script=str(copy))
         assert_case(clean, run, case)
-        for d in (run["docs"], copy.parent, run["cwd"]):
-            for fn, text in fx["sidecars"].items():
-                (d / fn).write_text(text, encoding="utf-8")
+        for p in planted:
+            p.write_text(fx["sidecars"][p.name], encoding="utf-8")
         env = {**BASE_ENV, **fx["env"]}
         noisy = run_checked(tmp_path, run["argv"], run["cwd"], env=env, script=str(copy))
         assert noisy.stdout == clean.stdout and noisy.returncode == clean.returncode, (noisy.stdout[:300], clean.stdout[:300])
+        for p in planted:
+            p.unlink()
 
 
 def test_c_dash_06_cross_check_ok_exit_findings_formulas(baseline, tmp_path):
@@ -841,8 +870,10 @@ def test_c_dash_06_cross_check_ok_exit_findings_formulas(baseline, tmp_path):
 @pytest.mark.parametrize("case", cases("C-DASH-07"), ids=case_ids)
 def test_c_dash_07_anchors_order_and_hashes(baseline, tmp_path, case):
     """@claim C-DASH-07 — spec_sha256 is the hash of the raw bytes (CRLF plus a \\xff byte still parses and
-    exits 0); MISMATCH line 9 before MISMATCH line 14 before PULL_STALE (file rank 1); same-null-line record
-    findings sorted by code; an outside candidate carries requirement null, a block MISMATCH its id."""
+    exits 0); MISMATCH line 9 before MISMATCH line 14 before PULL_STALE (file rank 1); line before code
+    (MISMATCH line 9 before FORMULA_MALFORMED line 14); file rank before code (UNKNOWN_KEY before PULL_STALE);
+    same-null-line record findings sorted by code; an outside candidate carries requirement null, a block
+    MISMATCH its id; a repeated requirement id is listed once."""
     assert_baseline(baseline)
     check_oracles("C-DASH-07", case)
     p, run = run_case(tmp_path, case)
