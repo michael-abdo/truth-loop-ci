@@ -1,0 +1,230 @@
+{
+  "claim": "C-CFG-03",
+  "base": "H0",
+  "variants": [
+    {
+      "name": "a_kind_hosted_alias",
+      "config_edits": [
+        {
+          "old": "kind = \"ci-hosted\"\n",
+          "new": "kind = \"hosted\"\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "UNKNOWN_KIND"
+      ],
+      "expect_findings": [
+        {
+          "code": "UNKNOWN_KIND",
+          "path": "runners.ci.kind",
+          "got": "hosted"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "fail",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "fail",
+        "nightly.C": "fail",
+        "release.A": "pass",
+        "release.B": "fail",
+        "release.C": "fail"
+      }
+    },
+    {
+      "name": "b_kind_case_folded",
+      "config_edits": [
+        {
+          "old": "kind = \"ci-hosted\"\n",
+          "new": "kind = \"CI-hosted\"\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "UNKNOWN_KIND"
+      ],
+      "expect_findings": [
+        {
+          "code": "UNKNOWN_KIND",
+          "path": "runners.ci.kind",
+          "got": "CI-hosted"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "fail",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "fail",
+        "nightly.C": "fail",
+        "release.A": "pass",
+        "release.B": "fail",
+        "release.C": "fail"
+      }
+    },
+    {
+      "name": "c_local_runner_lists_a_proof",
+      "config_edits": [
+        {
+          "old": "proof = []                            # none; a local green stays advisory for tier A\n",
+          "new": "proof = [\"smoke\"]\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "BAD_VALUE"
+      ],
+      "expect_findings": [
+        {
+          "code": "BAD_VALUE",
+          "path": "runners.local.proof"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "fail",
+        "nightly.A": "pass",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "pass",
+        "release.B": "pass",
+        "release.C": "pass"
+      }
+    },
+    {
+      "name": "d_local_runner_carries_workflow",
+      "config_edits": [
+        {
+          "old": "kind = \"local\"\n",
+          "new": "kind = \"local\"\nworkflow = \"ci.yml\"\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "UNKNOWN_KEY"
+      ],
+      "expect_findings": [
+        {
+          "code": "UNKNOWN_KEY",
+          "path": "runners.local.workflow",
+          "key": "workflow",
+          "message~": "local"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "fail",
+        "nightly.A": "pass",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "pass",
+        "release.B": "pass",
+        "release.C": "pass"
+      }
+    },
+    {
+      "name": "e_ephemeral_runner_without_approvals",
+      "config_edits": [
+        {
+          "old": "approvals = [\"owner\", \"counsel\", \"account\", \"data-go\"]   # ledger signoff rows needed before apply / first real row\n",
+          "new": ""
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "MISSING_KEY"
+      ],
+      "expect_findings": [
+        {
+          "code": "MISSING_KEY",
+          "path": "runners.realdata.approvals",
+          "key": "approvals"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "advisory",
+        "nightly.A": "fail",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "fail",
+        "release.B": "pass",
+        "release.C": "pass"
+      }
+    },
+    {
+      "name": "f_real_data_runner_with_empty_approvals",
+      "config_edits": [
+        {
+          "old": "approvals = [\"owner\", \"counsel\", \"account\", \"data-go\"]   # ledger signoff rows needed before apply / first real row\n",
+          "new": "approvals = []\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "BAD_VALUE"
+      ],
+      "expect_findings": [
+        {
+          "code": "BAD_VALUE",
+          "path": "runners.realdata.approvals",
+          "got": []
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "advisory",
+        "nightly.A": "fail",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "fail",
+        "release.B": "pass",
+        "release.C": "pass"
+      }
+    },
+    {
+      "name": "g_unknown_kind_keys_checked_against_union",
+      "config_edits": [
+        {
+          "old": "kind = \"ci-hosted\"\n",
+          "new": "kind = \"hosted\"\nretries = 3\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "UNKNOWN_KEY",
+        "UNKNOWN_KIND"
+      ],
+      "expect_findings": [
+        {
+          "code": "UNKNOWN_KIND",
+          "path": "runners.ci.kind",
+          "got": "hosted"
+        },
+        {
+          "code": "UNKNOWN_KEY",
+          "path": "runners.ci.retries",
+          "key": "retries"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "fail",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "fail",
+        "nightly.C": "fail",
+        "release.A": "pass",
+        "release.B": "fail",
+        "release.C": "fail"
+      }
+    }
+  ],
+  "why": "kind takes three byte-exact values and each kind has its own required and forbidden keys; aliases like hosted or CI-hosted, a proof name on a local runner, a workflow on local, or an ephemeral runner without approvals must each exit 1 with the exact code and turn every mapping onto that runner red. Empty approvals with real data read BAD_VALUE (f); an unknown kind still gets its keys checked against the union (g)."
+}

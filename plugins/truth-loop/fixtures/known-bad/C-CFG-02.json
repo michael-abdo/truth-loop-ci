@@ -1,0 +1,229 @@
+{
+  "claim": "C-CFG-02",
+  "base": "H0",
+  "variants": [
+    {
+      "name": "a_tier_C_of_second_gate_names_undefined_runner",
+      "config_edits": [
+        {
+          "old": "nightly  = { A = \"realdata\", B = \"ci\", C = \"ci\" }\n",
+          "new": "nightly  = { A = \"realdata\", B = \"ci\", C = \"staging\" }\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "UNKNOWN_RUNNER"
+      ],
+      "expect_findings": [
+        {
+          "code": "UNKNOWN_RUNNER",
+          "path": "gates.nightly.C",
+          "gate": "nightly",
+          "tier": "C",
+          "runner": "staging"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "pass",
+        "nightly.C": "fail",
+        "release.A": "pass",
+        "release.B": "pass",
+        "release.C": "pass"
+      },
+      "expect_report": {
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 7,
+          "advisory": 1,
+          "fail": 1,
+          "unknown": 0,
+          "findings": 1
+        }
+      }
+    },
+    {
+      "name": "b_runner_name_case_differs",
+      "config_edits": [
+        {
+          "old": "codebase = { A = \"ci\", B = \"ci\", C = \"local\" }\n",
+          "new": "codebase = { A = \"CI\", B = \"ci\", C = \"local\" }\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "UNKNOWN_RUNNER"
+      ],
+      "expect_findings": [
+        {
+          "code": "UNKNOWN_RUNNER",
+          "path": "gates.codebase.A",
+          "gate": "codebase",
+          "tier": "A",
+          "runner": "CI"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "pass",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "pass",
+        "release.B": "pass",
+        "release.C": "pass"
+      }
+    },
+    {
+      "name": "c_runners_table_empty_nine_unknown_runners",
+      "config_edits": [
+        {
+          "old": "[runners.local]\nkind = \"local\"\ndata = \"synthetic\"\nproof = []                            # none; a local green stays advisory for tier A\n\n[runners.ci]\nkind = \"ci-hosted\"\ndata = \"synthetic\"                    # \"real\" on a hosted runner = exit 1\nworkflow = \".github/workflows/ci.yml\"\nshards = \"ci/shard-plan.json\"\nmerge = \"ci/merge-check.sh\"           # SHARD_MISSING \u00b7 COVERAGE_GAP \u00b7 EMPTY_SAMPLE \u00b7 anchor diff\nproof = [\"lint-workflow\", \"red-canary\", \"shard-missing\", \"coverage-gap\", \"empty-sample\", \"equality-x3\"]\n\n[runners.realdata]\nkind = \"self-hosted-ephemeral\"\ndata = \"real\"\nworkflow = \".github/workflows/realdata.yml\"\ninfra = \"infra/realdata\"              # terraform, packer, launcher; part of the proof hash\nresult_schema = \"rd-result/1\"         # counts and hashes only; an unknown key = SCHEMA_VIOLATION\nproof = [\"egress\", \"imds\", \"inbound\", \"destroy\", \"leak-planted\", \"leak-mutant\"]\napprovals = [\"owner\", \"counsel\", \"account\", \"data-go\"]   # ledger signoff rows needed before apply / first real row\n",
+          "new": "[runners]\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "UNKNOWN_RUNNER",
+        "UNKNOWN_RUNNER",
+        "UNKNOWN_RUNNER",
+        "UNKNOWN_RUNNER",
+        "UNKNOWN_RUNNER",
+        "UNKNOWN_RUNNER",
+        "UNKNOWN_RUNNER",
+        "UNKNOWN_RUNNER",
+        "UNKNOWN_RUNNER"
+      ],
+      "expect_findings": [
+        {
+          "code": "UNKNOWN_RUNNER",
+          "gate": "codebase",
+          "tier": "A",
+          "path": "gates.codebase.A"
+        },
+        {
+          "code": "UNKNOWN_RUNNER",
+          "gate": "codebase",
+          "tier": "B",
+          "path": "gates.codebase.B"
+        },
+        {
+          "code": "UNKNOWN_RUNNER",
+          "gate": "codebase",
+          "tier": "C",
+          "path": "gates.codebase.C"
+        },
+        {
+          "code": "UNKNOWN_RUNNER",
+          "gate": "nightly",
+          "tier": "A",
+          "path": "gates.nightly.A"
+        },
+        {
+          "code": "UNKNOWN_RUNNER",
+          "gate": "nightly",
+          "tier": "B",
+          "path": "gates.nightly.B"
+        },
+        {
+          "code": "UNKNOWN_RUNNER",
+          "gate": "nightly",
+          "tier": "C",
+          "path": "gates.nightly.C"
+        },
+        {
+          "code": "UNKNOWN_RUNNER",
+          "gate": "release",
+          "tier": "A",
+          "path": "gates.release.A"
+        },
+        {
+          "code": "UNKNOWN_RUNNER",
+          "gate": "release",
+          "tier": "B",
+          "path": "gates.release.B"
+        },
+        {
+          "code": "UNKNOWN_RUNNER",
+          "gate": "release",
+          "tier": "C",
+          "path": "gates.release.C"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "fail",
+        "codebase.C": "fail",
+        "nightly.A": "fail",
+        "nightly.B": "fail",
+        "nightly.C": "fail",
+        "release.A": "fail",
+        "release.B": "fail",
+        "release.C": "fail"
+      },
+      "expect_report": {
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 0,
+          "advisory": 0,
+          "fail": 9,
+          "unknown": 0,
+          "findings": 9
+        }
+      }
+    },
+    {
+      "name": "d_gate_missing_tier_reads_missing_key",
+      "config_edits": [
+        {
+          "old": "release  = { A = \"realdata\", B = \"ci\", C = \"ci\" }\n",
+          "new": "release  = { A = \"realdata\", B = \"ci\" }\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "MISSING_KEY"
+      ],
+      "expect_findings": [
+        {
+          "code": "MISSING_KEY",
+          "path": "gates.release.C",
+          "key": "C"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "pass",
+        "release.B": "pass",
+        "release.C": "fail"
+      },
+      "expect_report": {
+        "gates.release.C.runner": null,
+        "gates.release.C.findings": [
+          "MISSING_KEY"
+        ],
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 7,
+          "advisory": 1,
+          "fail": 1,
+          "unknown": 0,
+          "findings": 1
+        }
+      }
+    }
+  ],
+  "why": "A mapping onto a runner [runners] never defines (a typo, a case slip, a renamed runner, an emptied table) must read UNKNOWN_RUNNER with exit 1 on that exact gate and tier; a check that iterates runners and asks whether some gate uses them passes an empty [runners] vacuously. A gate that maps only two tiers reads MISSING_KEY on the absent tier and still lists it: runner null, verdict fail (d)."
+}

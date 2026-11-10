@@ -1,0 +1,273 @@
+{
+  "claim": "C-CFG-07",
+  "base": "H0",
+  "variants": [
+    {
+      "name": "a_layer_moved_B_to_C_without_decision",
+      "config_edits": [
+        {
+          "old": "tiers = { A = [\"core\"], B = [\"collection\"], C = [\"interfaces\"] }\n",
+          "new": "tiers = { A = [\"core\"], B = [], C = [\"interfaces\", \"collection\"] }\nprevious_tiers = { A = [\"core\"], B = [\"collection\"], C = [\"interfaces\"] }\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "TIER_MOVED_DOWN"
+      ],
+      "expect_findings": [
+        {
+          "code": "TIER_MOVED_DOWN",
+          "path": "project.tiers",
+          "layer": "collection",
+          "from": "B",
+          "to": "C"
+        }
+      ],
+      "expect_report": {
+        "tier_moves.checked": true,
+        "tier_moves": {
+          "checked": true,
+          "unused_decisions": [],
+          "moves": [
+            {
+              "layer": "collection",
+              "from": "B",
+              "to": "C",
+              "direction": "down",
+              "decision": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "b_down_move_with_matching_decision_passes",
+      "config_edits": [
+        {
+          "old": "tiers = { A = [\"core\"], B = [\"collection\"], C = [\"interfaces\"] }\n",
+          "new": "tiers = { A = [\"core\"], B = [], C = [\"interfaces\", \"collection\"] }\nprevious_tiers = { A = [\"core\"], B = [\"collection\"], C = [\"interfaces\"] }\ntier_decisions = [{ layer = \"collection\", from = \"B\", to = \"C\", decision = \"D-7\" }]\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_codes": [],
+      "expect_report": {
+        "tier_moves.checked": true,
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 8,
+          "advisory": 1,
+          "fail": 0,
+          "unknown": 0,
+          "findings": 0
+        },
+        "tier_moves": {
+          "checked": true,
+          "unused_decisions": [],
+          "moves": [
+            {
+              "layer": "collection",
+              "from": "B",
+              "to": "C",
+              "direction": "down",
+              "decision": "D-7"
+            }
+          ]
+        }
+      },
+      "expect_moves_contains": [
+        {
+          "layer": "collection",
+          "from": "B",
+          "to": "C",
+          "decision": "D-7",
+          "direction": "down"
+        }
+      ]
+    },
+    {
+      "name": "c_decision_with_empty_id_does_not_count",
+      "config_edits": [
+        {
+          "old": "tiers = { A = [\"core\"], B = [\"collection\"], C = [\"interfaces\"] }\n",
+          "new": "tiers = { A = [\"core\"], B = [], C = [\"interfaces\", \"collection\"] }\nprevious_tiers = { A = [\"core\"], B = [\"collection\"], C = [\"interfaces\"] }\ntier_decisions = [{ layer = \"collection\", from = \"B\", to = \"C\", decision = \"\" }]\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "BAD_VALUE",
+        "TIER_MOVED_DOWN"
+      ],
+      "expect_findings": [
+        {
+          "code": "BAD_VALUE",
+          "path": "project.tier_decisions[0].decision"
+        },
+        {
+          "code": "TIER_MOVED_DOWN",
+          "path": "project.tiers",
+          "layer": "collection",
+          "from": "B",
+          "to": "C"
+        }
+      ]
+    },
+    {
+      "name": "d_layer_dropped_reads_to_none",
+      "config_edits": [
+        {
+          "old": "tiers = { A = [\"core\"], B = [\"collection\"], C = [\"interfaces\"] }\n",
+          "new": "tiers = { A = [\"core\"], B = [], C = [\"interfaces\"] }\nprevious_tiers = { A = [\"core\"], B = [\"collection\"], C = [\"interfaces\"] }\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "TIER_MOVED_DOWN"
+      ],
+      "expect_findings": [
+        {
+          "code": "TIER_MOVED_DOWN",
+          "path": "project.tiers",
+          "layer": "collection",
+          "from": "B",
+          "to": "none"
+        }
+      ]
+    },
+    {
+      "name": "e_layer_in_two_tiers",
+      "config_edits": [
+        {
+          "old": "tiers = { A = [\"core\"], B = [\"collection\"], C = [\"interfaces\"] }\n",
+          "new": "tiers = { A = [\"core\", \"collection\"], B = [\"collection\"], C = [\"interfaces\"] }\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "LAYER_IN_TWO_TIERS"
+      ],
+      "expect_findings": [
+        {
+          "code": "LAYER_IN_TWO_TIERS",
+          "path": "project.tiers",
+          "layer": "collection"
+        }
+      ],
+      "expect_finding_keys": {
+        "LAYER_IN_TWO_TIERS": [
+          "tiers"
+        ]
+      }
+    },
+    {
+      "name": "f_decision_for_a_different_move_does_not_count",
+      "config_edits": [
+        {
+          "old": "tiers = { A = [\"core\"], B = [\"collection\"], C = [\"interfaces\"] }\n",
+          "new": "tiers = { A = [\"core\"], B = [], C = [\"interfaces\", \"collection\"] }\nprevious_tiers = { A = [\"core\"], B = [\"collection\"], C = [\"interfaces\"] }\ntier_decisions = [{ layer = \"collection\", from = \"C\", to = \"B\", decision = \"D-7\" }]\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "TIER_MOVED_DOWN"
+      ],
+      "expect_findings": [
+        {
+          "code": "TIER_MOVED_DOWN",
+          "path": "project.tiers",
+          "layer": "collection",
+          "from": "B",
+          "to": "C"
+        }
+      ],
+      "expect_report": {
+        "tier_moves": {
+          "checked": true,
+          "unused_decisions": [
+            0
+          ],
+          "moves": [
+            {
+              "layer": "collection",
+              "from": "B",
+              "to": "C",
+              "direction": "down",
+              "decision": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "g_up_move_needs_no_decision",
+      "config_edits": [
+        {
+          "old": "tiers = { A = [\"core\"], B = [\"collection\"], C = [\"interfaces\"] }\n",
+          "new": "tiers = { A = [\"core\"], B = [\"collection\", \"interfaces\"], C = [] }\nprevious_tiers = { A = [\"core\"], B = [\"collection\"], C = [\"interfaces\"] }\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_codes": [],
+      "expect_report": {
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 8,
+          "advisory": 1,
+          "fail": 0,
+          "unknown": 0,
+          "findings": 0
+        },
+        "tier_moves": {
+          "checked": true,
+          "unused_decisions": [],
+          "moves": [
+            {
+              "layer": "interfaces",
+              "from": "C",
+              "to": "B",
+              "direction": "up",
+              "decision": null
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "h_new_layer_needs_no_decision",
+      "config_edits": [
+        {
+          "old": "tiers = { A = [\"core\"], B = [\"collection\"], C = [\"interfaces\"] }\n",
+          "new": "tiers = { A = [\"core\"], B = [\"collection\"], C = [\"interfaces\", \"billing\"] }\nprevious_tiers = { A = [\"core\"], B = [\"collection\"], C = [\"interfaces\"] }\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_codes": [],
+      "expect_report": {
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 8,
+          "advisory": 1,
+          "fail": 0,
+          "unknown": 0,
+          "findings": 0
+        },
+        "tier_moves": {
+          "checked": true,
+          "unused_decisions": [],
+          "moves": [
+            {
+              "layer": "billing",
+              "from": "none",
+              "to": "C",
+              "direction": "new",
+              "decision": null
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "why": "With previous_tiers recorded, a layer that moved toward C or dropped out needs a decision record naming that exact move with a non-empty id; a quiet demotion, an empty decision id, a decision for another move, or a layer listed in two tiers must exit 1 with the exact code. Up-moves and new layers need no decision and read their exact direction (g, h); tier_moves lists every move and the index of every unused decision (a, b, f)."
+}

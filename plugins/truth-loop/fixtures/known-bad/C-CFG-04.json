@@ -1,0 +1,174 @@
+{
+  "claim": "C-CFG-04",
+  "base": "H0",
+  "variants": [
+    {
+      "name": "a_real_data_on_ci_hosted",
+      "config_edits": [
+        {
+          "old": "data = \"synthetic\"                    # \"real\" on a hosted runner = exit 1\n",
+          "new": "data = \"real\"\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "REAL_DATA_ON_HOSTED"
+      ],
+      "expect_findings": [
+        {
+          "code": "REAL_DATA_ON_HOSTED",
+          "path": "runners.ci.data",
+          "runner": "ci"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "fail",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "fail",
+        "nightly.C": "fail",
+        "release.A": "pass",
+        "release.B": "fail",
+        "release.C": "fail"
+      }
+    },
+    {
+      "name": "b_data_capitalised_synthetic",
+      "config_edits": [
+        {
+          "old": "data = \"synthetic\"                    # \"real\" on a hosted runner = exit 1\n",
+          "new": "data = \"Synthetic\"\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "UNKNOWN_DATA"
+      ],
+      "expect_findings": [
+        {
+          "code": "UNKNOWN_DATA",
+          "path": "runners.ci.data",
+          "got": "Synthetic"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "fail",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "fail",
+        "nightly.C": "fail",
+        "release.A": "pass",
+        "release.B": "fail",
+        "release.C": "fail"
+      }
+    },
+    {
+      "name": "c_real_data_on_local",
+      "config_edits": [
+        {
+          "old": "kind = \"local\"\ndata = \"synthetic\"\n",
+          "new": "kind = \"local\"\ndata = \"real\"\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "REAL_DATA_ON_LOCAL"
+      ],
+      "expect_findings": [
+        {
+          "code": "REAL_DATA_ON_LOCAL",
+          "path": "runners.local.data",
+          "runner": "local"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "fail",
+        "nightly.A": "pass",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "pass",
+        "release.B": "pass",
+        "release.C": "pass"
+      }
+    },
+    {
+      "name": "d_data_production_on_ephemeral",
+      "config_edits": [
+        {
+          "old": "data = \"real\"\n",
+          "new": "data = \"production\"\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "UNKNOWN_DATA"
+      ],
+      "expect_findings": [
+        {
+          "code": "UNKNOWN_DATA",
+          "path": "runners.realdata.data",
+          "got": "production"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "advisory",
+        "nightly.A": "fail",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "fail",
+        "release.B": "pass",
+        "release.C": "pass"
+      }
+    },
+    {
+      "name": "e_real_data_on_unused_hosted_runner",
+      "config_edits": [
+        {
+          "old": "approvals = [\"owner\", \"counsel\", \"account\", \"data-go\"]   # ledger signoff rows needed before apply / first real row\n",
+          "new": "approvals = [\"owner\", \"counsel\", \"account\", \"data-go\"]   # ledger signoff rows needed before apply / first real row\n\n[runners.runner-a]\nkind = \"ci-hosted\"\ndata = \"real\"\nworkflow = \".github/workflows/ci.yml\"\nproof = [\"red-canary\"]\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "REAL_DATA_ON_HOSTED"
+      ],
+      "expect_findings": [
+        {
+          "code": "REAL_DATA_ON_HOSTED",
+          "path": "runners.runner-a.data",
+          "runner": "runner-a"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "pass",
+        "release.B": "pass",
+        "release.C": "pass"
+      },
+      "expect_report": {
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 8,
+          "advisory": 1,
+          "fail": 0,
+          "unknown": 0,
+          "findings": 1
+        },
+        "runners.runner-a.used_by": []
+      }
+    }
+  ],
+  "why": "data takes exactly synthetic or real, and real belongs only on the self-hosted-ephemeral runner; real on ci-hosted or local, or any other spelling, must exit 1 under its exact code so a shared hosted runner never touches real data. The data rule covers every runner table, used by a mapping or not (e)."
+}

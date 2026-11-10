@@ -1,0 +1,1544 @@
+{
+  "claim": "C-CFG-05",
+  "base": "H0",
+  "variants": [
+    {
+      "name": "a_stale_one_byte_appended_to_merge_script",
+      "append": {
+        "file": "ci/merge-check.sh",
+        "text": "x"
+      },
+      "expect_exit": 1,
+      "expect_codes": [
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE"
+      ],
+      "expect_findings": [
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "lint-workflow"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "red-canary"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "shard-missing"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "coverage-gap"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "empty-sample"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "equality-x3"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "fail",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "fail",
+        "nightly.C": "fail",
+        "release.A": "pass",
+        "release.B": "fail",
+        "release.C": "fail"
+      },
+      "expect_report": {
+        "runners.ci.proven": false,
+        "runners.realdata.proven": true,
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 2,
+          "advisory": 1,
+          "fail": 6,
+          "unknown": 0,
+          "findings": 6
+        }
+      },
+      "expect_proof_verdicts": {
+        "ci": {
+          "lint-workflow": "stale",
+          "red-canary": "stale",
+          "shard-missing": "stale",
+          "coverage-gap": "stale",
+          "empty-sample": "stale",
+          "equality-x3": "stale"
+        }
+      },
+      "stale_hash_files": {
+        "ci": [
+          ".github/workflows/ci.yml",
+          "ci/shard-plan.json",
+          "ci/merge-check.sh"
+        ]
+      }
+    },
+    {
+      "name": "b_workflow_repointed_at_another_file",
+      "config_edits": [
+        {
+          "old": "workflow = \".github/workflows/ci.yml\"\n",
+          "new": "workflow = \".github/workflows/other.yml\"\n"
+        }
+      ],
+      "files_create": [
+        {
+          "file": ".github/workflows/other.yml",
+          "text": "other\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE"
+      ],
+      "expect_findings": [
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "lint-workflow"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "red-canary"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "shard-missing"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "coverage-gap"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "empty-sample"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "equality-x3"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "fail",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "fail",
+        "nightly.C": "fail",
+        "release.A": "pass",
+        "release.B": "fail",
+        "release.C": "fail"
+      },
+      "expect_report": {
+        "runners.ci.proven": false,
+        "runners.ci.files": [
+          ".github/workflows/other.yml",
+          "ci/merge-check.sh",
+          "ci/shard-plan.json"
+        ]
+      },
+      "stale_hash_files": {
+        "ci": [
+          ".github/workflows/other.yml",
+          "ci/shard-plan.json",
+          "ci/merge-check.sh"
+        ]
+      }
+    },
+    {
+      "name": "c_one_proof_name_without_a_row",
+      "ledger_rows": [
+        {
+          "slug": "my-repo",
+          "stage": "infra:ci",
+          "checker": "lint-workflow",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/ci.yml",
+            "ci/shard-plan.json",
+            "ci/merge-check.sh"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:ci",
+          "checker": "red-canary",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/ci.yml",
+            "ci/shard-plan.json",
+            "ci/merge-check.sh"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:ci",
+          "checker": "shard-missing",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/ci.yml",
+            "ci/shard-plan.json",
+            "ci/merge-check.sh"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:ci",
+          "checker": "empty-sample",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/ci.yml",
+            "ci/shard-plan.json",
+            "ci/merge-check.sh"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:ci",
+          "checker": "equality-x3",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/ci.yml",
+            "ci/shard-plan.json",
+            "ci/merge-check.sh"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:realdata",
+          "checker": "egress",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/realdata.yml",
+            "infra/realdata/main.tf",
+            "infra/realdata/allowlist.txt",
+            "infra/realdata/ami.txt"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:realdata",
+          "checker": "imds",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/realdata.yml",
+            "infra/realdata/main.tf",
+            "infra/realdata/allowlist.txt",
+            "infra/realdata/ami.txt"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:realdata",
+          "checker": "inbound",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/realdata.yml",
+            "infra/realdata/main.tf",
+            "infra/realdata/allowlist.txt",
+            "infra/realdata/ami.txt"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:realdata",
+          "checker": "destroy",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/realdata.yml",
+            "infra/realdata/main.tf",
+            "infra/realdata/allowlist.txt",
+            "infra/realdata/ami.txt"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:realdata",
+          "checker": "leak-planted",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/realdata.yml",
+            "infra/realdata/main.tf",
+            "infra/realdata/allowlist.txt",
+            "infra/realdata/ami.txt"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:realdata",
+          "checker": "leak-mutant",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/realdata.yml",
+            "infra/realdata/main.tf",
+            "infra/realdata/allowlist.txt",
+            "infra/realdata/ami.txt"
+          ]
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "PROOF_MISSING"
+      ],
+      "expect_findings": [
+        {
+          "code": "PROOF_MISSING",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "coverage-gap"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "fail",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "fail",
+        "nightly.C": "fail",
+        "release.A": "pass",
+        "release.B": "fail",
+        "release.C": "fail"
+      },
+      "expect_report": {
+        "runners.ci.proven": false,
+        "ledger.gate_rows": 11,
+        "runners.ci.proofs.coverage-gap.gate_id": null,
+        "runners.ci.proofs.coverage-gap.at": null
+      },
+      "expect_proof_verdicts": {
+        "ci": {
+          "lint-workflow": "pass",
+          "red-canary": "pass",
+          "shard-missing": "pass",
+          "coverage-gap": "missing",
+          "empty-sample": "pass",
+          "equality-x3": "pass"
+        }
+      }
+    },
+    {
+      "name": "d_latest_row_failed_after_a_pass",
+      "ledger_append": [
+        {
+          "slug": "my-repo",
+          "stage": "infra:ci",
+          "checker": "red-canary",
+          "status": "fail",
+          "inputs": [
+            ".github/workflows/ci.yml",
+            "ci/shard-plan.json",
+            "ci/merge-check.sh"
+          ]
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "PROOF_FAILED"
+      ],
+      "expect_findings": [
+        {
+          "code": "PROOF_FAILED",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "red-canary",
+          "gate_id": 13
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "fail",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "fail",
+        "nightly.C": "fail",
+        "release.A": "pass",
+        "release.B": "fail",
+        "release.C": "fail"
+      },
+      "expect_report": {
+        "runners.ci.proven": false,
+        "runners.ci.proofs.red-canary.gate_id": 13,
+        "runners.ci.proofs.red-canary.status": "fail",
+        "ledger.gate_rows": 13
+      },
+      "expect_proof_verdicts": {
+        "ci": {
+          "lint-workflow": "pass",
+          "red-canary": "failed",
+          "shard-missing": "pass",
+          "coverage-gap": "pass",
+          "empty-sample": "pass",
+          "equality-x3": "pass"
+        }
+      }
+    },
+    {
+      "name": "e_rows_under_another_slug",
+      "ledger_rows": [
+        {
+          "slug": "acme",
+          "stage": "infra:ci",
+          "checker": "lint-workflow",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/ci.yml",
+            "ci/shard-plan.json",
+            "ci/merge-check.sh"
+          ]
+        },
+        {
+          "slug": "acme",
+          "stage": "infra:ci",
+          "checker": "red-canary",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/ci.yml",
+            "ci/shard-plan.json",
+            "ci/merge-check.sh"
+          ]
+        },
+        {
+          "slug": "acme",
+          "stage": "infra:ci",
+          "checker": "shard-missing",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/ci.yml",
+            "ci/shard-plan.json",
+            "ci/merge-check.sh"
+          ]
+        },
+        {
+          "slug": "acme",
+          "stage": "infra:ci",
+          "checker": "coverage-gap",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/ci.yml",
+            "ci/shard-plan.json",
+            "ci/merge-check.sh"
+          ]
+        },
+        {
+          "slug": "acme",
+          "stage": "infra:ci",
+          "checker": "empty-sample",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/ci.yml",
+            "ci/shard-plan.json",
+            "ci/merge-check.sh"
+          ]
+        },
+        {
+          "slug": "acme",
+          "stage": "infra:ci",
+          "checker": "equality-x3",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/ci.yml",
+            "ci/shard-plan.json",
+            "ci/merge-check.sh"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:realdata",
+          "checker": "egress",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/realdata.yml",
+            "infra/realdata/main.tf",
+            "infra/realdata/allowlist.txt",
+            "infra/realdata/ami.txt"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:realdata",
+          "checker": "imds",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/realdata.yml",
+            "infra/realdata/main.tf",
+            "infra/realdata/allowlist.txt",
+            "infra/realdata/ami.txt"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:realdata",
+          "checker": "inbound",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/realdata.yml",
+            "infra/realdata/main.tf",
+            "infra/realdata/allowlist.txt",
+            "infra/realdata/ami.txt"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:realdata",
+          "checker": "destroy",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/realdata.yml",
+            "infra/realdata/main.tf",
+            "infra/realdata/allowlist.txt",
+            "infra/realdata/ami.txt"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:realdata",
+          "checker": "leak-planted",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/realdata.yml",
+            "infra/realdata/main.tf",
+            "infra/realdata/allowlist.txt",
+            "infra/realdata/ami.txt"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:realdata",
+          "checker": "leak-mutant",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/realdata.yml",
+            "infra/realdata/main.tf",
+            "infra/realdata/allowlist.txt",
+            "infra/realdata/ami.txt"
+          ]
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "PROOF_MISSING",
+        "PROOF_MISSING",
+        "PROOF_MISSING",
+        "PROOF_MISSING",
+        "PROOF_MISSING",
+        "PROOF_MISSING"
+      ],
+      "expect_findings": [
+        {
+          "code": "PROOF_MISSING",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "lint-workflow"
+        },
+        {
+          "code": "PROOF_MISSING",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "red-canary"
+        },
+        {
+          "code": "PROOF_MISSING",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "shard-missing"
+        },
+        {
+          "code": "PROOF_MISSING",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "coverage-gap"
+        },
+        {
+          "code": "PROOF_MISSING",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "empty-sample"
+        },
+        {
+          "code": "PROOF_MISSING",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "equality-x3"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "fail",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "fail",
+        "nightly.C": "fail",
+        "release.A": "pass",
+        "release.B": "fail",
+        "release.C": "fail"
+      },
+      "expect_report": {
+        "runners.ci.proven": false,
+        "runners.realdata.proven": true
+      },
+      "expect_proof_verdicts": {
+        "ci": {
+          "lint-workflow": "missing",
+          "red-canary": "missing",
+          "shard-missing": "missing",
+          "coverage-gap": "missing",
+          "empty-sample": "missing",
+          "equality-x3": "missing"
+        }
+      }
+    },
+    {
+      "name": "f_rows_under_another_stage",
+      "ledger_rows": [
+        {
+          "slug": "my-repo",
+          "stage": "infra:example-ci",
+          "checker": "lint-workflow",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/ci.yml",
+            "ci/shard-plan.json",
+            "ci/merge-check.sh"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:example-ci",
+          "checker": "red-canary",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/ci.yml",
+            "ci/shard-plan.json",
+            "ci/merge-check.sh"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:example-ci",
+          "checker": "shard-missing",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/ci.yml",
+            "ci/shard-plan.json",
+            "ci/merge-check.sh"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:example-ci",
+          "checker": "coverage-gap",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/ci.yml",
+            "ci/shard-plan.json",
+            "ci/merge-check.sh"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:example-ci",
+          "checker": "empty-sample",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/ci.yml",
+            "ci/shard-plan.json",
+            "ci/merge-check.sh"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:example-ci",
+          "checker": "equality-x3",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/ci.yml",
+            "ci/shard-plan.json",
+            "ci/merge-check.sh"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:realdata",
+          "checker": "egress",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/realdata.yml",
+            "infra/realdata/main.tf",
+            "infra/realdata/allowlist.txt",
+            "infra/realdata/ami.txt"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:realdata",
+          "checker": "imds",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/realdata.yml",
+            "infra/realdata/main.tf",
+            "infra/realdata/allowlist.txt",
+            "infra/realdata/ami.txt"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:realdata",
+          "checker": "inbound",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/realdata.yml",
+            "infra/realdata/main.tf",
+            "infra/realdata/allowlist.txt",
+            "infra/realdata/ami.txt"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:realdata",
+          "checker": "destroy",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/realdata.yml",
+            "infra/realdata/main.tf",
+            "infra/realdata/allowlist.txt",
+            "infra/realdata/ami.txt"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:realdata",
+          "checker": "leak-planted",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/realdata.yml",
+            "infra/realdata/main.tf",
+            "infra/realdata/allowlist.txt",
+            "infra/realdata/ami.txt"
+          ]
+        },
+        {
+          "slug": "my-repo",
+          "stage": "infra:realdata",
+          "checker": "leak-mutant",
+          "status": "pass",
+          "inputs": [
+            ".github/workflows/realdata.yml",
+            "infra/realdata/main.tf",
+            "infra/realdata/allowlist.txt",
+            "infra/realdata/ami.txt"
+          ]
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "PROOF_MISSING",
+        "PROOF_MISSING",
+        "PROOF_MISSING",
+        "PROOF_MISSING",
+        "PROOF_MISSING",
+        "PROOF_MISSING"
+      ],
+      "expect_findings": [
+        {
+          "code": "PROOF_MISSING",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "lint-workflow"
+        },
+        {
+          "code": "PROOF_MISSING",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "red-canary"
+        },
+        {
+          "code": "PROOF_MISSING",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "shard-missing"
+        },
+        {
+          "code": "PROOF_MISSING",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "coverage-gap"
+        },
+        {
+          "code": "PROOF_MISSING",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "empty-sample"
+        },
+        {
+          "code": "PROOF_MISSING",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "equality-x3"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "fail",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "fail",
+        "nightly.C": "fail",
+        "release.A": "pass",
+        "release.B": "fail",
+        "release.C": "fail"
+      },
+      "expect_report": {
+        "runners.ci.proven": false
+      },
+      "expect_proof_verdicts": {
+        "ci": {
+          "lint-workflow": "missing",
+          "red-canary": "missing",
+          "shard-missing": "missing",
+          "coverage-gap": "missing",
+          "empty-sample": "missing",
+          "equality-x3": "missing"
+        }
+      }
+    },
+    {
+      "name": "g_vacuous_empty_proof_list_on_hosted_runner",
+      "config_edits": [
+        {
+          "old": "proof = [\"lint-workflow\", \"red-canary\", \"shard-missing\", \"coverage-gap\", \"empty-sample\", \"equality-x3\"]\n",
+          "new": "proof = []\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "PROOF_VACUOUS"
+      ],
+      "expect_findings": [
+        {
+          "code": "PROOF_VACUOUS",
+          "path": "runners.ci",
+          "runner": "ci"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "fail",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "fail",
+        "nightly.C": "fail",
+        "release.A": "pass",
+        "release.B": "fail",
+        "release.C": "fail"
+      },
+      "expect_report": {
+        "runners.ci.proven": false,
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 2,
+          "advisory": 1,
+          "fail": 6,
+          "unknown": 0,
+          "findings": 1
+        }
+      }
+    },
+    {
+      "name": "h_runner_file_missing_shard_plan",
+      "delete": [
+        "ci/shard-plan.json"
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "RUNNER_FILE_MISSING"
+      ],
+      "expect_findings": [
+        {
+          "code": "RUNNER_FILE_MISSING",
+          "runner": "ci",
+          "file": "ci/shard-plan.json",
+          "path": "runners.ci.shards"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "fail",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "fail",
+        "nightly.C": "fail",
+        "release.A": "pass",
+        "release.B": "fail",
+        "release.C": "fail"
+      },
+      "expect_report": {
+        "runners.ci.current_hash": null,
+        "runners.ci.proven": false
+      },
+      "expect_proof_verdicts": {
+        "ci": {
+          "lint-workflow": "unknown",
+          "red-canary": "unknown",
+          "shard-missing": "unknown",
+          "coverage-gap": "unknown",
+          "empty-sample": "unknown",
+          "equality-x3": "unknown"
+        }
+      }
+    },
+    {
+      "name": "i_infra_directory_emptied",
+      "delete": [
+        "infra/realdata/main.tf",
+        "infra/realdata/allowlist.txt",
+        "infra/realdata/ami.txt"
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "RUNNER_FILE_MISSING"
+      ],
+      "expect_findings": [
+        {
+          "code": "RUNNER_FILE_MISSING",
+          "runner": "realdata",
+          "file": "infra/realdata",
+          "path": "runners.realdata.infra"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "advisory",
+        "nightly.A": "fail",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "fail",
+        "release.B": "pass",
+        "release.C": "pass"
+      },
+      "expect_report": {
+        "runners.realdata.current_hash": null,
+        "runners.realdata.proven": false
+      },
+      "expect_proof_verdicts": {
+        "realdata": {
+          "egress": "unknown",
+          "imds": "unknown",
+          "inbound": "unknown",
+          "destroy": "unknown",
+          "leak-planted": "unknown",
+          "leak-mutant": "unknown"
+        }
+      }
+    },
+    {
+      "name": "j_open_item_on_the_latest_proof_row",
+      "ledger_item": {
+        "stage": "infra:ci",
+        "checker": "red-canary",
+        "text": "inspection item left open"
+      },
+      "expect_exit": 1,
+      "expect_codes": [
+        "PROOF_OPEN_FINDING"
+      ],
+      "expect_findings": [
+        {
+          "code": "PROOF_OPEN_FINDING",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "red-canary",
+          "gate_id": 2,
+          "open_items": [
+            1
+          ]
+        }
+      ],
+      "expect_finding_keys": {
+        "PROOF_OPEN_FINDING": [
+          "open_items"
+        ]
+      },
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "fail",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "fail",
+        "nightly.C": "fail",
+        "release.A": "pass",
+        "release.B": "fail",
+        "release.C": "fail"
+      },
+      "expect_report": {
+        "runners.ci.proven": false
+      },
+      "expect_proof_verdicts": {
+        "ci": {
+          "lint-workflow": "pass",
+          "red-canary": "open",
+          "shard-missing": "pass",
+          "coverage-gap": "pass",
+          "empty-sample": "pass",
+          "equality-x3": "pass"
+        }
+      }
+    },
+    {
+      "name": "k_tier_B_and_C_alone_still_red_on_stale_runner",
+      "config_edits": [
+        {
+          "old": "codebase = { A = \"ci\", B = \"ci\", C = \"local\" }\nnightly  = { A = \"realdata\", B = \"ci\", C = \"ci\" }\nrelease  = { A = \"realdata\", B = \"ci\", C = \"ci\" }\n",
+          "new": "only = { A = \"realdata\", B = \"ci\", C = \"ci\" }\n"
+        }
+      ],
+      "append": {
+        "file": "ci/merge-check.sh",
+        "text": "x"
+      },
+      "expect_exit": 1,
+      "expect_codes": [
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE"
+      ],
+      "expect_findings": [
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "lint-workflow"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "red-canary"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "shard-missing"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "coverage-gap"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "empty-sample"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "equality-x3"
+        }
+      ],
+      "expect_verdicts": {
+        "only.A": "pass",
+        "only.B": "fail",
+        "only.C": "fail"
+      },
+      "expect_report": {
+        "counts": {
+          "gates": 1,
+          "mappings": 3,
+          "pass": 1,
+          "advisory": 0,
+          "fail": 2,
+          "unknown": 0,
+          "findings": 6
+        }
+      },
+      "stale_hash_files": {
+        "ci": [
+          ".github/workflows/ci.yml",
+          "ci/shard-plan.json",
+          "ci/merge-check.sh"
+        ]
+      }
+    },
+    {
+      "name": "l_new_file_nested_in_infra_dir_turns_stale",
+      "files_create": [
+        {
+          "file": "infra/realdata/modules/net.tf",
+          "text": "net\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE"
+      ],
+      "expect_findings": [
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.realdata",
+          "runner": "realdata",
+          "proof": "egress"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.realdata",
+          "runner": "realdata",
+          "proof": "imds"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.realdata",
+          "runner": "realdata",
+          "proof": "inbound"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.realdata",
+          "runner": "realdata",
+          "proof": "destroy"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.realdata",
+          "runner": "realdata",
+          "proof": "leak-planted"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.realdata",
+          "runner": "realdata",
+          "proof": "leak-mutant"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "advisory",
+        "nightly.A": "fail",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "fail",
+        "release.B": "pass",
+        "release.C": "pass"
+      },
+      "expect_report": {
+        "runners.realdata.proven": false,
+        "runners.realdata.files": [
+          ".github/workflows/realdata.yml",
+          "infra/realdata/allowlist.txt",
+          "infra/realdata/ami.txt",
+          "infra/realdata/main.tf",
+          "infra/realdata/modules/net.tf"
+        ],
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 6,
+          "advisory": 1,
+          "fail": 2,
+          "unknown": 0,
+          "findings": 6
+        }
+      },
+      "expect_proof_verdicts": {
+        "realdata": {
+          "egress": "stale",
+          "imds": "stale",
+          "inbound": "stale",
+          "destroy": "stale",
+          "leak-planted": "stale",
+          "leak-mutant": "stale"
+        }
+      },
+      "stale_hash_files": {
+        "realdata": [
+          ".github/workflows/realdata.yml",
+          "infra/realdata/main.tf",
+          "infra/realdata/allowlist.txt",
+          "infra/realdata/ami.txt",
+          "infra/realdata/modules/net.tf"
+        ]
+      }
+    },
+    {
+      "name": "m_infra_file_edited_turns_stale",
+      "append": {
+        "file": "infra/realdata/ami.txt",
+        "text": "x"
+      },
+      "expect_exit": 1,
+      "expect_codes": [
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE"
+      ],
+      "expect_findings": [
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.realdata",
+          "runner": "realdata",
+          "proof": "egress"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.realdata",
+          "runner": "realdata",
+          "proof": "imds"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.realdata",
+          "runner": "realdata",
+          "proof": "inbound"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.realdata",
+          "runner": "realdata",
+          "proof": "destroy"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.realdata",
+          "runner": "realdata",
+          "proof": "leak-planted"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.realdata",
+          "runner": "realdata",
+          "proof": "leak-mutant"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "advisory",
+        "nightly.A": "fail",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "fail",
+        "release.B": "pass",
+        "release.C": "pass"
+      },
+      "expect_report": {
+        "runners.realdata.proven": false,
+        "runners.realdata.files": [
+          ".github/workflows/realdata.yml",
+          "infra/realdata/allowlist.txt",
+          "infra/realdata/ami.txt",
+          "infra/realdata/main.tf"
+        ]
+      },
+      "expect_proof_verdicts": {
+        "realdata": {
+          "egress": "stale",
+          "imds": "stale",
+          "inbound": "stale",
+          "destroy": "stale",
+          "leak-planted": "stale",
+          "leak-mutant": "stale"
+        }
+      },
+      "stale_hash_files": {
+        "realdata": [
+          ".github/workflows/realdata.yml",
+          "infra/realdata/main.tf",
+          "infra/realdata/allowlist.txt",
+          "infra/realdata/ami.txt"
+        ]
+      }
+    },
+    {
+      "name": "n_closed_item_no_longer_blocks",
+      "ledger_item": {
+        "stage": "infra:ci",
+        "checker": "red-canary",
+        "text": "inspection item, closed by the reviewer",
+        "close": true
+      },
+      "expect_exit": 0,
+      "expect_codes": [],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "pass",
+        "release.B": "pass",
+        "release.C": "pass"
+      },
+      "expect_report": {
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 8,
+          "advisory": 1,
+          "fail": 0,
+          "unknown": 0,
+          "findings": 0
+        },
+        "runners.ci.proven": true
+      },
+      "expect_proof_verdicts": {
+        "ci": {
+          "red-canary": "pass"
+        }
+      }
+    },
+    {
+      "name": "o_failed_row_on_old_bytes_reads_failed_not_stale",
+      "ledger_append": [
+        {
+          "slug": "my-repo",
+          "stage": "infra:ci",
+          "checker": "red-canary",
+          "status": "fail",
+          "inputs": [
+            ".github/workflows/ci.yml",
+            "ci/shard-plan.json",
+            "ci/merge-check.sh"
+          ]
+        }
+      ],
+      "append": {
+        "file": "ci/merge-check.sh",
+        "text": "x"
+      },
+      "expect_exit": 1,
+      "expect_codes": [
+        "PROOF_FAILED",
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE"
+      ],
+      "expect_findings": [
+        {
+          "code": "PROOF_FAILED",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "red-canary",
+          "gate_id": 13
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "lint-workflow"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "shard-missing"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "coverage-gap"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "empty-sample"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "equality-x3"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "fail",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "fail",
+        "nightly.C": "fail",
+        "release.A": "pass",
+        "release.B": "fail",
+        "release.C": "fail"
+      },
+      "expect_report": {
+        "runners.ci.proven": false,
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 2,
+          "advisory": 1,
+          "fail": 6,
+          "unknown": 0,
+          "findings": 6
+        }
+      },
+      "expect_proof_verdicts": {
+        "ci": {
+          "lint-workflow": "stale",
+          "red-canary": "failed",
+          "shard-missing": "stale",
+          "coverage-gap": "stale",
+          "empty-sample": "stale",
+          "equality-x3": "stale"
+        }
+      },
+      "stale_hash_files": {
+        "ci": [
+          ".github/workflows/ci.yml",
+          "ci/shard-plan.json",
+          "ci/merge-check.sh"
+        ]
+      }
+    },
+    {
+      "name": "p_stale_row_with_open_item_reads_stale",
+      "ledger_item": {
+        "stage": "infra:ci",
+        "checker": "red-canary",
+        "text": "inspection item left open"
+      },
+      "append": {
+        "file": "ci/merge-check.sh",
+        "text": "x"
+      },
+      "expect_exit": 1,
+      "expect_codes": [
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE",
+        "PROOF_STALE"
+      ],
+      "expect_findings": [
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "lint-workflow"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "red-canary"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "shard-missing"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "coverage-gap"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "empty-sample"
+        },
+        {
+          "code": "PROOF_STALE",
+          "path": "runners.ci",
+          "runner": "ci",
+          "proof": "equality-x3"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "fail",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "fail",
+        "nightly.C": "fail",
+        "release.A": "pass",
+        "release.B": "fail",
+        "release.C": "fail"
+      },
+      "expect_proof_verdicts": {
+        "ci": {
+          "lint-workflow": "stale",
+          "red-canary": "stale",
+          "shard-missing": "stale",
+          "coverage-gap": "stale",
+          "empty-sample": "stale",
+          "equality-x3": "stale"
+        }
+      },
+      "stale_hash_files": {
+        "ci": [
+          ".github/workflows/ci.yml",
+          "ci/shard-plan.json",
+          "ci/merge-check.sh"
+        ]
+      }
+    }
+  ],
+  "why": "A runner serves a mapping only with a passing infra:<runner> row per proof name, under the project slug, at the hash of the runner's files on disk now, with no open item; a stale, missing, failed or open row, an empty proof list, or a missing runner file must exit 1 on every tier (B and C alike), with hashes the test recomputes from disk through ledger.py. A new file nested in the infra directory or an edited infra file turns the proof stale (l, m); a closed item no longer blocks (n); one PROOF_* finding per proof name, failed before stale before open (o, p). Proof verdicts read the exact vocabulary: pass, missing, failed, stale, open, unknown."
+}

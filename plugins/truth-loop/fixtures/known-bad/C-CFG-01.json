@@ -1,0 +1,472 @@
+{
+  "claim": "C-CFG-01",
+  "base": "H0",
+  "variants": [
+    {
+      "name": "a_unknown_key_runners_ci_retries",
+      "config_edits": [
+        {
+          "old": "kind = \"ci-hosted\"\n",
+          "new": "kind = \"ci-hosted\"\nretries = 3\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "UNKNOWN_KEY"
+      ],
+      "expect_findings": [
+        {
+          "code": "UNKNOWN_KEY",
+          "path": "runners.ci.retries",
+          "key": "retries"
+        }
+      ]
+    },
+    {
+      "name": "b_unknown_key_gates_codebase_D",
+      "config_edits": [
+        {
+          "old": "codebase = { A = \"ci\", B = \"ci\", C = \"local\" }\n",
+          "new": "codebase = { A = \"ci\", B = \"ci\", C = \"local\", D = \"ci\" }\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "UNKNOWN_KEY"
+      ],
+      "expect_findings": [
+        {
+          "code": "UNKNOWN_KEY",
+          "path": "gates.codebase.D",
+          "key": "D"
+        }
+      ]
+    },
+    {
+      "name": "c_unknown_key_project_tiers_D",
+      "config_edits": [
+        {
+          "old": "tiers = { A = [\"core\"], B = [\"collection\"], C = [\"interfaces\"] }\n",
+          "new": "tiers = { A = [\"core\"], B = [\"collection\"], C = [\"interfaces\"], D = [] }\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "UNKNOWN_KEY"
+      ],
+      "expect_findings": [
+        {
+          "code": "UNKNOWN_KEY",
+          "path": "project.tiers.D",
+          "key": "D"
+        }
+      ]
+    },
+    {
+      "name": "d_schema_id_v2_refused",
+      "config_edits": [
+        {
+          "old": "schema = \"truth-pipeline-config/1\"\n",
+          "new": "schema = \"truth-pipeline-config/2\"\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "SCHEMA_ID"
+      ],
+      "expect_findings": [
+        {
+          "code": "SCHEMA_ID",
+          "path": "schema",
+          "expected": "truth-pipeline-config/1",
+          "got": "truth-pipeline-config/2"
+        }
+      ],
+      "skip_enumeration": true
+    },
+    {
+      "name": "e_missing_key_tests_command",
+      "config_edits": [
+        {
+          "old": "command = \"npm test\"                  # default test_command for every handoff\n",
+          "new": ""
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "MISSING_KEY"
+      ],
+      "expect_findings": [
+        {
+          "code": "MISSING_KEY",
+          "path": "tests.command",
+          "key": "command"
+        }
+      ]
+    },
+    {
+      "name": "f_missing_key_project_tiers_C",
+      "config_edits": [
+        {
+          "old": "tiers = { A = [\"core\"], B = [\"collection\"], C = [\"interfaces\"] }\n",
+          "new": "tiers = { A = [\"core\"], B = [\"collection\"] }\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "MISSING_KEY"
+      ],
+      "expect_findings": [
+        {
+          "code": "MISSING_KEY",
+          "path": "project.tiers.C",
+          "key": "C"
+        }
+      ]
+    },
+    {
+      "name": "g_bad_type_runners_ci_proof_string_not_array",
+      "config_edits": [
+        {
+          "old": "proof = [\"lint-workflow\", \"red-canary\", \"shard-missing\", \"coverage-gap\", \"empty-sample\", \"equality-x3\"]\n",
+          "new": "proof = \"red-canary\"\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "BAD_TYPE"
+      ],
+      "expect_findings": [
+        {
+          "code": "BAD_TYPE",
+          "path": "runners.ci.proof"
+        }
+      ],
+      "expect_finding_keys": {
+        "BAD_TYPE": [
+          "expected",
+          "got"
+        ]
+      }
+    },
+    {
+      "name": "h_unknown_key_infra_on_ci_hosted_kind",
+      "config_edits": [
+        {
+          "old": "kind = \"ci-hosted\"\n",
+          "new": "kind = \"ci-hosted\"\ninfra = \"infra/x\"\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "UNKNOWN_KEY"
+      ],
+      "expect_findings": [
+        {
+          "code": "UNKNOWN_KEY",
+          "path": "runners.ci.infra",
+          "key": "infra",
+          "message~": "ci-hosted"
+        }
+      ]
+    },
+    {
+      "name": "i_bad_value_empty_slug",
+      "config_edits": [
+        {
+          "old": "slug = \"my-repo\"\n",
+          "new": "slug = \"\"\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "BAD_VALUE"
+      ],
+      "expect_findings": [
+        {
+          "code": "BAD_VALUE",
+          "path": "project.slug",
+          "got": ""
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "unknown",
+        "codebase.B": "unknown",
+        "codebase.C": "advisory",
+        "nightly.A": "unknown",
+        "nightly.B": "unknown",
+        "nightly.C": "unknown",
+        "release.A": "unknown",
+        "release.B": "unknown",
+        "release.C": "unknown"
+      },
+      "expect_report": {
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 0,
+          "advisory": 1,
+          "fail": 0,
+          "unknown": 8,
+          "findings": 1
+        },
+        "runners.ci.proven": false,
+        "runners.realdata.proven": false
+      },
+      "expect_proof_verdicts": {
+        "ci": {
+          "lint-workflow": "unknown",
+          "red-canary": "unknown",
+          "shard-missing": "unknown",
+          "coverage-gap": "unknown",
+          "empty-sample": "unknown",
+          "equality-x3": "unknown"
+        },
+        "realdata": {
+          "egress": "unknown",
+          "imds": "unknown",
+          "inbound": "unknown",
+          "destroy": "unknown",
+          "leak-planted": "unknown",
+          "leak-mutant": "unknown"
+        }
+      }
+    },
+    {
+      "name": "j_two_defects_both_reported",
+      "config_edits": [
+        {
+          "old": "kind = \"ci-hosted\"\n",
+          "new": "kind = \"ci-hosted\"\nretries = 3\n"
+        },
+        {
+          "old": "command = \"npm test\"                  # default test_command for every handoff\n",
+          "new": ""
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "MISSING_KEY",
+        "UNKNOWN_KEY"
+      ],
+      "expect_findings": [
+        {
+          "code": "MISSING_KEY",
+          "path": "tests.command",
+          "key": "command"
+        },
+        {
+          "code": "UNKNOWN_KEY",
+          "path": "runners.ci.retries",
+          "key": "retries"
+        }
+      ]
+    },
+    {
+      "name": "k_unknown_top_level_key_version",
+      "config_edits": [
+        {
+          "old": "schema = \"truth-pipeline-config/1\"\n",
+          "new": "schema = \"truth-pipeline-config/1\"\nversion = 2\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "UNKNOWN_KEY"
+      ],
+      "expect_findings": [
+        {
+          "code": "UNKNOWN_KEY",
+          "path": "version",
+          "key": "version"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "pass",
+        "release.B": "pass",
+        "release.C": "pass"
+      },
+      "expect_report": {
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 8,
+          "advisory": 1,
+          "fail": 0,
+          "unknown": 0,
+          "findings": 1
+        }
+      }
+    },
+    {
+      "name": "l_unknown_key_project_owner",
+      "config_edits": [
+        {
+          "old": "slug = \"my-repo\"\n",
+          "new": "slug = \"my-repo\"\nowner = \"x\"\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "UNKNOWN_KEY"
+      ],
+      "expect_findings": [
+        {
+          "code": "UNKNOWN_KEY",
+          "path": "project.owner",
+          "key": "owner"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "pass",
+        "release.B": "pass",
+        "release.C": "pass"
+      }
+    },
+    {
+      "name": "m_unknown_key_tests_timeout",
+      "config_edits": [
+        {
+          "old": "[tests]\n",
+          "new": "[tests]\ntimeout = 5\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "UNKNOWN_KEY"
+      ],
+      "expect_findings": [
+        {
+          "code": "UNKNOWN_KEY",
+          "path": "tests.timeout",
+          "key": "timeout"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "pass",
+        "release.B": "pass",
+        "release.C": "pass"
+      }
+    },
+    {
+      "name": "n_hash_key_in_runner_table_refused",
+      "config_edits": [
+        {
+          "old": "kind = \"ci-hosted\"\n",
+          "new": "kind = \"ci-hosted\"\ninput_hash = \"0000000000000000000000000000000000000000000000000000000000000000\"\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "UNKNOWN_KEY"
+      ],
+      "expect_findings": [
+        {
+          "code": "UNKNOWN_KEY",
+          "path": "runners.ci.input_hash",
+          "key": "input_hash"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "fail",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "fail",
+        "nightly.C": "fail",
+        "release.A": "pass",
+        "release.B": "fail",
+        "release.C": "fail"
+      }
+    },
+    {
+      "name": "o_schema_line_absent_reads_schema_id",
+      "config_edits": [
+        {
+          "old": "schema = \"truth-pipeline-config/1\"\n",
+          "new": ""
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "SCHEMA_ID"
+      ],
+      "expect_findings": [
+        {
+          "code": "SCHEMA_ID",
+          "path": "schema",
+          "expected": "truth-pipeline-config/1",
+          "got": null
+        }
+      ],
+      "skip_enumeration": true
+    },
+    {
+      "name": "p_repeated_proof_name_bad_value",
+      "config_edits": [
+        {
+          "old": "proof = [\"lint-workflow\", \"red-canary\", \"shard-missing\", \"coverage-gap\", \"empty-sample\", \"equality-x3\"]\n",
+          "new": "proof = [\"lint-workflow\", \"red-canary\", \"shard-missing\", \"coverage-gap\", \"empty-sample\", \"equality-x3\", \"red-canary\"]\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "BAD_VALUE"
+      ],
+      "expect_findings": [
+        {
+          "code": "BAD_VALUE",
+          "path": "runners.ci.proof"
+        }
+      ],
+      "expect_finding_keys": {
+        "BAD_VALUE": [
+          "got"
+        ]
+      },
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "fail",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "fail",
+        "nightly.C": "fail",
+        "release.A": "pass",
+        "release.B": "fail",
+        "release.C": "fail"
+      },
+      "expect_proofs_listed": {
+        "ci": [
+          "lint-workflow",
+          "red-canary",
+          "shard-missing",
+          "coverage-gap",
+          "empty-sample",
+          "equality-x3"
+        ]
+      },
+      "expect_report": {
+        "runners.ci.proven": false
+      }
+    }
+  ],
+  "why": "A key the registry does not know, a required key missing, a wrong TOML type or another schema id must each come back as its exact (code, path) finding with exit 1; a checker that validates only the keys it reads, stops at the first defect, or best-effort-parses a v2 file passes these configs. The registry also covers the top level, [project] and [tests] (k, l, m), refuses a hash planted in a runner table (n), reads an absent schema line as SCHEMA_ID with got null (o) and a repeated proof name as BAD_VALUE with proven false (p); under a slug that failed its own check no proof gets read: unknown, never pass (i)."
+}
