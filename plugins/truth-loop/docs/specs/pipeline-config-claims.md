@@ -1,6 +1,6 @@
 # Pipeline config claims — where each gate runs and what proves the runner (truth-loop v2, build step 5)
 
-> source: ../../PIPELINE.md sha256:2004a01044778e11b12a1ab2db9e7218d390e4a8cd80723275fd6549622300e0
+> source: ../../PIPELINE.md sha256:dffda16d6f620801247306596742f27e1280ebd6f9540cb9d05b5ef6939235e8
 > source: ../pipeline-config.example.toml sha256:946c70aef5b719a7614ef9414140e21735a7bb57c20cb6ba42781b819eef2a1b
 > source: ../../skills/pipeline/scripts/ledger.py sha256:99569646161704bbbafed61fea01ecea373dd11560e937ed6cdb0a2afb418c70
 > source: ledger-claims.md sha256:b3e10a69f45750dc2131477f4dcf9d9b4edabadca5a282997ba68ef6708070ce
@@ -441,6 +441,9 @@ shape check, including the verdict ↔ runner-state rules of §0.3. The test ite
   `[runners.realdata]`, `workflow = "  "` (whitespace only) → the key exists, so never `MISSING_KEY`:
   `RUNNER_FILE_MISSING{file: <the blank value>, path: "runners.<r>.<key>"}`, `current_hash == null`, the blank
   never listed in `runners.<r>.files`, every proof of that runner `unknown`, every mapping onto it `fail`, exit 1.
+  Review (round 2) (u): the same holds for `merge = ""` in `[runners.ci]` — `merge` is optional, yet a present
+  blank value names no file, so `RUNNER_FILE_MISSING{file: "", path: "runners.ci.merge"}` and `files` = the
+  other two `ci` files; read as an absent key, it would hash two files and turn the six proofs `stale` instead.
 - **B_o.** A workflow file edited in a hotfix commit after the last proof run; the next merge expects the
   old proof to carry it.
 - **Tautology notes.** T2 `all([])`: an empty `proof` list makes "every proof passed" true — closed by

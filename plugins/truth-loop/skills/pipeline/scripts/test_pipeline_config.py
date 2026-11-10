@@ -719,7 +719,9 @@ R2_PARTIAL_DECISIONS = {"i_decision_right_layer_right_from_wrong_to": "to",
 R2_BLANK_PATHS = {"q_blank_workflow_path_reads_missing_not_absent": ("ci", "workflow"),
                   "r_blank_shards_path_reads_missing_not_absent": ("ci", "shards"),
                   "s_blank_infra_path_reads_missing_not_absent": ("realdata", "infra"),
-                  "t_whitespace_only_workflow_path_reads_missing": ("ci", "workflow")}
+                  "t_whitespace_only_workflow_path_reads_missing": ("ci", "workflow"),
+                  # review (round 2): the fourth path key of §0.5 — optional, yet a present blank names no file
+                  "u_blank_merge_path_reads_missing_not_absent": ("ci", "merge")}
 R2_NON_FINITE = ["q_schema_nan_reads_schema_id_text_form", "r_schema_neg_inf_reads_schema_id_text_form",
                  "s_tests_command_inf_reads_bad_type_float", "t_runner_shards_inf_reads_bad_type_float"]
 R2_FLAG_PREFIXES = {"rep": ["--rep", "{repo}"], "re": ["--re", "{repo}"],
@@ -741,15 +743,30 @@ def test_C_CFG_07_partial_decision_match_does_not_count(tmp_path, name):
     run_variant(str(tmp_path), "C-CFG-07", v)
 
 
-def test_C_CFG_07_partial_decision_variants_break_every_field():
+def test_C_CFG_07_partial_decision_variants_break_every_field(tmp_path):
     """@claim C-CFG-07 — the three partial-match variants break layer, from and to in turn, so dropping any one term of the
-    exact match turns one of them green (mutants drop_layer_term / drop_from_term / drop_to_term)."""
+    exact match turns one of them green (mutants drop_layer_term / drop_from_term / drop_to_term).
+    Review (round 2): the union alone reads only the fixtures and stayed green with the target deleted (T12 fixture echo);
+    the checker now runs on all three, so a match that skips any one field turns this test red."""
+    assert os.path.isfile(SCRIPT), MISSING_TARGET
     move = {"layer": "collection", "from": "B", "to": "C"}
     broken = set()
     for name in R2_PARTIAL_DECISIONS:
         rec = built_config(variant_named("C-CFG-07", name))["project"]["tier_decisions"][0]
         broken |= {k for k in move if rec[k] != move[k]}
     assert broken == set(move), broken
+    cleared = []
+    for name in R2_PARTIAL_DECISIONS:
+        repo = str(tmp_path / name / "repo")
+        build_repo(repo, variant_named("C-CFG-07", name))
+        code, rep, _ = run_checker(repo)
+        check_shape(code, rep)
+        down = [(f.get("layer"), f.get("from"), f.get("to")) for f in rep["findings"] if f["code"] == "TIER_MOVED_DOWN"]
+        tm = rep["tier_moves"]
+        if not (code == 1 and down == [("collection", "B", "C")] and tm["checked"] is True
+                and [m["decision"] for m in tm["moves"]] == [None] and tm["unused_decisions"] == [0]):
+            cleared.append((name, code, down, tm))
+    assert cleared == [], f"a decision record off by one field cleared the B→C move: {cleared}"
 
 
 @pytest.mark.parametrize("name", list(R2_BLANK_PATHS))

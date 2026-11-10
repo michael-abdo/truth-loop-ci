@@ -1773,6 +1773,65 @@
           "equality-x3": "unknown"
         }
       }
+    },
+    {
+      "name": "u_blank_merge_path_reads_missing_not_absent",
+      "config_edits": [
+        {
+          "old": "merge = \"ci/merge-check.sh\"",
+          "new": "merge = \"\""
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "RUNNER_FILE_MISSING"
+      ],
+      "expect_findings": [
+        {
+          "code": "RUNNER_FILE_MISSING",
+          "path": "runners.ci.merge",
+          "runner": "ci",
+          "file": ""
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "fail",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "fail",
+        "nightly.C": "fail",
+        "release.A": "pass",
+        "release.B": "fail",
+        "release.C": "fail"
+      },
+      "expect_report": {
+        "runners.ci.current_hash": null,
+        "runners.ci.proven": false,
+        "runners.ci.files": [
+          ".github/workflows/ci.yml",
+          "ci/shard-plan.json"
+        ],
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 2,
+          "advisory": 1,
+          "fail": 6,
+          "unknown": 0,
+          "findings": 1
+        }
+      },
+      "expect_proof_verdicts": {
+        "ci": {
+          "lint-workflow": "unknown",
+          "red-canary": "unknown",
+          "shard-missing": "unknown",
+          "coverage-gap": "unknown",
+          "empty-sample": "unknown",
+          "equality-x3": "unknown"
+        }
+      }
     }
   ],
   "why": "A runner serves a mapping only with a passing infra:<runner> row per proof name, under the project slug, at the hash of the runner's files on disk now, with no open item; a stale, missing, failed or open row, an empty proof list, or a missing runner file must exit 1 on every tier (B and C alike), with hashes the test recomputes from disk through ledger.py. A new file nested in the infra directory or an edited infra file turns the proof stale (l, m); a closed item no longer blocks (n); one PROOF_* finding per proof name, failed before stale before open (o, p). Proof verdicts read the exact vocabulary: pass, missing, failed, stale, open, unknown."
