@@ -23,6 +23,7 @@ stale_hash_files, expect_moves_contains, expect_count_sums, skip_enumeration.
 Proof verdicts (claims §0.4): pass | missing | failed | stale | open | unknown.
 """
 import json
+import math
 import os
 import re
 import shutil
@@ -681,3 +682,158 @@ def test_C_CFG_09_known_bad(tmp_path, v):
 def test_C_CFG_10_known_bad(tmp_path, v):
     """@claim C-CFG-10 — one broken tier anywhere flips ok; every gate, tier, runner and proof name stays listed; counts sum."""
     run_variant(str(tmp_path), "C-CFG-10", v)
+
+
+# ---- round 2 (gap fill): partial decision records, blank paths, non-finite floats, flag prefixes -----------------
+def variant_named(cid, name):
+    hits = [v for v in variants(cid) if v["name"] == name]
+    assert len(hits) == 1, (cid, name, [v["name"] for v in variants(cid)])
+    return hits[0]
+
+
+def built_config(v):
+    """The config a variant builds (the edits build_repo applies), parsed by tomllib: the fixture's own oracle, never the report."""
+    text = v.get("config_toml", example_text())
+    for e in v.get("config_edits", []):
+        assert text.count(e["old"]) == 1, e["old"]
+        text = text.replace(e["old"], e["new"])
+    return tomllib.loads(text)
+
+
+def non_finite_leaves(obj, path=""):
+    """Dotted paths of every nan / inf / -inf float inside a parsed config or a report."""
+    if isinstance(obj, dict):
+        return [p for k, x in obj.items() for p in non_finite_leaves(x, f"{path}.{k}" if path else k)]
+    if isinstance(obj, list):
+        return [p for i, x in enumerate(obj) for p in non_finite_leaves(x, f"{path}[{i}]")]
+    return [path] if isinstance(obj, float) and not math.isfinite(obj) else []
+
+
+def refuse_constant(token):
+    pytest.fail(f"stdout holds a bare {token}: RFC 8259 JSON has no NaN/Infinity token; the report must stay strict JSON (§0.1)")
+
+
+R2_PARTIAL_DECISIONS = {"i_decision_right_layer_right_from_wrong_to": "to",
+                        "j_decision_right_from_right_to_other_layer": "layer",
+                        "k_decision_right_layer_right_to_wrong_from": "from"}
+R2_BLANK_PATHS = {"q_blank_workflow_path_reads_missing_not_absent": ("ci", "workflow"),
+                  "r_blank_shards_path_reads_missing_not_absent": ("ci", "shards"),
+                  "s_blank_infra_path_reads_missing_not_absent": ("realdata", "infra"),
+                  "t_whitespace_only_workflow_path_reads_missing": ("ci", "workflow"),
+                  # review (round 2): the fourth path key of §0.5 — optional, yet a present blank names no file
+                  "u_blank_merge_path_reads_missing_not_absent": ("ci", "merge")}
+R2_NON_FINITE = ["q_schema_nan_reads_schema_id_text_form", "r_schema_neg_inf_reads_schema_id_text_form",
+                 "s_tests_command_inf_reads_bad_type_float", "t_runner_shards_inf_reads_bad_type_float"]
+R2_FLAG_PREFIXES = {"rep": ["--rep", "{repo}"], "re": ["--re", "{repo}"],
+                    "conf_before_repo": ["--conf", "{cfg}", "--repo", "{repo}"],
+                    "conf_after_repo": ["--repo", "{repo}", "--conf", "{cfg}"],
+                    "conf_equals": ["--repo", "{repo}", "--conf={cfg}"]}
+
+
+@pytest.mark.parametrize("name", list(R2_PARTIAL_DECISIONS))
+def test_C_CFG_07_partial_decision_match_does_not_count(tmp_path, name):
+    """@claim C-CFG-07 — a decision record that agrees with the B→C move on two of its three fields (layer, from, to) clears
+    nothing: TIER_MOVED_DOWN, unused_decisions [0], the nine mapping verdicts untouched. Each variant breaks a different field."""
+    v = variant_named("C-CFG-07", name)
+    recs = built_config(v)["project"]["tier_decisions"]
+    assert len(recs) == 1 and recs[0]["decision"], recs  # one well-formed record: BAD_VALUE is not what fires here
+    move = {"layer": "collection", "from": "B", "to": "C"}
+    wrong = [k for k in move if recs[0][k] != move[k]]
+    assert wrong == [R2_PARTIAL_DECISIONS[name]], f"the fixture must break exactly the named field: {recs[0]}"
+    run_variant(str(tmp_path), "C-CFG-07", v)
+
+
+def test_C_CFG_07_partial_decision_variants_break_every_field(tmp_path):
+    """@claim C-CFG-07 — the three partial-match variants break layer, from and to in turn, so dropping any one term of the
+    exact match turns one of them green (mutants drop_layer_term / drop_from_term / drop_to_term).
+    Review (round 2): the union alone reads only the fixtures and stayed green with the target deleted (T12 fixture echo);
+    the checker now runs on all three, so a match that skips any one field turns this test red."""
+    assert os.path.isfile(SCRIPT), MISSING_TARGET
+    move = {"layer": "collection", "from": "B", "to": "C"}
+    broken = set()
+    for name in R2_PARTIAL_DECISIONS:
+        rec = built_config(variant_named("C-CFG-07", name))["project"]["tier_decisions"][0]
+        broken |= {k for k in move if rec[k] != move[k]}
+    assert broken == set(move), broken
+    cleared = []
+    for name in R2_PARTIAL_DECISIONS:
+        repo = str(tmp_path / name / "repo")
+        build_repo(repo, variant_named("C-CFG-07", name))
+        code, rep, _ = run_checker(repo)
+        check_shape(code, rep)
+        down = [(f.get("layer"), f.get("from"), f.get("to")) for f in rep["findings"] if f["code"] == "TIER_MOVED_DOWN"]
+        tm = rep["tier_moves"]
+        if not (code == 1 and down == [("collection", "B", "C")] and tm["checked"] is True
+                and [m["decision"] for m in tm["moves"]] == [None] and tm["unused_decisions"] == [0]):
+            cleared.append((name, code, down, tm))
+    assert cleared == [], f"a decision record off by one field cleared the B→C move: {cleared}"
+
+
+@pytest.mark.parametrize("name", list(R2_BLANK_PATHS))
+def test_C_CFG_05_empty_path_is_missing_and_never_hashed(tmp_path, name):
+    """@claim C-CFG-05 — a path key present but blank ('' or whitespace) names no file: RUNNER_FILE_MISSING at runners.<r>.<key>
+    with file = the blank value (never MISSING_KEY: the key exists), current_hash null, the blank never listed in files."""
+    runner, key = R2_BLANK_PATHS[name]
+    v = variant_named("C-CFG-05", name)
+    raw = built_config(v)["runners"][runner][key]
+    assert isinstance(raw, str) and raw.strip() == "", raw
+    run_variant(str(tmp_path), "C-CFG-05", v)
+    code, rep, _ = run_checker(os.path.join(str(tmp_path), "repo"))
+    assert code == 1, (code, rep["findings"], rep["reason"])
+    hits = [(f["path"], f["runner"], f["file"]) for f in rep["findings"] if f["code"] == "RUNNER_FILE_MISSING"]
+    assert hits == [(f"runners.{runner}.{key}", runner, raw)], rep["findings"]
+    assert "MISSING_KEY" not in {f["code"] for f in rep["findings"]}, rep["findings"]
+    info = rep["runners"][runner]
+    assert info["current_hash"] is None and info["proven"] is False, info
+    assert raw not in info["files"] and all(p.strip() for p in info["files"]), info["files"]
+    assert {st["verdict"] for st in info["proofs"].values()} == {"unknown"}, info["proofs"]
+    for m in H0_USED_BY[runner]:
+        g, t = m.split(".")
+        assert rep["gates"][g][t]["verdict"] == "fail", (m, rep["gates"][g][t])
+
+
+@pytest.mark.parametrize("name", R2_NON_FINITE)
+def test_C_CFG_01_non_finite_float_never_reaches_the_report(tmp_path, name):
+    """@claim C-CFG-01 — nan / inf / -inf in the config: a string key reads BAD_TYPE (got "float"), schema reads SCHEMA_ID with got
+    in text form ("nan", "-inf"); stdout stays strict JSON — no bare NaN or Infinity token (§0.1: exactly one JSON object)."""
+    v = variant_named("C-CFG-01", name)
+    leaves = non_finite_leaves(built_config(v))
+    assert len(leaves) == 1, f"the fixture must plant exactly one non-finite float, found {leaves}"
+    run_variant(str(tmp_path), "C-CFG-01", v)
+    code, rep, out = run_checker(os.path.join(str(tmp_path), "repo"))
+    strict = json.loads(out, parse_constant=refuse_constant)  # Python's json accepts a bare NaN by default; this test does not
+    assert code == 1 and strict == rep, (code, out)
+    for f in rep["findings"]:
+        assert not any(isinstance(x, float) for x in f.values()), f  # got / expected hold text or a type name, never the float
+
+
+@pytest.mark.parametrize("argv", list(R2_FLAG_PREFIXES.values()), ids=list(R2_FLAG_PREFIXES))
+def test_C_CFG_09_cli_abbreviation_refused(tmp_path, argv):
+    """@claim C-CFG-09 — a prefix of a flag (--rep, --re, --conf, --conf=) is not the flag: exit 2, one JSON object, ok false,
+    reason starting "usage:", nothing checked (zero counts, runners {} and gates {}); the full flags on the same H0 exit 0."""
+    assert os.path.isfile(SCRIPT), MISSING_TARGET
+    repo = str(tmp_path / "repo")
+    build_repo(repo)
+    cfg = os.path.join(repo, ".truth", "pipeline.toml")
+    full = subprocess.run([sys.executable, "-I", SCRIPT, "--repo", repo, "--config", cfg], capture_output=True, text=True, cwd=str(tmp_path))
+    assert full.returncode == 0 and json.loads(full.stdout)["ok"] is True, full.stdout  # the refusal below comes from the spelling alone
+    args = [a.format(repo=repo, cfg=cfg) for a in argv]
+    p = subprocess.run([sys.executable, "-I", SCRIPT] + args, capture_output=True, text=True, cwd=str(tmp_path))
+    try:
+        rep = json.loads(p.stdout)
+    except ValueError:
+        rep = None
+    assert isinstance(rep, dict), f"stdout must hold exactly one JSON object on every exit (exit {p.returncode})\n{p.stdout}\n{p.stderr}"
+    assert "Traceback" not in p.stderr, p.stderr
+    assert p.returncode == 2 and rep["exit"] == 2 and rep["ok"] is False, (p.returncode, rep["exit"], rep["ok"], rep["reason"])
+    missing = [k for k in REPORT_KEYS if k not in rep]
+    assert not missing, missing
+    assert rep["schema"] == SCHEMA_ID, rep["schema"]
+    assert isinstance(rep["reason"], str) and rep["reason"].startswith("usage:"), rep["reason"]
+    assert rep["findings"] == [] and rep["runners"] == {} and rep["gates"] == {}, rep
+    assert rep["counts"] == {k: 0 for k in COUNT_KEYS}, rep["counts"]
+    assert rep["ledger"]["present"] is False and rep["ledger"]["gate_rows"] is None, rep["ledger"]
+    assert rep["tier_moves"]["checked"] is False and isinstance(rep["tier_moves"].get("reason"), str), rep["tier_moves"]
+    # §0.4: exit 2 keeps every field it could compute; a parse the parser refused computed no path, so repo and config
+    # stay strings here and are not asserted absolute (observed today: "")
+    assert isinstance(rep["repo"], str) and isinstance(rep["config"], str), (rep["repo"], rep["config"])

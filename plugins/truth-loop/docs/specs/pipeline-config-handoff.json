@@ -1,17 +1,17 @@
 {
   "version": 1,
-  "slug": "pipeline-config",
+  "slug": "pipeline-config-r2",
   "claims_path": "plugins/truth-loop/docs/specs/pipeline-config-claims.md",
-  "claims_commit_sha": "f30d3ef0ffb65e03733dc4e0bb8a456cec188339",
+  "claims_commit_sha": "4d1a56dfe69eb152c11f63cfc69c70a6f8d3d672",
   "test_command": "python3 -m pytest -q plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py",
   "test_files": [
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py",
-      "sha256": "511f3197b221d03ca470d097c8033db0d27d2f75fa481b35acc89a858c6fc40e"
+      "sha256": "a72875f46e40ef3f08f33bca2bbe70a3c0ba95e4637229fc51cf78033b9abdf6"
     },
     {
       "path": "plugins/truth-loop/fixtures/known-bad/C-CFG-01.json",
-      "sha256": "5bf42e8469c22df09715c189c378c02b2eb09890c89283a24a4d7528586abf30"
+      "sha256": "6e754343c2a50cb4bc2a467a1466dbf704cfb0f4e14432a0031f423b0d07acf2"
     },
     {
       "path": "plugins/truth-loop/fixtures/known-bad/C-CFG-02.json",
@@ -27,7 +27,7 @@
     },
     {
       "path": "plugins/truth-loop/fixtures/known-bad/C-CFG-05.json",
-      "sha256": "64cfb75fe700d781cfc273d0d7f5687722d30a3783c525b88ab03de8bf48da6f"
+      "sha256": "a8cc8a88abedea1c4d979f19baf25cea977a6bd8ac100c54d13eb02972c5391a"
     },
     {
       "path": "plugins/truth-loop/fixtures/known-bad/C-CFG-06.json",
@@ -35,7 +35,7 @@
     },
     {
       "path": "plugins/truth-loop/fixtures/known-bad/C-CFG-07.json",
-      "sha256": "d00fa0a9fbd47cd78d5cdc2e4197f90318365eb093b57e379c4da5e4f5708639"
+      "sha256": "eb446f0b0b4bd42fa3d668723fdc458acc1ffe97f35071f8e07f9f7f2b68c618"
     },
     {
       "path": "plugins/truth-loop/fixtures/known-bad/C-CFG-08.json",
@@ -48,10 +48,6 @@
     {
       "path": "plugins/truth-loop/fixtures/known-bad/C-CFG-10.json",
       "sha256": "fbca504134605b889bc930730493db7988b8692cf857011ffb3151675e3ec881"
-    },
-    {
-      "path": "plugins/truth-loop/docs/specs/pipeline-config-claims-map.json",
-      "sha256": "3e67fb29098164f929ea8efca68e073f33f099f093f8b1a126dbe64b7ca3f9dc"
     }
   ],
   "test_ids": [
@@ -81,6 +77,10 @@
     "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_known_bad[n_hash_key_in_runner_table_refused]",
     "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_known_bad[o_schema_line_absent_reads_schema_id]",
     "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_known_bad[p_repeated_proof_name_bad_value]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_known_bad[q_schema_nan_reads_schema_id_text_form]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_known_bad[r_schema_neg_inf_reads_schema_id_text_form]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_known_bad[s_tests_command_inf_reads_bad_type_float]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_known_bad[t_runner_shards_inf_reads_bad_type_float]",
     "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_02_known_bad[a_tier_C_of_second_gate_names_undefined_runner]",
     "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_02_known_bad[b_runner_name_case_differs]",
     "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_02_known_bad[c_runners_table_empty_nine_unknown_runners]",
@@ -113,6 +113,11 @@
     "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_known_bad[n_closed_item_no_longer_blocks]",
     "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_known_bad[o_failed_row_on_old_bytes_reads_failed_not_stale]",
     "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_known_bad[p_stale_row_with_open_item_reads_stale]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_known_bad[q_blank_workflow_path_reads_missing_not_absent]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_known_bad[r_blank_shards_path_reads_missing_not_absent]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_known_bad[s_blank_infra_path_reads_missing_not_absent]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_known_bad[t_whitespace_only_workflow_path_reads_missing]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_known_bad[u_blank_merge_path_reads_missing_not_absent]",
     "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_06_known_bad[a_tier_A_mapped_to_local]",
     "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_06_known_bad[b_tier_A_on_local_with_no_ledger_still_exit_1]",
     "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_06_known_bad[c_local_on_tiers_B_and_C_reads_advisory]",
@@ -124,6 +129,9 @@
     "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_known_bad[f_decision_for_a_different_move_does_not_count]",
     "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_known_bad[g_up_move_needs_no_decision]",
     "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_known_bad[h_new_layer_needs_no_decision]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_known_bad[i_decision_right_layer_right_from_wrong_to]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_known_bad[j_decision_right_from_right_to_other_layer]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_known_bad[k_decision_right_layer_right_to_wrong_from]",
     "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_08_known_bad[a_db_without_jsonl_is_no_ledger]",
     "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_08_known_bad[b_jsonl_only_fail_row_decides]",
     "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_08_known_bad[b2_db_only_fail_row_never_counts]",
@@ -139,10 +147,39 @@
     "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_09_known_bad[h_jsonl_replay_raises_reads_unknown]",
     "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_10_known_bad[a_last_gate_last_tier_broken_flips_ok]",
     "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_10_known_bad[b_five_gates_defect_on_the_fifth_all_fifteen_listed]",
-    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_10_known_bad[c_seventh_proof_name_drives_the_enumeration]"
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_10_known_bad[c_seventh_proof_name_drives_the_enumeration]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_partial_decision_match_does_not_count[i_decision_right_layer_right_from_wrong_to]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_partial_decision_match_does_not_count[j_decision_right_from_right_to_other_layer]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_partial_decision_match_does_not_count[k_decision_right_layer_right_to_wrong_from]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_partial_decision_variants_break_every_field",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_empty_path_is_missing_and_never_hashed[q_blank_workflow_path_reads_missing_not_absent]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_empty_path_is_missing_and_never_hashed[r_blank_shards_path_reads_missing_not_absent]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_empty_path_is_missing_and_never_hashed[s_blank_infra_path_reads_missing_not_absent]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_empty_path_is_missing_and_never_hashed[t_whitespace_only_workflow_path_reads_missing]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_empty_path_is_missing_and_never_hashed[u_blank_merge_path_reads_missing_not_absent]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_non_finite_float_never_reaches_the_report[q_schema_nan_reads_schema_id_text_form]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_non_finite_float_never_reaches_the_report[r_schema_neg_inf_reads_schema_id_text_form]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_non_finite_float_never_reaches_the_report[s_tests_command_inf_reads_bad_type_float]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_non_finite_float_never_reaches_the_report[t_runner_shards_inf_reads_bad_type_float]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_09_cli_abbreviation_refused[rep]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_09_cli_abbreviation_refused[re]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_09_cli_abbreviation_refused[conf_before_repo]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_09_cli_abbreviation_refused[conf_after_repo]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_09_cli_abbreviation_refused[conf_equals]"
   ],
   "baseline": {
-    "failing": [
+    "failing": [],
+    "passing": [
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_10_h0_exit_0_report_enumerates_every_gate_runner_and_proof",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_proof_hash_follows_the_bytes_on_disk_not_the_row_or_the_clock",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_unused_runner_reported_with_empty_used_by_and_no_finding",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_03_unused_runner_still_checked_for_its_kind",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_06_h0_local_tier_c_reads_advisory_never_pass",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_h0_without_previous_tiers_reports_checked_false",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_previous_tiers_equal_to_tiers_checked_true_zero_moves",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_08_h0_run_writes_nothing_under_repo",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_08_source_reads_ledger_only_through_ledger_py",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_08_known_bad_static_mutant_import_sqlite3_turns_red",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_known_bad[a_unknown_key_runners_ci_retries]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_known_bad[b_unknown_key_gates_codebase_D]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_known_bad[c_unknown_key_project_tiers_D]",
@@ -159,6 +196,10 @@
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_known_bad[n_hash_key_in_runner_table_refused]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_known_bad[o_schema_line_absent_reads_schema_id]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_known_bad[p_repeated_proof_name_bad_value]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_known_bad[q_schema_nan_reads_schema_id_text_form]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_known_bad[r_schema_neg_inf_reads_schema_id_text_form]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_known_bad[s_tests_command_inf_reads_bad_type_float]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_known_bad[t_runner_shards_inf_reads_bad_type_float]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_02_known_bad[a_tier_C_of_second_gate_names_undefined_runner]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_02_known_bad[b_runner_name_case_differs]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_02_known_bad[c_runners_table_empty_nine_unknown_runners]",
@@ -170,7 +211,6 @@
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_03_known_bad[e_ephemeral_runner_without_approvals]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_03_known_bad[f_real_data_runner_with_empty_approvals]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_03_known_bad[g_unknown_kind_keys_checked_against_union]",
-      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_03_unused_runner_still_checked_for_its_kind",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_04_known_bad[a_real_data_on_ci_hosted]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_04_known_bad[b_data_capitalised_synthetic]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_04_known_bad[c_real_data_on_local]",
@@ -192,13 +232,14 @@
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_known_bad[n_closed_item_no_longer_blocks]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_known_bad[o_failed_row_on_old_bytes_reads_failed_not_stale]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_known_bad[p_stale_row_with_open_item_reads_stale]",
-      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_proof_hash_follows_the_bytes_on_disk_not_the_row_or_the_clock",
-      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_unused_runner_reported_with_empty_used_by_and_no_finding",
-      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_06_h0_local_tier_c_reads_advisory_never_pass",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_known_bad[q_blank_workflow_path_reads_missing_not_absent]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_known_bad[r_blank_shards_path_reads_missing_not_absent]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_known_bad[s_blank_infra_path_reads_missing_not_absent]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_known_bad[t_whitespace_only_workflow_path_reads_missing]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_known_bad[u_blank_merge_path_reads_missing_not_absent]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_06_known_bad[a_tier_A_mapped_to_local]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_06_known_bad[b_tier_A_on_local_with_no_ledger_still_exit_1]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_06_known_bad[c_local_on_tiers_B_and_C_reads_advisory]",
-      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_h0_without_previous_tiers_reports_checked_false",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_known_bad[a_layer_moved_B_to_C_without_decision]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_known_bad[b_down_move_with_matching_decision_passes]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_known_bad[c_decision_with_empty_id_does_not_count]",
@@ -207,15 +248,14 @@
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_known_bad[f_decision_for_a_different_move_does_not_count]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_known_bad[g_up_move_needs_no_decision]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_known_bad[h_new_layer_needs_no_decision]",
-      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_previous_tiers_equal_to_tiers_checked_true_zero_moves",
-      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_08_h0_run_writes_nothing_under_repo",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_known_bad[i_decision_right_layer_right_from_wrong_to]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_known_bad[j_decision_right_from_right_to_other_layer]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_known_bad[k_decision_right_layer_right_to_wrong_from]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_08_known_bad[a_db_without_jsonl_is_no_ledger]",
-      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_08_known_bad[b2_db_only_fail_row_never_counts]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_08_known_bad[b_jsonl_only_fail_row_decides]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_08_known_bad[b2_db_only_fail_row_never_counts]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_08_known_bad[c_repo_without_ledger_stays_byte_identical]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_08_known_bad[d_two_runs_print_identical_stdout]",
-      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_08_known_bad_static_mutant_import_sqlite3_turns_red",
-      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_08_source_reads_ledger_only_through_ledger_py",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_09_known_bad[a_gates_section_emptied]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_09_known_bad[b_gates_section_removed]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_09_known_bad[c_config_path_does_not_exist]",
@@ -224,23 +264,39 @@
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_09_known_bad[f_no_ledger_plus_unknown_key_findings_win]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_09_known_bad[g_config_path_is_a_directory]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_09_known_bad[h_jsonl_replay_raises_reads_unknown]",
-      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_10_h0_exit_0_report_enumerates_every_gate_runner_and_proof",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_10_known_bad[a_last_gate_last_tier_broken_flips_ok]",
       "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_10_known_bad[b_five_gates_defect_on_the_fifth_all_fifteen_listed]",
-      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_10_known_bad[c_seventh_proof_name_drives_the_enumeration]"
-    ],
-    "passing": []
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_10_known_bad[c_seventh_proof_name_drives_the_enumeration]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_partial_decision_match_does_not_count[i_decision_right_layer_right_from_wrong_to]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_partial_decision_match_does_not_count[j_decision_right_from_right_to_other_layer]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_partial_decision_match_does_not_count[k_decision_right_layer_right_to_wrong_from]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_07_partial_decision_variants_break_every_field",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_empty_path_is_missing_and_never_hashed[q_blank_workflow_path_reads_missing_not_absent]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_empty_path_is_missing_and_never_hashed[r_blank_shards_path_reads_missing_not_absent]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_empty_path_is_missing_and_never_hashed[s_blank_infra_path_reads_missing_not_absent]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_empty_path_is_missing_and_never_hashed[t_whitespace_only_workflow_path_reads_missing]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_05_empty_path_is_missing_and_never_hashed[u_blank_merge_path_reads_missing_not_absent]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_non_finite_float_never_reaches_the_report[q_schema_nan_reads_schema_id_text_form]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_non_finite_float_never_reaches_the_report[r_schema_neg_inf_reads_schema_id_text_form]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_non_finite_float_never_reaches_the_report[s_tests_command_inf_reads_bad_type_float]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_01_non_finite_float_never_reaches_the_report[t_runner_shards_inf_reads_bad_type_float]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_09_cli_abbreviation_refused[rep]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_09_cli_abbreviation_refused[re]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_09_cli_abbreviation_refused[conf_before_repo]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_09_cli_abbreviation_refused[conf_after_repo]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_pipeline_config.py::test_C_CFG_09_cli_abbreviation_refused[conf_equals]"
+    ]
   },
   "authored_by": {
     "claims": "fable",
     "tests": "fable",
     "review": "opus"
   },
-  "tests_worktree_head": "f7334504dec378878d602d04f77e4229dcfb7eac",
+  "tests_worktree_head": "546b5a73b7520e93aa0951f4050976cfb6e5357c",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/pipeline-config-claims-map.json",
-    "sha256": "3e67fb29098164f929ea8efca68e073f33f099f093f8b1a126dbe64b7ca3f9dc",
-    "map_hash": "8354ed6480fecf87ddad6a47005b7e61f60d40b69b335af86142e75e0bfcdd7a",
+    "sha256": "5c708dcb8e65035da162e5984c5ba27b6e5db86a4a3884be25b5f994771c7e1a",
+    "map_hash": "52eca4f00f00385ef9fd8efda2abd6902a55310ff7ebb7ed98418ef77114a190",
     "counts": {
       "claims": 10,
       "claims_with_tests": 10,

@@ -466,6 +466,194 @@
       "expect_report": {
         "runners.ci.proven": false
       }
+    },
+    {
+      "name": "q_schema_nan_reads_schema_id_text_form",
+      "config_edits": [
+        {
+          "old": "schema = \"truth-pipeline-config/1\"\n",
+          "new": "schema = nan\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "SCHEMA_ID"
+      ],
+      "expect_findings": [
+        {
+          "code": "SCHEMA_ID",
+          "path": "schema",
+          "expected": "truth-pipeline-config/1",
+          "got": "nan"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "pass",
+        "release.B": "pass",
+        "release.C": "pass"
+      },
+      "expect_report": {
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 8,
+          "advisory": 1,
+          "fail": 0,
+          "unknown": 0,
+          "findings": 1
+        }
+      }
+    },
+    {
+      "name": "r_schema_neg_inf_reads_schema_id_text_form",
+      "config_edits": [
+        {
+          "old": "schema = \"truth-pipeline-config/1\"\n",
+          "new": "schema = -inf\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "SCHEMA_ID"
+      ],
+      "expect_findings": [
+        {
+          "code": "SCHEMA_ID",
+          "path": "schema",
+          "expected": "truth-pipeline-config/1",
+          "got": "-inf"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "pass",
+        "release.B": "pass",
+        "release.C": "pass"
+      },
+      "expect_report": {
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 8,
+          "advisory": 1,
+          "fail": 0,
+          "unknown": 0,
+          "findings": 1
+        }
+      }
+    },
+    {
+      "name": "s_tests_command_inf_reads_bad_type_float",
+      "config_edits": [
+        {
+          "old": "command = \"npm test\"                  # default test_command for every handoff\n",
+          "new": "command = inf\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "BAD_TYPE"
+      ],
+      "expect_findings": [
+        {
+          "code": "BAD_TYPE",
+          "path": "tests.command",
+          "expected": "string",
+          "got": "float"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "pass",
+        "codebase.B": "pass",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "pass",
+        "nightly.C": "pass",
+        "release.A": "pass",
+        "release.B": "pass",
+        "release.C": "pass"
+      },
+      "expect_report": {
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 8,
+          "advisory": 1,
+          "fail": 0,
+          "unknown": 0,
+          "findings": 1
+        }
+      }
+    },
+    {
+      "name": "t_runner_shards_inf_reads_bad_type_float",
+      "config_edits": [
+        {
+          "old": "shards = \"ci/shard-plan.json\"\n",
+          "new": "shards = inf\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_codes": [
+        "BAD_TYPE"
+      ],
+      "expect_findings": [
+        {
+          "code": "BAD_TYPE",
+          "path": "runners.ci.shards",
+          "expected": "string",
+          "got": "float"
+        }
+      ],
+      "expect_verdicts": {
+        "codebase.A": "fail",
+        "codebase.B": "fail",
+        "codebase.C": "advisory",
+        "nightly.A": "pass",
+        "nightly.B": "fail",
+        "nightly.C": "fail",
+        "release.A": "pass",
+        "release.B": "fail",
+        "release.C": "fail"
+      },
+      "expect_report": {
+        "runners.ci.current_hash": null,
+        "runners.ci.proven": false,
+        "runners.ci.files": [
+          ".github/workflows/ci.yml",
+          "ci/merge-check.sh"
+        ],
+        "counts": {
+          "gates": 3,
+          "mappings": 9,
+          "pass": 2,
+          "advisory": 1,
+          "fail": 6,
+          "unknown": 0,
+          "findings": 1
+        }
+      },
+      "expect_proof_verdicts": {
+        "ci": {
+          "lint-workflow": "unknown",
+          "red-canary": "unknown",
+          "shard-missing": "unknown",
+          "coverage-gap": "unknown",
+          "empty-sample": "unknown",
+          "equality-x3": "unknown"
+        }
+      }
     }
   ],
   "why": "A key the registry does not know, a required key missing, a wrong TOML type or another schema id must each come back as its exact (code, path) finding with exit 1; a checker that validates only the keys it reads, stops at the first defect, or best-effort-parses a v2 file passes these configs. The registry also covers the top level, [project] and [tests] (k, l, m), refuses a hash planted in a runner table (n), reads an absent schema line as SCHEMA_ID with got null (o) and a repeated proof name as BAD_VALUE with proven false (p); under a slug that failed its own check no proof gets read: unknown, never pass (i)."

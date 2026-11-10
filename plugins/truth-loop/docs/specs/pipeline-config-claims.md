@@ -1,6 +1,6 @@
 # Pipeline config claims — where each gate runs and what proves the runner (truth-loop v2, build step 5)
 
-> source: ../../PIPELINE.md sha256:2004a01044778e11b12a1ab2db9e7218d390e4a8cd80723275fd6549622300e0
+> source: ../../PIPELINE.md sha256:dffda16d6f620801247306596742f27e1280ebd6f9540cb9d05b5ef6939235e8
 > source: ../pipeline-config.example.toml sha256:946c70aef5b719a7614ef9414140e21735a7bb57c20cb6ba42781b819eef2a1b
 > source: ../../skills/pipeline/scripts/ledger.py sha256:99569646161704bbbafed61fea01ecea373dd11560e937ed6cdb0a2afb418c70
 > source: ledger-claims.md sha256:b3e10a69f45750dc2131477f4dcf9d9b4edabadca5a282997ba68ef6708070ce
@@ -277,7 +277,11 @@ shape check, including the verdict ↔ runner-state rules of §0.3. The test ite
   the config, loophole 3); (o) the `schema` line removed → `SCHEMA_ID{expected:
   "truth-pipeline-config/1", got: null}`; (p) `"red-canary"` listed twice in `runners.ci.proof` →
   `BAD_VALUE runners.ci.proof` with `got`, `runners.ci.proofs` lists the six unique names, `proven ==
-  false`.
+  false`; (q)–(t) **non-finite float** (round 2): `schema = nan` → `SCHEMA_ID{expected: "truth-pipeline-config/1",
+  got: "nan"}` and `schema = -inf` → `got: "-inf"` — the text form, never a float, so stdout stays one strict JSON
+  object (§0.1: no bare `NaN`/`Infinity` token); `command = inf` in `[tests]` → `BAD_TYPE tests.command{expected:
+  "string", got: "float"}`; `shards = inf` in `[runners.ci]` → `BAD_TYPE runners.ci.shards{got: "float"}`,
+  `current_hash == null`, the six `ci` proofs `unknown`, every `ci` mapping `fail`.
 - **B_o.** A project's config after a schema bump upstream: the v1 checker on a `truth-pipeline-config/2`
   file → `SCHEMA_ID`, exit 1, never a best-effort parse (backward compatibility = refuse, loudly).
 - **Tautology notes.** T3 loose predicate ("parses" ≠ "valid"): closed by the registry comparison. T13:
@@ -433,7 +437,13 @@ shape check, including the verdict ↔ runner-state rules of §0.3. The test ite
   written back under a new mtime pass again) and
   `…_unused_runner_reported_with_empty_used_by_and_no_finding` (a fourth runner no gate names:
   `used_by == []`, its proof `missing` with `gate_id == null`, `proven == false`, exit 0, H0 counts, no
-  finding).
+  finding). Round 2 (q)–(t) **blank path**: `workflow = ""` or `shards = ""` in `[runners.ci]`, `infra = ""` in
+  `[runners.realdata]`, `workflow = "  "` (whitespace only) → the key exists, so never `MISSING_KEY`:
+  `RUNNER_FILE_MISSING{file: <the blank value>, path: "runners.<r>.<key>"}`, `current_hash == null`, the blank
+  never listed in `runners.<r>.files`, every proof of that runner `unknown`, every mapping onto it `fail`, exit 1.
+  Review (round 2) (u): the same holds for `merge = ""` in `[runners.ci]` — `merge` is optional, yet a present
+  blank value names no file, so `RUNNER_FILE_MISSING{file: "", path: "runners.ci.merge"}` and `files` = the
+  other two `ci` files; read as an absent key, it would hash two files and turn the six proofs `stale` instead.
 - **B_o.** A workflow file edited in a hotfix commit after the last proof run; the next merge expects the
   old proof to carry it.
 - **Tautology notes.** T2 `all([])`: an empty `proof` list makes "every proof passed" true — closed by
@@ -506,7 +516,11 @@ shape check, including the verdict ↔ runner-state rules of §0.3. The test ite
   = "B" }` for the B→C move → `TIER_MOVED_DOWN` (the record must match the move exactly) and
   `unused_decisions == [0]`; (g) **up-move**: `interfaces` C → B → exit 0, one move `{direction: "up",
   decision: null}`; (h) **new layer**: `billing` added to C → exit 0, one move `{from: "none", to: "C",
-  direction: "new", decision: null}`.
+  direction: "new", decision: null}`; (i)–(k) **partial match** (round 2): a decision record that agrees with the
+  `collection` B→C move on two of its three fields — (i) `{ layer = "collection", from = "B", to = "none" }`, (j)
+  `{ layer = "interfaces", from = "B", to = "C" }`, (k) `{ layer = "collection", from = "A", to = "C" }`, each
+  with `decision = "D-7"` — clears nothing: `TIER_MOVED_DOWN{layer: "collection", from: "B", to: "C"}`,
+  `moves[0].decision == null`, `unused_decisions == [0]`, exit 1 (the three break `to`, `layer` and `from` in turn).
 - **B_o.** A layer quietly demoted to C to skip the spec inspection before a release.
 - **Tautology notes.** T2: "no down-moves" over a config without `previous_tiers` holds vacuously — closed
   by the `checked: false` field and (a). T12 fixture echo: the decision record must name the exact move;
@@ -584,7 +598,11 @@ shape check, including the verdict ↔ runner-state rules of §0.3. The test ite
   pointing at a directory → exit 2 with one JSON object on stdout; (h) **replay raises**: H0 with the
   text `<<<<<<< HEAD\n` appended to `.truth/ledger.jsonl` (a merge-conflict line) → `ledger.present ==
   true`, `ledger.gate_rows == null`, all twelve proofs `unknown`, eight `unknown` mappings, exit 2,
-  `reason` holds `ledger`, the tree byte-identical after the run.
+  `reason` holds `ledger`, the tree byte-identical after the run; (i) **flag prefix** (round 2, plain test
+  `…_cli_abbreviation_refused`): `--rep <repo>`, `--re <repo>`, `--conf <cfg>` before or after `--repo`, and
+  `--conf=<cfg>` → exit 2 (a prefix of a flag is not the flag: a usage refusal, never a silent match), one JSON
+  object on stdout, `ok: false`, `reason` starting `usage:`, `counts.mappings == 0`, `runners == {}`, `gates ==
+  {}`; the full spelling on the same H0 exits 0.
 - **B_o.** A fresh checkout that never ran the pipeline, wired into CI as "config check passed".
 - **Tautology notes.** T1 constant: "exit 0 unless an exception" passes (a), (b), (e) — closed. T2:
   `all(verdict == pass for m in [])` is True — closed by (a). Loophole 8 (unknown counted as
