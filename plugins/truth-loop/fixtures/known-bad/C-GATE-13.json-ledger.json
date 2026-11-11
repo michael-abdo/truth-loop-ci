@@ -114,6 +114,44 @@
       "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds"
     },
     {
+      "name": "c2_db_not_a_database",
+      "setup": [
+        {
+          "write": ".truth/ledger.db",
+          "text": "not a database\n"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "rows_added": 0,
+        "error_prefix": "ledger_unwritable: ",
+        "sentinel": false
+      },
+      "why": "(c), a second way sqlite cannot open the db: .truth/ledger.db a regular file holding text, no database -> the same token, the checker never runs, the file's bytes unchanged (a probe built from os calls alone, with the ledger opened unguarded afterwards, dies with a traceback here)",
+      "today": "RED",
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds (the token already comes before the checker)"
+    },
+    {
       "name": "d_jsonl_read_only_k13",
       "setup": [
         {
