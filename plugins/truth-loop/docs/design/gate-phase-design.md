@@ -24,14 +24,17 @@ stdout is stored as the row's report text, verbatim, for humans and for `orphans
 Cites decision D-PIPE-LEDGER (`resume` answers skip only on a passed gate with the same input
 hashes). Before running the checker the driver asks the ledger; a `skip: true` answer ends the phase
 with exit 0 and writes no new row. A stale or failed latest row runs the checker. `--force` runs the
-checker even when resume says skip, and still records a row.
+checker even when resume says skip, and still records a row. An inspection row (E-GATE-05) never
+resumes: the verdict already exists when the driver runs, so dropping it would lose a model's answer;
+the caller asks resume first, through a resume-only mode, and spawns the inspector only on a miss.
 
 #### E-GATE-04 · The checker runs sandboxed from the driver
 Cites decision D-PIPE-AGNOSTIC and the doctrine rule "no agent-reported success": the driver runs the
 checker as a subprocess with a fixed argument list (no shell), cwd = the repo, a timeout, and captures
-stdout and stderr separately. The driver never imports the checker. A checker that cannot start, is
-killed by the timeout, or prints no stdout still yields a row (status `fail`) with the reason in the
-report.
+stdout and stderr separately. The driver never imports the checker. A checker that cannot start or is
+killed by the timeout still yields a row (status `fail`) with the reason in the report. A checker that
+exits 0 and prints nothing records `pass` with an empty report: the exit code stays the only status
+source (E-GATE-02; revision 2, 2026-11-10, closing inspection finding 9).
 
 #### E-GATE-05 · Model-inspection gates carry the model name
 Cites decision D-PIPE-INVARIANTS (I2: a different model inspects the spec and the build). A gate row

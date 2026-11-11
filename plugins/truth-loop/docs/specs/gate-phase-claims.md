@@ -1,7 +1,7 @@
 # Gate-phase driver claims — `gate_phase.py` (truth-loop v2, build step 7, first slice)
 
-> source: gate-phase-spec.md sha256:1ce982177ffceef49b17119e9d7dc885e9fbcc4f8c257ce6d21745e76fcf833c
-> source: ../design/gate-phase-design.md sha256:852cf75c87478e09993edf2bcb9d9ce1be9f78509c20fdd2d171b4ff4a045c86
+> source: gate-phase-spec.md sha256:c709bb770c19f7344f46453bf73df4d8f552789ed4c20ecbc7354390cb3b13cc
+> source: ../design/gate-phase-design.md sha256:64f1c1a523e8020dfb0f0bd679b0a3e80d25a2cf3bfe921f9a654d88b2fb4402
 > source: ../../skills/pipeline/scripts/ledger.py sha256:99569646161704bbbafed61fea01ecea373dd11560e937ed6cdb0a2afb418c70
 
 Written against `docs/specs/gate-phase-spec.md` (R-GATE-01…09) and `docs/design/gate-phase-design.md`
