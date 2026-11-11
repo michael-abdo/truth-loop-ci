@@ -1,222 +1,238 @@
 {
   "claims": {
     "C-GATE-01": {
-      "known_bad": "fixtures/known-bad/C-GATE-01.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-01.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
       "title": "A refused command line runs nothing and records nothing"
     },
     "C-GATE-02": {
-      "known_bad": "fixtures/known-bad/C-GATE-02.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-02.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
       "title": "The input set is hashed exactly as `ledger.py` hashes it, and a bad input stops the run"
     },
     "C-GATE-03": {
-      "known_bad": "fixtures/known-bad/C-GATE-03.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-03.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
       "title": "The checker argv runs as given: no shell, cwd = repo, output captured"
     },
     "C-GATE-04": {
-      "known_bad": "fixtures/known-bad/C-GATE-04.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-04.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
       "title": "Resume first: a passed gate on these bytes skips the checker, with no new row"
     },
     "C-GATE-05": {
-      "known_bad": "fixtures/known-bad/C-GATE-05.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-05.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
       "title": "Resume says run, or `--force` says run: the checker runs and one row lands"
     },
     "C-GATE-06": {
-      "known_bad": "fixtures/known-bad/C-GATE-06.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-06.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
       "title": "Status comes from the exit code and from nothing else"
     },
     "C-GATE-07": {
-      "known_bad": "fixtures/known-bad/C-GATE-07.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-07.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
       "title": "The report is the checker's stdout verbatim, capped and annotated by one fixed rule"
     },
     "C-GATE-08": {
-      "known_bad": "fixtures/known-bad/C-GATE-08.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-08.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
       "title": "The driver's source holds the sandbox shape and nothing that could load the checker"
     },
     "C-GATE-09": {
-      "known_bad": "fixtures/known-bad/C-GATE-09.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-09.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
       "title": "A timeout kills the checker, records a fail row and costs no more than the timeout"
     },
     "C-GATE-10": {
-      "known_bad": "fixtures/known-bad/C-GATE-10.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-10.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
       "title": "A checker that cannot start still yields a fail row, and the default timeout is 600"
     },
     "C-GATE-11": {
-      "known_bad": "fixtures/known-bad/C-GATE-11.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-11.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
-      "title": "The `checker` object tells the truth about the subprocess"
+      "title": "The `checker` object tells the truth about the subprocess, and names the checker as R-GATE-11 does"
     },
     "C-GATE-12": {
-      "known_bad": "fixtures/known-bad/C-GATE-12.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-12.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
-      "title": "One JSON object on stdout, the K12 key set, and `ok` that cannot lie"
+      "title": "One JSON object on stdout, the K13 key set, and `ok` that cannot lie"
     },
     "C-GATE-13": {
-      "known_bad": "fixtures/known-bad/C-GATE-13.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-13.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
       "title": "A ledger that cannot be opened or written stops the run before any checker starts"
     },
     "C-GATE-14": {
-      "known_bad": "fixtures/known-bad/C-GATE-14.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-14.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
       "title": "A driver row is the row `ledger.py gate` would write"
     },
     "C-GATE-15": {
-      "known_bad": "fixtures/known-bad/C-GATE-15.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-15.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
       "title": "Rows go through `ledger.py`'s code, so the database and the jsonl always agree"
     },
     "C-GATE-16": {
-      "known_bad": "fixtures/known-bad/C-GATE-16.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-16.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
       "title": "An inspection row names the inspector, the author and the verdict as given"
     },
     "C-GATE-17": {
-      "known_bad": "fixtures/known-bad/C-GATE-17.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-17.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
       "title": "The same model may not inspect its own work"
     },
     "C-GATE-18": {
-      "known_bad": "fixtures/known-bad/C-GATE-18.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-18.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
-      "title": "Inspection obeys resume and `--force` like any other stage"
+      "title": "Inspection never resumes and never takes `--force`; every relayed verdict becomes a row"
     },
     "C-GATE-19": {
-      "known_bad": "fixtures/known-bad/C-GATE-19.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-19.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
       "title": "The driver touches nothing under the repo except `.truth/`"
     },
     "C-GATE-20": {
-      "known_bad": "fixtures/known-bad/C-GATE-20.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-20.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
       "title": "Idempotent: two equal runs differ only in `id` and `at`"
     },
     "C-GATE-21": {
-      "known_bad": "fixtures/known-bad/C-GATE-21.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-21.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
       "title": "The audit trail only grows: one line per verdict, old bytes untouched, replayable"
     },
     "C-GATE-22": {
-      "known_bad": "fixtures/known-bad/C-GATE-22.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-22.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
       "title": "Slug, stage and repo isolate each other; nothing leaks across tenants"
     },
     "C-GATE-23": {
-      "known_bad": "fixtures/known-bad/C-GATE-23.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-23.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
       "title": "No verdict without a run: empty ledgers run, empty output invents nothing"
     },
     "C-GATE-24": {
-      "known_bad": "fixtures/known-bad/C-GATE-24.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-24.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
       "title": "Runs under `python3 -I` from any directory, finds `ledger.py` beside itself, stdlib only"
     },
     "C-GATE-25": {
-      "known_bad": "fixtures/known-bad/C-GATE-25.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-25.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
-      "title": "`pipeline.workflow.js` exists, parses, and invokes the driver for the three Spec-box phases"
+      "title": "`pipeline.workflow.js` exists, parses, and runs every Spec-box phase through the driver as R-GATE-09 orders it"
     },
     "C-GATE-26": {
-      "known_bad": "fixtures/known-bad/C-GATE-26.json",
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-26.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py"
       ],
       "title": "The workflow writes no ledger row except through the driver"
+    },
+    "C-GATE-27": {
+      "known_bad": null,
+      "tests": [],
+      "title": "`--resume-only` answers the resume question and touches nothing"
+    },
+    "C-GATE-28": {
+      "known_bad": null,
+      "tests": [],
+      "title": "`--pin-input` adds the pinned pull record to the input set and never fails a gate on its own"
     }
   },
-  "hash": "fbaf57903a053ec5442a2c2a3cea94f369124badf3fae15afc43d978f0addd5d",
+  "hash": "36869a5147246146197d7eb669b4a848c315d19b9ea21b19745dcdaa5bd53420",
   "header": "GENERATED by claims_check.py \u2014 do not edit; a wrong map gets a generator fix",
   "id_pattern": "C-GATE-[0-9]+",
   "report": {
     "counts": {
-      "claims": 26,
+      "claims": 28,
       "claims_with_tests": 26,
       "known_bad": 26,
       "source_pins": 3,
       "table_row_definitions": 0,
       "test_files": 1
     },
-    "exit": 0,
+    "exit": 1,
     "findings": {
       "duplicate_ids": [],
       "malformed_ids": {},
-      "missing_known_bad": [],
-      "orphan_claims": [],
+      "missing_known_bad": [
+        "C-GATE-27",
+        "C-GATE-28"
+      ],
+      "orphan_claims": [
+        "C-GATE-27",
+        "C-GATE-28"
+      ],
       "orphan_tests": [],
       "source_drift": [],
       "unknown_ids": {}
     },
     "fixtures_checked": true,
-    "map_hash": "fbaf57903a053ec5442a2c2a3cea94f369124badf3fae15afc43d978f0addd5d",
-    "ok": true
+    "map_hash": "36869a5147246146197d7eb669b4a848c315d19b9ea21b19745dcdaa5bd53420",
+    "ok": false
   },
   "sources": [
     {
-      "path": "docs/specs/gate-phase-claims.md",
-      "sha256": "5d4eb5b13145a294d4e760a5e2ce596aaa1400efc2d3740b6c8f3b5d029038ff"
+      "path": "plugins/truth-loop/docs/specs/gate-phase-claims.md",
+      "sha256": "bb86c7bea5335633409ff88a30ce5cd9e2ac6cfbdecc9606c7342fe788945eee"
     }
   ],
   "tests": {
-    "skills/pipeline/scripts/test_gate_phase.py": [
+    "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py": [
       "C-GATE-01",
       "C-GATE-02",
       "C-GATE-03",
