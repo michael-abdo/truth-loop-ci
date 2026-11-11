@@ -4,7 +4,7 @@ Claims: docs/specs/gate-phase-claims.md at round 3, against gate-phase-spec.md r
 sandboxed child, `TIMEOUT after <n>s` with <n> as typed, `CANNOT START: <reason>` for every start failure,
 `checker: {name, argv, exit, stdout_bytes, stderr_bytes, seconds}`), R-GATE-05 (the K13 key set with `mode`, exit
 0 pass / 1 fail / 2 refusal) and R-GATE-11 (the checker's name). Cases live in
-fixtures/known-bad/C-GATE-NN.checker-run.json; each carries `today: RED | GREEN` and, for RED, the `red_reason`
+fixtures/known-bad/C-GATE-<nn>.checker-run.json; each carries `today: RED | GREEN` and, for RED, the `red_reason`
 this author saw on the revision-1 driver (claims 0.6 "Round-3 rule").
 
 Why a second module: the locked suite (test_gate_phase.py) reads every object through `check_outcome`, which
