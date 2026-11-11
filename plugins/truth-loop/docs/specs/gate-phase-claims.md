@@ -1102,15 +1102,24 @@ R-GATE-02/05: the inspection never asks resume, so there is no answer to print),
 and 1 for `fail`. No subprocess runs (no checker argv exists). An unreadable or missing `F` is an error
 object `report_unreadable: <path>`, exit 2, no row (fail closed: a verdict without its reasons is not
 recorded). An empty `F` is allowed and gives `report == "independent_of: A\n"` (the empty text is the
-inspector's problem, recorded as such). Scope: the inspection shape only; it never consults resume and
+inspector's problem, recorded as such). The text lands whole: no size cap (R-GATE-07 calls it "the file's
+text"; the 65 536 bytes of R-GATE-03 and the spec's "Report size cap?" question name a checker's stdout and
+stderr), no BOM removal, no newline change, so a 70 000-byte `F` and the name `fable` give
+`report_bytes == 70 022`. The driver reads `F` and never touches it (R-GATE-08 names "the report file"):
+its bytes, mode, size, mtime and inode read the same after the run, and a path that did not exist stays
+missing. A run that records a row adds one line to `ledger.jsonl`; a run that ends in an error adds none.
+Scope: the inspection shape only; it never consults resume and
 never takes `--force` (revision 2, R-GATE-02; C-GATE-18, C-GATE-01 (k)), so every verdict the workflow
 relays becomes a row. Evidence: E1 + E3 + E2.
 Violation: the report drops the `independent_of` line (the ledger can no longer show two models touched
 the box); `model` is stored as `null`; the driver re-derives the status from the report text ("looks
-like a pass"); a missing report file records a row with an empty report; `--status fail` exits 0.
+like a pass"); a missing report file records a row with an empty report; `--status fail` exits 0; the
+report gets cut at a size cap, with or without a note, or loses a leading BOM (`utf-8-sig`); the driver
+deletes, rewrites, appends to, `chmod`s or creates `F`; a second ledger line lands beside the row.
 Check: `ROW(n) == {expected literal minus id/at}` with `checker == "inspection"`, `model == "opus"`,
 `report.startswith("independent_of: fable\n")` and the remainder equal to the file bytes; exit code per
-status; `stdout_obj["checker"] is None`.
+status; `stdout_obj["checker"] is None`; `F` read before and after the run (bytes, mode, size, mtime, ctime,
+inode; a missing path still missing); the jsonl gains one line on a row and none on an error.
 B_f (fixture `C-GATE-16`): (a) the spec's own line: `--model opus --independent-of fable --status fail
 --report-file F` (F = `reasons: the pass/fail line does not run in ten seconds\n`) → row `model:
 "opus"`, `status: fail`, `report == "independent_of: fable\nreasons: …\n"`, exit 1, `ok: false`. (b)
@@ -1132,14 +1141,41 @@ Round 3: (k) the spec's own R-GATE-07 line, `--model opus --independent-of fable
 as in (a) → row `model: "opus"`, `checker: "inspection"`, `status: fail`, first report line
 `independent_of: fable`, exit 1, and the stdout object's `resume is None`, `mode == "inspection"`, key set
 K13 (today: RED, the object carries a resume answer and no `mode`). Every whole-object case above is RED
-today on K13 for the same reason (key set, `mode`, `resume: null`); the row assertions stay GREEN.
+today on K13 for the same reason (key set, `mode`, `resume: null`); the row assertions stay GREEN, except
+(c4)'s.
+Round 3 review (fixture `C-GATE-16.inspection.json`, reasons the driver must not lose): (c2) `F` a
+directory → `report_unreadable: <path>`, exit 2, no row. (c3) `F` a regular file with mode 0000 → the same
+(skipped when the tests run as root, which reads it anyway). (c4) `F` missing behind a ledger whose latest
+`spec-inspection` row passed on these bytes (the oracle `ledger.py resume` says `skip: true`) →
+`report_unreadable`, exit 2, no row, ledger bytes unchanged: an inspection never consults resume, so the
+missing reasons refuse it (today: RED on both aspects, the revision-1 driver skips before it reads `F` and
+exits 0). (l) `F` with CRLF line ends, the invalid bytes `ff fe`, a tab and no final newline → each invalid
+byte becomes U+FFFD, and the CRLF, the tab and the missing final newline stay as written,
+`report_bytes == 53`. (m) `F` of 70 000 bytes (`A`, 69 998 `a`, `Z`) → the whole text lands,
+`report_bytes == 70 022`. (n) `F` = BOM, `é`, newline → the report keeps
+U+FEFF, `report_bytes == 28`. (o) `F` inside the repo, at `docs/inspections/acme-spec-inspection.md` where
+the workflow writes it → a row, `inputs` naming the two `--input` files only, `F` and TREE(G) unchanged. (p)
+`--model "\topus\n" --independent-of "\nFable\t"` → `row_model: "opus"`, first line `independent_of: Fable`
+(`strip()` trims a tab and a newline as it trims a space). Today (l)–(p) read GREEN on the row aspect and
+RED on the object aspect, like (a)–(k).
 Tautology closed: the report is compared as a literal built from the file bytes the test wrote; the exit
 code is asserted against the status the test passed, so a driver that always exits 0 reads red on (a).
 Round 2: (g) and (h) pull opposite ways, so a driver that reads either verdict word from the text reads
 red on one of them; (i) and (j) compare the whole first line, so an unstripped or a lowercased name reads
 red. Round 3: (k) asserts `resume` by identity with `None`, so a driver that prints the answer it was
-told not to ask for reads red.
-Covers: R-GATE-07, R-GATE-02 (never resumes), R-GATE-05 (`mode`, `resume: null`).
+told not to ask for reads red. Round 3 review: (c4) reads red on a driver that skips or resumes before it
+reads `F`; (m) on a size cap, with or without a note; (n) on `utf-8-sig`; (o) on a driver that refuses an
+in-repo `F`, adds it to the inputs or rewrites it; (p) on `strip(" ")`; the state of `F` (read before and
+after every run, a missing one included) on a driver that deletes, rewrites, appends to, `chmod`s or
+creates it; the jsonl line count on a driver that writes a second line.
+Pinned readings, spec silent (the owner may overturn each; the open questions carry no entry yet, and (m)
+or the `independent_of:` line check changes with the answer): an inspection report has no size cap, and the
+`independent_of:` line carries `A.strip()` (R-GATE-07 says the model lands trimmed and says nothing of the
+author's line). Not pinned, no test asserts it: an empty or whitespace-only `--model` beside a different
+author (a row with `model: ""`), and a relative `--report-file` (it resolves against the driver's working
+directory, not against `G`).
+Covers: R-GATE-07, R-GATE-02 (never resumes), R-GATE-05 (`mode`, `resume: null`), R-GATE-08 (the report
+file stays untouched).
 
 #### C-GATE-17 · The same model may not inspect its own work
 Predicate: when `strip().casefold()` of `--model` equals that of `--independent-of`, the outcome is an
@@ -1175,13 +1211,33 @@ alike, so a value that needs both on the `--independent-of` side alone still nam
 and a newline count as whitespace for `strip()`). The round-1 cases (b) and (c) put the upper case on the
 `--model` side and split the spaces; a driver that normalizes `--model` fully and `--independent-of` by
 `strip()` alone passes (a)–(d) and reads red on (e) and (f).
+Round 3 review (fixture `C-GATE-17.inspection.json`): (e2) `--model Maß --independent-of MASS` →
+`same_model` (the claim says `casefold()`: `"Maß".casefold() == "mass"`, while `"Maß".lower() == "maß"`).
+Near misses that must record a row (known-good): (kg2) `--model opus --independent-of "op us"` → a row,
+exit 0, `report_bytes == 27` (`strip()` trims the ends; an inner space makes another name); (kg3) `--model
+opus --independent-of opus-4 --status fail` → a row, exit 1 (the names compare whole, never by prefix;
+aliases stay the caller's duty, R-GATE-07). `--force` beside `--inspection` never reaches this test
+(C-GATE-01 (k)); two refusal cases hold that line, each with a control, the same line without `--force`,
+which must give the `same_model` object (so the refusal belongs to the flag, not to a driver that refuses
+the inspection):
+`d2_force_with_inspection_refused` on a fresh repo (not the history case (d2) above, which the fixture
+names `d2_passing_spec_inspection_row_never_bypasses`) and
+`d3_force_with_inspection_refused_over_history` with `--model " Opus" --independent-of "opus "` over a
+ledger that holds a passing inspection row for the same bytes. Each expects exit 2, usage on stderr, nothing
+on stdout, no row, the jsonl bytes and the gate count unchanged (nothing created on the fresh repo). They
+replace the retired locked case `d_force_never_bypasses`.
 Tautology closed: (b), (c) and (d2) pin the normalization and the no-bypass path; (h) and (i) plant a
 second fault each and accept `same_model` alone, so a driver that reads the report or probes the ledger
 first reads red; the known-good row keeps a driver that refuses every inspection red. Round 2: (e)–(g)
 keep `--model` plain, so only the `--independent-of`
 side's normalization decides; C-GATE-16 (j) keeps the two models' spelling in the record, so (e)–(g)
-cannot pass by lowercasing what the ledger stores.
-Covers: R-GATE-07, R-GATE-05 (token order).
+cannot pass by lowercasing what the ledger stores. Round 3 review: (e2) reads red on a driver that lowers
+instead of casefolding; (kg2) on one that drops every space before it compares; (kg3) on a prefix test; the
+refusal cases read red on a driver that accepts `--force` (the revision-1 driver does, and answers
+`same_model`), and their controls read red on a driver that refuses the inspection itself. Today: the row
+aspect of every case reads GREEN and the object aspect RED (no `mode`, a `resume` answer); both refusal
+cases read RED.
+Covers: R-GATE-07, R-GATE-05 (token order), R-GATE-01 (`--force` beside `--inspection`).
 
 #### C-GATE-18 · Inspection never resumes and never takes `--force`; every relayed verdict becomes a row
 Predicate: an inspection run appends one row whatever the ledger holds: a latest `pass` row for the same
@@ -1201,7 +1257,7 @@ object carries a `resume` answer, so a consumer believes resume ran; a `fail` af
 because "the stage already passed".
 Check: row count `+1` on every inspection run; `resume is None`; `skipped is False`; the exit code per
 `--status`; `ledger.py resume` run by the test before the inspection shows what the driver ignored
-(`skip: true` in (a) and (e)).
+(`skip: true` in (a) and (e)); the rows written before the run stay byte-identical.
 B_f (fixture `C-GATE-18`; the locked cases `a_second_inspection_skips` and `b_force_records_new_row`
 assert revision 1 and are superseded, header table; the new cases take new names, §5): (a) inspection
 `pass` (opus/fable) then the same command again → row 2, `skipped: false`, `resume is None`, exit 0,
@@ -1214,10 +1270,28 @@ line: inspection `pass`, then `--status fail` on the same bytes → row 2 with `
 `ok: false`, the pass row untouched (C-GATE-21 prefix) (today: RED, the driver skips and exits 0 with
 `ok: true`). (f) three inspections in a row (pass, pass, fail) → rows 1, 2, 3 with those statuses in
 order and `ledger.py log` listing all three (RED). Known-good doubles as (a).
+Round 3 review (fixture `C-GATE-18.inspection.json`): (a) `a2_second_inspection_records`, (e)
+`e_fail_after_pass_records`, (f) `f_three_inspections`. Added cases: (c2) `c2_pass_after_fail_records`,
+fail then pass on the same bytes → row 2 `pass`, exit 0, the fail row untouched (a latest `fail` changes
+nothing either way). (d2) `d2_spec_pass_never_skips_spec_inspection`, the other half of (d): a passing
+checker row on `--stage spec` never stands for `--stage spec-inspection`, so an inspection `fail` there
+lands as row 2, exit 1. (e2) `e2_fail_after_a_ledger_py_pass_row_records`, (e) read as the spec words it
+("record a passing `spec-inspection` row"): the pass row comes from `ledger.py gate` itself, then a second
+inspector (`sonnet`) says `fail` on the same bytes → row 2 `fail`, exit 1, the pass row untouched. (b2)
+`b2_force_beside_inspection_refused_after_a_pass` and (b3)
+`b3_force_beside_inspection_refused_on_a_fresh_repo`, the no-`--force` half of this claim, which C-GATE-01
+(k) also owns: exit 2, usage on stderr, nothing on stdout, no row, no `.truth/` on the fresh repo; each runs
+a control, the same line without `--force`, which must record its row (so the refusal belongs to the flag).
+Today the row aspect reads RED for (a), (e), (e2), (b2), (b3) and (f) (the revision-1 driver skips, or
+accepts the flag) and GREEN for (c), (c2), (d) and (d2); the object aspect reads RED for every case.
 Tautology closed: (a) and (e) run against a ledger where the oracle says skip, so a driver that honours
 resume reads red on the row count and (e) on the exit code; (c) and (d) keep checker-mode resume intact,
-so "never resume anywhere" reads red on C-GATE-04; the oracle call is the test's own subprocess.
-Covers: R-GATE-02, R-GATE-07.
+so "never resume anywhere" reads red on C-GATE-04; the oracle call is the test's own subprocess. Round 3
+review: (e2) reads red on a driver that skips when the pass row came from `ledger.py`; (c2) and (d2) pin the
+other directions (a `fail` never blocks a later `pass`; a checker row never stands for an inspection stage);
+the prior rows' bytes read red on a driver that rewrites history; the refusal cases read red on a driver
+that accepts `--force`, and their controls on one that refuses the inspection itself.
+Covers: R-GATE-02, R-GATE-07, R-GATE-01 (`--force` beside `--inspection`).
 
 #### C-GATE-19 · The driver touches nothing under the repo except `.truth/`
 Predicate: for every outcome (pass, fail, timeout, cannot-start, skip, usage refusal, error object,

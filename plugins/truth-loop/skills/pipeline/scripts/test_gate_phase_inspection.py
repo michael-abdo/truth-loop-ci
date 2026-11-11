@@ -20,9 +20,12 @@ asserted a resume answer on every inspection object and the twelve-key set, both
 Each row case runs twice, one fresh repo and one driver run per aspect:
   row     what revision 1 and revision 2 share: the exit code, ok, status, skipped, row_id, report_bytes, checker,
           input_hash and inputs of the stdout object, the error token and its detail, the row read back from the
-          jsonl and the sqlite gate table (E2), the ledger bytes, TREE(G). It reads the key set exactly except that
-          `mode` may be absent, and reads an inspection's `resume` as null or as ledger.py's own answer. GREEN today
-          wherever the behaviour did not move; RED today where it did (an inspection that skips, --force accepted).
+          jsonl and the sqlite gate table (E2), the ledger bytes and the count of lines the run added to the jsonl
+          (one per row, none on an error), TREE(G), and the report file F itself (R-GATE-08: read, never touched;
+          bytes, mode, size, mtime, ctime and inode read the same after the run, a missing F stays missing). It reads
+          the key set exactly except that `mode` may be absent, and reads an inspection's `resume` as null or as
+          ledger.py's own answer. GREEN today wherever the behaviour did not move; RED today where it did (an
+          inspection that skips, --force accepted).
   object  the whole revision-2 predicate: every row-aspect assertion, then the exact K13 key set (+ error), `mode`,
           and `resume is None` on every inspection object (checker mode: ledger.py's answer). RED today on every case.
 A builder therefore cannot turn the object aspect green by adding `mode` alone where `red_reason` names more.
@@ -37,11 +40,17 @@ whole and, for row claims, both ledger stores read back by the test. Expected ha
 row ids come from the bytes the test wrote and the row count it saw before the run (R17); resume and log answers come
 from ledger.py run as its own `python3 -I` subprocess on a copy of G. Nothing here imports the driver or ledger.py.
 
+Report-file shapes an `inspection` descriptor may carry (LaneSite builds F): `report_text`; `report_hex` (raw bytes);
+`report_repeat` {head, unit, times, tail} (a size no literal could carry); `report_dir`; `report_path` (a repo-relative
+path that stays missing); `report_mode`; `report_in_repo` (F inside G, where the workflow writes it; the case's own
+`setup` writes the file so TREE(G) holds it before the run).
+
 Mutation sweep: GATE_PHASE_SCRIPT=<copy of the driver with ledger.py beside it> points every test here at a planted
 fault (claims 2, M2, M3, M17, M18, M19, M28, M35, M36), as for test_gate_phase.py.
 """
 import json
 import os
+import stat
 import sys
 
 import pytest
@@ -53,12 +62,13 @@ if HERE not in sys.path:
 from test_gate_phase import (  # noqa: E402  explicit names only; the suite-wide C-GATE-22 guard is re-registered
     K12, PY, PYBASE, ROW_KEYS, Outcome, Site, assert_k12, assert_stores_agree, case_ids, case_stage, check_refusal,
     fixture, flag_inputs, latest_pair, ledger_json, mkdir, oracle_before_run, oracle_inputs, parse_one_object,
-    plugin_ledger_untouched, run_fixture_case, sqlite_gate_rows, stderr_text, take_copy, write_file)
+    plugin_ledger_untouched, run_fixture_case, sha256_path, sqlite_gate_rows, stderr_text, take_copy)
 
 __all__ = ["plugin_ledger_untouched"]  # session guard from test_gate_phase.py: the plugin's own ledger never changes
 
 K13 = K12 | {"mode"}  # R-GATE-05, I-12: the round-1 twelve plus `mode`
 MISSING = "<key absent>"
+NO_FILE = "<no such path>"  # path_state of a path where nothing exists
 SKIP_REASON = "latest gate passed on these inputs"  # claims 0.4: the only reason that carries skip: true
 COLOURS = ("RED", "GREEN")
 
@@ -73,7 +83,8 @@ EXPECT_KEYS = frozenset({
     "prior_rows_untouched", "jsonl_is_empty_dir",
 })
 REFUSAL_KEYS = frozenset({"exit", "stdout_empty", "rows_added", "truth_dir", "stderr_contains", "sentinel"})
-REPORT_SHAPES = frozenset({"report_hex", "report_dir", "report_path", "report_mode"})
+REPORT_SHAPES = frozenset({"report_hex", "report_dir", "report_path", "report_mode", "report_repeat",
+                           "report_in_repo"})
 
 
 # ---- the lane's descriptors ----------------------------------------------------------------------------------
@@ -120,15 +131,37 @@ def lane_part(cid, key):
 
 
 # ---- the world: the shared Site plus the report-file shapes this lane needs ----------------------------------------
+def path_state(path):
+    """What the test can see of a path: type and mode, size, mtime, ctime and inode (lstat), plus the sha256 of a
+    regular file it can read or the names in a directory; NO_FILE when nothing exists there. R-GATE-08: the driver
+    reads the report file and leaves it exactly as found, so this reads the same before and after every run."""
+    try:
+        st = os.lstat(path)
+    except FileNotFoundError:
+        return NO_FILE
+    state = {"mode": st.st_mode, "size": st.st_size, "mtime_ns": st.st_mtime_ns, "ctime_ns": st.st_ctime_ns,
+             "ino": st.st_ino}
+    if stat.S_ISREG(st.st_mode):
+        try:
+            state["sha256"] = sha256_path(path)
+        except OSError:
+            state["sha256"] = "<unreadable>"  # mode 0000: size, mtime and ctime still show a touch
+    elif stat.S_ISDIR(st.st_mode):
+        state["names"] = sorted(os.listdir(path))
+    return state
+
+
 class LaneSite(Site):
-    """The shared Site (claims 0.5) whose --report-file can also be raw bytes (`report_hex`), a directory
-    (`report_dir`), a repo-relative path that may be missing (`report_path`) or a file with a given mode
-    (`report_mode`). It remembers the last --report-file it handed out, so a case can check the error detail names
-    that path."""
+    """The shared Site (claims 0.5) whose --report-file can also be raw bytes (`report_hex`), a repeated block
+    (`report_repeat`), a directory (`report_dir`), a repo-relative path that may be missing (`report_path`), a file
+    with a given mode (`report_mode`) or a file inside G that the case's own setup wrote (`report_in_repo`, where the
+    workflow puts it). It remembers the last --report-file it handed out, so a case can check the error detail names
+    that path, and the state of that file on both sides of each driver run (R-GATE-08)."""
 
     def __init__(self, base):
         super().__init__(base)
         self.last_report = None
+        self.report_run = None  # {"path", "before", "after"} of the last driver run that carried --report-file
 
     def inspection_flags(self, insp):
         if not REPORT_SHAPES & set(insp):
@@ -136,23 +169,33 @@ class LaneSite(Site):
         else:
             out = super().inspection_flags({**insp, "omit_report_file": True})
             self._n += 1
-            if "report_hex" in insp:
-                path = os.path.join(self.insp, f"report{self._n}.bin")
-                with open(path, "wb") as f:
-                    f.write(bytes.fromhex(insp["report_hex"]))
+            if "report_in_repo" in insp:
+                path = self.path(insp["report_in_repo"])
+                with open(path, "rb") as f:  # written by the case's setup, before the first snapshot of G
+                    assert f.read() == report_file_bytes(insp), "setup must write report_in_repo with report_text"
             elif insp.get("report_dir"):
                 path = mkdir(os.path.join(self.insp, f"report{self._n}.d"))
             elif "report_path" in insp:
                 path = self.path(insp["report_path"])
                 assert not os.path.lexists(path), f"report_path {insp['report_path']} must stay missing"
             else:
-                path = os.path.join(self.insp, f"report{self._n}.txt")
-                write_file(path, insp.get("report_text") or "")
+                path = os.path.join(self.insp, f"report{self._n}.bin")
+                with open(path, "wb") as f:
+                    f.write(report_file_bytes(insp) or b"")
             if "report_mode" in insp:
                 os.chmod(path, int(insp["report_mode"], 8))
             out = out + ["--report-file", path]
         if "--report-file" in out:
             self.last_report = out[out.index("--report-file") + 1]
+        return out
+
+    def run_driver(self, cmd, *args, **kw):
+        """The shared run, plus the report file's state before and after it (a checker run has none)."""
+        head = cmd[:cmd.index("--")] if "--" in cmd else cmd
+        path = head[head.index("--report-file") + 1] if "--report-file" in head else None
+        before = path_state(path) if path else None
+        out = super().run_driver(cmd, *args, **kw)
+        self.report_run = {"path": path, "before": before, "after": path_state(path)} if path else None
         return out
 
 
@@ -162,16 +205,24 @@ def site(tmp_path):
 
 
 # ---- oracles computed here from what the test wrote (R17) --------------------------------------------------------
-def report_file_text(insp):
-    """F as the claim reads it: the bytes the test wrote, decoded UTF-8 with errors="replace", verbatim. None when
-    the case wrote no readable file."""
+def report_file_bytes(insp):
+    """The bytes the case puts in F: raw hex, a head + repeated unit + tail (a size no literal could carry), or
+    report_text. None when the case writes no readable file (a directory, a missing path)."""
     if "report_hex" in insp:
-        raw = bytes.fromhex(insp["report_hex"])
-    elif insp.get("report_text") is not None:
-        raw = insp["report_text"].encode("utf-8")
-    else:
-        return None
-    return raw.decode("utf-8", "replace")
+        return bytes.fromhex(insp["report_hex"])
+    if "report_repeat" in insp:
+        r = insp["report_repeat"]
+        return (r["head"] + r["unit"] * r["times"] + r["tail"]).encode("utf-8")
+    if insp.get("report_text") is not None:
+        return insp["report_text"].encode("utf-8")
+    return None
+
+
+def report_file_text(insp):
+    """F as the claim reads it: the bytes the test wrote, decoded UTF-8 with errors="replace", verbatim (no cap, no
+    BOM removal, no newline change). None when the case wrote no readable file."""
+    raw = report_file_bytes(insp)
+    return None if raw is None else raw.decode("utf-8", "replace")
 
 
 def expected_mode(case):
@@ -244,6 +295,8 @@ def check_behaviour(site, out, case, pre):
     # -- E2: both stores, read back by the test --
     added = (out.after["gates"] - out.before["gates"], (out.after["count"] or 0) - n_before)
     assert added == (adds, adds), ("rows added (jsonl, sqlite)", added, "want", adds)
+    new_lines = (out.after["jsonl"] or b"").count(b"\n") - (out.before["jsonl"] or b"").count(b"\n")
+    assert new_lines == adds, ("jsonl lines added, of any op (a second ledger write)", new_lines, "want", adds)
     assert_stores_agree(site.repo)
     if adds == 0:
         assert out.after["jsonl"] == out.before["jsonl"], "ledger bytes changed without a row"
@@ -283,7 +336,11 @@ def check_behaviour(site, out, case, pre):
     if exp.get("jsonl_is_empty_dir"):
         p_jsonl = os.path.join(site.repo, ".truth", "ledger.jsonl")
         assert os.path.isdir(p_jsonl) and os.listdir(p_jsonl) == [], "the jsonl directory changed"
-    # -- side effects (C-GATE-19's universal check) --
+    # -- side effects (C-GATE-19's universal check), and the report file F (R-GATE-08): read, never touched --
+    if insp is not None:
+        run = site.report_run
+        assert run is not None and run["path"] == site.last_report, ("no report-file state for this run", run)
+        assert run["after"] == run["before"], ("the driver touched the report file", run["before"], run["after"])
     if "sentinel" in exp:
         assert os.path.exists(site.sentinel) is exp["sentinel"]
     site.assert_untouched(out.before)
@@ -346,12 +403,14 @@ def check_force_refusal_and_control(site, tmp_path, case):
 @pytest.mark.parametrize("case", lane_cases("C-GATE-16"), ids=case_ids)
 def test_C_GATE_16_inspection_row_names_inspector_author_and_verdict(site, case):
     """@claim C-GATE-16 (row aspect) — `--inspection --model M --independent-of A --status s --report-file F` with
-    M != A lands exactly one row: checker inspection, model M.strip() with its case, status s from the flag and
-    never from the report's words, report = "independent_of: " + A.strip() + "\\n" + F's bytes decoded UTF-8 with
-    errors="replace", verbatim; the object says status s, ok (s == "pass"), skipped false, checker null, row_id and
-    report_bytes of that row, and the driver exits 0 on pass, 1 on fail. A missing, directory or unreadable F is a
-    `report_unreadable: <path>` error object, exit 2, no row, also behind a passing history (c4). Today GREEN on every
-    case but c4 (RED: the revision-1 driver skips before it reads the report)."""
+    M != A lands exactly one row, and one jsonl line: checker inspection, model M.strip() with its case, status s from
+    the flag and never from the report's words, report = "independent_of: " + A.strip() + "\\n" + F's bytes decoded
+    UTF-8 with errors="replace", verbatim (any size: m; a leading BOM stays: n; F inside G: o; tab and newline names
+    trimmed: p); the object says status s, ok (s == "pass"), skipped false, checker null, row_id and report_bytes of
+    that row, and the driver exits 0 on pass, 1 on fail. F reads the same after the run as before it (R-GATE-08, every
+    case). A missing, directory or unreadable F is a `report_unreadable: <path>` error object, exit 2, no row, also
+    behind a passing history (c4). Today GREEN on every case but c4 (RED: the revision-1 driver skips before it reads
+    the report)."""
     run_lane_case(site, case, "row")
 
 
@@ -387,7 +446,8 @@ def test_C_GATE_17_same_model_object_is_k13_error_mode_inspection(site, case):
 def test_C_GATE_17_force_never_reaches_the_same_model_test(site, tmp_path, case):
     """@claim C-GATE-17 — `--force` never reaches the same-model test (R-GATE-01, C-GATE-01 (k), loophole 64): beside
     --inspection it is a usage refusal, exit 2, usage text from gate_phase.py on stderr, nothing on stdout, no row,
-    nothing created; this replaces the retired d_force_never_bypasses. The control (the same pair without --force)
+    nothing created (d2 on a fresh repo; d3 over a ledger that already holds a passing inspection row); this replaces
+    the retired d_force_never_bypasses. The control (the same pair without --force)
     must still be the same_model error object with its token on stdout, so a driver that turns the name test itself
     into a usage refusal reads red here. Today RED: the revision-1 parser accepts --force and prints the same_model
     object."""
@@ -415,8 +475,8 @@ def test_C_GATE_18_inspection_object_never_carries_a_resume_answer(site, case):
 
 @pytest.mark.parametrize("case", lane_part("C-GATE-18", "refusal_cases"), ids=case_ids)
 def test_C_GATE_18_force_beside_inspection_is_a_usage_refusal(site, tmp_path, case):
-    """@claim C-GATE-18 — there is no --force in inspection mode (R-GATE-01; C-GATE-01 (k)): after a pass or on a
-    fresh repo, `--inspection ... --force` is a usage refusal, exit 2, empty stdout, no row, so --force can never
+    """@claim C-GATE-18 — there is no --force in inspection mode (R-GATE-01; C-GATE-01 (k)): after a pass (b2) or on a
+    fresh repo (b3), `--inspection ... --force` is a usage refusal, exit 2, empty stdout, no row, so --force can never
     decide whether a verdict is recorded; the control (the same line without --force) lands its row, exit per
     --status. Today RED: the revision-1 driver accepts the flag and records a row."""
     check_force_refusal_and_control(site, tmp_path, case)
