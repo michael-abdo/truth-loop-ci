@@ -1,0 +1,272 @@
+{
+  "claim": "C-GATE-06",
+  "why": "round 3 (spec revision 2): status from the exit code alone; the driver exits 1 on every fail row (a checker's exit 2, 3 or 127 is a verdict, never a refusal) while checker.exit keeps the checker's own code (R-GATE-05, I-17); an exit 0 with an empty stdout is a pass with an empty report (I-9)",
+  "cases": [
+    {
+      "name": "c2_bad2_exit_1",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; print('{}'); sys.exit(2)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 1,
+        "row_id_int": true,
+        "no_error_key": true,
+        "checker_exit": 2,
+        "report_equals": "{}\n",
+        "stdout_bytes": 3,
+        "stderr_bytes": 0
+      },
+      "why": "the spec's own line, revision 2: a checker's exit 2 is a fail verdict with a row (no error key, an int row_id); the driver exits 1 and checker.exit keeps 2. Replaces the retired locked case c_bad2_is_a_verdict (driver exit 2)",
+      "today": "RED",
+      "red_reason": "driver exit 2, expected 1 (R-GATE-05): the current driver passes the checker's code through; past that, the key set (`mode`, `checker.name`)"
+    },
+    {
+      "name": "d2_bad3_exit_1",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; print('{}'); sys.exit(3)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 1,
+        "row_id_int": true,
+        "no_error_key": true,
+        "checker_exit": 3,
+        "report_equals": "{}\n",
+        "stdout_bytes": 3,
+        "stderr_bytes": 0
+      },
+      "why": "BAD3: fail row, driver exit 1, checker.exit 3. Replaces the retired locked case d_bad3 (driver exit 3)",
+      "today": "RED",
+      "red_reason": "driver exit 3, expected 1 (R-GATE-05): the current driver passes the checker's code through; past that, the key set (`mode`, `checker.name`)"
+    },
+    {
+      "name": "e2_bad127_exit_1",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; print('{}'); sys.exit(127)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 1,
+        "row_id_int": true,
+        "no_error_key": true,
+        "checker_exit": 127,
+        "report_equals": "{}\n",
+        "stdout_bytes": 3,
+        "stderr_bytes": 0
+      },
+      "why": "BAD127: fail row, driver exit 1, checker.exit 127. Replaces the retired locked case e_bad127 (driver exit 127)",
+      "today": "RED",
+      "red_reason": "driver exit 127, expected 1 (R-GATE-05): the current driver passes the checker's code through; past that, the key set (`mode`, `checker.name`)"
+    },
+    {
+      "name": "j_bad2_force_exit_1",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--force"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; print('{}'); sys.exit(2)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 2,
+        "resume_skip": true,
+        "resume_reason": "latest gate passed on these inputs",
+        "resume_gate_id": 1,
+        "checker_exit": 2,
+        "no_error_key": true,
+        "report_equals": "{}\n"
+      },
+      "why": "claims (j): BAD2 with --force on a prior pass: a fail row, driver exit 1, checker.exit 2; --force changes the skip decision and nothing else",
+      "today": "RED",
+      "red_reason": "driver exit 2, expected 1 (R-GATE-05): the current driver passes the checker's code through; past that, the key set (`mode`, `checker.name`)"
+    },
+    {
+      "name": "k_empty_stdout_pass",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "pass"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 1,
+        "report_equals": "",
+        "report_bytes": 0,
+        "checker_exit": 0,
+        "stdout_bytes": 0,
+        "stderr_bytes": 0
+      },
+      "why": "claims (k), the spec's third pass/fail line (I-9): a checker that exits 0 and prints nothing records pass with report \"\" and report_bytes 0, never null and never a placeholder",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']` and `checker: missing ['name']`; pass, exit 0, report \"\" and report_bytes 0 all held on the current driver (the claims note colours (k) GREEN for that behaviour; under the 0.6 whole-object rule this K13 case reads red until `mode` and `checker.name` land)"
+    }
+  ],
+  "integration_r3": {
+    "why": "claims (i), revision 2: the driver around the real spec_check.py on the locked integration texts. Bad spec: fail row, driver exit 1, report's first line = spec_check's JSON (ok false, exit 1, a no_element_cited finding), row checker = checker.name = spec_check.py (R-GATE-11). Fixed spec: pass row 2 after resume answers latest gate 1 failed. Same bytes again: skip, latest gate passed on these inputs, gate 2, no row",
+    "today": "RED",
+    "red_reason": "first step: `row checker` holds the interpreter's basename where R-GATE-11 names `spec_check.py` (the current driver takes argv[0]'s basename); past that, the key set (`mode`, `checker.name`)",
+    "steps": [
+      {
+        "spec": "bad_spec",
+        "expect": {
+          "exit": 1,
+          "ok": false,
+          "status": "fail",
+          "skipped": false,
+          "rows_added": 1,
+          "row_id": 1,
+          "checker_exit": 1,
+          "checker_name": "spec_check.py",
+          "resume_reason": "no gate yet",
+          "resume_oracle": true,
+          "report_first_line": {
+            "ok": false,
+            "exit": 1,
+            "finding": "no_element_cited"
+          }
+        },
+        "why": "R-ACME-02 cites no element: spec_check exits 1, the driver records a fail row named spec_check.py and exits 1"
+      },
+      {
+        "spec": "good_spec",
+        "expect": {
+          "exit": 0,
+          "ok": true,
+          "status": "pass",
+          "skipped": false,
+          "rows_added": 1,
+          "row_id": 2,
+          "checker_exit": 0,
+          "checker_name": "spec_check.py",
+          "resume_reason": "latest gate 1 failed",
+          "resume_gate_id": 1,
+          "resume_skip": false,
+          "report_first_line": {
+            "ok": true
+          }
+        },
+        "why": "the fixed spec: ledger.py checks the latest status before the hash, so resume answers latest gate 1 failed; spec_check exits 0, pass row 2"
+      },
+      {
+        "spec": "good_spec",
+        "expect": {
+          "exit": 0,
+          "ok": true,
+          "status": null,
+          "skipped": true,
+          "rows_added": 0,
+          "ledger_bytes_unchanged": true,
+          "sentinel": false,
+          "row_id": null,
+          "checker_null": true,
+          "report_bytes": null,
+          "resume_reason": "latest gate passed on these inputs",
+          "resume_gate_id": 2
+        },
+        "why": "same bytes again: the latest gate passed on them, so the run skips with no row"
+      }
+    ]
+  }
+}
