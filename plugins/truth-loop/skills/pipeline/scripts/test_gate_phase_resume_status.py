@@ -284,7 +284,8 @@ def check_case(site, out, case, oracle, max_before):
             "skipped": exp["skipped"], "status": exp["status"], "row_id": row_id, "input_hash": digest,
             "inputs": rows, "checker": want_checker, "resume": oracle["resume"], "report_bytes": report_bytes}
     assert_k13(obj)
-    assert obj == want, (obj, want)
+    diff = {k: (obj.get(k), want.get(k)) for k in sorted(set(obj) | set(want)) if obj.get(k) != want.get(k)}
+    assert not diff, f"whole object differs from the expected literal on {sorted(diff)}: (got, want) = {diff}"
     return obj
 
 
@@ -320,8 +321,9 @@ def test_C_GATE_04_latest_pass_on_these_bytes_skips_whole_k13_object(site, case)
     status / row_id / checker / report_bytes null, input_hash and inputs from the bytes), the checker never starts,
     the jsonl bytes and the sqlite gate count stay equal. Resume reads the input bytes only (R-GATE-02, I-2): a pass
     row a revision-1 driver wrote still resumes, the checker's file and name and an input's mtime never decide, while
-    one changed byte at the same size and mtime always runs. An open item, a changed byte or another stage's pass
-    runs the checker. today: RED, key set only (`mode`; `checker.name` on the run cases)."""
+    one changed byte at the same size and mtime always runs. Only the latest row counts: an older pass under a newer
+    fail on the same bytes runs. An open item, a changed byte or another stage's pass runs the checker.
+    today: RED, key set only (`mode`; `checker.name` on the run cases)."""
     run_case(site, case)
 
 

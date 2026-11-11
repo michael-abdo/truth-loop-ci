@@ -228,6 +228,74 @@
       "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']`; every value before it held on the current driver (skip, exit 0, no row, ledger bytes equal, resume equal to ledger.py's answer)"
     },
     {
+      "name": "x_older_pass_latest_fail_runs",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        },
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "fail",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 3,
+        "sentinel": true,
+        "sentinel_lines": 1,
+        "resume_reason": "latest gate 2 failed",
+        "resume_gate_id": 2,
+        "report_equals": "",
+        "checker_exit": 0,
+        "stdout_bytes": 0,
+        "stderr_bytes": 0
+      },
+      "why": "the claim's scope: the latest row for this slug+stage only, older passes never count. A pass on these exact bytes, then a fail on the same bytes: resume answers latest gate 2 failed and the checker runs once; a driver that skips on any passing row with this digest skips here",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']` and `checker: missing ['name']`; the run, the row in both stores, the report and resume all held on the current driver"
+    },
+    {
       "name": "d2_same_size_same_mtime_byte_changed_runs",
       "setup": [],
       "flags": [
