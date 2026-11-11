@@ -6,7 +6,7 @@ the subprocess runner with its read-only oracle, the checker's parse(), the vari
 fixtures: fixtures/known-bad/C-DASH-09.json and C-DASH-10.json (cases carry `script: "pin_pull.py"`; the
 round-2 sub-lists path_not_pinnable, path_whitespace_every_kind, path_whitespace_at_the_ends,
 path_opens_html_comment and refusal_order hold C-DASH-09 p-t and C-DASH-10 i-j). Round 3's cases (C-DASH-09
-u-w, C-DASH-10 k-l) live in test_pin_pull_scan.py beside this file, with their fixtures in
+u-w, C-DASH-10 k-m) live in test_pin_pull_scan.py beside this file, with their fixtures in
 C-DASH-09.pin.json and C-DASH-10.pin.json; that file imports its helpers from this one.
 
 Evidence floor (claims §0.8): the writer runs as `python3 -I pin_pull.py --spec S --pull R [--check]` in a
@@ -17,8 +17,11 @@ the first header with that header's terminator (`\\n` first for a header at EOF 
 checked three ways: whole-bytes equality against the oracle (and against G_spec where the claims say so),
 difflib over the lines (one insertion or one 1-for-1 replacement), and the checker's own verdict on the
 written spec. Every refusal and every exit 2 asserts bytes_after == bytes_before; every `--check` run and the
-rerun happen on a spec chmod 0o444, so a writer that opens S for writing fails. Every C-DASH-09/10 case also
-runs as a variant (random keys, random area id, blank lines above the title) from DASH_MATCH_TEST_SEED.
+rerun happen on a spec chmod 0o444, so a writer that opens S for writing fails. Each entry in the `cases`
+lists of C-DASH-09.json and C-DASH-10.json also runs once as a variant (random value keys, random area id, 1-3
+blank lines above the title) from DASH_MATCH_TEST_SEED, unless it says `variant: false`. The round-2
+sub-lists have their own tests and no variant pass here (the read-back sweep draws its paths from
+random.Random(f"{VARIANT_SEED}:read_back")); the round-3 variants run in test_pin_pull_scan.py.
 
 Status today: every test here reads GREEN on pin_pull.py as it stands (written in the execute loop of build
 step 6). C-DASH-09 r and s read RED in round 2 and turned GREEN when the writer took up the read-back rule.

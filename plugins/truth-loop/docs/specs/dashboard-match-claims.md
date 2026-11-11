@@ -945,21 +945,29 @@ w. Comment state across lines, writer side (0.3). The title, `<!--`, `an explana
    title; the title, `<!--a <!--b-->`, a zero-hash pin → the comment closes on its line and the pin is live:
    `replaced` at line 3 (a writer that takes the first `<!--` of a line as its opener replaces the pin in the
    first case; one that opens a comment whenever a line holds more openers than closers inserts in the
-   second). Each under `--check`: `not_pinned` where the plain run inserts, `pin_drift` where it replaces,
-   bytes identical. Two readings 0.3 leaves open, which both scripts settle the same way today and no case
-   asserts (report only; 0.3 would have to name them first): a closing line that also holds a fresh `<!--`
-   opens nothing again, and a fence line inside a comment toggles nothing. Sub-list `comment_state` of
-   `C-DASH-09.pin.json` (the entries named `w_*`; every pin candidate in an entry's spec must be well-formed
-   to 0.5 except the lines the entry lists as `malformed_pin_lines`, which the test requires to be
-   candidates the format rejects); each entry also runs as a variant (0.8).
+   second). A fence hides an opener: the title, a fence line, `<!--`, a fence line, then the real pin and
+   lines 3–20 of `G_spec` → the `<!--` sits inside the fence and opens no comment, so the pin is live:
+   `unchanged`, bytes identical at `0o444`, in both modes (a writer that lets a fenced line open comment
+   state reads the pin as inert and inserts a second). A blank line neither closes a comment nor holds it
+   open past the closer: the title, `<!--`, an empty line, a zero-hash pin, `-->`, then lines 3–20 of
+   `G_spec` → the pin is inert: `inserted` after the title, the four lines kept byte for byte (a writer that
+   ends comment state at a blank line finds the pin live and replaces it). Each under `--check`:
+   `not_pinned` where the plain run inserts, `pin_drift` where it replaces, bytes identical. Three readings
+   0.3 leaves open, which both scripts settle the same way today and no case asserts (report only; 0.3 would
+   have to name them first): a closing line that also holds a fresh `<!--` opens nothing again, a fence line
+   inside a comment toggles nothing, and a fence line that also holds `<!--` opens no comment. Sub-list
+   `comment_state` of `C-DASH-09.pin.json` (the entries named `w_*`; every pin candidate in an entry's spec
+   must be well-formed to 0.5 except the lines the entry lists as `malformed_pin_lines`, which the test
+   requires to be candidates the format rejects); each entry also runs as a variant (0.8).
 
 **Status today.** a–w read GREEN on the writer as it stands. r and s, RED in round 2, turned GREEN when the
 writer took up the read-back rule (every `str.isspace()` character, and the comment rule of 0.3 with its
 `rfind` and four-character offset). u–w (round 3) name faults in that comment rule which the round-2 tests
 let live (section 2); each reads GREEN today and RED under its fault. The round 3 review added u's
 stray-closer contrast, v's `<!---->` contrast and ten entries to w (the closing and the opening line, a
-closer in mid-line, a stray `-->`, a same-line comment, the last `<!--` of a line); they read GREEN today,
-and each reads RED under the fault named for it. Two readings stay open on purpose (w, last sentences),
+closer in mid-line, a stray `-->`, a same-line comment, the last `<!--` of a line); the pin-lane review added
+two more (an opener inside a fence, a blank line inside a comment). They read GREEN today, and each reads
+RED under the fault named for it. Three readings stay open on purpose (w, last sentences),
 and one mutant cannot read RED: a writer that resets the fence at a closing line changes nothing, since a
 comment never opens inside a fence, so the fence is always off there (an equivalent mutant).
 
@@ -1009,12 +1017,14 @@ test reads RED).
 
 **Violation.** `--check` "fixes" the pin; `--check` exits 0 on an unpinned spec; the exit-1 JSON omits
 `reason` or says `action: replaced` while refusing; a missing record crashes with a traceback instead of
-`pull_missing`; the writer probes the bytes it read and not the bytes it would write, so a replace that
-shortens an earlier line writes a file the checker refuses as `spec_binary`; or its probe over the new bytes
-covers the wrong window (8191 or 8193 bytes, the whole file, the tail), runs in the plain run only, for an
-insert only or after the `--check` verdict, or answers with another token (m).
+`pull_missing`; a probe that calls a spec binary for anything but a NUL in its first 8192 bytes (a control
+byte, bytes no UTF-8 decoder takes, a character the window cuts in two: k); the writer probes the bytes it
+read and not the bytes it would write, so a replace that shortens an earlier line writes a file the checker
+refuses as `spec_binary`; or its probe over the new bytes covers the wrong window (8191 or 8193 bytes, the
+whole file, the tail), runs in the plain run only, for an insert only or after the `--check` verdict, or
+answers with another token (m).
 
-**Check.** `test_pin_pull.py::test_c_dash_10_*`; k's multibyte case and m also
+**Check.** `test_pin_pull.py::test_c_dash_10_*`; k's multibyte case, k's contrasts and m also
 `test_pin_pull_scan.py::test_c_dash_10_*` (round 3, the scan lane).
 
 **B_f (`fixtures/known-bad/C-DASH-10.json`)**
@@ -1054,6 +1064,23 @@ k. S = `G_spec_unpinned` with its line 16 (`- Trends.`) → the padded line of C
    the test's hash of those bytes, bytes unchanged, in both modes (never `pull_unreadable`, never exit 2: the
    record's bytes are a format question, the spec's a readability one). No variant pass for these (section 5).
    Sub-list `binary_probe` of `C-DASH-10.pin.json`.
+   Contrasts, the other half of "a NUL and nothing else" (0.1; added in the round 3 pin-lane review): S =
+   `G_spec_unpinned` with its line 16 padded as above so that one run of bytes sits inside the window and no
+   NUL exists in S or R. (1) The 29 bytes `01`–`08`, `0b`, `0c`, `0e`–`1f` and `7f` (every C0 control byte but
+   NUL, tab, line feed and carriage return, then DEL) from byte offset 5000. (2) `ff fe c3 28 a0 a1 e2 28 a1
+   f0 28 8c bc c0 af` (bytes no UTF-8 decoder takes: two invalid bytes, lead bytes before an ASCII byte,
+   stray continuation bytes, an overlong `c0 af`) from offset 6000. (3) `é` (`c3 a9`) with its lead byte at
+   offset 8191 and its second byte at offset 8192, so that the window ends in half a character. Each → not
+   binary: `inserted` with every byte beyond the new line kept raw (the run included, moved by the new
+   line), the checker then exits 0 with `formulas 2`, a rerun at `0o444` says `unchanged`, `--check` at
+   `0o444` says `not_pinned`, bytes identical. A probe that takes any byte below 9, or any byte outside a
+   popular text-character table (bell, backspace, tab, line feed, form feed, carriage return, escape and
+   every byte from `20` up except DEL), for binary refuses (1) as `spec_binary`; one that decodes the first
+   8192 bytes or the whole spec as strict UTF-8 refuses (2); one that decodes the first 8192 bytes refuses
+   (3) too, while one that decodes the whole spec takes it. The test asserts before each run where the bytes
+   sit, that no NUL exists, and what those four lazier probes say of the spec, so an entry cannot lose the
+   fault it stands for. No variant pass for these (the offsets matter, section 5). Sub-list
+   `probe_contrasts` of `C-DASH-10.pin.json`.
 l. The cases of C-DASH-09 u–w in the other mode (`--check` with S at `0o444`, or the plain run): u →
    `path_not_pinnable` in both for its two refused paths, and for each of its three contrasts
    (`a<!---->b.json`, `a<!--x-->b.json`, `a-->b.json`) `not_pinned` under `--check` where the plain run says
@@ -1077,10 +1104,13 @@ m. The writer's plan can move a NUL that sat past the probe into it, so the prob
    `pin_drift`. A writer that probes S only writes the first and the third file (under `--check` it answers
    `pin_drift`); one that probes the new bytes in the plain run only, for an insert only or after the
    `--check` verdict leaves the refusal out in `--check` or in a replace; one that probes 8191 bytes accepts
-   offset 8191; one that probes 8193 refuses offset 8192. No variant pass (offsets move under one, section
-   5). Sub-list `nul_shift` of `C-DASH-10.pin.json`.
+   offset 8191; one that probes 8193 refuses offset 8192. A probe that runs for a replace alone answers as the
+   full probe does (an insert only moves bytes later and never carries a NUL into the window), so that fault
+   cannot read RED: an equivalent one. No variant pass (offsets move under one, section 5). Sub-list
+   `nul_shift` of `C-DASH-10.pin.json`.
 
-**Status today.** a–l read GREEN on the writer as it stands. m reads RED today in its two refusing cases
+**Status today.** a–l read GREEN on the writer as it stands, k's three contrasts included (each reads RED
+under the lazier probe it names). m reads RED today in its two refusing cases
 (`shift_lands_at_8191`, `shift_lands_at_7000`): the writer probes S only, replaces the 1527-byte candidate
 line by the 91-byte pin and writes a spec whose NUL sits inside the probe, which the checker, a rerun and
 `--check` then refuse as `spec_binary`. Its contrast (`shift_lands_at_8192`) reads GREEN today and RED under
@@ -1092,7 +1122,10 @@ T3 closed: exact key sets. R13 closed: a rerun cannot flip a refusal into a writ
 judged by the checker's verdict on the bytes the claims' oracle says the writer writes (the test's own copy
 of the plan, written as a fresh spec), never by the writer's answer, and the test asserts before each run
 that S holds one NUL past its own probe, that line 2 is the one pin candidate and one the format rejects, and
-that the oracle moves the NUL to the named offset.
+that the oracle moves the NUL to the named offset. In k's contrasts the verdict (text, so `inserted`) comes from
+0.1 and the checker's exit 0 on the written file, never from the writer's answer, and the test asserts before
+each run where the bytes sit, that no NUL exists in S or R and what four lazier probes say of S, so an entry
+cannot drift into a spec that no lazier probe refuses.
 
 #### C-DASH-11 · A match enters the ledger only as a gate row the phase writes, and `resume` trusts only exact bytes
 Covers: R-DASH-09

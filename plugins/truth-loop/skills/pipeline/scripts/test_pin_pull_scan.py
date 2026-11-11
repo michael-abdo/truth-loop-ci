@@ -519,10 +519,10 @@ def contrast_spec_edits(at, raw):
 def test_c_dash_10_a_spec_holding_bytes_that_are_not_a_nul_reads_as_text_in_both_modes(baseline, writer_baseline, tmp_path, entry):
     """@claim C-DASH-10 — C-DASH-10 k's contrasts (§0.1: binary means a NUL within the first 8192 bytes and nothing
     else): S = G_spec_unpinned with its line 16 padded so that one run of bytes sits inside the window and no NUL
-    exists anywhere: the 29 C0 control bytes other than NUL, tab, line feed and carriage return, plus DEL, at byte
-    5000; a run that no UTF-8 decoder takes (ff fe, a lone lead byte, stray continuation bytes, an overlong
-    c0 af) at byte 6000; one two-byte character (é) whose lead byte is byte 8191 and whose second byte is byte
-    8192, so that the window ends in half a character. Expected for each: not binary, the plain run inserts the
+    exists anywhere: the 29 bytes made of every C0 control byte except NUL, tab, line feed and carriage return,
+    and DEL, at byte 5000; a run that no UTF-8 decoder takes (ff fe, a lone lead byte, stray continuation bytes,
+    an overlong c0 af) at byte 6000; one two-byte character (é) whose lead byte is byte 8191 and whose second
+    byte is byte 8192, so that the window ends in half a character. Expected for each: not binary, the plain run inserts the
     pin after the title with every later byte kept raw (the run included, moved by the new line), the checker
     then exits 0 with formulas 2 on the written file, a rerun at 0o444 says unchanged, and --check at 0o444 says
     not_pinned, bytes identical. The test asserts before each run where the bytes sit, that no NUL exists in S
