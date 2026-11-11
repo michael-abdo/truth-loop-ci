@@ -1,0 +1,219 @@
+{
+  "claim": "C-GATE-16",
+  "why": "round 3, spec revision 2 (R-GATE-02, R-GATE-05, R-GATE-07), inspection lane: an inspection object is the K13 set with mode inspection and resume null; the verdict, the two trimmed names and the report bytes land as given; a verdict whose reasons cannot be read is refused, even behind a passing history. The round 1/2 cases (a)-(j) stay in C-GATE-16.json and run through the same two tests.",
+  "cases": [
+    {
+      "name": "k_spec_r_gate_07_line_on_spec_inspection",
+      "today": "RED",
+      "red_reason": "object aspect only: the key set lacks 'mode' and 'resume' holds the ledger answer {'skip': False, 'reason': 'no gate yet', ...} where revision 2 prints null; the row, exit 1 and every other value already hold (row aspect GREEN)",
+      "today_row": "GREEN",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "fail",
+        "report_text": "reasons: the pass/fail line does not run in ten seconds\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "mode": "inspection",
+        "rows_added": 1,
+        "row_id": 1,
+        "checker_null": true,
+        "row_checker": "inspection",
+        "row_model": "opus",
+        "report_first_line": "independent_of: fable",
+        "report_equals": "independent_of: fable\nreasons: the pass/fail line does not run in ten seconds\n",
+        "report_bytes": 78,
+        "sentinel": false
+      },
+      "why": "(k) the spec's own R-GATE-07 line on the workflow's stage: opus inspects fable's spec, verdict fail; a row with model opus, checker inspection, status fail, first report line independent_of: fable, exit 1, and an object with mode inspection and resume None (the inspection never asked resume, so there is no answer to print)"
+    },
+    {
+      "name": "c2_report_file_is_a_directory",
+      "today": "RED",
+      "red_reason": "object aspect only: the error object lacks 'mode' and carries the ledger's resume answer (revision 1 passes it on report_unreadable) where revision 2 prints null; the token, the path in the detail, exit 2 and the absent jsonl already hold (row aspect GREEN)",
+      "today_row": "GREEN",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report_dir": true
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "mode": "inspection",
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "report_unreadable: ",
+        "error_detail_is_report_path": true,
+        "rows_added": 0,
+        "sentinel": false,
+        "jsonl_absent": true
+      },
+      "why": "an unreadable F (a directory, which open() refuses) is report_unreadable naming the path, exit 2, no row: a verdict without its reasons is not recorded"
+    },
+    {
+      "name": "c3_report_file_mode_0000",
+      "today": "RED",
+      "red_reason": "object aspect only: the error object lacks 'mode' and carries the ledger's resume answer where revision 2 prints null; the token and exit 2 already hold (row aspect GREEN)",
+      "today_row": "GREEN",
+      "skip_if_root": true,
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "fail",
+        "report_text": "reasons: hidden\n",
+        "report_mode": "0000"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "mode": "inspection",
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "report_unreadable: ",
+        "error_detail_is_report_path": true,
+        "rows_added": 0,
+        "sentinel": false,
+        "jsonl_absent": true
+      },
+      "why": "an unreadable F (a regular file with mode 0000) is report_unreadable, exit 2, no row; the reasons exist on disk but the driver cannot read them, so it records nothing (skipped as root, where 0000 stays readable)"
+    },
+    {
+      "name": "c4_missing_report_behind_a_passing_inspection",
+      "today": "RED",
+      "red_reason": "row aspect too: exit 0 with skipped: true, ok: true and no error key; the revision-1 driver answers resume before it reads the report, so a verdict with no reasons file reads green behind the earlier pass",
+      "today_row": "RED",
+      "red_reason_row": "exit 0 (want 2), skipped: true, no 'error' key",
+      "setup": [],
+      "pre_runs": [
+        {
+          "inspection": {
+            "model": "opus",
+            "independent_of": "fable",
+            "status": "pass",
+            "report_text": "fine\n"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report_text": null,
+        "report_missing": true
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "mode": "inspection",
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "report_unreadable: ",
+        "error_detail_is_report_path": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "oracle_skip_before": true,
+        "sentinel": false
+      },
+      "why": "revision 2 never consults resume for an inspection, so a missing F is report_unreadable even when the ledger's latest row passed on these bytes (the oracle ledger.py resume says skip: true before the run): fail closed, no row, ledger bytes unchanged"
+    },
+    {
+      "name": "l_report_bytes_verbatim_crlf_and_invalid_utf8",
+      "today": "RED",
+      "red_reason": "object aspect only: the key set lacks 'mode' and 'resume' is a resume answer, not null; the stored report already equals the literal (row aspect GREEN)",
+      "today_row": "GREEN",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report_hex": "6c696e65206f6e650d0a62616420fffe20627974650d0a09656e64"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "mode": "inspection",
+        "rows_added": 1,
+        "row_id": 1,
+        "checker_null": true,
+        "row_checker": "inspection",
+        "row_model": "opus",
+        "report_equals": "independent_of: fable\nline one\r\nbad \ufffd\ufffd byte\r\n\tend",
+        "report_bytes": 53,
+        "sentinel": false
+      },
+      "why": "the report is F's bytes decoded UTF-8 with errors=replace, verbatim: each invalid byte (ff, fe) becomes U+FFFD, CRLF stays CRLF, the leading tab and the missing final newline stay as written (a text-mode read, errors=ignore, or a strip() reads red)"
+    }
+  ]
+}

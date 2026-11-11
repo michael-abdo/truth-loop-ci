@@ -1,0 +1,504 @@
+{
+  "claim": "C-GATE-18",
+  "why": "round 3, spec revision 2 (R-GATE-01, R-GATE-02, R-GATE-07), inspection lane: an inspection never consults resume and never takes --force, so every relayed verdict lands one row whatever the ledger holds (a latest pass on these bytes, a latest fail, a pass under another stage); the object says skipped: false, resume: null, mode: inspection. The locked cases a_second_inspection_skips and b_force_records_new_row (revision 1) are retired; c and d stay in C-GATE-18.json.",
+  "cases": [
+    {
+      "name": "a2_second_inspection_records",
+      "today": "RED",
+      "red_reason": "row aspect too: exit 0 with skipped: true and no row 2; the revision-1 driver answers resume first and skips the second verdict",
+      "today_row": "RED",
+      "red_reason_row": "skipped: true (want false), rows added 0 (want 1)",
+      "setup": [],
+      "pre_runs": [
+        {
+          "inspection": {
+            "model": "opus",
+            "independent_of": "fable",
+            "status": "pass",
+            "report_text": "fine\n"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report_text": "fine\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "mode": "inspection",
+        "rows_added": 1,
+        "row_id": 2,
+        "checker_null": true,
+        "row_checker": "inspection",
+        "row_model": "opus",
+        "report_equals": "independent_of: fable\nfine\n",
+        "oracle_skip_before": true,
+        "prior_rows_untouched": true,
+        "sentinel": false
+      },
+      "why": "(a) inspection pass (opus/fable) then the same command again: row 2, skipped: false, resume None, exit 0, while the oracle ledger.py resume answered skip: true before the run (the driver must not ask)"
+    },
+    {
+      "name": "e_fail_after_pass_records",
+      "today": "RED",
+      "red_reason": "row aspect too: exit 0, ok: true, skipped: true and no row 2; the fail verdict vanishes behind the earlier pass (spec-inspection finding 1)",
+      "today_row": "RED",
+      "red_reason_row": "exit 0 (want 1), skipped: true, ok: true, rows added 0",
+      "setup": [],
+      "pre_runs": [
+        {
+          "inspection": {
+            "model": "opus",
+            "independent_of": "fable",
+            "status": "pass",
+            "report_text": "fine\n"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "fail",
+        "report_text": "reasons: the claim has no known-bad fixture\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "mode": "inspection",
+        "rows_added": 1,
+        "row_id": 2,
+        "checker_null": true,
+        "row_checker": "inspection",
+        "row_model": "opus",
+        "report_equals": "independent_of: fable\nreasons: the claim has no known-bad fixture\n",
+        "oracle_skip_before": true,
+        "prior_rows_untouched": true,
+        "sentinel": false
+      },
+      "why": "(e) the spec's own R-GATE-02 line: an inspection pass on spec-inspection, then --status fail on the same bytes: row 2 with status fail, exit 1, ok false, the pass row's bytes untouched (C-GATE-21 prefix)"
+    },
+    {
+      "name": "e2_fail_after_a_ledger_py_pass_row_records",
+      "today": "RED",
+      "red_reason": "row aspect too: exit 0, ok: true, skipped: true and no row 2; the passing row written by ledger.py gate makes the revision-1 driver skip the fail verdict",
+      "today_row": "RED",
+      "red_reason_row": "exit 0 (want 1), skipped: true, rows added 0",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec-inspection",
+            "status": "pass",
+            "checker": "inspection",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "independent_of: fable\nfine\n",
+            "model": "opus",
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "sonnet",
+        "independent_of": "fable",
+        "status": "fail",
+        "report_text": "reasons: a second reader disagrees\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "mode": "inspection",
+        "rows_added": 1,
+        "row_id": 2,
+        "checker_null": true,
+        "row_checker": "inspection",
+        "row_model": "sonnet",
+        "report_equals": "independent_of: fable\nreasons: a second reader disagrees\n",
+        "oracle_skip_before": true,
+        "prior_rows_untouched": true,
+        "sentinel": false
+      },
+      "why": "(e) read as the spec words it, 'record a passing spec-inspection row' through ledger.py gate itself, then a second inspector's fail on the same bytes: row 2 fail, exit 1 (the second inspector's verdict is never dropped)"
+    },
+    {
+      "name": "c2_pass_after_fail_records",
+      "today": "RED",
+      "red_reason": "object aspect only: the key set lacks 'mode' and 'resume' is the answer 'latest gate 1 failed', not null; row 2 already lands (row aspect GREEN)",
+      "today_row": "GREEN",
+      "setup": [],
+      "pre_runs": [
+        {
+          "inspection": {
+            "model": "opus",
+            "independent_of": "fable",
+            "status": "fail",
+            "report_text": "no\n"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report_text": "fixed\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "mode": "inspection",
+        "rows_added": 1,
+        "row_id": 2,
+        "checker_null": true,
+        "row_checker": "inspection",
+        "row_model": "opus",
+        "report_equals": "independent_of: fable\nfixed\n",
+        "prior_rows_untouched": true,
+        "sentinel": false
+      },
+      "why": "a latest fail row does not change an inspection either way: fail then pass on the same bytes lands row 2 pass, exit 0, the fail row untouched"
+    },
+    {
+      "name": "d2_spec_pass_never_skips_spec_inspection",
+      "today": "RED",
+      "red_reason": "object aspect only: the key set lacks 'mode' and 'resume' is the answer 'no gate yet', not null; row 2 already lands (row aspect GREEN)",
+      "today_row": "GREEN",
+      "setup": [],
+      "pre_runs": [
+        {
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ],
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md"
+          ]
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "fail",
+        "report_text": "reasons: unclear\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "mode": "inspection",
+        "rows_added": 1,
+        "row_id": 2,
+        "checker_null": true,
+        "row_checker": "inspection",
+        "row_model": "opus",
+        "report_equals": "independent_of: fable\nreasons: unclear\n",
+        "prior_rows_untouched": true,
+        "sentinel": false
+      },
+      "why": "the vice-versa half of (d): a passing checker row on --stage spec never stands for --stage spec-inspection, so the inspection's fail lands as row 2, exit 1"
+    }
+  ],
+  "sequence_cases": [
+    {
+      "name": "f_three_inspections",
+      "today": "RED",
+      "red_reason": "run 2 (the second pass) prints skipped: true with exit 0 and lands no row 2, so run 3 (the fail) skips too; ledger.py log lists one gate row",
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "runs": [
+        {
+          "inspection": {
+            "model": "opus",
+            "independent_of": "fable",
+            "status": "pass",
+            "report_text": "fine\n"
+          },
+          "expect": {
+            "exit": 0,
+            "ok": true,
+            "status": "pass",
+            "skipped": false,
+            "mode": "inspection",
+            "rows_added": 1,
+            "row_id": 1,
+            "checker_null": true,
+            "row_checker": "inspection",
+            "row_model": "opus",
+            "report_equals": "independent_of: fable\nfine\n"
+          }
+        },
+        {
+          "inspection": {
+            "model": "opus",
+            "independent_of": "fable",
+            "status": "pass",
+            "report_text": "still fine\n"
+          },
+          "expect": {
+            "exit": 0,
+            "ok": true,
+            "status": "pass",
+            "skipped": false,
+            "mode": "inspection",
+            "rows_added": 1,
+            "row_id": 2,
+            "checker_null": true,
+            "row_checker": "inspection",
+            "row_model": "opus",
+            "report_equals": "independent_of: fable\nstill fine\n",
+            "oracle_skip_before": true,
+            "prior_rows_untouched": true
+          }
+        },
+        {
+          "inspection": {
+            "model": "opus",
+            "independent_of": "fable",
+            "status": "fail",
+            "report_text": "reasons: a late finding\n"
+          },
+          "expect": {
+            "exit": 1,
+            "ok": false,
+            "status": "fail",
+            "skipped": false,
+            "mode": "inspection",
+            "rows_added": 1,
+            "row_id": 3,
+            "checker_null": true,
+            "row_checker": "inspection",
+            "row_model": "opus",
+            "report_equals": "independent_of: fable\nreasons: a late finding\n",
+            "oracle_skip_before": true,
+            "prior_rows_untouched": true
+          }
+        }
+      ],
+      "log_gates": [
+        {
+          "id": 1,
+          "stage": "spec-inspection",
+          "checker": "inspection",
+          "status": "pass",
+          "model": "opus",
+          "report": "independent_of: fable\nfine\n"
+        },
+        {
+          "id": 2,
+          "stage": "spec-inspection",
+          "checker": "inspection",
+          "status": "pass",
+          "model": "opus",
+          "report": "independent_of: fable\nstill fine\n"
+        },
+        {
+          "id": 3,
+          "stage": "spec-inspection",
+          "checker": "inspection",
+          "status": "fail",
+          "model": "opus",
+          "report": "independent_of: fable\nreasons: a late finding\n"
+        }
+      ],
+      "why": "(f) three inspections in a row on the same bytes (pass, pass, fail): rows 1, 2, 3 with those statuses in that order, exits 0, 0, 1, and ledger.py log (run by the test on a copy of G) lists all three"
+    }
+  ],
+  "refusal_cases": [
+    {
+      "name": "b2_force_beside_inspection_refused_after_a_pass",
+      "today": "RED",
+      "red_reason": "exit 1 with a JSON object and row 2: the revision-1 parser accepts --force, which bypasses the skip and records the fail",
+      "setup": [],
+      "pre_runs": [
+        {
+          "inspection": {
+            "model": "opus",
+            "independent_of": "fable",
+            "status": "pass",
+            "report_text": "fine\n"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--force"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "fail",
+        "report_text": "no\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "rows_added": 0,
+        "stderr_contains": "usage",
+        "sentinel": false
+      },
+      "why": "(b, moved to C-GATE-01 (k) and kept here for the no-force half of this claim) there is no --force in inspection mode: after a pass, --inspection --force --status fail is a usage refusal, exit 2, empty stdout, no row; --force cannot decide whether a verdict is recorded",
+      "control": {
+        "drop_flags": [
+          "--force"
+        ],
+        "expect": {
+          "exit": 1,
+          "ok": false,
+          "status": "fail",
+          "skipped": false,
+          "mode": "inspection",
+          "rows_added": 1,
+          "row_id": 2,
+          "checker_null": true,
+          "row_checker": "inspection",
+          "row_model": "opus",
+          "report_equals": "independent_of: fable\nno\n",
+          "oracle_skip_before": true,
+          "prior_rows_untouched": true,
+          "sentinel": false
+        },
+        "why": "control: the same fail verdict without --force lands row 2 (exit 1) over the same pass, so the refusal above is about --force and the verdict needs no flag to land"
+      }
+    },
+    {
+      "name": "b3_force_beside_inspection_refused_on_a_fresh_repo",
+      "today": "RED",
+      "red_reason": "exit 0 with a JSON object and row 1: the revision-1 parser accepts --force beside --inspection",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--force"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report_text": "fine\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "rows_added": 0,
+        "truth_dir": false,
+        "stderr_contains": "usage",
+        "sentinel": false
+      },
+      "why": "the same refusal with nothing in the ledger: --force beside --inspection is refused before anything runs, and nothing (not even .truth/) is created",
+      "control": {
+        "drop_flags": [
+          "--force"
+        ],
+        "expect": {
+          "exit": 0,
+          "ok": true,
+          "status": "pass",
+          "skipped": false,
+          "mode": "inspection",
+          "rows_added": 1,
+          "row_id": 1,
+          "checker_null": true,
+          "row_checker": "inspection",
+          "row_model": "opus",
+          "report_equals": "independent_of: fable\nfine\n",
+          "sentinel": false
+        },
+        "why": "control: the same line without --force lands row 1 (exit 0), so the parser refuses --force and not the inspection"
+      }
+    }
+  ]
+}

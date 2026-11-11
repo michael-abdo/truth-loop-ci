@@ -1710,27 +1710,8 @@ def test_C_GATE_15_c_walk_self_check_on_a_sample_text():
     assert misses == [], misses
 
 
-@pytest.mark.parametrize("case", cases("C-GATE-16"), ids=case_ids)
-def test_C_GATE_16_inspection_row_records_the_verdict_as_given(site, case):
-    """@claim C-GATE-16 — an inspection row carries checker=inspection, model=M.strip(), the status as given and
-    report = 'independent_of: A\\n' + the file bytes (an empty file leaves that line alone); a missing report file
-    is a `report_unreadable` error object with no row; the report text never decides the status."""
-    run_and_check(site, case)
-
-
-@pytest.mark.parametrize("case", cases("C-GATE-17"), ids=case_ids)
-def test_C_GATE_17_same_model_is_refused_before_any_ledger_write(site, case):
-    """@claim C-GATE-17 — inspector == author after strip().casefold() (case or spaces differing only) is a
-    `same_model` error object, exit 2, no jsonl, an empty gate table, --force included; different models land a
-    row."""
-    run_and_check(site, case)
-
-
-@pytest.mark.parametrize("case", cases("C-GATE-18"), ids=case_ids)
-def test_C_GATE_18_inspection_resumes_and_forces_like_any_stage(site, case):
-    """@claim C-GATE-18 — a latest inspection pass on these bytes skips; --force records row 2 while resume.skip
-    stays true; a latest fail records anew; a spec-inspection pass never greens --stage spec."""
-    run_and_check(site, case)
+# Inspection rows, the same-model refusal and inspection resume moved to test_gate_phase_inspection.py (round 3, spec
+# revision 2: an inspection object carries `mode` and resume null, and --force beside --inspection is refused).
 
 
 @pytest.mark.parametrize("case", cases("C-GATE-19"), ids=case_ids)
