@@ -113,10 +113,14 @@ def assert_k13(obj, with_error=False, with_pin=False):
 
 # ---- the case protocol -------------------------------------------------------------------------------------------
 def apply_step(site, step):
-    """The base setup verbs (claims §5) plus two this lane needs: `utime` moves a file's mtime by `offset_s` seconds
+    """The base setup verbs (claims §5) plus three this lane needs: `utime` moves a file's mtime by `offset_s` seconds
     (same bytes), `replace_keep_stat` swaps one substring for another of the same length and puts the old mtime back
-    (same size, same mtime, other bytes)."""
-    if "utime" in step:
+    (same size, same mtime, other bytes), `ledger_rebuild` runs `ledger.py rebuild` as its own subprocess (the index
+    replays the jsonl, a hand-dated line's `at` included) and checks its answer."""
+    if "ledger_rebuild" in step:
+        got = base.ledger_json(site.repo, ["rebuild"], slug=None)
+        assert got == step["ledger_rebuild"], (got, step["ledger_rebuild"])
+    elif "utime" in step:
         p = site.path(step["utime"])
         t = os.stat(p).st_mtime_ns + int(step["offset_s"] * 1_000_000_000)
         os.utime(p, ns=(t, t))
@@ -320,8 +324,8 @@ def test_C_GATE_04_latest_pass_on_these_bytes_skips_whole_k13_object(site, case)
     whole stdout object equals the literal built from ledger.py's own resume answer (mode "checker", skipped true,
     status / row_id / checker / report_bytes null, input_hash and inputs from the bytes), the checker never starts,
     the jsonl bytes and the sqlite gate count stay equal. Resume reads the input bytes only (R-GATE-02, I-2): a pass
-    row a revision-1 driver wrote still resumes, the checker's file and name and an input's mtime never decide, while
-    one changed byte at the same size and mtime always runs. Only the latest row counts: an older pass under a newer
+    row a revision-1 driver wrote still resumes; the checker's file and name, an input's mtime and the clock (a pass
+    dated 2000) never decide, while one changed byte at the same size and mtime always runs. Only the latest row counts: an older pass under a newer
     fail on the same bytes runs. An open item, a changed byte or another stage's pass runs the checker.
     today: RED, key set only (`mode`; `checker.name` on the run cases)."""
     run_case(site, case)

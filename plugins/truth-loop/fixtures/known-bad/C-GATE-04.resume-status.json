@@ -228,6 +228,58 @@
       "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']`; every value before it held on the current driver (skip, exit 0, no row, ledger bytes equal, resume equal to ledger.py's answer)"
     },
     {
+      "name": "x_year_2000_pass_still_skips",
+      "setup": [
+        {
+          "mkdir": ".truth"
+        },
+        {
+          "append_fake_gate_line": {
+            "id": 1,
+            "status": "pass"
+          }
+        },
+        {
+          "ledger_rebuild": {
+            "replayed": 1
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": null,
+        "skipped": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "sentinel": false,
+        "row_id": null,
+        "checker_null": true,
+        "report_bytes": null,
+        "resume_reason": "latest gate passed on these inputs",
+        "resume_gate_id": 1
+      },
+      "why": "R-GATE-02 (I-2): resume never reads the clock. A pass row dated 2000-01-01 on the bytes now on disk (a jsonl line replayed into the index by ledger.py rebuild) still skips; a driver that puts a maximum age on passes starts the sentinel. A clock-bound stage runs with --force instead (R-GATE-02, R-GATE-09)",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']`; every value before it held on the current driver (skip, exit 0, no row, ledger bytes equal, resume equal to ledger.py's answer)"
+    },
+    {
       "name": "x_older_pass_latest_fail_runs",
       "setup": [
         {
