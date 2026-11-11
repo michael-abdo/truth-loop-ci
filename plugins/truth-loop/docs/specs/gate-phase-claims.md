@@ -1393,10 +1393,12 @@ red; equality across launch sites is whole-object.
 Covers: R-GATE-04, R-GATE-05.
 
 #### C-GATE-25 · `pipeline.workflow.js` exists, parses, and runs every Spec-box phase through the driver as R-GATE-09 orders it
-Marker: STRUCTURAL (E1 only). These checks read and parse the file; none runs the workflow (§3). Revision 2
-rewrites the predicate (R-GATE-09, I-3, I-4, I-5, I-16; R-GATE-12 for the dashboard line); the round-1 rules
-that still hold keep their place in the locked test, and the two it replaces (the `throw` stop path, the
-optional `author_model`) are named in the header table.
+Marker: STRUCTURAL (E1: the file's text and a wrapped `node --check` exit code) plus BEHAVIOURAL, STUBBED
+(E1 and E3 from a `node` subprocess that runs the workflow body against a stub Workflow runtime: "Behavioural
+layer" below; no real agent and no real driver ever runs). Revision 2 rewrites the predicate (R-GATE-09, I-3,
+I-4, I-5, I-16; R-GATE-12 for the dashboard line); the round-1 rules that still hold keep their place in the
+locked test, and the two it replaces (the `throw` stop path, the optional `author_model`) are named in the
+header table.
 Definitions for this claim: a **code line** = a line that, after leading blanks, does not start with `//`,
 `/*` or `*`; a **whole token** = the token with no word character or `-` on either side (`has_token` in the
 locked test; a token holding a space, such as ` -- `, matches as a substring); rules marked † first strip a
@@ -1433,10 +1435,55 @@ token `throw`, at least one ok test exists, and at least one window holds the wh
 (R-GATE-09: the workflow "returns … instead of throwing", I-16). (7) The whole tokens `stopped_at`,
 `phases`, `models`, `row_id`, `status`, `skipped` appear (the return shape), and one code line holds both
 `not_run` and `status` (the `dashboard: false` phase reads `status: "not_run"`, never `pass`, I-3).
-Scope: structural only (E1): file presence, syntax, tokens on code lines and their order. The behaviour
-(that the agent call runs the driver verbatim, that the run really stops, that `not_run` is what a
-`dashboard: false` run returns, that no inspector spawns on `skipped: true`) belongs to the workflow's own
-later tests (§3). Evidence: E1 (file read + wrapped `node --check` exit code).
+Scope, structural layer: file presence, syntax, tokens on code lines and their order. Evidence: E1 (file
+read + wrapped `node --check` exit code). Text order is not run order, so a second layer runs the body.
+Behavioural layer (round 3 review; for this claim it supersedes §3's "runtime behaviour" bullet and closes
+the §2 residuals "text order, not run order" and "the behavioural check … is §3"): a `node` subprocess runs
+the workflow body (the text the wrapped `node --check` parses) in a fresh `vm` context whose only globals
+are the Workflow script API (`args`, `agent`, `parallel`, `pipeline`, `phase`, `log`, `budget`,
+`workflow`): no `require`, no `process`, no file system, as in the runtime, so the only way out of the
+script is an `agent()` prompt. The fakes sit at that one boundary. An agent prompt that holds a
+`gate_phase.py` command line is answered the way the driver answers it (K13 objects, claims 0.2 and 0.3: a
+pass or fail row with its `row_id`; `skipped`; a resume hit, or a resume miss as `ok: false, exit: 0`
+(Q16); an error object `ok: false, exit: 2, status: null, row_id: null`; a usage refusal for a command line
+R-GATE-01 refuses); any other prompt is answered from the schema it was given, with the scenario's verdict
+and report text. Evidence: E1 (the `node` subprocess exits 0) and E3 (its stdout JSON, parsed whole: the
+body's return value, or the error it threw and that error's name, and the ordered log of every agent call
+with its model, label and prompt text). Expected values come from R-GATE-09's text (R17), never from a run.
+A `throws: true` expectation holds only for a throw the script chose: an engine fault (`TypeError`,
+`ReferenceError`, …), a parse failure and a body that never settles never count, so a script that dies by
+accident cannot stand in for the check; an expectation key the test does not read, and an empty
+expectation, read red instead of asserting nothing. The layer proves what the script decides. It never
+starts a real agent or the real driver (the stub driver models claims 0.2 and 0.3; it is not the driver),
+so R-GATE-09's own end-to-end Pass/fail line (a real run: real agents, the real driver, a fixture spec)
+stays open, and no test here stands for it.
+Behavioural predicate (each point a scenario of the fixture's `harness_scenarios`; the args, the driver's
+answer per `<stage>/<mode>` and every expectation sit in the fixture): (a) each of `repo`, `slug`, `spec`,
+`design`, `author_model` missing in turn, and a run with no `args` at all, throws a script-chosen error
+before any agent call; (b) an inspector model equal to the author's after trim and case-fold throws before
+the inspector spawns, folded on each side alone (`' OPUS '` as author against `opus`; `' Fable '` as
+inspector against `fable`), and no inspection or dashboard command runs; (c) the four command lines carry
+R-GATE-09's flags as rule 3 reads them (the spec line's `--input` set and `-- python3 -I spec_check.py
+--spec … --design …` argv; the resume-only line's inputs; the inspection line's `--model`,
+`--independent-of <author>`, `--status` taken from the inspector's verdict, `--report-file
+<repo>/docs/inspections/<slug>-spec-inspection.md` and no `--force`; the dashboard line's `--force`,
+`--pin-input <spec>` and `--max-age <hours>`); the inspector's prompt names the spec and every design doc;
+the relay agent's prompt for the inspection line carries the inspector's report text and the report path
+(the file the row hashes holds what the inspector wrote); (d) the resume question (`--stage spec-inspection
+--resume-only`) is asked after the spec phase and before the inspector spawns; (e) a full pass returns
+`{slug, spec, stopped_at: null, phases: [{phase, row_id, status, skipped}…], models: {inspector, author}}`
+and nothing else; (f) every phase answer with `ok: false` ends the run by a **return** (never a throw) that
+holds `stopped_at` naming that phase, the `phases` up to and including it and `models`, and no later phase
+starts: a failed check (`status: fail`, a row), an inspector verdict `fail` (the inspection row `fail`, no
+dashboard run) and a driver error object (`status: null`, `row_id: null`; at the spec, at the resume question
+and at the dashboard) alike; a resume miss (`ok: false, exit: 0, skipped: false`) is the answer to a
+question, never a failure, and stops nothing; (g) a resume hit (`skipped: true`) without `force_inspection`
+spawns no inspector, runs no inspection command and records the phase as `skipped: true, row_id: null,
+status: null`; with `force_inspection: true` the inspector spawns anyway and the inspection line carries no
+`--force`; (h) `dashboard: false` returns the phase as `status: "not_run", row_id: null` and runs no
+dashboard-match command; (i) an omitted arg takes R-GATE-09's default (`scripts_dir` =
+`<repo>/skills/pipeline/scripts`, `inspector_model` = `opus`, `max_age_hours` = `24`) and a given one reaches
+its command line.
 Violation: the workflow passes `--stage Spec`; the phases run in the wrong order; the inspector is spawned
 before the resume question is asked (no resume-only line, or one below the inspection line); the
 inspection line carries `--force`; the dashboard line lacks `--force` (a stale pull record hides behind an
@@ -1444,11 +1491,25 @@ old pass, I-2) or `--pin-input` (the pull record never joins the inputs, R-GATE-
 back to a default (`A.author_model || 'fable'`), so an inspection row can name `independent_of` a model
 nobody passed (I-5); a failed phase throws (the caller loses `phases` and `stopped_at`) or logs and
 continues; a `dashboard: false` phase is reported as `pass`; a needed flag, arg or checker name sits only
-in a comment, a phase description or another line (§2 row 36).
+in a comment, a phase description or another line (§2 row 36). Behavioural (what the text rules cannot see):
+a missing arg lets the run go on, or dies on an engine fault no check chose; the same-model compare folds
+one side only, or skips the trim or the case fold, so `' Fable '` against `fable` spawns an inspector that
+is the author; the inspector is told to read the spec alone, so the design docs the rows hash never reach
+it; the relay agent never gets the report text or the report path, so `--report-file` names a file nobody
+wrote; the stop tests the row's `status` instead of `ok`, so a driver error object (`status: null`) starts
+the next phase, or the last phase's stop returns `stopped_at: null`; a resume miss (`ok: false, exit: 0`)
+ends every first run, or a resume error (`ok: false, exit: 2`) reads as a miss and an inspector spends its
+answer on inputs the driver cannot read; a skip answer is ignored, or `force_inspection` is; the `not_run`
+phase still runs the dashboard command; the return carries no `stopped_at`, or a phase entry keeps revision
+1's `exit` key.
 Check: `os.path.isfile`; the wrapped `node --check` returncode 0 (skipped with a visible reason only when
 `node` is absent from `PATH`; the text rules still run then); substring presence; the four invocation code
 lines and the order of their first lines; the arg-reference regex per name; the two `author_model` rules;
-the ok-test regex and its windows; the return-shape tokens.
+the ok-test regex and its windows; the return-shape tokens. Behavioural layer: per scenario, the `node`
+subprocess's returncode (0) and its stdout JSON parsed whole; the thrown error's name (a deliberate throw
+only); the agent-call log (order, kind, model, prompt text) and the return value, each compared with the
+scenario's expectation key by key (an unknown key, or no key at all, reads red); skipped with a visible
+reason only when `node` is absent from `PATH`.
 B_f (fixture `C-GATE-25`, new top-level key `round3_cases`; the locked `cases` list and the locked
 `workflow_text_problems` stay as they are): the tests agent writes a revision-2 sample text `WF_SAMPLE_R2`
 in the test file (module syntax; a required-args list holding `'author_model'`; a same-model check that uses
@@ -1481,18 +1542,75 @@ stops with `if (!r.ok) throw`, line 43; has no resume-only line; its dashboard l
 and `--pin-input`; it returns `{slug, spec, phases, models}` with no `stopped_at`, line 91; it names
 neither `dashboard` nor `force_inspection` as an arg and holds no `not_run`). The locked `real_workflow`
 case (revision 1) stays and turns red when the build lands revision 2 (header table).
+Behavioural B_f (fixture `C-GATE-25.workflow`, top-level keys `harness_base_args`, `harness_scenarios`,
+`harness_mutants`; the keys above stay as they are; every item carries `today`, and a RED scenario its
+`red_reason`, 0.6 Round-3 rule). 26 scenarios, each run on the real file and on `WF_SAMPLE_R2`; every one is
+**GREEN on the sample** (a workflow that holds R-GATE-09 can meet it). **Today on the real file, GREEN** (14:
+the behaviour already holds): `a_missing_repo`, `a_missing_slug`, `a_missing_spec`, `a_missing_design`,
+`a_no_args`, `b_same_model_throws_before_the_inspector`, `b2_same_model_folds_on_the_inspector_side`,
+`c_spec_command`, `c_inspection_command`, `c_inspector_prompt_names_the_spec_and_every_design_doc`,
+`c_inspection_relay_carries_the_report_text_and_path`, `g_force_inspection_spawns_the_inspector_anyway`,
+`i_defaults_when_omitted`, `i_overrides_reach_the_command_lines`. **Today RED** (12: each asserts revision-2
+behaviour the file lacks; the value seen sits in `red_reason`): `a_missing_author_model` (no throw, five agent
+calls: the file requires four args and defaults the author, lines 17 and 21), `c_dashboard_command` (line 87:
+no `--force`, no `--pin-input`), `d_resume_question_before_the_inspector` (no resume-only call),
+`e_full_pass_returns_the_r2_shape` (no `stopped_at`; an extra `exit` key per phase entry, line 91),
+`f_stop_at_spec`, `f_stop_at_spec_inspection_on_a_fail_verdict`, `f_stop_at_dashboard_match` (the stop throws,
+line 43), `f_stop_on_a_driver_error_at_spec`, `f_stop_on_a_driver_error_at_dashboard_match` (an error object
+throws too), `f_stop_on_a_driver_error_at_the_resume_question` (no question is asked, so no error stops the
+run), `g_resume_hit_spawns_no_inspector` (no question; two non-driver agents run),
+`h_dashboard_false_is_not_run` (the dashboard row is written; the file never reads `dashboard`). 44 mutants,
+each a fault planted in `WF_SAMPLE_R2` that still parses (a syntax error never counts as the kill), **today:
+GREEN** (they read the sample), each turning the scenario it names red for the reason its `problem_contains`
+names: (a, args) `m_author_model_not_required` (M39b), `a_default_for_author_model` (M39: off the required
+list and `A.author_model || 'fable'`, revision 1's own fault), `a_default_for_repo`, `a_default_for_slug`,
+`a_default_for_spec`, `a_default_for_design`, `a_defaults_for_no_args`, `a_missing_arg_dies_on_an_engine_fault`
+(the check dies on a `TypeError`: the run still stops before any agent, but no check chose the throw); (b,
+same model) `b_same_model_check_dropped`, `b_same_folds_only_the_inspector`, `b_same_folds_only_the_author`,
+`b_same_trim_dropped`, `b_same_case_fold_dropped`; (c, commands and prompts) `c_scripts_default_changed`,
+`c_spec_designs_dropped`, `c_inspection_with_force`, `c_inspector_default_changed`,
+`c_independent_of_names_the_inspector`, `c_inspector_prompt_drops_the_design_docs`,
+`c_report_text_not_relayed`, `c_report_path_not_told_to_the_relay`, `c_dashboard_without_force` and
+`c_dashboard_without_pin_input` (M40b); (d, resume question) `d_resume_question_dropped` and
+`d_inspector_before_the_resume_question` (M45), `d_resume_only_inputs_narrowed`, `d_resume_miss_stops_the_run`
+(Q16), `d_resume_error_ignored`; (e, return shape) `e_return_without_stopped_at`, `e_phase_entry_keeps_exit`;
+(f, stops) `f_throw_on_a_failed_phase` (M38), `f_log_and_continue`, `f_verdict_not_relayed`,
+`f_stop_names_no_phase`, `f_stop_tests_the_status_not_ok`, `f_last_phase_stop_tests_the_status`; (g, skip)
+`g_resume_skip_ignored`, `g_force_inspection_ignored`; (h, `not_run`) `h_not_run_reads_pass` (M44),
+`h_dashboard_flag_ignored`; (i, defaults and overrides) `i_max_age_default_changed`,
+`i_inspector_override_ignored`, `i_max_age_override_ignored`, `i_scripts_override_ignored`. Against copies
+of the real workflow carrying one planted fault each (`GATE_PHASE_WORKFLOW=<copy>`, §2's override) the
+matching `-workflow` scenario turned red for five faults tried at review: no same-model throw, no trim, no
+design docs in the inspector's prompt, no report text in the relay's prompt, no report path in the relay's
+prompt.
+Residual (this layer; named so nobody reads the suite as covering it): a null or empty agent answer is
+untested (R-GATE-09 does not say what the run does with one, so no scenario may assert it); the stub's
+`parallel` and `pipeline` are never exercised (the workflow uses neither); `max_age_hours: 0` is untested
+(the spec does not say whether 0 is a value or absent); the stub driver is a model of claims 0.2 and 0.3, so
+a drift between it and the real driver shows in those claims' tests, not here; whether a real mechanical
+agent copies the driver's JSON faithfully (the relay, I-16) and whether a real inspector reads the files its
+prompt names stay open, since no stub can answer them. Shared text that still reads this claim as
+structural only (§2's residual rows for C-GATE-25 and C-GATE-27, §3's runtime bullet, §5's fixture-key
+list) predates this layer; this section is the record until the shared sections change.
 Tautology closed: the mutants prove each rule bites on a text that passes them all; the wrapped `node
 --check` is an independent parser, not a regex; a token counts only on a code line, so a comment, a meta
 description or a neighbour line that merely names a stage, a flag or `dashboard` cannot satisfy a rule;
 rule 5 reads the lines before the first `agent(`, so a check placed after the first agent call (an
 inspection already spent) reads red; the arg-reference regex demands a property read or a quoted key, so
 the stage name cannot stand in for the arg; (r) and (t) plant the near-miss spellings, so a substring
-match on `dashboard` or a case-folded match on `forceInspection` reads red.
+match on `dashboard` or a case-folded match on `forceInspection` reads red. The behavioural layer reads the
+agent-call log, which a comment, a meta description or a dead branch cannot fake: invocations written in
+order but called in another read red on the driver sequence, a stop path commented out reads red on
+`stopped_at`, a script that dies by accident reads red on the thrown error's name; every scenario also runs
+on `WF_SAMPLE_R2`, so no expectation is one a workflow cannot meet; and the 44 mutants prove each scenario
+bites.
 Covers: R-GATE-09, R-GATE-02 (the resume question before the inspector), R-GATE-12 (the dashboard line's
 `--pin-input`).
 
 #### C-GATE-26 · The workflow writes no ledger row except through the driver
-Marker: STRUCTURAL (E1 only). These checks read the file's text; none runs the workflow (§3).
+Marker: STRUCTURAL (E1: the file's text) plus BEHAVIOURAL, STUBBED (E1 and E3 from C-GATE-25's stub
+Workflow runtime, "Behavioural layer": the text of every prompt the workflow sends an agent). No real agent
+and no real driver ever runs.
 Predicate: the text of `pipeline.workflow.js`, every line including comments, contains no `ledger.py`
 token followed on the same line by `gate`, `artifact`, `link`, `item` or `signoff` (regex
 `ledger\.py[^\n]*\b(gate|artifact|link|item|signoff)\b`), no `ledger.jsonl`, no `ledger.db`, no line
@@ -1506,14 +1624,24 @@ invocation); a line that names `ledger.py` also names `resume`, `log`, `orphans`
 and every line that holds `--pin-input` also holds `gate_phase.py` (the flag belongs to a driver
 invocation, like `--stage`). Comments count here (unlike C-GATE-25's code lines): a note such as `// never
 call ledger.py gate` or `// the > pull: … sha256: line` reads red, so the workflow keeps such notes out of
-its text. Scope: structural (E1), the same file as C-GATE-25. Evidence: E1.
+its text. Scope, structural layer: the same file as C-GATE-25; evidence E1. Scope, behavioural layer: a
+prompt can spell what no source line holds (`'ledger' + '.jsonl'`, a verb in a template literal, a pin quote
+built from two strings), so the stub runtime and the agent-call log of C-GATE-25 apply the same rules (the
+locked ones (a)–(c) in one scenario, the r2 set with (d) and the `--pin-input` line rule in the others) to
+the text of every prompt the workflow sends, on each path the run can take: a full pass, a failed spec and a
+failed inspector verdict (the two stop paths), a resume hit (the skip path) and `dashboard: false` (the
+`not_run` path), the places where a builder is tempted to record a row by hand. Evidence: E1 and E3 as in
+C-GATE-25. The layer reads what the prompts say; it cannot see what an agent does with them.
 Violation: the workflow records the inspection verdict with `ledger.py gate --checker inspection` and
 skips the same-model check; a "fast path" appends a jsonl line when the driver is slow; a `--stage`
 string is built for a direct `ledger.py` call; an agent prompt asks a model to find the `> pull:` line and
 the workflow hands the path to the driver as `--input` (the driver and the checker then read one spec by
-two rules and the workflow by a third); a `--pin-input` string is built for a call that is not the driver.
+two rules and the workflow by a third); a `--pin-input` string is built for a call that is not the driver;
+(behavioural) a stop, a skip, a failed verdict or a `not_run` phase hands an agent a `ledger.py gate` line
+or a jsonl append, assembled at run time so that no source line holds the pair.
 Check: the regexes above over the file text; per-line co-occurrence of `--stage ` and `gate_phase.py`, and
-of `--pin-input` and `gate_phase.py`.
+of `--pin-input` and `gate_phase.py`; the same rules over the text of every agent prompt the stub run
+emits, on each path (a full pass, a failed spec, a failed verdict, a resume skip, `dashboard: false`).
 B_f (fixture `C-GATE-26`): mutated copies, each failing for the rule its `expect.problem_contains`
 names: (a) a comment line `// ledger.py --repo ${repo} --slug ${slug} gate --stage spec-inspection`
 appended → write-verb red; (b) `fs.appendFileSync(\`${repo}/.truth/ledger.jsonl\`, …)` appended → the
@@ -1522,16 +1650,38 @@ The real file passes these three (the locked `real_workflow` case; it stays gree
 Round 3 (top-level key `round3_cases`, run on C-GATE-25's `WF_SAMPLE_R2` through a new
 `workflow_ledger_problems_r2` that adds rule (d) to the locked rules; **today: GREEN** on the sample): (d) a
 line `const pin = /> pull: (\S+) sha256:([0-9a-f]+)/.exec(text)` appended → `pull:` with `sha256` red; (d2)
-a comment line `// the spec's "> pull: <path> sha256:<hex>" line` appended → red (comments count); (e) a
-line `const extra = '--pin-input docs/x.md'` appended → `--pin-input without gate_phase.py` red; the
-unmutated sample → `walk_ok: true`. One case `real_workflow_r2` runs the r2 rules on the real file and
-expects `walk_ok: true`: **today: RED** (line 82 holds `"> pull: <path> sha256:<hex>"` inside the
-`read:pull-pin` agent prompt).
+a comment line `// the spec's "> pull: <path> sha256:<hex>" line` appended → red (comments count); (d3) a
+line `const note = 'the sha256 on the spec\'s pull: line'` appended → red (`sha256` before `pull:`: the rule
+reads both orders); (e) a line `const extra = '--pin-input docs/x.md'` appended → `--pin-input without
+gate_phase.py` red; the unmutated sample → `walk_ok: true`. One case `real_workflow_r2` runs the r2 rules on
+the real file and expects `walk_ok: true`: **today: RED** (line 82 holds `"> pull: <path> sha256:<hex>"`
+inside the `read:pull-pin` agent prompt).
+Behavioural B_f (fixture `C-GATE-26.workflow`, keys `harness_base_args`, `harness_scenarios`,
+`harness_mutants`; every item carries `today`, and a RED scenario its `red_reason`): six scenarios, each run
+on the real file and on `WF_SAMPLE_R2` (every one **GREEN on the sample**).
+`j_prompts_keep_the_locked_ledger_rules` (a full pass, the locked rules): **today GREEN**.
+`j_prompts_keep_the_r2_rules` (a full pass, the r2 set): **today RED** (agent call 3, the `read:pull-pin`
+prompt, holds `pull:` with `sha256`). `j_prompts_keep_the_r2_rules_on_a_failed_spec` and
+`j_prompts_keep_the_r2_rules_on_a_failed_verdict` (the two stop paths): **today GREEN** (the real file
+throws at the stop, and every prompt it sent before that passes).
+`j_prompts_keep_the_r2_rules_on_a_resume_skip` and `j_prompts_keep_the_r2_rules_with_dashboard_false` (the
+skip path and the `not_run` path): **today RED** (the file asks no resume question and ignores `dashboard:
+false`, so the `read:pull-pin` agent runs and its prompt holds the pin line). Nine mutants, faults planted
+in `WF_SAMPLE_R2` that still parse, **today: GREEN**, each turning its scenario red for the rule its
+`problem_contains` names: `k_pull_pin_reader_agent` (M40), `k_relay_records_with_ledger_gate`,
+`k_relay_appends_the_jsonl`, `k_stage_flag_in_the_inspector_prompt`, `k_pin_input_handed_to_the_inspector`,
+and four that plant the temptation on a path a full pass never takes, with the forbidden text assembled at
+run time so that no source line holds it and the structural rules read the file green:
+`k_stop_path_records_the_row_by_hand`, `k_failed_verdict_appends_the_jsonl`,
+`k_skip_path_records_the_row_by_hand`, `k_not_run_phase_records_the_row_by_hand`.
 Tautology closed: mutants first, real file second; the per-line rule catches a stage flag that escaped
 the driver even when `ledger.py` is never named (a hand-built JSON line); rule (d) is two-sided (`pull:`
 before or after `sha256`), so a prompt that paraphrases the pin in either order reads red; a green-today
 self-check runs every locked mutation on the two sample texts in the test file, and the round-3 mutations
-on `WF_SAMPLE_R2`.
+on `WF_SAMPLE_R2`. The behavioural scenarios read the text the run really sends, so a verb or a file name
+assembled at run time (`'ledger' + '.jsonl'`) reads red there while the source rules read it green; the four
+path mutants plant that on the stop, failed-verdict, skip and `not_run` paths, which a full pass never
+reaches.
 Covers: R-GATE-09, R-GATE-12 (the pin is the driver's and the checker's to read).
 
 #### C-GATE-27 · `--resume-only` answers the resume question and touches nothing

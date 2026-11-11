@@ -163,7 +163,8 @@
       },
       "scenario": "j_prompts_keep_the_r2_rules",
       "problem_contains": "pull: with sha256",
-      "why": "(M40) a read:pull-pin agent prompt holding the pin line"
+      "why": "(M40) a read:pull-pin agent prompt holding the pin line",
+      "today": "GREEN"
     },
     {
       "name": "k_relay_records_with_ledger_gate",
@@ -174,7 +175,8 @@
       },
       "scenario": "j_prompts_keep_the_locked_ledger_rules",
       "problem_contains": "ledger.py write verb",
-      "why": "a relay that also writes the row with ledger.py gate"
+      "why": "a relay that also writes the row with ledger.py gate",
+      "today": "GREEN"
     },
     {
       "name": "k_relay_appends_the_jsonl",
@@ -185,7 +187,8 @@
       },
       "scenario": "j_prompts_keep_the_locked_ledger_rules",
       "problem_contains": "literal 'ledger.jsonl'",
-      "why": "a jsonl fast path asked of an agent"
+      "why": "a jsonl fast path asked of an agent",
+      "today": "GREEN"
     },
     {
       "name": "k_stage_flag_in_the_inspector_prompt",
@@ -196,7 +199,8 @@
       },
       "scenario": "j_prompts_keep_the_locked_ledger_rules",
       "problem_contains": "--stage without gate_phase.py",
-      "why": "a stage flag handed to an agent that is not a driver relay"
+      "why": "a stage flag handed to an agent that is not a driver relay",
+      "today": "GREEN"
     },
     {
       "name": "k_pin_input_handed_to_the_inspector",
@@ -207,7 +211,8 @@
       },
       "scenario": "j_prompts_keep_the_r2_rules",
       "problem_contains": "--pin-input without gate_phase.py",
-      "why": "a --pin-input handed to a non-driver agent"
+      "why": "a --pin-input handed to a non-driver agent",
+      "today": "GREEN"
     },
     {
       "name": "k_stop_path_records_the_row_by_hand",
@@ -218,7 +223,8 @@
       },
       "scenario": "j_prompts_keep_the_r2_rules_on_a_failed_spec",
       "problem_contains": "ledger.py write verb",
-      "why": "a stop asks an agent to record the row with ledger.py gate; the verb is assembled at run time, so no source line holds ledger.py and gate together"
+      "why": "a stop asks an agent to record the row with ledger.py gate; the verb is assembled at run time, so no source line holds ledger.py and gate together",
+      "today": "GREEN"
     },
     {
       "name": "k_failed_verdict_appends_the_jsonl",
@@ -229,7 +235,8 @@
       },
       "scenario": "j_prompts_keep_the_r2_rules_on_a_failed_verdict",
       "problem_contains": "literal 'ledger.jsonl'",
-      "why": "a fail verdict asks an agent to append the finding to the jsonl; the file name is assembled at run time"
+      "why": "a fail verdict asks an agent to append the finding to the jsonl; the file name is assembled at run time",
+      "today": "GREEN"
     },
     {
       "name": "k_skip_path_records_the_row_by_hand",
@@ -240,7 +247,8 @@
       },
       "scenario": "j_prompts_keep_the_r2_rules_on_a_resume_skip",
       "problem_contains": "ledger.py write verb",
-      "why": "a skip answer is recorded as a row by an agent running ledger.py gate (R-GATE-09: skipped is a phase entry, never a row)"
+      "why": "a skip answer is recorded as a row by an agent running ledger.py gate (R-GATE-09: skipped is a phase entry, never a row)",
+      "today": "GREEN"
     },
     {
       "name": "k_not_run_phase_records_the_row_by_hand",
@@ -251,7 +259,8 @@
       },
       "scenario": "j_prompts_keep_the_r2_rules_with_dashboard_false",
       "problem_contains": "ledger.py write verb",
-      "why": "a not_run phase is recorded as a row by an agent running ledger.py gate (I-3: not_run writes no row)"
+      "why": "a not_run phase is recorded as a row by an agent running ledger.py gate (I-3: not_run writes no row)",
+      "today": "GREEN"
     }
   ]
 }

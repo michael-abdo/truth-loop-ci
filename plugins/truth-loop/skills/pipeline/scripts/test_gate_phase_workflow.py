@@ -24,9 +24,10 @@ both sides, the four driver command lines, the resume question before the inspec
 and every design doc), the report text and path the relay agent gets, the stop by a return that carries `stopped_at`
 (for a failed check and for a driver error object, never for a resume miss), `not_run`, the defaults, and
 (C-GATE-26) that no prompt the workflow emits, the stop, skip and not_run paths included, writes a ledger row or reads
-the pull pin. Expected values come from R-GATE-09's text (R17), never from a run. Each scenario runs on the real file (colour in its `today` field) and on WF_SAMPLE_R2 (GREEN: the
-expectations can be met). Its B_f are `harness_mutants`: faults planted in WF_SAMPLE_R2, each of which must turn
-the named scenario red for the named reason; a mutant must still parse, so a syntax error never counts as the kill.
+the pull pin. Expected values come from R-GATE-09's text (R17), never from a run. Each scenario runs on the real
+file (colour in its `today` field) and on WF_SAMPLE_R2 (GREEN: the expectations can be met). Its B_f are
+`harness_mutants`: faults planted in WF_SAMPLE_R2, each of which must turn the named scenario red for the named
+reason; a mutant must still parse, so a syntax error never counts as the kill.
 The harness never runs a real workflow, never spawns an agent and writes nothing outside tmp_path.
 
 Override for the mutation sweep (claims §2): GATE_PHASE_WORKFLOW=<path to a mutated copy of the workflow>.

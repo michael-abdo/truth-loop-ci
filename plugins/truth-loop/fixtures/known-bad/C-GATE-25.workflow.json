@@ -1005,7 +1005,27 @@
       },
       "scenario": "a_missing_author_model",
       "problem_contains": "did not throw",
-      "why": "(M39b) 'author_model' dropped from the required list: the run goes on without it"
+      "why": "(M39b) 'author_model' dropped from the required list: the run goes on without it",
+      "today": "GREEN"
+    },
+    {
+      "name": "a_default_for_author_model",
+      "mutate": [
+        {
+          "file": "sample_r2",
+          "replace": ", 'author_model']",
+          "with": "]"
+        },
+        {
+          "file": "sample_r2",
+          "replace": "const AUTHOR = A.author_model\n",
+          "with": "const AUTHOR = A.author_model || 'fable'\n"
+        }
+      ],
+      "scenario": "a_missing_author_model",
+      "problem_contains": "did not throw",
+      "why": "(M39) revision 1's own fault: author_model off the required list and defaulted (A.author_model || 'fable'): a run without it goes on, and the inspection row names an author nobody passed (I-5)",
+      "today": "GREEN"
     },
     {
       "name": "a_default_for_repo",
@@ -1015,7 +1035,8 @@
       },
       "scenario": "a_missing_repo",
       "problem_contains": "did not throw",
-      "why": "a default for repo: the missing arg no longer throws"
+      "why": "a default for repo: the missing arg no longer throws",
+      "today": "GREEN"
     },
     {
       "name": "a_default_for_slug",
@@ -1025,7 +1046,8 @@
       },
       "scenario": "a_missing_slug",
       "problem_contains": "did not throw",
-      "why": "a default for slug"
+      "why": "a default for slug",
+      "today": "GREEN"
     },
     {
       "name": "a_default_for_spec",
@@ -1035,7 +1057,8 @@
       },
       "scenario": "a_missing_spec",
       "problem_contains": "did not throw",
-      "why": "a default for spec"
+      "why": "a default for spec",
+      "today": "GREEN"
     },
     {
       "name": "a_default_for_design",
@@ -1045,7 +1068,8 @@
       },
       "scenario": "a_missing_design",
       "problem_contains": "did not throw",
-      "why": "a default for design"
+      "why": "a default for design",
+      "today": "GREEN"
     },
     {
       "name": "a_defaults_for_no_args",
@@ -1055,7 +1079,8 @@
       },
       "scenario": "a_no_args",
       "problem_contains": "did not throw",
-      "why": "defaults for a run with no args"
+      "why": "defaults for a run with no args",
+      "today": "GREEN"
     },
     {
       "name": "a_missing_arg_dies_on_an_engine_fault",
@@ -1066,7 +1091,8 @@
       },
       "scenario": "a_missing_repo",
       "problem_contains": "not a deliberate throw",
-      "why": "the missing-arg check dies on a TypeError instead of throwing: the run still stops before any agent, but a throw that no check chose proves nothing"
+      "why": "the missing-arg check dies on a TypeError instead of throwing: the run still stops before any agent, but a throw that no check chose proves nothing",
+      "today": "GREEN"
     },
     {
       "name": "b_same_model_check_dropped",
@@ -1077,7 +1103,8 @@
       },
       "scenario": "b_same_model_throws_before_the_inspector",
       "problem_contains": "did not throw",
-      "why": "the same-model check dropped: an inspector equal to the author spawns"
+      "why": "the same-model check dropped: an inspector equal to the author spawns",
+      "today": "GREEN"
     },
     {
       "name": "b_same_folds_only_the_inspector",
@@ -1088,7 +1115,8 @@
       },
       "scenario": "b_same_model_throws_before_the_inspector",
       "problem_contains": "did not throw",
-      "why": "the same-model compare folds the inspector's name only: ' OPUS ' as author no longer matches"
+      "why": "the same-model compare folds the inspector's name only: ' OPUS ' as author no longer matches",
+      "today": "GREEN"
     },
     {
       "name": "b_same_folds_only_the_author",
@@ -1099,7 +1127,8 @@
       },
       "scenario": "b2_same_model_folds_on_the_inspector_side",
       "problem_contains": "did not throw",
-      "why": "the same-model compare folds the author's name only: ' Fable ' as inspector no longer matches"
+      "why": "the same-model compare folds the author's name only: ' Fable ' as inspector no longer matches",
+      "today": "GREEN"
     },
     {
       "name": "b_same_trim_dropped",
@@ -1110,7 +1139,8 @@
       },
       "scenario": "b_same_model_throws_before_the_inspector",
       "problem_contains": "did not throw",
-      "why": "the same-model compare is case-folded but not trimmed"
+      "why": "the same-model compare is case-folded but not trimmed",
+      "today": "GREEN"
     },
     {
       "name": "b_same_case_fold_dropped",
@@ -1121,7 +1151,8 @@
       },
       "scenario": "b_same_model_throws_before_the_inspector",
       "problem_contains": "did not throw",
-      "why": "the same-model compare is trimmed but not case-folded"
+      "why": "the same-model compare is trimmed but not case-folded",
+      "today": "GREEN"
     },
     {
       "name": "c_scripts_default_changed",
@@ -1132,7 +1163,8 @@
       },
       "scenario": "c_spec_command",
       "problem_contains": "spec/checker command: script",
-      "why": "scripts_dir defaults to <repo>/scripts instead of <repo>/skills/pipeline/scripts"
+      "why": "scripts_dir defaults to <repo>/scripts instead of <repo>/skills/pipeline/scripts",
+      "today": "GREEN"
     },
     {
       "name": "c_spec_designs_dropped",
@@ -1143,7 +1175,8 @@
       },
       "scenario": "c_spec_command",
       "problem_contains": "spec/checker command: checker",
-      "why": "the spec checker runs without --design <each design>"
+      "why": "the spec checker runs without --design <each design>",
+      "today": "GREEN"
     },
     {
       "name": "c_inspection_with_force",
@@ -1154,7 +1187,8 @@
       },
       "scenario": "c_inspection_command",
       "problem_contains": "spec-inspection/inspection command refused",
-      "why": "--force on the inspection line: the driver refuses it (R-GATE-01)"
+      "why": "--force on the inspection line: the driver refuses it (R-GATE-01)",
+      "today": "GREEN"
     },
     {
       "name": "c_inspector_default_changed",
@@ -1165,7 +1199,8 @@
       },
       "scenario": "c_inspection_command",
       "problem_contains": "spec-inspection/inspection command: model",
-      "why": "the default inspector is sonnet, not opus"
+      "why": "the default inspector is sonnet, not opus",
+      "today": "GREEN"
     },
     {
       "name": "c_independent_of_names_the_inspector",
@@ -1176,7 +1211,8 @@
       },
       "scenario": "c_inspection_command",
       "problem_contains": "spec-inspection/inspection command: independent_of",
-      "why": "--independent-of names the inspector, not the author"
+      "why": "--independent-of names the inspector, not the author",
+      "today": "GREEN"
     },
     {
       "name": "c_inspector_prompt_drops_the_design_docs",
@@ -1187,7 +1223,8 @@
       },
       "scenario": "c_inspector_prompt_names_the_spec_and_every_design_doc",
       "problem_contains": "inspector prompt lacks 'docs/acme-design.md'",
-      "why": "the inspector is told to read the spec alone: the design docs the rows hash never reach it"
+      "why": "the inspector is told to read the spec alone: the design docs the rows hash never reach it",
+      "today": "GREEN"
     },
     {
       "name": "c_report_text_not_relayed",
@@ -1198,7 +1235,8 @@
       },
       "scenario": "c_inspection_relay_carries_the_report_text_and_path",
       "problem_contains": "lacks 'FINDING-7f3a",
-      "why": "the relay prompt drops the inspector's report text: the file the row points at holds nothing"
+      "why": "the relay prompt drops the inspector's report text: the file the row points at holds nothing",
+      "today": "GREEN"
     },
     {
       "name": "c_report_path_not_told_to_the_relay",
@@ -1209,7 +1247,8 @@
       },
       "scenario": "c_inspection_relay_carries_the_report_text_and_path",
       "problem_contains": "docs/inspections/acme-spec-inspection.md'",
-      "why": "the relay is never told where to write the report: --report-file names a file nobody wrote"
+      "why": "the relay is never told where to write the report: --report-file names a file nobody wrote",
+      "today": "GREEN"
     },
     {
       "name": "c_dashboard_without_force",
@@ -1220,7 +1259,8 @@
       },
       "scenario": "c_dashboard_command",
       "problem_contains": "dashboard-match/checker command: force",
-      "why": "(M40b) the dashboard line without --force"
+      "why": "(M40b) the dashboard line without --force",
+      "today": "GREEN"
     },
     {
       "name": "c_dashboard_without_pin_input",
@@ -1231,7 +1271,8 @@
       },
       "scenario": "c_dashboard_command",
       "problem_contains": "dashboard-match/checker command: pin_inputs",
-      "why": "(M40b) the dashboard line without --pin-input"
+      "why": "(M40b) the dashboard line without --pin-input",
+      "today": "GREEN"
     },
     {
       "name": "d_resume_question_dropped",
@@ -1242,7 +1283,8 @@
       },
       "scenario": "d_resume_question_before_the_inspector",
       "problem_contains": "driver sequence",
-      "why": "(M45) the resume question dropped: the inspector always spawns"
+      "why": "(M45) the resume question dropped: the inspector always spawns",
+      "today": "GREEN"
     },
     {
       "name": "d_inspector_before_the_resume_question",
@@ -1253,7 +1295,8 @@
       },
       "scenario": "d_resume_question_before_the_inspector",
       "problem_contains": "comes before the spec-inspection/resume-only call",
-      "why": "(M45) the inspector spawned before the resume question (its answer is spent before the driver could skip)"
+      "why": "(M45) the inspector spawned before the resume question (its answer is spent before the driver could skip)",
+      "today": "GREEN"
     },
     {
       "name": "d_resume_only_inputs_narrowed",
@@ -1264,7 +1307,8 @@
       },
       "scenario": "d_resume_question_before_the_inspector",
       "problem_contains": "spec-inspection/resume-only command: inputs",
-      "why": "the resume question asked on the spec alone, not on the inspection's inputs"
+      "why": "the resume question asked on the spec alone, not on the inspection's inputs",
+      "today": "GREEN"
     },
     {
       "name": "d_resume_miss_stops_the_run",
@@ -1275,7 +1319,8 @@
       },
       "scenario": "d_resume_question_before_the_inspector",
       "problem_contains": "driver sequence",
-      "why": "(Q16) a resume miss answers ok: false with exit 0; read as a failure it ends every first run"
+      "why": "(Q16) a resume miss answers ok: false with exit 0; read as a failure it ends every first run",
+      "today": "GREEN"
     },
     {
       "name": "d_resume_error_ignored",
@@ -1286,7 +1331,8 @@
       },
       "scenario": "f_stop_on_a_driver_error_at_the_resume_question",
       "problem_contains": "driver sequence",
-      "why": "an error object from the resume question (ok: false, exit 2) read as a miss: the inspector spawns"
+      "why": "an error object from the resume question (ok: false, exit 2) read as a miss: the inspector spawns",
+      "today": "GREEN"
     },
     {
       "name": "e_return_without_stopped_at",
@@ -1297,7 +1343,8 @@
       },
       "scenario": "e_full_pass_returns_the_r2_shape",
       "problem_contains": "return value",
-      "why": "the return value without stopped_at"
+      "why": "the return value without stopped_at",
+      "today": "GREEN"
     },
     {
       "name": "e_phase_entry_keeps_exit",
@@ -1308,7 +1355,8 @@
       },
       "scenario": "e_full_pass_returns_the_r2_shape",
       "problem_contains": "return value",
-      "why": "a phase entry carries an extra exit key (revision 1's shape)"
+      "why": "a phase entry carries an extra exit key (revision 1's shape)",
+      "today": "GREEN"
     },
     {
       "name": "f_throw_on_a_failed_phase",
@@ -1319,7 +1367,8 @@
       },
       "scenario": "f_stop_at_spec",
       "problem_contains": "threw",
-      "why": "(M38) a failed phase throws: the caller loses phases and stopped_at"
+      "why": "(M38) a failed phase throws: the caller loses phases and stopped_at",
+      "today": "GREEN"
     },
     {
       "name": "f_log_and_continue",
@@ -1330,7 +1379,8 @@
       },
       "scenario": "f_stop_at_spec",
       "problem_contains": "driver sequence",
-      "why": "a failed phase is logged and the run goes on"
+      "why": "a failed phase is logged and the run goes on",
+      "today": "GREEN"
     },
     {
       "name": "f_verdict_not_relayed",
@@ -1341,7 +1391,8 @@
       },
       "scenario": "f_stop_at_spec_inspection_on_a_fail_verdict",
       "problem_contains": "spec-inspection/inspection command: status",
-      "why": "the inspection line relays pass whatever the inspector answered"
+      "why": "the inspection line relays pass whatever the inspector answered",
+      "today": "GREEN"
     },
     {
       "name": "f_stop_names_no_phase",
@@ -1352,7 +1403,8 @@
       },
       "scenario": "f_stop_at_dashboard_match",
       "problem_contains": "return stopped_at",
-      "why": "the stop returns stopped_at null"
+      "why": "the stop returns stopped_at null",
+      "today": "GREEN"
     },
     {
       "name": "f_stop_tests_the_status_not_ok",
@@ -1363,7 +1415,8 @@
       },
       "scenario": "f_stop_on_a_driver_error_at_spec",
       "problem_contains": "driver sequence",
-      "why": "the stop tests status fail instead of ok: an error object (status null) starts the next phase"
+      "why": "the stop tests status fail instead of ok: an error object (status null) starts the next phase",
+      "today": "GREEN"
     },
     {
       "name": "f_last_phase_stop_tests_the_status",
@@ -1374,7 +1427,8 @@
       },
       "scenario": "f_stop_on_a_driver_error_at_dashboard_match",
       "problem_contains": "return stopped_at",
-      "why": "the last phase's stop tests the status: an error object there returns stopped_at null"
+      "why": "the last phase's stop tests the status: an error object there returns stopped_at null",
+      "today": "GREEN"
     },
     {
       "name": "g_resume_skip_ignored",
@@ -1385,7 +1439,8 @@
       },
       "scenario": "g_resume_hit_spawns_no_inspector",
       "problem_contains": "non-driver agent calls 1 != 0",
-      "why": "a skip answer ignored: the inspector spawns anyway"
+      "why": "a skip answer ignored: the inspector spawns anyway",
+      "today": "GREEN"
     },
     {
       "name": "g_force_inspection_ignored",
@@ -1396,7 +1451,8 @@
       },
       "scenario": "g_force_inspection_spawns_the_inspector_anyway",
       "problem_contains": "inspector (opus) agent calls 0 != 1",
-      "why": "force_inspection ignored: a skip answer always wins"
+      "why": "force_inspection ignored: a skip answer always wins",
+      "today": "GREEN"
     },
     {
       "name": "h_not_run_reads_pass",
@@ -1407,7 +1463,8 @@
       },
       "scenario": "h_dashboard_false_is_not_run",
       "problem_contains": "phases entry dashboard-match: status",
-      "why": "(M44) the not_run phase reported as pass"
+      "why": "(M44) the not_run phase reported as pass",
+      "today": "GREEN"
     },
     {
       "name": "h_dashboard_flag_ignored",
@@ -1418,7 +1475,8 @@
       },
       "scenario": "h_dashboard_false_is_not_run",
       "problem_contains": "forbidden driver call dashboard-match/checker",
-      "why": "dashboard: false ignored: the dashboard row is written anyway"
+      "why": "dashboard: false ignored: the dashboard row is written anyway",
+      "today": "GREEN"
     },
     {
       "name": "i_max_age_default_changed",
@@ -1429,7 +1487,8 @@
       },
       "scenario": "i_defaults_when_omitted",
       "problem_contains": "dashboard-match/checker command: checker",
-      "why": "max_age_hours defaults to 48, not 24"
+      "why": "max_age_hours defaults to 48, not 24",
+      "today": "GREEN"
     },
     {
       "name": "i_inspector_override_ignored",
@@ -1440,7 +1499,8 @@
       },
       "scenario": "i_overrides_reach_the_command_lines",
       "problem_contains": "inspector (haiku) agent calls 0 != 1",
-      "why": "inspector_model ignored"
+      "why": "inspector_model ignored",
+      "today": "GREEN"
     },
     {
       "name": "i_max_age_override_ignored",
@@ -1451,7 +1511,8 @@
       },
       "scenario": "i_overrides_reach_the_command_lines",
       "problem_contains": "dashboard-match/checker command: checker",
-      "why": "max_age_hours ignored"
+      "why": "max_age_hours ignored",
+      "today": "GREEN"
     },
     {
       "name": "i_scripts_override_ignored",
@@ -1462,7 +1523,8 @@
       },
       "scenario": "i_overrides_reach_the_command_lines",
       "problem_contains": "spec/checker command: script",
-      "why": "scripts_dir ignored"
+      "why": "scripts_dir ignored",
+      "today": "GREEN"
     }
   ]
 }
