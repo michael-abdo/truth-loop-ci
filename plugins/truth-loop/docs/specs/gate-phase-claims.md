@@ -11,10 +11,31 @@ under them. The doctrine behind the method: `skills/truth-telling/references/TRU
 (R1 fail closed, R3 observe the effect, R6 known-bad, R7 exact predicate, R9 scope never from the claimant,
 R11 append-only record, R13 no retry-to-green, R16 honest measurement, R17 oracle independence, R18 mutants).
 
-Scope: `skills/pipeline/scripts/gate_phase.py` (built after these claims; it does not exist today, so every
-test below that runs it reads RED, and the trap in 0.6 keeps a missing script red) plus the structural
-shape of `skills/pipeline/scripts/pipeline.workflow.js` (C-GATE-25, C-GATE-26; that file does not exist
-today either).
+Scope: `skills/pipeline/scripts/gate_phase.py` (built against round 1 of these claims; every test that runs
+it read RED before the build, and the trap in 0.6 keeps a missing script red) plus the structural shape of
+`skills/pipeline/scripts/pipeline.workflow.js` (C-GATE-25, C-GATE-26).
+
+**Round 2 (2026-11-10, tightening).** The driver and the workflow exist, the suite is green on them and the
+round-1 mutation sweep ran (§2). Eight planted faults survived that sweep because no sentence here pinned the
+behaviour each one changed; round 2 adds sentences and cases under the claims that own each gap, with no new
+id and no renumbering. The gaps, by the kind of lie each would let through: **audit-trail honesty** (a long
+stream kept from its tail instead of its head, C-GATE-07; the `independent_of:` line stored unstripped,
+C-GATE-16); **metric honesty** (the timeout printed in another form than the one typed, C-GATE-09; a default
+timeout other than the 600 the help text names, C-GATE-10); **validation / fail closed** (an inspection
+status taken from the report's words, C-GATE-16; `--independent-of` compared without strip or casefold,
+C-GATE-17; a `--input` whose name leaves the repo accepted because its symlink target lies inside,
+C-GATE-01); **idempotency / tenant isolation** (an input recorded under the spelling typed instead of its
+canonical repo-relative name, so one file could carry several resume keys; an in-repo symlink recorded under
+its target's name, C-GATE-02). Every round-2 case was run against the real driver before it was written here
+(GREEN today) and against a copy of the driver carrying its fault (RED); §2 "Round 2" lists the faults.
+Rules for the tests agent, who works from this doc alone: append tests to
+`skills/pipeline/scripts/test_gate_phase.py` and cases to `fixtures/known-bad/C-GATE-NN.json` (§5 names
+where each new case goes); every new test GREEN on the current driver and RED on its mutant through
+`GATE_PHASE_SCRIPT`; every timeout case ends under 3 s of wall time; never edit `gate_phase.py`,
+`pipeline.workflow.js` or `ledger.py`; never edit or delete an existing test or fixture case; never hand-edit
+`gate-phase-claims-map.json` (regenerate it, §5); never write the plugin's own `.truth/ledger.jsonl`; one
+fresh repo under `tmp_path` per run; never write this machine's absolute paths into a test, a fixture, this
+doc or a commit; never push; never amend.
 Tests: `skills/pipeline/scripts/test_gate_phase.py`. Known-bad fixtures: `fixtures/known-bad/C-GATE-NN.json`.
 Claim↔test map: `docs/specs/gate-phase-claims-map.json`, written by `claims_check.py` with `--id-pattern
 'C-GATE-[0-9]+'` (§5; the fixtures dir is shared with other claims docs).
@@ -42,10 +63,16 @@ every run past argument parsing.
 ## 0. Shared definitions (every claim below uses these words with exactly these meanings)
 
 ### 0.1 Repo, inputs, input set, hash
-`R` = `os.path.abspath(--repo)`. A `--input` value `p` resolves to `A = os.path.join(R, p)` when relative,
-and to `A = p` when absolute; `A` must satisfy `os.path.commonpath([R, A]) == R` and `A != R`, else the
-run is a usage refusal (0.2). `rel(p) = os.path.relpath(A, R)`. The **input set** = `sorted(set(rel(p)
-for every --input))`. The **input hash** and the **input rows** are exactly what `ledger.py`'s
+`R` = `os.path.abspath(--repo)`. A `--input` value `p` resolves to `A = os.path.abspath(os.path.join(R,
+p))` (`join` keeps an absolute `p` as it is, so an absolute spelling resolves to itself; `abspath` collapses
+`.`, `..`, repeated and trailing slashes **by name alone** and never follows a symlink). `A` must satisfy
+`os.path.commonpath([R, A]) == R` and `A != R` by name, and then `os.path.realpath(A)` must satisfy the same
+test against `os.path.realpath(R)`; a miss on either is a usage refusal (0.2; round 2: two tests in that
+order, each with its own stderr line, C-GATE-01). `rel(p) = os.path.relpath(A, R)` is the **canonical
+repo-relative name**: `./docs/x.md`, `docs//x.md`, `docs/../docs/x.md`, `docs/x.md/` and `../<basename of
+R>/docs/x.md` all give `docs/x.md` (C-GATE-02 (g)–(l)), while a symlink inside `R` keeps its own name
+(`docs/link.md`, never its target's) and is hashed through the link, the bytes `open(A, "rb")` reads
+(C-GATE-02 (m)–(p)). The **input set** = `sorted(set(rel(p) for every --input))`. The **input hash** and the **input rows** are exactly what `ledger.py`'s
 `input_hash(R, rels)` returns for that set: rows `[{"path": rel, "sha256": <hex of the file's bytes>}]`
 in sorted path order, digest = sha256 of `"\n".join(f"{path} {sha}")`. A test computes this oracle
 itself from the fixture bytes it wrote (`hashlib`, same formula), never from any script's output. An
@@ -114,6 +141,15 @@ there.
   writes.
 - `KILL9` = `[$PY, "-c", "import os, signal; os.kill(os.getpid(), signal.SIGKILL)"]`.
 - `BIG(n, m)` = writes exactly `n` bytes of `"a"` to stdout and `m` bytes of `"e"` to stderr, exits 0.
+- `MARK(n, m)` (round 2) = `BIG` with marked ends: stdout = `b"A" + b"a" * (n - 2) + b"Z"`, stderr = `b"H" +
+  b"e" * (m - 2) + b"T"`, a stream left empty when its count is 0 (`n`, `m` ∈ {0} ∪ [2, ∞)); exits 0. The
+  first and last byte of each stream differ from the middle, so a report built from the wrong end of a stream
+  reads red where `BIG`'s uniform bytes cannot tell head from tail. Argv: `[$PY, "-c", "import sys;
+  o=sys.stdout.buffer; e=sys.stderr.buffer; n=<n>; m=<m>; o.write(b'A'+b'a'*(n-2)+b'Z') if n>=2 else None;
+  e.write(b'H'+b'e'*(m-2)+b'T') if m>=2 else None"]`. `MARKREPORT(n, m)` = the report C-GATE-07's rule
+  yields for it, built by the test: `S` = the first `min(n, 65536)` bytes of that stdout; `T` =
+  `…[truncated <n − 65536> bytes]` when `n > 65536`, else `""`; `E` = `""` when `m == 0`, else
+  `"\n--- stderr ---\n"` + the first `min(m, 4096)` bytes of that stderr.
 - `ECHOARGV` = prints `json.dumps(sys.argv[1:])`. `CWD` = prints `os.getcwd()`. `ENV(name)` = prints
   `os.environ.get(name)`.
 - `NOISE` = prints `NOISE\n` then `{"ok": true}` then exits 0.
@@ -146,6 +182,19 @@ green before `gate_phase.py` exists. Such a test must say so in its docstring (`
 oracle only`) and must sit beside at least one driver case under the same claim; a claim with only
 green-today tests counts as untested.
 
+**Round-2 rule (the driver exists):** a round-2 test is green on the current driver by design; its teeth are
+proven by the fault §2 "Round 2" names for it (`GATE_PHASE_SCRIPT` pointed at a copy carrying that fault turns
+the test red, and the tests agent records that red run). The `GREEN-TODAY` label keeps its round-1 meaning (a
+test that reads no driver) and never goes on a round-2 driver test.
+
+**One white-box exception (C-GATE-10 (e), the default-timeout probe):** a value the driver never prints,
+the `timeout=` it hands to `subprocess.run` when `--timeout` is absent, is observed by a probe script that
+the test writes under `tmp_path` and runs as its own `[$PY, "-I", "-B", <probe>, …]` subprocess; the probe
+imports the driver inside that subprocess, wraps `subprocess.run` to record the keyword, and calls `main()`.
+The pytest process still never imports the driver; the driver's stdout JSON and exit code still come out of
+that subprocess (E1 + E3) and its row still lands (E2); the probe adds one instrumented number. No other claim
+may take this route (Q8).
+
 **Stubs, not checkers:** every checker in the tests is a stub from 0.5, except one integration case
 (C-GATE-06 (i)) that runs the driver around the real `skills/pipeline/scripts/spec_check.py` on a tmp
 spec. `dashboard_match.py` is built in parallel and never runs in these tests (§3). No test touches the
@@ -166,7 +215,8 @@ started (a `SENTINEL` checker's path never appears), and `R` unchanged in every 
 mode, `.truth/` included (absent stays absent). Refusal set: `--stage` failing `^[a-z][a-z0-9-]*$`
 (`Spec`, `1spec`, `spec_x`, `spec.x`, `-spec`, empty); no `--`; `--` followed by nothing; a `--input`
 whose resolved path is outside `R` (`../x`, an absolute path elsewhere, `R` itself, a symlink inside `R`
-that points outside — resolved with `os.path.realpath` before the 0.1 test); any of `--repo`, `--slug`,
+that points outside — caught by the `realpath` test that follows the by-name test of 0.1 — and, round 2,
+a name outside `R` whose symlink target lies inside `R`, caught by the by-name test first); any of `--repo`, `--slug`,
 `--stage`, `--input` missing; `--inspection` together with `--`; `--inspection` with any of `--model`,
 `--independent-of`, `--status`, `--report-file` missing or `--status` outside `pass|fail`; `--timeout`
 non-numeric, zero or negative; `-h`/`--help`. Scope: the full command line as given; the driver never
@@ -186,9 +236,28 @@ where that file exists one level above `G`. (e) `--input /etc/hosts`-style absol
 (h) `--inspection --model a --independent-of b --status maybe --report-file f`. (i) `--timeout 0`,
 (j) `--timeout -5`, (k) `--timeout fast`. (l) `--help`. Known-good rows: `--stage spec` with `OK` →
 exit 0, one JSON object, `.truth/` now exists; `--stage dashboard-match` and `--stage a1-b2` accepted.
+Round 2 (fail closed by name): the outside test runs twice, in a fixed order, each with its own stderr
+line. First by name, 0.1's `A = abspath(join(R, p))` must lie inside `R`, else the run refuses with the
+line `--input outside the repo: <p as typed>`; second by realpath, `realpath(A)` must lie inside
+`realpath(R)`, else it refuses with `--input resolves outside the repo: <p as typed>`. A name that leaves
+`R` is refused even when the file it links to lies inside `R`, and the first line, not the second, is the
+one on stderr: a link beside the repo pointing at `R/docs/acme-spec.md`, a link beside the repo pointing
+at `R` itself, and the absolute spelling of such a link all refuse by name. Round-2 cases, each
+`expect_exit: 2`, `expect_stdout_bytes: 0`, `expect_truth_dir: false`, `expect_sentinel: false`,
+`TREE(G)` unchanged: (d3) setup `{"symlink": "../outside-link.md", "target": "$REPO/docs/acme-spec.md"}`
+(the link lands one level above `G`, under `$OUTSIDE`), `--input ../outside-link.md` →
+`expect_stderr_contains: "--input outside the repo: ../outside-link.md"`. (d4) setup `{"symlink":
+"../back", "target": "$REPO"}`, `--input ../back/docs/acme-spec.md` → `expect_stderr_contains: "--input
+outside the repo: ../back/docs/acme-spec.md"`. (e2) the absolute spelling of (d3)'s link, `--input
+$OUTSIDE/outside-link.md` → `expect_stderr_contains: "--input outside the repo: "` (the path on that line
+is the absolute flag value; the fixture spells it with the placeholder, never as text). The round-1 case
+(d2), a link inside `R` pointing outside, keeps the second line: `--input resolves outside the repo: …`.
 Tautology closed: the test asserts the script exists and that stderr carries usage text, so a missing
 or renamed script (also exit 2, empty stdout) reads red; the known-good rows prove the parser accepts
-the valid shape, so a parser that refuses everything also reads red.
+the valid shape, so a parser that refuses everything also reads red. Round 2: (d3), (d4) and (e2) stand
+against (d2): a driver that keeps only the realpath test accepts (d3) (exit 0, a row lands) and a driver
+that keeps only the by-name test accepts (d2), so both tests must exist, and the stderr line pins their
+order.
 Covers: R-GATE-01, R-GATE-07 (refusal clause), R-GATE-08.
 
 #### C-GATE-02 · The input set is hashed exactly as `ledger.py` hashes it, and a bad input stops the run
@@ -217,8 +286,44 @@ of the new bytes, not the old (no caching across runs). (d) same bytes under a d
 (`docs/acme-spec-copy.md` as the only input) → a different digest (path is part of the row). Known-good
 rows: (e) relative + absolute spelling of the same file → length-2 rows, digest equal to the oracle;
 (f) the flag order reversed → identical `inputs`, `input_hash` and row text (minus `id`/`at`).
+Round 2 (one file, one name): the recorded `path` is 0.1's canonical name `rel(p)`, computed by name
+(`abspath`, never `realpath`), so every spelling of one file under `R` lands as the same row and the
+same resume key, while a symlink keeps its own name and takes its target's bytes. Spelling cases, each
+with `OK`, `--input <spelling> --input docs/acme-design.md`, `expect.exit: 0`, `status: pass`,
+`rows_added: 1`, `inputs_oracle: true`, `inputs_len: 2`, and the second row's `path ==
+"docs/acme-spec.md"`: (g) `./docs/acme-spec.md`; (h) `docs//acme-spec.md`; (i)
+`docs/../docs/acme-spec.md`; (j) `docs/./acme-spec.md`; (k) `docs/acme-spec.md/` (a trailing slash on a
+file name: `abspath` drops it and the file hashes); (l) `../repo/docs/acme-spec.md`, a spelling that
+leaves `R` and comes back by name (the harness names the repo directory `repo`; `abspath` collapses the
+`..`, so `A` lies inside `R` and no refusal fires, Q10), and (l2) three spellings of one file in one
+command, `./docs/acme-spec.md`, `docs/acme-spec.md`, `docs//acme-spec.md`, plus the design file →
+`inputs_len: 2`, one `docs/acme-spec.md` row. Sequences (the idempotency teeth, `two_run_cases`): run 1
+with (g)'s spelling and `OK` → row 1; run 2 with `docs/acme-spec.md` and `BAD1` → a skip (`skipped:
+true`, `status: null`, no row: a driver that recorded `./docs/acme-spec.md` runs `BAD1` and lands a fail
+row instead); and the oracle `ledger.py --repo G --slug acme resume --stage spec --input
+docs/acme-spec.md --input docs/acme-design.md` after run 1 answers `skip: true`. Symlink cases (setup
+`{"symlink": "<name under G>", "target": "<link text>"}`, `os.symlink(target, name)`): (m) `docs/link.md
+→ acme-spec.md`, `--input docs/link.md --input docs/acme-design.md`, `OK` → rows `[{"path":
+"docs/acme-design.md", …}, {"path": "docs/link.md", "sha256": <sha256 of docs/acme-spec.md's bytes>}]`
+(the name as typed, the bytes through the link), and the row equals the row of `ledger.py --repo G --slug
+acme gate --stage spec --checker <basename of $PY> --status pass --input docs/link.md --input
+docs/acme-design.md --report '{"ok": true}\n'` minus `id`/`at` (C-GATE-14 (a)'s form: the driver and
+`ledger.py` agree on the name); (n) a directory link `docs2 → docs`, `--input docs2/acme-spec.md --input
+docs/acme-design.md` → a row with `path: "docs2/acme-spec.md"` and the target's sha; (o) link and target
+together, `--input docs/link.md --input docs/acme-spec.md --input docs/acme-design.md` → `inputs_len:
+3`, two rows with one `sha256` under `docs/acme-spec.md` and `docs/link.md`, paths sorted; (p) a dangling
+link `docs/dangling.md → nothing.md` → error object `input_missing: docs/dangling.md`, exit 2,
+`jsonl_absent: true`, no row. Resume after (m) with the target's spelling (`two_run_cases`): `ledger.py …
+resume --stage spec --input docs/acme-spec.md --input docs/acme-design.md` → `skip: false`, `reason:
+"inputs changed"`, `changed: ["docs/acme-spec.md"]`, and a driver run so spelled runs the checker
+(`resume.reason == "inputs changed"`, a second row): two names, two keys, as `ledger.py` itself sees them
+(Q9).
 Tautology closed: the oracle digest comes from the test's own `hashlib` over the bytes it wrote using
 the 0.1 formula, never from `ledger.py`'s or the driver's output; (c) proves the hash follows the bytes.
+Round 2: the oracle rows come from the test's `relpath` and `hashlib` over the bytes it wrote (and, for
+(m), from a `ledger.py gate` subprocess), never from the driver; (g)–(l) and (m)–(p) pull opposite ways
+(collapse every spelling of one name, never collapse a link into its target), so neither "record as
+typed" nor "record the realpath" survives both.
 Covers: R-GATE-01, R-GATE-06.
 
 #### C-GATE-03 · The checker argv runs as given: no shell, cwd = repo, output captured
@@ -368,9 +473,23 @@ stderr literal above (4 096 of 5 000 `e`s). (e) `BIG(10, 3)` → `"a" * 10 + "\n
 ---\neeeeeee"`. (h) a stub printing the bytes `b"\xff\xfe ok\n"` → `report == "�� ok\n"`,
 `checker.stdout_bytes == 6`, one row (invalid UTF-8 never crashes the driver, Q4). (i) `OK` → exact
 `report` with its newline, `report_bytes == 13`.
+Round 2 (the head of each stream, never the tail): `S` is the FIRST 65 536 bytes of stdout and `E` the
+FIRST 4 096 bytes of stderr (R-GATE-03 says "first N bytes"; Q12). `BIG`'s uniform streams cannot tell
+the two ends apart, so these cases use `MARK` (0.5), whose ends differ: (j) `MARK(70000, 0)` → `report ==
+"A" + "a" * 65535 + "…[truncated 4464 bytes]"` (the `Z` at byte 70 000 is gone; a tail cut would keep `Z`
+and drop `A`), `checker.stdout_bytes == 70000`. (k) `MARK(10, 5000)` → `report == "A" + "a" * 8 + "Z" +
+"\n--- stderr ---\n" + "H" + "e" * 4095` (the `T` at the stderr's end is gone). (l) `MARK(10, 4097)` →
+the same stderr part, `"H" + "e" * 4095` (one byte over the cap drops exactly the last byte). (m)
+`MARK(10, 4096)` → `"A" + "a" * 8 + "Z" + "\n--- stderr ---\n" + "H" + "e" * 4094 + "T"` (at the cap
+nothing is cut: `T` stays). (n) `MARK(65536, 0)` → `report == "A" + "a" * 65534 + "Z"`, no note (at the
+cap on stdout). Each expected report is `MARKREPORT(n, m)` (0.5); the fixture states it as
+`expect.report_mark: {"n": N, "m": M}` and the test builds the literal. `check_outcome` reads only the
+keys it names, so a case with a key no code reads passes for nothing: the tests agent adds a reader for
+`report_mark` (§5) and shows it bites (M15/M16 red, §2) before these cases count.
 Tautology closed: the expected report is a literal the test builds from the byte counts it chose; a
 driver that stores `len(stdout)` as `report_bytes` instead of the stored text's length reads red on
-(a) and (h).
+(a) and (h). Round 2: (j)–(n) kill a driver that keeps the tail of either stream (`raw[-cap:]`) and one
+that cuts one byte early (`raw[:cap - 1]`); the uniform `BIG` cases could not see the first fault.
 Covers: R-GATE-03.
 
 #### C-GATE-08 · The driver's source holds the sandbox shape and nothing that could load the checker
@@ -423,7 +542,9 @@ Covers: R-GATE-04.
 
 #### C-GATE-09 · A timeout kills the checker, records a fail row and costs no more than the timeout
 Predicate: with `--timeout n` and a checker still running after `n` seconds: the row's `report` starts
-with `TIMEOUT after <n>s` (`n` printed as given: `1` for `--timeout 1`, `1.5` for `--timeout 1.5`),
+with `TIMEOUT after <n>s` (`n` printed as given: `1` for `--timeout 1`, `1.5` for `--timeout 1.5`; round
+2: the flag's text itself, so `1.0`, `0.50` and `.5` print back as typed, never as a float's canonical
+form, Q11),
 `status == "fail"`, driver exit 1, `ok: false`, `checker.exit == null`, `checker.seconds >= n` and the
 whole driver run ends within `n + 2` seconds as the test measures it; the child is dead afterwards (a
 `SLEEP_THEN_SENTINEL(3, G/late)` under `--timeout 1` never writes `late`, checked 4 seconds after the
@@ -442,9 +563,18 @@ absent after a 4 s wait. (c) a stub that prints `partial` then sleeps 5 under `-
 starts `TIMEOUT after 1s` and contains `partial` (captured bytes kept, Q4). (d) `--timeout 1.5` with
 `SLEEP(5)` → prefix `TIMEOUT after 1.5s`. Known-good: `SLEEP(0.2)` with `--timeout 5` → pass, no prefix,
 `checker.exit == 0`.
+Round 2 (the number as typed): the `TIMEOUT after <n>s` text carries `--timeout`'s value exactly as the
+command line spelled it, never a canonical form, so the ledger line matches the command a reader sees in
+the workflow log (Q11): (e) `--timeout 1.0` with `SLEEP(5)` → `report_prefix: "TIMEOUT after 1.0s"` (not
+`1s`), fail, exit 1, `seconds_min: 1.0`, `max_wall: 3.0`. (f) `--timeout 0.50` with `SLEEP(5)` →
+`report_prefix: "TIMEOUT after 0.50s"` (not `0.5s`), `seconds_min: 0.5`, `max_wall: 2.5`. (g) `--timeout
+.5` with `SLEEP(5)` → `report_prefix: "TIMEOUT after .5s"`, `max_wall: 2.5`. Each ends well under 3 s of
+wall time.
 Tautology closed: the wall clock bound and the late sentinel observe the kill; a driver that writes the
 prefix but keeps waiting reads red on the bound; the known-good row keeps a driver that times out
-everything red.
+everything red. Round 2: (e)–(g) differ from (a) and (d) only in spelling, so a driver that prints
+`str(float)` or `repr(float)` reads red on (e) and (f) while one that echoes the flag's text passes all
+five.
 Covers: R-GATE-03, R-GATE-04.
 
 #### C-GATE-10 · A checker that cannot start still yields a fail row, and the default timeout is 600
@@ -453,7 +583,9 @@ the row's `report` starts with `CANNOT START: ` followed by the exception's text
 driver exit 1, `ok: false`, `checker == {"argv": <argv>, "exit": null, "stdout_bytes": 0,
 "stderr_bytes": 0, "seconds": <float>}`, exactly one row appended, `checker` column = basename of
 `argv[0]`. When `--timeout` is absent the run call uses 600 seconds: the `--help` text names `600` as
-the default, and a `SLEEP(1)` with no `--timeout` passes (no premature kill). Scope: start failures
+the default, a `SLEEP(1)` with no `--timeout` passes (no premature kill), and (round 2) the `timeout=`
+keyword the driver hands to `subprocess.run` on such a run equals `600.0`, observed by the probe of (e)
+(0.6's one white-box exception). Scope: start failures
 only; a checker that starts and exits 127 is a normal `fail` with exit 127 (C-GATE-06 (e)). Evidence:
 E1 + E3 + E2.
 Violation: a missing binary raises a traceback and exits 1 with no row and no JSON (the phase vanishes
@@ -466,9 +598,33 @@ B_f (fixture `C-GATE-10`): (a) `MISSING` → prefix, fail, exit 1, row count +1,
 argv[0] is a directory (`G/docs`) → `CANNOT START: ` prefix (the OS error text may vary: `Permission
 denied` or `Is a directory`), fail, exit 1. (d) `--help` → stderr contains `600` and `--timeout`.
 Known-good: `SLEEP(1)` with no `--timeout` → pass, `checker.exit == 0`.
+Round 2 (the default the help names is the default the run uses): (d) reads `--help` and the known-good
+`SLEEP(1)` shows no premature kill, but neither sees the number the driver hands to `subprocess.run` when
+`--timeout` is absent; a fallback of `601`, `60` or `None` (no kill, ever) passes both while the help
+still says 600. (e) the default-timeout probe (0.6, Q8), fixture key `probe_cases`: the test writes
+`probe.py` under `tmp_path` and runs `[$PY, "-I", "-B", <probe.py>, <dir of SCRIPT>, <G>, <out.json>,
+*extra_flags]` from the empty `cwd` with the reduced environment (`PATH`, `HOME`, `XDG_CACHE_HOME`). The
+probe: sets `sys.dont_write_bytecode = True`; inserts its first argument (the scripts dir; the test passes
+`os.path.dirname(SCRIPT)`, so a `GATE_PHASE_SCRIPT` copy with `ledger.py` beside it is probed like the
+real file) at `sys.path[0]`; replaces `subprocess.run` with a function that appends `None if
+kw.get("timeout") is None else float(kw["timeout"])` to a list and then calls the real `run`; `import
+gate_phase`; calls `gate_phase.main([the default flags of 0.5 with "--repo", <G>, *extra_flags, "--",
+$PY, "-c", "pass"])` inside `try/except SystemExit` (keeping `e.code`, else the return value); writes
+`{"timeouts": [...], "code": <int>}` to `out.json`. Expect per probe case: no extra flags → `timeouts ==
+[600.0]`; `--timeout 7` → `[7.0]`; `--timeout 1.5` → `[1.5]`; in every case `code == 0`, exactly one
+recorded call, the probe process's stdout still one K12 object with `ok: true`, `status: "pass"` (the
+driver printed through the probe's process), one row in `G/.truth/ledger.jsonl` (E2), and no new
+`gate_phase.*` or `ledger.*` entry under `<dir of SCRIPT>/__pycache__` (the listing compared before and
+after; pytest's own cache files for the test module may already sit there). The probe never runs in the
+pytest process and the pytest process never imports the driver. Fallback when the owner refuses the probe
+(Q8): an `ast` walk that finds exactly one `DEFAULT_TIMEOUT = 600` assignment and one fallback assignment
+whose value expression references `DEFAULT_TIMEOUT`; weaker, since it reads text, not the number handed
+to `subprocess.run`.
 Tautology closed: (a)–(c) assert the row landed (E2) and the stdout object has no `error` key, so a
 driver that turns a start failure into an error object or a traceback reads red; (d) reads the real
-`--help` text, so a hidden hard-coded `None` reads red there and on a 600-second default typo.
+`--help` text, so a changed `DEFAULT_TIMEOUT` constant reads red there; a fallback that ignores the
+constant (`None`, `601`) keeps the help text intact and reads red only on (e) (round 2), whose expected
+number is the test's own literal, never a value read back from the driver.
 Covers: R-GATE-03, R-GATE-04.
 
 #### C-GATE-11 · The `checker` object tells the truth about the subprocess
@@ -648,8 +804,21 @@ B_f (fixture `C-GATE-16`): (a) the spec's own line: `--model opus --independent-
 `report_unreadable`, exit 2, no row. (d) `F` empty → row with `report == "independent_of: fable\n"`,
 `report_bytes == 22`. (e) `--model " opus "` → `model == "opus"`. (f) `F` containing `status: pass` while
 `--status fail` → row `fail` (text never decides). Known-good rows double as (a)/(b).
+Round 2 (as given, trimmed, never read from the text): `status` is `--status` and nothing else, in both
+directions, and the `independent_of:` line carries `A.strip()` with its case kept, as `model` carries
+`M.strip()` with its case kept. (g) `--status fail` with `F` = `verdict: pass\nPASS\nok: true\n"status":
+"pass"\n` → row `status: fail`, exit 1, `ok: false`, the report verbatim after the line. (h) `--status
+pass` with `F` = `verdict: fail\nFAIL\nstatus: fail\nok: false\nerror: same_model\n` → row `status: pass`,
+exit 0, `ok: true`, report verbatim (the words stay in the record and decide nothing). (i) `--model opus
+--independent-of " fable "` → `report == "independent_of: fable\n" + <F>` (the line holds the trimmed
+name), `row_model: "opus"`. (j) `--model Opus --independent-of " Fable "` → `row_model: "Opus"`,
+`report.startswith("independent_of: Fable\n")` (trimmed, case kept: the ledger shows the names as the
+workflow spelled them; C-GATE-17 compares them casefolded).
 Tautology closed: the report is compared as a literal built from the file bytes the test wrote; the exit
 code is asserted against the status the test passed, so a driver that always exits 0 reads red on (a).
+Round 2: (g) and (h) pull opposite ways, so a driver that reads either verdict word from the text reads
+red on one of them; (i) and (j) compare the whole first line, so an unstripped or a lowercased name reads
+red.
 Covers: R-GATE-07.
 
 #### C-GATE-17 · The same model may not inspect its own work
@@ -669,8 +838,17 @@ B_f (fixture `C-GATE-17`): (a) the spec's own line: `--model opus --independent-
 `--model " opus" --independent-of "opus "` → same. (d) `--model opus --independent-of opus --status
 fail --force` → same (force never bypasses the model rule). Known-good: `--model opus --independent-of
 fable` → a row (C-GATE-16).
+Round 2 (both sides normalized): `strip()` and `casefold()` apply to `--model` and to `--independent-of`
+alike, so a value that needs both on the `--independent-of` side alone still names the same model: (e)
+`--model opus --independent-of " Opus "` → `same_model`, exit 2, no row, `jsonl_absent: true`. (f)
+`--model opus --independent-of OPUS` → same. (g) `--model opus --independent-of "\tOpus\n"` → same (a tab
+and a newline count as whitespace for `strip()`). The round-1 cases (b) and (c) put the upper case on the
+`--model` side and split the spaces; a driver that normalizes `--model` fully and `--independent-of` by
+`strip()` alone passes (a)–(d) and reads red on (e) and (f).
 Tautology closed: (b)–(d) pin the normalization and the force path; the known-good row keeps a driver
-that refuses every inspection red.
+that refuses every inspection red. Round 2: (e)–(g) keep `--model` plain, so only the `--independent-of`
+side's normalization decides; C-GATE-16 (j) keeps the two models' spelling in the record, so (e)–(g)
+cannot pass by lowercasing what the ledger stores.
 Covers: R-GATE-07.
 
 #### C-GATE-18 · Inspection obeys resume and `--force` like any other stage
@@ -976,6 +1154,15 @@ E-GATE-02 (R-GATE-03, 05, 06), E-GATE-03 (R-GATE-02, 06), E-GATE-04 (R-GATE-04, 
 | 35 | Write a side file or a store by hand where no `.jsonl` literal shows: `os.open`, `pathlib` writers, `shutil` copies, a rebound `open`, `builtins.open`, raw SQL | C-GATE-15 (c) c4, c7–c12, C-GATE-19 |
 | 36 | Satisfy a workflow token rule from a comment, a phase description or a neighbour line (`--inspection` only in a comment, the checker on the line after `--stage`) | C-GATE-25 full invocation lines, B_f (f)–(h) |
 | 37 | Pass `node --check` with a broken Workflow-tool module: plain `node --check` on a file that mixes `export` with top-level `await`/`return` exits 0 even on a stray `}` | C-GATE-25 wrapped parse, B_f (c) |
+| 38 | Keep the tail of a long stream instead of its head (the finding sat at the top; uniform test bytes cannot tell) | C-GATE-07 (j)–(n) `MARK` |
+| 39 | Derive the inspection status from a verdict word in the report text, in either direction | C-GATE-16 (g), (h) |
+| 40 | Normalize `--model` but not `--independent-of` (or by `strip()` alone) in the same-model test | C-GATE-17 (e)–(g) |
+| 41 | Store the `independent_of:` line unstripped or lowercased | C-GATE-16 (i), (j) |
+| 42 | Record a relative `--input` as typed, so one file resumes under several keys (`./docs/x.md`, `docs//x.md`, …) | C-GATE-02 (g)–(l), sequence |
+| 43 | Test only the realpath against the repo, so a name outside the repo whose link target lies inside is accepted | C-GATE-01 (d3), (d4), (e2) |
+| 44 | Record an in-repo symlink under its target's name (two names collapse into one key; `ledger.py gate` would not) | C-GATE-02 (m)–(p), resume sequence |
+| 45 | Keep the help text at 600 while the fallback hands `subprocess.run` another number or `None` | C-GATE-10 (e) probe |
+| 46 | Print the timeout in a canonical form (`1` for `1.0`, `0.5` for `0.50`) so the report no longer matches the command line | C-GATE-09 (e)–(g) |
 
 **Residual (no claim here catches these; each is named so nobody reads the suite as covering it):**
 - C-GATE-25 reads text order, not run order: a workflow that writes the three invocations in phase order
@@ -989,6 +1176,10 @@ E-GATE-02 (R-GATE-03, 05, 06), E-GATE-03 (R-GATE-02, 06), E-GATE-04 (R-GATE-04, 
   scripts, that directory would land in the repo (a driver can set `sys.dont_write_bytecode = True`).
 - C-GATE-01 (a) `--stage -spec`: argparse refuses the value before the stage pattern runs; the outcome
   (exit 2, usage, nothing written) is the claim, not the path.
+- Round 2 pins names by exact spelling: on a case-insensitive volume `docs/Acme-spec.md` and
+  `docs/acme-spec.md` open one file but stay two names, two rows and two resume keys (§3). A `--repo`
+  given through a symlink is never varied: 0.1 compares names against `abspath(--repo)` and realpaths
+  against `realpath(--repo)`, and every case spells the repo one way.
 
 **Mutation sweep (R18), run by the tests author after the suite is green against a real driver:** each
 planted fault, applied to a copy of `gate_phase.py` (and, for 25/26, of `pipeline.workflow.js`) that the
@@ -1002,6 +1193,20 @@ C-GATE-14; (M8) write `R/.gate_phase.last.json` → C-GATE-19; (M9) skip when `l
 on a passed gate → C-GATE-23 (a); (M10) `exit = 0 if ok else 1` → C-GATE-06 (c); (M11) rewrite the
 latest row → C-GATE-21; (M12) honour `--force` after `--` → C-GATE-03 (d); (M13) read
 `os.environ["GATE_STATUS"]` → C-GATE-06 (g); (M14) cap the report after appending stderr → C-GATE-07 (d).
+Round 2 (2026-11-10): (M15) stderr kept from its tail (`raw[-4096:]`) → C-GATE-07 (k), (l); (M16)
+stdout kept from its tail (`raw[-65536:]`) → C-GATE-07 (j); (M17) the inspection `status` taken from a
+verdict word in the report (`"fail" if "fail" in text else "pass"`, or the reverse) → C-GATE-16 (g), (h);
+(M18) `strip().casefold()` on `--model` only (`a.model.strip().casefold() == a.independent_of.strip()`) →
+C-GATE-17 (e), (f), (g); (M19) the `independent_of:` line written unstripped → C-GATE-16 (i), (j); (M20)
+a relative `--input` recorded as typed (`rels.add(item)`, or normalizing only absolute spellings) →
+C-GATE-02 (g)–(l) and its skip sequence; (M21) the by-name outside test dropped (realpath only) →
+C-GATE-01 (d3), (d4), (e2); (M22) the recorded name taken from `realpath`
+(`relpath(realpath(joined), realpath(repo))`) → C-GATE-02 (m), (n), (o); (M23) the fallback `a.timeout =
+positive_number("601")` with the constant and the help text untouched → C-GATE-10 (e) only; (M23b)
+`DEFAULT_TIMEOUT = 601` → C-GATE-10 (d) and (e); (M24) the fallback `a.timeout = None` (help still says
+600, `SLEEP(1)` still passes) → C-GATE-10 (e) only; (M25) `seconds_text` ignoring the typed text
+(`str(int(n))` / `repr(n)`) → C-GATE-09 (e), (f); (M26) `raw[:cap - 1]` (one byte short at both caps) →
+C-GATE-07 (m), (n) and round-1 (b).
 A mutant that survives means a missing test, never a passing driver.
 
 Review sweep (2026-11-10, third reviewer; a scratch reference driver and workflow that never enter the
@@ -1015,6 +1220,17 @@ static-walk cases (C-GATE-08 B_f (a)–(t), C-GATE-15 (c1)–(c12), C-GATE-25 (a
 carry their own code mutant: each plants one fault in a copy of the real file and must say no for the
 named rule; a fault in the real file reaches them only by breaking an anchor (a vacuous kill), so the
 sweep counts their unmutated real-file cases instead. The six green-today tests read no driver (0.6).
+
+Round-2 sweep (2026-11-10, claims author, before the round-2 tests exist): every round-2 case above ran
+as a scratch script against the real driver (58 planned cases, 58 green), and each of M15–M26 was planted
+in a scratch copy of the driver with `ledger.py` beside it (23 fault/case pairs, 23 red on the case named
+for the fault; nothing entered the repo). The eight round-1 survivors map onto these faults: tail of a
+stream → M15/M16; status from report words → M17; one-sided same-model normalization → M18; unstripped
+`independent_of:` → M19; by-name outside test dropped → M21; in-repo link recorded under its target →
+M22; default timeout off the help text → M23/M24; canonical timeout text → M25. M20 and M26 came out of
+the same sweep as neighbours of M22 and M15 and get cases too. The tests agent re-runs the sweep through
+`GATE_PHASE_SCRIPT` once the tests exist and records one red run per fault. A round-2 test whose fault stays green is a missing
+assertion (an unread `expect` key, §5), never a passing driver.
 
 ---
 
@@ -1041,6 +1257,11 @@ sweep counts their unmutated real-file cases instead. The six green-today tests 
   must keep zero hits after the driver
   and the tests land; the test author runs it, and the claims above name no project, account, region or
   person (`acme`, `opus`, `fable` are the plugin's placeholder names).
+- Case-insensitive file systems (round 2): `docs/Acme-spec.md` and `docs/acme-spec.md` open one file on
+  such a volume but are two names by 0.1, so two rows and two resume keys; the driver follows the name,
+  as `ledger.py` does, and the round-2 cases name only exact-case spellings.
+- A `--repo` given through a symlink (`R` itself a link) and a `--repo` spelled two ways across runs: 0.1
+  fixes `R = abspath(--repo)`; no round-2 case varies the repo spelling.
 
 ## 4. Open questions for the owner (each with the default the claims assume)
 
@@ -1053,6 +1274,11 @@ sweep counts their unmutated real-file cases instead. The six green-today tests 
 | Q5 | Inputs that resolve inside the repo but are missing or are directories, and a `--timeout` of zero/negative/non-numeric: usage refusal, error object, or run anyway? | `--timeout` ≤ 0 or non-numeric = usage refusal (C-GATE-01 (i)–(k)); a missing or directory `--input` = error object `input_missing` before any checker runs (C-GATE-02 (a), (b)): the inputs cannot be hashed, so no gate can be recorded, and a bad input is never dropped silently. |
 | Q6 | R-GATE-02 lets the driver reach resume through a `ledger.py` subprocess or through the `Ledger` class. Which one? | The `Ledger` class, imported by name from the driver's own directory (C-GATE-08 (a), C-GATE-15, C-GATE-24): the walk then allows exactly one subprocess call site, the checker's, so no second runner can hide beside it. If the owner picks the subprocess, C-GATE-08 (a) and B_f (r) must allow a second call site with a fixed `ledger.py` argv, and C-GATE-15 must name it as the writer. |
 | Q7 | The spec names no `--help` behaviour, and argparse exits 0 on `--help`. What does a help run exit with? | 2, with usage on stderr and nothing on stdout, like any usage refusal (C-GATE-01 (l)): a wrapper that reads only the exit code never takes a help run for a pass (§2 row 8). If the owner wants 0, (l) flips and row 8 drops `--help`. |
+| Q8 | (Round 2) The default timeout is a number the driver never prints, and 0.6 forbids importing the driver in the pytest process. May a probe subprocess import it to read the `timeout=` keyword? | Yes, for C-GATE-10 (e) only, as 0.6 states: the probe is its own `python3 -I -B` subprocess under `tmp_path`, so the pytest process still imports nothing and E1/E2/E3 still come out of that subprocess. If the owner refuses, the fallback is an `ast` walk for `DEFAULT_TIMEOUT = 600` plus a fallback assignment that references it (weaker: text, not the number handed to `subprocess.run`). |
+| Q9 | (Round 2) An in-repo symlink as `--input`: record the link's name or its target's? | The name as typed, canonicalized by `abspath` (`docs/link.md`), hashed through the link (C-GATE-02 (m)–(p)): the row then equals `ledger.py gate --input docs/link.md`'s row (C-GATE-14), and link and target stay two keys, as `ledger.py resume` sees them. Recording the target would make the driver disagree with `ledger.py` on the same flag. |
+| Q10 | (Round 2) A spelling that leaves `R` and re-enters it by name (`../<basename of R>/docs/x.md`): accept or refuse? | Accept (C-GATE-02 (l)): `abspath` collapses it and the name lies inside `R`; refusal is for names whose `abspath` lies outside `R` (C-GATE-01 (d3), (d4), (e2)), whatever their realpath. A stricter owner rule ("no `..` segment at all") would move (l) into C-GATE-01's refusal set. |
+| Q11 | (Round 2) `TIMEOUT after <n>s`: the flag's text as typed, or a canonical number? | As typed (C-GATE-09 (e)–(g)): `1.0`, `0.50`, `.5` and `1e0` print back as themselves, so the ledger line matches the command in the workflow log; a canonical form would silently rewrite `1.0` as `1`. |
+| Q12 | (Round 2) When a stream exceeds its cap, keep the head or the tail? | The head (C-GATE-07 (j)–(n)): R-GATE-03 says "first N bytes", and the note `…[truncated N bytes]` says what followed was cut. A tail rule would need a spec change and a different note. |
 
 ## 5. Fixture file convention (for the tests author)
 One descriptor per claim at `fixtures/known-bad/C-GATE-NN.json`, house style (`fixtures/known-bad/
@@ -1085,11 +1311,45 @@ C-GATE-25 parse case, `expect.node_ok: false`; one unmutated case (`"mutate": nu
 workflow parse needs `node` on `PATH` (skipped with a visible reason otherwise); C-GATE-11 (e) needs
 `python3` on `PATH`.
 
+**Round-2 fixture notes (2026-11-10).** New cases append to the `cases` list of their claim's descriptor
+(C-GATE-01, -02, -07, -09, -16, -17) and run through that claim's existing parametrized test as new ids;
+no existing case or test changes. `check_outcome` reads named keys only, so a case whose `expect` leans
+on a key no code reads passes for nothing: a round-2 case may use a new key only once the tests agent has
+added a reader for it and shown the kill (§2 Round 2). Keys and verbs the harness already has:
+placeholders `$REALREPO $REPO $PYBASE $PY $SENTINEL $LATE $OUTSIDE` (`$OUTSIDE` = the directory that
+holds the repo, cwd, home and oracle dirs, one level above `G`); setup `{"symlink": "<rel>", "target":
+"<text>"}` (`<rel>` joins to the repo, so `../outside-link.md` lands under `$OUTSIDE`; the parent is
+created; `<text>` is the link text with placeholders expanded) and `{"write_outside": "<rel under
+$OUTSIDE>", "text": "..."}`; expect `inputs_oracle`, `inputs_len`, `error_prefix`, `jsonl_absent`,
+`report_prefix`, `report_equals`, `report_template {a, truncated, e}` (for `BIG` only), `row_model`,
+`seconds_min`, `max_wall`, `help_contains`, `stderr_contains`, `truth_dir`, `sentinel`. New for round 2:
+`expect.report_mark: {"n": N, "m": M}` (C-GATE-07 (j)–(n); the reader builds `MARKREPORT(n, m)` from 0.5
+and compares `report` whole), implemented as one new branch in `check_outcome` or as one new test over a
+new top-level key `round2_cases`, the tests agent's choice; `two_run_cases.<name>` entries for the
+C-GATE-02 sequences (free-form fields, one new test each, after the round-1 pattern
+`c_hash_follows_bytes`); `probe_cases` under C-GATE-10 (`{"name", "extra_flags": [...], "expect":
+{"timeouts": [600.0], "code": 0}, "why"}`), read by one new test that writes the probe of C-GATE-10 (e)
+under `tmp_path`. Every new test keeps the `@claim C-GATE-NN` docstring tag and the claim id in its name,
+so `claims_check.py` maps it. Suggested case names, so the map reads well: C-GATE-01
+`d3_outside_link_into_repo`, `d4_outside_link_to_repo_root`, `e2_absolute_outside_link`; C-GATE-02
+`g_dot_slash` … `l_leave_and_reenter`, `l2_mixed_spellings`, `m_file_link_keeps_name`,
+`n_dir_link_keeps_name`, `o_link_and_target_two_rows`, `p_dangling_link_missing`; C-GATE-07
+`j_mark_70000_0` … `n_mark_65536_0`; C-GATE-09 `e_timeout_1_0_text`, `f_timeout_0_50_text`,
+`g_timeout_dot5_text`; C-GATE-10 `e_probe_default_600`, `e2_probe_timeout_7`, `e3_probe_timeout_1_5`;
+C-GATE-16 `g_status_fail_text_says_pass`, `h_status_pass_text_says_fail`, `i_independent_of_trimmed`,
+`j_case_kept_independent_of_trimmed`; C-GATE-17 `e_independent_of_spaced_cased`, `f_independent_of_upper`,
+`g_independent_of_tab_newline`.
+
 The claims map `docs/specs/gate-phase-claims-map.json` comes from `python3
 skills/truth-telling/scripts/claims_check.py --root . --claims docs/specs/gate-phase-claims.md --tests
 skills/pipeline/scripts/test_gate_phase.py --fixtures fixtures/known-bad --id-pattern 'C-GATE-[0-9]+'
---map-out docs/specs/gate-phase-claims-map.json`, run from the plugin root: the same form as the
-spec-check, agnostic and ledger maps. The fixtures dir is shared, so under the default id pattern the
+--map-out docs/specs/gate-phase-claims-map.json`: the same flags as the spec-check, agnostic and ledger
+maps. The committed map carries its paths from the root that holds `plugins/truth-loop` (`--root .` run
+there, every path argument prefixed `plugins/truth-loop/`, the form of the spec-check and dashboard-match
+maps), so a regeneration from that root changes only the hashes and the pinned doc sha; run from the
+plugin root the paths lose the prefix and every path line changes. The fixtures dir is shared, so under the default id pattern the
 other claims docs' descriptors (`C-AGN-*`, `C-CFG-*`, `C-LEDGER-*`, `C-SPEC-*`) read as `unknown_ids`
 here; this doc must not define them and its tests must not cite them. Every map run must report `ok:
-true`: no orphan claim, test or descriptor, and no drift in the three source pins above.
+true`: no orphan claim, test or descriptor, and no drift in the three source pins above. The map also pins
+this doc's sha256, so every edit to this doc (this round included) is followed by that command in the
+same commit; the map is never hand-edited.
