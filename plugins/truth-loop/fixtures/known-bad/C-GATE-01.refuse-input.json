@@ -1,0 +1,1114 @@
+{
+  "claim": "C-GATE-01",
+  "lane": "refuse-input",
+  "round": 3,
+  "why": "revision-2 refusal set (R-GATE-01, R-GATE-12): every refused line exits 2 with usage on stderr, prints nothing, starts nothing and creates nothing; the widened stage pattern and the third shape are accepted",
+  "cases": [
+    {
+      "name": "m_stage_colon_empty_suffix",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec:",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(m) `spec:` fails ^[a-z][a-z0-9-]*(:[a-z0-9][a-z0-9._-]*)?$ (a colon needs a suffix); today GREEN: round 1's pattern refuses every colon",
+      "teeth": "a stage pattern whose suffix is any text, `(:.*)?`, accepts it (exit 0, a row): red"
+    },
+    {
+      "name": "n_stage_suffix_without_base",
+      "setup": [],
+      "flags": [
+        "--stage",
+        ":x",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(n) `:x` has no base before the colon; today GREEN",
+      "teeth": "an optional base, `^([a-z][a-z0-9-]*)?(:...)?$`, accepts `:x`: red"
+    },
+    {
+      "name": "o_stage_suffix_upper_case",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec:X",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(o) `spec:X`: the suffix is lower case too, no case-insensitive match; today GREEN",
+      "teeth": "`re.I` on the stage pattern, or a stage pattern whose suffix is any text, `(:.*)?`, accepts it (exit 0, a row): red"
+    },
+    {
+      "name": "p_stage_two_suffixes",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec:a:b",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(p) `spec:a:b`: one optional suffix group, no colon inside it; today GREEN",
+      "teeth": "a colon inside the suffix class, `[a-z0-9._:-]`, or a stage pattern whose suffix is any text, `(:.*)?`, accepts it (exit 0, a row): red"
+    },
+    {
+      "name": "p2_stage_suffix_leading_dash",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec:-a",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(p2) `spec:-a`: the suffix's first character is [a-z0-9]; today GREEN",
+      "teeth": "a first suffix character from the whole suffix class, `(:[a-z0-9._-]+)?`, accepts it: red"
+    },
+    {
+      "name": "p3_stage_suffix_leading_dot",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec:.a",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "the pattern's first suffix character is [a-z0-9], so a leading `.` fails too (a pattern that lets the first suffix character be any later one reads red here); today GREEN",
+      "teeth": "a first suffix character from the whole suffix class, `(:[a-z0-9._-]+)?`, accepts it: red"
+    },
+    {
+      "name": "p4_stage_suffix_leading_underscore",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec:_a",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "a leading `_` in the suffix fails [a-z0-9] the same way; today GREEN",
+      "teeth": "a first suffix character from the whole suffix class, `(:[a-z0-9._-]+)?`, accepts it: red"
+    },
+    {
+      "name": "p5_stage_upper_base_valid_suffix",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "Spec:a",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "a valid suffix never excuses a bad base: no lowercasing, no case-insensitive base; today GREEN",
+      "teeth": "`re.I` on the stage pattern accepts `Spec:a`: red"
+    },
+    {
+      "name": "q_repo_is_a_regular_file",
+      "setup": [],
+      "flags": [
+        "--repo",
+        "$REPO/docs/acme-spec.md",
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "--repo",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "omit": [
+        "--repo"
+      ],
+      "why": "(q) `--repo` naming a regular file is not a directory: usage refusal naming --repo, nothing created next to or under it; today GREEN (the driver already refuses `not a directory`)",
+      "teeth": "the --repo directory test dropped: the inputs resolve under a file, a traceback, exit 1: red"
+    },
+    {
+      "name": "q2_repo_missing",
+      "setup": [],
+      "flags": [
+        "--repo",
+        "$REPO/none",
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "--repo",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "omit": [
+        "--repo"
+      ],
+      "why": "(q2) `--repo` naming a missing path: usage refusal naming --repo, and the path is never created (a Ledger opened there would make `none/.truth/`, which TREE(G) sees); today GREEN",
+      "teeth": "the --repo directory test dropped: an input_missing object lands on stdout: red"
+    },
+    {
+      "name": "k_inspection_with_force",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--force"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "a",
+        "independent_of": "b",
+        "status": "pass",
+        "report_text": "r\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "RED",
+      "red_reason": "the revision-1 driver parses --force beside --inspection and records an inspection row: check_refusal sees returncode 0, not 2 (stdout holds one JSON object, one row lands)",
+      "why": "(k) the spec's inspection line with --force added: --force belongs to checker mode only (R-GATE-01); an inspection never resumes, so --force there would only mislead a caller",
+      "teeth": "today's driver itself (it parses --force beside --inspection): exit 0, a row"
+    },
+    {
+      "name": "k2_inspection_with_timeout",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "5"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "a",
+        "independent_of": "b",
+        "status": "pass",
+        "report_text": "r\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(k2) --timeout beside --inspection: no checker runs, so the flag belongs to another mode; today GREEN (the parser already refuses it)",
+      "teeth": "the --timeout refusal beside --inspection dropped: an inspection row lands: red"
+    },
+    {
+      "name": "r_resume_only_with_force",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only",
+        "--force"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(r) --resume-only takes the common flags and nothing else; --force there: GREEN by accident: the revision-1 parser knows no --resume-only, so any line carrying it refuses; the known-good resume-only row below is the RED half",
+      "teeth": "a driver that knows --resume-only but accepts --force beside it prints a resume answer: red"
+    },
+    {
+      "name": "r2_resume_only_with_checker",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(r2) --resume-only and `-- CHECKER` on one line are two modes; the SENTINEL checker proves nothing started: GREEN by accident: the revision-1 parser knows no --resume-only, so any line carrying it refuses; the known-good resume-only row below is the RED half",
+      "teeth": "--resume-only winning over `--` (a resume answer), or `--` winning (the SENTINEL checker runs): red"
+    },
+    {
+      "name": "r3_resume_only_with_timeout",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only",
+        "--timeout",
+        "5"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(r3) --timeout beside --resume-only: GREEN by accident: the revision-1 parser knows no --resume-only, so any line carrying it refuses; the known-good resume-only row below is the RED half",
+      "teeth": "a driver that knows --resume-only but accepts --timeout beside it prints a resume answer: red"
+    },
+    {
+      "name": "r4_resume_only_with_pin_input",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only",
+        "--pin-input",
+        "docs/acme-spec.md"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(r4) --pin-input is checker mode only (R-GATE-12), never beside --resume-only: GREEN by accident: the revision-1 parser knows no --resume-only, so any line carrying it refuses; the known-good resume-only row below is the RED half",
+      "teeth": "a driver that knows --resume-only but accepts --pin-input beside it prints a resume answer: red"
+    },
+    {
+      "name": "r5_resume_only_with_model",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only",
+        "--model",
+        "a"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(r5) an inspection flag beside --resume-only: GREEN by accident: the revision-1 parser knows no --resume-only, so any line carrying it refuses; the known-good resume-only row below is the RED half",
+      "teeth": "a driver that knows --resume-only but accepts --model beside it prints a resume answer: red"
+    },
+    {
+      "name": "r5b_resume_only_with_independent_of",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only",
+        "--independent-of",
+        "b"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "any inspection flag beside --resume-only refuses, --independent-of included: GREEN by accident: the revision-1 parser knows no --resume-only, so any line carrying it refuses; the known-good resume-only row below is the RED half",
+      "teeth": "a driver that knows --resume-only but accepts --independent-of beside it prints a resume answer: red"
+    },
+    {
+      "name": "r5c_resume_only_with_status",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only",
+        "--status",
+        "pass"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "any inspection flag beside --resume-only refuses, --status included: GREEN by accident: the revision-1 parser knows no --resume-only, so any line carrying it refuses; the known-good resume-only row below is the RED half",
+      "teeth": "a driver that knows --resume-only but accepts --status beside it prints a resume answer: red"
+    },
+    {
+      "name": "r5d_resume_only_with_report_file",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only",
+        "--report-file",
+        "$REPO/docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "any inspection flag beside --resume-only refuses, --report-file (an existing file) included: GREEN by accident: the revision-1 parser knows no --resume-only, so any line carrying it refuses; the known-good resume-only row below is the RED half",
+      "teeth": "a driver that knows --resume-only but accepts --report-file beside it prints a resume answer: red"
+    },
+    {
+      "name": "r5e_resume_only_with_bare_inspection",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only",
+        "--inspection"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "--inspection beside --resume-only is two modes even with no other inspection flag: GREEN by accident: the revision-1 parser knows no --resume-only, so any line carrying it refuses; the known-good resume-only row below is the RED half",
+      "teeth": "--resume-only winning over a bare --inspection prints a resume answer: red"
+    },
+    {
+      "name": "r6_resume_only_with_inspection_line",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "a",
+        "independent_of": "b",
+        "status": "pass",
+        "report_text": "r\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(r6) --resume-only and the full inspection line are two modes: GREEN by accident: the revision-1 parser knows no --resume-only, so any line carrying it refuses; the known-good resume-only row below is the RED half",
+      "teeth": "--inspection winning over --resume-only lands an inspection row: red"
+    },
+    {
+      "name": "s_checker_mode_with_model",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--model",
+        "a"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(s) --model belongs to --inspection; in checker mode it refuses before the SENTINEL checker; today GREEN",
+      "teeth": "inspection flags accepted in checker mode: the SENTINEL checker runs, a row lands: red"
+    },
+    {
+      "name": "s2_checker_mode_with_report_file",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--report-file",
+        "$REPO/docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(s2) --report-file in checker mode; today GREEN",
+      "teeth": "inspection flags accepted in checker mode: the SENTINEL checker runs, a row lands: red"
+    },
+    {
+      "name": "s3_checker_mode_with_independent_of",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--independent-of",
+        "b"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "--independent-of in checker mode (any of the four inspection flags refuses there); today GREEN",
+      "teeth": "inspection flags accepted in checker mode: the SENTINEL checker runs, a row lands: red"
+    },
+    {
+      "name": "s4_checker_mode_with_status",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--status",
+        "pass"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "--status in checker mode (any of the four inspection flags refuses there); today GREEN",
+      "teeth": "inspection flags accepted in checker mode: the SENTINEL checker runs, a row lands: red"
+    },
+    {
+      "name": "t_inspection_with_pin_input",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--pin-input",
+        "docs/acme-spec.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "a",
+        "independent_of": "b",
+        "status": "pass",
+        "report_text": "r\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(t) --pin-input beside --inspection: a pin with no checker to report it (R-GATE-12): GREEN by accident: the revision-1 parser knows no --pin-input (an unknown flag refuses); the pin claim's own known-good row is the RED half",
+      "teeth": "--pin-input accepted beside --inspection: an inspection row lands: red"
+    },
+    {
+      "name": "kg_stage_infra_runner_a",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "infra:runner-a",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 1,
+        "truth_dir": true,
+        "sentinel": false,
+        "inputs_oracle": true,
+        "mode": "checker",
+        "checker_name": "$PYBASE",
+        "resume_reason": "no gate yet"
+      },
+      "today": "RED",
+      "red_reason": "the revision-1 driver refuses the colon (`bad --stage 'infra:runner-a'`, round 1's ^[a-z][a-z0-9-]*$): exit 2 and an empty stdout, so the stdout parse fails; beyond the key set the build must widen the stage pattern (R-GATE-01, I-7)",
+      "why": "known-good (R-GATE-01's own example): `infra:runner-a` is accepted, one JSON object, ROW(1)['stage'] == 'infra:runner-a' (the stage is recorded as typed, never trimmed at the colon)",
+      "teeth": "round 1's stage pattern (today's driver): refused: red"
+    },
+    {
+      "name": "kg_stage_tool_spec_check_py",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "tool:spec_check.py",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 1,
+        "truth_dir": true,
+        "sentinel": false,
+        "inputs_oracle": true,
+        "mode": "checker",
+        "checker_name": "$PYBASE",
+        "resume_reason": "no gate yet"
+      },
+      "today": "RED",
+      "red_reason": "the revision-1 driver refuses the colon (`bad --stage 'tool:spec_check.py'`, round 1's ^[a-z][a-z0-9-]*$): exit 2 and an empty stdout, so the stdout parse fails; beyond the key set the build must widen the stage pattern (R-GATE-01, I-7)",
+      "why": "known-good: `tool:spec_check.py` (`_` and `.` inside the suffix) is accepted and recorded as typed",
+      "teeth": "round 1's stage pattern, or a suffix class without `_`: refused: red"
+    },
+    {
+      "name": "kg_stage_a_b_c_d_e",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "a:b.c_d-e",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 1,
+        "truth_dir": true,
+        "sentinel": false,
+        "inputs_oracle": true,
+        "mode": "checker",
+        "checker_name": "$PYBASE",
+        "resume_reason": "no gate yet"
+      },
+      "today": "RED",
+      "red_reason": "the revision-1 driver refuses the colon (`bad --stage 'a:b.c_d-e'`, round 1's ^[a-z][a-z0-9-]*$): exit 2 and an empty stdout, so the stdout parse fails; beyond the key set the build must widen the stage pattern (R-GATE-01, I-7)",
+      "why": "known-good: `a:b.c_d-e` (every suffix character class at once) is accepted",
+      "teeth": "round 1's stage pattern, or a suffix class without `_`: refused: red"
+    },
+    {
+      "name": "kg_stage_digit_led_suffix",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec:9",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 1,
+        "truth_dir": true,
+        "sentinel": false,
+        "inputs_oracle": true,
+        "mode": "checker",
+        "checker_name": "$PYBASE",
+        "resume_reason": "no gate yet"
+      },
+      "today": "RED",
+      "red_reason": "the revision-1 driver refuses the colon (`bad --stage 'spec:9'`, round 1's ^[a-z][a-z0-9-]*$): exit 2 and an empty stdout, so the stdout parse fails; beyond the key set the build must widen the stage pattern (R-GATE-01, I-7)",
+      "why": "known-good from the pattern: the suffix's first character is [a-z0-9], so a digit-led suffix is accepted (a builder who writes [a-z] there reads red here)",
+      "teeth": "round 1's stage pattern, or a first suffix character from [a-z] only: refused: red"
+    },
+    {
+      "name": "kg_resume_only_common_flags_fresh_repo",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "rows_added": 0,
+        "row_id": null,
+        "checker_null": true,
+        "report_bytes": null,
+        "jsonl_absent": true,
+        "inputs_oracle": true,
+        "resume_reason": "no gate yet",
+        "mode": "resume-only"
+      },
+      "today": "RED",
+      "red_reason": "the revision-1 parser knows no --resume-only: usage refusal (exit 2, `unrecognized arguments: --resume-only`, empty stdout), so the stdout parse fails",
+      "why": "known-good for the third shape: --resume-only with the common flags on a fresh G is accepted: exit 0, one JSON object (mode resume-only, status/row_id/checker/report_bytes null, ok false on `no gate yet`), no row and no ledger.jsonl; the parser that refuses everything reads red here",
+      "teeth": "mode `checker` on the resume answer, exit 1 or `ok: true` on a miss, a row written, or the ledger opened in the cwd: red"
+    }
+  ],
+  "k13_rerun": {
+    "descriptor": "C-GATE-01.json",
+    "which": "every case without expect.stdout_empty",
+    "today": "RED",
+    "red_reason": "K13: the revision-1 object has no `mode` key and its `checker` object no `name`; key set only",
+    "why": "revision 2 supersedes the locked K12 key-set assertions (claims header table); each locked non-refusal case or sequence of this claim runs again with assert_k13 in place of assert_k12 (and the checker object's `name`), so the claim keeps a carrier once the build turns the locked assertions red by design",
+    "teeth": "beyond the key set: a checker named from the -c text, shell=True, or the checker's stdout leaked onto the driver's: red"
+  }
+}
