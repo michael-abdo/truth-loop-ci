@@ -534,8 +534,10 @@ def test_C_GATE_12_assert_k13_self_check_says_no_to_each_violation():
     no driver; sits beside the driver cases above). Every well-formed outcome passes; every violation the claim names
     is refused: two objects, a banner or a trailing log line on stdout, an object over several lines, a key repeated
     at any depth, NaN/Infinity, stdout that is not UTF-8, `ok: true` with fail or with error, an exit field that
-    disagrees with the outcome, an extra key, `status: "skipped"`/`"error"`, `mode` missing or `check`, `pin: null`
-    on a run without the flag, `exit: 3` relayed from a checker."""
+    disagrees with the outcome, a number where a boolean or an integer belongs (`ok: 1`, `exit: 0.0`), an input
+    pair or a status/row_id/report_bytes triple that does not fill together, an extra key, `status: "skipped"`/
+    `"error"`, `mode` missing or `check`, `pin: null` on a run without the flag, `exit: 3` relayed from a
+    checker."""
     good = [
         ("checker pass", _sample(), "checker", False, False),
         ("checker fail", _sample(**_FAIL), "checker", False, False),
@@ -575,6 +577,13 @@ def test_C_GATE_12_assert_k13_self_check_says_no_to_each_violation():
         ("exit 2 on a fail row (the checker's code passed through)", _sample(**{**_FAIL, "exit": 2}), "checker",
          False, False),
         ("exit a bool", _sample(exit=False), "checker", False, False),
+        ("ok the number 1 on a pass", _sample(ok=1), "checker", False, False),
+        ("exit the float 0.0 on a pass", _sample(exit=0.0), "checker", False, False),
+        ("skipped the number 0", _sample(skipped=0), "checker", False, False),
+        ("input_hash null beside input rows", _sample(input_hash=None), "checker", False, False),
+        ("input_hash set beside no input rows", _sample(inputs=[]), "checker", False, False),
+        ("row_id null beside a status", _sample(row_id=None), "checker", False, False),
+        ("report_bytes null beside a row", _sample(report_bytes=None), "checker", False, False),
         ("inputs rows without sha256", _sample(inputs=[{"path": "docs/a.md"}]), "checker", False, False),
         ("inputs unsorted", _sample(inputs=[{"path": "b", "sha256": "a" * 64}, {"path": "a", "sha256": "a" * 64}]),
          "checker", False, False),
