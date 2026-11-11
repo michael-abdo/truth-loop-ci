@@ -1,6 +1,6 @@
 {
  "claim": "C-GATE-28",
- "why": "`--pin-input <spec>` (checker mode, repeatable, R-GATE-12): the spec joins the input set, the driver reads its pull pin under the checker's own line rule, the pinned record joins the set under its normalized name (relative to the spec's folder), `pin` reports {spec, path, added, reason}, and the gate's status comes from the checker's exit alone. Known-bad worlds: unpinned, multiple, malformed, absolute, missing, directory, outside, fenced, commented, drifted pins; a failing checker beside a good pin; an unwritable ledger after the spec was read. Setup verbs: `pinspec` (a body named in claims 0.5, plus PULL), `pinspec_text` (a body written here; `$PULLSHA` expands), `pinspec_b` (PINSPEC_B + PULL_B), `remove`; every other verb is the shared harness's. Run cases are RED today (the revision-1 parser refuses the flag); the refusal cases j2/p/p2 and the B_o text cases are GREEN today.",
+ "why": "`--pin-input <spec>` (checker mode, repeatable, R-GATE-12): the spec joins the input set, the driver reads its pull pin under the checker's own line rule (the bytes decoded as utf-8 with errors=replace and cut on `\\n` alone, no BOM strip; then the open-comment state, then a fence toggle on either marker after any indent, then fenced lines, then the LAST `<!--` of a line, whose line stays inert), the pinned record joins the set under its normalized name (relative to the spec's folder), `pin` reports {spec, path, added, reason}, and the gate's status comes from the checker's exit alone. Known-bad worlds: unpinned, multiple (a malformed pin beside a well-formed one too), malformed, absolute, missing, directory, outside (by its name, and by a symlink whose target leaves the repo), fenced, commented, drifted pins; the line-rule corners (a fence marker inside a comment, a comment opener inside a fence, tilde against backtick fences, an indented fence marker, the last opener, the closing line, a complete comment on the pin line); the decoding corners (U+2028, a bare CR, a BOM, invalid UTF-8 after and before the marker); names that need normalizing; the spec named as a directory; a failing checker beside a good pin; an unwritable ledger after the spec was read. Setup verbs: `pinspec` (a body named in claims 0.5, plus PULL), `pinspec_text` (a body written here; `$PULLSHA` expands), `pinspec_latin1` (a body written as latin-1 bytes, so U+00FF becomes the one invalid UTF-8 byte 0xFF, plus PULL), `pinspec_b` (PINSPEC_B + PULL_B), `remove`; every other verb is the shared harness's. Run cases are RED today (the revision-1 parser refuses the flag); the refusal cases j2/p/p2 and the B_o text cases (the checker's regexes, isabs, the fence tuple and the line rule's statements, each with its known-bad and harmless edits) are GREEN today.",
  "cases": [
   {
    "name": "a_pin_ok_two_inputs",
@@ -2831,6 +2831,245 @@
    },
    "today": "GREEN",
    "why": "the checker stops treating ~~~ as a fence: the driver's inert rule would drift from the checker's"
+  },
+  {
+   "name": "scan_opener_first_not_last",
+   "mutate": {
+    "replace": "start = line.rfind(\"<!--\")",
+    "with": "start = line.find(\"<!--\")"
+   },
+   "expect": {
+    "problem_contains": "opener position"
+   },
+   "today": "GREEN",
+   "why": "scan reads the FIRST `<!--` of a line, not the last: the driver's last-opener reading (case h7) drifts from the checker's. Both regexes, isabs and the fence tuple stay intact, so only the line-rule pin sees it"
+  },
+  {
+   "name": "scan_opener_close_test_whole_line",
+   "mutate": {
+    "replace": "comment = start >= 0 and \"-->\" not in line[start + 4:]",
+    "with": "comment = start >= 0 and \"-->\" not in line"
+   },
+   "expect": {
+    "problem_contains": "opener close test"
+   },
+   "today": "GREEN",
+   "why": "an earlier `-->` on the opener's own line now closes it: the driver's rule (the text AFTER the opener decides, case h7) drifts from the checker's"
+  },
+  {
+   "name": "scan_closing_line_rewritten",
+   "mutate": {
+    "replace": "comment = \"-->\" not in line",
+    "with": "comment = not line.rstrip().endswith(\"-->\")"
+   },
+   "expect": {
+    "problem_contains": "comment-close line"
+   },
+   "today": "GREEN",
+   "why": "a comment now closes only on a line that ENDS with `-->`: text after a `-->` would keep the comment open (cases h8 and h9 pin the closing line)"
+  },
+  {
+   "name": "scan_fence_checked_before_comment",
+   "mutate": {
+    "replace": "        if comment:\n            inert.append(True)\n            comment = \"-->\" not in line\n            continue\n        if line.lstrip().startswith((\"```\", \"~~~\")):\n            fenced = not fenced\n            inert.append(True)\n            continue\n",
+    "with": "        if line.lstrip().startswith((\"```\", \"~~~\")):\n            fenced = not fenced\n            inert.append(True)\n            continue\n        if comment:\n            inert.append(True)\n            comment = \"-->\" not in line\n            continue\n"
+   },
+   "expect": {
+    "problem_contains": "comment-close line"
+   },
+   "today": "GREEN",
+   "why": "the fence toggle runs before the open-comment state: a fence marker inside a comment would toggle the fence (case h5); the order of the first two statements is the precedence"
+  },
+  {
+   "name": "scan_fence_indent_kept",
+   "mutate": {
+    "replace": "if line.lstrip().startswith((\"```\", \"~~~\")):",
+    "with": "if line.startswith((\"```\", \"~~~\")):"
+   },
+   "expect": {
+    "problem_contains": "fence toggle"
+   },
+   "today": "GREEN",
+   "why": "a fence marker must start in column 0 (the indent is no longer stripped): case g6 drifts. The fence tuple stays intact, so the old tuple pin misses it"
+  },
+  {
+   "name": "scan_fence_never_closes",
+   "mutate": {
+    "replace": "fenced = not fenced",
+    "with": "fenced = True"
+   },
+   "expect": {
+    "problem_contains": "fence toggle"
+   },
+   "today": "GREEN",
+   "why": "a second fence marker no longer closes the fence (case g3 drifts)"
+  },
+  {
+   "name": "scan_fenced_lines_live",
+   "mutate": {
+    "replace": "        if fenced:\n            inert.append(True)\n            continue\n",
+    "with": ""
+   },
+   "expect": {
+    "problem_contains": "fenced inert"
+   },
+   "today": "GREEN",
+   "why": "lines between the fence markers stop being inert: case g drifts"
+  },
+  {
+   "name": "scan_opener_line_live",
+   "mutate": {
+    "replace": "        if comment:\n            inert.append(True)\n            continue\n        inert.append(False)\n",
+    "with": "        inert.append(False)\n"
+   },
+   "expect": {
+    "problem_contains": "opener line inert"
+   },
+   "today": "GREEN",
+   "why": "a line that opens a comment stays live: a pin written on the opener's line would count (case h6)"
+  },
+  {
+   "name": "split_lines_splitlines",
+   "mutate": {
+    "replace": "lines = text.split(\"\\n\")",
+    "with": "lines = text.splitlines()"
+   },
+   "expect": {
+    "problem_contains": "line split"
+   },
+   "today": "GREEN",
+   "why": "the text breaks on U+2028, U+0085, a bare CR and more, not on `\\n` alone: cases l1 and l2 drift"
+  },
+  {
+   "name": "split_lines_strict_decode",
+   "mutate": {
+    "replace": "data.decode(\"utf-8\", errors=\"replace\")",
+    "with": "data.decode(\"utf-8\")"
+   },
+   "expect": {
+    "problem_contains": "decode"
+   },
+   "today": "GREEN",
+   "why": "invalid UTF-8 stops the checker instead of reading around it: cases l4 and l5 drift"
+  },
+  {
+   "name": "split_lines_bom_stripped",
+   "mutate": {
+    "replace": "data.decode(\"utf-8\", errors=\"replace\")",
+    "with": "data.decode(\"utf-8-sig\", errors=\"replace\")"
+   },
+   "expect": {
+    "problem_contains": "decode"
+   },
+   "today": "GREEN",
+   "why": "a leading BOM stops blocking the first line: case l3 drifts"
+  },
+  {
+   "name": "split_lines_errors_ignored",
+   "mutate": {
+    "replace": "errors=\"replace\"",
+    "with": "errors=\"ignore\""
+   },
+   "expect": {
+    "problem_contains": "decode"
+   },
+   "today": "GREEN",
+   "why": "an undecodable byte vanishes instead of becoming one U+FFFD that blocks the marker: case l5 drifts"
+  },
+  {
+   "name": "run_inert_lines_kept",
+   "mutate": {
+    "replace": "        if inert[n - 1]:\n            continue\n",
+    "with": ""
+   },
+   "expect": {
+    "problem_contains": "candidates skip inert lines"
+   },
+   "today": "GREEN",
+   "why": "a pin inside a fence or a comment counts as a candidate: cases g and h drift"
+  },
+  {
+   "name": "run_candidates_by_strict_regex",
+   "mutate": {
+    "replace": "if PIN_CANDIDATE_RX.match(line):",
+    "with": "if PIN_RX.match(line):"
+   },
+   "expect": {
+    "problem_contains": "candidate lines"
+   },
+   "today": "GREEN",
+   "why": "the pins are counted with the well-formed regex, so a malformed pin beside a well-formed one stops being `multiple`: case c2 drifts. Both regex literals stay intact"
+  },
+  {
+   "name": "run_two_pins_allowed",
+   "mutate": {
+    "replace": "elif len(pins) > 1:",
+    "with": "elif len(pins) > 2:"
+   },
+   "expect": {
+    "problem_contains": "multiple test"
+   },
+   "today": "GREEN",
+   "why": "two pins read as one: case c drifts"
+  },
+  {
+   "name": "run_pin_name_not_normalized",
+   "mutate": {
+    "replace": "os.path.normpath(os.path.join(os.path.dirname(spec_path), m.group(1)))",
+    "with": "os.path.join(os.path.dirname(spec_path), m.group(1))"
+   },
+   "expect": {
+    "problem_contains": "pin name join"
+   },
+   "today": "GREEN",
+   "why": "the pin's name joins the spec's directory but keeps its `..` and `//`: cases n1 and n2 drift"
+  },
+  {
+   "name": "run_malformed_test_widened",
+   "mutate": {
+    "replace": "not m or os.path.isabs(m.group(1))",
+    "with": "not m or os.path.isabs(m.group(1)) or \"..\" in m.group(1)"
+   },
+   "expect": {
+    "problem_contains": "malformed test"
+   },
+   "today": "GREEN",
+   "why": "a name holding `..` reads as malformed: case a4 and the outside cases drift. isabs stays in the text, so the old isabs pin misses it"
+  },
+  {
+   "name": "harmless_comment_appended",
+   "mutate": {
+    "append": "\n# a note that changes no rule\n"
+   },
+   "expect": {
+    "walk_ok": true
+   },
+   "today": "GREEN",
+   "why": "a comment line added at the end of the checker changes no rule: the reader must stay quiet"
+  },
+  {
+   "name": "harmless_cr_strip_dropped",
+   "mutate": {
+    "replace": "return [ln[:-1] if ln.endswith(\"\\r\") else ln for ln in lines]",
+    "with": "return lines"
+   },
+   "expect": {
+    "walk_ok": true
+   },
+   "today": "GREEN",
+   "why": "the CR strip is unpinned on purpose: the well-formed regex's `\\s*$` takes a CR, so no pin reading differs (claims C-GATE-28, residual: CRLF has no distinct mutant)"
+  },
+  {
+   "name": "harmless_header_text_rewritten",
+   "mutate": {
+    "replace": "headers.append((n, len(m.group(1)), m.group(2).lstrip(\"*_`\")))",
+    "with": "headers.append((n, len(m.group(1)), m.group(2).strip()))"
+   },
+   "expect": {
+    "walk_ok": true
+   },
+   "today": "GREEN",
+   "why": "the header handling inside scan's loop sits below the pinned statements: editing it changes no pin rule"
   }
  ]
 }

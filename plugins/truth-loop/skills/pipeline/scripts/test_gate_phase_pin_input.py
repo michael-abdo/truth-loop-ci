@@ -350,11 +350,91 @@ PIN_WELL_FORMED_LITERAL = r"^\s*>\s*pull:\s*(\S+)\s+sha256:([0-9a-f]{64})\s*$"
 FENCE_TUPLE_TEXT = '("```", "~~~")'
 REGEX_LITERALS = (("candidate regex", PIN_CANDIDATE_LITERAL), ("well-formed regex", PIN_WELL_FORMED_LITERAL))
 
+# The line rule, as the checker's own statements. Each text is the `ast.unparse` of ONE statement (a compound one whole,
+# body included), found by walking the function's tree, so a comment or a string holding the same words never counts.
+#   SPLIT_RULE heads split_lines: the bytes decoded as utf-8 with errors="replace", then cut on "\n" alone (no BOM
+#   strip, no splitlines).
+#   SCAN_RULE heads scan's loop, and its ORDER is the precedence: the open-comment state first, then the fence toggle on
+#   either marker after any indent, then fenced lines, then the LAST `<!--` of a line decides whether a comment opens,
+#   and an opener line stays inert.
+#   RUN_RULE and RUN_TESTS sit in run: inert lines never become candidates, a candidate is a line the candidate regex
+#   matches (the count of pins), the well-formed regex reads the one candidate, and its name joins the spec's directory
+#   and normalizes.
+# The CR strip after the split stays unpinned on purpose: it has no pin consequence (the well-formed regex's `\s*$`
+# takes a CR), so a mutant of it would be one no run case can tell from the original.
+SPLIT_RULE = (
+    ("decode", "text = data.decode('utf-8', errors='replace')"),
+    ("line split", "lines = text.split('\\n')"),
+)
+SCAN_RULE = (
+    ("comment-close line", "if comment:\n    inert.append(True)\n    comment = '-->' not in line\n    continue"),
+    ("fence toggle", "if line.lstrip().startswith(('```', '~~~')):\n    fenced = not fenced\n"
+                     "    inert.append(True)\n    continue"),
+    ("fenced inert", "if fenced:\n    inert.append(True)\n    continue"),
+    ("opener position", "start = line.rfind('<!--')"),
+    ("opener close test", "comment = start >= 0 and '-->' not in line[start + 4:]"),
+    ("opener line inert", "if comment:\n    inert.append(True)\n    continue"),
+)
+RUN_RULE = (
+    ("candidates skip inert lines", "if inert[n - 1]:\n    continue"),
+    ("candidate lines", "if PIN_CANDIDATE_RX.match(line):\n    pins.append((n, line))"),
+    ("well-formed match", "m = PIN_RX.match(text)"),
+    ("pin name join", "pull_path = os.path.normpath(os.path.join(os.path.dirname(spec_path), m.group(1)))"),
+)
+RUN_TESTS = (
+    ("unpinned test", "not pins"),
+    ("multiple test", "len(pins) > 1"),
+    ("malformed test", "not m or os.path.isabs(m.group(1))"),
+)
+
+
+def function_named(mod, name):
+    return next((n for n in ast.walk(mod) if isinstance(n, ast.FunctionDef) and n.name == name), None)
+
+
+def head_problems(where, body, rules):
+    """The statements at the head of `body`, in order, against `rules`: one named problem per statement that reads
+    differently (a missing, moved or rewritten statement also shifts the ones after it)."""
+    problems = []
+    for i, (label, want) in enumerate(rules):
+        got = ast.unparse(body[i]) if i < len(body) else "(nothing)"
+        if got != want:
+            problems.append(f"{label}: {where} reads {got!r} at statement {i + 1}, the rule needs {want!r}")
+    return problems
+
+
+def line_rule_problems(mod):
+    """What the checker's code lacks of the line rule (split_lines, scan, run); [] = it reads as the claim states."""
+    problems = []
+    fn = function_named(mod, "split_lines")
+    if fn is None:
+        problems.append("decode: split_lines is gone from the checker's code")
+    else:
+        problems += head_problems("split_lines", fn.body, SPLIT_RULE)
+    fn = function_named(mod, "scan")
+    loop = next((n for n in ast.walk(fn) if isinstance(n, ast.For)), None) if fn is not None else None
+    if loop is None:
+        problems.append("comment-close line: scan has no loop in the checker's code")
+    else:
+        problems += head_problems("scan's loop", loop.body, SCAN_RULE)
+    fn = function_named(mod, "run")
+    if fn is None:
+        problems.append("candidates skip inert lines: run is gone from the checker's code")
+    else:
+        statements = {ast.unparse(n) for n in ast.walk(fn) if isinstance(n, ast.stmt)}
+        tests = {ast.unparse(n.test) for n in ast.walk(fn) if isinstance(n, ast.If)}
+        problems += [f"{label}: run holds no statement reading {want!r}"
+                     for label, want in RUN_RULE if want not in statements]
+        problems += [f"{label}: run holds no `if` test reading {want!r}"
+                     for label, want in RUN_TESTS if want not in tests]
+    return problems
+
 
 def checker_rule_problems(text):
     """What the checker's text lacks of the rule C-GATE-28 states: the two regex literals verbatim (as text, and as the
-    exact string handed to a `re.compile` call), the `isabs` token (and an isabs call in the code), and the fence tuple
-    verbatim (and as a tuple in the code). [] = the rule stands as the claim states it."""
+    exact string handed to a `re.compile` call), the `isabs` token (and an isabs call in the code), the fence tuple
+    verbatim (and as a tuple in the code), and the line rule's statements (SPLIT_RULE, SCAN_RULE in order, RUN_RULE,
+    RUN_TESTS) read from the code's tree. [] = the rule stands as the claim states it."""
     problems = []
     for label, lit in REGEX_LITERALS:
         if lit not in text:
@@ -380,15 +460,18 @@ def checker_rule_problems(text):
     if not any(isinstance(n, ast.Tuple) and [getattr(e, "value", None) for e in n.elts] == ["```", "~~~"]
                for n in ast.walk(mod)):
         problems.append("fence tuple: no (```, ~~~) tuple in the checker's code")
-    return problems
+    return problems + line_rule_problems(mod)
 
 
 def test_C_GATE_28_checker_pin_regex_text_pinned():
     """@claim C-GATE-28 B_o — dashboard_match.py holds, verbatim, the candidate regex `^\\s*>\\s*pull\\s*:`, the
     well-formed regex `^\\s*>\\s*pull:\\s*(\\S+)\\s+sha256:([0-9a-f]{64})\\s*$` (each the exact literal of a re.compile
-    call), the token `isabs` and the fence tuple ("```", "~~~"): the rule the driver must re-implement is the rule the
-    checker runs, and a change to the checker's rule turns this test red before the two readings can drift.
-    today: GREEN (the checker's text holds all four); its teeth: the known-bad text cases below, every run."""
+    call), the token `isabs`, the fence tuple ("```", "~~~"), and the line rule's statements as its code tree reads them
+    (split_lines: utf-8 with errors="replace", then a cut on "\\n" alone; scan: the six statements that decide
+    comment, fence and opener in that order; run: inert lines skipped, the candidate regex counts the pins, the
+    well-formed regex reads the one, its name joins and normalizes): the rule the driver must re-implement is the rule
+    the checker runs, and a change to the checker's rule turns this test red before the two readings can drift.
+    today: GREEN (the checker's text holds all of it); its teeth: the known-bad text cases below, every run."""
     problems = checker_rule_problems(tg.read_text(DASHBOARD_MATCH))
     assert problems == [], problems
 
@@ -397,8 +480,11 @@ def test_C_GATE_28_checker_pin_regex_text_pinned():
 def test_C_GATE_28_checker_pin_regex_text_known_bad(case):
     """@claim C-GATE-28 B_o known-bad — each case plants one change to the checker's pin rule in a copy of
     dashboard_match.py's text (a widened or narrowed candidate regex, a 40-digit or space-tolerant well-formed regex,
-    isabs dropped, the ~~~ fence dropped) and the B_o reader must name it; the unmutated text must read clean. today:
-    GREEN (the reader catches every planted change)."""
+    isabs dropped, the ~~~ fence dropped, and the line rule: the first `<!--` instead of the last, any `-->` on the
+    line, a swapped comment and fence order, the indent no longer stripped, splitlines, a strict or BOM-stripping
+    decode, inert lines kept as candidates, a changed pin count, an unnormalized pin name) and the B_o reader must
+    name it; the unmutated text and the two harmless edits must read clean. today: GREEN (the reader catches every
+    planted change and none of the harmless ones)."""
     text = tg.read_text(DASHBOARD_MATCH)
     if case["mutate"] is not None:
         text = tg.mutate_text(text, case["mutate"])
