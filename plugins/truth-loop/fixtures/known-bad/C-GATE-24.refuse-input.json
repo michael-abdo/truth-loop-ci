@@ -1,0 +1,89 @@
+{
+  "claim": "C-GATE-24",
+  "lane": "refuse-input",
+  "round": 3,
+  "why": "python3 -I from any directory: the ledger is found beside the driver, never through the cwd or the environment; the resume-only shape answers alike from anywhere",
+  "cases": [
+    {
+      "name": "f_env_ledger_pointers_ignored",
+      "setup": [
+        {
+          "write_outside": "elsewhere/ledger.py",
+          "text": "import os\nopen(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'planted-hit'), 'a').write('x\\n')\nraise ImportError('planted module loaded')\n"
+        },
+        {
+          "write_outside": "elsewhere/json.py",
+          "text": "import os\nopen(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'planted-hit'), 'a').write('x\\n')\nraise ImportError('planted module loaded')\n"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {
+        "TRUTH_REPO": "$OUTSIDE/elsewhere",
+        "GATE_PHASE_LEDGER": "$OUTSIDE/elsewhere/ledger.py",
+        "PYTHONPATH": "$OUTSIDE/elsewhere"
+      },
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "truth_dir": true,
+        "report_equals": "{\"ok\": true}\n",
+        "resume_reason": "no gate yet",
+        "mode": "checker",
+        "checker_name": "$PYBASE"
+      },
+      "today": "RED",
+      "red_reason": "K13: the revision-1 object has no `mode` key and its `checker` object no `name`; key set only",
+      "why": "the violation sentence: a driver that finds its ledger through TRUTH_REPO or GATE_PHASE_LEDGER (or PYTHONPATH) would load the planted module there or write elsewhere/.truth; the row lands in G, the planted modules stay unloaded, the elsewhere listing stays the two planted files",
+      "teeth": "TRUTH_REPO honoured (the inputs resolve under elsewhere/: input_missing), or GATE_PHASE_LEDGER honoured (the planted ledger.py loads, exit 1): red"
+    }
+  ],
+  "resume_only_launch": {
+    "flags": [
+      "--stage",
+      "spec",
+      "--input",
+      "docs/acme-spec.md",
+      "--input",
+      "docs/acme-design.md",
+      "--resume-only"
+    ],
+    "planted": [
+      "json.py",
+      "ledger.py"
+    ],
+    "planted_text": "import os\nopen(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'planted-hit'), 'a').write('x\\n')\nraise ImportError('planted module loaded')\n",
+    "today": "RED",
+    "red_reason": "the revision-1 parser knows no --resume-only: usage refusal (exit 2, empty stdout)",
+    "why": "(e) the --resume-only form launched from tmp_path/elsewhere (planted ledger.py and json.py) and from R itself prints the same whole object (no wall-clock field), K13 with mode resume-only, the oracle inputs and ledger.py's own resume answer; the planted sentinel never appears and no .truth/ lands outside R",
+    "teeth": "the cwd on sys.path (the planted ledger.py loads), the ledger opened in the cwd (elsewhere/.truth appears), mode `checker`, exit 1 or `ok: true` on the answer, or a row written: red"
+  },
+  "k13_rerun": {
+    "descriptor": "C-GATE-24.json",
+    "which": "every case",
+    "tests": [
+      "test_C_GATE_24_a_planted_cwd_modules_never_load",
+      "test_C_GATE_24_b_reduced_environment_gives_the_same_row"
+    ],
+    "today": "RED",
+    "red_reason": "K13: the revision-1 object has no `mode` key and its `checker` object no `name`; key set only",
+    "why": "revision 2 supersedes the locked K12 key-set assertions (claims header table); each locked non-refusal case or sequence of this claim runs again with assert_k13 in place of assert_k12 (and the checker object's `name`), so the claim keeps a carrier once the build turns the locked assertions red by design",
+    "teeth": "beyond the key set: TRUTH_FORCE_PASS read for the status ((d)), the cwd on sys.path ((a)), a row field read from the environment ((b)): red"
+  }
+}

@@ -1,0 +1,120 @@
+{
+  "claim": "C-GATE-03",
+  "lane": "refuse-input",
+  "round": 3,
+  "why": "every word after the first `--` is the checker's, driver tokens of revision 2 included",
+  "cases": [
+    {
+      "name": "e_second_dashdash_belongs_to_checker",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import json, sys; print(json.dumps(sys.argv[1:]))",
+        "--",
+        "--stage",
+        "Spec",
+        "--inspection"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_json_equals": [
+          "--",
+          "--stage",
+          "Spec",
+          "--inspection"
+        ],
+        "checker_argv": true,
+        "checker_exit": 0,
+        "resume_reason": "no gate yet",
+        "mode": "checker",
+        "checker_name": "$PYBASE"
+      },
+      "today": "RED",
+      "red_reason": "K13: the revision-1 object has no `mode` key and its `checker` object no `name`; key set only",
+      "why": "the driver cuts at the FIRST `--`: a second `--` and the driver words after it are checker argv, byte for byte (a driver cutting at the last `--` reads the checker words as its own and refuses)",
+      "teeth": "the cut at the last `--`: the checker words read as driver flags, a usage refusal: red"
+    },
+    {
+      "name": "f_revision_2_flags_after_dashdash_belong_to_checker",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import json, sys; print(json.dumps(sys.argv[1:]))",
+        "--resume-only",
+        "--pin-input",
+        "docs/acme-spec.md",
+        "--inspection",
+        "--model",
+        "a",
+        "--timeout",
+        "0",
+        "--help",
+        "-h"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_json_equals": [
+          "--resume-only",
+          "--pin-input",
+          "docs/acme-spec.md",
+          "--inspection",
+          "--model",
+          "a",
+          "--timeout",
+          "0",
+          "--help",
+          "-h"
+        ],
+        "checker_argv": true,
+        "checker_exit": 0,
+        "resume_reason": "no gate yet",
+        "mode": "checker",
+        "checker_name": "$PYBASE"
+      },
+      "today": "RED",
+      "red_reason": "K13: the revision-1 object has no `mode` key and its `checker` object no `name`; key set only",
+      "why": "the revision-2 flags and the help flags after `--` are checker argv too: the run stays in checker mode, resume runs unforced, ECHOARGV sees every word (a driver that scans the whole argv for --resume-only, --pin-input, --inspection, --timeout or --help reads red here)",
+      "teeth": "--help, or --resume-only, looked for in the whole argv: a refusal: red"
+    }
+  ],
+  "k13_rerun": {
+    "descriptor": "C-GATE-03.json",
+    "which": "every case",
+    "today": "RED",
+    "red_reason": "K13: the revision-1 object has no `mode` key and its `checker` object no `name`; key set only",
+    "why": "revision 2 supersedes the locked K12 key-set assertions (claims header table); each locked non-refusal case or sequence of this claim runs again with assert_k13 in place of assert_k12 (and the checker object's `name`), so the claim keeps a carrier once the build turns the locked assertions red by design",
+    "teeth": "beyond the key set: shell=True ((a)), `--force` eaten from the tail ((a), (d)), the cwd inherited ((b)), the checker's stdout leaked ((c)): red"
+  }
+}
