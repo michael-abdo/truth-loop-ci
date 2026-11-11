@@ -1,0 +1,436 @@
+{
+  "claim": "C-DASH-02",
+  "cases": [
+    {
+      "name": "r_dot_number_wrong_formula_mismatch",
+      "script": "dashboard_match.py",
+      "why": "loophole 42: `1. Formula:` is a candidate; a wrong formula is never hidden by its list number",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "1. Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "r_paren_number_wrong_formula_mismatch",
+      "script": "dashboard_match.py",
+      "why": "loophole 42: `2) Formula:` is a candidate under the list-number branch",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "2) Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "r_indented_two_digit_number_wrong_formula_mismatch",
+      "script": "dashboard_match.py",
+      "why": "loophole 42: an indented `10) Formula:` is a candidate (leading space, two digits)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "   10) Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "r_numbered_formulas_green",
+      "script": "dashboard_match.py",
+      "why": "B_o: a spec whose two formulas are numbered checks both and exits 0, never 2 no_formulas",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "1. Formula: active = sessions_30d * 0.4 ± 2"
+        },
+        {
+          "line": 14,
+          "text": "2) Formula: sessions_30d = sum(web, app, email)"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "r_numbered_bold_marker_green",
+      "script": "dashboard_match.py",
+      "why": "B_o: a list number before a bold marker is still a candidate, parsed and counted",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "1. **Formula:** active = sessions_30d * 0.4 ± 2"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "r_number_without_space_not_candidate",
+      "script": "dashboard_match.py",
+      "why": "contrast: `1.Formula:` fits neither prefix branch, so the wrong formula on it is plain text",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "1.Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 1,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "r_numbered_formula_outside_requirement",
+      "script": "dashboard_match.py",
+      "why": "contrast: a list number never moves a line into a block",
+      "spec_edits": [
+        {
+          "line": 3,
+          "insert": "1. Formula: active = 41"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 3,
+          "requirement": null,
+          "code": "FORMULA_OUTSIDE_REQUIREMENT",
+          "detail": "active = 41"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "s_opener_then_gt_opens_comment",
+      "script": "dashboard_match.py",
+      "why": "loophole 40: the `-->` inside `<!-->` begins before the opener ends, so the line opens comment state",
+      "spec_edits": [
+        {
+          "line": 8,
+          "text": "Pass/fail: open the sessions board; the active card reads 41 of 100. <!-->"
+        },
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.5"
+        },
+        {
+          "line": 10,
+          "text": "-->"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 1,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "s_opener_then_dash_gt_opens_comment",
+      "script": "dashboard_match.py",
+      "why": "loophole 40: `<!--->` also opens comment state; its `-->` overlaps the opener",
+      "spec_edits": [
+        {
+          "line": 8,
+          "text": "Pass/fail: open the sessions board; the active card reads 41 of 100. <!--->"
+        },
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.5"
+        },
+        {
+          "line": 10,
+          "text": "-->"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 1,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "s_empty_comment_closes_on_its_line",
+      "script": "dashboard_match.py",
+      "why": "contrast: `<!---->` closes on its line (its `-->` begins right after the opener), so line 9 is live",
+      "spec_edits": [
+        {
+          "line": 8,
+          "text": "Pass/fail: open the sessions board; the active card reads 41 of 100. <!---->"
+        },
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.5"
+        },
+        {
+          "line": 10,
+          "text": "-->"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "s_text_comment_closes_on_its_line",
+      "script": "dashboard_match.py",
+      "why": "contrast: `<!--note-->` closes on its line, so line 9 is live and line 10's `-->` is plain text",
+      "spec_edits": [
+        {
+          "line": 8,
+          "text": "Pass/fail: open the sessions board; the active card reads 41 of 100. <!--note-->"
+        },
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.5"
+        },
+        {
+          "line": 10,
+          "text": "-->"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "s_last_opener_of_the_line_opens_comment",
+      "script": "dashboard_match.py",
+      "why": "0.3 rfind: the last `<!--` of the line is the opener; a closed comment before it closes nothing",
+      "spec_edits": [
+        {
+          "line": 8,
+          "text": "Pass/fail: open the sessions board; the active card reads 41 of 100. <!-- a --> <!--"
+        },
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.5"
+        },
+        {
+          "line": 10,
+          "text": "-->"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 1,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "t_filler_line_keeps_comment_open",
+      "script": "dashboard_match.py",
+      "why": "loophole 41: comment state outlives the line after the opener, so the wrong formula two lines in is inert",
+      "spec_edits": [
+        {
+          "line": 14,
+          "text": "Formula: sessions_30d = sum(web, app)"
+        },
+        {
+          "line": 13,
+          "insert": "<!--"
+        },
+        {
+          "line": 16,
+          "insert": "-->"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 1,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "t_many_filler_lines_keep_comment_open",
+      "script": "dashboard_match.py",
+      "why": "0.3 however many: six inert lines between opener and formula keep the state open to the closer",
+      "spec_edits": [
+        {
+          "line": 14,
+          "text": "Formula: sessions_30d = sum(web, app)"
+        },
+        {
+          "line": 13,
+          "insert": "<!--"
+        },
+        {
+          "line": 15,
+          "insert": "filler line 1 inside the comment"
+        },
+        {
+          "line": 16,
+          "insert": "filler line 2 inside the comment"
+        },
+        {
+          "line": 17,
+          "insert": "filler line 3 inside the comment"
+        },
+        {
+          "line": 18,
+          "insert": "filler line 4 inside the comment"
+        },
+        {
+          "line": 19,
+          "insert": "filler line 5 inside the comment"
+        },
+        {
+          "line": 21,
+          "insert": "-->"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 1,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "t_closed_comment_leaves_formula_live",
+      "script": "dashboard_match.py",
+      "why": "loophole 41: the comment closes on its first `-->`; a state that never closes hides this wrong formula",
+      "spec_edits": [
+        {
+          "line": 14,
+          "text": "Formula: sessions_30d = sum(web, app)"
+        },
+        {
+          "line": 13,
+          "insert": "<!--"
+        },
+        {
+          "line": 14,
+          "insert": "-->"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 16,
+          "requirement": "R-ACME-02",
+          "code": "MISMATCH",
+          "detail": "lhs=sessions_30d expected=100.0 actual=90.0 difference=10.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "t_unclosed_opener_makes_the_rest_inert",
+      "script": "dashboard_match.py",
+      "why": "loophole 41: an opener with no later closer makes every later line inert: no requirement, exit 2",
+      "spec_edits": [
+        {
+          "line": 3,
+          "insert": "<!--"
+        }
+      ],
+      "expect_exit": 2,
+      "expect_error_prefix": "zero_requirements",
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    }
+  ]
+}
