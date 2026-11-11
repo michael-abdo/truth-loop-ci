@@ -19,10 +19,12 @@ require, no process, no file system, as in the runtime, so the only way out of t
 fakes sit at that boundary alone. agent() answers a prompt that holds a gate_phase.py command line the way the
 driver would (claims 0.2/0.3: K13 objects; a resume answer is `ok: false, exit: 0` on a miss; a command line that
 R-GATE-01 refuses gets a usage refusal), and any other prompt from the schema it was given. `harness_scenarios`
-assert R-GATE-09's run: the required args, the four driver command lines, the resume question before the inspector,
-the stop by a return that carries `stopped_at`, `not_run`, the defaults, and (C-GATE-26) that no prompt the
-workflow emits writes a ledger row or reads the pull pin. Expected values come from R-GATE-09's text (R17), never
-from a run. Each scenario runs on the real file (colour in its `today` field) and on WF_SAMPLE_R2 (GREEN: the
+assert R-GATE-09's run: the required args (a throw the script chose, not an engine fault), the same-model fold on
+both sides, the four driver command lines, the resume question before the inspector, the inspector prompt (the spec
+and every design doc), the report text and path the relay agent gets, the stop by a return that carries `stopped_at`
+(for a failed check and for a driver error object, never for a resume miss), `not_run`, the defaults, and
+(C-GATE-26) that no prompt the workflow emits, the stop, skip and not_run paths included, writes a ledger row or reads
+the pull pin. Expected values come from R-GATE-09's text (R17), never from a run. Each scenario runs on the real file (colour in its `today` field) and on WF_SAMPLE_R2 (GREEN: the
 expectations can be met). Its B_f are `harness_mutants`: faults planted in WF_SAMPLE_R2, each of which must turn
 the named scenario red for the named reason; a mutant must still parse, so a syntax error never counts as the kill.
 The harness never runs a real workflow, never spawns an agent and writes nothing outside tmp_path.
@@ -260,7 +262,9 @@ HARNESS_JS = r'''"use strict"
 // Stub Workflow runtime for the C-GATE-25/26 behavioural companion. Runs a workflow body in a fresh vm context whose
 // only globals are the Workflow script API: args, agent, parallel, pipeline, phase, log, budget, workflow. agent()
 // answers a prompt that holds a gate_phase.py command line as the driver would and any other prompt from its schema.
-// argv: <body file> <scenario json>. stdout: one JSON object {threw, returned, returned_type, calls, phases, logs}.
+// argv: <body file> <scenario json>. stdout: one JSON object {threw, threw_name, returned, returned_type, calls,
+// phases, logs}; threw_name tells a deliberate throw (Error or any other value) from an engine fault (TypeError,
+// ReferenceError, ...), a parse failure (ParseError) and a body that never settled (Unsettled).
 const fs = require('fs')
 const vm = require('vm')
 
@@ -469,26 +473,35 @@ function finish(result) {
   settled = true
   fs.writeSync(1, JSON.stringify(Object.assign(result, { calls, phases, logs })) + '\n')
 }
-process.on('exit', () => finish({ threw: 'the workflow never settled', returned: null, returned_type: 'none' }))
+process.on('exit', () => finish({ threw: 'the workflow never settled', threw_name: 'Unsettled', returned: null, returned_type: 'none' }))
 
 let fn
 try {
   fn = vm.runInContext(`(async function () {\n${body}\n})`, ctx, { filename: 'workflow.wrapped.js' })
 } catch (e) {
-  finish({ threw: `parse: ${e && e.message}`, returned: null, returned_type: 'none' })
+  finish({ threw: `parse: ${e && e.message}`, threw_name: 'ParseError', returned: null, returned_type: 'none' })
   process.exit(0)
 }
 fn().then(
   (v) => {
     let copy = null
     try { copy = v === undefined ? null : JSON.parse(JSON.stringify(v)) } catch (e) { copy = `unserializable: ${e.message}` }
-    finish({ threw: null, returned: copy, returned_type: typeof v })
+    finish({ threw: null, threw_name: null, returned: copy, returned_type: typeof v })
   },
-  (e) => finish({ threw: String((e && e.message) || e), returned: null, returned_type: 'none' }),
+  (e) => finish({ threw: String((e && e.message) || e), threw_name: String((e && e.name) || typeof e), returned: null, returned_type: 'none' }),
 )
 '''
 
 HARNESS_TARGETS = ("workflow", "sample_r2")
+# the expectation keys harness_problems reads; any other key would assert nothing (a misspelt key reads red)
+HARNESS_EXPECT_KEYS = {"throws", "max_agent_calls", "driver_sequence", "forbid_driver", "inspector", "no_refusals",
+                       "commands", "returns", "returns_stop", "phase_entries", "stopped_at", "prompt_rules",
+                       "prompt_holds"}
+INSPECTOR_KEYS = {"calls", "model", "after", "before", "prompt_has"}
+# a `throws: true` scenario holds only for a throw the script chose: an engine fault, a parse failure or a body that
+# never settles would otherwise pass it (a vacuous pass)
+NOT_A_DELIBERATE_THROW = ("ParseError", "Unsettled", "TypeError", "ReferenceError", "SyntaxError", "RangeError",
+                          "EvalError", "URIError")
 EXACT_DEFAULTS = {"inputs": [], "pin_inputs": [], "force": False, "inspection": False, "resume_only": False,
                   "model": None, "independent_of": None, "status": None, "report_file": None, "timeout": None,
                   "unknown": [], "checker": None}
@@ -527,7 +540,8 @@ def run_harness(tmp_path, fix, scenario, text, label):
         args.pop(k, None)
     args.update(scenario.get("args_patch", {}))
     sc = {"args": expand(args, repo), "args_absent": bool(scenario.get("args_absent")),
-          "outcomes": scenario.get("outcomes", {}), "verdict": scenario.get("verdict", "pass")}
+          "outcomes": scenario.get("outcomes", {}), "verdict": scenario.get("verdict", "pass"),
+          "report": scenario.get("report")}
     (work / "harness.cjs").write_text(HARNESS_JS, encoding="utf-8")
     (work / "body.js").write_text(workflow_body(text), encoding="utf-8")
     (work / "scenario.json").write_text(json.dumps(sc), encoding="utf-8")
@@ -577,9 +591,16 @@ def harness_problems(res, exp):
     drivers = [c for c in calls if c["kind"] == "driver"]
     others = [c for c in calls if c["kind"] != "driver"]
     returned = res["returned"]
+    if not exp:
+        probs.append("the scenario states no expectation, so it judges nothing")
+    probs += [f"unknown expectation key {k!r}: it would assert nothing" for k in sorted(set(exp) - HARNESS_EXPECT_KEYS)]
+    probs += [f"unknown inspector key {k!r}: it would assert nothing"
+              for k in sorted(set(exp.get("inspector", {})) - INSPECTOR_KEYS)]
     if "throws" in exp:
         if exp["throws"] and res["threw"] is None:
             probs.append(f"did not throw: returned {short(returned)}")
+        if exp["throws"] and res["threw"] is not None and res["threw_name"] in NOT_A_DELIBERATE_THROW:
+            probs.append(f"threw a {res['threw_name']}, not a deliberate throw: {res['threw'][:200]}")
         if not exp["throws"] and res["threw"] is not None:
             probs.append(f"threw: {res['threw'][:300]}")
     if "max_agent_calls" in exp and len(calls) > exp["max_agent_calls"]:
@@ -601,6 +622,7 @@ def harness_problems(res, exp):
             seen = [(c["label"], c["model"]) for c in insp]
             probs.append(f"{what} agent calls {len(insp)} != {want['calls']}: {seen}")
         for c in insp[:1]:
+            probs += [f"inspector prompt lacks {w!r}" for w in want.get("prompt_has", []) if w not in c["prompt"]]
             for side, key in (("after", want.get("after")), ("before", want.get("before"))):
                 if key is None:
                     continue
@@ -636,6 +658,15 @@ def harness_problems(res, exp):
                 g, w = checker_view(g), checker_view(w)
             if g != w:
                 probs.append(f"{key} command: {field} {got[field]!r} != {value!r}")
+    for key, wants in exp.get("prompt_holds", {}).items():
+        c = next((d for d in drivers if call_key(d) == key), None)
+        if c is None:
+            probs.append(f"no {key} driver call to read the prompt of")
+            continue
+        if not wants:
+            probs.append(f"prompt_holds lists nothing for {key}")
+        rest = c["prompt"].replace(c["command"]["line"], "")  # what the relay agent reads besides its command line
+        probs += [f"{key} prompt, less its command line, lacks {w!r}" for w in wants if w not in rest]
     if "returns" in exp and returned != exp["returns"]:
         probs.append(f"return value {short(returned)} != {short(exp['returns'])}")
     if "returns_stop" in exp:
@@ -789,12 +820,16 @@ def test_C_GATE_26_r2_rules_keep_the_locked_rules():
 def test_C_GATE_25_harness_runs_the_phases_as_R_GATE_09_orders(tmp_path, scenario, target):
     """@claim C-GATE-25 — behavioural companion (R-GATE-09, R-GATE-02, R-GATE-12): the workflow body runs under the
     stub Workflow runtime with the scenario's args and driver outcomes. Per scenario: a missing required arg
-    (author_model included) throws before any agent; equal model names throw before any inspector; the spec,
+    (author_model included) throws before any agent, by a throw the script chose (an engine fault never counts);
+    equal model names throw before any inspector, whichever side carries the spaces or capitals; the spec,
     resume-only, inspection and dashboard command lines are R-GATE-09's (the dashboard line with --force and
     --pin-input <spec>); the resume question comes before the inspector, and a skip answer without force_inspection
-    spawns none; a failed phase returns {slug, spec, stopped_at, phases, models} instead of throwing and starts no
-    later phase; dashboard: false reads not_run with no row; the defaults (opus, 24, <repo>/skills/pipeline/scripts)
-    and their overrides reach the command lines."""
+    spawns none; the inspector prompt names the spec and every design doc, and the agent that runs --inspection gets
+    the report text and the path it goes to; a phase whose driver answer reads ok: false (a failed check, or an
+    error object with status null and row_id null) returns {slug, spec, stopped_at, phases, models} instead of
+    throwing and starts no later phase, while a resume-only miss (ok: false, exit 0) stops nothing; dashboard: false
+    reads not_run with no row; the defaults (opus, 24, <repo>/skills/pipeline/scripts) and their overrides reach the
+    command lines."""
     res, exp = run_harness(tmp_path, FIX_25, scenario, harness_target_text(target), target)
     assert harness_problems(res, exp) == []
 
@@ -802,9 +837,12 @@ def test_C_GATE_25_harness_runs_the_phases_as_R_GATE_09_orders(tmp_path, scenari
 @pytest.mark.parametrize("mutant", fixture(FIX_25)["harness_mutants"], ids=case_ids)
 def test_C_GATE_25_harness_mutants_turn_their_scenario_red(tmp_path, mutant):
     """@claim C-GATE-25 — B_f of the behavioural companion (today GREEN; reads WF_SAMPLE_R2, sits beside the real-file
-    scenarios): each planted fault (a default for a required arg, a throw or a log in place of the stop, the resume
-    question dropped or moved after the inspector, the dashboard line without --force or --pin-input, not_run read as
-    pass, a default or an override ignored, ...) still parses and turns its scenario red for the reason it names."""
+    scenarios): each planted fault (a default for a required arg, an engine fault in place of the throw, a same-model
+    compare that folds one side only or drops the trim or the case-fold, a throw or a log in place of the stop, a stop
+    that tests the status instead of ok, a resume miss read as a stop, a resume error read as a miss, the resume
+    question dropped or moved after the inspector, an inspector told to read the spec alone, a relay without the
+    report text or the report path, the dashboard line without --force or --pin-input, not_run read as pass, a
+    default or an override ignored, ...) still parses and turns its scenario red for the reason it names."""
     check_harness_mutant(tmp_path, FIX_25, mutant)
 
 
@@ -813,9 +851,11 @@ def test_C_GATE_26_harness_prompts_write_no_ledger_row_except_through_the_driver
     """@claim C-GATE-26 — behavioural companion (R-GATE-09, R-GATE-12): every prompt the workflow emits in the
     scenario's run passes the C-GATE-26 line rules (locked, or revision 2 with rule (d)): no ledger.py write verb, no
     ledger.jsonl / ledger.db / sqlite, no .truth/ write, no --stage or --pin-input off a gate_phase.py line, no prompt
-    that holds `pull:` with `sha256` (no agent reads the pull pin). The prompts are the assembled text the runtime would
-    send, so a rule split across source lines is still read on one prompt line. The stub runtime gives the script no
-    file system, so an agent prompt is the only way a row could be written."""
+    that holds `pull:` with `sha256` (no agent reads the pull pin). The scenarios run the full pass and the paths where a
+    builder is tempted to write a row by hand: a failed spec and a failed verdict (the stop), a resume-hit skip, and
+    dashboard: false (not_run). The prompts are the assembled text the runtime would send, so a rule split across
+    source lines is still read on one prompt line. The stub runtime gives the script no file system, so an agent
+    prompt is the only way a row could be written."""
     res, exp = run_harness(tmp_path, FIX_26, scenario, harness_target_text(target), target)
     assert harness_problems(res, exp) == []
 
@@ -823,6 +863,7 @@ def test_C_GATE_26_harness_prompts_write_no_ledger_row_except_through_the_driver
 @pytest.mark.parametrize("mutant", fixture(FIX_26)["harness_mutants"], ids=case_ids)
 def test_C_GATE_26_harness_mutants_turn_their_scenario_red(tmp_path, mutant):
     """@claim C-GATE-26 — B_f of the behavioural companion (today GREEN; reads WF_SAMPLE_R2): a read:pull-pin agent, a
-    relay that also runs `ledger.py gate`, a jsonl fast path in a prompt, a --pin-input handed to a non-driver agent;
-    each still parses and turns its scenario red for the reason it names."""
+    relay that also runs `ledger.py gate`, a jsonl fast path in a prompt, a --pin-input handed to a non-driver agent, and
+    a stop, a failed verdict, a skip and a not_run path that each hand the row to an agent; each still parses and turns
+    its scenario red for the reason it names."""
     check_harness_mutant(tmp_path, FIX_26, mutant)

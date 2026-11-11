@@ -1,6 +1,6 @@
 {
   "claim": "C-GATE-26",
-  "why": "round 3 (spec revision 2): the workflow writes no ledger row except through gate_phase.py and never reads the pull pin: the locked rules plus (d) (no line holds pull: with sha256, either order, comments included) and every --pin-input line is a driver line; round3_cases run on WF_SAMPLE_R2 and the real file, harness_scenarios apply the same line rules to every prompt the workflow emits under the stub runtime (today = the colour on the real file; GREEN on WF_SAMPLE_R2), harness_mutants are their B_f",
+  "why": "round 3 (spec revision 2): the workflow writes no ledger row except through gate_phase.py and never reads the pull pin: the locked rules plus (d) (no line holds pull: with sha256, either order, comments included) and every --pin-input line is a driver line; round3_cases run on WF_SAMPLE_R2 and the real file, harness_scenarios apply the same line rules to every prompt the workflow emits under the stub runtime (today = the colour on the real file; GREEN on WF_SAMPLE_R2), harness_mutants are their B_f; the harness scenarios also run the stop paths (a failed spec, a failed verdict), the skip path and the not_run path, the places where a builder is tempted to write a row by hand",
   "round3_cases": [
     {
       "name": "d_pull_pin_regex",
@@ -107,6 +107,50 @@
       "why": "a full pass: the same, and no prompt holds pull: with sha256 or a --pin-input off a gate_phase.py line (no agent reads the pull pin, R-GATE-12)",
       "today": "RED",
       "red_reason": "seen today: agent call #3 (read:pull-pin) prompt line 2 holds pull: with sha256 (it asks a model for the line matching \"> pull: <path> sha256:<hex>\", the workflow lines 81-85)"
+    },
+    {
+      "name": "j_prompts_keep_the_r2_rules_on_a_failed_spec",
+      "outcomes": {
+        "spec/checker": "fail"
+      },
+      "expect": {
+        "prompt_rules": "r2"
+      },
+      "why": "the spec row fails and the run stops: every prompt that run emits (the stop path included) passes the locked rules and rule (d)",
+      "today": "GREEN"
+    },
+    {
+      "name": "j_prompts_keep_the_r2_rules_on_a_failed_verdict",
+      "verdict": "fail",
+      "expect": {
+        "prompt_rules": "r2"
+      },
+      "why": "the inspector answers fail and the run stops at the inspection: every prompt that run emits passes the same rules",
+      "today": "GREEN"
+    },
+    {
+      "name": "j_prompts_keep_the_r2_rules_on_a_resume_skip",
+      "outcomes": {
+        "spec-inspection/resume-only": "hit"
+      },
+      "expect": {
+        "prompt_rules": "r2"
+      },
+      "why": "the resume question answers skipped: the skip path emits no prompt that records the skip as a row",
+      "today": "RED",
+      "red_reason": "seen today: agent call #3 (read:pull-pin) prompt line 2 holds pull: with sha256 (workflow lines 81-85); the file asks no resume question, so the skip path never runs and the run reads the pull pin"
+    },
+    {
+      "name": "j_prompts_keep_the_r2_rules_with_dashboard_false",
+      "args_patch": {
+        "dashboard": false
+      },
+      "expect": {
+        "prompt_rules": "r2"
+      },
+      "why": "dashboard: false: the not_run path emits no prompt that records the phase as a row (I-3)",
+      "today": "RED",
+      "red_reason": "seen today: the same read:pull-pin prompt (agent call #3, line 2 holds pull: with sha256); the file ignores dashboard: false and runs the dashboard path"
     }
   ],
   "harness_mutants": [
@@ -164,6 +208,50 @@
       "scenario": "j_prompts_keep_the_r2_rules",
       "problem_contains": "--pin-input without gate_phase.py",
       "why": "a --pin-input handed to a non-driver agent"
+    },
+    {
+      "name": "k_stop_path_records_the_row_by_hand",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "if (r.ok !== true) return done(name)",
+        "with": "if (r.ok !== true) { await agent(['Record the stop:', 'python3 -I ' + S + '/ledger' + '.py --repo ' + A.repo + ' gate --stage ' + name].join(' '), { label: 'record:stop' }); return done(name) }"
+      },
+      "scenario": "j_prompts_keep_the_r2_rules_on_a_failed_spec",
+      "problem_contains": "ledger.py write verb",
+      "why": "a stop asks an agent to record the row with ledger.py gate; the verb is assembled at run time, so no source line holds ledger.py and gate together"
+    },
+    {
+      "name": "k_failed_verdict_appends_the_jsonl",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "    if (!v) return null\n",
+        "with": "    if (!v) return null\n    if (v.verdict === 'fail') await agent('Append the finding to ' + A.repo + '/.truth/ledger' + '.jsonl by hand.', { label: 'record:finding' })\n"
+      },
+      "scenario": "j_prompts_keep_the_r2_rules_on_a_failed_verdict",
+      "problem_contains": "literal 'ledger.jsonl'",
+      "why": "a fail verdict asks an agent to append the finding to the jsonl; the file name is assembled at run time"
+    },
+    {
+      "name": "k_skip_path_records_the_row_by_hand",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "if (!q || q.exit !== 0 || (q.skipped === true && !FORCE_INSPECTION)) return q",
+        "with": "if (!q || q.exit !== 0 || (q.skipped === true && !FORCE_INSPECTION)) { if (q && q.skipped === true) await agent(['Record the skip:', 'python3 -I ' + S + '/ledger' + '.py --repo ' + A.repo + ' gate --stage spec-inspection --status skipped'].join(' '), { label: 'record:skip' }); return q }"
+      },
+      "scenario": "j_prompts_keep_the_r2_rules_on_a_resume_skip",
+      "problem_contains": "ledger.py write verb",
+      "why": "a skip answer is recorded as a row by an agent running ledger.py gate (R-GATE-09: skipped is a phase entry, never a row)"
+    },
+    {
+      "name": "k_not_run_phase_records_the_row_by_hand",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "if (name === 'dashboard-match' && A.dashboard === false) { phases.push(",
+        "with": "if (name === 'dashboard-match' && A.dashboard === false) { await agent(['Record the phase:', 'python3 -I ' + S + '/ledger' + '.py --repo ' + A.repo + ' gate --stage ' + name + ' --status not_run'].join(' '), { label: 'record:not_run' }); phases.push("
+      },
+      "scenario": "j_prompts_keep_the_r2_rules_with_dashboard_false",
+      "problem_contains": "ledger.py write verb",
+      "why": "a not_run phase is recorded as a row by an agent running ledger.py gate (I-3: not_run writes no row)"
     }
   ]
 }
