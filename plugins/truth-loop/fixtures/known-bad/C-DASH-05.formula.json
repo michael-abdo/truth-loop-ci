@@ -175,6 +175,1224 @@
         "--now",
         "2026-11-10T16:00:00Z"
       ]
+    },
+    {
+      "name": "p_subtraction_groups_left_green",
+      "script": "dashboard_match.py",
+      "why": "`a - b - c + d` is `((a - b) - c) + d`: 41.0, exit 0 (a right-grouping checker reports 101.0)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d - web - app + 31"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "p_subtraction_groups_left_not_hidden",
+      "script": "dashboard_match.py",
+      "why": "the same grouping, wrong: -19.0 against 41 is a MISMATCH (right grouping reads 41.0 and hides it)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d - web - app + -29"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=-19.0 difference=60.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "p_division_groups_left_green",
+      "script": "dashboard_match.py",
+      "why": "`a / b / c * d` is `((a / b) / c) * d`: 41.0, exit 0 (a right-grouping checker reports 4100.0)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d / 10 / 10 * 41"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "p_division_groups_left_not_hidden",
+      "script": "dashboard_match.py",
+      "why": "the same grouping, wrong: 0.41 against 41 is a MISMATCH (right grouping reads 41.0 and hides it)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d / 10 / 10 * 0.41"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=0.41 difference=40.59 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "p_multiplication_binds_tighter_green",
+      "script": "dashboard_match.py",
+      "why": "`1 + web / 3 * 2` is `1 + ((web / 3) * 2)`: 41.0, exit 0 (equal precedence reads 40.67)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = 1 + web / 3 * 2"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "p_multiplication_binds_tighter_not_hidden",
+      "script": "dashboard_match.py",
+      "why": "the same precedence, wrong: 41.5 against 41 is a MISMATCH (equal or swapped precedence reads 41.0 and hides it)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = 1.5 + web / 3 * 2"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=41.5 difference=0.5 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "q_sum_adds_left_to_right_green",
+      "script": "dashboard_match.py",
+      "why": "`sum(1e16, 1, 1)` is `(1e16 + 1) + 1` = 1e16, so the formula is 41.0, exit 0 (an exact or right-to-left sum reads 43.0)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sum(1e16, 1, 1) - 1e16 + 41"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "q_sum_adds_left_to_right_not_hidden",
+      "script": "dashboard_match.py",
+      "why": "the same sum, wrong: 39.0 against 41 is a MISMATCH (an exact or right-to-left sum reads 41.0 and hides it)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sum(1e16, 1, 1) - 1e16 + 39"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=39.0 difference=2.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "r_first_absent_key_is_leftmost",
+      "script": "dashboard_match.py",
+      "why": "UNKNOWN_KEY names the first absent key left to right (`zebra_key`), not the alphabetical first",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = zebra_key + mango_key"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "UNKNOWN_KEY",
+          "detail": "zebra_key"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "r_absent_lhs_comes_before_absent_rhs",
+      "script": "dashboard_match.py",
+      "why": "the lhs comes first: `zeta_ghost`, not the alphabetical first `alpha_ghost`",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: zeta_ghost = alpha_ghost"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "UNKNOWN_KEY",
+          "detail": "zeta_ghost"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "r_leftmost_absent_key_inside_a_function",
+      "script": "dashboard_match.py",
+      "why": "left to right holds through a function's arguments and past it",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = max(sessions_30d, zebra_key) - mango_key"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "UNKNOWN_KEY",
+          "detail": "zebra_key"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "r_absent_key_is_named_before_any_arithmetic_error",
+      "script": "dashboard_match.py",
+      "why": "an absent key means no evaluation: `1 / 0 + zebra_key` is UNKNOWN_KEY, not zero_division (an evaluate-first checker meets the zero divisor before it looks at the key)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = 1 / 0 + zebra_key"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "UNKNOWN_KEY",
+          "detail": "zebra_key"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "s_exact_passes_inside_the_relative_1e_9_band",
+      "script": "dashboard_match.py",
+      "why": "exact means `isclose(rel_tol=1e-9)`: 41.00000002 is within it, exit 0 (a tighter band reports a MISMATCH)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = 41.00000002"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "s_exact_fails_just_outside_the_relative_1e_9_band",
+      "script": "dashboard_match.py",
+      "why": "exact means `isclose(rel_tol=1e-9)`: 41.00000005 is outside it, a MISMATCH (a looser band hides it)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = 41.00000005"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=41.00000005 difference=4.999999703159119e-08 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "s_exact_has_no_absolute_floor_at_zero",
+      "script": "dashboard_match.py",
+      "why": "exact means `abs_tol=0`: a pulled 0 against 1e-10 is a MISMATCH (an absolute floor of 1e-9 passes it)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: zero = 1e-10"
+        }
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10,
+          "zero": 0
+        }
+      },
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=zero expected=0.0 actual=1e-10 difference=1e-10 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "s_tolerance_label_keeps_the_written_number",
+      "script": "dashboard_match.py",
+      "why": "the label is the token as written: `± 2.50` reads `2.50`, never `2.5`",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.5 ± 2.50"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=2.50"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "s_percent_label_keeps_the_written_number",
+      "script": "dashboard_match.py",
+      "why": "the label is the token as written: `± 5.0%` reads `5.0%`, never `5%`",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.5 ± 5.0%"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=5.0%"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "s_exponent_label_keeps_the_written_number",
+      "script": "dashboard_match.py",
+      "why": "the label is the token as written: `± 1e0` reads `1e0`, never `1`",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.5 ± 1e0"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=1e0"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "s_absolute_tolerance_passes_at_the_boundary",
+      "script": "dashboard_match.py",
+      "why": "`abs(lhs - result) <= t`: 40.0 against 41 is 1.0 away, so `± 1` passes, exit 0 (a strict `<` reports a MISMATCH)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.4 ± 1"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "s_zero_tolerance_is_absolute_not_exact",
+      "script": "dashboard_match.py",
+      "why": "`± 0` is an absolute tolerance of 0, not `exact`: 41.00000002 against 41 is a MISMATCH (a falsy-zero check reads `exact` and passes it)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = 41.00000002 ± 0"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=41.00000002 difference=2.000000165480742e-08 tolerance=0"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "s_zero_percent_tolerance_is_absolute_not_exact",
+      "script": "dashboard_match.py",
+      "why": "`± 0%` is a relative tolerance of 0, not `exact`: 41.00000002 against 41 is a MISMATCH (a falsy-zero check reads `exact` and passes it)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = 41.00000002 ± 0%"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=41.00000002 difference=2.000000165480742e-08 tolerance=0%"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "s_relative_limit_is_t_over_100_times_lhs",
+      "script": "dashboard_match.py",
+      "why": "the relative limit is `t / 100 * abs(lhs)` in that order: 12.3 away exceeds `30 / 100 * 41` (12.299999999999999) and is a MISMATCH (`t * abs(lhs) / 100` is 12.3 and passes it)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = app - 1.3 ± 30%"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=28.7 difference=12.3 tolerance=30%"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "s_relative_limit_is_against_lhs_never_the_larger_side",
+      "script": "dashboard_match.py",
+      "why": "the relative limit is `t / 100 * abs(lhs)`: 9 off exceeds 20% of 41 (8.2) and is a MISMATCH (20% of the larger side, 50, is 10 and passes it)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.5 ± 20%"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=20%"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "s_relative_limit_is_against_lhs_never_the_result",
+      "script": "dashboard_match.py",
+      "why": "the relative limit is `t / 100 * abs(lhs)`: 8 off passes 20% of 41 (8.2) and is clean (20% of the value, 33, is 6.6 and fails it)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = app + 3 ± 20%"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "s_relative_limit_divides_by_100_not_times_0_01",
+      "script": "dashboard_match.py",
+      "why": "the relative limit is `t / 100 * abs(lhs)`: for a lhs of 125, 133.6% divides to 166.99999999999997, so a difference of exactly 167 is a MISMATCH (`t * 0.01 * abs(lhs)` is 167.0 and passes it)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = -42 ± 133.6%"
+        }
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 125,
+          "web": 60,
+          "app": 30,
+          "email": 10
+        }
+      },
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=125.0 actual=-42.0 difference=167.0 tolerance=133.6%"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "t_infinite_tolerance_literal_is_overflow",
+      "script": "dashboard_match.py",
+      "why": "a tolerance literal that float() turns into inf is an overflow, never `every difference passes`",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.5 ± 1e400"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_ERROR",
+          "detail": "overflow"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "t_negative_zero_literal_divisor_is_zero_division",
+      "script": "dashboard_match.py",
+      "why": "`/ -0` is a zero divisor (-0.0 == 0.0): zero_division, not a pass or a crash",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d / -0"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_ERROR",
+          "detail": "zero_division"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "t_negative_zero_computed_divisor_is_zero_division",
+      "script": "dashboard_match.py",
+      "why": "a divisor that computes to -0.0 (`0 * -1`) is a zero divisor: zero_division",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d / (0 * -1)"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_ERROR",
+          "detail": "zero_division"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "t_addition_overflow_is_overflow",
+      "script": "dashboard_match.py",
+      "why": "`1e308 + 1e308` is inf: overflow, never a MISMATCH over an infinite result",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = 1e308 + 1e308"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_ERROR",
+          "detail": "overflow"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "t_subtraction_overflow_is_overflow",
+      "script": "dashboard_match.py",
+      "why": "`-1e308 - 1e308` is -inf: overflow",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = -1e308 - 1e308"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_ERROR",
+          "detail": "overflow"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "t_division_overflow_is_overflow",
+      "script": "dashboard_match.py",
+      "why": "`1e308 / 0.1` is inf: overflow, not zero_division and not a MISMATCH",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = 1e308 / 0.1"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_ERROR",
+          "detail": "overflow"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "t_sum_overflow_is_overflow",
+      "script": "dashboard_match.py",
+      "why": "`sum(1e308, 1e308)` is inf: overflow",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sum(1e308, 1e308)"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_ERROR",
+          "detail": "overflow"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "t_intermediate_overflow_is_not_hidden_by_a_division",
+      "script": "dashboard_match.py",
+      "why": "an intermediate inf is overflow though the final value is finite: `41 + 1 / (1e200 * 1e200)` ends at 41.0 (a final-value check prints exit 0, a fake green)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = 41 + 1 / (1e200 * 1e200)"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_ERROR",
+          "detail": "overflow"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "t_intermediate_overflow_is_not_hidden_by_min",
+      "script": "dashboard_match.py",
+      "why": "an intermediate inf is overflow though the final value is finite: `min(1e200 * 1e200, 41)` ends at 41.0 (a final-value check prints exit 0, a fake green)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = min(1e200 * 1e200, 41)"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_ERROR",
+          "detail": "overflow"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "u_unknown_key_does_not_skip_the_next_formula",
+      "script": "dashboard_match.py",
+      "why": "a finding on one formula never skips another: line 9's UNKNOWN_KEY leaves line 14's wrong total a MISMATCH",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = zebra_key * 0.4"
+        },
+        {
+          "line": 14,
+          "text": "Formula: sessions_30d = sum(web, app)"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "UNKNOWN_KEY",
+          "detail": "zebra_key"
+        },
+        {
+          "file": "spec",
+          "line": 14,
+          "requirement": "R-ACME-02",
+          "code": "MISMATCH",
+          "detail": "lhs=sessions_30d expected=100.0 actual=90.0 difference=10.0 tolerance=exact"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "u_zero_division_does_not_skip_the_next_formula",
+      "script": "dashboard_match.py",
+      "why": "a finding on one formula never skips another: line 9's zero_division leaves line 14's wrong total a MISMATCH",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d / 0"
+        },
+        {
+          "line": 14,
+          "text": "Formula: sessions_30d = sum(web, app)"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_ERROR",
+          "detail": "zero_division"
+        },
+        {
+          "file": "spec",
+          "line": 14,
+          "requirement": "R-ACME-02",
+          "code": "MISMATCH",
+          "detail": "lhs=sessions_30d expected=100.0 actual=90.0 difference=10.0 tolerance=exact"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "u_overflow_does_not_skip_the_next_formula",
+      "script": "dashboard_match.py",
+      "why": "a finding on one formula never skips another: line 9's overflow leaves line 14's wrong total a MISMATCH",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = 1e200 * 1e200"
+        },
+        {
+          "line": 14,
+          "text": "Formula: sessions_30d = sum(web, app)"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_ERROR",
+          "detail": "overflow"
+        },
+        {
+          "file": "spec",
+          "line": 14,
+          "requirement": "R-ACME-02",
+          "code": "MISMATCH",
+          "detail": "lhs=sessions_30d expected=100.0 actual=90.0 difference=10.0 tolerance=exact"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "u_mismatch_does_not_skip_the_next_formula",
+      "script": "dashboard_match.py",
+      "why": "a finding on one formula never skips another: line 9's MISMATCH leaves line 14's wrong total a MISMATCH too",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.5"
+        },
+        {
+          "line": 14,
+          "text": "Formula: sessions_30d = sum(web, app)"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        },
+        {
+          "file": "spec",
+          "line": 14,
+          "requirement": "R-ACME-02",
+          "code": "MISMATCH",
+          "detail": "lhs=sessions_30d expected=100.0 actual=90.0 difference=10.0 tolerance=exact"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "v_unary_minus_of_zero_keeps_its_sign",
+      "script": "dashboard_match.py",
+      "why": "unary minus is IEEE: `-0` is -0.0 and the MISMATCH prints `actual=-0.0` (`0 - x` would print `0.0`)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = -0"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=-0.0 difference=41.0 tolerance=exact"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "v_zero_times_negative_keeps_its_sign",
+      "script": "dashboard_match.py",
+      "why": "`*` is IEEE: `0 * -1` is -0.0 and the MISMATCH prints `actual=-0.0`",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = 0 * -1"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=-0.0 difference=41.0 tolerance=exact"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "v_round_without_digits_is_an_integer_round",
+      "script": "dashboard_match.py",
+      "why": "`round(x)` is `float(round(x))`: Python's int round, so `round(-0.4)` is 0.0 and the MISMATCH prints `actual=0.0` (a float round prints `-0.0`)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = round(-0.4)"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=0.0 difference=41.0 tolerance=exact"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "v_round_with_digits_is_a_float_round",
+      "script": "dashboard_match.py",
+      "why": "`round(x, n)` is Python's `round(x, n)`: a float round, so `round(-0.4, 0)` is -0.0 and the MISMATCH prints `actual=-0.0` (`float(round(x))` prints `0.0`)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = round(-0.4, 0)"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=-0.0 difference=41.0 tolerance=exact"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "t_overflowing_literal_alone_is_overflow",
+      "script": "dashboard_match.py",
+      "why": "a literal `1e400` is a float that is not finite (a non-finite value is `overflow`); a checker that compares it prints a MISMATCH with `actual=inf`",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = 1e400"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_ERROR",
+          "detail": "overflow"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "t_overflowing_literal_is_not_hidden_by_min",
+      "script": "dashboard_match.py",
+      "why": "`min(1e400, 41)` is 41.0 in plain Python (a clean exit 0), yet the literal is an `overflow` value on its way",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = min(1e400, 41)"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_ERROR",
+          "detail": "overflow"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "t_overflowing_literal_is_not_hidden_by_a_division",
+      "script": "dashboard_match.py",
+      "why": "`41 + 1 / 1e400` is 41.0 in plain Python (a clean exit 0), yet the literal is an `overflow` value on its way",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = 41 + 1 / 1e400"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_ERROR",
+          "detail": "overflow"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
     }
   ]
 }

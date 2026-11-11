@@ -431,6 +431,1322 @@
         "--now",
         "2026-11-10T16:00:00Z"
       ]
+    },
+    {
+      "name": "u_star_bullet_marker",
+      "script": "dashboard_match.py",
+      "why": "marker: a `*` bullet is a live branch of the marker; the wrong formula on it is a MISMATCH, never hidden",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "* Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "u_plus_bullet_marker",
+      "script": "dashboard_match.py",
+      "why": "marker: a `+` bullet is a live branch of the marker; the wrong formula on it is a MISMATCH, never hidden",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "+ Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "u_upper_case_marker",
+      "script": "dashboard_match.py",
+      "why": "marker: the marker matches case-insensitively; the wrong formula on it is a MISMATCH, never hidden",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "FORMULA: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "u_underscore_decorated_marker",
+      "script": "dashboard_match.py",
+      "why": "marker: `_Formula:_` (decoration inside and after the colon) is a candidate; the wrong formula on it is a MISMATCH, never hidden",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "_Formula:_ active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "u_decoration_closes_before_the_colon",
+      "script": "dashboard_match.py",
+      "why": "marker: `**Formula**:` (decoration before the colon) is a candidate; the wrong formula on it is a MISMATCH, never hidden",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "**Formula**: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "u_space_before_the_colon",
+      "script": "dashboard_match.py",
+      "why": "marker: `\\s*` sits between the word and the colon; the wrong formula on it is a MISMATCH, never hidden",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula : active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "u_no_space_after_the_colon",
+      "script": "dashboard_match.py",
+      "why": "marker: a body may follow the colon with no space; the wrong formula on it is a MISMATCH, never hidden",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula:active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "u_three_digit_list_number",
+      "script": "dashboard_match.py",
+      "why": "marker: a list number has any number of digits; the wrong formula on it is a MISMATCH, never hidden",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "100. Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "u_non_ascii_digit_list_number",
+      "script": "dashboard_match.py",
+      "why": "the marker's `\\d` reads a Python str: `\u0664. Formula: ...` is a list-numbered candidate, so the wrong share formula is a MISMATCH on line 9",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "\u0664. Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "u_tab_indented_marker",
+      "script": "dashboard_match.py",
+      "why": "marker: leading whitespace is `\\s*`, a tab included; the wrong formula on it is a MISMATCH, never hidden",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "\tFormula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "u_no_break_space_before_the_marker",
+      "script": "dashboard_match.py",
+      "why": "marker: `\\s*` is the text class: a no-break space (what a Google Docs paste leaves) is indentation; the wrong formula on it is a MISMATCH, never hidden",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "\u00a0Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "u_no_break_space_after_a_bullet",
+      "script": "dashboard_match.py",
+      "why": "marker: `\\s+` after a bullet is the text class: a no-break space counts; the wrong formula on it is a MISMATCH, never hidden",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "-\u00a0Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "u_no_break_space_after_a_number",
+      "script": "dashboard_match.py",
+      "why": "marker: `\\s+` after a list number is the text class: a no-break space counts; the wrong formula on it is a MISMATCH, never hidden",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "1.\u00a0Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "u_dash_without_space_is_no_candidate",
+      "script": "dashboard_match.py",
+      "why": "contrast: a bullet needs whitespace after it, so line 9 defines nothing (`formulas 1`, exit 0)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "-Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 1,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "u_number_then_text_is_no_candidate",
+      "script": "dashboard_match.py",
+      "why": "contrast: a list number must be followed by the marker itself, so line 9 defines nothing (`formulas 1`, exit 0)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "1. See Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 1,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "u_two_prefixes_is_no_candidate",
+      "script": "dashboard_match.py",
+      "why": "contrast: the prefix is one bullet or one list number, never both, so line 9 defines nothing (`formulas 1`, exit 0)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "- 1. Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 1,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "u_quote_is_no_candidate",
+      "script": "dashboard_match.py",
+      "why": "contrast: a `>` quote is no prefix of the marker, so line 9 defines nothing (`formulas 1`, exit 0)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "> Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 1,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "u_plural_marker_is_no_candidate",
+      "script": "dashboard_match.py",
+      "why": "contrast: `Formulas:` is not the marker (the colon follows the word), so line 9 defines nothing (`formulas 1`, exit 0)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formulas: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 1,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "u_body_loses_trailing_whitespace",
+      "script": "dashboard_match.py",
+      "why": "the body is group 1 stripped: a formula above the first block reports `active = 41`, no trailing blanks",
+      "spec_edits": [
+        {
+          "line": 3,
+          "insert": "Formula: active = 41   \t"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 3,
+          "requirement": null,
+          "code": "FORMULA_OUTSIDE_REQUIREMENT",
+          "detail": "active = 41"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "v_closer_after_text_closes_the_comment",
+      "script": "dashboard_match.py",
+      "why": "the first later line holding `-->` closes the state wherever on the line the closer sits (after text)",
+      "spec_edits": [
+        {
+          "line": 14,
+          "text": "Formula: sessions_30d = sum(web, app)"
+        },
+        {
+          "line": 13,
+          "insert": "<!--"
+        },
+        {
+          "line": 14,
+          "insert": "closes the note -->"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 16,
+          "requirement": "R-ACME-02",
+          "code": "MISMATCH",
+          "detail": "lhs=sessions_30d expected=100.0 actual=90.0 difference=10.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "v_closer_before_text_closes_the_comment",
+      "script": "dashboard_match.py",
+      "why": "the first later line holding `-->` closes the state wherever on the line the closer sits (before text)",
+      "spec_edits": [
+        {
+          "line": 14,
+          "text": "Formula: sessions_30d = sum(web, app)"
+        },
+        {
+          "line": 13,
+          "insert": "<!--"
+        },
+        {
+          "line": 14,
+          "insert": "--> and more text"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 16,
+          "requirement": "R-ACME-02",
+          "code": "MISMATCH",
+          "detail": "lhs=sessions_30d expected=100.0 actual=90.0 difference=10.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "v_closer_inside_text_closes_the_comment",
+      "script": "dashboard_match.py",
+      "why": "the first later line holding `-->` closes the state wherever on the line the closer sits (inside text)",
+      "spec_edits": [
+        {
+          "line": 14,
+          "text": "Formula: sessions_30d = sum(web, app)"
+        },
+        {
+          "line": 13,
+          "insert": "<!--"
+        },
+        {
+          "line": 14,
+          "insert": "a --> b"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 16,
+          "requirement": "R-ACME-02",
+          "code": "MISMATCH",
+          "detail": "lhs=sessions_30d expected=100.0 actual=90.0 difference=10.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "v_closed_comment_followed_by_text_closes_on_its_line",
+      "script": "dashboard_match.py",
+      "why": "a closed comment may carry text after its `-->` and still closes on its line: line 8 `<!--note--> tail` leaves line 9 live and wrong",
+      "spec_edits": [
+        {
+          "line": 8,
+          "text": "Pass/fail: open the sessions board; the active card reads 41 of 100. <!--note--> tail"
+        },
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "v_formula_on_the_opening_line_is_inert",
+      "script": "dashboard_match.py",
+      "why": "the opening line is inert: `Formula: web = 59 <!--` is no candidate (a live one would be malformed)",
+      "spec_edits": [
+        {
+          "line": 15,
+          "insert": "Formula: web = 59 <!--"
+        },
+        {
+          "line": 16,
+          "insert": "-->"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "v_header_on_the_opening_line_is_inert",
+      "script": "dashboard_match.py",
+      "why": "the opening line is inert: `#### R-ACME-03 · Hidden <!--` defines no requirement",
+      "spec_edits": [
+        {
+          "line": 15,
+          "insert": "#### R-ACME-03 · Hidden <!--"
+        },
+        {
+          "line": 16,
+          "insert": "-->"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "v_formula_on_the_closing_line_is_inert",
+      "script": "dashboard_match.py",
+      "why": "the closing line is inert: `Formula: web = 59 -->` is no candidate (a live one would be malformed)",
+      "spec_edits": [
+        {
+          "line": 15,
+          "insert": "<!--"
+        },
+        {
+          "line": 16,
+          "insert": "Formula: web = 59 -->"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "v_header_on_the_closing_line_is_inert",
+      "script": "dashboard_match.py",
+      "why": "the closing line is inert: `#### R-ACME-03 · Hidden -->` defines no requirement",
+      "spec_edits": [
+        {
+          "line": 15,
+          "insert": "<!--"
+        },
+        {
+          "line": 16,
+          "insert": "#### R-ACME-03 · Hidden -->"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "w_opener_inside_a_fence_opens_nothing",
+      "script": "dashboard_match.py",
+      "why": "`<!--` inside a fence opens no comment: the wrong total after the fence is live",
+      "spec_edits": [
+        {
+          "line": 14,
+          "text": "Formula: sessions_30d = sum(web, app)"
+        },
+        {
+          "line": 14,
+          "insert": "```"
+        },
+        {
+          "line": 15,
+          "insert": "<!--"
+        },
+        {
+          "line": 16,
+          "insert": "```"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 17,
+          "requirement": "R-ACME-02",
+          "code": "MISMATCH",
+          "detail": "lhs=sessions_30d expected=100.0 actual=90.0 difference=10.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "w_closer_inside_a_fence_changes_nothing",
+      "script": "dashboard_match.py",
+      "why": "`-->` inside a fence is plain text: it neither ends the fence nor the wrong formula's inertness",
+      "spec_edits": [
+        {
+          "line": 14,
+          "text": "Formula: sessions_30d = sum(web, app)"
+        },
+        {
+          "line": 14,
+          "insert": "```"
+        },
+        {
+          "line": 15,
+          "insert": "-->"
+        },
+        {
+          "line": 17,
+          "insert": "```"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 1,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "w_indented_fence_markers_toggle",
+      "script": "dashboard_match.py",
+      "why": "a fence marker may be indented (its first non-space characters count): the wrong total between them is inert",
+      "spec_edits": [
+        {
+          "line": 14,
+          "text": "Formula: sessions_30d = sum(web, app)"
+        },
+        {
+          "line": 14,
+          "insert": "    ```"
+        },
+        {
+          "line": 16,
+          "insert": "    ```"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 1,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "w_info_string_after_the_marker_still_toggles",
+      "script": "dashboard_match.py",
+      "why": "a fence line may carry text after the marker (```text): the wrong total inside is inert",
+      "spec_edits": [
+        {
+          "line": 14,
+          "text": "Formula: sessions_30d = sum(web, app)"
+        },
+        {
+          "line": 14,
+          "insert": "```text"
+        },
+        {
+          "line": 16,
+          "insert": "```"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 1,
+      "expect_findings": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "w_mixed_markers_toggle_each_other",
+      "script": "dashboard_match.py",
+      "why": "any fence line toggles, whichever marker it uses: ``` opens, ~~~ closes, the web formula after it is live",
+      "spec_edits": [
+        {
+          "line": 14,
+          "text": "Formula: sessions_30d = sum(web, app)"
+        },
+        {
+          "line": 14,
+          "insert": "```"
+        },
+        {
+          "line": 16,
+          "insert": "~~~"
+        },
+        {
+          "line": 17,
+          "insert": "Formula: web = 59"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 17,
+          "requirement": "R-ACME-02",
+          "code": "MISMATCH",
+          "detail": "lhs=web expected=60.0 actual=59.0 difference=1.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "x_duplicate_lhs_in_another_block",
+      "script": "dashboard_match.py",
+      "why": "the earlier lhs set spans blocks: line 14's `active` repeats block 1's line 9 (DUPLICATE_FORMULA, not a formula)",
+      "spec_edits": [
+        {
+          "line": 14,
+          "text": "Formula: active = 41"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 14,
+          "requirement": "R-ACME-02",
+          "code": "DUPLICATE_FORMULA",
+          "detail": "active"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "x_duplicate_never_replaces_the_earlier_formula",
+      "script": "dashboard_match.py",
+      "why": "the earlier line keeps its own result: the wrong line 9 stays a MISMATCH though the duplicate on line 10 is right",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.5"
+        },
+        {
+          "line": 10,
+          "insert": "Formula: active = sessions_30d * 0.4 ± 2"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        },
+        {
+          "file": "spec",
+          "line": 10,
+          "requirement": "R-ACME-01",
+          "code": "DUPLICATE_FORMULA",
+          "detail": "active"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "x_malformed_candidate_defines_no_lhs",
+      "script": "dashboard_match.py",
+      "why": "a malformed candidate defines no lhs: the right formula on line 10 is a formula, not a duplicate",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d ** 0.4"
+        },
+        {
+          "line": 10,
+          "insert": "Formula: active = sessions_30d * 0.4 ± 2"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_MALFORMED",
+          "detail": "active = sessions_30d ** 0.4"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "y_double_minus_is_two_unary_minuses",
+      "script": "dashboard_match.py",
+      "why": "grammar: `unary := \"-\" unary`, so `--x` is `-(-x)`: 50.0 against 41, a MISMATCH (a single-minus grammar calls it malformed, a collapsing one reads -50.0)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = --sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "y_plus_space_minus_is_no_tolerance_alias",
+      "script": "dashboard_match.py",
+      "why": "grammar: the alias is the one token `+-`; `+ -` with a space is a sum and a unary minus, so `* 0.4 + - 2` is 38.0 with no tolerance (a looser alias reads it as `± 2` and passes)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d * 0.4 + - 2"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=38.0 difference=3.0 tolerance=exact"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "y_unary_plus_is_malformed",
+      "script": "dashboard_match.py",
+      "why": "grammar: `unary := \"-\" unary | atom`, a leading `+` is no sign; the candidate is FORMULA_MALFORMED on line 9 (`formulas 1`)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = +sessions_30d * 0.4 ± 2"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_MALFORMED",
+          "detail": "active = +sessions_30d * 0.4 ± 2"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "y_empty_min_is_malformed",
+      "script": "dashboard_match.py",
+      "why": "grammar: `min()` has no argument (an empty aggregate has no value and may never read as 0); the candidate is FORMULA_MALFORMED on line 9 (`formulas 1`)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = min()"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_MALFORMED",
+          "detail": "active = min()"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "y_empty_max_is_malformed",
+      "script": "dashboard_match.py",
+      "why": "grammar: `max()` has no argument (an empty aggregate has no value and may never read as 0); the candidate is FORMULA_MALFORMED on line 9 (`formulas 1`)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = max()"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_MALFORMED",
+          "detail": "active = max()"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "y_trailing_comma_is_malformed",
+      "script": "dashboard_match.py",
+      "why": "grammar: `func := name \"(\" expr { \",\" expr } \")\"`, a comma needs an expression after it; the candidate is FORMULA_MALFORMED on line 9 (`formulas 1`)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sum(web, app,)"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_MALFORMED",
+          "detail": "active = sum(web, app,)"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "y_function_name_as_lhs_is_malformed",
+      "script": "dashboard_match.py",
+      "why": "grammar: a key is never one of the five function names; the candidate is FORMULA_MALFORMED on line 9 (`formulas 1`)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: sum = sessions_30d"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_MALFORMED",
+          "detail": "sum = sessions_30d"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "y_function_name_as_bare_key_is_malformed",
+      "script": "dashboard_match.py",
+      "why": "grammar: a function name without its parentheses is no key (a checker that reads `max` as a key reports UNKNOWN_KEY); the candidate is FORMULA_MALFORMED on line 9 (`formulas 1`)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = max * 0.4 ± 2"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_MALFORMED",
+          "detail": "active = max * 0.4 ± 2"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "y_leading_underscore_key_is_malformed",
+      "script": "dashboard_match.py",
+      "why": "grammar: `key := [a-z][a-z0-9_]*` starts with a letter; the candidate is FORMULA_MALFORMED on line 9 (`formulas 1`)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: _active = sessions_30d * 0.4 ± 2"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_MALFORMED",
+          "detail": "_active = sessions_30d * 0.4 ± 2"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "y_trailing_dot_number_is_malformed",
+      "script": "dashboard_match.py",
+      "why": "grammar: `number := [0-9]+ (\".\" [0-9]+)? …`, a dot needs digits after it; the candidate is FORMULA_MALFORMED on line 9 (`formulas 1`)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = 41."
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_MALFORMED",
+          "detail": "active = 41."
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "y_leading_dot_number_is_malformed",
+      "script": "dashboard_match.py",
+      "why": "grammar: `number := [0-9]+ …` starts with a digit; the candidate is FORMULA_MALFORMED on line 9 (`formulas 1`)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = .41 * 100"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_MALFORMED",
+          "detail": "active = .41 * 100"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "y_percent_on_the_lhs_is_malformed",
+      "script": "dashboard_match.py",
+      "why": "grammar: `%` belongs to a tolerance only; the candidate is FORMULA_MALFORMED on line 9 (`formulas 1`)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active% = sessions_30d"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_MALFORMED",
+          "detail": "active% = sessions_30d"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "y_negative_round_digits_is_malformed",
+      "script": "dashboard_match.py",
+      "why": "grammar: `round(x, n)` takes `n` as a non-negative integer literal only; the candidate is FORMULA_MALFORMED on line 9 (`formulas 1`)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = round(sessions_30d * 0.41, -1)"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_MALFORMED",
+          "detail": "active = round(sessions_30d * 0.41, -1)"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "y_non_ascii_digits_are_malformed",
+      "script": "dashboard_match.py",
+      "why": "grammar: `[0-9]` means the ten ASCII digits (a `\\d` reads Arabic-Indic 41 as 41 and passes it); the candidate is FORMULA_MALFORMED on line 9 (`formulas 1`)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = \u0664\u0661"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 1,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_MALFORMED",
+          "detail": "active = \u0664\u0661"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "y_key_starting_with_a_function_name_is_a_key",
+      "script": "dashboard_match.py",
+      "why": "grammar: a function name counts only as the whole word: `summary` is a key, absent from the record (UNKNOWN_KEY, not malformed)",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = summary * 0.4 ± 2"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "UNKNOWN_KEY",
+          "detail": "summary"
+        }
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
     }
   ]
 }

@@ -328,7 +328,9 @@ marker regex; candidates are classified exactly as 0.4 says (`FORMULA_OUTSIDE_RE
 `FORMULA_MALFORMED`, `DUPLICATE_FORMULA`, or a formula). A line inside a fence or in comment state yields no
 candidate, no finding and no formula. A requirement with zero formulas yields no finding. The grammar accepts
 exactly the 0.4 language (`+-` for `±`, `%` tolerance, unary minus, nested parentheses, the five functions
-with their arities, list or bold decoration around the marker) and refuses everything else.
+with their arities, list or bold decoration around the marker) and refuses everything else. The marker's `\s`
+and `\d` match what Python's `re` matches in a `str` pattern (a tab and a no-break space are whitespace, an
+Arabic-Indic digit is a digit); the grammar's own `[0-9]` and `[a-z]` stay ASCII.
 
 **Scope.** Every line from 1 to EOF; blocks from 0.2; inertness from 0.3. Every candidate in a block is
 classified and, when a formula, evaluated, even when an earlier candidate was malformed (one bad line never
@@ -341,9 +343,13 @@ hides another).
 accepted; `sum()` evaluates to 0 and matches a pulled 0; a formula in a fenced example is evaluated or reported
 as a duplicate; the second formula for `active` silently overrides the first.
 
-**Check.** `test_dashboard_match.py::test_c_dash_02_*`, each case a spec edit on `G_spec`, record `G_pull`.
+**Check.** `test_dashboard_match.py::test_c_dash_02_formula_candidates_classified_by_the_closed_grammar` (cases a–q,
+each a spec edit on `G_spec`, record `G_pull`); `test_dashboard_match_formula.py::test_c_dash_02_r_*` to `…_y_*`
+(cases r–y, from `fixtures/known-bad/C-DASH-02.formula.json`), the two one-run bulk tables
+`test_c_dash_02_bulk_*`, and `test_c_dash_02_and_c_dash_05_round_3_hold_for_any_keys_area_and_line_offset` (every
+r–y case again under random value keys, area id and blank lines above the title).
 
-**B_f (`fixtures/known-bad/C-DASH-02.json`)**
+**B_f (`fixtures/known-bad/C-DASH-02.json` for a–q, `fixtures/known-bad/C-DASH-02.formula.json` for r–y)**
 a. Insert `Formula: active = sessions_30d * 0.4` as line 3 (before `## Requirements`) →
    `[FORMULA_OUTSIDE_REQUIREMENT line 3 requirement null detail "active = sessions_30d * 0.4"]`, exit 1; the
    two block formulas still run (`formulas 2`).
@@ -408,11 +414,81 @@ t. Line 14 → `Formula: sessions_30d = sum(web, app)`, then `<!--` inserted as 
    difference=10.0 tolerance=exact"]`, `formulas 2`, exit 1 (a checker whose comment state never closes prints
    exit 0 with `formulas 1`: a fake green). `<!--` alone inserted as line 3 of `G_spec` → every later line
    inert: exit 2 `zero_requirements` (0.6's order puts it before `no_formulas`).
+u. Marker forms (`C-DASH-02.formula.json`, 19 cases, and the bulk marker table). Line 9 → the wrong share formula
+   `active = sessions_30d * 0.5` after each prefix or decoration 0.4's regex reads as a candidate: `* Formula:`,
+   `+ Formula:`, `FORMULA:`, `_Formula:_`, `**Formula**:`, `Formula :` (space before the colon), `Formula:active`
+   (none after it), `100. Formula:` (three-digit list number), `٤. Formula:` (U+0664, an Arabic-Indic digit: `\d`
+   matches it in a Python `str`), a tab before the marker, and a no-break space (U+00A0) before the marker, after a
+   bullet or after a number (`\s` matches it) → each `[MISMATCH line 9 requirement "R-ACME-01" detail "lhs=active
+   expected=41.0 actual=50.0 difference=9.0 tolerance=exact"]`, `formulas 2`, exit 1. A marker read narrower (ASCII
+   digits or spaces only, one bullet, one letter case) hides the wrong formula and exits 0. Contrast, no candidate
+   (`formulas 1`, exit 0, no finding): `-Formula:` (no space after the bullet), `1. See Formula:`, `- 1. Formula:`
+   (two prefixes), `> Formula:`, `Formulas:`. The body loses its trailing blanks: `Formula: active = 41` plus three
+   spaces and a tab, inserted as line 3 → `[FORMULA_OUTSIDE_REQUIREMENT line 3 requirement null detail "active =
+   41"]`, `formulas 2`, exit 1. The bulk table (`test_c_dash_02_bulk_the_marker_*`) puts
+   22 marker forms (each a clean formula) beside 14 near misses and a `#### Formula:` header (each with a body that
+   cannot parse, so a row read as live shows as `FORMULA_MALFORMED`) in one run: `formulas` 2 plus the 22, no
+   finding, exit 0.
+v. Where a comment's edge lines and closer sit (`C-DASH-02.formula.json`, 8 cases). Block 2's formula → the wrong
+   total `Formula: sessions_30d = sum(web, app)`, a `<!--` line before the block's pass/fail line, and the next
+   line `closes the note -->`, `--> and more text` or `a --> b` → the comment closes on that line (the first later
+   line holding `-->`, wherever it sits on the line), so the formula after it is live: `[MISMATCH line 16
+   requirement "R-ACME-02" detail "lhs=sessions_30d expected=100.0 actual=90.0 difference=10.0 tolerance=exact"]`,
+   `formulas 2`, exit 1 (a checker that wants the closer alone on its line, or at the end of one, keeps the comment
+   open and exits 0). Line 8 → the baseline text ending `<!--note--> tail` and line 9 → the wrong share formula →
+   the comment closes on line 8 and line 9 is live: `[MISMATCH line 9 requirement "R-ACME-01" …]`. The opening
+   and closing lines are inert whole: `Formula: web = 59 <!--` with `-->` on the next line, `<!--` with `Formula:
+   web = 59 -->` after it, `#### R-ACME-03 · Hidden <!--` with `-->` on the next line, and `<!--` with `####
+   R-ACME-03 · Hidden -->` after it → exit 0, `formulas 2`, `requirement_ids` still the two of `G_spec` (a hidden
+   formula defines nothing, a hidden header opens no block).
+w. Fences against comments (`C-DASH-02.formula.json`, 5 cases). Block 2's wrong total (`Formula: sessions_30d =
+   sum(web, app)`) after a fence line, a `<!--` line and a closing fence line → the `<!--` inside the fence opens no
+   comment, so the total after the fence is live: `[MISMATCH line 17 requirement "R-ACME-02" detail
+   "lhs=sessions_30d expected=100.0 actual=90.0 difference=10.0 tolerance=exact"]`, `formulas 2`, exit 1. The total
+   inside a fence that also holds a `-->` line above it → the `-->` changes nothing and the fence still hides the
+   formula: no finding, `formulas 1`, exit 0. A fence marker indented four spaces, or carrying an info string
+   (```text), toggles as a bare one: the total inside is inert (exit 0, `formulas 1`). Any marker toggles any fence:
+   a ``` fence closed by a `~~~` line ends there, so `Formula: web = 59` on line 17 → `[MISMATCH line 17 requirement
+   "R-ACME-02" detail "lhs=web expected=60.0 actual=59.0 difference=1.0 tolerance=exact"]`, `formulas 2`, exit 1.
+x. Duplicates and malformed candidates (`C-DASH-02.formula.json`, 3 cases). Line 14 → `Formula: active = 41` (the
+   lhs of block 1's formula, in another block) → `[DUPLICATE_FORMULA line 14 requirement "R-ACME-02" detail
+   "active"]`, `formulas 1`, exit 1. The first formula for a key stands and a later one never replaces it: line 9 → the
+   wrong share formula (`active = sessions_30d * 0.5`) and line 10 inserted as the right one (`Formula: active =
+   sessions_30d * 0.4 ± 2`) → `[MISMATCH line 9 requirement "R-ACME-01" detail "lhs=active expected=41.0
+   actual=50.0 difference=9.0 tolerance=exact", DUPLICATE_FORMULA line 10 requirement "R-ACME-01" detail
+   "active"]`, `formulas 2`, exit 1 (a checker where the last formula wins reports no `MISMATCH` here). A malformed
+   candidate defines no lhs: line 9 → `Formula: active = sessions_30d ** 0.4` and line 10 inserted as the valid
+   formula → `[FORMULA_MALFORMED line 9 requirement "R-ACME-01" detail "active = sessions_30d ** 0.4"]`, no
+   duplicate on line 10, `formulas 2`, exit 1.
+y. Grammar corners (`C-DASH-02.formula.json`, 15 cases, and the bulk grammar table). Outside the grammar, each
+   `[FORMULA_MALFORMED line 9 requirement "R-ACME-01" detail <the body>]`, `formulas 1`, exit 1: `active =
+   +sessions_30d * 0.4 ± 2` (no unary plus), `active = min()`, `active = max()`, `active = sum(web, app,)` (trailing
+   comma), `sum = sessions_30d` and `active = max * 0.4 ± 2` (a function name as lhs or as a bare key), `_active =
+   sessions_30d * 0.4 ± 2` (leading underscore), `active = 41.` and `active = .41 * 100`, `active% =
+   sessions_30d`, `active = round(sessions_30d * 0.41, -1)` (negative digits), `active = ٤١` (non-ASCII digits:
+   `[0-9]` is ASCII). Inside it: `active = --sessions_30d * 0.5` is two unary minuses → `[MISMATCH line 9 … "lhs=active
+   expected=41.0 actual=50.0 difference=9.0 tolerance=exact"]`; `active = sessions_30d * 0.4 + - 2` is a sum with a
+   negative 2, never the tolerance sign → `[MISMATCH line 9 … "lhs=active expected=41.0 actual=38.0 difference=3.0
+   tolerance=exact"]` (read as `± 2` it passes: exit 0); `active = summary * 0.4 ± 2` reads `summary` as a key, not
+   `sum` then `mary` → `[UNKNOWN_KEY line 9 requirement "R-ACME-01" detail "summary"]`, `formulas 2`. The bulk
+   table (`test_c_dash_02_bulk_the_grammar_*`) holds 32 bodies the grammar takes (numbers with and without
+   exponent, nesting, each function and its arities, round digits, every tolerance form) beside 45 it refuses
+   (unary `+`, `**`, `==`, a second `=`, signed or doubled tolerances, empty or comma-faulty argument lists, wrong
+   argument counts, negative or fractional round digits, `.5`, `5.`, `1e`, `0x10`, `1_000`, an upper-case key, a bare
+   function name, `//`, `%`, a string, a comparison, a comma, non-ASCII digits), interleaved in one run: each taken
+   body compares clean at its plain-Python value, each refused one is a `FORMULA_MALFORMED` whose detail is the body.
 
 **Tautology.** T3 closed: the grammar is an exact language; d and g probe its edges. T2 closed: `sum()`
 refused. T13 closed: blocks come from the spec's headers, never from text on the formula line; o and p probe
 where a block ends. r–t (round 3) probe the marker's list-number branch and both axes of the comment rule:
-where a closer may begin (s) and how long the state lasts (t).
+where a closer may begin (s) and how long the state lasts (t). u–y (round 3b review) close what the hand-picked
+a–q leave: every marker form and near miss (u), the comment's edge lines and closer position (v), fences against
+comments (w), the first formula for a key standing (x) and the grammar's corners (y); u and y again as two
+one-run tables (37 marker rows, 77 grammar rows). T14 closed: `test_dashboard_match_formula.py` holds a reference
+checker written from 0.1–0.6 in other mechanisms than the script's (string steps and a recursive-descent parser in
+place of its regexes and token scanner); every r–y case and every table row is asserted against it before the
+script runs, and every case runs again under random keys, area id and line offset. T10 closed: each expected
+`MISMATCH` detail is plain Python on the record's values (R17), never a call into `dashboard_match.py`.
 
 #### C-DASH-03 · The spec names its record and the record's hash; nothing else can
 Covers: R-DASH-03
@@ -538,7 +614,11 @@ Covers: R-DASH-05
 `FORMULA_ERROR zero_division`, `FORMULA_ERROR overflow`, or the comparison with absolute, relative or exact
 tolerance and one `MISMATCH` with the five-part detail on a miss. `round` is half to even. Relative tolerance
 on `lhs == 0` passes only `result == 0`. Each formula yields at most one finding, and every formula is
-evaluated (a finding on one never skips another).
+evaluated (a finding on one never skips another). A divisor of `-0.0` is a zero divisor. A number literal that
+`float` turns into `inf` (`1e400`), in the expression or as the tolerance, is an `inf` value like any other, so
+`overflow`, and an `inf` that a later step would absorb (`min(1e200 * 1e200, 41)`, `1 / (1e200 * 1e200)`) still
+counts. The sign of a zero result is IEEE's and shows in the detail (`-0` and `0 * -1` are `-0.0`; `round(x)` is
+an integer round, `round(x, n)` a float round).
 
 **Scope.** All formulas in blocks, document order; all values from the pinned record.
 
@@ -546,11 +626,17 @@ evaluated (a finding on one never skips another).
 (`repr(abs(41 - 100 * 0.4))` is `1.0`).
 
 **Violation.** `± 0.5` passes for difference 1.0; `round(2.5)` gives 3; `sessions_30d / 0` crashes; a missing
-key reads as 0; relative tolerance is taken against `result` instead of `lhs`; `100 == 100.5` under exact.
+key reads as 0; relative tolerance is taken against `result` instead of `lhs`; `100 == 100.5` under exact; `0 / 0`
+reads as 0.0 or is skipped; `41 + 1 / (1e200 * 1e200)` passes at 41.0 (the overflow checked on the final value
+only); `± 0` reads as exact; a finding on one formula stops the next from being compared.
 
-**Check.** `test_dashboard_match.py::test_c_dash_05_*`.
+**Check.** `test_dashboard_match.py::test_c_dash_05_evaluation_and_comparison_as_stated` (cases a–m);
+`test_dashboard_match_formula.py::test_c_dash_05_n_*` to `…_v_*` (cases n–v, from
+`fixtures/known-bad/C-DASH-05.formula.json`), and
+`test_c_dash_02_and_c_dash_05_round_3_hold_for_any_keys_area_and_line_offset` (every n–v case again under random
+value keys, area id and blank lines above the title).
 
-**B_f (`fixtures/known-bad/C-DASH-05.json`)**
+**B_f (`fixtures/known-bad/C-DASH-05.json` for a–m, `fixtures/known-bad/C-DASH-05.formula.json` for n–v)**
 a. Spec pass/fail: `± 2` → exit 0; `± 0.5` → `[MISMATCH line 9 requirement "R-ACME-01" detail "lhs=active
    expected=41.0 actual=40.0 difference=1.0 tolerance=0.5"]`, exit 1, `formulas 2`.
 b. Spec pass/fail: `Formula: active = sessions_30d / 0` → `[FORMULA_ERROR line 9 "zero_division"]`,
@@ -588,11 +674,80 @@ n. `Formula: active = 0 / 0` → `[FORMULA_ERROR line 9 "zero_division"]`, `form
 o. `Formula: active = sessions_30d / (web - 60)` → `[FORMULA_ERROR line 9 "zero_division"]` (a divisor that
    evaluates to zero, not a literal zero); `Formula: active = sum(1, 0 / 0)` → the same (the error inside a
    function argument surfaces, never summed away). Each `formulas 2`, exit 1, no traceback.
+p. Grouping and precedence (`C-DASH-05.formula.json`, 6 cases: a clean line and a wrong one for each rule, so a
+   checker that groups or ranks the other way prints the other verdict). `a - b - c + d` groups left: `Formula:
+   active = sessions_30d - web - app + 31` → `((100 - 60) - 30) + 31` is `41.0`, exit 0 (right grouping gives 101.0);
+   ending `+ -29` instead → `[MISMATCH line 9 requirement "R-ACME-01" detail "lhs=active expected=41.0
+   actual=-19.0 difference=60.0 tolerance=exact"]` (right grouping reads 41.0 and hides it). `a / b / c * d` groups
+   left: `active = sessions_30d / 10 / 10 * 41` → `41.0`, exit 0 (right grouping gives 4100.0); `* 0.41` instead →
+   `[MISMATCH line 9 … "lhs=active expected=41.0 actual=0.41 difference=40.59 tolerance=exact"]`. `*` and `/` bind
+   tighter than `+`: `active = 1 + web / 3 * 2` → `41.0`, exit 0 (equal precedence gives 40.67); `1.5 + web / 3 *
+   2` → `[MISMATCH line 9 … "lhs=active expected=41.0 actual=41.5 difference=0.5 tolerance=exact"]`. Each `formulas 2`.
+q. `sum` adds left to right (`C-DASH-05.formula.json`, 2 cases). `Formula: active = sum(1e16, 1, 1) - 1e16 + 41` →
+   `(1e16 + 1) + 1` is `1e16` in doubles, so the formula reads `41.0`, exit 0 (an exact sum, a compensated one such as
+   Python 3.12+'s built-in `sum` over floats, or `a + (b + c)` reads 43.0); ending `+ 39` instead → `[MISMATCH
+   line 9 … "lhs=active expected=41.0 actual=39.0 difference=2.0 tolerance=exact"]` (those readings give 41.0 and
+   hide it). `formulas 2`.
+r. The first absent key (`C-DASH-05.formula.json`, 4 cases). `Formula: active = zebra_key + mango_key` →
+   `[UNKNOWN_KEY line 9 requirement "R-ACME-01" detail "zebra_key"]` (the first in reading order, not the
+   alphabetical first); `Formula: zeta_ghost = alpha_ghost` → `"zeta_ghost"` (the lhs comes first); `Formula:
+   active = max(sessions_30d, zebra_key) - mango_key` → `"zebra_key"` (left to right through a function and past
+   it); `Formula: active = 1 / 0 + zebra_key` → `UNKNOWN_KEY "zebra_key"`, not `zero_division` (an absent key means
+   no evaluation; a checker that evaluates first meets the zero divisor before it looks at the key). Each `formulas
+   2`, exit 1.
+s. Tolerance edges, basis and labels (`C-DASH-05.formula.json`, 13 cases). Exact: `Formula: active = 41.00000002` →
+   inside `isclose(rel_tol=1e-9)`, exit 0 (a tighter band reports a `MISMATCH`); `41.00000005` → `[MISMATCH line 9 …
+   "lhs=active expected=41.0 actual=41.00000005 difference=4.999999703159119e-08 tolerance=exact"]`; record with
+   `"zero": 0`, `Formula: zero = 1e-10` → `[MISMATCH line 9 … "lhs=zero expected=0.0 actual=1e-10 difference=1e-10
+   tolerance=exact"]` (`abs_tol=0`: no absolute floor). Absolute `<=`: `Formula: active = sessions_30d * 0.4 ± 1` →
+   `abs(41.0 - 40.0) <= 1`, exit 0 (a strict `<` reports a `MISMATCH`). A zero tolerance is a tolerance, not
+   `exact`: `Formula: active = 41.00000002 ± 0` → `[MISMATCH line 9 … "lhs=active expected=41.0
+   actual=41.00000002 difference=2.000000165480742e-08 tolerance=0"]`; `± 0%` → the same with `tolerance=0%` (a
+   falsy-zero check reads `exact` and passes both). The label is the token as written: `Formula: active =
+   sessions_30d * 0.5 ± 2.50`, `± 5.0%`, `± 1e0` → `… actual=50.0 difference=9.0 tolerance=2.50` (`5.0%`, `1e0`),
+   never `2.5`, `5%`, `1`. The relative limit is `t / 100 * abs(lhs)`, in that order and against `lhs`:
+   `Formula: active = app - 1.3 ± 30%` → difference `12.3` is above `30 / 100 * 41` (`12.299999999999999`) → `[MISMATCH
+   line 9 … "lhs=active expected=41.0 actual=28.7 difference=12.3 tolerance=30%"]` (`t * abs(lhs) / 100` is `12.3` and
+   passes it); `Formula: active = sessions_30d * 0.5 ± 20%` → `9.0 > 20 / 100 * 41` is a `MISMATCH … tolerance=20%` (20 % of the
+   larger side, 50, is 10 and passes it); `Formula: active = app + 3 ± 20%` → `8.0 <= 8.2`, exit 0 (20 % of the result,
+   33, is 6.6 and fails it); record `"active": 125`, `Formula: active = -42 ± 133.6%` → difference `167.0` is above
+   `133.6 / 100 * 125` (`166.99999999999997`) → `[MISMATCH line 9 … "lhs=active expected=125.0 actual=-42.0
+   difference=167.0 tolerance=133.6%"]` (`133.6 * 0.01 * 125` is `167.0` and passes it). Each `formulas 2`.
+t. Errors and non-finite steps (`C-DASH-05.formula.json`, 12 cases). A divisor of negative zero is a zero divisor:
+   `Formula: active = sessions_30d / -0` and `… / (0 * -1)` → `[FORMULA_ERROR line 9 "zero_division"]`. Overflow at
+   each operator: `1e308 + 1e308`, `-1e308 - 1e308`, `1e308 / 0.1`, `sum(1e308, 1e308)` → `[FORMULA_ERROR line 9
+   "overflow"]` (c holds the `*` form). An intermediate that no later step can undo still counts: `41 + 1 / (1e200 *
+   1e200)` (the division turns `inf` into `0.0`, so a check of the final value alone reads `41.0` and passes) and
+   `min(1e200 * 1e200, 41)` (`min` turns it into `41.0`) → `"overflow"`. A number literal that `float` turns into `inf`
+   is such a value, alone or hidden: `active = 1e400` (as c), `min(1e400, 41)`, `41 + 1 / 1e400` → `"overflow"`. The
+   tolerance is a number literal too: `Formula: active = sessions_30d * 0.5 ± 1e400` → `"overflow"` (an infinite
+   tolerance never passes every value; 0.4 names no tolerance literal, this is its reading of "every number
+   literal becomes a float" and "any non-finite value is `overflow`"). Each `formulas 2`, exit 1, no traceback.
+u. A finding never skips another formula (`C-DASH-05.formula.json`, 4 cases). Line 9 → `Formula: active = zebra_key
+   * 0.4` (`UNKNOWN_KEY`), `Formula: active = sessions_30d / 0` (`zero_division`), `Formula: active = 1e200 *
+   1e200` (`overflow`) or `Formula: active = sessions_30d * 0.5` (`MISMATCH`), and block 2's `Formula:
+   sessions_30d = sum(web, app)` left on line 14 → line 9's finding, then `[MISMATCH line 14 requirement
+   "R-ACME-02" detail "lhs=sessions_30d expected=100.0 actual=90.0 difference=10.0 tolerance=exact"]`, `formulas 2`,
+   exit 1 (a checker that compares nothing after a finding of that kind prints one finding; i holds two
+   `MISMATCH`es only).
+v. The sign of a zero result shows in the detail (`C-DASH-05.formula.json`, 4 cases). `Formula: active = -0` →
+   `[MISMATCH line 9 requirement "R-ACME-01" detail "lhs=active expected=41.0 actual=-0.0 difference=41.0
+   tolerance=exact"]` (unary minus is IEEE: `0 - x` would print `actual=0.0`); `Formula: active = 0 * -1` → the
+   same `actual=-0.0`; `Formula: active = round(-0.4)` → `actual=0.0` (`round(x)` is `float(round(x))`, Python's
+   integer round); `Formula: active = round(-0.4, 0)` → `actual=-0.0` (`round(x, n)` is a float round). Each
+   `formulas 2`, exit 1.
 
 **Tautology.** T3 closed by the boundary cases (e, f, h). T15 closed: the arithmetic is the Python
 semantics the spec names, and the test's oracle is plain Python computed on its own (R17). n and o (round 3)
 close the one hole in `zero_division` that the literal `/ 0` of b cannot see: a zero over a zero, pulled or
-computed.
+computed. p–v (round 3b review) close what a–o leave: each rule is a clean line and a wrong one
+where the fault's reading, computed in plain Python in the test, gives the other verdict: grouping and
+precedence (p), the order of a sum's additions (q), which absent key is named (r), the tolerance's edges, basis,
+operator order and label (s), a negative-zero divisor and an overflow at any step or in any literal, hidden or not
+(t), a finding on one formula leaving the next compared (u), the sign of a zero result (v). T14 closed as in
+C-DASH-02: the reference checker in `test_dashboard_match_formula.py` gives its verdict for every n–v case before
+the script runs, and each case runs again under random keys, area id and line offset; each expected `MISMATCH`
+detail is plain Python on the record's values.
 
 #### C-DASH-06 · Exit says what happened: 0 only after at least one clean comparison
 Covers: R-DASH-06
