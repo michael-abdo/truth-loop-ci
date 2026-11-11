@@ -1,6 +1,6 @@
 {
   "claim": "C-DASH-10",
-  "why": "round 3 (claims section 2): C-DASH-10 k, the writer's binary probe over exactly the spec's first 8192 bytes and never the record (loophole 44); C-DASH-10 m (found in the round 3 review, not yet in the loophole register), the same probe over the bytes the writer would write, since a replace that shortens an earlier line moves a NUL from past the probe into it (nul_shift). C-DASH-10 l's cases are the entries of C-DASH-09.pin.json (path_opens_html_comment, comment_state); the tests run each of them in both modes",
+  "why": "round 3 (claims section 2): C-DASH-10 k, the writer's binary probe over exactly the spec's first 8192 bytes and never the record (loophole 44), with the contrasts that no byte but a NUL makes a spec binary (probe_contrasts); C-DASH-10 m (found in the round 3 review, not yet in the loophole register), the same probe over the bytes the writer would write, since a replace that shortens an earlier line moves a NUL from past the probe into it (nul_shift). C-DASH-10 l's cases are the entries of C-DASH-09.pin.json (path_opens_html_comment, comment_state); the tests run each of them in both modes",
   "other_mode": {
     "why": "C-DASH-10 l: u -> path_not_pinnable in both modes and not_pinned under --check for its contrast; v and w -> not_pinned where the plain run inserts, pin_drift where it replaces, the same unchanged or no_header otherwise; bytes identical under --check in every case",
     "fixture": "C-DASH-09.pin.json",
@@ -167,6 +167,87 @@
         "pad": "é",
         "variant": false,
         "why": "the same byte offset as spec_nul_at_8192, but the padding is made of two-byte characters (é), so the NUL sits at character 4301 (byte 8192): the probe counts bytes (0.1: data[:8192]), the spec is text, and the plain run inserts the pin with the NUL kept. A probe over the first 8192 characters of the decoded text refuses this spec as spec_binary",
+        "verdict": {
+          "pin_pull.py": {
+            "check": {
+              "exit": 1,
+              "reason": "not_pinned"
+            },
+            "plain": {
+              "exit": 0,
+              "action": "inserted"
+            }
+          },
+          "dashboard_match.py": {
+            "exit": 0,
+            "codes": [],
+            "formulas": 2
+          }
+        }
+      }
+    ]
+  },
+  "probe_contrasts": {
+    "why": "C-DASH-10 k (§0.1): binary means a NUL in the first 8192 bytes and nothing else. Each entry holds bytes a lazier probe would also take for binary (control bytes, bytes that are not UTF-8, a character the window cuts in two) and no NUL anywhere: the spec reads as text, so the plain run inserts the pin with every later byte kept raw and the checker then exits 0; under --check not_pinned. `at` = the byte offset of the first spliced byte in S. Offsets move under a variant, so no entry runs as one (section 5); the test builds the bytes, asserts the offset and asserts which lazy probe each entry separates from the rule",
+    "build": "G_spec_unpinned with its line 16 (`- Trends.`) replaced by `- `, then `x` n times, then the bytes of bytes_hex, then `x.`; n puts the first spliced byte at `at`; the record is G_pull",
+    "cases": [
+      {
+        "name": "spec_control_bytes_without_a_nul_are_text",
+        "file": "spec",
+        "at": 5000,
+        "bytes_hex": "01020304050607080b0c0e0f101112131415161718191a1b1c1d1e1f7f",
+        "variant": false,
+        "why": "every C0 control byte except NUL, tab, line feed and carriage return, plus DEL (29 bytes: 01-08, 0b, 0c, 0e-1f, 7f), as one run inside the window: the spec is text, since §0.1's probe asks for a NUL. A probe that takes any byte below 9, or any byte outside the popular text-character table, for binary refuses this spec as spec_binary",
+        "verdict": {
+          "pin_pull.py": {
+            "check": {
+              "exit": 1,
+              "reason": "not_pinned"
+            },
+            "plain": {
+              "exit": 0,
+              "action": "inserted"
+            }
+          },
+          "dashboard_match.py": {
+            "exit": 0,
+            "codes": [],
+            "formulas": 2
+          }
+        }
+      },
+      {
+        "name": "spec_bytes_that_are_not_utf_8_are_text",
+        "file": "spec",
+        "at": 6000,
+        "bytes_hex": "fffec328a0a1e228a1f0288cbcc0af",
+        "variant": false,
+        "why": "a run of bytes that no UTF-8 decoder takes (ff fe, a lone lead byte before an ASCII byte, stray continuation bytes, an overlong c0 af), inside the window: the spec is text (§0.1 decodes it with replacement and the writer keeps the raw bytes). A probe that decodes the first 8192 bytes, or the whole spec, as strict UTF-8 refuses this spec as spec_binary",
+        "verdict": {
+          "pin_pull.py": {
+            "check": {
+              "exit": 1,
+              "reason": "not_pinned"
+            },
+            "plain": {
+              "exit": 0,
+              "action": "inserted"
+            }
+          },
+          "dashboard_match.py": {
+            "exit": 0,
+            "codes": [],
+            "formulas": 2
+          }
+        }
+      },
+      {
+        "name": "spec_character_cut_by_the_window_is_text",
+        "file": "spec",
+        "at": 8191,
+        "bytes_hex": "c3a9",
+        "variant": false,
+        "why": "one two-byte character (é, c3 a9) whose lead byte is byte 8191 and whose second byte is byte 8192: the window data[:8192] ends in half a character, the whole spec is valid UTF-8, and no NUL exists: the spec is text. A probe that decodes the first 8192 bytes as strict UTF-8 refuses this spec as spec_binary (a strict decode of the whole spec, or of its first 8192 characters, does not)",
         "verdict": {
           "pin_pull.py": {
             "check": {

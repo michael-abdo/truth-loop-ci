@@ -3,14 +3,15 @@
 Claims: docs/specs/dashboard-match-claims.md, C-DASH-09 u, v, w and C-DASH-10 k, l, m: the cases the tightening
 round 3 added for faults the round-2 tests let live (claims section 2; loopholes 40, 41, 44), plus the cases the
 round-3 review added (the closing and opening lines of a comment, a closer in the middle of its line, a stray
-closer, comments closed on the title line and on the pin line, a second opener, two openers and one closer; a
-NUL past the 8192nd byte after multibyte padding; the NUL shift of C-DASH-10 m). C-DASH-09 s's contrast
-`a<!--x-->b.json` runs beside u's `a<!---->b.json` in both modes. Known-bad fixtures:
-fixtures/known-bad/C-DASH-09.pin.json (sub-lists path_opens_html_comment and comment_state) and
-C-DASH-10.pin.json (sub-lists binary_probe and nul_shift). Shared machinery comes from test_pin_pull.py and
-test_dashboard_match.py by explicit import (never a test function): the §0.7 documents, the subprocess runner
-with its read-only oracle, the writer's case runner with the byte oracle of the claims, the checker's parse(),
-the variant machinery.
+closer, comments closed on the title line and on the pin line, a second opener, two openers and one closer, an
+opener inside a fence, a blank line inside a comment; a NUL past the 8192nd byte after multibyte padding;
+bytes that are not a NUL: control bytes, bytes that are not UTF-8, a character the window cuts in two; the NUL
+shift of C-DASH-10 m). C-DASH-09 s's contrast `a<!--x-->b.json` runs beside u's `a<!---->b.json` in both
+modes. Known-bad fixtures: fixtures/known-bad/C-DASH-09.pin.json (sub-lists path_opens_html_comment and
+comment_state) and C-DASH-10.pin.json (sub-lists binary_probe, probe_contrasts and nul_shift). Shared
+machinery comes from test_pin_pull.py and test_dashboard_match.py by explicit import (never a test function):
+the §0.7 documents, the subprocess runner with its read-only oracle, the writer's case runner with the byte
+oracle of the claims, the checker's parse(), the variant machinery.
 
 Evidence floor (claims §0.8): every run is `python3 -I pin_pull.py --spec S --pull R [--check]` in its own
 process with a PATH-only env, from an empty cwd, on fresh files under the test's temp dir. Each case runs in
@@ -31,10 +32,13 @@ of the file it writes, and the checker, a rerun and `--check` then refuse that f
 GREEN when the writer probes the bytes it would write. Each other test turns RED under the fault the claims name
 for it: the closer searched from the `<` of the opener or one to three characters in, or from five (u, v);
 comment state dropped after one line, stuck open, or ended by anything but the first closer, a closer that has
-to end its line or fill it, the first opener taken for the last, a closing or opening line read as live (w); the
-probe over 8191 or 8193 bytes, the whole spec, its tail, its characters, the lines of its first 8192 bytes, or
-the record (k); the probe of the new bytes over 8191 or 8193 bytes, the whole file, one window of the 8192,
-inserts only, after the write, in write mode only, or with another token (m).
+to end its line or fill it, the first opener taken for the last, a closing or opening line read as live, an
+opener inside a fence read as opening a comment, a blank line read as ending one (w); the probe over 8191 or
+8193 bytes, the whole spec, its tail, its characters, the lines of its first 8192 bytes, or the record, or a
+probe that takes a control byte, a byte that is not UTF-8 or a character cut by the window for binary (k); the
+probe of the new bytes over 8191 or 8193 bytes, the whole file, one window of the 8192, inserts only, after
+the write, in write mode only, or with another token (m). One mutant has no test to read RED, because none can:
+a probe on a replace alone is the whole probe (m), since an insert never moves a NUL into the window.
 """
 import json
 import os
@@ -345,12 +349,17 @@ def test_c_dash_09_comment_state_holds_across_lines_until_the_first_closer_in_bo
     candidate); the first later line holding `-->` closes the comment wherever the `-->` sits on it; a `-->`
     with no comment open is plain text; a comment closed on its own line leaves the line live (the title, a
     pin candidate, which the writer replaces in place); the last `<!--` of a line is its opener, so
-    `<!--a--> <!--b` opens a comment and `<!--a <!--b-->` closes one. A writer whose comment state drops after
-    one line replaces the commented pin and finds a header under `<!--` on line 1; one whose comment state
-    never closes inserts a second pin below `-->`; one that reads the closing or the opening line as live, a
-    `-->` that must start, end or fill its line as no closer, any `<!--` or any `-->` as an inert line, the
-    first `<!--` of a line as its opener, or the count of `<!--` against `-->` as the state, anchors or
-    replaces on the wrong line: the action, the bytes and the read-only oracle fail here."""
+    `<!--a--> <!--b` opens a comment and `<!--a <!--b-->` closes one; a line inside a fence opens no comment
+    (the title, a fence holding `<!--`, the real pin: unchanged in both modes); a blank line inside a comment
+    neither closes it nor holds it open past the closer (the title, `<!--`, an empty line, a zero-hash pin,
+    `-->`: inserted after the title). A writer whose comment state drops after one line replaces the commented
+    pin and finds a header under `<!--` on line 1; one whose comment state never closes inserts a second pin
+    below `-->`; one that reads the closing or the opening line as live, a `-->` that must start, end or fill
+    its line as no closer, any `<!--` or any `-->` as an inert line, the first `<!--` of a line as its opener,
+    or the count of `<!--` against `-->` as the state, anchors or replaces on the wrong line; one that lets a
+    fenced `<!--` open comment state reads the real pin as inert and inserts a second; one that ends comment
+    state at a blank line replaces the commented pin: the action, the bytes and the read-only oracle fail
+    here."""
     assert_baseline(baseline)
     assert_writer_baseline(writer_baseline)
     assert_comment_state_entry(tmp_path, entry)
@@ -467,6 +476,94 @@ def test_c_dash_10_the_writer_probes_exactly_the_specs_first_8192_bytes_and_neve
     assert spec_bytes_now(runs["check"]) == runs["check"]["before"] == runs["plain"]["before"], "--check changed the spec"
 
 
+# ---- C-DASH-10 k, contrasts: no byte but a NUL makes a spec binary ---------------------------------------------
+PROBE_CONTRASTS = pin_fixture("C-DASH-10")["probe_contrasts"]["cases"]
+TEXT_TABLE = bytes(({7, 8, 9, 10, 12, 13, 27} | set(range(0x20, 0x100))) - {0x7F})  # the popular "is it text" table
+
+
+def is_utf_8(data):
+    try:
+        data.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    return True
+
+
+LAZY_PROBES = {  # four probes lazier than §0.1's; each says True when it would call the bytes binary
+    "any_byte_below_9": lambda data: any(b < 9 for b in data[:PROBE]),
+    "outside_the_text_table": lambda data: bool(data[:PROBE].translate(None, TEXT_TABLE)),
+    "first_8192_bytes_not_utf_8": lambda data: not is_utf_8(data[:PROBE]),
+    "whole_file_not_utf_8": lambda data: not is_utf_8(data),
+}
+LAZY_VERDICTS = {  # what each lazy probe says on each entry's spec: every True is a probe the entry must make fail
+    "spec_control_bytes_without_a_nul_are_text": {"any_byte_below_9": True, "outside_the_text_table": True,
+                                                  "first_8192_bytes_not_utf_8": False, "whole_file_not_utf_8": False},
+    "spec_bytes_that_are_not_utf_8_are_text": {"any_byte_below_9": False, "outside_the_text_table": False,
+                                               "first_8192_bytes_not_utf_8": True, "whole_file_not_utf_8": True},
+    "spec_character_cut_by_the_window_is_text": {"any_byte_below_9": False, "outside_the_text_table": False,
+                                                 "first_8192_bytes_not_utf_8": True, "whole_file_not_utf_8": False},
+}
+
+
+def contrast_spec_edits(at, raw):
+    """G_spec_unpinned with its line 16 (`- Trends.`) as `- `, `x` n times, the bytes of `raw`, `x.`; n puts the
+    first byte of `raw` at byte offset `at` of the file (the spliced bytes count one each: BYTE tokens)."""
+    unpinned = apply_edits(G_SPEC_TEXT, [{"line": 2, "delete": True}]).split("\n")
+    assert unpinned[15] == "- Trends.", unpinned[15]
+    n = at - (len("\n".join(unpinned[:15]).encode("utf-8")) + 1) - len("- ")
+    assert n >= 0, (at, n)
+    return [{"line": 2, "delete": True}, {"line": 16, "text": "- " + "x" * n + "".join(f"<BYTE:{b:02x}>" for b in raw) + "x."}]
+
+
+@pytest.mark.parametrize("entry", PROBE_CONTRASTS, ids=lambda e: e["name"])
+def test_c_dash_10_a_spec_holding_bytes_that_are_not_a_nul_reads_as_text_in_both_modes(baseline, writer_baseline, tmp_path, entry):
+    """@claim C-DASH-10 — C-DASH-10 k's contrasts (§0.1: binary means a NUL within the first 8192 bytes and nothing
+    else): S = G_spec_unpinned with its line 16 padded so that one run of bytes sits inside the window and no NUL
+    exists anywhere: the 29 C0 control bytes other than NUL, tab, line feed and carriage return, plus DEL, at byte
+    5000; a run that no UTF-8 decoder takes (ff fe, a lone lead byte, stray continuation bytes, an overlong
+    c0 af) at byte 6000; one two-byte character (é) whose lead byte is byte 8191 and whose second byte is byte
+    8192, so that the window ends in half a character. Expected for each: not binary, the plain run inserts the
+    pin after the title with every later byte kept raw (the run included, moved by the new line), the checker
+    then exits 0 with formulas 2 on the written file, a rerun at 0o444 says unchanged, and --check at 0o444 says
+    not_pinned, bytes identical. The test asserts before each run where the bytes sit, that no NUL exists in S
+    or R, and what four lazier probes would say of this spec (any byte below 9; any byte outside the popular
+    text-character table; the first 8192 bytes not strict UTF-8; the whole file not strict UTF-8), so a case
+    cannot lose the fault it stands for. A probe that takes a control byte for binary refuses the first spec as
+    spec_binary, one that decodes the window or the file as strict UTF-8 refuses the second, and one that
+    decodes the window refuses the third: the exit fails here. No variant (the offsets matter, claims section
+    5)."""
+    assert_baseline(baseline)
+    assert_writer_baseline(writer_baseline)
+    assert entry["variant"] is False and entry["file"] == "spec", "fixture precondition"
+    raw, at = bytes.fromhex(entry["bytes_hex"]), entry["at"]
+    base = {"name": entry["name"], "script": "pin_pull.py", "spec_edits": contrast_spec_edits(at, raw)}
+    verdict = entry["verdict"]["pin_pull.py"]
+    assert verdict == {"plain": {"exit": 0, "action": "inserted"}, "check": {"exit": 1, "reason": "not_pinned"}}, "fixture precondition: a spec with no NUL is text, so the plain run inserts"
+    objs, runs = {}, {}
+    for mode in ("plain", "check"):
+        case = dict(base, **mode_fields(verdict[mode], mode))
+        (tmp_path / mode).mkdir()
+        p, run = run_writer_case(tmp_path / mode, case)
+        data = run["before"]
+        assert data[at:at + len(raw)] == raw, "precondition: the bytes sit at the entry's offset"
+        assert b"\0" not in data and b"\0" not in run["rec_bytes"], "precondition: no NUL in S or in R"
+        assert {k: f(data) for k, f in LAZY_PROBES.items()} == LAZY_VERDICTS[entry["name"]], "precondition: the entry separates the lazy probes it stands for from §0.1"
+        objs[mode] = assert_writer_case(tmp_path / mode, p, run, case, named=False)
+        assert spec_bytes_now(run) == data or (mode == "plain" and objs[mode]["exit"] == 0)
+        runs[mode] = run
+    plain, run = objs["plain"], runs["plain"]
+    assert answer(objs["check"]) == other_mode(plain), (objs["check"], plain)
+    old = run["before"]
+    pin = pin_line_for(run["spec_arg"], run["pull_arg"], sha256(run["rec_bytes"]))[1]
+    cut = old.index(b"\n") + 1
+    after = spec_bytes_now(run)
+    assert after == old[:cut] + pin + b"\n" + old[cut:], first_difference(after, old[:cut] + pin + b"\n" + old[cut:])
+    assert after[at + len(pin) + 1:at + len(pin) + 1 + len(raw)] == raw, "the spliced bytes kept raw, moved by the new line"
+    assert_rerun_unchanged(tmp_path / "plain", run, plain)
+    assert_checker_on(tmp_path / "plain", run, entry["verdict"]["dashboard_match.py"])
+    assert spec_bytes_now(runs["check"]) == runs["check"]["before"] == old, "--check changed the spec"
+
+
 # ---- C-DASH-10 m: the writer probes the bytes it would write, as it probes S ---------------------------------
 NUL_SHIFT = pin_fixture("C-DASH-10")["nul_shift"]
 
@@ -560,6 +657,7 @@ ROUND_3_SHAPE = {
     "v": [e["name"] for e in V_CASES],
     "w": [e["name"] for e in W_CASES],
     "binary_probe": [e["name"] for e in BINARY_PROBE],
+    "probe_contrasts": [e["name"] for e in PROBE_CONTRASTS],
     "nul_shift": [e["name"] for e in NUL_SHIFT["cases"]],
 }
 
@@ -583,12 +681,15 @@ def test_c_dash_09_and_10_round_3_fixture_lists_hold_every_case_the_claims_name(
               "w_opener_line_holds_a_header", "w_opener_line_holds_a_pin_candidate",
               "w_closer_in_the_middle_of_its_line", "w_stray_closer_is_plain_text",
               "w_comment_closed_on_the_title_line_leaves_it_live", "w_comment_closed_on_the_pin_line_leaves_it_live",
-              "w_second_opener_on_the_line_leaves_the_comment_open", "w_two_openers_and_one_closer_close_on_the_line"],
+              "w_second_opener_on_the_line_leaves_the_comment_open", "w_two_openers_and_one_closer_close_on_the_line",
+              "w_opener_inside_a_fence_opens_nothing", "w_blank_line_keeps_the_comment_open"],
         "binary_probe": ["spec_nul_at_4000", "spec_nul_at_8191", "spec_nul_at_8192", "spec_nul_at_9000",
                          "record_nul_at_10", "record_nul_at_9000", "spec_nul_at_8192_after_multibyte_padding"],
+        "probe_contrasts": ["spec_control_bytes_without_a_nul_are_text", "spec_bytes_that_are_not_utf_8_are_text",
+                            "spec_character_cut_by_the_window_is_text"],
         "nul_shift": ["shift_lands_at_8191", "shift_lands_at_8192", "shift_lands_at_7000"],
     }, ROUND_3_SHAPE
-    assert len(V_CASES) + len(W_CASES) == len(COMMENT_STATE) == 20, "a comment_state entry belongs to neither v nor w"
+    assert len(V_CASES) + len(W_CASES) == len(COMMENT_STATE) == 22, "a comment_state entry belongs to neither v nor w"
     assert {c["claim_case"] for c in U["pinnable_contrasts"]} == {"C-DASH-09 u (contrast)", "C-DASH-09 s (contrast)"}
-    assert all(e["variant"] is False for e in BINARY_PROBE + NUL_SHIFT["cases"]), "an offset entry must not run as a variant"
-    assert len(VARIANT_ENTRIES) == 2 + 3 + 20, len(VARIANT_ENTRIES)
+    assert all(e["variant"] is False for e in BINARY_PROBE + PROBE_CONTRASTS + NUL_SHIFT["cases"]), "an offset entry must not run as a variant"
+    assert len(VARIANT_ENTRIES) == 2 + 3 + 22, len(VARIANT_ENTRIES)

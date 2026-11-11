@@ -1,6 +1,6 @@
 {
   "claim": "C-DASH-09",
-  "why": "round 3 (claims section 2) and its review: the writer's comment rule of §0.3 under the faults the round-2 tests let live (the closer searched from the `<` of the opener or from three characters in; the comment state dropped after one line or stuck open) and under the faults the review added (the closing or the opening line read as live; a closer that must start, end or fill its line; the first `<!--` of a line taken as its opener, or `<!--` against `-->` counted; any `<!--` or any `-->` read as an inert line; a stray `-->` in the path read as an inert line); C-DASH-10 l runs every entry here in the other mode too (--check with S at 0o444, or the plain run)",
+  "why": "round 3 (claims section 2) and its review: the writer's comment rule of §0.3 under the faults the round-2 tests let live (the closer searched from the `<` of the opener or from three characters in; the comment state dropped after one line or stuck open) and under the faults the review added (the closing or the opening line read as live; a closer that must start, end or fill its line; the first `<!--` of a line taken as its opener, or `<!--` against `-->` counted; any `<!--` or any `-->` read as an inert line; a stray `-->` in the path read as an inert line; an opener inside a fence read as opening comment state; a blank line read as ending it); C-DASH-10 l runs every entry here in the other mode too (--check with S at 0o444, or the plain run)",
   "path_opens_html_comment": {
     "why": "C-DASH-09 u (loophole 40): a `-->` that begins inside the path's own `<!--` closes nothing (§0.3: only a `-->` that begins past the opener's four characters closes it), so the pin line would open comment state and the writer refuses it as path_not_pinnable in both modes; a `-->` that begins right after the opener (u's contrast) or later on the line (s's contrast, `a<!--x-->b.json`) closes the comment on the line, and that path is pinned; a `-->` with no `<!--` before it opens nothing, and that path is pinned too (`a-->b.json`). closer_offset = where the path's first `-->` after its last `<!--` begins, counted from that `<`",
     "cases": [
@@ -827,6 +827,76 @@
           "<G_spec:1>",
           "<!--a <!--b-->",
           "> pull: G_pull.json sha256:<H>",
+          "<G_spec:3-20>"
+        ],
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        }
+      },
+      {
+        "name": "w_opener_inside_a_fence_opens_nothing",
+        "claim_case": "C-DASH-09 w",
+        "why": "the title, a fenced block (three backticks, `<!--`, three backticks), the real pin, then G_spec lines 3-20: the opener sits inside a fence, and §0.3 lets only a line outside a fence open comment state, so the pin below the fence is live and right: unchanged in both modes, S at 0o444, bytes identical. A writer that lets a fenced line open comment state reads the pin as inert (the comment never closes), inserts a second pin after the title and, under --check, answers not_pinned",
+        "spec_lines": [
+          "<G_spec:1>",
+          "```",
+          "<!--",
+          "```",
+          "> pull: G_pull.json sha256:<H>",
+          "<G_spec:3-20>"
+        ],
+        "pull": "G_pull",
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "unchanged",
+            "live_pin_line": 5
+          },
+          "check": {
+            "exit": 0,
+            "action": "unchanged"
+          }
+        },
+        "bytes_after_plain": "identical",
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        }
+      },
+      {
+        "name": "w_blank_line_keeps_the_comment_open",
+        "claim_case": "C-DASH-09 w",
+        "why": "the title, `<!--`, an empty line, a zero-hash pin, `-->`, then G_spec lines 3-20: a blank line neither closes the comment nor holds it open past the closer, so the zero-hash pin is inert and the writer inserts after the title, the four lines kept byte for byte; under --check not_pinned. A writer that ends comment state at a blank line (a paragraph break) reads the zero-hash pin as live and answers replaced (--check: pin_drift)",
+        "spec_lines": [
+          "<G_spec:1>",
+          "<!--",
+          "",
+          "> pull: G_pull.json sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "-->",
+          "<G_spec:3-20>"
+        ],
+        "pull": "G_pull",
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "inserted",
+            "live_pin_line": 2
+          },
+          "check": {
+            "exit": 1,
+            "reason": "not_pinned"
+          }
+        },
+        "bytes_after_plain": [
+          "<G_spec:1>",
+          "> pull: G_pull.json sha256:<H>",
+          "<!--",
+          "",
+          "> pull: G_pull.json sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "-->",
           "<G_spec:3-20>"
         ],
         "checker_after_plain": {
