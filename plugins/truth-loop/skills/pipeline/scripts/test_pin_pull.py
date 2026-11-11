@@ -3,7 +3,11 @@
 Claims: docs/specs/dashboard-match-claims.md, C-DASH-09, C-DASH-10 and the writer half of C-DASH-12. The
 helpers come from test_dashboard_match.py by explicit import (never a test function): the §0.7 documents,
 the subprocess runner with its read-only oracle, the checker's parse(), the variant machinery. Known-bad
-fixtures: fixtures/known-bad/C-DASH-09.json and C-DASH-10.json (cases carry `script: "pin_pull.py"`).
+fixtures: fixtures/known-bad/C-DASH-09.json and C-DASH-10.json (cases carry `script: "pin_pull.py"`; the
+round-2 sub-lists path_not_pinnable, path_whitespace_every_kind, path_whitespace_at_the_ends,
+path_opens_html_comment and refusal_order hold C-DASH-09 p-t and C-DASH-10 i-j). Round 3's cases (C-DASH-09
+u-w, C-DASH-10 k-l) live in test_pin_pull_scan.py beside this file, with their fixtures in
+C-DASH-09.pin.json and C-DASH-10.pin.json; that file imports its helpers from this one.
 
 Evidence floor (claims §0.8): the writer runs as `python3 -I pin_pull.py --spec S --pull R [--check]` in a
 separate process with a PATH-only env, from an empty cwd. The expected bytes of S after a run come from this
@@ -16,10 +20,12 @@ written spec. Every refusal and every exit 2 asserts bytes_after == bytes_before
 rerun happen on a spec chmod 0o444, so a writer that opens S for writing fails. Every C-DASH-09/10 case also
 runs as a variant (random keys, random area id, blank lines above the title) from DASH_MATCH_TEST_SEED.
 
-Status today: pin_pull.py does not exist, so every test here reads RED through the missing-script trap (an
-interpreter error with empty stdout fails parse_writer(); the plant test fails at the copy). The checker
-baseline (test_dashboard_match.baseline) is asserted first in every test, so a writer verdict is never
-cross-checked against a checker that is itself red.
+Status today: every test here reads GREEN on pin_pull.py as it stands (written in the execute loop of build
+step 6). C-DASH-09 r and s read RED in round 2 and turned GREEN when the writer took up the read-back rule.
+A missing writer still turns every test RED through the missing-script trap (an interpreter error with
+empty stdout fails parse_writer(); the plant test fails at the copy). The checker baseline
+(test_dashboard_match.baseline) is asserted first in every test, so a writer verdict is never cross-checked
+against a checker that is itself red.
 """
 import difflib
 import json
@@ -884,8 +890,9 @@ def test_c_dash_09_whitespace_at_either_end_of_the_path_is_refused_never_pinned_
     path, so a guard that asks the regex alone passes it. Expected: exit 1, the seven keys with reason
     path_not_pinnable, bytes identical, the checker still PULL_UNPINNED; the identical object under --check at
     0o444; the forged line reads as the pin of another file (exactly one PULL_MISSING on line 2 naming the
-    absent file that the line names) or splits at the newline ([PULL_PIN_MALFORMED line 2]). RED today: the
-    writer inserts these lines, and the read-only oracle fails on the changed spec."""
+    absent file that the line names) or splits at the newline ([PULL_PIN_MALFORMED line 2]). RED in round 2
+    (the writer inserted these lines, and the read-only oracle failed on the changed spec); GREEN since the
+    writer took up the read-back rule."""
     assert_baseline(baseline)
     assert_writer_baseline(writer_baseline)
     fx = fixture("C-DASH-09")["path_whitespace_at_the_ends"]
@@ -918,7 +925,8 @@ def test_c_dash_09_a_path_holding_an_open_html_comment_is_refused_never_pinned_a
     PULL_UNPINNED; the identical object under --check at 0o444 and on a plain rerun; the forged line makes the
     checker exit 2 zero_requirements. Contrast `a<!--x-->b.json` (the comment closes on the line): inserted,
     the checker then exits 0, a rerun at 0o444 says unchanged with the same sha256 (a guard that refuses every
-    `<!--` fails here). RED today: the writer inserts the inert line."""
+    `<!--` fails here). RED in round 2 (the writer inserted the inert line); GREEN since the writer took up
+    the read-back rule."""
     assert_baseline(baseline)
     assert_writer_baseline(writer_baseline)
     fx = fixture("C-DASH-09")["path_opens_html_comment"]

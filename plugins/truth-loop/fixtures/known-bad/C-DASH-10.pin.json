@@ -1,0 +1,165 @@
+{
+  "claim": "C-DASH-10",
+  "why": "round 3 (claims section 2): C-DASH-10 k, the writer's binary probe over exactly the spec's first 8192 bytes and never the record (loophole 44). C-DASH-10 l's cases are the entries of C-DASH-09.pin.json (path_opens_html_comment, comment_state); the tests run each of them in both modes",
+  "other_mode": {
+    "why": "C-DASH-10 l: u -> path_not_pinnable in both modes and not_pinned under --check for its contrast; v and w -> not_pinned where the plain run inserts, pin_drift where it replaces, the same unchanged or no_header otherwise; bytes identical under --check in every case",
+    "fixture": "C-DASH-09.pin.json",
+    "sub_lists": [
+      "path_opens_html_comment",
+      "comment_state"
+    ]
+  },
+  "binary_probe": {
+    "why": "C-DASH-10 k (§0.1): the probe is exactly data[:8192], so a NUL at offset 8191 makes the spec binary and one at 8192 or later does not; the writer probes the spec only, and a NUL anywhere in the record is the stage-V finding PULL_INVALID not_json. Each entry names the file that holds the one NUL, its byte offset and the verdict in each script (dashboard_match.py: the checker on S as the plain run left it). Offsets move under a variant, so no entry runs as one (section 5); the test builds the bytes and asserts the offset before the run",
+    "build": {
+      "spec": "G_spec_unpinned with its line 16 (`- Trends.`) replaced by `- `, then `x` n times, a NUL, then `x.`; n puts the NUL at the offset; the record is G_pull",
+      "pull": "G_pull with a first top-level key: `{\"note\": \"`, then `x` n times, a NUL, `x\", `, then G_pull's line after its `{`; n = offset - 10; the spec is G_spec_unpinned"
+    },
+    "cases": [
+      {
+        "name": "spec_nul_at_4000",
+        "file": "spec",
+        "offset": 4000,
+        "variant": false,
+        "why": "a NUL well inside the probe: the spec is binary to both scripts, exit 2 spec_binary in both modes, bytes unchanged",
+        "verdict": {
+          "pin_pull.py": {
+            "check": {
+              "exit": 2,
+              "error_prefix": "spec_binary"
+            },
+            "plain": {
+              "exit": 2,
+              "error_prefix": "spec_binary"
+            }
+          },
+          "dashboard_match.py": {
+            "exit": 2,
+            "error_prefix": "spec_binary"
+          }
+        }
+      },
+      {
+        "name": "spec_nul_at_8191",
+        "file": "spec",
+        "offset": 8191,
+        "variant": false,
+        "why": "the probe's last byte: still binary; a probe over 8191 bytes reads this spec as text and inserts a pin",
+        "verdict": {
+          "pin_pull.py": {
+            "check": {
+              "exit": 2,
+              "error_prefix": "spec_binary"
+            },
+            "plain": {
+              "exit": 2,
+              "error_prefix": "spec_binary"
+            }
+          },
+          "dashboard_match.py": {
+            "exit": 2,
+            "error_prefix": "spec_binary"
+          }
+        }
+      },
+      {
+        "name": "spec_nul_at_8192",
+        "file": "spec",
+        "offset": 8192,
+        "variant": false,
+        "why": "the first byte past the probe: not binary, so the plain run inserts the pin with every later byte kept, the NUL included, and the checker exits 0 on the written file; under --check not_pinned. A probe over 8193 bytes refuses this spec as spec_binary",
+        "verdict": {
+          "pin_pull.py": {
+            "check": {
+              "exit": 1,
+              "reason": "not_pinned"
+            },
+            "plain": {
+              "exit": 0,
+              "action": "inserted"
+            }
+          },
+          "dashboard_match.py": {
+            "exit": 0,
+            "codes": [],
+            "formulas": 2
+          }
+        }
+      },
+      {
+        "name": "spec_nul_at_9000",
+        "file": "spec",
+        "offset": 9000,
+        "variant": false,
+        "why": "a NUL well past the probe: read, hashed and written whole like any text spec",
+        "verdict": {
+          "pin_pull.py": {
+            "check": {
+              "exit": 1,
+              "reason": "not_pinned"
+            },
+            "plain": {
+              "exit": 0,
+              "action": "inserted"
+            }
+          },
+          "dashboard_match.py": {
+            "exit": 0,
+            "codes": [],
+            "formulas": 2
+          }
+        }
+      },
+      {
+        "name": "record_nul_at_10",
+        "file": "pull",
+        "offset": 10,
+        "variant": false,
+        "why": "a NUL as the record's eleventh byte: the writer never probes the record, so the NUL is a format fault (record_invalid: PULL_INVALID not_json, the seven keys, the test's hash of these bytes), never exit 2 pull_binary or pull_unreadable; the spec stays unpinned, so the checker still says PULL_UNPINNED",
+        "verdict": {
+          "pin_pull.py": {
+            "check": {
+              "exit": 1,
+              "reason": "record_invalid: PULL_INVALID not_json"
+            },
+            "plain": {
+              "exit": 1,
+              "reason": "record_invalid: PULL_INVALID not_json"
+            }
+          },
+          "dashboard_match.py": {
+            "exit": 1,
+            "codes": [
+              "PULL_UNPINNED"
+            ]
+          }
+        }
+      },
+      {
+        "name": "record_nul_at_9000",
+        "file": "pull",
+        "offset": 9000,
+        "variant": false,
+        "why": "a NUL past any probe length: the same record_invalid answer, so the record's verdict never depends on where its NUL sits",
+        "verdict": {
+          "pin_pull.py": {
+            "check": {
+              "exit": 1,
+              "reason": "record_invalid: PULL_INVALID not_json"
+            },
+            "plain": {
+              "exit": 1,
+              "reason": "record_invalid: PULL_INVALID not_json"
+            }
+          },
+          "dashboard_match.py": {
+            "exit": 1,
+            "codes": [
+              "PULL_UNPINNED"
+            ]
+          }
+        }
+      }
+    ]
+  }
+}

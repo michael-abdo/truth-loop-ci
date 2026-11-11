@@ -1,0 +1,426 @@
+"""Round-3 tests for pin_pull.py, the pin writer: its comment rule and its binary probe (truth-loop v2).
+
+Claims: docs/specs/dashboard-match-claims.md, C-DASH-09 u, v, w and C-DASH-10 k, l: the cases the tightening
+round 3 added for faults the round-2 tests let live (claims section 2; loopholes 40, 41, 44). C-DASH-09 s's
+contrast `a<!--x-->b.json` runs beside u's `a<!---->b.json` in both modes. Known-bad fixtures:
+fixtures/known-bad/C-DASH-09.pin.json (sub-lists path_opens_html_comment and comment_state) and
+C-DASH-10.pin.json (sub-list binary_probe). Shared machinery comes from test_pin_pull.py and
+test_dashboard_match.py by explicit import (never a test function): the §0.7 documents, the subprocess runner
+with its read-only oracle, the writer's case runner with the byte oracle of the claims, the checker's parse(),
+the variant machinery.
+
+Evidence floor (claims §0.8): every run is `python3 -I pin_pull.py --spec S --pull R [--check]` in its own
+process with a PATH-only env, from an empty cwd, on fresh files under the test's temp dir. Each case runs in
+both modes (C-DASH-10 l): the plain run, with S at 0o444 when it must answer `unchanged` (a writer that
+rewrites identical bytes fails) and writable otherwise, the one spec allowed to change only when the case
+expects a write; then `--check` on fresh files with S at 0o444 and nothing allowed to change. The expected
+bytes come twice, from the fixture's whole-file text and from test_pin_pull's oracle over the bytes the test
+wrote, and both must hold; the live pin after a run comes from the test's own §0.3 scan; the checker's
+verdict on S as the plain run left it closes each case. Every case except the byte-offset ones also runs as a
+variant (random value keys, a random area id, blank lines above the title) from DASH_MATCH_TEST_SEED.
+
+Status today: every test here reads GREEN on the writer as it stands. Each turns RED under the fault the
+claims name for it: the closer searched from the `<` of the opener or one to three characters in, or from
+five (u, v); comment state dropped after one line or stuck open (w); the probe over 8191 or 8193 bytes, or
+the record probed (k).
+"""
+import json
+import os
+import random
+import re
+import sys
+
+import pytest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+from test_dashboard_match import (  # noqa: E402  explicit names only; `baseline` is re-exported as a fixture
+    FIX, G_NOW, G_PULL, G_SPEC_LINES, G_SPEC_TEXT, VARIANT_SEED, WRITER, apply_edits, assert_baseline, baseline,
+    fill_hash, parse, rename_keys, run_checked, sha256, swap_area, variant_of)
+from test_pin_pull import (  # noqa: E402  explicit names only; `writer_baseline` is re-exported as a fixture
+    PIN_CANDIDATE_RE, PIN_LINE_RX, assert_forged_verdict, assert_refused_in_both_modes, assert_writer_baseline,
+    assert_writer_case, first_difference, inert_flags, opens_comment, parse_writer, path_cannot_be_pinned,
+    pin_line_for, pin_path_of, reads_back, readonly_spec, run_writer_case, spec_bytes_now, split_lines,
+    writer_baseline)
+
+__all__ = ["baseline", "writer_baseline"]  # the session baselines, used here as fixtures
+
+G_TOKEN = re.compile(r"<G_spec:(\d+)(?:-(\d+))?>")  # the fixture's stand-in for G_spec's lines a (through b)
+PROBE = 8192  # claims §0.1: the probe is exactly data[:8192]
+
+
+def pin_fixture(cid):
+    """The round-3 sub-lists in fixtures/known-bad/<cid>.pin.json (test_dashboard_match.fixture reads <cid>.json)."""
+    with open(os.path.join(FIX, f"{cid}.pin.json"), encoding="utf-8") as f:
+        obj = json.load(f)
+    assert obj["claim"] == cid, obj.get("claim")
+    return obj
+
+
+def spec_text_of(tokens):
+    """The fixture's line list as text, every line ending in LF; `<H>` stays for fill_hash."""
+    out = []
+    for t in tokens:
+        m = G_TOKEN.fullmatch(t)
+        if m:
+            a = int(m.group(1))
+            out += G_SPEC_LINES[a - 1:int(m.group(2) or a)]
+        else:
+            out.append(t)
+    return "\n".join(out) + "\n"
+
+
+def fixture_bytes(tokens, h, info=None):
+    """The fixture's whole-file text as bytes, under the variant's renames and blank lines when there is one."""
+    text = spec_text_of(tokens)
+    if info:
+        text = "\n" * info["shift"] + rename_keys(swap_area(text, info["area"]), info["keys"])
+    return fill_hash(text, h).encode("utf-8")
+
+
+def live_pins(data):
+    """1-based numbers of the pin candidates the test's own §0.3 scan leaves live (non-inert)."""
+    texts = [ln[0].decode("utf-8", "replace") for ln in split_lines(data)]
+    return [i + 1 for i, (t, dead) in enumerate(zip(texts, inert_flags(texts))) if not dead and PIN_CANDIDATE_RE.match(t)]
+
+
+def opens_comment_from(text, k):
+    """§0.3's one-line rule with the closer searched from k characters past the `<` of the last `<!--`. The
+    claims' rule is k = 4 (opens_comment); loophole 40 names k = 0 (the `<`), k = 3 and k = 5."""
+    i = text.rfind("<!--")
+    return i >= 0 and "-->" not in text[i + k:]
+
+
+def mode_fields(want, mode):
+    """One fixture verdict ({exit, action | reason | error_prefix}) as test_pin_pull case fields for one mode:
+    --check always with S at 0o444; the plain run with S at 0o444 when it must answer unchanged."""
+    out = {"expect_exit": want["exit"], "argv_extra": ["--check"] if mode == "check" else [],
+           "chmod_spec_readonly": mode == "check" or want.get("action") == "unchanged"}
+    if want["exit"] == 2:
+        out["expect_error_prefix"] = want["error_prefix"]
+    elif want["exit"] == 1:
+        out.update(expect_action="none", expect_reason=want["reason"])
+    else:
+        out["expect_action"] = want["action"]
+    return out
+
+
+def answer(obj):
+    return {k: obj[k] for k in ("exit", "action", "reason") if k in obj}
+
+
+def other_mode(plain):
+    """C-DASH-10 l, from the plain run's own object: what --check must answer on the same bytes."""
+    if plain["exit"] == 0 and plain["action"] in ("inserted", "replaced"):
+        return {"exit": 1, "action": "none", "reason": {"inserted": "not_pinned", "replaced": "pin_drift"}[plain["action"]]}
+    return answer(plain)
+
+
+def assert_checker_on(root, run, want):
+    """The checker's verdict on S as it stands: exit 2 with the named token; or the exit and the codes in order,
+    `formulas` when named, and on exit 0 the record read at the pin (pull_sha256 = the test's hash of R)."""
+    cp = run_checked(root, ["--spec", run["spec_arg"], "--now", G_NOW], run["cwd"])
+    cobj = parse(cp)
+    assert cp.returncode == want["exit"], (cp.returncode, want, cobj)
+    if want["exit"] == 2:
+        assert cobj["error"].split(":", 1)[0] == want["error_prefix"], cobj["error"]
+        return cobj
+    assert [f["code"] for f in cobj["findings"]] == want["codes"], cobj["findings"]
+    if "formulas" in want:
+        assert cobj["formulas"] == want["formulas"], cobj
+    if want["exit"] == 0:
+        assert cobj["pull"] == run["resolved_pull"] and cobj["pull_sha256"] == sha256(run["rec_bytes"]), cobj
+        assert cobj["spec_sha256"] == sha256(spec_bytes_now(run)), cobj
+    return cobj
+
+
+def assert_rerun_unchanged(root, run, first):
+    """After a write, S at 0o444: a plain rerun says unchanged with the same sha256 and the bytes stay."""
+    written = spec_bytes_now(run)
+    with readonly_spec(run, True):
+        again = run_checked(root, run["argv"], run["cwd"], script=WRITER)
+    obj = parse_writer(again)
+    assert again.returncode == 0 and obj["action"] == "unchanged" and obj["sha256"] == first["sha256"], obj
+    assert spec_bytes_now(run) == written
+
+
+# ---- C-DASH-09 u: a path whose `-->` borrows the opener's dashes ----------------------------------------------
+U = pin_fixture("C-DASH-09")["path_opens_html_comment"]
+
+
+def assert_u_refused(root, case, v=None):
+    """One u case (or its variant v): the pin line would open comment state, so path_not_pinnable in both modes
+    and on a plain rerun, bytes identical, the checker still PULL_UNPINNED."""
+    p, run = run_writer_case(root, v or case)
+    rel = pin_path_of(run)
+    h = sha256(run["rec_bytes"])
+    line = pin_line_for(run["spec_arg"], run["pull_arg"], h)[1].decode("utf-8")
+    m = PIN_LINE_RX.fullmatch(line)
+    opener = rel.rfind("<!--")
+    assert rel == case["pull_name"] and rel.find("-->", opener) - opener == case["closer_offset"], (rel, case["closer_offset"])
+    assert opens_comment(rel) and not any(ch.isspace() for ch in rel), repr(rel)  # precondition
+    assert m and m.group(1) == rel and inert_flags([line]) == [True], line  # well-formed to §0.5, yet inert
+    assert path_cannot_be_pinned(rel) and not reads_back(rel, h), repr(rel)
+    obj = assert_refused_in_both_modes(root, p, run)
+    assert answer(obj) == {"exit": case["check"]["exit"], "action": "none", "reason": case["check"]["reason"]}, obj
+    again = run_checked(root, run["argv"], run["cwd"], script=WRITER)
+    assert parse_writer(again) == obj and spec_bytes_now(run) == run["before"], (parse_writer(again), obj)
+    return run
+
+
+def assert_u_contrast(root, contrast, v=None):
+    """A pinnable contrast (or its variant v): inserted, the checker then exits 0 at the pin, a rerun at 0o444
+    says unchanged; on fresh files --check at 0o444 says not_pinned, bytes identical, the checker PULL_UNPINNED."""
+    case = v or contrast
+    (root / "plain").mkdir()
+    p, run = run_writer_case(root / "plain", case)
+    rel = pin_path_of(run)
+    h = sha256(run["rec_bytes"])
+    assert rel == contrast["expect_pin_path"] and not path_cannot_be_pinned(rel) and reads_back(rel, h), repr(rel)
+    opener = rel.rfind("<!--")
+    assert not opens_comment(rel) and rel.find("-->", opener) - opener == contrast["closer_offset"] >= 4, (rel, contrast["closer_offset"])
+    first = assert_writer_case(root / "plain", p, run, case, named=v is None)
+    assert first["action"] == "inserted", first
+    pin = pin_line_for(run["spec_arg"], run["pull_arg"], h)[1]
+    after = spec_bytes_now(run)
+    assert [split_lines(after)[n - 1][0] for n in live_pins(after)] == [pin], live_pins(after)
+    assert_checker_on(root / "plain", run, dict(contrast["checker"], formulas=2))
+    assert_rerun_unchanged(root / "plain", run, first)
+    (root / "check").mkdir()
+    chk = dict(case, **mode_fields(contrast["check"], "check"), checker={"exit": 1, "codes": ["PULL_UNPINNED"]})
+    p2, run2 = run_writer_case(root / "check", chk)
+    obj2 = assert_writer_case(root / "check", p2, run2, chk, named=False)
+    assert answer(obj2) == other_mode(first) and spec_bytes_now(run2) == run2["before"] == run["before"], obj2
+
+
+def test_c_dash_09_a_path_whose_closer_begins_inside_the_opener_is_refused_in_both_modes(baseline, writer_baseline, tmp_path):
+    """@claim C-DASH-09, C-DASH-10 — C-DASH-09 u, C-DASH-10 l: an unpinned spec and the record at `a<!-->b.json`
+    or `a<!--->b.json`, whose `-->` begins two or three characters into the path's own `<!--`. The pin line is
+    well-formed to §0.5's regex with group 1 the path, yet opens comment state (§0.3: only a `-->` past the
+    opener's four characters closes it). Expected: exit 1, exactly the seven keys with reason
+    path_not_pinnable, sha256 = the test's hash, bytes identical, the checker still PULL_UNPINNED; the identical
+    object under --check with S at 0o444 and on a plain rerun; the forged line makes the checker exit 2
+    zero_requirements. Precondition (the test's own table): the four paths of the sub-list (two refused, two
+    contrasts) separate the claims' search offset (4) from 0-3, 5 and 6. A writer whose closer search starts
+    at the `<` of the last `<!--`, or one or two characters in, pins `a<!-->b.json`; one that starts three in
+    pins `a<!--->b.json`: the read-only oracle and the exit fail here."""
+    assert_baseline(baseline)
+    assert_writer_baseline(writer_baseline)
+    paths = [c["pull_name"] for c in U["cases"]] + [c["pull_name"] for c in U["pinnable_contrasts"]]
+    assert paths == ["a<!-->b.json", "a<!--->b.json", "a<!---->b.json", "a<!--x-->b.json"], "fixture precondition"
+    table = {k: tuple(opens_comment_from(p, k) for p in paths) for k in range(7)}
+    assert table == {0: (False,) * 4, 1: (False,) * 4, 2: (False,) * 4, 3: (True, False, False, False),
+                     4: (True, True, False, False), 5: (True, True, True, False), 6: (True,) * 4}, table
+    assert table[4] == tuple(opens_comment(p) for p in paths), "the claims' rule is the four-character offset"
+    assert len(U["cases"]) == 2 and {c["closer_offset"] for c in U["cases"]} == {2, 3}, "fixture precondition"
+    for case in U["cases"]:
+        root = tmp_path / case["name"]
+        root.mkdir()
+        run = assert_u_refused(root, case)
+        assert case["forged"] == {"exit": 2, "error_prefix": "zero_requirements"}, case["forged"]
+        assert assert_forged_verdict(root, run, case["forged"]) == case["pull_name"]
+
+
+@pytest.mark.parametrize("contrast", U["pinnable_contrasts"], ids=lambda c: c["name"])
+def test_c_dash_09_a_path_whose_comment_closes_on_the_line_is_pinned_and_check_says_not_pinned(baseline, writer_baseline, tmp_path, contrast):
+    """@claim C-DASH-09, C-DASH-10 — C-DASH-09 u's contrast and s's, C-DASH-10 l: the record at `a<!---->b.json`
+    (its `-->` begins right after the opener) or at `a<!--x-->b.json` (its `-->` begins after text): the comment
+    closes on the line (§0.3). Expected: inserted after the title (bytes = the test's oracle, difflib one
+    insertion, the new line the only live pin), the checker then exits 0 with formulas 2 and pull_sha256 = the
+    test's hash, and a rerun at 0o444 says unchanged with the same sha256; on fresh files --check with S at
+    0o444 says not_pinned with the seven keys, bytes identical, the checker PULL_UNPINNED. A writer whose
+    closer search starts five characters past the `<` refuses `a<!---->b.json` as path_not_pinnable, and one
+    that refuses every `<!--` (or searches from six on) refuses `a<!--x-->b.json`: the exit and the action fail
+    here."""
+    assert_baseline(baseline)
+    assert_writer_baseline(writer_baseline)
+    assert contrast["claim_case"] in ("C-DASH-09 u (contrast)", "C-DASH-09 s (contrast)"), "fixture precondition"
+    assert_u_contrast(tmp_path, contrast)
+
+
+# ---- C-DASH-09 v, w: comment state on the writer's side of the scan --------------------------------------------
+COMMENT_STATE = pin_fixture("C-DASH-09")["comment_state"]["cases"]
+V_CASES = [e for e in COMMENT_STATE if e["claim_case"] == "C-DASH-09 v"]
+W_CASES = [e for e in COMMENT_STATE if e["claim_case"] == "C-DASH-09 w"]
+
+
+def assert_comment_state_entry(root, e, rng=None):
+    """One comment_state entry in both modes on fresh files (as a variant when rng is given); returns the two
+    writer objects."""
+    assert e["pull"] == "G_pull", "fixture precondition: the record is G_pull"
+    base = {"name": e["name"], "script": "pin_pull.py", "spec_text": spec_text_of(e["spec_lines"])}
+    info = None
+    if rng is not None:
+        base, info = variant_of(base, rng)
+        print(f"variant: DASH_MATCH_TEST_SEED={VARIANT_SEED} {info}")
+        assert "ACME" not in json.dumps(base, ensure_ascii=False) and "active" not in base["spec_text"], "precondition: the variant renamed the fixture"
+    shift = info["shift"] if info else 0
+    objs, runs = {}, {}
+    for mode in ("plain", "check"):
+        case = dict(base, **mode_fields(e["expect"][mode], mode))
+        (root / mode).mkdir()
+        p, run = run_writer_case(root / mode, case)
+        h = sha256(run["rec_bytes"])
+        assert run["before"] == fixture_bytes(e["spec_lines"], h, info), "precondition: the spec the entry names"
+        for n in [i + 1 for i, ln in enumerate(split_lines(run["before"])) if PIN_CANDIDATE_RE.match(ln[0].decode("utf-8"))]:
+            m = PIN_LINE_RX.fullmatch(split_lines(run["before"])[n - 1][0].decode("utf-8"))
+            assert m and m.group(1) == "G_pull.json", (n, "precondition: every pin line in the entry is well-formed")
+        objs[mode] = assert_writer_case(root / mode, p, run, case, named=False)
+        runs[mode] = run
+    plain, run = objs["plain"], runs["plain"]
+    h = sha256(run["rec_bytes"])
+    pin = pin_line_for(run["spec_arg"], run["pull_arg"], h)[1]
+    after = spec_bytes_now(run)
+    want = e["bytes_after_plain"]
+    expected = run["before"] if want == "identical" else fixture_bytes(want, h, info)
+    assert after == expected, first_difference(after, expected)
+    live = e["expect"]["plain"]["live_pin_line"]
+    assert live_pins(after) == ([] if live is None else [live + shift]), (live_pins(after), live, shift)
+    if live is not None:
+        assert split_lines(after)[live + shift - 1][0] == pin, "the live pin is the line the writer would write"
+    assert_checker_on(root / "plain", run, e["checker_after_plain"])
+    if plain["exit"] == 0 and plain["action"] in ("inserted", "replaced"):
+        assert_rerun_unchanged(root / "plain", run, plain)
+    assert answer(objs["check"]) == other_mode(plain), (objs["check"], plain)
+    assert spec_bytes_now(runs["check"]) == runs["check"]["before"] == runs["plain"]["before"], "--check changed the spec"
+    return objs
+
+
+@pytest.mark.parametrize("entry", V_CASES, ids=lambda e: e["name"])
+def test_c_dash_09_an_opener_whose_closer_begins_inside_it_leaves_comment_state_open_in_both_modes(baseline, writer_baseline, tmp_path, entry):
+    """@claim C-DASH-09, C-DASH-10 — C-DASH-09 v, C-DASH-10 l: G_spec with `<!-->` or `<!--->` as line 2 (the
+    pin now line 3) and `-->` as line 4: the pin is inert, so the plain run inserts after the title (the file =
+    the title, the new pin, the opener, the old pin, `-->`, G_spec's lines 3-20, compared whole), the new line
+    the only live pin, and the checker then exits 0 with formulas 2; --check at 0o444 says not_pinned, bytes
+    identical. Contrasts `<!--x-->` and `<!---->` as line 2 (both close on the line, §0.3): the pin at line 3 is
+    live and right, unchanged at 0o444 in both modes. A writer that reads `<!-->` or `<!--->` as closed (its
+    closer search from the `<` or one to three characters in) answers unchanged on the first two, leaving a
+    spec whose only pin is inert; one that searches from five inserts a second pin under `<!---->`: the action
+    and the read-only oracle fail here."""
+    assert_baseline(baseline)
+    assert_writer_baseline(writer_baseline)
+    assert_comment_state_entry(tmp_path, entry)
+
+
+@pytest.mark.parametrize("entry", W_CASES, ids=lambda e: e["name"])
+def test_c_dash_09_comment_state_holds_across_lines_until_the_first_closer_in_both_modes(baseline, writer_baseline, tmp_path, entry):
+    """@claim C-DASH-09, C-DASH-10 — C-DASH-09 w, C-DASH-10 l: comment state across lines (§0.3). The title,
+    `<!--`, a filler line, a zero-hash pin, `-->`, G_spec's lines 3-20: the pin is inert, so inserted after the
+    title with the five lines kept byte for byte (--check: not_pinned). `<!--` and `-->` as lines 2 and 3 above
+    the real pin: unchanged at 0o444 in both modes; above a zero-hash pin: replaced in place at line 4 (--check:
+    pin_drift). `<!--` as line 1 above G_spec, with or without `-->` as the last line: no_header in both modes,
+    bytes identical, the checker exits 2 zero_requirements. `<!--` as line 2 of G_spec_unpinned, never closed:
+    inserted after the title (--check: not_pinned), the checker then exits 2 zero_requirements. Each: the
+    whole bytes against the fixture and the oracle, the live pin from the test's own scan, the checker's
+    verdict, a rerun at 0o444 after a write says unchanged. A writer whose comment state drops after one line
+    replaces the commented pin and finds a header under `<!--` on line 1; one whose comment state never closes
+    inserts a second pin below `-->`: the action, the bytes and the read-only oracle fail here."""
+    assert_baseline(baseline)
+    assert_writer_baseline(writer_baseline)
+    assert_comment_state_entry(tmp_path, entry)
+
+
+# ---- variants: the round-3 cases under random keys, area and line offset --------------------------------------
+VARIANT_ENTRIES = ([("u", c) for c in U["cases"]] + [("u_contrast", c) for c in U["pinnable_contrasts"]]
+                   + [("comment_state", e) for e in COMMENT_STATE])
+
+
+@pytest.mark.parametrize("kind,entry", VARIANT_ENTRIES, ids=[f"{k}-{e['name']}" for k, e in VARIANT_ENTRIES])
+def test_c_dash_09_and_10_round_3_cases_hold_for_any_keys_area_and_line_offset(baseline, writer_baseline, tmp_path, kind, entry):
+    """@claim C-DASH-09, C-DASH-10 (variant) — every u, v and w case (and both pinnable contrasts) with random
+    value keys, a random area id and 1-3 blank lines above the title gives the same answer in both modes, the
+    fixture's whole bytes under the same renames and shift, the live pin moved by the shift, and the checker's
+    verdict (the forged line is the plain test's). A writer that pattern-matches the fixture text, or counts
+    lines from a fixed title line, fails here. DASH_MATCH_TEST_SEED=<seed> replays."""
+    assert_baseline(baseline)
+    assert_writer_baseline(writer_baseline)
+    rng = random.Random(f"{VARIANT_SEED}:pin_pull_scan:{entry['name']}")
+    if kind == "comment_state":
+        assert_comment_state_entry(tmp_path, entry, rng)
+        return
+    v, info = variant_of(json.loads(json.dumps(entry)), rng)
+    print(f"variant: DASH_MATCH_TEST_SEED={VARIANT_SEED} {info}")
+    assert "ACME" not in json.dumps(v, ensure_ascii=False) and "active" not in v["spec_text"], "precondition: the variant renamed the fixture"
+    if kind == "u":
+        assert_u_refused(tmp_path, entry, v)
+    else:
+        assert_u_contrast(tmp_path, entry, v)
+
+
+# ---- C-DASH-10 k: the writer's binary probe is exactly the spec's first 8192 bytes, and never the record -------
+BINARY_PROBE = pin_fixture("C-DASH-10")["binary_probe"]["cases"]
+
+
+def nul_spec_edits(offset):
+    """G_spec_unpinned with its line 16 (`- Trends.`) as `- `, `x` n times, a NUL, `x.`; n puts the NUL at offset."""
+    unpinned = apply_edits(G_SPEC_TEXT, [{"line": 2, "delete": True}]).split("\n")
+    assert unpinned[15] == "- Trends.", unpinned[15]
+    n = offset - (len("\n".join(unpinned[:15]).encode("utf-8")) + 1) - len("- ")
+    assert n >= 0, (offset, n)
+    return [{"line": 2, "delete": True}, {"line": 16, "text": "- " + "x" * n + "<BYTE:00>x."}]
+
+
+def nul_record(offset):
+    """G_pull with a first top-level "note" string: `x` n times, a NUL, `x`; n puts the NUL at offset."""
+    head = b'{"note": "'
+    rec = head + b"x" * (offset - len(head)) + b"\x00" + b'x", ' + json.dumps(G_PULL)[1:].encode("utf-8") + b"\n"
+    assert rec.index(b"\0") == offset and rec.count(b"\0") == 1, offset
+    rec.decode("utf-8")  # strict: a NUL is valid UTF-8, so the fault is the JSON's alone
+    with pytest.raises(ValueError):
+        json.loads(rec)
+    assert json.loads(rec.replace(b"\0", b"x")) == dict({"note": "x" * (offset - len(head)) + "xx"}, **G_PULL)
+    return rec
+
+
+@pytest.mark.parametrize("entry", BINARY_PROBE, ids=lambda e: e["name"])
+def test_c_dash_10_the_writer_probes_exactly_the_specs_first_8192_bytes_and_never_the_record(baseline, writer_baseline, tmp_path, entry):
+    """@claim C-DASH-10 — C-DASH-10 k (§0.1): S = G_spec_unpinned with its line 16 padded so one NUL sits at
+    byte offset 4000 or 8191: exit 2 spec_binary with the three keys in both modes, bytes identical, and the
+    checker too exits 2 spec_binary; at 8192 or 9000: not binary, the plain run inserts the pin after the title
+    with every later byte identical and the NUL kept (moved by the new line), the checker then exits 0 with
+    formulas 2 on the written file, a rerun at 0o444 says unchanged, and --check at 0o444 says not_pinned. R =
+    G_pull with a first "note" string holding one NUL at offset 10 or 9000: exit 1, the seven keys with reason
+    exactly `record_invalid: PULL_INVALID not_json` and sha256 = the test's hash of those bytes, in both
+    modes, bytes identical, the checker still PULL_UNPINNED (never exit 2: the record is not probed). The test
+    builds the bytes and asserts the NUL's offset before each run; no variant (claims section 5). A probe over
+    8191 bytes inserts into the 8191 spec, one over 8193 refuses the 8192 spec, and a writer that probes the
+    record exits 2 on the offset-10 record: the exit fails here."""
+    assert_baseline(baseline)
+    assert_writer_baseline(writer_baseline)
+    assert entry["variant"] is False and entry["file"] in ("spec", "pull"), "fixture precondition"
+    off = entry["offset"]
+    base = {"name": entry["name"], "script": "pin_pull.py"}
+    if entry["file"] == "spec":
+        base["spec_edits"] = nul_spec_edits(off)
+    else:
+        base.update(spec_edits=[{"line": 2, "delete": True}], pull_bytes_hex=nul_record(off).hex())
+    verdict = entry["verdict"]["pin_pull.py"]
+    assert (off < PROBE) is (verdict["plain"]["exit"] == 2) if entry["file"] == "spec" else verdict["plain"]["exit"] == 1
+    objs, runs = {}, {}
+    for mode in ("plain", "check"):
+        case = dict(base, **mode_fields(verdict[mode], mode))
+        (tmp_path / mode).mkdir()
+        p, run = run_writer_case(tmp_path / mode, case)
+        data = run["before"] if entry["file"] == "spec" else run["rec_bytes"]
+        assert data.index(b"\0") == off and data.count(b"\0") == 1, "precondition: one NUL at the entry's offset"
+        assert b"\0" not in (run["rec_bytes"] if entry["file"] == "spec" else run["before"]), "precondition: the other file holds none"
+        objs[mode] = assert_writer_case(tmp_path / mode, p, run, case, named=False)
+        assert spec_bytes_now(run) == run["before"] or (mode == "plain" and objs[mode]["exit"] == 0)
+        runs[mode] = run
+    plain, run = objs["plain"], runs["plain"]
+    if plain["exit"] == 2:
+        assert objs["check"]["error"].split(":", 1)[0] == plain["error"].split(":", 1)[0] == "spec_binary", objs
+    else:
+        assert answer(objs["check"]) == other_mode(plain), (objs["check"], plain)
+    if plain["exit"] == 0:
+        pin = pin_line_for(run["spec_arg"], run["pull_arg"], sha256(run["rec_bytes"]))[1]
+        old = run["before"]
+        cut = old.index(b"\n") + 1
+        after = spec_bytes_now(run)
+        assert after == old[:cut] + pin + b"\n" + old[cut:], first_difference(after, old[:cut] + pin + b"\n" + old[cut:])
+        assert after.index(b"\0") == off + len(pin) + 1 and after.count(b"\0") == 1, "the NUL kept, moved by the new line"
+        assert_rerun_unchanged(tmp_path / "plain", run, plain)
+    assert_checker_on(tmp_path / "plain", run, entry["verdict"]["dashboard_match.py"])
+    assert spec_bytes_now(runs["check"]) == runs["check"]["before"] == runs["plain"]["before"], "--check changed the spec"
