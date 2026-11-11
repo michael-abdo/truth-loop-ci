@@ -528,9 +528,11 @@ CLAIM_SLUGS = {"l2": "beta"}  # every other case asks as acme
 def test_C_GATE_27_fixture_holds_the_claims_cases():
     """@claim C-GATE-27 — GREEN-TODAY: fixture self-check. The known-bad fixture holds every case the claim's B_f
     names and no other, each with the claim's values (the run cases RED today with the claim's red_reason, the
-    refusals GREEN), the claim's setups ((h) plants two faults while (g2) and (h2) plant one each, (e2) and (l) a
-    row on another stage or slug, (d) one byte more, (d2) an open item, (b2)/(c2) a driver-written row) and both
-    skip values among the answers, so a weakened or thinned fixture reads red here."""
+    refusals GREEN, (j2) the bare `--` with an empty tail), the claim's setups ((h) plants two faults while (g2)
+    and (h2) plant one each, (e2) and (l) a row on another stage or slug, (l2) a row for the slug it asks as,
+    (d) one byte more, (d2) an open item, (b2)/(c2) a driver-written row), the pinned `input_missing` detail and
+    the `inputs_hashed` flag that ties each error case to the digest pair it must print, and both skip values
+    among the answers, so a weakened or thinned fixture reads red here."""
     assert DOC["claim"] == CLAIM and isinstance(DOC.get("why"), str) and DOC.get("mutation_note")
     names = [c["name"] for c in CASES]
     letters = [n.split("_", 1)[0] for n in names]

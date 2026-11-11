@@ -1551,50 +1551,67 @@ starts; the ledger files are byte-identical before and after and the `gate` row 
 absent `.truth/` may appear with an empty ledger, 0.4, Q3: that is `ledger.py`'s own open, which the
 `ledger_unwritable` probe performs before resume, R-GATE-05). The answer is keyed by `--slug` and
 `--stage` exactly as checker-mode resume is (C-GATE-22): a `spec` pass never answers the `spec-inspection`
-question, and slug `beta`'s pass never answers `acme`'s. The only error tokens a resume-only run can
-produce are `input_missing` (first) and `ledger_unwritable` (second), each as a K13 + `error` object with
-`mode: "resume-only"`, `resume: null`, exit 2 (C-GATE-12 (l), C-GATE-13 (h)); `same_model` and
-`report_unreadable` cannot occur (no inspection flag is accepted). Anything beyond the common flags beside
-`--resume-only` (`--force`, `--timeout`, `--pin-input`, a `--` tail, any inspection flag) is a usage
-refusal (0.2, C-GATE-01 (r)–(r6)): the mode has no checker, no row and nothing to force. Scope: the third
-shape only; what a `skip: true` answer means for a checker run is C-GATE-04/05 and for an inspection run
-C-GATE-18 (the driver never acts on the answer in inspection mode; the caller does, by not spawning the
-inspector, a behaviour this claim cannot see, §2 residual). Evidence: E1 + E3 + E2 (jsonl bytes and
-`gate` count before and after) + the `ledger.py resume` oracle subprocess (R17) + sentinel on the `--`
-refusal.
+question, slug `beta`'s pass never answers `acme`'s, and `beta`'s own pass answers `beta`'s. The only error
+tokens a resume-only run can produce are `input_missing` (first) and `ledger_unwritable` (second), each as
+a K13 + `error` object with `mode: "resume-only"`, `resume: null`, exit 2 (C-GATE-12 (l), C-GATE-13 (h)):
+`input_missing` names the missing path as typed (`input_missing: docs/none.md`, C-GATE-02 (a)) and stops
+before any hashing (`input_hash: null`, `inputs: []`); `ledger_unwritable` comes after the inputs hashed,
+so its object carries the 0.1 digest and both rows (C-GATE-28 (q) pins the same pair on a pin run);
+`same_model` and `report_unreadable` cannot occur (no inspection flag is accepted). Anything beyond the
+common flags beside `--resume-only` (`--force`, `--timeout`, `--pin-input`, a `--` tail, a bare `--`, any
+inspection flag) is a usage refusal (0.2, C-GATE-01 (r)–(r6)): the mode has no checker, no row and nothing
+to force. Scope: the third shape only; what a `skip: true` answer means for a checker run is C-GATE-04/05
+and for an inspection run C-GATE-18 (the driver never acts on the answer in inspection mode; the caller
+does, by not spawning the inspector, a behaviour this claim cannot see, §2 residual). Evidence: E1 + E3 +
+E2 (jsonl bytes and `gate` count before and after) + the `ledger.py resume` oracle subprocess (R17) +
+sentinel on the `--` refusal.
 Violation: `--resume-only` writes a row ("the latest row passed, so record a pass"); exits 1 on a miss (a
 wrapper reading the code alone takes `no gate yet` for a failed gate); prints `ok: true` on a miss (the
 workflow then skips the inspector on a stage that never passed); answers with the skip object (`mode:
 "checker"`, C-GATE-12 (h) against (c)); answers from its own reading of the jsonl (line count, last line)
 or a cache instead of `ledger.py`'s resume (an open `item` on the gate, or a `fail` row after the pass,
-goes unseen); ignores `--stage` or `--slug` (one stage's or one tenant's pass answers another's question);
-runs the `--` tail when one is given; probes the ledger before testing the inputs, so a missing input reads
-`ledger_unwritable`; prints `resume: null` or `skipped: false` on every run because "resume-only is a
-dry run".
+goes unseen); ignores `--stage` or `--slug`, or asks under a fixed one (one stage's or one tenant's pass
+answers another's question, and `beta`'s own pass reads `no gate yet`); runs the `--` tail when one is
+given, or takes a bare `--` for no tail; probes the ledger before testing the inputs, so a missing input
+reads `ledger_unwritable`; names `input_missing` without the path, or relays `ledger.py`'s own `input
+missing: <path>` reason as an answer with exit 0; reads a `.truth` that is no directory as "no ledger
+yet"; prints `input_hash: null` and no rows on `ledger_unwritable` (the inputs hashed before the probe);
+prints `resume: null` or `skipped: false` on every run because "resume-only is a dry run".
 Check: `json.loads(stdout)` whole; `set(obj) == K13`; `obj["mode"] == "resume-only"`; `obj["resume"] ==
 oracle` (whole dict, the oracle run by the test on the same ledger right before the driver); `obj["skipped"]
 == oracle["skip"]`; `obj["ok"] == obj["skipped"]`; `obj["exit"] == 0 == proc.returncode`; `status`,
-`row_id`, `checker`, `report_bytes` all `None`; `obj["input_hash"]` == the test's own digest and
-`obj["inputs"]` == its rows; jsonl bytes equal before and after (absent counts as `b""`); `SELECT COUNT(*)
-FROM gate` equal (absent db or table counts as 0); sentinel absent on (j).
+`row_id`, `checker`, `report_bytes` all `None`; `obj["slug"]` and `obj["stage"]` as typed;
+`obj["input_hash"]` == the test's own digest and `obj["inputs"]` == its rows; jsonl bytes equal before and
+after (absent counts as `b""`); `SELECT COUNT(*) FROM gate` equal (absent db or table counts as 0); sentinel
+absent on (j). On an error object: `set(obj) == K13 | {"error"}`, `obj["error"]` starts with the case's
+prefix, `obj["resume"] is None`, `exit == 2 == proc.returncode`, `ok` and `skipped` false, `status`,
+`row_id`, `checker`, `report_bytes` `None`, and `input_hash` / `inputs` equal to the test's own digest and
+rows after `ledger_unwritable`, `None` and `[]` after `input_missing`. On every run case: each entry under
+`.truth/` that existed before the run is byte-identical after it (bytes, size and mode, no exemption; none
+removed); a new one is what `ledger.py`'s own `resume` creates on a copy of `G` taken right before the run
+(the same bytes, a `ledger.db` holding no row, or a `ledger.jsonl` of 0 bytes); TREE(G), the input mtimes,
+the launch cwd, HOME and XDG_CACHE_HOME stay unchanged and empty.
 B_f (fixture `C-GATE-27`, new file, §5; every case `"checker": null` and flags ending in `--resume-only`
 unless the case names a tail; every run case **today: RED** with `red_reason` "usage refusal: the parser
-knows no `--resume-only`; stdout 0 bytes, exit 2"; the refusal cases (i)–(j) **today: GREEN** by accident,
-for the same reason, C-GATE-01 (r)–(r6)): (a) a fresh `G` (no `.truth/`) → `skipped: false`, `ok: false`,
-`exit: 0`, `resume == {"skip": false, "reason": "no gate yet", "input_hash": <digest>}` (no `gate_id`
-key), `inputs` = the two rows, `gate` count 0 after, the jsonl absent or 0 bytes (the spec's "no ledger
-yet counts as `skip: false`"; C-GATE-01's known-good row for the third shape). (b) `ledger.py gate
+knows no `--resume-only`; stdout 0 bytes, exit 2"; the refusal cases (i)–(j2) **today: GREEN** by
+accident, for the same reason, C-GATE-01 (r)–(r6)): (a) a fresh `G` (no `.truth/`) → `skipped: false`,
+`ok: false`, `exit: 0`, `resume == {"skip": false, "reason": "no gate yet", "input_hash": <digest>}` (no
+`gate_id` key), `inputs` = the two rows, `gate` count 0 after, the jsonl absent or 0 bytes (the spec's "no
+ledger yet counts as `skip: false`"; C-GATE-01's known-good row for the third shape). (b) `ledger.py gate
 --stage spec --checker x --status pass --input docs/acme-spec.md --input docs/acme-design.md --report
 '{}'` then the line → `skipped: true`, `ok: true`, `exit: 0`, `resume.reason == "latest gate passed on
 these inputs"`, `resume.gate_id == 1`, ledger bytes and count unchanged. (b2) a prior pass row written by
 the driver itself (checker mode, `OK`) then the line → `skipped: true`, `resume.gate_id == 1` (driver
 rows answer like `ledger.py` rows, C-GATE-14). (c) `ledger.py gate … --status fail` then the line →
 `skipped: false`, `ok: false`, `exit: 0`, `resume.reason == "latest gate 1 failed"`, `resume.gate_id ==
-1`. (d) a pass row, then `docs/acme-spec.md` changed by one byte → `skipped: false`, `resume.reason ==
-"inputs changed"`, `resume.changed == ["docs/acme-spec.md"]`, `resume.gate_id == 1`, `input_hash` = the
-digest of the bytes now on disk (not the row's). (d2) a pass row, then `ledger.py item --gate 1 --text
-"open finding"` → `skipped: false`, `resume.reason == "1 open finding(s) on gate 1"` (the fifth reason;
-the oracle equality covers all five). (e) `ledger.py gate --stage spec-inspection --checker inspection
+1`. (c2) the driver's own pass row (checker mode, `OK`, as in (b2)), then `ledger.py gate … --status fail`
+on the same bytes, then the line → `skipped: false`, `ok: false`, `exit: 0`, `resume.reason == "latest
+gate 2 failed"`, `resume.gate_id == 2` (the ledger answers, never what the driver recorded itself). (d) a
+pass row, then `docs/acme-spec.md` changed by one byte → `skipped: false`, `resume.reason == "inputs
+changed"`, `resume.changed == ["docs/acme-spec.md"]`, `resume.gate_id == 1`, `input_hash` = the digest of
+the bytes now on disk (not the row's). (d2) a pass row, then `ledger.py item --gate 1 --text "open
+finding"` → `skipped: false`, `resume.reason == "1 open finding(s) on gate 1"` (the fifth reason; the
+oracle equality covers all five). (e) `ledger.py gate --stage spec-inspection --checker inspection
 --model opus --status pass --input …` (an inspection pass row) then `--stage spec-inspection
 --resume-only` → `skipped: true`, `resume.gate_id == 1` (the answer the workflow reads to spawn no
 inspector, R-GATE-09). (e2) the pass row of (b) on `--stage spec` alone, then `--stage spec-inspection
@@ -1603,27 +1620,46 @@ own R-GATE-02 line: an inspection pass row, then an inspection fail row on the s
 `ledger.py gate`, so this case's red is the flag alone), then `--stage spec-inspection --resume-only` →
 `skipped: false`, `resume.reason == "latest gate 2 failed"`, `exit: 0`, no new line. (g) `G/.truth/
 ledger.jsonl` created as a directory → K13 + `error`, `error.startswith("ledger_unwritable: ")`, `exit:
-2`, `mode: "resume-only"`, `resume: null`, `skipped: false`, `ok: false`, `.truth/` bytes unchanged
-(C-GATE-13 (h) holds the same case from the ledger side). (h) the jsonl a directory **and** `--input
-docs/none.md` → `error.startswith("input_missing: ")` (inputs before the ledger probe, R-GATE-05),
-`resume: null`, `inputs: []`, `input_hash: null`. (i) `--resume-only --force`, (i2) `--resume-only
---timeout 5`, (i3) `--resume-only --pin-input docs/acme-spec.md`, (i4) `--resume-only --model opus` →
-each a usage refusal: stderr names usage or the flag, stdout 0 bytes, exit 2, `.truth/` absent, `TREE(G)`
-unchanged (mirrors of C-GATE-01 (r), (r3), (r4), (r5), kept here so this fixture holds both halves). (j)
-`--resume-only -- SENTINEL(G/hit)` (two modes) → usage refusal and `hit` absent. (k) the line of (b) run
-twice → the two stdout byte strings equal (a resume answer carries no `id` or `at`) and the ledger bytes
-equal after both (C-GATE-20 (f) holds the same pair). (l) a pass row for `--slug beta` on the same stage
-and bytes, then `--slug acme --resume-only` → `reason == "no gate yet"` (the slug keys the answer;
-C-GATE-22 (f)).
+2`, `mode: "resume-only"`, `resume: null`, `skipped: false`, `ok: false`, `inputs` = the two rows,
+`input_hash` = the digest (the inputs hash before the ledger probe, R-GATE-05; C-GATE-28 (q) holds the same
+pair), `.truth/` bytes unchanged (C-GATE-13 (h) holds the same case from the ledger side). (g2) `G/.truth`
+a regular file (C-GATE-13 (b)'s broken ledger) → the object of (g), the file unchanged: the spec's "no
+ledger yet counts as `skip: false`" covers an absent `.truth/` (a), never one that cannot be opened. (h) the
+jsonl a directory **and** `--input docs/none.md` → `error.startswith("input_missing: docs/none.md")`
+(inputs before the ledger probe, R-GATE-05; the detail names the path as typed, C-GATE-02 (a)), `resume:
+null`, `inputs: []`, `input_hash: null`. (h2) the missing input alone on a fresh `G` → the same object
+(`ledger.py resume` on that line answers `skip: false` with reason `input missing: docs/none.md` and exit
+0; a driver that relays it as a resume answer reads red). (i) `--resume-only --force`, (i2) `--resume-only
+--timeout 5`, (i3) `--resume-only --pin-input docs/acme-spec.md`, (i4) `--resume-only --model opus`, (i5)
+`--resume-only --inspection`, (i6) `--resume-only --status pass`, (i7) `--resume-only --independent-of
+fable`, (i8) `--resume-only --report-file <an existing file>`, (i9) `--resume-only` beside the whole
+inspection line (`--inspection --model opus --independent-of fable --status pass --report-file <file>`) →
+each a usage refusal: stderr carries the usage text, stdout 0 bytes, exit 2, `.truth/` absent, `TREE(G)`
+unchanged (mirrors of C-GATE-01 (r)–(r6), kept here so this fixture holds both halves; (i4)–(i8) name one
+inspection flag each, so a parser that refuses only some of them reads red on the rest). (j) `--resume-only
+-- SENTINEL(G/hit)` (two modes) → usage refusal and `hit` absent. (j2) `--resume-only --` with nothing after
+the `--` (two modes, and C-GATE-01's `--` followed by nothing) → usage refusal, `.truth/` absent. (k) the
+line of (b) run twice → the two stdout byte strings equal (a resume answer carries no `id` or `at`) and the
+ledger bytes equal after both (C-GATE-20 (f) holds the same pair). (l) a pass row for `--slug beta` on the
+same stage and bytes, then `--slug acme --resume-only` → `reason == "no gate yet"` (the slug keys the
+answer; C-GATE-22 (f)). (l2) the same row for `beta`, then `--slug beta --resume-only` → `skipped: true`,
+`ok: true`, `resume.gate_id == 1`, `slug: "beta"` (the slug keys the answer both ways: a driver that asks
+under a fixed or default slug reads `no gate yet` here, where (l) alone cannot tell it from a correct one).
 Tautology closed: `resume` is compared whole against an independent `ledger.py resume` subprocess on the
 same ledger (R17), so a driver that answers from its own reading of the jsonl reads red on (d2) (an open
-item lives only in the db) and on (c) after (b2); (a), (c), (d), (d2), (e2), (l) demand `skipped: false`
-and (b), (b2), (e) demand `skipped: true`, so neither constant survives; (a) and (b) share `exit: 0` and
-differ in `ok`, so a driver that derives `ok` from the exit code, or `exit` from `ok`, reads red; the byte
-and count comparisons observe "nothing written" rather than trusting `row_id: null`; (h) plants two faults
-and accepts one token, so a probe order other than R-GATE-05's reads red; (j)'s sentinel proves a `--` tail
-never runs; (i)–(i4) stand against the run cases, so a driver that learns the flag and forgets a refusal
-reads red here while one that never learns it reads red on (a).
+item lives only in the db) and on (c2) (a fail row after the driver's own pass row); (a), (c), (c2), (d),
+(d2), (e2), (f), (l) demand `skipped: false` and (b), (b2), (e), (k), (l2) demand `skipped: true`, so
+neither constant survives, and (l2) asks as `beta` where every other case asks as `acme`, so a fixed slug
+reads red on one of the two; (a) and (b) share `exit: 0` and differ in `ok`, so a driver that derives `ok`
+from the exit code, or `exit` from `ok`, reads red; the byte and count comparisons observe "nothing
+written" rather than trusting `row_id: null`, and every existing entry under `.truth/` is compared by
+bytes and mode with no exemption (a db-only `item` row, a cache file or a rewritten `.gitignore` reads
+red); (h) plants two faults and accepts one token, so a probe order other than R-GATE-05's reads red; (g)
+and (g2) demand the digest and both rows where (h) and (h2) demand `null` and `[]`, so neither constant
+survives on the error objects; (g2) and (h2) plant one fault each, so a `.truth` read as "no ledger yet"
+or a relayed `ledger.py` answer reads red; (j)'s sentinel proves a `--` tail never runs and (j2) that a
+bare `--` counts as the checker marker; (i)–(i9) stand against the run cases, so a driver that learns the
+flag and forgets a refusal reads red here while one that never learns it reads red on (a).
 Covers: R-GATE-01 (the third shape and its refusals), R-GATE-02 (the resume answer; the inspection
 pass/fail line), R-GATE-05 (K13, `mode`, exit 0, the two tokens in order), R-GATE-06 (the same answer as
 `ledger.py resume`), R-GATE-08 (nothing written).
