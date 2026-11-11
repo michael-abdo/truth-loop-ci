@@ -253,10 +253,8 @@ def run_pin_case(site, raw):
         assert obj["error"].startswith(exp["error_prefix"]), (obj["error"], exp["error_prefix"])
         assert tg.rows_added(out) == (0, 0), tg.rows_added(out)
         assert after["jsonl"] == before["jsonl"], "ledger bytes changed on an error object"
-        if exp.get("truth_absent"):
-            assert not os.path.lexists(site.path(".truth")), ".truth/ appeared: the ledger was probed before the inputs"
     else:
-        rec = tg.expect_row(site, out, exp["status"], exp["exit"])
+        rec = tg.expect_row(site, out, exp["status"], exp["exit"], row_id=1)  # ROW(1): one run on a fresh G
         assert obj["checker"]["argv"] == out.tail and obj["checker"]["exit"] == exp["checker_exit"], obj["checker"]
     if rows is not None:
         assert obj["inputs"] == rows, ("inputs", obj["inputs"], "oracle", rows)

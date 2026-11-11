@@ -1259,12 +1259,49 @@
     "rows_added": 0,
     "error_prefix": "input_missing: ",
     "pin": null,
-    "sentinel": false,
-    "truth_absent": true
+    "sentinel": false
    },
    "today": "RED",
    "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the `pin` key (null: the stop came before the spec was read) on the input_missing error object (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
-   "why": "(j) --pin-input names no file: K13 + error + pin, `input_missing: ` first (before the ledger probe: .truth/ never appears), pin null, no checker (SENTINEL absent), no row"
+   "why": "(j) --pin-input names no file: K13 + error + pin, `input_missing: `, pin null (the stop came before the spec was read), no checker (SENTINEL absent), no row"
+  },
+  {
+   "name": "j3_spec_missing_beats_unwritable_ledger",
+   "setup": [
+    {
+     "pinspec": "PIN_OK"
+    },
+    {
+     "mkdir": ".truth/ledger.jsonl"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/acme-spec.md",
+    "--pin-input",
+    "docs/specs/missing.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "open('$SENTINEL', 'a').write('x\\n')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 2,
+    "ok": false,
+    "status": null,
+    "skipped": false,
+    "rows_added": 0,
+    "error_prefix": "input_missing: ",
+    "pin": null,
+    "sentinel": false
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also probe the --pin-input spec as an input before the ledger, and carry `pin` (null) on that error object (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "added from the predicate (a spec that is no regular file is `input_missing`, the first token, before the ledger probe): (j) with .truth/ledger.jsonl a directory still answers `input_missing: `, pin null, never `ledger_unwritable`; no checker, no row"
   },
   {
    "name": "j2_spec_outside_repo_refused",
