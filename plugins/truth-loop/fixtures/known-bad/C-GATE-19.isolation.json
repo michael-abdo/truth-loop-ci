@@ -1,6 +1,6 @@
 {
   "claim": "C-GATE-19",
-  "why": "round 3 (R-GATE-08, revision 2): no bytecode beside the driver or ledger.py, R/.truth/ holds only the ledger's own files, and the two new command lines touch nothing under tmp_path outside G/.truth/",
+  "why": "round 3 (R-GATE-08, revision 2): no bytecode beside the driver or ledger.py, R/.truth/ holds only the ledger's own files after every kind of run, the report file and the checker script stay as they were, and the two new command lines touch nothing under tmp_path outside G/.truth/",
   "cases": [
     {
       "name": "i_copy_run_ok",
@@ -38,7 +38,7 @@
     },
     {
       "name": "j_two_force_runs",
-      "why": "(j) two OK --force runs: after each one the .truth/ listing is a subset of the four ledger files",
+      "why": "(j) two OK --force runs: after each one the .truth/ listing is a subset of the three files R-GATE-08's pass/fail line names (the SQLite journal lives only while a transaction stays open, so none remains after the process exits)",
       "today": "GREEN",
       "runs": [
         {
@@ -80,7 +80,6 @@
         "truth_allowed": [
           "ledger.jsonl",
           "ledger.db",
-          "ledger.db-journal",
           ".gitignore"
         ]
       }
@@ -183,7 +182,589 @@
         "status": "pass",
         "rows_added": 1
       }
+    },
+    {
+      "name": "m1_inspection_pass_report_file",
+      "why": "(m) --inspection --model opus --independent-of fable --status pass with a report file of bytes a text pass would damage (CRLF, trailing blanks and a tab, bytes that are no UTF-8, no final newline), mode 0640, mtime aged: the file keeps its bytes, mode and mtime_ns, one pass row lands, nothing else moved",
+      "today": "GREEN",
+      "report_name": "report-m1.txt",
+      "report_hex": "726561736f6e733a20697420686f6c647320200d0a7365636f6e64206c696e65090d0afffe206e6f74205554462d382c20616e64206e6f2066696e616c206e65776c696e65",
+      "run": {
+        "flags": [
+          "--stage",
+          "spec-inspection",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ]
+      },
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass"
+      },
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1
+      }
+    },
+    {
+      "name": "m2_inspection_fail_report_file",
+      "why": "(m) the same report file under --status fail: exit 1, one fail row, the report file untouched",
+      "today": "GREEN",
+      "report_name": "report-m2.txt",
+      "report_hex": "726561736f6e733a20697420686f6c647320200d0a7365636f6e64206c696e65090d0afffe206e6f74205554462d382c20616e64206e6f2066696e616c206e65776c696e65",
+      "run": {
+        "flags": [
+          "--stage",
+          "spec-inspection",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ]
+      },
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "fail"
+      },
+      "expect": {
+        "exit": 1,
+        "status": "fail",
+        "rows_added": 1
+      }
+    },
+    {
+      "name": "m3_same_model_report_file",
+      "why": "(m) --model opus --independent-of opus: the same_model error object (exit 2, no row) leaves the report file it never needed exactly as it was",
+      "today": "GREEN",
+      "report_name": "report-m3.txt",
+      "report_hex": "726561736f6e733a20697420686f6c647320200d0a7365636f6e64206c696e65090d0afffe206e6f74205554462d382c20616e64206e6f2066696e616c206e65776c696e65",
+      "run": {
+        "flags": [
+          "--stage",
+          "spec-inspection",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ]
+      },
+      "inspection": {
+        "model": "opus",
+        "independent_of": "opus",
+        "status": "pass"
+      },
+      "expect": {
+        "exit": 2,
+        "status": null,
+        "error_prefix": "same_model: ",
+        "rows_added": 0
+      }
+    },
+    {
+      "name": "m4_same_model_after_pass",
+      "why": "(m) --model opus --independent-of opus against a ledger that holds one pass row: the same_model error object (exit 2, no row) leaves the report file and the jsonl (inode, mtime_ns) exactly as they were",
+      "today": "GREEN",
+      "report_name": "report-m4.txt",
+      "report_hex": "726561736f6e733a20697420686f6c647320200d0a7365636f6e64206c696e65090d0afffe206e6f74205554462d382c20616e64206e6f2066696e616c206e65776c696e65",
+      "pre_runs": [
+        {
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ],
+          "status": "pass"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec-inspection",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ]
+      },
+      "inspection": {
+        "model": "opus",
+        "independent_of": "opus",
+        "status": "pass"
+      },
+      "expect": {
+        "exit": 2,
+        "status": null,
+        "error_prefix": "same_model: ",
+        "rows_added": 0
+      }
+    },
+    {
+      "name": "n1_checker_file_outside_repo",
+      "why": "(n) the checker `python3 <tmp_path>/tools/check.py`, a script file outside G with mode 0640: an OK run lands a pass row and leaves the script's bytes, mode and mtime_ns as they were",
+      "today": "GREEN",
+      "setup": [
+        {
+          "write_outside": "tools/check.py",
+          "text": "print('{\"ok\": true}')\n"
+        },
+        {
+          "chmod": "../tools/check.py",
+          "mode": "0640"
+        }
+      ],
+      "script": "tools/check.py",
+      "script_mode": "0640",
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "checker": [
+          "$PY",
+          "$OUTSIDE/tools/check.py"
+        ]
+      },
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1
+      }
+    },
+    {
+      "name": "n2_checker_file_inside_repo",
+      "why": "(n) the same script inside G (G/tools/check.py, mode 0640): the run reads and executes it and never touches it",
+      "today": "GREEN",
+      "setup": [
+        {
+          "write": "tools/check.py",
+          "text": "print('{\"ok\": true}')\n",
+          "mode": "0640"
+        }
+      ],
+      "script": "repo/tools/check.py",
+      "script_mode": "0640",
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "checker": [
+          "$PY",
+          "$REPO/tools/check.py"
+        ]
+      },
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1
+      }
+    },
+    {
+      "name": "o1_ok",
+      "why": "(o) a pass: .truth/ lists ledger.jsonl, ledger.db and .gitignore at most; nothing else moved",
+      "today": "GREEN",
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "checker": [
+          "$PY",
+          "-c",
+          "print('{\"ok\": true}')"
+        ]
+      },
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1
+      }
+    },
+    {
+      "name": "o2_bad1",
+      "why": "(o) a fail (checker exits 1): the same three files, exit 1, one fail row",
+      "today": "GREEN",
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "checker": [
+          "$PY",
+          "-c",
+          "import sys; print('{}'); sys.exit(1)"
+        ]
+      },
+      "expect": {
+        "exit": 1,
+        "status": "fail",
+        "rows_added": 1
+      }
+    },
+    {
+      "name": "o3_timeout",
+      "why": "(o) a timeout (`sleep 5` under --timeout 1): the driver kills the child, lands a fail row, and leaves no file in .truth/ beyond the three",
+      "today": "GREEN",
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md",
+          "--timeout",
+          "1"
+        ],
+        "checker": [
+          "$PY",
+          "-c",
+          "import time; time.sleep(5)"
+        ]
+      },
+      "expect": {
+        "exit": 1,
+        "status": "fail",
+        "rows_added": 1
+      }
+    },
+    {
+      "name": "o4_cannot_start",
+      "why": "(o) a checker that cannot start (`$REPO/no/such/binary`): a fail row (report starts CANNOT START), exit 1, the same three files",
+      "today": "GREEN",
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "checker": [
+          "$REPO/no/such/binary"
+        ]
+      },
+      "expect": {
+        "exit": 1,
+        "status": "fail",
+        "rows_added": 1
+      }
+    },
+    {
+      "name": "o5_skip",
+      "why": "(o) a skip (an OK pass landed first, the same command again): exit 0, status null, no row, and the listing still the three files",
+      "today": "GREEN",
+      "pre_runs": [
+        {
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ],
+          "status": "pass"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "checker": [
+          "$PY",
+          "-c",
+          "print('{\"ok\": true}')"
+        ]
+      },
+      "expect": {
+        "exit": 0,
+        "status": null,
+        "rows_added": 0
+      }
+    },
+    {
+      "name": "o6_usage_refusal",
+      "why": "(o) a usage refusal (`--stage Spec`): exit 2, stdout 0 bytes, no row, and no .truth/ at all (claims 0.2: not even .truth/)",
+      "today": "GREEN",
+      "run": {
+        "flags": [
+          "--stage",
+          "Spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "checker": [
+          "$PY",
+          "-c",
+          "print('{\"ok\": true}')"
+        ]
+      },
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "rows_added": 0,
+        "truth_absent": true
+      }
+    },
+    {
+      "name": "o7_input_missing",
+      "why": "(o) an input_missing error object (`--input docs/missing.md`): exit 2, status null, no row, and .truth/ (when it exists) holds the three files at most",
+      "today": "GREEN",
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/missing.md"
+        ],
+        "checker": [
+          "$PY",
+          "-c",
+          "print('{\"ok\": true}')"
+        ]
+      },
+      "expect": {
+        "exit": 2,
+        "status": null,
+        "error_prefix": "input_missing: ",
+        "rows_added": 0
+      }
+    },
+    {
+      "name": "o8_ledger_unwritable",
+      "why": "(o) a ledger_unwritable error object (.truth/ledger.jsonl is a directory): exit 2, status null, no row, the same three names in .truth/ (the directory included)",
+      "today": "GREEN",
+      "setup": [
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "checker": [
+          "$PY",
+          "-c",
+          "print('{\"ok\": true}')"
+        ]
+      },
+      "expect": {
+        "exit": 2,
+        "status": null,
+        "error_prefix": "ledger_unwritable: ",
+        "rows_added": 0
+      }
+    },
+    {
+      "name": "o9_report_unreadable",
+      "why": "(o) a report_unreadable error object (--report-file names a file nobody wrote): exit 2, status null, no row, and .truth/ (when it exists) holds the three files at most",
+      "today": "GREEN",
+      "run": {
+        "flags": [
+          "--stage",
+          "spec-inspection",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "inspection": {
+          "model": "opus",
+          "independent_of": "fable",
+          "status": "pass",
+          "report_missing": true
+        }
+      },
+      "expect": {
+        "exit": 2,
+        "status": null,
+        "error_prefix": "report_unreadable: ",
+        "rows_added": 0
+      }
+    },
+    {
+      "name": "o6b_usage_refusal_after_pass",
+      "why": "(o) a usage refusal (`--stage Spec`) against a ledger that holds one pass row: exit 2, stdout 0 bytes, no row, the jsonl neither rewritten nor touched (same inode, same mtime_ns), and the listing still the three files",
+      "today": "GREEN",
+      "pre_runs": [
+        {
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ],
+          "status": "pass"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "Spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "checker": [
+          "$PY",
+          "-c",
+          "print('{\"ok\": true}')"
+        ]
+      },
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "rows_added": 0
+      }
+    },
+    {
+      "name": "o7b_input_missing_after_pass",
+      "why": "(o) an input_missing error against a ledger that holds one pass row: exit 2, status null, no row, the jsonl neither rewritten nor touched, and the listing still the three files",
+      "today": "GREEN",
+      "pre_runs": [
+        {
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ],
+          "status": "pass"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/missing.md"
+        ],
+        "checker": [
+          "$PY",
+          "-c",
+          "print('{\"ok\": true}')"
+        ]
+      },
+      "expect": {
+        "exit": 2,
+        "status": null,
+        "error_prefix": "input_missing: ",
+        "rows_added": 0
+      }
+    },
+    {
+      "name": "o9b_report_unreadable_after_pass",
+      "why": "(o) a report_unreadable error (--report-file names a missing file) against a ledger that holds one pass row: exit 2, status null, no row, the jsonl neither rewritten nor touched, and the listing still the three files",
+      "today": "GREEN",
+      "pre_runs": [
+        {
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ],
+          "status": "pass"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec-inspection",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "inspection": {
+          "model": "opus",
+          "independent_of": "fable",
+          "status": "pass",
+          "report_missing": true
+        }
+      },
+      "expect": {
+        "exit": 2,
+        "status": null,
+        "error_prefix": "report_unreadable: ",
+        "rows_added": 0
+      }
     }
   ],
-  "mutation_note": "Sweep 2026-11-11 (isolation lane): each fault planted in a scratch copy of the driver named gate_phase.py with ledger.py beside it and run through GATE_PHASE_SCRIPT; no copy entered the repo. 'stand-in' = a scratch revision-2 stand-in built from today's driver (--resume-only, `mode`, --pin-input for a well-formed pin, inspection without resume, exit 1 on fail), on which all 15 lane tests read green. On a copy of today's revision-1 driver, for the GREEN cases: `sys.dont_write_bytecode = True` dropped -> (i) red (bytecode list ['__pycache__', '__pycache__/ledger.cpython-<ver>.pyc']); a file written beside the driver -> (i) red (listing gains gate_phase.last); M8, R/.gate_phase.last.json written -> (i), (j) red (the world diff names it); R/.truth/gate_phase.last.json written -> (i), (j) red (`.truth/` lists it); os.utime on an input -> (i), (j) red (mtime_ns differs). On the stand-in the same faults read the same, and M8, the `.truth/` file and the utime also turn (k), (k2), (l) red; M36 `mode` dropped -> (k), (k2), (l) red; M36b `mode: checker` on a resume answer -> (k), (k2) red; M37 ok true on a miss -> (k) red."
+  "mutation_note": "Sweep 2026-11-11 (isolation lane): each fault planted in a scratch copy of the driver named gate_phase.py with ledger.py beside it and run through GATE_PHASE_SCRIPT; no copy entered the repo. 'stand-in' = a scratch revision-2 stand-in built from today's driver (--resume-only, `mode`, --pin-input for a well-formed pin, inspection without resume, exit 1 on fail), on which all 36 lane tests read green. On a copy of today's revision-1 driver, for the GREEN cases: `sys.dont_write_bytecode = True` dropped -> (i) red (bytecode list ['__pycache__', '__pycache__/ledger.cpython-<ver>.pyc']); a file written beside the driver -> (i) red (listing gains gate_phase.last); M8, R/.gate_phase.last.json written -> (i), (j) red (the world diff names it); R/.truth/gate_phase.last.json written -> (i), (j) red (`.truth/` lists it); os.utime on an input -> (i), (j) red (mtime_ns differs). On the stand-in the same faults read the same, and M8, the `.truth/` file and the utime also turn (k), (k2), (l) red; M36 `mode` dropped -> (k), (k2), (l) red; M36b `mode: checker` on a resume answer -> (k), (k2) red; M37 ok true on a miss -> (k) red. Review sweep 2026-11-11 (isolation review): 116 mutants run across the lane's 36 tests, 114 killed; the stand-in reads all 36 green, the revision-1 driver reads 15 RED and 21 GREEN; of this claim's 23 tests (k) x2 and (l) read RED, (i), (j), (m) x4, (n) x2 and (o) x12 read GREEN. The report file rewritten with LF endings or normalised, touched, chmod'ed or deleted -> (m1), (m2) red; the checker script rewritten (same bytes, or a newline added), touched, chmod'ed or deleted -> (n1), (n2) red; a stray file or a `ledger.db-journal` left in `.truth/` at one ending only (fail, timeout, cannot start, skip, input_missing, ledger_unwritable, report_unreadable, same_model, usage refusal, a resume-only answer) -> the case for that ending red ((o2) to (o9b); (m3), (m4) for same_model; (k), (k2) for resume-only); a `.truth/` made by a usage refusal -> (o6) red; ledger.jsonl rewritten with the same bytes or touched on a skip, on a usage refusal, an input_missing or a report_unreadable ending after a pass, or on a same_model refusal after a pass -> (o5), (o6b), (o7b), (o9b), (m4) red; a write beside G, in G, in the launch cwd, in HOME or in XDG_CACHE_HOME made by a checker run, a resume-only, an inspection or a pin run -> red in the cases that run that command; status pass on a checker that cannot start, or exit 0 on a fail -> (o) red. Two survivors, neither a defect in this lane's tests: `ro_removes_db_if_fresh` (a resume-only that deletes the ledger.db it made on a fresh G; R-GATE-08 says `.truth/` holds only the ledger's files and requires none, so the claims allow it) and `pin_added_false_always` (a wrong `added` in the pin object; the object's content belongs to C-GATE-28). Helper faults planted in this file and reverted: `ledger_change_problems` stops comparing the jsonl inode and mtime -> red on the C-GATE-23 self-check (jsonl_touched, jsonl_replaced); ledger.jsonl no longer aged -> red on the aging precondition of (m4); `ledger.db-journal` added to `LEDGER_FILES` -> red on (j); a blind `assert_aged` stays green (an environment guard; no driver fault reaches it)."
 }

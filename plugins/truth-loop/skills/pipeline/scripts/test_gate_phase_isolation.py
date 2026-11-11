@@ -1,9 +1,9 @@
 """Isolation lane, round 3 (gate-phase spec revision 2): driver tests for C-GATE-19, C-GATE-20, C-GATE-21,
 C-GATE-22 and C-GATE-23 that the locked test file cannot express.
 
-Claims: docs/specs/gate-phase-claims.md, the round-3 B_f lines of those five claims: (i)-(l) of C-GATE-19, (c2), (f)
-and (g) of C-GATE-20, the resume-only line of C-GATE-21 (c), (f) of C-GATE-22 and (f) of C-GATE-23. Each test names
-its claim in the test name and carries an `@claim` tag in its docstring. The cases live in
+Claims: docs/specs/gate-phase-claims.md, the round-3 B_f lines of those five claims: (i)-(o) of C-GATE-19, (c2), (f)
+and (g) of C-GATE-20, the resume-only line of C-GATE-21 (c), (f), (g) and (h) of C-GATE-22 and (f) of C-GATE-23.
+Each test names its claim in the test name and carries an `@claim` tag in its docstring. The cases live in
 fixtures/known-bad/<claim id>.isolation.json, one descriptor per claim in the house style of claims §5, every case
 with `today` (RED or GREEN) and, when RED, `red_reason` (the assertion seen failing and the value seen).
 
@@ -20,13 +20,17 @@ byte-identical). Every
 resume oracle is `ledger.py resume` run as its own `python3 -I` process on a copy of G taken right before the driver
 runs, so the test never writes into G between its two snapshots. C-GATE-19's world walk covers every path under
 tmp_path except G/.truth/ (file bytes, mode and mtime_ns; directory mode; link target), so the command line and every
-oracle copy are built BEFORE the first snapshot.
+oracle copy are built BEFORE the first snapshot. `measure` ages every file in that walk to one fixed past mtime first
+(PAST_NS) and checks the aging took, so a driver that touches a file or writes the same bytes back moves `mtime_ns`
+even on a coarse clock. The report file (m) and the checker script (n) of R-GATE-08 sit in that walk like any other
+file; (o) reads `.truth/` after each of nine ways a run can end.
 
 Today (driver at revision 1): argparse refuses `--resume-only` and `--pin-input` (usage on stderr, stdout 0 bytes,
 exit 2), the driver still resumes an inspection (the second identical inspection skips) and no object carries `mode`;
-those cases read RED and their trees stay equal by accident. GREEN today: C-GATE-19 (i) and (j) and the self-check of
-the resume-answer predicate; their teeth are the mutants in each descriptor's `mutation_note` (GATE_PHASE_SCRIPT
-pointed at a driver copy named gate_phase.py with ledger.py beside it, as in test_gate_phase.py).
+those cases read RED and their trees stay equal by accident; so does the colon-stage case of C-GATE-22 (g), which
+the revision-1 stage pattern refuses. GREEN today: C-GATE-19 (i), (j), (m), (n) and (o) and the self-check of the
+resume-answer predicate; their teeth are the mutants in each descriptor's `mutation_note` (GATE_PHASE_SCRIPT pointed at
+a driver copy named gate_phase.py with ledger.py beside it, as in test_gate_phase.py).
 """
 import json
 import os
@@ -51,8 +55,17 @@ __all__ = ["site", "plugin_ledger_untouched"]  # re-exported pytest fixtures
 K13 = frozenset({"ok", "exit", "slug", "stage", "mode", "skipped", "status", "row_id", "input_hash", "inputs",
                  "checker", "resume", "report_bytes"})
 MODES = ("checker", "inspection", "resume-only")
-# claims 0.4 / R-GATE-08: what `.truth/` may hold
-LEDGER_FILES = frozenset({"ledger.jsonl", "ledger.db", "ledger.db-journal", ".gitignore"})
+# claims 0.4 / R-GATE-08's pass/fail line: what `.truth/` may hold once the driver process has exited. The SQLite
+# journal lives only while a transaction stays open, so a `ledger.db-journal` left behind reads red (the spec's
+# "plus its journal while open" covers the run itself, not the listing after it)
+LEDGER_FILES = frozenset({"ledger.jsonl", "ledger.db", ".gitignore"})
+# C-GATE-19 Check: every file under tmp_path outside G/.truth/ gets this atime and mtime before a run (whole seconds,
+# so every filesystem keeps it exactly), so a driver that touches a file or writes its bytes back moves `mtime_ns`
+PAST_NS = 1_000_000_000 * 10**9
+# C-GATE-19 (m): a report file with the bytes a text pass would damage: CRLF, trailing blanks, bytes that are no UTF-8
+# (the spec reads the report as UTF-8 with replacement, so the driver must take them), no final newline
+REPORT_RAW = b"reasons: it holds  \r\nsecond line\t\r\n\xff\xfe not UTF-8, and no final newline"
+REPORT_MODE = 0o640
 # claims 0.5: PINSPEC(PIN_OK) and its pull record
 PIN_SPEC = "docs/specs/a.md"
 PULL = "docs/specs/pulls/a.json"
@@ -148,26 +161,40 @@ def world_diff(before, after):
     return [(k, before.get(k), after.get(k)) for k in sorted(set(before) | set(after)) if before.get(k) != after.get(k)]
 
 
+def jsonl_stat(repo):
+    """(inode, mtime_ns) of `.truth/ledger.jsonl` when it is a regular file, else None. The bytes alone cannot show a
+    driver that opens the audit trail with "w" and writes the same bytes back; the inode and the mtime can."""
+    path = os.path.join(repo, ".truth", "ledger.jsonl")
+    if os.path.islink(path) or not os.path.isfile(path):
+        return None
+    st = os.stat(path)
+    return (st.st_ino, st.st_mtime_ns)
+
+
 def ledger_facts(repo):
-    """(jsonl bytes, sqlite gate count, jsonl gate lines, ledger.db sha256 or None); an absent jsonl reads b"" and an
-    absent db or gate table 0 (claims 0.2)."""
+    """(jsonl bytes, sqlite gate count, jsonl gate lines, ledger.db sha256 or None, jsonl_stat or None); an absent jsonl
+    reads b"" and an absent db or gate table 0 (claims 0.2)."""
     db = os.path.join(repo, ".truth", "ledger.db")
     return (jsonl_bytes(repo) or b"", sqlite_gate_count(repo) or 0, len(gate_records(repo)),
-            sha256_path(db) if os.path.isfile(db) else None)
+            sha256_path(db) if os.path.isfile(db) else None, jsonl_stat(repo))
 
 
 def facts_text(f):
-    return {"jsonl_bytes": len(f[0]), "gate_count": f[1], "gate_lines": f[2], "db": f[3] and f[3][:12]}
+    return {"jsonl_bytes": len(f[0]), "gate_count": f[1], "gate_lines": f[2], "db": f[3] and f[3][:12],
+            "jsonl_stat": f[4]}
 
 
 def ledger_change_problems(before, after):
-    """Claims 0.2 for a run that writes nothing: the jsonl bytes, the gate count and the gate lines equal, and the
-    ledger files byte-identical; only an absent ledger.db may appear (0.4: opening a Ledger creates `.truth/`)."""
+    """Claims 0.2 for a run that writes nothing: the jsonl bytes, the gate count and the gate lines equal, the ledger
+    files byte-identical, and an existing ledger.jsonl neither rewritten nor touched (same inode, same mtime_ns, the
+    mtime aged by `measure`); only an absent ledger.db may appear (0.4: opening a Ledger creates `.truth/`)."""
     problems = []
     if after[:3] != before[:3]:
         problems.append(f"ledger: changed {facts_text(before)} -> {facts_text(after)}")
     if before[3] is not None and after[3] != before[3]:
         problems.append(f"ledger: ledger.db bytes changed {facts_text(before)} -> {facts_text(after)}")
+    if before[4] is not None and after[4] != before[4]:
+        problems.append(f"ledger: ledger.jsonl rewritten or touched (inode, mtime_ns) {before[4]} -> {after[4]}")
     return problems
 
 
@@ -179,10 +206,39 @@ class Measured:
         self.facts_before, self.facts_after = facts_before, facts_after
 
 
+def age_files(site):
+    """Set atime and mtime of every regular file under tmp_path outside G/.truth/, and of an existing regular
+    `.truth/ledger.jsonl`, to PAST_NS (C-GATE-19 Check), so a driver that touches a file, or writes the same bytes back,
+    shows as a moved `mtime_ns` on any filesystem, a coarse clock included. A run that appends legitimately moves the
+    jsonl's mtime and no check reads it there. `measure` calls it before its first walk."""
+    skip = os.path.join(site.repo, ".truth")
+    for d, subdirs, names in os.walk(site.base):
+        subdirs[:] = [x for x in subdirs if os.path.join(d, x) != skip]
+        for n in names:
+            full = os.path.join(d, n)
+            if not os.path.islink(full):
+                os.utime(full, ns=(PAST_NS, PAST_NS))
+    jsonl = os.path.join(skip, "ledger.jsonl")
+    if os.path.isfile(jsonl) and not os.path.islink(jsonl):
+        os.utime(jsonl, ns=(PAST_NS, PAST_NS))
+
+
+def assert_aged(before):
+    """The aging took: every regular file of the first walk carries PAST_NS (a filesystem that rounds it would make
+    the mtime half of every world diff blind)."""
+    off = sorted(k for k, v in before.items() if v[0] == "file" and v[3] != PAST_NS)
+    assert off == [], ("the filesystem did not keep the aged mtime", off[:5])
+
+
 def measure(site, cmd, script=None):
     """Run one built command between two world walks and two ledger readings. Build the command (it writes the
-    inspection report files) and take every oracle copy before calling this."""
+    inspection report files) and take every oracle copy before calling this; every file outside G/.truth/ gets the
+    aged mtime first."""
+    age_files(site)
     before, facts_before = world(site), ledger_facts(site.repo)
+    assert_aged(before)
+    assert facts_before[4] is None or facts_before[4][1] == PAST_NS, ("the filesystem did not keep the aged mtime of "
+                                                                      "ledger.jsonl", facts_before[4])
     proc, _ = site.run_driver(cmd, script=script)
     return Measured(proc, before, world(site), facts_before, ledger_facts(site.repo))
 
@@ -207,7 +263,8 @@ def assert_world_untouched(site, m):
 
 def assert_truth_holds_ledger_files_only(site, allowed=LEDGER_FILES):
     """C-GATE-19 / R-GATE-08 (revision 2): `.truth/`, when present, is a directory that lists nothing beyond
-    ledger.jsonl, ledger.db, its SQLite journal and .gitignore (claims 0.4: an absent .truth/ may stay absent)."""
+    ledger.jsonl, ledger.db and .gitignore, the three the spec's pass/fail line names, taken after the driver process
+    exited (claims 0.4: an absent .truth/ may stay absent)."""
     truth = site.path(".truth")
     if not os.path.lexists(truth):
         return
@@ -363,8 +420,9 @@ def test_C_GATE_19_i_copied_driver_writes_no_bytecode_beside_itself(site):
 
 def test_C_GATE_19_j_truth_holds_only_the_ledger_files(site):
     """@claim C-GATE-19 (j) — two OK --force runs: each lands a pass row, after each one `.truth/` lists nothing
-    beyond ledger.jsonl, ledger.db, its journal and .gitignore (R-GATE-08), and nothing under tmp_path outside
-    G/.truth/ moved. Today: GREEN; teeth: M-truth (a stray file in .truth/) and M8 (a file beside G)."""
+    beyond ledger.jsonl, ledger.db and .gitignore (R-GATE-08's pass/fail line; the journal of a closed run has gone
+    with the process), and nothing under tmp_path outside G/.truth/ moved. Today: GREEN; teeth: M-truth (a stray file
+    in .truth/), the journal left behind and M8 (a file beside G)."""
     case = prepare(site, iso_case("C-GATE-19", "j_two_force_runs"))
     allowed = set(case["expect"]["truth_allowed"])
     assert allowed == LEDGER_FILES, sorted(allowed ^ LEDGER_FILES)
@@ -417,6 +475,108 @@ def test_C_GATE_19_l_pin_input_touches_nothing_outside_truth(site):
     assert_k13(obj, exp["mode"], exp["extra_keys"])
 
 
+def write_report(site, name, data):
+    """A report file for the driver to read and leave alone: the raw bytes `data` under tmp_path/insp/, mode REPORT_MODE
+    (off the 0644 default, so a chmod shows too)."""
+    path = os.path.join(site.insp, name)
+    with open(path, "wb") as f:
+        f.write(data)
+    os.chmod(path, REPORT_MODE)
+    return path
+
+
+def assert_outcome(m, exp, why):
+    """The exit code, the status (and the `error` token) a descriptor's `expect` names, and the row count: one more
+    gate row with the old jsonl bytes a prefix, or none with the ledger as it was. A GREEN-today case reads no key set
+    and no `mode` (the object contract belongs to the C-GATE-12 tests); `stdout_empty` names a usage refusal."""
+    assert m.proc.returncode == exp["exit"], (why, m.proc.returncode, stderr_text(m.proc)[-300:])
+    if exp.get("stdout_empty"):
+        assert m.proc.stdout == b"", (why, m.proc.stdout[:200])
+    else:
+        obj = answer(m)
+        assert obj.get("status") == exp["status"], (why, obj)
+        if exp.get("error_prefix"):
+            assert isinstance(obj.get("error"), str) and obj["error"].startswith(exp["error_prefix"]), (why, obj)
+    assert exp["rows_added"] in (0, 1), exp
+    if exp["rows_added"] == 1:
+        assert_one_more_row(m, 1)
+    else:
+        assert_no_ledger_change(m, why)
+
+
+@pytest.mark.parametrize("case", iso_params("C-GATE-19", "m1_inspection_pass_report_file",
+                                            "m2_inspection_fail_report_file", "m3_same_model_report_file",
+                                            "m4_same_model_after_pass"))
+def test_C_GATE_19_m_inspection_leaves_the_report_file_alone(site, case):
+    """@claim C-GATE-19 (m) — R-GATE-08 "never touches ... the report file": an inspection pass, an inspection fail and
+    a same_model refusal, each reading a report file of damageable bytes (CRLF, trailing blanks, bytes that are no UTF-8,
+    no final newline) with mode 0640 and an aged mtime: afterwards that file still exists with the same bytes, mode and
+    mtime_ns, nothing else under tmp_path outside G/.truth/ moved, and `.truth/` lists the ledger's three files at most.
+    Today: GREEN; teeth: M-report (the file rewritten, touched, chmodded or deleted after the row), M-norm (its text
+    normalized and written back), M8 and the .truth/ file in the descriptor's mutation_note."""
+    case = prepare(site, case)
+    exp, run, insp = case["expect"], case["run"], case["inspection"]
+    data = bytes.fromhex(case["report_hex"])
+    assert data == REPORT_RAW, "the descriptor's report bytes drifted from REPORT_RAW"
+    report = write_report(site, case["report_name"], data)
+    flags = list(run["flags"]) + ["--inspection", "--model", insp["model"], "--independent-of", insp["independent_of"],
+                                  "--status", insp["status"], "--report-file", report]
+    m = measure(site, site.driver_cmd(flags))
+    rel = os.path.relpath(report, site.base)
+    assert m.before.get(rel) == ("file", sha256_bytes(data), REPORT_MODE, PAST_NS), ("report file not in place",
+                                                                                      m.before.get(rel))
+    assert_world_untouched(site, m)
+    with open(report, "rb") as f:
+        assert f.read() == data, "the report file's bytes changed"
+    assert_truth_holds_ledger_files_only(site)
+    assert_outcome(m, exp, case["name"])
+
+
+@pytest.mark.parametrize("case", iso_params("C-GATE-19", "n1_checker_file_outside_repo",
+                                            "n2_checker_file_inside_repo"))
+def test_C_GATE_19_n_checker_script_file_stays_as_it_was(site, case):
+    """@claim C-GATE-19 (n) — R-GATE-08 "never touches ... the checker": a checker that sits as a script file (outside G,
+    then inside G) and runs as `python3 <file>` leaves the file's bytes, mode and mtime_ns as they were, a pass row lands,
+    nothing else under tmp_path outside G/.truth/ moved. Today: GREEN; teeth: M-checker (the script touched, chmodded or
+    rewritten after the run) in the descriptor's mutation_note."""
+    case = prepare(site, case)
+    exp, run = case["expect"], case["run"]
+    m = measure(site, site.driver_cmd(run["flags"], checker=run["checker"]))
+    seen = m.before.get(case["script"])
+    assert seen is not None and seen[0] == "file" and seen[2:] == (int(case["script_mode"], 8), PAST_NS), (
+        "the checker script is not in place", seen)
+    assert run["checker"][-1] == os.path.join(site.base, case["script"]), ("the checker argv names another file",
+                                                                         run["checker"], case["script"])
+    assert_world_untouched(site, m)
+    assert_truth_holds_ledger_files_only(site)
+    assert_outcome(m, exp, case["name"])
+
+
+OUTCOMES = ("o1_ok", "o2_bad1", "o3_timeout", "o4_cannot_start", "o5_skip", "o6_usage_refusal", "o7_input_missing",
+            "o8_ledger_unwritable", "o9_report_unreadable", "o6b_usage_refusal_after_pass",
+            "o7b_input_missing_after_pass", "o9b_report_unreadable_after_pass")
+
+
+@pytest.mark.parametrize("case", iso_params("C-GATE-19", *OUTCOMES))
+def test_C_GATE_19_o_every_outcome_leaves_truth_holding_the_ledger_files_only(site, case):
+    """@claim C-GATE-19 (o) — R-GATE-08's pass/fail line for each way a run can end: after a pass, a fail, a timeout, a
+    checker that cannot start, a skip, a usage refusal, an input_missing error, a ledger_unwritable error and a
+    report_unreadable error, `.truth/` (when it exists) lists ledger.jsonl, ledger.db and .gitignore at most (a usage
+    refusal creates none), nothing else under tmp_path outside G/.truth/ moved, the launch cwd, HOME and XDG_CACHE_HOME
+    stay empty, and the outcome is the one the descriptor names (exit, status, error token, row count). The
+    pass-only (j) never looked at the other eight endings. Today: GREEN; teeth: M-truth-fail, M-truth-timeout,
+    M-truth-skip, M-truth-error (a stray file written on that path only) in the descriptor's mutation_note."""
+    case = prepare(site, case)
+    exp, run = case["expect"], case["run"]
+    cmd = site.driver_cmd(run["flags"], checker=run.get("checker"), inspection=run.get("inspection"))
+    m = measure(site, cmd)
+    assert_world_untouched(site, m)
+    assert_truth_holds_ledger_files_only(site)
+    if exp.get("truth_absent"):
+        assert not os.path.lexists(site.path(".truth")), "a usage refusal created .truth/"
+    assert_outcome(m, exp, case["name"])
+
+
 # ---- C-GATE-20 (c2), (f), (g): equal runs differ only in id/at ---------------------------------------------------------
 def test_C_GATE_20_c2_inspection_twice_records_two_equal_rows(site):
     """@claim C-GATE-20 (c) — the same inspection pass twice, one command line run twice with no --force (revision 2:
@@ -452,9 +612,9 @@ def test_C_GATE_20_c2_inspection_twice_records_two_equal_rows(site):
                                             "f2_resume_only_twice_fresh"))
 def test_C_GATE_20_f_resume_only_twice_gives_equal_answers_and_no_row(site, case):
     """@claim C-GATE-20 (f) — `--resume-only` twice on one ledger (one OK pass row; a fresh G): no row either time
-    (jsonl bytes, gate count and gate lines equal; ledger.db byte-identical once it exists), each answer the resume answer of claims 0.2 against ledger.py's own
-    resume on a copy taken right before it, and the two objects equal whole (a resume answer carries no wall-clock
-    field). Today: RED (usage refusal, stdout 0 bytes; no row by accident)."""
+    (jsonl bytes, gate count and gate lines equal; ledger.db byte-identical once it exists), each answer the resume
+    answer of claims 0.2 against ledger.py's own resume on a copy taken right before it, and the two objects equal
+    whole (a resume answer carries no wall-clock field). Today: RED (usage refusal, stdout 0 bytes; no row by accident)."""
     case = prepare(site, case)
     run = case["run"]
     stage, inputs = stage_and_inputs(run["flags"])
@@ -535,29 +695,102 @@ def test_C_GATE_21_c_r3_resume_only_answer_leaves_the_ledger_bytes_equal(site, c
 
 
 # ---- C-GATE-22 (f), round 3: the slug keys the resume answer ----------------------------------------------------------
-def test_C_GATE_22_f_r3_resume_only_for_another_slug_answers_no_gate_yet(site):
-    """@claim C-GATE-22 (f) — round 3: after `--slug acme` OK lands a pass on stage spec and these bytes,
-    `--resume-only --slug beta` on the same stage and bytes answers skipped false with resume.reason `no gate yet`
-    (ledger.py's answer for beta; for acme it says skip true, so a driver that drops the slug reads red), adds no
-    row, and leaves the launch cwd, HOME, XDG_CACHE_HOME and everything under tmp_path outside G/.truth/ as they
-    were. Today: RED (usage refusal, stdout 0 bytes)."""
-    case = prepare(site, iso_case("C-GATE-22", "f_r3_beta_after_acme"))
+def resume_only_asks_another_key(site, case):
+    """One `--resume-only` question whose key (slug, stage) differs from every pass the ledger holds: the descriptor's
+    `pre_runs` land those passes; ledger.py's answers on copies of G (for the asked key, and for each key that holds a
+    pass: `other_slug` with `other_stage`, or with each of `other_stages`) fix what the driver must print: `resume`
+    equal to the asked key's answer (`no gate yet`), skipped false, no row, the jsonl untouched, nothing under tmp_path
+    outside G/.truth/ moved, the launch cwd, HOME and XDG_CACHE_HOME empty."""
+    case = prepare(site, case)
     exp, run = case["expect"], case["run"]
     stage, inputs = stage_and_inputs(run["flags"])
     mine = resume_on(take_copy(site), run["slug"], stage, inputs, site.repo)
-    other = resume_on(take_copy(site), exp["other_slug"], stage, inputs, site.repo)
     assert (mine["skip"], mine["reason"]) == (exp["oracle_skip"], exp["oracle_reason"]) and "gate_id" not in mine, mine
-    assert (other["skip"], other["reason"]) == (exp["other_oracle_skip"], exp["other_oracle_reason"]), other
+    for held in exp.get("other_stages") or [exp.get("other_stage", stage)]:
+        other = resume_on(take_copy(site), exp["other_slug"], held, inputs, site.repo)
+        assert (other["skip"], other["reason"]) == (exp["other_oracle_skip"], exp["other_oracle_reason"]), (held, other)
     digest, rows = oracle_inputs(site.repo, inputs)
     cmd = site.driver_cmd(run["flags"], checker=run["checker"], slug=run["slug"])
     m = measure(site, cmd)
-    assert_no_ledger_change(m, "a resume-only answer for another slug changed the ledger")
+    assert_no_ledger_change(m, "a resume-only answer for another key changed the ledger")
     assert_world_untouched(site, m)
     obj = answer(m)
     problems = resume_answer_problems(obj, m.proc.returncode, mine, digest, rows, m.facts_before, m.facts_after,
                                       slug=run["slug"], stage=stage)
     assert problems == [], (problems, obj)
     assert obj["skipped"] is False and obj["resume"]["reason"] == "no gate yet", obj
+
+
+def test_C_GATE_22_f_r3_resume_only_for_another_slug_answers_no_gate_yet(site):
+    """@claim C-GATE-22 (f) — round 3: after `--slug acme` OK lands a pass on stage spec and these bytes,
+    `--resume-only --slug beta` on the same stage and bytes answers skipped false with resume.reason `no gate yet`
+    (ledger.py's answer for beta; for acme it says skip true, so a driver that drops the slug reads red), adds no
+    row, and leaves the launch cwd, HOME, XDG_CACHE_HOME and everything under tmp_path outside G/.truth/ as they
+    were. Today: RED (usage refusal, stdout 0 bytes)."""
+    resume_only_asks_another_key(site, iso_case("C-GATE-22", "f_r3_beta_after_acme"))
+
+
+@pytest.mark.parametrize("case", iso_params("C-GATE-22", "h_resume_only_other_stage", "h2_resume_only_colon_stage"))
+def test_C_GATE_22_h_resume_only_keys_by_the_whole_stage_it_names(site, case):
+    """@claim C-GATE-22 (h) — round 3, the stage half of (f): after `--slug acme` OK lands a pass on one stage and
+    these bytes, `--resume-only --slug acme` on another stage (`design` after `spec`; `infra:runner-a` after both the
+    bare `infra` and the dashed `infra-runner-a`) answers skipped false with resume.reason `no gate yet`, equal whole to
+    ledger.py's answer for that stage (for each stage that holds a pass it says skip true, so a driver that answers a
+    fixed stage, drops the stage, cuts it at the colon or maps the colon to a dash reads red), adds no row, and leaves
+    everything under tmp_path outside G/.truth/ as it was.
+    The checker-mode half of the stage key sits in (g). Today: RED (usage refusal, stdout 0 bytes)."""
+    resume_only_asks_another_key(site, case)
+
+
+@pytest.mark.parametrize("case", iso_params("C-GATE-22", "g_colon_stage_keys"))
+def test_C_GATE_22_g_colon_stage_names_key_the_resume_answer_whole(site, case):
+    """@claim C-GATE-22 (g) — R-GATE-02 admits `infra:runner-a`; the stage the ledger keys on stays that whole string.
+    Six OK runs on one slug and one set of bytes, in order: `infra:runner-a` runs, `infra:runner-a` again skips,
+    `infra:runner-b` runs (a driver that keys on the part before the colon skips it), `infra-runner-a` runs (a
+    driver that maps the colon to a dash skips it), `infra` runs (the bare prefix is another stage), `infra:runner-a`
+    skips again. Per step: the driver's `resume` equals ledger.py's answer on a copy of G taken right before it, the
+    `stage` echo is the whole string, a run lands exactly one row (exit 0, pass, skipped false) carrying the whole
+    stage and the slug in the jsonl and in the sqlite index, a skip none (exit 0, status None, row_id None, skipped
+    true), the sentinel holds one line per run so far, and nothing under tmp_path outside G/.truth/ and the sentinel
+    moved. Afterwards the jsonl and the sqlite index list the ran stages whole, in order. Today: RED (the revision-1
+    pattern refuses the colon: usage refusal, exit 2, stdout 0 bytes); the colon itself belongs to C-GATE-01, the
+    keying to this claim."""
+    case = prepare(site, case)
+    checker, base, runs, ran = case["checker"], case["base_flags"], 0, []
+    for i, step in enumerate(case["steps"], 1):
+        stage, want_skip = step["stage"], step["expect"] == "skip"
+        assert step["expect"] in ("ran", "skip"), step
+        flags = ["--stage", stage] + list(base)
+        oracle = resume_on(take_copy(site), "acme", stage, flag_inputs(flags), site.repo)
+        assert isinstance(oracle, dict) and oracle.get("skip") is want_skip, ("ledger.py's own answer", i, stage, oracle)
+        m = measure(site, site.driver_cmd(flags, checker=checker))
+        obj = answer(m)
+        assert obj.get("stage") == stage, ("step", i, "stage echo", obj.get("stage"), stage)
+        assert obj.get("resume") == oracle, ("step", i, stage, "resume differs from ledger.py's answer", obj.get("resume"),
+                                             oracle)
+        assert obj.get("skipped") is want_skip, ("step", i, stage, obj)
+        if want_skip:
+            assert (m.proc.returncode, obj.get("status"), obj.get("row_id")) == (0, None, None), (i, stage, obj)
+            assert_no_ledger_change(m, f"step {i}: a skip changed the ledger")
+        else:
+            assert (m.proc.returncode, obj.get("status")) == (0, "pass"), (i, stage, obj, stderr_text(m.proc)[-300:])
+            assert_one_more_row(m, i)
+            runs += 1
+            ran.append(stage)
+            last, indexed = gate_records(site.repo)[-1][1], sqlite_gate_rows(site.repo)[-1]
+            assert (last.get("slug"), last.get("stage")) == ("acme", stage), (
+                "step", i, "the new jsonl row carries another key", last.get("slug"), last.get("stage"))
+            assert (indexed["slug"], indexed["stage"]) == ("acme", stage), (
+                "step", i, "the new sqlite row carries another key", indexed["slug"], indexed["stage"])
+        with open(site.sentinel, "rb") as f:
+            lines = f.read().count(b"\n")
+        assert lines == runs, ("step", i, stage, "the checker ran", lines, "times, want", runs)
+        moved = [d for d in world_diff(m.before, m.after) if d[0] != os.path.join("repo", "hit")]
+        assert moved == [], ("step", i, moved)
+    assert ran == case["ran_stages"], (ran, case["ran_stages"])
+    assert [rec.get("stage") for _, rec in gate_records(site.repo)] == ran, "jsonl gate lines: stages differ"
+    assert [row["stage"] for row in sqlite_gate_rows(site.repo)] == ran, "sqlite gate rows: stages differ"
+    assert {rec.get("slug") for _, rec in gate_records(site.repo)} == {"acme"}
 
 
 # ---- C-GATE-23 (f): a resume answer is never a verdict ------------------------------------------------------------------
@@ -590,9 +823,10 @@ def test_C_GATE_23_f_self_check_resume_answer_predicate_refuses_fakes(site):
     passes the one object the claims allow on a fresh G (built here from ledger.py's own answer on a copy of G and the
     test's own 0.1 digest), lets an absent ledger.db appear, and names the expected field for every fake in the
     descriptor (ok true on a miss, status "pass" or "", a row id, resume null or altered, an `error` or `pin` key,
-    exit 1 or false, a written row, a changed or removed ledger.db, inputs reversed or badly hashed, another slug or
-    stage, ...), so a driver that fakes any one of them reads red. Sits beside the driver case above; its own teeth are
-    the helper faults H1 and H2 in the descriptor's mutation_note."""
+    exit 1 or false, a written row, a changed or removed ledger.db, a ledger.jsonl touched or replaced with the
+    same bytes, inputs reversed or badly hashed, another slug or stage, ...), so a driver that fakes any one of them
+    reads red. Sits beside the driver case above; its own teeth are the helper faults H1 to H3 in the descriptor's
+    mutation_note."""
     case = iso_case("C-GATE-23", "self_check_fakes")
     oracle = resume_on(take_copy(site), "acme", "spec", DEFAULT_INPUTS, site.repo)
     digest, rows = oracle_inputs(site.repo, DEFAULT_INPUTS)
@@ -600,14 +834,19 @@ def test_C_GATE_23_f_self_check_resume_answer_predicate_refuses_fakes(site):
     good = {"ok": False, "exit": 0, "slug": "acme", "stage": "spec", "mode": "resume-only", "skipped": False,
             "status": None, "row_id": None, "input_hash": digest, "inputs": rows, "checker": None,
             "resume": dict(oracle), "report_bytes": None}
-    none, db0, db1 = (b"", 0, 0, None), (b"", 0, 0, "0" * 64), (b"", 0, 0, "1" * 64)
+    none, db0, db1 = (b"", 0, 0, None, None), (b"", 0, 0, "0" * 64, None), (b"", 0, 0, "1" * 64, None)
+    line = b'{"op": "gate"}\n'
+    kept = (line, 1, 1, None, (7, PAST_NS))
+    touched, replaced = (line, 1, 1, None, (7, PAST_NS + 1)), (line, 1, 1, None, (8, PAST_NS))
     assert set(good) == K13
     assert resume_answer_problems(good, 0, oracle, digest, rows, none, none) == []
     # claims 0.2 / 0.4: an absent ledger.db may appear on a fresh G; one that existed stays byte-identical
     assert resume_answer_problems(good, 0, oracle, digest, rows, none, db1) == []
     assert resume_answer_problems(good, 0, oracle, digest, rows, db0, db0) == []
-    ledgers = {"row_written": (none, (b'{"op": "gate"}\n', 1, 1, None)), "db_changed": (db0, db1),
-               "db_removed": (db0, none)}
+    # claims 0.2: an existing jsonl stays untouched (inode, mtime_ns), the same bytes written back included
+    assert resume_answer_problems(good, 0, oracle, digest, rows, kept, kept) == []
+    ledgers = {"row_written": (none, (line, 1, 1, None, (7, PAST_NS))), "db_changed": (db0, db1),
+               "db_removed": (db0, none), "jsonl_touched": (kept, touched), "jsonl_replaced": (kept, replaced)}
     assert len(case["fakes"]) >= 20 and len({f["name"] for f in case["fakes"]}) == len(case["fakes"])
     misses = []
     for fake in case["fakes"]:

@@ -1,6 +1,6 @@
 {
   "claim": "C-GATE-22",
-  "why": "round 3 (f): the resume-only answer is keyed by slug: acme's pass never answers beta's question",
+  "why": "round 3 (f), (g), (h): the resume-only answer is keyed by slug (acme's pass never answers beta's question) and by the whole stage it names (spec's pass never answers design's, infra's never infra:runner-a's), and a colon stage name keys the ledger whole (infra:runner-a, infra:runner-b, infra-runner-a and infra stay four stages)",
   "cases": [
     {
       "name": "f_r3_beta_after_acme",
@@ -47,7 +47,170 @@
         "other_oracle_reason": "latest gate passed on these inputs",
         "mode": "resume-only"
       }
+    },
+    {
+      "name": "h_resume_only_other_stage",
+      "why": "--slug acme OK lands a pass on stage spec and these bytes, then --resume-only --slug acme --stage design on the same bytes: skipped false, resume.reason `no gate yet` (spec's pass never answers design's question), no row",
+      "today": "RED",
+      "red_reason": "answer(): stdout is empty (exit 2): argparse refuses the flag (stderr `gate_phase.py: error: unrecognized arguments: --resume-only`); no row and nothing outside G/.truth/ moved, by accident. Beyond the key set the build adds the --resume-only answer, keyed by the stage it names.",
+      "pre_runs": [
+        {
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ],
+          "status": "pass",
+          "slug": "acme"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "design",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md",
+          "--resume-only"
+        ],
+        "checker": null,
+        "slug": "acme"
+      },
+      "expect": {
+        "oracle_skip": false,
+        "oracle_reason": "no gate yet",
+        "other_slug": "acme",
+        "other_stage": "spec",
+        "other_oracle_skip": true,
+        "other_oracle_reason": "latest gate passed on these inputs",
+        "mode": "resume-only"
+      }
+    },
+    {
+      "name": "h2_resume_only_colon_stage",
+      "why": "--slug acme OK lands a pass on the bare stage infra and another on infra-runner-a (same bytes), then --resume-only --slug acme --stage infra:runner-a on the same bytes: skipped false, resume.reason `no gate yet` (neither the bare prefix's pass nor the dashed twin's pass answers the colon stage's question), no row",
+      "today": "RED",
+      "red_reason": "answer(): stdout is empty (exit 2): argparse refuses the flag (stderr `gate_phase.py: error: unrecognized arguments: --resume-only`); the two pre-run stages `infra` and `infra-runner-a` pass the revision-1 pattern, so both passes land; no row and nothing outside G/.truth/ moved, by accident. The colon itself belongs to C-GATE-01, the keying to this claim.",
+      "pre_runs": [
+        {
+          "flags": [
+            "--stage",
+            "infra",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ],
+          "status": "pass",
+          "slug": "acme"
+        },
+        {
+          "flags": [
+            "--stage",
+            "infra-runner-a",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ],
+          "status": "pass",
+          "slug": "acme"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "infra:runner-a",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md",
+          "--resume-only"
+        ],
+        "checker": null,
+        "slug": "acme"
+      },
+      "expect": {
+        "oracle_skip": false,
+        "oracle_reason": "no gate yet",
+        "other_slug": "acme",
+        "other_oracle_skip": true,
+        "other_oracle_reason": "latest gate passed on these inputs",
+        "mode": "resume-only",
+        "other_stages": [
+          "infra",
+          "infra-runner-a"
+        ]
+      }
+    },
+    {
+      "name": "g_colon_stage_keys",
+      "why": "(g) six OK runs on one slug and one set of bytes: infra:runner-a runs, infra:runner-a skips, infra:runner-b runs, infra-runner-a runs, infra runs, infra:runner-a skips: the resume answer and the stage echo carry the whole name each time, the sentinel counts the runs, and the ledger lists the four ran stages whole, in order",
+      "today": "RED",
+      "red_reason": "answer(): stdout is empty (exit 2): the revision-1 stage pattern `^[a-z][a-z0-9-]*$` refuses `infra:runner-a` (stderr `gate_phase.py: error: bad --stage: 'infra:runner-a'`), so step 1 fails before any key can be tested; the colon itself belongs to C-GATE-01, the keying to this claim.",
+      "base_flags": [
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "steps": [
+        {
+          "stage": "infra:runner-a",
+          "expect": "ran"
+        },
+        {
+          "stage": "infra:runner-a",
+          "expect": "skip"
+        },
+        {
+          "stage": "infra:runner-b",
+          "expect": "ran"
+        },
+        {
+          "stage": "infra-runner-a",
+          "expect": "ran"
+        },
+        {
+          "stage": "infra",
+          "expect": "ran"
+        },
+        {
+          "stage": "infra:runner-a",
+          "expect": "skip"
+        }
+      ],
+      "ran_stages": [
+        "infra:runner-a",
+        "infra:runner-b",
+        "infra-runner-a",
+        "infra"
+      ]
     }
   ],
-  "mutation_note": "Sweep 2026-11-11 (isolation lane): each fault planted in a scratch copy of the driver named gate_phase.py with ledger.py beside it and run through GATE_PHASE_SCRIPT; no copy entered the repo. 'stand-in' = a scratch revision-2 stand-in built from today's driver (--resume-only, `mode`, --pin-input for a well-formed pin, inspection without resume, exit 1 on fail), on which all 15 lane tests read green. On the stand-in: M43 resume-only ignoring the slug (latest gate of the stage, any slug) -> red (resume = acme's skip true, want beta's `no gate yet`); M8 and os.utime on an input -> red (world diff); M33, M33b, M36, M36b, M37, status fail on a miss, skip forced on `no gate yet`, a wall-clock resume key, a ledger.db write, input_hash null -> red."
+  "mutation_note": "Sweep 2026-11-11 (isolation lane): each fault planted in a scratch copy of the driver named gate_phase.py with ledger.py beside it and run through GATE_PHASE_SCRIPT; no copy entered the repo. 'stand-in' = a scratch revision-2 stand-in built from today's driver (--resume-only, `mode`, --pin-input for a well-formed pin, inspection without resume, exit 1 on fail), on which all 36 lane tests read green. On the stand-in: M43 resume-only ignoring the slug (latest gate of the stage, any slug) -> red (resume = acme's skip true, want beta's `no gate yet`); M8 and os.utime on an input -> red (world diff); M33, M33b, M36, M36b, M37, status fail on a miss, skip forced on `no gate yet`, a wall-clock resume key, a ledger.db write, input_hash null -> red. Review sweep 2026-11-11 (isolation review): 116 mutants run across the lane's 36 tests, 114 killed; the stand-in reads all 36 green, the revision-1 driver reads 15 RED and 21 GREEN; this claim's 4 tests ((f), (g), (h) x2) all read RED. A resume-only that answers a fixed stage (`spec`) -> `h_resume_only_other_stage` red; one that cuts the stage at the colon, or maps the colon to a dash, in the answer only -> `h2_resume_only_colon_stage` red; the stage ignored in the resume -> (g), (h), (h2) red; the colon cut or dashed in the row the driver writes -> (g) red; the stage echo wrong -> (g), (h2) red; a resume-only that ignores the slug, or answers for `acme` when asked for `beta` -> (f) red; a resume-only that reads a ledger in the launch cwd -> 11 lane tests red, (f) among them. Two survivors, neither a defect in this lane's tests: `ro_removes_db_if_fresh` (a resume-only that deletes the ledger.db it made on a fresh G; R-GATE-08 says `.truth/` holds only the ledger's files and requires none, so the claims allow it) and `pin_added_false_always` (a wrong `added` in the pin object; the object's content belongs to C-GATE-28)."
 }

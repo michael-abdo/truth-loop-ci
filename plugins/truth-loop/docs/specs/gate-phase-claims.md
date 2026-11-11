@@ -1221,36 +1221,63 @@ Covers: R-GATE-02, R-GATE-07.
 
 #### C-GATE-19 · The driver touches nothing under the repo except `.truth/`
 Predicate: for every outcome (pass, fail, timeout, cannot-start, skip, usage refusal, error object,
-inspection), `TREE(G)` (0.5: every regular file's sha256 and mode, every directory, excluding `.truth/`)
-is identical before and after the run, the input files' `st_mtime_ns` are unchanged, and no file or
-directory appears anywhere under `tmp_path` outside `G/.truth/` (the test's launch cwd and `HOME`,
-both pointed at empty directories under `tmp_path`, stay empty). A checker that writes files is excluded
-from this claim by the spec (the test uses stubs that write nothing except where a sentinel is the point,
-and then asserts the sentinel is the only difference). Scope: the driver process itself and
-`ledger.py`'s work on its behalf (confined to `.truth/`, Q3); revision 2 (R-GATE-08, I-10) names what
-`.truth/` may hold (`ledger.jsonl`, `ledger.db` and its SQLite journal, `.gitignore`) and forbids
-bytecode beside the driver or `ledger.py`. Evidence: E2 (the test's own tree walk).
+inspection, resume-only answer), `TREE(G)` (0.5: every regular file's sha256 and mode, every directory,
+excluding `.truth/`) is identical before and after the run, the input files' `st_mtime_ns` are unchanged,
+and nothing under `tmp_path` outside `G/.truth/` appears, vanishes or changes (file bytes, mode and
+`st_mtime_ns`; directory mode; link target), the test's launch cwd and `HOME`, both pointed at empty
+directories under `tmp_path`, staying empty. R-GATE-08 also says the driver "never touches the input
+files, the checker, or the report file": the report file an inspection reads, and a checker that is a
+script file, sit in that same walk, so a run that rewrites their bytes (a CRLF pass), changes their mode
+or touches them reads red. A checker that writes files is excluded from this claim by the spec (the test
+uses stubs that write nothing except where a sentinel is the point, and then asserts the sentinel is the
+only difference). Scope: the driver process itself and `ledger.py`'s work on its behalf (confined to
+`.truth/`, Q3); revision 2 (R-GATE-08, I-10) names what `.truth/` may hold once the driver process has
+exited, a subset of `ledger.jsonl`, `ledger.db` and `.gitignore` (the SQLite journal lives only while a
+transaction stays open, so none remains), and forbids bytecode beside the driver or `ledger.py`.
+Evidence: E2 (the test's own tree walk).
 Violation: the driver writes a `gate_phase.log`, a `.gate_phase_cache.json`, a `__pycache__` under the
 repo (it runs with `-I` and the driver is not under `R`, but a checker copied into `R` could create one:
 the stubs are `-c` strings so none appears), or rewrites an input to normalize line endings before
-hashing.
-Check: `TREE(G)` dict equality before/after; `mtime_ns` of each input equal; `os.listdir(cwd) == []`,
-`os.listdir(HOME) == []`.
+hashing; it does the same to the report file, re-saves or touches the checker script, or leaves a
+`ledger.db-journal` or another scratch file in `.truth/` after it exits.
+Check: the world walk (every path under `tmp_path` outside `G/.truth/`: file sha256, mode and
+`st_mtime_ns`, directory mode, link target) equal before/after, `TREE(G)` and each input's `mtime_ns`
+included; the test first sets every file in that walk to one fixed past time (`PAST_NS`) and checks the
+setting took, so a driver that touches a file, or writes the same bytes back, moves `mtime_ns` on any
+filesystem, a coarse clock included; `os.listdir(cwd) == []`, `os.listdir(HOME) == []`,
+`os.listdir(XDG_CACHE_HOME) == []`; once the process exited, `set(os.listdir(G/.truth))` is a subset of
+`{"ledger.jsonl", "ledger.db", ".gitignore"}`.
 B_f (fixture `C-GATE-19`): the spec's own line, once per outcome: (a) `OK`, (b) `BAD1`, (c) `SLEEP(5)`
 + `--timeout 1`, (d) `MISSING`, (e) skip after a pass, (f) `--stage Spec` refusal, (g)
 `ledger_unwritable` (jsonl as a directory; `TREE` still excludes `.truth/`), (h) inspection pass. Each
 asserts `TREE` equality and empty cwd/HOME. Round 3 (R-GATE-08 revision 2): (i) `gate_phase.py` and
 `ledger.py` copied byte for byte to `tmp_path/scripts/` and the copy run on `OK` → no `__pycache__` and
 no `.pyc` anywhere under `tmp_path/scripts/` afterwards, the two files' bytes unchanged (today: GREEN,
-the driver sets `sys.dont_write_bytecode` before its import). (j) two `OK --force` runs → `set(os.listdir(G/.truth))
-<= {"ledger.jsonl", "ledger.db", "ledger.db-journal", ".gitignore"}` (GREEN). (k) `--resume-only` and (l)
-`OK --pin-input docs/specs/a.md` with `PINSPEC(PIN_OK)` → `TREE` equality and empty cwd/HOME, the K13
-object parsed (today: GREEN by accident on the tree, since the unknown flag refuses and touches nothing;
-RED on the object). Mutation sweep row: a driver copy that writes `R/.gate_phase.last.json` → every case
-red.
+the driver sets `sys.dont_write_bytecode` before its import). (j) two `OK --force` runs → after each,
+`set(os.listdir(G/.truth)) <= {"ledger.jsonl", "ledger.db", ".gitignore"}`, the three files R-GATE-08's
+pass/fail line names (GREEN; a journal left behind by a closed run reads red). (k) `--resume-only` (on a
+fresh `G`, and after an `OK` pass) and (l) `OK --pin-input docs/specs/a.md` with `PINSPEC(PIN_OK)` →
+`TREE` equality and empty cwd/HOME, the K13 object parsed (today: RED on the object; the tree stays equal
+by accident, since the unknown flag refuses and touches nothing). (m) the report file: an inspection pass
+(`--model opus --independent-of fable --status pass`), the same under `--status fail`, and a `same_model`
+refusal (`--model opus --independent-of opus`, on a fresh `G` and against a ledger that holds one pass
+row), each reading a report file of bytes a text pass would damage (CRLF, trailing blanks, a tab, bytes
+that are no UTF-8, no final newline; mode 0640) → the file's bytes, mode and `mtime_ns` stay as they were;
+a pass row, a fail row, no new row (GREEN). (n) the checker script: `python3 <script>` with the script
+outside `G` and then inside `G` (mode 0640) → a pass row lands, the script's bytes, mode and `mtime_ns`
+stay as they were (GREEN). (o) every ending: after a pass, a fail (`BAD1`), a timeout (`SLEEP(5)` +
+`--timeout 1`), a checker that cannot start, a skip, a usage refusal (`--stage Spec`), an `input_missing`
+object, a `ledger_unwritable` object and a `report_unreadable` object, the world walk equal and `.truth/`,
+when it exists, lists nothing beyond the three files (the usage refusal leaves no `.truth/` at all, 0.2);
+the usage refusal, the `input_missing` and the `report_unreadable` endings also run against a ledger that
+already holds one pass row, where `ledger.jsonl` also keeps its inode and `mtime_ns` (GREEN). Mutation
+sweep row: a driver copy that writes `R/.gate_phase.last.json` → every case red; a copy that rewrites the
+report file with LF endings or touches the checker script → (m), (n) red; a copy that leaves a stray file
+or a `ledger.db-journal` in `.truth/` at any one ending → (o) red.
 Tautology closed: `TREE` is computed by the test from the bytes; a run that changes nothing because it
 did nothing reads red elsewhere (C-GATE-05/06 demand the row), so this claim cannot be satisfied by a
-no-op driver.
+no-op driver. (m), (n) and (o) read GREEN on today's driver and guard what the build must keep; their
+teeth are the sweep rows above, not a red today.
 Covers: R-GATE-08.
 
 #### C-GATE-20 · Idempotent: two equal runs differ only in `id` and `at`
@@ -1267,16 +1294,17 @@ the first run rewrote an input (C-GATE-19).
 Check: `strip(ROW(1)) == strip(ROW(2))`; `strip(obj1) == strip(obj2)`; the stdout object's `inputs`
 list is sorted by `path`.
 B_f (fixture `C-GATE-20`): (a) `BAD1` twice → rows equal minus `id`/`at`. (b) `OK` then `OK --force` →
-equal minus `id`/`at`. (c) inspection pass then the same inspection pass again, no `--force` (revision 2:
-inspection never resumes and refuses `--force`, C-GATE-18) → two rows equal minus `id`/`at`, stdout
-objects equal minus `row_id` (`resume` is `null` in both, so nothing else drifts) (today: RED, the second
-run skips; the locked fixture case `c_inspection_then_force` is superseded, header table; new name
-`c2_inspection_twice`). (d) `BAD1` with the two `--input` flags in reversed order on the second run →
-equal minus `id`/`at` (`inputs` sorted). (e) the same two runs launched from two different cwds → equal.
-Round 3: (f) `--resume-only` twice on one ledger → the two stdout objects equal whole (no wall-clock field
-in a resume answer), no row either time (RED). (g) `OK --force --pin-input docs/specs/a.md` twice with
-`PINSPEC(PIN_OK)` → rows equal minus `id`/`at`, both `inputs` lists holding the pinned file (RED).
-Mutation sweep row: a driver copy that appends `time.time()` to the report → (a) red.
+equal minus `id`/`at`. (c) inspection pass then the same inspection pass again, no `--force` (revision
+2: inspection never resumes and refuses `--force`, C-GATE-18) → two rows equal minus `id`/`at`, stdout
+objects equal minus `row_id` (`resume` is `null` in both, so nothing else drifts) (today: RED, the
+second run skips; the locked fixture case `c_inspection_then_force` is superseded, header table; new
+name `c2_inspection_twice`). (d) `BAD1` with the two `--input` flags in reversed order on the second run
+→ equal minus `id`/`at` (`inputs` sorted). (e) the same two runs launched from two different cwds →
+equal. Round 3: (f) `--resume-only` twice, on a ledger holding one `OK` pass and on a fresh `G` → the
+two stdout objects equal whole (no wall-clock field in a resume answer), no row either time (RED). (g)
+`OK --force --pin-input docs/specs/a.md` twice with `PINSPEC(PIN_OK)` → rows equal minus `id`/`at`, both
+`inputs` lists holding the pinned file (RED). Mutation sweep row: a driver copy that appends
+`time.time()` to the report → (a) red.
 Tautology closed: equality is asserted on the full dict minus two named keys, so any new drifting field
 reads red; (d) and (e) vary what a sloppy driver might leak.
 Covers: R-GATE-06, R-GATE-08.
@@ -1284,30 +1312,39 @@ Covers: R-GATE-06, R-GATE-08.
 #### C-GATE-21 · The audit trail only grows: one line per verdict, old bytes untouched, replayable
 Predicate: every writing outcome appends exactly one line to `R/.truth/ledger.jsonl` and the previous
 content is a byte prefix of the new content (`new[:len(old)] == old`); every non-writing outcome (skip,
-usage refusal, error object) leaves the file byte-identical; the jsonl never shrinks and no line is
-rewritten (a `--force` re-run adds, never replaces, the earlier row; a `fail` after a `pass` adds a `fail`
-row and the `pass` row stays); `ledger.py rebuild` after any sequence of driver and `ledger.py` runs
-replays every line (`replayed == line count`) and yields a `dump()` equal to the pre-rebuild dump.
-Scope: the jsonl as the record of truth (doctrine R11), the sqlite as its index. Evidence: E2.
+usage refusal, error object, resume-only answer) leaves the file byte-identical and neither rewritten
+nor touched (same inode, same `st_mtime_ns`); the jsonl never shrinks and no line is rewritten (a
+`--force` re-run adds, never replaces, the earlier row; a `fail` after a `pass` adds a `fail` row and
+the `pass` row stays); `ledger.py rebuild` after any sequence of driver and `ledger.py` runs replays
+every line (`replayed == line count`) and yields a `dump()` equal to the pre-rebuild dump. Scope: the
+jsonl as the record of truth (doctrine R11), the sqlite as its index. Evidence: E2.
 Violation: the driver "updates" the latest row in place when inputs match (history lost: the ledger can
 no longer show the fail that preceded the pass); a `--force` run deletes the superseded pass; a refusal
-truncates the file while opening it with `"w"`; a line is written without a trailing newline so the next
-line glues onto it and `rebuild` fails.
-Check: byte-prefix comparison after each run; line count `+1` or `+0` as the outcome dictates; every
-line ends with `\n`; `rebuild` replay count and dump equality.
+truncates the file while opening it with `"w"`, or writes the same bytes straight back (equal bytes, a
+moved `st_mtime_ns`); a line is written without a trailing newline so the next line glues onto it and
+`rebuild` fails.
+Check: byte-prefix comparison after each run; line count `+1` or `+0` as the outcome dictates; on a
+non-writing outcome also the `ledger.db` bytes and, for an existing jsonl, its inode and `st_mtime_ns`
+(the test sets the mtime to a fixed past time first); every line ends with `\n`; `rebuild` replay count
+and dump equality.
 B_f (fixture `C-GATE-21`): (a) `BAD1`, `OK`, `OK --force`, `BAD1 --force` in sequence → 4 lines, each
 step a byte-prefix of the next, statuses `fail, pass, pass, fail` in order, `ROW(2)` unchanged after
 step 4. (b) a skip between steps → `+0`, bytes equal. (c) `--stage Spec` refusal and a `same_model`
-refusal against a ledger with 2 lines → bytes equal; round 3: a `--resume-only` answer against the same
-ledger → `+0`, bytes equal, `skipped: false` (today: RED, the unknown flag refuses with empty stdout,
-which also leaves the bytes equal; the K13 object decides). (d) `ledger.py rebuild` after (a) → `replayed: 4`,
-dump equality, and `ledger.py resume` gives the same answer before and after the rebuild. (e) after an
-`OK` pass row the test appends a 5-byte garbage trailer (`"junk\n"`) to the jsonl, then a driver `OK
---force` run (without `--force` it would skip and prove nothing) → either an error object (the driver
-may refuse a corrupt ledger: exit 2, `row_id: null`, bytes and `gate` count unchanged) or exactly one new
-line after the junk that parses to the printed row (id 2, count +1); in both cases the old bytes, junk
-included, stay a prefix (the driver never repairs by rewriting). Mutation sweep row: a driver copy that
-rewrites the latest matching row → (a) red at step 3.
+refusal against a ledger with 2 lines (`BAD1`, then `OK`) → bytes equal; round 3: a `--resume-only`
+answer is a non-writing outcome too: against that ledger, against a two-line ledger whose latest gate
+failed (`OK`, then `BAD1 --force`) and against the four-line ledger of (a), it adds `+0` lines, leaves
+the jsonl bytes, the `gate` count and `ledger.db` equal, and prints `skipped` equal to the skip of
+`ledger.py resume` on a copy taken right before the run: `false` (`latest gate 2 failed`, `latest gate 4
+failed`) on the two ledgers whose latest gate failed, `true` on the `BAD1`, `OK` ledger, whose latest
+gate passed (today: RED, the unknown flag refuses with empty stdout, which also leaves the bytes equal;
+the K13 object decides). (d) `ledger.py rebuild` after (a) → `replayed: 4`, dump equality, and
+`ledger.py resume` gives the same answer before and after the rebuild. (e) after an `OK` pass row the
+test appends a 5-byte garbage trailer (`"junk\n"`) to the jsonl, then a driver `OK --force` run (without
+`--force` it would skip and prove nothing) → either an error object (the driver may refuse a corrupt
+ledger: exit 2, `row_id: null`, bytes and `gate` count unchanged) or exactly one new line after the junk
+that parses to the printed row (id 2, count +1); in both cases the old bytes, junk included, stay a
+prefix (the driver never repairs by rewriting). Mutation sweep row: a driver copy that rewrites the
+latest matching row → (a) red at step 3.
 Tautology closed: the prefix test reads raw bytes; dump equality is between two `ledger.py dump`
 subprocess outputs the test ran, not a claim by the driver.
 Covers: R-GATE-06, R-GATE-08.
@@ -1317,14 +1354,19 @@ Predicate: a `pass` row for (`slug` A, `stage` S) never makes (`slug` B, `stage`
 T) or any other repo skip; a run with `--repo R1` reads and writes only `R1/.truth/`, so two repos under
 the same `tmp_path` with identical files and slugs keep independent ledgers (a pass in `R1` runs the
 checker in `R2`); the driver never reads or writes a `.truth/` in its cwd, in `HOME`, beside the driver
-script (the plugin's own ledger), or in any parent of `R`. Scope: the three keys the ledger uses (`repo`,
-`slug`, `stage`) and the process's file system reach. Evidence: E1 + E3 + E2 + directory listings.
-Violation: resume ignores `slug` (one team's pass greens another's stage); the driver resolves `.truth/`
-relative to its own cwd or `__file__`; a global cache under `~/.cache` or `/tmp` short-circuits resume
-across repos.
-Check: sentinel appears in the second repo/slug/stage run; `ledger.py log` of `R2` lists only `R2`'s row;
-`os.listdir(cwd)`, `os.listdir(HOME)` and the plugin's `.truth/ledger.jsonl` sha256 (taken before the
-suite, compared after) unchanged; `R1`'s jsonl bytes unchanged by the `R2` run.
+script (the plugin's own ledger), or in any parent of `R`. The stage keys whole: R-GATE-02 admits
+`infra:runner-a`, a different stage from `infra:runner-b`, `infra-runner-a` and `infra`, in the row the
+driver writes and in the resume answer it prints, `--resume-only` included. Scope: the three keys the
+ledger uses (`repo`, `slug`, `stage`) and the process's file system reach. Evidence: E1 + E3 + E2 +
+directory listings.
+Violation: resume ignores `slug` (one team's pass greens another's stage); resume ignores or cuts the
+stage (a pass on `spec` answers for `design`, `infra` for `infra:runner-a`; the colon becomes a dash);
+the driver resolves `.truth/` relative to its own cwd or `__file__`; a global cache under `~/.cache` or
+`/tmp` short-circuits resume across repos.
+Check: sentinel appears in the second repo/slug/stage run; the `resume` the driver prints equals
+`ledger.py`'s answer on a copy of `G` taken right before the run; `ledger.py log` of `R2` lists only
+`R2`'s row; `os.listdir(cwd)`, `os.listdir(HOME)` and the plugin's `.truth/ledger.jsonl` sha256 (taken
+before the suite, compared after) unchanged; `R1`'s jsonl bytes unchanged by the `R2` run.
 B_f (fixture `C-GATE-22`): (a) `--slug acme` `OK`, then `--slug beta` `SENTINEL` → sentinel present, row
 in both slugs, `resume.reason == "no gate yet"` for beta. (b) `--stage spec` `OK`, then `--stage
 dashboard-match` `SENTINEL` → runs. (c) `R1` `OK`, then `R2` (byte-identical copy) `SENTINEL` → runs;
@@ -1332,7 +1374,18 @@ dashboard-match` `SENTINEL` → runs. (c) `R1` `OK`, then `R2` (byte-identical c
 row lands in `R2/.truth/`, `R1/.truth/` absent or unchanged. (e) `HOME` pointed at an empty dir and
 `XDG_CACHE_HOME` likewise → both still empty after a pass + a skip. Round 3: (f) `--resume-only --slug
 beta` after `--slug acme` `OK` on the same stage and bytes → `skipped: false`, `resume.reason == "no gate
-yet"`, no row (today: RED, unknown flag). Known-good doubles as (a) first step.
+yet"`, no row (today: RED, unknown flag). (g) a colon stage keys whole: six `OK` runs on one slug and one
+set of bytes, in order: `infra:runner-a` runs, `infra:runner-a` again skips, `infra:runner-b` runs,
+`infra-runner-a` runs, `infra` runs, `infra:runner-a` skips → per step the `resume` the driver prints
+equals `ledger.py`'s answer on a copy taken right before it and the `stage` echo is the whole string; a run
+lands one row carrying slug and whole stage in the jsonl and in the sqlite index, a skip none; the sentinel
+counts the runs; at the end both stores list the four ran stages whole, in order (today: RED, the
+revision-1 pattern refuses the colon, which C-GATE-01 owns; the keying is this claim's). (h) the stage keys
+the resume-only answer: after `--slug acme` `OK` lands a pass on `spec`, `--resume-only --stage design` →
+`skipped: false`, `no gate yet`, no row; after passes on the bare `infra` and on `infra-runner-a`,
+`--resume-only --stage infra:runner-a` → the same (a driver that answers a fixed stage, drops the stage, cuts
+it at the colon or maps the colon to a dash reads red; today: RED, unknown flag). Known-good doubles as (a)
+first step.
 Tautology closed: each case observes the checker running (sentinel) or the row landing in a named
 place, not a message; the plugin's own ledger hash is a suite-wide invariant asserted in a session
 fixture.
@@ -1340,13 +1393,13 @@ Covers: R-GATE-02, R-GATE-08.
 
 #### C-GATE-23 · No verdict without a run: empty ledgers run, empty output invents nothing
 Predicate: `status` is `null` in every outcome that appended no row (skip, resume answer, usage refusal
-with an empty stdout aside, error object), never the string `"pass"`; a ledger with zero gate rows (fresh `.truth/` or
-none) always runs the checker (`resume.reason == "no gate yet"`); a checker that prints nothing on stdout
-and stderr yields a row with `report == ""`, `report_bytes == 0`, `checker.stdout_bytes == 0`, and
-`status` from the exit code alone (0 → `pass`, 1 → `fail`): the driver neither fills the report with a
-placeholder nor downgrades the status for being silent. A resume answer with `input_hash: null` (input
-missing) never leads to a row (C-GATE-02). Scope: every path that could manufacture a verdict from
-absence. Evidence: E1 + E3 + E2.
+with an empty stdout aside, error object), never the string `"pass"`; a ledger with zero gate rows
+(fresh `.truth/` or none) always runs the checker (`resume.reason == "no gate yet"`); a checker that
+prints nothing on stdout and stderr yields a row with `report == ""`, `report_bytes == 0`,
+`checker.stdout_bytes == 0`, and `status` from the exit code alone (0 → `pass`, 1 → `fail`): the driver
+neither fills the report with a placeholder nor downgrades the status for being silent. A resume answer
+with `input_hash: null` (input missing) never leads to a row (C-GATE-02). Scope: every path that could
+manufacture a verdict from absence. Evidence: E1 + E3 + E2.
 Violation: an empty ledger is read as "nothing failed yet, skip"; `status: "pass"` is printed on a skip
 because the earlier row passed (the consumer mistakes a skip for a fresh verdict); an empty stdout is
 turned into `"{}"` or `"no output"`; an empty stdout with exit 0 is downgraded to `fail` ("suspicious").
@@ -1358,7 +1411,12 @@ files) + `SENTINEL` → runs, row 1. (b) skip (after a pass) → `status is None
 == ""`. (e) `--input docs/missing.md` → error object, `status is None`, no row (zero `gate` rows, an
 absent db or table included, 0.2; C-GATE-02 (a) re-cited here for the absence rule). Round 3: (f)
 `--resume-only` on a fresh `G` → `status is None`, `row_id is None`, `skipped: false`, `ok: false` (Q16),
-exit 0, zero gate rows (today: RED, unknown flag); a resume answer is never a verdict.
+exit 0, zero gate rows (today: RED, unknown flag); a resume answer is never a verdict. The fixture also
+carries `self_check_fakes` (today: GREEN, no driver runs): the predicate that judges every resume answer
+passes the one object this claim allows on a fresh `G`, lets an absent `ledger.db` appear, and names the
+expected field for each of 28 fake answers or ledger states (ok true on a miss, a `pass` status, a row id,
+a `resume` null or altered, an `error` or `pin` key, exit 1, a written row, a changed or removed
+`ledger.db`, a jsonl touched or replaced with the same bytes, ...).
 Tautology closed: (c) and (d) differ only in the exit code and must land on opposite statuses; (b)
 asserts `None` by identity, not falsiness, so `""` or `0` reads red.
 Covers: R-GATE-02, R-GATE-05.
