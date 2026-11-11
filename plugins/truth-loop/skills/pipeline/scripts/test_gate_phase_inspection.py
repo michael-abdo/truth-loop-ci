@@ -58,7 +58,6 @@ from test_gate_phase import (  # noqa: E402  explicit names only; the suite-wide
 __all__ = ["plugin_ledger_untouched"]  # session guard from test_gate_phase.py: the plugin's own ledger never changes
 
 K13 = K12 | {"mode"}  # R-GATE-05, I-12: the round-1 twelve plus `mode`
-LANE = ("C-GATE-16", "C-GATE-17", "C-GATE-18")
 MISSING = "<key absent>"
 SKIP_REASON = "latest gate passed on these inputs"  # claims 0.4: the only reason that carries skip: true
 COLOURS = ("RED", "GREEN")
@@ -308,7 +307,8 @@ def shape_problems(obj, case, pre, aspect):
             problems.append(f"resume: {obj.get('resume', MISSING)!r}, want None (an inspection never asks resume)")
     else:
         if set(obj) - {"mode"} != want_keys - {"mode"}:
-            problems.append(f"key set beyond `mode`: {sorted(set(obj) ^ want_keys)}")
+            problems.append(f"key set beyond `mode`: missing {sorted(want_keys - set(obj) - {'mode'})}, "
+                            f"extra {sorted(set(obj) - want_keys)}")
         if "mode" in obj and obj["mode"] != mode:
             problems.append(f"mode: {obj['mode']!r}, want {mode!r}")
         if inspection and obj.get("resume") is not None and obj.get("resume") != pre["resume"]:
