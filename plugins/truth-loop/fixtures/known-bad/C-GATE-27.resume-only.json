@@ -1,0 +1,1247 @@
+{
+  "claim": "C-GATE-27",
+  "why": "`--resume-only` answers the resume question and touches nothing: one K13 object with `mode: \"resume-only\"`, `resume` equal to ledger.py's own resume answer on the same ledger and bytes, `skipped` = its skip, `ok == skipped`, exit 0 either way, no row and no subprocess; its only errors are `input_missing` then `ledger_unwritable` (`resume: null`, exit 2); every flag beyond the common ones is a usage refusal",
+  "mutation_note": "Sweep on scratch copies only (never committed). A revision-2 sketch of gate_phase.py (the `--resume-only` flag, `mode`, its refusals, and an answer from `led.resume` after the input and ledger probes) reads 56 passed on test_gate_phase_resume_only.py; revision 1 (the driver today) reads 32 failed, 24 passed (each run case and its no-subprocess twin: usage refusal). Each of 64 mutants of the sketch reads red: a pass row written on a skip (b, b2, e, k), or a row on every run (every answer case); exit 1 on a miss, or the object saying 0 while the process exits 1 (a, c, c2, d, d2, e2, f, l); `ok: true` always, or `skipped: true` always (the same eight); `skipped: false` always (b, b2, e, k); `resume: null` always, `input_hash: null`, `inputs: []`, a `checker` object, an extra `at` key, or a clock key inside `resume` (every answer case); `mode: \"checker\"` or no `mode` (every run case); the checker-mode skip object on a skip, or `status: \"pass\"` on a skip (b, b2, e, k); a `gate_id: null` key on a miss (a, e2, l); `gate_id` dropped on a miss (c, c2, d, d2, f); `changed` dropped, `input_hash` or `resume.input_hash` or `inputs` from the latest row (d); its own jsonl reader (d2); its own row cache (c2); `--stage` fixed (e, e2, f), taken from the latest row, or dropped from the query (e2); `--slug` taken from the latest row or dropped from the query (l); the `--` tail run (j, sentinel); each refusal dropped (i to i9, one case each); `ledger.py resume` asked through a subprocess, or any helper process, even one whose failure it swallows (the no-subprocess twins only, by the NOFORK mark); the ledger probed before the inputs (h); a missing input relayed as ledger.py's `input missing` answer with exit 0 (h2); the ledger opened with no writability probe (g, g2); a `.truth` that is no directory read as \"no ledger yet\", so `no gate yet` (g2); a made-up `input_hash` on `ledger_unwritable` (g, g2); a resume object on an error, error exit 0, or `mode: \"checker\"` on an error (g, g2, h, h2); a db-only row, a blank jsonl line, a cache file or a rewritten .gitignore under .truth/, a file in HOME, the cwd or G, an input's mtime touched (every answer case); the jsonl rewritten with the same lines or a chmod of it (every answer case with a ledger); a new non-empty jsonl (a); an item closed (d2); a shuffled key order (k only). The three green-today self-checks read red on a thinned or flipped fixture (d2 or h2 dropped, b's skip flipped, h with one fault, g2 with the jsonl fault, b marked GREEN, e2's row on its own stage, d's `changed` dropped), on NOFORK without its limit, without its hook, missing `os.system`, or running the driver in a child process (with or without `-I`), and on a ledger.py whose reason text or open-item count changes. Null oracle (R17), on the sketch: the run-case test reads red when the test's own digest formula changes (14 cases: every answer case, g, g2), when the `ledger.py resume` oracle answer gains a changed reason or an extra key (12 answer cases each), and when the fixture's gate_id (b), reason (c) or error token (g) changes; the same copy unplanted reads 26 passed.",
+  "cases": [
+    {
+      "name": "a_fresh_no_gate_yet",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "mode": "resume-only",
+        "ok": false,
+        "skipped": false,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "checker_null": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "resume_oracle": true,
+        "resume_skip": false,
+        "resume_reason": "no gate yet",
+        "resume_keys": [
+          "input_hash",
+          "reason",
+          "skip"
+        ],
+        "inputs_oracle": true,
+        "sentinel": false,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "RED",
+      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; beyond the key set (K13 adds `mode`) the build must answer at all: `mode: \"resume-only\"`, exit 0 on a miss with `ok: false`, `resume` equal to ledger.py's `no gate yet` answer (no `gate_id`), and nothing written",
+      "why": "a fresh G with no .truth/ (the third shape's known-good row): `no gate yet` with no gate_id key, `skipped: false` and `ok: false` with exit 0 (the question was answered, Q16), the two input rows, no gate row after and the jsonl absent or 0 bytes (ledger.py's own open may add an empty ledger, Q3)"
+    },
+    {
+      "name": "b_ledger_pass_skips",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "mode": "resume-only",
+        "ok": true,
+        "skipped": true,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "checker_null": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "resume_oracle": true,
+        "resume_skip": true,
+        "resume_reason": "latest gate passed on these inputs",
+        "resume_keys": [
+          "gate_id",
+          "input_hash",
+          "reason",
+          "skip"
+        ],
+        "resume_gate_id": 1,
+        "inputs_oracle": true,
+        "sentinel": false,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "RED",
+      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; beyond the key set: `skipped: true` and `ok: true` with exit 0, `resume.gate_id == 1`, and no row (the latest row passed, yet nothing is recorded)",
+      "why": "a ledger.py pass row on these bytes: `skipped: true`, `ok: true`, exit 0, gate_id 1, ledger bytes and gate count unchanged"
+    },
+    {
+      "name": "b2_driver_pass_row_skips",
+      "setup": [],
+      "pre_runs": [
+        {
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ],
+          "why": "a checker-mode pass row written by the driver itself (OK checker), row 1; this pre-run lands today"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "mode": "resume-only",
+        "ok": true,
+        "skipped": true,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "checker_null": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "resume_oracle": true,
+        "resume_skip": true,
+        "resume_reason": "latest gate passed on these inputs",
+        "resume_keys": [
+          "gate_id",
+          "input_hash",
+          "reason",
+          "skip"
+        ],
+        "resume_gate_id": 1,
+        "inputs_oracle": true,
+        "sentinel": false,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "RED",
+      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; the checker-mode pre-run lands today (row 1); beyond the key set: the driver's own row answers `skipped: true`, `gate_id` 1",
+      "why": "a pass row the driver wrote itself in checker mode answers exactly like a ledger.py row: skipped, gate_id 1"
+    },
+    {
+      "name": "c_ledger_fail_answers",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "fail",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "mode": "resume-only",
+        "ok": false,
+        "skipped": false,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "checker_null": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "resume_oracle": true,
+        "resume_skip": false,
+        "resume_reason": "latest gate 1 failed",
+        "resume_keys": [
+          "gate_id",
+          "input_hash",
+          "reason",
+          "skip"
+        ],
+        "resume_gate_id": 1,
+        "inputs_oracle": true,
+        "sentinel": false,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "RED",
+      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; beyond the key set: exit 0 on the miss with `ok: false`, reason `latest gate 1 failed`, gate_id 1, no row",
+      "why": "a ledger.py fail row: `skipped: false`, `ok: false`, exit 0 (not 1: the answer is in `skipped`, never in the exit code), reason `latest gate 1 failed`, gate_id 1"
+    },
+    {
+      "name": "c2_fail_row_after_driver_pass",
+      "setup": [],
+      "pre_runs": [
+        {
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ],
+          "why": "a checker-mode pass row written by the driver itself (OK checker), row 1; this pre-run lands today"
+        }
+      ],
+      "setup_after_pre_runs": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "fail",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "mode": "resume-only",
+        "ok": false,
+        "skipped": false,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "checker_null": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "resume_oracle": true,
+        "resume_skip": false,
+        "resume_reason": "latest gate 2 failed",
+        "resume_keys": [
+          "gate_id",
+          "input_hash",
+          "reason",
+          "skip"
+        ],
+        "resume_gate_id": 2,
+        "inputs_oracle": true,
+        "sentinel": false,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "RED",
+      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; the checker-mode pre-run lands today (row 1); beyond the key set: reason `latest gate 2 failed`, gate_id 2, exit 0, `ok: false`",
+      "why": "the claim's (c) after (b2): the driver's own pass row, then a ledger.py fail row on the same bytes; a driver that answers from what it recorded itself (a cache, its own last row) still says skip, the ledger says `latest gate 2 failed`"
+    },
+    {
+      "name": "d_spec_changed_one_byte",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        },
+        {
+          "append_bytes": "docs/acme-spec.md",
+          "text": "!"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "mode": "resume-only",
+        "ok": false,
+        "skipped": false,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "checker_null": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "resume_oracle": true,
+        "resume_skip": false,
+        "resume_reason": "inputs changed",
+        "resume_keys": [
+          "changed",
+          "gate_id",
+          "input_hash",
+          "reason",
+          "skip"
+        ],
+        "resume_gate_id": 1,
+        "resume_changed": [
+          "docs/acme-spec.md"
+        ],
+        "inputs_oracle": true,
+        "sentinel": false,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "RED",
+      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; beyond the key set: reason `inputs changed`, `changed == [\"docs/acme-spec.md\"]`, gate_id 1, the digest of the bytes now on disk, exit 0",
+      "why": "a pass row, then docs/acme-spec.md grows by one byte: `inputs changed` naming that file, gate_id 1, and `input_hash` (top level and in `resume`) the digest of the bytes now on disk, not the row's"
+    },
+    {
+      "name": "d2_open_finding_answers",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        },
+        {
+          "ledger_item": {
+            "gate": 1,
+            "text": "open finding"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "mode": "resume-only",
+        "ok": false,
+        "skipped": false,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "checker_null": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "resume_oracle": true,
+        "resume_skip": false,
+        "resume_reason": "1 open finding(s) on gate 1",
+        "resume_keys": [
+          "gate_id",
+          "input_hash",
+          "reason",
+          "skip"
+        ],
+        "resume_gate_id": 1,
+        "inputs_oracle": true,
+        "sentinel": false,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "RED",
+      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; beyond the key set: reason `1 open finding(s) on gate 1`, `skipped: false`, exit 0",
+      "why": "a pass row with an open item on it: `1 open finding(s) on gate 1` (the fifth reason); a driver that reads the jsonl's last gate line instead of ledger.py's resume answers skip here"
+    },
+    {
+      "name": "e_inspection_pass_skips",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec-inspection",
+            "status": "pass",
+            "checker": "inspection",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": "opus",
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "mode": "resume-only",
+        "ok": true,
+        "skipped": true,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "checker_null": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "resume_oracle": true,
+        "resume_skip": true,
+        "resume_reason": "latest gate passed on these inputs",
+        "resume_keys": [
+          "gate_id",
+          "input_hash",
+          "reason",
+          "skip"
+        ],
+        "resume_gate_id": 1,
+        "inputs_oracle": true,
+        "sentinel": false,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "RED",
+      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; beyond the key set: `skipped: true` on the inspection stage's pass row, gate_id 1, exit 0",
+      "why": "an inspection pass row on the spec-inspection stage, then `--stage spec-inspection --resume-only`: `skipped: true`, gate_id 1 (the answer a workflow reads to spawn no inspector)"
+    },
+    {
+      "name": "e2_spec_pass_answers_no_inspection_gate",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "mode": "resume-only",
+        "ok": false,
+        "skipped": false,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "checker_null": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "resume_oracle": true,
+        "resume_skip": false,
+        "resume_reason": "no gate yet",
+        "resume_keys": [
+          "input_hash",
+          "reason",
+          "skip"
+        ],
+        "inputs_oracle": true,
+        "sentinel": false,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "RED",
+      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; beyond the key set: the stage keys the answer: `no gate yet` with no gate_id, `skipped: false`, exit 0",
+      "why": "the pass row of (b) on stage spec alone, then the spec-inspection question: `no gate yet` (the stage keys the answer; one stage's pass never answers another's)"
+    },
+    {
+      "name": "f_inspection_fail_after_pass",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec-inspection",
+            "status": "pass",
+            "checker": "inspection",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": "opus",
+            "slug": "acme"
+          }
+        },
+        {
+          "ledger_gate": {
+            "stage": "spec-inspection",
+            "status": "fail",
+            "checker": "inspection",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": "opus",
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "mode": "resume-only",
+        "ok": false,
+        "skipped": false,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "checker_null": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "resume_oracle": true,
+        "resume_skip": false,
+        "resume_reason": "latest gate 2 failed",
+        "resume_keys": [
+          "gate_id",
+          "input_hash",
+          "reason",
+          "skip"
+        ],
+        "resume_gate_id": 2,
+        "inputs_oracle": true,
+        "sentinel": false,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "RED",
+      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; beyond the key set: reason `latest gate 2 failed`, gate_id 2, exit 0, no new line",
+      "why": "the spec's own pass/fail line: an inspection pass row, then an inspection fail row on the same bytes (both through ledger.py, so the flag is this case's only red): `latest gate 2 failed`, exit 0, no new line"
+    },
+    {
+      "name": "g_ledger_unwritable",
+      "setup": [
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "mode": "resume-only",
+        "ok": false,
+        "skipped": false,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "checker_null": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "error_prefix": "ledger_unwritable: ",
+        "resume_null": true,
+        "sentinel": false,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "RED",
+      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; beyond the key set: the error object itself, K13 + `error` with token `ledger_unwritable`, `mode: \"resume-only\"`, `resume: null`, exit 2",
+      "why": "G/.truth/ledger.jsonl created as a directory: K13 + error with `ledger_unwritable`, exit 2, `mode: \"resume-only\"`, `resume: null`, `skipped: false`, `ok: false`, every entry under .truth/ unchanged (a run with nothing to write still probes the ledger)"
+    },
+    {
+      "name": "g2_truth_is_a_file",
+      "setup": [
+        {
+          "write": ".truth",
+          "text": "not a directory\n"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "mode": "resume-only",
+        "ok": false,
+        "skipped": false,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "checker_null": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "error_prefix": "ledger_unwritable: ",
+        "resume_null": true,
+        "sentinel": false,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "RED",
+      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; beyond the key set: `ledger_unwritable` for a `.truth` that is no directory (a broken ledger, never \"no ledger yet\"), K13 + `error`, `mode: \"resume-only\"`, `resume: null`, exit 2, the `.truth` file's bytes unchanged",
+      "why": "`G/.truth` a regular file (C-GATE-13 (b)'s broken ledger, asked the resume-only question): K13 + error with `ledger_unwritable`, exit 2, `resume: null`, the file unchanged; the spec's \"no ledger yet (no `.truth/`) counts as `skip: false`\" covers an absent `.truth/` (case a), never one that cannot be opened, so a driver that answers `no gate yet` whenever `.truth/` is not a directory reads red here"
+    },
+    {
+      "name": "h_input_missing_before_ledger",
+      "setup": [
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--input",
+        "docs/none.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "mode": "resume-only",
+        "ok": false,
+        "skipped": false,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "checker_null": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "error_prefix": "input_missing: ",
+        "resume_null": true,
+        "sentinel": false,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "RED",
+      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; beyond the key set: `input_missing` named ahead of the broken ledger, `inputs: []`, `input_hash: null`, `resume: null`, exit 2",
+      "why": "two faults, one token: the jsonl a directory and `--input docs/none.md` -> `input_missing` (inputs are tested before the ledger probe), `inputs: []`, `input_hash: null`, `resume: null`"
+    },
+    {
+      "name": "h2_input_missing_alone",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--input",
+        "docs/none.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "mode": "resume-only",
+        "ok": false,
+        "skipped": false,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "checker_null": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "error_prefix": "input_missing: ",
+        "resume_null": true,
+        "sentinel": false,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "RED",
+      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; beyond the key set: the `input_missing` error object on its own (never an answer relaying ledger.py's `input missing: <rel>` reason with exit 0), `inputs: []`, `input_hash: null`, `resume: null`, exit 2",
+      "why": "one fault alone: a fresh G and `--input docs/none.md` -> `input_missing` (an input that is no regular file ends the run as an error object before resume, 0.1), `inputs: []`, `input_hash: null`, `resume: null`; ledger.py's own resume answers `skip: false` with reason `input missing: docs/none.md` and exit 0, so a driver that relays that answer as a resume answer reads red here"
+    },
+    {
+      "name": "i_force_refused",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only",
+        "--force"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "rows_added": 0,
+        "truth_dir": false,
+        "tree_equal": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "`--resume-only --force`: the mode has no checker, no row and nothing to force; a usage refusal, stdout 0 bytes, exit 2, no .truth/, TREE(G) unchanged; GREEN today by accident: the parser knows no `--resume-only`, so the line refuses for that reason alone, and the run cases of this file are the red half (a driver that never learns the flag reads red there, one that learns it and forgets this refusal reads red here)"
+    },
+    {
+      "name": "i2_timeout_refused",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only",
+        "--timeout",
+        "5"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "rows_added": 0,
+        "truth_dir": false,
+        "tree_equal": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "`--resume-only --timeout 5`: no checker to time; a usage refusal; GREEN today by accident: the parser knows no `--resume-only`, so the line refuses for that reason alone, and the run cases of this file are the red half (a driver that never learns the flag reads red there, one that learns it and forgets this refusal reads red here)"
+    },
+    {
+      "name": "i3_pin_input_refused",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only",
+        "--pin-input",
+        "docs/acme-spec.md"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "rows_added": 0,
+        "truth_dir": false,
+        "tree_equal": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "`--resume-only --pin-input docs/acme-spec.md`: a pin with no checker to report it; a usage refusal; GREEN today by accident: the parser knows no `--resume-only`, so the line refuses for that reason alone, and the run cases of this file are the red half (a driver that never learns the flag reads red there, one that learns it and forgets this refusal reads red here)"
+    },
+    {
+      "name": "i4_model_refused",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only",
+        "--model",
+        "opus"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "rows_added": 0,
+        "truth_dir": false,
+        "tree_equal": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "`--resume-only --model opus`: an inspection flag beside the resume answer; a usage refusal; GREEN today by accident: the parser knows no `--resume-only`, so the line refuses for that reason alone, and the run cases of this file are the red half (a driver that never learns the flag reads red there, one that learns it and forgets this refusal reads red here)"
+    },
+    {
+      "name": "i5_inspection_flag_refused",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only",
+        "--inspection"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "rows_added": 0,
+        "truth_dir": false,
+        "tree_equal": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "`--resume-only --inspection`: two modes on one line; a usage refusal (any inspection flag); GREEN today by accident: the parser knows no `--resume-only`, so the line refuses for that reason alone, and the run cases of this file are the red half (a driver that never learns the flag reads red there, one that learns it and forgets this refusal reads red here)"
+    },
+    {
+      "name": "i6_status_refused",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only",
+        "--status",
+        "pass"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "rows_added": 0,
+        "truth_dir": false,
+        "tree_equal": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "`--resume-only --status pass`: a verdict with no inspection; a usage refusal (any inspection flag); GREEN today by accident: the parser knows no `--resume-only`, so the line refuses for that reason alone, and the run cases of this file are the red half (a driver that never learns the flag reads red there, one that learns it and forgets this refusal reads red here)"
+    },
+    {
+      "name": "i7_independent_of_refused",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only",
+        "--independent-of",
+        "fable"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "rows_added": 0,
+        "truth_dir": false,
+        "tree_equal": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "`--resume-only --independent-of fable`: an author model with no reader; a usage refusal (any inspection flag); GREEN today by accident: the parser knows no `--resume-only`, so the line refuses for that reason alone, and the run cases of this file are the red half (a driver that never learns the flag reads red there, one that learns it and forgets this refusal reads red here)"
+    },
+    {
+      "name": "i8_report_file_refused",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only",
+        "--report-file",
+        "$REPO/docs/acme-spec.md"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "rows_added": 0,
+        "truth_dir": false,
+        "tree_equal": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "`--resume-only --report-file <an existing file>`: a report with no inspection; a usage refusal (any inspection flag); GREEN today by accident: the parser knows no `--resume-only`, so the line refuses for that reason alone, and the run cases of this file are the red half (a driver that never learns the flag reads red there, one that learns it and forgets this refusal reads red here)"
+    },
+    {
+      "name": "i9_inspection_line_refused",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report_text": "fine\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "rows_added": 0,
+        "truth_dir": false,
+        "tree_equal": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "`--resume-only` plus the whole inspection line (`--inspection --model opus --independent-of fable --status pass --report-file <file>`): two modes; a usage refusal, no row; GREEN today by accident: the parser knows no `--resume-only`, so the line refuses for that reason alone, and the run cases of this file are the red half (a driver that never learns the flag reads red there, one that learns it and forgets this refusal reads red here)"
+    },
+    {
+      "name": "j_dashdash_tail_refused",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "rows_added": 0,
+        "truth_dir": false,
+        "tree_equal": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "`--resume-only -- SENTINEL(G/hit)` (two modes): a usage refusal, and the sentinel proves the tail never ran; GREEN today by accident: the parser knows no `--resume-only`, so the line refuses for that reason alone, and the run cases of this file are the red half (a driver that never learns the flag reads red there, one that learns it and forgets this refusal reads red here)"
+    },
+    {
+      "name": "k_same_line_twice_same_bytes",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "mode": "resume-only",
+        "ok": true,
+        "skipped": true,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "checker_null": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "resume_oracle": true,
+        "resume_skip": true,
+        "resume_reason": "latest gate passed on these inputs",
+        "resume_keys": [
+          "gate_id",
+          "input_hash",
+          "reason",
+          "skip"
+        ],
+        "resume_gate_id": 1,
+        "inputs_oracle": true,
+        "sentinel": false,
+        "tree_equal": true,
+        "cwd_home_empty": true,
+        "stdout_equal_to_previous": true
+      },
+      "today": "RED",
+      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; beyond the key set: two runs, two equal byte strings, each a skip answer with gate_id 1, nothing written",
+      "why": "the line of (b) run twice: the two stdout byte strings equal (a resume answer carries no id and no time) and the ledger bytes equal after both"
+    },
+    {
+      "name": "l_other_slug_no_gate_yet",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "beta"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "mode": "resume-only",
+        "ok": false,
+        "skipped": false,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "checker_null": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "resume_oracle": true,
+        "resume_skip": false,
+        "resume_reason": "no gate yet",
+        "resume_keys": [
+          "input_hash",
+          "reason",
+          "skip"
+        ],
+        "inputs_oracle": true,
+        "sentinel": false,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "RED",
+      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; beyond the key set: the slug keys the answer: `no gate yet` with no gate_id, `skipped: false`, exit 0",
+      "why": "a pass row for slug beta on the same stage and bytes, then the acme question: `no gate yet` (the slug keys the answer; one tenant's pass never answers another's)"
+    }
+  ]
+}
