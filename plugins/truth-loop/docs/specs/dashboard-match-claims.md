@@ -9,12 +9,14 @@ Written against `dashboard-match-spec.md` (R-DASH-01…09, frozen at the hash ab
 check can fail, R7 exact predicate, R9 scope never from the claimant, R12 immutable record, R13 no
 retry-to-green, R16 honest measurement, R17 oracle independence, R18 mutants).
 
-Scope: two scripts in `skills/pipeline/scripts/`, neither of which exists when these claims are written:
-`dashboard_match.py` (the checker, read-only) and `pin_pull.py` (the pin writer). Every test below reads RED
-today, with one named exception: the `ledger.py` cases of C-DASH-11 exercise a script that already exists
-(build step 4), so those cases read GREEN today and the claim says so; the C-DASH-11 cases that run the
-checker stay RED through the trap in 0.8. Since the round-2 review both scripts exist and every test reads
-GREEN except the two of C-DASH-09 r and s, RED until the writer refuses those paths (C-DASH-09, Status today).
+Scope: two scripts in `skills/pipeline/scripts/`: `dashboard_match.py` (the checker, read-only) and
+`pin_pull.py` (the pin writer). Both exist since the execute loop of build step 6 (the `ledger.py` cases of
+C-DASH-11 run a script from build step 4). Every test reads GREEN on the scripts as they stand, C-DASH-09 r
+and s included (RED in round 2, GREEN since the writer took up the read-back rule); the "RED today" in
+C-DASH-11's Status describes the day the claims were written. The tightening round 3 adds sentences in
+section 0 and cases under C-DASH-02, 03, 05, 06, 09 and 10 for six faults the round-2 tests let live (section
+2, mutation sweep): each new case reads GREEN on the scripts as they stand and RED under the fault it names
+(R18), so round 3 changes no script and no verdict, only what a wrong script could hide.
 Tests: `skills/pipeline/scripts/test_dashboard_match.py` (the pin writer may split into
 `skills/pipeline/scripts/test_pin_pull.py`; both files cite claim ids). Known-bad fixtures:
 `fixtures/known-bad/C-DASH-NN.json`. Downstream consumer: build step 7, the pipeline phase that calls the
@@ -41,7 +43,13 @@ exits 0 and never prints `"ok": true`. The JSON contract of 0.6 covers every run
 ### 0.1 Reading a file
 - A file is **unreadable** when it is not a regular file (missing, a directory, a dangling link, a FIFO),
   when opening or reading it raises, or when its first 8192 bytes hold a NUL byte (`\0`, "binary").
-  Regular-file status comes from `stat` before `open`, so a FIFO never blocks a run.
+  Regular-file status comes from `stat` before `open`, so a FIFO never blocks a run. The binary probe is
+  exactly the bytes at offsets 0 through 8191 (`data[:8192]`): a NUL at offset 8191 makes the file binary, a
+  NUL at offset 8192 or later does not, and a file that passes the probe is read, hashed and parsed whole, the
+  later NUL included. The checker probes the spec (exit 2 `spec_binary`) and the pinned record (not usable,
+  so `PULL_MISSING`, 0.5, and no hash comparison). The writer probes the spec only (exit 2 `spec_binary`);
+  the record's bytes it hashes and format-checks without a probe, so a NUL at any offset in the record is the
+  stage-V finding `PULL_INVALID not_json` (a NUL decodes as UTF-8 and parses as JSON nowhere), never exit 2.
 - A readable spec is decoded as UTF-8 with undecodable bytes replaced; lines split on `\n` and on nothing
   else, a trailing `\r` stripped (so `\r\n` also ends a line); line numbers start at 1. A `\r` anywhere else,
   `\x0b`, `\x0c`, `\x1c`, `\x1d`, `\x1e`, U+0085, U+2028 and U+2029 stay inside their line: they end no line,
@@ -68,6 +76,17 @@ exits 0 and never prints `"ok": true`. The JSON contract of 0.6 covers every run
 - Outside a fence, a line that contains `<!--` with no `-->` after it on the same line opens **comment
   state**; comment state closes at the first later line containing `-->` (that line included). The opening
   line, the closing line and every line between them are inert. Comment state resets at end of file.
+  "After it" means after the whole opener: the last `<!--` of the line is the opener (`rfind`), and only a
+  `-->` that begins past the opener's own four characters closes it, so a closer never borrows the opener's
+  dashes. `<!-->` and `<!--->` open comment state (their `-->` begins one and two characters too early);
+  `<!---->` (its `-->` begins right after the opener) and `<!--x-->` close on the line. A `-->` on a line
+  while no comment is open is plain text and changes nothing.
+- Comment state is a state of the scan, not a property of one line: once open it stays open across every
+  later line, however many, until the first line holding `-->`; a filler line inside the comment neither
+  closes it nor holds it open past that closer. A comment that never closes makes every later line inert to
+  end of file: a spec whose line 1 is `<!--` with no later `-->` has no header, no requirement and no pin (the
+  checker exits 2 `zero_requirements`; the writer answers `no_header`, C-DASH-09 w), and a `-->` as its last
+  line changes nothing, since every line before it was inert already.
 - A same-line comment such as `<!-- Formula: x = y -->` is not inert as a line, but its text never starts with
   a marker (0.4, 0.5), so it defines nothing. An inert line is never a header, a requirement definition, a
   formula candidate or a pin candidate, and yields no finding.
@@ -77,6 +96,10 @@ exits 0 and never prints `"ok": true`. The JSON contract of 0.6 covers every run
   `^\s*(?:[-*+]\s+|\d+[.)]\s+)?[*_]*formula[*_]*\s*:[*_]*\s*(.*)$`. Its **body** is group 1 with surrounding
   whitespace stripped, so the closing `**` or `_` of a decorated marker (`- **Formula:** …`, `1. _Formula:_ …`)
   never reaches the body. A line whose marker follows other text (`See Formula: …`) is not a candidate.
+  The optional prefix has two live branches, a bullet (`-`, `*` or `+`, then whitespace) and a list number
+  (digits, `.` or `)`, then whitespace: `1. Formula: …`, `2) Formula: …`, `   10) Formula: …`); a line under
+  either branch is a candidate, classified and evaluated like a bare `Formula:` line. `1.Formula: …` (no
+  whitespace after the number) fits neither branch and is not a candidate.
 - A candidate **parses** iff its body matches the grammar below with no leftover characters:
 
   ```
@@ -355,10 +378,41 @@ p. Line 11 → `#### R-ACME-02b · Total splits into channels` → no requiremen
    `formulas 1`, exit 1.
 q. Insert `~~~`, `Formula: web = 1`, `~~~` as lines 15–17 → the tilde fence is inert as in i: no finding,
    `formulas 2`, exit 0.
+r. Line 9 → `1. Formula: active = sessions_30d * 0.5` → a candidate under the list-number branch of 0.4:
+   `[MISMATCH line 9 requirement "R-ACME-01" detail "lhs=active expected=41.0 actual=50.0 difference=9.0
+   tolerance=exact"]`, `formulas 2`, exit 1; `2) Formula: active = sessions_30d * 0.5` → the same;
+   `   10) Formula: active = sessions_30d * 0.5` (indented) → the same. A checker whose marker regex lacks
+   the branch sees one formula and exits 0: a wrong formula hidden by its list number. B_o: line 9 → `1.
+   Formula: active = sessions_30d * 0.4 ± 2` and line 14 → `2) Formula: sessions_30d = sum(web, app, email)`
+   → baseline exit 0, `formulas 2` (without the branch, exit 2 `no_formulas`); line 9 → `1. **Formula:**
+   active = sessions_30d * 0.4 ± 2` → exit 0, `formulas 2`. Contrast: line 9 → `1.Formula: active =
+   sessions_30d * 0.5` → not a candidate, `formulas 1`, exit 0; `1. Formula: active = 41` inserted as line 3
+   → `[FORMULA_OUTSIDE_REQUIREMENT line 3 requirement null detail "active = 41"]`, `formulas 2`, exit 1 (a
+   list number never moves a line into a block).
+s. Line 8 → `Pass/fail: open the sessions board; the active card reads 41 of 100. <!-->` (the baseline line
+   plus the opener), line 9 → `Formula: active = sessions_30d * 0.5`, line 10 → `-->` → the opener's own
+   `-->` begins one character too early to close it (0.3): line 8 opens comment state, lines 9 and 10 are
+   inert, no finding, `formulas 1`, exit 0; line 8 ending `<!--->` instead → the same (two characters too
+   early). Contrast: line 8 ending `<!---->` or `<!--note-->` → the comment closes on line 8 and line 9 is
+   live: `[MISMATCH line 9 requirement "R-ACME-01" detail "lhs=active expected=41.0 actual=50.0
+   difference=9.0 tolerance=exact"]`, `formulas 2`, exit 1, line 10's `-->` plain text. A checker that looks
+   for the closer from the `<` of the opener reads `<!-->` as closed and reports a mismatch where none is
+   claimed; one that looks from three characters in does so for `<!--->`; one that looks from five reads
+   `<!---->` as open and hides the mismatch.
+t. Line 14 → `Formula: sessions_30d = sum(web, app)`, then `<!--` inserted as line 13 and `-->` as line 16
+   (block 2's pass/fail line now 14, the wrong formula 15, both inside the comment) → the filler line between
+   opener and formula keeps the comment open (0.3): no finding, `formulas 1`, exit 0 (a checker whose comment
+   state drops after one inert line evaluates line 15 and reports a `MISMATCH`). Contrast: the same wrong
+   formula with `<!--` and `-->` inserted as lines 13 and 14 (the formula now line 16) → the comment closed on
+   line 14: `[MISMATCH line 16 requirement "R-ACME-02" detail "lhs=sessions_30d expected=100.0 actual=90.0
+   difference=10.0 tolerance=exact"]`, `formulas 2`, exit 1 (a checker whose comment state never closes prints
+   exit 0 with `formulas 1`: a fake green). `<!--` alone inserted as line 3 of `G_spec` → every later line
+   inert: exit 2 `zero_requirements` (0.6's order puts it before `no_formulas`).
 
 **Tautology.** T3 closed: the grammar is an exact language; d and g probe its edges. T2 closed: `sum()`
 refused. T13 closed: blocks come from the spec's headers, never from text on the formula line; o and p probe
-where a block ends.
+where a block ends. r–t (round 3) probe the marker's list-number branch and both axes of the comment rule:
+where a closer may begin (s) and how long the state lasts (t).
 
 #### C-DASH-03 · The spec names its record and the record's hash; nothing else can
 Covers: R-DASH-03
@@ -399,6 +453,16 @@ g. `--pull other.json` on the command line → exit 2, usage on stderr, empty st
 h. Only pin inside a fence → `PULL_UNPINNED`; a fenced example pin plus line 2 → baseline exit 0.
 i. Path `../rec/G_pull.json` with the record there → baseline exit 0 (B_o: `..` allowed).
 j. The drift case run with cwd = an unrelated temp dir and with cwd = the spec's dir → identical stdout.
+k. Record = `G_pull` with a top-level `"note"` string placed first whose text is `x` repeated, then a NUL,
+   then `x`, padded so the NUL's byte offset from the start of the file is exact (an extra key, no finding,
+   C-DASH-01 B_o), re-pinned. NUL at offset 10, 4000 or 8191 → binary under 0.1, so not usable:
+   `[PULL_MISSING line 2 detail <resolved path>]`, `pull` = the resolved path, `pull_sha256 null`, `pulled_at
+   null`, `sources []`, `formulas 0`, exit 1, the hash never compared. NUL at offset 8192 or 9000 → read
+   whole: `pull_sha256` = the test's hash of those bytes, and stage V reports `[PULL_INVALID not_json]` (file =
+   the resolved pull path, line `null`), `formulas 0`, exit 1. A probe over fewer than 8192 bytes reads the
+   8191 record and answers `not_json` with a hash; a probe over more refuses the 8192 record as
+   `PULL_MISSING`. These five run on their fixture bytes alone, no variant pass (section 5: a variant moves
+   every offset). Sub-list `binary_probe`.
 
 **Tautology.** T9 closed: the hash comes from the bytes the checker reads, never from the caller. T13
 closed: scope from the spec. T8 closed: a changed record turns the gate red at once (c).
@@ -515,9 +579,20 @@ l. Record `"active": -41`, `Formula: active = -sessions_30d * 0.4 ± 5%` → `1.
    (a signed `t / 100 * lhs` is negative and fails).
 m. `Formula: active = sessions_30d * 4.1 / 10` (exact) → `40.99999999999999`, `!= 41.0` yet within
    `isclose(rel_tol=1e-9)` → exit 0 (`==` gives a `MISMATCH`).
+n. `Formula: active = 0 / 0` → `[FORMULA_ERROR line 9 "zero_division"]`, `formulas 2`, exit 1: a zero
+   divisor is the error whatever the dividend (a checker that returns `0.0` for `0 / 0`, or skips the
+   formula, reports no error here and prints exit 0 whenever the lhs is 0, a fake green). Record with
+   `"zero": 0` and `"nil": 0` added, re-pinned: `Formula: zero = zero / nil` → `[FORMULA_ERROR line 9
+   "zero_division"]`; `Formula: zero = nil / zero ± 5%` → the same (no comparison runs, so no tolerance can
+   pass it); each `formulas 2`, exit 1.
+o. `Formula: active = sessions_30d / (web - 60)` → `[FORMULA_ERROR line 9 "zero_division"]` (a divisor that
+   evaluates to zero, not a literal zero); `Formula: active = sum(1, 0 / 0)` → the same (the error inside a
+   function argument surfaces, never summed away). Each `formulas 2`, exit 1, no traceback.
 
 **Tautology.** T3 closed by the boundary cases (e, f, h). T15 closed: the arithmetic is the Python
-semantics the spec names, and the test's oracle is plain Python computed on its own (R17).
+semantics the spec names, and the test's oracle is plain Python computed on its own (R17). n and o (round 3)
+close the one hole in `zero_division` that the literal `/ 0` of b cannot see: a zero over a zero, pulled or
+computed.
 
 #### C-DASH-06 · Exit says what happened: 0 only after at least one clean comparison
 Covers: R-DASH-06
@@ -562,6 +637,11 @@ g. Only candidate outside every block (lines 9 and 14 removed, `Formula: active 
 h. Env sweep + planted config files on the baseline and on case e → stdout byte-identical to the clean runs.
 i. Cross-check on every case in every `C-DASH-NN.json`: `ok == (exit == 0)`; `exit == 0` implies
    `findings == []` and `formulas >= 1`; `exit == 1` implies `findings != []`.
+j. `G_spec` with line 17 → `- ` then `x` repeated, a NUL, then `x.`, padded so the NUL's byte offset from the
+   start of the file is exact. NUL at offset 4000 or 8191 → exit 2 `spec_binary`, three keys. NUL at offset
+   8192 or 9000 → not binary (0.1): the baseline verdict, exit 0, `formulas 2`, `spec_sha256` = the test's
+   hash of the raw bytes, NUL included (a probe of fewer than 8192 bytes reads the 8191 spec as text and
+   exits 0; one of more refuses the 8192 spec). No variant pass (section 5). Sub-list `binary_probe`.
 
 **Tautology.** T2 closed: `formulas >= 1` is required for exit 0 (loophole 28, vacuous PASS). R1: every
 "could not check" path is 2, never 0. T1 closed: the exit varies across cases a–g.
@@ -688,12 +768,14 @@ before writing). The read-back rule: `> pull: <p> sha256:<h>` stays one line und
 own under 0.3, and fully matches 0.5's `^\s*>\s*pull:\s*(\S+)\s+sha256:([0-9a-f]{64})\s*$` with group 1
 exactly `p`. It fails exactly when `p` holds, anywhere, one of the 29 characters `str.isspace()` is true for
 (the set `\s` matches in a `str` pattern: a space, a tab, a newline, a CR, `\x0c`, U+00A0, U+2028, U+3000 and
-the rest), or a `<!--` with no `-->` after the last one. A line that fails it is one the checker would
-misread: as `PULL_PIN_MALFORMED` (split in two at a newline, whitespace inside the path, or a path of
-whitespace alone); as the pin of another file (other whitespace only at an end of the path, which 0.5's `\s*`
-and `\s+` absorb: `PULL_MISSING` when that file is absent; when it exists, its bytes are hashed in R's place);
-or as no pin at all with every later line inert (an open comment: exit 2 `zero_requirements`, and a rerun
-inserts again). The writer never writes a line the checker rejects or misreads. When several refusals apply,
+the rest), or a `<!--` with no `-->` after the last one, "after" as 0.3 reads it: past the opener's own four
+characters, so `a<!-->b.json` and `a<!--->b.json` fail and `a<!---->b.json` passes. A line that fails it is
+one the checker would misread: as `PULL_PIN_MALFORMED` (split in two at a newline, whitespace inside the path,
+or a path of whitespace alone); as the pin of another file (other whitespace only at an end of the path,
+which 0.5's `\s*` and `\s+` absorb: `PULL_MISSING` when that file is absent; when it exists, its bytes are
+hashed in R's place); or as no pin at all with every later line inert (an open comment: exit 2
+`zero_requirements`, and a rerun inserts again). The writer never writes a line the checker rejects or
+misreads. When several refusals apply,
 the first wins, in this order: `pin_duplicate`,
 `record_invalid: …`, `no_header`, `path_not_pinnable`. Only a spec past all four reaches the plan (insert,
 replace or `unchanged`, then the `other_bytes_would_change` check; under `--check`, `not_pinned` or
@@ -796,11 +878,42 @@ t. The refusal order: line 2 repeated, record at `G pull.json` → `pin_duplicat
    checks them against each case's `applies`; with p's `decided_after_no_header_before_plan` cases, every
    ordered pair of steps meets in a case where the earlier one wins (`pin_duplicate` and the plan cannot
    meet: the plan needs at most one candidate). Sub-list `refusal_order`.
+u. Unpinned spec, the record at `a<!-->b.json` or at `a<!--->b.json`: the path's `-->` begins inside the
+   opener's own four characters, so the pin line opens comment state (0.3) → exit 1, the seven keys with
+   `reason "path_not_pinnable"`, bytes unchanged, the checker still `PULL_UNPINNED`; the identical object
+   under `--check` at `0o444` and on a plain rerun; the forged line makes the checker exit 2
+   `zero_requirements`. Contrast: `a<!---->b.json` (its `-->` begins right after the opener, so the comment
+   closes on the line) → `inserted`, the checker then exits 0 with `pull_sha256` = the test's hash, and a
+   rerun at `0o444` says `unchanged`. A guard that searches for `-->` from the `<` of the last `<!--` pins
+   `a<!-->b.json`; one that searches from three characters in pins `a<!--->b.json`; one that searches from
+   five refuses `a<!---->b.json`. Sub-list `path_opens_html_comment`.
+v. The reader side of the same rule: `G_spec` with `<!-->` inserted as line 2 (the pin now line 3) and `-->`
+   as line 4 → the pin is inert, the writer sees zero candidates and answers `inserted`: the file becomes the
+   title, the new pin line, `<!-->`, the old pin line, `-->`, then lines 3–20 of `G_spec`, every old byte
+   kept; the checker then exits 0 (one live pin at line 2, the old one inert); under `--check` at `0o444` →
+   `not_pinned`. `<!--->` as line 2 → the same. Contrast: `<!--x-->` as line 2 (closed on its line) → the pin
+   at line 3 is live and already right → `unchanged`, bytes identical at `0o444`, in both modes. A writer that
+   reads `<!-->` as closed answers `unchanged` for the first two and leaves a spec whose only pin is inert,
+   which the checker reports as `PULL_UNPINNED`. Sub-list `comment_state`.
+w. Comment state across lines, writer side (0.3). The title, `<!--`, `an explanation`, `> pull: G_pull.json
+   sha256:<64 zeros>`, `-->`, then lines 3–20 of `G_spec` → the zero-hash pin is inert (the filler line keeps
+   the comment open), so `inserted` after the title, the five lines kept byte for byte, the checker then exits
+   0 with `formulas 2`; under `--check` → `not_pinned` (a writer whose comment state drops after the filler
+   line answers `replaced` and rewrites the commented pin). `G_spec` with `<!--` and `-->` inserted as lines
+   2 and 3 (the real pin now line 4) → the pin is live → `unchanged`, bytes identical at `0o444`, in both modes
+   (a writer whose comment state never closes inserts a second pin). The same two lines inserted above a
+   zero-hash pin → `replaced` in place at line 4, `<!--` and `-->` untouched, the checker then exits 0; under
+   `--check` → `pin_drift`. `<!--` as line 1 above `G_spec` (now lines 2–21), with or without `-->` appended
+   as the last line → every line inert: exit 1 `reason "no_header"`, bytes unchanged, in both modes (a writer
+   whose comment state drops after one line finds the header and the live pin and answers `unchanged`; the
+   checker exits 2 `zero_requirements` on either file). `<!--` as line 2 of `G_spec_unpinned`, never closed →
+   `inserted` after the title, as in i (the writer's job is the pin alone); the checker then exits 2
+   `zero_requirements`. Sub-list `comment_state`.
 
-**Status today.** a–q and t read GREEN on the writer as it stands. r and s read RED until the writer refuses
-those paths: today it inserts the line
-(`test_c_dash_09_whitespace_at_either_end_of_the_path_is_refused_never_pinned_as_another_file`,
-`test_c_dash_09_a_path_holding_an_open_html_comment_is_refused_never_pinned_as_an_inert_line`).
+**Status today.** a–w read GREEN on the writer as it stands. r and s, RED in round 2, turned GREEN when the
+writer took up the read-back rule (every `str.isspace()` character, and the comment rule of 0.3 with its
+`rfind` and four-character offset). u–w (round 3) name faults in that comment rule which the round-2 tests
+let live (section 2); each reads GREEN today and RED under its fault.
 
 **Tautology.** T9 closed: the hash comes from the writer's own read of R, and the test recomputes it (R17);
 the path too is never written in a shape the checker rejects or reads as another file or as no pin (p–s),
@@ -866,6 +979,21 @@ j. The cases of C-DASH-09 q–t in the other mode (`--check` with S at `0o444`, 
    identical object: `path_not_pinnable` for every path that fails the read-back rule, or the first refusal
    in C-DASH-09's order, never `not_pinned`, `pin_drift` or exit 0 `unchanged`; bytes identical. The tests of
    C-DASH-09 q–t run both modes.
+k. S = `G_spec_unpinned` with its line 16 (`- Trends.`) → the padded line of C-DASH-06 j (`- ` then `x`
+   repeated, a NUL, then `x.`) placing the NUL at byte offset 4000 or 8191 → exit 2 `spec_binary`, three keys,
+   bytes unchanged, in both modes; the NUL at offset 8192 or 9000 → not binary (0.1, the checker's probe): the
+   plain run answers `inserted` with every byte beyond the new line identical, the NUL kept, and the checker
+   then exits 0 on the written file; `--check` at `0o444` → `not_pinned`. R = `G_pull` with the `"note"`
+   string of C-DASH-03 k placing a NUL at offset 10 or 9000 → the writer never probes the record: exit 1,
+   `reason "record_invalid: PULL_INVALID not_json"`, the seven keys with `sha256` = the test's hash of those
+   bytes, bytes unchanged, in both modes (never `pull_unreadable`, never exit 2: the record's bytes are a
+   format question, the spec's a readability one). No variant pass for these (section 5). Sub-list
+   `binary_probe`.
+l. The cases of C-DASH-09 u–w in the other mode (`--check` with S at `0o444`, or the plain run): u →
+   `path_not_pinnable` in both, and `not_pinned` under `--check` for its `a<!---->b.json` contrast; v and w →
+   `not_pinned` under `--check` wherever the plain run says `inserted`, `pin_drift` where it says `replaced`,
+   and the same `unchanged` or `no_header` in both; bytes identical under `--check` in every case. The tests
+   of C-DASH-09 u–w run both modes.
 
 **Tautology.** T5 closed: `--check`'s verdict is cross-checked by the checker's own `PULL_UNPINNED` in b and i.
 T3 closed: exact key sets. R13 closed: a rerun cannot flip a refusal into a write (g).
@@ -1016,6 +1144,11 @@ interpreter, never mocked.
 | 37 | Writer guards the path against some whitespace kinds only, tests a prefix of the pin line (`match` for `fullmatch`), or asks 0.5's regex alone, so whitespace at an end of the path makes the pin name another file (`PULL_MISSING`) | C-DASH-09 q, r; C-DASH-10 j |
 | 38 | Writer pins a path holding `<!--` with no `-->` after it: an inert line, the checker sees no pin (exit 2 `zero_requirements`), and each rerun inserts again | C-DASH-09 s; C-DASH-10 j |
 | 39 | Refusals answered in another order (the path before `pin_duplicate`, `no_header` before the record, the record before `pin_duplicate`), or `no_header` only for an unpinned spec (the one pin of a spec with no header replaced) | C-DASH-09 t; C-DASH-10 j |
+| 40 | Comment closer searched from the `<` of the opener, or from three characters in: `<!-->` or `<!--->` reads as closed, so the writer pins `a<!-->b.json` (the checker sees no pin, exit 2 `zero_requirements`) and the checker evaluates a formula under such an opener; searched from five, `<!---->` reads as open and a live formula hides | 0.3; C-DASH-02 s; C-DASH-09 u, v; C-DASH-10 l |
+| 41 | Comment state dropped after one inert line (a commented pin or formula read as live) or never closed (every line after the first `<!--` inert: a live pin or a wrong formula hidden, a second pin inserted) | 0.3; C-DASH-02 t; C-DASH-09 w; C-DASH-10 l |
+| 42 | List-number marker (`1. Formula:`, `2) Formula:`) not a candidate: a wrong formula hidden by its number, or a spec of numbered formulas exits 2 | 0.4; C-DASH-02 r |
+| 43 | `0 / 0` evaluated to `0.0` or skipped instead of `FORMULA_ERROR zero_division`: a pulled 0 over a pulled 0 passes | C-DASH-05 n, o |
+| 44 | Binary probe shorter or longer than the first 8192 bytes (a NUL at 8191 passes as text, a NUL at 8192 refuses a readable file), or the writer probing the record (exit 2 for a format fault) | 0.1; C-DASH-03 k; C-DASH-06 j; C-DASH-10 k |
 
 Mutation sweep (R18; the tests agent plants each and expects RED): flip `>` to `>=` in the age test; swap `lhs`
 and `result` in relative tolerance; replace `round` with `math.floor(x + 0.5)`; return `0.0` for an unknown
@@ -1043,7 +1176,15 @@ unpinned spec (C-DASH-09 t, loophole 39). It also found two writer defects no mu
 at an end of the path (C-DASH-09 r, loophole 37) and an open `<!--` in the path (C-DASH-09 s, loophole 38);
 r and s read RED until the writer refuses them, and they stay RED under a fix of one half alone, under
 `"<!--" in p and "-->" not in p`, under refusing every `<!--`, and under a group-1 check that lets a newline
-through.
+through. The tightening round 3 planted six more that the round-2 tests let live and closed each with a
+sentence in section 0 and a case that reads GREEN on the scripts as they stand and RED under the fault: the
+writer's comment closer searched from the `<` of the opener or from three characters in (C-DASH-09 u, v;
+C-DASH-10 l; loophole 40); the writer's comment state dropped after one line or stuck open (C-DASH-09 w;
+C-DASH-10 l; loophole 41); the checker's closer searched from the `<` (C-DASH-02 s; loophole 40); the
+list-number branch deleted from the marker regex (C-DASH-02 r; loophole 42); `0 / 0` returned as `0.0`
+(C-DASH-05 n, o; loophole 43); the binary probe over 8191 or 8193 bytes (C-DASH-03 k, C-DASH-06 j, C-DASH-10
+k; loophole 44). Alongside: the checker's comment state dropped or stuck (C-DASH-02 t; loophole 41). The
+byte-offset cases carry `"variant": false` (section 5).
 
 ## 3. Out of scope
 - Pulling the numbers (MCP, database, network). The record arrives filled; these claims judge its shape,
@@ -1104,12 +1245,18 @@ Each `fixtures/known-bad/C-DASH-NN.json`:
 `pull_bytes_hex` replaces the record with raw bytes when it must not be valid JSON; `"file": "spec"` and
 `"file": "pull"` are placeholders the test replaces with the paths it created; `repin: true` makes the test
 recompute line 2 from the mutated record's bytes so stage V runs; `expect_bytes` is `identical`, `G_spec`, or
-a hex string. Every case also runs as a variant (0.8). Beside `cases`, a fixture may carry named sub-lists for
+a hex string. Every case also runs as a variant (0.8) unless it carries `"variant": false`: a case whose
+expectation depends on a byte offset (the NUL-offset cases of C-DASH-03 k, C-DASH-06 j and C-DASH-10 k) runs
+on its fixture bytes alone, since a variant's inserted lines move every offset; the test still builds those
+bytes itself and asserts the offset before the run. Beside `cases`, a fixture may carry named sub-lists for
 cases whose runner differs from the parametrized default: `refused_argv`, `system_clock` and
 `true_utc_default` (C-DASH-04 k, n), `idempotency` (C-DASH-10 g), `path_not_pinnable` (C-DASH-09 p, C-DASH-10
 i), `path_whitespace_every_kind`, `path_whitespace_at_the_ends`, `path_opens_html_comment` and
-`refusal_order` (C-DASH-09 q–t, C-DASH-10 j); the claim's B_f names the sub-list, and a dedicated test reads
-it.
+`refusal_order` (C-DASH-09 q–u, C-DASH-10 j, l), `comment_state` (C-DASH-09 v, w; C-DASH-10 l: each entry
+names the spec's lines, the record, the expected action in each mode and the whole expected bytes after the
+plain run) and `binary_probe` (C-DASH-03 k, C-DASH-06 j, C-DASH-10 k: each entry names the file that holds
+the NUL, its byte offset and the verdict in each script); the claim's B_f names the sub-list, and a dedicated
+test reads it.
 
 Map: from the plugin root,
 
