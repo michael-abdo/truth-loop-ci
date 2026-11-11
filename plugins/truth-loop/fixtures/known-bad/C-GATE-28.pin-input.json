@@ -1,6 +1,6 @@
 {
  "claim": "C-GATE-28",
- "why": "`--pin-input <spec>` (checker mode, repeatable, R-GATE-12): the spec joins the input set, the driver reads its pull pin under the checker's own line rule (the bytes decoded as utf-8 with errors=replace and cut on `\\n` alone, no BOM strip; then the open-comment state, then a fence toggle on either marker after any indent, then fenced lines, then the LAST `<!--` of a line, whose line stays inert), the pinned record joins the set under its normalized name (relative to the spec's folder), `pin` reports {spec, path, added, reason}, and the gate's status comes from the checker's exit alone. Known-bad worlds: unpinned, multiple (a malformed pin beside a well-formed one too), malformed, absolute, missing, directory, outside (by its name, and by a symlink whose target leaves the repo), fenced, commented, drifted pins; the line-rule corners (a fence marker inside a comment, a comment opener inside a fence, tilde against backtick fences, an indented fence marker, the last opener, the closing line, a complete comment on the pin line); the decoding corners (U+2028, a bare CR, a BOM, invalid UTF-8 after and before the marker); names that need normalizing; the spec named as a directory; a failing checker beside a good pin; an unwritable ledger after the spec was read. Setup verbs: `pinspec` (a body named in claims 0.5, plus PULL), `pinspec_text` (a body written here; `$PULLSHA` expands), `pinspec_latin1` (a body written as latin-1 bytes, so U+00FF becomes the one invalid UTF-8 byte 0xFF, plus PULL), `pinspec_b` (PINSPEC_B + PULL_B), `remove`; every other verb is the shared harness's. Run cases are RED today (the revision-1 parser refuses the flag); the refusal cases j2/p/p2 and the B_o text cases (the checker's regexes, isabs, the fence tuple and the line rule's statements, each with its known-bad and harmless edits) are GREEN today.",
+ "why": "`--pin-input <spec>` (checker mode, repeatable, R-GATE-12): the spec joins the input set, the driver reads its pull pin under the checker's own line rule (the bytes decoded as utf-8 with errors=replace and cut on `\\n` alone, no BOM strip; then the open-comment state, then a fence toggle on either marker after any indent, then fenced lines, then the LAST `<!--` of a line, whose line stays inert), the pinned record joins the set under its normalized name (relative to the spec's folder), `pin` reports {spec, path, added, reason}, and the gate's status comes from the checker's exit alone. Known-bad worlds: unpinned, multiple (a malformed pin beside a well-formed one too), malformed, absolute, missing, directory, outside (by its name, and by a symlink whose target leaves the repo), fenced, commented, drifted pins; the line-rule corners (a fence marker inside a comment, a comment opener inside a fence, tilde against backtick fences, an indented fence marker, the last opener, the closing line, a complete comment on the pin line, an unterminated comment that reads to the end of the file); the decoding corners (U+2028, a bare CR, a BOM, invalid UTF-8 after and before the marker); names that need normalizing; the spec named as a directory; a failing checker beside a good pin; an unwritable ledger after the spec was read. Setup verbs: `pinspec` (a body named in claims 0.5, plus PULL), `pinspec_text` (a body written here; `$PULLSHA` expands), `pinspec_latin1` (a body written as latin-1 bytes, so U+00FF becomes the one invalid UTF-8 byte 0xFF, plus PULL), `pinspec_b` (PINSPEC_B + PULL_B), `remove`; every other verb is the shared harness's. Run cases are RED today (the revision-1 parser refuses the flag); the refusal cases j2/p/p2 and the B_o text cases (the checker's regexes and the names they bind to, isabs, the fence tuple and the line rule's statements, each with its known-bad and harmless edits) are GREEN today.",
  "cases": [
   {
    "name": "a_pin_ok_two_inputs",
@@ -1901,6 +1901,55 @@
    "today": "RED",
    "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the comment rule only for an unclosed opener (a complete comment on the pin line stays text, so the line is a candidate that is not well-formed) (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
    "why": "(h10) a complete one-line comment after the pin: the line is live (no opener without a `-->` after it) and the text after the digest breaks the well-formed regex, so `malformed`; a driver that strips complete comments reads `added`, one that treats any `<!--` as inert reads `unpinned`"
+  },
+  {
+   "name": "h11_unterminated_comment_reads_to_the_end",
+   "setup": [
+    {
+     "pinspec_text": "# A\n\n<!--\nnote\n\n> pull: pulls/a.json sha256:$PULLSHA\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": null,
+     "added": false,
+     "reason": "unpinned"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also read a `<!--` with no `-->` after it as open to the end of the file, a blank line included (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(h11) a `<!--` with no `-->` anywhere after it keeps every later line inert to the end of the file, a blank line included: the pin after the blank line reads `unpinned`; a driver whose comment ends at a blank line (the way a paragraph ends) reads the pin and adds the file"
   },
   {
    "name": "l1_unicode_line_separator_is_no_break",
