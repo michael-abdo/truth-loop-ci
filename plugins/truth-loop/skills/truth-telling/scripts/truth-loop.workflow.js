@@ -141,6 +141,7 @@ const CHECK_SCHEMA = { type: 'object', properties: { ok: { type: 'boolean' }, ex
 // use the same repo-relative, test-file-only list (fix 2026-11-10: check1 used the raw list before).
 const rel = (f) => { let s = String(f); for (const p of [WT('review'), WT('tests'), WT('claims'), A.repo]) { if (s.startsWith(p + '/')) s = s.slice(p.length + 1) } return s }
 const isTestFile = (f) => /(^|\/)test_[^/]*\.py$|\.(test|spec)\.(ts|js)$/.test(f)
+const shq = (s) => "'" + String(s).replace(/'/g, "'\\''") + "'" // one POSIX shell word, whatever the text holds
 // Fix 2026-11-10 (run wf_5a413cc2-13b): the Claims agent returned its claims_path ABSOLUTE (claims-worktree prefix),
 // both claims-check commands glued `${wt}/` in front of it (a doubled path, exit 2) and the round died at the handoff.
 // The claims path is the orchestrator's arg; the agent's copy only confirms it.
@@ -214,10 +215,56 @@ phase('Handoff')
 const HANDOFF = A.handoff_path || `docs/specs/${A.slug}-handoff.json`
 const scriptDir = A.scripts_dir || '~/.claude/skills/truth-telling/scripts'
 const authoredBy = { claims: claims.model, tests: tests.model, review: reviewModelUsed }
-const allIds = [...(review.final_red_today || []), ...(review.final_green_today || [])]
-const handoffPrompt = `Mechanical task, no judgment. In the review worktree ${WT('review')} (branch ${review.branch}), run EXACTLY the command below, copied byte for byte into ONE Bash call. Never retype, shorten, or loop over the ids, and never put them in a shell array: zsh expands unquoted [...] and drops parametrized ids (observed: 115 ids became 12). The script refuses the file unless exactly ${allIds.length} distinct well-formed ids arrive; a refusal means your shell changed the command — re-run it verbatim, do not edit the ids.
-python3 ${scriptDir}/write_handoff.py --root ${WT('review')} --slug ${A.slug} --claims-path ${CLAIMS_REL} --claims-commit ${review.sha || claims.r.sha} --test-command ${JSON.stringify(runCmd)} ${(review.final_test_files || []).map((f) => `--test-file ${rel(f)}`).join(' ')} ${allIds.map((i) => `--test-id ${JSON.stringify(i)}`).join(' ')} ${(review.final_red_today || []).map((i) => `--failing ${JSON.stringify(i)}`).join(' ')} --authored-by '${JSON.stringify(authoredBy)}' --claims-map ${MAP} --expect-count ${allIds.length} --out ${WT('review')}/${HANDOFF}
-Then, from ${WT('review')}, run the test command once and confirm the failing ids match the --failing list; report any mismatch in mismatch. Then git add ${HANDOFF} ${MAP} and commit both ("docs: truth-loop handoff + claims map for ${A.slug}"). No push.
+// Fix 2026-11-10: the id list comes from `pytest --collect-only` and the failing set from one real run, never from
+// the review agent's summary (two rounds died here: a tightening round listed only its new ids, and bare, without
+// `file::`). The Python below builds write_handoff.py's argv as a list, so no shell ever sees the ids. The review's
+// own red list is reported beside the measured one for the record; the measured one is what the handoff pins.
+const handoffTestFiles = (review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).map(rel)
+const PY = String.raw`import json, os, re, shlex, subprocess, sys
+root = sys.argv[1]; run_cmd = sys.argv[2]; cfg = json.loads(sys.argv[3])
+argv = shlex.split(run_cmd)
+# one -q exactly: a second -q (-qq) makes collect-only print per-file counts instead of ids
+argv = [a for a in argv if not re.fullmatch(r"-q+|--quiet", a)]
+col = subprocess.run(argv + ["--collect-only", "-q", "-p", "no:cacheprovider"], cwd=root, capture_output=True, text=True)
+ids = []
+for line in col.stdout.splitlines():
+    if re.match(r"^\S+::\S", line) and line not in ids:
+        ids.append(line)
+if not ids:
+    sys.exit("collect-only found no test ids\n" + col.stdout[-2000:] + col.stderr[-2000:])
+run = subprocess.run(argv + ["--tb=no", "-rfE", "-q", "-p", "no:cacheprovider"], cwd=root, capture_output=True, text=True)
+by_len = sorted(ids, key=len, reverse=True)
+failing = []
+for line in run.stdout.splitlines():
+    if line.startswith(("FAILED ", "ERROR ")):
+        rest = line.split(" ", 1)[1]
+        hit = next((i for i in by_len if rest == i or rest.startswith(i + " - ")), None)
+        if hit and hit not in failing:
+            failing.append(hit)
+cmd = [sys.executable, os.path.expanduser(cfg["script"]), "--root", root, "--slug", cfg["slug"], "--claims-path", cfg["claims_path"],
+       "--claims-commit", cfg["claims_commit"], "--test-command", run_cmd]
+for f in cfg["test_files"]:
+    cmd += ["--test-file", f]
+for i in ids:
+    cmd += ["--test-id", i]
+for i in failing:
+    cmd += ["--failing", i]
+cmd += ["--authored-by", json.dumps(cfg["authored_by"]), "--claims-map", cfg["map"], "--expect-count", str(len(ids)), "--out", cfg["out"]]
+w = subprocess.run(cmd, cwd=root)
+review_red = cfg.get("review_red") or []
+print(json.dumps({"collected": len(ids), "failing": len(failing), "write_handoff_exit": w.returncode,
+                  "review_red_not_failing": [i for i in review_red if i not in failing],
+                  "failing_not_in_review_red": [i for i in failing if i not in review_red]}))
+sys.exit(w.returncode)`
+const handoffCfg = {
+  script: `${scriptDir}/write_handoff.py`, slug: A.slug, claims_path: CLAIMS_REL, claims_commit: review.sha || claims.r.sha,
+  test_files: handoffTestFiles, authored_by: authoredBy, map: MAP, out: `${WT('review')}/${HANDOFF}`, review_red: review.final_red_today || [],
+}
+const handoffPrompt = `Mechanical task, no judgment. In the review worktree ${WT('review')} (branch ${review.branch}), run EXACTLY the command below, copied byte for byte into ONE Bash call: the heredoc included, the quoted PY delimiters included. Never retype or shorten it, never move the ids into shell words: zsh expands unquoted [...] and drops parametrized ids (observed: 115 ids became 12). The script collects the test ids itself, runs the tests once, and refuses the file unless every collected id is well formed.
+cd ${WT('review')} && python3 - ${shq(WT('review'))} ${shq(runCmd)} ${shq(JSON.stringify(handoffCfg))} <<'PY'
+${PY}
+PY
+The last stdout line is a JSON summary (collected, failing, write_handoff_exit, review_red_not_failing, failing_not_in_review_red). Copy review_red_not_failing and failing_not_in_review_red into mismatch (empty lists = "none"). Exit 0 = the handoff file exists at ${WT('review')}/${HANDOFF}; then git add ${HANDOFF} ${MAP} and commit both ("docs: truth-loop handoff + claims map for ${A.slug}"). No push. A non-zero exit = report its stderr in mismatch and commit nothing.
 ${SAFETY}
 Return the structured result.`
 const handoff = await agent(handoffPrompt, { label: 'handoff', phase: 'Handoff', model: 'sonnet', effort: 'medium', schema: { type: 'object', properties: { sha: { type: 'string' }, handoff_path: { type: 'string' }, mismatch: { type: 'string' } }, required: ['sha', 'handoff_path', 'mismatch'] } })
