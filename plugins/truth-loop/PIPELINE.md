@@ -109,6 +109,15 @@ directions. Any orphan or stale hash = red.
 | unit: files allowed, test ids to turn green | orchestrator | I4 |
 | rules file (short, human-written) | builders repo | I2 rules lens |
 
+## Test lanes (big claim sets)
+One test author on a big claims file reads the same huge files over and over and stalls.
+The fix splits the work, not the test run (a full suite run takes minutes; authoring took hours).
+- **Lanes:** `test_units` = groups of claim ids, each with its own new test file. Authors run in parallel, each in its own worktree.
+- **Merge:** one agent merges the lane branches, then runs the unit test files once.
+- **Review:** one reviewer per lane, on a different model from the authors, then one review merge.
+- **Read rule:** never read more than 40 KB in one call; grep for line numbers, then read that slice; commit early.
+- **Models:** `author_models` picks the author order; `review_model` keeps the reviewer on a different model when one model runs out.
+
 ## Where gates run: test infra (`<repo>/.truth/pipeline.toml`)
 
 The pipeline owns two things about tests: the tests, and the machines that run them in parallel.
