@@ -13,7 +13,8 @@ Scope: two scripts in `skills/pipeline/scripts/`, neither of which exists when t
 `dashboard_match.py` (the checker, read-only) and `pin_pull.py` (the pin writer). Every test below reads RED
 today, with one named exception: the `ledger.py` cases of C-DASH-11 exercise a script that already exists
 (build step 4), so those cases read GREEN today and the claim says so; the C-DASH-11 cases that run the
-checker stay RED through the trap in 0.8.
+checker stay RED through the trap in 0.8. Since the round-2 review both scripts exist and every test reads
+GREEN except the two of C-DASH-09 r and s, RED until the writer refuses those paths (C-DASH-09, Status today).
 Tests: `skills/pipeline/scripts/test_dashboard_match.py` (the pin writer may split into
 `skills/pipeline/scripts/test_pin_pull.py`; both files cite claim ids). Known-bad fixtures:
 `fixtures/known-bad/C-DASH-NN.json`. Downstream consumer: build step 7, the pipeline phase that calls the
@@ -41,9 +42,12 @@ exits 0 and never prints `"ok": true`. The JSON contract of 0.6 covers every run
 - A file is **unreadable** when it is not a regular file (missing, a directory, a dangling link, a FIFO),
   when opening or reading it raises, or when its first 8192 bytes hold a NUL byte (`\0`, "binary").
   Regular-file status comes from `stat` before `open`, so a FIFO never blocks a run.
-- A readable spec is decoded as UTF-8 with undecodable bytes replaced; lines split on `\n`, a trailing `\r`
-  stripped; line numbers start at 1. The spec's **bytes** (for `spec_sha256`) are the raw bytes on disk, not
-  the decoded text.
+- A readable spec is decoded as UTF-8 with undecodable bytes replaced; lines split on `\n` and on nothing
+  else, a trailing `\r` stripped (so `\r\n` also ends a line); line numbers start at 1. A `\r` anywhere else,
+  `\x0b`, `\x0c`, `\x1c`, `\x1d`, `\x1e`, U+0085, U+2028 and U+2029 stay inside their line: they end no line,
+  define nothing and move no later line number (`str.splitlines()` splits on every one of them and would shift
+  each later anchor; the rule is `split("\n")`). The spec's **bytes** (for `spec_sha256`) are the raw bytes on
+  disk, not the decoded text.
 - A pull record is read as raw bytes. Its sha256 is `hashlib.sha256(bytes).hexdigest()`. The bytes must
   decode as strict UTF-8 (an undecodable byte is a finding, 0.6, never a replacement) and parse with the
   standard `json` module.
@@ -160,8 +164,10 @@ value.
   `no_offset`); `Z` and every offset convert to one instant. `age_hours = (now - pulled_at).total_seconds()
   / 3600.0`. `age_hours < 0` → `PULL_TIME_INVALID future`; `age_hours > max_age` → `PULL_STALE`; otherwise
   fresh (`--max-age 0` passes only `age_hours == 0.0`). `now` = `--now` when given, else the system clock
-  in UTC; `max_age` = `--max-age` when given (any finite non-negative decimal, `0`, `0.5`, `1e2`), else
-  `24.0`.
+  read as a UTC instant, `datetime.now(timezone.utc)`: the process's `TZ` or local zone never enters, so the
+  same record gets the same age under any zone. The local wall time stamped UTC
+  (`datetime.now().replace(tzinfo=timezone.utc)`) is off by the zone's offset and is not the default.
+  `max_age` = `--max-age` when given (any finite non-negative decimal, `0`, `0.5`, `1e2`), else `24.0`.
 - **Exit 0 / 1 output**: exactly the eleven keys `ok, exit, spec, spec_sha256, pull, pull_sha256, pulled_at,
   sources, formulas, requirement_ids, findings`, no more, no fewer. `sources` = the `name` of every element
   of `sources` that is an object with a non-empty string `name`, in record order; `[]` until V parsed an
@@ -405,15 +411,21 @@ Covers: R-DASH-04
 nothing when the record is fresh. `max_age` defaults to `24.0`; `--max-age` accepts any finite non-negative
 decimal; a negative value, `nan`, `inf` or a non-number exits 2 with usage and no stdout. `--now` must parse
 with an offset, else exit 2 usage (Q4). Offsets are honoured (`+05:30` equals the matching `Z` instant). F
-runs whenever its gate holds, also when M runs; its findings join the list.
+runs whenever its gate holds, also when M runs; its findings join the list. Without `--now` the clock is a
+true UTC instant (0.6): with `TZ` set to a zone 14 hours east or 6 hours west of Greenwich in the checker's
+environment, a record pulled 23.5 h before the test's own UTC now is fresh and one pulled 24.5 h before is
+`PULL_STALE`, and the reported age lies between the ages the test computes from its own clock before and
+after the run.
 
 **Scope.** `pulled_at` from the pinned record only; `now` from `--now` or the system clock, never from the
-record, a file or env.
+record, a file, env or the process's time zone (`TZ` moves the wall clock, never the instant).
 
 **Evidence.** E1 + E3; the test computes ages with `datetime` itself; the exact `repr` of the age asserted.
 
 **Violation.** `--now` 25 hours later passes; `--max-age -1` exits 0; a future `pulled_at` reads as fresh;
-an offset-less `pulled_at` is treated as UTC; `--max-age 0` accepts a one-second-old record.
+an offset-less `pulled_at` is treated as UTC; `--max-age 0` accepts a one-second-old record; without `--now`
+the checker stamps the local wall time as UTC, so east of Greenwich a 23.5 h record reads stale and west of
+it a 24.5 h record reads fresh.
 
 **Check.** `test_dashboard_match.py::test_c_dash_04_*`.
 
@@ -441,9 +453,19 @@ l. `--max-age 0.5 --now 2026-11-10T15:34:06Z` → `PULL_STALE`; `--now 2026-11-1
 m. Record with `"max_age_hours": 48`, `"max_age": 48` and `"now": "2026-11-10T16:00:00Z"` added at top level,
    `--now 2026-11-11T16:04:05Z` → `[PULL_STALE "age_hours=25.0 max_age_hours=24.0"]`, exit 1, as in a (the
    age limit and now never come from the record).
+n. No `--now`; the checker run with `TZ=Pacific/Kiritimati` (+14:00) and again with `TZ=America/Chicago`
+   (−06:00, or −05:00 in summer) in its environment, the test first proving the zone is known to the machine
+   (a subprocess under that `TZ` reports that offset; an unknown zone falls back to UTC and would prove
+   nothing). `pulled_at` = the test's own `datetime.now(timezone.utc)` (floored to the second) minus 23.5 h →
+   exit 0, no finding; minus 24.5 h → `[PULL_STALE "age_hours=<a> max_age_hours=24.0"]`, exit 1, with `<a>`
+   between the age the test computed before the run and the one it computed after; the same four verdicts
+   under either zone. A default `now` of `datetime.now().replace(tzinfo=timezone.utc)` reads the 23.5 h
+   record stale under +14:00 (age 37.5 h) and the 24.5 h record fresh under −06:00 (age 18.5 h). The
+   fixture's `true_utc_default` sub-list names the zones, their offsets and the two distances.
 
-**Tautology.** T8 closed: freshness is measured against a clock, with the default path proven by k. T3
-closed: the boundary is `>`, probed one second each side (c, d, e).
+**Tautology.** T8 closed: freshness is measured against a clock, with the default path proven by k and n (n
+pins the clock to the UTC instant: a local wall time stamped UTC fails east of Greenwich on the fresh record
+and west of it on the stale one). T3 closed: the boundary is `>`, probed one second each side (c, d, e).
 
 #### C-DASH-05 · Every formula is evaluated as IEEE double and compared exactly as stated
 Covers: R-DASH-05
@@ -552,7 +574,9 @@ Covers: R-DASH-06, R-DASH-07
 raw bytes on disk; `pull` and `pull_sha256` per 0.5; `pulled_at`, `sources`, `formulas`, `requirement_ids`
 per 0.6; every finding has exactly the five keys with the anchors of 0.6; findings are sorted by
 `(file rank, line or 0, code, detail)`; nothing precedes or follows the object (`json.loads` of the whole
-stdout succeeds; stdout ends with exactly one `\n`).
+stdout succeeds; stdout ends with exactly one `\n`). Line numbers count `\n` terminators only (0.1): U+2028,
+U+2029, U+0085, `\x0b`, `\x0c`, `\x1c`–`\x1e` or a `\r` not followed by `\n` inside a line leaves it one line,
+so a finding after such a character carries its un-shifted line.
 
 **Scope.** Every exit 0/1 run of the checker.
 
@@ -562,7 +586,8 @@ hand-written expected list, not only against `sorted()`.
 
 **Violation.** `spec_sha256` hashes the decoded text, not the bytes (differs on CRLF or an invalid byte);
 findings carry a sixth key `severity`; a `MISMATCH` on line 14 precedes one on line 9; a record finding
-carries `line: 0` instead of `null`; two JSON objects on stdout (a progress line, then the result).
+carries `line: 0` instead of `null`; two JSON objects on stdout (a progress line, then the result); a
+`MISMATCH` on line 9 is reported at line 13 because a U+2028 inside line 8 was read as a line break.
 
 **Check.** `test_dashboard_match.py::test_c_dash_07_*`.
 
@@ -590,9 +615,20 @@ k. Line 9 → `Formula: active = sessions_30d * ghost` with a stale record (`--n
    `UNKNOWN_KEY line 9 "ghost"` before `PULL_STALE` (file rank before code, although `P` sorts before `U`).
 l. A second header `#### R-ACME-01 · again` inserted as line 15 → `requirement_ids == ["R-ACME-01",
    "R-ACME-02"]` (distinct ids, document order); its empty block yields no finding; exit 0.
+m. Line 8 (block 1's pass/fail) holding U+2028, U+2029, U+0085 and `\x0b` inside its text, line 13 (block 2's
+   pass/fail) holding `\x0c`, `\x1c`, `\x1d`, `\x1e` and a lone `\r` inside its text (each followed by more
+   text, never last on the line), line 9 → `Formula: active = sessions_30d * 0.5`, line 14 → `Formula:
+   sessions_30d = sum(web, app)` → findings exactly `[MISMATCH line 9 "lhs=active expected=41.0 actual=50.0
+   difference=9.0 tolerance=exact", MISMATCH line 14 "lhs=sessions_30d expected=100.0 actual=90.0
+   difference=10.0 tolerance=exact"]` (hand-written list; `requirement` `R-ACME-01` then `R-ACME-02`),
+   `formulas 2`, exit 1, `spec_sha256` = the test's hash of the raw bytes. The test first asserts that
+   `str.splitlines()` of the decoded spec puts the two formulas at lines 13 and 23 while `split("\n")` puts
+   them at 9 and 14 (the case holds characters a splitter could honour), so a checker that splits with
+   `splitlines()` reports shifted anchors and fails.
 
 **Tautology.** T5 closed: hashes come from the test's own read of the bytes. T3 closed: exact key sets, exact
-order. T7 closed: `spec` and `pull` name the files judged, so a later reader can re-hash them.
+order, and on the line axis anchors count `\n` only (m). T7 closed: `spec` and `pull` name the files judged,
+so a later reader can re-hash them.
 
 #### C-DASH-08 · The checker leaves the world as it found it and says the same thing twice
 Covers: R-DASH-07
@@ -644,11 +680,25 @@ candidates: insert the pin line directly after the first header line (0.2), usin
 (`\n` or `\r\n`; a header without a terminator at EOF gets `\n` appended first) (`action: inserted`).
 Refuse with exit 1 and no write when: two or more candidates (`reason: pin_duplicate`); the record fails
 R-DASH-01 (`reason: record_invalid: <code> <detail>; …`, the stage-V findings the checker would print, in
-the checker's order); no header line exists (`reason: no_header`); or the new file would differ from the old
+the checker's order); no header line exists, with or without a candidate (`reason: no_header`); the pin line
+would not read back as the pin of R (`reason: path_not_pinnable`); or the new file would differ from the old
 in any byte beyond that one line (`reason: other_bytes_would_change`; the writer checks
 `new == old[:a] + line + old[b:]`, where `old[a:b]` is the replaced line, or empty at the insertion point,
-before writing). After a successful run `dashboard_match.py --spec S` reports no `PULL_*` finding; running
-the writer again reports `unchanged` and leaves S's bytes identical.
+before writing). The read-back rule: `> pull: <p> sha256:<h>` stays one line under 0.1, is not inert on its
+own under 0.3, and fully matches 0.5's `^\s*>\s*pull:\s*(\S+)\s+sha256:([0-9a-f]{64})\s*$` with group 1
+exactly `p`. It fails exactly when `p` holds, anywhere, one of the 29 characters `str.isspace()` is true for
+(the set `\s` matches in a `str` pattern: a space, a tab, a newline, a CR, `\x0c`, U+00A0, U+2028, U+3000 and
+the rest), or a `<!--` with no `-->` after the last one. A line that fails it is one the checker would
+misread: as `PULL_PIN_MALFORMED` (split in two at a newline, whitespace inside the path, or a path of
+whitespace alone); as the pin of another file (other whitespace only at an end of the path, which 0.5's `\s*`
+and `\s+` absorb: `PULL_MISSING` when that file is absent; when it exists, its bytes are hashed in R's place);
+or as no pin at all with every later line inert (an open comment: exit 2 `zero_requirements`, and a rerun
+inserts again). The writer never writes a line the checker rejects or misreads. When several refusals apply,
+the first wins, in this order: `pin_duplicate`,
+`record_invalid: …`, `no_header`, `path_not_pinnable`. Only a spec past all four reaches the plan (insert,
+replace or `unchanged`, then the `other_bytes_would_change` check; under `--check`, `not_pinned` or
+`pin_drift`), in write mode and under `--check` alike. After a successful run `dashboard_match.py --spec S`
+reports no `PULL_*` finding; running the writer again reports `unchanged` and leaves S's bytes identical.
 
 **Scope.** S is read and written as raw bytes; the writer never re-encodes, never normalises line endings,
 never strips whitespace, never adds a final newline except in the EOF-header case. R is read for hashing and
@@ -661,7 +711,13 @@ bytes_before`.
 
 **Violation.** The writer round-trips the file as text (CRLF → LF, trailing newline added); appends the pin
 at EOF instead of after the header; accepts `--sha256` and writes the caller's hash; writes a pin for a
-record missing `tool`; reports `unchanged` while bytes changed.
+record missing `tool`; reports `unchanged` while bytes changed; writes `> pull: rec dir/G_pull.json
+sha256:<h>` for a record in a folder with a space (the checker then reports `PULL_PIN_MALFORMED` on the line
+the writer itself wrote); guards the path against some whitespace kinds only, or tests a prefix of the pin
+line (`match` for `fullmatch`); pins a record at `G_pull.json ` (a trailing space: the checker reads the pin
+of `G_pull.json` and reports `PULL_MISSING`) or at `a<!--b.json` (the line opens a comment: the checker sees
+no pin and exits 2 `zero_requirements`, and every rerun inserts one more line); answers `path_not_pinnable`
+for a spec with two pins, or replaces the one pin of a spec with no header.
 
 **Check.** `test_pin_pull.py::test_c_dash_09_*` (or `test_dashboard_match.py` when not split).
 
@@ -699,10 +755,59 @@ o. Unpinned spec, record with source 0 missing `tool` and the key `Active` in `v
    exactly `record_invalid: PULL_INVALID key_malformed:Active; SOURCES_UNNAMED sources[0]: tool` (both
    findings in the checker's order: same `null` line, sorted by code), bytes unchanged; the same under
    `--check`.
+p. Unpinned spec, record at `rec dir/G_pull.json`, at `G pull.json` or at `G<TAB>pull.json` (whitespace in
+   the path from the spec's folder) → exit 1, stdout exactly `{"ok": false, "exit": 1, "spec": S, "pull": R,
+   "sha256": <h>, "action": "none", "reason": "path_not_pinnable"}` (the seven keys of C-DASH-10), bytes
+   unchanged; the checker afterwards still reports `PULL_UNPINNED` (nothing was written); the same files under
+   `--check` with S at `0o444` print the identical object. Contrast: spec and record together in a folder
+   named `with space` → `inserted`, bytes `== G_spec` (the pin path is `G_pull.json`; the refusal is about
+   the relative path, never the absolute one). The fixture's `path_not_pinnable` sub-list holds these cases.
+q. Unpinned spec, the record at `G<c>pull.json` for each of the 29 characters `c` that `str.isspace()` is
+   true for (the fixture's list; the test recomputes it and checks it equals the set `\s` matches), and at
+   `x sha256:<64 zeros> y.json` (its pin line begins with a well-formed pin and goes on) → exit 1, the seven
+   keys with `reason "path_not_pinnable"`, bytes unchanged, the checker still `PULL_UNPINNED`; the identical
+   object under `--check` with S at `0o444`; the forged line is exactly `[PULL_PIN_MALFORMED line 2]` to the
+   checker. The read-back rule and its closed form agree on every path here and on a seeded sweep of random
+   paths. A guard that lists some kinds (the six of p) or tests a prefix of the line (`match` for
+   `fullmatch`) fails here. Sub-list `path_whitespace_every_kind`.
+r. Unpinned spec, whitespace at an end of the path only: a trailing or a leading space, a trailing tab, a tab
+   before the folder (`<TAB>rec/G_pull.json`), a trailing CR, a trailing or a leading newline, a trailing
+   U+00A0, a trailing U+2028, a leading U+3000. 0.5's regex fully matches each pin line, with group 1 not the
+   path, so a guard that asks the regex alone lets it through → exit 1, the seven keys with `reason
+   "path_not_pinnable"`, bytes unchanged, the checker still `PULL_UNPINNED`; the identical object under
+   `--check` at `0o444`; the forged line reads as the pin of another file (exactly one `PULL_MISSING` on line
+   2 whose detail and `pull` are the absent `G_pull.json` or `rec/G_pull.json` the line names) or, for a
+   newline, splits (`[PULL_PIN_MALFORMED line 2]`). Sub-list `path_whitespace_at_the_ends`.
+s. Unpinned spec, a `<!--` with no `-->` after the last one in the path: `a<!--b.json`,
+   `rec<!--/G_pull.json`, `a<!--x-->b<!--c.json`. The pin line fully matches 0.5 with group 1 the path, yet
+   opens comment state (0.3) → exit 1, the seven keys with `reason "path_not_pinnable"`, bytes unchanged, the
+   checker still `PULL_UNPINNED`; the identical object under `--check` at `0o444` and on a plain rerun; the
+   forged line makes the checker exit 2 `zero_requirements`. Contrast: `a<!--x-->b.json` (the comment closes
+   on the line) → `inserted`, the checker then exits 0, and a rerun at `0o444` says `unchanged` with the same
+   `sha256` (a guard that refuses every `<!--` fails here). Sub-list `path_opens_html_comment`.
+t. The refusal order: line 2 repeated, record at `G pull.json` → `pin_duplicate` (never
+   `path_not_pinnable`); unpinned, record missing `tool` at `G pull.json` → `record_invalid: SOURCES_UNNAMED
+   sources[0]: tool`; no header and that record → `record_invalid: …` (never `no_header`); line 2 repeated
+   and that record → `pin_duplicate`; no header and two pins → `pin_duplicate`; no header and one pin whose
+   hash is 64 zeros → `no_header` (never `replaced`). Each: exit 1, the seven keys, bytes unchanged, the
+   checker's verdict on the untouched S as the case names it, the identical object in the other mode (S at
+   `0o444`) and on a plain rerun. The test recomputes which steps apply from the files alone (non-inert
+   candidates and headers, the checker's own stage V on the record, the read-back rule, its own oracle) and
+   checks them against each case's `applies`; with p's `decided_after_no_header_before_plan` cases, every
+   ordered pair of steps meets in a case where the earlier one wins (`pin_duplicate` and the plan cannot
+   meet: the plan needs at most one candidate). Sub-list `refusal_order`.
 
-**Tautology.** T9 closed: the hash comes from the writer's own read of R, and the test recomputes it (R17).
-T5 closed: the test compares the file's bytes, never the writer's report alone. T3 closed: whole-file byte
-equality.
+**Status today.** a–q and t read GREEN on the writer as it stands. r and s read RED until the writer refuses
+those paths: today it inserts the line
+(`test_c_dash_09_whitespace_at_either_end_of_the_path_is_refused_never_pinned_as_another_file`,
+`test_c_dash_09_a_path_holding_an_open_html_comment_is_refused_never_pinned_as_an_inert_line`).
+
+**Tautology.** T9 closed: the hash comes from the writer's own read of R, and the test recomputes it (R17);
+the path too is never written in a shape the checker rejects or reads as another file or as no pin (p–s),
+and the test judges each path by the read-back rule from the claims, never by the writer's answer. T5
+closed: the test compares the file's bytes, never the writer's report alone. T3 closed: whole-file byte
+equality. The order is closed by t: the steps that apply come from the files, never from the fixture's
+labels alone.
 
 #### C-DASH-10 · `--check` only looks, and the writer's JSON tells the exact outcome
 Covers: R-DASH-08
@@ -710,8 +815,11 @@ Covers: R-DASH-08
 **Predicate.** With `--check` the writer performs the same computation and writes nothing: exit 0 with
 `action: unchanged` when S already holds exactly the pin line it would write; otherwise exit 1 with `action:
 none` and the `reason` that applies (`not_pinned` for zero candidates, `pin_drift` when the one candidate
-differs from the computed line, `pin_duplicate`, `record_invalid: …`, `no_header`); bytes identical in every
-case. Without `--check`: exit 0 output is exactly `{"ok", "exit", "spec", "pull", "sha256", "action"}` with
+differs from the computed line, `pin_duplicate`, `record_invalid: …`, `no_header`, `path_not_pinnable` when
+the pin line would not read back as the pin of R, C-DASH-09; when several apply, the first in C-DASH-09's
+order); bytes identical in every case. A refusal's
+object is the same with and without `--check`: the flag changes only what happens after a plan that would
+write. Without `--check`: exit 0 output is exactly `{"ok", "exit", "spec", "pull", "sha256", "action"}` with
 `ok true` and `action` in `inserted | replaced | unchanged`; exit 1 output is those six keys plus `reason`,
 with `ok false`, `action "none"`, and `sha256` = the record's hash whenever R was readable (`null` when the
 record was unreadable is impossible here, since that is exit 2). Exit 2 output is exactly `{"ok": false,
@@ -748,9 +856,19 @@ g. Idempotency sweep: each of C-DASH-09 a, c, d run twice → the second run `un
    bytes after the first run; C-DASH-09 e, f, j run twice → still refused, bytes still the original.
 h. Key sets: exit 1 → exactly seven keys; exit 0 → exactly six; exit 2 → exactly three (the shared `parse()`
    helper asserts this on every case).
+i. `--check` on an unpinned spec with the record at `rec dir/G_pull.json`, `G pull.json` or `G<TAB>pull.json`
+   (S at `0o444`) → exit 1, `reason "path_not_pinnable"`, `action "none"`, exactly the seven keys, `sha256` =
+   the test's hash, bytes identical, the checker afterwards still `PULL_UNPINNED`; the plain run on the same
+   files prints the identical object and also leaves the bytes identical (a writer without the guard answers
+   `not_pinned` under `--check` and inserts a malformed pin without it). The fixture's `path_not_pinnable`
+   sub-list holds these cases.
+j. The cases of C-DASH-09 q–t in the other mode (`--check` with S at `0o444`, or the plain run) → the
+   identical object: `path_not_pinnable` for every path that fails the read-back rule, or the first refusal
+   in C-DASH-09's order, never `not_pinned`, `pin_drift` or exit 0 `unchanged`; bytes identical. The tests of
+   C-DASH-09 q–t run both modes.
 
-**Tautology.** T5 closed: `--check`'s verdict is cross-checked by the checker's own `PULL_UNPINNED` in b. T3
-closed: exact key sets. R13 closed: a rerun cannot flip a refusal into a write (g).
+**Tautology.** T5 closed: `--check`'s verdict is cross-checked by the checker's own `PULL_UNPINNED` in b and i.
+T3 closed: exact key sets. R13 closed: a rerun cannot flip a refusal into a write (g).
 
 #### C-DASH-11 · A match enters the ledger only as a gate row the phase writes, and `resume` trusts only exact bytes
 Covers: R-DASH-09
@@ -892,6 +1010,12 @@ interpreter, never mocked.
 | 31 | Record findings counted as formulas checked | 0.6 (`formulas` 0 until M); C-DASH-01 a |
 | 32 | Pin inside a fenced example counts as the pin | C-DASH-03 h; C-DASH-09 n |
 | 33 | Phase records `pass` for a checker exit 1 | C-DASH-11 g (status derived from the exit) |
+| 34 | Default `now` = the local wall time stamped UTC (a fresh record reads stale east of Greenwich, a stale one fresh west of it) | C-DASH-04 n; 0.6 |
+| 35 | Lines split with `str.splitlines()` (U+2028, U+0085, `\x0c`… shift every later anchor) | C-DASH-07 m; 0.1 |
+| 36 | Writer pins a path with whitespace: a line the checker reads as `PULL_PIN_MALFORMED` | C-DASH-09 p; C-DASH-10 i |
+| 37 | Writer guards the path against some whitespace kinds only, tests a prefix of the pin line (`match` for `fullmatch`), or asks 0.5's regex alone, so whitespace at an end of the path makes the pin name another file (`PULL_MISSING`) | C-DASH-09 q, r; C-DASH-10 j |
+| 38 | Writer pins a path holding `<!--` with no `-->` after it: an inert line, the checker sees no pin (exit 2 `zero_requirements`), and each rerun inserts again | C-DASH-09 s; C-DASH-10 j |
+| 39 | Refusals answered in another order (the path before `pin_duplicate`, `no_header` before the record, the record before `pin_duplicate`), or `no_header` only for an unpinned spec (the one pin of a spec with no header replaced) | C-DASH-09 t; C-DASH-10 j |
 
 Mutation sweep (R18; the tests agent plants each and expects RED): flip `>` to `>=` in the age test; swap `lhs`
 and `result` in relative tolerance; replace `round` with `math.floor(x + 0.5)`; return `0.0` for an unknown
@@ -905,7 +1029,21 @@ killed: relative tolerance against a signed `lhs` (C-DASH-05 l); exact as `==` (
 only by a strictly shallower header (C-DASH-02 o); STRICT_R without its lookahead (C-DASH-02 p); no `~~~` fence
 (C-DASH-02 q); the age limit read from the record (C-DASH-04 m); code before line (C-DASH-07 j); a repeated
 requirement id listed twice (C-DASH-07 l); the writer counting a fenced pin (C-DASH-09 n); the writer's
-stage-V findings unsorted (C-DASH-09 o).
+stage-V findings unsorted (C-DASH-09 o). The tightening round (round 2, after the execute loop went green)
+planted three more that the locked tests let live and closed each with a sentence and a case: the default
+`now` as `datetime.now().replace(tzinfo=timezone.utc)` (C-DASH-04 n, loophole 34); `text.split("\n")` as
+`text.splitlines()` (C-DASH-07 m, loophole 35); the writer's `path_not_pinnable` guard deleted (C-DASH-09 p,
+C-DASH-10 i, loophole 36). The round-2 review planted fifteen more shapes of those three faults. Killed by the
+round-2 tests as they stood: the guard for a space and a tab only, or for ASCII whitespace only; the guard
+after `unchanged`; the guard first; the guard in write mode only; the default `now` an hour early, or from
+`mktime(gmtime())`; universal newlines; U+2028 as a line break. Alive, then killed: the guard for the six
+kinds of p (`\x0c` passes it; C-DASH-09 q); `match` for `fullmatch` (the prefix trap; q); the guard first
+when a header exists, `no_header` first, the record before `pin_duplicate`, and `no_header` only for an
+unpinned spec (C-DASH-09 t, loophole 39). It also found two writer defects no mutant stands for, whitespace
+at an end of the path (C-DASH-09 r, loophole 37) and an open `<!--` in the path (C-DASH-09 s, loophole 38);
+r and s read RED until the writer refuses them, and they stay RED under a fix of one half alone, under
+`"<!--" in p and "-->" not in p`, under refusing every `<!--`, and under a group-1 check that lets a newline
+through.
 
 ## 3. Out of scope
 - Pulling the numbers (MCP, database, network). The record arrives filled; these claims judge its shape,
@@ -966,7 +1104,12 @@ Each `fixtures/known-bad/C-DASH-NN.json`:
 `pull_bytes_hex` replaces the record with raw bytes when it must not be valid JSON; `"file": "spec"` and
 `"file": "pull"` are placeholders the test replaces with the paths it created; `repin: true` makes the test
 recompute line 2 from the mutated record's bytes so stage V runs; `expect_bytes` is `identical`, `G_spec`, or
-a hex string. Every case also runs as a variant (0.8).
+a hex string. Every case also runs as a variant (0.8). Beside `cases`, a fixture may carry named sub-lists for
+cases whose runner differs from the parametrized default: `refused_argv`, `system_clock` and
+`true_utc_default` (C-DASH-04 k, n), `idempotency` (C-DASH-10 g), `path_not_pinnable` (C-DASH-09 p, C-DASH-10
+i), `path_whitespace_every_kind`, `path_whitespace_at_the_ends`, `path_opens_html_comment` and
+`refusal_order` (C-DASH-09 q–t, C-DASH-10 j); the claim's B_f names the sub-list, and a dedicated test reads
+it.
 
 Map: from the plugin root,
 

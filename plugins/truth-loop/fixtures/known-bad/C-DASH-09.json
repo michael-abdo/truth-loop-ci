@@ -419,5 +419,904 @@
       "--hash",
       "0000000000000000000000000000000000000000000000000000000000000000"
     ]
-  ]
+  ],
+  "path_not_pinnable": {
+    "why": "C-DASH-09 p (loophole 36): whitespace in the path from the spec's folder fits no well-formed pin line (§0.5), so the writer refuses before planning, in write mode and under --check, and writes nothing",
+    "cases": [
+      {
+        "name": "space_in_record_folder",
+        "script": "pin_pull.py",
+        "why": "`rec dir/G_pull.json` would be read back as PULL_PIN_MALFORMED: refused as path_not_pinnable, the spec stays unpinned",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "rec dir/G_pull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        }
+      },
+      {
+        "name": "space_in_record_name",
+        "script": "pin_pull.py",
+        "why": "a space in the file name itself: the same refusal",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "G pull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        }
+      },
+      {
+        "name": "tab_in_record_name",
+        "script": "pin_pull.py",
+        "why": "a tab is whitespace too (\\s in the pin regex): the same refusal",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "G\tpull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        }
+      },
+      {
+        "name": "newline_in_record_name",
+        "script": "pin_pull.py",
+        "why": "a newline inside the file name: the pin line the writer would write spans two lines, and the checker reads `> pull: G` at line 2 as PULL_PIN_MALFORMED",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "G\npull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        }
+      },
+      {
+        "name": "carriage_return_in_record_name",
+        "script": "pin_pull.py",
+        "why": "a carriage return inside the file name is whitespace to the pin regex: the same refusal",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "G\rpull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        }
+      },
+      {
+        "name": "no_break_space_in_record_folder",
+        "script": "pin_pull.py",
+        "why": "U+00A0 in the folder name is whitespace to the pin regex's \\S under str semantics: the same refusal",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "rec\u00a0dir/G_pull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        }
+      },
+      {
+        "name": "vertical_tab_in_record_name",
+        "script": "pin_pull.py",
+        "why": "a vertical tab inside the file name is whitespace to the pin regex: the same refusal",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "G\u000bpull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        }
+      }
+    ],
+    "pinnable_contrast": {
+      "name": "space_in_shared_folder",
+      "folder": "with space",
+      "why": "spec and record together in a folder with a space: the pin path is G_pull.json, so the baseline insert goes through (the refusal is about the relative path, never the absolute one)"
+    },
+    "decided_after_no_header_before_plan": {
+      "why": "C-DASH-09 p: the refusal is decided after no_header and before the plan: a spec already pinned to another path, or by a malformed line that already holds the whitespace path, never reaches replaced / unchanged; a spec without a header answers no_header first",
+      "cases": [
+        {
+          "name": "pinned_to_another_path_then_whitespace_record",
+          "why": "line 2 pins G_pull.json (absent) with the record's hash while the record sits at `G pull.json`: path_not_pinnable, never replaced (a writer without the guard writes `> pull: G pull.json sha256:<h>`, a line the checker reads as PULL_PIN_MALFORMED)",
+          "script": "pin_pull.py",
+          "expect_exit": 1,
+          "expect_action": "none",
+          "expect_bytes": "identical",
+          "expect_reason": "path_not_pinnable",
+          "pull_name": "G pull.json",
+          "checker": {
+            "exit": 1,
+            "codes": [
+              "PULL_MISSING"
+            ]
+          }
+        },
+        {
+          "name": "malformed_pin_already_holding_the_whitespace_path",
+          "why": "line 2 already reads `> pull: G pull.json sha256:<H>`, the exact line the writer would compute: still path_not_pinnable with exit 1, never exit 0 unchanged (a writer without the guard blesses a spec the checker reads as PULL_PIN_MALFORMED)",
+          "script": "pin_pull.py",
+          "expect_exit": 1,
+          "expect_action": "none",
+          "expect_bytes": "identical",
+          "expect_reason": "path_not_pinnable",
+          "spec_edits": [
+            {
+              "line": 2,
+              "text": "> pull: G pull.json sha256:<H>"
+            }
+          ],
+          "pull_name": "G pull.json",
+          "checker": {
+            "exit": 1,
+            "codes": [
+              "PULL_PIN_MALFORMED"
+            ]
+          }
+        },
+        {
+          "name": "no_header_decided_before_the_whitespace_path",
+          "why": "no header and a record at `G pull.json`: no_header wins, the path is decided after it",
+          "script": "pin_pull.py",
+          "expect_exit": 1,
+          "expect_action": "none",
+          "expect_bytes": "identical",
+          "expect_reason": "no_header",
+          "spec_text": "Just text, no header.\nAnother line.\n",
+          "pull_name": "G pull.json",
+          "checker": {
+            "exit": 2,
+            "error_prefix": "zero_requirements"
+          }
+        }
+      ]
+    }
+  },
+  "path_whitespace_every_kind": {
+    "why": "C-DASH-09 q (loophole 37): each of the 29 characters str.isspace() is true for (the set re's \\s matches in a str pattern) inside the record's name fits no well-formed pin line of §0.5, so the writer refuses it in write mode and under --check; a guard that lists some kinds lets the rest through, and a guard that matches only a prefix of the pin line lets the prefix trap through",
+    "characters": [
+      "\t",
+      "\n",
+      "\u000b",
+      "\f",
+      "\r",
+      "\u001c",
+      "\u001d",
+      "\u001e",
+      "\u001f",
+      " ",
+      "\u0085",
+      "\u00a0",
+      "\u1680",
+      "\u2000",
+      "\u2001",
+      "\u2002",
+      "\u2003",
+      "\u2004",
+      "\u2005",
+      "\u2006",
+      "\u2007",
+      "\u2008",
+      "\u2009",
+      "\u200a",
+      "\u2028",
+      "\u2029",
+      "\u202f",
+      "\u205f",
+      "\u3000"
+    ],
+    "case": {
+      "name": "whitespace_kind",
+      "script": "pin_pull.py",
+      "why": "the record at G<c>pull.json for one whitespace character c: refused as path_not_pinnable, the spec stays unpinned; the forged line is PULL_PIN_MALFORMED at line 2",
+      "expect_exit": 1,
+      "expect_action": "none",
+      "expect_bytes": "identical",
+      "expect_reason": "path_not_pinnable",
+      "spec_edits": [
+        {
+          "line": 2,
+          "delete": true
+        }
+      ],
+      "pull_name": "G<c>pull.json",
+      "checker": {
+        "exit": 1,
+        "codes": [
+          "PULL_UNPINNED"
+        ]
+      }
+    },
+    "forged": {
+      "codes": [
+        "PULL_PIN_MALFORMED"
+      ],
+      "pin_path": null
+    },
+    "prefix_trap": {
+      "name": "prefix_trap_pin_inside_the_path",
+      "script": "pin_pull.py",
+      "why": "the record at `x sha256:<64 zeros> y.json`: the pin line begins with a well-formed pin (`> pull: x sha256:<64 zeros>`) and goes on, so only a test of the whole line refuses it; the forged line is PULL_PIN_MALFORMED at line 2",
+      "expect_exit": 1,
+      "expect_action": "none",
+      "expect_bytes": "identical",
+      "expect_reason": "path_not_pinnable",
+      "spec_edits": [
+        {
+          "line": 2,
+          "delete": true
+        }
+      ],
+      "pull_name": "x sha256:0000000000000000000000000000000000000000000000000000000000000000 y.json",
+      "checker": {
+        "exit": 1,
+        "codes": [
+          "PULL_UNPINNED"
+        ]
+      },
+      "forged": {
+        "codes": [
+          "PULL_PIN_MALFORMED"
+        ],
+        "pin_path": null
+      }
+    }
+  },
+  "path_whitespace_at_the_ends": {
+    "why": "C-DASH-09 r (loophole 37): whitespace at an end of the path passes §0.5's regex, whose \\s* and \\s+ absorb it, so the pin line the writer would write names another file to the checker (PULL_MISSING), or splits in two at a newline (PULL_PIN_MALFORMED); refused as path_not_pinnable in write mode and under --check",
+    "cases": [
+      {
+        "name": "trailing_space",
+        "script": "pin_pull.py",
+        "why": "a space after the name: `> pull: G_pull.json  sha256:<h>` reads as the pin of G_pull.json, another file",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "G_pull.json ",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        },
+        "forged": {
+          "codes": [
+            "PULL_MISSING"
+          ],
+          "pin_path": "G_pull.json"
+        }
+      },
+      {
+        "name": "leading_space",
+        "script": "pin_pull.py",
+        "why": "a space before the name: `> pull:  G_pull.json sha256:<h>` reads as the pin of G_pull.json",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": " G_pull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        },
+        "forged": {
+          "codes": [
+            "PULL_MISSING"
+          ],
+          "pin_path": "G_pull.json"
+        }
+      },
+      {
+        "name": "trailing_tab",
+        "script": "pin_pull.py",
+        "why": "a tab after the name: absorbed by \\s+, the pin of G_pull.json",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "G_pull.json\t",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        },
+        "forged": {
+          "codes": [
+            "PULL_MISSING"
+          ],
+          "pin_path": "G_pull.json"
+        }
+      },
+      {
+        "name": "leading_tab_on_the_folder",
+        "script": "pin_pull.py",
+        "why": "a tab before the folder name: absorbed by \\s*, the pin of rec/G_pull.json",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "\trec/G_pull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        },
+        "forged": {
+          "codes": [
+            "PULL_MISSING"
+          ],
+          "pin_path": "rec/G_pull.json"
+        }
+      },
+      {
+        "name": "trailing_carriage_return",
+        "script": "pin_pull.py",
+        "why": "a CR after the name sits mid-line (a space follows it), so the checker keeps it (§0.1) and \\s+ absorbs it: the pin of G_pull.json",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "G_pull.json\r",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        },
+        "forged": {
+          "codes": [
+            "PULL_MISSING"
+          ],
+          "pin_path": "G_pull.json"
+        }
+      },
+      {
+        "name": "trailing_newline",
+        "script": "pin_pull.py",
+        "why": "a newline after the name splits the pin line: line 2 `> pull: G_pull.json` is PULL_PIN_MALFORMED and the hash lands on line 3",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "G_pull.json\n",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        },
+        "forged": {
+          "codes": [
+            "PULL_PIN_MALFORMED"
+          ],
+          "pin_path": null
+        }
+      },
+      {
+        "name": "leading_newline",
+        "script": "pin_pull.py",
+        "why": "a newline before the name: line 2 `> pull:` is PULL_PIN_MALFORMED",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "\nG_pull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        },
+        "forged": {
+          "codes": [
+            "PULL_PIN_MALFORMED"
+          ],
+          "pin_path": null
+        }
+      },
+      {
+        "name": "trailing_no_break_space",
+        "script": "pin_pull.py",
+        "why": "U+00A0 after the name is whitespace to \\s: the pin of G_pull.json",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "G_pull.json\u00a0",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        },
+        "forged": {
+          "codes": [
+            "PULL_MISSING"
+          ],
+          "pin_path": "G_pull.json"
+        }
+      },
+      {
+        "name": "trailing_line_separator",
+        "script": "pin_pull.py",
+        "why": "U+2028 after the name ends no line (§0.1) and is whitespace to \\s: the pin of G_pull.json",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "G_pull.json\u2028",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        },
+        "forged": {
+          "codes": [
+            "PULL_MISSING"
+          ],
+          "pin_path": "G_pull.json"
+        }
+      },
+      {
+        "name": "leading_ideographic_space",
+        "script": "pin_pull.py",
+        "why": "U+3000 before the name is whitespace to \\s: the pin of G_pull.json",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "\u3000G_pull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        },
+        "forged": {
+          "codes": [
+            "PULL_MISSING"
+          ],
+          "pin_path": "G_pull.json"
+        }
+      }
+    ]
+  },
+  "path_opens_html_comment": {
+    "why": "C-DASH-09 s (loophole 38): a `<!--` in the path with no `-->` after it makes the pin line open comment state (§0.3): the checker sees no pin and every later line turns inert (exit 2 zero_requirements on G_spec), and a rerun of a writer that wrote it inserts a second line; refused as path_not_pinnable in write mode and under --check",
+    "cases": [
+      {
+        "name": "opener_in_record_name",
+        "script": "pin_pull.py",
+        "why": "the record at `a<!--b.json`: the pin line opens an HTML comment",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "a<!--b.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        },
+        "forged": {
+          "exit": 2,
+          "error_prefix": "zero_requirements"
+        }
+      },
+      {
+        "name": "opener_in_record_folder",
+        "script": "pin_pull.py",
+        "why": "the record at `rec<!--/G_pull.json`: the folder name opens the comment",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "rec<!--/G_pull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        },
+        "forged": {
+          "exit": 2,
+          "error_prefix": "zero_requirements"
+        }
+      },
+      {
+        "name": "closed_comment_then_an_opener",
+        "script": "pin_pull.py",
+        "why": "the record at `a<!--x-->b<!--c.json`: the last `<!--` decides (§0.3) and nothing closes it, so the line still opens comment state; a guard that only asks whether `-->` occurs anywhere lets it through",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "path_not_pinnable",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "a<!--x-->b<!--c.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        },
+        "forged": {
+          "exit": 2,
+          "error_prefix": "zero_requirements"
+        }
+      }
+    ],
+    "pinnable_contrast": {
+      "name": "comment_closed_inside_the_path",
+      "script": "pin_pull.py",
+      "why": "the record at `a<!--x-->b.json`: the comment closes on the same line, so the pin line is not inert (§0.3) and the writer inserts it; the checker then reads the record (exit 0) and a rerun with S at 0o444 says unchanged (a guard that refuses every `<!--` fails here)",
+      "expect_exit": 0,
+      "expect_action": "inserted",
+      "expect_bytes": "pin_written",
+      "spec_edits": [
+        {
+          "line": 2,
+          "delete": true
+        }
+      ],
+      "pull_name": "a<!--x-->b.json",
+      "expect_pin_path": "a<!--x-->b.json",
+      "checker": {
+        "exit": 0,
+        "codes": []
+      }
+    }
+  },
+  "refusal_order": {
+    "why": "C-DASH-09 t (loophole 39): when several refusals apply, the first of pin_duplicate, record_invalid, no_header, path_not_pinnable wins, and only a spec past all four reaches the plan (plan = the insert, replace or unchanged the oracle computes; a pin line without a header still answers no_header), in write mode and under --check alike; each case lists in `applies` every step that applies to its files, which the test recomputes itself",
+    "order": [
+      "pin_duplicate",
+      "record_invalid",
+      "no_header",
+      "path_not_pinnable",
+      "plan"
+    ],
+    "cases": [
+      {
+        "name": "duplicate_pin_before_the_whitespace_path",
+        "script": "pin_pull.py",
+        "why": "line 2 repeated as line 3 and the record at `G pull.json`: pin_duplicate, never path_not_pinnable (the checker: PULL_PIN_DUPLICATE, the record not read)",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "pin_duplicate",
+        "applies": [
+          "pin_duplicate",
+          "path_not_pinnable"
+        ],
+        "spec_edits": [
+          {
+            "line": 3,
+            "insert": "> pull: G_pull.json sha256:<H>"
+          }
+        ],
+        "pull_name": "G pull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_PIN_DUPLICATE"
+          ]
+        }
+      },
+      {
+        "name": "invalid_record_before_the_whitespace_path",
+        "script": "pin_pull.py",
+        "why": "an unpinned spec and a record missing `tool` at `G pull.json`: record_invalid, never path_not_pinnable",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "record_invalid: SOURCES_UNNAMED sources[0]: tool",
+        "applies": [
+          "record_invalid",
+          "path_not_pinnable",
+          "plan"
+        ],
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_json": {
+          "schema": "truth-dashboard-pull/1",
+          "pulled_at": "2026-11-10T15:04:05Z",
+          "sources": [
+            {
+              "name": "sessions board",
+              "read_only": true
+            }
+          ],
+          "values": {
+            "sessions_30d": 100,
+            "active": 41,
+            "web": 60,
+            "app": 30,
+            "email": 10
+          }
+        },
+        "pull_name": "G pull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_UNPINNED"
+          ]
+        }
+      },
+      {
+        "name": "invalid_record_before_no_header",
+        "script": "pin_pull.py",
+        "why": "no header and a record missing `tool` at `G pull.json`: record_invalid, never no_header or path_not_pinnable",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "record_invalid: SOURCES_UNNAMED sources[0]: tool",
+        "applies": [
+          "record_invalid",
+          "no_header",
+          "path_not_pinnable"
+        ],
+        "spec_text": "Just text, no header.\nAnother line.\n",
+        "pull_json": {
+          "schema": "truth-dashboard-pull/1",
+          "pulled_at": "2026-11-10T15:04:05Z",
+          "sources": [
+            {
+              "name": "sessions board",
+              "read_only": true
+            }
+          ],
+          "values": {
+            "sessions_30d": 100,
+            "active": 41,
+            "web": 60,
+            "app": 30,
+            "email": 10
+          }
+        },
+        "pull_name": "G pull.json",
+        "checker": {
+          "exit": 2,
+          "error_prefix": "zero_requirements"
+        }
+      },
+      {
+        "name": "duplicate_pin_before_the_invalid_record",
+        "script": "pin_pull.py",
+        "why": "line 2 repeated and a record missing `tool` at `G pull.json`: pin_duplicate, never record_invalid or path_not_pinnable",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "pin_duplicate",
+        "applies": [
+          "pin_duplicate",
+          "record_invalid",
+          "path_not_pinnable"
+        ],
+        "spec_edits": [
+          {
+            "line": 3,
+            "insert": "> pull: G_pull.json sha256:<H>"
+          }
+        ],
+        "pull_json": {
+          "schema": "truth-dashboard-pull/1",
+          "pulled_at": "2026-11-10T15:04:05Z",
+          "sources": [
+            {
+              "name": "sessions board",
+              "read_only": true
+            }
+          ],
+          "values": {
+            "sessions_30d": 100,
+            "active": 41,
+            "web": 60,
+            "app": 30,
+            "email": 10
+          }
+        },
+        "pull_name": "G pull.json",
+        "checker": {
+          "exit": 1,
+          "codes": [
+            "PULL_PIN_DUPLICATE"
+          ]
+        }
+      },
+      {
+        "name": "duplicate_pin_before_no_header",
+        "script": "pin_pull.py",
+        "why": "no header and two pin lines: pin_duplicate, never no_header",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "pin_duplicate",
+        "applies": [
+          "pin_duplicate",
+          "no_header"
+        ],
+        "spec_text": "Just text, no header.\n> pull: G_pull.json sha256:<H>\n> pull: G_pull.json sha256:<H>\n",
+        "checker": {
+          "exit": 2,
+          "error_prefix": "zero_requirements"
+        }
+      },
+      {
+        "name": "no_header_before_the_plan",
+        "script": "pin_pull.py",
+        "why": "no header and one pin line with a drifted hash (64 zeros): no_header, never replaced and never pin_drift under --check (the replace needs no header, so a writer that decides no_header only for an unpinned spec writes here)",
+        "expect_exit": 1,
+        "expect_action": "none",
+        "expect_bytes": "identical",
+        "expect_reason": "no_header",
+        "applies": [
+          "no_header",
+          "plan"
+        ],
+        "spec_text": "Just text, no header.\n> pull: G_pull.json sha256:0000000000000000000000000000000000000000000000000000000000000000\n",
+        "checker": {
+          "exit": 2,
+          "error_prefix": "zero_requirements"
+        }
+      }
+    ]
+  }
 }

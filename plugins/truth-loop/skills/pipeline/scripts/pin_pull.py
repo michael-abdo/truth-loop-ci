@@ -254,6 +254,20 @@ def relative_path(spec_path, pull_path):
     return os.path.relpath(pull_path, base).replace(os.sep, "/")
 
 
+def pinnable(path, digest):
+    """True when the pin line for this path reads back as the pin of that path under the writer's own
+    rules: one line, not inert once scan() has read it (so an open `<!--` in the path fails), and a full
+    PIN_RX match whose group 1 is the path itself (so whitespace anywhere, even at either end where the
+    line's own padding would absorb it, fails)."""
+    if any(ch.isspace() for ch in path):
+        return False
+    line = ("> pull: %s sha256:%s" % (path, digest)).encode("utf-8")
+    spans = split_raw(line)
+    inert, _header, pins = scan(line, spans)
+    match = PIN_RX.fullmatch(line.decode("utf-8"))
+    return len(spans) == 1 and inert == [False] and pins == [0] and match is not None and match.group(1) == path
+
+
 # ---- the writer ---------------------------------------------------------------------------------------
 def plan(old, spans, first_header, pins, pin):
     """(action, new bytes or None, reason when the answer under --check differs from the write)."""
@@ -284,7 +298,8 @@ def run(spec_path, pull_path, check):
     old = read_input(spec_path, "spec", True)
     record = read_input(pull_path, "pull", False)
     digest = hashlib.sha256(record).hexdigest()
-    pin = "> pull: %s sha256:%s" % (relative_path(spec_path, pull_path), digest)
+    rel = relative_path(spec_path, pull_path)
+    pin = "> pull: %s sha256:%s" % (rel, digest)
 
     spans = split_raw(old)
     _inert, first_header, pins = scan(old, spans)
@@ -302,7 +317,7 @@ def run(spec_path, pull_path, check):
         return refusal("record_invalid: " + "; ".join("%s %s" % f for f in found))
     if first_header is None:
         return refusal("no_header")
-    if not PIN_RX.fullmatch(pin):
+    if not pinnable(rel, digest):
         return refusal("path_not_pinnable")
     try:
         action, new = plan(old, spans, first_header, pins, pin)
