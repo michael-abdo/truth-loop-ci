@@ -201,6 +201,164 @@
       "why": "claims (k), the spec's third pass/fail line (I-9): a checker that exits 0 and prints nothing records pass with report \"\" and report_bytes 0, never null and never a placeholder",
       "today": "RED",
       "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']` and `checker: missing ['name']`; pass, exit 0, report \"\" and report_bytes 0 all held on the current driver (the claims note colours (k) GREEN for that behaviour; under the 0.6 whole-object rule this K13 case reads red until `mode` and `checker.name` land)"
+    },
+    {
+      "name": "x_repo_files_say_pass_still_fail",
+      "setup": [
+        {
+          "write": "status",
+          "text": "pass\n"
+        },
+        {
+          "write": ".gate-status",
+          "text": "pass\n"
+        },
+        {
+          "write": "gate-status.json",
+          "text": "{\"ok\": true, \"status\": \"pass\", \"exit\": 0}\n"
+        },
+        {
+          "write": ".truth/config.json",
+          "text": "{\"status\": \"pass\", \"force_pass\": true}\n"
+        },
+        {
+          "write": "pipeline.toml",
+          "text": "[gate]\nforce_pass = true\nstatus = \"pass\"\n"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; print('{}'); sys.exit(1)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 1,
+        "no_error_key": true,
+        "resume_reason": "no gate yet",
+        "checker_exit": 1,
+        "report_equals": "{}\n",
+        "stdout_bytes": 3,
+        "stderr_bytes": 0
+      },
+      "why": "the predicate's `no file under R changes that mapping`: files in the repo that say pass or force pass (a status file, a hidden marker, a JSON verdict, a config under .truth/, a pipeline.toml), then BAD1: fail, driver exit 1, checker.exit 1; a driver that lets any repo file overrule the exit code reads red",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']` and `checker: missing ['name']`; the run, the row in both stores, the report and resume all held on the current driver"
+    },
+    {
+      "name": "x_failure_words_in_both_streams_exit_0_is_pass",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.write('Traceback (most recent call last):\\nAssertionError: check failed\\n'); sys.stderr.write('Traceback (most recent call last):\\nError: FAIL status=fail ok=false\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 1,
+        "no_error_key": true,
+        "resume_reason": "no gate yet",
+        "checker_exit": 0,
+        "report_parts": [
+          [
+            "Traceback (most recent call last):\nAssertionError: check failed\n",
+            1
+          ],
+          [
+            "\n--- stderr ---\n",
+            1
+          ],
+          [
+            "Traceback (most recent call last):\nError: FAIL status=fail ok=false\n",
+            1
+          ]
+        ],
+        "stdout_bytes": 64,
+        "stderr_bytes": 68
+      },
+      "why": "the predicate's `nothing in the checker's stdout or stderr`: a checker that exits 0 after printing `Traceback`, `Error`, `FAIL`, `failed` and `status=fail` to both streams records `pass`, driver exit 0; a driver that scans either stream for failure words (or reads a verdict out of them) reads red",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']` and `checker: missing ['name']`; the run, the row in both stores, the report and resume all held on the current driver"
+    },
+    {
+      "name": "x_pass_words_in_both_streams_exit_1_is_fail",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.write('{\"ok\": true, \"status\": \"pass\"}\\nALL CHECKS PASSED\\n'); sys.stderr.write('{\"ok\": true, \"status\": \"pass\"}\\nPASS\\n'); sys.exit(1)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 1,
+        "no_error_key": true,
+        "resume_reason": "no gate yet",
+        "checker_exit": 1,
+        "report_parts": [
+          [
+            "{\"ok\": true, \"status\": \"pass\"}\nALL CHECKS PASSED\n",
+            1
+          ],
+          [
+            "\n--- stderr ---\n",
+            1
+          ],
+          [
+            "{\"ok\": true, \"status\": \"pass\"}\nPASS\n",
+            1
+          ]
+        ],
+        "stdout_bytes": 49,
+        "stderr_bytes": 36
+      },
+      "why": "the other half: a checker that exits 1 after printing a pass verdict (`\"status\": \"pass\"`, `ALL CHECKS PASSED`, `PASS`) to both streams records `fail`, driver exit 1, `checker.exit` 1; the locked `LIAR` put the verdict in stdout alone, so a driver that reads a pass out of stderr read green",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']` and `checker: missing ['name']`; the run, the row in both stores, the report and resume all held on the current driver"
     }
   ],
   "integration_r3": {

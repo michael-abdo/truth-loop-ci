@@ -404,6 +404,370 @@
           "new": "bodY"
         }
       ]
+    },
+    {
+      "name": "x_other_slug_pass_runs",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "beta"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 2,
+        "sentinel": true,
+        "sentinel_lines": 1,
+        "resume_reason": "no gate yet",
+        "report_equals": "",
+        "checker_exit": 0,
+        "stdout_bytes": 0,
+        "stderr_bytes": 0
+      },
+      "why": "the claim's scope: other slugs never count (the locked suite holds it in C-GATE-22 (a)). A pass for the same stage and the very same bytes under slug beta, then the driver for acme: resume answers no gate yet, the checker runs once and acme's row lands as row 2; a driver that resumes on any slug's pass skips here",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']` and `checker: missing ['name']`; the run, the row in both stores, the report and resume all held on the current driver"
+    },
+    {
+      "name": "x_fail_then_pass_skips",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "fail",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        },
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": null,
+        "skipped": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "sentinel": false,
+        "row_id": null,
+        "checker_null": true,
+        "report_bytes": null,
+        "resume_reason": "latest gate passed on these inputs",
+        "resume_gate_id": 2
+      },
+      "why": "the other half of the latest-row rule: only the latest row counts, so a fail row older than the latest pass never blocks the skip. A fail on these bytes, then a pass on them: skip on gate 2, no row, no checker; a driver that refuses to skip once any fail row exists for the stage runs the checker",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']`; every value before it held on the current driver (skip, exit 0, no row, ledger bytes equal, resume equal to ledger.py's answer)"
+    },
+    {
+      "name": "x_open_item_on_older_gate_only_skips",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        },
+        {
+          "ledger_item": {
+            "gate": 1,
+            "text": "old finding"
+          }
+        },
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": null,
+        "skipped": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "sentinel": false,
+        "row_id": null,
+        "checker_null": true,
+        "report_bytes": null,
+        "resume_reason": "latest gate passed on these inputs",
+        "resume_gate_id": 2
+      },
+      "why": "an open item counts on the latest gate only (ledger.py's own answer, which R-GATE-02 makes the driver's): gate 1 passed and kept an open finding, gate 2 passed on the same bytes with none: skip on gate 2, no row, no checker; a driver that refuses the skip while any item anywhere stays open runs the checker",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']`; every value before it held on the current driver (skip, exit 0, no row, ledger bytes equal, resume equal to ledger.py's answer)"
+    },
+    {
+      "name": "x_closed_item_skips",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        },
+        {
+          "ledger_item": {
+            "gate": 1,
+            "text": "fixed finding"
+          }
+        },
+        {
+          "ledger_item_close": {
+            "item": 1,
+            "by": "x"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": null,
+        "skipped": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "sentinel": false,
+        "row_id": null,
+        "checker_null": true,
+        "report_bytes": null,
+        "resume_reason": "latest gate passed on these inputs",
+        "resume_gate_id": 1
+      },
+      "why": "a closed item no longer blocks, the counterpart of the locked c_open_item_runs: a pass with one finding that was opened and then closed skips on gate 1, no row, no checker; a driver that runs the checker whenever the latest gate has any item, open or not, runs it",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']`; every value before it held on the current driver (skip, exit 0, no row, ledger bytes equal, resume equal to ledger.py's answer)"
+    },
+    {
+      "name": "x_subset_of_inputs_runs",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 2,
+        "sentinel": true,
+        "sentinel_lines": 1,
+        "resume_reason": "inputs changed",
+        "resume_changed": [],
+        "resume_gate_id": 1,
+        "report_equals": "",
+        "checker_exit": 0,
+        "stdout_bytes": 0,
+        "stderr_bytes": 0
+      },
+      "why": "the input SET counts, not only each file's bytes: a pass on two inputs, then the driver on the spec alone (every byte it reads unchanged, no single file differs): resume answers inputs changed with changed [], the checker runs once and row 2 lands; a driver that skips when no remaining file changed skips here",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']` and `checker: missing ['name']`; the run, the row in both stores, the report and resume all held on the current driver"
+    },
+    {
+      "name": "x_superset_of_inputs_runs",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 2,
+        "sentinel": true,
+        "sentinel_lines": 1,
+        "resume_reason": "inputs changed",
+        "resume_changed": [
+          "docs/acme-design.md"
+        ],
+        "resume_gate_id": 1,
+        "report_equals": "",
+        "checker_exit": 0,
+        "stdout_bytes": 0,
+        "stderr_bytes": 0
+      },
+      "why": "the same rule the other way: a pass on the spec alone, then the driver on spec + design (the spec's bytes unchanged, one input added): resume answers inputs changed with changed [design], the checker runs once and row 2 lands; a driver that skips when every file it knew before is unchanged skips here",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']` and `checker: missing ['name']`; the run, the row in both stores, the report and resume all held on the current driver"
     }
   ]
 }
