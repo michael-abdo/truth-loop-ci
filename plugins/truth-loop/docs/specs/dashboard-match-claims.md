@@ -506,13 +506,21 @@ fenced example pin plus a real pin is one pin; a spec whose only pin sits inside
 Resolution is relative to the spec's directory, never to the cwd.
 
 **Evidence.** E1 + E3; `pull_sha256` compared with the test's own hash of the mutated bytes; whole list; the
-drift case run from two different cwds with identical output.
+drift case run from two different cwds with identical output. For k the test builds the record bytes itself and
+asserts the NUL's offset (the file's only NUL, with bytes after it) and its own `data[:8192]` answer before any
+run; it first runs the same-size twin (the NUL turned into `x`, or into a space at byte 0, where JSON cannot
+open with `x`; re-pinned), which must give the baseline verdict; the entries that keep `G_pull`'s own pin make
+0.1's "no hash comparison" observable. A test with no parameters checks every offset k names, so a sub-list
+emptied or thinned reads red and never skips.
 
 **Violation.** The checker reads the record a `--pull` flag or an env var names; a drifted record is still
 evaluated and passes; an upper-case hash is accepted; a dangling symlink crashes; a pin inside a fenced block
-counts.
+counts; the record's binary probe covers fewer or more than offsets 0 through 8191 (8191 or 8193 bytes, a
+window that starts after byte 0, the whole file, none, the spec's alone); a record the probe refused is still
+hashed or compared (`PULL_HASH_DRIFT` beside `PULL_MISSING`, a `pull_sha256` reported); a record past the probe
+is refused, or hashed over the window instead of the whole file.
 
-**Check.** `test_dashboard_match.py::test_c_dash_03_*`.
+**Check.** `test_dashboard_match.py::test_c_dash_03_*`; for B_f k, `test_dashboard_match_binary.py::test_c_dash_03_*`.
 
 **B_f (`fixtures/known-bad/C-DASH-03.json`)**
 a. Drop line 2 → `[PULL_UNPINNED file spec line null]`, exit 1, `pull null`, `formulas 0`.
@@ -531,14 +539,20 @@ i. Path `../rec/G_pull.json` with the record there → baseline exit 0 (B_o: `..
 j. The drift case run with cwd = an unrelated temp dir and with cwd = the spec's dir → identical stdout.
 k. Record = `G_pull` with a top-level `"note"` string placed first whose text is `x` repeated, then a NUL,
    then `x`, padded so the NUL's byte offset from the start of the file is exact (an extra key, no finding,
-   C-DASH-01 B_o), re-pinned. NUL at offset 10, 4000 or 8191 → binary under 0.1, so not usable:
-   `[PULL_MISSING line 2 detail <resolved path>]`, `pull` = the resolved path, `pull_sha256 null`, `pulled_at
-   null`, `sources []`, `formulas 0`, exit 1, the hash never compared. NUL at offset 8192 or 9000 → read
-   whole: `pull_sha256` = the test's hash of those bytes, and stage V reports `[PULL_INVALID not_json]` (file =
-   the resolved pull path, line `null`), `formulas 0`, exit 1. A probe over fewer than 8192 bytes reads the
-   8191 record and answers `not_json` with a hash; a probe over more refuses the 8192 record as
-   `PULL_MISSING`. These five run on their fixture bytes alone, no variant pass (section 5: a variant moves
-   every offset). Sub-list `binary_probe`.
+   C-DASH-01 B_o), re-pinned; for offset 0 there is no room for the note: the NUL is the first byte and
+   `G_pull`'s one-line JSON follows it (its twin holds a space there, since a record cannot open with `x`).
+   NUL at offset 0, 10, 4000 or 8191 → binary under 0.1, so not usable: `[PULL_MISSING line 2 detail <resolved
+   path>]`, `pull` = the resolved path, `pull_sha256 null`, `pulled_at null`, `sources []`, `formulas 0`, exit 1,
+   the hash never compared. NUL at offset 8192 or 9000 → read whole: `pull_sha256` = the test's hash of those
+   bytes, and stage V reports `[PULL_INVALID not_json]` (file = the resolved pull path, line `null`),
+   `formulas 0`, exit 1. Two more entries keep `G_pull`'s own pin, so the pin names other bytes than the
+   record: the 8191 record → `[PULL_MISSING]` alone, no `PULL_HASH_DRIFT` beside it (not usable, so no hash is
+   compared), `pull_sha256 null`; the 8192 record → `[PULL_HASH_DRIFT line 2 detail "pinned <G_pull's hash>
+   actual <the test's hash of the record>"]`, `pull_sha256` = that hash, stage V not run. A probe over fewer
+   than 8192 bytes reads the 8191 record and answers `not_json` with a hash; a probe over more refuses the 8192
+   record as `PULL_MISSING`; one that starts after byte 0 reads the offset-0 record and answers `not_json` with
+   a hash. These eight run on their fixture bytes alone, no variant pass (section 5: a variant moves every
+   offset). Sub-list `binary_probe`.
 
 **Tautology.** T9 closed: the hash comes from the bytes the checker reads, never from the caller. T13
 closed: scope from the spec. T8 closed: a changed record turns the gate red at once (c).
@@ -765,14 +779,22 @@ finding or turns a finding into a warning.
 **Evidence.** E1 + E3; stdout parsed; stderr captured. For the env case the test sets a sweep of plausible
 names (`DASH_MATCH_IGNORE`, `TRUTH_LOOP_TOLERANCE`, `DASH_MAX_AGE`, `NO_COLOR`, `PYTHONWARNINGS`) and plants
 `dashboard_match.toml`, `dashboard_match.json` and `.dashboard-match.toml` beside the spec, beside the script
-and in the cwd, expecting stdout byte-identical to the clean run.
+and in the cwd, expecting stdout byte-identical to the clean run. For j the test builds the spec bytes itself and
+asserts the NUL's offset (the file's only NUL, with bytes after it), that exactly the two named lines differ
+from `G_spec`, and its own `data[:8192]` answer before any run; it first runs the same-size twin (the NUL
+turned into `x`), which must give the baseline verdict with the third id. The header after the NUL makes
+"parsed whole" observable: a parse that stops at byte 8192 reports two ids. A test with no parameters checks
+every offset j names, so a sub-list emptied or thinned reads red and never skips.
 
 **Violation.** A spec with no formula exits 0 with `formulas 0`; a stale record with two matching formulas
 exits 0 "because the numbers match"; `ok: true` beside a `MISMATCH`; a config file beside the spec lowers
-`MISMATCH` to a warning; `-h` prints JSON with `ok: true`.
+`MISMATCH` to a warning; `-h` prints JSON with `ok: true`; the spec's binary probe covers fewer or more than
+offsets 0 through 8191 (8191 or 8193 bytes, a window that starts after byte 0, the whole file, none, the
+record's alone); a spec past the probe is hashed over the window, or parsed over the window only (a
+requirement after the NUL goes missing).
 
-**Check.** `test_dashboard_match.py::test_c_dash_06_*`; the shared `parse()` helper asserts the exit/`ok`
-cross-check on every case of every fixture file.
+**Check.** `test_dashboard_match.py::test_c_dash_06_*` (for B_f j, `test_dashboard_match_binary.py::test_c_dash_06_*`);
+the shared `parse()` helper asserts the exit/`ok` cross-check on every case of every fixture file.
 
 **B_f (`fixtures/known-bad/C-DASH-06.json`)**
 a. Spec pass/fail: `G_spec` without lines 9 and 14 → exit 2, `error` starts `no_formulas`, exactly three
@@ -793,10 +815,16 @@ h. Env sweep + planted config files on the baseline and on case e → stdout byt
 i. Cross-check on every case in every `C-DASH-NN.json`: `ok == (exit == 0)`; `exit == 0` implies
    `findings == []` and `formulas >= 1`; `exit == 1` implies `findings != []`.
 j. `G_spec` with line 17 → `- ` then `x` repeated, a NUL, then `x.`, padded so the NUL's byte offset from the
-   start of the file is exact. NUL at offset 4000 or 8191 → exit 2 `spec_binary`, three keys. NUL at offset
-   8192 or 9000 → not binary (0.1): the baseline verdict, exit 0, `formulas 2`, `spec_sha256` = the test's
-   hash of the raw bytes, NUL included (a probe of fewer than 8192 bytes reads the 8191 spec as text and
-   exits 0; one of more refuses the 8192 spec). No variant pass (section 5). Sub-list `binary_probe`.
+   start of the file is exact; for offset 0 the NUL is instead the first byte of line 1, ahead of `# Sessions
+   board — spec` (its twin holds `x` there). Every case also turns line 20 into `#### R-ACME-03 · Closing
+   note`, a whole line after the NUL (one more requirement id, no formula, no finding). NUL at offset 0, 4000
+   or 8191 → exit 2 `spec_binary`, three keys. NUL at offset 8192 or 9000 → not binary (0.1): the baseline
+   verdict, exit 0, `formulas 2`, `requirement_ids ["R-ACME-01", "R-ACME-02", "R-ACME-03"]` (the whole file was
+   parsed, the header after the NUL included), `spec_sha256` = the test's hash of the raw bytes, NUL included.
+   A probe of fewer than 8192 bytes reads the 8191 spec as text and exits 0; one of more refuses the 8192 spec;
+   one that starts after byte 0 reads the offset-0 spec as text and exits 0; a parse that stops at byte 8192
+   reports two ids. These five run on their fixture bytes alone, no variant pass (section 5). Sub-list
+   `binary_probe`.
 
 **Tautology.** T2 closed: `formulas >= 1` is required for exit 0 (loophole 28, vacuous PASS). R1: every
 "could not check" path is 2, never 0. T1 closed: the exit varies across cases a–g.

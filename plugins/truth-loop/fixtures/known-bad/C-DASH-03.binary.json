@@ -1,8 +1,29 @@
 {
   "claim": "C-DASH-03",
-  "about": "C-DASH-03 k, sub-list binary_probe (claims 0.1, section 5, loophole 44): the checker probes the pinned record over exactly data[:8192]. Each entry names the file that holds the NUL (the record), its byte offset, the script and that script's verdict. The test builds the record itself: G_pull with a top-level \"note\" string placed first (its text starts at byte 10), x repeated, the NUL, then x and the rest of G_pull; it asserts the NUL's offset and its own data[:8192] answer before the run, first runs the same-size twin (the NUL turned into x, re-pinned) that must give the baseline verdict, and re-pins the record unless repin is false. The two repin-false entries make 0.1's 'no hash comparison' observable: the binary record under G_pull's pin is PULL_MISSING alone, the probe-passing one is PULL_HASH_DRIFT. The writer's verdict on these records belongs to C-DASH-10 k. No variant pass: a variant moves every offset.",
+  "about": "C-DASH-03 k, sub-list binary_probe (claims 0.1, section 5, loophole 44): the checker probes the pinned record over exactly data[:8192]. Each entry names the file that holds the NUL (the record), its byte offset, the script and that script's verdict. The test builds the record itself: G_pull with a top-level \"note\" string placed first (its text starts at byte 10), x repeated, the NUL, then x and the rest of G_pull (offset 0 leaves no room for the note: the NUL is the first byte and G_pull's one-line JSON follows); it asserts the NUL's offset and its own data[:8192] answer before the run, first runs the same-size twin (the NUL turned into x, or into a space at byte 0; re-pinned) that must give the baseline verdict, and re-pins the record unless repin is false. The two repin-false entries make 0.1's 'no hash comparison' observable: the binary record under G_pull's pin is PULL_MISSING alone, the probe-passing one is PULL_HASH_DRIFT. The writer's verdict on these records belongs to C-DASH-10 k. No variant pass: a variant moves every offset.",
   "cases": [],
   "binary_probe": [
+    {
+      "name": "record_nul_at_0",
+      "script": "dashboard_match.py",
+      "file": "pull",
+      "offset": 0,
+      "binary": true,
+      "repin": true,
+      "variant": false,
+      "argv_extra": ["--now", "2026-11-10T16:00:00Z"],
+      "expect_exit": 1,
+      "expect_pull": "resolved",
+      "expect_pull_sha256": null,
+      "expect_pulled_at": null,
+      "expect_sources": [],
+      "expect_formulas": 0,
+      "expect_findings": [{"file": "spec", "line": 2, "requirement": null, "code": "PULL_MISSING", "detail": "<pull>"}],
+      "expect_error_prefix": null,
+      "expect_bytes": "identical",
+      "kills": ["a probe window that starts after byte 0 (data[1:8192])"],
+      "why": "the NUL on the record's first byte, before the opening brace: not usable, so PULL_MISSING with pull_sha256 null; a probe that skips byte 0 reads the record and answers PULL_INVALID not_json with a hash"
+    },
     {
       "name": "record_nul_at_10",
       "script": "dashboard_match.py",
