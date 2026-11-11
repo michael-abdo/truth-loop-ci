@@ -677,13 +677,14 @@
         "ledger_bytes_unchanged": true,
         "error_prefix": "ledger_unwritable: ",
         "resume_null": true,
+        "inputs_hashed": true,
         "sentinel": false,
         "tree_equal": true,
         "cwd_home_empty": true
       },
       "today": "RED",
-      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; beyond the key set: the error object itself, K13 + `error` with token `ledger_unwritable`, `mode: \"resume-only\"`, `resume: null`, exit 2",
-      "why": "G/.truth/ledger.jsonl created as a directory: K13 + error with `ledger_unwritable`, exit 2, `mode: \"resume-only\"`, `resume: null`, `skipped: false`, `ok: false`, every entry under .truth/ unchanged (a run with nothing to write still probes the ledger)"
+      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; beyond the key set: the error object itself, K13 + `error` with token `ledger_unwritable`, `mode: \"resume-only\"`, `resume: null`, the two input rows and the digest, exit 2",
+      "why": "G/.truth/ledger.jsonl created as a directory: K13 + error with `ledger_unwritable`, exit 2, `mode: \"resume-only\"`, `resume: null`, `skipped: false`, `ok: false`, `inputs` = the two rows and `input_hash` = the test's own digest (the inputs hash before the ledger probe, R-GATE-05; C-GATE-28 (q) holds the same pair), every entry under .truth/ unchanged (a run with nothing to write still probes the ledger)"
     },
     {
       "name": "g2_truth_is_a_file",
@@ -719,13 +720,14 @@
         "ledger_bytes_unchanged": true,
         "error_prefix": "ledger_unwritable: ",
         "resume_null": true,
+        "inputs_hashed": true,
         "sentinel": false,
         "tree_equal": true,
         "cwd_home_empty": true
       },
       "today": "RED",
-      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; beyond the key set: `ledger_unwritable` for a `.truth` that is no directory (a broken ledger, never \"no ledger yet\"), K13 + `error`, `mode: \"resume-only\"`, `resume: null`, exit 2, the `.truth` file's bytes unchanged",
-      "why": "`G/.truth` a regular file (C-GATE-13 (b)'s broken ledger, asked the resume-only question): K13 + error with `ledger_unwritable`, exit 2, `resume: null`, the file unchanged; the spec's \"no ledger yet (no `.truth/`) counts as `skip: false`\" covers an absent `.truth/` (case a), never one that cannot be opened, so a driver that answers `no gate yet` whenever `.truth/` is not a directory reads red here"
+      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; beyond the key set: `ledger_unwritable` for a `.truth` that is no directory (a broken ledger, never \"no ledger yet\"), K13 + `error`, `mode: \"resume-only\"`, `resume: null`, the two input rows and the digest, exit 2, the `.truth` file's bytes unchanged",
+      "why": "`G/.truth` a regular file (C-GATE-13 (b)'s broken ledger, asked the resume-only question): K13 + error with `ledger_unwritable`, exit 2, `resume: null`, `inputs` and `input_hash` as in (g), the file unchanged; the spec's \"no ledger yet (no `.truth/`) counts as `skip: false`\" covers an absent `.truth/` (case a), never one that cannot be opened, so a driver that answers `no gate yet` whenever `.truth/` is not a directory reads red here"
     },
     {
       "name": "h_input_missing_before_ledger",
@@ -760,15 +762,16 @@
         "checker_null": true,
         "rows_added": 0,
         "ledger_bytes_unchanged": true,
-        "error_prefix": "input_missing: ",
+        "error_prefix": "input_missing: docs/none.md",
         "resume_null": true,
+        "inputs_hashed": false,
         "sentinel": false,
         "tree_equal": true,
         "cwd_home_empty": true
       },
       "today": "RED",
-      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; beyond the key set: `input_missing` named ahead of the broken ledger, `inputs: []`, `input_hash: null`, `resume: null`, exit 2",
-      "why": "two faults, one token: the jsonl a directory and `--input docs/none.md` -> `input_missing` (inputs are tested before the ledger probe), `inputs: []`, `input_hash: null`, `resume: null`"
+      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; beyond the key set: `input_missing: docs/none.md` named ahead of the broken ledger, `inputs: []`, `input_hash: null`, `resume: null`, exit 2",
+      "why": "two faults, one token: the jsonl a directory and `--input docs/none.md` -> `input_missing: docs/none.md` (inputs are tested before the ledger probe; the detail names the path as typed, C-GATE-02 (a)), `inputs: []`, `input_hash: null`, `resume: null`"
     },
     {
       "name": "h2_input_missing_alone",
@@ -799,15 +802,16 @@
         "checker_null": true,
         "rows_added": 0,
         "ledger_bytes_unchanged": true,
-        "error_prefix": "input_missing: ",
+        "error_prefix": "input_missing: docs/none.md",
         "resume_null": true,
+        "inputs_hashed": false,
         "sentinel": false,
         "tree_equal": true,
         "cwd_home_empty": true
       },
       "today": "RED",
-      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; beyond the key set: the `input_missing` error object on its own (never an answer relaying ledger.py's `input missing: <rel>` reason with exit 0), `inputs: []`, `input_hash: null`, `resume: null`, exit 2",
-      "why": "one fault alone: a fresh G and `--input docs/none.md` -> `input_missing` (an input that is no regular file ends the run as an error object before resume, 0.1), `inputs: []`, `input_hash: null`, `resume: null`; ledger.py's own resume answers `skip: false` with reason `input missing: docs/none.md` and exit 0, so a driver that relays that answer as a resume answer reads red here"
+      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; beyond the key set: the `input_missing: docs/none.md` error object on its own (never an answer relaying ledger.py's `input missing: <rel>` reason with exit 0), `inputs: []`, `input_hash: null`, `resume: null`, exit 2",
+      "why": "one fault alone: a fresh G and `--input docs/none.md` -> `input_missing: docs/none.md` (an input that is no regular file ends the run as an error object before resume, 0.1), `inputs: []`, `input_hash: null`, `resume: null`; ledger.py's own resume answers `skip: false` with reason `input missing: docs/none.md` and exit 0, so a driver that relays that answer as a resume answer reads red here"
     },
     {
       "name": "i_force_refused",
@@ -1123,6 +1127,35 @@
       "why": "`--resume-only -- SENTINEL(G/hit)` (two modes): a usage refusal, and the sentinel proves the tail never ran; GREEN today by accident: the parser knows no `--resume-only`, so the line refuses for that reason alone, and the run cases of this file are the red half (a driver that never learns the flag reads red there, one that learns it and forgets this refusal reads red here)"
     },
     {
+      "name": "j2_bare_dashdash_refused",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": [],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "rows_added": 0,
+        "truth_dir": false,
+        "tree_equal": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "`--resume-only --` with nothing after the `--` (two modes, and `--` followed by nothing, C-GATE-01): a usage refusal, no .truth/; a driver that tests the tail instead of the `--` itself accepts it and answers; GREEN today by accident: the parser knows no `--resume-only`, so the line refuses for that reason alone, and the run cases of this file are the red half (a driver that never learns the flag reads red there, one that learns it and forgets this refusal reads red here)"
+    },
+    {
       "name": "k_same_line_twice_same_bytes",
       "setup": [
         {
@@ -1242,6 +1275,68 @@
       "today": "RED",
       "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; beyond the key set: the slug keys the answer: `no gate yet` with no gate_id, `skipped: false`, exit 0",
       "why": "a pass row for slug beta on the same stage and bytes, then the acme question: `no gate yet` (the slug keys the answer; one tenant's pass never answers another's)"
+    },
+    {
+      "name": "l2_same_slug_skips",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "beta"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "slug": "beta",
+      "expect": {
+        "exit": 0,
+        "mode": "resume-only",
+        "ok": true,
+        "skipped": true,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "checker_null": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "resume_oracle": true,
+        "resume_skip": true,
+        "resume_reason": "latest gate passed on these inputs",
+        "resume_keys": [
+          "gate_id",
+          "input_hash",
+          "reason",
+          "skip"
+        ],
+        "resume_gate_id": 1,
+        "inputs_oracle": true,
+        "sentinel": false,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "RED",
+      "red_reason": "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2; beyond the key set: the asked slug reaches the resume: `--slug beta` answers `skipped: true`, `ok: true`, gate_id 1, exit 0, and the object says `slug: \"beta\"`, with no row",
+      "why": "the pass row of (l) for slug beta, asked as `--slug beta`: `skipped: true`, `ok: true`, gate_id 1, `slug: \"beta\"` (the slug keys the answer both ways: a driver that asks the resume under a fixed or default slug says `no gate yet` here, where (l) alone cannot tell it from a correct driver)"
     }
   ]
 }

@@ -9,6 +9,7 @@ Shared helpers come from test_gate_phase.py by explicit import, never copied and
 world under tmp_path (G, the empty launch cwd, HOME, XDG_CACHE_HOME), the driver command line and runner, the
 `ledger.py resume` oracle on a copy of G, the snapshots and the usage-refusal check. Only what this claim adds
 lives here: K13 (the twelve keys plus `mode`), the `.truth/` rule, the no-subprocess instrument, the case checks.
+A case may carry its own `slug` (default `acme`): (l2) asks as `beta`, so the slug that reaches the resume shows.
 
 Evidence floor (claims §0.6): every driver run is its own `[sys.executable, "-I", SCRIPT, ...]` process from an
 empty cwd, with HOME and XDG_CACHE_HOME pointed at other empty directories. Every run case reads the exit code AND
@@ -17,9 +18,12 @@ under G/.truth/. The resume oracle is `ledger.py resume`, run by the test as its
 of G taken right before the driver runs (R17); input digests and rows come from the bytes the test wrote (0.1).
 
 The `.truth/` rule (claims 0.4, Q3, and the predicate's "the ledger files are byte-identical before and after"):
-an entry that existed before the run is unchanged after it, unless ledger.py's own resume on the copy changed the
-same entry; nothing is removed; a new entry is one ledger.py's own resume created on the copy (the same bytes, or
-for `ledger.db` a store with no row in any table), or a `ledger.jsonl` of 0 bytes ("an empty ledger").
+an entry that existed before the run is byte-identical after it, mode included, with no exemption; nothing is
+removed; a new entry is one ledger.py's own resume created on the copy (the same bytes, or for `ledger.db` a store
+with no row in any table), or a `ledger.jsonl` of 0 bytes ("an empty ledger"). The copy's own resume must leave
+every existing entry alone (measured: it does, in every case); `prepare` fails loudly when it ever does not,
+because the byte-identical rule would then hold for no driver that asks ledger.py, and the claim needs its
+exception first.
 
 No subprocess (the predicate's "No subprocess starts"): the `starts_no_subprocess` cases run the driver through
 NOFORK, a `python3 -I -c` prelude that lowers RLIMIT_NPROC to 1 (any fork at the OS level fails with EAGAIN), adds
@@ -30,7 +34,7 @@ runs skip and say so, and a skip never reads as a pass. Limits: a start made fro
 swallows is blocked but leaves no mark; on Linux the same limit also stops a new thread, which the answer needs none of.
 
 Red today: gate_phase.py implements revision 1, whose parser knows no `--resume-only`, so every run case ends as a
-usage refusal (stdout 0 bytes, exit 2) and reads red at the stdout parse. The refusal cases (i)-(j) read green by
+usage refusal (stdout 0 bytes, exit 2) and reads red at the stdout parse. The refusal cases (i)-(j2) read green by
 accident for the same reason; a build that learns the flag and forgets a refusal reads red there.
 
 Override, for the mutation sweep only: GATE_PHASE_SCRIPT=<a mutated copy named gate_phase.py, with ledger.py beside
@@ -76,8 +80,8 @@ ANSWER_REQUIRED = frozenset({"exit", "mode", "ok", "skipped", "status", "row_id"
                              "resume_keys", "inputs_oracle", "sentinel", "tree_equal", "cwd_home_empty"})
 ANSWER_OPTIONAL = frozenset({"resume_gate_id", "resume_changed", "stdout_equal_to_previous"})
 ERROR_REQUIRED = frozenset({"exit", "mode", "ok", "skipped", "status", "row_id", "report_bytes", "checker_null",
-                            "rows_added", "ledger_bytes_unchanged", "error_prefix", "resume_null", "sentinel",
-                            "tree_equal", "cwd_home_empty"})
+                            "rows_added", "ledger_bytes_unchanged", "error_prefix", "resume_null", "inputs_hashed",
+                            "sentinel", "tree_equal", "cwd_home_empty"})
 REFUSAL_REQUIRED = frozenset({"exit", "stdout_empty", "rows_added", "truth_dir", "tree_equal", "stderr_contains",
                               "sentinel", "cwd_home_empty"})
 EXPECT_SHAPE = {"answer": (ANSWER_REQUIRED, frozenset(ANSWER_OPTIONAL)), "error": (ERROR_REQUIRED, frozenset()),
@@ -228,13 +232,11 @@ def store_is_empty(path):
 
 
 def assert_truth_rule(repo, before, after, oracle):
-    """The `.truth/` rule of the module docstring: nothing written, beyond what ledger.py's own open does."""
-    touched = {k for k in set(oracle.truth_before) | set(oracle.truth_after)
-               if oracle.truth_before.get(k) != oracle.truth_after.get(k)}
+    """The `.truth/` rule of the module docstring: nothing written, beyond what ledger.py's own open creates."""
     created = set(oracle.truth_after) - set(oracle.truth_before)
     removed = sorted(set(before) - set(after))
     assert not removed, f"entries under .truth/ removed: {removed}"
-    changed = [(k, before[k], after[k]) for k in sorted(before) if after[k] != before[k] and k not in touched]
+    changed = [(k, before[k], after[k]) for k in sorted(before) if after[k] != before[k]]
     assert not changed, f"entries under .truth/ changed: {changed}"
     for k in sorted(set(after) - set(before)):
         v = after[k]
@@ -265,8 +267,12 @@ def prepare(site, case):
     flags = case["flags"]
     copy = take_copy(site)
     truth_before = truth_state(copy)
-    resume = resume_on(copy, "acme", case_stage(flags), flag_inputs(flags), site.repo)
-    return Oracle(resume, truth_before, truth_state(copy))
+    resume = resume_on(copy, case.get("slug", "acme"), case_stage(flags), flag_inputs(flags), site.repo)
+    truth_after = truth_state(copy)
+    touched = sorted(k for k in truth_before if truth_after.get(k) != truth_before[k])
+    assert not touched, (f"ledger.py's own resume changed existing .truth/ entries {touched}: the claim's "
+                         "byte-identical rule then holds for no driver that asks ledger.py (Q3 needs its exception)")
+    return Oracle(resume, truth_before, truth_after)
 
 
 def parse_answer(proc):
@@ -276,7 +282,8 @@ def parse_answer(proc):
 
 def drive(site, case, times=1, wrap=False):
     """Run the case's command line `times` times; every Outcome shares the snapshot taken before the first run."""
-    cmd = site.driver_cmd(case["flags"], checker=case["checker"], inspection=case["inspection"])
+    cmd = site.driver_cmd(case["flags"], checker=case["checker"], inspection=case["inspection"],
+                          slug=case.get("slug", "acme"))
     if wrap:
         assert cmd[:3] == [PY, "-I", SCRIPT], cmd[:3]
         cmd = [PY, "-I", "-c", NOFORK] + cmd[2:]
@@ -322,7 +329,7 @@ def check_answer(site, case, out, oracle):
     assert_k13(obj, with_error=False)
     assert obj["mode"] == exp["mode"] == MODE, obj["mode"]
     assert obj["exit"] == p.returncode == exp["exit"] == 0, (obj["exit"], p.returncode, stderr_text(p)[-400:])
-    assert obj["slug"] == "acme" and obj["stage"] == case_stage(flags), (obj["slug"], obj["stage"])
+    assert obj["slug"] == case.get("slug", "acme") and obj["stage"] == case_stage(flags), (obj["slug"], obj["stage"])
     assert exp["status"] is None and exp["row_id"] is None and exp["report_bytes"] is None
     assert obj["status"] is None and obj["row_id"] is None and obj["report_bytes"] is None, obj
     assert exp["checker_null"] is True and obj["checker"] is None, obj["checker"]
@@ -350,7 +357,7 @@ def check_answer(site, case, out, oracle):
 def check_error(site, case, out, oracle):
     exp, obj, p = case["expect"], out.obj, out.proc
     assert_k13(obj, with_error=True)
-    assert exp["error_prefix"] in ERROR_TOKENS, exp["error_prefix"]
+    assert exp["error_prefix"].startswith(ERROR_TOKENS), exp["error_prefix"]
     assert obj["error"].startswith(exp["error_prefix"]), (obj["error"], exp["error_prefix"])
     assert obj["mode"] == exp["mode"] == MODE, obj["mode"]
     assert exp["resume_null"] is True and obj["resume"] is None, obj["resume"]
@@ -359,12 +366,18 @@ def check_error(site, case, out, oracle):
     assert exp["status"] is None and exp["row_id"] is None and exp["report_bytes"] is None
     assert obj["status"] is None and obj["row_id"] is None and obj["report_bytes"] is None, obj
     assert exp["checker_null"] is True and obj["checker"] is None, obj["checker"]
-    assert obj["slug"] == "acme" and obj["stage"] == case_stage(case["flags"]), (obj["slug"], obj["stage"])
-    if obj["error"].startswith("input_missing"):
-        assert obj["input_hash"] is None and obj["inputs"] == [], obj
-    else:  # 0.3: the digest of the bytes on disk once the inputs hashed, else null with no rows
+    assert obj["slug"] == case.get("slug", "acme") and obj["stage"] == case_stage(case["flags"]), (obj["slug"],
+                                                                                                    obj["stage"])
+    # 0.3 + R-GATE-05: the inputs hash first. A ledger fault arrives after that, so the error object carries the
+    # digest of the bytes on disk and both rows (C-GATE-28 (q) pins the same pair); a missing input stops before
+    # any hashing, so there the digest is null and the rows are empty.
+    assert exp["inputs_hashed"] is exp["error_prefix"].startswith("ledger_unwritable"), exp
+    if exp["inputs_hashed"]:
         digest, rows = oracle_inputs(site.repo, flag_inputs(case["flags"]))
-        assert (obj["input_hash"], obj["inputs"]) in ((digest, rows), (None, [])), (obj["input_hash"], digest)
+        assert digest is not None and (obj["input_hash"], obj["inputs"]) == (digest, rows), (obj["input_hash"],
+                                                                                           obj["inputs"], digest, rows)
+    else:
+        assert obj["input_hash"] is None and obj["inputs"] == [], obj
     check_nothing_written(site, case, out, oracle)
 
 
@@ -485,7 +498,7 @@ CLAIM_ANSWERS = {
     "b": (True, PASSED, 1, None),
     "b2": (True, PASSED, 1, None),
     "c": (False, "latest gate 1 failed", 1, None),
-    "c2": (False, "latest gate 2 failed", 2, None),  # the Tautology line's (c) after (b2)
+    "c2": (False, "latest gate 2 failed", 2, None),  # (c) after (b2): a fail row after the driver's own pass row
     "d": (False, "inputs changed", 1, ["docs/acme-spec.md"]),
     "d2": (False, "1 open finding(s) on gate 1", 1, None),
     "e": (True, PASSED, 1, None),
@@ -493,21 +506,23 @@ CLAIM_ANSWERS = {
     "f": (False, "latest gate 2 failed", 2, None),
     "k": (True, PASSED, 1, None),
     "l": (False, "no gate yet", None, None),
+    "l2": (True, PASSED, 1, None),  # (l)'s row for slug beta, asked as beta
 }
 JSONL_DIR = {"mkdir": ".truth/ledger.jsonl"}
 TRUTH_FILE = {"write": ".truth", "text": "not a directory\n"}
 MISSING = DEFAULT_INPUTS + ["docs/none.md"]
-# error cases as (token, setup, inputs): (h) plants two faults; (g2) a `.truth` that is no directory and (h2) the
-# missing input alone add one fault each
+# error cases as (error prefix, setup, inputs): (h) plants two faults; (g2) a `.truth` that is no directory and (h2)
+# the missing input alone add one fault each. The `input_missing` detail names the path as typed (C-GATE-02 (a)).
 CLAIM_ERRORS = {"g": ("ledger_unwritable: ", [JSONL_DIR], DEFAULT_INPUTS),
                 "g2": ("ledger_unwritable: ", [TRUTH_FILE], DEFAULT_INPUTS),
-                "h": ("input_missing: ", [JSONL_DIR], MISSING),
-                "h2": ("input_missing: ", [], MISSING)}
+                "h": ("input_missing: docs/none.md", [JSONL_DIR], MISSING),
+                "h2": ("input_missing: docs/none.md", [], MISSING)}
 CLAIM_REFUSALS = {"i": ["--force"], "i2": ["--timeout", "5"], "i3": ["--pin-input", "docs/acme-spec.md"],
                   "i4": ["--model", "opus"], "i5": ["--inspection"], "i6": ["--status", "pass"],
                   "i7": ["--independent-of", "fable"], "i8": ["--report-file", "$REPO/docs/acme-spec.md"],
-                  "i9": [], "j": []}  # i9 adds the whole inspection line, j a `--` tail
+                  "i9": [], "j": [], "j2": []}  # i9 adds the whole inspection line, j a `--` tail, j2 a bare `--`
 INSPECTION_STAGE = {"e", "e2", "f"}
+CLAIM_SLUGS = {"l2": "beta"}  # every other case asks as acme
 
 
 def test_C_GATE_27_fixture_holds_the_claims_cases():
@@ -525,6 +540,7 @@ def test_C_GATE_27_fixture_holds_the_claims_cases():
         exp, flags = c["expect"], c["flags"]
         kind = expect_shape(exp)
         assert c["env"] == {} and c["cwd"] == "cwd" and isinstance(c.get("why"), str), c["name"]
+        assert c.get("slug", "acme") == CLAIM_SLUGS.get(letter, "acme"), c["name"]
         assert flags.count("--resume-only") == 1, c["name"]
         cut = flags.index("--resume-only")
         stage = "spec-inspection" if letter in INSPECTION_STAGE else "spec"
@@ -532,7 +548,8 @@ def test_C_GATE_27_fixture_holds_the_claims_cases():
         if letter in CLAIM_REFUSALS:
             assert kind == "refusal" and c["today"] == "GREEN", c["name"]
             assert flags[cut + 1:] == CLAIM_REFUSALS[letter], (c["name"], flags[cut + 1:])
-            assert (c["inspection"] is not None) is (letter == "i9") and (c["checker"] is not None) is (letter == "j")
+            assert (c["inspection"] is not None) is (letter == "i9"), c["name"]
+            assert (c["checker"] is not None) is (letter in ("j", "j2")) and bool(c["checker"]) is (letter == "j")
             assert exp["exit"] == 2 and exp["rows_added"] == 0 and exp["truth_dir"] is False, c["name"]
             assert exp["sentinel"] is False and exp["tree_equal"] is True and exp["cwd_home_empty"] is True
             continue
@@ -544,6 +561,7 @@ def test_C_GATE_27_fixture_holds_the_claims_cases():
         if letter in CLAIM_ERRORS:
             token, setup, inputs = CLAIM_ERRORS[letter]
             assert kind == "error" and exp["error_prefix"] == token, c["name"]
+            assert exp["inputs_hashed"] is token.startswith("ledger_unwritable"), c["name"]
             assert exp["exit"] == 2 and exp["ok"] is False and exp["skipped"] is False and exp["resume_null"]
             assert c["setup"] == setup and flag_inputs(flags) == inputs and "pre_runs" not in c, c["name"]
             continue
@@ -562,6 +580,7 @@ def test_C_GATE_27_fixture_holds_the_claims_cases():
              for k in by}
     assert [(g["stage"], g["slug"], g["status"]) for g in gates["e2"]] == [("spec", "acme", "pass")]
     assert [(g["stage"], g["slug"], g["status"]) for g in gates["l"]] == [("spec", "beta", "pass")]
+    assert [(g["stage"], g["slug"], g["status"]) for g in gates["l2"]] == [("spec", "beta", "pass")]
     assert [(g["stage"], g["status"]) for g in gates["f"]] == [("spec-inspection", "pass"), ("spec-inspection", "fail")]
     assert [(g["stage"], g["status"]) for g in gates["e"]] == [("spec-inspection", "pass")]
     assert by["d"]["setup"][-1] == {"append_bytes": "docs/acme-spec.md", "text": "!"}
