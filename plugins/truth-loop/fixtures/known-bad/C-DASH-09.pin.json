@@ -1,8 +1,8 @@
 {
   "claim": "C-DASH-09",
-  "why": "round 3 (claims section 2): the writer's comment rule of §0.3 under the faults the round-2 tests let live (the closer searched from the `<` of the opener or from three characters in; the comment state dropped after one line or stuck open); C-DASH-10 l runs every entry here in the other mode too (--check with S at 0o444, or the plain run)",
+  "why": "round 3 (claims section 2) and its review: the writer's comment rule of §0.3 under the faults the round-2 tests let live (the closer searched from the `<` of the opener or from three characters in; the comment state dropped after one line or stuck open) and under the faults the review added (the closing or the opening line read as live; a closer that must start, end or fill its line; the first `<!--` of a line taken as its opener, or `<!--` against `-->` counted; any `<!--` or any `-->` read as an inert line; a stray `-->` in the path read as an inert line); C-DASH-10 l runs every entry here in the other mode too (--check with S at 0o444, or the plain run)",
   "path_opens_html_comment": {
-    "why": "C-DASH-09 u (loophole 40): a `-->` that begins inside the path's own `<!--` closes nothing (§0.3: only a `-->` that begins past the opener's four characters closes it), so the pin line would open comment state and the writer refuses it as path_not_pinnable in both modes; a `-->` that begins right after the opener (u's contrast) or later on the line (s's contrast, `a<!--x-->b.json`) closes the comment on the line, and that path is pinned. closer_offset = where the path's first `-->` after its last `<!--` begins, counted from that `<`",
+    "why": "C-DASH-09 u (loophole 40): a `-->` that begins inside the path's own `<!--` closes nothing (§0.3: only a `-->` that begins past the opener's four characters closes it), so the pin line would open comment state and the writer refuses it as path_not_pinnable in both modes; a `-->` that begins right after the opener (u's contrast) or later on the line (s's contrast, `a<!--x-->b.json`) closes the comment on the line, and that path is pinned; a `-->` with no `<!--` before it opens nothing, and that path is pinned too (`a-->b.json`). closer_offset = where the path's first `-->` after its last `<!--` begins, counted from that `<`",
     "cases": [
       {
         "name": "closer_begins_two_into_the_opener",
@@ -127,11 +127,41 @@
           "exit": 0,
           "action": "unchanged"
         }
+      },
+      {
+        "name": "stray_closer_opens_nothing",
+        "claim_case": "C-DASH-09 u (contrast)",
+        "script": "pin_pull.py",
+        "why": "the record at `a-->b.json`: a `-->` with no `<!--` before it is plain text (§0.3) and opens nothing, and the read-back rule fails only on whitespace or an unclosed `<!--`, so the writer pins the path; under --check (fresh files, S at 0o444) not_pinned; a rerun at 0o444 after the write says unchanged. A guard that refuses every path holding `-->`, or that reads a line holding a `-->` and no `<!--` as inert, refuses it. closer_offset is null: no `<!--` precedes the `-->`",
+        "closer_offset": null,
+        "expect_exit": 0,
+        "expect_action": "inserted",
+        "expect_bytes": "pin_written",
+        "expect_pin_path": "a-->b.json",
+        "spec_edits": [
+          {
+            "line": 2,
+            "delete": true
+          }
+        ],
+        "pull_name": "a-->b.json",
+        "checker": {
+          "exit": 0,
+          "codes": []
+        },
+        "check": {
+          "exit": 1,
+          "reason": "not_pinned"
+        },
+        "rerun": {
+          "exit": 0,
+          "action": "unchanged"
+        }
       }
     ]
   },
   "comment_state": {
-    "why": "C-DASH-09 v, w (loopholes 40, 41): comment state on the writer's side, read from the spec's lines. Each entry names the spec's lines, the record, the answer in each mode and the whole bytes after the plain run; the checker's verdict is on S as the plain run left it. `<G_spec:a-b>` stands for G_spec's lines a through b (§0.7), `<H>` for the test's own sha256 of the record's bytes; every line ends in LF. live_pin_line = the one pin candidate that is not inert after the plain run (null: none)",
+    "why": "C-DASH-09 v, w (loopholes 40, 41): comment state on the writer's side, read from the spec's lines. Each entry names the spec's lines, the record, the answer in each mode and the whole bytes after the plain run; the checker's verdict is on S as the plain run left it. `<G_spec:a-b>` stands for G_spec's lines a through b (§0.7), `<H>` for the test's own sha256 of the record's bytes; every line ends in LF. live_pin_line = the one pin candidate that is not inert after the plain run (null: none). malformed_pin_lines (optional) = the 1-based lines of the entry's spec that are pin candidates §0.5 rejects (text after the hash): the test requires every other pin candidate in the spec to be well-formed, so a live pin means what the entry says, and requires these lines to be candidates the format rejects. The review round's entries (w_closer_line_*, w_opener_line_*, w_closer_in_the_middle_of_its_line, w_stray_closer_is_plain_text, w_comment_closed_on_the_*_line_leaves_it_live, w_second_opener_*, w_two_openers_*) read §0.3 line by line: the opening and the closing line of a comment are inert whatever they hold, the first later line holding `-->` closes it wherever the `-->` sits, a `-->` with no comment open is plain text, a comment closed on its own line leaves the line live, the last `<!--` of a line is its opener",
     "cases": [
       {
         "name": "v_opener_whose_closer_begins_two_in",
@@ -455,6 +485,354 @@
         "checker_after_plain": {
           "exit": 2,
           "error_prefix": "zero_requirements"
+        }
+      },
+      {
+        "name": "w_closer_line_holds_a_header",
+        "claim_case": "C-DASH-09 w",
+        "why": "`<!--` as line 1 and `# Hidden title -->` as line 2, then G_spec_unpinned: the closing line is inert (§0.3: the opening line, the closing line and every line between are inert), so it is no header and the first live header is the title on line 3: inserted after the title, the other lines kept byte for byte; under --check not_pinned. A writer that treats the closing line as live anchors the pin under `# Hidden title -->`",
+        "spec_lines": [
+          "<!--",
+          "# Hidden title -->",
+          "<G_spec:1>",
+          "<G_spec:3-20>"
+        ],
+        "pull": "G_pull",
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "inserted",
+            "live_pin_line": 4
+          },
+          "check": {
+            "exit": 1,
+            "reason": "not_pinned"
+          }
+        },
+        "bytes_after_plain": [
+          "<!--",
+          "# Hidden title -->",
+          "<G_spec:1>",
+          "> pull: G_pull.json sha256:<H>",
+          "<G_spec:3-20>"
+        ],
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        }
+      },
+      {
+        "name": "w_closer_line_holds_a_pin_candidate",
+        "claim_case": "C-DASH-09 w",
+        "why": "the title, `<!--`, then `> pull: G_pull.json sha256:<H> -->` (a pin candidate that closes the comment), then G_spec lines 3-20: the closing line is inert, so it is no candidate and the writer sees zero: inserted after the title, the closing line kept byte for byte; under --check not_pinned. A writer that treats the closing line as live finds one candidate that is not the pin line and answers replaced, dropping the `-->`",
+        "spec_lines": [
+          "<G_spec:1>",
+          "<!--",
+          "> pull: G_pull.json sha256:<H> -->",
+          "<G_spec:3-20>"
+        ],
+        "pull": "G_pull",
+        "malformed_pin_lines": [
+          3
+        ],
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "inserted",
+            "live_pin_line": 2
+          },
+          "check": {
+            "exit": 1,
+            "reason": "not_pinned"
+          }
+        },
+        "bytes_after_plain": [
+          "<G_spec:1>",
+          "> pull: G_pull.json sha256:<H>",
+          "<!--",
+          "> pull: G_pull.json sha256:<H> -->",
+          "<G_spec:3-20>"
+        ],
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        }
+      },
+      {
+        "name": "w_opener_line_holds_a_header",
+        "claim_case": "C-DASH-09 w",
+        "why": "`# Hidden title <!--` as line 1 and `-->` as line 2, then G_spec_unpinned: the opening line is inert, so it is no header and the title on line 3 is the first live one: inserted after the title; under --check not_pinned. A writer that treats the opening line as live anchors the pin under `# Hidden title <!--`",
+        "spec_lines": [
+          "# Hidden title <!--",
+          "-->",
+          "<G_spec:1>",
+          "<G_spec:3-20>"
+        ],
+        "pull": "G_pull",
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "inserted",
+            "live_pin_line": 4
+          },
+          "check": {
+            "exit": 1,
+            "reason": "not_pinned"
+          }
+        },
+        "bytes_after_plain": [
+          "# Hidden title <!--",
+          "-->",
+          "<G_spec:1>",
+          "> pull: G_pull.json sha256:<H>",
+          "<G_spec:3-20>"
+        ],
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        }
+      },
+      {
+        "name": "w_opener_line_holds_a_pin_candidate",
+        "claim_case": "C-DASH-09 w",
+        "why": "the title, then `> pull: G_pull.json sha256:<H> <!--` (a pin candidate that opens the comment), `-->`, then G_spec lines 3-20: the opening line is inert, so it is no candidate and the writer sees zero: inserted after the title, the opening line kept byte for byte; under --check not_pinned. A writer that treats the opening line as live finds one candidate that is not the pin line and answers replaced",
+        "spec_lines": [
+          "<G_spec:1>",
+          "> pull: G_pull.json sha256:<H> <!--",
+          "-->",
+          "<G_spec:3-20>"
+        ],
+        "pull": "G_pull",
+        "malformed_pin_lines": [
+          2
+        ],
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "inserted",
+            "live_pin_line": 2
+          },
+          "check": {
+            "exit": 1,
+            "reason": "not_pinned"
+          }
+        },
+        "bytes_after_plain": [
+          "<G_spec:1>",
+          "> pull: G_pull.json sha256:<H>",
+          "> pull: G_pull.json sha256:<H> <!--",
+          "-->",
+          "<G_spec:3-20>"
+        ],
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        }
+      },
+      {
+        "name": "w_closer_in_the_middle_of_its_line",
+        "claim_case": "C-DASH-09 w",
+        "why": "the title, `<!--`, `an explanation --> and more text` (the `-->` neither starts nor ends its line), a zero-hash pin, then G_spec lines 3-20: the first later line holding `-->` closes the comment wherever the `-->` sits on it, so the zero-hash pin is live: replaced in place at line 4, the three lines above kept; under --check pin_drift. A writer that closes only on a line that starts or ends with `-->`, or is nothing else, keeps the comment open and inserts a second pin",
+        "spec_lines": [
+          "<G_spec:1>",
+          "<!--",
+          "an explanation --> and more text",
+          "> pull: G_pull.json sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "<G_spec:3-20>"
+        ],
+        "pull": "G_pull",
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "replaced",
+            "live_pin_line": 4
+          },
+          "check": {
+            "exit": 1,
+            "reason": "pin_drift"
+          }
+        },
+        "bytes_after_plain": [
+          "<G_spec:1>",
+          "<!--",
+          "an explanation --> and more text",
+          "> pull: G_pull.json sha256:<H>",
+          "<G_spec:3-20>"
+        ],
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        }
+      },
+      {
+        "name": "w_stray_closer_is_plain_text",
+        "claim_case": "C-DASH-09 w",
+        "why": "`# Stray --> title` as line 1, then G_spec_unpinned: no comment is open, so the `-->` is plain text (§0.3) and the line stays a live header: inserted after it; under --check not_pinned. A writer that reads any line holding `-->` as inert loses the header and anchors the pin under `## Requirements`",
+        "spec_lines": [
+          "# Stray --> title",
+          "<G_spec:3-20>"
+        ],
+        "pull": "G_pull",
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "inserted",
+            "live_pin_line": 2
+          },
+          "check": {
+            "exit": 1,
+            "reason": "not_pinned"
+          }
+        },
+        "bytes_after_plain": [
+          "# Stray --> title",
+          "> pull: G_pull.json sha256:<H>",
+          "<G_spec:3-20>"
+        ],
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        }
+      },
+      {
+        "name": "w_comment_closed_on_the_title_line_leaves_it_live",
+        "claim_case": "C-DASH-09 w",
+        "why": "`# Sessions <!-- note --> board` as line 1, then G_spec_unpinned: a same-line comment is not inert as a line (§0.3), so the line is the first live header: inserted after it; under --check not_pinned. A writer that reads any line holding `<!--` as inert anchors the pin under `## Requirements`",
+        "spec_lines": [
+          "# Sessions <!-- note --> board",
+          "<G_spec:3-20>"
+        ],
+        "pull": "G_pull",
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "inserted",
+            "live_pin_line": 2
+          },
+          "check": {
+            "exit": 1,
+            "reason": "not_pinned"
+          }
+        },
+        "bytes_after_plain": [
+          "# Sessions <!-- note --> board",
+          "> pull: G_pull.json sha256:<H>",
+          "<G_spec:3-20>"
+        ],
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        }
+      },
+      {
+        "name": "w_comment_closed_on_the_pin_line_leaves_it_live",
+        "claim_case": "C-DASH-09 w",
+        "why": "the title, `> pull: G_pull.json sha256:<H> <!-- note -->` (a closed same-line comment after the hash), then G_spec lines 3-20: the line is live and the one pin candidate, and it is not the pin line, so it is replaced in place (the file becomes G_spec); under --check pin_drift. A writer that reads any line holding `<!--` as inert sees no candidate and inserts a second pin line",
+        "spec_lines": [
+          "<G_spec:1>",
+          "> pull: G_pull.json sha256:<H> <!-- note -->",
+          "<G_spec:3-20>"
+        ],
+        "pull": "G_pull",
+        "malformed_pin_lines": [
+          2
+        ],
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "replaced",
+            "live_pin_line": 2
+          },
+          "check": {
+            "exit": 1,
+            "reason": "pin_drift"
+          }
+        },
+        "bytes_after_plain": [
+          "<G_spec:1-20>"
+        ],
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        }
+      },
+      {
+        "name": "w_second_opener_on_the_line_leaves_the_comment_open",
+        "claim_case": "C-DASH-09 w",
+        "why": "the title, `<!--a--> <!--b`, a zero-hash pin, `-->`, then G_spec lines 3-20: the last `<!--` of line 2 is its opener (§0.3) and no `-->` follows it, so the comment opens, the zero-hash pin is inert and the `-->` on line 4 closes it: inserted after the title, the old lines kept; under --check not_pinned. A writer that takes the first `<!--` of the line as its opener sees the comment closed, reads the zero-hash pin as live and answers replaced",
+        "spec_lines": [
+          "<G_spec:1>",
+          "<!--a--> <!--b",
+          "> pull: G_pull.json sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "-->",
+          "<G_spec:3-20>"
+        ],
+        "pull": "G_pull",
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "inserted",
+            "live_pin_line": 2
+          },
+          "check": {
+            "exit": 1,
+            "reason": "not_pinned"
+          }
+        },
+        "bytes_after_plain": [
+          "<G_spec:1>",
+          "> pull: G_pull.json sha256:<H>",
+          "<!--a--> <!--b",
+          "> pull: G_pull.json sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "-->",
+          "<G_spec:3-20>"
+        ],
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        }
+      },
+      {
+        "name": "w_two_openers_and_one_closer_close_on_the_line",
+        "claim_case": "C-DASH-09 w",
+        "why": "the contrast to the entry above: the title, `<!--a <!--b-->`, a zero-hash pin, then G_spec lines 3-20: the last `<!--` of line 2 is followed by a `-->`, so the comment closes on the line and the zero-hash pin is live: replaced in place at line 3; under --check pin_drift. A writer that opens a comment whenever a line holds more openers than closers leaves the pin inert and inserts a second one",
+        "spec_lines": [
+          "<G_spec:1>",
+          "<!--a <!--b-->",
+          "> pull: G_pull.json sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "<G_spec:3-20>"
+        ],
+        "pull": "G_pull",
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "replaced",
+            "live_pin_line": 3
+          },
+          "check": {
+            "exit": 1,
+            "reason": "pin_drift"
+          }
+        },
+        "bytes_after_plain": [
+          "<G_spec:1>",
+          "<!--a <!--b-->",
+          "> pull: G_pull.json sha256:<H>",
+          "<G_spec:3-20>"
+        ],
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
         }
       }
     ]
