@@ -28,6 +28,8 @@ C-GATE-01); **idempotency / tenant isolation** (an input recorded under the spel
 canonical repo-relative name, so one file could carry several resume keys; an in-repo symlink recorded under
 its target's name, C-GATE-02). Every round-2 case was run against the real driver before it was written here
 (GREEN today) and against a copy of the driver carrying its fault (RED); §2 "Round 2" lists the faults.
+A different-model review then appended three cases where a round-2 sentence had none (C-GATE-01 (d5),
+(d2b), C-GATE-09 (h)) and corrected two kill statements (§2 "Review sweep, round 2").
 Rules for the tests agent, who works from this doc alone: append tests to
 `skills/pipeline/scripts/test_gate_phase.py` and cases to `fixtures/known-bad/C-GATE-NN.json` (§5 names
 where each new case goes); every new test GREEN on the current driver and RED on its mutant through
@@ -252,12 +254,20 @@ outside the repo: ../back/docs/acme-spec.md"`. (e2) the absolute spelling of (d3
 $OUTSIDE/outside-link.md` → `expect_stderr_contains: "--input outside the repo: "` (the path on that line
 is the absolute flag value; the fixture spells it with the placeholder, never as text). The round-1 case
 (d2), a link inside `R` pointing outside, keeps the second line: `--input resolves outside the repo: …`.
+Review (2026-11-10): the round-1 cases assert only `usage`, so two more cases pin the two lines, each with
+the expectations of (d3): (d5) round 1 (d)'s setup and flag, `--input ../outside.md`, a name and a target
+both outside `R` (both tests fail) → `expect_stderr_contains: "--input outside the repo: ../outside.md"`,
+the by-name line; (d2b) round 1 (d2)'s setup, the link `docs/link.md` → `$OUTSIDE/outside.md`, `--input
+docs/link.md` (only the realpath test fails) → `expect_stderr_contains: "--input resolves outside the
+repo: docs/link.md"`.
 Tautology closed: the test asserts the script exists and that stderr carries usage text, so a missing
 or renamed script (also exit 2, empty stdout) reads red; the known-good rows prove the parser accepts
 the valid shape, so a parser that refuses everything also reads red. Round 2: (d3), (d4) and (e2) stand
 against (d2): a driver that keeps only the realpath test accepts (d3) (exit 0, a row lands) and a driver
-that keeps only the by-name test accepts (d2), so both tests must exist, and the stderr line pins their
-order.
+that keeps only the by-name test accepts (d2), so both tests must exist, and (d5)'s stderr line pins their
+order: a driver that runs the realpath test first prints the second line there. (d2b) reads red on a
+driver that prints one line for both tests. Before the review no case asserted either line, and both
+faults (M21b, M21c, §2) passed the round-2 suite.
 Covers: R-GATE-01, R-GATE-07 (refusal clause), R-GATE-08.
 
 #### C-GATE-02 · The input set is hashed exactly as `ledger.py` hashes it, and a bad input stops the run
@@ -543,8 +553,8 @@ Covers: R-GATE-04.
 #### C-GATE-09 · A timeout kills the checker, records a fail row and costs no more than the timeout
 Predicate: with `--timeout n` and a checker still running after `n` seconds: the row's `report` starts
 with `TIMEOUT after <n>s` (`n` printed as given: `1` for `--timeout 1`, `1.5` for `--timeout 1.5`; round
-2: the flag's text itself, so `1.0`, `0.50` and `.5` print back as typed, never as a float's canonical
-form, Q11),
+2: the flag's text itself, so `1.0`, `0.50`, `.5` and `1e0` print back as typed, never as a float's
+canonical form, Q11),
 `status == "fail"`, driver exit 1, `ok: false`, `checker.exit == null`, `checker.seconds >= n` and the
 whole driver run ends within `n + 2` seconds as the test measures it; the child is dead afterwards (a
 `SLEEP_THEN_SENTINEL(3, G/late)` under `--timeout 1` never writes `late`, checked 4 seconds after the
@@ -568,13 +578,18 @@ command line spelled it, never a canonical form, so the ledger line matches the 
 the workflow log (Q11): (e) `--timeout 1.0` with `SLEEP(5)` → `report_prefix: "TIMEOUT after 1.0s"` (not
 `1s`), fail, exit 1, `seconds_min: 1.0`, `max_wall: 3.0`. (f) `--timeout 0.50` with `SLEEP(5)` →
 `report_prefix: "TIMEOUT after 0.50s"` (not `0.5s`), `seconds_min: 0.5`, `max_wall: 2.5`. (g) `--timeout
-.5` with `SLEEP(5)` → `report_prefix: "TIMEOUT after .5s"`, `max_wall: 2.5`. Each ends well under 3 s of
-wall time.
+.5` with `SLEEP(5)` → `report_prefix: "TIMEOUT after .5s"`, `max_wall: 2.5`. (h) (review) `--timeout
+1e0` with `SLEEP(5)` → `report_prefix: "TIMEOUT after 1e0s"` (not `1s`, not `1.0s`), fail, exit 1,
+`seconds_min: 1.0`, `max_wall: 3.0`: Q11 names this spelling, and (e)–(g) never type an exponent. Each
+ends well under 3 s of wall time.
 Tautology closed: the wall clock bound and the late sentinel observe the kill; a driver that writes the
 prefix but keeps waiting reads red on the bound; the known-good row keeps a driver that times out
-everything red. Round 2: (e)–(g) differ from (a) and (d) only in spelling, so a driver that prints
-`str(float)` or `repr(float)` reads red on (e) and (f) while one that echoes the flag's text passes all
-five.
+everything red. Round 2: (e)–(h) differ from (a) and (d) only in spelling, so no canonical form passes
+them all: a canonical rule (`str(int(n))` for a whole value, else `repr(n)`, M25) reads red on (e)–(h);
+`str(float)` or `repr(float)` prints `1.0s` for `--timeout 1` and reads red on (a)–(c) and (f)–(h) while
+it passes (d) and (e); a driver that echoes the typed text except an exponent's reads red on (h) alone.
+Only the flag's text, echoed, passes every case. (Review correction: round 2 said a `str(float)` or
+`repr(float)` driver reads red on (e); it passes (e), since `repr(1.0)` is `1.0`, review sweep M25b.)
 Covers: R-GATE-03, R-GATE-04.
 
 #### C-GATE-10 · A checker that cannot start still yields a fail row, and the default timeout is 600
@@ -622,7 +637,9 @@ whose value expression references `DEFAULT_TIMEOUT`; weaker, since it reads text
 to `subprocess.run`.
 Tautology closed: (a)–(c) assert the row landed (E2) and the stdout object has no `error` key, so a
 driver that turns a start failure into an error object or a traceback reads red; (d) reads the real
-`--help` text, so a changed `DEFAULT_TIMEOUT` constant reads red there; a fallback that ignores the
+`--help` text, so a changed `DEFAULT_TIMEOUT` constant whose digits drop `600` (`601`, `60`) reads red
+there, while one that keeps them (`6000`: the help then says `default 6000`, which still holds `600`)
+passes (d) and reads red only on (e) (review sweep, M23c); a fallback that ignores the
 constant (`None`, `601`) keeps the help text intact and reads red only on (e) (round 2), whose expected
 number is the test's own literal, never a value read back from the driver.
 Covers: R-GATE-03, R-GATE-04.
@@ -1163,6 +1180,8 @@ E-GATE-02 (R-GATE-03, 05, 06), E-GATE-03 (R-GATE-02, 06), E-GATE-04 (R-GATE-04, 
 | 44 | Record an in-repo symlink under its target's name (two names collapse into one key; `ledger.py gate` would not) | C-GATE-02 (m)–(p), resume sequence |
 | 45 | Keep the help text at 600 while the fallback hands `subprocess.run` another number or `None` | C-GATE-10 (e) probe |
 | 46 | Print the timeout in a canonical form (`1` for `1.0`, `0.5` for `0.50`) so the report no longer matches the command line | C-GATE-09 (e)–(g) |
+| 47 | Run the realpath test before the by-name test, or print one line for both, so stderr no longer says which test refused | C-GATE-01 (d5), (d2b) |
+| 48 | Echo the typed timeout except an exponent's spelling (`1e0` printed as `1`) | C-GATE-09 (h) |
 
 **Residual (no claim here catches these; each is named so nobody reads the suite as covering it):**
 - C-GATE-25 reads text order, not run order: a workflow that writes the three invocations in phase order
@@ -1180,6 +1199,12 @@ E-GATE-02 (R-GATE-03, 05, 06), E-GATE-03 (R-GATE-02, 06), E-GATE-04 (R-GATE-04, 
   `docs/acme-spec.md` open one file but stay two names, two rows and two resume keys (§3). A `--repo`
   given through a symlink is never varied: 0.1 compares names against `abspath(--repo)` and realpaths
   against `realpath(--repo)`, and every case spells the repo one way.
+- (Review) The default timeout's report text, `TIMEOUT after 600s`, is never observed: no case can wait
+  600 s, and the C-GATE-10 (e) probe reads only the number handed to `subprocess.run`. A fallback of the
+  plain int (`a.timeout = DEFAULT_TIMEOUT`, review fault R1) hands `600` to `subprocess.run`, so (e) reads
+  `600.0` and the whole suite stays green, yet a checker that outlives the default would make
+  `seconds_text(600)` raise `AttributeError` (an int has no `.text`): a traceback, exit 1, no row, the
+  C-GATE-09 violation on the one path no case reaches. Closing it needs a second probe (Q13).
 
 **Mutation sweep (R18), run by the tests author after the suite is green against a real driver:** each
 planted fault, applied to a copy of `gate_phase.py` (and, for 25/26, of `pipeline.workflow.js`) that the
@@ -1207,6 +1232,9 @@ positive_number("601")` with the constant and the help text untouched → C-GATE
 600, `SLEEP(1)` still passes) → C-GATE-10 (e) only; (M25) `seconds_text` ignoring the typed text
 (`str(int(n))` / `repr(n)`) → C-GATE-09 (e), (f); (M26) `raw[:cap - 1]` (one byte short at both caps) →
 C-GATE-07 (m), (n) and round-1 (b).
+Review (2026-11-10): (M21b) the realpath test run before the by-name test → C-GATE-01 (d5); (M21c) one
+stderr line, `--input outside the repo: …`, for both tests → C-GATE-01 (d2b); (M25c) `seconds_text`
+echoing the typed text except an exponent's → C-GATE-09 (h).
 A mutant that survives means a missing test, never a passing driver.
 
 Review sweep (2026-11-10, third reviewer; a scratch reference driver and workflow that never enter the
@@ -1231,6 +1259,21 @@ M22; default timeout off the help text → M23/M24; canonical timeout text → M
 the same sweep as neighbours of M22 and M15 and get cases too. The tests agent re-runs the sweep through
 `GATE_PHASE_SCRIPT` once the tests exist and records one red run per fault. A round-2 test whose fault stays green is a missing
 assertion (an unread `expect` key, §5), never a passing driver.
+
+Review sweep, round 2 (2026-11-10; a reviewer on a different model from the claims and tests authors;
+every fault planted in a scratch copy of the driver with `ledger.py` beside it, run through
+`GATE_PHASE_SCRIPT`; the real files untouched): 33 faults against the 243-test round-2 suite (M15–M26 and
+their variants, plus X1, a missing input dropped from the set instead of refused). 30 turned at least one
+test red. Three survived, each a sentence above that no case asserted: M21b and M21c (C-GATE-01 "the
+stderr line pins their order", "(d2) keeps the second line") and M25c (Q11's `1e0`). The review appended
+C-GATE-01 (d5), (d2b) and C-GATE-09 (h): the suite is 246 passed on the real driver, and each fault now
+reads `1 failed, 245 passed`, red on its own case alone. The same sweep corrected two sentences: C-GATE-09
+named the wrong cases for a `repr(float)` driver (M25b passes (e) and reads red on (a)–(c), (f)–(h) and
+C-GATE-19 (c)), and C-GATE-10 (d) misses a constant of `6000` (M23c; (e) still reads red). Four more
+faults back the probe's teeth and the residuals: (M21e) the realpath test dropped → C-GATE-01 (d2),
+(d2b); (M23d) the run call handed `DEFAULT_TIMEOUT` whatever the flag says → C-GATE-09 (a)–(h), C-GATE-10
+(e2), (e3), C-GATE-19 (c); (M23e) `timeout=int(timeout)` → C-GATE-09 (d), (f), (g), C-GATE-10 (e3); (R1)
+the int fallback `a.timeout = DEFAULT_TIMEOUT` stays green on all 246 (§2 residual, Q13).
 
 ---
 
@@ -1277,8 +1320,9 @@ assertion (an unread `expect` key, §5), never a passing driver.
 | Q8 | (Round 2) The default timeout is a number the driver never prints, and 0.6 forbids importing the driver in the pytest process. May a probe subprocess import it to read the `timeout=` keyword? | Yes, for C-GATE-10 (e) only, as 0.6 states: the probe is its own `python3 -I -B` subprocess under `tmp_path`, so the pytest process still imports nothing and E1/E2/E3 still come out of that subprocess. If the owner refuses, the fallback is an `ast` walk for `DEFAULT_TIMEOUT = 600` plus a fallback assignment that references it (weaker: text, not the number handed to `subprocess.run`). |
 | Q9 | (Round 2) An in-repo symlink as `--input`: record the link's name or its target's? | The name as typed, canonicalized by `abspath` (`docs/link.md`), hashed through the link (C-GATE-02 (m)–(p)): the row then equals `ledger.py gate --input docs/link.md`'s row (C-GATE-14), and link and target stay two keys, as `ledger.py resume` sees them. Recording the target would make the driver disagree with `ledger.py` on the same flag. |
 | Q10 | (Round 2) A spelling that leaves `R` and re-enters it by name (`../<basename of R>/docs/x.md`): accept or refuse? | Accept (C-GATE-02 (l)): `abspath` collapses it and the name lies inside `R`; refusal is for names whose `abspath` lies outside `R` (C-GATE-01 (d3), (d4), (e2)), whatever their realpath. A stricter owner rule ("no `..` segment at all") would move (l) into C-GATE-01's refusal set. |
-| Q11 | (Round 2) `TIMEOUT after <n>s`: the flag's text as typed, or a canonical number? | As typed (C-GATE-09 (e)–(g)): `1.0`, `0.50`, `.5` and `1e0` print back as themselves, so the ledger line matches the command in the workflow log; a canonical form would silently rewrite `1.0` as `1`. |
+| Q11 | (Round 2) `TIMEOUT after <n>s`: the flag's text as typed, or a canonical number? | As typed (C-GATE-09 (e)–(h)): `1.0`, `0.50`, `.5` and `1e0` print back as themselves, so the ledger line matches the command in the workflow log; a canonical form would silently rewrite `1.0` as `1`. |
 | Q12 | (Round 2) When a stream exceeds its cap, keep the head or the tail? | The head (C-GATE-07 (j)–(n)): R-GATE-03 says "first N bytes", and the note `…[truncated N bytes]` says what followed was cut. A tail rule would need a spec change and a different note. |
+| Q13 | (Review) The default timeout's report text runs only after 600 s, so no case observes it, and an int fallback would crash there (§2 residual). May a second probe subprocess, built like C-GATE-10 (e)'s, replace `subprocess.run` with one that raises `subprocess.TimeoutExpired` at once and then read the row? | Not assumed: Q8 grants the probe to C-GATE-10 (e) alone, so the gap stays a named residual. On a yes, one probe case with no `--timeout` would expect exit 1, one fail row, and a report that starts `TIMEOUT after 600s`. |
 
 ## 5. Fixture file convention (for the tests author)
 One descriptor per claim at `fixtures/known-bad/C-GATE-NN.json`, house style (`fixtures/known-bad/
@@ -1338,7 +1382,9 @@ so `claims_check.py` maps it. Suggested case names, so the map reads well: C-GAT
 `g_timeout_dot5_text`; C-GATE-10 `e_probe_default_600`, `e2_probe_timeout_7`, `e3_probe_timeout_1_5`;
 C-GATE-16 `g_status_fail_text_says_pass`, `h_status_pass_text_says_fail`, `i_independent_of_trimmed`,
 `j_case_kept_independent_of_trimmed`; C-GATE-17 `e_independent_of_spaced_cased`, `f_independent_of_upper`,
-`g_independent_of_tab_newline`.
+`g_independent_of_tab_newline`. Review (2026-11-10), appended the same way: C-GATE-01
+`d5_outside_name_and_target_first_line`, `d2b_inside_link_outside_target_second_line`; C-GATE-09
+`h_timeout_1e0_text`.
 
 The claims map `docs/specs/gate-phase-claims-map.json` comes from `python3
 skills/truth-telling/scripts/claims_check.py --root . --claims docs/specs/gate-phase-claims.md --tests

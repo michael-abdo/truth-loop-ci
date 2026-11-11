@@ -981,6 +981,84 @@
         "tree_equal": true
       },
       "why": "round 2 (M21): the absolute spelling of d3's link; the stderr line echoes the flag value as typed"
+    },
+    {
+      "name": "d5_outside_name_and_target_first_line",
+      "setup": [
+        {
+          "write_outside": "outside.md",
+          "text": "x\n"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--input",
+        "../outside.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "--input outside the repo: ../outside.md",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true
+      },
+      "why": "review (M21b): round 1 (d) with its line pinned: a name and a target both outside R fail both tests, and the by-name line is the one on stderr; a driver that runs the realpath test first prints `--input resolves outside the repo: ../outside.md` and reads red here"
+    },
+    {
+      "name": "d2b_inside_link_outside_target_second_line",
+      "setup": [
+        {
+          "write_outside": "outside.md",
+          "text": "x\n"
+        },
+        {
+          "symlink": "docs/link.md",
+          "target": "$OUTSIDE/outside.md"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--input",
+        "docs/link.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "--input resolves outside the repo: docs/link.md",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true
+      },
+      "why": "review (M21c): round 1 (d2) with its line pinned: the name lies inside R, so only the realpath test refuses, with its own line; a driver that prints one message for both tests reads red here"
     }
   ]
 }
