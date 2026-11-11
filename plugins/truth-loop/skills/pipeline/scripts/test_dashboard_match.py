@@ -1234,7 +1234,7 @@ def test_c_dash_01_to_07_hold_for_any_keys_area_and_line_offset(baseline, tmp_pa
 MISMATCH_ORACLE[("C-DASH-07", "exotic_separators_keep_one_line")] = [("active", 41.0, 100 * 0.5, "exact"),
                                                                     ("sessions_30d", 100.0, 60.0 + 30.0, "exact")]
 # claims §0.1: each of these sits inside a line; only `\n` ends one (str.splitlines() would split on every one)
-NOT_LINE_ENDS = "  \u0085\x0b\x0c\x1c\x1d\x1e\r"
+NOT_LINE_ENDS = "\u2028\u2029\u0085\x0b\x0c\x1c\x1d\x1e\r"
 OFFSET_PROBE = "import datetime; print(datetime.datetime.now().astimezone().utcoffset().total_seconds() / 3600)"
 
 

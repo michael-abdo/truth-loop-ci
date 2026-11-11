@@ -1,0 +1,180 @@
+{
+  "claim": "C-DASH-05",
+  "cases": [
+    {
+      "name": "n_zero_over_zero_literal",
+      "script": "dashboard_match.py",
+      "why": "loophole 43: `0 / 0` is zero_division whatever the dividend, never 0.0 and never skipped",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = 0 / 0"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_ERROR",
+          "detail": "zero_division"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "n_pulled_zero_over_pulled_zero",
+      "script": "dashboard_match.py",
+      "why": "loophole 43: a pulled 0 over a pulled 0 with lhs 0 is zero_division; 0.0 here would be a fake green",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: zero = zero / nil"
+        }
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10,
+          "zero": 0,
+          "nil": 0
+        }
+      },
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_ERROR",
+          "detail": "zero_division"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "n_pulled_zero_over_pulled_zero_with_tolerance",
+      "script": "dashboard_match.py",
+      "why": "loophole 43: no comparison runs on zero_division, so no tolerance can pass it",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: zero = nil / zero ± 5%"
+        }
+      ],
+      "pull_json": {
+        "schema": "truth-dashboard-pull/1",
+        "pulled_at": "2026-11-10T15:04:05Z",
+        "sources": [
+          {
+            "name": "sessions board",
+            "tool": "example-read",
+            "read_only": true
+          }
+        ],
+        "values": {
+          "sessions_30d": 100,
+          "active": 41,
+          "web": 60,
+          "app": 30,
+          "email": 10,
+          "zero": 0,
+          "nil": 0
+        }
+      },
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_ERROR",
+          "detail": "zero_division"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "o_divisor_evaluates_to_zero",
+      "script": "dashboard_match.py",
+      "why": "loophole 43: a divisor that evaluates to zero is zero_division, not only a literal 0",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sessions_30d / (web - 60)"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_ERROR",
+          "detail": "zero_division"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "o_zero_division_inside_sum_argument",
+      "script": "dashboard_match.py",
+      "why": "loophole 43: the error inside a function argument surfaces, never summed away",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "Formula: active = sum(1, 0 / 0)"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "FORMULA_ERROR",
+          "detail": "zero_division"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    }
+  ]
+}
