@@ -1,0 +1,189 @@
+{
+  "claim": "C-GATE-19",
+  "why": "round 3 (R-GATE-08, revision 2): no bytecode beside the driver or ledger.py, R/.truth/ holds only the ledger's own files, and the two new command lines touch nothing under tmp_path outside G/.truth/",
+  "cases": [
+    {
+      "name": "i_copy_run_ok",
+      "why": "(i) gate_phase.py and ledger.py copied byte for byte to tmp_path/scripts/, the copy run on OK: no __pycache__ and no .pyc/.pyo under scripts/, both files' bytes unchanged",
+      "today": "GREEN",
+      "copy_to": "scripts",
+      "copy": [
+        "gate_phase.py",
+        "ledger.py"
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "checker": [
+          "$PY",
+          "-c",
+          "print('{\"ok\": true}')"
+        ]
+      },
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1,
+        "listing": [
+          "gate_phase.py",
+          "ledger.py"
+        ]
+      }
+    },
+    {
+      "name": "j_two_force_runs",
+      "why": "(j) two OK --force runs: after each one the .truth/ listing is a subset of the four ledger files",
+      "today": "GREEN",
+      "runs": [
+        {
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md",
+            "--force"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ],
+          "status": "pass"
+        },
+        {
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md",
+            "--force"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ],
+          "status": "pass"
+        }
+      ],
+      "expect": {
+        "truth_allowed": [
+          "ledger.jsonl",
+          "ledger.db",
+          "ledger.db-journal",
+          ".gitignore"
+        ]
+      }
+    },
+    {
+      "name": "k_resume_only_fresh",
+      "why": "(k) --resume-only on a fresh G: nothing outside G/.truth/ changes, then one K13 object, mode resume-only",
+      "today": "RED",
+      "red_reason": "answer(): stdout is empty (exit 2): argparse refuses the flag (stderr `gate_phase.py: error: unrecognized arguments: --resume-only`); the tree half held (nothing outside G/.truth/ moved). Beyond the key set the build adds the --resume-only mode and its answer object.",
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md",
+          "--resume-only"
+        ],
+        "checker": null
+      },
+      "expect": {
+        "mode": "resume-only",
+        "extra_keys": []
+      }
+    },
+    {
+      "name": "k2_resume_only_after_pass",
+      "why": "(k) --resume-only after an OK pass (row 1): the same, on a ledger that answers skip",
+      "today": "RED",
+      "red_reason": "answer(): stdout is empty (exit 2): argparse refuses the flag (stderr `gate_phase.py: error: unrecognized arguments: --resume-only`); the tree half held. Beyond the key set the build adds the --resume-only mode and its answer object.",
+      "pre_runs": [
+        {
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ],
+          "status": "pass"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md",
+          "--resume-only"
+        ],
+        "checker": null
+      },
+      "expect": {
+        "mode": "resume-only",
+        "extra_keys": []
+      }
+    },
+    {
+      "name": "l_pin_input_pin_ok",
+      "why": "(l) OK --pin-input docs/specs/a.md with PINSPEC(PIN_OK): nothing outside G/.truth/ changes (the spec and its pull file included), then one K13 + pin object, mode checker, status pass, one row",
+      "today": "RED",
+      "red_reason": "answer(): stdout is empty (exit 2): argparse refuses the flag (stderr `gate_phase.py: error: unrecognized arguments: --pin-input docs/specs/a.md`); the tree half held. Beyond the key set the build adds --pin-input (the spec and its pull record in the input set), the `pin` key and the pass row.",
+      "setup": [
+        {
+          "pinspec": "PIN_OK"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md",
+          "--pin-input",
+          "docs/specs/a.md"
+        ],
+        "checker": [
+          "$PY",
+          "-c",
+          "print('{\"ok\": true}')"
+        ]
+      },
+      "expect": {
+        "mode": "checker",
+        "extra_keys": [
+          "pin"
+        ],
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1
+      }
+    }
+  ],
+  "mutation_note": "Sweep 2026-11-11 (isolation lane): each fault planted in a scratch copy of the driver named gate_phase.py with ledger.py beside it and run through GATE_PHASE_SCRIPT; no copy entered the repo. 'stand-in' = a scratch revision-2 stand-in built from today's driver (--resume-only, `mode`, --pin-input for a well-formed pin, inspection without resume, exit 1 on fail), on which all 15 lane tests read green. On a copy of today's revision-1 driver, for the GREEN cases: `sys.dont_write_bytecode = True` dropped -> (i) red (bytecode list ['__pycache__', '__pycache__/ledger.cpython-<ver>.pyc']); a file written beside the driver -> (i) red (listing gains gate_phase.last); M8, R/.gate_phase.last.json written -> (i), (j) red (the world diff names it); R/.truth/gate_phase.last.json written -> (i), (j) red (`.truth/` lists it); os.utime on an input -> (i), (j) red (mtime_ns differs). On the stand-in the same faults read the same, and M8, the `.truth/` file and the utime also turn (k), (k2), (l) red; M36 `mode` dropped -> (k), (k2), (l) red; M36b `mode: checker` on a resume answer -> (k), (k2) red; M37 ok true on a miss -> (k) red."
+}

@@ -1773,10 +1773,11 @@ def test_C_GATE_19_every_outcome_leaves_the_repo_cwd_and_home_untouched(site, ca
 
 @pytest.mark.parametrize("pair", fixture("C-GATE-20")["pairs"], ids=case_ids)
 def test_C_GATE_20_two_equal_runs_give_equal_rows_and_objects(site, pair):
-    """@claim C-GATE-20 — two runs with the same facts (a failing checker twice, a pass then --force, an inspection
-    then --force, reversed --input order, two launch cwds) append rows equal minus id/at in both stores and print
-    objects equal minus row_id, checker.seconds and resume; inputs sort by path; run 2's resume.skip is true only
-    under --force."""
+    """@claim C-GATE-20 — two runs with the same facts (a failing checker twice, a pass then --force, reversed
+    --input order, two launch cwds) append rows equal minus id/at in both stores and print objects equal minus
+    row_id, checker.seconds and resume; inputs sort by path; run 2's resume.skip is true only under --force. The
+    inspection pair moved to test_gate_phase_isolation.py (c2_inspection_twice): revision 2 refuses --force beside
+    --inspection and never resumes an inspection."""
     pair = site.expand(pair)
     outs, recs = [], []
     for i, run in enumerate((pair["run1"], pair["run2"])):
