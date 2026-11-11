@@ -326,6 +326,8 @@ def run(spec_path, pull_path, check):
     if action == "unchanged":
         result["action"] = "unchanged"
         return result
+    if b"\0" in new[:BINARY_PROBE]:
+        raise Fail("spec_binary", spec_path + " (the bytes the writer would write)")
     if check:
         return refusal("pin_drift" if pins else "not_pinned")
     try:
