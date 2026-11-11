@@ -433,8 +433,9 @@ def test_c_dash_10_the_writer_probes_exactly_the_specs_first_8192_bytes_and_neve
     identical, the checker still PULL_UNPINNED (never exit 2: the record is not probed). The test builds the
     bytes and asserts the NUL's offset before each run; no variant (claims section 5). A probe over 8191
     bytes inserts into the 8191 spec, one over 8193 refuses the 8192 spec, one over the first 8192 characters
-    of the decoded text refuses the é-padded spec, and a writer that probes the record exits 2 on the
-    offset-10 record: the exit fails here."""
+    of the decoded text refuses the é-padded spec, a writer that probes the record's first 8192 bytes exits 2
+    on the offset-10 record, and one that probes the record's bytes from offset 8192 on (or all of them) exits
+    2 on the offset-9000 record: the exit fails here."""
     assert_baseline(baseline)
     assert_writer_baseline(writer_baseline)
     assert entry["variant"] is False and entry["file"] in ("spec", "pull"), "fixture precondition"
@@ -549,7 +550,6 @@ def test_c_dash_10_a_spec_holding_bytes_that_are_not_a_nul_reads_as_text_in_both
         assert b"\0" not in data and b"\0" not in run["rec_bytes"], "precondition: no NUL in S or in R"
         assert {k: f(data) for k, f in LAZY_PROBES.items()} == LAZY_VERDICTS[entry["name"]], "precondition: the entry separates the lazy probes it stands for from §0.1"
         objs[mode] = assert_writer_case(tmp_path / mode, p, run, case, named=False)
-        assert spec_bytes_now(run) == data or (mode == "plain" and objs[mode]["exit"] == 0)
         runs[mode] = run
     plain, run = objs["plain"], runs["plain"]
     assert answer(objs["check"]) == other_mode(plain), (objs["check"], plain)

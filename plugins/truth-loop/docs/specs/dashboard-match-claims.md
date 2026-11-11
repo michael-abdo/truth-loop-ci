@@ -1062,8 +1062,12 @@ k. S = `G_spec_unpinned` with its line 16 (`- Trends.`) → the padded line of C
    R = `G_pull` with the `"note"` string of C-DASH-03 k placing a NUL at offset 10 or 9000 → the writer never
    probes the record: exit 1, `reason "record_invalid: PULL_INVALID not_json"`, the seven keys with `sha256` =
    the test's hash of those bytes, bytes unchanged, in both modes (never `pull_unreadable`, never exit 2: the
-   record's bytes are a format question, the spec's a readability one). No variant pass for these (section 5).
-   Sub-list `binary_probe` of `C-DASH-10.pin.json`.
+   record's bytes are a format question, the spec's a readability one). A writer that probes the record over
+   its first 8192 bytes, as it does the spec, refuses the offset-10 record as `pull_binary` and reads the
+   offset-9000 one as text; one that probes only the record's bytes from offset 8192 on refuses offset 9000
+   and reads offset 10 as text; one that probes the whole record refuses both. Each offset separates a fault
+   the other lets through, so the record's verdict never depends on where its NUL sits. No variant pass for
+   these (section 5). Sub-list `binary_probe` of `C-DASH-10.pin.json`.
    Contrasts, the other half of "a NUL and nothing else" (0.1; added in the round 3 pin-lane review): S =
    `G_spec_unpinned` with its line 16 padded as above so that one run of bytes sits inside the window and no
    NUL exists in S or R. (1) The 29 bytes `01`–`08`, `0b`, `0c`, `0e`–`1f` and `7f` (every C0 control byte but
@@ -1110,7 +1114,8 @@ m. The writer's plan can move a NUL that sat past the probe into it, so the prob
    `nul_shift` of `C-DASH-10.pin.json`.
 
 **Status today.** a–l read GREEN on the writer as it stands, k's three contrasts included (each reads RED
-under the lazier probe it names). m reads RED today in its two refusing cases
+under the lazier probe it names) and k's two record cases (each reads RED under the record probe the other
+lets through). m reads RED today in its two refusing cases
 (`shift_lands_at_8191`, `shift_lands_at_7000`): the writer probes S only, replaces the 1527-byte candidate
 line by the 91-byte pin and writes a spec whose NUL sits inside the probe, which the checker, a rerun and
 `--check` then refuse as `spec_binary`. Its contrast (`shift_lands_at_8192`) reads GREEN today and RED under
