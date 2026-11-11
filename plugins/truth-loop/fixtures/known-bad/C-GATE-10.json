@@ -156,5 +156,46 @@
       },
       "why": "SLEEP(1) with no --timeout passes: no premature kill"
     }
+  ],
+  "probe_cases": [
+    {
+      "name": "e_probe_default_600",
+      "extra_flags": [],
+      "expect": {
+        "timeouts": [
+          600.0
+        ],
+        "code": 0
+      },
+      "why": "round 2 (M23, M23b, M24): with no --timeout the one subprocess.run call carries timeout=600.0, the test's own literal"
+    },
+    {
+      "name": "e2_probe_timeout_7",
+      "extra_flags": [
+        "--timeout",
+        "7"
+      ],
+      "expect": {
+        "timeouts": [
+          7.0
+        ],
+        "code": 0
+      },
+      "why": "round 2: `--timeout 7` reaches subprocess.run as 7.0 (the probe reads the flag path too)"
+    },
+    {
+      "name": "e3_probe_timeout_1_5",
+      "extra_flags": [
+        "--timeout",
+        "1.5"
+      ],
+      "expect": {
+        "timeouts": [
+          1.5
+        ],
+        "code": 0
+      },
+      "why": "round 2: a fractional flag reaches subprocess.run as 1.5"
+    }
   ]
 }

@@ -2155,3 +2155,217 @@ def test_C_GATE_26_walk_self_check_on_a_sample_text():
             if not want or not any(want in p for p in problems):
                 misses.append((label, case["name"], want, problems))
     assert misses == [], misses
+
+
+# ===============================================================================================================
+# Round 2 (2026-11-10, claims §2 "Round 2", §5 "Round-2 fixture notes"). The round-2 cases appended to each claim's
+# `cases` list run through the parametrized tests above as new ids; the tests below read the three fixture keys no
+# earlier reader knows: C-GATE-07 `round2_cases` (expect.report_mark), the C-GATE-02 `two_run_cases` sequences and
+# the C-GATE-10 `probe_cases`. Round-2 rule: green on the current driver by design; the teeth are the faults M15–M26
+# planted in a copy of the driver pointed at through GATE_PHASE_SCRIPT (one red run per fault, claims §2).
+# ===============================================================================================================
+STDOUT_CAP = 65536
+STDERR_CAP = 4096
+
+
+def mark_stream(first, middle, last, n):
+    """One MARK stream (claims 0.5): n bytes whose two ends differ; empty under 2 bytes, as the stub writes it."""
+    return (first + middle * (n - 2) + last) if n >= 2 else ""
+
+
+def mark_report(n, m):
+    """MARKREPORT(n, m) (claims 0.5, C-GATE-07 (j)–(n)): the FIRST 65 536 bytes of stdout, the exact truncation note
+    when stdout ran over the cap, then `--- stderr ---` + the FIRST 4 096 bytes of stderr when stderr was not empty.
+    Built here from the byte counts the fixture chose, never read from the driver."""
+    out = mark_stream("A", "a", "Z", n)
+    err = mark_stream("H", "e", "T", m)
+    report = out[:STDOUT_CAP]
+    if len(out) > STDOUT_CAP:
+        report += f"…[truncated {len(out) - STDOUT_CAP} bytes]"
+    if err:
+        report += "\n--- stderr ---\n" + err[:STDERR_CAP]
+    return report
+
+
+@pytest.mark.parametrize("case", fixture("C-GATE-07")["round2_cases"], ids=case_ids)
+def test_C_GATE_07_j_to_n_head_of_each_stream_never_the_tail(site, case):
+    """@claim C-GATE-07 (j)–(n) — MARK(n, m) streams whose ends differ: the stored report equals MARKREPORT(n, m)
+    built here from the byte counts the fixture chose — the FIRST 65 536 bytes of stdout (A kept, Z gone past the cap,
+    the exact note), the FIRST 4 096 bytes of stderr (H kept; T gone one byte over the cap; T kept at the cap); the
+    jsonl record and the sqlite row hold the same text and report_bytes counts it. Round 2: a driver keeping either
+    tail (M15, M16) or cutting one byte early (M26) reads red here; the uniform BIG streams of (a)–(i) cannot see
+    the first fault."""
+    obj = run_and_check(site, case)
+    mark = case["expect"]["report_mark"]
+    want = mark_report(mark["n"], mark["m"])
+    rec, row = latest_pair(site.repo)
+    assert rec["report"] == want, (len(rec["report"]), len(want), rec["report"][:3], rec["report"][-72:], want[-72:])
+    assert row["report"] == want, (len(row["report"]), len(want))
+    assert obj["report_bytes"] == len(want.encode("utf-8")), (obj["report_bytes"], len(want.encode("utf-8")))
+
+
+def _spelled(spelling):
+    """The default flags of claims 0.5 with the spec input spelled another way."""
+    return ["--stage", "spec", "--input", spelling, "--input", "docs/acme-design.md"]
+
+
+def test_C_GATE_02_g_then_canonical_skips(site):
+    """@claim C-GATE-02 (g) sequence — run 1 spelled `./docs/acme-spec.md` with OK lands row 1 under the canonical
+    name (the oracle rows, `docs/acme-spec.md`); run 2 spelled `docs/acme-spec.md` with BAD1 skips: one name, one
+    resume key, no fail row, ledger bytes identical, and ledger.py resume on a copy of G gives the same skip answer.
+    Round 2 (M20): a driver recording a relative spelling as typed lands a second row here."""
+    two = fixture("C-GATE-02")["two_run_cases"]["g_then_canonical_skips"]
+    digest, rows = oracle_inputs(site.repo, DEFAULT_INPUTS)
+    assert [r["path"] for r in rows] == sorted(DEFAULT_INPUTS)
+    first = drive(site, _spelled(two["first_input"]), checker=OK)
+    rec1 = expect_row(site, first, "pass", 0, row_id=1)
+    assert first.obj["inputs"] == rows and first.obj["input_hash"] == digest == rec1["input_hash"], first.obj
+    assert json.loads(rec1["inputs"]) == rows, rec1["inputs"]
+    oracle = ledger_resume(take_copy(site), "spec", rel_inputs(site.repo, DEFAULT_INPUTS))
+    assert oracle["skip"] is True and oracle["reason"] == "latest gate passed on these inputs", oracle
+    second = drive(site, _spelled(two["second_input"]), checker=BAD1)
+    expect_skip(site, second)
+    assert second.obj["resume"] == oracle, (second.obj["resume"], oracle)
+    assert second.obj["inputs"] == rows and second.obj["input_hash"] == digest, second.obj
+    assert len(gate_records(site.repo)) == 1 == sqlite_gate_count(site.repo)
+
+
+def test_C_GATE_02_spellings_all_skip(site):
+    """@claim C-GATE-02 (g)–(l) sequence — after one pass row on the canonical name, every spelling of the same file
+    (`./`, `//`, a `..` segment, a `.` segment, a trailing slash, leave-and-re-enter, absolute) with BAD1 skips: the
+    inputs and digest equal the oracle, resume names gate 1 and equals ledger.py's answer on a copy of G, no fail row
+    ever lands, one pass record in both stores at the end. Round 2 (M20): a driver keying the ledger on the typed
+    spelling runs BAD1 and lands fail rows."""
+    two = site.expand(fixture("C-GATE-02")["two_run_cases"]["spellings_all_skip"])
+    digest, rows = oracle_inputs(site.repo, DEFAULT_INPUTS)
+    first = drive(site, _spelled(two["canonical"]), checker=OK)
+    rec1 = expect_row(site, first, "pass", 0, row_id=1)
+    assert rec1["input_hash"] == digest and json.loads(rec1["inputs"]) == rows, rec1
+    oracle = ledger_resume(take_copy(site), "spec", rel_inputs(site.repo, DEFAULT_INPUTS))
+    assert oracle["skip"] is True and oracle["gate_id"] == 1, oracle
+    assert len(two["spellings"]) >= 7
+    for spelling in two["spellings"]:
+        out = drive(site, _spelled(spelling), checker=BAD1)
+        expect_skip(site, out)
+        assert out.obj["inputs"] == rows and out.obj["input_hash"] == digest, (spelling, out.obj)
+        assert out.obj["resume"] == oracle and out.obj["resume"]["gate_id"] == 1, (spelling, out.obj["resume"])
+    recs = gate_records(site.repo)
+    assert len(recs) == 1 == sqlite_gate_count(site.repo) and recs[0][1]["status"] == "pass", recs
+
+
+def _sha_by_path(rows):
+    return {r["path"]: r["sha256"] for r in rows}
+
+
+def test_C_GATE_02_m_link_then_target_runs(site):
+    """@claim C-GATE-02 (m) sequence (Q9) — an in-repo symlink `docs/link.md` → `acme-spec.md`: run 1 on the link's
+    name lands row 1 under `docs/link.md` with the target's bytes (the same sha as the target, another digest, as
+    ledger.py hashes them); ledger.py resume with the target's spelling says `inputs changed` with
+    `changed == ["docs/acme-spec.md"]` on gate 1; run 2 on the target's name runs OK again and lands row 2 whose
+    resume equals that answer: two names, two keys. Round 2 (M22): a driver recording the link under its realpath
+    skips run 2."""
+    two = fixture("C-GATE-02")["two_run_cases"]["m_link_then_target_runs"]
+    site.apply_setup({"symlink": two["symlink"], "target": two["target"]})
+    link_inputs = [two["link_input"], "docs/acme-design.md"]
+    target_inputs = [two["target_input"], "docs/acme-design.md"]
+    d_link, rows_link = oracle_inputs(site.repo, link_inputs)
+    d_target, rows_target = oracle_inputs(site.repo, target_inputs)
+    assert _sha_by_path(rows_link)[two["link_input"]] == _sha_by_path(rows_target)[two["target_input"]]
+    assert d_link != d_target and rows_link != rows_target
+    first = drive(site, _spelled(two["link_input"]), checker=OK)
+    rec1 = expect_row(site, first, "pass", 0, row_id=1)
+    assert first.obj["inputs"] == rows_link and first.obj["input_hash"] == d_link == rec1["input_hash"], first.obj
+    assert [r["path"] for r in json.loads(rec1["inputs"])] == sorted(link_inputs), rec1["inputs"]
+    oracle = ledger_resume(take_copy(site), "spec", rel_inputs(site.repo, target_inputs))
+    assert oracle["skip"] is False and oracle["reason"] == "inputs changed", oracle
+    assert oracle["changed"] == [two["target_input"]] and oracle["gate_id"] == 1, oracle
+    second = drive(site, _spelled(two["target_input"]), checker=OK)
+    rec2 = expect_row(site, second, "pass", 0, row_id=2)
+    assert second.obj["resume"] == oracle, (second.obj["resume"], oracle)
+    assert second.obj["inputs"] == rows_target and second.obj["input_hash"] == d_target == rec2["input_hash"]
+    assert [r["path"] for r in json.loads(rec2["inputs"])] == sorted(target_inputs), rec2["inputs"]
+    assert len(gate_records(site.repo)) == 2 == sqlite_gate_count(site.repo)
+
+
+PROBE_TEXT = '''"""C-GATE-10 (e) probe (claims 0.6, Q8): the one process that imports the driver, never the pytest process.
+
+argv: <scripts dir> <repo> <out.json> [extra driver flags ...]. Wraps subprocess.run to record the timeout= each
+call carries, runs gate_phase.main with the default flags and a `python3 -c pass` checker, writes the record."""
+import json
+import subprocess
+import sys
+
+sys.dont_write_bytecode = True
+scripts_dir, repo, out_path, *extra = sys.argv[1:]
+sys.path.insert(0, scripts_dir)
+timeouts = []
+real_run = subprocess.run
+
+
+def recording_run(*args, **kw):
+    timeouts.append(None if kw.get("timeout") is None else float(kw["timeout"]))
+    return real_run(*args, **kw)
+
+
+subprocess.run = recording_run
+import gate_phase  # noqa: E402
+
+argv = ["--repo", repo, "--slug", "acme", "--stage", "spec", "--input", "docs/acme-spec.md",
+        "--input", "docs/acme-design.md", *extra, "--", sys.executable, "-c", "pass"]
+try:
+    code = gate_phase.main(argv)
+except SystemExit as e:
+    code = e.code
+with open(out_path, "w", encoding="utf-8") as f:
+    json.dump({"timeouts": timeouts, "code": code}, f)
+'''
+
+
+def _pycache_entries(scripts_dir):
+    cache = os.path.join(scripts_dir, "__pycache__")
+    if not os.path.isdir(cache):
+        return []
+    return sorted(e for e in os.listdir(cache) if e.startswith(("gate_phase.", "ledger.")))
+
+
+@pytest.mark.parametrize("case", fixture("C-GATE-10")["probe_cases"], ids=case_ids)
+def test_C_GATE_10_e_default_timeout_probe_hands_600_to_subprocess_run(site, case):
+    """@claim C-GATE-10 (e) — the default the help names is the default the run uses. A probe process (claims 0.6,
+    Q8: its own `python3 -I -B` under tmp_path, the only process that imports the driver) wraps subprocess.run, calls
+    gate_phase.main with the default flags plus the case's extra flags and a `python3 -c pass` checker, and writes
+    the timeout= each call carried: no --timeout → [600.0]; `--timeout 7` → [7.0]; `--timeout 1.5` → [1.5]; exactly
+    one call, code 0, the probe's stdout still one K12 object (ok, pass, exit 0), one row in G in both stores, no
+    new gate_phase.* or ledger.* entry under the scripts dir's __pycache__, the empty directories untouched. Round 2
+    (M23, M23b, M24): a fallback of 601 or None passes (d) and the SLEEP(1) known-good while the help still says
+    600; only this probe reads the number handed to subprocess.run."""
+    scripts_dir = os.path.dirname(os.path.abspath(SCRIPT))
+    probe_dir = mkdir(os.path.join(site.base, "probe"))
+    probe = os.path.join(probe_dir, "probe.py")
+    write_file(probe, PROBE_TEXT)
+    out_path = os.path.join(probe_dir, "out.json")
+    cache_before = _pycache_entries(scripts_dir)
+    before = site.snapshot()
+    cmd = [PY, "-I", "-B", probe, scripts_dir, site.repo, out_path, *case["extra_flags"]]
+    env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": site.home, "XDG_CACHE_HOME": site.xdg}
+    t0 = time.monotonic()
+    p = subprocess.run(cmd, cwd=site.cwd, env=env, capture_output=True, timeout=TIMEOUT)
+    wall = time.monotonic() - t0
+    assert p.returncode == 0, (p.returncode, stderr_text(p)[-600:])
+    obj = parse_one_object(p.stdout)
+    assert_k12(obj, False)
+    assert obj["ok"] is True and obj["status"] == "pass" and obj["exit"] == 0 and obj["skipped"] is False, obj
+    tail = obj["checker"]["argv"]
+    assert tail[1:] == ["-c", "pass"] and os.path.samefile(tail[0], PY), tail
+    assert_checker_shape(obj["checker"], tail, wall)
+    assert obj["checker"]["exit"] == 0, obj["checker"]
+    with open(out_path, encoding="utf-8") as f:
+        probe_out = json.load(f)
+    assert probe_out == case["expect"], (probe_out, case["expect"])
+    assert len(probe_out["timeouts"]) == 1 and isinstance(probe_out["timeouts"][0], float), probe_out
+    after = site.assert_untouched(before)
+    assert after["gates"] - before["gates"] == 1 and (after["count"] or 0) - (before["count"] or 0) == 1, (before, after)
+    assert_stores_agree(site.repo)
+    rec = gate_records(site.repo)[-1][1]
+    assert rec["id"] == obj["row_id"] and rec["status"] == "pass" and rec["checker"] == PYBASE, rec
+    assert _pycache_entries(scripts_dir) == cache_before, (cache_before, _pycache_entries(scripts_dir))
+    assert os.listdir(site.cwd) == [] and os.listdir(site.home) == [] and os.listdir(site.xdg) == []

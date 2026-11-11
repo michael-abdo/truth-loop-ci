@@ -215,6 +215,108 @@
         "row_model": "opus"
       },
       "why": "opus vs fable → a row (C-GATE-16)"
+    },
+    {
+      "name": "e_independent_of_spaced_cased",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": " Opus ",
+        "status": "pass",
+        "report_text": "fine\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "same_model: ",
+        "rows_added": 0,
+        "sentinel": false,
+        "jsonl_absent": true
+      },
+      "why": "round 2 (M18): --model plain, --independent-of needs strip() and casefold(): still the same model, no row"
+    },
+    {
+      "name": "f_independent_of_upper",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "OPUS",
+        "status": "pass",
+        "report_text": "fine\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "same_model: ",
+        "rows_added": 0,
+        "sentinel": false,
+        "jsonl_absent": true
+      },
+      "why": "round 2 (M18): --independent-of in upper case alone: the same model"
+    },
+    {
+      "name": "g_independent_of_tab_newline",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "\tOpus\n",
+        "status": "pass",
+        "report_text": "fine\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "same_model: ",
+        "rows_added": 0,
+        "sentinel": false,
+        "jsonl_absent": true
+      },
+      "why": "round 2 (M18): a tab and a newline count as whitespace for strip(): the same model"
     }
   ],
   "mutation_note": "M3: a case-sensitive comparison turns (b) red"

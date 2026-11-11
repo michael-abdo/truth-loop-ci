@@ -199,6 +199,140 @@
         "report_equals": "independent_of: fable\nstatus: pass\n"
       },
       "why": "a report saying `status: pass` under --status fail records fail"
+    },
+    {
+      "name": "g_status_fail_text_says_pass",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "fail",
+        "report_text": "verdict: pass\nPASS\nok: true\n\"status\": \"pass\"\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_null": true,
+        "row_checker": "inspection",
+        "row_model": "opus",
+        "report_equals": "independent_of: fable\nverdict: pass\nPASS\nok: true\n\"status\": \"pass\"\n"
+      },
+      "why": "round 2 (M17): every pass word in the text, --status fail: the row says fail, exit 1"
+    },
+    {
+      "name": "h_status_pass_text_says_fail",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report_text": "verdict: fail\nFAIL\nstatus: fail\nok: false\nerror: same_model\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_null": true,
+        "row_checker": "inspection",
+        "row_model": "opus",
+        "report_equals": "independent_of: fable\nverdict: fail\nFAIL\nstatus: fail\nok: false\nerror: same_model\n"
+      },
+      "why": "round 2 (M17): every fail word in the text, --status pass: the row says pass, exit 0; the words stay in the record and decide nothing"
+    },
+    {
+      "name": "i_independent_of_trimmed",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": " fable ",
+        "status": "pass",
+        "report_text": "fine\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_null": true,
+        "row_checker": "inspection",
+        "row_model": "opus",
+        "report_equals": "independent_of: fable\nfine\n",
+        "report_bytes": 27
+      },
+      "why": "round 2 (M19): `--independent-of ' fable '` lands as `independent_of: fable` (trimmed)"
+    },
+    {
+      "name": "j_case_kept_independent_of_trimmed",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "Opus",
+        "independent_of": " Fable ",
+        "status": "pass",
+        "report_text": "fine\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_null": true,
+        "row_checker": "inspection",
+        "row_model": "Opus",
+        "report_equals": "independent_of: Fable\nfine\n",
+        "report_bytes": 27
+      },
+      "why": "round 2 (M19): trimmed, case kept on both names: model `Opus`, line `independent_of: Fable`"
     }
   ],
   "mutation_note": "M2: dropping the independent_of line turns (a), (b), (d), (f) red"

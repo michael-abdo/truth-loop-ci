@@ -163,6 +163,372 @@
         "inputs_len": 2
       },
       "why": "the default flags hash to the oracle rows and digest, and the row carries them"
+    },
+    {
+      "name": "g_dot_slash",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "./docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "inputs_oracle": true,
+        "inputs_len": 2
+      },
+      "why": "round 2 (M20): `./` collapses to the canonical name"
+    },
+    {
+      "name": "h_double_slash",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs//acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "inputs_oracle": true,
+        "inputs_len": 2
+      },
+      "why": "round 2 (M20): `//` collapses to the canonical name"
+    },
+    {
+      "name": "i_dot_dot_segment",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/../docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "inputs_oracle": true,
+        "inputs_len": 2
+      },
+      "why": "round 2 (M20): a `..` segment inside R collapses"
+    },
+    {
+      "name": "j_dot_segment",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/./acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "inputs_oracle": true,
+        "inputs_len": 2
+      },
+      "why": "round 2 (M20): a `.` segment collapses"
+    },
+    {
+      "name": "k_trailing_slash",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md/",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "inputs_oracle": true,
+        "inputs_len": 2
+      },
+      "why": "round 2 (M20): a trailing slash on a file name: abspath drops it and the file hashes"
+    },
+    {
+      "name": "l_leave_and_reenter",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "../repo/docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "inputs_oracle": true,
+        "inputs_len": 2
+      },
+      "why": "round 2 (M20, Q10): a spelling that leaves R and comes back by name; abspath collapses it, A lies inside R, no refusal"
+    },
+    {
+      "name": "l2_mixed_spellings",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "./docs/acme-spec.md",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs//acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "inputs_oracle": true,
+        "inputs_len": 2
+      },
+      "why": "round 2 (M20): three spellings of one file in one command give one row for it"
+    },
+    {
+      "name": "m_file_link_keeps_name",
+      "setup": [
+        {
+          "symlink": "docs/link.md",
+          "target": "acme-spec.md"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/link.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "inputs_oracle": true,
+        "inputs_len": 2,
+        "row_equals_ledger_gate": {
+          "checker": "$PYBASE",
+          "status": "pass",
+          "report": "{\"ok\": true}\n"
+        }
+      },
+      "why": "round 2 (M22, Q9): an in-repo symlink `docs/link.md -> acme-spec.md` is recorded under its own name with the target's bytes, and the row equals `ledger.py gate --input docs/link.md ...`"
+    },
+    {
+      "name": "n_dir_link_keeps_name",
+      "setup": [
+        {
+          "symlink": "docs2",
+          "target": "docs"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs2/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "inputs_oracle": true,
+        "inputs_len": 2
+      },
+      "why": "round 2 (M22): a directory link `docs2 -> docs`; the row path is `docs2/acme-spec.md` with the target's sha"
+    },
+    {
+      "name": "o_link_and_target_two_rows",
+      "setup": [
+        {
+          "symlink": "docs/link.md",
+          "target": "acme-spec.md"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/link.md",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "inputs_oracle": true,
+        "inputs_len": 3
+      },
+      "why": "round 2 (M22): link and target together are two rows with one sha, paths sorted"
+    },
+    {
+      "name": "p_dangling_link_missing",
+      "setup": [
+        {
+          "symlink": "docs/dangling.md",
+          "target": "nothing.md"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--input",
+        "docs/dangling.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "input_missing: docs/dangling.md",
+        "rows_added": 0,
+        "sentinel": false,
+        "jsonl_absent": true
+      },
+      "why": "round 2: a dangling link `docs/dangling.md -> nothing.md` is a missing input: error object, no checker, no row"
     }
   ],
   "two_run_cases": {
@@ -177,6 +543,31 @@
         "docs/acme-spec-copy.md"
       ],
       "why": "same bytes under another path: a different digest (path is part of the row)"
+    },
+    "g_then_canonical_skips": {
+      "first_input": "./docs/acme-spec.md",
+      "second_input": "docs/acme-spec.md",
+      "why": "round 2 (M20): run 1 spelled `./docs/acme-spec.md` with OK lands row 1; run 2 spelled `docs/acme-spec.md` with BAD1 must skip (one name, one resume key); ledger.py resume on a copy says skip too"
+    },
+    "spellings_all_skip": {
+      "canonical": "docs/acme-spec.md",
+      "spellings": [
+        "./docs/acme-spec.md",
+        "docs//acme-spec.md",
+        "docs/../docs/acme-spec.md",
+        "docs/./acme-spec.md",
+        "docs/acme-spec.md/",
+        "../repo/docs/acme-spec.md",
+        "$REPO/docs/acme-spec.md"
+      ],
+      "why": "round 2 (M20): after one pass row on the canonical name every spelling with BAD1 skips: no fail row ever lands"
+    },
+    "m_link_then_target_runs": {
+      "symlink": "docs/link.md",
+      "target": "acme-spec.md",
+      "link_input": "docs/link.md",
+      "target_input": "docs/acme-spec.md",
+      "why": "round 2 (M22, Q9): a row under the link's name; the target's spelling resumes as `inputs changed` (changed == [docs/acme-spec.md]) and runs the checker: two names, two keys"
     }
   }
 }
