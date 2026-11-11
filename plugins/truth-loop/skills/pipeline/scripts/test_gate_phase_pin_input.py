@@ -113,13 +113,20 @@ def pin_expand(site, value):
 
 def apply_pin_setup(site, step):
     """claims §5 round 3: `pinspec` writes docs/specs/a.md (a body named in 0.5) and PULL; `pinspec_text` writes a
-    body given by the case (and PULL); `pinspec_b` writes PINSPEC_B and PULL_B; `remove` deletes one path. Every other
-    verb is the shared harness's (write, mkdir, symlink, write_outside, ...)."""
+    body given by the case (and PULL); `pinspec_latin1` writes a body given by the case as latin-1 bytes (so U+00FF
+    becomes the one byte 0xFF, which is no valid UTF-8; and PULL); `pinspec_b` writes PINSPEC_B and PULL_B; `remove`
+    deletes one path. Every other verb is the shared harness's (write, mkdir, symlink, write_outside, ...)."""
     if "pinspec" in step:
         tg.write_file(site.path(SPEC_A), BODIES[step["pinspec"]])
         tg.write_file(site.path(PULL_A), PULL_TEXT)
     elif "pinspec_text" in step:
         tg.write_file(site.path(SPEC_A), step["pinspec_text"])
+        tg.write_file(site.path(PULL_A), PULL_TEXT)
+    elif "pinspec_latin1" in step:
+        spec = site.path(SPEC_A)
+        os.makedirs(os.path.dirname(spec), exist_ok=True)
+        with open(spec, "wb") as f:
+            f.write(step["pinspec_latin1"].encode("latin-1"))
         tg.write_file(site.path(PULL_A), PULL_TEXT)
     elif "pinspec_b" in step:
         assert step["pinspec_b"] == "PINSPEC_B", step
