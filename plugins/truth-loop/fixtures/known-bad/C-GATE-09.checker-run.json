@@ -1,0 +1,354 @@
+{
+  "claim": "C-GATE-09",
+  "lane": "checker-run",
+  "why": "round 3 (spec revision 2, R-GATE-04): a timeout still kills the checker and records a fail row whose report starts `TIMEOUT after <n>s` with <n> as typed, inside n + 2 seconds of wall time, with checker.exit null and the driver exiting 1; the stdout object now carries the K13 key set with mode `checker` and a six-key checker object whose `name` (C-GATE-11) is the row's checker column. Read by test_C_GATE_09_r3_* in skills/pipeline/scripts/test_gate_phase_checker_run.py; the locked cases in C-GATE-09.json stay as they are (claims header table, Q18).",
+  "cases": [
+    {
+      "name": "i_sleep5_timeout1_names_the_interpreter",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "1"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import time; time.sleep(5)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": null,
+        "report_prefix": "TIMEOUT after 1s",
+        "seconds_min": 1.0,
+        "max_wall": 3.0,
+        "stdout_bytes": 0,
+        "stderr_bytes": 0,
+        "checker_name": "$PYBASE"
+      },
+      "why": "round 3 (i), carrying (a)'s spec line in the same run: SLEEP(5) under --timeout 1 -> prefix `TIMEOUT after 1s`, fail, exit 1, checker.exit null, seconds >= 1, under 3 s; argv[0] is $PY in the `-c` form, which names the interpreter, so checker.name and the row's checker column are basename(sys.executable)",
+      "today": "RED",
+      "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: `TIMEOUT after 1s`, fail, exit 1, checker.exit null, 0/0 bytes, seconds >= 1.0, wall < 3 s, one row in both stores, row checker column = basename(sys.executable)"
+    },
+    {
+      "name": "r3_b_late_sentinel_never_written",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "1"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import time; time.sleep(3); open('$LATE', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": null,
+        "report_prefix": "TIMEOUT after 1s",
+        "seconds_min": 1.0,
+        "max_wall": 3.0,
+        "late_sentinel_after": 4.0,
+        "checker_name": "$PYBASE"
+      },
+      "why": "round 3 re-expression of (b): the child is dead, a sentinel due at +3 s never appears at +4 s",
+      "today": "RED",
+      "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: `TIMEOUT after 1s`, fail, exit 1, wall < 3 s, `late` still absent 4 s after the driver returned"
+    },
+    {
+      "name": "r3_c_partial_output_kept",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "1"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys, time; print('partial', flush=True); time.sleep(5)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": null,
+        "report_prefix": "TIMEOUT after 1s",
+        "report_after_first_line": "partial\n",
+        "stdout_bytes": 8,
+        "stderr_bytes": 0,
+        "seconds_min": 1.0,
+        "max_wall": 3.0,
+        "checker_name": "$PYBASE"
+      },
+      "why": "round 3 re-expression of (c): the bytes captured before the kill follow the prefix on the next line under C-GATE-07's rule (`partial\\n`, 8 raw bytes counted)",
+      "today": "RED",
+      "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: `TIMEOUT after 1s` then `partial\\n` on the next line, stdout_bytes 8, stderr_bytes 0"
+    },
+    {
+      "name": "r3_d_timeout_1_5",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "1.5"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import time; time.sleep(5)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": null,
+        "report_prefix": "TIMEOUT after 1.5s",
+        "seconds_min": 1.5,
+        "max_wall": 3.5,
+        "checker_name": "$PYBASE"
+      },
+      "why": "round 3 re-expression of (d): a fractional timeout printed as given",
+      "today": "RED",
+      "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: `TIMEOUT after 1.5s`, seconds >= 1.5, wall < 3.5 s"
+    },
+    {
+      "name": "r3_e_timeout_1_0_text",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "1.0"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import time; time.sleep(5)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": null,
+        "report_prefix": "TIMEOUT after 1.0s",
+        "seconds_min": 1.0,
+        "max_wall": 3.0,
+        "checker_name": "$PYBASE"
+      },
+      "why": "round 3 re-expression of (e) (Q11, M25): `1.0` prints back as `1.0s`, never `1s`",
+      "today": "RED",
+      "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: `TIMEOUT after 1.0s` (as typed), seconds >= 1.0, wall < 3 s"
+    },
+    {
+      "name": "r3_f_timeout_0_50_text",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "0.50"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import time; time.sleep(5)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": null,
+        "report_prefix": "TIMEOUT after 0.50s",
+        "seconds_min": 0.5,
+        "max_wall": 2.5,
+        "checker_name": "$PYBASE"
+      },
+      "why": "round 3 re-expression of (f) (Q11, M25): `0.50` prints back as `0.50s`, never `0.5s`",
+      "today": "RED",
+      "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: `TIMEOUT after 0.50s` (as typed), seconds >= 0.5, wall < 2.5 s"
+    },
+    {
+      "name": "r3_g_timeout_dot5_text",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        ".5"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import time; time.sleep(5)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": null,
+        "report_prefix": "TIMEOUT after .5s",
+        "seconds_min": 0.5,
+        "max_wall": 2.5,
+        "checker_name": "$PYBASE"
+      },
+      "why": "round 3 re-expression of (g) (Q11): `.5` prints back as `.5s`",
+      "today": "RED",
+      "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: `TIMEOUT after .5s` (as typed), wall < 2.5 s"
+    },
+    {
+      "name": "r3_h_timeout_1e0_text",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "1e0"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import time; time.sleep(5)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": null,
+        "report_prefix": "TIMEOUT after 1e0s",
+        "seconds_min": 1.0,
+        "max_wall": 3.0,
+        "checker_name": "$PYBASE"
+      },
+      "why": "round 3 re-expression of (h) (Q11, M25c; R-GATE-04 names `1e0` itself): `1e0` prints back as `1e0s`, never `1s` or `1.0s`",
+      "today": "RED",
+      "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: `TIMEOUT after 1e0s` (as typed), seconds >= 1.0, wall < 3 s"
+    },
+    {
+      "name": "r3_known_good_short_sleep",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "5"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import time; time.sleep(0.2)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": 0,
+        "report_equals": "",
+        "seconds_min": 0.2,
+        "checker_name": "$PYBASE"
+      },
+      "why": "round 3 known-good: SLEEP(0.2) under --timeout 5 passes, no prefix, checker.exit 0, so a driver that times out everything reads red",
+      "today": "RED",
+      "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: pass, exit 0, report '', checker.exit 0, seconds >= 0.2"
+    }
+  ]
+}
