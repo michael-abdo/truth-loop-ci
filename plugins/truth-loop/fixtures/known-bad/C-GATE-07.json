@@ -296,5 +296,177 @@
       },
       "why": "the OK stub's stdout verbatim, trailing newline kept, report_bytes 13"
     }
+  ],
+  "round2_cases": [
+    {
+      "name": "j_mark_70000_0",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; o=sys.stdout.buffer; e=sys.stderr.buffer; n=70000; m=0; o.write(b'A'+b'a'*(n-2)+b'Z') if n>=2 else None; e.write(b'H'+b'e'*(m-2)+b'T') if m>=2 else None"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_mark": {
+          "n": 70000,
+          "m": 0
+        },
+        "stdout_bytes": 70000,
+        "stderr_bytes": 0
+      },
+      "why": "round 2 (M16): MARK(70000, 0): report == 'A' + 'a'*65535 + the note; the Z at byte 70000 is gone (a tail cut would keep Z and drop A)"
+    },
+    {
+      "name": "k_mark_10_5000",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; o=sys.stdout.buffer; e=sys.stderr.buffer; n=10; m=5000; o.write(b'A'+b'a'*(n-2)+b'Z') if n>=2 else None; e.write(b'H'+b'e'*(m-2)+b'T') if m>=2 else None"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_mark": {
+          "n": 10,
+          "m": 5000
+        },
+        "stdout_bytes": 10,
+        "stderr_bytes": 5000
+      },
+      "why": "round 2 (M15): the stderr tail is the FIRST 4096 bytes: 'H' + 'e'*4095; the T at the end is gone"
+    },
+    {
+      "name": "l_mark_10_4097",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; o=sys.stdout.buffer; e=sys.stderr.buffer; n=10; m=4097; o.write(b'A'+b'a'*(n-2)+b'Z') if n>=2 else None; e.write(b'H'+b'e'*(m-2)+b'T') if m>=2 else None"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_mark": {
+          "n": 10,
+          "m": 4097
+        },
+        "stdout_bytes": 10,
+        "stderr_bytes": 4097
+      },
+      "why": "round 2 (M15): one byte over the stderr cap drops exactly the last byte (T)"
+    },
+    {
+      "name": "m_mark_10_4096",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; o=sys.stdout.buffer; e=sys.stderr.buffer; n=10; m=4096; o.write(b'A'+b'a'*(n-2)+b'Z') if n>=2 else None; e.write(b'H'+b'e'*(m-2)+b'T') if m>=2 else None"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_mark": {
+          "n": 10,
+          "m": 4096
+        },
+        "stdout_bytes": 10,
+        "stderr_bytes": 4096
+      },
+      "why": "round 2 (M26): at the stderr cap nothing is cut: T stays"
+    },
+    {
+      "name": "n_mark_65536_0",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; o=sys.stdout.buffer; e=sys.stderr.buffer; n=65536; m=0; o.write(b'A'+b'a'*(n-2)+b'Z') if n>=2 else None; e.write(b'H'+b'e'*(m-2)+b'T') if m>=2 else None"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_mark": {
+          "n": 65536,
+          "m": 0
+        },
+        "stdout_bytes": 65536,
+        "stderr_bytes": 0
+      },
+      "why": "round 2 (M26): at the stdout cap nothing is cut and no note: Z stays"
+    }
   ]
 }

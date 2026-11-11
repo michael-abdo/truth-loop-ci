@@ -169,6 +169,108 @@
         "report_equals": ""
       },
       "why": "SLEEP(0.2) under --timeout 5: pass, no prefix, checker.exit 0"
+    },
+    {
+      "name": "e_timeout_1_0_text",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "1.0"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import time; time.sleep(5)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_exit": null,
+        "report_prefix": "TIMEOUT after 1.0s",
+        "max_wall": 3.0,
+        "seconds_min": 1.0
+      },
+      "why": "round 2 (M25, Q11): `--timeout 1.0` prints back as `1.0s`, never `1s`"
+    },
+    {
+      "name": "f_timeout_0_50_text",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "0.50"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import time; time.sleep(5)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_exit": null,
+        "report_prefix": "TIMEOUT after 0.50s",
+        "max_wall": 2.5,
+        "seconds_min": 0.5
+      },
+      "why": "round 2 (M25, Q11): `--timeout 0.50` prints back as `0.50s`, never `0.5s`"
+    },
+    {
+      "name": "g_timeout_dot5_text",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        ".5"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import time; time.sleep(5)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_exit": null,
+        "report_prefix": "TIMEOUT after .5s",
+        "max_wall": 2.5,
+        "seconds_min": 0.5
+      },
+      "why": "round 2 (M25, Q11): `--timeout .5` prints back as `.5s`"
     }
   ]
 }
