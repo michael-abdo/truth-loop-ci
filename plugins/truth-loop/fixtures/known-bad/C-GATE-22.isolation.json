@@ -1,0 +1,53 @@
+{
+  "claim": "C-GATE-22",
+  "why": "round 3 (f): the resume-only answer is keyed by slug: acme's pass never answers beta's question",
+  "cases": [
+    {
+      "name": "f_r3_beta_after_acme",
+      "why": "--slug acme OK lands a pass on stage spec and these bytes, then --resume-only --slug beta on the same stage and bytes: skipped false, resume.reason `no gate yet`, no row",
+      "today": "RED",
+      "red_reason": "answer(): stdout is empty (exit 2): argparse refuses the flag (stderr `gate_phase.py: error: unrecognized arguments: --resume-only`); no row and nothing outside G/.truth/ moved, by accident. Beyond the key set the build adds the --resume-only answer, keyed by slug.",
+      "pre_runs": [
+        {
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ],
+          "status": "pass",
+          "slug": "acme"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md",
+          "--resume-only"
+        ],
+        "checker": null,
+        "slug": "beta"
+      },
+      "expect": {
+        "oracle_skip": false,
+        "oracle_reason": "no gate yet",
+        "other_slug": "acme",
+        "other_oracle_skip": true,
+        "other_oracle_reason": "latest gate passed on these inputs",
+        "mode": "resume-only"
+      }
+    }
+  ],
+  "mutation_note": "Sweep 2026-11-11 (isolation lane): each fault planted in a scratch copy of the driver named gate_phase.py with ledger.py beside it and run through GATE_PHASE_SCRIPT; no copy entered the repo. 'stand-in' = a scratch revision-2 stand-in built from today's driver (--resume-only, `mode`, --pin-input for a well-formed pin, inspection without resume, exit 1 on fail), on which all 15 lane tests read green. On the stand-in: M43 resume-only ignoring the slug (latest gate of the stage, any slug) -> red (resume = acme's skip true, want beta's `no gate yet`); M8 and os.utime on an input -> red (world diff); M33, M33b, M36, M36b, M37, status fail on a miss, skip forced on `no gate yet`, a wall-clock resume key, a ledger.db write, input_hash null -> red."
+}

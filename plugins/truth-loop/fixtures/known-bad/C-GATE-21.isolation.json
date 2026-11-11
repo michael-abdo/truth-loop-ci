@@ -1,0 +1,220 @@
+{
+  "claim": "C-GATE-21",
+  "why": "round 3 (c): a --resume-only answer is a non-writing outcome: +0 lines, jsonl bytes and gate count equal",
+  "cases": [
+    {
+      "name": "c_r3_two_lines_latest_fail",
+      "why": "the claim's line: a two-line ledger (OK, then BAD1 --force: pass, fail); a --resume-only answer adds +0 lines, leaves the bytes and the gate count equal and prints skipped false (latest gate 2 failed)",
+      "today": "RED",
+      "red_reason": "answer(): stdout is empty (exit 2): argparse refuses the flag (stderr `gate_phase.py: error: unrecognized arguments: --resume-only`); the jsonl bytes and gate count stayed equal by accident. Beyond the key set the build adds the --resume-only answer (skipped false here).",
+      "pre_runs": [
+        {
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ],
+          "status": "pass"
+        },
+        {
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md",
+            "--force"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "import sys; print('{}'); sys.exit(1)"
+          ],
+          "status": "fail"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md",
+          "--resume-only"
+        ],
+        "checker": null
+      },
+      "expect": {
+        "lines": 2,
+        "oracle_skip": false,
+        "oracle_reason": "latest gate 2 failed",
+        "oracle_gate_id": 2,
+        "mode": "resume-only"
+      }
+    },
+    {
+      "name": "c_r3_two_lines_bad1_ok",
+      "why": "the two-line ledger the locked (c) test builds (BAD1, then OK): +0 lines, bytes and gate count equal, and skipped = ledger.py's skip on it, which is true",
+      "today": "RED",
+      "red_reason": "answer(): stdout is empty (exit 2): argparse refuses the flag (stderr `gate_phase.py: error: unrecognized arguments: --resume-only`); the jsonl bytes and gate count stayed equal by accident. Beyond the key set the build adds the --resume-only answer (skipped true here, ledger.py's answer).",
+      "note": "the claim text reads `skipped: false` against 'the same ledger' as the (c) refusals; on the ledger the locked (c) test builds (BAD1 then OK) ledger.py answers skip true (latest gate passed on these inputs) and claims 0.2 / R-GATE-02 pin skipped to the resume answer's skip, so this case asserts the oracle's true; c_r3_two_lines_latest_fail holds the literal false on a two-line ledger whose latest row failed (reported to the claims author as a wording gap)",
+      "pre_runs": [
+        {
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "import sys; print('{}'); sys.exit(1)"
+          ],
+          "status": "fail"
+        },
+        {
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ],
+          "status": "pass"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md",
+          "--resume-only"
+        ],
+        "checker": null
+      },
+      "expect": {
+        "lines": 2,
+        "oracle_skip": true,
+        "oracle_reason": "latest gate passed on these inputs",
+        "oracle_gate_id": 2,
+        "mode": "resume-only"
+      }
+    },
+    {
+      "name": "c_r3_four_lines",
+      "why": "the four-line ledger of (a): BAD1, OK, OK --force, BAD1 --force; +0 lines, bytes equal, skipped false (latest gate 4 failed)",
+      "today": "RED",
+      "red_reason": "answer(): stdout is empty (exit 2): argparse refuses the flag (stderr `gate_phase.py: error: unrecognized arguments: --resume-only`); the jsonl bytes and gate count stayed equal by accident. Beyond the key set the build adds the --resume-only answer (skipped false here).",
+      "pre_runs": [
+        {
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "import sys; print('{}'); sys.exit(1)"
+          ],
+          "status": "fail"
+        },
+        {
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ],
+          "status": "pass"
+        },
+        {
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md",
+            "--force"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ],
+          "status": "pass"
+        },
+        {
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md",
+            "--force"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "import sys; print('{}'); sys.exit(1)"
+          ],
+          "status": "fail"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md",
+          "--resume-only"
+        ],
+        "checker": null
+      },
+      "expect": {
+        "lines": 4,
+        "oracle_skip": false,
+        "oracle_reason": "latest gate 4 failed",
+        "oracle_gate_id": 4,
+        "mode": "resume-only"
+      }
+    }
+  ],
+  "mutation_note": "Sweep 2026-11-11 (isolation lane): each fault planted in a scratch copy of the driver named gate_phase.py with ledger.py beside it and run through GATE_PHASE_SCRIPT; no copy entered the repo. 'stand-in' = a scratch revision-2 stand-in built from today's driver (--resume-only, `mode`, --pin-input for a well-formed pin, inspection without resume, exit 1 on fail), on which all 15 lane tests read green. On the stand-in: M33 resume-only appends a gate row -> all three red (gate_count 2 -> 3); a resume-only that writes ledger.db -> all three red (ledger.db bytes changed); M36, M36b, a wall-clock key in the resume answer, input_hash null, row_id = gate_id -> all three red; M33b exit 1 on a miss, M37 ok true on a miss, status fail on a miss -> the two latest-fail ledgers red; status pass on a skip answer -> c_r3_two_lines_bad1_ok red."
+}
