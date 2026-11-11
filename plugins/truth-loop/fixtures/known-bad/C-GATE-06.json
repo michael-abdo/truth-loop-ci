@@ -1,6 +1,6 @@
 {
   "claim": "C-GATE-06",
-  "why": "status comes from the checker's exit code and nothing else; the driver's exit equals the checker's for a normal exit and is 1 for signal/timeout/cannot-start",
+  "why": "status comes from the checker's exit code and nothing else; the driver exits 0 on a pass row and 1 on a fail row whatever code the checker returned (revision 2, R-GATE-05), and checker.exit keeps the checker's own code. The revision-1 cases that passed the checker's code through as the driver's exit (c_bad2_is_a_verdict, d_bad3, e_bad127) are retired; their revision-2 forms are c2_bad2_exit_1, d2_bad3_exit_1, e2_bad127_exit_1 in C-GATE-06.resume-status.json",
   "cases": [
     {
       "name": "a_liar_exit_1_is_fail",
@@ -59,95 +59,6 @@
         "checker_exit": 0
       },
       "why": "stdout says fail, exit 0 says pass: pass"
-    },
-    {
-      "name": "c_bad2_is_a_verdict",
-      "setup": [],
-      "flags": [
-        "--stage",
-        "spec",
-        "--input",
-        "docs/acme-spec.md",
-        "--input",
-        "docs/acme-design.md"
-      ],
-      "checker": [
-        "$PY",
-        "-c",
-        "import sys; print('{}'); sys.exit(2)"
-      ],
-      "inspection": null,
-      "env": {},
-      "cwd": "cwd",
-      "expect": {
-        "exit": 2,
-        "ok": false,
-        "status": "fail",
-        "skipped": false,
-        "rows_added": 1,
-        "checker_exit": 2,
-        "no_error_key": true,
-        "row_id_int": true
-      },
-      "why": "the spec's own line: exit 2 from a checker is a fail verdict with a row, not a driver error"
-    },
-    {
-      "name": "d_bad3",
-      "setup": [],
-      "flags": [
-        "--stage",
-        "spec",
-        "--input",
-        "docs/acme-spec.md",
-        "--input",
-        "docs/acme-design.md"
-      ],
-      "checker": [
-        "$PY",
-        "-c",
-        "import sys; print('{}'); sys.exit(3)"
-      ],
-      "inspection": null,
-      "env": {},
-      "cwd": "cwd",
-      "expect": {
-        "exit": 3,
-        "ok": false,
-        "status": "fail",
-        "skipped": false,
-        "rows_added": 1,
-        "checker_exit": 3
-      },
-      "why": "exit 3 passes through"
-    },
-    {
-      "name": "e_bad127",
-      "setup": [],
-      "flags": [
-        "--stage",
-        "spec",
-        "--input",
-        "docs/acme-spec.md",
-        "--input",
-        "docs/acme-design.md"
-      ],
-      "checker": [
-        "$PY",
-        "-c",
-        "import sys; print('{}'); sys.exit(127)"
-      ],
-      "inspection": null,
-      "env": {},
-      "cwd": "cwd",
-      "expect": {
-        "exit": 127,
-        "ok": false,
-        "status": "fail",
-        "skipped": false,
-        "rows_added": 1,
-        "checker_exit": 127
-      },
-      "why": "exit 127 passes through"
     },
     {
       "name": "f_kill9",

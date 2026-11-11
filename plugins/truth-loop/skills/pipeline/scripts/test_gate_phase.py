@@ -1506,9 +1506,10 @@ def test_C_GATE_05_resume_says_run_or_force_says_run(site, case):
 
 @pytest.mark.parametrize("case", cases("C-GATE-06"), ids=case_ids)
 def test_C_GATE_06_status_from_the_exit_code_only(site, case):
-    """@claim C-GATE-06 — LIAR (exit 1, stdout says ok) is a fail; GRUMP (exit 0, stdout says fail) is a pass; exit
-    2/3/127 pass through as the driver's exit with a fail row; KILL9 is fail with driver exit 1; env hints and
-    --force change nothing."""
+    """@claim C-GATE-06 — LIAR (exit 1, stdout says ok) is a fail; GRUMP (exit 0, stdout says fail) is a pass; KILL9 is
+    fail with driver exit 1; env hints and --force change nothing. Round 3 retired the cases where the driver passed
+    the checker's exit 2/3/127 through (revision 2, R-GATE-05: a fail row exits 1); their revision-2 forms run in
+    test_gate_phase_resume_status.py."""
     run_and_check(site, case)
 
 
@@ -1518,9 +1519,10 @@ def _spec_check(repo, spec_rel, design_rel):
 
 
 def test_C_GATE_06_i_spec_check_verdicts_on_the_tmp_specs(tmp_path):
-    """@claim C-GATE-06 (i) — GREEN-TODAY: spec_check.py oracle only (sits beside the driver integration case
-    below). The tmp spec the integration case uses is rejected by the real spec_check.py (exit 1, finding
-    no_element_cited) and the fixed spec passes (exit 0), so the driver case measures the driver, not the texts."""
+    """@claim C-GATE-06 (i) — GREEN-TODAY: spec_check.py oracle only (it sits beside the driver integration case,
+    whose revision-2 form runs in test_gate_phase_resume_status.py). The tmp spec the integration case uses is
+    rejected by the real spec_check.py (exit 1, finding no_element_cited) and the fixed spec passes (exit 0), so the
+    driver case measures the driver, not the texts."""
     integ = fixture("C-GATE-06")["integration"]
     repo = make_repo(str(tmp_path / "repo"))
     write_file(os.path.join(repo, "docs", "spec.md"), integ["bad_spec"])
@@ -1534,39 +1536,6 @@ def test_C_GATE_06_i_spec_check_verdicts_on_the_tmp_specs(tmp_path):
     _, good = _spec_check(repo, "docs/spec.md", "docs/design.md")
     assert good.returncode == 0, (good.returncode, stderr_text(good)[-300:])
     assert json.loads(good.stdout.decode("utf-8"))["ok"] is True
-
-
-def test_C_GATE_06_i_integration_real_spec_check_through_the_driver(site):
-    """@claim C-GATE-06 (i) — the driver around the real spec_check.py: the rejected spec lands a fail row (driver
-    exit 1, report's first line = spec_check's JSON with ok false, checker column = the interpreter's basename);
-    the fixed spec lands a pass row (exit 0) after resume says `latest gate 1 failed` (ledger.py checks the latest
-    status before the hash, so a failed gate answers first); a third run on the same bytes skips with
-    `latest gate passed on these inputs` and adds no row."""
-    integ = fixture("C-GATE-06")["integration"]
-    write_file(site.path("docs/spec.md"), integ["bad_spec"])
-    write_file(site.path("docs/design.md"), integ["design"])
-    flags = ["--stage", "spec", "--input", "docs/spec.md", "--input", "docs/design.md"]
-    checker = [PY, "-I", SPEC_CHECK, "--spec", "docs/spec.md", "--design", "docs/design.md"]
-    out = drive(site, flags, checker=checker)
-    rec = expect_row(site, out, "fail", 1, row_id=1)
-    verdict = json.loads(rec["report"].splitlines()[0])
-    assert verdict["ok"] is False and verdict["exit"] == 1, verdict
-    assert any(f.get("code") == "no_element_cited" for f in verdict["findings"]), verdict["findings"]
-    assert out.obj["checker"]["exit"] == 1 and out.obj["checker"]["argv"] == checker, out.obj["checker"]
-    assert rec["checker"] == PYBASE and rec["model"] is None, rec
-    assert out.obj["resume"]["reason"] == "no gate yet"
-    write_file(site.path("docs/spec.md"), integ["good_spec"])
-    out2 = drive(site, flags, checker=checker)
-    rec2 = expect_row(site, out2, "pass", 0, row_id=2)
-    assert json.loads(rec2["report"].splitlines()[0])["ok"] is True, rec2["report"][:200]
-    assert out2.obj["checker"]["exit"] == 0
-    assert out2.obj["resume"]["reason"] == "latest gate 1 failed", out2.obj["resume"]
-    assert out2.obj["resume"]["skip"] is False and out2.obj["resume"].get("gate_id") == 1, out2.obj["resume"]
-    assert rec2["input_hash"] != rec["input_hash"]
-    out3 = drive(site, flags, checker=checker)
-    expect_skip(site, out3)
-    assert out3.obj["resume"]["reason"] == "latest gate passed on these inputs", out3.obj["resume"]
-    assert out3.obj["resume"].get("gate_id") == 2, out3.obj["resume"]
 
 
 @pytest.mark.parametrize("case", cases("C-GATE-07"), ids=case_ids)
