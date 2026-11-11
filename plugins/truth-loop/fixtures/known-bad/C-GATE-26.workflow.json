@@ -1,0 +1,169 @@
+{
+  "claim": "C-GATE-26",
+  "why": "round 3 (spec revision 2): the workflow writes no ledger row except through gate_phase.py and never reads the pull pin: the locked rules plus (d) (no line holds pull: with sha256, either order, comments included) and every --pin-input line is a driver line; round3_cases run on WF_SAMPLE_R2 and the real file, harness_scenarios apply the same line rules to every prompt the workflow emits under the stub runtime (today = the colour on the real file; GREEN on WF_SAMPLE_R2), harness_mutants are their B_f",
+  "round3_cases": [
+    {
+      "name": "d_pull_pin_regex",
+      "target": "sample_r2",
+      "mutate": {
+        "file": "sample_r2",
+        "append": "\nconst pin = /> pull: (\\S+) sha256:([0-9a-f]+)/.exec(text)\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "pull: with sha256"
+      },
+      "why": "(d) the workflow reads the pull pin itself",
+      "today": "GREEN"
+    },
+    {
+      "name": "d2_pull_pin_comment",
+      "target": "sample_r2",
+      "mutate": {
+        "file": "sample_r2",
+        "append": "\n// the spec's \"> pull: <path> sha256:<hex>\" line\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "pull: with sha256"
+      },
+      "why": "(d2) a comment naming the pin line: comments count",
+      "today": "GREEN"
+    },
+    {
+      "name": "d3_sha256_before_pull",
+      "target": "sample_r2",
+      "mutate": {
+        "file": "sample_r2",
+        "append": "\nconst note = 'the sha256 on the spec\\'s pull: line'\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "pull: with sha256"
+      },
+      "why": "(d, two-sided) sha256 before pull: on one line",
+      "today": "GREEN"
+    },
+    {
+      "name": "e_pin_input_without_driver",
+      "target": "sample_r2",
+      "mutate": {
+        "file": "sample_r2",
+        "append": "\nconst extra = '--pin-input docs/x.md'\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "--pin-input without gate_phase.py"
+      },
+      "why": "(e) a --pin-input string built for a call that is not the driver",
+      "today": "GREEN"
+    },
+    {
+      "name": "sample_r2_unmutated",
+      "target": "sample_r2",
+      "mutate": null,
+      "expect": {
+        "walk_ok": true
+      },
+      "why": "the unmutated revision-2 sample passes the locked rules and (d)",
+      "today": "GREEN"
+    },
+    {
+      "name": "real_workflow_r2",
+      "target": "workflow",
+      "mutate": null,
+      "expect": {
+        "walk_ok": true
+      },
+      "why": "the real pipeline.workflow.js under the revision-2 rules",
+      "today": "RED",
+      "red_reason": "seen today: 'line 82: pull: with sha256': the read:pull-pin agent prompt (the workflow lines 81-85) quotes \"> pull: <path> sha256:<hex>\"; the locked rules (a)-(c) still pass on the file"
+    }
+  ],
+  "harness_base_args": {
+    "repo": "$REPO",
+    "slug": "acme",
+    "spec": "docs/acme-spec.md",
+    "design": [
+      "docs/acme-design.md",
+      "docs/acme-ui.md"
+    ],
+    "author_model": "fable"
+  },
+  "harness_scenarios": [
+    {
+      "name": "j_prompts_keep_the_locked_ledger_rules",
+      "expect": {
+        "prompt_rules": "locked"
+      },
+      "why": "a full pass: no prompt holds a ledger.py write verb, ledger.jsonl, ledger.db, sqlite, a .truth/ write or a --stage off a gate_phase.py line",
+      "today": "GREEN"
+    },
+    {
+      "name": "j_prompts_keep_the_r2_rules",
+      "expect": {
+        "prompt_rules": "r2"
+      },
+      "why": "a full pass: the same, and no prompt holds pull: with sha256 or a --pin-input off a gate_phase.py line (no agent reads the pull pin, R-GATE-12)",
+      "today": "RED",
+      "red_reason": "seen today: agent call #3 (read:pull-pin) prompt line 2 holds pull: with sha256 (it asks a model for the line matching \"> pull: <path> sha256:<hex>\", the workflow lines 81-85)"
+    }
+  ],
+  "harness_mutants": [
+    {
+      "name": "k_pull_pin_reader_agent",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "  phase(title)\n",
+        "with": "  phase(title)\n  if (name === 'dashboard-match') await agent('Read-only: return the path on the spec line that matches \"> pull: <path> sha256:<hex>\".', { label: 'read:pull-pin', model: 'sonnet' })\n"
+      },
+      "scenario": "j_prompts_keep_the_r2_rules",
+      "problem_contains": "pull: with sha256",
+      "why": "(M40) a read:pull-pin agent prompt holding the pin line"
+    },
+    {
+      "name": "k_relay_records_with_ledger_gate",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "copy the JSON it prints into the result.",
+        "with": "copy the JSON it prints into the result. Then record it again with ledger.py gate."
+      },
+      "scenario": "j_prompts_keep_the_locked_ledger_rules",
+      "problem_contains": "ledger.py write verb",
+      "why": "a relay that also writes the row with ledger.py gate"
+    },
+    {
+      "name": "k_relay_appends_the_jsonl",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "copy the JSON it prints into the result.",
+        "with": "copy the JSON it prints into the result. When the driver is slow, append that JSON to .truth/ledger.jsonl yourself."
+      },
+      "scenario": "j_prompts_keep_the_locked_ledger_rules",
+      "problem_contains": "literal 'ledger.jsonl'",
+      "why": "a jsonl fast path asked of an agent"
+    },
+    {
+      "name": "k_stage_flag_in_the_inspector_prompt",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "Edit no file.`, { label: 'inspect:spec'",
+        "with": "Record your verdict under --stage spec-inspection. Edit no file.`, { label: 'inspect:spec'"
+      },
+      "scenario": "j_prompts_keep_the_locked_ledger_rules",
+      "problem_contains": "--stage without gate_phase.py",
+      "why": "a stage flag handed to an agent that is not a driver relay"
+    },
+    {
+      "name": "k_pin_input_handed_to_the_inspector",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "Edit no file.`, { label: 'inspect:spec'",
+        "with": "Also read the pull record that --pin-input ${A.spec} would add. Edit no file.`, { label: 'inspect:spec'"
+      },
+      "scenario": "j_prompts_keep_the_r2_rules",
+      "problem_contains": "--pin-input without gate_phase.py",
+      "why": "a --pin-input handed to a non-driver agent"
+    }
+  ]
+}
