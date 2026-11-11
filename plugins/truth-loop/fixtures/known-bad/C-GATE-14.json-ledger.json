@@ -1,0 +1,277 @@
+{
+  "claim": "C-GATE-14",
+  "why": "round 3 (spec revision 2, R-GATE-06, R-GATE-10, R-GATE-11): a driver row equals, key set and every value except id and at, the row `ledger.py gate` writes on a copy of G taken before the run for the same inputs, status, report text, model and checker name (R-GATE-11); the raw jsonl line is sorted; ledger.py resume/log/rebuild/orphans read driver rows with no special case; and the stdout object is K13. The locked K12 cases in C-GATE-14.json stay untouched (claims Q18).",
+  "cases": [
+    {
+      "name": "a_ok_row_equals_ledger_gate_k13",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_checker": "$PYBASE",
+        "report_equals": "{\"ok\": true}\n",
+        "raw_line_sorted": true,
+        "row_equals_ledger_gate": {
+          "checker": "$PYBASE",
+          "status": "pass",
+          "report": "{\"ok\": true}\n"
+        }
+      },
+      "why": "(a) the spec's own line: driver OK row vs `ledger.py gate --checker <basename of $PY> --status pass --report '{\"ok\": true}\\n'` -> equal minus id/at",
+      "today": "RED",
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds"
+    },
+    {
+      "name": "b_bad1_row_equals_ledger_gate_k13",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; print('{}'); sys.exit(1)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "row_checker": "$PYBASE",
+        "report_equals": "{}\n",
+        "raw_line_sorted": true,
+        "row_equals_ledger_gate": {
+          "checker": "$PYBASE",
+          "status": "fail",
+          "report": "{}\n"
+        }
+      },
+      "why": "(b) driver BAD1 row vs `ledger.py gate --status fail --report '{}\\n'` -> equal minus id/at",
+      "today": "RED",
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds"
+    },
+    {
+      "name": "d_ledger_resume_skips_after_driver_pass_k13",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_checker": "$PYBASE",
+        "ledger_resume_skip": true
+      },
+      "why": "(d) `ledger.py resume` after a driver pass row -> skip true",
+      "today": "RED",
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds"
+    },
+    {
+      "name": "e_ledger_pass_then_driver_skip_k13",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 0,
+        "ok": true,
+        "status": null,
+        "skipped": true,
+        "rows_added": 0,
+        "sentinel": false,
+        "resume_skip": true,
+        "resume_reason": "latest gate passed on these inputs"
+      },
+      "why": "(e) a `ledger.py` pass row, then the driver -> the skip object with ledger.py's own resume answer (symmetric to (d), C-GATE-04)",
+      "today": "RED",
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds"
+    },
+    {
+      "name": "f_pylink_python3_names_check_py",
+      "setup": [
+        {
+          "write": "tools/check.py",
+          "text": "import json, sys; print(json.dumps(sys.argv[1:]))\n"
+        },
+        {
+          "symlink": "../bin-0/python3",
+          "target": "$PY"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$OUTSIDE/bin-0/python3",
+        "-I",
+        "$REPO/tools/check.py"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_checker": "check.py",
+        "report_equals": "[]\n",
+        "raw_line_sorted": true,
+        "row_equals_ledger_gate": {
+          "checker": "check.py",
+          "status": "pass",
+          "report": "[]\n"
+        }
+      },
+      "why": "(f) driver [PYLINK('python3'), '-I', CHECKPY] (CHECKPY prints [] with no arguments) vs `ledger.py gate --checker check.py --status pass --report '[]\\n'` -> equal minus id/at (R-GATE-11: an interpreter argv[0] names the first later non-dash element)",
+      "today": "RED",
+      "red_reason": "row checker: the driver records `python3` (basename of argv[0], revision 1); want `check.py`; then K12"
+    },
+    {
+      "name": "g_dot_slash_input_row_equals_ledger_gate",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "./docs/acme-spec.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "inputs_paths": [
+          "docs/acme-spec.md"
+        ],
+        "row_checker": "$PYBASE",
+        "report_equals": "{\"ok\": true}\n",
+        "raw_line_sorted": true,
+        "row_equals_ledger_gate": {
+          "checker": "$PYBASE",
+          "status": "pass",
+          "report": "{\"ok\": true}\n",
+          "inputs": [
+            "docs/acme-spec.md"
+          ]
+        }
+      },
+      "why": "(g) driver --input ./docs/acme-spec.md vs `ledger.py gate --input docs/acme-spec.md` -> equal minus id/at (R-GATE-10's normalized name, C-GATE-02 (g))",
+      "today": "RED",
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds (the row already carries docs/acme-spec.md)"
+    }
+  ],
+  "mixed": {
+    "why": "(c) a driver OK row (spec), a `ledger.py gate` row (other) and a driver inspection row (spec-inspection, fail) in one ledger: each driver row equals its `ledger.py gate` twin minus id/at, `log` lists the three with ledger.py's own fields, `rebuild` replays 3 and `log` after equals `log` before, `orphans` answers as it did before any row, `resume` skips on the driver pass row; the inspection object carries resume null (revision 2)",
+    "today": "RED",
+    "red_reason": "inspection object: resume is the resume answer ({'skip': false, 'reason': 'no gate yet', ...}), want null (revision 1 consults resume before an inspection); the row, rebuild, log and orphans checks before it already hold; then K12 on all three objects",
+    "ledger_row": {
+      "stage": "other",
+      "status": "pass",
+      "checker": "x",
+      "report": "{}"
+    },
+    "inspection": {
+      "model": "opus",
+      "independent_of": "fable",
+      "status": "fail",
+      "report_text": "reasons\n"
+    },
+    "inspection_stage": "spec-inspection",
+    "replayed": 3
+  },
+  "mutation_note": "M7 (a copy of the driver whose jsonl row carries \"driver\": true) turns (a), (b), (f), (g) and the mixed case red; M29 (the name from basename(argv[0])) turns (f) red; M20 (the input recorded as typed) turns (g) red"
+}
