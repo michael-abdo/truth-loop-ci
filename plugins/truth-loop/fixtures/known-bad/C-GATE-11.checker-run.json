@@ -1,7 +1,7 @@
 {
   "claim": "C-GATE-11",
   "lane": "checker-run",
-  "why": "round 3 (spec revision 2, R-GATE-04, R-GATE-11, I-6): checker.argv is the tail as given, exit the returncode, the byte counts raw, seconds a bounded float, and `name` plus the row's checker column one string: basename(argv[0]) unless that basename is exactly python, python3 or python3.<digits> (with or without .exe, case-sensitive), then the first later element without a leading `-`, the `-c` form and the no-such-element case naming the interpreter (Q17); never the output, PATH or the link's target. Every interpreter below is a PYLINK (claims 0.5), so the basename is this file's literal. Read by test_C_GATE_11_r3_* in skills/pipeline/scripts/test_gate_phase_checker_run.py; the locked cases in C-GATE-11.json stay as they are.",
+  "why": "round 3 (spec revision 2, R-GATE-04, R-GATE-11, I-6): checker.argv is the tail as given (a literal `--` inside it stays), exit the returncode (a signal death keeps its negative code), the byte counts raw on every row whether the checker passes, fails or dies, seconds a bounded float with three decimals, and `name` plus the row's checker column one string: basename(argv[0]) unless that basename is exactly python, python3 or python3.<digits> (with or without .exe, case-sensitive), then the first later element without a leading `-`, the `-c` form and the no-such-element case naming the interpreter (Q17), while a `-c` after the script is the script's own option and `ipython`, `python2` and `python3.1.2` name themselves; never the output, PATH or the link's target. Every interpreter below is a PYLINK (claims 0.5), so the basename is this file's literal. Read by test_C_GATE_11_r3_* in skills/pipeline/scripts/test_gate_phase_checker_run.py; the locked cases in C-GATE-11.json stay as they are.",
   "cases": [
     {
       "name": "r3_a_big_counts_raw",
@@ -73,6 +73,147 @@
       "why": "round 3, the predicate's \"before decoding\" (beyond the listed B_f): 10 and 7 invalid UTF-8 bytes count as 10 and 7, although the stored report re-encodes each as a 3-byte U+FFFD",
       "today": "RED",
       "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: stdout_bytes 10 and stderr_bytes 7 (raw, before decoding), pass, row checker column = basename(sys.executable)"
+    },
+    {
+      "name": "a3_valid_multibyte_counted_in_bytes",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.buffer.write(b'\\xc3\\xa9' * 3); sys.stderr.buffer.write(b'\\xc3\\xbc')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": 0,
+        "stdout_bytes": 6,
+        "stderr_bytes": 2,
+        "checker_name": "$PYBASE",
+        "report_equals": "\u00e9\u00e9\u00e9\n--- stderr ---\n\u00fc"
+      },
+      "why": "round 3 review (a3, beyond the listed B_f): valid multi-byte UTF-8 counts in bytes on a passing run: three `\u00e9` are 6 bytes and one `\u00fc` is 2, while the decoded text holds 3 and 1 characters, so a count taken from the decoded text reads red ((a2) cannot tell: each invalid byte decodes to one character); the report shows the text decoded as UTF-8",
+      "today": "RED",
+      "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: stdout_bytes 6 and stderr_bytes 2 (raw bytes, not characters), the report `\u00e9\u00e9\u00e9` + separator + `\u00fc`, pass, row checker column = basename(sys.executable)"
+    },
+    {
+      "name": "a4_failing_checker_counts_both_streams",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.buffer.write(b'out'); sys.stderr.buffer.write(b'errs'); sys.exit(1)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": 1,
+        "checker_name": "$PYBASE",
+        "stdout_bytes": 3,
+        "stderr_bytes": 4
+      },
+      "why": "round 3 review (a): the byte counts hold for every checker row, not only a passing one; a checker that exits 1 after 3 stdout bytes and 4 stderr bytes reports 3 and 4, while a driver that zeroes one count, or both, on a nonzero exit reads green on every passing, timed-out and start-failure case",
+      "today": "RED",
+      "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: stdout_bytes 3 and stderr_bytes 4 on a failing run, checker.exit 1, fail, driver exit 1, row checker column = basename(sys.executable)"
+    },
+    {
+      "name": "a5_failing_checker_stderr_only_counts",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stderr.buffer.write(b'boom\\n'); sys.exit(1)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": 1,
+        "checker_name": "$PYBASE",
+        "stdout_bytes": 0,
+        "stderr_bytes": 5
+      },
+      "why": "round 3 review (a): a failing checker that writes to stderr alone reports 0 stdout bytes and 5 stderr bytes; a driver whose stdout count borrows the stderr length when stdout stays empty (or that swaps the streams on a stderr-only run) reads green on every case where both streams hold bytes or stdout holds them alone",
+      "today": "RED",
+      "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: stdout_bytes 0 and stderr_bytes 5 on a failing run, checker.exit 1, fail, driver exit 1, row checker column = basename(sys.executable)"
+    },
+    {
+      "name": "a6_signal_death_keeps_the_counts_written_before",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import os, signal, sys; sys.stdout.buffer.write(b'out'); sys.stdout.flush(); sys.stderr.buffer.write(b'errs'); sys.stderr.flush(); os.kill(os.getpid(), signal.SIGKILL)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": -9,
+        "checker_name": "$PYBASE",
+        "stdout_bytes": 3,
+        "stderr_bytes": 4
+      },
+      "why": "round 3 review (a): a checker that flushes 3 stdout bytes and 4 stderr bytes and then dies from SIGKILL keeps both counts beside checker.exit -9; a driver that treats a signal death as a separate path and reports zero counts there reads green on the exit-code case, which writes nothing",
+      "today": "RED",
+      "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: stdout_bytes 3 and stderr_bytes 4 after a SIGKILL, checker.exit -9, fail, driver exit 1, row checker column = basename(sys.executable)"
     },
     {
       "name": "r3_b_kill9_exit_minus_9",
@@ -148,6 +289,46 @@
       "why": "round 3 re-expression of (c): checker.argv equals the 9-element tail; the `-c` form names the interpreter even though later elements without a dash follow the program text",
       "today": "RED",
       "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: checker.argv == the 9-element tail, pass, row checker column = basename(sys.executable)"
+    },
+    {
+      "name": "p_dashdash_inside_the_tail_kept",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import json, sys; print(json.dumps(sys.argv[1:]))",
+        "--",
+        "x",
+        "--",
+        "--",
+        "y"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": 0,
+        "checker_name": "$PYBASE",
+        "stdout_bytes": 29,
+        "stderr_bytes": 0
+      },
+      "why": "round 3 review (c): everything after the first `--` is the checker's argv (R-GATE-03), so a `--` inside the tail stays, two of them side by side included; checker.argv equals the 8-element tail and the checker prints back [\"--\", \"x\", \"--\", \"--\", \"y\"] (29 bytes); a driver that strips every `--` from the tail, cuts at the last one, or lets an argument parser swallow one reads green on a tail with no `--` in it",
+      "today": "RED",
+      "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: checker.argv == the 8-element tail (the `--` elements kept), the checker's stdout of 29 bytes, pass, row checker column = basename(sys.executable)"
     },
     {
       "name": "r3_d_sleep_0_3_seconds_bounded",
@@ -454,6 +635,84 @@
       "red_reason": "row checker column (part B): assert 'python3.exe' == 'check.py' (revision 1 writes basename(argv[0]), the PYLINK's name); after it the K13 `mode` and checker `name` keys are missing too. Part A held: pass, exit 0, checker.exit 0, 3/0 bytes, one row in both stores"
     },
     {
+      "name": "h3_pylink_python3_12_exe_check_py",
+      "setup": [
+        {
+          "write": "tools/check.py",
+          "text": "import json, sys; print(json.dumps(sys.argv[1:]))\n"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PYLINK:python3.12.exe",
+        "$REPO/tools/check.py"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": 0,
+        "stdout_bytes": 3,
+        "stderr_bytes": 0,
+        "checker_name": "check.py"
+      },
+      "why": "round 3 review (h3): `.exe` after a dotted version is an interpreter too, so `python3.12.exe` names the script; a rule that handles `.exe` only on the bare `python` and `python3` names the interpreter here",
+      "today": "RED",
+      "red_reason": "row checker column (part B): assert 'python3.12.exe' == 'check.py' (revision 1 writes basename(argv[0]), the PYLINK's name); after it the K13 `mode` and checker `name` keys are missing too. Part A held: pass, exit 0, checker.exit 0, 3/0 bytes, one row in both stores"
+    },
+    {
+      "name": "h4_pylink_python_exe_check_py",
+      "setup": [
+        {
+          "write": "tools/check.py",
+          "text": "import json, sys; print(json.dumps(sys.argv[1:]))\n"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PYLINK:python.exe",
+        "$REPO/tools/check.py"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": 0,
+        "stdout_bytes": 3,
+        "stderr_bytes": 0,
+        "checker_name": "check.py"
+      },
+      "why": "round 3 review (h4): the bare `python.exe` spelling is an interpreter too (R-GATE-11: each of python, python3 and python3.<digits>, with or without `.exe`)",
+      "today": "RED",
+      "red_reason": "row checker column (part B): assert 'python.exe' == 'check.py' (revision 1 writes basename(argv[0]), the PYLINK's name); after it the K13 `mode` and checker `name` keys are missing too. Part A held: pass, exit 0, checker.exit 0, 3/0 bytes, one row in both stores"
+    },
+    {
       "name": "h2_pylink_python_options_then_script",
       "setup": [
         {
@@ -495,6 +754,48 @@
       "why": "round 3 (h2): two options are skipped, the first element without a dash wins and the later `--spec x` are ignored",
       "today": "RED",
       "red_reason": "row checker column (part B): assert 'python' == 'check.py' (revision 1 writes basename(argv[0]), the PYLINK's name); after it the K13 `mode` and checker `name` keys are missing too. Part A held: pass, exit 0, checker.exit 0, 16/0 bytes, one row in both stores"
+    },
+    {
+      "name": "o_pylink_python3_script_then_dash_c_option",
+      "setup": [
+        {
+          "write": "tools/check.py",
+          "text": "import json, sys; print(json.dumps(sys.argv[1:]))\n"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PYLINK:python3",
+        "-I",
+        "$REPO/tools/check.py",
+        "-c",
+        "conf.yml"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": 0,
+        "stdout_bytes": 19,
+        "stderr_bytes": 0,
+        "checker_name": "check.py"
+      },
+      "why": "round 3 review (o): the first later element without a dash is the script, so `check.py` names the checker; the `-c` after the script is the script's own option (Python stops reading its options at the script), not the interpreter's `-c` form; a driver that looks for `-c` anywhere in the tail first names `python3` here",
+      "today": "RED",
+      "red_reason": "row checker column (part B): assert 'python3' == 'check.py' (revision 1 writes basename(argv[0]), the PYLINK's name); after it the K13 `mode` and checker `name` keys are missing too. Part A held: pass, exit 0, checker.exit 0, 19/0 bytes, one row in both stores"
     },
     {
       "name": "i_pylink_Python3_names_itself",
@@ -573,6 +874,123 @@
       "why": "round 3 (i2): digits only after the dot, so `python3.14t` names itself",
       "today": "RED",
       "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: GREEN on the row as the claim says: row checker column `python3.14t`, pass, 3/0 bytes"
+    },
+    {
+      "name": "i3_pylink_python2_names_itself",
+      "setup": [
+        {
+          "write": "tools/check.py",
+          "text": "import json, sys; print(json.dumps(sys.argv[1:]))\n"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PYLINK:python2",
+        "$REPO/tools/check.py"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": 0,
+        "stdout_bytes": 3,
+        "stderr_bytes": 0,
+        "checker_name": "python2"
+      },
+      "why": "round 3 review (i3): R-GATE-11 lists its interpreters (`python`, `python3`, `python3.<digits>`), so `python2` is no interpreter and names itself; a prefix or `python[0-9.]*` match reads it as one and names the script",
+      "today": "RED",
+      "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: row checker column `python2`, pass, 3/0 bytes"
+    },
+    {
+      "name": "i4_pylink_python3_1_2_names_itself",
+      "setup": [
+        {
+          "write": "tools/check.py",
+          "text": "import json, sys; print(json.dumps(sys.argv[1:]))\n"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PYLINK:python3.1.2",
+        "$REPO/tools/check.py"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": 0,
+        "stdout_bytes": 3,
+        "stderr_bytes": 0,
+        "checker_name": "python3.1.2"
+      },
+      "why": "round 3 review (i4): `python3.<digits>` holds one dot and digits only, so `python3.1.2` is no interpreter and names itself; a pattern that repeats the dotted group (`python3(\\.[0-9]+)*`) reads it as one and names the script",
+      "today": "RED",
+      "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: row checker column `python3.1.2`, pass, 3/0 bytes"
+    },
+    {
+      "name": "i5_pylink_ipython_names_itself",
+      "setup": [
+        {
+          "write": "tools/check.py",
+          "text": "import json, sys; print(json.dumps(sys.argv[1:]))\n"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PYLINK:ipython",
+        "$REPO/tools/check.py"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": 0,
+        "stdout_bytes": 3,
+        "stderr_bytes": 0,
+        "checker_name": "ipython"
+      },
+      "why": "round 3 review (i5): R-GATE-11's list is closed (`python`, `python3`, `python3.<digits>`), so `ipython`, a name that merely ends in `python`, is no interpreter and names itself; a match that is not anchored at the start of the basename (a search, or a leading `[a-z]*`) reads it as one and names the script",
+      "today": "RED",
+      "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: row checker column `ipython`, pass, 3/0 bytes"
     },
     {
       "name": "j_pylink_python3_dash_c",

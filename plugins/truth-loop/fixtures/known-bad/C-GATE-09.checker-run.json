@@ -83,6 +83,47 @@
       "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: `TIMEOUT after 1s`, fail, exit 1, wall < 3 s, `late` still absent 4 s after the driver returned"
     },
     {
+      "name": "r3_b2_sigterm_ignoring_child_still_dies",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "1"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import signal, time; signal.signal(signal.SIGTERM, signal.SIG_IGN); time.sleep(2); open('$LATE', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": null,
+        "report_prefix": "TIMEOUT after 1s",
+        "seconds_min": 1.0,
+        "max_wall": 3.0,
+        "checker_name": "$PYBASE",
+        "stdout_bytes": 0,
+        "stderr_bytes": 0,
+        "late_sentinel_after": 3.0
+      },
+      "why": "round 3 review (R-GATE-04: the driver kills the child): a child that ignores SIGTERM still dies under `--timeout 1`; a driver that only terminates it leaves it to write the sentinel due at +2 s, which this case looks for 3 s after the driver returned",
+      "today": "RED",
+      "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: `TIMEOUT after 1s`, fail, exit 1, wall < 3 s, `late` still absent 3 s after the driver returned (the revision-1 driver's subprocess.run sends SIGKILL)"
+    },
+    {
       "name": "r3_c_partial_output_kept",
       "setup": [],
       "flags": [
@@ -122,6 +163,213 @@
       "why": "round 3 re-expression of (c): the bytes captured before the kill follow the prefix on the next line under C-GATE-07's rule (`partial\\n`, 8 raw bytes counted)",
       "today": "RED",
       "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: `TIMEOUT after 1s` then `partial\\n` on the next line, stdout_bytes 8, stderr_bytes 0"
+    },
+    {
+      "name": "r3_c2_partial_stderr_follows_the_separator",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "1"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys, time; print('out1', flush=True); print('err1', file=sys.stderr, flush=True); time.sleep(5)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": null,
+        "report_prefix": "TIMEOUT after 1s",
+        "seconds_min": 1.0,
+        "max_wall": 3.0,
+        "checker_name": "$PYBASE",
+        "report_after_first_line": "out1\n\n--- stderr ---\nerr1\n",
+        "stdout_bytes": 5,
+        "stderr_bytes": 5
+      },
+      "why": "round 3 review (Q4: a timeout's partial output follows the prefix under C-GATE-07's rule, stdout AND stderr): `out1\\n`, then the `\\n--- stderr ---\\n` separator, then `err1\\n`; every earlier timeout case printed to stdout alone, so a driver that drops the partial stderr on a timeout read green on all of them",
+      "today": "RED",
+      "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: `TIMEOUT after 1s`, then `out1\\n`, the stderr separator and `err1\\n` on the next lines, stdout_bytes 5, stderr_bytes 5, wall < 3 s"
+    },
+    {
+      "name": "r3_c3_partial_stdout_capped_with_the_note",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "1"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys, time; sys.stdout.buffer.write(b'a' * 70000); sys.stdout.buffer.flush(); time.sleep(5)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": null,
+        "report_prefix": "TIMEOUT after 1s\naaaaaaaa",
+        "seconds_min": 1.0,
+        "max_wall": 3.0,
+        "checker_name": "$PYBASE",
+        "report_contains": "\u2026[truncated 4464 bytes]",
+        "report_bytes_lt": 66000,
+        "stdout_bytes": 70000,
+        "stderr_bytes": 0
+      },
+      "why": "round 3 review (C-GATE-07's cap on the timeout path): 70000 partial bytes keep the first 65536 and the note `\u2026[truncated 4464 bytes]`, the raw count stays 70000; a timeout branch that builds its body without the shared cap stores all 70000 bytes (report_bytes 70017, over the 66000 bound)",
+      "today": "RED",
+      "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: `TIMEOUT after 1s` then 65536 `a` bytes and `\u2026[truncated 4464 bytes]`, report_bytes below 66000, stdout_bytes 70000, stderr_bytes 0, wall < 3 s"
+    },
+    {
+      "name": "r3_c4_partial_stderr_capped_at_4096_from_the_head",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "1"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys, time; sys.stderr.write('H' + 'e' * 4092 + 'END' + 'Z' * 904); sys.stderr.flush(); time.sleep(5)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": null,
+        "report_prefix": "TIMEOUT after 1s\n\n--- stderr ---\nHeee",
+        "seconds_min": 1.0,
+        "max_wall": 3.0,
+        "checker_name": "$PYBASE",
+        "report_contains": "eeeEND",
+        "report_bytes_lt": 4130,
+        "stdout_bytes": 0,
+        "stderr_bytes": 5000
+      },
+      "why": "round 3 review (C-GATE-07's 4 096-byte stderr rule on the timeout path): 5 000 partial stderr bytes (`H`, 4 092 `e`, `END`, 904 `Z`) keep their first 4 096, so the report holds 17 + 16 + 4 096 = 4 129 bytes, starts at `H` and ends at `eeeEND`; the raw count stays 5 000; a timeout branch that stores all of stderr (5 033 bytes), its tail (no `H`), 4 097 bytes (over the bound) or 4 095 bytes (no `eeeEND`) reads red",
+      "today": "RED",
+      "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: `TIMEOUT after 1s`, a blank line, the stderr separator and `Heee` on the next line, `eeeEND` inside the report, report_bytes 4129 (below 4130), stdout_bytes 0, stderr_bytes 5000, wall < 3 s"
+    },
+    {
+      "name": "r3_c5_partial_multibyte_counted_in_bytes",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "1"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys, time; sys.stdout.buffer.write(b'\\xc3\\xa9' * 3); sys.stdout.buffer.flush(); sys.stderr.buffer.write(b'\\xc3\\xbc'); sys.stderr.buffer.flush(); time.sleep(5)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": null,
+        "report_prefix": "TIMEOUT after 1s\n\u00e9\u00e9\u00e9",
+        "seconds_min": 1.0,
+        "max_wall": 3.0,
+        "checker_name": "$PYBASE",
+        "report_after_first_line": "\u00e9\u00e9\u00e9\n--- stderr ---\n\u00fc",
+        "stdout_bytes": 6,
+        "stderr_bytes": 2
+      },
+      "why": "round 3 review (C-GATE-11: the counts are raw bytes, before decoding, on the timeout path too): the child writes three two-byte characters to stdout and one to stderr, then sleeps; the report shows them decoded, while `stdout_bytes` reads 6 and `stderr_bytes` reads 2; a timeout branch that counts the decoded text (3 and 1) reads red, and every other timeout case writes ASCII, where bytes and characters agree",
+      "today": "RED",
+      "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: `TIMEOUT after 1s`, the three decoded characters, the stderr separator and the stderr character on the next lines, stdout_bytes 6, stderr_bytes 2, wall < 3 s"
+    },
+    {
+      "name": "r3_c6_partial_invalid_utf8_decoded_with_replacement",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "1"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys, time; sys.stdout.buffer.write(b'ok\\xff'); sys.stdout.buffer.flush(); sys.stderr.buffer.write(b'\\xc3'); sys.stderr.buffer.flush(); time.sleep(5)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": null,
+        "report_prefix": "TIMEOUT after 1s\nok\ufffd",
+        "seconds_min": 1.0,
+        "max_wall": 3.0,
+        "checker_name": "$PYBASE",
+        "report_after_first_line": "ok\ufffd\n--- stderr ---\n\ufffd",
+        "stdout_bytes": 3,
+        "stderr_bytes": 1
+      },
+      "why": "round 3 review (R-GATE-03: \"decoded as UTF-8 with replacement\", on the timeout path too): the child writes `ok` and one invalid byte to stdout (3 bytes) and a lone UTF-8 lead byte to stderr (1 byte), then sleeps; the report shows each invalid byte as U+FFFD while the counts stay raw (3 and 1); a timeout branch that decodes strictly crashes and writes no row, and one that drops (`ignore`), escapes (`backslashreplace`) or re-reads the bytes as Latin-1 prints another text; every other timeout case writes valid UTF-8",
+      "today": "RED",
+      "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: `TIMEOUT after 1s`, `ok` plus U+FFFD, the stderr separator and one U+FFFD on the next lines, stdout_bytes 3, stderr_bytes 1, wall < 3 s"
     },
     {
       "name": "r3_d_timeout_1_5",

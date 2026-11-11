@@ -1,7 +1,7 @@
 {
   "claim": "C-GATE-10",
   "lane": "checker-run",
-  "why": "round 3 (spec revision 2, R-GATE-04, I-8): any failure to start (missing file, no permission, bad executable format, a directory) records a fail row whose report starts `CANNOT START: ` with the OS text, exit 1, no error key, checker == {name, argv, exit: null, stdout_bytes: 0, stderr_bytes: 0, seconds}, name = basename(argv[0]) (no stub here is an interpreter) and the same string in the row's checker column; the default timeout stays 600 and reaches subprocess.run as 600.0 (probe, 0.6). Read by test_C_GATE_10_r3_* in skills/pipeline/scripts/test_gate_phase_checker_run.py; the locked cases and probe_cases in C-GATE-10.json stay as they are.",
+  "why": "round 3 (spec revision 2, R-GATE-04, I-8): any failure to start (missing file, no permission, bad executable format, a directory) records a fail row whose report starts `CANNOT START: ` with the OS text, exit 1, no error key, checker == {name, argv, exit: null, stdout_bytes: 0, stderr_bytes: 0, seconds}, name = basename(argv[0]) (no stub here is an interpreter but c3's missing python3, which names its script) and the same string in the row's checker column; the default timeout stays 600 and reaches subprocess.run as 600.0 (probe, 0.6). Read by test_C_GATE_10_r3_* in skills/pipeline/scripts/test_gate_phase_checker_run.py; the locked cases and probe_cases in C-GATE-10.json stay as they are.",
   "cases": [
     {
       "name": "r3_a_missing_binary",
@@ -146,6 +146,42 @@
       "why": "round 3, the predicate's NotADirectoryError (beyond the listed B_f): argv[0] runs through a regular file (`docs/acme-spec.md/x`), so execve fails with ENOTDIR; still a CANNOT START fail row with no error key, never a traceback; the name is basename(argv[0])",
       "today": "RED",
       "red_reason": "assert_k13 key set: {'missing': ['mode'], 'extra': []} (the revision-1 object holds the round-1 twelve); next in line, set(checker) lacks `name`. Every assertion ahead of the key set held on the revision-1 driver: `CANNOT START: ` + `Not a directory` (ENOTDIR), fail, exit 1, no error key, checker.exit null, 0/0 bytes, row checker column `x`"
+    },
+    {
+      "name": "c3_missing_python3_names_the_script",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$REPO/no/such/python3",
+        "$REPO/tools/check.py"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": null,
+        "stdout_bytes": 0,
+        "stderr_bytes": 0,
+        "report_prefix": "CANNOT START: ",
+        "report_contains": "No such file or directory",
+        "checker_name": "check.py"
+      },
+      "why": "round 3 review (R-GATE-04 + R-GATE-11): the name is a function of argv alone, so a checker that cannot start still names its script when argv[0] is a Python interpreter (a `python3` that does not exist); every other start failure here uses a non-interpreter argv[0], so a driver that names a start failure by basename(argv[0]) alone read green on all of them",
+      "today": "RED",
+      "red_reason": "row checker column (part B): assert 'python3' == 'check.py' (revision 1 writes basename(argv[0])); after it the K13 `mode` and checker `name` keys are missing too. Part A held: `CANNOT START: ` + `No such file or directory`, fail, exit 1, no error key, checker.exit null, 0/0 bytes"
     },
     {
       "name": "f_noexecfmt_exec_format_error",
