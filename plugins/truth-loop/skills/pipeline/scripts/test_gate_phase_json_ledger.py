@@ -49,6 +49,19 @@ EXPECT_OPTIONAL = frozenset({"error_prefix", "pin_key", "checker_exit", "row_id"
                              "row_equals_ledger_gate", "raw_line_sorted", "ledger_resume_skip"})
 
 
+@pytest.fixture(autouse=True)
+def _folders_writable_again(tmp_path):
+    """Teardown only: a case may leave a read-only folder (C-GATE-13 d4's 0555 .truth, and its copy) under tmp_path;
+    give the owner write access back so any later removal of the tree succeeds."""
+    yield
+    for d, subdirs, _ in os.walk(tmp_path):
+        for n in subdirs:
+            p = os.path.join(d, n)
+            st = os.lstat(p)
+            if not stat.S_ISLNK(st.st_mode) and not st.st_mode & stat.S_IWUSR:
+                os.chmod(p, stat.S_IMODE(st.st_mode) | stat.S_IWUSR)
+
+
 # ---- the lane's fixture files -----------------------------------------------------------------------------------
 def lane_fixture(cid):
     return fixture(f"{cid}.{LANE}")
@@ -551,11 +564,13 @@ def test_C_GATE_12_assert_k13_self_check_says_no_to_each_violation():
 @pytest.mark.parametrize("case", lane_cases("C-GATE-13"), ids=case_ids)
 def test_C_GATE_13_unwritable_ledger_k13_and_token_order(site, case):
     """@claim C-GATE-13 — the jsonl a directory, .truth a file, the db a directory, a 0444 jsonl (also beside a gate
-    that would skip): a K13 + error object `ledger_unwritable`, exit 2, status/row_id/checker null, sentinel absent
-    (no checker started), the entries under .truth unchanged and only ledger.py's own open may add any; a writable
-    prior ledger lets the row land; two faults name the token R-GATE-05 puts first (input_missing, same_model,
-    report_unreadable before the probe; a resume-only run still probes). Today RED: K12 on every case; (e) also the
-    token (ledger_unwritable before the report read), (h) a usage refusal."""
+    that would skip), a 0444 db, a 0555 .truth folder: a K13 + error object `ledger_unwritable`, exit 2,
+    status/row_id/checker/resume null, sentinel absent (no checker started), the entries under .truth unchanged and
+    only ledger.py's own open may add any; a writable prior ledger, or a read-only input, lets the row land; two
+    faults name the token R-GATE-05 puts first (input_missing, same_model, report_unreadable before the probe; a
+    resume-only run still probes). Today RED: K12 on every case; (e) also the token (ledger_unwritable before the
+    report read); (d3)/(d4) also resume and the sentinel (the probe tests the jsonl alone, so the checker runs and
+    the write fails afterwards); (h) a usage refusal."""
     r = run_case(site, case)
     check_case(site, r)
 

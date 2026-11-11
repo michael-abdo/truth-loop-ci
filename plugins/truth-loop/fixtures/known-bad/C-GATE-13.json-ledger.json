@@ -220,6 +220,112 @@
       "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds (the token already comes before resume)"
     },
     {
+      "name": "d3_db_read_only_stops_before_the_checker",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "other",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        },
+        {
+          "chmod": ".truth/ledger.db",
+          "mode": "0444"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "rows_added": 0,
+        "error_prefix": "ledger_unwritable: ",
+        "sentinel": false
+      },
+      "why": "(d), the predicate's other file: a valid ledger whose ledger.db has mode 0444 (not root) cannot be written -> ledger_unwritable before resume and before any checker (sentinel absent), the ledger files byte-identical",
+      "today": "RED",
+      "skip_if_root": true,
+      "red_reason": "resume and sentinel: the probe tests the jsonl alone, so resume runs (`resume` filled), the checker runs (G/hit appears) and only the write fails: `ledger_unwritable: attempt to write a readonly database` with a checker object (the claim's violation: the verdict evaporates); want the stop before resume and before any checker; then K12"
+    },
+    {
+      "name": "d4_truth_folder_read_only_stops_before_the_checker",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "other",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        },
+        {
+          "chmod": ".truth",
+          "mode": "0555"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "rows_added": 0,
+        "error_prefix": "ledger_unwritable: ",
+        "sentinel": false
+      },
+      "why": "(d), R-GATE-05's 'the ledger folder ... cannot be written': a valid ledger whose .truth folder has mode 0555 (not root; sqlite cannot write the db without its journal there, R-GATE-08) -> ledger_unwritable before resume and before any checker",
+      "today": "RED",
+      "skip_if_root": true,
+      "red_reason": "resume and sentinel: the probe passes on a writable jsonl, resume runs, the checker runs (G/hit appears) and the db write fails afterwards (`attempt to write a readonly database`); want the stop before resume and before any checker; then K12"
+    },
+    {
       "name": "known_good_prior_ledger_writable_k13",
       "setup": [
         {
