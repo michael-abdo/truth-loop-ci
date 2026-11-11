@@ -563,9 +563,35 @@ by a revision-1 driver run (the locked suite's own fixture bytes, replayed by `l
 same values) then the revision-2 driver with `BAD1` → skip (backward compatibility; today: GREEN on the
 decision, RED on K13: key set only). Every whole-object case here is RED today on K13 alone (key set only:
 `mode: "checker"`).
+Round 3b (review): the lane fixture `C-GATE-04.resume-status` also holds cases the round-3 text above
+never named, each read whole under K13: (g2) a revision-1 row for another checker name (`$PY -I
+tools/check.py`, the old row named the interpreter) still skips; (x_checker_file_changed_still_skips)
+the checker's own file changed after the pass: still a skip; (x_same_bytes_newer_mtime_skips) both
+inputs an hour newer, same bytes: still a skip; (x_year_2000_pass_still_skips) a pass dated 2000 (a
+hand-dated jsonl line replayed by `ledger.py rebuild`) still skips, so no age decides;
+(x_older_pass_latest_fail_runs) a pass then a fail on the same bytes runs, `resume.reason == "latest
+gate 2 failed"`; (d2_same_size_same_mtime_byte_changed_runs) one byte changed with its size and mtime
+put back runs (a stat-keyed or cached hash skips). The review adds six, all with a `SENTINEL` checker:
+(x_other_slug_pass_runs) a pass on the same stage and bytes under slug `beta` is no pass for `acme`: `no
+gate yet`, one sentinel line, row 2; (x_fail_then_pass_skips) a fail older than the latest pass never
+blocks: skip on gate 2; (x_open_item_on_older_gate_only_skips) "no open item" (0.4) means the latest
+row's gate: gate 1 kept an open finding, gate 2 passed clean on the same bytes: skip on gate 2
+(`ledger.py` is the oracle, R-GATE-02); (x_closed_item_skips) an item opened and then closed with
+`ledger.py item --close` does not block: skip on gate 1; (x_subset_of_inputs_runs) a pass on the spec
+and the design, then the driver on the spec alone (no byte differs, the input set shrank): `inputs
+changed`, `changed == []`, one sentinel line, row 2; (x_superset_of_inputs_runs) a pass on the spec
+alone, then the spec and the design: `inputs changed`, `changed == ["docs/acme-design.md"]`, row 2.
+Today each reads RED on K13 alone (key set only: `mode`, plus `checker.name` on a run case); the
+decision, the row and the `resume` object already hold.
 Tautology closed: the skip object is compared against a literal built from an independent `ledger.py
 resume` subprocess, so a driver that prints `skipped: true` for every run reads red in C-GATE-05 (a)–(d)
 where the checker must run; the sentinel and the byte comparison observe the effect, not the claim.
+Round 3b: each new case kills a wrong reading the cases before it let through: resume that ignores the
+slug (x_other_slug), a fail row anywhere in the stage that blocks the skip (x_fail_then_pass), an item
+on any gate that blocks it (x_open_item_on_older_gate), any item at all, closed or not, that blocks it
+(x_closed_item), a skip decided by whether the files still there changed (x_subset) and by whether the
+files known before changed (x_superset). Every skip case compares the whole object with the `ledger.py
+resume` oracle and counts no sentinel line; every run case counts exactly one.
 Covers: R-GATE-02, R-GATE-05 (the skip object's shape), R-GATE-06.
 
 #### C-GATE-05 · Resume says run, or `--force` says run: the checker runs and one row lands
@@ -597,9 +623,23 @@ driver exit 1, `checker.exit == 2` (today: **RED**: the driver exits 2; C-GATE-0
 this case ties it to the resume path: `resume.reason == "no gate yet"`); (h) prior pass + `--force` + `BAD3`
 → new row `fail`, exit 1 (today: RED, exits 3). Every whole-object case here is RED today on K13 (key set
 only unless the case says more).
+Round 3b (review): one run-once case per resume reason, each with a `SENTINEL` checker, so the sentinel
+holds exactly one line and the row id is the next one (the Check line asks for one start, and before
+this only (f) counted starts): (x_fresh_runs_once) `no gate yet`, row 1; (x_latest_failed_runs_once) a
+failed gate 1 (a `BAD1` pre-run), then `latest gate 1 failed`, row 2; (x_inputs_changed_runs_once) a
+prior pass and one byte appended to the design: `inputs changed`, `changed == ["docs/acme-design.md"]`,
+row 2; (x_open_item_runs_once) a prior pass with an open finding: `1 open finding(s) on gate 1`, row 2.
+Each states `checker.exit == 0`, `stdout_bytes == 0`, `stderr_bytes == 0` and `report == ""`. A fail
+row's `checker.exit` is the stub's own code in every case of this lane (see C-GATE-06, Round 3b), so the
+locked (b), which reruns `BAD1` and states no code, reads red on a driver that stores `null` or an
+invented code on the rerun. Today each new case reads RED on K13 alone (key set only: `mode`,
+`checker.name`).
 Tautology closed: (d) asserts both `resume.skip == true` and `skipped == false` and `status == "fail"`,
 so a driver that implements `--force` as "print pass" or as "skip anyway" reads red; (a) asserts the row
 count from the sqlite table and the jsonl, not the stdout.
+Round 3b: a driver that starts the checker twice for one reason (a probe run before the real one, a
+retry) leaves two sentinel lines and reads red on the matching x_ case; the locked cases above could not
+see it because only (f) counted lines.
 Covers: R-GATE-02, R-GATE-03, R-GATE-05 (exit 0/1).
 
 #### C-GATE-06 · Status comes from the exit code and from nothing else
@@ -643,13 +683,36 @@ green-today oracle test runs `spec_check.py` alone on both tmp specs (exit 1 wit
 exit 0), so a red integration case measures the driver, never the texts. Known-good: `OK` → `pass`, exit 0.
 Round 3: (j) `BAD2` with `--force` on a prior pass → `fail`, exit 1, `checker.exit == 2` (today: RED); (k)
 a stub that exits 0 with empty stdout (`[$PY, "-c", "pass"]`, the spec's third Pass/fail line, I-9) →
-`pass`, exit 0, `report == ""`, `report_bytes == 0` (today: GREEN; C-GATE-07 (f) already holds it).
+`pass`, exit 0, `report == ""`, `report_bytes == 0` (today: RED, key set only; see Round 3b below).
+Round 3b (review): (x_repo_files_say_pass_still_fail) the predicate's "no file under `R`" had no case: a
+`status` file, `.gate-status`, `gate-status.json`, `.truth/config.json` (`{"status": "pass",
+"force_pass": true}`) and a `pipeline.toml` in `R` all say pass, and `BAD1` still gives `fail`, driver
+exit 1, `checker.exit == 1`, `report == "{}\n"`, row 1, `resume.reason == "no gate yet"` (today: RED on
+K13 alone, key set only). (x_failure_words_in_both_streams_exit_0_is_pass) and
+(x_pass_words_in_both_streams_exit_1_is_fail) cover the predicate's "nothing in the checker's stdout or
+stderr": the locked `LIAR` and `GRUMP` put their verdict in stdout alone. The first stub exits 0 after
+writing failure words (`Traceback`, `AssertionError`, `FAIL`, `status=fail`, `ok=false`) to both streams
+and gives `pass`, driver exit 0, `checker.exit == 0`, the report holding both texts under the fixed
+separator; the second exits 1 after writing a `{"ok": true, "status": "pass"}` line, `ALL CHECKS PASSED`
+and `PASS` to both streams and gives `fail`, driver exit 1, `checker.exit == 1` (today: RED on K13
+alone, key set only). The colour of (k) above read GREEN in round 3; as this lane runs it (whole object,
+K13) it is RED today on key set only (`mode`, `checker.name`), and only the locked C-GATE-07 (f), the
+same bytes under K12, reads GREEN. The `checker.exit` a lane case expects now comes from the stub's own
+text (`sys.exit(N)`, `raise SystemExit(N)` or `os._exit(N)` gives N, no exit call gives 0) or, where the
+text cannot say (`KILL9`), from the case's stated `checker_exit`; the old default accepted `null` or any
+non-zero int on a fail row. The predicate's list also names a timeout and a failure to start: C-GATE-09
+and C-GATE-10 own those rows, and this claim's lane runs only the signal death (f).
 Tautology closed: (a) and (b) pull in opposite directions, so neither "always pass" nor "trust the
 report" survives; (c)–(e) pin the 0/1 mapping together with `checker.exit` keeping the original code, so a
 driver that passes the code through reads red on the exit and a driver that maps `checker.exit` too (or
 nulls it) reads red on the object; (f) keeps the signal case at 1 as before; (g) sets the env on the
 driver process, so a driver that reads any of those names reads red. The locked (c)–(e) cases and the new
 ones cannot both be green on one driver: that is the point of the superseded table.
+Round 3b: (x_repo_files_say_pass_still_fail) puts the pass claims on disk where a driver that looks for
+a verdict file would find them, and the exit code says fail, so a driver that reads any of those files
+reads red. The two word cases do the same for the streams: a driver that scans stdout or stderr for
+failure words, or for a pass verdict, to set the status reads red on the case where the words and the
+exit code disagree.
 Covers: R-GATE-03, R-GATE-05 (exit mapping, I-17), R-GATE-11 ((i): the integration row's name).
 
 #### C-GATE-07 · The report is the checker's stdout verbatim, capped and annotated by one fixed rule
@@ -690,6 +753,27 @@ cap on stdout). Each expected report is `MARKREPORT(n, m)` (0.5); the fixture st
 `expect.report_mark: {"n": N, "m": M}` and the test builds the literal. `check_outcome` reads only the
 keys it names, so a case with a key no code reads passes for nothing: the tests agent adds a reader for
 `report_mark` (§5) and shows it bites (M15/M16 red, §2) before these cases count.
+Round 3b (review): no case above held both streams in one report, so an order swap or a joint cap passed
+them. (r) `BIG(70000, 5)` gives `"a" * 65536 + "…[truncated 4464 bytes]" + "\n--- stderr ---\n" +
+"eeeee"`, S then T then E (a driver that appends stderr before the note, or cuts the joined text at 65
+536, reads red); (s) `BIG(70000, 5000)` gives the same with `"e" * 4096`, with `checker.stdout_bytes ==
+70000` and `checker.stderr_bytes == 5000` (both caps at once, the counts keep the full sizes); (t)
+`BIG(65536, 100)` gives `"a" * 65536 + "\n--- stderr ---\n" + "e" * 100` with no note (the cap edge with
+stderr behind it: the separator and the stderr never count against the stdout cap); (u) stdout `b"ok\n"`
+and stderr `b"warn\n"` give `"ok\n" + "\n--- stderr ---\n" + "warn\n"` (the separator stays fixed: a
+driver that drops its leading newline after a stdout that already ends in one reads red). Verbatim bytes
+(the Violation line's "re-encoded or stripped"): (v) stdout `b"l1\r\nl2\rl3\t\n"` and stderr
+`b"e1\r\ne2\r"` keep CRLF, the lone CR and the tab (a text-mode read turns CRLF and CR into LF); (w)
+stdout bytes `EF BB BF 61 00 62` and stderr bytes `63 00` give U+FEFF, `a`, U+0000, `b` and `c`, U+0000
+(a `utf-8-sig` decode drops the byte-order mark, a control-character filter drops the NUL; both are
+valid UTF-8, so `errors="replace"` replaces nothing). One stream at a time: (x) stdout `b"\n  a\tb"`
+and stderr bytes `EF BB BF 09 63 09 64` give `"\n  a\tb" + "\n--- stderr ---\n"` + U+FEFF, tab, `c`,
+tab, `d` (a driver that trims the head of stdout, expands tabs in stderr, or decodes stderr alone with
+`utf-8-sig` reads red); (y) stdout `b"a"` and stderr `b" \n\te \n"` give `"a" + "\n--- stderr ---\n" +
+" \n\te \n"` (a trim of stderr's head reads red: (x)'s stderr opens with a byte-order mark, which no
+whitespace trim removes). Each states exact `stdout_bytes` and `stderr_bytes`. The case that fills
+both pipes at once (a deadlock between the two reads) belongs to C-GATE-08's AST rule and stays there.
+Today each reads RED on K13 alone (key set only: `mode`, `checker.name`).
 Tautology closed: the expected report is a literal the test builds from the byte counts it chose; a
 driver that stores `len(stdout)` as `report_bytes` instead of the stored text's length reads red on
 (a) and (h). Round 2: (j)–(n) kill a driver that keeps the tail of either stream (`raw[-cap:]`) and one
@@ -698,6 +782,9 @@ Round 3: predicate unchanged; R-GATE-03 (I-15) now states this rule in the claim
 UTF-8 with replacement, the first 65 536 / 4 096, the separator only when stderr is non-empty) and I-9
 fixes the empty-stdout pass that (f) already pins. Every whole-object case here is RED today on K13 and
 `checker.name` alone (key set only).
+Round 3b: (r) and (s) are the cases where S + E + T and S + T + E differ, and (u), (v), (w), (x) and (y)
+each state the report as a literal built from the parts the fixture chose (`report_parts`,
+`report_template`), never from the stdout the driver printed.
 Covers: R-GATE-03.
 
 #### C-GATE-08 · The driver's source holds the sandbox shape and nothing that could load the checker
