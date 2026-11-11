@@ -326,7 +326,8 @@ must turn at least one named test red.
 
 #### C-GATE-01 · A refused command line runs nothing and records nothing
 Predicate: for every command line in the refusal set below the outcome is a usage refusal (0.2): stderr
-non-empty and naming the usage or the rejected flag, stdout exactly 0 bytes, exit 2, no subprocess
+non-empty, naming the usage or the rejected flag and (round 3 review, R-GATE-01) holding at least one
+reason line outside the usage text, stdout exactly 0 bytes, exit 2, no subprocess
 started (a `SENTINEL` checker's path never appears), and `R` unchanged in every file, directory and
 mode, `.truth/` included (absent stays absent). Refusal set (revision 2, R-GATE-01): `--stage` failing
 `^[a-z][a-z0-9-]*(:[a-z0-9][a-z0-9._-]*)?$` (`Spec`, `1spec`, `spec_x`, `spec.x`, `-spec`, empty, and the
@@ -404,6 +405,118 @@ both outside `R` (both tests fail) → `expect_stderr_contains: "--input outside
 the by-name line; (d2b) round 1 (d2)'s setup, the link `docs/link.md` → `$OUTSIDE/outside.md`, `--input
 docs/link.md` (only the realpath test fails) → `expect_stderr_contains: "--input resolves outside the
 repo: docs/link.md"`.
+Review (round 3, refuse-input lane, 2026-11-11): the stage pattern, the other two modes, the reason line.
+Each case below carries `SENTINEL(G/hit)` where a checker fits and the expectations of the round-3 cases
+above (`expect_exit: 2`, `expect_stdout_bytes: 0`, `expect_truth_dir: false`, `expect_sentinel: false`,
+`TREE(G)` unchanged, stderr naming the usage or the flag). The anchors bind the whole string, the classes
+are ASCII ranges, and the driver never trims. (p6) `--stage` `spec` plus a final newline (today: **RED**:
+round 1 runs the pattern with `re.match` and a `$` anchor, and `$` also matches before a final newline, so
+the checker runs and a row lands; a `fullmatch` refuses it). (p7) ` spec` and (p8) `spec ` (a space either
+side; GREEN). (p9) `sp\u00e9c` (U+00E9, a letter to Unicode only). (p10) `spec\u0663` (U+0663, the Arabic-indic
+digit three, which `\d` matches in the base), (p11) `spec:\u0663` and (p12) `spec:a\u0663` (the same digit as the
+suffix's first and later character). (p13) `specX` and (p14) `spec:aB` (upper case after the first
+character, where (a), (o) and (p5) pin the first only). (p15) `spec:a/b` (a slash never joins a stage; a
+class typed `[a-z0-9.-_]` reads `.-_` as a range that holds it). (p9)-(p15) GREEN today. The stage test
+belongs to every mode: (p16) `Spec` beside a full `--inspection` line and (p17) `Spec` beside
+`--resume-only` (GREEN; (p17) by accident, the revision-1 parser knows no `--resume-only`).
+`--repo` and the third shape: (q3) `--repo ""` (an unset shell variable gives exactly this; the driver
+never turns it into the launch directory) → stderr contains `--repo` (today: **RED**: round 1 runs
+`abspath("")` before its directory test, so the launch directory becomes `R`, the inputs resolve against
+an empty directory and the run ends as an `input_missing` object on stdout, exit 2). (q3b) `--repo G/none`
+beside `--resume-only` (today: **RED**: the refusal names `--resume-only`, not `--repo`). (d6) `--input
+../outside.md` (the file exists one level above `G`, setup as (d)) beside `--resume-only` →
+`expect_stderr_contains: "--input outside the repo: ../outside.md"`: the outside-name test belongs to the
+third shape (today: **RED**: the parser refuses the unknown flag first, so the path never reaches stderr).
+(d7) the link in the middle of the name: `docs/outdir` a directory link to a folder beside `G` that holds
+`outside.md` (setup `write_outside` plus `symlink`), `--input docs/outdir/outside.md` beside the two
+canonical inputs → `expect_stderr_contains: "docs/outdir/outside.md"` (GREEN: round 1's realpath test
+already refuses it; R-GATE-10 refuses "a symlink whose resolved target lies outside", and a link in the
+middle of a name counts as one at its end, while (d2), (d2b) and (e2) pin links at the end only; a test
+run on the last path part alone reads red).
+(k3) `--timeout nan` (`nan <= 0` is false, so a test written `value <= 0` lets it through and
+`subprocess.run(timeout=nan)` never expires; GREEN). (u) the common flags and no mode at all (GREEN; a
+driver that takes `--resume-only` as the quiet default answers instead). Known-good: `--stage a` (one
+letter: the base is `[a-z]` then `[a-z0-9-]*`, so a base written with `+` refuses it) with `OK` → exit 0,
+one JSON object, row stage `a` (today: **RED**, key set only).
+Lane cases that stood in the fixture with no sentence here before this review (all GREEN today): (p3)
+`--stage spec:.a` and (p4) `--stage spec:_a` (a suffix starts with a letter or a digit, never a dot or an
+underscore, as (p2) pins for the dash); (p5) `--stage Spec:a` (an upper-case base with a valid suffix);
+(r5b) `--resume-only --independent-of b`, (r5c) `--resume-only --status pass`, (r5d) `--resume-only
+--report-file <existing file>` and (r5e) `--resume-only --inspection` (the bare flag), which join (r5) in
+refusing each inspection flag in the third shape, green by accident for the reason given at (r)-(r6); (s3)
+checker mode with `--independent-of b` and (s4) with `--status pass`, beside (s) and (s2), so that each of
+the four inspection flags stands alone against the checker shape.
+The reason line (R-GATE-01: "usage and one reason line"): the locked `expect_stderr_contains: "usage"` and
+the bare `--repo` pin read the whole stderr, which holds the usage text too, so a driver that printed the
+usage text alone satisfied them. Every refusal case now also needs at least one stderr line outside the
+driver's own usage text (the lines `-h` prints), and a pinned text other than `usage` must sit in such a
+line. The count stays open: "one reason line" is the spec's word, and the parser's own `error:` line
+counts as it. A rerun of 29 locked refusals carries the check for the round-1 cases (every locked
+C-GATE-01 refusal except `-h` and `--help`, whose whole output is the usage text; (f) `--input .` stays
+in, because 0.1 names it by `A != R`); GREEN today.
+Unpinned, spec silent (2026-11-11): `--timeout` of `inf`, `1e999`, `1_0`, ` 5 `, `+5` or a non-ASCII digit
+(R-GATE-01 says only "a positive number (int or float, as typed)"); `--stage`, `--repo` or `--slug` given
+twice (argparse keeps the last); a pattern for `--slug` (none); an unknown flag or a flag missing its
+value (the parser rejects them, 0.2, and R-GATE-01 lists no rule for either); `--repo` given as a symlink
+to the repository beside an absolute `--input` spelled through the real path (R-GATE-10 names a name
+outside `R` and a link whose target lies outside, and leaves open which spelling of `R` counts). `--input
+.` and `--input ""` name `R` itself: 0.1 makes that a usage refusal by `A != R` and the locked (f) pins
+it, while R-GATE-10 says nothing of the repo itself and its "not a regular file" can read as
+`input_missing`; for the spec owner to settle.
+Mutants (round 3 review, 2026-11-11): the review planted 85 faults, one at a time, in a minimal revision-2
+reference driver (the revision-1 driver patched for this lane's rules only; kept out of the repo) and ran
+the lane file against each copy through `GATE_PHASE_SCRIPT`, beside one unchanged copy as a control. The
+reference passes all 126 lane tests, the control stays green, and 80 of the 85 faults turn at least one
+test red. Reading the list: letters are C-GATE-01's unless an id leads, and "locked" names a case of a
+locked fixture that the lane file reruns.
+Stage pattern: `$` under `re.match` or `re.search` reads red on (p6); a `strip()` ahead of the test on
+(p6), (p7), (p8); `\d` for `0-9` in the base, in the suffix's first character and in its later characters,
+one fault each, on (p10), (p11), (p12) in that order (all three at once reads red on all three); `\w` in
+the suffix on (o), (p4), (p11), (p12), (p14); `[^\W_]` in the base on (p9), (p10), (p13) and the locked
+known-good `dashboard-match` and `a1-b2`; upper case let in after the base's first character on (p13),
+after the suffix's first on (p14); a `/` in the suffix on (p15); the range slip `[a-z0-9.-_]` on (p),
+(p14), (p15) and the known-good `infra:runner-a` and `a:b.c_d-e`; `+` for `*` in the base on the
+known-good `a:b.c_d-e` and `a`; a lowered stage or `re.IGNORECASE` on (o), (p5), (p13), (p14), (p16),
+(p17) and the locked `Capitalized` case; `match` for `fullmatch` on 17 refusals (the locked underscore and
+dot cases, (m), (o), (p)-(p4), (p6), (p8)-(p15)); a suffix of any characters on 10 refusals; a
+hand-written `isalnum` test on 14; an optional base on (n) and the locked empty stage; a colon in the
+suffix class on (p); any first suffix character on (p2)-(p4); a suffix class without `_`, a first suffix
+character that must be a letter, or the round-1 pattern, on the known-good rows (`tool:spec_check.py` and
+`a:b.c_d-e`; `spec:1x`; all four).
+Repo, names and modes: no directory test on (q), (q2), (q3), (q3b); `os.path.exists` for `isdir` on (q);
+`abspath('')` ahead of the test on (q3); the repo test left out of the third shape on (q3b); the stage
+test left out of the second shape on (p16) and of the third on (p17); the outside-name test left out of
+the third shape on (d6); the outside test run only when the last part of the name is itself a link on
+(d7). `--force` let through beside `--inspection` on (k), `--timeout` on (k2), `--pin-input` on (t);
+`--force`, `--timeout`, `--pin-input`, `--model`, `--independent-of`, `--status` or `--report-file` let
+through beside `--resume-only`, one fault each, on (r), (r3), (r4), (r5), (r5b), (r5c), (r5d); the
+inspection flags let through in checker mode on (s), (s2), (s3), (s4), one each (all four at once reads
+red on all four); two modes on one line tolerated, the inspection mode or the third shape winning, on
+(r2), (r5e), (r6) and the locked (g); no mode read as `--resume-only` on (u); an empty checker after `--`
+taken for a checker on the locked (c); `--timeout nan` on (k3), a zero or a clamped timeout on the locked
+(i) and (j).
+Beyond C-GATE-01: a missing input dropped on C-GATE-02 (q)-(q4), (r) and the locked (a) and (p); the
+ledger test run ahead of the input test on C-GATE-02 (q) and (q4), the same-model test on (q2) and (q4),
+the report test on (q3) and (q4); the third shape answering an `input_missing` line as a resume on (r);
+raw `--input` names in the third shape on C-GATE-02 (s)-(s3), in the second shape on (s4); a digest over
+decoded text on (v); a cut at the last `--` on C-GATE-03 (e); the driver words read from the whole argv on
+(f); the checker's cwd taken from the launch directory on the locked C-GATE-03 (b); `shell=True`, or a
+checker's stdout that reaches the driver's stdout, on 37 tests (the runs that start a checker);
+`TRUTH_REPO` or `GATE_PHASE_LEDGER` honoured, and `PYTHONPATH` put ahead of the script directory, on
+C-GATE-24 (f); the launch directory on the import path on C-GATE-24 (e) and the locked launch case (a);
+the third shape's answer writing a jsonl line or saying `ok` whatever the ledger holds on the known-good
+resume-only row and C-GATE-24 (e), and reading mode `checker` or landing a row on those two and C-GATE-02
+(s)-(s3); the object's `mode` always `checker` on 10 tests; a refusal with no reason line on all 74
+refusal runs (45 lane cases, 29 locked).
+Five faults stay green, each with a reason. `env_pythonpath` adds `PYTHONPATH` behind the script directory
+and after `json` loaded, so the real `ledger.py` still wins (the same fault in front reads red on
+C-GATE-24 (f)). `ro_runs_checker` changes a branch the parser never reaches: it refuses a checker tail
+beside `--resume-only` first. `missing_input_resume_before` asks the ledger for a resume before it reports
+the missing input: 0.2 Q3 lets that run create `.truth/`, its database and the `.gitignore`, and only
+`ledger.jsonl` must stay absent, as C-GATE-02 (q2) asserts. `checker_name_argv0` belongs to R-GATE-11 and
+`exit_checker_code` to C-GATE-05, two other lanes. No locked test or fixture case is superseded by this
+review: the reason-line check reruns the 29 locked refusals beside the locked tests, never in place of
+them.
 Tautology closed: the test asserts the script exists and that stderr carries usage text, so a missing
 or renamed script (also exit 2, empty stdout) reads red; the known-good rows prove the parser accepts
 the valid shape, so a parser that refuses everything also reads red. Round 2: (d3), (d4) and (e2) stand
@@ -496,6 +609,35 @@ on a `G` whose `.truth/ledger.jsonl` is a directory (C-GATE-13 (a)'s setup) → 
 only); (q2) `--input docs/missing.md` with the inspection flags `--model opus --independent-of opus` →
 `input_missing`, never `same_model` (today: GREEN on the token; K13 only). Every round-2 case in this claim
 that compares the whole object is RED today on K13 alone (key set only: `mode: "checker"`).
+Review (round 3, refuse-input lane, 2026-11-11): R-GATE-10 holds in every mode ("hashes each as its
+normalized repo-relative POSIX form", resume included), and every spelling case above ran in checker mode.
+The lane carries the same rule into the other two shapes. Third shape (setup: one `pass` row for stage
+`spec` over `docs/acme-spec.md` and `docs/acme-design.md`, written through `ledger.py gate`; each case's
+flags `--stage spec --input <spellings> --resume-only`, no checker): (s) `./docs/acme-spec.md` with
+`docs//acme-design.md`; (s2) `$REPO/docs/acme-spec.md` (the absolute spelling) with `docs/acme-design.md`;
+(s3) `docs/acme-spec.md` with `../repo/docs/acme-design.md` (the leave-and-re-enter spelling). Each
+answers as the canonical names do (C-GATE-27): `skipped: true`, `resume.skip: true`, `gate_id: 1`,
+`reason: "latest gate passed on these inputs"`, the oracle's rows and digest, no row, the ledger files
+byte-identical (today: **RED**, unknown flag). Second shape, (s4): `--inspection` (model `opus`,
+independent of `fable`, status `pass`) with `--input ./docs/acme-spec.md --input
+$REPO/docs/acme-design.md` → exit 0, one row (id 1) whose `inputs` are the two normalized names and whose
+digest the oracle computes from the bytes; the object and the row agree (today: **RED**, key set only: the
+revision-1 parser resolves every spelling in every shape). The test for (s4) stands on its own because the
+locked `check_outcome` demands a dict `resume` and an inspection's is null (C-GATE-16, C-GATE-18 own that
+field).
+Bytes and names, (v): R-GATE-10 says the driver "hashes the bytes" under the name as normalized, and every
+input above holds plain ASCII text with LF line ends under an ASCII name. (v) writes one input named
+`docs/odd name \u00e9.md` (a space and U+00E9) holding a byte-order mark, CRLF line ends, a lone CR, a NUL and
+no final newline, and passes it beside `docs/acme-design.md` with checker `OK` → exit 0, one row (id 1)
+whose `inputs` carry that name; the digest and the row's sha256 come from the bytes (ledger.py as its own
+subprocess, and `hashlib` over the bytes read back; the test reads the file back first and fails on any
+byte the harness changed, so the case never turns vacuous); the object and the row agree (today: **RED**,
+key set only; the digest and the name already follow the bytes). Teeth: a digest taken on decoded text
+(universal newlines turn the CRLF and the lone CR into LF), or a name run through `split()` or `ascii`,
+reads red.
+Teeth: a driver that hashes or resumes the inputs as typed in one shape only (the resume-only branch or
+the inspection branch reading `a.inputs` for the normalized set) reads red there and green in checker
+mode, so these cases stand against the checker-mode cases, not on them.
 Covers: R-GATE-01, R-GATE-05 (token order), R-GATE-06, R-GATE-10.
 
 #### C-GATE-03 · The checker argv runs as given: no shell, cwd = repo, output captured
@@ -528,6 +670,16 @@ reads red.
 Round 3: predicate unchanged (R-GATE-04 now states "no shell, cwd = repo, captured apart" in these words,
 I-8); the stdout object carries `mode: "checker"` and `checker.name` (C-GATE-11), so each whole-object
 case is RED today on the key set only.
+Review (round 3, refuse-input lane, 2026-11-11): the cut sits at the FIRST `--`, and nothing after it
+belongs to the driver. (e) a tail holding a second `--`: `$PY -c <echo> -- --stage Spec --inspection` →
+the echoed argv equals `["--", "--stage", "Spec", "--inspection"]`, checker mode, status `pass`, one row,
+`resume.reason: "no gate yet"` (a driver that cuts at the last `--` reads the tail's words as its own
+flags and refuses). (f) the revision-2 driver words in the tail, `--resume-only --pin-input
+docs/acme-spec.md --inspection --model a --timeout 0 --help -h` → echoed whole, same outcome (a driver
+that scans the whole argv for `--resume-only`, `--pin-input`, `--inspection`, `--timeout` or `--help`
+reads red). Both RED today on the key set only (`mode`, `checker.name`). Not pinned, spec silent: a
+checker program word given as a relative path (resolved against `--repo` by the child's own cwd), the
+checker's stdin.
 Covers: R-GATE-01, R-GATE-04.
 
 #### C-GATE-04 · Resume first: a passed gate on these bytes skips the checker, with no new row
@@ -1388,6 +1540,15 @@ driver passes the environment through and reads none of it for verdicts). Round 
 `--resume-only` form launched from `tmp_path/elsewhere` with the planted modules → the same object as
 from `R` (whole: a resume answer has no wall-clock field), planted sentinel absent (today: RED, unknown
 flag). Known-good doubles as (a).
+Review (round 3, refuse-input lane, 2026-11-11): (f) the violation sentence as a case: `TRUTH_REPO`,
+`GATE_PHASE_LEDGER` and `PYTHONPATH` set on the driver to a directory beside `G` that holds a planted
+`ledger.py` and `json.py` (each writes `planted-hit` beside itself and raises on import), checker `OK`,
+launch cwd empty → one `pass` row lands in `G`, `resume.reason: "no gate yet"`, `.truth/` appears in `G`
+only, the planted modules never load and that directory still lists exactly the two planted files (a
+driver that honours `TRUTH_REPO` resolves the inputs under the planted directory and ends as
+`input_missing`; one that honours `GATE_PHASE_LEDGER` loads the planted `ledger.py` and exits 1; today
+RED, key set only). Not pinned, spec silent: a driver path that is a symlink, a non-default locale, the
+checker's stdin.
 Tautology closed: the planted modules turn a cwd import into a visible file, so "it worked by luck" reads
 red; equality across launch sites is whole-object.
 Covers: R-GATE-04, R-GATE-05.

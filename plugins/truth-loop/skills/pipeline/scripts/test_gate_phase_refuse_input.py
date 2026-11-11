@@ -5,11 +5,18 @@ fixtures/known-bad/C-GATE-<nn>.refuse-input.json. The locked tests, fixtures and
 untouched; this file imports them from there and never copies them.
 
 What this file adds, by claim:
-- C-GATE-01: the revision-2 refusal set (stage suffix misuse, `--repo` not a directory, `--force` or `--timeout`
-  beside `--inspection`, `--resume-only` beside anything but the common flags, `--pin-input` outside checker mode,
-  inspection flags in checker mode) and its known-good rows (the widened stage pattern, the resume-only shape).
+- C-GATE-01: the revision-2 refusal set (stage suffix misuse; the stage pattern read as a whole-string, ASCII-only
+  test: a trailing newline, a space, a non-ASCII letter or digit, an upper-case letter in a later position, a slash in
+  the suffix; `--repo` not a directory or empty; `--timeout nan`; `--force` or `--timeout` beside `--inspection`;
+  `--resume-only` beside anything but the common flags; `--pin-input` outside checker mode; inspection flags in
+  checker mode; no mode at all; the stage, `--repo` and outside-name tests in every mode; an input reached through a
+  directory link to a folder outside the repo) and its known-good rows (the widened stage pattern, the resume-only
+  shape). Every refusal prints the usage text AND one reason line (R-GATE-01): the lane's refusals and the locked ones
+  run again with that check.
 - C-GATE-02: the R-GATE-05 token order seen from the input set: `input_missing` comes first, ahead of a broken
-  ledger, a same-model pair and an unreadable report, in every mode.
+  ledger, a same-model pair and an unreadable report, in every mode; the R-GATE-10 spellings in the other two modes
+  (`--resume-only` finds the pass under the normalized names, an inspection lands ONE row under them); one input with
+  a space and a non-ASCII letter in its name and a BOM, CRLF, a lone CR and a NUL in its bytes hashes as they sit.
 - C-GATE-03: driver words after the first `--` (a second `--`, the revision-2 flags, the help flags) are the checker's.
 - C-GATE-24: (e), the resume-only shape from anywhere, and a ledger named through the environment, which the driver
   must ignore.
@@ -23,13 +30,16 @@ Evidence floor (claims 0.6), through the locked harness: each driver run is its 
 back by the test; expected hashes, rows and resume answers come from the fixture bytes and from `ledger.py` run as
 its own subprocess. Nothing here imports the driver or ledger.py.
 
-Colour today (the driver still implements revision 1): every refusal case is GREEN except (k); every case that
-compares the whole stdout object is RED on the key set (`mode`, `checker.name`), and its fixture note (`today`,
-`red_reason`) names any behaviour beyond the key set the build must also change. GREEN cases prove their teeth on
-faults planted in a copy of the driver through GATE_PHASE_SCRIPT, as in round 2.
+Colour today (the driver still implements revision 1): every refusal case is GREEN except (k), (p6), (q3), (q3b)
+and (d6); every case that compares the whole stdout object is RED on the key set (`mode`, `checker.name`), and its
+fixture note (`today`, `red_reason`) names any behaviour beyond the key set the build must also change. GREEN cases
+prove their teeth on faults planted in a copy of the driver through GATE_PHASE_SCRIPT, as in round 2 (the round-3
+review's mutant table sits in the claims, C-GATE-01 "Review (round 3, refuse-input lane)").
 """
+import hashlib
 import json
 import os
+import re
 
 import pytest
 
@@ -50,8 +60,11 @@ def lane_fixture(cid):
         return json.load(f)
 
 
-def lane_cases(cid, refusals):
-    return [c for c in lane_fixture(cid)["cases"] if bool(c["expect"].get("stdout_empty")) is refusals]
+def lane_cases(cid, refusals, group=None):
+    """This lane's cases of one claim, refusals or not, and only those of one `group` (None = the cases naming no
+    group), so a new group never changes what an older test collects."""
+    return [c for c in lane_fixture(cid)["cases"]
+            if bool(c["expect"].get("stdout_empty")) is refusals and c.get("group") == group]
 
 
 def locked_cases(cid):
@@ -115,10 +128,47 @@ def run_k13(site, case, monkeypatch):
     return obj
 
 
+_USAGE_LINES = {}
+
+
+def usage_lines(site):
+    """The driver's own usage text as the set of its non-empty lines: the text every refusal repeats. It comes from
+    `-h` of the driver under test (locked C-GATE-01 (l2): exit 2, usage and help text on stderr), once per path."""
+    key = base.SCRIPT
+    if key not in _USAGE_LINES:
+        p, _ = site.run_driver([base.PY, "-I", base.SCRIPT, "-h"])
+        err = base.stderr_text(p)
+        assert p.returncode == 2 and "usage" in err.lower(), ("-h is no usage text", p.returncode, err[-300:])
+        _USAGE_LINES[key] = {ln.rstrip() for ln in err.splitlines() if ln.strip()}
+    return _USAGE_LINES[key]
+
+
+def reason_lines(site, proc):
+    """The stderr lines of a refusal that belong to no line of the driver's usage text: its reason."""
+    known = usage_lines(site)
+    return [ln.rstrip() for ln in base.stderr_text(proc).splitlines() if ln.strip() and ln.rstrip() not in known]
+
+
+def assert_reason_line(site, proc, exp):
+    """R-GATE-01: "A usage refusal prints usage and one reason line on stderr". At least one reason line must exist
+    (a driver that prints the usage text alone reads red), and a pinned `stderr_contains` other than the word `usage`
+    must sit in the reason lines: `--repo` also sits in the usage line `--repo R`, so the locked substring test alone
+    cannot tell a reason from the usage text."""
+    lines = reason_lines(site, proc)
+    assert lines, ("a refusal printed the usage text and no reason line", base.stderr_text(proc)[-400:])
+    want = exp.get("stderr_contains", "usage").lower()
+    if want != "usage":
+        assert want in "\n".join(lines).lower(), (want, lines)
+
+
 def run_refusal(site, case):
     """The locked check_refusal (claims 0.2 + the missing-script trap of 0.6): exit 2, usage naming gate_phase.py and
-    the case's stderr text, 0 bytes on stdout, no SENTINEL, TREE(G) and every empty directory untouched, no .truth/."""
-    assert base.run_and_check(site, case) is None
+    the case's stderr text, 0 bytes on stdout, no SENTINEL, TREE(G) and every empty directory untouched, no .truth/;
+    then the reason line this lane adds (R-GATE-01)."""
+    out, case_x, _pre = base.run_fixture_case(site, case, before_run=base.oracle_before_run)
+    assert case_x["expect"].get("stdout_empty"), "run_refusal takes a refusal case"
+    base.check_refusal(site, out, case_x)
+    assert_reason_line(site, out.proc, case_x["expect"])
 
 
 # ===============================================================================================================
@@ -126,22 +176,31 @@ def run_refusal(site, case):
 # ===============================================================================================================
 @pytest.mark.parametrize("case", lane_cases("C-GATE-01", True), ids=base.case_ids)
 def test_C_GATE_01_r3_revision_2_refusal_set(site, case):
-    """@claim C-GATE-01 (m)-(t), round 3: every member of the revision-2 refusal set is a usage refusal: exit 2, usage
-    text naming gate_phase.py (and `--repo` for (q), (q2)) on stderr, 0 bytes on stdout, the SENTINEL checker never
-    starts, TREE(G) and the empty directories untouched, no .truth/. Covers the suffix misuses of the widened stage
-    pattern, `--repo` not a directory, `--force`/`--timeout` beside `--inspection`, `--resume-only` beside each flag
-    outside the common four, `--pin-input` outside checker mode and each inspection flag in checker mode.
-    today: GREEN except (k) RED (the revision-1 driver parses `--force` beside `--inspection` and lands a row);
-    (r)-(r6) and (t) are GREEN by accident (unknown flags): the known-good rows below are their RED half."""
+    """@claim C-GATE-01 (m)-(u), round 3 and its review: every member of the revision-2 refusal set is a usage
+    refusal: exit 2, the usage text naming gate_phase.py plus one reason line on stderr (a pinned text, `--repo` or the
+    outside name, sits in that reason line), 0 bytes on stdout, the SENTINEL checker never starts, TREE(G) and the
+    empty directories untouched, no .truth/. Covers the suffix misuses of the widened stage pattern; its whole-string,
+    ASCII-only reading ((p6)-(p15): a trailing newline, a space, a non-ASCII letter or digit, an upper-case letter
+    after the first character, a slash in the suffix); the stage test beside `--inspection` and `--resume-only`
+    ((p16), (p17)); `--repo` not a directory, empty, or missing beside `--resume-only` ((q)-(q3b)); `--timeout nan`
+    (k3); `--force`/`--timeout` beside `--inspection`; `--resume-only` beside each flag outside the common four;
+    the outside-name test beside `--resume-only` (d6); `--pin-input` outside checker mode; each inspection flag in
+    checker mode; no mode at all (u).
+    today: GREEN except (k), (p6), (q3), (q3b) and (d6) RED: the revision-1 driver parses `--force` beside
+    `--inspection` and lands a row; its `re.match` with a `$` anchor takes a stage that ends in a newline; its
+    `os.path.abspath('')` turns `--repo ''` into the launch directory (an `input_missing` object lands on stdout); its
+    parser knows no `--resume-only`, so the reason line of (q3b) names that flag, not `--repo`, and (d6) never reaches
+    the outside name. (p17), (r)-(r6), (t) and (u) are GREEN by accident or by the older rule (unknown flags, no `--`):
+    the known-good rows below are the RED half of the resume-only ones."""
     run_refusal(site, case)
 
 
 @pytest.mark.parametrize("case", lane_cases("C-GATE-01", False), ids=base.case_ids)
 def test_C_GATE_01_r3_widened_stage_and_resume_only_accepted(site, case, monkeypatch):
     """@claim C-GATE-01 known-good, round 3: the widened stage pattern (`infra:runner-a`, `tool:spec_check.py`,
-    `a:b.c_d-e`, a digit-led suffix) lands one pass row whose stage is the stage typed, and `--resume-only` with the
-    common flags answers with one K13 object (mode resume-only, no row, no ledger.jsonl). A parser that refuses
-    everything, or keeps round 1's pattern, reads red here.
+    `a:b.c_d-e`, a digit-led suffix, the one-letter stage `a`) lands one pass row whose stage is the stage typed, and
+    `--resume-only` with the common flags answers with one K13 object (mode resume-only, no row, no ledger.jsonl). A
+    parser that refuses everything, keeps round 1's pattern or writes the base with a `+` reads red here.
     today: RED (the colon and the flag are refused: exit 2, empty stdout); beyond the key set the build must widen
     the stage pattern and add the third shape."""
     run_k13(site, case, monkeypatch)
@@ -153,6 +212,21 @@ def test_C_GATE_01_r3_locked_known_good_under_k13(site, case, monkeypatch):
     again under K13: every locked assertion stands, the object carries `mode: checker`, and `checker.name` equals
     the row's checker. today: RED, key set only."""
     run_k13(site, case, monkeypatch)
+
+
+# every locked refusal but the two help requests: `-h` and `--help` print the help text, which is no refusal
+LOCKED_REFUSALS_01 = [c for c in base.cases("C-GATE-01")
+                      if c["expect"].get("stdout_empty") and not {"-h", "--help"} & set(c["flags"])]
+
+
+@pytest.mark.parametrize("case", LOCKED_REFUSALS_01, ids=base.case_ids)
+def test_C_GATE_01_r3_locked_refusals_print_a_reason_line(site, case):
+    """@claim C-GATE-01 (a)-(m4), (d2)-(e2), R-GATE-01 "usage and one reason line": each locked refusal case runs
+    again with every locked assertion and one more: stderr holds at least one line that is no line of the driver's
+    usage text (the reason), and a pinned text other than `usage` (the five outside-name cases) sits in it. A driver
+    that prints the usage text and nothing else on a refusal reads red. today: GREEN (the revision-1 `refuse()`
+    prints `gate_phase.py: error: <reason>` after the usage)."""
+    run_refusal(site, case)
 
 
 # ===============================================================================================================
@@ -184,6 +258,84 @@ def test_C_GATE_02_r3_locked_sequences_under_k13(site, monkeypatch, name):
     today: RED, key set only."""
     use_k13(monkeypatch, "checker")
     getattr(base, name)(site)
+
+
+SPELLINGS = lane_cases("C-GATE-02", False, group="spellings")
+
+
+@pytest.mark.parametrize("case", [c for c in SPELLINGS if case_mode(c) == "resume-only"], ids=base.case_ids)
+def test_C_GATE_02_r3_spellings_in_resume_only(site, case, monkeypatch):
+    """@claim C-GATE-02 (s)-(s3), round 3 review: R-GATE-10 normalizes "each" `--input`, in every mode. A ledger.py pass
+    row holds the two canonical names; `--resume-only` with `./docs/x.md`, `docs//x.md`, the absolute spelling or the
+    `../<repo basename>/docs/x.md` spelling in their place answers `skipped: true` (the answer ledger.py gives on the
+    canonical names, gate_id 1), the object's digest and rows are the canonical ones, and no row lands. A resume-only
+    branch that hashes the inputs as typed misses the row and answers `skipped: false`.
+    today: RED (the revision-1 parser knows no --resume-only: exit 2, empty stdout)."""
+    run_k13(site, case, monkeypatch)
+
+
+@pytest.mark.parametrize("case", [c for c in SPELLINGS if case_mode(c) == "inspection"], ids=base.case_ids)
+def test_C_GATE_02_r3_spellings_in_an_inspection_row(site, case):
+    """@claim C-GATE-02 (s4), round 3 review: the same normalization in the second shape. A verdict relayed with
+    `./docs/acme-spec.md` and the absolute spelling of `docs/acme-design.md` lands ONE row; the object and the row
+    carry the two normalized names and the digest of their bytes (the oracle, from the bytes the test wrote); K13 with
+    mode inspection. The `resume` field stays out: C-GATE-16/18 own it (an inspection never asks resume), and the
+    locked check_outcome would insist on a resume dict.
+    today: RED, key set only (no `mode`); the revision-1 parser already resolves every spelling in every shape."""
+    out, case_x, _pre = base.run_fixture_case(site, case, before_run=base.oracle_before_run)
+    exp, obj, proc = case_x["expect"], out.obj, out.proc
+    assert proc.returncode == exp["exit"] == 0, (proc.returncode, base.stderr_text(proc)[-400:])
+    assert_k13(obj, False, "inspection")
+    flags = case_x["flags"]
+    digest, rows = base.oracle_inputs(site.repo, base.flag_inputs(flags))
+    assert digest is not None and len(rows) == exp["inputs_len"], rows
+    assert [r["path"] for r in rows] == ["docs/acme-design.md", "docs/acme-spec.md"], rows
+    assert obj["input_hash"] == digest and obj["inputs"] == rows, (obj["input_hash"], obj["inputs"], rows)
+    assert obj["slug"] == "acme" and obj["stage"] == base.case_stage(flags), obj
+    assert obj["ok"] is True and obj["status"] == "pass" and obj["skipped"] is False and obj["checker"] is None, obj
+    assert out.after["gates"] - out.before["gates"] == 1, (out.before["gates"], out.after["gates"])
+    assert (out.after["count"] or 0) - (out.before["count"] or 0) == 1, (out.before["count"], out.after["count"])
+    rec, row = base.latest_pair(site.repo)
+    assert obj["row_id"] == rec["id"] == row["id"] == exp["row_id"], (obj["row_id"], rec["id"], row["id"])
+    assert rec["input_hash"] == digest and json.loads(rec["inputs"]) == rows, (rec["input_hash"], rec["inputs"])
+    assert rec["checker"] == exp["row_checker"] and rec["model"] == exp["row_model"], rec
+    assert rec["report"] == exp["report_equals"], rec["report"]
+    assert obj["report_bytes"] == exp["report_bytes"] == len(rec["report"].encode("utf-8")), obj["report_bytes"]
+    base.assert_stores_agree(site.repo)
+    site.assert_untouched(out.before)
+    assert os.listdir(site.cwd) == [] and os.listdir(site.home) == [] and os.listdir(site.xdg) == []
+
+
+BYTES = lane_cases("C-GATE-02", False, group="bytes")
+
+
+@pytest.mark.parametrize("case", BYTES, ids=base.case_ids)
+def test_C_GATE_02_r3_odd_name_and_raw_bytes_hash_as_they_are(site, case, monkeypatch):
+    """@claim C-GATE-02 (v), round 3 review: R-GATE-10 "hashes the bytes" under the input's own name. One input named
+    `docs/odd name <U+00E9>.md` (a space and a non-ASCII letter) holds a byte-order mark, CRLF line ends, a lone CR, a
+    NUL and no final newline. ONE row lands whose `inputs` carry that name and whose sha256 and `input_hash` the test
+    computes from the bytes it wrote (ledger.py's own subprocess, and `hashlib` over the bytes read back); the object
+    and the row agree. The test first reads the file back and fails when the harness changed a byte, so the case
+    never turns vacuous. A digest taken on decoded text (newline translation, a BOM-aware decoder) or a name run
+    through `ascii` or `split()` reads red.
+    today: RED, key set only (the revision-1 object carries no `mode`); the digest and the rows already follow the
+    bytes, because ledger.py hashes them."""
+    obj = run_k13(site, case, monkeypatch)
+    step = case["setup"][0]
+    name = step["write"]
+    leaf = name.split("/")[-1]
+    assert " " in leaf and not leaf.isascii(), ("the name must hold a space and a non-ASCII letter", leaf)
+    with open(os.path.join(site.repo, *name.split("/")), "rb") as f:
+        raw = f.read()
+    assert raw == step["text"].encode("utf-8"), "the file on disk differs from the fixture's text"
+    assert raw.startswith(b"\xef\xbb\xbf") and b"\r\n" in raw and b"\x00" in raw, raw[:40]
+    assert re.search(rb"\r(?!\n)", raw) and not raw.endswith((b"\n", b"\r")), "lone CR or final newline missing"
+    rows = [r for r in obj["inputs"] if r["path"] == name]
+    digest = hashlib.sha256(raw).hexdigest()
+    assert len(rows) == 1 and rows[0]["sha256"] == digest, (rows, digest)
+    rec, row = base.latest_pair(site.repo)
+    assert [r["path"] for r in json.loads(rec["inputs"])] == sorted(["docs/acme-design.md", name]), rec["inputs"]
+    assert obj["input_hash"] == rec["input_hash"] == row["input_hash"], (obj["input_hash"], rec["input_hash"])
 
 
 # ===============================================================================================================
