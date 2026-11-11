@@ -435,7 +435,7 @@
    "name": "n2_pin_reenters_the_repo_by_its_own_name",
    "setup": [
     {
-     "pinspec_text": "# A\n\n> pull: ../../../repo/docs/specs/pulls/a.json sha256:$PULLSHA\n"
+     "pinspec_text": "# A\n\n> pull: ../../../$FOLDER/docs/specs/pulls/a.json sha256:$PULLSHA\n"
     }
    ],
    "flags": [
@@ -482,7 +482,7 @@
    },
    "today": "RED",
    "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the by-name test of 0.1 on the pinned name (R-GATE-10: `../<repo basename>/docs/x.md` becomes `docs/x.md`) (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
-   "why": "(n2) the pin leaves R and comes back by the repo's own name (the harness names the directory `repo`): `abspath` collapses it, the name lies inside R, the record joins as `docs/specs/pulls/a.json` (Q10, C-GATE-02 (l)); a driver that tests the normalized text for a leading `..` reads `outside`"
+   "why": "(n2) the pin leaves R and comes back by the repo's own name (`$FOLDER` expands to the basename of G): `abspath` collapses it, the name lies inside R, the record joins as `docs/specs/pulls/a.json` (Q10, C-GATE-02 (l)); a driver that tests the normalized text for a leading `..` reads `outside`"
   },
   {
    "name": "b_unpinned_spec_alone",
@@ -3035,6 +3035,30 @@
    },
    "today": "GREEN",
    "why": "a name holding `..` reads as malformed: case a4 and the outside cases drift. isabs stays in the text, so the old isabs pin misses it"
+  },
+  {
+   "name": "regex_names_swapped",
+   "mutate": {
+    "replace": "PIN_CANDIDATE_RX = re.compile(r\"^\\s*>\\s*pull\\s*:\")\nPIN_RX = re.compile(r\"^\\s*>\\s*pull:\\s*(\\S+)\\s+sha256:([0-9a-f]{64})\\s*$\")",
+    "with": "PIN_RX = re.compile(r\"^\\s*>\\s*pull\\s*:\")\nPIN_CANDIDATE_RX = re.compile(r\"^\\s*>\\s*pull:\\s*(\\S+)\\s+sha256:([0-9a-f]{64})\\s*$\")"
+   },
+   "expect": {
+    "problem_contains": "PIN_CANDIDATE_RX is not bound"
+   },
+   "today": "GREEN",
+   "why": "the two regexes trade names: the count of pins now uses the strict regex and the read uses the loose one (a malformed line beside a good one counts once, case c2 drifts). Both literals stay in the text and in re.compile calls, so only the name binding sees it"
+  },
+  {
+   "name": "scan_live_line_inert",
+   "mutate": {
+    "replace": "        inert.append(False)\n        m = HEADER_RX.match(line)",
+    "with": "        inert.append(True)\n        m = HEADER_RX.match(line)"
+   },
+   "expect": {
+    "problem_contains": "live line"
+   },
+   "today": "GREEN",
+   "why": "scan marks an ordinary line inert, so no line can hold a pin (every pin reads unpinned: case a drifts). The regexes, isabs and the fence tuple stay intact, so only the live-line statement pin sees it"
   },
   {
    "name": "harmless_comment_appended",

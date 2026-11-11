@@ -96,12 +96,14 @@ def text_cases():
 
 
 def pin_expand(site, value):
-    """The shared placeholders ($PY, $PYBASE, $SENTINEL, $REPO, $OUTSIDE, ...) and the two digests of 0.5."""
+    """The shared placeholders ($PY, $PYBASE, $SENTINEL, $REPO, $OUTSIDE, ...), the two digests of 0.5 and $FOLDER, the
+    basename of G (a pin that leaves G and comes back by the repo's own name must not hard-code the harness's name)."""
     value = site.expand(value)
 
     def sub(v):
         if isinstance(v, str):
-            return v.replace("$PULLSHA_B", PULLSHA_B).replace("$PULLSHA", PULLSHA)
+            return (v.replace("$PULLSHA_B", PULLSHA_B).replace("$PULLSHA", PULLSHA)
+                    .replace("$FOLDER", os.path.basename(site.repo)))
         if isinstance(v, list):
             return [sub(x) for x in v]
         if isinstance(v, dict):
@@ -349,6 +351,9 @@ PIN_CANDIDATE_LITERAL = r"^\s*>\s*pull\s*:"
 PIN_WELL_FORMED_LITERAL = r"^\s*>\s*pull:\s*(\S+)\s+sha256:([0-9a-f]{64})\s*$"
 FENCE_TUPLE_TEXT = '("```", "~~~")'
 REGEX_LITERALS = (("candidate regex", PIN_CANDIDATE_LITERAL), ("well-formed regex", PIN_WELL_FORMED_LITERAL))
+# The module-level name each literal binds to: the candidate regex counts the pins, the well-formed regex reads the one.
+# Swapping the two names keeps both literals in the text and in `re.compile` calls, so the names are pinned too.
+REGEX_NAMES = {"candidate regex": "PIN_CANDIDATE_RX", "well-formed regex": "PIN_RX"}
 
 # The line rule, as the checker's own statements. Each text is the `ast.unparse` of ONE statement (a compound one whole,
 # body included), found by walking the function's tree, so a comment or a string holding the same words never counts.
@@ -356,7 +361,7 @@ REGEX_LITERALS = (("candidate regex", PIN_CANDIDATE_LITERAL), ("well-formed rege
 #   strip, no splitlines).
 #   SCAN_RULE heads scan's loop, and its ORDER is the precedence: the open-comment state first, then the fence toggle on
 #   either marker after any indent, then fenced lines, then the LAST `<!--` of a line decides whether a comment opens,
-#   and an opener line stays inert.
+#   an opener line stays inert, and every other line is live (`inert.append(False)`).
 #   RUN_RULE and RUN_TESTS sit in run: inert lines never become candidates, a candidate is a line the candidate regex
 #   matches (the count of pins), the well-formed regex reads the one candidate, and its name joins the spec's directory
 #   and normalizes.
@@ -374,6 +379,7 @@ SCAN_RULE = (
     ("opener position", "start = line.rfind('<!--')"),
     ("opener close test", "comment = start >= 0 and '-->' not in line[start + 4:]"),
     ("opener line inert", "if comment:\n    inert.append(True)\n    continue"),
+    ("live line", "inert.append(False)"),
 )
 RUN_RULE = (
     ("candidates skip inert lines", "if inert[n - 1]:\n    continue"),
@@ -455,6 +461,15 @@ def checker_rule_problems(text):
     for label, lit in REGEX_LITERALS:
         if lit not in compiled:
             problems.append(f"{label}: no re.compile call holds exactly {lit}")
+    bound = {}
+    for node in mod.body:
+        if (isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)
+                and isinstance(node.value, ast.Call) and tg.dotted(node.value.func) == "re.compile"
+                and node.value.args and isinstance(node.value.args[0], ast.Constant)):
+            bound[node.targets[0].id] = node.value.args[0].value
+    for label, lit in REGEX_LITERALS:
+        if bound.get(REGEX_NAMES[label]) != lit:
+            problems.append(f"{label}: {REGEX_NAMES[label]} is not bound to re.compile({lit})")
     if not any(isinstance(n, ast.Attribute) and n.attr == "isabs" for n in ast.walk(mod)):
         problems.append("isabs: no isabs call in the checker's code")
     if not any(isinstance(n, ast.Tuple) and [getattr(e, "value", None) for e in n.elts] == ["```", "~~~"]
@@ -467,10 +482,12 @@ def test_C_GATE_28_checker_pin_regex_text_pinned():
     """@claim C-GATE-28 B_o — dashboard_match.py holds, verbatim, the candidate regex `^\\s*>\\s*pull\\s*:`, the
     well-formed regex `^\\s*>\\s*pull:\\s*(\\S+)\\s+sha256:([0-9a-f]{64})\\s*$` (each the exact literal of a re.compile
     call), the token `isabs`, the fence tuple ("```", "~~~"), and the line rule's statements as its code tree reads them
-    (split_lines: utf-8 with errors="replace", then a cut on "\\n" alone; scan: the six statements that decide
-    comment, fence and opener in that order; run: inert lines skipped, the candidate regex counts the pins, the
-    well-formed regex reads the one, its name joins and normalizes): the rule the driver must re-implement is the rule
-    the checker runs, and a change to the checker's rule turns this test red before the two readings can drift.
+    (split_lines: utf-8 with errors="replace", then a cut on "\\n" alone; scan: the seven statements that decide
+    comment, fence and opener in that order, then the live line; run: inert lines skipped, the candidate regex counts
+    the pins, the well-formed regex reads the one, its name joins and normalizes), and the two regexes bound to the
+    names PIN_CANDIDATE_RX and PIN_RX: the rule the driver must re-implement is the rule the checker runs, and a change
+    to any statement or literal named here turns this test red before the two readings can drift (what it does not
+    name, such as the CR strip, stays free to change).
     today: GREEN (the checker's text holds all of it); its teeth: the known-bad text cases below, every run."""
     problems = checker_rule_problems(tg.read_text(DASHBOARD_MATCH))
     assert problems == [], problems
@@ -480,11 +497,12 @@ def test_C_GATE_28_checker_pin_regex_text_pinned():
 def test_C_GATE_28_checker_pin_regex_text_known_bad(case):
     """@claim C-GATE-28 B_o known-bad — each case plants one change to the checker's pin rule in a copy of
     dashboard_match.py's text (a widened or narrowed candidate regex, a 40-digit or space-tolerant well-formed regex,
-    isabs dropped, the ~~~ fence dropped, and the line rule: the first `<!--` instead of the last, any `-->` on the
-    line, a swapped comment and fence order, the indent no longer stripped, splitlines, a strict or BOM-stripping
-    decode, inert lines kept as candidates, a changed pin count, an unnormalized pin name) and the B_o reader must
-    name it; the unmutated text and the two harmless edits must read clean. today: GREEN (the reader catches every
-    planted change and none of the harmless ones)."""
+    isabs dropped, the ~~~ fence dropped, the two regexes trading names, and the line rule: the first `<!--` instead
+    of the last, any `-->` on the line, a swapped comment and fence order, the indent no longer stripped, an ordinary
+    line marked inert, splitlines, a strict or BOM-stripping decode, inert lines kept as candidates, a changed pin
+    count, an unnormalized pin name) and the B_o reader must name it; the unmutated text and the three harmless
+    edits (a comment appended, the CR strip dropped, the header text rewritten) must read clean. today: GREEN (the
+    reader catches every planted change and none of the harmless ones)."""
     text = tg.read_text(DASHBOARD_MATCH)
     if case["mutate"] is not None:
         text = tg.mutate_text(text, case["mutate"])
