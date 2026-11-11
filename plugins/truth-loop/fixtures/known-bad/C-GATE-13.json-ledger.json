@@ -1,0 +1,498 @@
+{
+  "claim": "C-GATE-13",
+  "why": "round 3 (spec revision 2, R-GATE-05, R-GATE-08): a ledger that cannot be opened or written ends as a K13 + error object `ledger_unwritable` (exit 2, status/row_id/checker null) before resume and before any checker (sentinel absent), the files under .truth keep their bytes and only what ledger.py's own open makes may appear; the probe comes after input_missing, same_model and report_unreadable, so a run with two faults names the one R-GATE-05 puts first. The locked K12 cases in C-GATE-13.json stay untouched (claims Q18).",
+  "cases": [
+    {
+      "name": "a_jsonl_is_a_directory_k13",
+      "setup": [
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "rows_added": 0,
+        "error_prefix": "ledger_unwritable: ",
+        "sentinel": false
+      },
+      "why": "(a) the spec's own line: .truth/ledger.jsonl a directory, checker SENTINEL(G/hit) -> error object, exit 2, hit absent",
+      "today": "RED",
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds"
+    },
+    {
+      "name": "b_truth_is_a_file_k13",
+      "setup": [
+        {
+          "touch": ".truth"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "rows_added": 0,
+        "error_prefix": "ledger_unwritable: ",
+        "sentinel": false
+      },
+      "why": "(b) .truth a regular file -> the same token; .truth stays that file",
+      "today": "RED",
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds"
+    },
+    {
+      "name": "c_db_is_a_directory_k13",
+      "setup": [
+        {
+          "mkdir": ".truth/ledger.db"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "rows_added": 0,
+        "error_prefix": "ledger_unwritable: ",
+        "sentinel": false
+      },
+      "why": "(c) .truth/ledger.db a directory (sqlite cannot open it) -> the same token",
+      "today": "RED",
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds"
+    },
+    {
+      "name": "d_jsonl_read_only_k13",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "other",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        },
+        {
+          "chmod": ".truth/ledger.jsonl",
+          "mode": "0444"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "rows_added": 0,
+        "error_prefix": "ledger_unwritable: ",
+        "sentinel": false
+      },
+      "why": "(d) a valid ledger whose ledger.jsonl has mode 0444 (not root) -> the same token, the checker never ran, the ledger files byte-identical",
+      "today": "RED",
+      "skip_if_root": true,
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds"
+    },
+    {
+      "name": "d2_read_only_jsonl_with_passing_gate_is_no_skip",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        },
+        {
+          "chmod": ".truth/ledger.jsonl",
+          "mode": "0444"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "rows_added": 0,
+        "error_prefix": "ledger_unwritable: ",
+        "sentinel": false
+      },
+      "why": "(d) beside a passing gate on these very inputs: resume would answer skip, yet the probe runs before resume (R-GATE-05), so the answer is ledger_unwritable, never a skip object (a driver that skips the probe when it will not write reads red)",
+      "today": "RED",
+      "skip_if_root": true,
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds (the token already comes before resume)"
+    },
+    {
+      "name": "known_good_prior_ledger_writable_k13",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "other",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 2,
+        "sentinel": true,
+        "row_checker": "$PYBASE",
+        "report_equals": ""
+      },
+      "why": "known-good: a valid, writable .truth made by a prior ledger.py gate run -> the checker runs and a row lands",
+      "today": "RED",
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds"
+    },
+    {
+      "name": "known_good_read_only_input_is_no_ledger_problem",
+      "setup": [
+        {
+          "chmod": "docs/acme-spec.md",
+          "mode": "0444"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 1,
+        "sentinel": true,
+        "row_checker": "$PYBASE",
+        "report_equals": ""
+      },
+      "why": "known-good (the claim's scope: a read-only input file is not a ledger problem, inputs are only read): docs/acme-spec.md with mode 0444 and a writable ledger -> the checker runs and a row lands, never ledger_unwritable",
+      "today": "RED",
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds"
+    },
+    {
+      "name": "e_report_unreadable_before_ledger",
+      "setup": [
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--inspection",
+        "--model",
+        "opus",
+        "--independent-of",
+        "fable",
+        "--status",
+        "pass",
+        "--report-file",
+        "$REPO/docs/none.md"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "inspection",
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "rows_added": 0,
+        "error_prefix": "report_unreadable: "
+      },
+      "why": "(e) --inspection with --report-file G/docs/none.md (missing) and the jsonl a directory -> report_unreadable, exit 2, no row",
+      "today": "RED",
+      "red_reason": "token: the driver opens the ledger before it reads the report and answers ledger_unwritable (revision 1); want report_unreadable; then K12"
+    },
+    {
+      "name": "f_input_missing_before_ledger",
+      "setup": [
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/missing.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "rows_added": 0,
+        "error_prefix": "input_missing: ",
+        "sentinel": false
+      },
+      "why": "(f) --input docs/missing.md with the jsonl a directory -> input_missing (C-GATE-02 (q) holds the same case from the input side); the checker never runs",
+      "today": "RED",
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds (the token is already input_missing)"
+    },
+    {
+      "name": "f2_input_missing_before_report_and_ledger",
+      "setup": [
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/missing.md",
+        "--inspection",
+        "--model",
+        "opus",
+        "--independent-of",
+        "fable",
+        "--status",
+        "pass",
+        "--report-file",
+        "$REPO/docs/none.md"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "inspection",
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "rows_added": 0,
+        "error_prefix": "input_missing: "
+      },
+      "why": "(f2, named by C-GATE-02's 'C-GATE-13 (f), (f2)') a missing --input, a missing report file and the jsonl a directory in inspection mode -> input_missing, the first of the three tokens planted",
+      "today": "RED",
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds (the token is already input_missing)"
+    },
+    {
+      "name": "g_same_model_before_ledger",
+      "setup": [
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "opus",
+        "status": "pass",
+        "report_text": "fine\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "inspection",
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "rows_added": 0,
+        "error_prefix": "same_model: "
+      },
+      "why": "(g) --model opus --independent-of opus with the jsonl a directory -> same_model (C-GATE-17 (i))",
+      "today": "RED",
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds (the token is already same_model)"
+    },
+    {
+      "name": "h_resume_only_ledger_unwritable",
+      "setup": [
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "resume-only",
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "rows_added": 0,
+        "error_prefix": "ledger_unwritable: "
+      },
+      "why": "(h) --resume-only --stage spec with the jsonl a directory -> ledger_unwritable, exit 2, K13 + error, mode resume-only, the .truth bytes unchanged (a run with nothing to write still probes)",
+      "today": "RED",
+      "red_reason": "usage refusal: the parser knows no --resume-only; stdout 0 bytes, exit 2 (the first assertion, one JSON object on stdout, fails on an empty stdout)"
+    }
+  ]
+}

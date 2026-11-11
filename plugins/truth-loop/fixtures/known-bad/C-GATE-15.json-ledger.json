@@ -1,0 +1,117 @@
+{
+  "claim": "C-GATE-15",
+  "why": "round 3 (spec revision 2, R-GATE-06, R-GATE-08): after every driver run on a ledger only the driver and ledger.py wrote, count(sqlite gate) == count(jsonl gate lines), each jsonl gate line equals its sqlite row field for field, and the driver reads the store ledger.py reads; the stdout object is K13. The static walk (c) keeps its locked cases in C-GATE-15.json (unchanged by revision 2, green today); the locked K12 run cases stay untouched (claims Q18).",
+  "cases": [
+    {
+      "name": "a_ok_then_bad1_force_counts_agree_k13",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--force"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; print('{}'); sys.exit(1)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 2,
+        "store_counts": 2,
+        "per_row_agree": true,
+        "resume_skip": true,
+        "row_checker": "$PYBASE",
+        "report_equals": "{}\n"
+      },
+      "why": "(a) a pass pre-run (OK), then BAD1 --force: resume.skip true, the checker runs anyway, row id 2, counts 2 == 2, every jsonl gate line equal to its sqlite row",
+      "today": "RED",
+      "pre_runs": [
+        {
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ]
+        }
+      ],
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds"
+    },
+    {
+      "name": "b_jsonl_only_pass_line_is_ignored_k13",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "fail",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        },
+        {
+          "append_fake_gate_line": {
+            "status": "pass",
+            "id": 2
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "sentinel": true,
+        "resume_reason": "latest gate 1 failed",
+        "stores_agree": false,
+        "jsonl_gate_lines": 3,
+        "sqlite_rows": 2,
+        "row_checker": "$PYBASE"
+      },
+      "why": "(b) a ledger.py fail row (id 1) plus a pass line with id 2 that the test appends to the jsonl only: resume answers `latest gate 1 failed`, the checker runs (sentinel) and lands a pass; jsonl 3 gate lines, sqlite 2 rows (the stores disagree by the test's hand); the driver read the store ledger.py reads",
+      "today": "RED",
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds"
+    }
+  ],
+  "sequence": {
+    "why": "the claim's Check line: count(db) == count(jsonl gate lines), and every line equal to its row, after each of OK, BAD1 --force, an inspection and OK --force on one ledger",
+    "today": "RED",
+    "red_reason": "inspection object: resume is the resume answer, want null (revision 1); the store counts and per-row equality before it already hold; then K12"
+  },
+  "mutation_note": "M6 (the driver appends its own line with open(jsonl, 'a')) turns (a) and the sequence red on the counts; a driver that answers resume from the jsonl's last line turns (b) red"
+}

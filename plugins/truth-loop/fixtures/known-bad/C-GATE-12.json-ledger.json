@@ -1,0 +1,547 @@
+{
+  "claim": "C-GATE-12",
+  "why": "round 3 (spec revision 2, R-GATE-05, R-GATE-12): stdout is one JSON object with exactly K13 = K12 + `mode` (+ `error` on exit 2 only, + `pin` only under --pin-input); `mode` is the mode the command line selected; `exit` equals the process exit and is 0 for a pass, a skip or a resume answer, 1 for a fail, 2 for a refusal; ok == (skipped or status == pass). The locked K12 cases in C-GATE-12.json stay untouched (claims Q18) and turn red by design when the build lands revision 2.",
+  "cases": [
+    {
+      "name": "a_ok_k13",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_checker": "$PYBASE",
+        "report_equals": "{\"ok\": true}\n"
+      },
+      "why": "(a) OK: K13, ok true, status pass, exit 0, mode checker",
+      "today": "RED",
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds"
+    },
+    {
+      "name": "b_bad1_k13",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; print('{}'); sys.exit(1)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_exit": 1,
+        "row_checker": "$PYBASE",
+        "report_equals": "{}\n"
+      },
+      "why": "(b) BAD1: ok false, status fail, exit 1 (an `ok` computed as 'did not crash' reads red)",
+      "today": "RED",
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds"
+    },
+    {
+      "name": "c_skip_k13",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 0,
+        "ok": true,
+        "status": null,
+        "skipped": true,
+        "rows_added": 0,
+        "sentinel": false,
+        "resume_skip": true,
+        "resume_reason": "latest gate passed on these inputs"
+      },
+      "why": "(c) skip (C-GATE-04 (a)): ok true, status null, exit 0, skipped true, mode checker; the checker never runs (sentinel absent)",
+      "today": "RED",
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds"
+    },
+    {
+      "name": "d_ledger_unwritable_k13_error",
+      "setup": [
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "rows_added": 0,
+        "error_prefix": "ledger_unwritable: ",
+        "sentinel": false
+      },
+      "why": "(d) ledger_unwritable (C-GATE-13): K13 + error, ok false, exit 2, status null, mode checker",
+      "today": "RED",
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds"
+    },
+    {
+      "name": "e_noise_one_object_k13",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('NOISE'); print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_checker": "$PYBASE",
+        "report_equals": "NOISE\n{\"ok\": true}\n"
+      },
+      "why": "(e) NOISE: stdout still one object; the checker's NOISE sits in the report",
+      "today": "RED",
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds"
+    },
+    {
+      "name": "f_kill9_k13",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import os, signal; os.kill(os.getpid(), signal.SIGKILL)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "row_checker": "$PYBASE"
+      },
+      "why": "(f) KILL9: a signal death is a fail row: ok false, exit 1, status fail",
+      "today": "RED",
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds"
+    },
+    {
+      "name": "g_inspection_pass_k13",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report_text": "fine\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "inspection",
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_checker": "inspection",
+        "row_model": "opus",
+        "report_equals": "independent_of: fable\nfine\n"
+      },
+      "why": "(g) inspection pass (C-GATE-16): K13, checker null, resume null, mode inspection, ok follows status",
+      "today": "RED",
+      "red_reason": "resume: the driver puts the resume answer ({'skip': false, 'reason': 'no gate yet', ...}) on the inspection object (revision 1 consults resume before an inspection); revision 2 wants null; then K12"
+    },
+    {
+      "name": "g2_inspection_fail_k13",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "fail",
+        "report_text": "no\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "inspection",
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "row_checker": "inspection",
+        "row_model": "opus",
+        "report_equals": "independent_of: fable\nno\n"
+      },
+      "why": "(g) inspection fail: K13, checker null, resume null, ok false, exit 1",
+      "today": "RED",
+      "red_reason": "resume: the resume answer on the inspection object (revision 1), want null; then K12"
+    },
+    {
+      "name": "h_resume_only_k13",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "resume-only",
+        "exit": 0,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "rows_added": 0,
+        "resume_reason": "no gate yet"
+      },
+      "why": "(h) --resume-only on a fresh G: K13 exactly, mode resume-only, skipped false, ok false, status null, row_id null, exit 0 (C-GATE-27); against (c), the same status/exit with another mode and skipped",
+      "today": "RED",
+      "red_reason": "usage refusal: the parser knows no --resume-only; stdout 0 bytes, exit 2 (the first assertion, one JSON object on stdout, fails on an empty stdout)"
+    },
+    {
+      "name": "h2_resume_only_hit_k13",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "resume-only",
+        "exit": 0,
+        "ok": true,
+        "status": null,
+        "skipped": true,
+        "rows_added": 0,
+        "resume_skip": true,
+        "resume_reason": "latest gate passed on these inputs"
+      },
+      "why": "(h2) --resume-only after a passing gate: skipped true, ok true, exit 0, mode resume-only; differs from the skip object (c) in `mode` alone, so a driver answering resume-only with the checker skip object reads red",
+      "today": "RED",
+      "red_reason": "usage refusal: the parser knows no --resume-only; stdout 0 bytes, exit 2 (the first assertion, one JSON object on stdout, fails on an empty stdout)"
+    },
+    {
+      "name": "i_pin_input_k13_plus_pin",
+      "setup": [
+        {
+          "write": "docs/specs/a.md",
+          "text": "# A\n\n> pull: pulls/a.json sha256:$PULLSHA\n"
+        },
+        {
+          "write": "docs/specs/pulls/a.json",
+          "text": "{\"rows\": 1}\n"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--pin-input",
+        "docs/specs/a.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "pin_key": true,
+        "inputs_paths": [
+          "docs/acme-design.md",
+          "docs/acme-spec.md",
+          "docs/specs/a.md",
+          "docs/specs/pulls/a.json"
+        ],
+        "row_checker": "$PYBASE",
+        "report_equals": "{\"ok\": true}\n"
+      },
+      "why": "(i) OK with --pin-input docs/specs/a.md (PINSPEC(PIN_OK)): K13 + pin, mode checker; the input set holds the spec and the pinned pull record (0.1)",
+      "today": "RED",
+      "red_reason": "usage refusal: the parser knows no --pin-input; stdout 0 bytes, exit 2 (the first assertion, one JSON object on stdout, fails on an empty stdout)"
+    },
+    {
+      "name": "j_no_pin_input_no_pin_key",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "pin_key": false,
+        "row_checker": "$PYBASE",
+        "report_equals": "{\"ok\": true}\n"
+      },
+      "why": "(j) OK without --pin-input: `pin` not in the object (pulls against (i): neither 'always' nor 'never' survives)",
+      "today": "RED",
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds (`pin` is already absent)"
+    },
+    {
+      "name": "k_bad2_exit_1",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; print('{}'); sys.exit(2)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_exit": 2,
+        "row_checker": "$PYBASE",
+        "report_equals": "{}\n"
+      },
+      "why": "(k) BAD2: the driver exits 1 on a fail row whatever the checker returned; checker.exit keeps the 2 (C-GATE-06 (c), R-GATE-05)",
+      "today": "RED",
+      "red_reason": "exit: the driver exits 2 and prints exit 2 (the checker's code passed through, revision 1); want 1"
+    },
+    {
+      "name": "l_resume_only_input_missing",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/missing.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "resume-only",
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "rows_added": 0,
+        "error_prefix": "input_missing: "
+      },
+      "why": "(l) --resume-only with --input docs/missing.md: K13 + error (input_missing), exit 2, mode resume-only",
+      "today": "RED",
+      "red_reason": "usage refusal: the parser knows no --resume-only; stdout 0 bytes, exit 2 (the first assertion, one JSON object on stdout, fails on an empty stdout)"
+    },
+    {
+      "name": "m_inspection_same_model_k13_error",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "opus",
+        "status": "pass",
+        "report_text": "fine\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "inspection",
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "rows_added": 0,
+        "error_prefix": "same_model: "
+      },
+      "why": "(m) an inspection-mode error object (same_model): K13 + error, mode inspection (the predicate's `mode` rule on every outcome; (d) and (l) hold it for the other two modes)",
+      "today": "RED",
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds"
+    }
+  ]
+}
