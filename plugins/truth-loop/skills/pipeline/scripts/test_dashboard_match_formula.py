@@ -1,10 +1,10 @@
 """Round-3 tests for dashboard_match.py, the formula lane (truth-loop v2, build step 6, reviewed in round 3b).
 
-Claims: docs/specs/dashboard-match-claims.md, C-DASH-02 cases r to y and C-DASH-05 cases n to u (round 3,
+Claims: docs/specs/dashboard-match-claims.md, C-DASH-02 cases r to y and C-DASH-05 cases n to v (round 3,
 loopholes 40-43, and the round-3b review): the list-number branch and every other live branch of the formula
 marker, where a comment closer may begin, how long comment state lasts, fences, duplicates, the grammar's
 corners, a zero divisor whatever the dividend, evaluation order, tolerance edges and labels, overflow at any
-step, and a finding on one formula never skipping another. Known-bad fixtures:
+step (a number literal included), the sign of a zero result, and a finding on one formula never skipping another. Known-bad fixtures:
 fixtures/known-bad/C-DASH-02.formula.json and fixtures/known-bad/C-DASH-05.formula.json, one case list per
 claim in the layout of the round-1 files (`script`, `why`, `spec_edits` in G_spec numbering, the whole
 expected object).
@@ -34,11 +34,11 @@ Own oracles (R17: plain Python, asserted before the script runs):
      marker forms;
   n, o  plain Python raises ZeroDivisionError on the same arithmetic; for n with a zero lhs, a `0.0` answer
      would pass the comparison, so the case tells that fault apart from the claim;
-  p, q, r, s, t, u (C-DASH-05)  the fault reading the case's `why` names (right grouping, equal precedence, an
-     exact or right-to-left sum, the alphabetical or last absent key, a tighter or looser band, an absolute
+  p, q, r, s, t, u, v (C-DASH-05)  the fault reading the case's `why` names (right grouping, equal precedence,
+     an exact or right-to-left sum, the alphabetical or last absent key, a tighter or looser band, an absolute
      floor, a strict `<`, `0` read as exact, the other operator order, a re-formatted label, a final-value-only
-     overflow check, a skipped next formula) computed in plain Python: it must give the OTHER verdict than
-     the claim, so the case tells the fault apart from the claim (the core counterfactual).
+     overflow check, a skipped next formula, a zero made plain) computed in plain Python: it must give the OTHER
+     verdict than the claim, so the case tells the fault apart from the claim (the core counterfactual).
 Every MISMATCH detail is recomputed from the record's values with mismatch_detail(). Every case also runs
 as a variant (random value keys, random area id, 1-3 blank lines above the title) from DASH_MATCH_TEST_SEED,
 and the reference checker's verdict must hold for the variant's text too.
@@ -495,6 +495,14 @@ def rel_limit(v):
     return ("active", v["active"], v["app"] - 1.3, "30%")
 
 
+def one_ulp(v):  # -42 ± 133.6% against a pulled 125: a difference of exactly 167
+    return ("active", v["active"], -42.0, "133.6%")
+
+
+def zero_with_sign(result):  # a zero result: its sign shows in the MISMATCH detail (`actual=-0.0` or `actual=0.0`)
+    return lambda v: ("active", v["active"], result, "exact")
+
+
 def mismatch_rows(rows, names):
     return {name: rows for name in names}
 
@@ -505,7 +513,7 @@ LANE_MISMATCH = {  # case name -> the MISMATCH rows in line order; a MISMATCH ca
         "r_indented_two_digit_number_wrong_formula_mismatch", "s_empty_comment_closes_on_its_line",
         "s_text_comment_closes_on_its_line", "u_star_bullet_marker", "u_plus_bullet_marker", "u_upper_case_marker",
         "u_underscore_decorated_marker", "u_decoration_closes_before_the_colon", "u_space_before_the_colon",
-        "u_no_space_after_the_colon", "u_three_digit_list_number", "u_tab_indented_marker",
+        "u_no_space_after_the_colon", "u_three_digit_list_number", "u_non_ascii_digit_list_number", "u_tab_indented_marker",
         "u_no_break_space_before_the_marker", "u_no_break_space_after_a_bullet", "u_no_break_space_after_a_number",
         "v_closed_comment_followed_by_text_closes_on_its_line", "x_duplicate_never_replaces_the_earlier_formula"]),
     **mismatch_rows([total], [
@@ -527,9 +535,16 @@ LANE_MISMATCH = {  # case name -> the MISMATCH rows in line order; a MISMATCH ca
     "s_zero_tolerance_is_absolute_not_exact": [tol_zero("0")],
     "s_zero_percent_tolerance_is_absolute_not_exact": [tol_zero("0%")],
     "s_relative_limit_is_t_over_100_times_lhs": [rel_limit],
+    "s_relative_limit_is_against_lhs_never_the_larger_side": [labelled("20%")],
+    "s_relative_limit_divides_by_100_not_times_0_01": [one_ulp],
     **mismatch_rows([total], [  # C-DASH-05 u: the next formula is still compared after a finding on the first
         "u_unknown_key_does_not_skip_the_next_formula", "u_zero_division_does_not_skip_the_next_formula",
         "u_overflow_does_not_skip_the_next_formula"]),
+    "u_mismatch_does_not_skip_the_next_formula": [share, total],
+    "v_unary_minus_of_zero_keeps_its_sign": [zero_with_sign(-float("0"))],
+    "v_zero_times_negative_keeps_its_sign": [zero_with_sign(0.0 * -1.0)],
+    "v_round_without_digits_is_an_integer_round": [zero_with_sign(float(round(-0.4)))],
+    "v_round_with_digits_is_a_float_round": [zero_with_sign(round(-0.4, 0))],
 }
 
 
@@ -717,6 +732,7 @@ U_MARKER = {  # u case -> (the text of line 9, whether §0.4's marker reads it a
     "u_space_before_the_colon": (f"Formula : {U_BODY}", True),
     "u_no_space_after_the_colon": (f"Formula:{U_BODY}", True),
     "u_three_digit_list_number": (f"100. Formula: {U_BODY}", True),
+    "u_non_ascii_digit_list_number": (f"\u0664. Formula: {U_BODY}", True),  # `\d` on a Python str: Arabic-Indic four
     "u_tab_indented_marker": (f"\tFormula: {U_BODY}", True),
     "u_no_break_space_before_the_marker": (f"\u00a0Formula: {U_BODY}", True),
     "u_no_break_space_after_a_bullet": (f"-\u00a0Formula: {U_BODY}", True),
@@ -733,10 +749,11 @@ U_TRAILING = "u_body_loses_trailing_whitespace"
 @pytest.mark.parametrize("case", lane_cases("C-DASH-02", "u"), ids=case_ids)
 def test_c_dash_02_u_each_marker_form_is_a_candidate_and_no_other_line_is(baseline, tmp_path, case):
     """@claim C-DASH-02 (round 3, case u) — a marker after `*` or `+`, in capitals, with `_` decoration, a closing
-    `**` before the colon, a space before it or none after it, a three-digit list number, a tab, and a no-break
-    space before the marker, after a bullet or after a number is a formula candidate: the wrong share formula on
-    line 9 is a MISMATCH, `formulas 2`, exit 1. A `-` with no space, `1. See Formula:`, `- 1. Formula:`, `> Formula:`
-    and `Formulas:` are no candidate (`formulas 1`, exit 0). The body drops its trailing blanks: `active = 41`."""
+    `**` before the colon, a space before it or none after it, a three-digit list number, an Arabic-Indic digit as
+    the list number (`\\d` reads a Python str), a tab, and a no-break space before the marker, after a bullet or
+    after a number is a formula candidate: the wrong share formula on line 9 is a MISMATCH, `formulas 2`, exit 1.
+    A `-` with no space, `1. See Formula:`, `- 1. Formula:`, `> Formula:` and `Formulas:` are no candidate
+    (`formulas 1`, exit 0). The body drops its trailing blanks: `active = 41`."""
     assert_baseline(baseline)
     assert lane_names("C-DASH-02", "u") == set(U_MARKER) | {U_TRAILING}  # no case dropped, none unlisted
     check_lane_oracles("C-DASH-02", case)
@@ -1098,6 +1115,16 @@ S_READ = {  # s case -> (body, a plain-Python (claim verdict, fault reading's ve
     "s_relative_limit_is_t_over_100_times_lhs": ("active = app - 1.3 ± 30%", lambda v: (
         abs(v["active"] - (v["app"] - 1.3)) <= 30.0 / 100 * abs(v["active"]),
         abs(v["active"] - (v["app"] - 1.3)) <= 30.0 * abs(v["active"]) / 100)),  # the same limit, multiplied first
+    "s_relative_limit_is_against_lhs_never_the_larger_side": ("active = sessions_30d * 0.5 ± 20%", lambda v: (
+        abs(v["active"] - v["sessions_30d"] * 0.5) <= 20.0 / 100 * abs(v["active"]),
+        abs(v["active"] - v["sessions_30d"] * 0.5)
+        <= 20.0 / 100 * max(abs(v["active"]), abs(v["sessions_30d"] * 0.5)))),  # the larger of the two sides
+    "s_relative_limit_is_against_lhs_never_the_result": ("active = app + 3 ± 20%", lambda v: (
+        abs(v["active"] - (v["app"] + 3.0)) <= 20.0 / 100 * abs(v["active"]),
+        abs(v["active"] - (v["app"] + 3.0)) <= 20.0 / 100 * abs(v["app"] + 3.0))),  # the value's own size
+    "s_relative_limit_divides_by_100_not_times_0_01": ("active = -42 ± 133.6%", lambda v: (
+        abs(v["active"] - -42.0) <= 133.6 / 100 * abs(v["active"]),
+        abs(v["active"] - -42.0) <= 133.6 * 0.01 * abs(v["active"]))),  # one unit in the last place apart
 }
 S_LABEL = {  # s case -> (body, the label the MISMATCH detail shows: the number as written)
     "s_tolerance_label_keeps_the_written_number": ("active = sessions_30d * 0.5 ± 2.50", "2.50"),
@@ -1111,8 +1138,11 @@ def test_c_dash_05_s_the_comparison_holds_at_each_edge_and_the_label_is_the_numb
     """@claim C-DASH-05 (round 3, case s) — with no tolerance the band is a relative 1e-9 and nothing else: 41.00000002
     passes, 41.00000005 is a MISMATCH, and a lhs of 0 against 1e-10 is a MISMATCH (no absolute floor). An absolute
     tolerance is `<=` (`± 1` passes at a difference of exactly 1); `± 0` and `± 0%` are tolerances of zero, not 'no
-    tolerance', so 2e-8 off fails; `± 30%` is `30 / 100 * abs(lhs)`, computed in that order. The tolerance label
-    in a MISMATCH detail is the number as written (`2.50`, `5.0%`, `1e0`), never re-formatted."""
+    tolerance', so 2e-8 off fails; `± 30%` is `30 / 100 * abs(lhs)`, computed in that order, against the pulled
+    figure on the left and never the larger side or the formula's own value (`± 20%` of 41 is 8.2: 9 off fails, 8
+    off passes); a difference of exactly 167 against a lhs of 125 fails `± 133.6%` (`133.6 / 100 * 125` is
+    166.99999999999997, `133.6 * 0.01 * 125` is 167.0). The tolerance label in a MISMATCH detail is the number as
+    written (`2.50`, `5.0%`, `1e0`), never re-formatted."""
     assert_baseline(baseline)
     assert lane_names("C-DASH-05", "s") == set(S_READ) | set(S_LABEL)
     check_lane_oracles("C-DASH-05", case)
@@ -1177,6 +1207,11 @@ T_FACTS = {  # t case -> (body, a plain-Python check of its arithmetic returning
         lambda v: hidden_by_a_later_step(1e200 * 1e200, 41.0 + 1.0 / (1e200 * 1e200), v)),
     "t_intermediate_overflow_is_not_hidden_by_min": (
         "active = min(1e200 * 1e200, 41)", lambda v: hidden_by_a_later_step(1e200 * 1e200, min(1e200 * 1e200, 41.0), v)),
+    "t_overflowing_literal_alone_is_overflow": ("active = 1e400", lambda v: not_finite(float("1e400"))),
+    "t_overflowing_literal_is_not_hidden_by_min": (
+        "active = min(1e400, 41)", lambda v: hidden_by_a_later_step(float("1e400"), min(float("1e400"), 41.0), v)),
+    "t_overflowing_literal_is_not_hidden_by_a_division": (
+        "active = 41 + 1 / 1e400", lambda v: hidden_by_a_later_step(float("1e400"), 41.0 + 1.0 / float("1e400"), v)),
 }
 
 
@@ -1185,7 +1220,8 @@ def test_c_dash_05_t_a_negative_zero_divisor_and_any_non_finite_step_are_errors_
     """@claim C-DASH-05 (round 3, case t) — `/ -0` and `/ (0 * -1)` are zero_division (Python raises for `-0.0` too);
     a sum, difference, quotient or `sum()` whose finite inputs give a non-finite answer is `overflow`; so is a
     non-finite step that a later step turns back into a finite number (`41 + 1 / (1e200 * 1e200)`,
-    `min(1e200 * 1e200, 41)`), and a tolerance literal written `1e400`. Each is `[FORMULA_ERROR line 9]`, `formulas 2`,
+    `min(1e200 * 1e200, 41)`), a number literal that is already `inf` (`1e400` alone, under `min`, under a
+    division) and a tolerance literal written `1e400`. Each is `[FORMULA_ERROR line 9]`, `formulas 2`,
     exit 1, no traceback. A checker that looks only at the final value, or treats `inf` as an ordinary number,
     compares instead: a MISMATCH, or a clean exit 0."""
     assert_baseline(baseline)
@@ -1209,14 +1245,18 @@ U_NEXT = {  # C-DASH-05 u case -> (line 9's body, the (code, detail) the first f
                                                        lambda v: zero_divisor(lambda w: w["sessions_30d"] / 0.0)(v) == "zero_division"),
     "u_overflow_does_not_skip_the_next_formula": ("active = 1e200 * 1e200", ("FORMULA_ERROR", "overflow"),
                                                   lambda v: not_finite(1e200 * 1e200) == "overflow"),
+    "u_mismatch_does_not_skip_the_next_formula": ("active = sessions_30d * 0.5",
+                                                  ("MISMATCH", lambda v: mismatch_detail(*share(v))),
+                                                  lambda v: not passes_exact(v["active"], v["sessions_30d"] * 0.5)),
 }
 
 
 @pytest.mark.parametrize("case", lane_cases("C-DASH-05", "u"), ids=case_ids)
 def test_c_dash_05_u_a_finding_on_one_formula_leaves_the_next_formula_compared(baseline, tmp_path, case):
-    """@claim C-DASH-05 (round 3, case u) — an UNKNOWN_KEY, a zero_division and an overflow on the share formula
-    (line 9) leave the wrong total formula (line 14) compared: two findings, the first on line 9 and a MISMATCH
-    on line 14 (90.0 against 100.0), `formulas 2`, exit 1. A checker that stops after the first finding prints one."""
+    """@claim C-DASH-05 (round 3, case u) — an UNKNOWN_KEY, a zero_division, an overflow and a MISMATCH on the share
+    formula (line 9) leave the wrong total formula (line 14) compared: two findings, the first on line 9 and a
+    MISMATCH on line 14 (90.0 against 100.0), `formulas 2`, exit 1. A checker that stops after the first finding,
+    or after the first finding of one kind, prints one."""
     assert_baseline(baseline)
     assert lane_names("C-DASH-05", "u") == set(U_NEXT)
     check_lane_oracles("C-DASH-05", case)
@@ -1225,11 +1265,43 @@ def test_c_dash_05_u_a_finding_on_one_formula_leaves_the_next_formula_compared(b
     v = record_values(case)
     assert plain(v) is True, case["name"]
     assert v["web"] + v["app"] != v["sessions_30d"]  # the second formula is wrong against this record: a MISMATCH if compared
-    assert found(case) == [(code, 9), ("MISMATCH", 14)] and case["expect_findings"][0]["detail"] == detail
+    want = detail(v) if callable(detail) else detail  # a MISMATCH's detail is what plain Python computes
+    assert found(case) == [(code, 9), ("MISMATCH", 14)] and case["expect_findings"][0]["detail"] == want
     assert (case["expect_exit"], case["expect_formulas"], case.get("expect_stderr_clean")) == (1, 2, True)
     p, run = run_case(tmp_path, case)
     assert_case(p, run, case)
 
+
+
+# ---- v: the sign of a zero result (§0.4 evaluation: unary minus, `*` and the two round forms) ---------------------
+V_ZERO = {  # C-DASH-05 v case -> (the right-hand side, its value in plain Python, a fault reading's value)
+    "v_unary_minus_of_zero_keeps_its_sign": ("-0", lambda: -float("0"), lambda: 0.0 - float("0")),  # `0 - x`
+    "v_zero_times_negative_keeps_its_sign": ("0 * -1", lambda: 0.0 * -1.0, lambda: 0.0 * -1.0 + 0.0),  # zero made plain
+    "v_round_without_digits_is_an_integer_round": (  # float(round(x)): the int 0 has no sign; a float round keeps it
+        "round(-0.4)", lambda: float(round(-0.4)), lambda: round(-0.4, 0)),
+    "v_round_with_digits_is_a_float_round": (  # round(x, n): a float round keeps the sign; float(round(x)) loses it
+        "round(-0.4, 0)", lambda: round(-0.4, 0), lambda: float(round(-0.4))),
+}
+
+
+@pytest.mark.parametrize("case", lane_cases("C-DASH-05", "v"), ids=case_ids)
+def test_c_dash_05_v_a_zero_result_keeps_the_sign_python_gives_it_in_the_mismatch_detail(baseline, tmp_path, case):
+    """@claim C-DASH-05 (round 3, case v) — unary minus and `*` are IEEE double, `round(x)` is `float(round(x))`
+    (an int round) and `round(x, n)` is `round(x, n)` (a float round), so against the pulled 41 the MISMATCH prints
+    `actual=-0.0` for `-0`, `0 * -1` and `round(-0.4, 0)`, and `actual=0.0` for `round(-0.4)`. The line stays a
+    MISMATCH under every fault reading (a negation built as `0 - x`, a zero made plain, a float round for
+    `round(x)`, an int round for `round(x, n)`), so only the printed value tells."""
+    assert_baseline(baseline)
+    assert lane_names("C-DASH-05", "v") == set(V_ZERO)
+    check_lane_oracles("C-DASH-05", case)
+    body, value, fault = V_ZERO[case["name"]]
+    assert case["spec_edits"] == [{"line": 9, "text": f"Formula: active = {body}"}], case["spec_edits"]
+    claim, other = repr(value()), repr(fault())
+    assert {claim, other} == {"0.0", "-0.0"}  # the claim's reading and the fault's differ in the sign of zero only
+    assert found(case) == [("MISMATCH", 9)] and (case["expect_exit"], case["expect_formulas"]) == (1, 2)
+    assert f" actual={claim} " in case["expect_findings"][0]["detail"], case["expect_findings"][0]["detail"]
+    p, run = run_case(tmp_path, case)
+    assert_case(p, run, case)
 
 
 # ---- two bulk tables, one run each: what the grammar takes and refuses, and every marker form (§0.4) ------------
@@ -1272,7 +1344,7 @@ GA_REJECT = [  # right-hand sides outside §0.4's grammar: each a FORMULA_MALFOR
     "web 60", "1 2", "sum()", "min()", "max()", "abs()", "sum(web,)", "sum(,web)", "abs(web, app)", "round(web, 2, 3)",
     "round(web, -1)", "round(web, 1.5)", "round(web, app)", "round(web,)", "round()", "(web", "web)", "()", ".5", "5.",
     "1e", "1e+", "0x10", "1_000", "Web", "web * ", "* web", "web // 2", "web % 2", '"web"', "web > 1", "web, app",
-    "max web", "sum", "٤١", "web ± 1%%",
+    "max web", "sum", "\u0664\u0661", "web ± 1%%", "= web",
 ]
 GA_FIRST_LINE = 10  # the table's rows go in after G_spec's line 9, inside R-ACME-01
 
@@ -1396,7 +1468,7 @@ KEY_WORDS = re.compile(r"\b(?:sessions_30d|active|web|app|email|zero|nil)\b")
 
 @pytest.mark.parametrize("cid,case", VARIANT_LANE, ids=[f"{cid[-2:]}-{c['name']}" for cid, c in VARIANT_LANE])
 def test_c_dash_02_and_c_dash_05_round_3_hold_for_any_keys_area_and_line_offset(baseline, tmp_path, cid, case):
-    """@claim C-DASH-02, C-DASH-05 (round 3, variant) — each C-DASH-02 case r to y and each C-DASH-05 case n to u
+    """@claim C-DASH-02, C-DASH-05 (round 3, variant) — each C-DASH-02 case r to y and each C-DASH-05 case n to v
     with random value keys (the record's extra `nil` too), a random area id and 1-3 blank lines above the title
     gives the same verdict with every expected line moved by the shift, and the reference checker, reading the
     variant's own text and record, gives the very verdict the variant expects. The seed prints on failure;

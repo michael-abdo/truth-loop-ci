@@ -641,6 +641,33 @@
       ]
     },
     {
+      "name": "u_non_ascii_digit_list_number",
+      "script": "dashboard_match.py",
+      "why": "the marker's `\\d` reads a Python str: `\u0664. Formula: ...` is a list-numbered candidate, so the wrong share formula is a MISMATCH on line 9",
+      "spec_edits": [
+        {
+          "line": 9,
+          "text": "\u0664. Formula: active = sessions_30d * 0.5"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 9,
+          "requirement": "R-ACME-01",
+          "code": "MISMATCH",
+          "detail": "lhs=active expected=41.0 actual=50.0 difference=9.0 tolerance=exact"
+        }
+      ],
+      "expect_stderr_clean": true,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
       "name": "u_tab_indented_marker",
       "script": "dashboard_match.py",
       "why": "marker: leading whitespace is `\\s*`, a tab included; the wrong formula on it is a MISMATCH, never hidden",
