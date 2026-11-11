@@ -26,7 +26,10 @@ const BR = (step) => `truth/${A.slug}-${step}`
 
 const SAFETY = `Hard rules: work ONLY in your own git worktree; never touch the main checkout, running services,
 launchd jobs, or prod config; no DB writes (SELECT is fine); no merges; no pushes; commit with no
-attribution lines. If the network/API blips, retry instead of stopping.`
+attribution lines. If the network/API blips, retry instead of stopping.
+Context rule: never Read a file over 40 KB in one call (claims docs and big test files run 80-210 KB; one whole
+read fills your context and forces a restart that loses your place). Find your part with grep -n, then Read it
+with offset/limit. Commit finished pieces early so a restart never loses them.`
 
 // ---- structured returns -------------------------------------------------------------------------
 const CLAIMS_SCHEMA = {
@@ -70,13 +73,16 @@ const REVIEW_SCHEMA = {
 }
 
 // ---- Fable first, Opus when Fable can't answer ------------------------------------------------
+// `author_models` (default ['fable', 'opus']) lets a run skip a model whose limit is known to be hit
+// (fix 2026-11-11: every author first spent its turn on Fable's limit message before falling back).
+const AUTHOR_MODELS = Array.isArray(A.author_models) && A.author_models.length ? A.author_models : ['fable', 'opus']
 async function authored(prompt, opts) {
-  let r = await agent(prompt, { ...opts, model: 'fable', effort: 'max' })
-  if (r) return { r, model: 'fable' }
-  log(`${opts.label}: Fable unavailable (quota/credits/error) — falling back to Opus`)
-  r = await agent(prompt, { ...opts, model: 'opus', effort: 'max' })
-  if (r) return { r, model: 'opus' }
-  throw new Error(`${opts.label}: both Fable and Opus failed — stop and tell Mike`)
+  for (const model of AUTHOR_MODELS) {
+    const r = await agent(prompt, { ...opts, model, effort: 'max' })
+    if (r) return { r, model }
+    log(`${opts.label}: ${model} unavailable (quota/credits/error)`)
+  }
+  throw new Error(`${opts.label}: every author model failed (${AUTHOR_MODELS.join(', ')}) — stop and tell Mike`)
 }
 
 // ---- 1. Claims ----------------------------------------------------------------------------------
@@ -129,7 +135,77 @@ REQUIREMENTS:
 Work in a worktree off the claims branch: git -C ${A.repo} worktree add -b ${BR('tests')} ${WT('tests')} ${claims.r.branch}
 ${SAFETY}
 Return the structured result, including the exact command to run the tests.`
-const tests = await authored(testsPrompt, { label: 'tests', phase: 'Tests', schema: TESTS_SCHEMA })
+// ---- 2'. Lanes (fix 2026-11-11) -----------------------------------------------------------------
+// One Tests agent over a 210 KB claims doc and a 128 KB test file restarted (context full) 142 times in 8.6 h
+// and committed nothing; the test runs were 5 minutes of it. `test_units` splits the claims into lanes with
+// disjoint claim ids: one author per lane, all at once, each in its own worktree, reading only its sections
+// and writing only its own files; a mechanical merge joins the lanes. Review splits the same way.
+// Each unit: { key, claim_ids: [...], brief, new_test_file (repo-relative), edit_files?: [...] }.
+// Also needed: `units_test_files` (every existing repo-relative test file the round covers);
+// optional `units_runner` (default 'python3 -m pytest -q', run from the repo root).
+const UNITS = Array.isArray(A.test_units) && A.test_units.length ? A.test_units : null
+const uniq = (xs) => [...new Set(xs)]
+if (UNITS) {
+  const keys = new Set(), ids = new Set(), files = new Set()
+  for (const u of UNITS) {
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(u.key || '') || keys.has(u.key)) throw new Error(`test_units: bad or duplicate key ${JSON.stringify(u.key)}`)
+    if (!/(^|\/)test_[^/\s]*\.py$|\.(test|spec)\.(ts|js)$/.test(u.new_test_file || '') || files.has(u.new_test_file)) throw new Error(`test_units ${u.key}: new_test_file must be a unique test file path`)
+    if (!Array.isArray(u.claim_ids) || !u.claim_ids.length) throw new Error(`test_units ${u.key}: claim_ids empty`)
+    for (const i of u.claim_ids) { if (ids.has(i)) throw new Error(`test_units: claim ${i} sits in two lanes`); ids.add(i) }
+    keys.add(u.key); files.add(u.new_test_file)
+  }
+  if (!Array.isArray(A.units_test_files)) throw new Error('test_units needs units_test_files (the existing test files the round covers)')
+}
+const UNIT_FILES = UNITS ? uniq([...A.units_test_files, ...UNITS.map((u) => u.new_test_file)]) : []
+const UNIT_RUN = UNITS ? `${A.units_runner || 'python3 -m pytest -q'} ${UNIT_FILES.join(' ')}` : ''
+const laneWrites = (u) => `WRITE ONLY (other lanes run at the same time on the other claims; a script merges every lane afterwards, so stay in yours):
+- ${u.new_test_file} (create it; import shared helpers from the existing test module beside it instead of copying them).
+- In ${(u.edit_files || []).join(', ') || '(no existing test file)'}: only tests that cite only your ids, and only where a requirement your claims name supersedes them or the brief says so; name each changed or removed test in the commit message.
+- Fixture files whose name starts with one of your ids (new cases go in ${A.fixtures_dir || 'fixtures/known-bad'}/<claim-id>.${u.key}.<ext>).
+Nothing else: no other claim's section, no shared section, no code under test, no other lane's file.`
+const MERGE_SCHEMA = {
+  type: 'object',
+  properties: { sha: { type: 'string' }, merged: { type: 'array', items: { type: 'string' } }, conflicts: { type: 'array', items: { type: 'string' } }, red_today: { type: 'array', items: { type: 'string' } }, passed: { type: 'number' } },
+  required: ['sha', 'merged', 'conflicts', 'red_today', 'passed'],
+}
+const mergePrompt = (base, step, branches) => `Mechanical task, no judgment. Run:
+git -C ${A.repo} worktree add -b ${BR(step)} ${WT(step)} ${base}
+Then in ${WT(step)}, for each branch in this order: ${branches.join(' ')}
+  git merge --no-ff --no-edit <branch>
+Each lane wrote its own files, so merges should be clean. On a conflict: when every conflict hunk only ADDS lines on both sides (no side deletes or changes a line), keep both sides (ours first), git add, git commit --no-edit; otherwise git merge --abort, record "<branch>: <files>" in conflicts, and go on with the next branch.
+Then from ${WT(step)} run: ${UNIT_RUN} --tb=no -rfE -p no:cacheprovider
+red_today = every id after "FAILED " or "ERROR " (up to " - "), exactly as printed; passed = the passed count; sha = HEAD.
+Merges happen ONLY in ${WT(step)}. Never edit a file; never touch another worktree, the main checkout, or a remote; no pushes; no attribution lines.`
+async function laneTests() {
+  const lanes = await parallel(UNITS.map((u) => () => authored(`Use your maximum reasoning depth.
+
+TASK: write TESTS for ONLY these claims: ${u.claim_ids.join(', ')} in ${A.claims_path} (branch ${claims.r.branch} @ ${claims.r.sha}). You did NOT write those claims; derive the tests from the doc, not from guesses about the code.
+Your lane (${u.key}): ${u.brief}
+Doctrine: ${DOCTRINE} (R5, R6 known-bad fixtures, R17 oracle independence, R18 mutation sweep, §2 tautology lens).
+Target: ${A.target}. Test runner: ${TEST_HINT}. Binding constraints: ${CONSTRAINTS}
+READ ONLY WHAT YOUR LANE NEEDS: the claims doc header and shared definitions (grep -n '^## '), your claims' sections (grep -n '^#### '), the code under test, and in the existing tests only what your claims need (grep -n for your ids and helper names).
+${laneWrites(u)}
+REQUIREMENTS: every test cites its claim id literally; each asserts the claim's predicate on the real code path (fakes only at the system boundary); each can say NO (its B_f and a code mutant turn it red: show the red output); report red today and green today, explaining each green; no implementation code; never weaken a claim.
+While you work, run only your lane's tests; run the binding gate commands once before you commit.
+Worktree: git -C ${A.repo} worktree add -b ${BR('tests-' + u.key)} ${WT('tests-' + u.key)} ${claims.r.branch}
+${SAFETY}
+Return the structured result; test_files = only files you wrote or edited; run_command = the command that runs your lane's tests.`, { label: `tests:${u.key}`, phase: 'Tests', schema: TESTS_SCHEMA })))
+  const lost = UNITS.filter((u, i) => !lanes[i]).map((u) => u.key)
+  if (lost.length) throw new Error(`tests lanes failed: ${lost.join(', ')} — resume after fixing`)
+  const m = await agent(mergePrompt(claims.r.branch, 'tests', UNITS.map((u) => BR('tests-' + u.key))), { label: 'tests-merge', phase: 'Tests', model: 'sonnet', effort: 'low', schema: MERGE_SCHEMA })
+  if (!m) throw new Error('tests-merge: agent failed')
+  if (m.conflicts.length) throw new Error(`tests-merge conflicts: ${m.conflicts.join('; ')} — fix by hand, then resume`)
+  return {
+    model: lanes.some((l) => l.model === 'opus') ? 'opus' : 'fable',
+    r: {
+      sha: m.sha, branch: BR('tests'), test_files: UNIT_FILES,
+      claims_covered: uniq(lanes.flatMap((l) => l.r.claims_covered)), uncovered_claims: uniq(lanes.flatMap((l) => l.r.uncovered_claims)),
+      red_today: m.red_today, green_today: [], can_say_no_proof: lanes.map((l, i) => `[${UNITS[i].key}] ${l.r.can_say_no_proof}`).join('\n'),
+      run_command: UNIT_RUN,
+    },
+  }
+}
+const tests = UNITS ? await laneTests() : await authored(testsPrompt, { label: 'tests', phase: 'Tests', schema: TESTS_SCHEMA })
 log(`tests: ${tests.r.test_files.length} files · red today ${tests.r.red_today.length} · green today ${tests.r.green_today.length} (model ${tests.model})`)
 
 // ---- 2b. claims_check: the claim↔test map, computed by a tool, never taken from the author -------
@@ -164,7 +240,8 @@ if (!check1.ok && check1.exit !== 1) throw new Error(`claims-check did not run (
 // ---- 3. Review + fix on a DIFFERENT model -----------------------------------------------------
 phase('Review')
 // Prefer a model neither author used. Both Fable -> Opus; both Opus -> Fable; mixed -> Opus (flagged below).
-const reviewerModel = claims.model === 'opus' && tests.model === 'opus' ? 'fable' : 'opus'
+// `review_model` overrides the pick (e.g. 'sonnet' when Fable's limit is hit and Opus wrote the tests).
+const reviewerModel = A.review_model || (claims.model === 'opus' && tests.model === 'opus' ? 'fable' : 'opus')
 const reviewPrompt = `Use your maximum reasoning depth.
 
 TASK: independently REVIEW the claims and tests for: ${A.target}, then FIX the problems you find (in the claims doc and/or the tests — never by writing the feature itself).
@@ -185,15 +262,48 @@ FIX each problem on a branch off the tests branch, re-run, and show the before/a
 Worktree: git -C ${A.repo} worktree add -b ${BR('review')} ${WT('review')} ${tests.r.branch}
 ${SAFETY}
 Return the structured result: every problem (area, problem, fix, fixed?), final_test_files (repo-relative, after your fixes), final red/green test-id lists (ids exactly as the runner prints them), and a one-line verdict.`
-let review = await agent(reviewPrompt, { label: 'review', phase: 'Review', model: reviewerModel, effort: 'max', schema: REVIEW_SCHEMA })
-let reviewModelUsed = reviewerModel
-if (!review) {
+async function reviewOnce(prompt, label) {
+  let r = await agent(prompt, { label, phase: 'Review', model: reviewerModel, effort: 'max', schema: REVIEW_SCHEMA })
+  if (r) return { r, model: reviewerModel }
   const alt = reviewerModel === 'fable' ? 'opus' : 'fable'
-  log(`review: ${reviewerModel} unavailable — falling back to ${alt}${alt === claims.model ? ' (same model as an author: weaker independence, flagged)' : ''}`)
-  review = await agent(reviewPrompt, { label: 'review', phase: 'Review', model: alt, effort: 'max', schema: REVIEW_SCHEMA })
-  reviewModelUsed = alt
+  log(`${label}: ${reviewerModel} unavailable — falling back to ${alt}${alt === claims.model || alt === tests.model ? ' (same model as an author: weaker independence, flagged)' : ''}`)
+  r = await agent(prompt, { label, phase: 'Review', model: alt, effort: 'max', schema: REVIEW_SCHEMA })
+  if (r) return { r, model: alt }
+  throw new Error(`${label}: no model answered — stop and tell Mike`)
 }
-if (!review) throw new Error('review: no model answered — stop and tell Mike')
+let review, reviewModelUsed
+if (UNITS) {
+  const lanes = await parallel(UNITS.map((u) => () => reviewOnce(`Use your maximum reasoning depth.
+
+TASK: independently REVIEW the claims ${u.claim_ids.join(', ')} and their tests for: ${A.target}, then FIX the problems you find (in your claims' sections and your lane's tests, never by writing the feature).
+Lane ${u.key}: ${u.brief}
+Claims: ${A.claims_path} @ ${claims.r.sha} (author model ${claims.model}). Tests: merged lanes on ${tests.r.branch} @ ${tests.r.sha} (author model ${tests.model}). Your lane's test file: ${u.new_test_file}. Run all: ${tests.r.run_command}
+Doctrine: ${DOCTRINE} — §2 tautology lens, §3 R1–R18, §4 loophole register.
+TOOL REPORT (claims_check.py over the merged tree). Fix the findings that name your ids or your lane's files; leave the rest to their lanes:
+${check1.report}
+CHECK for your claims: predicate + scope + evidence class + violation + B_f; each test can say NO (run its B_f and one code mutant yourself); vacuity (empty-set ∀, guarded asserts, retries, mocks of the unit under test); red/green matches reality; loopholes your claims miss.
+READ ONLY WHAT YOUR LANE NEEDS (grep -n, then Read with offset/limit).
+${laneWrites(u).replace('- ' + u.new_test_file, `- Your claims' own sections in ${A.claims_path} (never a shared section).\n- ${u.new_test_file}`)}
+Worktree: git -C ${A.repo} worktree add -b ${BR('review-' + u.key)} ${WT('review-' + u.key)} ${tests.r.branch}
+${SAFETY}
+Return the structured result: every problem (area, problem, fix, fixed?), final_test_files = files you changed, final red/green ids for your lane, a one-line verdict.`, `review:${u.key}`)))
+  const lost = UNITS.filter((u, i) => !lanes[i]).map((u) => u.key)
+  if (lost.length) throw new Error(`review lanes failed: ${lost.join(', ')} — resume after fixing`)
+  const m = await agent(mergePrompt(tests.r.branch, 'review', UNITS.map((u) => BR('review-' + u.key))), { label: 'review-merge', phase: 'Review', model: 'sonnet', effort: 'low', schema: MERGE_SCHEMA })
+  if (!m) throw new Error('review-merge: agent failed')
+  if (m.conflicts.length) throw new Error(`review-merge conflicts: ${m.conflicts.join('; ')} — fix by hand, then resume`)
+  const used = uniq(lanes.map((l) => l.model))
+  reviewModelUsed = used.length === 1 ? used[0] : used.join('+')
+  review = {
+    sha: m.sha, branch: BR('review'), problems: lanes.flatMap((l, i) => l.r.problems.map((p) => ({ ...p, area: `[${UNITS[i].key}] ${p.area}` }))),
+    final_test_files: UNIT_FILES, final_red_today: m.red_today, final_green_today: [],
+    verdict: lanes.map((l, i) => `[${UNITS[i].key}] ${l.r.verdict}`).join(' · '),
+  }
+} else {
+  const one = await reviewOnce(reviewPrompt, 'review')
+  review = one.r
+  reviewModelUsed = one.model
+}
 
 // ---- 3b. claims_check again, on the reviewed tree; findings block the handoff ------------------
 // Fix 2026-11-09: authors may return absolute paths and a `cd <abs> &&` run command; check1's prompt stays as it
