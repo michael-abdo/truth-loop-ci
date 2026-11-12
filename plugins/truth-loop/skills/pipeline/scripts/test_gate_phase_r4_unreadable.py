@@ -91,7 +91,7 @@ _J5_READINGS = {c["expect"]["pin"]["reason"] for c in J5_CASES}
 assert _J5_READINGS == set(PIN_REASONS_R7), ("C-GATE-28 (4b) covers every pin reading", sorted(map(str, _J5_READINGS)))
 for _cid in DESCRIPTORS:  # every lane fault a case names as its teeth is described in its descriptor (`lane_faults`)
     _doc = descriptor(_cid)
-    _named = {u for c in _doc["round4_cases"] for u in re.findall(r"\bU[0-9]+\b", c["teeth"])}
+    _named = {u for c in _doc["round4_cases"] for u in re.findall(r"\bU[0-9]+[a-z]?\b", c["teeth"])}
     assert _named <= set(_doc["lane_faults"]), (_cid, "undescribed lane faults", sorted(_named - set(_doc["lane_faults"])))
 
 
@@ -556,8 +556,10 @@ def test_C_GATE_28_r4_j5_record_in_inputs_exactly_when_added(site, case):
     """@claim C-GATE-28 — round 4 (4b), J-5 over every pin reading (`PIN_OK`, unpinned, multiple, malformed, missing,
     outside by name and by target, unreadable): `(pin.path in [row["path"] for row in inputs]) == pin.added`, the
     stored row's `inputs` agree, and the same holds for the record's own repo-relative name; `pin` whole, `inputs` and
-    the row equal to the oracle, the checker ran (SENTINEL) and passed. Today GREEN on the older readings (pins) and
-    RED on `unreadable`; teeth: M79, lane faults U4, U5, U8."""
+    the row equal to the oracle, the checker ran (SENTINEL) and passed. The literal test alone cannot see a record that
+    joins under `unpinned`, `multiple` or `malformed` (`pin.path` is null there) or under `outside` (`pin.path` holds the
+    text as written): the record-name test and the inputs oracle carry those readings. Today GREEN on the older
+    readings (pins) and RED on `unreadable`; teeth: M79, lane faults U4, U5, U8, U14a to U14e."""
     run_r4_case(site, case)
 
 

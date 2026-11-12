@@ -10,7 +10,12 @@
     "U3": "the record tested for existence only, so a directory reaches the read and reads unreadable",
     "U4": "the record left out of the input set while `added` reads true",
     "U5": "a record whose link target leaves the repo joins the set under the link's name while the reading says outside",
-    "U8": "an unreadable record reported as `missing`"
+    "U8": "an unreadable record reported as `missing`",
+    "U14a": "a reading of `multiple` that still adds the first pin's file to the input set",
+    "U14b": "a reading of `malformed` that still adds the path written on the malformed pin line",
+    "U14c": "a reading of `unpinned` that still adds pulls/<spec name>.json beside the spec by convention",
+    "U14d": "a reading of `missing` whose name still joins `inputs`, hashed as empty bytes",
+    "U14e": "a reading of `outside` whose file still joins the set under its path relative to the repo"
   },
   "round4_cases": [
     {
@@ -304,7 +309,7 @@
       },
       "today": "GREEN",
       "why": "(4b) J-5 on `unpinned`: no pin line; the pull record that sits beside the spec stays out of `inputs`",
-      "teeth": "a driver that adds the record whatever the reading: red"
+      "teeth": "U14c (no pin line, the record added by a naming convention while the reading says unpinned): red on the record-name test; the literal test cannot see it, `pin.path` being null"
     },
     {
       "check": "4b",
@@ -371,7 +376,7 @@
       },
       "today": "GREEN",
       "why": "(4b) J-5 on `multiple`: two pin lines naming the record; it stays out of `inputs`",
-      "teeth": "a driver that adds the first of several pins: red"
+      "teeth": "U14a (the first of several pins added while the reading says multiple): red on the record-name test; the literal test cannot see it, `pin.path` being null"
     },
     {
       "check": "4b",
@@ -438,7 +443,7 @@
       },
       "today": "GREEN",
       "why": "(4b) J-5 on `malformed`: a pin line with no hash naming the record; it stays out of `inputs`",
-      "teeth": "a driver that adds a malformed pin's path: red"
+      "teeth": "U14b (a malformed pin's path added while the reading says malformed): red on the record-name test; the literal test cannot see it, `pin.path` being null"
     },
     {
       "check": "4b",
@@ -505,7 +510,7 @@
       },
       "today": "GREEN",
       "why": "(4b) J-5 on `missing`: the pinned name is no file; nothing joins",
-      "teeth": "a driver that lists the missing name: red"
+      "teeth": "U14d (the missing name listed in `inputs` with the hash of empty bytes): red on the literal test"
     },
     {
       "check": "4b",
@@ -576,7 +581,7 @@
       },
       "today": "GREEN",
       "why": "(4b) J-5 on `outside` by name: the pin's path as written leaves the repo; nothing joins",
-      "teeth": "a driver that adds the outside file: red"
+      "teeth": "U14e (the outside file listed under its relative name `../outside.json`): red on the inputs oracle; neither J-5 test can see it (`pin.path` holds the text as written, the record has no repo-relative name)"
     },
     {
       "check": "4b",
@@ -659,7 +664,7 @@
       },
       "today": "GREEN",
       "why": "(4b) J-5 on `outside` by target: the record's name lies inside the repo, its link target outside; `pin.path` is the text as written, so the literal J-5 test (`pin.path in inputs`) cannot see the link's own name join; the case also tests the record's repo-relative name",
-      "teeth": "U5 (the link's repo-relative name added while the reading says outside): red on the record-name test"
+      "teeth": "U5 (the link's repo-relative name added while the reading says outside), U14e: red on the record-name test"
     },
     {
       "check": "4b",
@@ -892,7 +897,7 @@
       },
       "today": "GREEN",
       "why": "(4d) a pin that names a directory keeps reason `missing` (no regular file after following links), never `unreadable` (the open of a directory fails too, so a driver that tests existence and then reads would call it unreadable)",
-      "teeth": "U3 (the record tested for existence only, so the directory reaches the read probe and reads unreadable): red"
+      "teeth": "U3 (the record tested for existence only, so the directory reaches the read probe and reads unreadable), U14d (the directory listed with the hash of empty bytes): red"
     }
   ]
 }
