@@ -970,7 +970,8 @@ started, no row, and the ledger files byte-identical when they existed before (w
 exist, Q3 allows `ledger.py` to have created it, but `ledger.jsonl` must not exist and the `gate` table
 must be empty or absent, 0.2). Revision 2 (R-GATE-10, R-GATE-05): the recorded name is the normalized
 repo-relative POSIX form (0.1 `rel(p)`; `/` separators), the same file named twice counts once, and
-`input_missing` is the first of the four tokens: it fires before resume, before `same_model`, before the
+`input_missing` is the first of the tokens (the first of four in revision 2, of eight in revision 7, where
+`input_unreadable` follows it, round 4 below): it fires before resume, before `same_model`, before the
 report is read and before the ledger probe (C-GATE-13 (f), (f2)), so an unwritable ledger or a same-model
 pair never hides a missing input. Scope: every `--input` and, in checker mode, every `--pin-input` and the
 file its pin adds (C-GATE-28), nothing else: the checker argv, `--slug`, `--stage`, the checker's stdout
@@ -1066,39 +1067,107 @@ Teeth: a driver that hashes or resumes the inputs as typed in one shape only (th
 the inspection branch reading `a.inputs` for the normalized set) reads red there and green in checker
 mode, so these cases stand against the checker-mode cases, not on them.
 Round 4 (revision 7, R-GATE-05 token 2, D12; R-GATE-12 for the pin spec): predicate: an input that
-resolves (0.1) to an existing regular file whose bytes the driver cannot read ends, in every mode, as an
-error object whose `error` starts `input_unreadable: ` (the detail's text beyond the prefix: Q32), exit 2,
+resolves (0.1) to a regular file, links followed, whose bytes the driver's own read refuses ends, in every
+mode, as an error object whose `error` starts `input_unreadable: ` (the detail names the first unreadable
+input in `inputs` order; the cases assert the prefix and a non-empty detail only: Q32), exit 2,
 `inputs: []`, `input_hash: null`, `status`, `row_id`, `checker`, `resume` and `report_bytes` null, `ok:
 false`, key set `KS` (so `input_stamp: null` in resume-only and inspection mode, `pin: null` under
-`--pin-input`); stderr holds no `Traceback`; no checker starts; no row; `TRUTHSNAP` equal (no `.truth/`
-appears). When one input is missing and another unreadable, `input_missing` wins in either flag order
-(token 1 before token 2). The probe comes before the same-model test, the report read and every ledger
-probe.
-Scope (round 4): `--input` and `--pin-input` values in all three modes; the permission cases follow 0.7
-"Permissions".
+`--pin-input`: R-GATE-05 gives `pin` the reading only when the stop came after the pins were read, and
+`null` for tokens 1 and 2 always, Q14); stderr holds no `Traceback`; no checker starts; no row; `TRUTHSNAP`
+equal (no `.truth/` appears). "Cannot be read" means what the read does: the probe tries the bytes, and a
+look at the mode bits stands in for nothing (mode 0004, read for others only, leaves `st_mode & 0o444`
+non-zero and still refuses the owner; mode 0400 reads, and fails a write test). The probe covers every
+input wherever it sits: the first, a middle one or the last, in sorted order and in argv order; a
+`--pin-input` spec (an unreadable spec is an unreadable input, R-GATE-05); and a pinned pull record that
+the command line also gives as `--input` (an input like any other: the reading `unreadable` of C-GATE-28
+belongs to a record nobody gave as an input, and never shadows this token). A regular file of zero bytes
+reads fine, so an empty input is no unreadable input: it hashes as empty bytes and records a pass row (no
+rule of the spec rejects an empty input). When one input is missing and another unreadable,
+`input_missing` wins in either flag order (token 1 before token 2). The probe comes before the same-model
+test, the report read and every ledger probe.
+Scope (round 4): every `--input` in all three modes and every `--pin-input` spec in checker mode (beside
+`--resume-only` or `--inspection` that flag is a usage refusal, C-GATE-01 (r4), (t)); the permission cases
+follow 0.7 "Permissions".
 Evidence (round 4): E1 + E3 + E2 (the ledger files, absent or byte-identical).
 Violation (round 4): a traceback with exit 1 and an empty stdout (a caller reads exit 1 as "the checker
 failed" and finds no JSON); the fault reported as `input_missing` (the wrong repair: the file exists) or
-as `ledger_unwritable`; a row recorded over an input hashed as empty.
-Check (round 4): (4a) checker mode, two inputs, `chmod 000` on one: `input_unreadable` (today: **RED**:
-`PermissionError` traceback, exit 1, stdout empty). (4b) the same in resume-only mode (today: **RED**,
-derived). (4c) the same in inspection mode with six flags (today: **RED**). (4d) one input missing and one
-unreadable, in both flag orders: `input_missing`, `inputs: []` (today: GREEN, pin). (4e) an input that is
-a symlink to an unreadable file: `input_unreadable` (today: **RED**). (4f) mode 0200 (write-only):
-`input_unreadable` (today: **RED**). (4g) known-good: mode 0400 records a pass row (GREEN). (4h) order: an
-unreadable input beside `.truth/ledger.jsonl` planted as a directory gives `input_unreadable`, never
-`ledger_unwritable` (today: **RED**); beside equal model names in inspection mode gives
-`input_unreadable`; beside a `PASSROW` whose `ledger.db` was deleted gives `input_unreadable`. (4i) an
-unreadable `--pin-input` spec (also given as `--input`): `input_unreadable`, `pin: null` (today: **RED**:
-the driver answers `input_missing` and names the spec).
-B_f (round 4), `C-GATE-02.r4.json`, key `round4_cases`: per case the setup verbs (`{"chmod": [<rel>,
-<mode>]}`, `{"symlink": [<name>, <target>]}`), the mode, the expected token and `today`. Each RED case
-reads red against the tree at `8cde5ea`.
-Tautology notes (round 4): the test asserts `os.path.isfile` on the input and a failed `open(…, "rb")` in
-its own process before the driver runs, so a case cannot decay into `input_missing` or into a readable
-file (a run as root skips, 0.7); it asserts `"Traceback" not in stderr` and parses stdout, so a crash with
-the right exit code still reads red; (4g) keeps a driver that refuses every odd mode from passing.
-Covers: R-GATE-01, R-GATE-05 (token order), R-GATE-06, R-GATE-10.
+as `ledger_unwritable`; a row recorded over an input hashed as empty. The review (2026-11-12) adds the
+faults that hide behind a probe of the right name: a probe of one end of the set only (the last input in
+sorted order, the first in argv order, or both ends and never the middle), so the input it misses still
+crashes the hash; readability read off the mode bits (mode 0004 reads as readable, and the hash crashes)
+or off `os.access` with a write bit (a read-only file reads as unreadable); a link judged on the link and
+never on the bytes it reaches; an empty read taken for a failed read (a zero-byte input stops the run); a
+probe that runs in checker mode only (resume-only and inspection mode hash the file and crash); a pin
+reading that shadows an explicit `--input` of the same record, so the run goes on over a file hashed as
+empty bytes; the same-model test, the report read, a ledger probe or the comparison of the expect flags
+made ahead of this token.
+Check (round 4): (4a) checker mode, two inputs (`--input docs/acme-spec.md --input docs/acme-design.md`),
+`chmod 000` on `docs/acme-spec.md` (first in argv order, last in sorted order): `input_unreadable` (today:
+**RED**: `PermissionError` traceback, exit 1, stdout empty). (4b) the same in resume-only mode (today:
+**RED**: the same traceback). (4c) the same in inspection mode with the six flags (0.7 INSPECT; both expect
+flags hold sixty-four 0s, since token 2 precedes token 7 and the values never compare) (today: **RED**: the
+revision-2 parser knows no `--expect-input-hash`, a usage refusal, exit 2, stdout empty; with that flag
+parsed the line would crash as in (4b)). (4d) one input missing and one unreadable, in both flag orders:
+`input_missing: docs/missing.md`, `inputs: []` (today: GREEN, pin: revision 2 tests every input for
+existence before it hashes any). (4e) an input that is a symlink to an unreadable file: `input_unreadable`
+(today: **RED**). (4f) mode 0200 (write-only): `input_unreadable` (today: **RED**). (4g) known-good: mode
+0400 records a pass row (today: GREEN). (4h) order, token 2 before tokens 3 to 6: an unreadable input
+beside `.truth/ledger.jsonl` planted as a directory gives `input_unreadable`, never `ledger_unwritable`, in
+all three modes; beside equal model names in inspection mode, never `same_model`; beside a `--report-file`
+that names no file in inspection mode, never `report_unreadable`; beside a `PASSROW` whose `ledger.db` was
+deleted, in checker and resume-only mode, never `ledger_stale`, and no `ledger.db` appears (7 cases, today:
+**RED**: the traceback, or the usage refusal of (4c) in the three inspection cases). (4i) an unreadable
+`--pin-input` spec, both when the command line also gives it as `--input` and when it comes by the flag
+alone: `input_unreadable`, `pin: null` (today: **RED**: the driver answers `input_missing` and names the
+spec, because its pin reader maps the failed read to token 1). (4j) the ends and the middle: the
+unreadable input sorts first and comes last in argv (`docs/acme-design.md` beside `docs/acme-spec.md`;
+(4a) holds the mirror), and, with three inputs, the unreadable one in the middle of the argv order and
+of the sorted order (`docs/acme-notes.md`): `input_unreadable` (today: **RED**, both). (4k) mode 0004 (read
+for others only): `input_unreadable` (today: **RED**). (4l) the pull record of a pin that the command line
+also gives as `--input` (`--input docs/specs/a.md --input docs/specs/pulls/a.json --pin-input
+docs/specs/a.md`), `chmod 000` on the record: `input_unreadable`, `pin: null` (today: **RED**: the
+traceback). (4m) known-good: an input of zero bytes (`docs/acme-notes.md`) beside a readable one records
+one pass row; its `inputs` row holds the sha256 of empty bytes (from `hashlib`) and `input_hash` equals the
+oracle (today: GREEN).
+B_f (round 4), `C-GATE-02.unreadable.json`, key `round4_cases` (22 cases): per case the setup verbs
+(`{"chmod": [<rel>, <mode>]}`, `{"symlink": [<name>, <target>]}`, `{"rm": <rel>}`, `{"passrow": true}`, a
+`write` with `"text": ""` for the empty file, and the shared verbs), the flags, the expected token or the
+known-good row, `today` with its `red_reason`, the guards the test checks first (`unreadable`, `readable`,
+`absent`, `links`, `dirs`, `empty`) and `teeth`, the planted faults the case must turn red. 18 of the 22
+read RED today (12 by the `PermissionError` traceback; 4 by the revision-2 parser's usage refusal of the six
+inspection flags, (4c) and three of (4h); 2, (4i), by the answer `input_missing`) and 4 read GREEN today:
+(4d) twice, (4g) and (4m). Each RED case reads red against the tree at `8cde5ea` (measured again on
+2026-11-12 on this branch: `gate_phase.py` holds the same bytes at both).
+Tautology notes (round 4): each case checks, in the test's own process and before the driver runs, the
+facts it stands on: `unreadable` (a regular file after following links that `open(…, "rb")` refuses, so a
+case cannot decay into `input_missing` or into a readable file; a run as root skips, 0.7), `readable` (the
+file opens), `absent`, `links`, `dirs` and `empty` (a regular file of zero bytes that reads `b""`); the
+planted mode is asserted and restored in a `finally`. It asserts `"Traceback" not in stderr` and parses
+stdout, so a crash with the right exit code still reads red, and compares the key set and the null fields
+with `==`. (4g) keeps a driver that refuses every odd mode from passing, and (4m) one that takes an empty
+read for a failed read. A look at the mode bits agrees with a read on modes 000, 0200 and 0400 and
+disagrees on 0004 alone, so (4k) carries that tooth and (4a), (4f) and (4g) cannot. (4a) and the first
+(4j) case stand against each other (the unreadable input sits at the other end of the sorted order and of
+the argv order), and the second (4j) case against both: a probe of one end reads clean on two of the
+three, and a probe of both ends reads clean on the middle one. (4l) against (4i) and C-GATE-28 (4a): one
+record is an input in the first and a reading in the others, so a driver that lets either rule shadow the
+other reads red.
+Review sweep (2026-11-12; the reviewer planted 69 faults one at a time, each in its own scratch copy of a
+revision-7-shaped driver that never enters the repo, so the real sweep of §4 still runs once the driver
+exists): the lane as built let five of them pass clean, U15 (the probe tries the last input in sorted
+order only), U15c (the two ends, never the middle), U16a (readability read off the mode bits), U21 (a pin
+reading shadows an explicit `--input` of the same record) and U30 (an empty read taken for a failed read);
+the two (4j) cases kill U15 and the second alone U15c, (4k) U16a, (4l) U21 and (4m) U30. The mirror probes
+(U15b the first input in sorted order, U15f the last in argv order) already died on (4a), and U15e (the
+first in argv order) dies on (4j), (4i) and (4l). No planted fault survives the lane now, and the scratch
+driver passes all 39 cases (22 here, 17 under C-GATE-28).
+Still untested (round 4; named so that silence reads as no proof): an input inside a folder the owner
+cannot search (`stat` fails with EACCES, `os.path.isfile` answers false, and the spec says nothing between
+`input_missing` and `input_unreadable`; revision 2's test answers the first); the text of the detail
+beyond its prefix, and which name it carries when two inputs cannot be read (Q32); a run whose ledger holds
+an earlier pass row over the same inputs when one then turns unreadable (the probe stops the run before any
+resume; no case combines the two).
+Covers: R-GATE-01, R-GATE-05 (token order, token 2), R-GATE-06, R-GATE-10, R-GATE-12 (the unreadable spec).
 
 #### C-GATE-03 · The checker argv runs as given: no shell, cwd = repo, output captured
 Predicate: the checker process receives exactly the argv after `--` (`sys.argv[1:]` of an `ECHOARGV`
@@ -3500,14 +3569,17 @@ is absolute → `malformed`; else `name = posixpath.normpath(posixpath.join(dirn
 the pinned name relative to the spec's folder (never to `R`, I-4) and then normalized (R-GATE-10), and
 `A = os.path.abspath(os.path.join(R, name))`; `A` outside `R` by name, or `os.path.realpath(A)` outside
 `os.path.realpath(R)` (0.1's two tests, in that order) → `outside`; `A` not a regular file after following
-links → `missing`; else the file joins the input set under `os.path.relpath(A, R)` (0.1's canonical name:
+links → `missing`; `A` a regular file whose bytes cannot be read → `unreadable` (round 4, below);
+else the file joins the input set under `os.path.relpath(A, R)` (0.1's canonical name:
 a pin that leaves `R` and comes back by the repo's own folder name, `../../../<basename of
 R>/docs/specs/pulls/a.json` read from `docs/specs/a.md`, counts as inside and reads
 `docs/specs/pulls/a.json`; C-GATE-02 (l), Q10), `added: true`, `reason: null` (the same file named by
 `--input` too counts once; a symlink inside `R` keeps the link's name and is hashed through it). The
 object `pin` (0.3; a list in argv order when several flags were given, Q14) = `{"spec": rel(spec), "path":
-<per Q15>, "added": bool, "reason": null|"unpinned"|"multiple"|"malformed"|"missing"|"outside"}`, where
-`path` holds the normalized name for `added` and `missing`, the pin's `<path>` as written for `outside`,
+<per Q15>, "added": bool,
+"reason": null|"unpinned"|"multiple"|"malformed"|"missing"|"outside"|"unreadable"}` (the last: round 4,
+below), where `path` holds the normalized name for `added`, `missing` and `unreadable`, the pin's `<path>`
+as written for `outside`,
 and `null` for `unpinned`, `multiple` and `malformed`; `pin` appears only when the flag was given
 (C-GATE-12 (j)) and on an error object of such a run it holds the reading when the spec was read before
 the stop and `null` when the stop came first. Whatever the reason, the checker runs and `status` comes
@@ -3524,11 +3596,12 @@ CR (l2), U+2028 (l1), invalid UTF-8 after and before the marker ((l4), (l5)), an
 that reads to the end of the file (h11); (l1) and (l2) name two of the `splitlines()` separators, and the
 others follow the same rule untried. Still untested (this list replaces the shorter one in the §2 residual
 bullet): a spec whose lines end in `\r\n` alone (no mutant tells it from the original: the well-formed
-regex's `\s*$` takes a CR); an unreadable spec or pull record (mode 000); a NUL byte in the spec or the
+regex's `\s*$` takes a CR); a NUL byte in the spec or the
 record (the checker refuses a NUL in the first 8192 bytes as `<kind>_binary`; no case runs the driver's
 reading of such a file); a dangling symlink whose target lies outside `R` (`outside` or `missing`); a pin
 that names the spec itself or `R`; the same spec named by two `--pin-input` flags; the copies of the two
-regexes in `pin_pull.py` (the writer script; B_o reads `dashboard_match.py` only).
+regexes in `pin_pull.py` (the writer script; B_o reads `dashboard_match.py` only). The unreadable spec
+and the unreadable record, listed here in round 3, run in round 4: C-GATE-02 (4i), (4l) and below.
 Evidence: E1 + E3 + E2 + the test's own `hashlib` oracle over the fixture bytes + sentinel ("the checker
 ran") + the `ledger.py gate` oracle row for every case that writes a row (48 of the 55 run cases).
 Violation: the driver fails the gate on `unpinned` or `missing` (deciding the dashboard itself, spec
@@ -3724,31 +3797,85 @@ tests of this lane; each of the 25 named text cases turns the B_o reader red and
 quiet.
 Round 4 (revision 7, R-GATE-12 with R-GATE-05; open-question default J-5): predicate: the pin reasons
 number six: `unreadable` joins for a well-formed pin that names a regular file inside the repo whose bytes
-the driver cannot read: `pin` reads `{"spec": <rel>, "path": <the repo-relative name>, "added": false,
-"reason": "unreadable"}`, the record stays out of `inputs`, and the checker still runs and decides (the
-pin never fails a gate by itself). The pull record sits in `inputs` exactly when `pin.added` reads `true`
-(J-5). An unreadable `--pin-input` spec is an unreadable input: `input_unreadable`, `pin: null`, no
-checker (C-GATE-02 (4i)).
+the driver cannot read (the read of C-GATE-02's token 2): `pin` reads `{"spec": <rel>, "path": <the
+repo-relative name>, "added": false, "reason": "unreadable"}`, the record stays out of `inputs`, and the
+checker still runs and decides (the pin neither fails a gate by itself nor rescues one). The pull record
+sits in `inputs` exactly when `pin.added` reads `true` (J-5). The first matching row of R-GATE-12 decides,
+so the order of the tests belongs to the claim: `outside` (by the name, then by the target a link reaches)
+comes before any read, so an outside link whose target cannot be read reads `outside` and its bytes are
+never tried; `missing` (no regular file after following links: a name no file answers to, a directory, a
+dangling link) comes before `unreadable` (all three fail an open too, and none reads `unreadable`);
+`unreadable` judges the bytes the name reaches and never the name or the mode bits (a link inside the repo
+to an unreadable file reads `unreadable`, and so does a record at mode 0004, which the mode bits call
+readable); a record the driver can read is added (mode 0400; or zero bytes, where there is nothing to read
+and the row holds the sha256 of empty bytes). An unreadable `--pin-input` spec, and an unreadable pinned
+record that the command line also gives as `--input`, are unreadable inputs and no readings:
+`input_unreadable`, `pin: null`, no checker (C-GATE-02 (4i), (4l)).
 Violation (round 4): a traceback when the pinned record has no read permission; the record listed in
 `inputs` with a made-up hash while `added` reads `false`; the fault reported as `missing`, so the reader
-looks for a file that sits right there.
+looks for a file that sits right there. The review (2026-11-12) adds: a record tried before the outside
+test (an unreadable file behind a link that leaves the repo reads `unreadable`, not `outside`); a link
+judged on the link and never on the bytes it reaches (the record is `added`, and the hash then crashes or
+lands as empty bytes); readability read off the mode bits or off `os.access` with a write bit (mode 0004
+added and then a crash; a read-only record `unreadable`); an existence test that lets a directory or a
+dangling link reach the read, or no test (`unreadable` where `missing` belongs); an empty read taken for a
+failed read (a zero-byte record `unreadable`); the reading failing the gate or rescuing it (`status` read
+from the pin and not from the checker's exit); the record refused as `input_unreadable` with exit 2 (J-5's
+default is no); `path` null, or the reason spelled another way.
 Check (round 4): (4a) `PIN_OK` with `chmod 000` on `pulls/a.json`, checker `python3 -c pass`, `--force`:
 one pass row, `pin.reason == "unreadable"`, `pin.added is False`, `pin.path == "docs/specs/pulls/a.json"`,
-`inputs` holds the spec alone (today: **RED**: `PermissionError` traceback, exit 1, stdout empty). (4b)
-J-5, over every pin reading the claim has (`PIN_OK`, unpinned, multiple, malformed, missing, outside,
-unreadable): `(pin.path in [row["path"] for row in inputs]) == pin.added`, and the stored row's `inputs`
-agree (today: GREEN for the six older readings, pins; **RED** for `unreadable`). (4c) known-good: the same
-record at mode 0400 gives `added: true`. (4d) a pin that names a directory keeps reason `missing` (today:
-GREEN, measured).
-B_f (round 4), `C-GATE-28.r4.json`, key `round4_cases`: `{"pinspec": "PIN_OK"}` plus `{"chmod":
-["docs/specs/pulls/a.json", "000"]}` and the expected `pin` object as a literal. Mutant M79 (an unreadable
-record added to `inputs` with the hash of empty bytes) turns (4a) and (4b) red.
-Tautology notes (round 4): (4a) asserts in the test's own process that the record is a regular file that
-cannot be opened (a run as root skips, 0.7); the `pin` object is compared whole with `==`.
+`inputs` holds the spec alone (today: **RED**: `PermissionError` traceback, exit 1, stdout empty); the
+same record with a checker that exits 1: one `fail` row, exit 1, the reading unchanged (the reading never
+rescues a gate; today: **RED**). (4b) J-5, over every pin reading the claim has (`PIN_OK`, unpinned,
+multiple, malformed, missing, outside by the name and outside by the target of a link, unreadable):
+`(pin.path in [row["path"] for row in inputs]) == pin.added`, and the stored row's `inputs` agree (today:
+GREEN for the seven older readings; **RED** for `unreadable`). (4c) known-good: the same record at mode
+0400 gives `added: true` (today: GREEN). (4d) a pin that names a directory keeps reason `missing` (today:
+GREEN, measured). (4e) a record that is a symlink inside the repo to a file outside it that cannot be read:
+reason `outside`, `path` the text as written, nothing joins (today: GREEN: revision 2 applies the outside
+tests before it looks at the file). (4f) a record that is a symlink inside the repo to a file with no read
+permission: reason `unreadable`, `path` the link's repo-relative name (today: **RED**). (4g) a record at
+mode 0004: reason `unreadable` (today: **RED**). (4h) a record that is a dangling symlink (the link
+exists, its target does not): reason `missing`, `path` the link's name (today: GREEN: `os.path.isfile`
+answers false). (4i) known-good: a record of zero bytes: `added: true`, `reason: null`, the record's row
+holds the sha256 of empty bytes, J-5 holds (today: GREEN).
+B_f (round 4), `C-GATE-28.unreadable.json`, key `round4_cases` (17 cases): `{"pinspec": "PIN_OK"}` (or the
+reading's own body name) plus the case's setup verbs (`{"chmod": [<rel>, <mode>]}`, `{"symlink": [<name>,
+<target>]}`, `{"rm": <rel>}`, `{"write": <rel>, "text": ""}`, `write_outside`, `mkdir`) and the expected
+`pin` object as a literal (`expect.pin`), beside `expect.record`, the repo-relative name J-5 is tested on
+(null where the pin names none: `outside` by the name); the guards the test checks first (`unreadable`,
+`readable`, `absent`, `links`, `dirs`) and `teeth`. 5 read RED today ((4a) twice, (4b) `unreadable`, (4f),
+(4g)) and 12 read GREEN ((4b) seven times, (4c), (4d), (4e), (4h), (4i)), each RED case against the tree at
+`8cde5ea` (the same driver bytes as today's). Mutant M79 (an unreadable record added to `inputs` with the
+hash of empty bytes) turns (4a) and (4b) red.
+Tautology notes (round 4): each case asserts in the test's own process, before the driver runs, that the
+record it plants is what the case calls it (a regular file that cannot be opened for `unreadable`; one that
+opens for the known-goods; a directory; a link; a name no file answers to), so a case cannot decay into
+another reading (a run as root skips, 0.7); the `pin` object is compared whole with `==`; J-5 runs twice
+per case, on `pin.path` and on `expect.record` (the two differ for `outside`, where the text as written
+names no repo file). (4e) against (4f): the same kind of unreadable bytes, once behind a link that leaves
+the repo and once behind a link inside it, so a driver that tries the bytes first, and one that never
+tries them, each read red on one of the two. (4g) against (4c) tells a read from a look at the mode bits
+(0004, 0400). (4d) and (4h) against (4a) tell the three names that fail an open (a directory, a dangling
+link, a file without read permission): only the last reads `unreadable`. (4i) against (4a) tells an empty
+read from a failed one. (4a) runs twice, with a passing and with a failing checker, so a reading that
+fails the gate and one that rescues it each read red.
+Review sweep (2026-11-12, the sweep of C-GATE-02): five of the 69 faults read clean against the lane as
+built, U16b (the record's readability read off the mode bits), U17 (the record's bytes tried before the
+outside test), U18 (a link record judged on the link), U19 (a dangling link reaching the read, so it reads
+`unreadable`) and U31 (an empty read taken for a failed read); (4g), (4e), (4f), (4h) and (4i) kill them,
+and no planted fault survives the lane now.
+Still untested (round 4): a record that turns readable or unreadable between two runs (the input set
+changes with it, so resume reads `inputs changed`; no case runs that sequence); a record inside a folder
+the owner cannot search (`os.path.isfile` answers false, so revision 2 reads `missing`; the spec says
+nothing about that case); the dangling link whose target leaves the repo (round 3's list; (4h) runs the
+target inside the repo); the checker's own `PULL_MISSING` for an `unreadable` record (out of scope, §3).
 Covers: R-GATE-12, R-GATE-10 (the pinned name normalized ((n1), (n2)), an absolute spelling of the spec
 (a7), the same file twice, the symlink's name, a symlink that leaves `R` (f2)), R-GATE-09 (the flag the
 dashboard line carries), R-GATE-05 (`pin` on the object; `input_missing` before `ledger_unwritable` (j3);
-a directory as the spec (j4)), R-GATE-03 ((k), (k2)), R-GATE-02 ((o)).
+a directory as the spec (j4); round 4: token 2 for an unreadable spec or `--input` record), R-GATE-03
+((k), (k2)), R-GATE-02 ((o)), R-GATE-12 round 4 (the rows `outside`, `missing`, `unreadable` and `added` in
+the order of the table, J-5).
 
 #### C-GATE-29 · The record and the index must be in step, or the run refuses with `ledger_stale` and changes nothing
 New in round 4 (revision 7, R-GATE-13, with R-GATE-05 token 6 and R-GATE-02; open-question defaults N-3,

@@ -2,7 +2,7 @@
   "claim": "C-GATE-28",
   "lane": "unreadable",
   "round": 4,
-  "why": "R-GATE-12 with R-GATE-05 (revision 7) and the open-question default J-5: the pin reasons number six; `unreadable` joins for a well-formed pin naming a regular file inside the repo whose bytes the driver cannot read: `pin` = {spec, path: the repo-relative name, added: false, reason: unreadable}, the record stays out of `inputs`, and the checker still runs and decides. Over every pin reading, the pull record sits in `inputs` (and in the stored row) exactly when `pin.added` reads true. A read-only record is added; a directory keeps reason `missing`.",
+  "why": "R-GATE-12 with R-GATE-05 (revision 7) and the open-question default J-5: the pin reasons number six; `unreadable` joins for a well-formed pin naming a regular file inside the repo whose bytes the driver cannot read: `pin` = {spec, path: the repo-relative name, added: false, reason: unreadable}, the record stays out of `inputs`, and the checker still runs and decides. Over every pin reading, the pull record sits in `inputs` (and in the stored row) exactly when `pin.added` reads true. A read-only record is added; a directory keeps reason `missing`. The first matching row decides: an outside link target reads `outside` even when the file behind it cannot be read; a link to an unreadable file and a record at mode 0004 read `unreadable`; a dangling link reads `missing`; a zero-byte record reads fine and is added.",
   "verbs": "as C-GATE-02.unreadable.json; `pinspec` writes docs/specs/a.md (a body named in claims 0.5) and PULL. `expect.record` = the repo-relative name of the pull record the reading concerns (null when it has none): J-5 is tested on `pin.path` as the claim writes it and on that name.",
   "lane_faults": {
     "M79": "claims section 2, round 4: an unreadable pull record added to inputs with the hash of empty bytes",
@@ -15,7 +15,16 @@
     "U14b": "a reading of `malformed` that still adds the path written on the malformed pin line",
     "U14c": "a reading of `unpinned` that still adds pulls/<spec name>.json beside the spec by convention",
     "U14d": "a reading of `missing` whose name still joins `inputs`, hashed as empty bytes",
-    "U14e": "a reading of `outside` whose file still joins the set under its path relative to the repo"
+    "U14e": "a reading of `outside` whose file still joins the set under its path relative to the repo",
+    "U16b": "the record's readability read off the mode bits (`st_mode & 0o444`), so mode 0004 reads as readable",
+    "U17": "the record's bytes tried before the outside test, so an unreadable file behind a link that leaves the repo reads `unreadable`",
+    "U18": "a symlink record judged on the link itself (no read of the bytes it reaches): a link to an unreadable file reads `added`",
+    "U19": "the record tested with `lexists` and not `isfile`: a dangling link reaches the read and reads `unreadable`",
+    "U20": "no test before the read: a missing name, a directory and a dangling link all read `unreadable`",
+    "U24a": "a reading `unreadable` forces the row's status to `fail` (the reading fails the gate)",
+    "U24b": "a reading `unreadable` forces the row's status to `pass` (the reading rescues the gate)",
+    "U25": "an unreadable pull record refuses the run as `input_unreadable` with exit 2 (the record treated as an input)",
+    "U31": "the record probe takes an empty read for a failed read: a zero-byte record reads `unreadable`"
   },
   "round4_cases": [
     {
@@ -94,7 +103,7 @@
       "today": "RED",
       "red_reason": "no_traceback: the revision-2 read_pin adds the record after an isfile test and ledger.py's sha256_file cannot open it: a PermissionError traceback on stderr, exit 1, stdout 0 bytes (measured)",
       "why": "(4a) `PIN_OK` with `chmod 000` on the pinned record, checker `python3 -c pass` (as $PY), `--force`: one pass row; `pin` == {spec, path: the record's repo-relative name, added: false, reason: unreadable}, compared whole; `inputs` hold the spec alone; the checker ran and decided (the pin never fails a gate by itself)",
-      "teeth": "M79 (the record added to inputs with the hash of empty bytes), U8 (the reading called missing), a traceback: red"
+      "teeth": "M79 (the record added to inputs with the hash of empty bytes), U8 (the reading called missing), U24a (the reading fails the gate itself: a passing checker lands a fail row), U25 (the record treated as an input: `input_unreadable`, exit 2), a traceback: red"
     },
     {
       "check": "4a",
@@ -171,7 +180,7 @@
       "today": "RED",
       "red_reason": "no_traceback: the revision-2 read_pin adds the record after an isfile test and ledger.py's sha256_file cannot open it: a PermissionError traceback on stderr, exit 1, stdout 0 bytes (measured)",
       "why": "(4a) the other half of `the checker still runs and decides`: the same unreadable record with checker BAD1 lands one `fail` row, exit 1, `ok: false`, the reading `unreadable` unchanged (the reading neither fails nor rescues a gate)",
-      "teeth": "M79, U8, a driver that reads the gate's status from the pin: red"
+      "teeth": "M79, U8, U24b (the reading rescues the gate: a failing checker lands a pass row), U25, a driver that reads the gate's status from the pin: red"
     },
     {
       "check": "4b",
@@ -897,7 +906,432 @@
       },
       "today": "GREEN",
       "why": "(4d) a pin that names a directory keeps reason `missing` (no regular file after following links), never `unreadable` (the open of a directory fails too, so a driver that tests existence and then reads would call it unreadable)",
-      "teeth": "U3 (the record tested for existence only, so the directory reaches the read probe and reads unreadable), U14d (the directory listed with the hash of empty bytes): red"
+      "teeth": "U3 (the record tested for existence only, so the directory reaches the read probe and reads unreadable), U14d (the directory listed with the hash of empty bytes), U20 (no test before the read): red"
+    },
+    {
+      "check": "4e",
+      "name": "4e_outside_target_unreadable_stays_outside",
+      "setup": [
+        {
+          "pinspec": "PIN_OK"
+        },
+        {
+          "rm": "docs/specs/pulls/a.json"
+        },
+        {
+          "write_outside": "outside.json",
+          "text": "{\"rows\": 1}\n"
+        },
+        {
+          "chmod": [
+            "$OUTSIDE/outside.json",
+            "000"
+          ]
+        },
+        {
+          "symlink": [
+            "docs/specs/pulls/a.json",
+            "$OUTSIDE/outside.json"
+          ]
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/specs/a.md",
+        "--pin-input",
+        "docs/specs/a.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "links": [
+        "docs/specs/pulls/a.json"
+      ],
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "pin",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "pin": {
+          "spec": "docs/specs/a.md",
+          "path": "pulls/a.json",
+          "added": false,
+          "reason": "outside"
+        },
+        "record": "docs/specs/pulls/a.json",
+        "inputs_oracle": [
+          "docs/specs/a.md"
+        ],
+        "checker_exit": 0,
+        "sentinel": true,
+        "resume_oracle": true,
+        "row_equals_ledger_gate": {
+          "status": "pass",
+          "checker": "$PYBASE",
+          "report": ""
+        }
+      },
+      "today": "GREEN",
+      "why": "(4e) the first matching row decides (R-GATE-12): a record whose link target leaves the repo reads `outside` even when the outside file cannot be read; the bytes are never tried. `pin.path` is the text as written, nothing joins, the checker runs",
+      "teeth": "U17 (the record's bytes tried before the outside test, so an unreadable outside file reads `unreadable`): red",
+      "unreadable": [
+        "$OUTSIDE/outside.json"
+      ]
+    },
+    {
+      "check": "4f",
+      "name": "4f_symlink_record_to_unreadable_file",
+      "setup": [
+        {
+          "pinspec": "PIN_OK"
+        },
+        {
+          "rm": "docs/specs/pulls/a.json"
+        },
+        {
+          "write": "docs/specs/pulls/real.json",
+          "text": "{\"rows\": 1}\n"
+        },
+        {
+          "chmod": [
+            "docs/specs/pulls/real.json",
+            "000"
+          ]
+        },
+        {
+          "symlink": [
+            "docs/specs/pulls/a.json",
+            "real.json"
+          ]
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/specs/a.md",
+        "--pin-input",
+        "docs/specs/a.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "unreadable": [
+        "docs/specs/pulls/a.json"
+      ],
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "pin",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "pin": {
+          "spec": "docs/specs/a.md",
+          "path": "docs/specs/pulls/a.json",
+          "added": false,
+          "reason": "unreadable"
+        },
+        "record": "docs/specs/pulls/a.json",
+        "inputs_oracle": [
+          "docs/specs/a.md"
+        ],
+        "checker_exit": 0,
+        "sentinel": true,
+        "resume_oracle": true,
+        "row_equals_ledger_gate": {
+          "status": "pass",
+          "checker": "$PYBASE",
+          "report": ""
+        }
+      },
+      "today": "RED",
+      "red_reason": "no_traceback: the revision-2 read_pin adds the record after an isfile test and ledger.py's sha256_file cannot open it: a PermissionError traceback on stderr, exit 1, stdout 0 bytes (measured)",
+      "why": "(4f) the record is a symlink inside the repo to a file that cannot be read: a regular file after following the link, whose bytes cannot be read: `pin` = {spec, path: the link's repo-relative name, added: false, reason: unreadable}; nothing joins, the checker runs and passes",
+      "teeth": "U18 (a link judged on its own mode or text, not on the bytes it reaches, so the link reads `added`): red",
+      "links": [
+        "docs/specs/pulls/a.json"
+      ]
+    },
+    {
+      "check": "4g",
+      "name": "4g_record_0004_is_unreadable",
+      "setup": [
+        {
+          "pinspec": "PIN_OK"
+        },
+        {
+          "chmod": [
+            "docs/specs/pulls/a.json",
+            "004"
+          ]
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/specs/a.md",
+        "--pin-input",
+        "docs/specs/a.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "unreadable": [
+        "docs/specs/pulls/a.json"
+      ],
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "pin",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "pin": {
+          "spec": "docs/specs/a.md",
+          "path": "docs/specs/pulls/a.json",
+          "added": false,
+          "reason": "unreadable"
+        },
+        "record": "docs/specs/pulls/a.json",
+        "inputs_oracle": [
+          "docs/specs/a.md"
+        ],
+        "checker_exit": 0,
+        "sentinel": true,
+        "resume_oracle": true,
+        "row_equals_ledger_gate": {
+          "status": "pass",
+          "checker": "$PYBASE",
+          "report": ""
+        }
+      },
+      "today": "RED",
+      "red_reason": "no_traceback: the revision-2 read_pin adds the record after an isfile test and ledger.py's sha256_file cannot open it: a PermissionError traceback on stderr, exit 1, stdout 0 bytes (measured)",
+      "why": "(4g) the record at mode 0004 (read for others only): the owner cannot read it, yet `st_mode & 0o444` is not zero: the reading is `unreadable`, as at mode 000 in (4a)",
+      "teeth": "U16b (the record's readability read off the mode bits): red"
+    },
+    {
+      "check": "4h",
+      "name": "4h_dangling_link_record_stays_missing",
+      "setup": [
+        {
+          "pinspec": "PIN_OK"
+        },
+        {
+          "rm": "docs/specs/pulls/a.json"
+        },
+        {
+          "symlink": [
+            "docs/specs/pulls/a.json",
+            "nowhere.json"
+          ]
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/specs/a.md",
+        "--pin-input",
+        "docs/specs/a.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "pin",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "pin": {
+          "spec": "docs/specs/a.md",
+          "path": "docs/specs/pulls/a.json",
+          "added": false,
+          "reason": "missing"
+        },
+        "record": "docs/specs/pulls/a.json",
+        "inputs_oracle": [
+          "docs/specs/a.md"
+        ],
+        "checker_exit": 0,
+        "sentinel": true,
+        "resume_oracle": true,
+        "row_equals_ledger_gate": {
+          "status": "pass",
+          "checker": "$PYBASE",
+          "report": ""
+        }
+      },
+      "today": "GREEN",
+      "why": "(4h) a pin that names a dangling link (the link exists, its target does not): no regular file after following links, so reason `missing` with the link's repo-relative name, never `unreadable` (the open of a dangling link fails too, so a driver that tests the name and then reads would call it unreadable)",
+      "teeth": "U19 (the record tested with `lexists`, so a dangling link reaches the read and reads unreadable): red; U20 (no test before the read: a missing name, a directory and a dangling link all read unreadable) is killed by (4d) and by C-GATE-28 (4b) `missing` as well",
+      "links": [
+        "docs/specs/pulls/a.json"
+      ],
+      "absent": [
+        "docs/specs/pulls/nowhere.json"
+      ]
+    },
+    {
+      "check": "4i",
+      "name": "4i_empty_record_is_read_and_added",
+      "setup": [
+        {
+          "pinspec": "PIN_OK"
+        },
+        {
+          "write": "docs/specs/pulls/a.json",
+          "text": ""
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/specs/a.md",
+        "--pin-input",
+        "docs/specs/a.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "readable": [
+        "docs/specs/pulls/a.json"
+      ],
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "pin",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "pin": {
+          "spec": "docs/specs/a.md",
+          "path": "docs/specs/pulls/a.json",
+          "added": true,
+          "reason": null
+        },
+        "record": "docs/specs/pulls/a.json",
+        "inputs_oracle": [
+          "docs/specs/a.md",
+          "docs/specs/pulls/a.json"
+        ],
+        "checker_exit": 0,
+        "sentinel": true,
+        "resume_oracle": true,
+        "row_equals_ledger_gate": {
+          "status": "pass",
+          "checker": "$PYBASE",
+          "report": ""
+        },
+        "pull_rows": {
+          "docs/specs/pulls/a.json": "$EMPTYSHA"
+        }
+      },
+      "today": "GREEN",
+      "why": "(4i) known-good: a pull record of zero bytes can be read, so it is no `unreadable` record: `added: true`, `reason: null`, the record joins `inputs` with the sha256 of empty bytes (`$EMPTYSHA`, from hashlib), J-5 holds. It keeps a probe that takes an empty read for a failed read from passing",
+      "teeth": "U31 (the record probe takes an empty read for a failed read, so a zero-byte record reads `unreadable`): red",
+      "empty": [
+        "docs/specs/pulls/a.json"
+      ]
     }
   ]
 }
