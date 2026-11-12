@@ -1328,62 +1328,77 @@ w. Comment state across lines, writer side (0.3). The title, `<!--`, `an explana
    blanks: four spaces before each of two marker lines with `<Z>` between them, then the real pin; and the 28
    blanks in code point order as one run before each marker → `unchanged` in both modes (a writer that counts
    a marker behind three blanks at most, or behind one, answers `pin_duplicate`, and so does one whose strip
-   stops at any one of the 28). The 18 `shape` entries each run on `G_spec`, with the lines named here above
-   its real pin. A marker has three backticks or `~~~` as its first non-blank characters, never two, never
-   later in the line, never behind a mark: line 2 as a code span marked by two backticks, as struck-out text
-   marked by two tildes, as the word `see`, three backticks and the word `below`, or as the same with `~~~` →
-   live text and no fence, so the real pin on line 3 is the one live candidate: `unchanged` in both modes;
-   lines 2–5 as three backticks behind a quote mark, a bullet, a list number and a heading mark, one line each
-   → the same, the real pin on line 6 (a writer that counts two backticks, two tildes, a marker anywhere in
-   the line, or a marker behind one of those four marks opens a fence on the line that carries it, never
-   closes it, reads the real pin as inert and inserts a second pin). A fence opens and closes at any marker
-   line, whichever marker it shows and whatever follows it: the title, four backticks and the word `text`,
-   `<Z>`, three backticks; the title, a marker line, `<Z>`, four tildes and the words `end of block`; the
-   title, a marker line, the words `a block`, a marker line, a marker line, `<Z>`, a marker line; the title, a
-   line of three backticks, the letter `x` and three backticks again, `<Z>`, a marker line → `<Z>` is inert in
-   each and the real pin is the one live candidate: `unchanged` in both modes (a writer that closes a fence
-   only with a marker as long as its opener, or only with a bare one, never leaves the fence and inserts; one
-   whose fences work for the first pair only reads the second pair's `<Z>` as live and answers
-   `pin_duplicate`; one that bars a backtick from the text after a run of backticks reads line 2 of the last
-   as text, finds `<Z>` the one candidate and answers `replaced`). A line that closes does only that: the
-   title, `<!--`, a marker line that goes on with a space and `-->`, `<Z>` → rule 1 takes the closing line
-   before rule 2 could, so it flips no fence and `<Z>` is live: `replaced` at line 4, `pin_drift` under
-   `--check` (a writer that flips the fence on a closing line reads `<Z>` as inert and inserts a second pin);
-   the title, a marker line, a marker line that goes on with a space and `<!--`, `<Z>` → rule 2 takes the
-   second line, it closes the fence and opens no comment, so `<Z>` is live: `replaced` at line 4, `pin_drift`
-   under `--check` (a writer whose closing marker line opens a comment stays in comment state to the end of
-   the file and inserts a second pin). A pin candidate is spelled as 0.5 spells it, `pull` in lower case, the
-   colon, one `>` first among the non-blank characters: one line above the real pin as a pin with a capital
-   `Pull`, as the text `> pull before you push`, as `see > pull:` with a zero hash, as `pull:` with a zero
-   hash, or as `> pulled:` with a zero hash; or two lines, `>> pull:` and `- > pull:`, with a zero hash each →
-   no candidate, so the real pin is the one live candidate: `unchanged` in both modes (a writer whose
+   stops at any one of the 28). The 18 `shape` entries each run on `G_spec`; all but the last put the lines
+   named here above its real pin. A marker has three backticks or `~~~` as its first non-blank characters,
+   never two, never later in the line, never behind a mark: line 2 as a code span marked by two backticks, as
+   struck-out text marked by two tildes, as the word `see`, three backticks and the word `below`, or as the
+   same with `~~~` → live text and no fence, so the real pin on line 3 is the one live candidate: `unchanged`
+   in both modes; lines 2–5 as three backticks behind a quote mark, a bullet, a list number and a heading
+   mark, one line each → the same, the real pin on line 6 (a writer that counts two backticks, two tildes, a
+   marker anywhere in the line, or a marker behind one of those four marks opens a fence on the line that
+   carries it, never closes it, reads the real pin as inert and inserts a second pin). A fence opens and
+   closes at any marker line, whichever marker it shows and whatever follows it: the title, four backticks and
+   the word `text`, `<Z>`, three backticks; the title, a marker line, `<Z>`, four tildes and the words
+   `end of block`; the title, a marker line, the words `a block`, a marker line, a marker line, `<Z>`, a
+   marker line; the title, a line of three backticks, the letter `x` and three backticks again, `<Z>`, a
+   marker line → `<Z>` is inert in each and the real pin is the one live candidate: `unchanged` in both modes
+   (a writer that closes a fence only with a marker as long as its opener, or only with a bare one, never
+   leaves the fence and inserts; one whose fences work for the first pair only reads the second pair's `<Z>`
+   as live and answers `pin_duplicate`; one that bars a backtick from the text after a run of backticks reads
+   line 2 of the last as text, finds `<Z>` the one candidate and answers `replaced`). A line that closes does
+   only that: the title, `<!--`, a marker line that goes on with a space and `-->`, `<Z>` → rule 1 takes the
+   closing line before rule 2 could, so it flips no fence and `<Z>` is live: `replaced` at line 4, `pin_drift`
+   under `--check` (a writer that flips the fence on a closing line reads `<Z>` as inert and inserts a second
+   pin); the title, a marker line, a marker line that goes on with a space and `<!--`, `<Z>` → rule 2 takes
+   the second line, it closes the fence and opens no comment, so `<Z>` is live: `replaced` at line 4,
+   `pin_drift` under `--check` (a writer whose closing marker line opens a comment stays in comment state to
+   the end of the file and inserts a second pin). A pin candidate is spelled as 0.5 spells it, `pull` in lower
+   case, the colon, one `>` first among the non-blank characters: one line above the real pin as a pin with a
+   capital `Pull`, as the text `> pull before you push`, as `see > pull:` with a zero hash, as `pull:` with a
+   zero hash, or as `> pulled:` with a zero hash; or two lines, `>> pull:` and `- > pull:`, with a zero hash
+   each → no candidate, so the real pin is the one live candidate: `unchanged` in both modes (a writer whose
    candidate test ignores case, stops at the end of the word `pull` and wants no colon, finds its `>` behind
    text, takes the `>` as optional, lets a longer word follow `pull`, takes a run of `>` marks, or takes a
    bullet before the `>` sees a second candidate and answers `pin_duplicate`). `G_spec` with `>pull:` and a
-   zero hash as line 3, no blank after the `>` → a candidate (0.5 allows no blank): exit 1
-   `reason "pin_duplicate"` in both modes, bytes unchanged, the checker's verdict `PULL_PIN_DUPLICATE` at line
-   3 (a writer that wants a blank after the `>` sees one candidate and answers `unchanged` on a spec the
-   checker fails). After each `replaced` and each `unchanged` the checker exits 0 with `formulas 2`; under
-   `--check` each `replaced` reads `pin_drift`, bytes identical. Each entry names the blanks of every line it
-   writes by code point, the rule (1–5) each line takes, its faults and the answer under each, and each also
-   runs as a variant (0.8).
+   zero hash as line 3, below the real pin on line 2, no blank after the `>` → a candidate (0.5 allows no
+   blank): exit 1 `reason "pin_duplicate"` in both modes, bytes unchanged, the checker's verdict
+   `PULL_PIN_DUPLICATE` at line 3 (a writer that wants a blank after the `>` sees one candidate and answers
+   `unchanged` on a spec the checker fails). After each `replaced` and each `unchanged` the checker exits 0
+   with `formulas 2`; under `--check` each `replaced` reads `pin_drift`, bytes identical. Each entry names the
+   blanks of every line it writes by code point, the rule (1–5) each line takes, its faults and the answer
+   under each, and each also runs as a variant (0.8).
 
 **Status today.** a–w read GREEN on the writer as it stands. r and s, RED in round 2, turned GREEN when the
 writer took up the read-back rule (every `str.isspace()` character, and the comment rule of 0.3 with its
-`rfind` and four-character offset). u–w (round 3) name faults in that comment rule which the round-2 tests
-let live (section 2); each reads GREEN today and RED under its fault. The round 3 review added u's
-stray-closer contrast, v's `<!---->` contrast and ten entries to w (the closing and the opening line, a
-closer in mid-line, a stray `-->`, a same-line comment, the last `<!--` of a line); the pin-lane review added
-two more (an opener inside a fence, a blank line inside a comment). They read GREEN today, and each reads
-RED under the fault named for it. The three readings round 3 left open on purpose closed in round 4, when
-R-DASH-03 named them (commit 7d82081): w's `scan_order` entries read GREEN on the writer as it stands and
-RED under the fault named for each. Planted in the writer before those entries existed, ten of those faults
-passed all 705 locked tests (a closing line that opens the comment again; a fence flipped inside a comment; a
-marker line that opens a comment; rule 4 tried before rule 2; a fence marker behind spaces only, behind the
-space and the tab only, or behind ASCII whitespace only; a fence with no closing line dropped; a candidate
-test for the space and the tab only, or for ASCII whitespace only), so the round-4 entries need a test round
-(section 2). One mutant cannot read RED: a writer that resets the fence at a closing line changes nothing,
-since a comment never opens inside a fence, so the fence is always off there (an equivalent mutant).
+`rfind` and four-character offset). u–w (round 3) name faults in that comment rule which the round-2 tests let
+live (section 2); each reads GREEN today and RED under its fault. The round 3 review added u's stray-closer
+contrast, v's `<!---->` contrast and ten entries to w (the closing and the opening line, a closer in mid-line,
+a stray `-->`, a same-line comment, the last `<!--` of a line); the pin-lane review added two more (an opener
+inside a fence, a blank line inside a comment). They read GREEN today, and each reads RED under the fault
+named for it. The three readings round 3 left open on purpose closed in round 4, when R-DASH-03 named them
+(commit 7d82081): w's `scan_order` entries read GREEN on the writer as it stands and RED under the fault named
+for each. Planted in the writer before those entries existed, ten of those faults passed all 705 locked tests
+(a closing line that opens the comment again; a fence flipped inside a comment; a marker line that opens a
+comment; rule 4 tried before rule 2; a fence marker behind spaces only, behind the space and the tab only, or
+behind ASCII whitespace only; a fence with no closing line dropped; a candidate test for the space and the tab
+only, or for ASCII whitespace only), so the round-4 entries need a test round (section 2). One mutant cannot
+read RED: a writer that resets the fence at a closing line changes nothing, since a comment opens only where
+the fence stands off and no marker line flips the fence while a comment stays open, so the fence stands off at
+every closing line already (an equivalent mutant). The round 4b review (the pin-order lane) found the round-4
+entries thin: they tried four of 0.3's 28 blanks before a marker, four in a candidate, and none of the shapes
+of 0.3 and 0.5. Planted in the writer against the round-4 file (17 tests) and the locked writer tests, 123
+faults (the ten above; each of the 28 blanks left out of the strip before a marker and out of the candidate
+test; a marker behind three blanks at most, or one; the shapes of a marker, a closer, a closing line and a pin
+candidate; and others) gave 35 RED, 7 RED in the locked writer tests alone, and 81 alive. Three of the 81
+change no answer of the writer, so 78 were gaps: 24 of the 28 blanks before a marker (all but the tab, U+000C,
+U+00A0 and U+3000), 24 of the 28 in a candidate (all but the space, U+000C, U+00A0 and U+2003), and 30 more.
+The 76 entries of `blank_sweep` and `shape` read GREEN today and RED under each of the 78. With the whole file
+(171 tests) 113 of the 123 read RED, the same 113 when the fault answers the plain run only and when it
+answers `--check` only (C-DASH-10 l). The other ten live in both legs: seven that only the locked writer tests
+turn RED (rule 4's own parts, held by round 3's entries of w in `test_pin_pull_scan.py`: which `<!--` counts,
+the four characters after it, an opener past the line's start, rule 4 tried before rule 3), and three
+equivalent mutants: the fence reset above, and two rewrites of rule 1's closer test that give its answer in
+other words (one asks the line not to start with `-->` besides, one counts the `-->` and wants none).
 
 **Tautology.** T9 closed: the hash comes from the writer's own read of R, and the test recomputes it (R17);
 the path too is never written in a shape the checker rejects or reads as another file or as no pin (p–s),
@@ -1554,9 +1569,14 @@ under the lazier probe it names) and k's two record cases (each reads RED under 
 lets through). m read RED before commit af4b2e5 (GREEN since) in its two refusing cases
 (`shift_lands_at_8191`, `shift_lands_at_7000`): the writer probed S only, replaced the 1527-byte candidate
 line by the 91-byte pin and writes a spec whose NUL sits inside the probe, which the checker, a rerun and
-`--check` then refuse as `spec_binary`. Its contrast (`shift_lands_at_8192`) reads GREEN today and RED under
-a probe over 8193 bytes. The fix belongs to the writer, not to the claims: probe `new[:8192]` after the plan
-and before the `--check` verdict, and refuse with exit 2 `spec_binary` in both modes.
+`--check` then refuse as `spec_binary`. Its contrast (`shift_lands_at_8192`) reads GREEN today and RED under a
+probe over 8193 bytes. The fix belongs to the writer, not to the claims: probe `new[:8192]` after the plan and
+before the `--check` verdict, and refuse with exit 2 `spec_binary` in both modes. The round-4b entries of l
+(58 `blank_sweep`, 18 `shape`) read GREEN in both modes today. Each mode reads RED on its own: with a fault
+that answers the plain run only (the writer's real code answering `--check`), and again with one that answers
+`--check` only, the file turns RED for 113 of the 123 scratch faults counted in C-DASH-09's Status, the same
+113 each time. The ten that live are the same in both legs (three equivalent mutants, seven that only the
+locked writer tests turn RED), so `--check` loses no fault the plain run holds.
 
 **Tautology.** T5 closed: `--check`'s verdict is cross-checked by the checker's own `PULL_UNPINNED` in b and i.
 T3 closed: exact key sets. R13 closed: a rerun cannot flip a refusal into a write (g). In m the refusal is

@@ -1,17 +1,22 @@
-"""Round-4 tests for pin_pull.py, the pin writer: the ordered scan of §0.3 (truth-loop v2).
+"""Round-4 and round-4b tests for pin_pull.py, the pin writer: the ordered scan of §0.3 (truth-loop v2).
 
-Claims: docs/specs/dashboard-match-claims.md, C-DASH-09 w (its round-4 entries) and C-DASH-10 l (the same eight
-entries in the other mode). Commit 7d82081 rewrote R-DASH-03's line rule as one ordered scan with a fixed meaning
-of "blank" (claims §0.3): each line takes the first of five rules that fits (1 comment state on, 2 a fence marker
-line, 3 fence state on, 4 a `<!--` with no `-->` after its last one, 5 live), and a blank is a character
+Claims: docs/specs/dashboard-match-claims.md, C-DASH-09 w (its round-4 and round-4b entries) and C-DASH-10 l (the
+same entries in the other mode). Commit 7d82081 rewrote R-DASH-03's line rule as one ordered scan with a fixed
+meaning of "blank" (claims §0.3): each line takes the first of five rules that fits (1 comment state on, 2 a fence
+marker line, 3 fence state on, 4 a `<!--` with no `-->` after its last one, 5 live), and a blank is a character
 str.isspace() holds for. Round 3 left three readings open on purpose (a closing line that also holds a fresh
 `<!--`, a fence marker line inside a comment, a fence marker line that also holds `<!--`); §0.3 now names them,
-and the blanks before a marker with them, and the eight entries here assert them on the writer's side. Known-bad
-fixture: the sub-list `scan_order` of fixtures/known-bad/C-DASH-09.pin.json (the entry shape of comment_state
-plus `blanks`, `scan_rules`, `live_pin_lines` and `faults`). Shared machinery comes from test_dashboard_match.py,
-test_pin_pull.py and test_pin_pull_scan.py by explicit import (never a test function): the §0.7 documents, the
-subprocess runner with its read-only oracle, the writer's case runner with the byte oracle of the claims, the
-checker's verdict, the variant machinery.
+and the blanks before a marker with them, and the entries here assert them on the writer's side.
+
+Known-bad fixtures, in the entry shape of comment_state plus `blanks`, `scan_rules`, `live_pin_lines` and `faults`:
+the sub-list `scan_order` of fixtures/known-bad/C-DASH-09.pin.json (round 4, eight entries) and
+fixtures/known-bad/C-DASH-09.pin-order.json (round 4b, two sub-lists). Its `blank_sweep` holds a template for a
+marker line and a template for a pin candidate, each expanded once per blank of §0.3 (28 + 28 entries), and two
+runs of blanks before a marker: 58 entries. Its `shape` holds 18 entries for what the sweep leaves untouched: what
+makes a fence marker, what closes a fence, the two closing lines, what makes a pin candidate. Shared machinery
+comes from test_dashboard_match.py, test_pin_pull.py and test_pin_pull_scan.py by explicit import (never a test
+function): the §0.7 documents, the subprocess runner with its read-only oracle, the writer's case runner with the
+byte oracle of the claims, the checker's verdict, the variant machinery.
 
 Evidence floor (claims §0.8): every run is `python3 -I pin_pull.py --spec S --pull R [--check]` in its own process
 with a PATH-only env, from an empty cwd, on fresh files under the test's temp dir. Each entry runs in both modes
@@ -21,7 +26,7 @@ bytes after the plain run must equal the fixture's whole-file lines and test_pin
 test wrote; the live pins after it come from this file's own scan and from test_pin_pull's; the checker's verdict
 on S as the plain run left it closes each entry; a write is followed by a rerun at 0o444 that must say
 `unchanged`, a refusal by `--check` and a plain rerun on the same files that must print the identical object.
-Every entry also runs as a variant (random value keys, a random area id, blank lines above the title) from
+Every entry also runs as a variant (random value keys, a random area id, 1-3 blank lines above the title) from
 DASH_MATCH_TEST_SEED.
 
 The oracle (R17): this file holds its own reading of §0.3 and §0.5, written from the claims' words with other
@@ -29,19 +34,37 @@ mechanisms than the writer's (the 28 blanks listed by code point and skipped by 
 lookahead search, the five rules returned as numbers). Before any run it must give each line the rule the entry
 names (`scan_rules`), agree with test_pin_pull's inert_flags and oracle, and give the entry's expected answer;
 under each fault the claims name for the entry it must give the answer the entry lists (`faults`), never the
-right one, so an entry cannot drift into a spec on which its fault answers right. The code point of every blank
-on every line the entry writes is asserted before the run, and the fixture's raw text holds every blank of a line
-as a JSON \\u escape, so an editor cannot turn a no-break space into a space unseen.
+right one (got == under != want), so an entry cannot drift into a spec on which its fault answers right. A fault
+narrows that reading: a blank left out of the strip before a marker or out of the candidate test's `\\s`, a run of
+blanks cut short, or one of the shapes of the `shape` list. The code point of every blank on every line the entry
+writes is asserted before the run, and the fixtures' raw text holds every blank of a line as a JSON \\u escape, so
+an editor cannot turn a no-break space into a space unseen. Three guards read the fixtures: `scan_order` lists
+its eight entries, `blank_sweep` gives each of the 28 blanks its own entry in both places (this file's `BLANKS`
+must equal the fixture's `blanks`) and names every fault, `shape` lists its eighteen entries and names every one
+of its twenty-one faults.
 
-Status today: every test here reads GREEN on the writer as it stands, which already scans in the order §0.3
+Status today: every test here (171) reads GREEN on the writer as it stands, which already scans in the order §0.3
 gives (rule 1 before rule 2 before rule 3 before rule 4, `str.lstrip()` before the marker, the `\\s` of a str
 pattern in the candidate test). Each entry reads RED under the faults the claims name for it, planted in a
-scratch copy of the writer (ten faults that passed every locked test): a closing line that opens the comment
-again; a fence flipped from inside a comment; a marker line that opens a comment; rule 4 tried before rule 2; a
-fence marker counted behind spaces only, behind the space and the tab only, or behind ASCII whitespace only; a
-fence with no closing line dropped; the candidate test for the space and the tab only, or for ASCII whitespace
-only. One fault has no test to read RED, because none can: a writer that resets the fence at a closing line
-changes nothing, since a comment never opens inside a fence (C-DASH-09 Status; an equivalent mutant).
+scratch copy of the writer. Round 4, ten faults that passed every locked test: a closing line that opens the
+comment again; a fence flipped from inside a comment; a marker line that opens a comment; rule 4 tried before
+rule 2; a fence marker counted behind spaces only, behind the space and the tab only, or behind ASCII whitespace
+only; a fence with no closing line dropped; the candidate test for the space and the tab only, or for ASCII
+whitespace only. Round 4b, the review of those entries: each of the 28 blanks left out of the strip before a
+marker (28 faults) or out of the candidate test (28), a marker counted behind three blanks at most or one at most
+(2), and 21 shape faults (a marker of two characters, behind a quote mark, a bullet, a number or a heading mark,
+or anywhere in the line; a closer that must run as long as the opener or follow bare; only the first fence pair
+counted; a closing line that flips a fence; a marker line that opens a comment; a candidate in any case, with no
+colon, with text before the `>`, with no `>`, with a longer word, behind a second `>` or a bullet, or with a blank
+required after the `>`). A sweep of 123 scratch mutants of the writer (those faults and others) turns this file
+RED for 113 of them; 7 turn only the locked scan tests RED (rule 4's own parts, held by the round-3 entries of w in
+test_pin_pull_scan.py: which opener counts, the four characters after it, an opener past the line's start, rule 4
+tried before rule 3); 3 change no answer of the writer, equivalent mutants (a fence reset at a closing line, where
+the fence stands off already, and two rewrites of rule 1's closer test that say the same thing in other words).
+Before round 4b, with the 17 tests of the old file: the same 123 mutants gave 35 RED in that file, 7 RED only in the
+locked scan tests and 81 alive; 3 of the 81 change no answer of the writer, so 78 were gaps: 24 of the 28 blanks
+before a marker and 24 of the 28 in a candidate, which no entry told from a blank left out, and 30 more (a strip cut
+to a class of blanks, a marker behind three blanks or one at most, and the shape faults).
 """
 import json
 import os
