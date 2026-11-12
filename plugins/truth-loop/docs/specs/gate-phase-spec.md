@@ -10,10 +10,23 @@ code means: 0 = a pass, a skip or a resume-only answer (hit or miss; only `skipp
 apart), 1 = this run wrote a `fail` row, 2 = refusal, no row reported (R-GATE-05); the checker's exit
 code lives in the JSON, never in the driver's. The plugin names no project.
 
-Revision 5 (2026-11-12) answers the 12 findings of the fourth spec inspection
+Revision 6 (2026-11-12) answers the fifth spec inspection
+(`docs/inspections/gate-phase-spec-inspection.md` as it stood on 2026-11-12 after revision 5), the
+first under PIPELINE.md I2's severity rule: 2 blocking findings and 9 non-blocking, tagged `(B-n)` and
+`(N-n)` as that report numbers them. B-1 (an inspection verdict on bytes no model read) → R-GATE-02
+(`--expect-input-hash`), with R-GATE-01, token 7 `inputs_changed` of R-GATE-05, R-GATE-07 and
+R-GATE-09; E-GATE-03 amended; its checker-mode half → an open question. B-2 (a pin outside the repo
+against R-DASH-09) → R-GATE-12; R-DASH-09 and E-DASH-06 amended in the same commit, and the open
+question that accepted the clash now asks only for a checker finding. N-1…N-9 → one open question
+each, with the report's default (N-2 rewrites the model-alias question); R-GATE-01, R-GATE-07,
+R-GATE-09 and R-GATE-13 point to the defaults that widen them. R-GATE-09 also states the inspector's
+verdict rule.
+
+Revision 5 (2026-11-12) answered the 12 findings of the fourth spec inspection
 (`docs/inspections/gate-phase-spec-inspection.md` as it stood on 2026-11-12 after revision 4, numbered
 H-1…H-12 here in that report's order); each requirement names the findings it closes as `(H-n)`. H-1
-(a repair that cannot repair) → R-GATE-13, token 7 of R-GATE-05, a non-goal and three open questions;
+(a repair that cannot repair) → R-GATE-13, the `internal_error` token of R-GATE-05, a non-goal and
+three open questions;
 E-GATE-03 amended. H-2 (an "empty report" beside stderr) → R-GATE-03. H-3 (`force_inspection` on a
 hit) → E-GATE-03 amended, tagged in R-GATE-09. H-4 (the probe's working folder and Pass/fail step, an
 absolute `repo`, the `models` values) → R-GATE-09. H-5 (Pass/fail steps that resume skips) →
@@ -64,7 +77,9 @@ that same inspection file, kept in git history); requirements name those finding
 ## Requirements
 
 Unless it says otherwise, each Pass/fail line starts from a fresh repo with no `.truth/` folder and
-runs its steps in the order written, on that one repo and slug (H-5).
+runs its steps in the order written, on that one repo and slug (H-5), and each inspection call in it
+carries `--expect-input-hash` with the `input_hash` that a `--resume-only` call on the same stage and
+inputs prints just before it (B-1).
 
 #### R-GATE-01 · Command line and modes
 Elements: E-GATE-01
@@ -72,35 +87,36 @@ The driver runs one gate for one stage, in exactly one of three modes:
 - checker mode: `gate_phase.py <common> [--pin-input <spec path> …] [--timeout <seconds>] [--force]
   -- <checker argv…>` (R-GATE-03, R-GATE-04, R-GATE-12);
 - inspection mode: `gate_phase.py <common> --inspection --model <inspector> --independent-of <author>
-  --status pass|fail --report-file <path>` (R-GATE-07);
+  --status pass|fail --report-file <path> --expect-input-hash <hex>` (R-GATE-07, R-GATE-02);
 - resume-only mode: `gate_phase.py <common> --resume-only` (R-GATE-02).
 
 `<common>` is the four common flags, all required: `--repo <dir> --slug <slug> --stage <stage>
 --input <path> [--input <path> …]`. The first `--` ends the driver's flags; everything after it is the
-checker's argv, run as given, no shell. Three values must match a pattern in full (a trailing newline
+checker's argv, run as given, no shell. Four values must match a pattern in full (a trailing newline
 fails, D9): `<stage>` matches `[a-z][a-z0-9-]*(:[a-z0-9][a-z0-9._-]*)?`, so `spec`, `dashboard-match`,
 `infra:runner-a` and `tool:spec_check.py` pass and `Spec`, `spec:` and `:x` fail (I-7); `<slug>` matches
 `[A-Za-z0-9][A-Za-z0-9._-]*`, so it holds no path separator and is safe inside a file name (R-GATE-09);
 `<seconds>` matches `([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?` and its value is finite and greater
 than 0 (default `600`), so `1`, `1.5`, `.5` and `1e0` pass and `0`, `-1`, `+1`, `inf`, `nan`, `1e999`
-and `abc` fail.
+and `abc` fail; `<hex>` matches `[0-9a-f]{64}` (B-1).
 
 A usage refusal prints usage and one reason line on stderr, nothing on stdout, exits 2, and creates or
-changes nothing under `--repo`, not even `.truth/` (I-13). This is the complete list (F-9):
+changes nothing under `--repo`, not even `.truth/` (I-13). This is the complete list (F-9; N-9's
+default adds one, open questions):
 - (a) no mode, or more than one mode;
 - (b) checker mode with nothing after `--`;
 - (c) a missing common flag: no `--repo`, no `--slug`, no `--stage`, or no `--input`;
 - (d) an unknown flag (an abbreviation such as `--rep` is unknown), a flag without its value, or a
   bare argument before `--`;
 - (e) any flag other than `--input` and `--pin-input` given more than once;
-- (f) a `--stage`, `--slug` or `--timeout` value that fails its rule above;
+- (f) a `--stage`, `--slug`, `--timeout` or `--expect-input-hash` value that fails its rule above;
 - (g) a `--repo` that is not a directory;
 - (h) an `--input` or `--pin-input` whose name or resolved target lies outside `--repo`, or that names
   `--repo` itself; stderr names the path as typed (R-GATE-10);
-- (i) a flag of another mode: `--model`, `--independent-of`, `--status` or `--report-file` outside
-  inspection mode; `--timeout`, `--force` or `--pin-input` outside checker mode (so resume-only mode
-  takes the four common flags alone);
-- (j) inspection mode without all four of its flags, a `--status` other than `pass` or `fail`, or a
+- (i) a flag of another mode: `--model`, `--independent-of`, `--status`, `--report-file` or
+  `--expect-input-hash` outside inspection mode; `--timeout`, `--force` or `--pin-input` outside
+  checker mode (so resume-only mode takes the four common flags alone);
+- (j) inspection mode without all five of its flags, a `--status` other than `pass` or `fail`, or a
   model name that is empty after trimming or holds a line break (R-GATE-07; F-3, G-12);
 - (k) `-h` or `--help`: the help text goes to stderr and the exit is 2, so a help run never reads as a
   pass.
@@ -120,10 +136,14 @@ the driver does not refuse (exit 2) becomes a row (H-12), because the model has 
 (I-1). The caller asks first through resume-only mode, which prints the same object with `skipped` =
 the resume answer's `skip`, `ok` = that same value, `status: null`, `row_id: null`, `checker: null`,
 writes no row, and exits 0 on a hit and on a miss alike: exit 0 there means "the question was
-answered", and only `skipped` tells a hit from a miss (F-2, claims Q16). Resume compares the input
+answered", and only `skipped` tells a hit from a miss (F-2, claims Q16). An inspection row lands only
+on the bytes that probe hashed (B-1): inspection mode requires `--expect-input-hash <hex>`, the caller
+passes the probe's `input_hash`, and when the inputs on disk hash to anything else the driver refuses
+with `inputs_changed` (R-GATE-05), exit 2, no row, so no later probe skips on bytes edited while the
+inspector read. Resume compares the input
 bytes only, never the clock, the checker argv or the checker file (I-2); a stage whose checker reads
 the clock (dashboard-match, `--max-age`) must run with `--force` (R-GATE-09).
-Pass/fail: record a passing gate with `ledger.py gate` on a spec, then run the driver on the same stage and inputs with a checker command that exits 1; stdout shows `"skipped": true`, `"status": null`, exit 0, the ledger line count is unchanged. Run again with `--force`; a new row appears with status `fail`. Record a passing `spec-inspection` row, then run `--inspection … --status fail` on the same bytes; a new row with status `fail` appears, exit 1. Run `--resume-only` on those bytes; stdout shows `"skipped": false`, `"ok": false`, `"exit": 0` (the latest row failed), the process exits 0, no new line.
+Pass/fail: record a passing gate with `ledger.py gate` on a spec, then run the driver on the same stage and inputs with a checker command that exits 1; stdout shows `"skipped": true`, `"status": null`, exit 0, the ledger line count is unchanged. Run again with `--force`; a new row appears with status `fail`. Record a passing `spec-inspection` row, then run `--inspection … --status fail` on the same bytes; a new row with status `fail` appears, exit 1. Run `--resume-only` on those bytes; stdout shows `"skipped": false`, `"ok": false`, `"exit": 0` (the latest row failed), the process exits 0, no new line. Change one byte of the spec and run `--inspection … --status pass` with that probe's `input_hash` as `--expect-input-hash`; `"error"` starts `inputs_changed`, exit 2, no new line, and `--resume-only` again shows `"skipped": false` (B-1). Run that call without `--expect-input-hash`; stdout is empty, exit 2.
 
 #### R-GATE-03 · Status from the exit code only
 Elements: E-GATE-02
@@ -186,10 +206,10 @@ plus `error` exactly when the exit is 2 (I-11, I-12, F-4):
   (`ledger.jsonl`) gained that row's line (H-9);
 - `inputs: [{"path","sha256"}]` and `input_hash: hex|null`: the hashed input set (R-GATE-10);
   `input_hash` is `null` exactly when `inputs` is `[]`, which happens only when a refusal stopped the
-  run before the inputs were hashed (D10): tokens 1 and 2 always, tokens 3 to 6 never, token 7 only
+  run before the inputs were hashed (D10): tokens 1 and 2 always, tokens 3 to 7 never, token 8 only
   when its fault came that early (G-10);
 - `checker: {…}|null`: the R-GATE-04 object exactly when this run started, or tried to start, a checker
-  child, a refusal that came after that child included (token 7; G-3); `null` on a skip, a resume-only
+  child, a refusal that came after that child included (token 8; G-3); `null` on a skip, a resume-only
   answer, an inspection and every refusal that came before any child (F-4);
 - `resume: {…}|null`: the resume answer whenever resume was asked, else `null` (inspection mode, and a
   refusal that stopped before resume);
@@ -198,13 +218,13 @@ plus `error` exactly when the exit is 2 (I-11, I-12, F-4):
 
 A skip and a resume-only answer print all thirteen base keys, nulls included, never a shorter object
 (claims Q1). Exit 0 on a pass row, a skip or a resume-only answer; exit 1 exactly when this run
-appended a `fail` row; exit 2 on a refusal, which appended none; after token 7 alone the index may
+appended a `fail` row; exit 2 on a refusal, which appended none; after token 8 alone the index may
 hold a row the record lacks (I-17, H-9). No run past argument parsing leaves stdout empty, and none exits 1
 without a `fail` row (F-6).
 
 A refusal past argument parsing prints the object (`ok: false`, `exit: 2`, `skipped: false`,
 `status: null`, `row_id: null`, `report_bytes: null`, `checker` by its rule above) with
-`error: "<token>: <detail>"`. Tokens 1 to 6 are probes, made in this order, before resume and before
+`error: "<token>: <detail>"`. Tokens 1 to 7 are probes, made in this order, before resume and before
 any checker, and the token is that of the first probe that fails. The inputs are hashed after the
 probes of tokens 1 and 2 and after the pin readings (R-GATE-12), before the probe of token 3 (G-10):
 1. `input_missing`: an input that does not exist, or is not a regular file after following links
@@ -219,7 +239,9 @@ probes of tokens 1 and 2 and after the pin readings (R-GATE-12), before the prob
    permission to read or write one of the three. What a ledger file holds is never this token's
    business: an index file that holds no database is token 6;
 6. `ledger_stale` (R-GATE-13, F-1, G-1);
-7. `internal_error`, the catch-all, tied to no probe and never chosen while a token above applies:
+7. `inputs_changed`, inspection mode only: the inputs hash to something other than
+   `--expect-input-hash` (R-GATE-02, B-1); the object's `input_hash` holds the hash found;
+8. `internal_error`, the catch-all, tied to no probe and never chosen while a token above applies:
    any other fault from the end of argument parsing through the row's append prints the object with
    `error: "internal_error: <exception type>"` and exits 2, instead of a traceback with an empty
    stdout (F-6, D12). When the fault comes after a checker child started (an append that fails on a
@@ -229,9 +251,9 @@ probes of tokens 1 and 2 and after the pin readings (R-GATE-12), before the prob
    the record, or a half-written last line in the record; that is the one refusal after which a store may have changed, and the next run refuses it
    as `ledger_stale` (H-1; open questions).
 
-Tokens 1 to 6 stop the run before any checker starts. On a run given `--pin-input`, an error object
+Tokens 1 to 7 stop the run before any checker starts. On a run given `--pin-input`, an error object
 carries `pin` too: the reading or readings when the stop came after the pins were read (tokens 5 and 6
-always; tokens 3 and 4 belong to inspection mode, which takes no `--pin-input`), `null` when it came
+always; tokens 3, 4 and 7 belong to inspection mode, which takes no `--pin-input`), `null` when it came
 before (tokens 1 and 2 always) (claims Q14).
 Pass/fail: run the driver against a `--repo` whose `.truth/ledger.jsonl` is a directory, with checker `python3 -c "open('<an existing temp folder>/sentinel','w')"`; stdout is one JSON object with `"exit": 2`, `"checker": null`, an `"error"` starting `ledger_unwritable`, non-empty `"inputs"`, the key set equals the thirteen base keys plus `error`, and no `sentinel` file exists afterwards. As a non-root user, take read permission off one input (`chmod 000`) and run the same checker; `"error"` starts `input_unreadable`, `"inputs"` is `[]`, exit 2, no new row, no `sentinel`. In a scratch copy of the scripts folder, change the copy's `ledger.py` so its gate write, the path R-GATE-06 requires (G-9), raises `RuntimeError` before it stores anything, and run the copy's driver on a second fresh repo (H-5: the first still refuses) with checker `python3 -c "pass"`; stdout is one JSON object whose `"error"` starts `internal_error`, `checker.exit` is `0`, `"row_id"` is `null`, exit 2, and the ledger holds no new row. Run a passing checker there with the unchanged driver; the key set equals the thirteen base keys, without `error` or `pin`.
 
@@ -251,9 +273,11 @@ Pass/fail: write one row with the driver, then (H-5: the other order would skip)
 #### R-GATE-07 · Inspection rows name two models
 Elements: E-GATE-05
 `gate_phase.py … --inspection --model <inspector> --independent-of <author> --status pass|fail
---report-file <path>` records an I2 inspection gate without running a checker. Both names are trimmed
+--report-file <path> --expect-input-hash <hex>` records an I2 inspection gate without running a
+checker, on the bytes `<hex>` names (R-GATE-02, B-1). Both names are trimmed
 (leading and trailing blanks removed, a blank being what R-GATE-12 defines) before any use. A name
-that is empty after trimming, or that holds a line break (`\n` or `\r`), is a usage refusal
+that is empty after trimming, or that holds a line break (`\n` or `\r`; N-7's default widens
+this, open questions), is a usage refusal
 (R-GATE-01): exit 2, nothing on stdout, no row, so an unset shell variable never yields a row that
 names no model (F-3, G-14). The row's `checker` is `inspection`, `model` is the trimmed
 `<inspector>`, and the report is one line `independent_of: <author>` holding the
@@ -290,7 +314,8 @@ other than the plugin's own, F-14), and the optional args `inspector_model` (def
 when a required arg is missing, when `repo` does not start with `/` (H-4), when `design` is not a list
 or holds no entry (G-13), when `slug` fails
 R-GATE-01's slug pattern, when `author_model` or `inspector_model` is empty after trimming, or when the
-two names are equal after trimming and case-folding (I-5, F-3, F-9). For this early check the workflow
+two names are equal after trimming and case-folding (I-5, F-3, F-9); the defaults of N-2 and N-5 add
+throws (open questions). For this early check the workflow
 trims and folds with its own runtime's rules, JavaScript's `trim()` and `toLowerCase()`, which differ
 from the driver's on a few characters. The driver's rule (R-GATE-07) stays the authority: it runs on
 every name the workflow lets through, so the early check can only stop a run sooner and no name
@@ -304,17 +329,22 @@ starts `python3 -I <scripts>/gate_phase.py --repo <repo> --slug <slug>`, written
 the driver (R-GATE-04; H-4).
 The workflow never calls `ledger.py` and never writes under `.truth/` (I-4). A driver call is
 void when the relay answers nothing, carries no driver JSON (stdout was empty or did not parse), or
-carries a JSON `exit` that differs from `process_exit` (F-6, D14). The phases run in this order:
+carries a JSON `exit` that differs from `process_exit` (F-6, D14; N-1's default adds void cases,
+open questions). The phases run in this order:
 1. `spec`. Row call: `<driver> --stage spec --input <spec> --input <each design> -- python3 -I
    <scripts>/spec_check.py --spec <spec> --design <each design>`.
 2. `spec-inspection`. First the resume probe: `<driver> --resume-only --stage spec-inspection
    --input <spec> --input <each design>`. On `skipped: true` without `force_inspection` the phase
    entry reads `skipped: true`, no inspector spawns and nothing is written (G-13, H-3). Otherwise the model
    that `inspector_model` names reads the spec against the design docs and answers pass or fail with
-   reasons; a mechanical agent writes that report to `<repo>/docs/inspections/<slug>-spec-inspection.md`
-   and makes the row call `<driver> --stage spec-inspection --input <spec> --input <each design>
-   --inspection --model <inspector> --independent-of <author> --status <verdict> --report-file <that
-   path>` (I-16).
+   reasons. The workflow's prompt tells it to follow PIPELINE.md I2's severity rule: pass when no
+   finding is blocking (a contradiction, a fail-open gap, an untestable requirement, a missing id,
+   Pass/fail line or default, or a project name). A mechanical agent writes that report to
+   `<repo>/docs/inspections/<slug>-spec-inspection.md` and makes the row call `<driver> --stage
+   spec-inspection --input <spec> --input <each design> --inspection --model <inspector>
+   --independent-of <author> --status <verdict> --report-file <that path> --expect-input-hash <the
+   probe's input_hash>` (I-16), so an input edited after the probe ends the run on the refusal
+   `inputs_changed`, with no row (R-GATE-02, B-1).
 3. `dashboard-match`. Row call: `<driver> --stage dashboard-match --force --input <spec>
    --pin-input <spec> -- python3 -I <scripts>/dashboard_match.py --spec <spec> --max-age <N>`, where
    `--pin-input` (R-GATE-12) adds the pinned pull record to the inputs and `--force` keeps a stale
@@ -348,7 +378,7 @@ a void call, or `no_verdict` on a missing inspector verdict. For every phase ent
 `status` equals the status of the ledger row with that id. A run with no void call and no
 `internal_error` refusal adds exactly as many ledger rows as it returns phase entries with a `row_id`;
 a void call can hide a row the driver did append, and that case is an open question (G-5).
-Pass/fail: run the workflow with `author_model` omitted, then with `scripts_dir` omitted, then with `inspector_model: " "`, then with `design: []`, then with a relative `repo`; each throws and no ledger row appears. Take a fixture spec that passes `spec_check.py`, holds one `Formula:` line and no pull pin, start from an empty ledger and run; `ledger.py log` shows a `spec` row `pass` and a `spec-inspection` row naming `model` and `independent_of` (the probe's miss did not stop the run). Record a passing `spec-inspection` row on the same bytes with the driver's `--inspection … --status pass` (F-13: no live verdict needed) and run again; the second phase reads `skipped: true`, a `dashboard-match` row `fail` whose report holds `PULL_UNPINNED` appears, `stopped_at` is `dashboard-match`, and each phase entry with a `row_id` shows the status of the row it names. Run with `force_inspection: true`; a new `spec-inspection` row appears. Run with `dashboard: false`; it throws and no new row appears. On a second fixture spec that passes `spec_check.py`, holds no `Formula:` line and has a passing `spec-inspection` row recorded the same way, run with `dashboard: false`; the third phase reads `not_run`, `row_id: null`, and no new `dashboard-match` row appears (H-4). Run with `scripts_dir` set to an empty folder; `stopped_at` is `spec`, `phases` holds that one entry with `error: "no_driver_answer"`, `row_id: null`, `status: null` and `skipped: false`, and no row appears.
+Pass/fail: read the inspector's prompt in `pipeline.workflow.js`; it names the five blocking classes above and says to answer pass when no finding is blocking. Run the workflow with `author_model` omitted, then with `scripts_dir` omitted, then with `inspector_model: " "`, then with `design: []`, then with a relative `repo`; each throws and no ledger row appears. Take a fixture spec that passes `spec_check.py`, holds one `Formula:` line and no pull pin, start from an empty ledger and run; `ledger.py log` shows a `spec` row `pass` and a `spec-inspection` row naming `model` and `independent_of` (the probe's miss did not stop the run). Record a passing `spec-inspection` row on the same bytes with the driver's `--inspection … --status pass` (F-13: no live verdict needed) and run again; the second phase reads `skipped: true`, a `dashboard-match` row `fail` whose report holds `PULL_UNPINNED` appears, `stopped_at` is `dashboard-match`, and each phase entry with a `row_id` shows the status of the row it names. Run with `force_inspection: true`; a new `spec-inspection` row appears. Run with `dashboard: false`; it throws and no new row appears. On a second fixture spec that passes `spec_check.py`, holds no `Formula:` line and has a passing `spec-inspection` row recorded the same way, run with `dashboard: false`; the third phase reads `not_run`, `row_id: null`, and no new `dashboard-match` row appears (H-4). Run with `scripts_dir` set to an empty folder; `stopped_at` is `spec`, `phases` holds that one entry with `error: "no_driver_answer"`, `row_id: null`, `status: null` and `skipped: false`, and no row appears.
 
 #### R-GATE-10 · Input paths
 Elements: E-GATE-01, E-GATE-03
@@ -441,7 +471,8 @@ runs. For a spec that holds a formula, the checker then reports the case itself,
 (G-4): `unpinned` as `PULL_UNPINNED`, `multiple` as `PULL_PIN_DUPLICATE`, `malformed` as
 `PULL_PIN_MALFORMED`, `missing` and `unreadable` as `PULL_MISSING`. `outside` has no checker code:
 R-DASH-03 tests no repo boundary, so the checker reads such a record like any other and can pass, and
-the row then holds the spec alone (open questions). The driver never fails or refuses a gate on its
+the row then holds the spec alone, as R-DASH-09 and the dashboard-match design (both amended) allow:
+the spec's pin fixes the record's bytes (B-2; open questions). The driver never fails or refuses a gate on its
 own reading of the pin (F-6, D12): an unreadable `--pin-input` spec is an unreadable input (R-GATE-05),
 an unreadable pinned record is only a reading.
 Pass/fail: run with `--pin-input docs/specs/a.md` where `a.md` pins an existing `pulls/a.json`; the row's `inputs` holds `docs/specs/a.md` and `docs/specs/pulls/a.json`, JSON `pin.added` is `true` and `pin.path` is `docs/specs/pulls/a.json`. Run on a spec with no pin and checker `python3 -c "print('{}')"`; `pin.added` is `false`, `pin.reason` is `unpinned`, `pin.path` is `null`, the row holds the spec alone, status `pass`. Move the pin line of `a.md` inside an HTML comment and run again; `pin.reason` is `unpinned`. Put the pin line back and append ` <!-- todo` to it; `pin.reason` is `unpinned`. Replace that line with five lines (`<!--`, a line of three backticks, `-->`, the pin line, a line of three backticks); `pin.added` is `true`. Run with two `--pin-input` flags; `pin` is a list of two objects in the order typed.
@@ -475,7 +506,8 @@ none, because a rebuild leaves the record as it is; the first fault in file orde
 `unreplayable line <n>: <why>` (`<n>` counts the record's lines from 1, blank ones included; `<why>`
 is free text that names no command), or `duplicate <kind> id <n>` at an id's second line. For an unreadable database it names removing
 `.truth/ledger.db` and then `ledger.py rebuild`, which cannot open such a file by itself (as built).
-For two stores not in step it names `ledger.py rebuild`. So a fresh clone
+For two stores not in step it names `ledger.py rebuild`. The defaults of N-3 and N-4 widen the
+unreplayable list, change one hint and add the line to the duplicate detail (open questions). So a fresh clone
 (record present, index absent) never gets `skip: false` from an empty index, the driver never appends
 a row whose id the record already holds (F-1), and an index left behind by another branch never
 answers resume: rows that share the record's ids but differ in any column refuse, and so does an
@@ -507,6 +539,9 @@ Pass/fail: record a pass with the driver, delete `.truth/ledger.db`, and rerun t
   the driver can catch.
 
 ## Open questions
+Each default states what the build does until the owner decides. Where a default tagged `(N-n)` widens
+a requirement, the requirement points to it.
+
 - Should `--force` re-ask the inspecting model on `spec-inspection`? Default: yes, through the workflow
   arg `force_inspection`; the driver itself never resumes an inspection (R-GATE-02).
 - Report size cap, and in which unit? Default: 65 536 raw bytes of stdout + 4 096 raw bytes of stderr,
@@ -517,8 +552,10 @@ Pass/fail: record a pass with the driver, delete `.truth/ledger.db`, and rerun t
   Default: no; the workflow passes `python3 -I <abs path>` and tests pass stub commands.
 - Should a `skip` answer also re-verify that the recorded row's report parses as JSON? Default: no;
   `resume` already compares input hashes and status, and the report is for humans.
-- Model aliases (`opus` vs a full model id) for `same_model`? Default: no alias table in the driver;
-  the names compare trimmed and case-folded, and the workflow passes both names in one spelling family.
+- Model aliases for `same_model`: a full model id as `author_model` beside `inspector_model: opus`
+  passes both checks and records an inspection by the author's own model (N-2).
+  Default: the workflow throws when one trimmed, lower-cased name contains the other (`opus` inside
+  `x-opus-1`); still no alias table.
 - Should an exit-0 checker that prints nothing record `fail` (E-GATE-04's old wording) or `pass`
   (E-GATE-02)? Default: `pass` with an empty report; the exit code stays the only status source and
   E-GATE-04 now says so (I-9).
@@ -572,13 +609,49 @@ Pass/fail: record a pass with the driver, delete `.truth/ledger.db`, and rerun t
   other fix G-6 offered)? Default: not in this slice; no such checker exists, the probe is read-only
   and under the void rule, it can only throw or leave `not_run` in the run's return, and the stage
   joins with the tier knob (non-goals).
-- A pin whose record lies outside the repo reads `outside`, joins nothing, and the checker, which
-  tests no repo boundary, can still pass on that record; the row then holds the spec alone, not the
-  spec and record R-DASH-09 names (G-4). Default: accepted in this slice; the row's one-entry `inputs`
-  and `pin.reason: outside` in the driver JSON show it, the stage runs with `--force` so no later run
-  skips on that row, and a repo-boundary finding for the checker is logged for the dashboard-match
-  spec.
+- Should the checker report a pinned record outside the repo (`PULL_OUTSIDE`, the fail-closed choice
+  B-2 offered), so no pass row lacks its record (G-4)? Default: not in this slice; R-DASH-09 and
+  E-DASH-06 as amended name the spec alone for that row, the spec's pin fixes the record's bytes,
+  `pin.reason: outside` in the driver JSON shows the case, the stage runs with `--force` so no later
+  run skips on that row, and the finding is logged for the dashboard-match spec.
 - Should the workflow's early model-name check and the driver's use one trim and case-fold rule
   (G-14)? Default: no; the driver's rule (R-GATE-07) decides, the workflow's own check can only stop a
   run sooner, and each difference (a name JavaScript trims to empty but Python does not, `ß` against
   `ss`) ends in a throw or a driver refusal, never in a row.
+- In checker mode the JSON's `input_hash` comes from before the checker runs and the row's from
+  `ledger.py` at the append, so an edit during the run ties the exit code to bytes the checker never
+  saw; in inspection mode the same gap is the instant between the `inputs_changed` probe and the
+  append, plus an edit undone before the row call (B-1).
+  Default: accepted in this slice: both checkers finish in under a second.
+- Should the relay cross-check cover more than `exit`? A relay that miscopies `ok`, or that runs
+  another stage or mode, passes the void test (N-1).
+  Default: a row call goes on only when its `exit` reads 0 (the same fact as `ok: true` under
+  R-GATE-05); a call counts as void when its `slug`, `stage` or `mode` differs from the command's, or
+  when an inspection row's `status` differs from the verdict sent.
+- Which other records does `ledger.py rebuild` fail on, and what repairs a missing record (N-3)?
+  Default: unreplayable also covers a line with no `op`, an `item_close` with a list or object value,
+  bytes that do not decode as strict UTF-8, and a non-empty record whose last byte differs from `\n`
+  (a write cut just before the newline leaves a valid last line, and the next append glues a second
+  object onto it); a missing record next to a non-empty index names restoring `ledger.jsonl`, not
+  `rebuild`.
+- Should the duplicate-id detail name its line, as E-GATE-03's "names the bad line" says (N-4)?
+  Default: yes, `duplicate <kind> id <n> at line <m>`.
+- What happens when `dashboard` or `force_inspection` is no boolean (`0`, `null`, `"false"`), or
+  `max_age_hours` no number (N-5)?
+  Default: a `dashboard` or `force_inspection` given as anything but a boolean, or a `max_age_hours`
+  that fails the checker's own `--max-age` rule, throws before any agent runs.
+- The formula probe reads the spec once, before phase 1, and each phase hashes the inputs at its own
+  moment, so one run can cover bytes that differ by phase (N-6).
+  Default: accepted in this slice; the next run re-checks every phase whose bytes moved.
+- Does R-GATE-07's line-break test read the raw name or the trimmed one, and which characters count
+  (N-7)?
+  Default: the test runs on the trimmed name, and a line break means any character `str.splitlines()`
+  splits at.
+- Two driver runs on one repo at once: a concurrent append, a `git checkout` of the record mid-run,
+  two runs writing one `<slug>-spec-inspection.md` (N-8)?
+  Default: a non-goal, one driver run per repo at a time; a clash shows up as `ledger_stale` or
+  `internal_error` on the next run.
+- Any `pass` row on a stage that ends in `-inspection` makes the probe skip I2, a checker-mode row or a
+  `ledger.py gate` row that names no model included (N-9).
+  Default: checker mode refuses (usage refusal) a stage that ends in `-inspection`, so only inspection
+  mode writes those rows.

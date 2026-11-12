@@ -133,7 +133,9 @@ Pass/fail: run the pin writer on a spec without a pin, then the checker; no `PUL
 #### R-DASH-09 · Ledger gate row
 Elements: E-DASH-06
 A dashboard-match result enters the ledger only through `ledger.py --repo R --slug S gate --stage
-dashboard-match --checker dashboard_match.py --status pass|fail --input <spec> --input <record>`, with
+dashboard-match --checker dashboard_match.py --status pass|fail --input <spec>`, plus
+`--input <record>` exactly when the driver adds it (R-GATE-12 `pin.added: true`; amended 2026-11-12,
+gate-phase fifth spec inspection, finding B-2: a record outside the repo joins no row), with
 `--report` holding the R-GATE-03 report of `gate-phase-spec.md`: the checker's JSON, then, when the
 checker wrote anything on stderr, the separator line `--- stderr ---` and the head of stderr, so a
 reader takes the JSON from the text before that separator (amended 2026-11-11, gate-phase second spec
@@ -141,7 +143,7 @@ inspection, finding 7). The checker itself writes no ledger row (it is read-only
 pipeline phase that calls it does, and the status it records equals the checker's exit (0 → pass,
 anything else → fail). This requirement binds the phase in build step 7; here it fixes the row's
 shape so the ledger `resume` and `orphans` commands can read it.
-Pass/fail: after a phase run, `ledger.py --repo R --slug S resume --stage dashboard-match --input <spec> --input <record>` answers `"skip": true` only when the latest row passed on exactly these bytes.
+Pass/fail: after a phase run, `ledger.py --repo R --slug S resume --stage dashboard-match` with the row's own inputs (`--input <spec>`, plus `--input <record>` when the driver added it) answers `"skip": true` only when the latest row passed on exactly these bytes.
 
 ## Non-goals
 - Pulling the numbers. The checker never calls an MCP tool, reads a database or opens a network
