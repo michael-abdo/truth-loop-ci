@@ -67,6 +67,26 @@
       "why": "a missing F: report_unreadable, no row, and the path stays missing (the driver creates nothing there)"
     },
     {
+      "name": "4c_report_missing_in_a_fresh_world",
+      "model": "opus", "independent_of": "fable", "status": "pass",
+      "fresh": true,
+      "report": {"missing": true},
+      "expect": {"outcome": "error", "error_prefix": "report_unreadable: ", "exit": 2, "detail_is_report_path": true},
+      "today": "RED",
+      "red_reason": "measured: with no PROBE the six-flag line is the first driver call; the revision-2 driver refuses it as a usage error (exit 2, empty stdout, `unrecognized arguments: --expect-input-hash ...`), so the first assert that fails is `stdout is not one JSON object`",
+      "why": "twin of 4c_report_missing on a repo with no `.truth/` and no PROBE (the values come from the test's own digest and STAMP): report_unreadable, and `.truth/` stays absent. A PROBE makes `.truth/` on a fresh repo, so after a PROBE a driver that opens the ledger before it reads F leaves no trace; here it leaves one (register row 82 family, mutant R83g)"
+    },
+    {
+      "name": "4c_missing_report_beside_a_stale_store_is_report_unreadable",
+      "model": "opus", "independent_of": "fable", "status": "pass",
+      "between": [{"passrow": true}, {"rm": ".truth/ledger.db"}],
+      "report": {"missing": true},
+      "expect": {"outcome": "error", "error_prefix": "report_unreadable: ", "exit": 2, "detail_is_report_path": true},
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag line, a usage refusal at revision 2",
+      "why": "order, token 4 before token 6: a record that holds a pass row beside an index that is gone (a fresh clone) is out of step, and a missing F is named first: report_unreadable, never ledger_stale; the store stays as it was (TRUTHSNAP equal). A driver that probes the stores before it reads F reads red"
+    },
+    {
       "name": "4d_pass_status_first_line_verdict_fail",
       "model": "opus", "independent_of": "fable", "status": "pass",
       "report": {"first_line": "verdict: fail", "body": "FAIL\nreasons: the spec misses a line\n"},
@@ -74,6 +94,16 @@
       "today": "RED",
       "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag line, a usage refusal at revision 2 (with four flags the revision-2 driver records a pass row: locked case h_status_pass_text_says_fail)",
       "why": "J-4: --status pass with a first line that reads `verdict: fail` (Q31 exact form): report_unreadable before any row, TRUTHSNAP equal, so a relay that sent the wrong --status never lands a pass (register row 82)"
+    },
+    {
+      "name": "4d_pass_status_first_line_verdict_fail_in_a_fresh_world",
+      "model": "opus", "independent_of": "fable", "status": "pass",
+      "fresh": true,
+      "report": {"first_line": "verdict: fail", "body": "FAIL\nreasons: the spec misses a line\n"},
+      "expect": {"outcome": "error", "error_prefix": "report_unreadable: ", "exit": 2, "detail_non_empty": true},
+      "today": "RED",
+      "red_reason": "measured: with no PROBE the six-flag line is the first driver call; the revision-2 driver refuses it as a usage error (exit 2, empty stdout, `unrecognized arguments: --expect-input-hash ...`), so the first assert that fails is `stdout is not one JSON object`",
+      "why": "twin of 4d_pass_status_first_line_verdict_fail on a repo with no `.truth/` and no PROBE: the J-4 refusal comes after F is read and before any ledger probe, so `.truth/` stays absent; a driver that opens the ledger to refuse leaves one (mutant R82k)"
     },
     {
       "name": "4d_fail_status_first_line_verdict_pass",
