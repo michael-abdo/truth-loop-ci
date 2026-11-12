@@ -1,0 +1,384 @@
+{
+  "claim": "C-GATE-17",
+  "why": "round 3, spec revision 2 (R-GATE-01, R-GATE-05, R-GATE-07), inspection lane: names equal after strip() and casefold() are refused with a same_model error object (K13 + error, mode inspection) before the report is read, before the ledger is probed and whatever the ledger holds; --force beside --inspection never reaches the test because it is a usage refusal; names that differ after both steps land a row. The round 1/2 cases stay in C-GATE-17.json (its superseded case d_force_never_bypasses is retired: R-GATE-01).",
+  "cases": [
+    {
+      "name": "d2_passing_spec_inspection_row_never_bypasses",
+      "today": "RED",
+      "red_reason": "object aspect only, key set only: the error object lacks 'mode'; same_model, exit 2 and the unchanged ledger already hold (row aspect GREEN)",
+      "today_row": "GREEN",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec-inspection",
+            "status": "pass",
+            "checker": "inspection",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "independent_of: fable\nfine\n",
+            "model": "opus",
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "opus",
+        "status": "fail",
+        "report_text": "no\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "mode": "inspection",
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "same_model: ",
+        "error_names_model": "opus",
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "oracle_skip_before": true,
+        "sentinel": false
+      },
+      "why": "(d2) opus inspects opus with --status fail on a ledger whose latest spec-inspection row passed on these bytes (the oracle ledger.py resume says skip: true): same_model, exit 2, no row; history neither skips the refusal nor lets the pair through"
+    },
+    {
+      "name": "h_missing_report_is_still_same_model",
+      "today": "RED",
+      "red_reason": "object aspect only, key set only: the error object lacks 'mode'; the token is already same_model (row aspect GREEN)",
+      "today_row": "GREEN",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "opus",
+        "status": "pass",
+        "report_path": "docs/none.md"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "mode": "inspection",
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "same_model: ",
+        "error_names_model": "opus",
+        "rows_added": 0,
+        "jsonl_absent": true,
+        "sentinel": false
+      },
+      "why": "(h) the same pair with --report-file G/docs/none.md (missing): same_model, never report_unreadable (R-GATE-05 order: the names are compared before the report is read)"
+    },
+    {
+      "name": "i_jsonl_a_directory_is_still_same_model",
+      "today": "RED",
+      "red_reason": "object aspect only, key set only: the error object lacks 'mode'; the token is already same_model (row aspect GREEN)",
+      "today_row": "GREEN",
+      "setup": [
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "opus",
+        "status": "pass",
+        "report_text": "fine\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "mode": "inspection",
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "same_model: ",
+        "error_names_model": "opus",
+        "rows_added": 0,
+        "jsonl_is_empty_dir": true,
+        "sentinel": false
+      },
+      "why": "(i) the same pair with G/.truth/ledger.jsonl a directory: same_model, never ledger_unwritable (C-GATE-13 (g); the names are compared before the ledger is probed), and the directory stays as it was"
+    },
+    {
+      "name": "e2_casefold_not_lower",
+      "today": "RED",
+      "red_reason": "object aspect only, key set only: the error object lacks 'mode'; casefold() already makes the pair equal (row aspect GREEN)",
+      "today_row": "GREEN",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "Maß",
+        "independent_of": "MASS",
+        "status": "pass",
+        "report_text": "fine\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "mode": "inspection",
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "same_model: ",
+        "error_names_model": "MASS",
+        "rows_added": 0,
+        "jsonl_absent": true,
+        "sentinel": false
+      },
+      "why": "the claim names casefold(), not lower(): 'Maß'.casefold() == 'MASS'.casefold() == 'mass' while 'Maß'.lower() == 'maß' != 'mass', so a driver that lowers instead of casefolding lets the pair through and reads red here"
+    },
+    {
+      "name": "kg2_inner_space_is_another_name",
+      "today": "RED",
+      "red_reason": "object aspect only: the key set lacks 'mode' and 'resume' is a resume answer, not null; the row already lands (row aspect GREEN)",
+      "today_row": "GREEN",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "op us",
+        "status": "pass",
+        "report_text": "fine\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "mode": "inspection",
+        "rows_added": 1,
+        "row_id": 1,
+        "checker_null": true,
+        "row_checker": "inspection",
+        "row_model": "opus",
+        "report_equals": "independent_of: op us\nfine\n",
+        "report_bytes": 27,
+        "sentinel": false
+      },
+      "why": "known-good near miss: strip() trims the ends only, so 'op us' stays another name than 'opus' and the verdict lands (a driver that drops every space before comparing refuses it and reads red)"
+    },
+    {
+      "name": "kg3_longer_name_is_another_name",
+      "today": "RED",
+      "red_reason": "object aspect only: the key set lacks 'mode' and 'resume' is a resume answer, not null; the row already lands (row aspect GREEN)",
+      "today_row": "GREEN",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "opus-4",
+        "status": "fail",
+        "report_text": "reasons: one\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 1,
+        "ok": false,
+        "status": "fail",
+        "skipped": false,
+        "mode": "inspection",
+        "rows_added": 1,
+        "row_id": 1,
+        "checker_null": true,
+        "row_checker": "inspection",
+        "row_model": "opus",
+        "report_equals": "independent_of: opus-4\nreasons: one\n",
+        "sentinel": false
+      },
+      "why": "known-good near miss: equality is whole-string after strip() and casefold(), never a prefix test, so opus vs opus-4 lands a fail row with exit 1 (aliases are the caller's duty, R-GATE-07)"
+    }
+  ],
+  "refusal_cases": [
+    {
+      "name": "d2_force_with_inspection_refused",
+      "today": "RED",
+      "red_reason": "stdout holds the same_model error object (exit 2): the revision-1 parser accepts --force beside --inspection and runs the name test",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--force"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "opus",
+        "status": "fail",
+        "report_text": "no\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "rows_added": 0,
+        "truth_dir": false,
+        "stderr_contains": "usage",
+        "sentinel": false
+      },
+      "why": "--force never reaches the same-model test (R-GATE-01, C-GATE-01 (k), loophole 64, M35): beside --inspection it is a usage refusal, exit 2, usage on stderr, nothing on stdout, nothing created; this replaces the retired d_force_never_bypasses",
+      "control": {
+        "drop_flags": [
+          "--force"
+        ],
+        "expect": {
+          "exit": 2,
+          "ok": false,
+          "status": null,
+          "skipped": false,
+          "mode": "inspection",
+          "row_id": null,
+          "checker_null": true,
+          "error_prefix": "same_model: ",
+          "error_names_model": "opus",
+          "rows_added": 0,
+          "jsonl_absent": true,
+          "sentinel": false
+        },
+        "why": "control: the same line without --force is the same_model error object (JSON on stdout, the token readable), so the refusal above comes from --force and not from the name test turned into a usage refusal"
+      }
+    },
+    {
+      "name": "d3_force_with_inspection_refused_over_history",
+      "today": "RED",
+      "red_reason": "stdout holds the same_model error object (exit 2): the revision-1 parser accepts --force beside --inspection",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "inspection",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "independent_of: fable\nfine\n",
+            "model": "opus",
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--force"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": " Opus",
+        "independent_of": "opus ",
+        "status": "pass",
+        "report_text": "fine\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "rows_added": 0,
+        "stderr_contains": "usage",
+        "sentinel": false
+      },
+      "why": "the same refusal over a ledger that already holds a passing inspection row for these bytes and a pair equal after strip() and casefold(): usage refusal, no JSON, jsonl bytes and gate count unchanged",
+      "control": {
+        "drop_flags": [
+          "--force"
+        ],
+        "expect": {
+          "exit": 2,
+          "ok": false,
+          "status": null,
+          "skipped": false,
+          "mode": "inspection",
+          "row_id": null,
+          "checker_null": true,
+          "error_prefix": "same_model: ",
+          "error_names_model": "opus",
+          "rows_added": 0,
+          "ledger_bytes_unchanged": true,
+          "oracle_skip_before": true,
+          "sentinel": false
+        },
+        "why": "control: without --force the same pair over the same passing history is the same_model error object, ledger bytes unchanged"
+      }
+    }
+  ]
+}

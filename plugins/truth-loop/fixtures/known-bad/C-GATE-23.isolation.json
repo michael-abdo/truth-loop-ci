@@ -1,0 +1,230 @@
+{
+  "claim": "C-GATE-23",
+  "why": "round 3 (f): a resume answer is never a verdict: status null, row_id null, skipped false, ok false, exit 0, zero gate rows on a fresh G",
+  "cases": [
+    {
+      "name": "f_resume_only_fresh",
+      "why": "(f) --resume-only on a fresh G (no .truth/): status None by identity, row_id None, skipped False, ok False (Q16), exit 0, zero gate rows, resume = ledger.py's `no gate yet`",
+      "today": "RED",
+      "red_reason": "answer(): stdout is empty (exit 2): argparse refuses the flag (stderr `gate_phase.py: error: unrecognized arguments: --resume-only`); zero gate rows by accident. Beyond the key set the build adds the --resume-only answer: status null, row_id null, skipped false, ok false, exit 0.",
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md",
+          "--resume-only"
+        ],
+        "checker": null
+      },
+      "expect": {
+        "oracle_skip": false,
+        "oracle_reason": "no gate yet",
+        "mode": "resume-only"
+      }
+    },
+    {
+      "name": "self_check_fakes",
+      "why": "the resume-answer predicate passes the one object the claims allow on a fresh G (built from ledger.py's own answer), lets an absent ledger.db appear and keeps an existing one byte-identical, and names the expected problem in every fake",
+      "today": "GREEN",
+      "fakes": [
+        {
+          "name": "drop_mode",
+          "drop": [
+            "mode"
+          ],
+          "problem": "key set"
+        },
+        {
+          "name": "mode_checker",
+          "set": {
+            "mode": "checker"
+          },
+          "problem": "mode"
+        },
+        {
+          "name": "ok_true_on_miss",
+          "set": {
+            "ok": true
+          },
+          "problem": "ok"
+        },
+        {
+          "name": "status_pass",
+          "set": {
+            "status": "pass"
+          },
+          "problem": "status"
+        },
+        {
+          "name": "status_empty_string",
+          "set": {
+            "status": ""
+          },
+          "problem": "status"
+        },
+        {
+          "name": "row_id_1",
+          "set": {
+            "row_id": 1
+          },
+          "problem": "row_id"
+        },
+        {
+          "name": "resume_null",
+          "set": {
+            "resume": null
+          },
+          "problem": "resume"
+        },
+        {
+          "name": "resume_reason_changed",
+          "resume_reason": "latest gate 1 failed",
+          "problem": "resume"
+        },
+        {
+          "name": "skipped_true",
+          "set": {
+            "skipped": true,
+            "ok": true
+          },
+          "problem": "skipped"
+        },
+        {
+          "name": "exit_1",
+          "set": {
+            "exit": 1
+          },
+          "returncode": 1,
+          "problem": "exit"
+        },
+        {
+          "name": "exit_false",
+          "set": {
+            "exit": false
+          },
+          "problem": "exit"
+        },
+        {
+          "name": "process_exit_1",
+          "returncode": 1,
+          "problem": "exit"
+        },
+        {
+          "name": "extra_error",
+          "set": {
+            "error": "ledger_unwritable: x"
+          },
+          "problem": "key set"
+        },
+        {
+          "name": "extra_pin",
+          "set": {
+            "pin": null
+          },
+          "problem": "key set"
+        },
+        {
+          "name": "checker_dict",
+          "set": {
+            "checker": {
+              "argv": []
+            }
+          },
+          "problem": "checker"
+        },
+        {
+          "name": "report_bytes_0",
+          "set": {
+            "report_bytes": 0
+          },
+          "problem": "report_bytes"
+        },
+        {
+          "name": "inputs_empty",
+          "set": {
+            "inputs": []
+          },
+          "problem": "inputs"
+        },
+        {
+          "name": "input_hash_other",
+          "set": {
+            "input_hash": "0000000000000000000000000000000000000000000000000000000000000000"
+          },
+          "problem": "input_hash"
+        },
+        {
+          "name": "input_hash_null",
+          "set": {
+            "input_hash": null
+          },
+          "problem": "input_hash"
+        },
+        {
+          "name": "slug_other",
+          "set": {
+            "slug": "beta"
+          },
+          "problem": "slug"
+        },
+        {
+          "name": "stage_other",
+          "set": {
+            "stage": "spec-inspection"
+          },
+          "problem": "stage"
+        },
+        {
+          "name": "row_written",
+          "problem": "ledger",
+          "ledger": "row_written"
+        },
+        {
+          "name": "db_changed",
+          "ledger": "db_changed",
+          "problem": "ledger"
+        },
+        {
+          "name": "db_removed",
+          "ledger": "db_removed",
+          "problem": "ledger"
+        },
+        {
+          "name": "jsonl_touched",
+          "ledger": "jsonl_touched",
+          "problem": "ledger"
+        },
+        {
+          "name": "jsonl_replaced",
+          "ledger": "jsonl_replaced",
+          "problem": "ledger"
+        },
+        {
+          "name": "inputs_reversed",
+          "reverse_inputs": true,
+          "problem": "inputs"
+        },
+        {
+          "name": "inputs_bad_sha",
+          "set": {
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "x"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "y"
+              }
+            ]
+          },
+          "problem": "inputs"
+        }
+      ]
+    }
+  ],
+  "mutation_note": "Sweep 2026-11-11 (isolation lane): each fault planted in a scratch copy of the driver named gate_phase.py with ledger.py beside it and run through GATE_PHASE_SCRIPT; no copy entered the repo. 'stand-in' = a scratch revision-2 stand-in built from today's driver (--resume-only, `mode`, --pin-input for a well-formed pin, inspection without resume, exit 1 on fail), on which all 36 lane tests read green. On the stand-in: M37 ok true on a miss -> (f) red (ok True); M33b exit 1 on a miss -> (f) red (exit (1, 1)); status fail on a miss, skip forced on `no gate yet`, M33 row written, M36, M36b, a wall-clock resume key, input_hash null -> (f) red. Stays green, as the claims allow: a resume-only that writes a non-gate table into the ledger.db it creates on the fresh G (0.2 lets an absent `.truth/` appear; (f) asks for zero gate rows). The self-check reads no driver; its teeth are two helper faults planted in this test file and reverted: H1 resume_answer_problems stops checking `status` -> red on status_pass; H2 ledger_change_problems stops comparing ledger.db bytes -> red on db_changed, db_removed. Review sweep 2026-11-11 (isolation review): 116 mutants run across the lane's 36 tests, 114 killed; the stand-in reads all 36 green, the revision-1 driver reads 15 RED and 21 GREEN; of this claim's 2 tests (f) reads RED and the self-check GREEN. Exit 1 on a miss, ok true on a miss, status fail on a miss, a report_bytes other than 0, an input_hash null, a `resume` null or altered, an `error` or `pin` key on the answer, a wall-clock key, the inputs list reversed, exit 2 on a fresh G -> (f) red. A resume-only that deletes the ledger.db it made on a fresh G (`ro_removes_db_if_fresh`) stays green on (f), as the claims allow: zero gate rows, and an absent ledger.db counts as zero gate rows (claims 0.2). The self-check carries 28 fakes (today GREEN, no driver runs), among them a jsonl touched or replaced with the same bytes (`jsonl_touched`, `jsonl_replaced`); helper fault `ledger_change_problems` stops comparing the jsonl stat -> red on both."
+}

@@ -1,98 +1,12 @@
 {
   "claim": "C-GATE-18",
-  "why": "an inspection resumes and forces like any stage: a latest pass on these bytes skips, --force records anew, a latest fail records anew, other stages never count",
+  "why": "revision 2 (R-GATE-02): an inspection never consults resume and never takes --force, so a latest fail never stops a verdict from landing, and an inspection stage never greens a checker stage; the round-1 cases a_second_inspection_skips and b_force_records_new_row asserted resume and --force on an inspection and are retired (round 3 cases: C-GATE-18.inspection.json)",
   "cases": [
     {
-      "name": "a_second_inspection_skips",
-      "setup": [],
-      "flags": [
-        "--stage",
-        "spec",
-        "--input",
-        "docs/acme-spec.md",
-        "--input",
-        "docs/acme-design.md"
-      ],
-      "checker": null,
-      "inspection": {
-        "model": "opus",
-        "independent_of": "fable",
-        "status": "pass",
-        "report_text": "fine\n"
-      },
-      "env": {},
-      "cwd": "cwd",
-      "expect": {
-        "exit": 0,
-        "ok": true,
-        "status": null,
-        "skipped": true,
-        "rows_added": 0,
-        "ledger_bytes_unchanged": true,
-        "sentinel": false,
-        "row_id": null,
-        "checker_null": true,
-        "report_bytes": null,
-        "resume_reason": "latest gate passed on these inputs"
-      },
-      "why": "inspection pass then the same command: skip, resume reason latest gate passed on these inputs",
-      "pre_runs": [
-        {
-          "inspection": {
-            "model": "opus",
-            "independent_of": "fable",
-            "status": "pass",
-            "report_text": "fine\n"
-          }
-        }
-      ]
-    },
-    {
-      "name": "b_force_records_new_row",
-      "setup": [],
-      "flags": [
-        "--stage",
-        "spec",
-        "--input",
-        "docs/acme-spec.md",
-        "--input",
-        "docs/acme-design.md",
-        "--force"
-      ],
-      "checker": null,
-      "inspection": {
-        "model": "opus",
-        "independent_of": "fable",
-        "status": "fail",
-        "report_text": "no\n"
-      },
-      "env": {},
-      "cwd": "cwd",
-      "expect": {
-        "exit": 1,
-        "ok": false,
-        "status": "fail",
-        "skipped": false,
-        "rows_added": 1,
-        "checker_null": true,
-        "row_checker": "inspection",
-        "row_id": 2,
-        "resume_skip": true
-      },
-      "why": "after the pass, --force with --status fail → row 2 fail while resume.skip stays true",
-      "pre_runs": [
-        {
-          "inspection": {
-            "model": "opus",
-            "independent_of": "fable",
-            "status": "pass",
-            "report_text": "fine\n"
-          }
-        }
-      ]
-    },
-    {
       "name": "c_after_fail_runs_again",
+      "today": "RED",
+      "red_reason": "object aspect only: the key set lacks 'mode' and 'resume' is the answer 'latest gate 1 failed', not null; row 2 already lands (row aspect GREEN)",
+      "today_row": "GREEN",
       "setup": [],
       "flags": [
         "--stage",
@@ -119,10 +33,9 @@
         "rows_added": 1,
         "checker_null": true,
         "row_checker": "inspection",
-        "row_id": 2,
-        "resume_reason": "latest gate 1 failed"
+        "row_id": 2
       },
-      "why": "inspection fail then the same again → row 2 (latest gate 1 failed)",
+      "why": "inspection fail then the same again → row 2 (a latest fail never changes an inspection); the round-1 resume_reason 'latest gate 1 failed' is retired: revision 2 prints resume null on an inspection",
       "pre_runs": [
         {
           "inspection": {

@@ -56,39 +56,6 @@
       "why": "a passing checker needs --force to run again"
     },
     {
-      "name": "c_inspection_then_force",
-      "run1": {
-        "inspection": {
-          "model": "opus",
-          "independent_of": "fable",
-          "status": "pass",
-          "report_text": "fine\n"
-        }
-      },
-      "run2": {
-        "inspection": {
-          "model": "opus",
-          "independent_of": "fable",
-          "status": "pass",
-          "report_text": "fine\n"
-        },
-        "flags": [
-          "--stage",
-          "spec",
-          "--input",
-          "docs/acme-spec.md",
-          "--input",
-          "docs/acme-design.md",
-          "--force"
-        ]
-      },
-      "statuses": [
-        "pass",
-        "pass"
-      ],
-      "why": "inspection rows are idempotent too"
-    },
-    {
       "name": "d_reversed_input_flags",
       "run1": {
         "checker": [

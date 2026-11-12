@@ -1,6 +1,6 @@
 {
   "claim": "C-GATE-25",
-  "why": "pipeline.workflow.js parses under the wrapped node --check, holds per Spec-box phase a full gate_phase.py invocation line (the stage token plus that phase's companions), the first full lines in phase order, and a throw within 3 lines after an ok test; each mutant fails for the rule it names",
+  "why": "pipeline.workflow.js parses under the wrapped node --check, holds per Spec-box phase a full gate_phase.py invocation line (the stage token plus that phase's companions), the first full lines in phase order, and a throw (R-GATE-09: a missing required arg throws); each mutant fails for the rule it names. Revision 2 ends a failed phase by returning stopped_at, never by a throw: that rule lives in C-GATE-25.workflow.json and test_gate_phase_workflow.py, so the case marked superseded runs there, not here (claims Q18)",
   "cases": [
     {
       "name": "a_inspection_phase_before_spec",
@@ -48,9 +48,9 @@
       },
       "expect": {
         "walk_ok": false,
-        "problem_contains": "no throw: a failed phase has no stop path"
+        "problem_contains": "no throw: a missing required arg has no stop"
       },
-      "why": "throw replaced by return: no stop path"
+      "why": "throw replaced by return: a missing required arg no longer stops the run (R-GATE-09)"
     },
     {
       "name": "e_dashboard_stage_misspelt",
@@ -116,7 +116,8 @@
         "walk_ok": false,
         "problem_contains": "no throw"
       },
-      "why": "every throw within 3 lines after an ok word becomes void; other throws (argument checks) may stay"
+      "why": "every throw within 3 lines after an ok word becomes void; other throws (argument checks) may stay",
+      "superseded": "R-GATE-09 (revision 2): a failed phase returns stopped_at and never throws, so a throw after the ok test is the fault now, not its absence. Carried by test_gate_phase_workflow.py::test_C_GATE_25_r2_rules_on_the_sample_and_the_real_workflow [n_no_return_in_the_ok_window], [p_throw_in_the_ok_window] and [real_workflow_r2]; kept here by name for test_C_GATE_25_r2_rules_keep_the_round1_rules_that_still_hold"
     },
     {
       "name": "real_workflow",
@@ -124,7 +125,7 @@
       "expect": {
         "walk_ok": true
       },
-      "why": "the real file passes"
+      "why": "the real file passes the rules kept for revision 2"
     }
   ]
 }

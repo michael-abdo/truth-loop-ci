@@ -1,0 +1,493 @@
+{
+  "claim": "C-GATE-07",
+  "why": "round 3 (spec revision 2, R-GATE-03 / I-15 in the claim's own words): the caps count the checker's stdout and stderr BYTES before decoding; a multi-byte character cut by a cap decodes to U+FFFD, and invalid bytes under the cap stay whole, each stored as U+FFFD, however long the stored text grows",
+  "cases": [
+    {
+      "name": "o_utf8_char_cut_at_stdout_cap",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.buffer.write(b'a'*65535 + b'\\xe2\\x82\\xac')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_parts": [
+          [
+            "a",
+            65535
+          ],
+          [
+            "�",
+            1
+          ],
+          [
+            "…[truncated 2 bytes]",
+            1
+          ]
+        ],
+        "stdout_bytes": 65538,
+        "stderr_bytes": 0,
+        "checker_exit": 0
+      },
+      "why": "the stdout cap counts bytes: 65 535 a + the 3-byte euro sign, cut at byte 65 536, keeps one byte of the euro sign, which decodes to U+FFFD, then the note for the 2 bytes cut; a driver that decodes first and keeps 65 536 characters stores the whole euro sign",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']` and `checker: missing ['name']`; the report literal, the byte counts and report_bytes all held on the current driver"
+    },
+    {
+      "name": "p_utf8_char_cut_at_stderr_cap",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.buffer.write(b'x'); sys.stderr.buffer.write(b'e'*4095 + b'\\xe2\\x82\\xac')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_parts": [
+          [
+            "x",
+            1
+          ],
+          [
+            "\n--- stderr ---\n",
+            1
+          ],
+          [
+            "e",
+            4095
+          ],
+          [
+            "�",
+            1
+          ]
+        ],
+        "stdout_bytes": 1,
+        "stderr_bytes": 4098,
+        "checker_exit": 0
+      },
+      "why": "the stderr cap counts bytes too: 4 095 e + the euro sign, cut at byte 4 096, ends in U+FFFD; a character cut keeps the euro sign",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']` and `checker: missing ['name']`; the report literal, the byte counts and report_bytes all held on the current driver"
+    },
+    {
+      "name": "q_invalid_bytes_under_cap_kept_whole",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.buffer.write(b'\\xff'*30000)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_parts": [
+          [
+            "�",
+            30000
+          ]
+        ],
+        "report_bytes": 90000,
+        "stdout_bytes": 30000,
+        "stderr_bytes": 0,
+        "checker_exit": 0
+      },
+      "why": "30 000 invalid bytes sit under the 65 536-byte cap: nothing is cut and no note appears; each byte decodes to U+FFFD (3 bytes in UTF-8), so report_bytes is 90 000. The cap is on the checker's stdout bytes, never on the stored text's length",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']` and `checker: missing ['name']`; the report literal, the byte counts and report_bytes all held on the current driver"
+    },
+    {
+      "name": "r_both_streams_70000_5",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.buffer.write(b'a'*70000); sys.stderr.buffer.write(b'e'*5)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_exit": 0,
+        "report_template": {
+          "a": 65536,
+          "truncated": 4464,
+          "e": 5
+        },
+        "stdout_bytes": 70000,
+        "stderr_bytes": 5
+      },
+      "why": "the three parts in their fixed order, S then T then E: 70 000 bytes of stdout (4 464 cut, a note) with 5 bytes of stderr give `a`*65 536 + the note + the separator + `eeeee`; a driver that appends stderr before the note (S + E + T) reads red, and so does one that cuts the whole text at 65 536 (the stderr is lost)",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']` and `checker: missing ['name']`; the run, the row in both stores, the report and resume all held on the current driver"
+    },
+    {
+      "name": "s_both_streams_capped_70000_5000",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.buffer.write(b'a'*70000); sys.stderr.buffer.write(b'e'*5000)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_exit": 0,
+        "report_template": {
+          "a": 65536,
+          "truncated": 4464,
+          "e": 4096
+        },
+        "stdout_bytes": 70000,
+        "stderr_bytes": 5000
+      },
+      "why": "both caps at once: 70 000 bytes of stdout and 5 000 of stderr give the first 65 536 `a`, the note for 4 464, the separator and the first 4 096 `e`; the byte counts of the checker object keep the full 70 000 and 5 000",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']` and `checker: missing ['name']`; the run, the row in both stores, the report and resume all held on the current driver"
+    },
+    {
+      "name": "t_stdout_at_cap_with_stderr_65536_100",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.buffer.write(b'a'*65536); sys.stderr.buffer.write(b'e'*100)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_exit": 0,
+        "report_template": {
+          "a": 65536,
+          "truncated": null,
+          "e": 100
+        },
+        "stdout_bytes": 65536,
+        "stderr_bytes": 100
+      },
+      "why": "the cap edge with stderr behind it: stdout at exactly 65 536 bytes keeps no note, and 100 bytes of stderr follow after the separator; a driver that counts the separator or the stderr against the stdout cap cuts the `a`s or adds a note",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']` and `checker: missing ['name']`; the run, the row in both stores, the report and resume all held on the current driver"
+    },
+    {
+      "name": "u_newline_stdout_then_stderr",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.buffer.write(b'ok\\n'); sys.stderr.buffer.write(b'warn\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_exit": 0,
+        "report_parts": [
+          [
+            "ok\n",
+            1
+          ],
+          [
+            "\n--- stderr ---\n",
+            1
+          ],
+          [
+            "warn\n",
+            1
+          ]
+        ],
+        "stdout_bytes": 3,
+        "stderr_bytes": 5
+      },
+      "why": "the separator stays fixed: a stdout that ends in a newline still gets `\\n--- stderr ---\\n` after it, so the report holds a blank line before the separator; a driver that tidies the join (no doubled newline) reads red",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']` and `checker: missing ['name']`; the run, the row in both stores, the report and resume all held on the current driver"
+    },
+    {
+      "name": "v_crlf_cr_tab_kept_verbatim",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.buffer.write(b'l1\\r\\nl2\\rl3\\t\\n'); sys.stderr.buffer.write(b'e1\\r\\ne2\\r')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_exit": 0,
+        "report_parts": [
+          [
+            "l1\r\nl2\rl3\t\n",
+            1
+          ],
+          [
+            "\n--- stderr ---\n",
+            1
+          ],
+          [
+            "e1\r\ne2\r",
+            1
+          ]
+        ],
+        "stdout_bytes": 11,
+        "stderr_bytes": 7
+      },
+      "why": "the report holds the checker's bytes verbatim (R-GATE-03: decoded, never re-encoded): CRLF, a lone CR and a tab in stdout and stderr stay as written; a driver that reads the streams in text mode (universal newlines turn CRLF and CR into LF) or normalises whitespace reads red",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']` and `checker: missing ['name']`; the run, the row in both stores, the report and resume all held on the current driver"
+    },
+    {
+      "name": "w_nul_and_bom_kept_verbatim",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.buffer.write(b'\\xef\\xbb\\xbfa\\x00b'); sys.stderr.buffer.write(b'c\\x00')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_exit": 0,
+        "report_parts": [
+          [
+            "\ufeffa\u0000b",
+            1
+          ],
+          [
+            "\n--- stderr ---\n",
+            1
+          ],
+          [
+            "c\u0000",
+            1
+          ]
+        ],
+        "stdout_bytes": 6,
+        "stderr_bytes": 2
+      },
+      "why": "a NUL byte and a leading UTF-8 byte-order mark stay too: stdout `EF BB BF a 00 b` decodes to U+FEFF, `a`, U+0000, `b` and stderr `c 00` to `c`, U+0000; a driver that strips a BOM (utf-8-sig) or control characters reads red",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']` and `checker: missing ['name']`; the run, the row in both stores, the report and resume all held on the current driver"
+    },
+    {
+      "name": "x_leading_whitespace_tab_and_stderr_bom_kept",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.buffer.write(b'\\n  a\\tb'); sys.stderr.buffer.write(b'\\xef\\xbb\\xbf\\tc\\td')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_exit": 0,
+        "report_parts": [
+          [
+            "\n  a\tb",
+            1
+          ],
+          [
+            "\n--- stderr ---\n",
+            1
+          ],
+          [
+            "\ufeff\tc\td",
+            1
+          ]
+        ],
+        "stdout_bytes": 6,
+        "stderr_bytes": 7
+      },
+      "why": "the report keeps whitespace and marks where they sit: stdout `\\n  a\\tb` (a leading newline and two spaces, a tab, no trailing newline) and stderr `EF BB BF 09 c 09 d` (a byte-order mark, a leading tab, a tab) come back unchanged; a driver that trims the head of stdout (lstrip), expands tabs, or drops a byte-order mark on stderr alone (utf-8-sig on one stream) reads red",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']` and `checker: missing ['name']`; the run, the row in both stores, the report and resume all held on the current driver"
+    },
+    {
+      "name": "y_leading_whitespace_on_stderr_kept",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.stdout.write('a'); sys.stderr.write(' \\n\\te \\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "checker_exit": 0,
+        "report_parts": [
+          [
+            "a",
+            1
+          ],
+          [
+            "\n--- stderr ---\n",
+            1
+          ],
+          [
+            " \n\te \n",
+            1
+          ]
+        ],
+        "stdout_bytes": 1,
+        "stderr_bytes": 6
+      },
+      "why": "stderr that opens with a space, a newline and a tab, and ends in a newline, comes back unchanged after the separator; the byte-order-mark case `x` opens its stderr with a mark, which no whitespace trim touches, so this case carries the leading-whitespace half: a driver that trims the head of stderr (lstrip) or strips either end of it reads red",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']` and `checker: missing ['name']`; the run, the row in both stores, the report and resume all held on the current driver"
+    }
+  ]
+}

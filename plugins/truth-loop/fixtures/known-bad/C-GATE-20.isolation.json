@@ -1,0 +1,156 @@
+{
+  "claim": "C-GATE-20",
+  "why": "round 3 (revision 2): two equal runs differ only in id/at for an inspection without --force, a resume-only answer, and a pinned checker run",
+  "cases": [
+    {
+      "name": "c2_inspection_twice",
+      "why": "(c) the same inspection pass twice (one command line, run twice, no --force): rows 1 and 2 equal minus id/at, objects equal minus row_id, resume null in both; supersedes the locked pair c_inspection_then_force (removed from C-GATE-20.json this round: revision 2 refuses --force beside --inspection and never resumes an inspection)",
+      "today": "RED",
+      "red_reason": "run 2 (status, skipped, row_id, exit) = (None, True, None, 0), want ('pass', False, 2, 0): the driver consults resume before an inspection and skips the second identical verdict, so no row 2. Beyond the key set the build stops resuming inspections.",
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "inspection": {
+          "model": "opus",
+          "independent_of": "fable",
+          "status": "pass",
+          "report_text": "fine\n"
+        },
+        "status": "pass"
+      },
+      "expect": {
+        "mode": "inspection",
+        "times": 2
+      }
+    },
+    {
+      "name": "f_resume_only_twice_after_pass",
+      "why": "(f) --resume-only twice on a ledger holding one OK pass: objects equal whole, no row either time",
+      "today": "RED",
+      "red_reason": "answer(): stdout is empty (exit 2): argparse refuses the flag (stderr `gate_phase.py: error: unrecognized arguments: --resume-only`) on run 1; no row either time, by accident. Beyond the key set the build adds the --resume-only answer.",
+      "pre_runs": [
+        {
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ],
+          "status": "pass"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md",
+          "--resume-only"
+        ],
+        "checker": null
+      },
+      "expect": {
+        "mode": "resume-only",
+        "times": 2
+      }
+    },
+    {
+      "name": "f2_resume_only_twice_fresh",
+      "why": "(f) --resume-only twice on a fresh G (the first run may open an empty ledger): objects equal whole, no row",
+      "today": "RED",
+      "red_reason": "answer(): stdout is empty (exit 2): argparse refuses the flag (stderr `gate_phase.py: error: unrecognized arguments: --resume-only`) on run 1; no row either time, by accident. Beyond the key set the build adds the --resume-only answer.",
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md",
+          "--resume-only"
+        ],
+        "checker": null
+      },
+      "expect": {
+        "mode": "resume-only",
+        "times": 2
+      }
+    },
+    {
+      "name": "g_pinned_force_twice",
+      "why": "(g) OK --force --pin-input docs/specs/a.md twice with PINSPEC(PIN_OK): rows equal minus id/at, both inputs lists holding the spec and its pull file beside the two --input files",
+      "today": "RED",
+      "red_reason": "answer(): stdout is empty (exit 2): argparse refuses the flag (stderr `gate_phase.py: error: unrecognized arguments: --pin-input docs/specs/a.md`) on run 1. Beyond the key set the build adds --pin-input: the spec and its pull record in both rows' inputs, the `pin` key.",
+      "setup": [
+        {
+          "pinspec": "PIN_OK"
+        }
+      ],
+      "runs": [
+        {
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md",
+            "--force",
+            "--pin-input",
+            "docs/specs/a.md"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ],
+          "status": "pass"
+        },
+        {
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md",
+            "--force",
+            "--pin-input",
+            "docs/specs/a.md"
+          ],
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ],
+          "status": "pass"
+        }
+      ],
+      "expect": {
+        "inputs": [
+          "docs/acme-design.md",
+          "docs/acme-spec.md",
+          "docs/specs/a.md",
+          "docs/specs/pulls/a.json"
+        ],
+        "mode": "checker"
+      }
+    }
+  ],
+  "mutation_note": "Sweep 2026-11-11 (isolation lane): each fault planted in a scratch copy of the driver named gate_phase.py with ledger.py beside it and run through GATE_PHASE_SCRIPT; no copy entered the repo. 'stand-in' = a scratch revision-2 stand-in built from today's driver (--resume-only, `mode`, --pin-input for a well-formed pin, inspection without resume, exit 1 on fail), on which all 36 lane tests read green. On the stand-in: M28 inspection consults resume -> c2 red (run 2 = (None, True, None, 0)); time.time() appended to the stored report -> c2 and g red (rows differ beyond id/at); M36 `mode` dropped -> all four red; M36b -> both f red; M33 resume-only appends a row -> both f red; M33b exit 1 on a miss, M37 ok true on a miss, status fail on a miss, skip forced on `no gate yet` -> f2 red; a wall-clock key added to the resume answer -> both f red; a resume-only that writes ledger.db (a non-gate table) -> both f red (ledger.db bytes changed); input_hash null on the answer -> both f red; row_id = gate_id, status pass on a skip answer -> f (after pass) red; the pull record not added -> g red; the spec itself not added -> g red. Review sweep 2026-11-11 (isolation review): 116 mutants run across the lane's 36 tests, 114 killed; the stand-in reads all 36 green, the revision-1 driver reads 15 RED and 21 GREEN; this claim's 4 tests ((c2), (f) x2, (g)) all read RED. A resume-only that rewrites the jsonl with the same content, truncates it, vacuums the db or rewrites the latest line -> both (f) red; a clock or a row counter put in the stored report -> (c2) and (g) red (a clock in an inspection report: (c2) only; a pid in the checker name: (g) only); an inspection that consults resume, with or without a skip -> (c2) red; the report file deleted -> (c2) red; a pin that drops the pull from `inputs`, or keeps the spec out of it -> (g) red; the pin object dropped -> (g) red; row_id set to the gate id, or status pass on a skip answer -> (f) red. Two survivors, neither a defect in this lane's tests: `ro_removes_db_if_fresh` (a resume-only that deletes the ledger.db it made on a fresh G; R-GATE-08 says `.truth/` holds only the ledger's files and requires none, so the claims allow it) and `pin_added_false_always` (a wrong `added` in the pin object; the object's content belongs to C-GATE-28)."
+}

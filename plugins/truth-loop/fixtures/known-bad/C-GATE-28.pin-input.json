@@ -1,0 +1,3148 @@
+{
+ "claim": "C-GATE-28",
+ "why": "`--pin-input <spec>` (checker mode, repeatable, R-GATE-12): the spec joins the input set, the driver reads its pull pin under the checker's own line rule (the bytes decoded as utf-8 with errors=replace and cut on `\\n` alone, no BOM strip; then the open-comment state, then a fence toggle on either marker after any indent, then fenced lines, then the LAST `<!--` of a line, whose line stays inert), the pinned record joins the set under its normalized name (relative to the spec's folder), `pin` reports {spec, path, added, reason}, and the gate's status comes from the checker's exit alone. Known-bad worlds: unpinned, multiple (a malformed pin beside a well-formed one too), malformed, absolute, missing, directory, outside (by its name, and by a symlink whose target leaves the repo), fenced, commented, drifted pins; the line-rule corners (a fence marker inside a comment, a comment opener inside a fence, tilde against backtick fences, an indented fence marker, the last opener, the closing line, a complete comment on the pin line, an unterminated comment that reads to the end of the file); the decoding corners (U+2028, a bare CR, a BOM, invalid UTF-8 after and before the marker); names that need normalizing; the spec named as a directory; a failing checker beside a good pin; an unwritable ledger after the spec was read. Setup verbs: `pinspec` (a body named in claims 0.5, plus PULL), `pinspec_text` (a body written here; `$PULLSHA` expands), `pinspec_latin1` (a body written as latin-1 bytes, so U+00FF becomes the one invalid UTF-8 byte 0xFF, plus PULL), `pinspec_b` (PINSPEC_B + PULL_B), `remove`; every other verb is the shared harness's. Run cases are RED today (the revision-1 parser refuses the flag); the refusal cases j2/p/p2 and the B_o text cases (the checker's regexes and the names they bind to, isabs, the fence tuple and the line rule's statements, each with its known-bad and harmless edits) are GREEN today.",
+ "cases": [
+  {
+   "name": "a_pin_ok_two_inputs",
+   "setup": [
+    {
+     "pinspec": "PIN_OK"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md",
+     "docs/specs/pulls/a.json"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": "docs/specs/pulls/a.json",
+     "added": true,
+     "reason": null
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    },
+    "pull_rows": {
+     "docs/specs/pulls/a.json": "$PULLSHA"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the flag, the pin reading, `pin` and the pulled record in `inputs` (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(a) PIN_OK: the spec and the pull record it pins (named relative to the spec's folder) both join the input set; `pin` is the added object; status from OK's exit 0; ROW(1) equals the ledger.py gate row over the same two inputs with checker <basename of $PY> and report '{\"ok\": true}\\n' (R-GATE-12's pass/fail line)"
+  },
+  {
+   "name": "a2_input_plus_pinned_spec_three_inputs",
+   "setup": [
+    {
+     "pinspec": "PIN_OK"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/acme-spec.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/acme-spec.md",
+     "docs/specs/a.md",
+     "docs/specs/pulls/a.json"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": "docs/specs/pulls/a.json",
+     "added": true,
+     "reason": null
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the spec added as an input by the flag itself, `pin`, three rows (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(a2) the spec arrives through --pin-input alone: rel(spec) itself joins the input set beside the --input and the pinned record, three rows"
+  },
+  {
+   "name": "a3_pinned_file_also_an_input_counts_once",
+   "setup": [
+    {
+     "pinspec": "PIN_OK"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--input",
+    "docs/specs/pulls/a.json",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md",
+     "docs/specs/pulls/a.json"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": "docs/specs/pulls/a.json",
+     "added": true,
+     "reason": null
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add set semantics across --input and the pin (one row per file) (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(a3) the pinned file is also named by --input: the same file named twice counts once (R-GATE-10), two rows, the input_hash of (a)"
+  },
+  {
+   "name": "a4_spellings_normalize",
+   "setup": [
+    {
+     "pinspec": "PIN_OK"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "./docs/specs/a.md",
+    "--pin-input",
+    "docs//specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md",
+     "docs/specs/pulls/a.json"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": "docs/specs/pulls/a.json",
+     "added": true,
+     "reason": null
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add pin.spec under its normalized repo-relative name (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(a4) `./docs/specs/a.md` and `docs//specs/a.md` name one file: the set of (a), and pin.spec is the normalized name `docs/specs/a.md`, never the typed spelling"
+  },
+  {
+   "name": "a5_pull_symlink_keeps_link_name",
+   "setup": [
+    {
+     "pinspec": "PIN_OK"
+    },
+    {
+     "write": "docs/pull-real.json",
+     "text": "{\"rows\": 1}\n"
+    },
+    {
+     "remove": "docs/specs/pulls/a.json"
+    },
+    {
+     "symlink": "docs/specs/pulls/a.json",
+     "target": "../../pull-real.json"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md",
+     "docs/specs/pulls/a.json"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": "docs/specs/pulls/a.json",
+     "added": true,
+     "reason": null
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    },
+    "pull_rows": {
+     "docs/specs/pulls/a.json": "$PULLSHA"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the link's name with the target's bytes (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(a5) the pinned name is an in-repo symlink to docs/pull-real.json (PULL's bytes): added under the link's own name, hashed through the link, so its row carries sha256 == PULLSHA"
+  },
+  {
+   "name": "a6_indented_pin_counts",
+   "setup": [
+    {
+     "pinspec_text": "# A\n\n  > pull: pulls/a.json sha256:$PULLSHA\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md",
+     "docs/specs/pulls/a.json"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": "docs/specs/pulls/a.json",
+     "added": true,
+     "reason": null
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    },
+    "pull_rows": {
+     "docs/specs/pulls/a.json": "$PULLSHA"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the `^\\s*` anchor of both regexes (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "added from the predicate's candidate regex `^\\s*>\\s*pull\\s*:` (not a listed B_f case): leading spaces before `>` keep a live line a candidate, so a driver that wants `>` in column 0 reads `unpinned` where the checker reads a pin"
+  },
+  {
+   "name": "a7_absolute_spec_flag_pin_stays_repo_relative",
+   "setup": [
+    {
+     "pinspec": "PIN_OK"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "$REPO/docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md",
+     "docs/specs/pulls/a.json"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": "docs/specs/pulls/a.json",
+     "added": true,
+     "reason": null
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    },
+    "pull_rows": {
+     "docs/specs/pulls/a.json": "$PULLSHA"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the spec flag's repo-relative form when the flag is absolute (`pin.spec` and every row, I-13) (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(a7) `--pin-input $REPO/docs/specs/a.md` (an absolute name inside R): the object and the rows read as (a); `pin.spec` is the repo-relative name, never the absolute text a driver that stores the flag as given would print"
+  },
+  {
+   "name": "n1_pin_name_is_normalized",
+   "setup": [
+    {
+     "pinspec_text": "# A\n\n> pull: ./pulls/../pulls//a.json sha256:$PULLSHA\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md",
+     "docs/specs/pulls/a.json"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": "docs/specs/pulls/a.json",
+     "added": true,
+     "reason": null
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    },
+    "pull_rows": {
+     "docs/specs/pulls/a.json": "$PULLSHA"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the pinned name normalized (`.`, `..` and `//` fold: `posixpath.normpath`, R-GATE-10) (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(n1) the pin spells the record `./pulls/../pulls//a.json`: it joins as `docs/specs/pulls/a.json` and `pin.path` is that normalized name (Q15); a driver that joins without normalizing reports the spelling and hashes a second name"
+  },
+  {
+   "name": "n2_pin_reenters_the_repo_by_its_own_name",
+   "setup": [
+    {
+     "pinspec_text": "# A\n\n> pull: ../../../$FOLDER/docs/specs/pulls/a.json sha256:$PULLSHA\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md",
+     "docs/specs/pulls/a.json"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": "docs/specs/pulls/a.json",
+     "added": true,
+     "reason": null
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    },
+    "pull_rows": {
+     "docs/specs/pulls/a.json": "$PULLSHA"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the by-name test of 0.1 on the pinned name (R-GATE-10: `../<repo basename>/docs/x.md` becomes `docs/x.md`) (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(n2) the pin leaves R and comes back by the repo's own name (`$FOLDER` expands to the basename of G): `abspath` collapses it, the name lies inside R, the record joins as `docs/specs/pulls/a.json` (Q10, C-GATE-02 (l)); a driver that tests the normalized text for a leading `..` reads `outside`"
+  },
+  {
+   "name": "b_unpinned_spec_alone",
+   "setup": [
+    {
+     "pinspec": "PIN_NONE"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": null,
+     "added": false,
+     "reason": "unpinned"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add `pin` with reason `unpinned` and no pulled record (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(b) PIN_NONE: no candidate line, so nothing joins and the spec's own row stands alone (PULL on disk but unpinned stays out); pin reason `unpinned`; the checker still runs and decides: pass (R-GATE-12's second pass/fail line)"
+  },
+  {
+   "name": "b2_unpinned_spec_only_via_pin_input",
+   "setup": [
+    {
+     "pinspec": "PIN_NONE"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/acme-spec.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/acme-spec.md",
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": null,
+     "added": false,
+     "reason": "unpinned"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the spec kept as an input when no pin is found (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "added from the predicate (`rel(spec)` joins the input set) and its listed violation \"drops the spec from the inputs when no pin is found\", which (b) cannot see because its flags also name the spec by --input: here the spec arrives through --pin-input alone and must stay in the set although no pin is found"
+  },
+  {
+   "name": "c_two_pins_multiple",
+   "setup": [
+    {
+     "pinspec": "PIN_TWO"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": null,
+     "added": false,
+     "reason": "multiple"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the `multiple` reason (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(c) PIN_TWO: two live candidates → `multiple` (never `malformed`), path null, nothing joins, pass"
+  },
+  {
+   "name": "c2_malformed_plus_wellformed_is_multiple",
+   "setup": [
+    {
+     "pinspec_text": "# A\n\n> pull: pulls/a.json\n> pull: pulls/a.json sha256:$PULLSHA\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": null,
+     "added": false,
+     "reason": "multiple"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the candidate regex for the count (two candidates read `multiple` although one is well-formed) (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(c2) one malformed candidate and one well-formed candidate: two candidates, so `multiple` (the checker's `PULL_PIN_DUPLICATE`), never `added` (a driver that counts the strict regex's matches sees one) and never `malformed` (a driver that judges the first candidate alone)"
+  },
+  {
+   "name": "d_malformed_pin",
+   "setup": [
+    {
+     "pinspec": "PIN_MALFORMED"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": null,
+     "added": false,
+     "reason": "malformed"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the `malformed` reason (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(d) PIN_MALFORMED: one candidate with no sha256 part → `malformed`, path null, nothing joins, pass"
+  },
+  {
+   "name": "d2_absolute_is_malformed_not_outside",
+   "setup": [
+    {
+     "pinspec": "PIN_ABS"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": null,
+     "added": false,
+     "reason": "malformed"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the isabs test before the outside test (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(d2) PIN_ABS: well-formed text with an absolute path is `malformed` under the checker's rule (isabs), never `outside`"
+  },
+  {
+   "name": "d3_space_before_colon_malformed",
+   "setup": [
+    {
+     "pinspec_text": "# A\n\n> pull : pulls/a.json sha256:$PULLSHA\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": null,
+     "added": false,
+     "reason": "malformed"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add two regexes, candidate and well-formed (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "added from the predicate's two regexes (\"no space before the colon\"): `> pull :` is a candidate (`pull\\s*:`) but not well-formed (`pull:`), so `malformed`; a driver using one regex for both reads `unpinned` or adds the file"
+  },
+  {
+   "name": "d4_uppercase_hex_malformed",
+   "setup": [
+    {
+     "pinspec_text": "# A\n\n> pull: pulls/a.json sha256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": null,
+     "added": false,
+     "reason": "malformed"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the lowercase-only digest rule (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "added from the predicate (\"exactly 64 lowercase hex digits\"): an uppercase digest is a candidate that is not well-formed → `malformed`; a case-insensitive driver adds pulls/a.json"
+  },
+  {
+   "name": "e_missing_checker_still_runs",
+   "setup": [
+    {
+     "pinspec": "PIN_MISSING"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "open('$SENTINEL', 'a').write('x\\n')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": "docs/specs/pulls/none.json",
+     "added": false,
+     "reason": "missing"
+    },
+    "sentinel": true,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": ""
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the `missing` reason and its normalized path (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(e) PIN_MISSING with SENTINEL: the pinned name (normalized, relative to the spec's folder) is no file → `missing` with that path; nothing joins; the sentinel proves the checker ran and its exit 0 decides pass"
+  },
+  {
+   "name": "e2_directory_is_missing",
+   "setup": [
+    {
+     "pinspec": "PIN_OK"
+    },
+    {
+     "remove": "docs/specs/pulls/a.json"
+    },
+    {
+     "mkdir": "docs/specs/pulls/a.json"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": "docs/specs/pulls/a.json",
+     "added": false,
+     "reason": "missing"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the regular-file test on the pinned name (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(e2) the pinned name is a directory: not a regular file after following links → `missing` (an `exists` test would add it and then fail to hash it), pass"
+  },
+  {
+   "name": "f_outside_reading_not_refusal",
+   "setup": [
+    {
+     "pinspec": "PIN_OUTSIDE"
+    },
+    {
+     "write_outside": "outside.json",
+     "text": "{\"rows\": 1}\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": "../../../outside.json",
+     "added": false,
+     "reason": "outside"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the `outside` reason with the written path (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(f) PIN_OUTSIDE with tmp_path/outside.json present: the pinned name leaves R → `outside`, path as the spec wrote it (Q15), nothing joins, pass; no usage refusal and no traceback (the flag's own name lies inside R; the pin is a reading, not a usage error)"
+  },
+  {
+   "name": "f2_pin_symlink_target_outside_is_outside",
+   "setup": [
+    {
+     "pinspec": "PIN_OK"
+    },
+    {
+     "write_outside": "outside.json",
+     "text": "{\"rows\": 1}\n"
+    },
+    {
+     "remove": "docs/specs/pulls/a.json"
+    },
+    {
+     "symlink": "docs/specs/pulls/a.json",
+     "target": "$OUTSIDE/outside.json"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": "pulls/a.json",
+     "added": false,
+     "reason": "outside"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the realpath half of the outside test (a symlink inside R whose target lies outside R reads `outside`) (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(f2) the pinned name lies inside R but is a symlink to `tmp_path/outside.json` (an existing regular file): R-GATE-10's second outside test, `outside` with the path as the spec wrote it, nothing joins, pass; a driver that tests the name alone adds the link and hashes the outside bytes into the row"
+  },
+  {
+   "name": "g_fenced_unpinned",
+   "setup": [
+    {
+     "pinspec": "PIN_FENCED"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": null,
+     "added": false,
+     "reason": "unpinned"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the fence rule (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(g) PIN_FENCED: the only pin line sits inside a ``` fence, so it is inert → `unpinned`; a substring search adds pulls/a.json"
+  },
+  {
+   "name": "g2_tilde_fence_unpinned",
+   "setup": [
+    {
+     "pinspec_text": "# A\n\n~~~\n> pull: pulls/a.json sha256:$PULLSHA\n~~~\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": null,
+     "added": false,
+     "reason": "unpinned"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the `~~~` half of the fence tuple (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "added from the predicate's fence rule (``` or `~~~`): the only pin line inside a ~~~ fence is inert → `unpinned`"
+  },
+  {
+   "name": "g3_pin_after_closed_fence_counts",
+   "setup": [
+    {
+     "pinspec_text": "# A\n\n```\ncode\n```\n> pull: pulls/a.json sha256:$PULLSHA\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md",
+     "docs/specs/pulls/a.json"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": "docs/specs/pulls/a.json",
+     "added": true,
+     "reason": null
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    },
+    "pull_rows": {
+     "docs/specs/pulls/a.json": "$PULLSHA"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the toggle (a closed fence ends the inert span) (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "added from the predicate's fence rule (a fence line *toggles*): a pin after a closed fence is live and pins pulls/a.json; a driver that treats everything after a fence as inert reads `unpinned`"
+  },
+  {
+   "name": "g4_comment_opener_inside_fence_opens_nothing",
+   "setup": [
+    {
+     "pinspec_text": "# A\n\n```\n<!--\n```\n> pull: pulls/a.json sha256:$PULLSHA\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md",
+     "docs/specs/pulls/a.json"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": "docs/specs/pulls/a.json",
+     "added": true,
+     "reason": null
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    },
+    "pull_rows": {
+     "docs/specs/pulls/a.json": "$PULLSHA"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the fence rule before the comment rule (a `<!--` line inside a fence opens no comment) (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(g4) a `<!--` line sits inside a fence and the fence closes after it: the opener is inert, so the pin line below the closing fence is live and well-formed; a driver that tests for an opener before it tests for a fence opens a comment that swallows the closing marker and the pin"
+  },
+  {
+   "name": "g5_tilde_closes_backtick_fence",
+   "setup": [
+    {
+     "pinspec_text": "# A\n\n```\ncode\n~~~\n> pull: pulls/a.json sha256:$PULLSHA\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md",
+     "docs/specs/pulls/a.json"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": "docs/specs/pulls/a.json",
+     "added": true,
+     "reason": null
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    },
+    "pull_rows": {
+     "docs/specs/pulls/a.json": "$PULLSHA"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the fence toggle by either marker (a `~~~` line closes a fence a ``` line opened) (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(g5) the checker's `scan()` toggles on either marker and tracks no kind: the `~~~` closes the ``` fence and the pin line after it is live; a CommonMark-style driver keeps the fence open and reads `unpinned`"
+  },
+  {
+   "name": "g6_indented_fence_marker_toggles",
+   "setup": [
+    {
+     "pinspec_text": "# A\n\n    ```\n    > pull: pulls/a.json sha256:$PULLSHA\n    ```\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": null,
+     "added": false,
+     "reason": "unpinned"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the fence rule on an indented marker (`lstrip()` first, so any indent toggles) (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(g6) a fence whose two markers carry four spaces of indent and whose pin line carries four: the checker's `lstrip().startswith` still toggles, the pin is inert, `unpinned`; a driver that wants the marker in columns 0-3 reads the pin as live"
+  },
+  {
+   "name": "h_comment_block_unpinned",
+   "setup": [
+    {
+     "pinspec": "PIN_COMMENTED2"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": null,
+     "added": false,
+     "reason": "unpinned"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the multi-line comment rule (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(h) PIN_COMMENTED2: a comment spanning lines makes every line through `-->` inert → `unpinned`"
+  },
+  {
+   "name": "h2_one_line_comment_no_candidate",
+   "setup": [
+    {
+     "pinspec": "PIN_COMMENTED"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": null,
+     "added": false,
+     "reason": "unpinned"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the anchored candidate regex (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(h2) PIN_COMMENTED: a one-line comment is live but starts with `<`, so it is no candidate → `unpinned`; a driver searching for `pull:` anywhere on the line reads a candidate (malformed or added)"
+  },
+  {
+   "name": "h3_pin_inside_paragraph_unpinned",
+   "setup": [
+    {
+     "pinspec_text": "# A\n\nsee > pull: pulls/a.json sha256:$PULLSHA\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": null,
+     "added": false,
+     "reason": "unpinned"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the `^` anchor of the candidate regex (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "added from the claim's listed violation \"reads the pin with its own regex (`pull:` anywhere on the line) so a line in a paragraph pins a file the checker never sees\": `see > pull: …` is no candidate → `unpinned`"
+  },
+  {
+   "name": "h4_pin_after_closed_comment_counts",
+   "setup": [
+    {
+     "pinspec_text": "# A\n\n<!--\nnote\n-->\n> pull: pulls/a.json sha256:$PULLSHA\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md",
+     "docs/specs/pulls/a.json"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": "docs/specs/pulls/a.json",
+     "added": true,
+     "reason": null
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    },
+    "pull_rows": {
+     "docs/specs/pulls/a.json": "$PULLSHA"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the end of the comment span (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "added from the predicate's comment rule (inert *through* the line holding `-->`): a pin after a closed comment is live and pins pulls/a.json"
+  },
+  {
+   "name": "h5_fence_marker_inside_comment_toggles_nothing",
+   "setup": [
+    {
+     "pinspec_text": "# A\n\n<!--\n```\n-->\n> pull: pulls/a.json sha256:$PULLSHA\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md",
+     "docs/specs/pulls/a.json"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": "docs/specs/pulls/a.json",
+     "added": true,
+     "reason": null
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    },
+    "pull_rows": {
+     "docs/specs/pulls/a.json": "$PULLSHA"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the comment rule before the fence toggle (a ``` line inside a comment opens no fence) (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(h5) a ``` line sits inside a multi-line comment: it toggles nothing, so the pin line after the `-->` is live; a driver that tests for a fence before it tests for a comment leaves a fence open and reads `unpinned`"
+  },
+  {
+   "name": "h6_comment_opener_line_is_inert",
+   "setup": [
+    {
+     "pinspec_text": "# A\n\n> pull: pulls/a.json sha256:$PULLSHA <!--\nnote\n-->\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": null,
+     "added": false,
+     "reason": "unpinned"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the opener line inert whole (a `<!--` with no `-->` after it hides the whole line it sits on) (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(h6) the pin line ends with an opener and the comment closes two lines later: the whole line is inert, `unpinned`; a driver that keeps the opener line live reads a candidate that is not well-formed (`malformed`) and one that keeps the text before the `<!--` reads the pin (`added`)"
+  },
+  {
+   "name": "h7_last_opener_decides",
+   "setup": [
+    {
+     "pinspec_text": "# A\n\n<!-- a --> text <!-- b\n> pull: pulls/a.json sha256:$PULLSHA\n-->\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": null,
+     "added": false,
+     "reason": "unpinned"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the last `<!--` of a line deciding (`rfind`), so a closed comment before a later opener opens nothing early (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(h7) `<!-- a --> text <!-- b` closes its first comment and opens a second: no `-->` follows the last `<!--`, so the comment runs on, the pin inside it is inert, `unpinned`; a driver that tests the first `<!--` (`find`) or looks for a `-->` anywhere on the line reads the pin as live"
+  },
+  {
+   "name": "h8_closing_line_reopens_nothing",
+   "setup": [
+    {
+     "pinspec_text": "# A\n\n<!--\n--> <!-- x\n> pull: pulls/a.json sha256:$PULLSHA\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md",
+     "docs/specs/pulls/a.json"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": "docs/specs/pulls/a.json",
+     "added": true,
+     "reason": null
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    },
+    "pull_rows": {
+     "docs/specs/pulls/a.json": "$PULLSHA"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the closing line closing once (the line holding `-->` is inert and opens no new comment) (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(h8) the closing line holds a second `<!--` after its `-->`: the checker closes on the `-->` and does not look for an opener on that line, so the pin line below is live; a driver that tests the closing line for an opener (or closes only a line that ends in `-->`) keeps the comment open and reads `unpinned`"
+  },
+  {
+   "name": "h9_closing_line_text_stays_inert",
+   "setup": [
+    {
+     "pinspec_text": "# A\n\n<!--\n--> > pull: pulls/a.json sha256:$PULLSHA\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": null,
+     "added": false,
+     "reason": "unpinned"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the closing line inert whole (the text after `-->` on that line is no pin) (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(h9) the pin text follows the `-->` on the closing line: the line is inert through its end, `unpinned`; a driver that reads the part after the `-->` as a live line reads the pin"
+  },
+  {
+   "name": "h10_complete_comment_on_the_pin_line_is_kept",
+   "setup": [
+    {
+     "pinspec_text": "# A\n\n> pull: pulls/a.json sha256:$PULLSHA <!-- note -->\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": null,
+     "added": false,
+     "reason": "malformed"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the comment rule only for an unclosed opener (a complete comment on the pin line stays text, so the line is a candidate that is not well-formed) (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(h10) a complete one-line comment after the pin: the line is live (no opener without a `-->` after it) and the text after the digest breaks the well-formed regex, so `malformed`; a driver that strips complete comments reads `added`, one that treats any `<!--` as inert reads `unpinned`"
+  },
+  {
+   "name": "h11_unterminated_comment_reads_to_the_end",
+   "setup": [
+    {
+     "pinspec_text": "# A\n\n<!--\nnote\n\n> pull: pulls/a.json sha256:$PULLSHA\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": null,
+     "added": false,
+     "reason": "unpinned"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also read a `<!--` with no `-->` after it as open to the end of the file, a blank line included (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(h11) a `<!--` with no `-->` anywhere after it keeps every later line inert to the end of the file, a blank line included: the pin after the blank line reads `unpinned`; a driver whose comment ends at a blank line (the way a paragraph ends) reads the pin and adds the file"
+  },
+  {
+   "name": "l1_unicode_line_separator_is_no_break",
+   "setup": [
+    {
+     "pinspec_text": "# A\n\nsee\u2028> pull: pulls/a.json sha256:$PULLSHA\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": null,
+     "added": false,
+     "reason": "unpinned"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the split on `\\n` alone (U+2028 breaks no line, as in the checker's `split_lines`) (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(l1) the pin text follows a U+2028 inside one line: the checker splits on `\\n` only, so the line starts with `see` and holds no candidate, `unpinned`; a driver that calls `splitlines()` reads a pin line"
+  },
+  {
+   "name": "l2_bare_cr_is_no_break",
+   "setup": [
+    {
+     "pinspec_text": "# A\n\nsee\r> pull: pulls/a.json sha256:$PULLSHA\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": null,
+     "added": false,
+     "reason": "unpinned"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the split on `\\n` alone, over the file's bytes (a bare `\\r` breaks no line) (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(l2) the pin text follows a bare CR inside one line: no break, no candidate, `unpinned`; a driver that reads the spec in text mode (universal newlines) or calls `splitlines()` reads a pin line"
+  },
+  {
+   "name": "l3_bom_blocks_first_line_pin",
+   "setup": [
+    {
+     "pinspec_text": "\ufeff> pull: pulls/a.json sha256:$PULLSHA\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": null,
+     "added": false,
+     "reason": "unpinned"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the decode as plain `utf-8` (a BOM stays in the first line and is no whitespace) (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(l3) the pin is the first line and a BOM precedes the `>`: the checker keeps the U+FEFF, `^\\s*>` fails, `unpinned`; a driver that decodes `utf-8-sig` reads the pin"
+  },
+  {
+   "name": "l4_invalid_utf8_elsewhere_still_reads_the_pin",
+   "setup": [
+    {
+     "pinspec_latin1": "# A\n\ncaf\u00ff\n> pull: pulls/a.json sha256:$PULLSHA\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md",
+     "docs/specs/pulls/a.json"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": "docs/specs/pulls/a.json",
+     "added": true,
+     "reason": null
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    },
+    "pull_rows": {
+     "docs/specs/pulls/a.json": "$PULLSHA"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the decode with `errors=\"replace\"` (an invalid byte elsewhere in the spec stops nothing) (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(l4) one byte 0xFF (no valid UTF-8) sits in a line above the pin: the checker decodes with replacement, the pin line reads whole and `added`; a driver that decodes strictly crashes with a traceback (or reads `unpinned`)"
+  },
+  {
+   "name": "l5_invalid_byte_before_the_marker_blocks_the_pin",
+   "setup": [
+    {
+     "pinspec_latin1": "# A\n\n\u00ff> pull: pulls/a.json sha256:$PULLSHA\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": null,
+     "added": false,
+     "reason": "unpinned"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the decode with `errors=\"replace\"` (the byte before `>` becomes U+FFFD, which is no whitespace) (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(l5) the byte 0xFF stands directly before the `>`: the checker reads U+FFFD there, `^\\s*>` fails, `unpinned`; a driver that drops undecodable bytes (`errors=\"ignore\"`) reads the pin"
+  },
+  {
+   "name": "i_drift_hashes_the_bytes",
+   "setup": [
+    {
+     "pinspec": "PIN_DRIFT"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md",
+     "docs/specs/pulls/a.json"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": "docs/specs/pulls/a.json",
+     "added": true,
+     "reason": null
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    },
+    "pull_rows": {
+     "docs/specs/pulls/a.json": "$PULLSHA"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the pulled record hashed from its bytes (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(i) PIN_DRIFT: a well-formed pin whose digest is 64 zeros still adds the file, and its input row carries the sha256 of the file's bytes (PULLSHA), never the pin's text; hash drift is the checker's finding, pass"
+  },
+  {
+   "name": "j_spec_missing_input_missing_pin_null",
+   "setup": [
+    {
+     "pinspec": "PIN_OK"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/acme-spec.md",
+    "--pin-input",
+    "docs/specs/missing.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "open('$SENTINEL', 'a').write('x\\n')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 2,
+    "ok": false,
+    "status": null,
+    "skipped": false,
+    "rows_added": 0,
+    "error_prefix": "input_missing: ",
+    "pin": null,
+    "sentinel": false
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add the `pin` key (null: the stop came before the spec was read) on the input_missing error object (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(j) --pin-input names no file: K13 + error + pin, `input_missing: `, pin null (the stop came before the spec was read), no checker (SENTINEL absent), no row"
+  },
+  {
+   "name": "j4_spec_is_a_directory",
+   "setup": [
+    {
+     "pinspec": "PIN_OK"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/acme-spec.md",
+    "--pin-input",
+    "docs/specs"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "open('$SENTINEL', 'a').write('x\\n')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 2,
+    "ok": false,
+    "status": null,
+    "skipped": false,
+    "rows_added": 0,
+    "error_prefix": "input_missing: ",
+    "pin": null,
+    "sentinel": false
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add `input_missing` for a spec that is no regular file (a directory), with `pin` null (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(j4) `--pin-input docs/specs` names a directory: K13 + error + pin, `input_missing: `, `pin: null` (the stop came before the spec was read), no checker (SENTINEL absent), no row; the \"not a regular file\" half of the claim sentence, beside (j)'s missing file"
+  },
+  {
+   "name": "j3_spec_missing_beats_unwritable_ledger",
+   "setup": [
+    {
+     "pinspec": "PIN_OK"
+    },
+    {
+     "mkdir": ".truth/ledger.jsonl"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/acme-spec.md",
+    "--pin-input",
+    "docs/specs/missing.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "open('$SENTINEL', 'a').write('x\\n')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 2,
+    "ok": false,
+    "status": null,
+    "skipped": false,
+    "rows_added": 0,
+    "error_prefix": "input_missing: ",
+    "pin": null,
+    "sentinel": false
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also probe the --pin-input spec as an input before the ledger, and carry `pin` (null) on that error object (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "added from the predicate (a spec that is no regular file is `input_missing`, the first token, before the ledger probe): (j) with .truth/ledger.jsonl a directory still answers `input_missing: `, pin null, never `ledger_unwritable`; no checker, no row"
+  },
+  {
+   "name": "j2_spec_outside_repo_refused",
+   "setup": [
+    {
+     "pinspec": "PIN_OK"
+    },
+    {
+     "write_outside": "outside.md",
+     "text": "# outside\n"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "../outside.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "open('$SENTINEL', 'a').write('x\\n')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 2,
+    "stdout_empty": true,
+    "rows_added": 0,
+    "truth_dir": false,
+    "sentinel": false,
+    "tree_equal": true,
+    "cwd_home_empty": true
+   },
+   "today": "GREEN",
+   "green_reason": "GREEN by accident: the revision-1 parser refuses the unknown flag; after the build it must refuse the name that leaves the repo",
+   "why": "(j2) --pin-input names a file one level above G: the outside rule of --input applies to the flag, a usage refusal, stdout 0 bytes, .truth/ absent, SENTINEL never runs"
+  },
+  {
+   "name": "k_failing_checker_fails_with_pin_added",
+   "setup": [
+    {
+     "pinspec": "PIN_OK"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "import sys; print('{}'); sys.exit(1)"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 1,
+    "ok": false,
+    "status": "fail",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md",
+     "docs/specs/pulls/a.json"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": "docs/specs/pulls/a.json",
+     "added": true,
+     "reason": null
+    },
+    "sentinel": false,
+    "checker_exit": 1,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "fail",
+     "checker": "$PYBASE",
+     "report": "{}\n"
+    },
+    "pull_rows": {
+     "docs/specs/pulls/a.json": "$PULLSHA"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add exit 1 on a fail row with the pulled record recorded (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(k) PIN_OK + BAD1: the pin never rescues a failing checker: status fail, exit 1, ok false, pin added, both rows in `inputs` and in ROW(1)"
+  },
+  {
+   "name": "k2_grump_passes_with_pin_missing",
+   "setup": [
+    {
+     "pinspec": "PIN_MISSING"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": false, \"status\": \"fail\"}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md"
+    ],
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": "docs/specs/pulls/none.json",
+     "added": false,
+     "reason": "missing"
+    },
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": false, \"status\": \"fail\"}\n"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add status from the exit with a bad pin and lying output (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(k2) PIN_MISSING + GRUMP: neither the pin reading nor the checker's words decide; GRUMP exits 0, so pass, exit 0"
+  },
+  {
+   "name": "m_two_pins_argv_order",
+   "setup": [
+    {
+     "pinspec": "PIN_OK"
+    },
+    {
+     "pinspec_b": "PINSPEC_B"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--input",
+    "docs/specs/b.md",
+    "--pin-input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/b.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md",
+     "docs/specs/b.md",
+     "docs/specs/pulls/a.json",
+     "docs/specs/pulls/b.json"
+    ],
+    "pin": [
+     {
+      "spec": "docs/specs/a.md",
+      "path": "docs/specs/pulls/a.json",
+      "added": true,
+      "reason": null
+     },
+     {
+      "spec": "docs/specs/b.md",
+      "path": "docs/specs/pulls/b.json",
+      "added": true,
+      "reason": null
+     }
+    ],
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    },
+    "pull_rows": {
+     "docs/specs/pulls/a.json": "$PULLSHA",
+     "docs/specs/pulls/b.json": "$PULLSHA_B"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add a `pin` list for several flags (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(m) two --pin-input flags: four inputs, `pin` a list of two objects in argv order (a.md's, then b.md's), input_hash the oracle over the four"
+  },
+  {
+   "name": "m2_two_pins_reversed_argv_order",
+   "setup": [
+    {
+     "pinspec": "PIN_OK"
+    },
+    {
+     "pinspec_b": "PINSPEC_B"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--input",
+    "docs/specs/b.md",
+    "--pin-input",
+    "docs/specs/b.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "status": "pass",
+    "skipped": false,
+    "rows_added": 1,
+    "inputs_oracle": [
+     "docs/specs/a.md",
+     "docs/specs/b.md",
+     "docs/specs/pulls/a.json",
+     "docs/specs/pulls/b.json"
+    ],
+    "pin": [
+     {
+      "spec": "docs/specs/b.md",
+      "path": "docs/specs/pulls/b.json",
+      "added": true,
+      "reason": null
+     },
+     {
+      "spec": "docs/specs/a.md",
+      "path": "docs/specs/pulls/a.json",
+      "added": true,
+      "reason": null
+     }
+    ],
+    "sentinel": false,
+    "checker_exit": 0,
+    "resume_oracle": true,
+    "row_equals_ledger_gate": {
+     "status": "pass",
+     "checker": "$PYBASE",
+     "report": "{\"ok\": true}\n"
+    },
+    "pull_rows": {
+     "docs/specs/pulls/a.json": "$PULLSHA",
+     "docs/specs/pulls/b.json": "$PULLSHA_B"
+    }
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also add argv order, not sorted order (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "added from the predicate (\"a list in argv order\", Q14): (m)'s argv order is also the sorted order, so a driver that sorts the list passes (m); with b.md named first the list must start with b.md's object"
+  },
+  {
+   "name": "p_pin_input_beside_inspection_refused",
+   "setup": [
+    {
+     "pinspec": "PIN_OK"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": null,
+   "inspection": {
+    "model": "opus",
+    "independent_of": "fable",
+    "status": "pass",
+    "report_text": "fine\n"
+   },
+   "expect": {
+    "exit": 2,
+    "stdout_empty": true,
+    "rows_added": 0,
+    "truth_dir": false,
+    "sentinel": false,
+    "tree_equal": true,
+    "cwd_home_empty": true
+   },
+   "today": "GREEN",
+   "green_reason": "GREEN by accident: the revision-1 parser refuses the unknown flag; after the build it must refuse the flag outside checker mode",
+   "why": "(p) --pin-input beside --inspection: a pin with no checker to report it is a usage refusal, nothing recorded, .truth/ absent"
+  },
+  {
+   "name": "p2_pin_input_beside_resume_only_refused",
+   "setup": [
+    {
+     "pinspec": "PIN_OK"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md",
+    "--resume-only"
+   ],
+   "checker": null,
+   "inspection": null,
+   "expect": {
+    "exit": 2,
+    "stdout_empty": true,
+    "rows_added": 0,
+    "truth_dir": false,
+    "sentinel": false,
+    "tree_equal": true,
+    "cwd_home_empty": true
+   },
+   "today": "GREEN",
+   "green_reason": "GREEN by accident: the revision-1 parser knows neither flag; after the build it must refuse --pin-input beside --resume-only",
+   "why": "(p) --pin-input beside --resume-only: the resume-only shape takes the common flags and nothing else, a usage refusal, .truth/ absent"
+  },
+  {
+   "name": "q_ledger_unwritable_pin_read",
+   "setup": [
+    {
+     "pinspec": "PIN_OK"
+    },
+    {
+     "mkdir": ".truth/ledger.jsonl"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "open('$SENTINEL', 'a').write('x\\n')"
+   ],
+   "inspection": null,
+   "expect": {
+    "exit": 2,
+    "ok": false,
+    "status": null,
+    "skipped": false,
+    "rows_added": 0,
+    "error_prefix": "ledger_unwritable: ",
+    "pin": {
+     "spec": "docs/specs/a.md",
+     "path": "docs/specs/pulls/a.json",
+     "added": true,
+     "reason": null
+    },
+    "inputs_oracle": [
+     "docs/specs/a.md",
+     "docs/specs/pulls/a.json"
+    ],
+    "pull_rows": {
+     "docs/specs/pulls/a.json": "$PULLSHA"
+    },
+    "sentinel": false
+   },
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also read the pin with the inputs, before the ledger probe, and keep `pin` (the added object) and both input rows on the ledger_unwritable object (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(q) .truth/ledger.jsonl is a directory: K13 + error + pin, `ledger_unwritable: `, pin = the (a) object, inputs = both rows, input_hash the oracle (the pin is read before the ledger probe), exit 2, no checker (SENTINEL absent), no row"
+  }
+ ],
+ "sequence": {
+  "o_resume_identity": {
+   "setup": [
+    {
+     "pinspec": "PIN_OK"
+    }
+   ],
+   "flags": [
+    "--stage",
+    "spec",
+    "--input",
+    "docs/specs/a.md",
+    "--pin-input",
+    "docs/specs/a.md"
+   ],
+   "checker": [
+    "$PY",
+    "-c",
+    "print('{\"ok\": true}')"
+   ],
+   "inputs": [
+    "docs/specs/a.md",
+    "docs/specs/pulls/a.json"
+   ],
+   "pin": {
+    "spec": "docs/specs/a.md",
+    "path": "docs/specs/pulls/a.json",
+    "added": true,
+    "reason": null
+   },
+   "pull_after": "{\"rows\": 9}\n",
+   "changed": [
+    "docs/specs/pulls/a.json"
+   ],
+   "today": "RED",
+   "red_reason": "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2; beyond K13 the build must also put the pulled record in the resume identity (a skip on the same bytes, `inputs changed` naming the pull record after one byte of it changed) (seen 2026-11-11 on the revision-1 driver: exit 2, stdout 0 bytes, stderr ends `gate_phase.py: error: unrecognized arguments: --pin-input …`)",
+   "why": "(o) run 1 (PIN_OK + OK) lands row 1 pass; the same line again is a skip object carrying the (a) pin; PULL changed by one byte, the same line runs again: skipped false, resume.reason `inputs changed`, resume.changed == [docs/specs/pulls/a.json], row 2; every resume equals ledger.py resume on a copy of G over the spec and the pull record"
+  }
+ },
+ "text_cases": [
+  {
+   "name": "checker_text_unmutated",
+   "mutate": null,
+   "expect": {
+    "walk_ok": true
+   },
+   "today": "GREEN",
+   "why": "dashboard_match.py as it stands holds both regex literals in re.compile calls, an isabs call and the fence tuple: no problem"
+  },
+  {
+   "name": "candidate_regex_widened",
+   "mutate": {
+    "replace": "r\"^\\s*>\\s*pull\\s*:\"",
+    "with": "r\"^\\s*>?\\s*pull\\s*:\""
+   },
+   "expect": {
+    "problem_contains": "candidate regex"
+   },
+   "today": "GREEN",
+   "why": "the checker's candidate regex loosened (`>` optional): the text no longer holds the pinned literal"
+  },
+  {
+   "name": "candidate_regex_extended_keeps_prefix",
+   "mutate": {
+    "replace": "r\"^\\s*>\\s*pull\\s*:\"",
+    "with": "r\"^\\s*>\\s*pull\\s*:\\s*\\S\""
+   },
+   "expect": {
+    "problem_contains": "candidate regex: no re.compile"
+   },
+   "today": "GREEN",
+   "why": "the candidate regex narrowed while its old text survives as a prefix: a substring test misses it, the exact re.compile literal test catches it"
+  },
+  {
+   "name": "pin_regex_hex_40",
+   "mutate": {
+    "replace": "sha256:([0-9a-f]{64})",
+    "with": "sha256:([0-9a-f]{40})"
+   },
+   "expect": {
+    "problem_contains": "well-formed regex"
+   },
+   "today": "GREEN",
+   "why": "the well-formed regex takes 40 hex digits: the driver's 64-digit reading would drift from the checker's"
+  },
+  {
+   "name": "pin_regex_space_before_colon",
+   "mutate": {
+    "replace": "pull:\\s*(\\S+)",
+    "with": "pull\\s*:\\s*(\\S+)"
+   },
+   "expect": {
+    "problem_contains": "well-formed regex"
+   },
+   "today": "GREEN",
+   "why": "the well-formed regex now accepts a space before the colon (`> pull :` would be well-formed)"
+  },
+  {
+   "name": "isabs_dropped",
+   "mutate": {
+    "replace": "os.path.isabs(m.group(1))",
+    "with": "m.group(1).startswith('/')"
+   },
+   "expect": {
+    "problem_contains": "isabs"
+   },
+   "today": "GREEN",
+   "why": "the absolute-path test rewritten without isabs: the claim's `malformed` for an absolute pin no longer rests on the same call"
+  },
+  {
+   "name": "fence_tilde_dropped",
+   "mutate": {
+    "replace": "(\"```\", \"~~~\")",
+    "with": "(\"```\",)"
+   },
+   "expect": {
+    "problem_contains": "fence tuple"
+   },
+   "today": "GREEN",
+   "why": "the checker stops treating ~~~ as a fence: the driver's inert rule would drift from the checker's"
+  },
+  {
+   "name": "scan_opener_first_not_last",
+   "mutate": {
+    "replace": "start = line.rfind(\"<!--\")",
+    "with": "start = line.find(\"<!--\")"
+   },
+   "expect": {
+    "problem_contains": "opener position"
+   },
+   "today": "GREEN",
+   "why": "scan reads the FIRST `<!--` of a line, not the last: the driver's last-opener reading (case h7) drifts from the checker's. Both regexes, isabs and the fence tuple stay intact, so only the line-rule pin sees it"
+  },
+  {
+   "name": "scan_opener_close_test_whole_line",
+   "mutate": {
+    "replace": "comment = start >= 0 and \"-->\" not in line[start + 4:]",
+    "with": "comment = start >= 0 and \"-->\" not in line"
+   },
+   "expect": {
+    "problem_contains": "opener close test"
+   },
+   "today": "GREEN",
+   "why": "an earlier `-->` on the opener's own line now closes it: the driver's rule (the text AFTER the opener decides, case h7) drifts from the checker's"
+  },
+  {
+   "name": "scan_closing_line_rewritten",
+   "mutate": {
+    "replace": "comment = \"-->\" not in line",
+    "with": "comment = not line.rstrip().endswith(\"-->\")"
+   },
+   "expect": {
+    "problem_contains": "comment-close line"
+   },
+   "today": "GREEN",
+   "why": "a comment now closes only on a line that ENDS with `-->`: text after a `-->` would keep the comment open (cases h8 and h9 pin the closing line)"
+  },
+  {
+   "name": "scan_fence_checked_before_comment",
+   "mutate": {
+    "replace": "        if comment:\n            inert.append(True)\n            comment = \"-->\" not in line\n            continue\n        if line.lstrip().startswith((\"```\", \"~~~\")):\n            fenced = not fenced\n            inert.append(True)\n            continue\n",
+    "with": "        if line.lstrip().startswith((\"```\", \"~~~\")):\n            fenced = not fenced\n            inert.append(True)\n            continue\n        if comment:\n            inert.append(True)\n            comment = \"-->\" not in line\n            continue\n"
+   },
+   "expect": {
+    "problem_contains": "comment-close line"
+   },
+   "today": "GREEN",
+   "why": "the fence toggle runs before the open-comment state: a fence marker inside a comment would toggle the fence (case h5); the order of the first two statements is the precedence"
+  },
+  {
+   "name": "scan_fence_indent_kept",
+   "mutate": {
+    "replace": "if line.lstrip().startswith((\"```\", \"~~~\")):",
+    "with": "if line.startswith((\"```\", \"~~~\")):"
+   },
+   "expect": {
+    "problem_contains": "fence toggle"
+   },
+   "today": "GREEN",
+   "why": "a fence marker must start in column 0 (the indent is no longer stripped): case g6 drifts. The fence tuple stays intact, so the old tuple pin misses it"
+  },
+  {
+   "name": "scan_fence_never_closes",
+   "mutate": {
+    "replace": "fenced = not fenced",
+    "with": "fenced = True"
+   },
+   "expect": {
+    "problem_contains": "fence toggle"
+   },
+   "today": "GREEN",
+   "why": "a second fence marker no longer closes the fence (case g3 drifts)"
+  },
+  {
+   "name": "scan_fenced_lines_live",
+   "mutate": {
+    "replace": "        if fenced:\n            inert.append(True)\n            continue\n",
+    "with": ""
+   },
+   "expect": {
+    "problem_contains": "fenced inert"
+   },
+   "today": "GREEN",
+   "why": "lines between the fence markers stop being inert: case g drifts"
+  },
+  {
+   "name": "scan_opener_line_live",
+   "mutate": {
+    "replace": "        if comment:\n            inert.append(True)\n            continue\n        inert.append(False)\n",
+    "with": "        inert.append(False)\n"
+   },
+   "expect": {
+    "problem_contains": "opener line inert"
+   },
+   "today": "GREEN",
+   "why": "a line that opens a comment stays live: a pin written on the opener's line would count (case h6)"
+  },
+  {
+   "name": "split_lines_splitlines",
+   "mutate": {
+    "replace": "lines = text.split(\"\\n\")",
+    "with": "lines = text.splitlines()"
+   },
+   "expect": {
+    "problem_contains": "line split"
+   },
+   "today": "GREEN",
+   "why": "the text breaks on U+2028, U+0085, a bare CR and more, not on `\\n` alone: cases l1 and l2 drift"
+  },
+  {
+   "name": "split_lines_strict_decode",
+   "mutate": {
+    "replace": "data.decode(\"utf-8\", errors=\"replace\")",
+    "with": "data.decode(\"utf-8\")"
+   },
+   "expect": {
+    "problem_contains": "decode"
+   },
+   "today": "GREEN",
+   "why": "invalid UTF-8 stops the checker instead of reading around it: cases l4 and l5 drift"
+  },
+  {
+   "name": "split_lines_bom_stripped",
+   "mutate": {
+    "replace": "data.decode(\"utf-8\", errors=\"replace\")",
+    "with": "data.decode(\"utf-8-sig\", errors=\"replace\")"
+   },
+   "expect": {
+    "problem_contains": "decode"
+   },
+   "today": "GREEN",
+   "why": "a leading BOM stops blocking the first line: case l3 drifts"
+  },
+  {
+   "name": "split_lines_errors_ignored",
+   "mutate": {
+    "replace": "errors=\"replace\"",
+    "with": "errors=\"ignore\""
+   },
+   "expect": {
+    "problem_contains": "decode"
+   },
+   "today": "GREEN",
+   "why": "an undecodable byte vanishes instead of becoming one U+FFFD that blocks the marker: case l5 drifts"
+  },
+  {
+   "name": "run_inert_lines_kept",
+   "mutate": {
+    "replace": "        if inert[n - 1]:\n            continue\n",
+    "with": ""
+   },
+   "expect": {
+    "problem_contains": "candidates skip inert lines"
+   },
+   "today": "GREEN",
+   "why": "a pin inside a fence or a comment counts as a candidate: cases g and h drift"
+  },
+  {
+   "name": "run_candidates_by_strict_regex",
+   "mutate": {
+    "replace": "if PIN_CANDIDATE_RX.match(line):",
+    "with": "if PIN_RX.match(line):"
+   },
+   "expect": {
+    "problem_contains": "candidate lines"
+   },
+   "today": "GREEN",
+   "why": "the pins are counted with the well-formed regex, so a malformed pin beside a well-formed one stops being `multiple`: case c2 drifts. Both regex literals stay intact"
+  },
+  {
+   "name": "run_two_pins_allowed",
+   "mutate": {
+    "replace": "elif len(pins) > 1:",
+    "with": "elif len(pins) > 2:"
+   },
+   "expect": {
+    "problem_contains": "multiple test"
+   },
+   "today": "GREEN",
+   "why": "two pins read as one: case c drifts"
+  },
+  {
+   "name": "run_pin_name_not_normalized",
+   "mutate": {
+    "replace": "os.path.normpath(os.path.join(os.path.dirname(spec_path), m.group(1)))",
+    "with": "os.path.join(os.path.dirname(spec_path), m.group(1))"
+   },
+   "expect": {
+    "problem_contains": "pin name join"
+   },
+   "today": "GREEN",
+   "why": "the pin's name joins the spec's directory but keeps its `..` and `//`: cases n1 and n2 drift"
+  },
+  {
+   "name": "run_malformed_test_widened",
+   "mutate": {
+    "replace": "not m or os.path.isabs(m.group(1))",
+    "with": "not m or os.path.isabs(m.group(1)) or \"..\" in m.group(1)"
+   },
+   "expect": {
+    "problem_contains": "malformed test"
+   },
+   "today": "GREEN",
+   "why": "a name holding `..` reads as malformed: case a4 and the outside cases drift. isabs stays in the text, so the old isabs pin misses it"
+  },
+  {
+   "name": "regex_names_swapped",
+   "mutate": {
+    "replace": "PIN_CANDIDATE_RX = re.compile(r\"^\\s*>\\s*pull\\s*:\")\nPIN_RX = re.compile(r\"^\\s*>\\s*pull:\\s*(\\S+)\\s+sha256:([0-9a-f]{64})\\s*$\")",
+    "with": "PIN_RX = re.compile(r\"^\\s*>\\s*pull\\s*:\")\nPIN_CANDIDATE_RX = re.compile(r\"^\\s*>\\s*pull:\\s*(\\S+)\\s+sha256:([0-9a-f]{64})\\s*$\")"
+   },
+   "expect": {
+    "problem_contains": "PIN_CANDIDATE_RX is not bound"
+   },
+   "today": "GREEN",
+   "why": "the two regexes trade names: the count of pins now uses the strict regex and the read uses the loose one (a malformed line beside a good one counts once, case c2 drifts). Both literals stay in the text and in re.compile calls, so only the name binding sees it"
+  },
+  {
+   "name": "scan_live_line_inert",
+   "mutate": {
+    "replace": "        inert.append(False)\n        m = HEADER_RX.match(line)",
+    "with": "        inert.append(True)\n        m = HEADER_RX.match(line)"
+   },
+   "expect": {
+    "problem_contains": "live line"
+   },
+   "today": "GREEN",
+   "why": "scan marks an ordinary line inert, so no line can hold a pin (every pin reads unpinned: case a drifts). The regexes, isabs and the fence tuple stay intact, so only the live-line statement pin sees it"
+  },
+  {
+   "name": "harmless_comment_appended",
+   "mutate": {
+    "append": "\n# a note that changes no rule\n"
+   },
+   "expect": {
+    "walk_ok": true
+   },
+   "today": "GREEN",
+   "why": "a comment line added at the end of the checker changes no rule: the reader must stay quiet"
+  },
+  {
+   "name": "harmless_cr_strip_dropped",
+   "mutate": {
+    "replace": "return [ln[:-1] if ln.endswith(\"\\r\") else ln for ln in lines]",
+    "with": "return lines"
+   },
+   "expect": {
+    "walk_ok": true
+   },
+   "today": "GREEN",
+   "why": "the CR strip is unpinned on purpose: the well-formed regex's `\\s*$` takes a CR, so no pin reading differs (claims C-GATE-28, residual: CRLF has no distinct mutant)"
+  },
+  {
+   "name": "harmless_header_text_rewritten",
+   "mutate": {
+    "replace": "headers.append((n, len(m.group(1)), m.group(2).lstrip(\"*_`\")))",
+    "with": "headers.append((n, len(m.group(1)), m.group(2).strip()))"
+   },
+   "expect": {
+    "walk_ok": true
+   },
+   "today": "GREEN",
+   "why": "the header handling inside scan's loop sits below the pinned statements: editing it changes no pin rule"
+  }
+ ]
+}

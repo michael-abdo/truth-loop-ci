@@ -1,0 +1,1530 @@
+{
+  "claim": "C-GATE-25",
+  "why": "round 3 (spec revision 2): pipeline.workflow.js holds the four invocation code lines spec < resume-only < inspection < dashboard (the dashboard line with --force --pin-input --max-age), the ten R-GATE-09 arg references, author_model required before the first agent and never defaulted, a stop path that returns (no throw in an ok-test window), the return-shape tokens and a not_run status line; round3_cases are mutants of the revision-2 sample WF_SAMPLE_R2 plus the real file; harness_scenarios run the workflow body under the stub Workflow runtime (each scenario's today/red_reason is its colour on the real file; every scenario is GREEN on WF_SAMPLE_R2), harness_mutants are their B_f (faults planted in WF_SAMPLE_R2, each must still parse and turn its scenario red for the reason in problem_contains); the scenarios cover the required-args throw, the same-model fold on both sides, the four command lines, the resume question before the inspector, the inspector prompt (the spec and every design doc), the report text and path the relay agent gets, the stop on any ok: false (a failed check and a driver error object with status null and row_id null), the resume-hit skip, force_inspection, not_run, defaults and overrides",
+  "round3_cases": [
+    {
+      "name": "j_resume_only_misspelt",
+      "target": "sample_r2",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "--resume-only",
+        "with": "--resume-onl"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "no resume-only line"
+      },
+      "why": "(j) --resume-only misspelt everywhere: the substring is gone and no line qualifies as the resume-only line",
+      "today": "GREEN"
+    },
+    {
+      "name": "k_pin_input_off_the_dashboard_line",
+      "target": "sample_r2",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": " --pin-input ${A.spec}",
+        "with": ""
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "dashboard line lacks ['--pin-input']"
+      },
+      "why": "(k) the dashboard line without --pin-input: the pull record never joins the inputs (R-GATE-12)",
+      "today": "GREEN"
+    },
+    {
+      "name": "l_force_off_the_dashboard_line",
+      "target": "sample_r2",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": " --force --input ${A.spec}",
+        "with": " --input ${A.spec}"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "dashboard line lacks ['--force']"
+      },
+      "why": "(l) the dashboard line without --force: a stale pull record hides behind an old pass (I-2)",
+      "today": "GREEN"
+    },
+    {
+      "name": "m_author_model_not_in_the_required_list",
+      "target": "sample_r2",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": ", 'author_model']",
+        "with": "]"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "author_model is not required"
+      },
+      "why": "(m) 'author_model' dropped from the required-args list: no code line before the first agent( throws naming it",
+      "today": "GREEN"
+    },
+    {
+      "name": "m2_author_model_default",
+      "target": "sample_r2",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "A.author_model",
+        "with": "A.author_model || 'fable'"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "author_model has a default"
+      },
+      "why": "(m2) A.author_model || 'fable': an inspection row could name independent_of a model nobody passed (I-5)",
+      "today": "GREEN"
+    },
+    {
+      "name": "n_no_return_in_the_ok_window",
+      "target": "sample_r2",
+      "mutate": {
+        "file": "sample_r2",
+        "re": "(\\.ok !== true\\)[^\\n]*(?:\\n[^\\n]*){0,3}?)\\breturn\\b",
+        "repeat": true,
+        "with": "\\1void"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "no ok-test window returns"
+      },
+      "why": "(n) every return inside the ok-test window turned into void: a failed phase has no return path",
+      "today": "GREEN"
+    },
+    {
+      "name": "o_stopped_at_renamed",
+      "target": "sample_r2",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "stopped_at",
+        "with": "stopped"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "missing return field 'stopped_at'"
+      },
+      "why": "(o) stopped_at renamed everywhere: the return shape loses it (the substring rule reads red too)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p_throw_in_the_ok_window",
+      "target": "sample_r2",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "if (r.ok !== true) return done(name)",
+        "with": "if (r.ok !== true) throw new Error('x')"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "ok-test window holds throw"
+      },
+      "why": "(p) the stop path throws (revision 1): the caller loses phases and stopped_at",
+      "today": "GREEN"
+    },
+    {
+      "name": "q_not_run_reads_pass",
+      "target": "sample_r2",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "not_run",
+        "with": "pass"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "no code line holds not_run and status"
+      },
+      "why": "(q) the dashboard: false phase reported as pass (I-3)",
+      "today": "GREEN"
+    },
+    {
+      "name": "r_dashboard_arg_renamed",
+      "target": "sample_r2",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": ".dashboard",
+        "with": ".dash"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "missing arg reference 'dashboard'",
+        "still_holds": [
+          "--stage dashboard-match",
+          "dashboard_match.py",
+          "'Dashboard match'"
+        ]
+      },
+      "why": "(r) every .dashboard read renamed: the stage name, the checker file and the title stay in the text and must not satisfy the arg reference",
+      "today": "GREEN"
+    },
+    {
+      "name": "s_resume_only_line_deleted",
+      "target": "sample_r2",
+      "mutate": {
+        "file": "sample_r2",
+        "re": "(?m)^[^\\n]*--resume-only[^\\n]*\\n",
+        "with": ""
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "no resume-only line"
+      },
+      "why": "(s) the resume-only line deleted: the inspector spawns before anyone asks whether the stage would skip",
+      "today": "GREEN"
+    },
+    {
+      "name": "t_force_inspection_renamed",
+      "target": "sample_r2",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "force_inspection",
+        "with": "forceInspection"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "missing arg reference 'force_inspection'",
+        "still_holds": [
+          "forceInspection",
+          "FORCE_INSPECTION"
+        ]
+      },
+      "why": "(t) force_inspection renamed to forceInspection: a case-folded or substring match would still read green",
+      "today": "GREEN"
+    },
+    {
+      "name": "u_dashboard_line_first",
+      "target": "sample_r2",
+      "mutate": {
+        "file": "sample_r2",
+        "prepend": "const early = `python3 -I gate_phase.py --stage dashboard-match --force --input x --pin-input x -- python3 -I dashboard_match.py --spec x --max-age 1`\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "phase order wrong"
+      },
+      "why": "(u) a full dashboard line prepended: the first dashboard line sits above the first spec line",
+      "today": "GREEN"
+    },
+    {
+      "name": "v_max_age_off_the_dashboard_line",
+      "target": "sample_r2",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": " --max-age ${MAX_AGE}",
+        "with": ""
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "dashboard line lacks ['--max-age']"
+      },
+      "why": "(v) the dashboard line without --max-age",
+      "today": "GREEN"
+    },
+    {
+      "name": "w_force_on_the_inspection_line",
+      "target": "sample_r2",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "--report-file ${REPORT}",
+        "with": "--report-file ${REPORT} --force"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "no inspection line"
+      },
+      "why": "(w) --force appended to the inspection line: revision 2 refuses it there (R-GATE-01), so no line qualifies",
+      "today": "GREEN"
+    },
+    {
+      "name": "x_inspection_on_the_resume_only_line",
+      "target": "sample_r2",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "--resume-only",
+        "with": "--resume-only --inspection"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "no resume-only line"
+      },
+      "why": "(x) --inspection appended to the resume-only line: two modes, no resume-only line",
+      "today": "GREEN"
+    },
+    {
+      "name": "y_stray_brace",
+      "target": "sample_r2",
+      "mutate": {
+        "file": "sample_r2",
+        "append": "\n}\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "node_ok": false
+      },
+      "why": "a stray } appended to the sample: the text rules pass, the wrapped node --check fails",
+      "today": "GREEN"
+    },
+    {
+      "name": "sample_r2_unmutated",
+      "target": "sample_r2",
+      "mutate": null,
+      "expect": {
+        "walk_ok": true
+      },
+      "why": "the unmutated revision-2 sample passes rules 2-7 and the wrapped parse",
+      "today": "GREEN"
+    },
+    {
+      "name": "real_workflow_r2",
+      "target": "workflow",
+      "mutate": null,
+      "expect": {
+        "walk_ok": true
+      },
+      "why": "the real pipeline.workflow.js under the revision-2 rules and the wrapped parse",
+      "today": "RED",
+      "red_reason": "C-GATE-25: 18 problems seen today, among them: missing substrings --resume-only, --pin-input, --force, stopped_at, not_run, force_inspection; no resume-only line (the only spec-inspection line, 69, carries --inspection); no dashboard line (line 87 lacks ['--force', '--pin-input']); missing arg references 'dashboard' and 'force_inspection'; author_model is not required (line 17 requires repo, slug, spec, design) and has a default on line 21 (A.author_model || 'fable'); the ok-test window of line 43 holds throw; missing return field 'stopped_at'; no code line holds not_run and status. Beyond the text the build must ask --resume-only first, add the not_run branch, return stopped_at and drop the read:pull-pin agent"
+    }
+  ],
+  "harness_base_args": {
+    "repo": "$REPO",
+    "slug": "acme",
+    "spec": "docs/acme-spec.md",
+    "design": [
+      "docs/acme-design.md",
+      "docs/acme-ui.md"
+    ],
+    "author_model": "fable"
+  },
+  "harness_scenarios": [
+    {
+      "name": "a_missing_repo",
+      "args_drop": [
+        "repo"
+      ],
+      "expect": {
+        "throws": true,
+        "max_agent_calls": 0
+      },
+      "why": "repo missing: the workflow throws before any agent runs (R-GATE-09)",
+      "today": "GREEN"
+    },
+    {
+      "name": "a_missing_slug",
+      "args_drop": [
+        "slug"
+      ],
+      "expect": {
+        "throws": true,
+        "max_agent_calls": 0
+      },
+      "why": "slug missing: throws before any agent",
+      "today": "GREEN"
+    },
+    {
+      "name": "a_missing_spec",
+      "args_drop": [
+        "spec"
+      ],
+      "expect": {
+        "throws": true,
+        "max_agent_calls": 0
+      },
+      "why": "spec missing: throws before any agent",
+      "today": "GREEN"
+    },
+    {
+      "name": "a_missing_design",
+      "args_drop": [
+        "design"
+      ],
+      "expect": {
+        "throws": true,
+        "max_agent_calls": 0
+      },
+      "why": "design missing: throws before any agent",
+      "today": "GREEN"
+    },
+    {
+      "name": "a_missing_author_model",
+      "args_drop": [
+        "author_model"
+      ],
+      "expect": {
+        "throws": true,
+        "max_agent_calls": 0
+      },
+      "why": "author_model missing: revision 2 makes it required, so the run throws before any agent (I-5)",
+      "today": "RED",
+      "red_reason": "seen today: did not throw, and 5 agent calls ran (spec relay, inspect:spec, inspection relay, read:pull-pin, dashboard relay): only repo, slug, spec, design are required (line 17) and AUTHOR = A.author_model || 'fable' (line 21)"
+    },
+    {
+      "name": "a_no_args",
+      "args_absent": true,
+      "expect": {
+        "throws": true,
+        "max_agent_calls": 0
+      },
+      "why": "no args at all: throws before any agent",
+      "today": "GREEN"
+    },
+    {
+      "name": "b_same_model_throws_before_the_inspector",
+      "args_patch": {
+        "author_model": " OPUS "
+      },
+      "expect": {
+        "throws": true,
+        "inspector": {
+          "calls": 0
+        },
+        "forbid_driver": [
+          "spec-inspection/inspection",
+          "dashboard-match/checker"
+        ]
+      },
+      "why": "author_model ' OPUS ' against the default inspector opus: equal after trim and case-fold, so the run throws and spawns no inspector",
+      "today": "GREEN"
+    },
+    {
+      "name": "b2_same_model_folds_on_the_inspector_side",
+      "args_patch": {
+        "inspector_model": " Fable "
+      },
+      "expect": {
+        "throws": true,
+        "inspector": {
+          "calls": 0
+        },
+        "forbid_driver": [
+          "spec-inspection/inspection",
+          "dashboard-match/checker"
+        ]
+      },
+      "why": "inspector_model ' Fable ' against author_model fable: equal after trim and case-fold, so the run throws and spawns no inspector; scenario b folds the author's side, this one the inspector's (R-GATE-09: 'compared trimmed and case-folded; equal names throw')",
+      "today": "GREEN"
+    },
+    {
+      "name": "c_spec_command",
+      "expect": {
+        "commands": {
+          "spec/checker": {
+            "exact": true,
+            "script": "$REPO/skills/pipeline/scripts/gate_phase.py",
+            "repo": "$REPO",
+            "slug": "acme",
+            "stage": "spec",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md",
+              "docs/acme-ui.md"
+            ],
+            "checker": [
+              "python3",
+              "-I",
+              "$REPO/skills/pipeline/scripts/spec_check.py",
+              "--spec",
+              "docs/acme-spec.md",
+              "--design",
+              "docs/acme-design.md",
+              "--design",
+              "docs/acme-ui.md"
+            ]
+          }
+        }
+      },
+      "why": "the spec phase runs gate_phase.py --stage spec --input <spec> --input <each design> -- python3 -I <scripts>/spec_check.py --spec <spec> --design <each design>, scripts defaulting to <repo>/skills/pipeline/scripts",
+      "today": "GREEN"
+    },
+    {
+      "name": "c_inspection_command",
+      "expect": {
+        "commands": {
+          "spec-inspection/inspection": {
+            "exact": true,
+            "script": "$REPO/skills/pipeline/scripts/gate_phase.py",
+            "repo": "$REPO",
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md",
+              "docs/acme-ui.md"
+            ],
+            "inspection": true,
+            "model": "opus",
+            "independent_of": "fable",
+            "status": "pass",
+            "report_file": "$REPO/docs/inspections/acme-spec-inspection.md"
+          }
+        },
+        "inspector": {
+          "calls": 1,
+          "model": "opus"
+        }
+      },
+      "why": "the inspection line: --stage spec-inspection on the same inputs, --inspection --model <inspector> --independent-of <author> --status <verdict> --report-file <repo>/docs/inspections/<slug>-spec-inspection.md, no --force; the inspector agent runs on the default inspector model opus",
+      "today": "GREEN"
+    },
+    {
+      "name": "c_dashboard_command",
+      "expect": {
+        "commands": {
+          "dashboard-match/checker": {
+            "exact": true,
+            "script": "$REPO/skills/pipeline/scripts/gate_phase.py",
+            "repo": "$REPO",
+            "slug": "acme",
+            "stage": "dashboard-match",
+            "inputs": [
+              "docs/acme-spec.md"
+            ],
+            "pin_inputs": [
+              "docs/acme-spec.md"
+            ],
+            "force": true,
+            "checker": [
+              "python3",
+              "-I",
+              "$REPO/skills/pipeline/scripts/dashboard_match.py",
+              "--spec",
+              "docs/acme-spec.md",
+              "--max-age",
+              "24"
+            ]
+          }
+        }
+      },
+      "why": "the dashboard line: --stage dashboard-match --force --input <spec> --pin-input <spec> -- python3 -I <scripts>/dashboard_match.py --spec <spec> --max-age 24 (R-GATE-09, R-GATE-12)",
+      "today": "RED",
+      "red_reason": "seen today: dashboard-match command force False != True, pin_inputs [] != ['docs/acme-spec.md'], inputs ['docs/acme-spec.md', 'docs/stub-report'] != ['docs/acme-spec.md']: line 87 carries no --force and no --pin-input and adds the read:pull-pin agent's answer as an --input (the stub agent answers one word)"
+    },
+    {
+      "name": "c_inspector_prompt_names_the_spec_and_every_design_doc",
+      "expect": {
+        "inspector": {
+          "calls": 1,
+          "model": "opus",
+          "prompt_has": [
+            "docs/acme-spec.md",
+            "docs/acme-design.md",
+            "docs/acme-ui.md"
+          ]
+        }
+      },
+      "why": "the inspector 'reads the spec against the design docs' (R-GATE-09): its prompt names the spec path and each design path, so it cannot read another set than the one the rows hash",
+      "today": "GREEN"
+    },
+    {
+      "name": "c_inspection_relay_carries_the_report_text_and_path",
+      "report": "FINDING-7f3a: R-ACME-04 names no Pass/fail line",
+      "expect": {
+        "prompt_holds": {
+          "spec-inspection/inspection": [
+            "FINDING-7f3a: R-ACME-04 names no Pass/fail line",
+            "$REPO/docs/inspections/acme-spec-inspection.md"
+          ]
+        }
+      },
+      "why": "the mechanical agent that runs --inspection first writes the inspector's report to <repo>/docs/inspections/<slug>-spec-inspection.md (R-GATE-09): its prompt, besides the command line, holds the report text verbatim and the path it goes to, so --report-file names a file that holds what the inspector wrote",
+      "today": "GREEN"
+    },
+    {
+      "name": "d_resume_question_before_the_inspector",
+      "expect": {
+        "driver_sequence": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "spec-inspection/inspection",
+          "dashboard-match/checker"
+        ],
+        "commands": {
+          "spec-inspection/resume-only": {
+            "exact": true,
+            "script": "$REPO/skills/pipeline/scripts/gate_phase.py",
+            "repo": "$REPO",
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md",
+              "docs/acme-ui.md"
+            ],
+            "resume_only": true
+          }
+        },
+        "inspector": {
+          "calls": 1,
+          "model": "opus",
+          "after": "spec-inspection/resume-only",
+          "before": "spec-inspection/inspection"
+        },
+        "no_refusals": true
+      },
+      "why": "the four driver runs in R-GATE-09's order, the resume-only question on the inspection's stage and inputs, the inspector between the question and the inspection row, and no command line the driver would refuse (I-16)",
+      "today": "RED",
+      "red_reason": "seen today: driver sequence ['spec/checker', 'spec-inspection/inspection', 'dashboard-match/checker']: no spec-inspection/resume-only call, so the inspector spawns before anyone asks whether the stage would skip"
+    },
+    {
+      "name": "e_full_pass_returns_the_r2_shape",
+      "expect": {
+        "throws": false,
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": null,
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": 2,
+              "status": "pass",
+              "skipped": false
+            },
+            {
+              "phase": "dashboard-match",
+              "row_id": 3,
+              "status": "pass",
+              "skipped": false
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "a full pass returns {slug, spec, stopped_at: null, phases: [{phase, row_id, status, skipped}...], models: {inspector, author}} and nothing else",
+      "today": "RED",
+      "red_reason": "seen today: the return value has no stopped_at key and every phase entry carries an extra exit key ({slug, spec, phases: [{phase, row_id, status, skipped, exit}...], models}, line 91)"
+    },
+    {
+      "name": "f_stop_at_spec",
+      "outcomes": {
+        "spec/checker": "fail"
+      },
+      "expect": {
+        "throws": false,
+        "returns_stop": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec",
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          },
+          "phases_prefix": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "fail",
+              "skipped": false
+            }
+          ]
+        },
+        "driver_sequence": [
+          "spec/checker"
+        ],
+        "inspector": {
+          "calls": 0
+        }
+      },
+      "why": "the spec row fails (ok: false): the run returns with stopped_at spec, starts no later phase and spawns no inspector",
+      "today": "RED",
+      "red_reason": "seen today: threw 'pipeline stopped at spec: status fail exit 1 row 1' (line 43), so there is no return value and no stopped_at"
+    },
+    {
+      "name": "f_stop_at_spec_inspection_on_a_fail_verdict",
+      "verdict": "fail",
+      "expect": {
+        "throws": false,
+        "returns_stop": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec-inspection",
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          },
+          "phases_prefix": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": 2,
+              "status": "fail",
+              "skipped": false
+            }
+          ]
+        },
+        "commands": {
+          "spec-inspection/inspection": {
+            "status": "fail"
+          }
+        },
+        "forbid_driver": [
+          "dashboard-match/checker"
+        ]
+      },
+      "why": "the inspector answers fail: the inspection line relays --status fail, the row fails and the run returns with stopped_at spec-inspection before the dashboard phase",
+      "today": "RED",
+      "red_reason": "seen today: threw 'pipeline stopped at spec-inspection: status fail exit 1 row 2', no return value (the --status fail relay and the missing dashboard call already hold)"
+    },
+    {
+      "name": "f_stop_at_dashboard_match",
+      "outcomes": {
+        "dashboard-match/checker": "fail"
+      },
+      "expect": {
+        "throws": false,
+        "returns_stop": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "dashboard-match",
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          },
+          "phases_prefix": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": 2,
+              "status": "pass",
+              "skipped": false
+            },
+            {
+              "phase": "dashboard-match",
+              "row_id": 3,
+              "status": "fail",
+              "skipped": false
+            }
+          ]
+        }
+      },
+      "why": "the dashboard row fails: the run returns with stopped_at dashboard-match instead of throwing",
+      "today": "RED",
+      "red_reason": "seen today: threw 'pipeline stopped at dashboard-match: status fail exit 1 row 3', no return value"
+    },
+    {
+      "name": "f_stop_on_a_driver_error_at_spec",
+      "outcomes": {
+        "spec/checker": "error"
+      },
+      "expect": {
+        "throws": false,
+        "driver_sequence": [
+          "spec/checker"
+        ],
+        "inspector": {
+          "calls": 0
+        },
+        "returns_stop": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec",
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          },
+          "phases_prefix": [
+            {
+              "phase": "spec",
+              "row_id": null,
+              "status": null,
+              "skipped": false
+            }
+          ]
+        }
+      },
+      "why": "the driver answers an error object for the spec phase (ok: false, exit 2, status null, row_id null: a missing input, a refused flag): no row exists, yet the run returns with stopped_at spec and an entry that reads row_id null, status null, and starts no later phase (R-GATE-09: 'a phase whose driver JSON has ok: false ends the run')",
+      "today": "RED",
+      "red_reason": "seen today: threw 'pipeline stopped at spec: status null exit 2 row null …' (line 43: stop() throws on any !r.ok), so there is no return value and no stopped_at"
+    },
+    {
+      "name": "f_stop_on_a_driver_error_at_the_resume_question",
+      "outcomes": {
+        "spec-inspection/resume-only": "error"
+      },
+      "expect": {
+        "throws": false,
+        "driver_sequence": [
+          "spec/checker",
+          "spec-inspection/resume-only"
+        ],
+        "inspector": {
+          "calls": 0
+        },
+        "returns_stop": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec-inspection",
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          },
+          "phases_prefix": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": null,
+              "status": null,
+              "skipped": false
+            }
+          ]
+        }
+      },
+      "why": "the resume question itself fails (ok: false, exit 2: an unreadable input, not a miss, which answers ok: false with exit 0): the run returns with stopped_at spec-inspection, spawns no inspector and starts no inspection or dashboard run; a workflow that reads every ok: false answer as a miss would spend an inspector on inputs the driver cannot read",
+      "today": "RED",
+      "red_reason": "seen today: no resume-only call, so the resume question never fails; the inspector spawns (inspect:spec on opus), the inspection and dashboard rows run, and the return value has no stopped_at key"
+    },
+    {
+      "name": "f_stop_on_a_driver_error_at_dashboard_match",
+      "outcomes": {
+        "dashboard-match/checker": "error"
+      },
+      "expect": {
+        "throws": false,
+        "returns_stop": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "dashboard-match",
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          },
+          "phases_prefix": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": 2,
+              "status": "pass",
+              "skipped": false
+            },
+            {
+              "phase": "dashboard-match",
+              "row_id": null,
+              "status": null,
+              "skipped": false
+            }
+          ]
+        }
+      },
+      "why": "the last phase answers an error object (ok: false, exit 2, no row): the run still returns with stopped_at dashboard-match, never stopped_at null",
+      "today": "RED",
+      "red_reason": "seen today: threw 'pipeline stopped at dashboard-match: status null exit 2 row null …' (line 43), so there is no return value and no stopped_at"
+    },
+    {
+      "name": "g_resume_hit_spawns_no_inspector",
+      "outcomes": {
+        "spec-inspection/resume-only": "hit"
+      },
+      "expect": {
+        "throws": false,
+        "driver_sequence": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "dashboard-match/checker"
+        ],
+        "inspector": {
+          "calls": 0
+        },
+        "phase_entries": {
+          "spec-inspection": {
+            "row_id": null,
+            "status": null,
+            "skipped": true
+          }
+        },
+        "stopped_at": null
+      },
+      "why": "the resume question answers skipped: true and force_inspection is absent: the phase records skipped, no inspector spawns, no inspection row, the run goes on (R-GATE-02, I-16)",
+      "today": "RED",
+      "red_reason": "seen today: no resume-only call; 2 non-driver agents ran (inspect:spec on opus, read:pull-pin on sonnet); the spec-inspection entry reads row_id 2, status pass, skipped false; the return value has no stopped_at key"
+    },
+    {
+      "name": "g_force_inspection_spawns_the_inspector_anyway",
+      "outcomes": {
+        "spec-inspection/resume-only": "hit"
+      },
+      "args_patch": {
+        "force_inspection": true
+      },
+      "expect": {
+        "inspector": {
+          "calls": 1,
+          "model": "opus"
+        },
+        "commands": {
+          "spec-inspection/inspection": {
+            "force": false,
+            "status": "pass",
+            "model": "opus",
+            "independent_of": "fable"
+          }
+        }
+      },
+      "why": "force_inspection: true re-asks the inspector after a skip answer, and the inspection line still carries no --force",
+      "today": "GREEN"
+    },
+    {
+      "name": "h_dashboard_false_is_not_run",
+      "args_patch": {
+        "dashboard": false
+      },
+      "expect": {
+        "throws": false,
+        "forbid_driver": [
+          "dashboard-match/checker"
+        ],
+        "phase_entries": {
+          "dashboard-match": {
+            "row_id": null,
+            "status": "not_run"
+          }
+        },
+        "stopped_at": null
+      },
+      "why": "dashboard: false: no dashboard-match driver run (no row) and the phase reads status not_run, row_id null, never pass (I-3)",
+      "today": "RED",
+      "red_reason": "seen today: the dashboard-match driver call ran (row 3, status pass) because the workflow never reads the dashboard arg; the return value has no stopped_at key"
+    },
+    {
+      "name": "i_defaults_when_omitted",
+      "expect": {
+        "inspector": {
+          "calls": 1,
+          "model": "opus"
+        },
+        "commands": {
+          "spec/checker": {
+            "script": "$REPO/skills/pipeline/scripts/gate_phase.py"
+          },
+          "spec-inspection/inspection": {
+            "model": "opus"
+          },
+          "dashboard-match/checker": {
+            "script": "$REPO/skills/pipeline/scripts/gate_phase.py",
+            "checker": [
+              "python3",
+              "-I",
+              "$REPO/skills/pipeline/scripts/dashboard_match.py",
+              "--spec",
+              "docs/acme-spec.md",
+              "--max-age",
+              "24"
+            ]
+          }
+        }
+      },
+      "why": "inspector_model, scripts_dir and max_age_hours omitted: opus, <repo>/skills/pipeline/scripts and --max-age 24",
+      "today": "GREEN"
+    },
+    {
+      "name": "i_overrides_reach_the_command_lines",
+      "args_patch": {
+        "inspector_model": "haiku",
+        "max_age_hours": 6,
+        "scripts_dir": "$REPO/tools"
+      },
+      "expect": {
+        "inspector": {
+          "calls": 1,
+          "model": "haiku"
+        },
+        "commands": {
+          "spec/checker": {
+            "script": "$REPO/tools/gate_phase.py",
+            "checker": [
+              "python3",
+              "-I",
+              "$REPO/tools/spec_check.py",
+              "--spec",
+              "docs/acme-spec.md",
+              "--design",
+              "docs/acme-design.md",
+              "--design",
+              "docs/acme-ui.md"
+            ]
+          },
+          "spec-inspection/inspection": {
+            "script": "$REPO/tools/gate_phase.py",
+            "model": "haiku",
+            "independent_of": "fable"
+          },
+          "dashboard-match/checker": {
+            "script": "$REPO/tools/gate_phase.py",
+            "checker": [
+              "python3",
+              "-I",
+              "$REPO/tools/dashboard_match.py",
+              "--spec",
+              "docs/acme-spec.md",
+              "--max-age",
+              "6"
+            ]
+          }
+        }
+      },
+      "why": "inspector_model haiku, max_age_hours 6 and scripts_dir <repo>/tools given: each reaches its command line and the inspector agent",
+      "today": "GREEN"
+    }
+  ],
+  "harness_mutants": [
+    {
+      "name": "m_author_model_not_required",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": ", 'author_model']",
+        "with": "]"
+      },
+      "scenario": "a_missing_author_model",
+      "problem_contains": "did not throw",
+      "why": "(M39b) 'author_model' dropped from the required list: the run goes on without it",
+      "today": "GREEN"
+    },
+    {
+      "name": "a_default_for_author_model",
+      "mutate": [
+        {
+          "file": "sample_r2",
+          "replace": ", 'author_model']",
+          "with": "]"
+        },
+        {
+          "file": "sample_r2",
+          "replace": "const AUTHOR = A.author_model\n",
+          "with": "const AUTHOR = A.author_model || 'fable'\n"
+        }
+      ],
+      "scenario": "a_missing_author_model",
+      "problem_contains": "did not throw",
+      "why": "(M39) revision 1's own fault: author_model off the required list and defaulted (A.author_model || 'fable'): a run without it goes on, and the inspection row names an author nobody passed (I-5)",
+      "today": "GREEN"
+    },
+    {
+      "name": "a_default_for_repo",
+      "mutate": {
+        "file": "sample_r2",
+        "prepend": "if (args && !args.repo) args.repo = 'x'\n"
+      },
+      "scenario": "a_missing_repo",
+      "problem_contains": "did not throw",
+      "why": "a default for repo: the missing arg no longer throws",
+      "today": "GREEN"
+    },
+    {
+      "name": "a_default_for_slug",
+      "mutate": {
+        "file": "sample_r2",
+        "prepend": "if (args && !args.slug) args.slug = 'acme'\n"
+      },
+      "scenario": "a_missing_slug",
+      "problem_contains": "did not throw",
+      "why": "a default for slug",
+      "today": "GREEN"
+    },
+    {
+      "name": "a_default_for_spec",
+      "mutate": {
+        "file": "sample_r2",
+        "prepend": "if (args && !args.spec) args.spec = 'docs/x.md'\n"
+      },
+      "scenario": "a_missing_spec",
+      "problem_contains": "did not throw",
+      "why": "a default for spec",
+      "today": "GREEN"
+    },
+    {
+      "name": "a_default_for_design",
+      "mutate": {
+        "file": "sample_r2",
+        "prepend": "if (args && !args.design) args.design = ['docs/x.md']\n"
+      },
+      "scenario": "a_missing_design",
+      "problem_contains": "did not throw",
+      "why": "a default for design",
+      "today": "GREEN"
+    },
+    {
+      "name": "a_defaults_for_no_args",
+      "mutate": {
+        "file": "sample_r2",
+        "prepend": "if (!args) args = { repo: 'x', slug: 'acme', spec: 'docs/x.md', design: ['docs/y.md'], author_model: 'fable' }\n"
+      },
+      "scenario": "a_no_args",
+      "problem_contains": "did not throw",
+      "why": "defaults for a run with no args",
+      "today": "GREEN"
+    },
+    {
+      "name": "a_missing_arg_dies_on_an_engine_fault",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "throw new Error(`sample: missing arg ${k}`)",
+        "with": "null.missing"
+      },
+      "scenario": "a_missing_repo",
+      "problem_contains": "not a deliberate throw",
+      "why": "the missing-arg check dies on a TypeError instead of throwing: the run still stops before any agent, but a throw that no check chose proves nothing",
+      "today": "GREEN"
+    },
+    {
+      "name": "b_same_model_check_dropped",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "if (same(INSPECTOR, AUTHOR)) throw",
+        "with": "if (false) throw"
+      },
+      "scenario": "b_same_model_throws_before_the_inspector",
+      "problem_contains": "did not throw",
+      "why": "the same-model check dropped: an inspector equal to the author spawns",
+      "today": "GREEN"
+    },
+    {
+      "name": "b_same_folds_only_the_inspector",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "String(a).trim().toLowerCase() === String(b).trim().toLowerCase()",
+        "with": "String(a).trim().toLowerCase() === String(b)"
+      },
+      "scenario": "b_same_model_throws_before_the_inspector",
+      "problem_contains": "did not throw",
+      "why": "the same-model compare folds the inspector's name only: ' OPUS ' as author no longer matches",
+      "today": "GREEN"
+    },
+    {
+      "name": "b_same_folds_only_the_author",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "String(a).trim().toLowerCase() === String(b).trim().toLowerCase()",
+        "with": "String(a) === String(b).trim().toLowerCase()"
+      },
+      "scenario": "b2_same_model_folds_on_the_inspector_side",
+      "problem_contains": "did not throw",
+      "why": "the same-model compare folds the author's name only: ' Fable ' as inspector no longer matches",
+      "today": "GREEN"
+    },
+    {
+      "name": "b_same_trim_dropped",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "String(a).trim().toLowerCase() === String(b).trim().toLowerCase()",
+        "with": "String(a).toLowerCase() === String(b).toLowerCase()"
+      },
+      "scenario": "b_same_model_throws_before_the_inspector",
+      "problem_contains": "did not throw",
+      "why": "the same-model compare is case-folded but not trimmed",
+      "today": "GREEN"
+    },
+    {
+      "name": "b_same_case_fold_dropped",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "String(a).trim().toLowerCase() === String(b).trim().toLowerCase()",
+        "with": "String(a).trim() === String(b).trim()"
+      },
+      "scenario": "b_same_model_throws_before_the_inspector",
+      "problem_contains": "did not throw",
+      "why": "the same-model compare is trimmed but not case-folded",
+      "today": "GREEN"
+    },
+    {
+      "name": "c_scripts_default_changed",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "/skills/pipeline/scripts`",
+        "with": "/scripts`"
+      },
+      "scenario": "c_spec_command",
+      "problem_contains": "spec/checker command: script",
+      "why": "scripts_dir defaults to <repo>/scripts instead of <repo>/skills/pipeline/scripts",
+      "today": "GREEN"
+    },
+    {
+      "name": "c_spec_designs_dropped",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "--spec ${A.spec} ${designs}",
+        "with": "--spec ${A.spec}"
+      },
+      "scenario": "c_spec_command",
+      "problem_contains": "spec/checker command: checker",
+      "why": "the spec checker runs without --design <each design>",
+      "today": "GREEN"
+    },
+    {
+      "name": "c_inspection_with_force",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "--report-file ${REPORT}`",
+        "with": "--report-file ${REPORT} --force`"
+      },
+      "scenario": "c_inspection_command",
+      "problem_contains": "spec-inspection/inspection command refused",
+      "why": "--force on the inspection line: the driver refuses it (R-GATE-01)",
+      "today": "GREEN"
+    },
+    {
+      "name": "c_inspector_default_changed",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "|| 'opus'",
+        "with": "|| 'sonnet'"
+      },
+      "scenario": "c_inspection_command",
+      "problem_contains": "spec-inspection/inspection command: model",
+      "why": "the default inspector is sonnet, not opus",
+      "today": "GREEN"
+    },
+    {
+      "name": "c_independent_of_names_the_inspector",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "--independent-of ${AUTHOR}",
+        "with": "--independent-of ${INSPECTOR}"
+      },
+      "scenario": "c_inspection_command",
+      "problem_contains": "spec-inspection/inspection command: independent_of",
+      "why": "--independent-of names the inspector, not the author",
+      "today": "GREEN"
+    },
+    {
+      "name": "c_inspector_prompt_drops_the_design_docs",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": " and the design docs ${A.design.join(', ')}",
+        "with": ""
+      },
+      "scenario": "c_inspector_prompt_names_the_spec_and_every_design_doc",
+      "problem_contains": "inspector prompt lacks 'docs/acme-design.md'",
+      "why": "the inspector is told to read the spec alone: the design docs the rows hash never reach it",
+      "today": "GREEN"
+    },
+    {
+      "name": "c_report_text_not_relayed",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "\\nReport text:\\n${v.report}",
+        "with": ""
+      },
+      "scenario": "c_inspection_relay_carries_the_report_text_and_path",
+      "problem_contains": "lacks 'FINDING-7f3a",
+      "why": "the relay prompt drops the inspector's report text: the file the row points at holds nothing",
+      "today": "GREEN"
+    },
+    {
+      "name": "c_report_path_not_told_to_the_relay",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "First write the report text below, verbatim, to ${REPORT}.",
+        "with": "First write the report text below, verbatim."
+      },
+      "scenario": "c_inspection_relay_carries_the_report_text_and_path",
+      "problem_contains": "docs/inspections/acme-spec-inspection.md'",
+      "why": "the relay is never told where to write the report: --report-file names a file nobody wrote",
+      "today": "GREEN"
+    },
+    {
+      "name": "c_dashboard_without_force",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": " --force --input ${A.spec}",
+        "with": " --input ${A.spec}"
+      },
+      "scenario": "c_dashboard_command",
+      "problem_contains": "dashboard-match/checker command: force",
+      "why": "(M40b) the dashboard line without --force",
+      "today": "GREEN"
+    },
+    {
+      "name": "c_dashboard_without_pin_input",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": " --pin-input ${A.spec}",
+        "with": ""
+      },
+      "scenario": "c_dashboard_command",
+      "problem_contains": "dashboard-match/checker command: pin_inputs",
+      "why": "(M40b) the dashboard line without --pin-input",
+      "today": "GREEN"
+    },
+    {
+      "name": "d_resume_question_dropped",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "const q = await relay('Spec inspection', `python3 -I ${S}/gate_phase.py --repo ${A.repo} --slug ${A.slug} --stage spec-inspection ${inputs} --resume-only`)",
+        "with": "const q = { exit: 0, skipped: false }"
+      },
+      "scenario": "d_resume_question_before_the_inspector",
+      "problem_contains": "driver sequence",
+      "why": "(M45) the resume question dropped: the inspector always spawns",
+      "today": "GREEN"
+    },
+    {
+      "name": "d_inspector_before_the_resume_question",
+      "mutate": {
+        "file": "sample_r2",
+        "re": "(    const q = await relay\\([^\\n]*\\n    if \\(!q[^\\n]*\\n)(    const v = await agent\\([^\\n]*\\n)",
+        "with": "\\2\\1"
+      },
+      "scenario": "d_resume_question_before_the_inspector",
+      "problem_contains": "comes before the spec-inspection/resume-only call",
+      "why": "(M45) the inspector spawned before the resume question (its answer is spent before the driver could skip)",
+      "today": "GREEN"
+    },
+    {
+      "name": "d_resume_only_inputs_narrowed",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "--stage spec-inspection ${inputs} --resume-only",
+        "with": "--stage spec-inspection --input ${A.spec} --resume-only"
+      },
+      "scenario": "d_resume_question_before_the_inspector",
+      "problem_contains": "spec-inspection/resume-only command: inputs",
+      "why": "the resume question asked on the spec alone, not on the inspection's inputs",
+      "today": "GREEN"
+    },
+    {
+      "name": "d_resume_miss_stops_the_run",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "q.exit !== 0 ||",
+        "with": "q.ok !== true ||"
+      },
+      "scenario": "d_resume_question_before_the_inspector",
+      "problem_contains": "driver sequence",
+      "why": "(Q16) a resume miss answers ok: false with exit 0; read as a failure it ends every first run",
+      "today": "GREEN"
+    },
+    {
+      "name": "d_resume_error_ignored",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "q.exit !== 0 || ",
+        "with": ""
+      },
+      "scenario": "f_stop_on_a_driver_error_at_the_resume_question",
+      "problem_contains": "driver sequence",
+      "why": "an error object from the resume question (ok: false, exit 2) read as a miss: the inspector spawns",
+      "today": "GREEN"
+    },
+    {
+      "name": "e_return_without_stopped_at",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "stopped_at, phases, models",
+        "with": "phases, models"
+      },
+      "scenario": "e_full_pass_returns_the_r2_shape",
+      "problem_contains": "return value",
+      "why": "the return value without stopped_at",
+      "today": "GREEN"
+    },
+    {
+      "name": "e_phase_entry_keeps_exit",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "phases.push({ phase: name, row_id: r.row_id, status: r.status, skipped: r.skipped })",
+        "with": "phases.push({ phase: name, row_id: r.row_id, status: r.status, skipped: r.skipped, exit: r.exit })"
+      },
+      "scenario": "e_full_pass_returns_the_r2_shape",
+      "problem_contains": "return value",
+      "why": "a phase entry carries an extra exit key (revision 1's shape)",
+      "today": "GREEN"
+    },
+    {
+      "name": "f_throw_on_a_failed_phase",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "if (r.ok !== true) return done(name)",
+        "with": "if (r.ok !== true) throw new Error('stopped at ' + name)"
+      },
+      "scenario": "f_stop_at_spec",
+      "problem_contains": "threw",
+      "why": "(M38) a failed phase throws: the caller loses phases and stopped_at",
+      "today": "GREEN"
+    },
+    {
+      "name": "f_log_and_continue",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "if (r.ok !== true) return done(name)",
+        "with": "if (r.ok !== true) log(`failed: ${name}`)"
+      },
+      "scenario": "f_stop_at_spec",
+      "problem_contains": "driver sequence",
+      "why": "a failed phase is logged and the run goes on",
+      "today": "GREEN"
+    },
+    {
+      "name": "f_verdict_not_relayed",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "--status ${v.verdict}",
+        "with": "--status pass"
+      },
+      "scenario": "f_stop_at_spec_inspection_on_a_fail_verdict",
+      "problem_contains": "spec-inspection/inspection command: status",
+      "why": "the inspection line relays pass whatever the inspector answered",
+      "today": "GREEN"
+    },
+    {
+      "name": "f_stop_names_no_phase",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "return done(name)",
+        "with": "return done(null)"
+      },
+      "scenario": "f_stop_at_dashboard_match",
+      "problem_contains": "return stopped_at",
+      "why": "the stop returns stopped_at null",
+      "today": "GREEN"
+    },
+    {
+      "name": "f_stop_tests_the_status_not_ok",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "if (r.ok !== true) return done(name)",
+        "with": "if (r.status === 'fail') return done(name)"
+      },
+      "scenario": "f_stop_on_a_driver_error_at_spec",
+      "problem_contains": "driver sequence",
+      "why": "the stop tests status fail instead of ok: an error object (status null) starts the next phase",
+      "today": "GREEN"
+    },
+    {
+      "name": "f_last_phase_stop_tests_the_status",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "if (r.ok !== true) return done(name)",
+        "with": "if (r.ok !== true && (name !== 'dashboard-match' || r.status === 'fail')) return done(name)"
+      },
+      "scenario": "f_stop_on_a_driver_error_at_dashboard_match",
+      "problem_contains": "return stopped_at",
+      "why": "the last phase's stop tests the status: an error object there returns stopped_at null",
+      "today": "GREEN"
+    },
+    {
+      "name": "g_resume_skip_ignored",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "(q.skipped === true && !FORCE_INSPECTION)",
+        "with": "false"
+      },
+      "scenario": "g_resume_hit_spawns_no_inspector",
+      "problem_contains": "non-driver agent calls 1 != 0",
+      "why": "a skip answer ignored: the inspector spawns anyway",
+      "today": "GREEN"
+    },
+    {
+      "name": "g_force_inspection_ignored",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": " && !FORCE_INSPECTION",
+        "with": ""
+      },
+      "scenario": "g_force_inspection_spawns_the_inspector_anyway",
+      "problem_contains": "inspector (opus) agent calls 0 != 1",
+      "why": "force_inspection ignored: a skip answer always wins",
+      "today": "GREEN"
+    },
+    {
+      "name": "h_not_run_reads_pass",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "status: 'not_run'",
+        "with": "status: 'pass'"
+      },
+      "scenario": "h_dashboard_false_is_not_run",
+      "problem_contains": "phases entry dashboard-match: status",
+      "why": "(M44) the not_run phase reported as pass",
+      "today": "GREEN"
+    },
+    {
+      "name": "h_dashboard_flag_ignored",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "A.dashboard === false",
+        "with": "A.dashboard === 'off'"
+      },
+      "scenario": "h_dashboard_false_is_not_run",
+      "problem_contains": "forbidden driver call dashboard-match/checker",
+      "why": "dashboard: false ignored: the dashboard row is written anyway",
+      "today": "GREEN"
+    },
+    {
+      "name": "i_max_age_default_changed",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "? 24 :",
+        "with": "? 48 :"
+      },
+      "scenario": "i_defaults_when_omitted",
+      "problem_contains": "dashboard-match/checker command: checker",
+      "why": "max_age_hours defaults to 48, not 24",
+      "today": "GREEN"
+    },
+    {
+      "name": "i_inspector_override_ignored",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "A.inspector_model || 'opus'",
+        "with": "'opus'"
+      },
+      "scenario": "i_overrides_reach_the_command_lines",
+      "problem_contains": "inspector (haiku) agent calls 0 != 1",
+      "why": "inspector_model ignored",
+      "today": "GREEN"
+    },
+    {
+      "name": "i_max_age_override_ignored",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "A.max_age_hours == null ? 24 : A.max_age_hours",
+        "with": "24"
+      },
+      "scenario": "i_overrides_reach_the_command_lines",
+      "problem_contains": "dashboard-match/checker command: checker",
+      "why": "max_age_hours ignored",
+      "today": "GREEN"
+    },
+    {
+      "name": "i_scripts_override_ignored",
+      "mutate": {
+        "file": "sample_r2",
+        "replace": "A.scripts_dir || ",
+        "with": ""
+      },
+      "scenario": "i_overrides_reach_the_command_lines",
+      "problem_contains": "spec/checker command: script",
+      "why": "scripts_dir ignored",
+      "today": "GREEN"
+    }
+  ]
+}

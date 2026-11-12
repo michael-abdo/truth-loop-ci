@@ -52,6 +52,13 @@ TIMEOUT = 60  # seconds per subprocess; a hang is a red, never a wait
 K12 = frozenset({"ok", "exit", "slug", "stage", "skipped", "status", "row_id", "input_hash", "inputs", "checker",
                  "resume", "report_bytes"})
 CHECKER_KEYS = frozenset({"argv", "exit", "stdout_bytes", "stderr_bytes", "seconds"})
+# Revision 2 (claims Q18 retire): K12 and CHECKER_KEYS stay the round-1 sets the lane files build on; every
+# whole-object key-set check below reads K13 (R-GATE-05: the twelve + `mode`) and, for a checker object,
+# CHECKER_KEYS_R2 (R-GATE-04: + `name`).
+K13 = K12 | {"mode"}
+CHECKER_KEYS_R2 = CHECKER_KEYS | {"name"}
+MODES = ("checker", "inspection", "resume-only")
+PY_INTERPRETER = re.compile(r"python(?:3(?:\.[0-9]+)?)?(?:\.exe)?")  # R-GATE-11 / Q17: exact, case-sensitive
 ROW_KEYS = frozenset({"op", "id", "slug", "stage", "checker", "status", "input_hash", "inputs", "report", "model", "at"})
 SQLITE_COLS = ["id", "slug", "stage", "checker", "status", "input_hash", "inputs", "report", "model", "at"]
 TOKEN = re.compile(r"^[a-z_]+$")
@@ -75,6 +82,11 @@ def fixture(cid):
 
 def cases(cid):
     return fixture(cid)["cases"]
+
+
+def live_cases(cid):
+    """The cases revision 2 keeps here: a case marked `superseded` names the lane test that carries it (claims Q18)."""
+    return [c for c in cases(cid) if "superseded" not in c]
 
 
 def case_ids(c):
@@ -516,6 +528,56 @@ def assert_checker_shape(ch, tail, wall):
     assert round(ch["seconds"], 3) == ch["seconds"], ch["seconds"]
 
 
+# The round-1 value rules, bound here: a lane that swaps assert_k12 / assert_checker_shape for one test (monkeypatch)
+# never changes what the revision-2 helpers below run.
+_K12_VALUE_RULES = assert_k12
+_CHECKER_SHAPE_RULES = assert_checker_shape
+
+
+def object_mode(flags, inspection):
+    """The mode a driver command line selects (R-GATE-01): inspection, resume-only, or checker."""
+    if inspection is not None:
+        return "inspection"
+    return "resume-only" if "--resume-only" in flags else "checker"
+
+
+def assert_k13(obj, with_error, mode, with_pin=False):
+    """R-GATE-05 (revision 2, claims 0.3 and the §5 helper): exactly K13, plus `error` on an error object only and
+    `pin` only under --pin-input; `mode` = the mode the command line selected; `error` on exit 2 only, exit 1 for a
+    fail row, 0 otherwise; then the round-1 value rules of the other twelve keys (assert_k12 on the object minus
+    `mode` and `pin`)."""
+    assert mode in MODES, mode
+    expected = K13 | ({"error"} if with_error else set()) | ({"pin"} if with_pin else set())
+    assert set(obj) == expected, (sorted(set(obj) - expected), sorted(expected - set(obj)))
+    assert obj["mode"] == mode, (obj["mode"], mode)
+    want_exit = 2 if with_error else (1 if obj["status"] == "fail" else 0)
+    assert obj["exit"] == want_exit, (obj["exit"], want_exit, obj)
+    _K12_VALUE_RULES({k: v for k, v in obj.items() if k not in ("mode", "pin")}, with_error)
+
+
+def r2_checker_name(tail):
+    """R-GATE-11 (revision 2) from the spec text, never from the driver: basename(argv[0]); when that basename is a
+    Python interpreter, the basename of the first later element without a leading `-`, the interpreter itself when
+    none is left or when a `-c` program comes first (claims Q17)."""
+    name = os.path.basename(tail[0])
+    if not PY_INTERPRETER.fullmatch(name):
+        return name
+    for element in tail[1:]:
+        if element == "-c":
+            return name
+        if not element.startswith("-"):
+            return os.path.basename(element)
+    return name
+
+
+def assert_checker_shape_r2(ch, tail, wall):
+    """R-GATE-04 (revision 2): exactly CHECKER_KEYS_R2, `name` = the R-GATE-11 name of the tail, then the round-1
+    rules of the other five keys (assert_checker_shape on the object minus `name`)."""
+    assert isinstance(ch, dict) and set(ch) == CHECKER_KEYS_R2, ch
+    assert ch["name"] == r2_checker_name(tail), (ch["name"], r2_checker_name(tail))
+    _CHECKER_SHAPE_RULES({k: v for k, v in ch.items() if k != "name"}, tail, wall)
+
+
 def report_from_template(t):
     """C-GATE-07: S + T + E built from the byte counts the fixture chose."""
     s = "a" * t["a"]
@@ -663,7 +725,7 @@ def check_outcome(site, out, case, oracle_resume=None):
     inputs = flag_inputs(flags)
     insp = case["inspection"]
     with_error = expects_error(exp)
-    assert_k12(obj, with_error)
+    assert_k13(obj, with_error, object_mode(flags, insp), with_pin="--pin-input" in flags)
     assert obj["exit"] == p.returncode == exp["exit"], (obj["exit"], p.returncode, exp["exit"], stderr_text(p)[-400:])
     assert obj["ok"] is exp["ok"], obj
     assert obj["status"] == exp["status"] and (exp["status"] is not None or obj["status"] is None), obj
@@ -684,13 +746,16 @@ def check_outcome(site, out, case, oracle_resume=None):
         assert obj["inputs"] == rows and obj["input_hash"] == digest
     if "inputs_len" in exp:
         assert len(obj["inputs"]) == exp["inputs_len"]
-    # -- resume: the driver's answer must be ledger.py's answer on the pre-run copy of G (0.3) --
-    if oracle_resume is not None and not with_error:
+    # -- resume: the driver's answer must be ledger.py's answer on the pre-run copy of G (0.3); an inspection never
+    # consults resume, so its object carries resume null (R-GATE-02, claims 0.3) --
+    if insp is not None:
+        assert obj["resume"] is None, obj["resume"]
+    elif oracle_resume is not None and not with_error:
         assert obj["resume"] == oracle_resume, (obj["resume"], oracle_resume)
     if exp["skipped"]:
         assert oracle_resume is not None and obj["resume"] == oracle_resume, (obj["resume"], oracle_resume)
         assert obj["resume"]["skip"] is True
-    elif not with_error:
+    elif not with_error and insp is None:
         assert isinstance(obj["resume"], dict) and "skip" in obj["resume"] and "reason" in obj["resume"], obj["resume"]
         if "--force" not in flags:
             assert obj["resume"]["skip"] is False, obj["resume"]
@@ -711,7 +776,7 @@ def check_outcome(site, out, case, oracle_resume=None):
         assert obj["checker"] is None, obj["checker"]
     if obj["checker"] is not None:
         assert out.tail is not None and insp is None and not obj["skipped"] and not with_error, obj
-        assert_checker_shape(obj["checker"], out.tail, out.wall)
+        assert_checker_shape_r2(obj["checker"], out.tail, out.wall)
     elif out.tail is not None and insp is None and not obj["skipped"] and not with_error:
         raise AssertionError(f"checker row without a checker object: {obj}")
     if exp.get("checker_argv"):
@@ -769,8 +834,10 @@ def check_outcome(site, out, case, oracle_resume=None):
         assert json.loads(rec["inputs"]) == obj["inputs"] == rows, rec["inputs"]
         assert isinstance(rec["report"], str), rec
         assert obj["report_bytes"] == len(rec["report"].encode("utf-8")), (obj["report_bytes"], rec["report"][:80])
-        expected_checker = exp.get("row_checker") or ("inspection" if insp is not None else os.path.basename(out.tail[0]))
+        expected_checker = exp.get("row_checker") or ("inspection" if insp is not None else r2_checker_name(out.tail))
         assert rec["checker"] == expected_checker, (rec["checker"], expected_checker)
+        if obj["checker"] is not None:
+            assert obj["checker"]["name"] == rec["checker"], (obj["checker"]["name"], rec["checker"])  # R-GATE-11
         expected_model = exp.get("row_model") if "row_model" in exp else (insp["model"].strip() if insp else None)
         assert rec["model"] == expected_model, (rec["model"], expected_model)
         if insp is not None and insp.get("report_text") is not None:
@@ -808,9 +875,9 @@ def check_outcome(site, out, case, oracle_resume=None):
     if exp.get("cwd_home_empty"):
         assert os.listdir(site.cwd) == [] and os.listdir(site.home) == [] and os.listdir(site.xdg) == []
     if exp.get("k12"):
-        assert set(obj) == K12
+        assert set(obj) == K13  # the fixture key keeps its round-1 name; revision 2 reads K13 (R-GATE-05)
     if exp.get("k12_error"):
-        assert set(obj) == K12 | {"error"}
+        assert set(obj) == K13 | {"error"}
     return obj
 
 
@@ -858,7 +925,7 @@ def drive(site, flags=None, checker=None, inspection=None, slug="acme", cwd=None
                              env_mode=env_mode)
     obj = parse_one_object(p.stdout)
     after = site.assert_untouched(before, repo)
-    assert_k12(obj, "error" in obj)
+    assert_k13(obj, "error" in obj, object_mode(flags or [], inspection), with_pin="--pin-input" in (flags or []))
     assert obj["exit"] == p.returncode, (obj["exit"], p.returncode, stderr_text(p)[-400:])
     return Outcome(p, wall, obj, tail, before, after)
 
@@ -1235,7 +1302,6 @@ WF_COMPANIONS = {"spec": (" -- ", "spec_check.py"),
                  "spec-inspection": ("--inspection", "--model", "--independent-of", "--status", "--report-file"),
                  "dashboard-match": (" -- ", "dashboard_match.py")}
 COMMENT_LINE = re.compile(r"^\s*(?://|/\*|\*)")
-GUARD_WINDOW = 3  # a throw counts as the stop path when it follows an ok test on that line or the next 3
 
 
 def has_token(line, token):
@@ -1250,21 +1316,6 @@ def invocation_lines(text, stage):
     tok = re.compile(re.escape(f"--stage {stage}") + r"(?![\w-])")
     return [(i, ln) for i, ln in enumerate(text.splitlines(), 1)
             if not COMMENT_LINE.match(ln) and "gate_phase.py" in ln and tok.search(ln)]
-
-
-def guarded_throw(text):
-    """True when some ok test has a `throw` after it, on its own line or within the GUARD_WINDOW lines below."""
-    for m in OK_TEST.finditer(text):
-        end = m.end()
-        for _ in range(GUARD_WINDOW + 1):
-            nl = text.find("\n", end)
-            if nl == -1:
-                end = len(text)
-                break
-            end = nl + 1
-        if re.search(r"\bthrow\b", text[m.start():end]):
-            return True
-    return False
 
 
 def workflow_text_problems(text):
@@ -1289,10 +1340,10 @@ def workflow_text_problems(text):
             problems.append(f"phase order wrong: first full invocation lines spec@{a} spec-inspection@{b} "
                             f"dashboard-match@{c}")
     problems += [f"missing arg name {a!r}" for a in WF_ARGS if not re.search(rf"\b{a}\b", text)]
+    # R-GATE-09 (revision 2): a missing required arg throws before any agent runs; a failed phase ends the run by
+    # returning stopped_at, never by a throw, which test_gate_phase_workflow.py's rule 6 holds (claims Q18 retire)
     if not re.search(r"\bthrow\b", text):
-        problems.append("no throw: a failed phase has no stop path")
-    elif not guarded_throw(text):
-        problems.append(f"no throw within {GUARD_WINDOW} lines after an ok test: a failed phase has no stop path")
+        problems.append("no throw: a missing required arg has no stop")
     if not OK_TEST.search(text):
         problems.append("no test on ok")
     problems += [f"missing field {f!r}" for f in WF_FIELDS if f not in text]
@@ -1506,9 +1557,10 @@ def test_C_GATE_05_resume_says_run_or_force_says_run(site, case):
 
 @pytest.mark.parametrize("case", cases("C-GATE-06"), ids=case_ids)
 def test_C_GATE_06_status_from_the_exit_code_only(site, case):
-    """@claim C-GATE-06 — LIAR (exit 1, stdout says ok) is a fail; GRUMP (exit 0, stdout says fail) is a pass; exit
-    2/3/127 pass through as the driver's exit with a fail row; KILL9 is fail with driver exit 1; env hints and
-    --force change nothing."""
+    """@claim C-GATE-06 — LIAR (exit 1, stdout says ok) is a fail; GRUMP (exit 0, stdout says fail) is a pass; KILL9 is
+    fail with driver exit 1; env hints and --force change nothing. Round 3 retired the cases where the driver passed
+    the checker's exit 2/3/127 through (revision 2, R-GATE-05: a fail row exits 1); their revision-2 forms run in
+    test_gate_phase_resume_status.py."""
     run_and_check(site, case)
 
 
@@ -1518,9 +1570,10 @@ def _spec_check(repo, spec_rel, design_rel):
 
 
 def test_C_GATE_06_i_spec_check_verdicts_on_the_tmp_specs(tmp_path):
-    """@claim C-GATE-06 (i) — GREEN-TODAY: spec_check.py oracle only (sits beside the driver integration case
-    below). The tmp spec the integration case uses is rejected by the real spec_check.py (exit 1, finding
-    no_element_cited) and the fixed spec passes (exit 0), so the driver case measures the driver, not the texts."""
+    """@claim C-GATE-06 (i) — GREEN-TODAY: spec_check.py oracle only (it sits beside the driver integration case,
+    whose revision-2 form runs in test_gate_phase_resume_status.py). The tmp spec the integration case uses is
+    rejected by the real spec_check.py (exit 1, finding no_element_cited) and the fixed spec passes (exit 0), so the
+    driver case measures the driver, not the texts."""
     integ = fixture("C-GATE-06")["integration"]
     repo = make_repo(str(tmp_path / "repo"))
     write_file(os.path.join(repo, "docs", "spec.md"), integ["bad_spec"])
@@ -1534,39 +1587,6 @@ def test_C_GATE_06_i_spec_check_verdicts_on_the_tmp_specs(tmp_path):
     _, good = _spec_check(repo, "docs/spec.md", "docs/design.md")
     assert good.returncode == 0, (good.returncode, stderr_text(good)[-300:])
     assert json.loads(good.stdout.decode("utf-8"))["ok"] is True
-
-
-def test_C_GATE_06_i_integration_real_spec_check_through_the_driver(site):
-    """@claim C-GATE-06 (i) — the driver around the real spec_check.py: the rejected spec lands a fail row (driver
-    exit 1, report's first line = spec_check's JSON with ok false, checker column = the interpreter's basename);
-    the fixed spec lands a pass row (exit 0) after resume says `latest gate 1 failed` (ledger.py checks the latest
-    status before the hash, so a failed gate answers first); a third run on the same bytes skips with
-    `latest gate passed on these inputs` and adds no row."""
-    integ = fixture("C-GATE-06")["integration"]
-    write_file(site.path("docs/spec.md"), integ["bad_spec"])
-    write_file(site.path("docs/design.md"), integ["design"])
-    flags = ["--stage", "spec", "--input", "docs/spec.md", "--input", "docs/design.md"]
-    checker = [PY, "-I", SPEC_CHECK, "--spec", "docs/spec.md", "--design", "docs/design.md"]
-    out = drive(site, flags, checker=checker)
-    rec = expect_row(site, out, "fail", 1, row_id=1)
-    verdict = json.loads(rec["report"].splitlines()[0])
-    assert verdict["ok"] is False and verdict["exit"] == 1, verdict
-    assert any(f.get("code") == "no_element_cited" for f in verdict["findings"]), verdict["findings"]
-    assert out.obj["checker"]["exit"] == 1 and out.obj["checker"]["argv"] == checker, out.obj["checker"]
-    assert rec["checker"] == PYBASE and rec["model"] is None, rec
-    assert out.obj["resume"]["reason"] == "no gate yet"
-    write_file(site.path("docs/spec.md"), integ["good_spec"])
-    out2 = drive(site, flags, checker=checker)
-    rec2 = expect_row(site, out2, "pass", 0, row_id=2)
-    assert json.loads(rec2["report"].splitlines()[0])["ok"] is True, rec2["report"][:200]
-    assert out2.obj["checker"]["exit"] == 0
-    assert out2.obj["resume"]["reason"] == "latest gate 1 failed", out2.obj["resume"]
-    assert out2.obj["resume"]["skip"] is False and out2.obj["resume"].get("gate_id") == 1, out2.obj["resume"]
-    assert rec2["input_hash"] != rec["input_hash"]
-    out3 = drive(site, flags, checker=checker)
-    expect_skip(site, out3)
-    assert out3.obj["resume"]["reason"] == "latest gate passed on these inputs", out3.obj["resume"]
-    assert out3.obj["resume"].get("gate_id") == 2, out3.obj["resume"]
 
 
 @pytest.mark.parametrize("case", cases("C-GATE-07"), ids=case_ids)
@@ -1634,14 +1654,15 @@ def test_C_GATE_10_cannot_start_is_a_fail_row_and_default_timeout_is_600(site, c
 def test_C_GATE_11_checker_object_tells_the_truth(site, case):
     """@claim C-GATE-11 — checker.argv equals the tail, checker.exit the returncode (-9 for KILL9), stdout_bytes and
     stderr_bytes the raw counts before the cap, seconds a float with three decimals bounded by the test's clock; the
-    row's checker column is basename(argv[0]) (the interpreter, or the script run directly)."""
+    row's checker column and checker.name hold the R-GATE-11 name (revision 2: a `-c` program names the interpreter,
+    a script run directly names itself)."""
     run_and_check(site, case)
 
 
 @pytest.mark.parametrize("case", cases("C-GATE-12"), ids=case_ids)
 def test_C_GATE_12_one_json_object_k12_and_ok_that_cannot_lie(site, case):
-    """@claim C-GATE-12 — stdout parses whole as one object with exactly the K12 keys (plus `error` on an error
-    object), exit echoes the process exit, ok == (skipped or status == pass), never ok with fail or with error,
+    """@claim C-GATE-12 — stdout parses whole as one object with exactly the K13 keys (R-GATE-05: the round-1 twelve
+    plus `mode`; plus `error` on an error object), exit echoes the process exit, ok == (skipped or status == pass), never ok with fail or with error,
     across pass, fail, skip, error, noise, signal death and inspection."""
     run_and_check(site, case)
 
@@ -1680,7 +1701,7 @@ def test_C_GATE_14_c_mixed_rows_survive_ledger_py_rebuild_and_log(site):
     flags = ["--stage", mixed["inspection_stage"]] + DEFAULT_FLAGS[2:]
     out3 = drive(site, flags, inspection=insp)
     rec3 = expect_row(site, out3, "fail", 1, row_id=3)
-    assert out3.obj["checker"] is None and out3.obj["resume"]["reason"] == "no gate yet", out3.obj
+    assert out3.obj["checker"] is None and out3.obj["resume"] is None, out3.obj  # R-GATE-02: never resumes
     assert rec3["checker"] == "inspection" and rec3["model"] == insp["model"], rec3
     assert rec3["stage"] == mixed["inspection_stage"], rec3
     assert rec3["report"] == "independent_of: " + insp["independent_of"] + "\n" + insp["report_text"], rec3["report"]
@@ -1741,27 +1762,8 @@ def test_C_GATE_15_c_walk_self_check_on_a_sample_text():
     assert misses == [], misses
 
 
-@pytest.mark.parametrize("case", cases("C-GATE-16"), ids=case_ids)
-def test_C_GATE_16_inspection_row_records_the_verdict_as_given(site, case):
-    """@claim C-GATE-16 — an inspection row carries checker=inspection, model=M.strip(), the status as given and
-    report = 'independent_of: A\\n' + the file bytes (an empty file leaves that line alone); a missing report file
-    is a `report_unreadable` error object with no row; the report text never decides the status."""
-    run_and_check(site, case)
-
-
-@pytest.mark.parametrize("case", cases("C-GATE-17"), ids=case_ids)
-def test_C_GATE_17_same_model_is_refused_before_any_ledger_write(site, case):
-    """@claim C-GATE-17 — inspector == author after strip().casefold() (case or spaces differing only) is a
-    `same_model` error object, exit 2, no jsonl, an empty gate table, --force included; different models land a
-    row."""
-    run_and_check(site, case)
-
-
-@pytest.mark.parametrize("case", cases("C-GATE-18"), ids=case_ids)
-def test_C_GATE_18_inspection_resumes_and_forces_like_any_stage(site, case):
-    """@claim C-GATE-18 — a latest inspection pass on these bytes skips; --force records row 2 while resume.skip
-    stays true; a latest fail records anew; a spec-inspection pass never greens --stage spec."""
-    run_and_check(site, case)
+# Inspection rows, the same-model refusal and inspection resume moved to test_gate_phase_inspection.py (round 3, spec
+# revision 2: an inspection object carries `mode` and resume null, and --force beside --inspection is refused).
 
 
 @pytest.mark.parametrize("case", cases("C-GATE-19"), ids=case_ids)
@@ -1773,10 +1775,11 @@ def test_C_GATE_19_every_outcome_leaves_the_repo_cwd_and_home_untouched(site, ca
 
 @pytest.mark.parametrize("pair", fixture("C-GATE-20")["pairs"], ids=case_ids)
 def test_C_GATE_20_two_equal_runs_give_equal_rows_and_objects(site, pair):
-    """@claim C-GATE-20 — two runs with the same facts (a failing checker twice, a pass then --force, an inspection
-    then --force, reversed --input order, two launch cwds) append rows equal minus id/at in both stores and print
-    objects equal minus row_id, checker.seconds and resume; inputs sort by path; run 2's resume.skip is true only
-    under --force."""
+    """@claim C-GATE-20 — two runs with the same facts (a failing checker twice, a pass then --force, reversed
+    --input order, two launch cwds) append rows equal minus id/at in both stores and print objects equal minus
+    row_id, checker.seconds and resume; inputs sort by path; run 2's resume.skip is true only under --force. The
+    inspection pair moved to test_gate_phase_isolation.py (c2_inspection_twice): revision 2 refuses --force beside
+    --inspection and never resumes an inspection."""
     pair = site.expand(pair)
     outs, recs = [], []
     for i, run in enumerate((pair["run1"], pair["run2"])):
@@ -2057,15 +2060,17 @@ def test_C_GATE_24_b_reduced_environment_gives_the_same_row(site):
 WORKFLOW_SAMPLES = (("cjs", SAMPLE_WORKFLOW), ("esm", SAMPLE_WORKFLOW_ESM))
 
 
-@pytest.mark.parametrize("case", cases("C-GATE-25"), ids=case_ids)
+@pytest.mark.parametrize("case", live_cases("C-GATE-25"), ids=case_ids)
 def test_C_GATE_25_workflow_names_the_three_phases_in_order_and_stops_on_ok_false(tmp_path, case):
     """@claim C-GATE-25 — STRUCTURAL (E1, R-GATE-09): pipeline.workflow.js exists and, per stage, holds a full
     invocation line (a non-comment line with gate_phase.py, the whole token `--stage <stage>` and that stage's
     companions: ` -- ` + spec_check.py; --inspection --model --independent-of --status --report-file; ` -- ` +
-    dashboard_match.py); the first full lines come in phase order; a `throw` follows an ok test within 3 lines; the
-    eight args and the three result fields are named; the wrapped `node --check` parses it. Each fixture mutant fails
-    for the rule it names (`expect.problem_contains`, or `expect.node_ok` for the parse rule); the real file passes.
-    Behaviour (the agent runs the driver verbatim, the stop happens) belongs to the workflow's own later tests."""
+    dashboard_match.py); the first full lines come in phase order; a `throw` exists (R-GATE-09: a missing required arg
+    throws); the eight args and the three result fields are named; the wrapped `node --check` parses it. The stop on
+    ok false is R-GATE-09's return carrying stopped_at, held by test_gate_phase_workflow.py
+    (test_C_GATE_25_r2_rules_on_the_sample_and_the_real_workflow); the fixture's superseded case runs there. Each
+    fixture mutant fails for the rule it names (`expect.problem_contains`, or `expect.node_ok` for the parse rule);
+    the real file passes. Behaviour (the agent runs the driver verbatim, the stop happens) belongs to the workflow's own later tests."""
     text = read_text(WORKFLOW)
     if case["mutate"] is not None:
         text = mutate_text(text, case["mutate"])
@@ -2105,7 +2110,7 @@ def test_C_GATE_25_walk_self_check_on_a_sample_text(tmp_path):
     misses = []
     for label, sample in WORKFLOW_SAMPLES:
         assert workflow_text_problems(sample) == [], (label, workflow_text_problems(sample))
-        for case in cases("C-GATE-25"):
+        for case in live_cases("C-GATE-25"):
             if case["mutate"] is None or "node_ok" in case["expect"]:
                 continue
             problems = workflow_text_problems(mutate_text(sample, case["mutate"]))
@@ -2118,7 +2123,7 @@ def test_C_GATE_25_walk_self_check_on_a_sample_text(tmp_path):
     for label, sample in WORKFLOW_SAMPLES:
         assert node_check_text(sample, tmp_path, f"sample_{label}") is True, label
         assert node_check_text(sample + "\n}\n", tmp_path, f"sample_{label}_brace") is False, label
-        for case in cases("C-GATE-25"):
+        for case in live_cases("C-GATE-25"):
             if case["mutate"] is not None and "node_ok" in case["expect"]:
                 got = node_check_text(mutate_text(sample, case["mutate"]), tmp_path, f"sample_{label}_{case['name']}")
                 assert got is case["expect"]["node_ok"], (label, case["name"], got)
@@ -2334,7 +2339,7 @@ def test_C_GATE_10_e_default_timeout_probe_hands_600_to_subprocess_run(site, cas
     Q8: its own `python3 -I -B` under tmp_path, the only process that imports the driver) wraps subprocess.run, calls
     gate_phase.main with the default flags plus the case's extra flags and a `python3 -c pass` checker, and writes
     the timeout= each call carried: no --timeout → [600.0]; `--timeout 7` → [7.0]; `--timeout 1.5` → [1.5]; exactly
-    one call, code 0, the probe's stdout still one K12 object (ok, pass, exit 0), one row in G in both stores, no
+    one call, code 0, the probe's stdout still one K13 object (ok, pass, exit 0), one row in G in both stores, no
     new gate_phase.* or ledger.* entry under the scripts dir's __pycache__, the empty directories untouched. Round 2
     (M23, M23b, M24): a fallback of 601 or None passes (d) and the SLEEP(1) known-good while the help still says
     600; only this probe reads the number handed to subprocess.run."""
@@ -2352,11 +2357,11 @@ def test_C_GATE_10_e_default_timeout_probe_hands_600_to_subprocess_run(site, cas
     wall = time.monotonic() - t0
     assert p.returncode == 0, (p.returncode, stderr_text(p)[-600:])
     obj = parse_one_object(p.stdout)
-    assert_k12(obj, False)
+    assert_k13(obj, False, "checker")
     assert obj["ok"] is True and obj["status"] == "pass" and obj["exit"] == 0 and obj["skipped"] is False, obj
     tail = obj["checker"]["argv"]
     assert tail[1:] == ["-c", "pass"] and os.path.samefile(tail[0], PY), tail
-    assert_checker_shape(obj["checker"], tail, wall)
+    assert_checker_shape_r2(obj["checker"], tail, wall)
     assert obj["checker"]["exit"] == 0, obj["checker"]
     with open(out_path, encoding="utf-8") as f:
         probe_out = json.load(f)

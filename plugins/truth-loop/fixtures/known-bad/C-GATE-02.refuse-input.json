@@ -1,0 +1,476 @@
+{
+  "claim": "C-GATE-02",
+  "lane": "refuse-input",
+  "round": 3,
+  "why": "R-GATE-05 token order seen from the input set: input_missing comes first, in every mode; R-GATE-10 names are carried by the locked cases rerun under K13 (checker mode) and by the `spellings` group in the other two modes (resume-only, inspection)",
+  "cases": [
+    {
+      "name": "q_missing_input_before_ledger_probe",
+      "setup": [
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--input",
+        "docs/missing.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "input_missing: docs/missing.md",
+        "rows_added": 0,
+        "sentinel": false,
+        "mode": "checker"
+      },
+      "today": "RED",
+      "red_reason": "GREEN on the token (`input_missing: docs/missing.md`); K13: the revision-1 object has no `mode` key (assert_k13 fails on the key set first); key set only",
+      "why": "(q) R-GATE-05 token order: a missing input on a G whose .truth/ledger.jsonl is a directory ends as input_missing, never ledger_unwritable (the input test runs before the ledger probe)",
+      "teeth": "the ledger probe before the input test (ledger_unwritable), or a missing input dropped from the set: red"
+    },
+    {
+      "name": "q2_missing_input_before_same_model",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--input",
+        "docs/missing.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "opus",
+        "status": "pass",
+        "report_text": "r\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "input_missing: docs/missing.md",
+        "rows_added": 0,
+        "jsonl_absent": true,
+        "mode": "inspection"
+      },
+      "today": "RED",
+      "red_reason": "GREEN on the token; K13: the revision-1 object has no `mode` key (assert_k13 fails on the key set first); key set only (`mode: inspection`)",
+      "why": "(q2) a missing input with --model opus --independent-of opus ends as input_missing, never same_model",
+      "teeth": "the same-model test before the input test (same_model): red"
+    },
+    {
+      "name": "q3_missing_input_before_report_read",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--input",
+        "docs/missing.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "a",
+        "independent_of": "b",
+        "status": "pass",
+        "report_text": null,
+        "report_missing": true
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "input_missing: docs/missing.md",
+        "rows_added": 0,
+        "jsonl_absent": true,
+        "mode": "inspection"
+      },
+      "today": "RED",
+      "red_reason": "GREEN on the token; K13: the revision-1 object has no `mode` key (assert_k13 fails on the key set first); key set only (`mode: inspection`)",
+      "why": "the predicate's third clause: input_missing fires before the report is read, so a missing input with an unreadable --report-file ends as input_missing, never report_unreadable",
+      "teeth": "the report read before the input test (report_unreadable): red"
+    },
+    {
+      "name": "q4_missing_input_before_all_three",
+      "setup": [
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--input",
+        "docs/missing.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "opus",
+        "status": "pass",
+        "report_text": null,
+        "report_missing": true
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "input_missing: docs/missing.md",
+        "rows_added": 0,
+        "mode": "inspection"
+      },
+      "today": "RED",
+      "red_reason": "GREEN on the token; K13: the revision-1 object has no `mode` key (assert_k13 fails on the key set first); key set only (`mode: inspection`)",
+      "why": "input_missing is the first of the four tokens: one line that also carries a same-model pair, an unreadable report and a .truth/ledger.jsonl directory still ends as input_missing",
+      "teeth": "any of the three probes moved before the input test: red"
+    },
+    {
+      "name": "r_resume_only_missing_input",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--input",
+        "docs/missing.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "row_id": null,
+        "checker_null": true,
+        "error_prefix": "input_missing: docs/missing.md",
+        "rows_added": 0,
+        "jsonl_absent": true,
+        "mode": "resume-only"
+      },
+      "today": "RED",
+      "red_reason": "the revision-1 parser knows no --resume-only: usage refusal (exit 2, empty stdout), so the stdout parse fails; beyond the key set the build must add the third shape",
+      "why": "the predicate covers every accepted run that hashes: the resume-only shape with a missing input ends as input_missing (detail = the rel path), exit 2, no row, no ledger.jsonl",
+      "teeth": "a missing input dropped from the set (the resume answer proceeds): red"
+    },
+    {
+      "name": "s_resume_only_dot_slash_and_double_slash_find_the_pass",
+      "group": "spellings",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "./docs/acme-spec.md",
+        "--input",
+        "docs//acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "mode": "resume-only",
+        "ok": true,
+        "skipped": true,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "checker_null": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "resume_oracle": true,
+        "resume_skip": true,
+        "resume_reason": "latest gate passed on these inputs",
+        "resume_gate_id": 1,
+        "inputs_oracle": true,
+        "sentinel": false,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "RED",
+      "red_reason": "the revision-1 parser knows no --resume-only: usage refusal (exit 2, empty stdout), so the stdout parse fails; beyond the key set the build must hash and resume the normalized names in the third shape too",
+      "why": "(s) R-GATE-10 holds in every mode (\"hashes each as its normalized repo-relative POSIX form\"): `./docs/acme-spec.md` and `docs//acme-design.md` normalize to the two names ledger.py's pass row holds, so the resume-only answer is `skip` true with gate_id 1, the answer ledger.py gives on the canonical names, and no row lands",
+      "teeth": "the resume-only branch hashing or resuming the inputs as typed (`a.inputs` for the normalized set): the digest differs from the row's, `skip` is false and `skipped` reads false: red"
+    },
+    {
+      "name": "s2_resume_only_absolute_spelling_finds_the_pass",
+      "group": "spellings",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "$REPO/docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "mode": "resume-only",
+        "ok": true,
+        "skipped": true,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "checker_null": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "resume_oracle": true,
+        "resume_skip": true,
+        "resume_reason": "latest gate passed on these inputs",
+        "resume_gate_id": 1,
+        "inputs_oracle": true,
+        "sentinel": false,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "RED",
+      "red_reason": "the revision-1 parser knows no --resume-only: usage refusal (exit 2, empty stdout), so the stdout parse fails; beyond the key set the build must hash and resume the normalized names in the third shape too",
+      "why": "(s2) the absolute spelling of one input inside G, beside a canonical name, in the third shape: one key, the same skip",
+      "teeth": "the resume-only branch hashing or resuming the inputs as typed (`a.inputs` for the normalized set): the digest differs from the row's, `skip` is false and `skipped` reads false: red"
+    },
+    {
+      "name": "s3_resume_only_reentry_spelling_finds_the_pass",
+      "group": "spellings",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "../repo/docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "mode": "resume-only",
+        "ok": true,
+        "skipped": true,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "checker_null": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "resume_oracle": true,
+        "resume_skip": true,
+        "resume_reason": "latest gate passed on these inputs",
+        "resume_gate_id": 1,
+        "inputs_oracle": true,
+        "sentinel": false,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "RED",
+      "red_reason": "the revision-1 parser knows no --resume-only: usage refusal (exit 2, empty stdout), so the stdout parse fails; beyond the key set the build must hash and resume the normalized names in the third shape too",
+      "why": "(s3) the leave-and-re-enter spelling `../<repo basename>/docs/x.md` (R-GATE-10's fourth spelling) in the third shape: it names a file inside G through its own directory name and normalizes to `docs/x.md`",
+      "teeth": "the resume-only branch hashing or resuming the inputs as typed (`a.inputs` for the normalized set): the digest differs from the row's, `skip` is false and `skipped` reads false: red"
+    },
+    {
+      "name": "s4_inspection_spelled_inputs_one_row",
+      "group": "spellings",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "./docs/acme-spec.md",
+        "--input",
+        "$REPO/docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report_text": "fine\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "mode": "inspection",
+        "rows_added": 1,
+        "row_id": 1,
+        "checker_null": true,
+        "row_checker": "inspection",
+        "row_model": "opus",
+        "report_equals": "independent_of: fable\nfine\n",
+        "report_bytes": 27,
+        "inputs_oracle": true,
+        "inputs_len": 2,
+        "sentinel": false
+      },
+      "today": "RED",
+      "red_reason": "key set only: the revision-1 object carries no `mode`; the row already lands with the normalized names (the revision-1 parser resolves every spelling for every shape)",
+      "why": "(s4) the same normalization in the second shape: a verdict relayed with `./docs/acme-spec.md` and the absolute spelling of `docs/acme-design.md` lands ONE row whose inputs are the two normalized names with the digest of their bytes; the object and the row agree (the `resume` field belongs to C-GATE-16/18)",
+      "teeth": "the inspection branch hashing the inputs as typed (`a.inputs` for the normalized set): the object and the row carry `./docs/acme-spec.md` and the absolute path, a digest of other names: red"
+    },
+    {
+      "name": "v_odd_name_and_raw_bytes_hash_as_they_are",
+      "group": "bytes",
+      "setup": [
+        {
+          "write": "docs/odd name \u00e9.md",
+          "text": "\ufeff# Odd\r\n\r\nbody \u00e9\r\nlone\rcr\u0000nul\r\nno final newline"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/odd name \u00e9.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "inputs_oracle": true,
+        "inputs_len": 2,
+        "mode": "checker"
+      },
+      "today": "RED",
+      "red_reason": "key set only: the revision-1 object carries no `mode` key and its checker object no `name`; the digest and the rows already follow the bytes (ledger.py hashes them)",
+      "why": "(v) R-GATE-10: the driver stores and hashes each input under its name and \"hashes the bytes\": one file named `docs/odd name \u00e9.md` (a space and a non-ASCII letter), holding a byte-order mark, CRLF line ends, a lone CR, a NUL and no final newline, lands one row whose `inputs` carry that name and whose sha256 and `input_hash` the test computes from the bytes it wrote (0.1); the object and the row agree",
+      "teeth": "a digest taken on decoded text (newline translation turns CRLF and the lone CR into LF, a BOM-aware decoder drops the mark), or a name run through `ascii` or `split()`: the digest or the rows differ from the oracle's, or the input reads as missing: red"
+    }
+  ],
+  "k13_rerun": {
+    "descriptor": "C-GATE-02.json",
+    "which": "every case",
+    "tests": [
+      "test_C_GATE_02_c_hash_follows_the_bytes_not_a_cache",
+      "test_C_GATE_02_d_same_bytes_under_another_name_differ",
+      "test_C_GATE_02_g_then_canonical_skips",
+      "test_C_GATE_02_spellings_all_skip",
+      "test_C_GATE_02_m_link_then_target_runs"
+    ],
+    "today": "RED",
+    "red_reason": "K13: the revision-1 object has no `mode` key and its `checker` object no `name`; key set only",
+    "why": "revision 2 supersedes the locked K12 key-set assertions (claims header table); each locked non-refusal case or sequence of this claim runs again with assert_k13 in place of assert_k12 (and the checker object's `name`), so the claim keeps a carrier once the build turns the locked assertions red by design",
+    "teeth": "beyond the key set: an input recorded as typed ((g)-(l2), the (g) and spellings sequences), the realpath recorded as the name ((m)-(p), the (m) sequence), a missing input dropped ((a), (b), (p)): red"
+  }
+}
