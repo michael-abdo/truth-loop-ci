@@ -1,0 +1,24 @@
+{
+  "schema": "truth-dashboard-pull/1",
+  "note": "Invented fixture for the plugin's own pipeline run: no real system was read. pulled_at = when this file was written.",
+  "pulled_at": "2026-11-12T15:35:13+00:00",
+  "sources": [
+    {
+      "name": "invented mail tool, per-edition screen (opens_tue, opens_fri)",
+      "tool": "hand-written fixture",
+      "read_only": true
+    },
+    {
+      "name": "invented mail tool, weekly screen (opens_total, delivered_total, open_rate_pct)",
+      "tool": "hand-written fixture",
+      "read_only": true
+    }
+  ],
+  "values": {
+    "opens_tue": 1840,
+    "opens_fri": 1610,
+    "opens_total": 3450,
+    "delivered_total": 7480,
+    "open_rate_pct": 46.1
+  }
+}
