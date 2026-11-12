@@ -1,12 +1,14 @@
-"""Round-4 tests for dashboard_match.py, the scan lane: claims C-DASH-02 z and C-DASH-03 l, m (truth-loop v2).
+"""Round-4 and round-4b tests for dashboard_match.py, the scan lane: C-DASH-02 z and C-DASH-03 l, m (truth-loop v2).
 
 Claims: docs/specs/dashboard-match-claims.md, section 0.3 (the ordered scan R-DASH-03 gives since commit 7d82081:
 five rules tried in order, the first that fits deciding a line alone, and "blank" = the 28 characters
 str.isspace() names), section 0.5 (a pin candidate is a live line of that scan, its blanks hold in the candidate
 test and in the format, and the pin's path resolves by name, commit 599a8da), section 2 (loophole 45, the round-4
 mutation sweep). Known-bad fixtures: the sub-list `scan_order` of fixtures/known-bad/C-DASH-02.formula.json (z,
-7 entries) and the sub-lists `scan_order` (l, 7 entries) and `path_by_name` (m, 2 runs) of C-DASH-03.json. Every
-entry names its spec lines one by one, each blank written as a JSON \\u escape.
+7 entries) and the sub-lists `scan_order` (l, 7 entries) and `path_by_name` (m, 3 runs) of C-DASH-03.json. Every
+entry names its spec lines one by one, each blank written as a JSON \\u escape. The round-4b review sweeps read
+fixtures/known-bad/C-DASH-02.scan.json (groups z8, z9) and C-DASH-03.scan.json (groups l8, l9, l10): a group holds
+its line patterns, its placeholders, the blanks or probes it takes, its kills and its whole expectation.
 
 Shared machinery comes by explicit import (never a test function): from test_dashboard_match.py the §0.7
 documents, the session baseline, materialize() and the subprocess runner with its read-only tree oracle, parse()
@@ -31,11 +33,21 @@ Own oracles (R17), asserted before the script runs:
           entry's `kills` lists exactly the faults whose reading changes its verdict (the core counterfactual:
           the entry tells each fault it names apart from the claim). The union of z and l kills all ten.
   m       the folders and the link are the test's own (`b/link` -> `a/real`, no `a/rec`), the by-name path is the
-          text the test builds, cross-checked with os.path.normpath, and os.path.realpath names a missing file.
-z and l also run as a variant (random value keys, a random area id, 1-3 blank lines above the title) from
-DASH_MATCH_TEST_SEED, the reference agreeing on the variant's text; m has no variant pass (its folders matter,
-not its lines). One test per sub-list runs with no parameters, so a sub-list emptied or thinned reads red and
-never skips.
+          text the test builds, cross-checked with os.path.normpath, and os.path.realpath names a missing file;
+          the third run passes --spec relative, from the test's folder, so `pull` stays relative;
+  sweeps  (round 4b review: the entries above name four blanks and no character that stands for none, T14)
+          z8 and l8 run each of the 28 blanks alone and all 28 together, before fence markers (z8) and at the
+          five places of a well-formed pin and the three of a malformed candidate (l8); z9 and l9 run every
+          other code point of the Basic Multilingual Plane (63,457 per marker form and for the path pack, 63,458 at
+          the first two candidate places, 63,457 at the third) and sixteen astral probes, each set in one spec, as a
+          candidate for "blank"; l9's format places take 21 characters by category (a place sees one character
+          per run); l10 hides the pin behind a fence nothing closes. The 28 transcribed blanks must equal what
+          str.isspace() and `\\s` name over all of Unicode; the probe sets come from the interpreter; before each
+          run the reference reads, one probe at a time, each fault the group names (F12-F17) as the claim says.
+z and l (their sweeps too) also run as a variant (random value keys, a random area id, 1-3 blank lines above the
+title) from DASH_MATCH_TEST_SEED, the reference agreeing on the variant's text; m has no variant pass (its folders
+matter, not its lines). One test per sub-list runs with no parameters, so a sub-list emptied or thinned reads red
+and never skips.
 
 Status today: GREEN on dashboard_match.py as it stands (its scan already tries the rules in R-DASH-03's order with
 str.isspace() blanks, and its pin path is normpath by name). RED, shown on scratch copies of the script, under each
@@ -44,6 +56,13 @@ a comment (z2, l2); a fence marker line that opens a comment (z3, z4, l3); rule 
 fence marker counted behind spaces only, behind the space and the tab only, or behind ASCII whitespace only (z5,
 z6, l4, l5); a fence with no closing line dropped (z7); the pin-candidate test for the space and the tab only, or
 for ASCII whitespace only (l6, l7); the pin's path resolved through os.path.realpath (m).
+Round 4b review: GREEN on the same script. RED, on scratch copies, under the faults the sweeps add: a fence test that
+lacks one of the 28 blanks (z8, F12) or counts one more character (z9, F13); a pin candidate test and format that
+lack one blank (l8, F14), a format alone that lacks one (l8, F15); a candidate test (l9, F16) or a format (l9, F17)
+that counts one more character; a fence with no closing line dropped on the pin side (l10, F8); the pin's path
+made absolute for a relative --spec (m run 3, F18). Limits the claims text states: the format's places take 21
+characters and the astral probes sixteen, and a format widened alone before `>` or between `>` and `pull`
+changes no output, so only the candidate runs see that character.
 """
 import functools
 import json

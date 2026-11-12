@@ -393,6 +393,10 @@ each a spec edit on `G_spec`, record `G_pull`); `test_dashboard_match_formula.py
 r–y case again under random value keys, area id and blank lines above the title). Case z (round 4):
 `test_c_dash_02_z_*`, in a `test_dashboard_match*.py` file the claims map lists, from the sub-list `scan_order`
 of `C-DASH-02.formula.json`; each entry also runs as a variant (0.8).
+Entries z (8) and z (9) (round 4b review): `test_c_dash_02_z8_*` and `test_c_dash_02_z9_*`, in the same kind of
+file, from the groups `z8_every_blank_stands_before_a_fence_marker` and
+`z9_no_other_character_stands_before_a_fence_marker` of `fixtures/known-bad/C-DASH-02.scan.json`; each runs again
+as a variant.
 
 **B_f (`fixtures/known-bad/C-DASH-02.json` for a–q, `fixtures/known-bad/C-DASH-02.formula.json` for r–z)**
 a. Insert `Formula: active = sessions_30d * 0.4` as line 3 (before `## Requirements`) →
@@ -551,6 +555,25 @@ z. The ordered scan (round 4; R-DASH-02 and R-DASH-03 as commit 7d82081 words th
    and every line below it are inert: no finding, `formulas 1`, exit 0, `requirement_ids` still the two of
    `G_spec` (a checker that drops a fence with no closing line reports `T(15)`, `formulas 2`, exit 1; the
    spec's reading stands, so the checker and the writer hide the same lines, C-DASH-09 w).
+   Entries 5 and 6 name four blanks of the 28 and no character that stands for none; (8) and (9) (round 4b
+   review) run the rest (fixture `C-DASH-02.scan.json`):
+   (8) Every one of the 28 blanks stands before a marker. For a blank X: X and three backticks,
+   `Formula: web = 59`, then X and `~~~`, inserted after line 13 → both lines count as marker lines: `T(17)`
+   alone, `formulas 2`, exit 1. The test runs it for each of the 28 blanks alone, and once for all 28 in one spec
+   (28 such groups in code point order, 84 inserted lines, the wrong total on line 98: `T(98)` alone,
+   `formulas 2`, exit 1). A fence test that lacks a blank reads that blank's lines as no markers, so `web = 59`
+   goes live there: `formulas 3`, a MISMATCH on the first live line, a DUPLICATE_FORMULA on each later one, then
+   the wrong total. The space only, the space and the tab, ASCII whitespace, Unicode's `White_Space` (it lacks
+   U+001C to U+001F) and every "all but one blank" reading fail here.
+   (9) No other character does. For each marker form (three backticks, `~~~`): a marker line opens a fence;
+   inside it, for each probe Y, the line Y followed by the form, then `Formula: web = 59`; a marker line closes
+   the fence; the wrong total follows. The probes: every code point of the Basic Multilingual Plane that no blank
+   covers (63,457 per form: all but NUL, the surrogates, `\n`, the 28 blanks and the form's own character) and
+   sixteen astral code points (the first and the last, and format, tag, variation selector, emoji and private-use
+   ones). No probe line makes a marker line, so the fence runs to its closing line: `T(n)` alone, `formulas 2`,
+   exit 1. A fence test that counts one more character as a blank (U+FEFF, U+200B, U+180E, or any other) reads
+   that probe line as a marker: the fence closes early, `web = 59` goes live and the closing marker line hides
+   the wrong total.
    The fixture names every blank by code point (JSON `\u` escapes); the test asserts, before each run, the
    code point that opens each inserted line, so an entry cannot lose its blank to an editor.
 
@@ -565,10 +588,17 @@ checker written from 0.1–0.6 in other mechanisms than the script's (string ste
 place of its regexes and token scanner); every r–y case and every table row is asserted against it before the
 script runs, and every case runs again under random keys, area id and line offset. T10 closed: each expected
 `MISMATCH` detail is plain Python on the record's values (R17), never a call into `dashboard_match.py`.
-z (round 4) pins the order of the scan's rules and its blanks: every entry holds a line two rules could
-claim, or a blank that a narrower strip misses, and its expected findings come from the five rules of 0.3 as
-the test's own reference checker applies them (T14; that reference takes up the ordered scan from 0.3, never
-from the script).
+z (round 4) pins the order of the scan's rules and its blanks: entries 1 to 4 each hold a line that two rules
+could claim, 5 and 6 name four blanks of the 28, 7 holds a fence nothing closes; the expected findings come from
+the five rules of 0.3 as the test's own reference checker applies them (T14; that reference takes up the ordered
+scan from 0.3, never from the script). T14 stood open for the blanks in round 4: a sample the claimant chose (a
+tab, U+00A0, U+000C, U+3000), and no entry said that some character stands for no blank, so a fence test built on
+`White_Space`, one that lacked U+001C or U+2005, or one that also counted U+FEFF, U+200B or U+180E, read all
+seven entries green. Round 4b review closes both ends: z (8) runs every blank alone and together, z (9) every
+other code point of the Plane (63,457 per form) and sixteen astral ones. The oracle stays the test's own: the 28
+code points of 0.3 transcribed in the test, which must agree with `str.isspace()` and `\s` over all of Unicode
+before any run. One sample remains: the astral code points, sixteen of them, picked by kind (`str.isspace()`
+names none).
 
 #### C-DASH-03 · The spec names its record and the record's hash; nothing else can
 Covers: R-DASH-03
@@ -603,12 +633,19 @@ window that starts after byte 0, the whole file, none, the spec's alone); a reco
 hashed or compared (`PULL_HASH_DRIFT` beside `PULL_MISSING`, a `pull_sha256` reported); a record past the probe
 is refused, or hashed over the window instead of the whole file. Round 4: the scan reads a line by another
 rule order than 0.3's (a closing line opens a comment again, a fence marker line flips a fence from inside a
-comment or opens a comment itself), strips fewer blanks than `str.isspace()` names before a fence marker or
-around `>` and `pull`, or resolves the pin's path through a link's target.
+comment or opens a comment itself), drops a fence that no later marker line closes, strips fewer blanks than
+`str.isspace()` names, or one more character than it names (U+FEFF, U+200B, U+180E, any other), before a fence
+marker or at any blank place of the pin line, resolves the pin's path through a link's target, or makes it
+absolute where the spec path came relative.
 
 **Check.** `test_dashboard_match.py::test_c_dash_03_*`; for B_f k, `test_dashboard_match_binary.py::test_c_dash_03_*`.
 Cases l and m (round 4): `test_c_dash_03_l_*` and `test_c_dash_03_m_*`, in a `test_dashboard_match*.py` file
 the claims map lists.
+Entries l (8) to l (10) (round 4b review): `test_c_dash_03_l8_*`, `test_c_dash_03_l9_*` and
+`test_c_dash_03_l10_*`, in the same kind of file, from the groups `l8_every_blank_stands_in_the_pin_line`,
+`l9_no_other_character_stands_in_the_pin_line` and `l10_a_fence_nothing_closes_hides_the_pin` of
+`fixtures/known-bad/C-DASH-03.scan.json`; each runs again as a variant. Run m (3) goes in the same
+`test_c_dash_03_m_*` test, from the sub-list `path_by_name`.
 
 **B_f (`fixtures/known-bad/C-DASH-03.json`)**
 a. Drop line 2 → `[PULL_UNPINNED file spec line null]`, exit 1, `pull null`, `formulas 0`.
@@ -660,6 +697,48 @@ l. The ordered scan on the pin side (round 4; R-DASH-03 as commit 7d82081 words 
    with line 3 inserted as U+2003, `>`, `\x0c`, `pull`, U+00A0, `:` → a second candidate:
    `[PULL_PIN_DUPLICATE line 3]` whose detail is that line stripped, `pull null`, `pull_sha256 null`,
    `formulas 0`, exit 1 (under either narrower candidate test the spec with two pins reads clean: exit 0).
+   Entries 6 and 7 name four blanks of the 28 (U+000C, U+00A0, U+2003, U+3000) and no character that stands for
+   none; (8) to (10) (round 4b review) run the rest (fixture `C-DASH-03.scan.json`):
+   (8) Every one of the 28 blanks stands in the pin line. Run A puts a blank X before `>`, between `>` and
+   `pull`, after `pull:`, between the path and `sha256:` and after the hash: one well-formed pin, so the baseline
+   (exit 0, `formulas 2`, findings `[]`). Run B puts X before `>`, between `pull` and `:` and after the hash: a
+   candidate that fails the format (`pull:` takes no blank before its colon) → `[PULL_PIN_MALFORMED line 2]`,
+   detail = the line stripped, `formulas 0`, exit 1. Both runs go once for each blank and once with all 28 blanks
+   at each place (code point order; the lone `\r` at the end goes in twice, since 0.1 drops one). A candidate
+   test that lacks a blank (the space and the tab only, ASCII whitespace only, all but one) sees no pin in run A:
+   `[PULL_UNPINNED]`; a format that lacks one rejects it: `[PULL_PIN_MALFORMED]`. Run B also tells a detail strip
+   that knows fewer blanks: it leaves a blank at the detail's edge.
+   (9) No other character does. Candidate test, three runs, one per blank place (before `>`, between `>` and
+   `pull`, between `pull` and `:`): the real pin stays on line 2 and each probe Y adds one line, `Y> pull:`,
+   `>Ypull:` or `> pullY:`. The probes: every code point of the Basic Multilingual Plane that no blank covers
+   (63,458 per run, 63,457 for the third, which leaves out `:`) and sixteen astral code points (the first and the
+   last, and format, tag, variation selector, emoji and private-use ones). No added line makes a candidate: exit
+   0, `formulas 2`, findings `[]`. A candidate test that counts one more character as a blank reads that probe's
+   line as a second pin: `[PULL_PIN_DUPLICATE line n]` (n = that line), `formulas 0`, exit 1. Format, three
+   places, 21 characters Y: the one candidate `> pull: Y G_pull.json sha256:<H>`,
+   `> pull: G_pull.jsonYsha256:<H>` or `> pull: G_pull.json sha256:<H>Y` fails the format →
+   `[PULL_PIN_MALFORMED line 2]`, detail = the line, `formulas 0`, exit 1; a format that counts Y as a blank
+   reads a well-formed pin: the baseline. The 21: the eleven suspects (U+0001, U+001B, U+007F, U+009F, U+00AD,
+   U+180E, U+200B, U+2060, U+2800, U+3164, U+FEFF), a combining mark, a private-use and an unassigned code point
+   (U+0301, U+E000, U+0378), and seven ordinary ASCII characters (`a`, `0`, `-`, `<`, `!`, `#`, `|`). Path:
+   `> pull: x`, a pack, then `G_pull.json sha256:<H>`; one pack holds 71 control, format and invisible code
+   points (the suspects and their kin), the other every code point of the Plane that no blank covers but NUL, the
+   surrogates, `\n` and `/` (63,457) plus the sixteen astral ones → `[PULL_MISSING line 2]`, detail = the
+   resolved path, `formulas 0`, exit 1 (the long path outruns the file system's name limit and still reads
+   `PULL_MISSING`); a format that counts any one of them as a blank splits the path there and reads
+   `[PULL_PIN_MALFORMED line 2]`.
+   Two limits of (9), stated here. First, the format's three places take 21 characters and no more: a place holds
+   one character per run, so a pack cannot cover it, and 3 × 63,000 runs would take hours. A format test that
+   counts a whole category as blank (every control character, every format character, `not c.isprintable()`)
+   shows in the sample; one that counts a single code point outside it does not. The candidate places and the
+   path interior cover the whole Plane. Second, a format test that alone counts one more character as a blank
+   before `>` or between `>` and `pull` changes no output for any input: only lines the candidate test let in
+   reach the format, and the candidate test decides those two places first. No test tells it from the script; the
+   same character in the candidate test shows in the candidate runs.
+   (10) A fence nothing closes hides the pin: `G_spec` with its pin (line 2) deleted, then a marker line and the
+   pin after its last line → the marker line has no closing line, so the fence runs to the end of the file (rule
+   3) and hides the pin: `[PULL_UNPINNED]` (no line, any detail), `formulas 0`, exit 1, `pull null` (a checker
+   that drops a fence with no closing line reads the pin live: the baseline, exit 0).
    The fixture names every blank by code point; each entry also runs as a variant (0.8).
 m. The path resolves by name (round 4; R-DASH-03 as commit 599a8da words it; 0.5 held `normpath` before
    that commit, and this case makes the rule observable on any machine). The test builds `a/real/` holding
@@ -667,15 +746,30 @@ m. The path resolves by name (round 4; R-DASH-03 as commit 599a8da words it; 0.5
    `b/link` → `a/real`; no `a/rec/` exists. `--spec b/link/spec.md` → baseline exit 0, `formulas 2`, `pull`
    = `b/rec/G_pull.json` under the test's folder, the text `os.path.normpath` gives for the spec path as
    passed. `--spec a/real/spec.md`, the same bytes → `[PULL_MISSING line 2]`, detail and `pull` =
-   `a/rec/G_pull.json` under the test's folder, `formulas 0`, exit 1. A checker that resolves through
-   `os.path.realpath` answers `PULL_MISSING` for both. The locked tests kill that fault only where the
-   test's temp folder itself sits behind a link (then `pull` differs as text); here the link is the test's
-   own. Sub-list `path_by_name` of `C-DASH-03.json`, no variant pass (the folders matter, not the lines).
+   `a/rec/G_pull.json` under the test's folder, `formulas 0`, exit 1. A third run (round 4b review) passes
+   `--spec b/link/spec.md` as a relative path, with the test's folder as the working directory → the baseline
+   again, `pull` = `b/rec/G_pull.json` as a relative path, the text `os.path.normpath` gives for the spec path as
+   passed. A checker that resolves through `os.path.realpath` answers `PULL_MISSING` for all three. One that
+   makes the resolved path absolute (`os.path.abspath`) reads as the claim says on the first two, which pass
+   absolute paths, and shows an absolute `pull` on the third. The locked tests kill the `realpath` fault only
+   where the test's temp folder itself sits behind a link (then `pull` differs as text); here the test builds the
+   link itself. Sub-list `path_by_name` of `C-DASH-03.json`, no variant pass (the folders matter, not the lines).
 
 **Tautology.** T9 closed: the hash comes from the bytes the checker reads, never from the caller. T13
 closed: scope from the spec. T8 closed: a changed record turns the gate red at once (c). l and m (round 4):
 each expected verdict follows from 0.3's five rules and 0.5's by-name path, worked out by the test from the
 entry's own lines and folders, never from the checker's answer.
+Round 4b review, l: entries 6 and 7 name four blanks of the 28 and no character that stands for none (T14, a
+sample the claimant chose), so a candidate test that lacked U+001C or U+2005, or that also counted U+FEFF, U+200B
+or U+180E, read all seven entries green, and no entry hid the pin behind a fence nothing closes. l (8) to l (10)
+close that: each blank alone and together at every place of the pin line, every other code point at the three
+candidate places and inside the path, and the unclosed fence. A sample remains at the format's three places (21
+characters) and among the astral code points (sixteen); l (9) says so. The oracle stays the test's own: the 28
+code points of 0.3 transcribed in the test, which must agree with `str.isspace()` and `\s` over all of Unicode
+before any run, and a reference that reads the pin in plain Python with the blank sets as parameters and checks
+itself against 0.5's two regexes. Round 4b review, m: the first two runs passed absolute spec paths, so a
+resolver that made the path absolute read both green; run (3) passes the path relative and expects a relative
+`pull`.
 
 #### C-DASH-04 · Age comes from `pulled_at` against a stated or system now, and only that
 Covers: R-DASH-04
