@@ -11,7 +11,8 @@ D-PIPE-INVARIANTS = I2 (a different model inspects), D-PIPE-AGNOSTIC = CLAUDE.md
 #### E-GATE-01 · One driver for every phase
 Cites decision D-PIPE-BUILD (step 7: phases "each behind `resume`"). A single script,
 `gate_phase.py`, takes the repo, slug, stage name, the input files and a checker command. Every
-pipeline phase calls it the same way, so the workflow JS holds no gate logic of its own and the
+pipeline phase calls it the same way, so the workflow JS holds no gate logic of its own beyond the
+formula probe of E-GATE-06 (revision 5, 2026-11-12, closing fourth-inspection finding 10), and the
 ledger row shape stays identical across stages.
 
 #### E-GATE-02 · Status comes from the exit code, never from a report
@@ -32,14 +33,18 @@ hashes). Before running the checker the driver asks the ledger; a `skip: true` a
 with exit 0 and writes no new row. A stale or failed latest row runs the checker. `--force` runs the
 checker even when resume says skip, and still records a row. An inspection row (E-GATE-05) never
 resumes: the verdict already exists when the driver runs, so dropping it would lose a model's answer;
-the caller asks resume first, through a resume-only mode, and spawns the inspector only on a miss.
+the caller asks resume first, through a resume-only mode, and spawns the inspector only on a miss, or
+when the caller asks for a fresh inspection (`force_inspection`; revision 5, 2026-11-12, closing
+fourth-inspection finding 3).
 A resume answer counts only while the index resume reads holds the same rows as the committed record.
 When the two are out of step (a fresh clone has the record and no index) the driver refuses, runs no
 checker, writes no row and names `ledger.py rebuild` as the repair, so it never answers "no gate yet"
 from an empty index and never reuses a row id (revision 3, 2026-11-11, closing second-inspection
 finding 1). "The same rows" means every column of every row, as a replay of the record gives them, not
 the ids alone: an index that another branch left behind under the same ids is out of step too
-(revision 4, 2026-11-12, closing third-inspection finding 1).
+(revision 4, 2026-11-12, closing third-inspection finding 1). A record that will not replay refuses
+the same way, but the driver names the bad line and no rebuild, since a rebuild cannot mend the record
+(revision 5, 2026-11-12, closing fourth-inspection finding 1).
 
 #### E-GATE-04 · The checker runs sandboxed from the driver
 Cites decision D-PIPE-AGNOSTIC and the doctrine rule "no agent-reported success": the driver runs the

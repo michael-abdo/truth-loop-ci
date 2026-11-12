@@ -41,15 +41,14 @@ Pass/fail: write `Formula: active = sessions_30d / 0` under a requirement; the J
 
 #### R-DASH-03 · The pin
 Elements: E-DASH-03
-The spec carries exactly one pin line `> pull: <path> sha256:<64 hex>`, found by the line rule below,
-where `<path>` is relative to the spec file's directory. The checker hashes that file's bytes: no pin
-line is `PULL_UNPINNED`, two pin lines are `PULL_PIN_DUPLICATE`, a hash that differs from the bytes is
+The spec carries exactly one pin line `> pull: <path> sha256:<64 hex>`, found, and its `<path>`
+resolved, by the line rule below. The checker hashes that file's bytes: no pin line is `PULL_UNPINNED`, two pin lines are `PULL_PIN_DUPLICATE`, a hash that differs from the bytes is
 `PULL_HASH_DRIFT` (the finding names both hashes), a path that does not resolve to a regular readable
 file is `PULL_MISSING`, a hex field of the wrong length or alphabet is `PULL_PIN_MALFORMED`. The
 checker takes no `--pull` flag: the spec names its own record, so a caller cannot swap it.
 The line rule, written out in full on 2026-11-11 (gate-phase second spec inspection, finding 11) and
-amended 2026-11-12 (third inspection, findings 4 and 7) into one ordered scan, stands in the same
-words in R-GATE-12 of `gate-phase-spec.md`:
+amended 2026-11-12 (third inspection, findings 4 and 7: one ordered scan; fourth inspection, finding
+11: the path step), stands in the same words in R-GATE-12 of `gate-phase-spec.md`:
 
 The spec is decoded as UTF-8 with replacement and split at `\n`, dropping one trailing `\r` per line.
 A blank is any character Python's `str.isspace()` accepts (space and tab among them; the set
@@ -68,7 +67,8 @@ A pin line is a live line that starts, after optional blanks, with `>`, optional
 optional blanks and `:`. It is well-formed when the whole line reads, in this order and with nothing
 else: optional blanks, `>`, optional blanks, `pull:`, optional blanks, `<path>`, one or more blanks,
 `sha256:`, `<hex>`, optional blanks; where `<path>` is one or more non-blank characters and does not
-start with `/`, and `<hex>` is 64 lower-case hex digits.
+start with `/`, and `<hex>` is 64 lower-case hex digits. `<path>` resolves against the spec's folder by
+name (`.` and `..` collapsed).
 
 One pin line that is not well-formed, a `<path>` that starts with `/` included, is
 `PULL_PIN_MALFORMED`. The checker tests no repo boundary: a `<path>` that leaves the repo is read like
