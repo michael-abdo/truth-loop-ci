@@ -1,0 +1,477 @@
+"""Round-4 tests for pin_pull.py, the pin writer: the ordered scan of §0.3 (truth-loop v2).
+
+Claims: docs/specs/dashboard-match-claims.md, C-DASH-09 w (its round-4 entries) and C-DASH-10 l (the same eight
+entries in the other mode). Commit 7d82081 rewrote R-DASH-03's line rule as one ordered scan with a fixed meaning
+of "blank" (claims §0.3): each line takes the first of five rules that fits (1 comment state on, 2 a fence marker
+line, 3 fence state on, 4 a `<!--` with no `-->` after its last one, 5 live), and a blank is a character
+str.isspace() holds for. Round 3 left three readings open on purpose (a closing line that also holds a fresh
+`<!--`, a fence marker line inside a comment, a fence marker line that also holds `<!--`); §0.3 now names them,
+and the blanks before a marker with them, and the eight entries here assert them on the writer's side. Known-bad
+fixture: the sub-list `scan_order` of fixtures/known-bad/C-DASH-09.pin.json (the entry shape of comment_state
+plus `blanks`, `scan_rules`, `live_pin_lines` and `faults`). Shared machinery comes from test_dashboard_match.py,
+test_pin_pull.py and test_pin_pull_scan.py by explicit import (never a test function): the §0.7 documents, the
+subprocess runner with its read-only oracle, the writer's case runner with the byte oracle of the claims, the
+checker's verdict, the variant machinery.
+
+Evidence floor (claims §0.8): every run is `python3 -I pin_pull.py --spec S --pull R [--check]` in its own process
+with a PATH-only env, from an empty cwd, on fresh files under the test's temp dir. Each entry runs in both modes
+(C-DASH-10 l): the plain run, with S at 0o444 when it must answer `unchanged`, the one spec allowed to change only
+when the entry expects a write; then `--check` on fresh files with S at 0o444 and nothing allowed to change. The
+bytes after the plain run must equal the fixture's whole-file lines and test_pin_pull's oracle over the bytes the
+test wrote; the live pins after it come from this file's own scan and from test_pin_pull's; the checker's verdict
+on S as the plain run left it closes each entry; a write is followed by a rerun at 0o444 that must say
+`unchanged`, a refusal by `--check` and a plain rerun on the same files that must print the identical object.
+Every entry also runs as a variant (random value keys, a random area id, blank lines above the title) from
+DASH_MATCH_TEST_SEED.
+
+The oracle (R17): this file holds its own reading of §0.3 and §0.5, written from the claims' words with other
+mechanisms than the writer's (the 28 blanks listed by code point and skipped by index, the last opener found by a
+lookahead search, the five rules returned as numbers). Before any run it must give each line the rule the entry
+names (`scan_rules`), agree with test_pin_pull's inert_flags and oracle, and give the entry's expected answer;
+under each fault the claims name for the entry it must give the answer the entry lists (`faults`), never the
+right one, so an entry cannot drift into a spec on which its fault answers right. The code point of every blank
+on every line the entry writes is asserted before the run, and the fixture's raw text holds every blank of a line
+as a JSON \\u escape, so an editor cannot turn a no-break space into a space unseen.
+
+Status today: every test here reads GREEN on the writer as it stands, which already scans in the order §0.3
+gives (rule 1 before rule 2 before rule 3 before rule 4, `str.lstrip()` before the marker, the `\\s` of a str
+pattern in the candidate test). Each entry reads RED under the faults the claims name for it, planted in a
+scratch copy of the writer (ten faults that passed every locked test): a closing line that opens the comment
+again; a fence flipped from inside a comment; a marker line that opens a comment; rule 4 tried before rule 2; a
+fence marker counted behind spaces only, behind the space and the tab only, or behind ASCII whitespace only; a
+fence with no closing line dropped; the candidate test for the space and the tab only, or for ASCII whitespace
+only. One fault has no test to read RED, because none can: a writer that resets the fence at a closing line
+changes nothing, since a comment never opens inside a fence (C-DASH-09 Status; an equivalent mutant).
+"""
+import json
+import os
+import random
+import re
+import sys
+
+import pytest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+from test_dashboard_match import (  # noqa: E402  explicit names only; `baseline` is re-exported as a fixture
+    FIX, VARIANT_SEED, WRITER, assert_baseline, baseline, record_bytes, run_checked, sha256, variant_of)
+from test_pin_pull import (  # noqa: E402  explicit names only; `writer_baseline` is re-exported as a fixture
+    HEADER_RE, PIN_CANDIDATE_RE, PIN_LINE_RX, assert_writer_baseline, assert_writer_case, first_difference,
+    inert_flags, oracle, parse_writer, pin_line_for, readonly_spec, run_writer_case, spec_bytes_now, split_lines,
+    writer_baseline)
+from test_pin_pull_scan import (  # noqa: E402  explicit names only (helpers, never a test function)
+    G_TOKEN, answer, assert_checker_on, assert_rerun_unchanged, fixture_bytes, live_pins, mode_fields, other_mode,
+    pin_fixture, spec_text_of)
+
+__all__ = ["baseline", "writer_baseline"]  # the session baselines, used here as fixtures
+
+SCAN_ORDER = pin_fixture("C-DASH-09")["scan_order"]
+ENTRIES = SCAN_ORDER["cases"]
+BY_NAME = {e["name"]: e for e in ENTRIES}
+
+# ---- the test's own reading of §0.3 and §0.5 (R17: from the claims' words, never from the writer) -------------
+BLANKS = frozenset(" \t\x0b\x0c\r\x1c\x1d\x1e\x1f\x85\xa0     　"
+                   + "".join(chr(c) for c in range(0x2000, 0x200B)))  # §0.3's 28; `\n` is the 29th and ends a line
+ASCII_BLANKS = frozenset(" \t\n\r\x0b\x0c")
+FAULT_MARKER_BLANKS = {"marker_behind_spaces_only": frozenset(" "),
+                       "marker_behind_space_and_tab_only": frozenset(" \t"),
+                       "marker_behind_ascii_whitespace_only": ASCII_BLANKS}
+FAULT_CANDIDATE_BLANKS = {"candidate_blanks_space_and_tab_only": frozenset(" \t"),
+                          "candidate_blanks_ascii_only": ASCII_BLANKS}
+FAULTS = ["closing_line_reopens", "fence_flips_inside_comment", "marker_line_opens_comment", "rule_4_before_rule_2",
+          *FAULT_MARKER_BLANKS, "unclosed_fence_dropped", *FAULT_CANDIDATE_BLANKS]
+
+
+def skip_blanks(text, i, blanks):
+    while i < len(text) and text[i] in blanks:
+        i += 1
+    return i
+
+
+def marker_line(text, blanks=BLANKS):
+    """Rule 2's test: the line's first non-blank characters are three backticks or `~~~`."""
+    i = skip_blanks(text, 0, blanks)
+    return text[i:i + 3] in ("```", "~~~")
+
+
+def opens_a_comment(text):
+    """Rule 4's test: the line holds `<!--`, and the text after the four characters of its last `<!--` holds no
+    `-->`."""
+    starts = [m.start() for m in re.finditer("(?=<!--)", text)]
+    return bool(starts) and "-->" not in text[starts[-1] + 4:]
+
+
+def pin_candidate(text, blanks=BLANKS):
+    """§0.5's candidate test `^\\s*>\\s*pull\\s*:`, its `\\s` the blanks given (§0.3's unless a fault narrows them)."""
+    i = skip_blanks(text, 0, blanks)
+    if text[i:i + 1] != ">":
+        return False
+    i = skip_blanks(text, i + 1, blanks)
+    if text[i:i + 4] != "pull":
+        return False
+    return text[skip_blanks(text, i + 4, blanks):][:1] == ":"
+
+
+def scan_rules(texts, fault=None, plain_markers=frozenset()):
+    """§0.3's ordered scan: the rule (1-5) each line takes, top to bottom, fence and comment state off above line 1.
+    `fault` reads the lines as one of the ten faults the claims name for the round-4 entries would (FAULTS); the
+    test uses that reading only to prove that an entry separates its fault, never as an expectation."""
+    blanks = FAULT_MARKER_BLANKS.get(fault, BLANKS)
+    rules, fence, comment, opened_at = [], False, False, None
+    for n, t in enumerate(texts):
+        is_marker = n not in plain_markers and marker_line(t, blanks)
+        if comment:  # rule 1: inert; a `-->` anywhere ends the comment; the line opens nothing, flips nothing
+            rules.append(1)
+            comment = "-->" not in t
+            if fault == "closing_line_reopens" and not comment:
+                comment = opens_a_comment(t)
+            if fault == "fence_flips_inside_comment" and is_marker:
+                fence = not fence
+            continue
+        if fault == "rule_4_before_rule_2" and not fence and opens_a_comment(t):
+            rules.append(4)
+            comment = True
+            continue
+        if is_marker:  # rule 2: inert; fence state flips; nothing else on the line counts
+            rules.append(2)
+            fence = not fence
+            opened_at = n if fence else opened_at
+            if fault == "marker_line_opens_comment":
+                comment = opens_a_comment(t)
+            continue
+        if fence:  # rule 3
+            rules.append(3)
+            continue
+        if opens_a_comment(t):  # rule 4
+            rules.append(4)
+            comment = True
+            continue
+        rules.append(5)  # live
+    if fault == "unclosed_fence_dropped" and fence:  # read the marker that never closes as plain text, then again
+        return scan_rules(texts, fault, plain_markers | {opened_at})
+    return rules
+
+
+def verdict_under(data, pin, fault=None):
+    """The plain run's answer under a reading (record and path aside, both fine in every entry): pin_duplicate for
+    two or more live candidates, unchanged or replaced for one, inserted for none under a live header, no_header
+    with no live header."""
+    lines = split_lines(data)
+    texts = [ln[0].decode("utf-8", "replace") for ln in lines]
+    live = [(t, ln[0]) for t, ln, r in zip(texts, lines, scan_rules(texts, fault)) if r == 5]
+    cands = [raw for t, raw in live if pin_candidate(t, FAULT_CANDIDATE_BLANKS.get(fault, BLANKS))]
+    if len(cands) >= 2:
+        return "pin_duplicate"
+    if cands:
+        return "unchanged" if cands[0] == pin else "replaced"
+    return "inserted" if any(HEADER_RE.match(t) for t, _raw in live) else "no_header"
+
+
+def live_candidates(data):
+    """1-based numbers of the live pin candidates under the test's own reading (rule 5 and §0.5's candidate test)."""
+    texts = [ln[0].decode("utf-8", "replace") for ln in split_lines(data)]
+    return [n + 1 for n, (t, r) in enumerate(zip(texts, scan_rules(texts))) if r == 5 and pin_candidate(t)]
+
+
+# ---- the entry's own words: its lines, its blanks, its rules ----------------------------------------------------
+def named_lines(tokens):
+    """1-based numbers of the lines the entry writes out itself (every token that is not a `<G_spec:a-b>`)."""
+    out, n = [], 0
+    for t in tokens:
+        m = G_TOKEN.fullmatch(t)
+        if m:
+            n += int(m.group(2) or m.group(1)) - int(m.group(1)) + 1
+        else:
+            n += 1
+            out.append(n)
+    return out
+
+
+def expected_rules(e, shift):
+    """The entry's `scan_rules` over its whole spec: `head` for the first lines, `rest` for every later one; the
+    variant's blank lines above the title are live (rule 5)."""
+    total = len(spec_text_of(e["spec_lines"]).split("\n")) - 1
+    head = e["scan_rules"]["head"]
+    return [5] * shift + head + [e["scan_rules"]["rest"]] * (total - len(head))
+
+
+def code_points(text):
+    return [f"U+{ord(c):04X}" for c in text if c in BLANKS]
+
+
+def plain_verdict(e):
+    want = e["expect"]["plain"]
+    return want["action"] if want["exit"] == 0 else want["reason"]
+
+
+def assert_entry_reads_as_named(e, before, pin, shift):
+    """Before any run: every line the entry writes holds exactly the blanks it names, by code point; every pin
+    candidate is well-formed to §0.5 except the lines listed in `malformed_pin_lines`, which must be candidates the
+    format rejects; the test's own scan gives each line the rule the entry names, agrees with test_pin_pull's
+    inert_flags and oracle, and gives the entry's answer; under each fault the entry names, the answer it lists."""
+    lines = split_lines(before)
+    texts = [ln[0].decode("utf-8") for ln in lines]
+    assert all(ln[1] == b"\n" for ln in lines), "precondition: every line ends in LF"
+    named = named_lines(e["spec_lines"])
+    assert set(e["blanks"]) <= {str(n) for n in named}, (sorted(e["blanks"]), named, "precondition: blanks named off the entry's lines")
+    for n in named:
+        got = code_points(texts[n + shift - 1])
+        assert got == e["blanks"].get(str(n), []), (n, texts[n + shift - 1], got, "precondition: the blanks the entry names")
+    cands = [i + 1 for i, t in enumerate(texts) if pin_candidate(t)]
+    assert cands == [i + 1 for i, t in enumerate(texts) if PIN_CANDIDATE_RE.match(t)], "§0.5's candidate test, read two ways"
+    malformed = {n + shift for n in e.get("malformed_pin_lines", [])}
+    assert malformed <= set(cands), (sorted(malformed), cands, "precondition: a listed line is a pin candidate")
+    for n in cands:
+        m = PIN_LINE_RX.fullmatch(texts[n - 1])
+        if n in malformed:
+            assert m is None, (n, "precondition: a listed pin candidate is one the format rejects")
+        else:
+            assert m and m.group(1) == "G_pull.json", (n, "precondition: every other pin candidate is well-formed")
+    rules = scan_rules(texts)
+    assert rules == expected_rules(e, shift), (rules, expected_rules(e, shift), "the rule each line takes (§0.3)")
+    assert [r != 5 for r in rules] == inert_flags(texts), "the test's two readings of §0.3 disagree"
+    want = plain_verdict(e)
+    assert verdict_under(before, pin) == oracle(before, pin)[0] == want, (verdict_under(before, pin), oracle(before, pin)[0], want)
+    for fault, under in e["faults"].items():
+        assert fault in FAULTS, fault
+        got = verdict_under(before, pin, fault)
+        assert got == under != want, (fault, got, under, want, "precondition: the entry separates the fault it names")
+
+
+def assert_refusal_holds(root, run, plain):
+    """C-DASH-10: a refusal's object is the same with and without --check (S at 0o444), and a refusal stays a
+    refusal on a plain rerun; the bytes stay the original through both."""
+    with readonly_spec(run, True):
+        p2 = run_checked(root, run["argv"] + ["--check"], run["cwd"], script=WRITER)
+    assert parse_writer(p2) == plain, (parse_writer(p2), plain)
+    p3 = run_checked(root, run["argv"], run["cwd"], script=WRITER)
+    assert parse_writer(p3) == plain, (parse_writer(p3), plain)
+    assert spec_bytes_now(run) == run["before"], "a refusal changed the spec on a rerun"
+
+
+def assert_whole_findings(cobj, run, want, shift):
+    """When the entry names the checker's findings, the whole list (file, line, requirement, code, detail), and on
+    a pin finding no record read (`pull` and `pull_sha256` null)."""
+    if "findings" not in want:
+        return
+    expected = [dict(f, file=run["spec_arg"] if f["file"] == "spec" else f["file"], line=f["line"] + shift)
+                for f in want["findings"]]
+    assert cobj["findings"] == expected, (cobj["findings"], expected)
+    assert cobj["pull"] is None and cobj["pull_sha256"] is None, cobj
+
+
+def assert_scan_order_entry(root, e, rng=None):
+    """One scan_order entry in both modes on fresh files (as a variant when rng is given); returns the two writer
+    objects."""
+    assert not e.get("missing"), f"the fixture holds no scan_order entry named {e['name']}"
+    assert e["pull"] == "G_pull", "fixture precondition: the record is G_pull"
+    base = {"name": e["name"], "script": "pin_pull.py", "spec_text": spec_text_of(e["spec_lines"])}
+    info = None
+    if rng is not None:
+        base, info = variant_of(base, rng)
+        print(f"variant: DASH_MATCH_TEST_SEED={VARIANT_SEED} {info}")
+        assert "ACME" not in json.dumps(base, ensure_ascii=False) and "active" not in base["spec_text"], "precondition: the variant renamed the fixture"
+    shift = info["shift"] if info else 0
+    h = sha256(record_bytes(base))
+    pin = f"> pull: G_pull.json sha256:{h}".encode("utf-8")
+    before = fixture_bytes(e["spec_lines"], h, info)
+    assert_entry_reads_as_named(e, before, pin, shift)
+    objs, runs = {}, {}
+    for mode in ("plain", "check"):
+        case = dict(base, **mode_fields(e["expect"][mode], mode))
+        (root / mode).mkdir()
+        p, run = run_writer_case(root / mode, case)
+        assert run["before"] == before and sha256(run["rec_bytes"]) == h, "precondition: the files the entry names"
+        assert pin_line_for(run["spec_arg"], run["pull_arg"], h)[1] == pin, "precondition: the pin path is G_pull.json"
+        objs[mode] = assert_writer_case(root / mode, p, run, case, named=False)
+        runs[mode] = run
+    plain, run = objs["plain"], runs["plain"]
+    after = spec_bytes_now(run)
+    want = e["bytes_after_plain"]
+    expected = before if want == "identical" else fixture_bytes(want, h, info)
+    assert after == expected, first_difference(after, expected)
+    live = [n + shift for n in e["expect"]["plain"]["live_pin_lines"]]
+    assert live_candidates(after) == live_pins(after) == live, (live_candidates(after), live_pins(after), live)
+    if plain["exit"] == 0:
+        assert [split_lines(after)[n - 1][0] for n in live] == [pin], "the one live pin is the line the writer would write"
+    cobj = assert_checker_on(root / "plain", run, e["checker_after_plain"])
+    assert_whole_findings(cobj, run, e["checker_after_plain"], shift)
+    if plain["exit"] == 0 and plain["action"] in ("inserted", "replaced"):
+        assert_rerun_unchanged(root / "plain", run, plain)
+    if plain["exit"] == 1:
+        assert_refusal_holds(root / "plain", run, plain)
+    assert answer(objs["check"]) == other_mode(plain), (objs["check"], plain)
+    assert spec_bytes_now(runs["check"]) == runs["check"]["before"] == before, "--check changed the spec"
+    return objs
+
+
+# ---- C-DASH-09 w (round 4), C-DASH-10 l: the eight scan_order entries ---------------------------------------------
+GROUPS = {
+    "rule_1_first": ["w_order_closing_line_opens_nothing", "w_order_marker_line_inside_a_comment_flips_nothing"],
+    "rule_2_before_rule_4": ["w_order_marker_line_opens_no_comment"],
+    "blanks_before_a_marker": ["w_order_tab_and_no_break_space_before_markers",
+                               "w_order_form_feed_and_ideographic_space_before_markers"],
+    "unclosed_fence": ["w_order_unclosed_fence_runs_to_end_of_file"],
+    "blanks_of_a_candidate": ["w_order_pin_line_with_unicode_blanks_is_one_live_candidate",
+                              "w_order_second_candidate_behind_unicode_blanks_is_a_duplicate"],
+}
+
+
+def group(name):
+    """The group's entries by name; a name the fixture lost comes back as a stub the runner fails on (never a
+    silently shorter parametrize list)."""
+    return [BY_NAME.get(n, {"name": n, "missing": True}) for n in GROUPS[name]]
+
+
+@pytest.mark.parametrize("entry", group("rule_1_first"), ids=lambda e: e["name"])
+def test_c_dash_09_a_closing_line_opens_nothing_and_a_marker_line_inside_a_comment_flips_nothing(baseline, writer_baseline, tmp_path, entry):
+    """@claim C-DASH-09, C-DASH-10 — C-DASH-09 w (round 4), C-DASH-10 l: rule 1 comes first, and a line it takes
+    does nothing else. The title, `<!--`, `--> <!--`, a zero-hash pin, G_spec's lines 3-20: the closing line opens
+    nothing, so the pin is live: replaced at line 4. The title, `<!--`, a marker line, `-->`, a zero-hash pin: the
+    marker line inside the comment flips nothing: replaced at line 5. Each: the whole bytes against the fixture
+    and the oracle, the live pin from the test's own scan, the checker exit 0 with formulas 2, a rerun at 0o444
+    unchanged; --check at 0o444 pin_drift, bytes identical. A writer whose closing line opens the comment again,
+    or that flips the fence on a marker line inside a comment, reads the pin as inert and inserts a second pin
+    after the title: the action, the bytes and the read-only oracle fail here."""
+    assert_baseline(baseline)
+    assert_writer_baseline(writer_baseline)
+    assert_scan_order_entry(tmp_path, entry)
+
+
+@pytest.mark.parametrize("entry", group("rule_2_before_rule_4"), ids=lambda e: e["name"])
+def test_c_dash_09_a_fence_marker_line_opens_a_fence_and_never_a_comment(baseline, writer_baseline, tmp_path, entry):
+    """@claim C-DASH-09, C-DASH-10 — C-DASH-09 w (round 4), C-DASH-10 l: rule 2 comes before rule 4. The title, a
+    marker line that goes on with a space and `<!--`, `an example`, a marker line, a zero-hash pin, G_spec's lines
+    3-20: the first marker line opens a fence and no comment, the second closes the fence, and the pin on line 5
+    is live: replaced at line 5, the fenced lines kept byte for byte, the checker exit 0 with formulas 2, a rerun
+    at 0o444 unchanged; --check at 0o444 pin_drift, bytes identical. A writer whose marker line opens a comment
+    as well, or that tries rule 4 before rule 2, stays in comment state to end of file and inserts a second pin
+    after the title."""
+    assert_baseline(baseline)
+    assert_writer_baseline(writer_baseline)
+    assert_scan_order_entry(tmp_path, entry)
+
+
+@pytest.mark.parametrize("entry", group("blanks_before_a_marker"), ids=lambda e: e["name"])
+def test_c_dash_09_any_blank_of_section_0_3_may_stand_before_a_fence_marker(baseline, writer_baseline, tmp_path, entry):
+    """@claim C-DASH-09, C-DASH-10 — C-DASH-09 w (round 4), C-DASH-10 l: the blanks before a marker are §0.3's,
+    every one of them. The title, U+0009 and three backticks, a zero-hash pin, U+00A0 and `~~~`, the real pin,
+    G_spec's lines 3-20; and the same with U+000C and `~~~` above the zero-hash pin and U+3000 and three backticks
+    below it: the fence hides the zero-hash pin, the real pin is the one live candidate and already right:
+    unchanged in both modes with S at 0o444, bytes identical, the checker exit 0 with formulas 2. The code point
+    of each blank is asserted before the run. A writer that strips spaces only answers pin_duplicate on both; one
+    that strips the space and the tab answers pin_duplicate on the second and, on the first, never leaves the
+    fence and inserts a second pin; one that strips ASCII whitespace alone inserts on both."""
+    assert_baseline(baseline)
+    assert_writer_baseline(writer_baseline)
+    assert_scan_order_entry(tmp_path, entry)
+
+
+@pytest.mark.parametrize("entry", group("unclosed_fence"), ids=lambda e: e["name"])
+def test_c_dash_09_a_fence_that_never_closes_runs_to_end_of_file(baseline, writer_baseline, tmp_path, entry):
+    """@claim C-DASH-09, C-DASH-10 — C-DASH-09 w (round 4), C-DASH-10 l: rule 3 holds to end of file. G_spec with
+    a marker line inserted as line 2 and no later one: the real pin on line 3 is inert, so the writer inserts
+    after the title, the marker line and the old pin line kept byte for byte; the checker then exits 2
+    zero_requirements (every requirement header sits below the marker); a rerun at 0o444 says unchanged; --check
+    at 0o444 not_pinned, bytes identical. A writer that drops a fence with no closing line reads the real pin as
+    live and answers unchanged."""
+    assert_baseline(baseline)
+    assert_writer_baseline(writer_baseline)
+    assert_scan_order_entry(tmp_path, entry)
+
+
+@pytest.mark.parametrize("entry", group("blanks_of_a_candidate"), ids=lambda e: e["name"])
+def test_c_dash_09_a_pin_candidate_takes_every_blank_of_section_0_3(baseline, writer_baseline, tmp_path, entry):
+    """@claim C-DASH-09, C-DASH-10 — C-DASH-09 w (round 4), C-DASH-10 l: the `\\s` of §0.5's candidate test is the
+    blank of §0.3. The title, then U+000C, `>`, U+00A0, `pull:`, U+3000, `G_pull.json`, U+2003, `sha256:<H>`,
+    U+00A0 as line 2: one live candidate that is not the pin line, so replaced, and the file becomes G_spec (the
+    checker exit 0 with formulas 2, a rerun at 0o444 unchanged; --check pin_drift). G_spec with line 3 inserted as
+    U+2003, `>`, U+000C, `pull`, U+00A0, `:`: two candidates, so exit 1 pin_duplicate in both modes with the
+    identical object, on a plain rerun too, bytes unchanged, and the checker's whole verdict on S is
+    [PULL_PIN_DUPLICATE line 3, detail the line stripped]. A writer whose candidate test knows the space and the
+    tab only, or ASCII whitespace only, inserts a second pin on the first and answers unchanged on the second."""
+    assert_baseline(baseline)
+    assert_writer_baseline(writer_baseline)
+    assert_scan_order_entry(tmp_path, entry)
+
+
+@pytest.mark.parametrize("entry", ENTRIES, ids=lambda e: e["name"])
+def test_c_dash_09_and_10_scan_order_entries_hold_for_any_keys_area_and_line_offset(baseline, writer_baseline, tmp_path, entry):
+    """@claim C-DASH-09, C-DASH-10 (variant) — every scan_order entry with random value keys, a random area id and
+    1-3 blank lines above the title gives the same answer in both modes, the fixture's whole bytes under the same
+    renames and shift, the live pins moved by the shift, the blanks and the rules of every line moved with them,
+    and the checker's verdict. A writer that pattern-matches the fixture text, or counts lines from a fixed title
+    line, fails here. DASH_MATCH_TEST_SEED=<seed> replays."""
+    assert_baseline(baseline)
+    assert_writer_baseline(writer_baseline)
+    assert_scan_order_entry(tmp_path, entry, random.Random(f"{VARIANT_SEED}:pin_pull_order:{entry['name']}"))
+
+
+# ---- the fixture-shape guard ---------------------------------------------------------------------------------------
+NAMES = [n for names in GROUPS.values() for n in names]
+CLAIMED_FAULTS = {  # C-DASH-09 w, round 4: the plain run's answer under each fault the claims name for the entry
+    "w_order_closing_line_opens_nothing": {"closing_line_reopens": "inserted"},
+    "w_order_marker_line_inside_a_comment_flips_nothing": {"fence_flips_inside_comment": "inserted"},
+    "w_order_marker_line_opens_no_comment": {"marker_line_opens_comment": "inserted", "rule_4_before_rule_2": "inserted"},
+    "w_order_tab_and_no_break_space_before_markers": {
+        "marker_behind_spaces_only": "pin_duplicate", "marker_behind_space_and_tab_only": "inserted",
+        "marker_behind_ascii_whitespace_only": "inserted"},
+    "w_order_form_feed_and_ideographic_space_before_markers": {
+        "marker_behind_spaces_only": "pin_duplicate", "marker_behind_space_and_tab_only": "pin_duplicate",
+        "marker_behind_ascii_whitespace_only": "inserted"},
+    "w_order_unclosed_fence_runs_to_end_of_file": {"unclosed_fence_dropped": "unchanged"},
+    "w_order_pin_line_with_unicode_blanks_is_one_live_candidate": {
+        "candidate_blanks_space_and_tab_only": "inserted", "candidate_blanks_ascii_only": "inserted"},
+    "w_order_second_candidate_behind_unicode_blanks_is_a_duplicate": {
+        "candidate_blanks_space_and_tab_only": "unchanged", "candidate_blanks_ascii_only": "unchanged"},
+}
+JSON_STRING = re.compile(r'"(?:[^"\\]|\\.)*"')
+KEY_COLON = re.compile(r"\s*:")
+LINE_KEYS = {"spec_lines", "bytes_after_plain", "detail"}  # the strings that stand for a spec's text
+
+
+def raw_line_literals(path):
+    """The raw JSON literals of every string under LINE_KEYS in the file's `scan_order` sub-list, as written."""
+    with open(path, encoding="utf-8") as f:
+        raw = f.read()
+    assert raw.count('"scan_order"') == 1, "one scan_order key"
+    i = raw.index(":", raw.index('"scan_order"')) + 1
+    while raw[i] in " \n":
+        i += 1
+    obj, end = json.JSONDecoder().raw_decode(raw, i)
+    assert obj == SCAN_ORDER, "the raw region decodes to the sub-list the tests read"
+    region, key, out = raw[i:end], None, []
+    for m in JSON_STRING.finditer(region):
+        if KEY_COLON.match(region, m.end()):
+            key = json.loads(m.group(0))
+        elif key in LINE_KEYS:
+            out.append(m.group(0))
+    return out
+
+
+def test_c_dash_09_scan_order_lists_eight_entries_every_blank_by_code_point_and_every_fault():
+    """@claim C-DASH-09, C-DASH-10 — the fixture-shape guard of the round-4 entries: pytest silently skips a
+    parametrized test whose list comes up empty, so the sub-list must hold exactly the eight entries the claims
+    name (C-DASH-09 w, round 4), each in one test group, each naming the faults the claims give it with the answer
+    the claims give under each, and together all ten faults. §0.3's 28 blanks, listed here by code point, are
+    exactly the characters str.isspace() and the `\\s` of a str pattern take besides `\\n`. Every string that
+    stands for a spec's text (a line, a finding's detail) writes each blank as a JSON \\u escape in the raw file,
+    never as the raw character, so an editor cannot swap one blank for another unseen."""
+    assert [e["name"] for e in ENTRIES] == NAMES, [e["name"] for e in ENTRIES]
+    assert len(NAMES) == len(set(NAMES)) == 8, NAMES
+    assert all(e["claim_case"] == "C-DASH-09 w (round 4)" for e in ENTRIES), [e["claim_case"] for e in ENTRIES]
+    assert sorted(SCAN_ORDER["faults"]) == sorted(FAULTS) and len(FAULTS) == 10, sorted(SCAN_ORDER["faults"])
+    assert {e["name"]: e["faults"] for e in ENTRIES} == CLAIMED_FAULTS
+    assert set().union(*(e["faults"] for e in ENTRIES)) == set(FAULTS), "a fault no entry stands for"
+    every = [chr(c) for c in range(sys.maxunicode + 1)]
+    blank = re.compile(r"\s")
+    assert len(BLANKS) == 28 and "\n" not in BLANKS
+    assert BLANKS == {c for c in every if c.isspace()} - {"\n"} == {c for c in every if blank.fullmatch(c)} - {"\n"}
+    literals = raw_line_literals(os.path.join(FIX, "C-DASH-09.pin.json"))
+    assert len(literals) == sum(len(e["spec_lines"]) + (len(e["bytes_after_plain"]) if isinstance(e["bytes_after_plain"], list) else 1)
+                                + len(e["checker_after_plain"].get("findings", [])) for e in ENTRIES), len(literals)
+    raw_blanks = [lit for lit in literals if any(c.isspace() for c in lit)]
+    assert raw_blanks == [], ("a raw blank in a line: write it as a JSON \\u escape", raw_blanks)
+    assert any("\\u00a0" in lit for lit in literals) and any("\\u0009" in lit for lit in literals), "the blanks are escapes"
