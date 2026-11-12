@@ -85,6 +85,15 @@
       "why": "J-4 the other way: --status fail with a first line that reads `verdict: pass`: report_unreadable, no row; with the case above, a driver that checks one direction only reads red"
     },
     {
+      "name": "4d_pass_status_crlf_first_line_verdict_fail",
+      "model": "opus", "independent_of": "fable", "status": "pass",
+      "report": {"first_line": "verdict: fail\r", "body": "reasons: written with CRLF line ends\r\n"},
+      "expect": {"outcome": "error", "error_prefix": "report_unreadable: ", "exit": 2, "detail_is_report_path": true},
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag line, a usage refusal at revision 2",
+      "why": "J-4 in Q31's form: the first line `verdict: fail` ends in CRLF; after rstrip of the line-end characters it equals `verdict: fail` exactly, so --status pass refuses as report_unreadable, no row; a driver that compares the first line with its `\\r` still on records a pass row over a fail verdict"
+    },
+    {
       "name": "4e_other_verdict_on_line_two_pass",
       "model": "opus", "independent_of": "fable", "status": "pass",
       "report": {"first_line": "verdict: pass", "body": "verdict: fail\nreasons: the line above is a quote\n"},

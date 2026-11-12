@@ -43,6 +43,14 @@
       "why": "containment after trimming: ` opus ` trims to `opus`, inside `x-opus-1`; a containment test on the untrimmed text reads red"
     },
     {
+      "name": "4a_x_opus_1_against_spaced_opus",
+      "model": "x-opus-1", "independent_of": " opus ", "status": "pass",
+      "expect": "same_model",
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag row call, a usage refusal at revision 2",
+      "why": "the mirror on the --independent-of side: ` opus ` trims to `opus`, inside `x-opus-1`; a driver that trims --model alone before it compares reads red. Under J-6 the locked trim cases (`opus` against ` Opus ` or a tab-and-newline `Opus`) refuse even untrimmed, since ` opus ` contains `opus`, so only a padded name inside the other one tests the trim"
+    },
+    {
       "name": "4b_opal_against_opus",
       "model": "opal", "independent_of": "opus", "status": "pass",
       "expect": "row",

@@ -34,7 +34,7 @@ mode with chmod skips as root, asserts the mode took hold, and restores it in th
 
 Red today: the driver at this tree implements revision 2. A PROBE answer carries no `input_stamp` and the parser knows
 neither `--expect-input-hash` nor `--expect-input-stamp`, so every driver case reads red (each case's `red_reason`
-names where). Green today: the three self-checks of the oracles and helpers, which run no driver.
+names where). Green today: the two self-check tests (the STAMP oracle; assert_ks and TRUTHSNAP), which run no driver.
 
 Override, for the mutation sweep only: GATE_PHASE_SCRIPT=<a copy named gate_phase.py with ledger.py beside it>;
 test_gate_phase reads it at import, so this file runs the same driver. ledger.py as the oracle always runs from this
@@ -371,6 +371,8 @@ def plant(site, step):
         shutil.copy2(outside, path)
     elif verb == "rm":
         os.remove(path)
+    elif verb == "mkdir":
+        os.makedirs(path)
     else:
         raise AssertionError(f"unknown planted change: {step}")
 
@@ -564,7 +566,7 @@ def expect_answer(site, run, stage, oracle, inputs=DEFAULT_INPUTS, slug="acme"):
 # ---- the lane's descriptors ------------------------------------------------------------------------------------------
 CASE_KEYS = {
     "C-GATE-30": {"name", "why", "today", "red_reason", "pre", "inputs", "probe_inputs", "between", "ctime_moves",
-                  "ctime_holds", "mtime_holds", "row", "expect", "mode", "probe"},
+                  "ctime_holds", "mtime_holds", "row", "expect", "mode", "probe", "skip_if_root"},
     "C-GATE-16": {"name", "why", "today", "red_reason", "model", "independent_of", "status", "report", "expect",
                   "skip_if_root"},
     "C-GATE-17": {"name", "why", "today", "red_reason", "model", "independent_of", "status", "expect", "report",
@@ -726,6 +728,7 @@ def test_C_GATE_30_inspection_row_lands_only_on_the_probe_bytes_and_stamp(site, 
     input_stamp, the object holding the values found on disk, never the values sent. Equal bytes never excuse a moved
     stamp (J-1). The probe and the planted change follow the case; the expected digest and STAMP are computed here
     from the disk after the run (R17), and a planted change that moved no change time skips the case."""
+    skip_as_root(case)
     exp, inputs, mode = case["expect"], case.get("inputs", DEFAULT_INPUTS), case.get("mode", INSP)
     for step in case["pre"]:
         plant_pre(site, step)

@@ -198,6 +198,28 @@
       "why": "order of tokens: a changed input beside a deleted ledger.db on a ledger with a row (PASSROW: the driver's own pass row on stage spec) gives ledger_stale (token 6) before inputs_changed (token 7), and no index is created (C-GATE-13 (4c))"
     },
     {
+      "name": "j4_changed_input_beside_a_record_that_is_a_folder_is_ledger_unwritable",
+      "pre": [],
+      "between": [{"append_byte": "docs/acme-spec.md"}, {"mkdir": ".truth/ledger.jsonl"}],
+      "ctime_moves": [["lstat", "docs/acme-spec.md"]],
+      "row": {"model": "opus", "independent_of": "fable", "status": "pass", "report": "verdict", "body": "reasons: fine\n", "expect_hash": "probe", "expect_stamp": "probe"},
+      "expect": {"outcome": "error", "error_prefix": "ledger_unwritable", "exit": 2, "hashed": true, "hash_vs_probe": "differs", "stamp_vs_probe": "differs"},
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag row call, a usage refusal at revision 2",
+      "why": "order of tokens beyond the claim's three examples (the predicate: place 7 comes after tokens 1 to 6): a changed input beside .truth/ledger.jsonl made a folder after the probe gives ledger_unwritable (token 5), never inputs_changed, with the values found on disk"
+    },
+    {
+      "name": "j5_input_at_mode_000_after_the_probe_is_input_unreadable",
+      "pre": [],
+      "between": [{"chmod": ["docs/acme-spec.md", "000"]}],
+      "row": {"model": "opus", "independent_of": "fable", "status": "pass", "report": "verdict", "body": "reasons: fine\n", "expect_hash": "probe", "expect_stamp": "probe"},
+      "expect": {"outcome": "error", "error_prefix": "input_unreadable", "exit": 2, "hashed": false},
+      "skip_if_root": true,
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag row call, a usage refusal at revision 2",
+      "why": "token 2 before token 7, and null together on an inspection object: the spec planted at mode 000 after the probe (its change time moved too) gives input_unreadable with inputs [], input_hash and input_stamp null (mode asserted before the run, restored in a finally; skipped as root)"
+    },
+    {
       "name": "k_second_flag_input_same_bytes_new_stamp",
       "pre": [],
       "between": [{"rewrite_same": "docs/acme-design.md"}],
