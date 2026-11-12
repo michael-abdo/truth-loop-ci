@@ -17,7 +17,8 @@ code and the whole stdout object are compared at once. The green baseline is ass
 
 Own oracles (R17: plain Python, asserted before the script runs):
   reference checker  §0.2 to §0.4 written again from the claims, never from dashboard_match.py: the marker as
-     string steps (cross-checked against the claim's own regex on every line), inert lines, headers and
+     string steps (cross-checked against the claim's own regex on every line), inert lines by §0.3's ordered
+     scan (round 4: the five numbered rules as a first-fit table over the claim's 28 blanks), headers and
      blocks, a character-scanning lexer with a recursive-descent recogniser for the grammar, and evaluation by
      Python's own float arithmetic with a raise on any non-finite step. It decides the formula count and every
      finding of EVERY case here (and of every variant), so a fixture's expectation ties to the claims by code of
@@ -95,7 +96,7 @@ def record_values(case):
 
 # ---- the reference checker: §0.2 to §0.4 read again, in other mechanisms than dashboard_match.py (R17) -----------
 # From the spec text and the record's values alone it decides the formula count and every finding of every case:
-# string steps for the marker (cross-checked against the claim's own regex), a flag scan for inert lines, a
+# string steps for the marker (cross-checked against the claim's own regex), §0.3's rule table for inert lines, a
 # character-scanning lexer with a recursive-descent recogniser for the grammar, and a tree walk over Python
 # floats that raises on a zero divisor and on any non-finite step. dashboard_match.py shares none of this code.
 REF_FUNCS = ("sum", "min", "max", "abs", "round")
@@ -128,32 +129,107 @@ def ref_marker_body(line):
     return None
 
 
-def ref_inert_flags(lines):
-    """§0.3: True for a fence line, a line inside a fence, and every line from a comment's opener to its closer."""
-    flags, fence, comment = [], False, False
+# §0.3's ordered scan (round 4; R-DASH-03 as commit 7d82081 words it), taken up from the claim's five numbered rules and
+# never from the script: a table of (rule number, does it fit, what it does) tried top to bottom, the first rule that
+# fits deciding the line alone; "blank" is the claim's own list of 28 code points (`\n` ends a line, so it never sits
+# inside one), and rule 4 reads the text after the line's last `<!--` by splitting, where the script uses lstrip()
+# and rfind(). Fault readings (test_dashboard_match_scan.py) swap one entry of the table or narrow the blanks.
+BLANKS = frozenset(" \t\x0b\x0c\r\x1c\x1d\x1e\x1f\x85\xa0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007"
+                   "\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000")
+assert len(BLANKS) == 28, len(BLANKS)
+
+
+def after_blanks(s, blanks=BLANKS):
+    """The line from its first non-blank character on."""
+    i = 0
+    while i < len(s) and s[i] in blanks:
+        i += 1
+    return s[i:]
+
+
+def holds_marker(s, blanks=BLANKS):
+    """Rule 2's test: the line's first non-blank characters are three backticks or `~~~` (a fence marker line)."""
+    return after_blanks(s, blanks)[:3] in ("```", "~~~")
+
+
+def leaves_opener_open(s):
+    """Rule 4's test: the line holds `<!--` and the text after the four characters of its last `<!--` holds no
+    `-->` (`<!--` cannot overlap itself, so the last piece of a split is exactly that text)."""
+    *_, after_last = s.split("<!--")
+    return "<!--" in s and "-->" not in after_last
+
+
+def _r1_fits(st, s):  # 1. comment state is on
+    return st["comment"]
+
+
+def _r1(st, s):  # inert; comment state turns off iff the line holds `-->` anywhere; nothing new opens
+    st["comment"] = "-->" not in s
+    return True
+
+
+def _r2_fits(st, s):  # 2. a fence marker line
+    return holds_marker(s, st["blanks"])
+
+
+def _r2(st, s):  # inert; fence state flips; nothing else on the line counts
+    st["fence"] = not st["fence"]
+    return True
+
+
+def _r3_fits(st, s):  # 3. fence state is on
+    return st["fence"]
+
+
+def _r3(st, s):  # inert
+    return True
+
+
+def _r4_fits(st, s):  # 4. an opener with no closer after it
+    return leaves_opener_open(s)
+
+
+def _r4(st, s):  # inert; comment state turns on
+    st["comment"] = True
+    return True
+
+
+def _r5_fits(st, s):  # 5. any other line
+    return True
+
+
+def _r5(st, s):  # live
+    return False
+
+
+REF_RULES = ((1, _r1_fits, _r1), (2, _r2_fits, _r2), (3, _r3_fits, _r3), (4, _r4_fits, _r4), (5, _r5_fits, _r5))
+
+
+def ref_scan(lines, rules=REF_RULES, blanks=BLANKS):
+    """§0.3, one pass top to bottom with fence state and comment state off above line 1: per line (inert, the
+    number of the rule that decided it, the numbers of every rule 1-4 that fits it)."""
+    st = {"comment": False, "fence": False, "blanks": blanks}
+    rows = []
     for s in lines:
-        if comment:  # comment state belongs to the scan: open until a line holds `-->`
-            flags.append(True)
-            comment = "-->" not in s
-        elif s.lstrip().startswith(("```", "~~~")):
-            fence = not fence
-            flags.append(True)
-        elif fence:
-            flags.append(True)
-        else:
-            start = s.rfind("<!--")  # the line's last opener; only a `-->` past its four characters closes it
-            comment = start >= 0 and "-->" not in s[start + 4:]
-            flags.append(comment)
-    return flags
+        fitting = [(num, act) for num, fits, act in rules if fits(st, s)]
+        num, act = fitting[0]
+        rows.append((act(st, s), num, sorted({n for n, _ in fitting} - {5})))
+    return rows
+
+
+def ref_inert_flags(lines):
+    """§0.3: True for every line rules 1-4 decide (fence lines, fenced lines, comment lines), False for a live one."""
+    return [inert for inert, _, _ in ref_scan(lines)]
 
 
 def ref_inert_lines(text):
     return [n for n, dead in enumerate(ref_inert_flags(text.split("\n")), 1) if dead]
 
 
-def ref_spec_view(lines):
-    """§0.2: (inert flags, the requirement each line belongs to or None, requirement ids in document order)."""
-    inert = ref_inert_flags(lines)
+def ref_spec_view(lines, inert_of=None):
+    """§0.2: (inert flags, the requirement each line belongs to or None, requirement ids in document order).
+    `inert_of` (default: the §0.3 scan) lets a test read the spec under a fault reading of the scan."""
+    inert = (inert_of or ref_inert_flags)(lines)
     owner, ids, block = [], [], None  # block = (id, header level)
     for s, dead in zip(lines, inert):
         if not dead:
@@ -365,12 +441,12 @@ def ref_compare(key, v, tree, tol, detail_of):
     return None if ok else detail_of(key, lhs, result, label)
 
 
-def ref_run(text, values, detail_of):
+def ref_run(text, values, detail_of, inert_of=None):
     """What §0.1 to §0.6 make the checker print for this spec text and these record values (the pin and the
     record are the baseline's): ('error', token), or ('ok', exit, formulas, requirement ids,
-    [(line, requirement, code, detail)] in the order §0.6 sorts findings)."""
+    [(line, requirement, code, detail)] in the order §0.6 sorts findings). `inert_of` as in ref_spec_view."""
     lines = [s[:-1] if s.endswith("\r") else s for s in text.split("\n")]
-    inert, owner, ids = ref_spec_view(lines)
+    inert, owner, ids = ref_spec_view(lines, inert_of)
     if not ids:
         return ("error", "zero_requirements")
     found = []
