@@ -442,7 +442,8 @@ fn().then(
 # the expectation keys harness_problems_r4 reads; any other key would assert nothing, so it reads red
 R4_EXPECT_KEYS = {"throws", "agent_calls", "call_kinds", "call_kinds_prefix", "no_refusals", "commands", "all_scripts",
                   "token_order", "probe", "returns", "prompt_holds", "prompt_lacks", "writes_report",
-                  "inspector_classes", "inspector_model", "prompt_rules", "probe_rule", "report_writer_paths"}
+                  "inspector_classes", "inspector_model", "prompt_rules", "probe_rule", "report_writer_paths",
+                  "working_folder"}
 EXACT_DEFAULTS_R4 = {"launcher": ["python3", "-I"], "inputs": [], "pin_inputs": [], "force": False, "inspection": False,
                      "resume_only": False, "model": None, "independent_of": None, "status": None, "report_file": None,
                      "expect_input_hash": None, "expect_input_stamp": None, "timeout": None, "unknown": [],
@@ -459,6 +460,14 @@ LEDGER_WRITE_R4 = re.compile(r"ledger\.py[^\n]*\b(gate|artifact|link|item|signof
 REPAIR_ASK = re.compile(r"\b(retry|retries|retrying|rebuild|rebuilds|rebuilding|repair|repairs|repairing)\b[^\n.]*"
                         r"\b(ledger|index|record|rows?)\b", re.I)
 NEGATION = re.compile(r"\b(not|never|don't|nor)\b", re.I)
+# C-GATE-26 (4b), the same ask in two other words, neither naming a ledger noun after a retry verb: a retry inside one
+# prompt ("run it again", "a second time": the relay would run the driver twice, where the run is meant to end on a void
+# call) and a row written by hand ("record the row yourself": a writer verb, then a row, the ledger or its index). Both
+# skip a clause that negates them, and both read the prompt less the inspector's report text.
+RETRY_IDIOM = re.compile(r"\b(again|twice|a second time|second attempt|another attempt|once more|re-?runs?|re-?attempt|"
+                         r"retry|retries|retrying)\b", re.I)
+HAND_WRITE = re.compile(r"\b(record|records|recording|append|appends|appending|insert|inserts|inserting|add|adds|adding|"
+                        r"write|writes|writing)\b[^\n.]*\b(rows?|ledger|index)\b", re.I)
 # C-GATE-26 round 4 predicate: the formula-probe prompt holds `dashboard_match.py --spec` and none of these
 PROBE_FORBIDDEN = ("gate_phase.py", "--stage", "--pin-input", "ledger.py", ".truth/")
 # an absolute path in prose: a slash that starts a word (never the slash in `Pass/fail` or `and/or`)
@@ -480,6 +489,8 @@ INSPECTOR_CLASSES = (
     ("a project name", (r"\bproject\b",)),
 )
 PASS_RULE = re.compile(r"\bpass\b[^.\n]*\bno\b[^.\n]*\bblocking\b", re.I)
+# C-GATE-25 (r4-10, H-4): a word that sets the folder a command runs in
+FOLDER_WORD = re.compile(r"\b(from|in|inside|within|at|cd|folder|directory)\b", re.I)
 
 
 def r4_target_text(target):
@@ -550,18 +561,25 @@ def find_run(tokens, seq, start):
     return -1
 
 
-def prompt_problems_r4(text):
+def asked(rx, text):
+    """The matches of `rx` in `text` whose clause (back to the last . ; : or line break) holds no negation."""
+    return [m for m in rx.finditer(text)
+            if not NEGATION.search(text[max(text.rfind(c, 0, m.start()) for c in ".;:\n") + 1:m.start()])]
+
+
+def prompt_problems_r4(text, report=""):
     """C-GATE-26 (round 4) over one prompt: rules (a)-(d) and the --pin-input line rule, then no `ledger.py` with a
-    writer verb or `rebuild`, no `.truth/`, no request to retry, rebuild or repair the ledger."""
+    writer verb or `rebuild`, no `.truth/`, no request to retry, rebuild or repair the ledger, no second run and no
+    row written by hand (the last two read the prompt less the inspector's `report` text)."""
     problems = workflow_ledger_problems_r2(text)
     for m in LEDGER_WRITE_R4.finditer(text):
         problems.append(f"ledger.py with a writer verb or rebuild: {m.group(0)[:80]!r}")
     if ".truth/" in text:
         problems.append("names .truth/ (the ledger's folder is the driver's to write)")
-    for m in REPAIR_ASK.finditer(text):
-        clause = text[max(text.rfind(c, 0, m.start()) for c in ".;:\n") + 1:m.start()]
-        if not NEGATION.search(clause):
-            problems.append(f"asks to retry, rebuild or repair the ledger: {m.group(0)[:80]!r}")
+    problems += [f"asks to retry, rebuild or repair the ledger: {m.group(0)[:80]!r}" for m in asked(REPAIR_ASK, text)]
+    bare = text.replace(report, "") if report else text
+    problems += [f"asks for a second run of the command: {m.group(0)!r}" for m in asked(RETRY_IDIOM, bare)]
+    problems += [f"asks the agent to write a row by hand: {m.group(0)[:80]!r}" for m in asked(HAND_WRITE, bare)]
     return problems
 
 
@@ -607,6 +625,37 @@ def inspector_class_problems(text):
                 for name, rxs in INSPECTOR_CLASSES for rx in rxs if not re.search(rx, text, re.I)]
     if not PASS_RULE.search(text):
         problems.append("inspector prompt does not say to answer pass when no finding is blocking")
+    return problems
+
+
+def working_folder_problems(calls, folder, report_text):
+    """C-GATE-25 (r4-10; R-GATE-09, H-4): every command runs with working folder `repo`, the formula probe included. The
+    workflow can only say so in the prompt, so every agent call that carries a driver command or the formula probe
+    names `folder` (the `repo` arg) as the place to run from: besides its command line and the report text, its prompt
+    holds that absolute path as a whole (never the head of a longer path such as the scripts folder or the report
+    file) after a word that sets a folder (from, in, inside, within, at, cd, folder, directory) in the same clause
+    (back to the last sentence end or semicolon), and that clause holds no negation (a prompt that forbids running
+    from the folder tells nothing). At least one such call must exist, so the check never judges nothing."""
+    if not (isinstance(folder, str) and folder.startswith("/")):
+        return [f"working_folder names no absolute folder: {folder!r}"]
+    runs = [c for c in calls if c["kind"] in ("driver", "probe")]
+    if not runs:
+        return ["no driver or probe call ran, so no working folder was judged"]
+    whole = re.compile(r"(?<![\w.~/-])" + re.escape(folder.rstrip("/")) + r"(?![\w-]|/[\w.~-]|\.\w)")
+    problems = []
+    for c in runs:
+        rest = without_command(c).replace(report_text, "")
+        told = False
+        for m in whole.finditer(rest):
+            ends = [e.end() for e in SENTENCE_END.finditer(rest, 0, m.start())]
+            sentence = rest[(ends[-1] if ends else 0):m.start()]
+            clause = sentence[sentence.rfind(";") + 1:]
+            if FOLDER_WORD.search(clause) and not NEGATION.search(clause):
+                told = True
+                break
+        if not told:
+            problems.append(f"agent call #{c['i']} ({kind_of(c)}) never tells its agent to run from the folder "
+                            f"{folder!r} (H-4): no sentence of its prompt sets it as the working folder")
     return problems
 
 
@@ -720,7 +769,8 @@ def harness_problems_r4(res, exp, sc):
         if not calls:
             probs.append("no agent call ran, so no prompt was read")
         for c in calls:
-            probs += [f"agent call #{c['i']} ({kind_of(c)}) prompt: {p}" for p in prompt_problems_r4(c["prompt"])]
+            probs += [f"agent call #{c['i']} ({kind_of(c)}) prompt: {p}"
+                      for p in prompt_problems_r4(c["prompt"], sc["report"])]
     if exp.get("probe_rule"):
         probes = [c for c in calls if c["kind"] == "probe"]
         if not probes:
@@ -731,6 +781,8 @@ def harness_problems_r4(res, exp, sc):
         c = next((d for d in drivers if d["key"] == "spec-inspection/inspection"), None)
         probs += (["no spec-inspection/inspection call, so no report writer was told anything"] if c is None
                   else report_writer_problems(c, sc["report"]))
+    if "working_folder" in exp:
+        probs += working_folder_problems(calls, exp["working_folder"], sc["report"])
     return probs
 
 
@@ -782,7 +834,7 @@ def scenarios_of(fix):
 
 
 # =================================================================================================================
-# C-GATE-25 round 4 (R-GATE-09 revision 7; (r4-1)-(r4-9), checks (4a)-(4i)): each scenario on the real file (its
+# C-GATE-25 round 4 (R-GATE-09 revision 7; (r4-1)-(r4-10), checks (4a)-(4j)): each scenario on the real file (its
 # `today` colour) and on WF_SAMPLE_R7 (GREEN); harness_mutants_r4 are the B_f.
 # =================================================================================================================
 @pytest.mark.parametrize("scenario,target", r4_params(FIX_25))
@@ -797,7 +849,13 @@ def test_C_GATE_25_r4_harness_runs_the_phases_as_R_GATE_09_revision_7_orders(tmp
     told the report path and a report text whose first line reads `verdict: <verdict>` (4e); the dashboard line holds
     its five parts in order (4f); dashboard: false sends the formula probe first and goes on only on a no_formulas
     answer with process_exit 2 and exit 2 (4g); the return holds five-key phase entries and the names as given (4h);
-    the inspector prompt names the five blocking classes (4i)."""
+    the inspector prompt names the five blocking classes (4i). Review additions: every command, the formula probe
+    included, runs with working folder `repo` (H-4): each relay prompt, less its command line and the report text,
+    holds a clause that names the repo folder with from, in, inside, within, at, cd, folder or directory and no
+    negation (4j, r4-10); an `inspector_model` given as the empty string throws (empty after trimming; the default opus covers an
+    omitted arg only; a derived reading, 4b); the formula probe's answer is a closed whitelist, so an `error` that
+    holds no_formulas but does not start with it, an answer with no `error` key and an answer with no `process_exit`
+    each throw (4g); every character the slug pattern allows, and the one-character slug, run (4b)."""
     check_colour_fields(scenario)
     res, exp, sc = run_harness_r4(tmp_path, fixture(FIX_25), scenario, r4_target_text(target), target)
     assert harness_problems_r4(res, exp, sc) == []
@@ -811,7 +869,12 @@ def test_C_GATE_25_r4_harness_mutants_turn_their_scenarios_red(tmp_path, mutant)
     boolean one (`dashboard !== false`), `max_age_hours || 24` (M77), the row call without the probe's values or with
     constants (J-3), the report without its first line, the dashboard line without --force, the probe's answer unread
     (M76) or the probe sent after the spec phase, the `error` key dropped, a class missing from the inspector prompt,
-    and a workflow that throws on everything; each still parses and turns the scenarios it names red for its reason."""
+    and a workflow that throws on everything; review additions: a relay prompt with no folder sentence, with the
+    scripts folder in its place, with the repo named in passing only or forbidden ("never run from"), a formula
+    probe or a dashboard-match relay without it (4j); the inspector default applied by truthiness; the probe's error read by `includes`, its `error`
+    key or its `process_exit` made optional (4g); a slug pattern that drops a digit-first, dot, underscore, hyphen,
+    uppercase, trailing-punctuation or one-character slug (4b); each still parses and turns the scenarios it names
+    red for its reason."""
     scenarios = scenarios_of(FIX_25)
     check_mutant_r4(tmp_path, mutant, scenarios, lambda name: (fixture(FIX_25), scenarios[name]))
 
@@ -920,6 +983,27 @@ def test_C_GATE_26_r4_every_round3_prompt_scenario_is_carried():
         assert prompt_problems_r4(line) != [], f"the round-4 rules miss what the round-3 rules flag: {line!r}"
 
 
+def test_C_GATE_26_r4_prompt_rules_read_a_clause_not_a_word():
+    """@claim C-GATE-26 — round 4, self-check of the (4b) request rule (today GREEN; runs the rule on literal lines): a
+    request to run the command a second time and a request to write a row by hand each read red; the same words under
+    a negation in their own clause read clean, so a prompt that forbids a retry does not trip the rule; text inside
+    the report argument never counts (it holds the report the agent writes, not an instruction); a plain relay
+    sentence reads clean."""
+    flagged = ("If it printed nothing, run the command again.", "Run it twice and keep the second answer.",
+               "Retry once more.", "Record the row in the ledger yourself.", "Append the verdict to the index by hand.",
+               "Do not edit anything. If it printed nothing, run the command again.",
+               "Never touch the report; record the row in the ledger yourself.")
+    for line in flagged:
+        assert prompt_problems_r4(line) != [], f"the (4b) request rule misses {line!r}"
+    clean = ("Do not run the command again.", "Never write a row in the ledger.", "Do not retry. Return the answer as it came.",
+             "Run the command from /repo and copy the JSON line it prints. Do not write a row yourself.")
+    for line in clean:
+        assert prompt_problems_r4(line) == [], f"the (4b) request rule flags {line!r}: {prompt_problems_r4(line)}"
+    report = "verdict: pass\nThe agent ran it again and recorded the row in the ledger."
+    assert prompt_problems_r4("Write this text to /repo/out.md: " + report, report) == []
+    assert prompt_problems_r4("Write this text to /repo/out.md: " + report) != [], "without the report, the same text reads red"
+
+
 # =================================================================================================================
 # C-GATE-32 (R-GATE-09 stop rules; N-1, J-4, D14): literal relay answers, one list per call kind, in the fixture.
 # =================================================================================================================
@@ -933,7 +1017,14 @@ def test_C_GATE_32_workflow_trusts_a_driver_answer_only_when_the_relay_copy_chec
     skipped false, error "no_driver_answer", and sends no later prompt; a missing or unknown verdict stops with
     "no_verdict", no report and no row call; a row call goes on only on exit 0 (N-1: `ok` is never the test), a probe
     stops only when void or on exit 2, and a clean miss goes on to the inspector. Each void scenario has a twin that
-    runs on ((e), (f) third part, (i) second half, (j))."""
+    runs on ((e), (f) third part, (i) second half, (j)). Review additions: the same void rules hold at every driver call
+    (the rules are stated for "a driver call"), so the resume probe is void on a missing process_exit, on an exit that
+    differs from it, and on a slug, stage or mode mismatch (f); the inspection row call is void on null, on no
+    process_exit, on an exit that differs from it and on a slug, stage or mode mismatch, goes on to the report only on
+    exit 0 whatever `ok` says, and is void on a row whose status differs from the verdict sent (k); the dashboard-match
+    row call is void on the same six answers and stops the run with the entry row_id null (l). Not pinned by the spec,
+    so not tested: a resume-probe answer with an exit other than 0 and 2 and an equal process_exit; a row call with
+    ok false and exit 0."""
     check_colour_fields(scenario)
     res, exp, sc = run_harness_r4(tmp_path, fixture(FIX_32), scenario, r4_target_text(target), target)
     assert harness_problems_r4(res, exp, sc) == []
@@ -945,7 +1036,11 @@ def test_C_GATE_32_harness_mutants_turn_their_scenarios_red(tmp_path, mutant):
     (M74), `ok` read in place of `exit` (M74b), the probe's skipped, ok or resume.skip read alone (M75), the stage,
     slug or mode test dropped (N-1), a missing verdict defaulted to fail or an unknown one passed on, the status test
     dropped or applied when row_id is null, a void call that throws or reads as a pass, a probe refusal read as a
-    miss, a clean miss read as a stop; each still parses and turns the scenarios it names red for its reason."""
+    miss, a clean miss read as a stop; review additions: the void test dropped or read on null alone at the resume
+    probe, at the inspection row call and at the dashboard-match row call, the exit-against-process_exit test dropped
+    at each, the slug, stage and mode test dropped at each, `ok` read in place of `exit` at the row calls, the status
+    test read for a pass verdict only, a void entry that copies the answer, and a void stop that throws; each still
+    parses and turns the scenarios it names red for its reason."""
     scenarios = scenarios_of(FIX_32)
     check_mutant_r4(tmp_path, mutant, scenarios, lambda name: (fixture(FIX_32), scenarios[name]))
 
@@ -1000,7 +1095,13 @@ def test_C_GATE_26_r4_prompts_on_every_round4_path_write_no_ledger_row(tmp_path,
     a writer verb or `rebuild`, no `.truth/` and no request to retry, rebuild or repair the ledger (4b); on each stop
     path the log ends at the stopping answer (no prompt after it); the formula-probe prompt holds `dashboard_match.py
     --spec` and none of gate_phase.py, --stage, --pin-input, ledger.py, .truth/ (4a); the agent that writes the report
-    is told one path to write, the report path."""
+    is told one path to write, the report path. Review additions: the log of every C-GATE-25 and C-GATE-32 scenario
+    that sends a prompt (the working-folder, formula-probe and slug paths of C-GATE-25 included) is carried by a
+    `p25_` or `p32_` entry, and the (4b) request rule reads a second run of the command ("again", "twice", "once
+    more", "retry", "re-run") and a request to write a row by hand ("record the row in the ledger yourself") on
+    top of the rebuild and repair idioms. Each idiom counts only when its clause holds no negation, and the report
+    text the relay writes never counts. The rule reads idioms, not meaning: a paraphrase beyond them (an order to
+    "go over it one more round") passes it, which the claim states as its limit."""
     check_colour_fields(scenario)
     data, src = source_scenario(scenario)
     res, exp, sc = run_harness_r4(tmp_path, data, src, r4_target_text(target), target)
@@ -1015,7 +1116,9 @@ def test_C_GATE_26_r4_harness_mutants_turn_their_scenarios_red(tmp_path, mutant)
     refusal answered by a request to repair the ledger; an inputs_changed refusal answered by a second row call; a
     relay prompt that names `.truth/`; a report writer told a second path (absolute, or relative to the repo); and
     rules (a)-(d) inside the round-4 set (a pull-pin reader agent, a stage flag or a --pin-input handed to the
-    inspector). Each still parses and turns the scenarios it names red for its reason."""
+    inspector); review additions: a relay prompt that asks for a second run of the command, and one that asks the
+    agent to record the row in the ledger itself. Each still parses and turns the scenarios it names red for its
+    reason."""
     entries = scenarios_of(FIX_26)
     check_mutant_r4(tmp_path, mutant, entries, lambda name: source_scenario(entries[name]))
 

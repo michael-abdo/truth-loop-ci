@@ -3668,24 +3668,41 @@ exactly the five keys `phase`, `row_id`, `status`, `skipped`, `error`; `error` i
 after `stopped_at` has no entry. (r4-9) The inspector prompt names the five blocking classes (a
 contradiction; a fail-open gap; an untestable requirement; a missing id, Pass/fail line or default; a
 project name) and says to answer pass when no finding is blocking.
+(r4-10) Every command, the formula probe included, runs with working folder `repo` (H-4). A stub runs no
+shell and cannot see the folder a command ran in, so the claim reads what the workflow says: the prompt
+of every agent that gets a driver command or the formula probe, less its command line and the report
+text, holds a clause that names the `repo` path in full after one of the words from, in, inside, within,
+at, cd, folder or directory, and that clause holds no negation.
 Violation (round 4): a run on another repo silently uses the plugin's own scripts folder; `max_age_hours:
 0` becomes 24 hours; `dashboard: "false"` (a string) switches the formula gate on or off by truthiness;
 `dashboard: false` skips the formula gate for a spec that holds a `Formula:` line; the row call sends
 fresh values instead of the probe's, so an input edited during the inspector's read still gets a row; a
 consumer of the return finds four keys and no reason for a stop.
+Round 4b adds: a relay prompt that never sets the folder, sets the scripts folder, names the repo in
+passing or forbids it, so the formula probe's relative `--spec` resolves against whichever folder the
+agent started in; `inspector_model: ""` read as omitted, so the inspection row names a model nobody
+passed; a probe answer whose `error` merely contains `no_formulas`, or that has no `error` key or no
+`process_exit`, read as a clean miss; a slug pattern that refuses a legal slug such as `9-A.b_c-` or `a`.
 Check (round 4), harness scenarios on the real file and on a revision-7 sample workflow (`WF_SAMPLE_R7`,
 written by the tests agent from R-GATE-09's text, GREEN on every scenario): (4a) `scripts_dir` omitted
 throws (today: **RED**, a default applies); `scripts_dir: "tools/s"` with `repo: "/w/acme"` gives commands
 that hold `/w/acme/tools/s/gate_phase.py`, and `scripts_dir: "/opt/s"` gives `/opt/s/gate_phase.py`
 (today: **RED** for the relative form, derived). (4b) throws, one scenario each: `repo: "acme"` and `repo:
 "./acme"` (today: **RED**); `design: []` and `design: "docs/d.md"` (GREEN, pins); `slug: "a/b"`, `slug:
-".a"`, `slug: ""` (the first two **RED**); `author_model: " "` and `inspector_model: " "` (**RED**); `Opus
+".a"`, `slug: ""` (the first two **RED**); `author_model: " "` and `inspector_model: " "` (**RED**);
+`inspector_model: ""`, given and not omitted (**RED**, derived: the file defaults the name by `||`, so
+the empty string reads as omitted and the run goes on with `opus`); `Opus
 ` against `opus` (GREEN, pin); N-2: `author_model: "x-opus-1"` with the default inspector, and
 `inspector_model: "opus-4"` with `author_model: "opus"` (**RED**); N-5: `dashboard` given as `0`, `null`,
 `"false"` and `"true"`, `force_inspection` given as `1` and `"true"`, `max_age_hours` given as `-1`,
 `"abc"` and `Infinity` (**RED**, derived). Known-good beside them: `author_model: "fable"` with inspector
 `opal` runs; `max_age_hours: 0`, `0.5` and `24` run; `dashboard: true` and `force_inspection: false` given
-explicitly run. (4c) defaults: with the four optional args omitted, the inspection line holds `--model
+explicitly run; the slugs `9-A.b_c-` (a digit first, then every other character the pattern allows) and
+`a` (one character) run, and the spec command names them (GREEN, derived; teeth: seven slug-pattern
+mutants, each refusing one of them). Derived reading, not pinned in so many words: the default `opus`
+applies when `inspector_model` is omitted, and "empty after trimming" covers a name that is present, so
+the empty string throws. (4c) defaults: with the four optional args omitted, the inspection line holds
+`--model
 opus`, the dashboard line holds `--max-age 24`, the inspector spawns on a probe miss and the third phase
 runs (GREEN, derived); `max_age_hours: 0` gives `--max-age 0` (GREEN, derived; teeth: M77). (4d) the stub
 probe answers `input_hash` = sixty-four `a` and `input_stamp` = sixty-four `b`; the inspection row call
@@ -3699,12 +3716,22 @@ probe, whose third phase entry reads `status: "not_run"`, `row_id: null`, `skipp
 and whose log holds no `dashboard-match` driver line; each of these answers throws with zero driver
 prompts sent: `{ok: true, exit: 0, process_exit: 0}`, `{exit: 2, error: "no_spec: x", process_exit: 2}`,
 `{exit: 2, error: "no_formulas: x", process_exit: 0}`, `{exit: 1, error: "no_formulas: x", process_exit:
-2}`, `null` (today: **RED**: no probe is sent). With `dashboard` omitted or `true`, no probe prompt is
+2}`, `null`, `{exit: 2, error: "usage: no_formulas expected", process_exit: 2}` (the text holds `no_formulas` but does
+not start with it), `{exit: 2, process_exit: 2}` (no `error` key) and `{exit: 2, error: "no_formulas: x"}` (no
+`process_exit`) (today: **RED**: no probe is sent). With `dashboard` omitted or `true`, no probe prompt is
 sent. (4h) return shape on a full pass, on a failed spec check and on a driver refusal at phase 1 (`error:
 "ledger_stale: …"` copied into the entry): five keys per entry, `models` equal to the args as given,
 `inspector_model: " opal "` returned with its blanks (today: **RED**: four keys). (4i) the inspector
 prompt holds the five class names of (r4-9) (GREEN, derived).
-B_f (round 4), `C-GATE-25.r4.json`: `harness_base_args_r4` (the locked base args plus `scripts_dir`),
+(4j) working folder (r4-10, H-4): on a full pass, the prompt of each of the four relay agents (the spec
+check, the resume probe, the inspection row call, the dashboard-match row call), and with `dashboard:
+false` the formula probe's prompt too, holds a clause that names the repo path in full (not the head of a
+longer path such as the scripts folder or the report file) after a folder word and holds no negation
+(today: GREEN for the four relays, derived: the file's relay text says to run `from ${A.repo}`; **RED**
+for the probe, which the file never sends). The harness cannot see the folder a command really ran in, so
+the check reads the instruction; a prompt that names the repo as the working folder and then sends `cd`
+elsewhere passes it, which only a real run (R-GATE-09's end-to-end Pass/fail line) sees.
+B_f (round 4), `C-GATE-25.workflow.r4.json`: `harness_base_args_r4` (the locked base args plus `scripts_dir`),
 `harness_scenarios_r4` (one per line above, each with `today`), `harness_mutants_r4`: faults planted in
 `WF_SAMPLE_R7`, each of which must turn the named scenario red: a default for `scripts_dir` (4a); the
 `repo` test dropped (4b); the containment test dropped (4b); `dashboard !== false` in place of the boolean
@@ -3712,10 +3739,21 @@ test (4b); `max_age_hours || 24` (4c, M77); the row call built without the probe
 constants (4d); the report written without its first line (4e); `--force` dropped from the dashboard line
 (4f); the probe's answer unread (4g, M76); the probe sent after the spec phase (4g); the `error` key
 dropped (4h).
+Round 4b adds 17 mutants (`m5_*`): the relay prompts without a folder sentence, with the scripts folder
+in its place, with the repo named in passing only, with the repo forbidden ("never run from"), the
+formula probe's prompt alone and the dashboard-match relay alone without it (4j); the inspector default
+applied by truthiness (4b); the probe's `error` matched anywhere with `includes`, its `error` key made
+optional, its `process_exit` made optional (4g); seven slug patterns that each refuse one legal slug: a
+leading digit, a dot, an underscore, a hyphen, an uppercase letter, a trailing non-alphanumeric
+character, a one-character slug (4b).
 Tautology notes (round 4): expected commands come from R-GATE-09's text; the probe's hash and stamp in
 (4d) are values no real driver would print, so a workflow that recomputes or hard-codes them reads red;
 each throw scenario asserts zero agent calls, and each has a known-good neighbour that runs, so a workflow
 that throws on everything reads red; a mutant must still parse.
+(4j) reads the prompt because the stub runs no shell: it tests that the workflow says to run from `repo`,
+the one part of H-4 the workflow itself controls; each (4j) mutant plants one way of saying nothing
+useful, so a check that accepts any prompt reads red. The slug known-goods and the empty-name throw sit
+beside the throws, so a pattern that refuses too much and one that lets too much through both read red.
 Covers: R-GATE-09, R-GATE-02 (the resume question before the inspector), R-GATE-12 (the dashboard line's
 `--pin-input`).
 
@@ -3807,20 +3845,60 @@ and a `ledger_stale` refusal. On none of them does a prompt name `ledger.py gate
 or ask an agent to "retry", "rebuild" or "repair" the ledger: the run ends and returns (or throws, for the
 probe). The agent that writes the report writes one file, the report path of C-GATE-25 (r4-5), and its
 prompt names no other path to write.
+Round 4b adds two requests that name no ledger noun after a retry verb, no `ledger.py` and no `rebuild`,
+and so passed the rule above. (1) A prompt that tells its agent to run the command again (one of: again,
+twice, a second time, second attempt, another attempt, once more, rerun, re-run, reattempt, re-attempt,
+retry, retries, retrying): a relay that runs a row call twice writes a second row, where the run is meant
+to end on a void call. (2) A prompt that tells its agent to put a row in the ledger itself (a writer
+verb, one of record, append, insert, add or write in any form, then `row`, `rows`, `ledger` or `index` in
+the same sentence). Each idiom counts only when no `not`, `never`, `don't` or `nor` stands in front of it
+in its own clause (back to the last full stop, semicolon, colon or line break), so a prompt that forbids
+the act reads clean; and both rules read the prompt less the report text that the inspection row call
+carries (the report holds what an inspector wrote, never an instruction to the relay). Stated limit: the
+rules read idioms, not meaning. A paraphrase outside the lists ("go over it one more round") passes them,
+and what a real agent does with a prompt stays with the end-to-end run of R-GATE-09 (its Pass/fail line).
 Check (round 4), on the agent-call log of the C-GATE-25 and C-GATE-32 round-4 scenarios: (4a) the
 formula-probe prompt of C-GATE-25 (4g) passes the token rule above (today: **RED**: no probe prompt
 exists). (4b) on each stop path (C-GATE-32 (a) to (h), C-GATE-25 (4g) throws, a row call answered
 `inputs_changed`, a phase-1 call answered `ledger_stale`) the log holds no prompt after the stopping
 answer, and no prompt in the whole log holds `ledger.py` followed by a writer verb, `rebuild`, or
 `.truth/` (today: GREEN on the paths the revision-2 workflow has, derived; **RED** on the paths it lacks).
+Round 4b extends (4b) in three ways. The log rules also run on the paths the review added: a void answer
+at the resume probe, at the inspection row call and at the dashboard-match row call, a failed inspection
+row and a failed dashboard-match row (C-GATE-32 (f4)-(f7), (k1)-(k6), (l1)-(l5): 21 entries `p32_*`), and
+the working-folder, probe-whitelist and slug scenarios of C-GATE-25 ((4b), (4g), (4j): 7 entries
+`p25_*`); the lane requires one entry for every C-GATE-25 or C-GATE-32 scenario that sends a prompt, and
+an entry that reads a stop path reads the source's call log. Each entry carries its own colour: 14 of the
+28 read **RED** today (the real file goes on after the answer a stop rule names, so a prompt follows the
+stop, or sends no formula probe) and 14 read GREEN (the real file stops there too, or every prompt it
+sends passes). No prompt in the log asks for a second run of the command or for a row written by hand
+(today: GREEN, derived: the real file's prompts hold neither idiom; the one `again` in the file sits in a
+comment, line 17, which no prompt carries). On a failed inspection row or a failed dashboard-match row
+the log ends at the row call, and no repair prompt follows it.
 (4c) structural: every line of the file that holds `dashboard_match.py` and no `gate_phase.py` holds
 neither `--stage` nor `--max-age` (the probe line; today: GREEN, derived: no such line exists, a pin).
-B_f (round 4), `C-GATE-26.r4.json`, key `harness_mutants_r4`: a `WF_SAMPLE_R7` that answers a
+B_f (round 4), `C-GATE-26.workflow.r4.json`, key `harness_mutants_r4`: a `WF_SAMPLE_R7` that answers a
 `ledger_stale` refusal by sending `ledger.py rebuild` and retrying; one that, on a void call, sends a
 second prompt asking the relay to "record the row with ledger.py gate"; one whose formula probe runs
 through `gate_phase.py --stage dashboard-match` (a row for a probe). Each turns (4a) or (4b) red.
+Round 4b adds 8 mutants (`k5_*`), each named with the scenarios it must turn red: a second prompt that
+asks the relay to record the row with `ledger.py gate` after a void answer at the resume probe, at the
+inspection row call and at the dashboard-match row call (three mutants); a failed inspection row and a
+failed dashboard-match row, each answered by a request to repair the ledger and retry (two); the report
+writer told a second path on the void and failed-row paths of the two row calls (one); and every relay
+prompt asking for a second run of the command, or asking its agent to record a row in the ledger by hand
+in words that name no `ledger.py`, no `rebuild` and no `.truth/` (two).
 Tautology notes (round 4): the log check reads every prompt of the run, not the last one; the known-good
 is `WF_SAMPLE_R7` itself on every path.
+Round 4b: the self-check `test_C_GATE_26_r4_prompt_rules_read_a_clause_not_a_word` (today GREEN) runs the
+two idiom rules on literal lines. Seven lines must read red: three requests for a second run, two
+requests for a row by hand, and two that hold a negation in an earlier clause or sentence ("Do not edit
+anything. If it printed nothing, run the command again."; "Never touch the report; record the row in the
+ledger yourself."), the trap for a rule that looks for `not` or `never` anywhere in the text. Four lines
+must read clean: a forbidden second run, a forbidden row by hand, a forbidden retry, and a plain relay
+instruction followed by a forbidden row by hand. The report text never counts: the same text reads clean
+when passed as the report and red when it is not. A rule that flags every prompt and one that flags none
+both read red there.
 Covers: R-GATE-09, R-GATE-12 (the pin is the driver's and the checker's to read).
 
 #### C-GATE-27 · `--resume-only` answers the resume question and touches nothing
@@ -4749,12 +4827,24 @@ nothing, or a verdict other than `pass` or `fail`, ends the run at `spec-inspect
 "no_verdict"`, the same three null and false values, no report written and no row call sent. A row call
 that is not void lets the run go on only when its `exit` reads 0 (N-1); the resume probe ends the run only
 when it is void or its exit reads 2, so a clean miss goes on to the inspector. No prompt follows a stop.
+Round 4b states the scope those rules already carry: a call is void at every driver call of the run, not
+at the first only. The resume probe, the inspection row call and the dashboard-match row call each apply
+the same tests (no answer; no driver JSON; `exit` against `process_exit`; slug, stage and mode), and a
+void call at any of them ends the run at its own phase with the same four-key entry.
 Scope: the three phases and the resume probe, through stubbed answers; what a real relay agent does with a
 prompt stays out. Evidence: E1 + E3 (the returned object and the agent-call log).
+Unpinned by the spec, so named here and not tested: a resume-probe answer whose `exit` reads other than 0
+and 2 and equals `process_exit`; a row call answered `ok: false` with `exit: 0`.
 Violation: the relay mistypes `ok: true` for a failed check and the run goes on to the next phase; a relay
 that ran the wrong stage is believed; a probe answer with `skipped: true` but `resume.skip: false` skips
 the inspection; a run whose scripts folder holds no driver returns `stopped_at: null`; a missing verdict
 is recorded as `fail` by default.
+Round 4b adds: a void test written for the first call only, so a `null` at the resume probe, another
+command's answer at a row call, or an `exit` that disagrees with `process_exit` at the dashboard-match
+row call is believed (a recorded pass, a crash on `null`, a run that goes on); a refusal copied from an
+answer whose `exit` the relay mistyped; a void call whose entry copies the answer's `row_id` or `status`
+in place of null; a void call that ends the run by a throw, so the caller loses `phases` and
+`stopped_at`.
 Check (harness scenarios; "void result at phase P" = `stopped_at == P`, the last entry of `phases` is P's
 with `error: "no_driver_answer"`, `row_id: null`, `status: null`, `skipped: false`, and no prompt after
 the void answer): (a) phase 1 answered `null`: void result at `spec`, one entry (today: **RED**: no
@@ -4768,7 +4858,15 @@ process_exit: 1, status: "fail", row_id: 4}` (a relay that miscopied `ok`): the 
 `status: "fail"`, `row_id: 4`, `error: null` (not void; the exit decides; today: **RED**: `ok` is read).
 (f) the probe: answered `null`: void result at `spec-inspection`; answered exit 2 with `error:
 "ledger_stale: x"`: the run ends there with that `error`, no inspector prompt; answered a clean miss
-(`skipped`, `ok`, `resume.skip` all false, exit 0): the inspector prompt follows (GREEN, pin). (g) J-4:
+(`skipped`, `ok`, `resume.skip` all false, exit 0): the inspector prompt follows (GREEN, pin).
+Review additions to (f), each a void result at `spec-inspection` with no inspector prompt (today:
+**RED**: the file never compares `exit` with `process_exit`, nor the answer's slug, stage or mode with
+the command's, and records no `error` on a stop): (f4) the probe answered `{process_exit: 2}` with no
+driver keys; (f5) D14: answered a clean miss (exit 0) with `process_exit: 1`; (f6) D14: answered exit 2
+with `error: "ledger_stale: x"` and `process_exit: 0` (the relay saw another exit, so no `error` is
+copied); (f7) N-1: answered a clean miss whose `slug` reads another slug, then one whose `stage` reads
+`spec`, then one whose `mode` reads `checker`.
+(g) J-4:
 probe answers with `exit: 0` and the mixes `skipped: true, ok: true, resume.skip: false`; `skipped: true,
 ok: false, resume.skip: true`; `skipped: false, ok: true, resume.skip: false`: void result at
 `spec-inspection`, no inspector prompt (today: **RED**: the first two skip the inspection, the third
@@ -4780,15 +4878,51 @@ exit: 1, process_exit: 1, …}`: void result (the relay sent another `--status`)
 `row_id: null`, `status: null`, `exit: 2`, `error: "inputs_changed: x"`: not void, the run ends with that
 `error` (J-4: the status test applies only when `row_id` holds a number). (j) known-good: three consistent
 pass answers give `stopped_at: null`, three entries with `error: null`.
+Review additions: the void and stop rules hold at the inspection row call and at the dashboard-match row
+call as they hold at phase 1 (today: **RED** on every scenario below: the file reads `ok` where the rules
+read `exit`, never compares `exit` with `process_exit` or the answer's slug, stage or mode with the
+command's, and records no `error` on a stop). Inspection row call, verdict `pass` unless stated, void
+result at `spec-inspection`, no dashboard prompt: (k1) answered `null`; (k2) answered `{process_exit: 2}`
+with no driver keys; (k3) D14: answered a pass row (exit 0, `status: "pass"`, `row_id: 2`) with
+`process_exit: 1`, although `ok` reads true; (k4) N-1: answered a pass row whose `slug` reads another
+slug, then one whose `stage` reads `spec`, then one whose `mode` reads `checker`; (k5) the twin of (e):
+verdict `fail`, answered `{ok: true, exit: 1, process_exit: 1, status: "fail", row_id: 2}` (a relay that
+miscopied `ok`): not void, the exit decides, the run ends at `spec-inspection` with `row_id: 2`, `status:
+"fail"`, `error: null` and no dashboard prompt; (k6) N-1: verdict `fail`, answered a pass row (`status:
+"pass"`, `row_id: 2`, exit 0): void, since the relay sent another `--status` ((i) holds the other
+direction). Dashboard-match row call, void result at `dashboard-match` with the two earlier entries kept
+and no later prompt: (l1) answered `null`; (l2) answered `{process_exit: 2}` with no driver keys; (l3)
+D14: answered a pass row (exit 0, `row_id: 3`) with `process_exit: 1`; (l4) N-1: answered a pass row
+whose `slug` reads another slug, then one whose `stage` reads `spec`, then one whose `mode` reads
+`resume-only`; (l5) the twin of (e): answered `{ok: true, exit: 1, process_exit: 1, status: "fail",
+row_id: 3}`: not void, the run ends at `dashboard-match` with `row_id: 3`, `status: "fail"`, `error:
+null`.
 B_f: `fixtures/known-bad/C-GATE-32.json`: `harness_scenarios_r4` (the stub answers as literal objects, one
 list per scenario, with `today`) and `harness_mutants_r4`, faults planted in `WF_SAMPLE_R7`: the `exit`
 against `process_exit` test dropped (M74: (c)); `ok` read in place of `exit` (M74b: (e)); the probe's
 `skipped` read alone (M75: (g)); the stage, slug and mode tests dropped ((d)); a missing verdict defaulted
 to `fail` ((h)); the status test applied when `row_id` is null ((i), second half).
+Round 4b adds 19 mutants (`m5_*`), each named with the scenarios that must turn it red. At the resume
+probe (5): the void test reading `null` only; an answer with no driver JSON read as a miss; the slug,
+stage and mode test dropped; the `exit` against `process_exit` test dropped; the refusal read before the
+void test ((f4)-(f7)). At the inspection row call (7): the void test dropped; the void test reading
+`null` and the status only; the `exit` against `process_exit` test dropped; the slug, stage and mode test
+dropped; `ok` read in place of `exit`; the status test judging a pass verdict only; a void call's entry
+copying the answer's `row_id` and `status` in place of null ((k1)-(k6)). At the dashboard-match row call
+(6): the same kinds, less the status test, which the spec states for the inspection row only ((l1)-(l5)).
+One more makes a void call at the probe, the inspection row call or the dashboard-match row call end the
+run by a throw (19 scenarios).
 Tautology closed: every void scenario has a twin answer that differs in the one planted field and runs on
 ((j), (f) third part, (i) second half), so a workflow that treats every answer as void reads red; the
 scenarios assert the agent-call log's length, so a run that stops in its return value but still sends the
 next prompt reads red; stub answers are literals in the fixture, never built by the code under test.
+Round 4b: the twins (k5) and (l5) run each row call to a stop that is not void, so a workflow that treats
+every row answer as void reads red; (k6) is the status test's other direction, so a test that judges a
+pass verdict only reads red. The `l_` scenarios carry all five answer lists (spec, resume probe,
+inspector, inspection row, dashboard row) because the stub refuses a driver command that violates
+revision 7 and the real file's inspection row call sends no `--expect-input-hash`; the `k_` scenarios
+carry the one `spec-inspection/inspection` list, since a literal beats that refusal. Every `m5_*` mutant
+names the scenarios that must turn it red, and each scenario above is named by at least one.
 Covers: R-GATE-09 (void calls, stop rules, `no_driver_answer`, `no_verdict`), R-GATE-05 (the `exit` the
 cross-check reads).
 

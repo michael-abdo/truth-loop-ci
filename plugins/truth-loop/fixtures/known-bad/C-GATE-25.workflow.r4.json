@@ -1757,6 +1757,482 @@
       ],
       "today": "RED",
       "red_reason": "the revision-7 stub driver refuses the file's four-flag inspection line (line 76): the run stops at spec-inspection and never reaches the dashboard. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker']; no dashboard-match/checker driver call"
+    },
+    {
+      "name": "j4_every_driver_relay_names_the_repo_as_its_working_folder",
+      "answers": {
+        "spec/checker": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec",
+            "mode": "checker",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 1,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": {
+              "name": "spec_check.py",
+              "argv": [
+                "python3",
+                "-I",
+                "$REPO/tools/gate/spec_check.py",
+                "--spec",
+                "docs/acme-spec.md",
+                "--design",
+                "docs/acme-design.md",
+                "--design",
+                "docs/acme-ui.md"
+              ],
+              "exit": 0,
+              "stdout_bytes": 3,
+              "stderr_bytes": 0,
+              "seconds": 0.01
+            },
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": 3,
+            "process_exit": 0
+          }
+        ],
+        "spec-inspection/resume-only": [
+          {
+            "ok": false,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "resume-only",
+            "skipped": false,
+            "status": null,
+            "row_id": null,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": null,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ],
+        "inspector": [
+          {
+            "verdict": "pass",
+            "report": "## Blocking\nnone\n## Non-blocking\n- one wording note"
+          }
+        ],
+        "spec-inspection/inspection": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "inspection",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 2,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": null,
+            "report_bytes": 60,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ],
+        "dashboard-match/checker": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "dashboard-match",
+            "mode": "checker",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 3,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": {
+              "name": "dashboard_match.py",
+              "argv": [
+                "python3",
+                "-I",
+                "$REPO/tools/gate/dashboard_match.py",
+                "--spec",
+                "docs/acme-spec.md",
+                "--max-age",
+                "24"
+              ],
+              "exit": 0,
+              "stdout_bytes": 3,
+              "stderr_bytes": 0,
+              "seconds": 0.01
+            },
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": 3,
+            "pin": {
+              "spec": "docs/acme-spec.md",
+              "path": null,
+              "added": false,
+              "reason": "unpinned"
+            },
+            "process_exit": 0
+          }
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection",
+          "dashboard-match/checker"
+        ],
+        "working_folder": "$REPO"
+      },
+      "why": "(4j, r4-10, H-4) a full pass (three consistent pass answers): every driver relay prompt, less its command line and the report text, tells its agent to run from the repo folder (a sentence that names the repo with from, in, inside, within, at, cd, folder or directory); a prompt that names no folder, or the scripts folder, runs a checker from the wrong folder",
+      "today": "GREEN"
+    },
+    {
+      "name": "j4_formula_probe_names_the_repo_as_its_working_folder",
+      "args_patch": {
+        "dashboard": false
+      },
+      "answers": {
+        "probe": [
+          {
+            "ok": false,
+            "exit": 2,
+            "error": "no_formulas: no Formula: line in docs/acme-spec.md",
+            "process_exit": 2
+          }
+        ],
+        "spec/checker": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec",
+            "mode": "checker",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 1,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": {
+              "name": "spec_check.py",
+              "argv": [
+                "python3",
+                "-I",
+                "$REPO/tools/gate/spec_check.py",
+                "--spec",
+                "docs/acme-spec.md",
+                "--design",
+                "docs/acme-design.md",
+                "--design",
+                "docs/acme-ui.md"
+              ],
+              "exit": 0,
+              "stdout_bytes": 3,
+              "stderr_bytes": 0,
+              "seconds": 0.01
+            },
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": 3,
+            "process_exit": 0
+          }
+        ],
+        "spec-inspection/resume-only": [
+          {
+            "ok": false,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "resume-only",
+            "skipped": false,
+            "status": null,
+            "row_id": null,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": null,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ],
+        "inspector": [
+          {
+            "verdict": "pass",
+            "report": "## Blocking\nnone\n## Non-blocking\n- one wording note"
+          }
+        ],
+        "spec-inspection/inspection": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "inspection",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 2,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": null,
+            "report_bytes": 60,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "probe",
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection"
+        ],
+        "working_folder": "$REPO"
+      },
+      "why": "(4j, r4-10, H-4) dashboard: false: the formula probe is a command too, so its prompt tells its agent to run from the repo folder as the driver relays do; the probe is the one command outside the driver, the one a relay prompt written per command could forget",
+      "today": "RED",
+      "red_reason": "the file sends no formula probe: dashboard: false only skips the third phase (lines 85-88). Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['probe', 'spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "b4_inspector_model_empty_string_throws",
+      "args_patch": {
+        "inspector_model": ""
+      },
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(4b, r4-2, F-3) inspector_model given as the empty string: empty after trimming, so the workflow throws before any agent runs; the default opus applies only when the arg is omitted (a caller who passes an empty name never hears that no model was named)",
+      "today": "RED",
+      "red_reason": "the file defaults the inspector by `||` (line 23), so an empty name reads as omitted and the run goes on with opus (the inspection row would name a model nobody passed). Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme…"
+    },
+    {
+      "name": "g4_probe_error_holds_no_formulas_in_the_middle_throws",
+      "args_patch": {
+        "dashboard": false
+      },
+      "answers": {
+        "probe": [
+          {
+            "ok": false,
+            "exit": 2,
+            "error": "usage: no_formulas expected",
+            "process_exit": 2
+          }
+        ]
+      },
+      "expect": {
+        "throws": true,
+        "call_kinds": [
+          "probe"
+        ]
+      },
+      "why": "(4g, r4-7, G-6) dashboard: false and the probe answers exit 2, process_exit 2 and an error that holds no_formulas but does not start with it: the workflow throws and sends no driver prompt (the spec says starts with, so `includes` reads a wrong answer as a clean miss)",
+      "today": "RED",
+      "red_reason": "the file sends no formula probe and never throws on dashboard: false (lines 85-88). Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec-inspection\"}; call kinds ['spec/checker', 'spec-inspect…"
+    },
+    {
+      "name": "g4_probe_answer_without_an_error_key_throws",
+      "args_patch": {
+        "dashboard": false
+      },
+      "answers": {
+        "probe": [
+          {
+            "ok": false,
+            "exit": 2,
+            "process_exit": 2
+          }
+        ]
+      },
+      "expect": {
+        "throws": true,
+        "call_kinds": [
+          "probe"
+        ]
+      },
+      "why": "(4g, r4-7, G-6) dashboard: false and the probe answers exit 2 and process_exit 2 with no error key: an error that does not exist does not start with no_formulas, so the workflow throws and sends no driver prompt",
+      "today": "RED",
+      "red_reason": "the file sends no formula probe and never throws on dashboard: false (lines 85-88). Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec-inspection\"}; call kinds ['spec/checker', 'spec-inspect…"
+    },
+    {
+      "name": "g4_probe_answer_without_process_exit_throws",
+      "args_patch": {
+        "dashboard": false
+      },
+      "answers": {
+        "probe": [
+          {
+            "ok": false,
+            "exit": 2,
+            "error": "no_formulas: x"
+          }
+        ]
+      },
+      "expect": {
+        "throws": true,
+        "call_kinds": [
+          "probe"
+        ]
+      },
+      "why": "(4g, r4-7, G-6) dashboard: false and the probe answers a no_formulas error with exit 2 and no process_exit: the workflow goes on only when process_exit is 2, so it throws and sends no driver prompt",
+      "today": "RED",
+      "red_reason": "the file sends no formula probe and never throws on dashboard: false (lines 85-88). Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec-inspection\"}; call kinds ['spec/checker', 'spec-inspect…"
+    },
+    {
+      "name": "b4_ok_slug_with_every_allowed_character",
+      "args_patch": {
+        "slug": "9-A.b_c-"
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds_prefix": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector"
+        ],
+        "commands": {
+          "spec/checker": {
+            "slug": "9-A.b_c-"
+          }
+        }
+      },
+      "why": "(4b, R-GATE-01) known-good beside the slug throws: slug 9-A.b_c- (a digit first, then a hyphen, an uppercase letter, a dot, a lowercase letter, an underscore and a trailing hyphen) fits the pattern [A-Za-z0-9][A-Za-z0-9._-]*: the run goes on and the spec command names it",
+      "today": "GREEN"
+    },
+    {
+      "name": "b4_ok_slug_single_character",
+      "args_patch": {
+        "slug": "a"
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds_prefix": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector"
+        ],
+        "commands": {
+          "spec/checker": {
+            "slug": "a"
+          }
+        }
+      },
+      "why": "(4b, R-GATE-01) known-good beside the slug throws: the one-character slug a fits the pattern (the first class alone): the run goes on and the spec command names it",
+      "today": "GREEN"
     }
   ],
   "harness_mutants_r4": [
@@ -2669,6 +3145,246 @@
       ],
       "problem_contains": "inspector agent model",
       "why": "inspector_model ignored: the inspector runs on opus whatever the caller passed",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_relay_names_no_working_folder",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "From the folder ${A.repo}, run the command on the last line",
+        "with": "Run the command on the last line"
+      },
+      "scenarios": [
+        "j4_every_driver_relay_names_the_repo_as_its_working_folder",
+        "j4_formula_probe_names_the_repo_as_its_working_folder"
+      ],
+      "problem_contains": "never tells its agent to run from the folder",
+      "why": "(4j) every relay prompt drops the sentence that sets the folder: a checker runs from wherever the agent stands",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_relay_names_the_scripts_folder_as_the_working_folder",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "From the folder ${A.repo}, run the command on the last line",
+        "with": "From the folder ${S}, run the command on the last line"
+      },
+      "scenarios": [
+        "j4_every_driver_relay_names_the_repo_as_its_working_folder",
+        "j4_formula_probe_names_the_repo_as_its_working_folder"
+      ],
+      "problem_contains": "never tells its agent to run from the folder",
+      "why": "(4j) every relay prompt sets the scripts folder as the working folder: the checkers' relative paths resolve against the wrong folder",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_relay_names_the_repo_but_not_as_the_working_folder",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "From the folder ${A.repo}, run the command on the last line",
+        "with": "Note that ${A.repo} holds the files. Run the command on the last line"
+      },
+      "scenarios": [
+        "j4_every_driver_relay_names_the_repo_as_its_working_folder"
+      ],
+      "problem_contains": "never tells its agent to run from the folder",
+      "why": "(4j) every relay prompt names the repo in passing and sets no folder: a mention is not an instruction",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_probe_prompt_names_no_working_folder",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "agent(`${RELAY} The command only reads the spec.",
+        "with": "agent(`${RELAY.replace(`From the folder ${A.repo}, run`, 'Run')} The command only reads the spec."
+      },
+      "scenarios": [
+        "j4_formula_probe_names_the_repo_as_its_working_folder"
+      ],
+      "problem_contains": "never tells its agent to run from the folder",
+      "why": "(4j) the formula probe's prompt drops the folder sentence the driver relays keep",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_dashboard_match_relay_names_no_working_folder",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "agent(`${RELAY}${extra}",
+        "with": "agent(`${title === 'Dashboard match' ? RELAY.replace(`From the folder ${A.repo}, run`, 'Run') : RELAY}${extra}"
+      },
+      "scenarios": [
+        "j4_every_driver_relay_names_the_repo_as_its_working_folder"
+      ],
+      "problem_contains": "never tells its agent to run from the folder",
+      "why": "(4j) the dashboard-match relay (the last row call) drops the folder sentence the other row calls keep",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_inspector_default_by_truthiness",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "const INSPECTOR = 'inspector_model' in A ? A.inspector_model : 'opus'",
+        "with": "const INSPECTOR = A.inspector_model || 'opus'"
+      },
+      "scenarios": [
+        "b4_inspector_model_empty_string_throws"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4b) the inspector default applied by truthiness: an empty name reads as omitted and runs opus",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_probe_error_matched_anywhere",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "f.error.startsWith('no_formulas')",
+        "with": "f.error.includes('no_formulas')"
+      },
+      "scenarios": [
+        "g4_probe_error_holds_no_formulas_in_the_middle_throws"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4g) the probe's error read by `includes`: a usage error that mentions no_formulas passes as a clean miss",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_probe_error_key_optional",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "typeof f.error === 'string' && f.error.startsWith('no_formulas')",
+        "with": "(f.error === undefined || (typeof f.error === 'string' && f.error.startsWith('no_formulas')))"
+      },
+      "scenarios": [
+        "g4_probe_answer_without_an_error_key_throws"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4g) a probe answer with no error key passes: a relay that dropped the error text lets a spec with a formula through",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_probe_process_exit_optional",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "f.process_exit === 2 && f.exit === 2",
+        "with": "(f.process_exit === 2 || f.process_exit === undefined) && f.exit === 2"
+      },
+      "scenarios": [
+        "g4_probe_answer_without_process_exit_throws"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4g) a probe answer with no process_exit passes: the exit the relay saw goes unread",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_slug_pattern_refuses_a_leading_digit",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "/^[A-Za-z0-9][A-Za-z0-9._-]*$/",
+        "with": "/^[A-Za-z][A-Za-z0-9._-]*$/"
+      },
+      "scenarios": [
+        "b4_ok_slug_with_every_allowed_character"
+      ],
+      "problem_contains": "threw",
+      "why": "(4b) the slug pattern wants a letter first: a digit-first slug is refused",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_slug_pattern_refuses_a_dot",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "/^[A-Za-z0-9][A-Za-z0-9._-]*$/",
+        "with": "/^[A-Za-z0-9][A-Za-z0-9_-]*$/"
+      },
+      "scenarios": [
+        "b4_ok_slug_with_every_allowed_character"
+      ],
+      "problem_contains": "threw",
+      "why": "(4b) the slug pattern drops the dot",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_slug_pattern_refuses_an_underscore",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "/^[A-Za-z0-9][A-Za-z0-9._-]*$/",
+        "with": "/^[A-Za-z0-9][A-Za-z0-9.-]*$/"
+      },
+      "scenarios": [
+        "b4_ok_slug_with_every_allowed_character"
+      ],
+      "problem_contains": "threw",
+      "why": "(4b) the slug pattern drops the underscore",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_slug_pattern_refuses_a_hyphen",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "/^[A-Za-z0-9][A-Za-z0-9._-]*$/",
+        "with": "/^[A-Za-z0-9][A-Za-z0-9._]*$/"
+      },
+      "scenarios": [
+        "b4_ok_slug_with_every_allowed_character"
+      ],
+      "problem_contains": "threw",
+      "why": "(4b) the slug pattern drops the hyphen",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_slug_pattern_lowercase_only",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "/^[A-Za-z0-9][A-Za-z0-9._-]*$/",
+        "with": "/^[a-z0-9][a-z0-9._-]*$/"
+      },
+      "scenarios": [
+        "b4_ok_slug_with_every_allowed_character"
+      ],
+      "problem_contains": "threw",
+      "why": "(4b) the slug pattern takes lowercase letters only",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_slug_pattern_wants_an_alphanumeric_last_character",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "/^[A-Za-z0-9][A-Za-z0-9._-]*$/",
+        "with": "/^[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?$/"
+      },
+      "scenarios": [
+        "b4_ok_slug_with_every_allowed_character"
+      ],
+      "problem_contains": "threw",
+      "why": "(4b) the slug pattern wants a letter or digit last: a trailing hyphen, dot or underscore is refused",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_slug_pattern_wants_two_characters",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "/^[A-Za-z0-9][A-Za-z0-9._-]*$/",
+        "with": "/^[A-Za-z0-9][A-Za-z0-9._-]+$/"
+      },
+      "scenarios": [
+        "b4_ok_slug_single_character"
+      ],
+      "problem_contains": "threw",
+      "why": "(4b) the slug pattern wants at least two characters: the one-character slug is refused",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_relay_forbids_the_repo_as_the_working_folder",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "From the folder ${A.repo}, run the command on the last line",
+        "with": "Never run from ${A.repo}; run the command on the last line"
+      },
+      "scenarios": [
+        "j4_every_driver_relay_names_the_repo_as_its_working_folder"
+      ],
+      "problem_contains": "never tells its agent to run from the folder",
+      "why": "(4j) every relay prompt names the repo after a folder word but forbids it: an order not to run from the folder tells nothing",
       "today": "GREEN"
     }
   ]
