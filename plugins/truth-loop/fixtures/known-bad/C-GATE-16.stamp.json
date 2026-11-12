@@ -106,6 +106,16 @@
       "why": "twin of 4d_pass_status_first_line_verdict_fail on a repo with no `.truth/` and no PROBE: the J-4 refusal comes after F is read and before any ledger probe, so `.truth/` stays absent; a driver that opens the ledger to refuse leaves one (mutant R82k)"
     },
     {
+      "name": "4d_first_line_verdict_fail_beside_a_record_that_is_a_folder_is_report_unreadable",
+      "model": "opus", "independent_of": "fable", "status": "pass",
+      "between": [{"mkdir": ".truth/ledger.jsonl"}],
+      "report": {"first_line": "verdict: fail", "body": "FAIL\nreasons: the spec misses a line\n"},
+      "expect": {"outcome": "error", "error_prefix": "report_unreadable: ", "exit": 2, "detail_non_empty": true},
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag line, a usage refusal at revision 2",
+      "why": "order, J-4 inside token 4: `.truth/ledger.jsonl` made a folder after the probe is the earliest later fault (token 5, ledger_unwritable); the J-4 refusal still names report_unreadable and leaves the store as it was (TRUTHSNAP equal). A driver that runs the J-4 test after any ledger probe or after the inputs compare (places 5, 6, 7) reads red here, which the missing-report cases cannot show because a missing F fails at the read itself"
+    },
+    {
       "name": "4d_fail_status_first_line_verdict_pass",
       "model": "opus", "independent_of": "fable", "status": "fail",
       "report": {"first_line": "verdict: pass", "body": "PASS\nok: true\n"},

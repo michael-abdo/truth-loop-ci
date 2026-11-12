@@ -605,7 +605,7 @@ REPORT_RECIPE_KEYS = {"first_line", "body", "text", "dir", "link_to_dir", "fifo"
 
 # How many cases each descriptor holds, as the claim's Check lists them. An empty `parametrize` list SKIPS the test
 # without a word, so a descriptor that lost its cases (or one of them) must read red here, never skip.
-R4_COUNT = {"C-GATE-30": 21, "C-GATE-16": 18, "C-GATE-17": 14, "C-GATE-27": 10}
+R4_COUNT = {"C-GATE-30": 21, "C-GATE-16": 19, "C-GATE-17": 14, "C-GATE-27": 10}
 
 
 def r4_cases(cid):
@@ -623,6 +623,13 @@ def r4_cases(cid):
         assert c.get("today") in COLOURS and (c["today"] == "RED") is bool(c.get("red_reason")), (cid, c["name"])
         if cid in EXPECT_KEYS:
             assert set(c["expect"]) <= EXPECT_KEYS[cid], (cid, c["name"], sorted(set(c["expect"]) - EXPECT_KEYS[cid]))
+        if cid == "C-GATE-30":
+            # the C-GATE-30 test reads `hash_vs_probe` and `stamp_vs_probe` only when a case carries them, so a case
+            # that names a hashed answer (a row, or a refusal after the hash) must carry both: a key left out would
+            # pass for nothing, and a pair on a null answer would pin a value that does not exist
+            hashed_answer = c["expect"]["outcome"] == "row" or bool(c["expect"].get("hashed"))
+            both = {"hash_vs_probe", "stamp_vs_probe"} <= set(c["expect"])
+            assert hashed_answer == both, (c["name"], "a hashed answer pins both values against the probe's", sorted(c["expect"]))
         if "row" in c:
             assert set(c["row"]) <= ROW_RECIPE_KEYS, (c["name"], sorted(set(c["row"]) - ROW_RECIPE_KEYS))
         if cid == "C-GATE-16":
