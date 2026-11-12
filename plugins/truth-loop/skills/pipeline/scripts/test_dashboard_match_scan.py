@@ -91,6 +91,7 @@ F8 = "a fence with no closing line dropped"
 F9 = "the pin-candidate test for the space and the tab only"
 F10 = "the pin-candidate test for ASCII whitespace only"
 F11 = "the pin's path resolved through a link's target"  # C-DASH-03 m; read by the folders, not by the reference
+F18 = "the pin's resolved path made absolute although the spec path came relative"  # C-DASH-03 m (3); same
 SCAN_FAULTS = [F1, F2, F3, F4, F5, F6, F7, F8]
 PIN_FAULTS = [F9, F10]
 
@@ -182,15 +183,16 @@ L_CLAIM = {
         {F9: BASE, F10: BASE}),
 }
 
-# ---- C-DASH-03 m as the claim writes it: the folders the test builds, and the two runs on the same bytes ---------
+# ---- C-DASH-03 m as the claim writes it: the folders the test builds, and the three runs on the same bytes -------
 M_FOLDERS = {"spec": "a/real/spec.md", "record": "b/rec/G_pull.json", "link": "b/link", "link_to": "a/real",
              "absent": "a/rec"}
 M_PIN_EDIT = [{"line": 2, "text": "> pull: ../rec/G_pull.json sha256:<H>"}]
-M_CLAIM = {  # run -> (spec path as passed, the by-name pull, exit, formulas, findings, the faults it kills)
-    "m_spec_named_through_the_link": ("b/link/spec.md", "b/rec/G_pull.json", 0, 2, [], [F11]),
-    "m_spec_named_by_its_own_folder": ("a/real/spec.md", "a/rec/G_pull.json", 1, 0,
+M_CLAIM = {  # run -> (spec path form, spec path as passed, the by-name pull, exit, formulas, findings, faults it kills)
+    "m_spec_named_through_the_link": ("absolute", "b/link/spec.md", "b/rec/G_pull.json", 0, 2, [], [F11]),
+    "m_spec_named_by_its_own_folder": ("absolute", "a/real/spec.md", "a/rec/G_pull.json", 1, 0,
                                        [{"file": "spec", "line": 2, "requirement": None, "code": "PULL_MISSING",
                                          "detail": "<pull>"}], []),
+    "m_spec_passed_relative": ("relative", "b/link/spec.md", "b/rec/G_pull.json", 0, 2, [], [F18]),
 }
 
 
@@ -466,15 +468,15 @@ def check_l_sublist():
 
 
 def check_m_sublist():
-    """C-DASH-03 m: the sub-list `path_by_name` holds the claim's two runs on one layout, no variant pass."""
+    """C-DASH-03 m: the sub-list `path_by_name` holds the claim's three runs on one layout, no variant pass."""
     entries = fixture(L_FIXTURE)["path_by_name"]
     assert [e["name"] for e in entries] == list(M_CLAIM), [e["name"] for e in entries]
     for e in entries:
-        spec_arg, by_name, exit_, formulas, findings, kills = M_CLAIM[e["name"]]
+        form, spec_arg, by_name, exit_, formulas, findings, kills = M_CLAIM[e["name"]]
         assert e["claim_case"] == "C-DASH-03 m" and e["script"] == "dashboard_match.py", e["name"]
         assert e["variant"] is False and e["argv_extra"] == ["--now", G_NOW], e["name"]
         assert e["folders"] == M_FOLDERS and e["spec_edits"] == M_PIN_EDIT, e["name"]
-        assert (e["spec_arg"], e["pull_by_name"]) == (spec_arg, by_name), e["name"]
+        assert (e["spec_form"], e["spec_arg"], e["pull_by_name"]) == (form, spec_arg, by_name), e["name"]
         assert (e["expect_exit"], e["expect_formulas"], e["expect_findings"]) == (exit_, formulas, findings), e["name"]
         assert e["kills"] == kills and e["expect_error_prefix"] is None, e["name"]
         if exit_:  # the record is not usable: no hash, no record fields
@@ -629,8 +631,10 @@ def test_c_dash_03_m_the_pin_path_resolves_by_name_never_through_a_link(baseline
     formulas 2, pull = b/rec/G_pull.json under the test's folder (os.path.normpath of the spec path as passed).
     `--spec a/real/spec.md`, the same bytes → [PULL_MISSING line 2], detail and pull = a/rec/G_pull.json under the
     test's folder, formulas 0, exit 1. A checker that resolves through os.path.realpath answers PULL_MISSING for
-    both: the link is the test's own, so the kill holds on any machine. Both runs are one test, so the sub-list
-    `path_by_name` emptied or thinned reads red."""
+    both: the link is the test's own, so the kill holds on any machine. The third run passes `--spec b/link/spec.md`
+    as a relative path with the test's folder as the working directory: the baseline again, pull = b/rec/G_pull.json
+    still relative (the spec path as passed); a checker that makes the resolved path absolute reads the same verdict
+    with an absolute pull. All three runs are one test, so the sub-list `path_by_name` emptied or thinned reads red."""
     assert_baseline(baseline)
     entries = check_m_sublist()
     root = tmp_path / "m"
@@ -648,18 +652,21 @@ def test_c_dash_03_m_the_pin_path_resolves_by_name_never_through_a_link(baseline
     assert os.path.islink(link) and os.path.samefile(link, root / M_FOLDERS["link_to"]), "the link is the test's own"
     assert not os.path.lexists(root / M_FOLDERS["absent"]), "no a/rec: the link's target has no record beside it"
     for e in entries:
-        spec_arg = str(root / e["spec_arg"])
-        by_name = str(root / e["pull_by_name"])  # the test's own text for the folders it built
+        relative = e["spec_form"] == "relative"  # the text passed as --spec: under the test's folder, or as written
+        spec_arg = e["spec_arg"] if relative else str(root / e["spec_arg"])
+        by_name = e["pull_by_name"] if relative else str(root / e["pull_by_name"])  # the test's own text for the folders
         assert by_name == os.path.normpath(os.path.join(os.path.dirname(spec_arg), pin_path)), (by_name, spec_arg)
-        through_link = os.path.realpath(os.path.join(os.path.dirname(spec_arg), pin_path))
+        assert os.path.isabs(spec_arg) != relative and os.path.isabs(by_name) != relative, (spec_arg, by_name)
+        on_disk = by_name if os.path.isabs(by_name) else str(root / by_name)
+        through_link = os.path.realpath(os.path.join(os.path.dirname(root / e["spec_arg"]), pin_path))
         if e["kills"]:  # by name the record is there; through the link it is not
-            assert os.path.isfile(by_name) and not os.path.lexists(through_link), (by_name, through_link)
+            assert os.path.isfile(on_disk) and not os.path.lexists(through_link), (on_disk, through_link)
         else:
-            assert not os.path.lexists(by_name), by_name
+            assert not os.path.lexists(on_disk), on_disk
         run = {"spec_arg": spec_arg, "spec_bytes": spec_bytes, "resolved_pull": by_name, "rec_bytes": G_PULL_BYTES,
                "pin_hash": pin_hash}
         assert (root / e["spec_arg"]).read_bytes() == spec_bytes, "the same bytes under either name"
-        p = run_checked(tmp_path, ["--spec", spec_arg] + e["argv_extra"], cwd)
+        p = run_checked(tmp_path, ["--spec", spec_arg] + e["argv_extra"], root if relative else cwd)
         obj = assert_case(p, run, e)
         assert obj["pull"] == by_name and obj["spec"] == spec_arg, (obj["pull"], obj["spec"])
 

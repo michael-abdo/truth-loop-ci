@@ -750,6 +750,7 @@
           "text": ">\u0020pull:\u0020../rec/G_pull.json\u0020sha256:<H>"
         }
       ],
+      "spec_form": "absolute",
       "spec_arg": "b/link/spec.md",
       "pull_by_name": "b/rec/G_pull.json",
       "argv_extra": [
@@ -781,6 +782,7 @@
           "text": ">\u0020pull:\u0020../rec/G_pull.json\u0020sha256:<H>"
         }
       ],
+      "spec_form": "absolute",
       "spec_arg": "a/real/spec.md",
       "pull_by_name": "a/rec/G_pull.json",
       "argv_extra": [
@@ -802,6 +804,40 @@
       "expect_pull_sha256": null,
       "expect_pulled_at": null,
       "expect_sources": []
+    },
+    {
+      "name": "m_spec_passed_relative",
+      "claim_case": "C-DASH-03 m",
+      "script": "dashboard_match.py",
+      "why": "the same layout and bytes as the first run, `--spec b/link/spec.md` passed as a relative path with the test's folder as the working directory: the baseline, pull = b/rec/G_pull.json, still relative (os.path.normpath of the spec path as passed). A checker that makes the resolved path absolute answers the same verdict with an absolute pull, so the whole object differs",
+      "kills": [
+        "the pin's resolved path made absolute although the spec path came relative"
+      ],
+      "variant": false,
+      "folders": {
+        "spec": "a/real/spec.md",
+        "record": "b/rec/G_pull.json",
+        "link": "b/link",
+        "link_to": "a/real",
+        "absent": "a/rec"
+      },
+      "spec_edits": [
+        {
+          "line": 2,
+          "text": ">\u0020pull:\u0020../rec/G_pull.json\u0020sha256:<H>"
+        }
+      ],
+      "spec_form": "relative",
+      "spec_arg": "b/link/spec.md",
+      "pull_by_name": "b/rec/G_pull.json",
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "expect_error_prefix": null
     }
   ]
 }
