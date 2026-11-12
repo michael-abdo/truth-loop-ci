@@ -1,7 +1,7 @@
 # Dashboard-match claims — the 🟢 loop gate (truth-loop v2, build step 6)
 
-> source: dashboard-match-spec.md sha256:d9f63f87b43f3c8108435454669b15f8eb7ed0fd7a3f2f185080f8d8157dd3e2
-> source: ../design/dashboard-match-design.md sha256:35372f68ca089c096d776e6ca690333112120f0df6648626843a7aeb2289fbf3
+> source: dashboard-match-spec.md sha256:99396c876b4268d45a4d15f14ff56ed4787f21035f69f27c8a050572ad76470e
+> source: ../design/dashboard-match-design.md sha256:0678940d77d76cd1eb565f132492013ab984ee359f098597ccfbc3232d9d8107
 
 Written against `dashboard-match-spec.md` (R-DASH-01…09, frozen at the hash above) and
 `../design/dashboard-match-design.md` (E-DASH-01…06). The doctrine behind the method:
@@ -17,6 +17,14 @@ C-DASH-11's Status describes the day the claims were written. The tightening rou
 section 0 and cases under C-DASH-02, 03, 05, 06, 09 and 10 for six faults the round-2 tests let live (section
 2, mutation sweep): each new case reads GREEN on the scripts as they stand and RED under the fault it names
 (R18), so round 3 changes no script and no verdict, only what a wrong script could hide.
+Round 4 re-pins the claims to the spec and the design after four commits of gate-phase revisions (904ef27,
+7d82081, 599a8da, 4503681). One of them changes what these claims must say: commit 7d82081 rewrote the line
+rule of R-DASH-03 as one ordered scan with a fixed meaning of "blank", which settles readings the round-3
+claims left open on purpose (C-DASH-09 w said so). Section 0.3 now states that scan, and new cases under
+C-DASH-02 (z), C-DASH-03 (l) and C-DASH-09 (w, the round-4 entries; C-DASH-10 l runs them in both modes) pin
+it: each reads GREEN on the scripts as they stand and RED under the fault it names, so round 4 changes no
+script either. The driver's part of R-DASH-09 (which `--input` the row carries, what `--report` holds) lives
+in the gate-phase claims (section 3).
 Tests: `skills/pipeline/scripts/test_dashboard_match.py` (the pin writer may split into
 `skills/pipeline/scripts/test_pin_pull.py`; both files cite claim ids). Known-bad fixtures:
 `fixtures/known-bad/C-DASH-NN.json`. Downstream consumer: build step 7, the pipeline phase that calls the
@@ -51,7 +59,7 @@ exits 0 and never prints `"ok": true`. The JSON contract of 0.6 covers every run
   the record's bytes it hashes and format-checks without a probe, so a NUL at any offset in the record is the
   stage-V finding `PULL_INVALID not_json` (a NUL decodes as UTF-8 and parses as JSON nowhere), never exit 2.
 - A readable spec is decoded as UTF-8 with undecodable bytes replaced; lines split on `\n` and on nothing
-  else, a trailing `\r` stripped (so `\r\n` also ends a line); line numbers start at 1. A `\r` anywhere else,
+  else, one trailing `\r` dropped (so `\r\n` also ends a line); line numbers start at 1. A `\r` anywhere else,
   `\x0b`, `\x0c`, `\x1c`, `\x1d`, `\x1e`, U+0085, U+2028 and U+2029 stay inside their line: they end no line,
   define nothing and move no later line number (`str.splitlines()` splits on every one of them and would shift
   each later anchor; the rule is `split("\n")`). The spec's **bytes** (for `spec_sha256`) are the raw bytes on
@@ -71,11 +79,37 @@ exits 0 and never prints `"ok": true`. The JSON contract of 0.6 covers every run
   A deeper header inside a block (`##### Note` under a `####` requirement) stays inside the block.
 
 ### 0.3 Inert lines (fences and HTML comments)
-- A line whose first non-space characters are ``` (three backticks) or `~~~` toggles **fence state**. Fence
-  lines and every line inside a fence are inert. Fence state resets at end of file.
-- Outside a fence, a line that contains `<!--` with no `-->` after it on the same line opens **comment
-  state**; comment state closes at the first later line containing `-->` (that line included). The opening
-  line, the closing line and every line between them are inert. Comment state resets at end of file.
+- **The ordered scan** (R-DASH-03 as commit 7d82081 rewrote it; R-DASH-02 now names this rule for its inert
+  lines, where it named the scan of `spec_check.py` before). One pass reads the lines of 0.1 top to bottom
+  and carries two states, **fence state** and **comment state**, both off above line 1. A character is
+  **blank** iff `str.isspace()` holds for it: the space, `\t`, `\x0b`, `\x0c`, `\r`, `\x1c` to `\x1f`,
+  U+0085, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F and U+3000 (28 characters; `\n`
+  is the 29th, and it ends a line, so it never sits inside one), and no other character (U+200B and U+FEFF
+  are not blank); `\s` in a `str` pattern of Python's `re` matches the same set. Each line takes the first
+  rule below that fits, and that rule alone:
+  1. comment state is on → the line is inert; comment state turns off iff the line holds `-->` anywhere; the
+     line opens nothing new (a `<!--` after that `-->` opens no comment, a fence marker on the line flips no
+     fence);
+  2. else the line's first non-blank characters are three backticks or `~~~` (a **fence marker line**) → the
+     line is inert and fence state flips; nothing else on the line counts (a `<!--` on a fence marker line
+     opens no comment, whether the line opens the fence or closes it);
+  3. else fence state is on → the line is inert (a `<!--` or a `-->` inside a fence changes nothing);
+  4. else the line holds `<!--` and the text after the four characters of its last `<!--` holds no `-->` →
+     the line is inert and comment state turns on;
+  5. else the line is **live**. "Non-inert" in this document means live.
+  The order settles four readings the round-3 claims left open: a closing line that also holds a fresh
+  `<!--` opens nothing again (rule 1); a fence marker line inside a comment flips nothing (rule 1 before
+  rule 2); a fence marker line that also holds `<!--` opens no comment (rule 2 before rule 4); and the
+  characters allowed before a fence marker are the blanks above, every one of them and no other.
+- A fence marker line toggles fence state whichever marker it shows and whatever follows the marker (an
+  info string, a fourth backtick): any marker closes any fence. Fence lines and every line inside a fence
+  are inert. No state crosses into another file, and a fence that never closes makes every later line inert
+  to end of file (rule 3): a marker line with no later marker line hides every formula, header and pin
+  below it.
+- Outside a fence and off a fence marker line (rules 2 and 3 come first), a line that contains `<!--` with
+  no `-->` after it on the same line opens **comment state**; comment state closes at the first later line
+  containing `-->` (that line included). The opening line, the closing line and every line between them are
+  inert. Comment state resets at end of file.
   "After it" means after the whole opener: the last `<!--` of the line is the opener (`rfind`), and only a
   `-->` that begins past the opener's own four characters closes it, so a closer never borrows the opener's
   dashes. `<!-->` and `<!--->` open comment state (their `-->` begins one and two characters too early);
@@ -143,15 +177,20 @@ exits 0 and never prints `"ok": true`. The JSON contract of 0.6 covers every run
 
 ### 0.5 Pin candidates
 - A **pin candidate** is a non-inert line matching `^\s*>\s*pull\s*:`. It is **well-formed** iff it matches
-  `^\s*>\s*pull:\s*(\S+)\s+sha256:([0-9a-f]{64})\s*$` (lower-case hex only) and group 1 is a relative path.
+  `^\s*>\s*pull:\s*(\S+)\s+sha256:([0-9a-f]{64})\s*$` (lower-case hex only) and group 1 is a relative path:
+  it does not start with `/` (`os.path.isabs` is false; R-DASH-03 as commit 7d82081 words it). `\s` is the
+  blank of 0.3 and `\S` its complement, in the candidate test as in the format: a form feed or a no-break
+  space before `>`, between `>` and `pull`, or between `pull` and `:` leaves the line a candidate.
   A candidate that is not well-formed (`sha256=`, 63 or 65 hex digits, upper-case hex, an absolute path, a
   missing path, trailing text) is `PULL_PIN_MALFORMED` with detail = the line stripped.
 - Zero candidates → `PULL_UNPINNED` (file = spec, line = `null`). Two or more candidates → one
   `PULL_PIN_DUPLICATE` per candidate after the first (line = that line, detail = the line stripped) and
   nothing else about pins; the record is not read.
 - The pin's **resolved path** is `os.path.normpath(os.path.join(os.path.dirname(spec), path))`, `..`
-  allowed. It is **usable** when it names a regular readable file (0.1); otherwise `PULL_MISSING` (line =
-  the pin line, detail = the resolved path).
+  allowed: the path resolves against the spec's folder by name, `.` and `..` collapsed as text, never
+  through a link's target (R-DASH-03 as commit 599a8da words it), and the checker tests no repo boundary, so
+  the record may sit anywhere the name leads. It is **usable** when it names a regular readable file (0.1);
+  otherwise `PULL_MISSING` (line = the pin line, detail = the resolved path).
 - `pull` in the output = the resolved path of the single well-formed pin (usable or not), else `null`.
   `pull_sha256` = sha256 of the bytes at that path when usable, else `null`. Every `PULL_*` finding has
   `requirement` = `null`.
@@ -326,7 +365,11 @@ Covers: R-DASH-02
 **Predicate.** For every non-inert line of the spec, the line is a formula candidate iff it matches the 0.4
 marker regex; candidates are classified exactly as 0.4 says (`FORMULA_OUTSIDE_REQUIREMENT`,
 `FORMULA_MALFORMED`, `DUPLICATE_FORMULA`, or a formula). A line inside a fence or in comment state yields no
-candidate, no finding and no formula. A requirement with zero formulas yields no finding. The grammar accepts
+candidate, no finding and no formula. Round 4: which lines count as inert follows the ordered scan of 0.3 and
+nothing else. R-DASH-02's last sentence now names the line rule R-DASH-03 writes out, where it named the scan
+of `spec_check.py` before, and R-DASH-03 gives that rule as five ordered steps with one meaning of "blank"
+(commit 7d82081): the first rule that fits decides a line two rules could claim, and any blank may stand
+before a fence marker. A requirement with zero formulas yields no finding. The grammar accepts
 exactly the 0.4 language (`+-` for `±`, `%` tolerance, unary minus, nested parentheses, the five functions
 with their arities, list or bold decoration around the marker) and refuses everything else. The marker's `\s`
 and `\d` match what Python's `re` matches in a `str` pattern (a tab and a no-break space are whitespace, an
@@ -347,9 +390,11 @@ as a duplicate; the second formula for `active` silently overrides the first.
 each a spec edit on `G_spec`, record `G_pull`); `test_dashboard_match_formula.py::test_c_dash_02_r_*` to `…_y_*`
 (cases r–y, from `fixtures/known-bad/C-DASH-02.formula.json`), the two one-run bulk tables
 `test_c_dash_02_bulk_*`, and `test_c_dash_02_and_c_dash_05_round_3_hold_for_any_keys_area_and_line_offset` (every
-r–y case again under random value keys, area id and blank lines above the title).
+r–y case again under random value keys, area id and blank lines above the title). Case z (round 4):
+`test_c_dash_02_z_*`, in a `test_dashboard_match*.py` file the claims map lists, from the sub-list `scan_order`
+of `C-DASH-02.formula.json`; each entry also runs as a variant (0.8).
 
-**B_f (`fixtures/known-bad/C-DASH-02.json` for a–q, `fixtures/known-bad/C-DASH-02.formula.json` for r–y)**
+**B_f (`fixtures/known-bad/C-DASH-02.json` for a–q, `fixtures/known-bad/C-DASH-02.formula.json` for r–z)**
 a. Insert `Formula: active = sessions_30d * 0.4` as line 3 (before `## Requirements`) →
    `[FORMULA_OUTSIDE_REQUIREMENT line 3 requirement null detail "active = sessions_30d * 0.4"]`, exit 1; the
    two block formulas still run (`formulas 2`).
@@ -477,6 +522,37 @@ y. Grammar corners (`C-DASH-02.formula.json`, 15 cases, and the bulk grammar tab
    argument counts, negative or fractional round digits, `.5`, `5.`, `1e`, `0x10`, `1_000`, an upper-case key, a bare
    function name, `//`, `%`, a string, a comparison, a comma, non-ASCII digits), interleaved in one run: each taken
    body compares clean at its plain-Python value, each refused one is a `FORMULA_MALFORMED` whose detail is the body.
+z. The ordered scan (round 4; R-DASH-02 and R-DASH-03 as commit 7d82081 words them; sub-list `scan_order` of
+   `C-DASH-02.formula.json`, 7 entries). Each entry inserts lines after line 13 of `G_spec` and puts the wrong
+   total (`Formula: sessions_30d = sum(web, app)`) where line 14's formula stood, now further down; `T(n)` stands
+   for `[MISMATCH line n requirement "R-ACME-02" detail "lhs=sessions_30d expected=100.0 actual=90.0
+   difference=10.0 tolerance=exact"]`, and "a marker line" for a line of three backticks.
+   (1) A closing line opens nothing: `<!--`, then `--> <!--` → the total below is live: `T(16)`, `formulas 2`,
+   exit 1 (a checker whose closing line opens the comment again hides the total: exit 0, `formulas 1`).
+   (2) A fence marker line inside a comment flips nothing: `<!--`, a marker line, `-->` → `T(17)`, `formulas
+   2`, exit 1 (a checker that flips the fence there reads the total as fenced: exit 0, `formulas 1`).
+   (3) A marker line that opens a fence opens no comment: a marker line that goes on with a space and `<!--`,
+   then `Formula: web = 59`, then a marker line → the fence hides `web = 59` and ends on the third line:
+   `T(17)` alone, `formulas 2`, exit 1 (a checker that lets the marker line open a comment as well, or that
+   tries rule 4 before rule 2, stays in comment state to end of file: exit 0, `formulas 1`).
+   (4) Nor does one that closes a fence: a marker line, `Formula: web = 59`, then a marker line that goes on
+   with a space and `<!--` → `T(17)` alone, `formulas 2`, exit 1 (a checker whose closing marker line opens a
+   comment: exit 0, `formulas 1`).
+   (5) Any blank may stand before a marker: a tab and three backticks, `Formula: web = 59`, then U+00A0 and
+   `~~~` → both lines are fence marker lines: `T(17)` alone, `formulas 2`, exit 1. A checker that strips
+   spaces only reads neither marker, so `web = 59` is live too: one more finding, `MISMATCH line 15
+   requirement "R-ACME-02" detail "lhs=web expected=60.0 actual=59.0 difference=1.0 tolerance=exact"`, and
+   `formulas 3`. One that strips the space and the tab, or ASCII whitespace alone, opens the fence and never
+   closes it: exit 0, `formulas 1`.
+   (6) The same with `\x0c` and `~~~`, `Formula: web = 59`, then U+3000 and three backticks → `T(17)` alone,
+   `formulas 2`, exit 1 (ASCII whitespace alone: the fence opens and never closes, exit 0, `formulas 1`;
+   spaces only, or the space and the tab: `formulas 3` with the extra `MISMATCH line 15`).
+   (7) A fence that never closes runs to end of file: one marker line, no later one → the total on line 15
+   and every line below it are inert: no finding, `formulas 1`, exit 0, `requirement_ids` still the two of
+   `G_spec` (a checker that drops a fence with no closing line reports `T(15)`, `formulas 2`, exit 1; the
+   spec's reading stands, so the checker and the writer hide the same lines, C-DASH-09 w).
+   The fixture names every blank by code point (JSON `\u` escapes); the test asserts, before each run, the
+   code point that opens each inserted line, so an entry cannot lose its blank to an editor.
 
 **Tautology.** T3 closed: the grammar is an exact language; d and g probe its edges. T2 closed: `sum()`
 refused. T13 closed: blocks come from the spec's headers, never from text on the formula line; o and p probe
@@ -489,6 +565,10 @@ checker written from 0.1–0.6 in other mechanisms than the script's (string ste
 place of its regexes and token scanner); every r–y case and every table row is asserted against it before the
 script runs, and every case runs again under random keys, area id and line offset. T10 closed: each expected
 `MISMATCH` detail is plain Python on the record's values (R17), never a call into `dashboard_match.py`.
+z (round 4) pins the order of the scan's rules and its blanks: every entry holds a line two rules could
+claim, or a blank that a narrower strip misses, and its expected findings come from the five rules of 0.3 as
+the test's own reference checker applies them (T14; that reference takes up the ordered scan from 0.3, never
+from the script).
 
 #### C-DASH-03 · The spec names its record and the record's hash; nothing else can
 Covers: R-DASH-03
@@ -499,7 +579,10 @@ and `pull_sha256` `null`, `pulled_at` `null`, `sources []`, `formulas 0`). With 
 usable → `PULL_MISSING` (line = pin line, detail = resolved path, `pull` = resolved path, `pull_sha256`
 `null`); usable but `sha256(bytes) != pinned` → `PULL_HASH_DRIFT` detail `pinned <pinned> actual <actual>`
 with `pull_sha256` = actual and stages V, F, M not run (Q1). The checker refuses `--pull` on its command line
-(exit 2 usage, no stdout). Restoring a drifted byte restores the baseline output byte for byte.
+(exit 2 usage, no stdout). Restoring a drifted byte restores the baseline output byte for byte. Round 4: a
+pin candidate is a live line of 0.3's ordered scan, 0.3's blanks hold in the candidate test and in the
+format, and the path resolves by name (R-DASH-03 as commits 7d82081 and 599a8da word it). The verdicts above
+stay as they were; the rule that says which lines can hold a pin now has one reading, and l and m pin it.
 
 **Scope.** Pin candidates anywhere in the spec outside inert lines (a pin inside a fence does not count: a
 fenced example pin plus a real pin is one pin; a spec whose only pin sits inside a fence is `PULL_UNPINNED`).
@@ -518,9 +601,14 @@ evaluated and passes; an upper-case hash is accepted; a dangling symlink crashes
 counts; the record's binary probe covers fewer or more than offsets 0 through 8191 (8191 or 8193 bytes, a
 window that starts after byte 0, the whole file, none, the spec's alone); a record the probe refused is still
 hashed or compared (`PULL_HASH_DRIFT` beside `PULL_MISSING`, a `pull_sha256` reported); a record past the probe
-is refused, or hashed over the window instead of the whole file.
+is refused, or hashed over the window instead of the whole file. Round 4: the scan reads a line by another
+rule order than 0.3's (a closing line opens a comment again, a fence marker line flips a fence from inside a
+comment or opens a comment itself), strips fewer blanks than `str.isspace()` names before a fence marker or
+around `>` and `pull`, or resolves the pin's path through a link's target.
 
 **Check.** `test_dashboard_match.py::test_c_dash_03_*`; for B_f k, `test_dashboard_match_binary.py::test_c_dash_03_*`.
+Cases l and m (round 4): `test_c_dash_03_l_*` and `test_c_dash_03_m_*`, in a `test_dashboard_match*.py` file
+the claims map lists.
 
 **B_f (`fixtures/known-bad/C-DASH-03.json`)**
 a. Drop line 2 → `[PULL_UNPINNED file spec line null]`, exit 1, `pull null`, `formulas 0`.
@@ -553,9 +641,41 @@ k. Record = `G_pull` with a top-level `"note"` string placed first whose text is
    record as `PULL_MISSING`; one that starts after byte 0 reads the offset-0 record and answers `not_json` with
    a hash. These eight run on their fixture bytes alone, no variant pass (section 5: a variant moves every
    offset). Sub-list `binary_probe`.
+l. The ordered scan on the pin side (round 4; R-DASH-03 as commit 7d82081 words it; sub-list `scan_order` of
+   `C-DASH-03.json`, 7 entries). `<Z>` is `> pull: G_pull.json sha256:` and 64 zeros, a well-formed pin with
+   the wrong hash; "a marker line" is a line of three backticks. Entries 1–5 insert lines between lines 1 and
+   2 of `G_spec`, so the real pin moves down, and each must give the baseline (exit 0, `formulas 2`, findings
+   `[]`): (1) `<!--`, then `--> <!--` (the closing line opens nothing; a checker that opens the comment again
+   finds every later line inert: exit 2 `zero_requirements`); (2) `<!--`, a marker line, `-->` (a checker that
+   flips the fence inside the comment: exit 2 `zero_requirements`); (3) a marker line that goes on with a
+   space and `<!--`, then `<Z>`, then a marker line (the fence hides `<Z>` and ends; a checker whose marker
+   line opens a comment: exit 2 `zero_requirements`); (4) a tab and three backticks, `<Z>`, then U+00A0 and
+   `~~~`; (5) `\x0c` and `~~~`, `<Z>`, then U+3000 and three backticks. In 4 and 5 a checker that strips
+   spaces only reads `<Z>` as live and reports `[PULL_PIN_DUPLICATE line 5]` with `formulas 0`; one that
+   strips ASCII whitespace alone opens the fence and never closes it (exit 2 `zero_requirements`); one that
+   strips the space and the tab does the first on 5 and the second on 4. Entries 6 and 7 put odd blanks in
+   the pin line itself. (6) Line 2 as `\x0c`, `>`, U+00A0, `pull:`, U+3000, `G_pull.json`, U+2003,
+   `sha256:<H>`, U+00A0 → a well-formed pin: baseline exit 0, `formulas 2` (a candidate test that knows the
+   space and the tab only, or ASCII whitespace only, sees no pin: `[PULL_UNPINNED]`, exit 1). (7) `G_spec`
+   with line 3 inserted as U+2003, `>`, `\x0c`, `pull`, U+00A0, `:` → a second candidate:
+   `[PULL_PIN_DUPLICATE line 3]` whose detail is that line stripped, `pull null`, `pull_sha256 null`,
+   `formulas 0`, exit 1 (under either narrower candidate test the spec with two pins reads clean: exit 0).
+   The fixture names every blank by code point; each entry also runs as a variant (0.8).
+m. The path resolves by name (round 4; R-DASH-03 as commit 599a8da words it; 0.5 held `normpath` before
+   that commit, and this case makes the rule observable on any machine). The test builds `a/real/` holding
+   `G_spec` with pin path `../rec/G_pull.json`, `b/rec/G_pull.json` holding the record, and the symlink
+   `b/link` → `a/real`; no `a/rec/` exists. `--spec b/link/spec.md` → baseline exit 0, `formulas 2`, `pull`
+   = `b/rec/G_pull.json` under the test's folder, the text `os.path.normpath` gives for the spec path as
+   passed. `--spec a/real/spec.md`, the same bytes → `[PULL_MISSING line 2]`, detail and `pull` =
+   `a/rec/G_pull.json` under the test's folder, `formulas 0`, exit 1. A checker that resolves through
+   `os.path.realpath` answers `PULL_MISSING` for both. The locked tests kill that fault only where the
+   test's temp folder itself sits behind a link (then `pull` differs as text); here the link is the test's
+   own. Sub-list `path_by_name` of `C-DASH-03.json`, no variant pass (the folders matter, not the lines).
 
 **Tautology.** T9 closed: the hash comes from the bytes the checker reads, never from the caller. T13
-closed: scope from the spec. T8 closed: a changed record turns the gate red at once (c).
+closed: scope from the spec. T8 closed: a changed record turns the gate red at once (c). l and m (round 4):
+each expected verdict follows from 0.3's five rules and 0.5's by-name path, worked out by the test from the
+entry's own lines and folders, never from the checker's answer.
 
 #### C-DASH-04 · Age comes from `pulled_at` against a stated or system now, and only that
 Covers: R-DASH-04
@@ -958,7 +1078,10 @@ or a path of whitespace alone); as the pin of another file (other whitespace onl
 which 0.5's `\s*` and `\s+` absorb: `PULL_MISSING` when that file is absent; when it exists, its bytes are
 hashed in R's place); or as no pin at all with every later line inert (an open comment: exit 2
 `zero_requirements`, and a rerun inserts again). The writer never writes a line the checker rejects or
-misreads. When several refusals apply,
+misreads. Round 4: the writer finds the first header, the pin candidates and the inert lines by 0.3's ordered
+scan, the same five rules in the same order and the same blanks as the checker (R-DASH-03 as commit 7d82081
+rewrote it; R-DASH-08's "existing pin line" and "first `#` header" read by that rule), so on no spec do the
+two scripts disagree about which line holds the pin. When several refusals apply,
 the first wins, in this order: `pin_duplicate`,
 `record_invalid: …`, `no_header`, `path_not_pinnable`. Only a spec past all four reaches the plan (insert,
 replace or `unchanged`, then the `other_bytes_would_change` check; under `--check`, `not_pinned` or
@@ -988,10 +1111,14 @@ for a spec with two pins, or replaces the one pin of a spec with no header; read
 in the spec or in the path: the opening or the closing line of a comment counts as live (a header or a pin
 candidate on it anchors the pin or gets replaced), a closer must start, end or fill its line, the first
 `<!--` of a line (or `<!--` counted against `-->`) stands for its opener, any line holding `<!--` or `-->`
-reads as inert, or a stray `-->` in the path makes the path unpinnable (u–w).
+reads as inert, or a stray `-->` in the path makes the path unpinnable (u–w); scans by another rule order
+or other blanks than 0.3's (round 4): a closing line opens a comment again, a fence marker line flips a fence
+from inside a comment or opens a comment itself, a fence with no closing line is dropped, or a fence marker
+or a pin candidate counts only behind some of the blanks (w, the `scan_order` entries).
 
 **Check.** `test_pin_pull.py::test_c_dash_09_*` (or `test_dashboard_match.py` when not split); u–w also
-`test_pin_pull_scan.py::test_c_dash_09_*` (round 3, the scan lane).
+`test_pin_pull_scan.py::test_c_dash_09_*` (round 3, the scan lane). w's round-4 entries (sub-list
+`scan_order`): a `test_c_dash_09_*` test in a `test_pin_pull*.py` file the claims map lists, both modes.
 
 **B_f (`fixtures/known-bad/C-DASH-09.json`)**
 a. Spec pass/fail: `G_spec_unpinned` + `G_pull.json` → bytes `== G_spec`; stdout `{"ok": true, "exit": 0,
@@ -1135,13 +1262,41 @@ w. Comment state across lines, writer side (0.3). The title, `<!--`, `an explana
    open past the closer: the title, `<!--`, an empty line, a zero-hash pin, `-->`, then lines 3–20 of
    `G_spec` → the pin is inert: `inserted` after the title, the four lines kept byte for byte (a writer that
    ends comment state at a blank line finds the pin live and replaces it). Each under `--check`:
-   `not_pinned` where the plain run inserts, `pin_drift` where it replaces, bytes identical. Three readings
-   0.3 leaves open, which both scripts settle the same way today and no case asserts (report only; 0.3 would
-   have to name them first): a closing line that also holds a fresh `<!--` opens nothing again, a fence line
-   inside a comment toggles nothing, and a fence line that also holds `<!--` opens no comment. Sub-list
+   `not_pinned` where the plain run inserts, `pin_drift` where it replaces, bytes identical. Sub-list
    `comment_state` of `C-DASH-09.pin.json` (the entries named `w_*`; every pin candidate in an entry's spec
    must be well-formed to 0.5 except the lines the entry lists as `malformed_pin_lines`, which the test
    requires to be candidates the format rejects); each entry also runs as a variant (0.8).
+   Round 4 (R-DASH-03 as commit 7d82081 rewrote it). Round 3 listed three readings here as open, settled the
+   same way by both scripts and asserted by no case: a closing line that also holds a fresh `<!--`, a fence
+   line inside a comment, a fence line that also holds `<!--`. 0.3's ordered scan now names all three, and
+   the blanks before a fence marker with them, so eight entries assert them (sub-list `scan_order` of
+   `C-DASH-09.pin.json`, the entry shape of `comment_state`). In each, lines 3–20 of `G_spec` follow the
+   lines given unless the entry says otherwise; `<Z>` is the zero-hash pin, `<H>` the record's hash, and "a
+   marker line" a line of three backticks. A closing line opens nothing: the title, `<!--`, `--> <!--`, `<Z>`
+   → the pin is live: `replaced` at line 4 (a writer whose closing line opens the comment again inserts a
+   second pin). A fence marker line inside a comment flips nothing: the title, `<!--`, a marker line, `-->`,
+   `<Z>` → `replaced` at line 5 (a writer that flips the fence there inserts). A fence marker line opens no
+   comment: the title, a marker line that goes on with a space and `<!--`, `an example`, a marker line, `<Z>`
+   → `replaced` at line 5 (a writer whose marker line opens a comment, or that tries rule 4 before rule 2,
+   inserts). Any blank may stand before a marker: the title, a tab and three backticks, `<Z>`, U+00A0 and
+   `~~~`, the real pin → the fenced `<Z>` is no candidate: `unchanged`, bytes identical at `0o444`, in both
+   modes; the same with `\x0c` and `~~~` above `<Z>` and U+3000 and three backticks below it → `unchanged` (a
+   writer that strips spaces only counts two candidates and answers `pin_duplicate`; one that strips the
+   space and the tab does that on the second entry and never leaves the fence on the first, where it sees no
+   pin and inserts a second; one that strips ASCII whitespace alone inserts on both). A fence that never
+   closes runs to end of file: `G_spec` with a marker line inserted as line 2 and no later one → the real pin
+   is inert: `inserted` after the title, the old pin line kept byte for byte; the checker then exits 2
+   `zero_requirements` (every header below the marker line is inert), as after the unclosed `<!--` above (a
+   writer that drops a fence with no closing line answers `unchanged`). The blanks of a pin candidate are
+   0.3's: the title, then `\x0c`, `>`, U+00A0, `pull:`, U+3000, `G_pull.json`, U+2003, `sha256:<H>`, U+00A0
+   as line 2 → one live candidate that is not the pin line: `replaced`, and the file becomes `G_spec` (a
+   writer whose candidate test knows the space and the tab only, or ASCII whitespace only, sees no candidate
+   and inserts a second pin, which the checker reports as `PULL_PIN_DUPLICATE`); `G_spec` with line 3
+   inserted as U+2003, `>`, `\x0c`, `pull`, U+00A0, `:` → two candidates: exit 1 `reason "pin_duplicate"`,
+   bytes unchanged, in both modes (the narrower writer answers `unchanged` on a spec the checker fails with
+   `PULL_PIN_DUPLICATE`). After each `replaced` and each `unchanged` here the checker exits 0 with `formulas
+   2`; under `--check` each `replaced` reads `pin_drift` and the unclosed fence `not_pinned`, bytes
+   identical. The fixture names every blank by code point, and each entry also runs as a variant (0.8).
 
 **Status today.** a–w read GREEN on the writer as it stands. r and s, RED in round 2, turned GREEN when the
 writer took up the read-back rule (every `str.isspace()` character, and the comment rule of 0.3 with its
@@ -1150,9 +1305,15 @@ let live (section 2); each reads GREEN today and RED under its fault. The round 
 stray-closer contrast, v's `<!---->` contrast and ten entries to w (the closing and the opening line, a
 closer in mid-line, a stray `-->`, a same-line comment, the last `<!--` of a line); the pin-lane review added
 two more (an opener inside a fence, a blank line inside a comment). They read GREEN today, and each reads
-RED under the fault named for it. Three readings stay open on purpose (w, last sentences),
-and one mutant cannot read RED: a writer that resets the fence at a closing line changes nothing, since a
-comment never opens inside a fence, so the fence is always off there (an equivalent mutant).
+RED under the fault named for it. The three readings round 3 left open on purpose closed in round 4, when
+R-DASH-03 named them (commit 7d82081): w's `scan_order` entries read GREEN on the writer as it stands and
+RED under the fault named for each. Planted in the writer before those entries existed, ten of those faults
+passed all 705 locked tests (a closing line that opens the comment again; a fence flipped inside a comment; a
+marker line that opens a comment; rule 4 tried before rule 2; a fence marker behind spaces only, behind the
+space and the tab only, or behind ASCII whitespace only; a fence with no closing line dropped; a candidate
+test for the space and the tab only, or for ASCII whitespace only), so the round-4 entries need a test round
+(section 2). One mutant cannot read RED: a writer that resets the fence at a closing line changes nothing,
+since a comment never opens inside a fence, so the fence is always off there (an equivalent mutant).
 
 **Tautology.** T9 closed: the hash comes from the writer's own read of R, and the test recomputes it (R17);
 the path too is never written in a shape the checker rejects or reads as another file or as no pin (p–s),
@@ -1162,7 +1323,8 @@ equality. The order is closed by t: the steps that apply come from the files, ne
 labels alone. In u–w each entry's live pin and whole expected bytes come from its lines and the test's own
 oracle, never from the writer's answer, and the test checks the entry's pin candidates against 0.5 before
 the run (`malformed_pin_lines` names the ones the format must reject), so a comment-rule fault cannot hide
-behind a mislabelled line.
+behind a mislabelled line. The `scan_order` entries (round 4) follow the same rule: the test's oracle applies
+0.3's five rules in order to the entry's lines, and asserts the code point of every blank the entry names.
 
 #### C-DASH-10 · `--check` only looks, and the writer's JSON tells the exact outcome
 Covers: R-DASH-08
@@ -1274,7 +1436,9 @@ l. The cases of C-DASH-09 u–w in the other mode (`--check` with S at `0o444`, 
    `inserted`; v and w → `not_pinned` under `--check` wherever the plain run says `inserted`, `pin_drift`
    where it says `replaced`, and the same `unchanged` or `no_header` in both; bytes identical under `--check`
    in every case. The entries are those of `C-DASH-09.pin.json` (`path_opens_html_comment`, `comment_state`),
-   and the tests of C-DASH-09 u–w run both modes.
+   and the tests of C-DASH-09 u–w run both modes. Round 4: w's eight `scan_order` entries (the ordered scan,
+   R-DASH-03 as commit 7d82081 rewrote it) join this case by the same rule, `pin_duplicate` the same in both
+   modes; this claim's predicate stands unchanged.
 m. The writer's plan can move a NUL that sat past the probe into it, so the probe covers the bytes the writer
    would write as well as the bytes it read (found in the round 3 review; the writer probes S only today). S =
    `G_spec` with line 2 a pin candidate the format rejects (`> pull: G_pull.json sha256=` then 1500 `0`:
@@ -1333,6 +1497,11 @@ never skip). (iv) The status the phase records equals the checker's exit (`0 →
 `resume` that does not skip. (v) `ledger.py gate` accepts no hash flag; the hash always comes from disk.
 
 **Scope.** One repo root R per test; stage name exactly `dashboard-match`; checker name `dashboard_match.py`.
+Round 4: R-DASH-09 as commit 4503681 words it puts `--input <record>` in the row exactly when the driver
+adds it (R-GATE-12, `pin.added: true`), and a record outside the repo joins no row. (ii) and (iii) state the
+row and the `resume` answer for a record inside R, the case in which the driver adds it; when the record
+joins and what the row holds otherwise belong to the driver's claims (section 3). (i), (iv) and (v) stand
+for every run.
 
 **Evidence.** E1 + E3 for both scripts; the ledger's `resume` output parsed and compared whole; the test
 computes the expected `input_hash` from the sorted inputs' bytes the way `ledger.py` documents and asserts the
@@ -1466,6 +1635,7 @@ interpreter, never mocked.
 | 42 | List-number marker (`1. Formula:`, `2) Formula:`) not a candidate: a wrong formula hidden by its number, or a spec of numbered formulas exits 2 | 0.4; C-DASH-02 r |
 | 43 | `0 / 0` evaluated to `0.0` or skipped instead of `FORMULA_ERROR zero_division`: a pulled 0 over a pulled 0 passes | C-DASH-05 n, o |
 | 44 | Binary probe shorter or longer than the first 8192 bytes (a NUL at 8191 passes as text, a NUL at 8192 refuses a readable file), or the writer probing the record (exit 2 for a format fault) | 0.1; C-DASH-03 k; C-DASH-06 j; C-DASH-10 k |
+| 45 | The scan read by another rule order or other blanks than R-DASH-03's: a closing line opens a comment again, a fence marker line flips a fence from inside a comment or opens a comment itself (a live pin or a wrong formula hidden, a second pin inserted); a fence marker or a pin candidate counted only behind some blanks (a fenced example pin counted, a second pin unseen, a wrong formula hidden behind a fence that never ends); a fence with no closing line dropped; the pin's path resolved through a link's target | 0.3; 0.5; C-DASH-02 z; C-DASH-03 l, m; C-DASH-09 w; C-DASH-10 l |
 
 Mutation sweep (R18; the tests agent plants each and expects RED): flip `>` to `>=` in the age test; swap `lhs`
 and `result` in relative tolerance; replace `round` with `math.floor(x + 0.5)`; return `0.0` for an unknown
@@ -1502,6 +1672,21 @@ list-number branch deleted from the marker regex (C-DASH-02 r; loophole 42); `0 
 (C-DASH-05 n, o; loophole 43); the binary probe over 8191 or 8193 bytes (C-DASH-03 k, C-DASH-06 j, C-DASH-10
 k; loophole 44). Alongside: the checker's comment state dropped or stuck (C-DASH-02 t; loophole 41). The
 byte-offset cases carry `"variant": false` (section 5).
+Round 4 (the re-pin after the gate-phase revisions) planted the faults that R-DASH-03's ordered scan rules
+out (commit 7d82081) in a scratch copy of the two scripts and ran the 705 locked tests of the five test files
+against each. Ten stayed alive in the checker, and the same ten in the writer: a closing line that opens the
+comment again; a fence flipped from inside a comment; a marker line that opens a comment; rule 4 tried before
+rule 2; a fence marker counted behind spaces only, behind the space and the tab only, or behind ASCII
+whitespace only; a fence with no closing line dropped; the pin-candidate test for the space and the tab only,
+or for ASCII whitespace only. Each is closed by 0.3's ordered scan and a case that reads GREEN on the scripts
+as they stand and RED under the fault: C-DASH-02 z and C-DASH-03 l for the checker, the `scan_order` entries
+of C-DASH-09 w for the writer (C-DASH-10 l, both modes); loophole 45. Killed by the locked tests as they
+stood: an absolute pin path accepted (C-DASH-03 d); the pin format for the space and the tab only (the forged
+lines of C-DASH-09 r); the pin's path through `realpath`, killed only because the test's temp folder sat
+behind a link on that machine (C-DASH-03 m makes the kill hold on any machine). Two cannot read RED in the
+checker: dropping every trailing `\r` of a line, or none (each reading of a line strips or absorbs the blanks
+at its end; the writer keeps terminators by its own byte rule, C-DASH-09). Round 4 changes no script: both
+already scan in the order R-DASH-03 gives.
 
 ## 3. Out of scope
 - Pulling the numbers (MCP, database, network). The record arrives filled; these claims judge its shape,
@@ -1509,8 +1694,20 @@ byte-offset cases carry `"variant": false` (section 5).
 - The pipeline phase of build step 7 that calls the checker and writes the row. C-DASH-11 fixes the row's
   shape and the resume contract it must honour; it does not claim the phase exists.
 - `ledger.py`'s own invariants (`ledger-claims.md`, C-LEDGER-NN).
-- `spec_check.py`'s requirement and element rules (`spec-check-claims.md`); the checker reuses its header,
-  block and fence definitions and does not re-check elements or pass/fail lines.
+- `spec_check.py`'s requirement and element rules (`spec-check-claims.md`); the checker reuses its header
+  and block definitions (0.2) and does not re-check elements or pass/fail lines. Inert lines follow
+  R-DASH-03's own rule (0.3), no longer that file's scan (round 4, commit 7d82081).
+- Which inputs the gate row carries (round 4; R-DASH-09 and E-DASH-06 as commit 4503681 words them):
+  `--input <spec>` always, `--input <record>` exactly when the driver adds the pinned record (`pin.added:
+  true`), no record input when the record lies outside the repo. That is behaviour of `gate_phase.py`
+  (R-GATE-12): `gate-phase-claims.md`, C-GATE-28, with C-GATE-02 for the hash of that input set. C-DASH-11
+  keeps the row's shape for a record inside the repo.
+- What `--report` holds (round 4; R-DASH-09 as commit 904ef27 words it): the R-GATE-03 report, which is the
+  checker's JSON and, when the checker wrote on stderr, the `--- stderr ---` line and the head of that
+  stderr. `gate-phase-claims.md`, C-GATE-07. C-DASH-06 and C-DASH-07 keep the checker's own stdout.
+- R-DASH-09's Pass/fail as commit 4503681 rewords it (`resume` "with the row's own inputs"): the driver
+  chooses those inputs and asks `resume` with them. `gate-phase-claims.md`, C-GATE-04 and C-GATE-27, with
+  C-GATE-06 for the status taken from the exit. C-DASH-11 (iii) and (iv) keep the `ledger.py` side.
 - Statistical tolerance, trends, several records, history.
 - Any grammar beyond 0.4 (conditionals, strings, dates, lookups, exponentiation, number formats with a
   decimal comma: these do not parse and are claimed no further).
@@ -1573,7 +1770,11 @@ i), `path_whitespace_every_kind`, `path_whitespace_at_the_ends`, `path_opens_htm
 names the spec's lines, the record, the expected action in each mode and the whole expected bytes after the
 plain run) and `binary_probe` (C-DASH-03 k, C-DASH-06 j, C-DASH-10 k: each entry names the file that holds
 the NUL, its byte offset and the verdict in each script); the claim's B_f names the sub-list, and a dedicated
-test reads it.
+test reads it. Round 4 adds `scan_order` to `C-DASH-02.formula.json` (C-DASH-02 z), to `C-DASH-03.json`
+(C-DASH-03 l) and to `C-DASH-09.pin.json` (C-DASH-09 w, C-DASH-10 l), and `path_by_name` to `C-DASH-03.json`
+(C-DASH-03 m: the folders and the link the test builds). A `scan_order` entry names its lines one by one and
+writes every blank as a JSON `\u` escape, never as the raw character; new sub-lists leave the entries and
+the counts of the older ones as they stand, so no locked test changes its verdict.
 
 Map: from the plugin root,
 
