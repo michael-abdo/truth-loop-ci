@@ -30,14 +30,17 @@ checker's own exit code gives: driver exit 0 on pass, 1 on fail). Nothing here i
 
 Oracles (R17): C-GATE-07's expected report is the fixture's text recipe, written from the claim's words; before the
 driver runs, the test derives it a second time from the bytes the checker is made to write, with the claim's own
-formula, and the two must agree, as must `report_bytes` and the stated literal. The stub's bytes, and every
+formula (a timeout case adds R-GATE-04's `TIMEOUT after <n>s` and a newline in front), and the two must agree, as
+must `report_bytes` and the stated literal. The stub's bytes, and every
 C-GATE-11 checker's exit code and byte counts, come from the test's own run of the same argv in G, with the driver's
 environment, before the driver runs. C-GATE-11's expected name is the fixture's literal from R-GATE-11's text, never
 computed by code.
 
 Colours (claims 0.7, measured on the driver at 8cde5ea): C-GATE-07 round 4 reads GREEN on every case, because the
 revision-2 driver already slices the raw bytes before it decodes, counts the note on the raw length and slices
-stderr raw; each case is a pin whose teeth are M50 to M53 (the case's `why` names which). C-GATE-11 reads RED on
+stderr raw (one pair of functions serves a finished run and a timeout); each case is a pin whose teeth are M50 to
+M53 and the further planted faults the C-GATE-07 test's docstring lists (the case's `why` names which). C-GATE-11
+reads RED on
 (4a) to (4g) and on (4i)'s `-m pkg/tool`, all on the row's checker column: revision 2 skips `-W`, `-X` and
 `--check-hash-based-pycs` alone and then names their value, and takes the basename of the element after `-m`. Its
 other cases read GREEN because revision 2 gives the same name there (each case's `why` says why); M57 is the claimed
@@ -66,14 +69,15 @@ COLOURS = ("RED", "GREEN")
 SEPARATOR = "\n--- stderr ---\n"  # R-GATE-03: only when stderr is non-empty
 CHECKPY_TEXT = "import json, sys; print(json.dumps(sys.argv[1:]))\n"  # claims 0.5 CHECKPY, at G/tools/check.py
 HEX = re.compile(r"^(?:[0-9a-f]{2})+$")
-# The claims' own round-4 check lists (C-GATE-07 "Check (round 4)": (4a)-(4d); C-GATE-11 "Check (round 4)":
+# The claims' own round-4 check lists (C-GATE-07 "Check (round 4)": (4a)-(4e); C-GATE-11 "Check (round 4)":
 # (4a)-(4l)). The parameters follow these, never the fixture, so a check left without a case reads red.
-C07_CHECKS = ("4a", "4b", "4c", "4d")
+C07_CHECKS = ("4a", "4b", "4c", "4d", "4e")
 C11_CHECKS = ("4a", "4b", "4c", "4d", "4e", "4f", "4g", "4h", "4i", "4j", "4k", "4l")
-# Every key a case may hold; a key no code here reads would pass for nothing (claims section 5).
-C07_KEYS = frozenset({"id", "check", "stdout", "stderr", "checker_exit", "report", "report_bytes", "today", "why",
-                      "red_reason"})
-C07_REQUIRED = C07_KEYS - {"red_reason"}
+# Every key a case may hold; a key no code here reads would pass for nothing (claims section 5). `timeout` marks a
+# check-(4e) case: the checker hangs, `--timeout <that value>` kills it, `checker_exit` is null.
+C07_KEYS = frozenset({"id", "check", "stdout", "stderr", "checker_exit", "timeout", "report", "report_bytes", "today",
+                      "why", "red_reason"})
+C07_REQUIRED = C07_KEYS - {"red_reason", "timeout"}
 C11_KEYS = frozenset({"id", "check", "argv_tail", "name", "setup", "today", "why", "red_reason"})
 C11_REQUIRED = frozenset({"id", "check", "argv_tail", "name", "today", "why"})
 
@@ -180,15 +184,20 @@ def first_difference(got, want):
             "got": got[max(0, n - 6):n + 30], "want": want[max(0, n - 6):n + 30]}
 
 
-def byte_stub(case):
-    """`[$PY, "-c", <program>]` that writes the case's stdout and stderr recipes as raw bytes, then exits with
-    `checker_exit`. The `-c` form names the interpreter under both revisions (rule r1)."""
+def byte_stub(case, hang=None):
+    """`[$PY, "-c", <program>]` that writes the case's stdout and stderr recipes as raw bytes (each stream flushed),
+    then exits with `checker_exit`. A timeout case (`hang` true, the default when the case has a `timeout`) sleeps
+    past the driver's `--timeout` instead of exiting; `hang=False` gives its twin, the same writes and an exit of 0,
+    which the test runs itself to see the bytes (it never waits for a hang). The `-c` form names the interpreter
+    under both revisions (rule r1)."""
+    hang = "timeout" in case if hang is None else hang
     out_pairs = [(p["repeat"], p["times"]) for p in case["stdout"]]
     err_pairs = [(p["repeat"], p["times"]) for p in case["stderr"]]
+    ending = "import time; time.sleep(5)" if hang else f"sys.exit({int(case['checker_exit'] or 0)})"
     program = ("import sys; o = sys.stdout.buffer; e = sys.stderr.buffer; "
                f"o.write(b''.join(bytes.fromhex(h) * n for h, n in {out_pairs!r})); o.flush(); "
                f"e.write(b''.join(bytes.fromhex(h) * n for h, n in {err_pairs!r})); e.flush(); "
-               f"sys.exit({int(case['checker_exit'])})")
+               f"{ending}")
     return [PY, "-c", program]
 
 
@@ -223,42 +232,74 @@ def test_C_GATE_07_r4_raw_cut_first_decode_after_note_counts_raw_bytes(site, cas
     stdout[:65536].decode("utf-8", errors="replace"), then `…[truncated N bytes]` with N = len(stdout) - 65536 when
     the checker wrote more, then, when stderr is non-empty, `\\n--- stderr ---\\n` + stderr[:4096] decoded the same way
     with no note; report_bytes = the stored text's UTF-8 length. Cases (fixture `check`): (4a) 70 000 FF bytes give
-    65 536 U+FFFD, the note with 4 464, report_bytes 196 633; (4b) 65 535 `a` + the euro sign: the cut keeps one byte
-    of it, one U+FFFD, the note with 2, report_bytes 65 560, and the same cut inside a 4-byte character (one U+FFFD,
-    not three); (4c) no cut: E2 82 41 gives U+FFFD + `A` (4 bytes), FF FF gives two U+FFFD (6 bytes); (4d) a failing
-    checker's stderr head: 5 000 FF give 4 096 U+FFFD and no note, 4 095 `e` + the euro sign end in one U+FFFD, and
-    both streams cut inside a character in one run (stdout part, its note, then the stderr part).
+    65 536 U+FFFD, the note with 4 464, report_bytes 196 633, and 30 000 euro signs (90 000 bytes, the claim's own
+    "many multi-byte characters") give 21 845 euro signs, one U+FFFD, the note with 24 464, report_bytes 65 564; (4b)
+    65 535 `a` + the euro sign: the cut keeps one byte of it, one U+FFFD, the note with 2, report_bytes 65 560, and
+    the same cut inside a 4-byte character (one U+FFFD, not three); (4c) no cut: E2 82 41 gives U+FFFD + `A` (4
+    bytes), FF FF gives two U+FFFD (6 bytes); (4d) the stderr head: on a failing checker 5 000 FF give 4 096 U+FFFD and
+    no note, 4 095 `e` + the euro sign end in one U+FFFD, and both streams cut inside a character in one run (stdout
+    part, its note, then the stderr part), and the same 4 095 `e` + euro sign on a checker that EXITS 0 (the head is
+    stored whenever stderr is non-empty, whatever the exit); (4e) a timeout (the claim's Scope clause): the checker
+    writes 65 535 `a` + the euro sign (and, in the second case, 4 095 `e` + the euro sign on stderr), then sleeps;
+    `--timeout 1` kills it, the report is `TIMEOUT after 1s`, a newline, then R-GATE-03's report of the partial output
+    (R-GATE-04), checker.exit null, status fail, driver exit 1, the run under 3 seconds, checker.stdout_bytes and
+    stderr_bytes the raw counts. A timeout case has the fixture key `timeout` and `checker_exit` null; the test runs
+    a twin of its stub (the same writes, then exit 0) to see the bytes, so it never waits on a hang.
     Each case also asserts, before the report: one row in both stores with the status the stub's exit gives, the raw
     byte counts, the exit, the argv, the `-c` name (the interpreter's basename), seconds and the input set.
     today: GREEN on every case (measured on the driver at 8cde5ea): the revision-2 driver already decodes
-    raw[:cap] with replacement, counts the note as len(raw) - 65536 and slices stderr raw, which is revision 7's rule.
-    Teeth (claims section 2, round 4, planted on a scratch copy of the driver): M50 decode before the cut turns (4b)
-    red (the whole euro sign stays); M51 errors="ignore" turns every case red; M52 the note counted on the decoded
-    text turns (4a) red (counted in its UTF-8 bytes) or (4b) red (counted in characters); M53 the stderr head cut
-    after decoding turns (4d)'s euro cases red (the euro sign stays). One U+FFFD per invalid byte, where R-GATE-03
-    wants one per maximal ill-formed subpart, turns (4b)'s 4-byte case and (4c) red."""
+    raw[:cap] with replacement, counts the note as len(raw) - 65536 and slices stderr raw (one pair of functions
+    serves a finished run and a timeout), which is revision 7's rule.
+    Teeth (claims section 2, round 4, planted on scratch copies of the driver; the kill lists are measured): M50
+    decode before the cut turns (4a)'s 30 000-euro case, (4b), (4d)'s three euro cases and (4e) red, and leaves
+    (4a)'s FF case green (each FF decodes alone); M51 errors="ignore" turns every case red; M52 the note counted in
+    characters turns the 30 000-euro case, (4b), (4d)'s both-streams case and (4e) red and leaves the FF case green
+    (one character per FF byte), the note counted in the UTF-8 bytes of the decoded text turns only the FF case red,
+    and the note counted as the raw length minus the kept text's length turns the 30 000-euro case and (4b)'s 4-byte
+    case red; M53 the stderr head cut after decoding turns (4d)'s three euro cases and (4e)'s both-streams case red;
+    a note on the stderr head turns every (4d) case and (4e)'s both-streams case red; one U+FFFD per invalid byte,
+    where R-GATE-03 wants one per maximal ill-formed subpart, turns (4b)'s 4-byte case and (4c) red; the stderr part
+    kept only on a failing run turns (4d)'s passing case red, and only on a passing run turns the failing ones red; a
+    joint cap (the note counting both streams) turns (4d)'s both-streams case red; byte counts taken in characters or
+    after a cap turn the cases that cut or decode red. On the timeout branch alone, a body decoded before its cut, a
+    note counted in characters, a stderr head decoded before its cut and the stderr part placed ahead of the note
+    turn (4e) red while the locked C-GATE-09 cases stay green (they cut only ASCII and never in a run that holds both
+    streams). Two faults live on in the
+    lane and both stay: `>=` for `>` at the exact cap (the locked `BIG(65536, 0)` cases kill it) and
+    `encode("utf-8", "ignore")` in report_bytes (equivalent: a text decoded with replacement holds no lone surrogate)."""
     assert_descriptor("C-GATE-07")
     assert_case_notes(case, "C-GATE-07", C07_KEYS, C07_REQUIRED, C07_CHECKS)
     out_b, err_b, code = recipe_bytes(case["stdout"]), recipe_bytes(case["stderr"]), case["checker_exit"]
-    assert isinstance(code, int) and not isinstance(code, bool) and code in (0, 1), code
+    hangs = "timeout" in case
+    if hangs:
+        # R-GATE-04: the checker never exits by itself, the report starts with `TIMEOUT after <n>s` (n as typed), a
+        # newline and, because the child left output, R-GATE-03's report of that partial output; checker.exit null.
+        assert code is None and case["timeout"] == "1" and (out_b or err_b), (code, case["timeout"])
+        prefix = f"TIMEOUT after {case['timeout']}s\n"
+    else:
+        assert isinstance(code, int) and not isinstance(code, bool) and code in (0, 1), code
+        prefix = ""
     want = recipe_text(case["report"])
     # Two derivations from the claim's words agree before any driver runs: the fixture's literal and the formula.
-    hint = first_difference(r7_report(out_b, err_b), want)
+    hint = first_difference(prefix + r7_report(out_b, err_b), want)
     assert hint is None, f"{case['id']}: the fixture's report and the claim's formula disagree: {hint}"
     assert case["report_bytes"] == len(want.encode("utf-8")), (case["report_bytes"], len(want.encode("utf-8")))
     tail = byte_stub(case)
-    seen = run_checker_myself(site, tail)
-    assert seen.returncode == code, (seen.returncode, code, seen.stderr[-200:])
+    seen = run_checker_myself(site, byte_stub(case, hang=False))  # a hanging case's twin exits 0 at once
+    assert seen.returncode == (0 if hangs else code), (seen.returncode, code, seen.stderr[-200:])
     assert first_difference(seen.stdout, out_b) is None and first_difference(seen.stderr, err_b) is None, \
         ("the stub did not write its recipe", first_difference(seen.stdout, out_b), first_difference(seen.stderr, err_b))
 
-    out = drive(site, flags=DEFAULT_FLAGS, checker=tail)
-    status = "pass" if code == 0 else "fail"
+    flags = DEFAULT_FLAGS + (["--timeout", case["timeout"]] if hangs else [])
+    out = drive(site, flags=flags, checker=tail)
+    status = "pass" if code == 0 else "fail"  # a timeout (code None) records fail, driver exit 1
     rec = expect_row(site, out, status, 0 if code == 0 else 1)
     _, row = latest_pair(site.repo)
     obj, ch = out.obj, out.obj["checker"]
     assert_checker_object(ch, tail, out.wall)
-    assert ch["exit"] == code, (ch["exit"], code)
+    assert ch["exit"] == code, (ch["exit"], code)  # null on a timeout
+    if hangs:
+        assert out.wall < 3.0, f"the run took {out.wall:.2f}s; a timeout run finishes in under 3 seconds"
     assert (ch["stdout_bytes"], ch["stderr_bytes"]) == (len(out_b), len(err_b)), \
         ((ch["stdout_bytes"], ch["stderr_bytes"]), (len(out_b), len(err_b)))
     assert (ch["name"], rec["checker"], row["checker"]) == (PYBASE, PYBASE, PYBASE), (ch["name"], rec["checker"])
