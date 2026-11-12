@@ -124,6 +124,14 @@
         "candidate_without_<CP>": "inserted"
       }
     },
+    "candidate_exceptions": {
+      "U+0020": {
+        "why": "the space is the one blank of the pin line the writer would write (`> pull: G_pull.json sha256:<H>`), so a writer whose candidate test leaves it out cannot read that line back as a pin (the read-back rule of C-DASH-09's predicate): it refuses path_not_pinnable in both modes before it looks for a place to insert, and writes nothing.",
+        "faults": {
+          "candidate_without_U+0020": "path_not_pinnable"
+        }
+      }
+    },
     "cases": [
       {
         "name": "w_order_four_spaces_before_a_marker",

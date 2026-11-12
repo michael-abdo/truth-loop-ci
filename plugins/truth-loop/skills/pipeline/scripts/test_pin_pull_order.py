@@ -34,14 +34,15 @@ mechanisms than the writer's (the 28 blanks listed by code point and skipped by 
 lookahead search, the five rules returned as numbers). Before any run it must give each line the rule the entry
 names (`scan_rules`), agree with test_pin_pull's inert_flags and oracle, and give the entry's expected answer;
 under each fault the claims name for the entry it must give the answer the entry lists (`faults`), never the
-right one (got == under != want), so an entry cannot drift into a spec on which its fault answers right. A fault
-narrows that reading: a blank left out of the strip before a marker or out of the candidate test's `\\s`, a run of
-blanks cut short, or one of the shapes of the `shape` list. The code point of every blank on every line the entry
-writes is asserted before the run, and the fixtures' raw text holds every blank of a line as a JSON \\u escape, so
-an editor cannot turn a no-break space into a space unseen. Three guards read the fixtures: `scan_order` lists
-its eight entries, `blank_sweep` gives each of the 28 blanks its own entry in both places (this file's `BLANKS`
-must equal the fixture's `blanks`) and names every fault, `shape` lists its eighteen entries and names every one
-of its twenty-one faults.
+right one (got == under != want), so an entry cannot drift into a spec on which its fault answers right. The
+reading refuses in the writer's order (pin_duplicate, no_header, path_not_pinnable: a candidate test without the
+space cannot read the writer's own pin line back). A fault narrows that reading: a blank left out of the strip
+before a marker or out of the candidate test's `\\s`, a run of blanks cut short, or one of the shapes of the `shape`
+list. The code point of every blank on every line the entry writes is asserted before the run, and the fixtures' raw
+text holds every blank of a line as a JSON \\u escape, so an editor cannot turn a no-break space into a space
+unseen. Three guards read the fixtures: `scan_order` lists its eight entries, `blank_sweep` gives each of the 28
+blanks its own entry in both places (this file's `BLANKS` must equal the fixture's `blanks`) and names every fault,
+`shape` lists its eighteen entries and names every one of its twenty-one faults.
 
 Status today: every test here (171) reads GREEN on the writer as it stands, which already scans in the order §0.3
 gives (rule 1 before rule 2 before rule 3 before rule 4, `str.lstrip()` before the marker, the `\\s` of a str
@@ -292,19 +293,32 @@ def scan_rules(texts, fault=None, plain_markers=frozenset()):
     return rules
 
 
+def pin_reads_back(pin, fault=None):
+    """C-DASH-09's read-back rule, as far as a fault reaches it: the pin line the writer would write stays live on its
+    own under the reading's scan (rule 5) and is a candidate under the reading's candidate test. That line holds
+    spaces, so a candidate test that leaves U+0020 out cannot read it."""
+    text = pin.decode("utf-8")
+    return scan_rules([text], fault) == [5] and pin_candidate(text, blanks_under(fault, "candidate"), fault)
+
+
 def verdict_under(data, pin, fault=None):
-    """The plain run's answer under a reading (record and path aside, both fine in every entry): pin_duplicate for
-    two or more live candidates, unchanged or replaced for one, inserted for none under a live header, no_header
-    with no live header."""
+    """The plain run's answer under a reading (record and path aside, both fine in every entry), in the writer's order
+    of refusals (C-DASH-09: pin_duplicate, record_invalid, no_header, path_not_pinnable): pin_duplicate for two or more
+    live candidates, no_header with no live header (a candidate or none), path_not_pinnable when the pin line the writer
+    would write does not read back (pin_reads_back), then unchanged or replaced for one candidate, inserted for none."""
     lines = split_lines(data)
     texts = [ln[0].decode("utf-8", "replace") for ln in lines]
     live = [(t, ln[0]) for t, ln, r in zip(texts, lines, scan_rules(texts, fault)) if r == 5]
     cands = [raw for t, raw in live if pin_candidate(t, blanks_under(fault, "candidate"), fault)]
     if len(cands) >= 2:
         return "pin_duplicate"
+    if not any(HEADER_RE.match(t) for t, _raw in live):
+        return "no_header"
+    if not pin_reads_back(pin, fault):
+        return "path_not_pinnable"
     if cands:
         return "unchanged" if cands[0] == pin else "replaced"
-    return "inserted" if any(HEADER_RE.match(t) for t, _raw in live) else "no_header"
+    return "inserted"
 
 
 def live_candidates(data):
@@ -567,8 +581,23 @@ def expand(template, cp):
     return walk(template)
 
 
+CANDIDATE_EXCEPTIONS = SWEEP["candidate_exceptions"]  # blank -> {"why", "faults"}: an entry whose answer under its fault differs
+
+
+def candidate_entry(cp):
+    """The candidate template for the blank `cp`, with the exception the sweep lists for it, if any: the space is the one
+    blank the writer's own pin line holds, so a candidate test without it cannot read that line back (path_not_pinnable
+    in both modes) where one without any other blank sees no candidate and inserts."""
+    e = expand(SWEEP["candidate"], cp)
+    exception = CANDIDATE_EXCEPTIONS.get(cp)
+    if exception:
+        e["why"] += " For %s: %s" % (cp, exception["why"])
+        e["faults"] = exception["faults"]
+    return e
+
+
 MARKER_ENTRIES = [expand(SWEEP["marker"], cp) for cp in SWEEP_BLANKS]
-CANDIDATE_ENTRIES = [expand(SWEEP["candidate"], cp) for cp in SWEEP_BLANKS]
+CANDIDATE_ENTRIES = [candidate_entry(cp) for cp in SWEEP_BLANKS]
 RUN_ENTRIES = SWEEP["cases"]
 SWEEP_ENTRIES = MARKER_ENTRIES + CANDIDATE_ENTRIES + RUN_ENTRIES
 
@@ -595,7 +624,9 @@ def test_c_dash_09_a_pin_candidate_takes_each_blank_of_section_0_3_alone(baselin
     candidate, one the format rejects (the blank before the `:`) and that is not the pin line, so replaced, and the
     file becomes G_spec (the checker exit 0 with formulas 2, a rerun at 0o444 unchanged); --check pin_drift, bytes
     identical. A writer whose candidate test leaves that one blank out sees no candidate and inserts a second pin
-    after the title (round 4 held four of the 28)."""
+    after the title (round 4 held four of the 28, the space only through the next sentence). The space is the one
+    blank the pin line the writer would write holds: a writer whose candidate test leaves it out cannot read that
+    line back as a pin and refuses path_not_pinnable in both modes, whatever the spec holds."""
     assert_baseline(baseline)
     assert_writer_baseline(writer_baseline)
     assert_scan_order_entry(tmp_path, entry)
@@ -805,7 +836,7 @@ def test_c_dash_09_scan_order_lists_eight_entries_every_blank_by_code_point_and_
 
 CLAIMED_SWEEP_FAULTS = {  # C-DASH-09 w, round 4b: the plain run's answer under each fault the claims name for the entries
     "marker": lambda cp: {f"marker_without_{cp}": "pin_duplicate"},
-    "candidate": lambda cp: {f"candidate_without_{cp}": "inserted"},
+    "candidate": lambda cp: {f"candidate_without_{cp}": "path_not_pinnable" if cp == "U+0020" else "inserted"},
     "run": {"marker_after_three_blanks_at_most": "pin_duplicate", "marker_after_one_blank_at_most": "pin_duplicate"},
 }
 
@@ -816,11 +847,14 @@ def test_c_dash_09_pin_order_fixture_gives_each_of_the_28_blanks_its_own_entry_i
     expand to exactly 28 marker entries, 28 candidate entries and the two run entries the claims name (C-DASH-09 w,
     round 4b), in this order, each with a name of its own, the code point of its blank in the name, and the faults the
     claims give it with the answer under each; the sweep's own list of blanks is §0.3's 28 by code point, in code point
-    order, the characters str.isspace() and the `\\s` of a str pattern take besides `\\n`; and every fault the sweep
-    lists has an entry that stands for it. The file holds nothing but ASCII, so an editor cannot swap one blank for
-    another unseen, and every string that stands for a spec's text writes each blank as a JSON \\u escape."""
+    order, the characters str.isspace() and the `\\s` of a str pattern take besides `\\n`; every fault the sweep
+    lists has an entry that stands for it; and the one exception to the candidate template's answer under its fault
+    (the space: path_not_pinnable, not inserted) is the one the sweep lists. The file holds nothing but ASCII, so an
+    editor cannot swap one blank for another unseen, and every string that stands for a spec's text writes each blank
+    as a JSON \\u escape."""
     assert PIN_ORDER["claim"] == "C-DASH-09" and sorted(PIN_ORDER) == ["blank_sweep", "claim", "shape", "why"], sorted(PIN_ORDER)
-    assert sorted(SWEEP) == ["blanks", "candidate", "cases", "faults", "marker", "why"], sorted(SWEEP)
+    assert sorted(SWEEP) == ["blanks", "candidate", "candidate_exceptions", "cases", "faults", "marker", "why"], sorted(SWEEP)
+    assert list(CANDIDATE_EXCEPTIONS) == ["U+0020"], "the space is the one blank whose candidate fault answers path_not_pinnable"
     assert list(SWEEP_BLANKS) == [f"U+{ord(c):04X}" for c in sorted(BLANKS)], list(SWEEP_BLANKS)
     assert len(SWEEP_BLANKS) == 28 and all(n.strip() == n and n for n in SWEEP_BLANKS.values()), SWEEP_BLANKS
     assert len(set(SWEEP_BLANKS.values())) == 28, "a name for two blanks"
