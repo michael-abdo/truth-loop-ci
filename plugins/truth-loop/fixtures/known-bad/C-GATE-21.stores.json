@@ -1,0 +1,87 @@
+{
+ "claim": "C-GATE-21",
+ "lane": "stores",
+ "why": "round 4 (revision 7, R-GATE-13): a record with a broken line takes no new row behind it (the run refuses with ledger_stale: unreplayable line 2), and every refusal of revision 7 but internal_error leaves the record byte-identical and untouched (same inode, same st_mtime_ns); after an internal_error inside the append the old content still reads as a byte prefix of the new",
+ "checker": [
+  "$PY",
+  "-c",
+  "open('$SENTINEL', 'w').write('x')"
+ ],
+ "round4_cases": [
+  {
+   "name": "4a_not_json_line",
+   "trailer": "not json\n",
+   "expect": {
+    "error_prefix": "ledger_stale: unreplayable line 2"
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, row_id 2, sentinel written; under --force revision 2 runs the checker and appends its row behind the trailer",
+   "why": "(4a) the trailer `not json` plus a newline after the PASSROW line; under --force a revision-2 driver appends its row behind it"
+  },
+  {
+   "name": "4a_half_line_without_newline",
+   "trailer": "{\"op\":",
+   "expect": {
+    "error_prefix": "ledger_stale: unreplayable line 2"
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, row_id 2, sentinel written; the new row is glued onto the half line",
+   "why": "(4a) the half line `{\"op\":` with no newline: an append behind it glues two objects into one unreadable line (the round-4 violation)"
+  },
+  {
+   "name": "4a_json_list_line",
+   "trailer": "[1]\n",
+   "expect": {
+    "error_prefix": "ledger_stale: unreplayable line 2"
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, row_id 2, sentinel written; the row lands behind `[1]`",
+   "why": "(4a) the line `[1]`: JSON, but no object"
+  }
+ ],
+ "sequence_4b": {
+  "trailer": "not json\n",
+  "fail_checker": [
+   "$PY",
+   "-c",
+   "import sys; print('{}'); sys.exit(1)"
+  ],
+  "today": "RED",
+  "red_reason": "measured at the claims commit, at the refusal step: exit 0, row_id 2, sentinel written; under --force revision 2 appends a row behind the trailer",
+  "why": "(4b) pass, stale refusal (under --force), trailer removed by the test, forced fail: each driver step's earlier content is a byte prefix of its later one, the pass content a prefix of the end state, and ledger.py rebuild replays every line"
+ },
+ "refusal_cases": [
+  {
+   "name": "4c_input_unreadable",
+   "token": "input_unreadable",
+   "chmod": [
+    "docs/acme-spec.md",
+    "0000"
+   ],
+   "skip_if_root": true,
+   "today": "RED",
+   "red_reason": "measured at the claims commit: empty stdout (`stdout is not one JSON object`); the read of the mode-0000 input raises PermissionError and the driver dies with a traceback",
+   "why": "an input with no read permission refuses as input_unreadable before any ledger probe; the record stays byte-identical, same inode, same mtime"
+  },
+  {
+   "name": "4c_inputs_changed",
+   "token": "inputs_changed",
+   "edit": [
+    "docs/acme-spec.md",
+    "edited\n"
+   ],
+   "today": "RED",
+   "red_reason": "measured at the claims commit: the PROBE fails first: the resume-only object holds no input_stamp",
+   "why": "an inspection whose inputs changed after the probe refuses as inputs_changed; the record stays byte-identical, same inode, same mtime"
+  },
+  {
+   "name": "4c_internal_error_in_the_append",
+   "token": "internal_error",
+   "statement": "open(self.jsonl, \"a\").write('{\"op\": \"gate\"'); raise RuntimeError(\"planted\")",
+   "next_prefix": "ledger_stale: unreplayable line 2",
+   "today": "RED",
+   "red_reason": "measured at the claims commit: empty stdout (`stdout is not one JSON object`); the planted RuntimeError leaves the copy's driver as a traceback",
+   "why": "a fault inside ledger.py's append (a half line written, then a raise) is the one refusal after which a store may change: the old content stays a byte prefix of the new, and the next run refuses the half line as ledger_stale instead of building on it"
+  }
+ ]
+}
