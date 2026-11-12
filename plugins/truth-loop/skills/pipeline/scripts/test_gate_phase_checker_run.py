@@ -297,13 +297,16 @@ def test_C_GATE_08_r3_walk_self_check_on_the_sample_text():
 @pytest.mark.parametrize("case", lane_cases("C-GATE-09"), ids=case_ids)
 def test_C_GATE_09_r3_timeout_kills_records_a_fail_row_k13_and_names_the_checker(site, case):
     """@claim C-GATE-09 — round 3 (R-GATE-04 revision 2): under `--timeout n` a checker still running after n
-    seconds is killed; one fail row lands whose report starts `TIMEOUT after <n>s` with <n> exactly as typed (`1`,
-    `1.5`, `1.0`, `0.50`, `.5`, `1e0`), the captured partial output follows on the next line, the driver exits 1
-    with ok false and no error key, checker.exit is null, checker.seconds >= n, the whole run ends inside n + 2 s
-    of the test's clock and a sentinel due after the kill never appears. The object is K13 with mode `checker`
-    and a six-key checker object; case (i) pins checker.name = basename(sys.executable) (the `-c` form names the
-    interpreter) and every case pins it equal to the row's checker column. The known-good short sleep passes.
-    today: RED, key set only (no `mode`, no `checker.name`); every assertion ahead of the key set passes."""
+    seconds is killed, one that ignores SIGTERM included; one fail row lands whose report starts `TIMEOUT after
+    <n>s` with <n> exactly as typed (`1`, `1.5`, `1.0`, `0.50`, `.5`, `1e0`), the captured partial output follows
+    on the next line under C-GATE-07's rule (stdout first, then the stderr separator and stderr, each decoded as
+    UTF-8 with replacement; stdout capped at 65 536 bytes with the truncation note, stderr at its first 4 096
+    bytes; the byte counts stay raw: uncapped, counted in bytes before decoding), the driver exits 1 with ok false
+    and no error key, checker.exit is null, checker.seconds >= n, the whole run ends inside n + 2 s of the test's
+    clock and a sentinel due after the kill never appears. The object is K13 with mode `checker` and a six-key
+    checker object; case (i) pins checker.name = basename(sys.executable) (the `-c` form names the interpreter) and
+    every case pins it equal to the row's checker column. The known-good short sleep passes. today: RED, key set
+    only (no `mode`, no `checker.name`); every assertion ahead of the key set passes."""
     out, case, oracle = run_row_case(site, case)
     check_row_case(site, out, case, oracle)
 
@@ -312,13 +315,14 @@ def test_C_GATE_09_r3_timeout_kills_records_a_fail_row_k13_and_names_the_checker
 @pytest.mark.parametrize("case", lane_cases("C-GATE-10"), ids=case_ids)
 def test_C_GATE_10_r3_cannot_start_is_a_fail_row_that_names_the_checker(site, case):
     """@claim C-GATE-10 — round 3 (R-GATE-04, I-8: every start failure): a missing file, a 0644 script, a
-    directory, a 0755 file of garbage bytes (ENOEXEC) and a plain text file as argv[0] each land exactly one fail
-    row whose report starts `CANNOT START: ` with the OS text, the driver exits 1 with no error key (a verdict, not
-    a driver error) and checker == {name: basename(argv[0]), argv, exit: null, stdout_bytes: 0, stderr_bytes: 0,
-    seconds: float}; the name is this file's literal and equals the row's checker column. A missing binary run
-    with --force over a passed gate still lands its row and exits 1. SLEEP(1) with no --timeout passes (no
-    premature kill). today: RED; (f), (g), (h) are GREEN on the row (revision 1 catches every OSError) and RED on
-    the key set and `name`, like every re-expressed case."""
+    directory, a path through a regular file (ENOTDIR), a 0755 file of garbage bytes (ENOEXEC) and a plain text
+    file as argv[0] each land exactly one fail row whose report starts `CANNOT START: ` with the OS text, the
+    driver exits 1 with no error key (a verdict, not a driver error) and checker == {name, argv, exit: null,
+    stdout_bytes: 0, stderr_bytes: 0, seconds: float}; the name is this file's literal (R-GATE-11: basename(argv[0]),
+    or the script when argv[0] is an interpreter, so a missing `python3` followed by `check.py` names `check.py`)
+    and equals the row's checker column. A missing binary run with --force over a passed gate still lands its row
+    and exits 1. SLEEP(1) with no --timeout passes (no premature kill). today: RED; (f), (g), (h) are GREEN on the
+    row (revision 1 catches every OSError) and RED on the key set and `name`, like every re-expressed case."""
     out, case, oracle = run_row_case(site, case)
     check_row_case(site, out, case, oracle)
 
@@ -382,13 +386,42 @@ def test_C_GATE_10_r3_e_probe_hands_the_timeout_to_subprocess_run_and_prints_k13
 # ---- C-GATE-11: the checker object, and the checker's name per R-GATE-11 ----------------------------------------
 @pytest.mark.parametrize("case", lane_cases("C-GATE-11"), ids=case_ids)
 def test_C_GATE_11_r3_checker_object_tells_the_truth_and_names_the_checker(site, case):
-    """@claim C-GATE-11 — round 3 (R-GATE-04, R-GATE-11, I-6, Q17): checker.argv equals the tail, checker.exit
-    the returncode (-9 for a SIGKILL while the driver exits 1), the byte counts raw (70000/5000 past the cap),
-    seconds a float with three decimals inside the test's clock; checker.name and the row's checker column hold
-    one string: basename(argv[0]) unless it is exactly python, python3 or python3.<digits> (with or without .exe,
-    case-sensitive), then the first later element without a leading `-`; the `-c` form and the no-such-element
-    case name the interpreter; never the output, PATH or the link's target. Interpreters are PYLINKs, so every
-    expected name is this file's literal. today: RED; (f), (g), (h), (h2), (m), (n) on the row's column (revision 1
-    writes the interpreter's basename), the rest on the key set alone (GREEN on the row)."""
+    """@claim C-GATE-11 — round 3 (R-GATE-04, R-GATE-11, I-6, Q17): checker.argv equals the tail (a `--` inside
+    it stays), checker.exit the returncode (-9 for a SIGKILL while the driver exits 1), the byte counts raw on
+    every row (70000/5000 past the cap; invalid UTF-8 and multi-byte text count in bytes, before any decode; a
+    checker that fails or dies keeps both counts), seconds a float with three decimals inside the test's clock;
+    checker.name and the row's checker column hold one string: basename(argv[0]) unless it is exactly python,
+    python3 or python3.<digits> (with or without .exe, case-sensitive), then the first later element without a
+    leading `-`; the `-c` form and the no-such-element case name the interpreter, while a `-c` after the script
+    is the script's own option; python2, python3.1.2, python3.14t and ipython name themselves; a dash inside
+    a script's name (spec-check.py) is no option marker; never the output, PATH or the link's target.
+    Interpreters are PYLINKs, so every expected name is this file's literal.
+    today: RED; (f), (f2), (g), (h), (h2), (h3), (h4), (m), (n), (o), (q) on the row's column (revision 1 writes
+    the interpreter's basename), the rest on the key set alone (GREEN on the row)."""
     out, case, oracle = run_row_case(site, case)
     check_row_case(site, out, case, oracle)
+
+
+def test_C_GATE_11_r3_seconds_carries_three_decimals_of_the_checkers_wall_time(site):
+    """@claim C-GATE-11 — round 3 review (R-GATE-04: `seconds` = wall time to 3 decimals): twelve passing runs of a
+    checker that sleeps 0.05 s, each on its own stage so none resumes. Every answer carries checker.seconds as a
+    float equal to its own rounding to three decimals, inside [0.05, wall] (the checker's sleep is a floor, the
+    test's clock a ceiling). Across the twelve, at least one value has a nonzero thousandths digit: a driver that
+    rounds to one or two decimals, or floors to 10 ms, only ever prints multiples of 0.01, so it cannot show one
+    (twelve honest three-decimal timings all landing on a multiple of 10 ms has odds near 1e-12). A constant, an
+    int, a timestamp or any value under the sleep (a timing around the ledger write instead of the checker)
+    reads red on the floor or on the rounding. today: GREEN (revision 1 already rounds to three decimals)."""
+    seen = []
+    for k in range(12):
+        flags = ["--stage", f"s{k}", "--input", "docs/acme-spec.md", "--input", "docs/acme-design.md"]
+        p, wall, tail = site.run(flags=flags, checker=[PY, "-c", "import time; time.sleep(0.05)"])
+        assert p.returncode == 0, (k, p.returncode, stderr_text(p)[-300:])
+        obj = parse_one_object(p.stdout)
+        ch = obj.get("checker")
+        assert isinstance(ch, dict) and ch.get("exit") == 0 and ch.get("argv") == tail, (k, ch)
+        s = ch.get("seconds")
+        assert isinstance(s, float) and round(s, 3) == s, (k, s)
+        assert 0.05 <= s <= wall, (k, s, wall)
+        seen.append(s)
+    assert any(round(s * 1000) % 10 for s in seen), seen
+    assert os.listdir(site.cwd) == [] and os.listdir(site.home) == [] and os.listdir(site.xdg) == []
