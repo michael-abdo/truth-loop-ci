@@ -1114,11 +1114,16 @@ candidate on it anchors the pin or gets replaced), a closer must start, end or f
 reads as inert, or a stray `-->` in the path makes the path unpinnable (u–w); scans by another rule order
 or other blanks than 0.3's (round 4): a closing line opens a comment again, a fence marker line flips a fence
 from inside a comment or opens a comment itself, a fence with no closing line is dropped, or a fence marker
-or a pin candidate counts only behind some of the blanks (w, the `scan_order` entries).
+or a pin candidate counts only behind some of the blanks (w, the `scan_order` entries); or, in the round-4b
+review, leaves any one blank of the 28 out of the strip before the marker test or out of the candidate test's
+`\s` (a space before a marker, a tab or U+000B in a candidate, U+0085, U+2028 or U+2029 in either), or counts a
+marker behind three blanks at most or one (w, the `blank_sweep` entries).
 
 **Check.** `test_pin_pull.py::test_c_dash_09_*` (or `test_dashboard_match.py` when not split); u–w also
 `test_pin_pull_scan.py::test_c_dash_09_*` (round 3, the scan lane). w's round-4 entries (sub-list
-`scan_order`): a `test_c_dash_09_*` test in a `test_pin_pull*.py` file the claims map lists, both modes.
+`scan_order` of `C-DASH-09.pin.json`) and its round-4b entries (sub-list `blank_sweep` of
+`C-DASH-09.pin-order.json`, below): `test_pin_pull_order.py::test_c_dash_09_*`, both modes, each entry also as a
+variant, and a guard on each fixture's shape.
 
 **B_f (`fixtures/known-bad/C-DASH-09.json`)**
 a. Spec pass/fail: `G_spec_unpinned` + `G_pull.json` → bytes `== G_spec`; stdout `{"ok": true, "exit": 0,

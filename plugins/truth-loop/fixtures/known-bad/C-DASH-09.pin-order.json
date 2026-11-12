@@ -1,0 +1,220 @@
+{
+  "claim": "C-DASH-09",
+  "why": "round 4b of the pin-order lane (claims section 2, C-DASH-09 w and C-DASH-10 l): the blank sweeps of \u00a70.3. The eight round-4 entries of C-DASH-09.pin.json (scan_order) put four of the 28 blanks before a marker and four in a pin candidate, so a writer that dropped any other blank from its strip or from the `\\s` of \u00a70.5's candidate test passed every test. This file gives every one of the 28 blanks its own entry in both places, and two runs of blanks before a marker. C-DASH-10 l runs every entry in the other mode too.",
+  "blank_sweep": {
+    "why": "the entry shape of scan_order. `marker` and `candidate` are templates, expanded once per blank in `blanks`: `<BLANK>` stands for the blank's character, `<CP>` for its code point (`U+0085`), `<HEX>` for the hex digits of its code point in lower case, `<NAME>` for its name; `cases` holds the two runs, written out. The tests assert that `blanks` lists exactly the 28 characters str.isspace() holds for besides the line feed.",
+    "blanks": {
+      "U+0009": "tab",
+      "U+000B": "line tabulation",
+      "U+000C": "form feed",
+      "U+000D": "carriage return",
+      "U+001C": "file separator",
+      "U+001D": "group separator",
+      "U+001E": "record separator",
+      "U+001F": "unit separator",
+      "U+0020": "space",
+      "U+0085": "next line",
+      "U+00A0": "no-break space",
+      "U+1680": "ogham space mark",
+      "U+2000": "en quad",
+      "U+2001": "em quad",
+      "U+2002": "en space",
+      "U+2003": "em space",
+      "U+2004": "three-per-em space",
+      "U+2005": "four-per-em space",
+      "U+2006": "six-per-em space",
+      "U+2007": "figure space",
+      "U+2008": "punctuation space",
+      "U+2009": "thin space",
+      "U+200A": "hair space",
+      "U+2028": "line separator",
+      "U+2029": "paragraph separator",
+      "U+202F": "narrow no-break space",
+      "U+205F": "medium mathematical space",
+      "U+3000": "ideographic space"
+    },
+    "faults": {
+      "marker_without_<CP>": "a fence marker counts behind every blank of \u00a70.3 but <CP> (<NAME>): the strip before the marker test leaves that one blank out",
+      "candidate_without_<CP>": "the pin-candidate test of \u00a70.5 takes every blank of \u00a70.3 but <CP> (<NAME>) where its `\\s` stands",
+      "marker_after_three_blanks_at_most": "a fence marker counts only behind three blanks at most (the indentation limit of CommonMark)",
+      "marker_after_one_blank_at_most": "a fence marker counts only behind one blank at most"
+    },
+    "marker": {
+      "name": "w_order_marker_behind_u<HEX>",
+      "claim_case": "C-DASH-09 w (round 4b)",
+      "why": "the title, <CP> (<NAME>) and three backticks, a zero-hash pin, <CP> and three backticks again, the real pin, then G_spec lines 3-20: any blank of \u00a70.3 may stand before a marker, so lines 2 and 4 open and close a fence, the zero-hash pin inside it is no candidate, and the real pin on line 5 is the one live candidate and already right: unchanged in both modes, S at 0o444, bytes identical, the checker exit 0 with formulas 2. A writer whose strip before the marker test leaves <CP> out reads lines 2 and 4 as plain text, so the zero-hash pin is a second live candidate: pin_duplicate.",
+      "spec_lines": [
+        "<G_spec:1>",
+        "<BLANK>```",
+        ">\u0020pull:\u0020G_pull.json\u0020sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "<BLANK>```",
+        ">\u0020pull:\u0020G_pull.json\u0020sha256:<H>",
+        "<G_spec:3-20>"
+      ],
+      "pull": "G_pull",
+      "blanks": {
+        "2": ["<CP>"],
+        "3": ["U+0020", "U+0020", "U+0020"],
+        "4": ["<CP>"],
+        "5": ["U+0020", "U+0020", "U+0020"]
+      },
+      "scan_rules": {
+        "head": [5, 2, 3, 2, 5],
+        "rest": 5
+      },
+      "expect": {
+        "plain": {
+          "exit": 0,
+          "action": "unchanged",
+          "live_pin_lines": [5]
+        },
+        "check": {
+          "exit": 0,
+          "action": "unchanged"
+        }
+      },
+      "bytes_after_plain": "identical",
+      "checker_after_plain": {
+        "exit": 0,
+        "codes": [],
+        "formulas": 2
+      },
+      "faults": {
+        "marker_without_<CP>": "pin_duplicate"
+      }
+    },
+    "candidate": {
+      "name": "w_order_candidate_with_u<HEX>",
+      "claim_case": "C-DASH-09 w (round 4b)",
+      "why": "the title, then line 2 as <CP> (<NAME>), `>`, <CP>, `pull`, <CP>, `:`, <CP>, `G_pull.json`, <CP>, `sha256:<H>`, then G_spec lines 3-20: the `\\s` of \u00a70.5's candidate test takes <CP> before the `>`, between the `>` and `pull`, and between `pull` and the `:`, so line 2 is the one live candidate (one the format rejects: the blank before the `:`) and not the pin line the writer would write: replaced in place, and the file becomes G_spec; under --check pin_drift. A writer whose candidate test leaves <CP> out of its blanks sees no candidate, so it inserts a second pin after the title.",
+      "spec_lines": [
+        "<G_spec:1>",
+        "<BLANK>><BLANK>pull<BLANK>:<BLANK>G_pull.json<BLANK>sha256:<H>",
+        "<G_spec:3-20>"
+      ],
+      "pull": "G_pull",
+      "blanks": {
+        "2": ["<CP>", "<CP>", "<CP>", "<CP>", "<CP>"]
+      },
+      "malformed_pin_lines": [2],
+      "scan_rules": {
+        "head": [5, 5],
+        "rest": 5
+      },
+      "expect": {
+        "plain": {
+          "exit": 0,
+          "action": "replaced",
+          "live_pin_lines": [2]
+        },
+        "check": {
+          "exit": 1,
+          "reason": "pin_drift"
+        }
+      },
+      "bytes_after_plain": [
+        "<G_spec:1-20>"
+      ],
+      "checker_after_plain": {
+        "exit": 0,
+        "codes": [],
+        "formulas": 2
+      },
+      "faults": {
+        "candidate_without_<CP>": "inserted"
+      }
+    },
+    "cases": [
+      {
+        "name": "w_order_four_spaces_before_a_marker",
+        "claim_case": "C-DASH-09 w (round 4b)",
+        "why": "the title, four spaces and three backticks, a zero-hash pin, four spaces and three backticks again, the real pin, then G_spec lines 3-20: \u00a70.3 takes any run of blanks before a marker (the indentation limit of three that CommonMark sets for a fence does not apply), so lines 2 and 4 open and close a fence, the zero-hash pin is no candidate, and the real pin on line 5 is the one live candidate and already right: unchanged in both modes, S at 0o444, bytes identical. A writer that counts a marker behind three blanks at most, or behind one, reads both lines as plain text and answers pin_duplicate.",
+        "spec_lines": [
+          "<G_spec:1>",
+          "\u0020\u0020\u0020\u0020```",
+          ">\u0020pull:\u0020G_pull.json\u0020sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "\u0020\u0020\u0020\u0020```",
+          ">\u0020pull:\u0020G_pull.json\u0020sha256:<H>",
+          "<G_spec:3-20>"
+        ],
+        "pull": "G_pull",
+        "blanks": {
+          "2": ["U+0020", "U+0020", "U+0020", "U+0020"],
+          "3": ["U+0020", "U+0020", "U+0020"],
+          "4": ["U+0020", "U+0020", "U+0020", "U+0020"],
+          "5": ["U+0020", "U+0020", "U+0020"]
+        },
+        "scan_rules": {
+          "head": [5, 2, 3, 2, 5],
+          "rest": 5
+        },
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "unchanged",
+            "live_pin_lines": [5]
+          },
+          "check": {
+            "exit": 0,
+            "action": "unchanged"
+          }
+        },
+        "bytes_after_plain": "identical",
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        },
+        "faults": {
+          "marker_after_three_blanks_at_most": "pin_duplicate",
+          "marker_after_one_blank_at_most": "pin_duplicate"
+        }
+      },
+      {
+        "name": "w_order_all_28_blanks_in_one_run_before_a_marker",
+        "claim_case": "C-DASH-09 w (round 4b)",
+        "why": "the title, the 28 blanks of \u00a70.3 in code point order as one run and three backticks, a zero-hash pin, the same run and three backticks again, the real pin, then G_spec lines 3-20: the run stays a run of blanks from its first character to its last, so lines 2 and 4 open and close a fence and the real pin on line 5 is the one live candidate: unchanged in both modes, S at 0o444, bytes identical. A writer that counts a marker behind a short run only (three blanks at most, or one), or whose strip stops at any one of the 28, answers pin_duplicate.",
+        "spec_lines": [
+          "<G_spec:1>",
+          "\u0009\u000b\u000c\u000d\u001c\u001d\u001e\u001f\u0020\u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000```",
+          ">\u0020pull:\u0020G_pull.json\u0020sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "\u0009\u000b\u000c\u000d\u001c\u001d\u001e\u001f\u0020\u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000```",
+          ">\u0020pull:\u0020G_pull.json\u0020sha256:<H>",
+          "<G_spec:3-20>"
+        ],
+        "pull": "G_pull",
+        "blanks": {
+          "2": ["U+0009", "U+000B", "U+000C", "U+000D", "U+001C", "U+001D", "U+001E", "U+001F", "U+0020", "U+0085", "U+00A0", "U+1680", "U+2000", "U+2001", "U+2002", "U+2003", "U+2004", "U+2005", "U+2006", "U+2007", "U+2008", "U+2009", "U+200A", "U+2028", "U+2029", "U+202F", "U+205F", "U+3000"],
+          "3": ["U+0020", "U+0020", "U+0020"],
+          "4": ["U+0009", "U+000B", "U+000C", "U+000D", "U+001C", "U+001D", "U+001E", "U+001F", "U+0020", "U+0085", "U+00A0", "U+1680", "U+2000", "U+2001", "U+2002", "U+2003", "U+2004", "U+2005", "U+2006", "U+2007", "U+2008", "U+2009", "U+200A", "U+2028", "U+2029", "U+202F", "U+205F", "U+3000"],
+          "5": ["U+0020", "U+0020", "U+0020"]
+        },
+        "scan_rules": {
+          "head": [5, 2, 3, 2, 5],
+          "rest": 5
+        },
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "unchanged",
+            "live_pin_lines": [5]
+          },
+          "check": {
+            "exit": 0,
+            "action": "unchanged"
+          }
+        },
+        "bytes_after_plain": "identical",
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        },
+        "faults": {
+          "marker_after_three_blanks_at_most": "pin_duplicate",
+          "marker_after_one_blank_at_most": "pin_duplicate"
+        }
+      }
+    ]
+  }
+}
