@@ -45,6 +45,18 @@ The spec carries exactly one line `> pull: <path> sha256:<64 hex>` outside any f
 `PULL_HASH_DRIFT` (the finding names both hashes), a path that does not resolve to a regular readable
 file is `PULL_MISSING`, a hex field of the wrong length or alphabet is `PULL_PIN_MALFORMED`. The
 checker takes no `--pull` flag: the spec names its own record, so a caller cannot swap it.
+Amended 2026-11-11 (gate-phase second spec inspection, finding 11), to write the line rule out in
+full, as R-GATE-12 of `gate-phase-spec.md` states it too. The spec is decoded as UTF-8 with
+replacement and split at `\n`, dropping one trailing `\r` per line. Inert lines are the ones R-DASH-02
+names: a fence marker line (first non-blank characters three backticks or three tildes; each marker
+flips the fenced state), a line between two markers, and a line in an HTML comment (opener `<!--`, closer `-->`;
+a line whose last opener has no closer after it starts a comment, inert through the first later line
+that holds a closer). A pin line is any other line that starts, after optional blanks, with `>`,
+optional blanks, `pull`, optional blanks and `:`. It is well-formed when the whole line reads `>`,
+`pull:`, `<path>`, `sha256:<hex>` in that order, with optional blanks before `>`, after `>`, after
+`pull:` and at the line end, a `<path>` that holds no blank and is not absolute, at least one blank
+before `sha256:`, and a `<hex>` of 64 lower-case hex digits. One pin line that is not well-formed, an
+absolute `<path>` included, is `PULL_PIN_MALFORMED`.
 Pass/fail: change one byte in the pinned record; the JSON shows `PULL_HASH_DRIFT` with the pinned and actual hashes and exit 1; restore the byte and the finding goes away.
 
 #### R-DASH-04 · Freshness
@@ -106,7 +118,10 @@ Pass/fail: run the pin writer on a spec without a pin, then the checker; no `PUL
 Elements: E-DASH-06
 A dashboard-match result enters the ledger only through `ledger.py --repo R --slug S gate --stage
 dashboard-match --checker dashboard_match.py --status pass|fail --input <spec> --input <record>`, with
-`--report` holding the checker's JSON. The checker itself writes no ledger row (it is read-only); the
+`--report` holding the R-GATE-03 report of `gate-phase-spec.md`: the checker's JSON, then, when the
+checker wrote anything on stderr, the separator line `--- stderr ---` and the head of stderr, so a
+reader takes the JSON from the text before that separator (amended 2026-11-11, gate-phase second spec
+inspection, finding 7). The checker itself writes no ledger row (it is read-only); the
 pipeline phase that calls it does, and the status it records equals the checker's exit (0 → pass,
 anything else → fail). This requirement binds the phase in build step 7; here it fixes the row's
 shape so the ledger `resume` and `orphans` commands can read it.

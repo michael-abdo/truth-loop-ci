@@ -18,7 +18,11 @@ ledger row shape stays identical across stages.
 Cites decision D-PIPE-STAGES (the checker column: each gate has one checker whose exit decides).
 The driver maps the checker's exit code to the row's status: 0 → `pass`, anything else → `fail`.
 No flag, environment variable or parsed field can turn a non-zero exit into a pass. The checker's
-stdout is stored as the row's report text, verbatim, for humans and for `orphans`.
+stdout is stored as the row's report text, verbatim, for humans and for `orphans`. "Verbatim" means
+the one fixed rule of R-GATE-03: stdout decoded as UTF-8 with replacement, cut at a cap counted in raw
+bytes with a note of the bytes dropped, then the head of stderr behind a separator when stderr is not
+empty; nothing else is added, removed or rewritten (revision 3, 2026-11-11, closing second-inspection
+finding 7).
 
 #### E-GATE-03 · Resume before run
 Cites decision D-PIPE-LEDGER (`resume` answers skip only on a passed gate with the same input
@@ -27,6 +31,11 @@ with exit 0 and writes no new row. A stale or failed latest row runs the checker
 checker even when resume says skip, and still records a row. An inspection row (E-GATE-05) never
 resumes: the verdict already exists when the driver runs, so dropping it would lose a model's answer;
 the caller asks resume first, through a resume-only mode, and spawns the inspector only on a miss.
+A resume answer counts only while the index resume reads holds the same rows as the committed record.
+When the two are out of step (a fresh clone has the record and no index) the driver refuses, runs no
+checker, writes no row and names `ledger.py rebuild` as the repair, so it never answers "no gate yet"
+from an empty index and never reuses a row id (revision 3, 2026-11-11, closing second-inspection
+finding 1).
 
 #### E-GATE-04 · The checker runs sandboxed from the driver
 Cites decision D-PIPE-AGNOSTIC and the doctrine rule "no agent-reported success": the driver runs the
@@ -41,11 +50,16 @@ Cites decision D-PIPE-INVARIANTS (I2: a different model inspects the spec and th
 produced from an agent's inspection (status given to the driver, not computed from a subprocess) must
 name the model in the row's `model` column and must name the model it was independent from, so the
 ledger can show that two different models touched the box. The driver refuses an inspection row whose
-inspecting model equals the author model.
+inspecting model equals the author model, and refuses one whose inspecting or author model name is
+blank, so no row can claim an inspection that names no model (revision 3, 2026-11-11, closing
+second-inspection finding 3).
 
 #### E-GATE-06 · The pipeline workflow is the only caller of the Spec-box gates
 Cites decision D-PIPE-STAGES (row "Agents · Spec": `dashboard_match.py` + `spec_check.py` + spec
 inspection) and D-PIPE-BUILD (step 7). `pipeline.workflow.js` runs, in order and each through the
 driver: `spec` (spec_check.py), `spec-inspection` (a different-model agent reads the spec against the
 design doc), `dashboard-match` (dashboard_match.py). A failed row stops the workflow before the Claim
-box. Later phases (claim → test → review → handoff → build → …) join in later slices.
+box. Later phases (claim → test → review → handoff → build → …) join in later slices. A driver call
+that refuses, or that returns no answer the workflow can read, stops the workflow the same way; it
+never reads as a pass. The `dashboard-match` phase may be left out only for a spec that holds no
+formula (revision 3, 2026-11-11, closing second-inspection findings 2, 6 and 8).
