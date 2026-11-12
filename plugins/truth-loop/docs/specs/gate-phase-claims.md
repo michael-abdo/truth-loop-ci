@@ -2526,15 +2526,23 @@ refusal (token 2, an input of mode 000; **RED**: today a `PermissionError` trace
 which asserts the mode took hold and restores it in a `finally`), (4p) a `same_model` refusal, (4q) a
 `report_unreadable` refusal and (4r) an inspection fail row (the last three through `INSPECT`; **RED** at
 the PROBE: today's answer has no `input_stamp`, so the INSPECT line cannot carry its two `--expect-*`
-values).
+values). (4s) a `--help` run and (4t) a `-h` run, each the line of (4a) with that one flag added: the help
+ending of R-GATE-01 (k), help text on stderr, exit 2, nothing on stdout, no `.truth/` (GREEN, measured). The
+test asserts that each line equals (4a)'s plus its flag and that the checker matches, so nothing else can
+refuse it, and (4a), the same line without the flag, ends in one pass row.
 Why (4k) to (4r): the predicate says "for every outcome". Ten cases left eight endings open: a driver copy
 that writes a stray file beside its scripts on one ending only (a fail row, a timeout, a checker that
 cannot start, `input_missing`, `input_unreadable`, `same_model`, `report_unreadable`, an inspection fail
 row) passed (4a) to (4j), measured on eight such copies. Each of the eight cases now reads red under the
-copy that strays on its ending, and only under that one (measured: one red, seventeen green per copy).
+copy that strays on its ending, and only under that one (measured: one red, nineteen green per copy).
+Why (4s) and (4t): the driver answers `-h` and `--help` in a branch of its own, before it parses the rest of
+the line, and R-GATE-01 (k) names that ending. A copy that strays only there passed (4a) to (4r), measured on
+three copies (both spellings, `--help` only, `-h` only); the copy for both spellings now turns (4s) and (4t)
+red and no other case, and each single-spelling copy turns its own case red alone. (4f) has teeth of its own
+beside M54: a copy that strays in the usage-refusal path only turns (4f) red and no other case.
 B_f (round 4), `C-GATE-19.carry.json` (this lane's descriptor, the file the test reads), key
 `round4_cases`: setup verbs, the run, the expected outcome and `today` per case. Mutant M54 (the line that
-stops byte-code writing removed) turns every case (4a) to (4r) red, each through the first import of
+stops byte-code writing removed) turns every case (4a) to (4t) red, each through the first import of
 `ledger`; a stray file on one ending only turns that ending's case red and no other; on a revision-7
 build (4c) also reads red under M64 (the index rebuilt and the run goes on: exit 0, a skip) and (4j) under M70c
 (the hash compared alone: a row lands, exit 0).
@@ -2542,7 +2550,10 @@ Tautology notes (round 4): the listing walks the copy recursively and compares b
 file reads red; the run uses the copy and not the plugin's own scripts folder, so a cache left by another
 test cannot mask a write; the `.truth/` listing uses `os.listdir`, hidden names included; (4o)'s planted
 mode is asserted (an open of the input must raise `PermissionError`) before the run, so a filesystem that
-ignores the mode fails the case loudly and never lets the refusal pass for a read that worked.
+ignores the mode fails the case loudly and never lets the refusal pass for a read that worked; (4s)'s and
+(4t)'s line is asserted equal to (4a)'s plus its one flag, so a typo that lets another usage refusal answer the
+case (a bad `--stage`) fails loudly and the stray-write teeth stay on the help branch (measured: a typo in the
+`--help` case and a `-h` case with its flag dropped each turn that case red before the driver runs).
 Carry lists (round 4 review): the lane holds the grep of 0.7 to account in a green-today self-check, one
 parameter per carried claim, no driver run (`test_C_GATE_19_r4_carry_lists_name_every_locked_case_and_resolve`).
 It reads both places the grep looks. Every locked descriptor value that runs `--inspection` or `--resume-only`
@@ -2554,15 +2565,17 @@ cases in its decorators) and whose docstring, code or decorators hold one of the
 no entry carries, an entry for no case, a case on both lists and an unnamed test each read as their own kind of
 problem, and the scan finds an unparametrised test that runs `--resume-only`, one whose docstring says
 `--inspection` and one with an inline `-inspection` case, and passes over a test of another claim, a test with no
-carry word, a descriptor-driven test and a helper. Measured: nine planted faults in those helpers (a dropped
-comparison, a scan of decorators only, a loose claim prefix, a module list that misses
-`test_gate_phase_workflow`, round-4 files read as locked, and the like) each turn one of the two tests red, and
-two planted gaps in the real lists (C-GATE-22's `h2` entry removed, C-GATE-24's test left unnamed) each turn
-that claim's parameter red. Limit: a parametrised locked test is read through its descriptor values; one whose
-descriptor holds no carry word while its code adds the flag would escape. None does today: the only code that
-adds a carry flag to descriptor cases (`test_C_GATE_19_m_inspection_leaves_the_report_file_alone`) reads the
-`inspection` key from the descriptor, and a scan that also named such tests would turn four real lists red
-for no missed case.
+carry word, a descriptor-driven test and a helper; the descriptor reader finds `--resume-only` before any `--`
+and a non-null `inspection` at any depth, and passes over `--resume-only` after the first `--` (the checker's
+argv) and a null `inspection`. Measured: eleven planted faults in those helpers (a dropped comparison, a scan of
+decorators only, a loose claim prefix, a module list that misses `test_gate_phase_workflow`, round-4 files read
+as locked, a descriptor reader that scans the words after `--`, ignores `inspection` or never looks inside a
+list, and the like) each turn at least one of the two tests red, and two planted gaps in the real lists
+(C-GATE-22's `h2` entry removed, C-GATE-24's test left unnamed) each turn that claim's parameter red.
+Limit: a parametrised locked test is read through its descriptor values; one whose descriptor holds no carry
+word while its code adds the flag would escape. None does today: the only code that adds a carry flag to
+descriptor cases (`test_C_GATE_19_m_inspection_leaves_the_report_file_alone`) reads the `inspection` key from
+the descriptor, and a scan that also named such tests would turn four real lists red for no missed case.
 Covers: R-GATE-08.
 
 #### C-GATE-20 · Idempotent: two equal runs differ only in `id` and `at`
@@ -4002,7 +4015,7 @@ E-GATE-05 (R-GATE-07), E-GATE-06 (R-GATE-09, 12).
 | 80 | (Round 4) Probe the two stores before the file-system fault, or the inputs' change before either, so the reader repairs the wrong thing | C-GATE-13 (4b), (4c), M60 |
 | 81 | (Round 4) Test same-model by equality alone, so `opus` inspects the work of `x-opus-1` (J-6, N-2) | C-GATE-17 (4a), C-GATE-25 (4b) |
 | 82 | (Round 4) Record a `pass` row over a report whose first line says `verdict: fail` (a relay that sent the wrong `--status`, J-4) | C-GATE-16 (4d) |
-| 83 | (Round 4) Let the driver write into the shared scripts folder: Python's `__pycache__`, or a stray file on one ending only (a fail row, a timeout, a refusal) | C-GATE-19 (4a)–(4r), M54 |
+| 83 | (Round 4) Let the driver write into the shared scripts folder: Python's `__pycache__`, or a stray file on one ending only (a fail row, a timeout, a refusal, a help run) | C-GATE-19 (4a)–(4t), M54 |
 | 84 | (Round 4) List an unreadable pull record in `inputs` with a made-up hash, or call it `missing` | C-GATE-28 (4a), (4b), M79 |
 | 85 | (Round 4) Rebuild the index in silence when the stores differ (the drift vanishes from every report and the driver's write set grows), or on every run (a skip rewrites `ledger.db`) | C-GATE-29 (a), (c), (i) with `TRUTHSNAP`, C-GATE-05 (4a), C-GATE-19 (4c), M64; the always form: C-GATE-04 (4a)–(4c) |
 | 86 | (Round 4) Create an empty `ledger.db` while comparing, so a fresh clone gains an index nobody built | C-GATE-29 (a), C-GATE-27 (4b), C-GATE-15 (4c), C-GATE-05 (4a), M72 |
@@ -4030,7 +4043,7 @@ E-GATE-05 (R-GATE-07), E-GATE-06 (R-GATE-09, 12).
 - C-GATE-15 (c) sees one node at a time: a path assembled from pieces (`"ledger." + "jsonl"`) escapes the
   literal rule; the open-mode and writer rules still catch the write, and (a)/(b) catch a stray row.
 - (Round 4 review) `import ledger` under `python3 -I` may write `__pycache__/` beside the scripts (Python's
-  default). This no longer escapes: C-GATE-19 round 3 (i) and round 4 (4a) to (4r) run copies of the driver
+  default). This no longer escapes: C-GATE-19 round 3 (i) and round 4 (4a) to (4t) run copies of the driver
   and `ledger.py` under `tmp_path` without `-B` and compare the copy's listing, bytes and modes, so a driver
   that drops `sys.dont_write_bytecode = True` reads red (M54, every case). What stays open is the copy
   itself: a driver that wrote bytecode only when it runs from the plugin's own folder (a test on
@@ -4210,7 +4223,7 @@ on → C-GATE-01 (4d); (M48) `--expect-input-hash` and `--expect-input-stamp` ac
 inspection mode → C-GATE-01 (4i); (M49) the repo root resolved through its links → C-GATE-01 (4k); (M50)
 decode before the cut → C-GATE-07 (4a), (4b); (M51) `errors="ignore"` → C-GATE-07 (4c); (M52) the note's
 `N` counted on decoded text → C-GATE-07 (4a); (M53) the stderr head cut after decoding → C-GATE-07 (4d);
-(M54) the line that stops byte-code writing removed → every case of C-GATE-19 (4a)–(4r); (M55) rule r3 skips the flag and not
+(M54) the line that stops byte-code writing removed → every case of C-GATE-19 (4a)–(4t); (M55) rule r3 skips the flag and not
 its value → C-GATE-11 (4a)–(4g); (M56) `-m` names the basename → C-GATE-11 (4i); (M57) a case-insensitive
 interpreter test → C-GATE-11 (4j); (M58) `input_stamp` printed in every mode → C-GATE-12 (4a), (4b), (4g),
 (4h); (M59) `input_stamp` left out of error objects → C-GATE-12 (4e), (4f); (M60) the store comparison

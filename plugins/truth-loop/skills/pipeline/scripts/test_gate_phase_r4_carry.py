@@ -6,10 +6,10 @@ Claims: docs/specs/gate-phase-claims.md, section 0.7 (round-4 definitions, the c
   C-GATE-19  round-4 predicate (R-GATE-08): for every outcome the recursive listing of SCRIPTS_COPY (names, bytes,
              modes) reads the same before and after a run made with -I and without -B, and `.truth/` holds no name
              beyond ledger.jsonl, ledger.db and .gitignore after any run, the refusals of tokens 5 to 8 included:
-             cases (4a)-(4r) of the claim: (4a)-(4h) the first eight endings, (4i) and (4j) tokens 5 and 7, and
+             cases (4a)-(4t) of the claim: (4a)-(4h) the first eight endings, (4i) and (4j) tokens 5 and 7,
              (4k)-(4r) the endings the predicate names that those never reach (a fail row, a timeout, a checker that
-             cannot start, tokens 1 to 4, an inspection fail row), each with a stray write on that one ending as its
-             teeth.
+             cannot start, tokens 1 to 4, an inspection fail row) and (4s), (4t) the help runs (`--help`, `-h`,
+             R-GATE-01 (k)), each with a stray write on that one ending as its teeth.
   C-GATE-03, C-GATE-04, C-GATE-05, C-GATE-14, C-GATE-18, C-GATE-20, C-GATE-22, C-GATE-23, C-GATE-24 (and the locked
              inspection and resume-only cases of C-GATE-19): "predicate unchanged"; every LOCKED case that runs
              --inspection or --resume-only re-runs in the 0.7 shape and keeps its other assertions. An inspection
@@ -44,7 +44,7 @@ come from ledger.py run as its own `python3 -I` process. Nothing imports the dri
 Today (the driver at revision 2, commit 6efa782): no object carries `input_stamp` and the parser knows neither
 --expect-* flag, so every carried inspection case reads RED at its PROBE and every carried resume-only case on the KS
 key set; C-GATE-19 (4c), (4d), (4g), (4j), (4o), (4p), (4q), (4r) and C-GATE-05's case read RED on the outcome revision
-7 adds or at the PROBE. GREEN today: C-GATE-19 (4a), (4b), (4e), (4f), (4h), (4i), (4k), (4l), (4m), (4n), C-GATE-03's and
+7 adds or at the PROBE. GREEN today: C-GATE-19 (4a), (4b), (4e), (4f), (4h), (4i), (4k), (4l), (4m), (4n), (4s), (4t), C-GATE-03's and
 C-GATE-04's cases and the self-checks; each one's teeth are the planted fault its descriptor names (GATE_PHASE_SCRIPT
 pointed at a scratch copy of the driver named gate_phase.py with ledger.py beside it, as in test_gate_phase.py;
 SCRIPTS_COPY copies from that folder).
@@ -72,6 +72,7 @@ import test_gate_phase_resume_status as rs  # noqa: E402
 from test_gate_phase import plugin_ledger_untouched  # noqa: E402,F401  suite-wide guard: the plugin's ledger never changes
 
 STAGE_I = "spec-inspection"  # 0.7: the round-4 inspection stage
+HELP_FLAG = {"4s_help_long": "--help", "4t_help_short": "-h"}  # C-GATE-19 (4s), (4t): the one flag each adds to (4a)'s line
 INPUT_STAMP_MODES = ("resume-only", "inspection")  # 0.7 KS: input_stamp in these two modes, error objects included
 COLOURS = ("RED", "GREEN")
 LEDGER_NAMES = frozenset({"ledger.jsonl", "ledger.db", ".gitignore"})  # R-GATE-08: what `.truth/` may hold
@@ -514,16 +515,22 @@ def test_C_GATE_19_r4_scripts_folder_unchanged_and_truth_holds_three_names(site,
     `internal_error` through RAISING_LEDGER (4g), a pass row beside a stale `__pycache__/ledger.cpython-00.pyc` (4h),
     `ledger_unwritable` (4i, token 5), `inputs_changed` (4j, token 7), a fail row (4k), a timeout (4l), a checker that
     cannot start (4m), `input_missing` (4n, token 1), `input_unreadable` through a mode-000 input (4o, token 2; skips as
-    root, restores the mode in a `finally`), `same_model` (4p, token 3), `report_unreadable` (4q, token 4) and an
-    inspection fail row (4r), the last three through INSPECT); the copy's recursive listing (names, bytes, modes) reads
+    root, restores the mode in a `finally`), `same_model` (4p, token 3), `report_unreadable` (4q, token 4), an
+    inspection fail row (4r), the last three through INSPECT, and a help run, `--help` (4s) and `-h` (4t), each on the
+    line of (4a) with the flag added, whose twin is (4a) itself); the copy's recursive listing (names, bytes, modes) reads
     as it did right after the copy was made, after every run of the case (no __pycache__, no .pyc, no temp file; the
     stale file keeps its bytes and nothing joins it); `.truth/` lists no name beyond ledger.jsonl, ledger.db and
     .gitignore (no journal, -wal, -shm or lock file); nothing else under tmp_path outside G/.truth/ moved. Today: GREEN
-    on (4a), (4b), (4e), (4f), (4h), (4i), (4k), (4l), (4m), (4n) (teeth: M54, the byte-code line removed, for all of
-    them; and for (4k)-(4r) a file written beside the driver on that one ending only, which (4a)-(4j) never notice);
+    on (4a), (4b), (4e), (4f), (4h), (4i), (4k), (4l), (4m), (4n), (4s), (4t) (teeth: M54, the byte-code line removed,
+    for all of them; and for (4f) and (4k)-(4t) a file written beside the driver on that one ending only, which the
+    other cases never notice);
     RED on (4c), (4d), (4g), (4j), (4o) (revision 2 has no such refusal or flag) and on (4p), (4q), (4r) (RED at the
     PROBE)."""
     case = site.expand(case)
+    if case["name"] in HELP_FLAG:  # a help run is the line of (4a) plus its one flag: nothing else can refuse it
+        twin = site.expand(next(c for c in carry_fixture("C-GATE-19")["round4_cases"] if c["name"] == "4a_pass_row"))
+        assert case["run"]["flags"] == twin["run"]["flags"] + [HELP_FLAG[case["name"]]], case["run"]["flags"]
+        assert case["run"]["checker"] == twin["run"]["checker"], case["run"]["checker"]
     first = case["setup"][0]
     plants_mode = any("chmod" in s for s in case["setup"])
     if plants_mode and os.geteuid() == 0:
@@ -1020,7 +1027,8 @@ def test_C_GATE_19_r4_carry_list_check_says_no_to_planted_gaps():
     problem. The scan finds an unparametrised test of the claim whose code runs `--resume-only`, one whose docstring
     says `--inspection`, and one whose parametrize decorator holds an inline `-inspection` case, and says no to a test
     of another claim, a test with no carry word, a descriptor-driven test whose decorators hold none, and a helper
-    that is no test."""
+    that is no test. The descriptor reader finds `--resume-only` before any `--` and a non-null `inspection` at any
+    depth, and passes over `--resume-only` after the first `--` (the checker's argv) and a null `inspection`."""
     fx = {"carry": [{"name": "a", "covers": ["f#cases/a"]}, {"name": "t", "covers": ["f#cases/b"], "module": "m",
                                                                "test": "test_x"}],
           "not_carried": [{"covers": "f#cases/c", "why": "w"}]}
@@ -1048,6 +1056,12 @@ def test_C_GATE_19_r4_carry_list_check_says_no_to_planted_gaps():
                                                                 "test_C_GATE_24_inline"}
     assert set(locked_test_modules()) >= {"test_gate_phase", "test_gate_phase_isolation", "test_gate_phase_workflow"}
     assert not [m for m in locked_test_modules() if "_r4_" in m]
+    # the descriptor reader: `--resume-only` before any `--` and a non-null `inspection` count at any depth; words after
+    # the first `--` are the checker's argv, and a null `inspection` is no inspection
+    assert _runs_inspection_or_resume_only({"cases": [{"flags": ["--stage", "spec", "--resume-only"]}]})
+    assert _runs_inspection_or_resume_only({"cases": [{"run": {"inspection": {"model": "opus"}}}]})
+    assert not _runs_inspection_or_resume_only({"flags": ["--stage", "spec", "--", "tool", "--resume-only"]})
+    assert not _runs_inspection_or_resume_only({"flags": ["--stage", "spec"], "inspection": None})
 
 
 def test_C_GATE_19_r4_carry_ks_and_truthsnap_say_no_to_fakes(tmp_path):

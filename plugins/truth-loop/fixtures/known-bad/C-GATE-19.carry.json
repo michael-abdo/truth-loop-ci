@@ -1,7 +1,7 @@
 {
   "claim": "C-GATE-19",
   "why": "round 4 (R-GATE-08, revision 7), carry lane: the driver writes nothing into the folder that holds its scripts (SCRIPTS_COPY listing equal for every outcome) and `.truth/` holds three names at most after any run, refusals of tokens 5 to 8 included; and the locked inspection and resume-only cases of C-GATE-19 re-run in the 0.7 shape",
-  "mutation_note": "Teeth of the GREEN cases, planted in a scratch copy of the driver (GATE_PHASE_SCRIPT; SCRIPTS_COPY copies from that folder): M54, the line `sys.dont_write_bytecode = True` removed. The RED cases read red today on the outcome or at the PROBE; their kills on a revision-7 build are in each entry's `teeth`. Cases 4k to 4r are the outcomes the claim names that 4a to 4j never reach (a fail row, a timeout, a checker that cannot start, and the error tokens 1 to 4, with an inspection fail row): their teeth are a stray file written into the folder that holds the driver on that one ending only (a scratch copy of the driver, GATE_PHASE_SCRIPT, one planted write per ending); 4a to 4j stay green under every one of them, so the cases are no repeat.",
+  "mutation_note": "Teeth of the GREEN cases, planted in a scratch copy of the driver (GATE_PHASE_SCRIPT; SCRIPTS_COPY copies from that folder): M54, the line `sys.dont_write_bytecode = True` removed. The RED cases read red today on the outcome or at the PROBE; their kills on a revision-7 build are in each entry's `teeth`. Cases 4k to 4r are the outcomes the claim names that 4a to 4j never reach (a fail row, a timeout, a checker that cannot start, and the error tokens 1 to 4, with an inspection fail row): their teeth are a stray file written into the folder that holds the driver on that one ending only (a scratch copy of the driver, GATE_PHASE_SCRIPT, one planted write per ending); 4a to 4j stay green under every one of them, so the cases are no repeat. Cases 4s and 4t are the help runs (`--help` and `-h`), the one ending R-GATE-01 (k) names that nothing above reaches: the driver takes both before it parses anything else, in a branch of its own; their teeth are a stray file written there (one copy for both spellings, one for `--help` only, one for `-h` only), which every other case ignores. The usage-refusal case 4f has its own teeth beside M54: a stray file written in the refusal path only turns 4f red and no other case.",
   "round4_cases": [
     {
       "name": "4a_pass_row",
@@ -202,7 +202,7 @@
         "rows_added": 0,
         "truth_absent": true
       },
-      "teeth": "M54 (the import at the top writes the .pyc before the parser refuses)",
+      "teeth": "M54 (the import at the top writes the .pyc before the parser refuses); and a stray file written in the refusal path only (a scratch copy of the driver)",
       "today": "GREEN",
       "why": "(4f) a usage refusal (`--stage Spec`): exit 2, usage on stderr, nothing on stdout, no `.truth/`, and no byte-code although the driver imported ledger.py before it parsed"
     },
@@ -630,6 +630,72 @@
       "today": "RED",
       "red_reason": "RED at the PROBE: the revision-2 --resume-only answer on spec-inspection has no `input_stamp`, so the INSPECT line never gets its two --expect-* values (assert_ks fails before the row call)",
       "why": "(4r) an inspection fail row, through INSPECT (`--status fail`): one fail row, exit 1; the copy's listing as copied, `.truth/` three names at most"
+    },
+    {
+      "name": "4s_help_long",
+      "setup": [
+        {
+          "scripts_copy": "plain"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md",
+          "--help"
+        ],
+        "checker": [
+          "$PY",
+          "-c",
+          "print('{\"ok\": true}')"
+        ]
+      },
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "rows_added": 0,
+        "truth_absent": true
+      },
+      "teeth": "a copy that writes a file beside the driver on the `--help` help run only (the other spelling stays clean)",
+      "today": "GREEN",
+      "why": "(4s) a help run (`--help` beside the line of (4a)): R-GATE-01 (k), help text on stderr, exit 2, nothing on stdout, no `.truth/`; the copy's listing as copied. Its twin is (4a), the same line without the flag, which ends in one JSON object"
+    },
+    {
+      "name": "4t_help_short",
+      "setup": [
+        {
+          "scripts_copy": "plain"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md",
+          "-h"
+        ],
+        "checker": [
+          "$PY",
+          "-c",
+          "print('{\"ok\": true}')"
+        ]
+      },
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "rows_added": 0,
+        "truth_absent": true
+      },
+      "teeth": "a copy that writes a file beside the driver on the `-h` help run only (the other spelling stays clean)",
+      "today": "GREEN",
+      "why": "(4t) a help run (`-h` beside the line of (4a)): R-GATE-01 (k), help text on stderr, exit 2, nothing on stdout, no `.truth/`; the copy's listing as copied. Its twin is (4a), the same line without the flag, which ends in one JSON object"
     }
   ],
   "carry": [
