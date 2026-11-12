@@ -1,0 +1,18 @@
+{
+  "claim": "C-GATE-24",
+  "why": "round 4 (revision 7), carry lane: the locked resume-only launch pair of C-GATE-24 re-runs with KS; the answer is the same from anywhere, input_stamp included",
+  "mutation_note": "On a revision-7 build: a resume answer without input_stamp, or a stamp that depends on the launch folder, turns e red.",
+  "carry": [
+    {
+      "name": "e_resume_only_launch",
+      "module": "test_gate_phase_refuse_input",
+      "test": "test_C_GATE_24_r3_e_resume_only_from_elsewhere_equals_from_repo",
+      "covers": [
+        "C-GATE-24.refuse-input#resume_only_launch"
+      ],
+      "today": "RED",
+      "red_reason": "KS key set (resume-only): missing ['input_stamp'] on the first launch",
+      "why": "C-GATE-24 (e): the --resume-only form from tmp_path/elsewhere and from R, the locked test with KS"
+    }
+  ]
+}

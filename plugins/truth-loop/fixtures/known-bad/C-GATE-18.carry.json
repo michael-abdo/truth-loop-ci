@@ -1,0 +1,167 @@
+{
+  "claim": "C-GATE-18",
+  "why": "round 4 (revision 7), carry lane: every locked C-GATE-18 case re-runs as INSPECT lines on STAGE_I (the two --expect-* flags from a PROBE right before each row call), keeps its assertions, and reads the object with KS",
+  "mutation_note": "On a revision-7 build: M28 (inspection consults resume) turns a2, e, e2 and f red; a driver that accepts --force beside --inspection turns b2 and b3 red; an inspection object without input_stamp (KS) turns every case red.",
+  "carry": [
+    {
+      "name": "c_after_fail_runs_again",
+      "kind": "case",
+      "from": {
+        "file": "C-GATE-18",
+        "key": "cases",
+        "case": "c_after_fail_runs_again"
+      },
+      "stage_moved": true,
+      "covers": [
+        "C-GATE-18#cases/c_after_fail_runs_again"
+      ],
+      "today": "RED",
+      "red_reason": "PROBE: the --resume-only answer of the revision-2 driver has no `input_stamp` (KS key set: missing ['input_stamp']), so no INSPECT line can be built; the parser would also refuse --expect-input-hash and --expect-input-stamp as unrecognized arguments",
+      "why": "C-GATE-18 carried: a latest fail never changes an inspection (moved from spec); the inspection lane's row and object aspects, KS"
+    },
+    {
+      "name": "d_inspection_stage_never_greens_spec",
+      "kind": "case",
+      "from": {
+        "file": "C-GATE-18",
+        "key": "cases",
+        "case": "d_inspection_stage_never_greens_spec"
+      },
+      "stage_moved": false,
+      "covers": [
+        "C-GATE-18#cases/d_inspection_stage_never_greens_spec"
+      ],
+      "today": "RED",
+      "red_reason": "PROBE: the --resume-only answer of the revision-2 driver has no `input_stamp` (KS key set: missing ['input_stamp']), so no INSPECT line can be built; the parser would also refuse --expect-input-hash and --expect-input-stamp as unrecognized arguments",
+      "why": "C-GATE-18 carried: a spec-inspection pass (an INSPECT pre-run) never greens a checker run on spec; the inspection lane's row and object aspects, KS"
+    },
+    {
+      "name": "a2_second_inspection_records",
+      "kind": "case",
+      "from": {
+        "file": "C-GATE-18.inspection",
+        "key": "cases",
+        "case": "a2_second_inspection_records"
+      },
+      "stage_moved": true,
+      "covers": [
+        "C-GATE-18.inspection#cases/a2_second_inspection_records"
+      ],
+      "today": "RED",
+      "red_reason": "PROBE: the --resume-only answer of the revision-2 driver has no `input_stamp` (KS key set: missing ['input_stamp']), so no INSPECT line can be built; the parser would also refuse --expect-input-hash and --expect-input-stamp as unrecognized arguments",
+      "why": "C-GATE-18 carried: (a) the same inspection pass again lands row 2 although ledger.py resume says skip (moved from spec); the inspection lane's row and object aspects, KS"
+    },
+    {
+      "name": "e_fail_after_pass_records",
+      "kind": "case",
+      "from": {
+        "file": "C-GATE-18.inspection",
+        "key": "cases",
+        "case": "e_fail_after_pass_records"
+      },
+      "stage_moved": false,
+      "covers": [
+        "C-GATE-18.inspection#cases/e_fail_after_pass_records"
+      ],
+      "today": "RED",
+      "red_reason": "PROBE: the --resume-only answer of the revision-2 driver has no `input_stamp` (KS key set: missing ['input_stamp']), so no INSPECT line can be built; the parser would also refuse --expect-input-hash and --expect-input-stamp as unrecognized arguments",
+      "why": "C-GATE-18 carried: (e) a fail after a pass lands, exit 1; the inspection lane's row and object aspects, KS"
+    },
+    {
+      "name": "e2_fail_after_a_ledger_py_pass_row_records",
+      "kind": "case",
+      "from": {
+        "file": "C-GATE-18.inspection",
+        "key": "cases",
+        "case": "e2_fail_after_a_ledger_py_pass_row_records"
+      },
+      "stage_moved": false,
+      "covers": [
+        "C-GATE-18.inspection#cases/e2_fail_after_a_ledger_py_pass_row_records"
+      ],
+      "today": "RED",
+      "red_reason": "PROBE: the --resume-only answer of the revision-2 driver has no `input_stamp` (KS key set: missing ['input_stamp']), so no INSPECT line can be built; the parser would also refuse --expect-input-hash and --expect-input-stamp as unrecognized arguments",
+      "why": "C-GATE-18 carried: (e2) a second inspector's fail after a ledger.py pass row lands; the inspection lane's row and object aspects, KS"
+    },
+    {
+      "name": "c2_pass_after_fail_records",
+      "kind": "case",
+      "from": {
+        "file": "C-GATE-18.inspection",
+        "key": "cases",
+        "case": "c2_pass_after_fail_records"
+      },
+      "stage_moved": false,
+      "covers": [
+        "C-GATE-18.inspection#cases/c2_pass_after_fail_records"
+      ],
+      "today": "RED",
+      "red_reason": "PROBE: the --resume-only answer of the revision-2 driver has no `input_stamp` (KS key set: missing ['input_stamp']), so no INSPECT line can be built; the parser would also refuse --expect-input-hash and --expect-input-stamp as unrecognized arguments",
+      "why": "C-GATE-18 carried: (c2) a pass after a fail lands; the inspection lane's row and object aspects, KS"
+    },
+    {
+      "name": "d2_spec_pass_never_skips_spec_inspection",
+      "kind": "case",
+      "from": {
+        "file": "C-GATE-18.inspection",
+        "key": "cases",
+        "case": "d2_spec_pass_never_skips_spec_inspection"
+      },
+      "stage_moved": false,
+      "covers": [
+        "C-GATE-18.inspection#cases/d2_spec_pass_never_skips_spec_inspection"
+      ],
+      "today": "RED",
+      "red_reason": "PROBE: the --resume-only answer of the revision-2 driver has no `input_stamp` (KS key set: missing ['input_stamp']), so no INSPECT line can be built; the parser would also refuse --expect-input-hash and --expect-input-stamp as unrecognized arguments",
+      "why": "C-GATE-18 carried: (d2) a checker pass on spec never stands for spec-inspection; the inspection lane's row and object aspects, KS"
+    },
+    {
+      "name": "b2_force_beside_inspection_refused_after_a_pass",
+      "kind": "refusal",
+      "from": {
+        "file": "C-GATE-18.inspection",
+        "key": "refusal_cases",
+        "case": "b2_force_beside_inspection_refused_after_a_pass"
+      },
+      "stage_moved": true,
+      "covers": [
+        "C-GATE-18.inspection#refusal_cases/b2_force_beside_inspection_refused_after_a_pass"
+      ],
+      "today": "RED",
+      "red_reason": "PROBE: the --resume-only answer of the revision-2 driver has no `input_stamp` (KS key set: missing ['input_stamp']), so no INSPECT line can be built; the parser would also refuse --expect-input-hash and --expect-input-stamp as unrecognized arguments (before the refused line and its twin)",
+      "why": "C-GATE-18 (b), carried under the twin rule: INSPECT + --force is a usage refusal that leaves `.truth/` exactly as it was; the twin, the same line without --force, lands the locked control's row"
+    },
+    {
+      "name": "b3_force_beside_inspection_refused_on_a_fresh_repo",
+      "kind": "refusal",
+      "from": {
+        "file": "C-GATE-18.inspection",
+        "key": "refusal_cases",
+        "case": "b3_force_beside_inspection_refused_on_a_fresh_repo"
+      },
+      "stage_moved": false,
+      "covers": [
+        "C-GATE-18.inspection#refusal_cases/b3_force_beside_inspection_refused_on_a_fresh_repo"
+      ],
+      "today": "RED",
+      "red_reason": "PROBE: the --resume-only answer of the revision-2 driver has no `input_stamp` (KS key set: missing ['input_stamp']), so no INSPECT line can be built; the parser would also refuse --expect-input-hash and --expect-input-stamp as unrecognized arguments (before the refused line and its twin)",
+      "why": "C-GATE-18 (b), carried under the twin rule: INSPECT + --force is a usage refusal that leaves `.truth/` exactly as it was; the twin, the same line without --force, lands the locked control's row"
+    },
+    {
+      "name": "f_three_inspections",
+      "kind": "sequence",
+      "from": {
+        "file": "C-GATE-18.inspection",
+        "key": "sequence_cases",
+        "case": "f_three_inspections"
+      },
+      "stage_moved": false,
+      "covers": [
+        "C-GATE-18.inspection#sequence_cases/f_three_inspections"
+      ],
+      "today": "RED",
+      "red_reason": "PROBE: the --resume-only answer of the revision-2 driver has no `input_stamp` (KS key set: missing ['input_stamp']), so no INSPECT line can be built; the parser would also refuse --expect-input-hash and --expect-input-stamp as unrecognized arguments",
+      "why": "C-GATE-18 (f), carried: three INSPECT lines, a PROBE before each"
+    }
+  ]
+}

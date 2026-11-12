@@ -1,0 +1,511 @@
+{
+  "claim": "C-GATE-19",
+  "why": "round 4 (R-GATE-08, revision 7), carry lane: the driver writes nothing into the folder that holds its scripts (SCRIPTS_COPY listing equal for every outcome) and `.truth/` holds three names at most after any run, refusals of tokens 5 to 8 included; and the locked inspection and resume-only cases of C-GATE-19 re-run in the 0.7 shape",
+  "mutation_note": "Teeth of the GREEN cases, planted in a scratch copy of the driver (GATE_PHASE_SCRIPT; SCRIPTS_COPY copies from that folder): M54, the line `sys.dont_write_bytecode = True` removed. The RED cases read red today on the outcome or at the PROBE; their kills on a revision-7 build are in each entry's `teeth`.",
+  "round4_cases": [
+    {
+      "name": "4a_pass_row",
+      "setup": [
+        {
+          "scripts_copy": "plain"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "checker": [
+          "$PY",
+          "-c",
+          "print('{\"ok\": true}')"
+        ]
+      },
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1,
+        "mode": "checker"
+      },
+      "teeth": "M54 (`sys.dont_write_bytecode = True` removed): __pycache__/ledger.cpython-<tag>.pyc appears in the copy",
+      "today": "GREEN",
+      "why": "(4a) a checker pass row through SCRIPTS_COPY: the copy's listing stays as copied (no __pycache__, no .pyc, no temp file) and `.truth/` lists three names at most"
+    },
+    {
+      "name": "4b_skip",
+      "setup": [
+        {
+          "scripts_copy": "plain"
+        },
+        {
+          "passrow": true
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "checker": [
+          "$PY",
+          "-c",
+          "print('{\"ok\": true}')"
+        ]
+      },
+      "expect": {
+        "exit": 0,
+        "status": null,
+        "rows_added": 0,
+        "mode": "checker"
+      },
+      "teeth": "M54: the PASSROW run already writes the .pyc (the listing after setup reads red)",
+      "today": "GREEN",
+      "why": "(4b) a skip: PASSROW through the copy, then the same line again; no byte-code from either run"
+    },
+    {
+      "name": "4c_ledger_stale",
+      "setup": [
+        {
+          "scripts_copy": "plain"
+        },
+        {
+          "passrow": true
+        },
+        {
+          "rm": ".truth/ledger.db"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "checker": [
+          "$PY",
+          "-c",
+          "open('$SENTINEL', 'a').write('x\\n')"
+        ]
+      },
+      "expect": {
+        "exit": 2,
+        "status": null,
+        "error_prefix": "ledger_stale: ",
+        "rows_added": 0,
+        "mode": "checker"
+      },
+      "teeth": "M54 (the PASSROW writes the .pyc); M64 (the driver rebuilds the index and goes on: exit 0, a skip)",
+      "today": "RED",
+      "red_reason": "assert_outcome: exit 0, want 2: the revision-2 driver opens a fresh ledger.db, resume answers `no gate yet`, the sentinel checker runs and a second record line with id 1 lands",
+      "why": "(4c) a `ledger_stale` refusal (token 6): PASSROW, then `.truth/ledger.db` removed (a fresh clone: the record holds a row the index lacks); the sentinel checker never starts, the copy's listing stays as copied, `.truth/` lists three names at most (no index, journal or lock file left)"
+    },
+    {
+      "name": "4d_inspection_row",
+      "setup": [
+        {
+          "scripts_copy": "plain"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec-inspection",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "inspection": {
+          "model": "opus",
+          "independent_of": "fable",
+          "status": "pass",
+          "report_text": "fine\n"
+        },
+        "probe": "fresh"
+      },
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1,
+        "mode": "inspection"
+      },
+      "teeth": "M54 (the PROBE run writes the .pyc)",
+      "today": "RED",
+      "red_reason": "PROBE: the --resume-only answer of the revision-2 driver has no `input_stamp` (KS key set: missing ['input_stamp']), so no INSPECT line can be built; the parser would also refuse --expect-input-hash and --expect-input-stamp as unrecognized arguments",
+      "why": "(4d) an inspection row through INSPECT (a PROBE through the copy right before the row call): one pass row, nothing written beside the copy's driver"
+    },
+    {
+      "name": "4e_resume_only",
+      "setup": [
+        {
+          "scripts_copy": "plain"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md",
+          "--resume-only"
+        ],
+        "checker": null
+      },
+      "expect": {
+        "exit": 0,
+        "status": null,
+        "rows_added": 0,
+        "mode": "resume-only"
+      },
+      "teeth": "M54",
+      "today": "GREEN",
+      "why": "(4e) a resume-only answer through the copy on a fresh G: exit 0, no row, the listing as copied, `.truth/` (the answer may open the ledger) three names at most"
+    },
+    {
+      "name": "4f_usage_refusal",
+      "setup": [
+        {
+          "scripts_copy": "plain"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "Spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "checker": [
+          "$PY",
+          "-c",
+          "print('{\"ok\": true}')"
+        ]
+      },
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "rows_added": 0,
+        "truth_absent": true
+      },
+      "teeth": "M54 (the import at the top writes the .pyc before the parser refuses)",
+      "today": "GREEN",
+      "why": "(4f) a usage refusal (`--stage Spec`): exit 2, usage on stderr, nothing on stdout, no `.truth/`, and no byte-code although the driver imported ledger.py before it parsed"
+    },
+    {
+      "name": "4g_internal_error",
+      "setup": [
+        {
+          "scripts_copy": "raising",
+          "statement": "raise RuntimeError(\"planted\")"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "checker": [
+          "$PY",
+          "-c",
+          "pass"
+        ]
+      },
+      "expect": {
+        "exit": 2,
+        "status": null,
+        "error_prefix": "internal_error: ",
+        "rows_added": 0,
+        "mode": "checker"
+      },
+      "teeth": "M54; a catch-all that prints nothing (a traceback again)",
+      "today": "RED",
+      "red_reason": "assert_outcome: exit 1, want 2: the revision-2 driver catches only OSError and sqlite3.Error around the append, so the RuntimeError ends the process with a traceback on stderr and 0 bytes on stdout",
+      "why": "(4g) an `internal_error` refusal (token 8) through RAISING_LEDGER (the copy's Ledger.gate raises RuntimeError as its first statement) on a fresh G with checker `$PY -c pass`: one JSON object, exit 2, no row, the listing as planted, `.truth/` three names at most (no journal of the failed append)"
+    },
+    {
+      "name": "4h_stale_pyc_kept",
+      "setup": [
+        {
+          "scripts_copy": "plain"
+        }
+      ],
+      "cache": [
+        {
+          "path": "__pycache__/ledger.cpython-00.pyc",
+          "hex": "0102030405"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "checker": [
+          "$PY",
+          "-c",
+          "print('{\"ok\": true}')"
+        ]
+      },
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1,
+        "mode": "checker"
+      },
+      "teeth": "M54: ledger.cpython-<tag>.pyc joins the stale file",
+      "today": "GREEN",
+      "why": "(4h) the copy already holds __pycache__/ledger.cpython-00.pyc with five stale bytes: after a pass row the file keeps its bytes and mode and nothing joins it (no cache for this interpreter's tag)"
+    },
+    {
+      "name": "4i_ledger_unwritable",
+      "setup": [
+        {
+          "scripts_copy": "plain"
+        },
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "checker": [
+          "$PY",
+          "-c",
+          "print('{\"ok\": true}')"
+        ]
+      },
+      "expect": {
+        "exit": 2,
+        "status": null,
+        "error_prefix": "ledger_unwritable: ",
+        "rows_added": 0,
+        "mode": "checker"
+      },
+      "teeth": "M54; a lock or scratch file left in `.truth/` on this refusal",
+      "today": "GREEN",
+      "why": "(4i) the predicate's \"refusals of tokens 5 to 8 included\", token 5: `.truth/ledger.jsonl` is a folder; `ledger_unwritable`, exit 2, no row, `.truth/` still the one name, the listing as copied"
+    },
+    {
+      "name": "4j_inputs_changed",
+      "setup": [
+        {
+          "scripts_copy": "plain"
+        },
+        {
+          "probe": true
+        },
+        {
+          "rewrite_same": "docs/acme-spec.md"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec-inspection",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "inspection": {
+          "model": "opus",
+          "independent_of": "fable",
+          "status": "pass",
+          "report_text": "fine\n"
+        },
+        "probe": "setup"
+      },
+      "expect": {
+        "exit": 2,
+        "status": null,
+        "error_prefix": "inputs_changed: ",
+        "rows_added": 0,
+        "mode": "inspection"
+      },
+      "teeth": "M70c (the hash compared alone: a row lands, exit 0)",
+      "today": "RED",
+      "red_reason": "PROBE: the --resume-only answer of the revision-2 driver has no `input_stamp` (KS key set: missing ['input_stamp']), so no INSPECT line can be built; the parser would also refuse --expect-input-hash and --expect-input-stamp as unrecognized arguments (the setup PROBE)",
+      "why": "(4j) token 7: a PROBE through the copy, then the spec written back with the same bytes (a new change time), then INSPECT with that PROBE's h and s: `inputs_changed` (equal bytes included), exit 2, no row, the listing as copied, `.truth/` three names at most"
+    }
+  ],
+  "carry": [
+    {
+      "name": "h_inspection",
+      "kind": "house",
+      "from": {
+        "file": "C-GATE-19",
+        "key": "cases",
+        "case": "h_inspection"
+      },
+      "stage_moved": true,
+      "covers": [
+        "C-GATE-19#cases/h_inspection"
+      ],
+      "today": "RED",
+      "red_reason": "PROBE: the --resume-only answer of the revision-2 driver has no `input_stamp` (KS key set: missing ['input_stamp']), so no INSPECT line can be built; the parser would also refuse --expect-input-hash and --expect-input-stamp as unrecognized arguments",
+      "why": "C-GATE-19 (h): the locked inspection pass of C-GATE-19.json (stage spec) moves to STAGE_I and runs as INSPECT; check_outcome keeps every assertion (TREE(G) and the input mtimes equal, cwd, HOME and XDG_CACHE_HOME empty, one inspection row) with KS for the object"
+    },
+    {
+      "name": "k_resume_only_fresh",
+      "kind": "rerun",
+      "module": "test_gate_phase_isolation",
+      "test": "test_C_GATE_19_k_resume_only_touches_nothing_outside_truth",
+      "from": {
+        "file": "C-GATE-19.isolation",
+        "key": "cases",
+        "case": "k_resume_only_fresh"
+      },
+      "stage_moved": false,
+      "covers": [
+        "C-GATE-19.isolation#cases/k_resume_only_fresh"
+      ],
+      "today": "RED",
+      "red_reason": "KS key set (resume-only): missing ['input_stamp']: the revision-2 resume answer prints K13 alone",
+      "why": "C-GATE-19 (k): the locked resume-only case k_resume_only_fresh re-runs in the locked test with KS"
+    },
+    {
+      "name": "k2_resume_only_after_pass",
+      "kind": "rerun",
+      "module": "test_gate_phase_isolation",
+      "test": "test_C_GATE_19_k_resume_only_touches_nothing_outside_truth",
+      "from": {
+        "file": "C-GATE-19.isolation",
+        "key": "cases",
+        "case": "k2_resume_only_after_pass"
+      },
+      "stage_moved": false,
+      "covers": [
+        "C-GATE-19.isolation#cases/k2_resume_only_after_pass"
+      ],
+      "today": "RED",
+      "red_reason": "KS key set (resume-only): missing ['input_stamp']: the revision-2 resume answer prints K13 alone",
+      "why": "C-GATE-19 (k): the locked resume-only case k2_resume_only_after_pass re-runs in the locked test with KS"
+    },
+    {
+      "name": "m1_inspection_pass_report_file",
+      "kind": "report_file",
+      "from": {
+        "file": "C-GATE-19.isolation",
+        "key": "cases",
+        "case": "m1_inspection_pass_report_file"
+      },
+      "stage_moved": false,
+      "covers": [
+        "C-GATE-19.isolation#cases/m1_inspection_pass_report_file"
+      ],
+      "today": "RED",
+      "red_reason": "PROBE: the --resume-only answer of the revision-2 driver has no `input_stamp` (KS key set: missing ['input_stamp']), so no INSPECT line can be built; the parser would also refuse --expect-input-hash and --expect-input-stamp as unrecognized arguments",
+      "why": "C-GATE-19 (m): m1_inspection_pass_report_file as an INSPECT line (already on spec-inspection; the PROBE comes after the aging, so the aged inputs keep the change time it read)"
+    },
+    {
+      "name": "m2_inspection_fail_report_file",
+      "kind": "report_file",
+      "from": {
+        "file": "C-GATE-19.isolation",
+        "key": "cases",
+        "case": "m2_inspection_fail_report_file"
+      },
+      "stage_moved": false,
+      "covers": [
+        "C-GATE-19.isolation#cases/m2_inspection_fail_report_file"
+      ],
+      "today": "RED",
+      "red_reason": "PROBE: the --resume-only answer of the revision-2 driver has no `input_stamp` (KS key set: missing ['input_stamp']), so no INSPECT line can be built; the parser would also refuse --expect-input-hash and --expect-input-stamp as unrecognized arguments",
+      "why": "C-GATE-19 (m): m2_inspection_fail_report_file as an INSPECT line (already on spec-inspection; the PROBE comes after the aging, so the aged inputs keep the change time it read)"
+    },
+    {
+      "name": "m3_same_model_report_file",
+      "kind": "report_file",
+      "from": {
+        "file": "C-GATE-19.isolation",
+        "key": "cases",
+        "case": "m3_same_model_report_file"
+      },
+      "stage_moved": false,
+      "covers": [
+        "C-GATE-19.isolation#cases/m3_same_model_report_file"
+      ],
+      "today": "RED",
+      "red_reason": "PROBE: the --resume-only answer of the revision-2 driver has no `input_stamp` (KS key set: missing ['input_stamp']), so no INSPECT line can be built; the parser would also refuse --expect-input-hash and --expect-input-stamp as unrecognized arguments",
+      "why": "C-GATE-19 (m): m3_same_model_report_file as an INSPECT line (already on spec-inspection; the PROBE comes after the aging, so the aged inputs keep the change time it read)"
+    },
+    {
+      "name": "m4_same_model_after_pass",
+      "kind": "report_file",
+      "from": {
+        "file": "C-GATE-19.isolation",
+        "key": "cases",
+        "case": "m4_same_model_after_pass"
+      },
+      "stage_moved": false,
+      "covers": [
+        "C-GATE-19.isolation#cases/m4_same_model_after_pass"
+      ],
+      "today": "RED",
+      "red_reason": "PROBE: the --resume-only answer of the revision-2 driver has no `input_stamp` (KS key set: missing ['input_stamp']), so no INSPECT line can be built; the parser would also refuse --expect-input-hash and --expect-input-stamp as unrecognized arguments",
+      "why": "C-GATE-19 (m): m4_same_model_after_pass as an INSPECT line (already on spec-inspection; the PROBE comes after the aging, so the aged inputs keep the change time it read)"
+    },
+    {
+      "name": "o9_report_unreadable",
+      "kind": "outcome",
+      "from": {
+        "file": "C-GATE-19.isolation",
+        "key": "cases",
+        "case": "o9_report_unreadable"
+      },
+      "stage_moved": false,
+      "covers": [
+        "C-GATE-19.isolation#cases/o9_report_unreadable"
+      ],
+      "today": "RED",
+      "red_reason": "PROBE: the --resume-only answer of the revision-2 driver has no `input_stamp` (KS key set: missing ['input_stamp']), so no INSPECT line can be built; the parser would also refuse --expect-input-hash and --expect-input-stamp as unrecognized arguments",
+      "why": "C-GATE-19 (o): o9_report_unreadable as an INSPECT line: token 4 still wins over every later probe"
+    },
+    {
+      "name": "o9b_report_unreadable_after_pass",
+      "kind": "outcome",
+      "from": {
+        "file": "C-GATE-19.isolation",
+        "key": "cases",
+        "case": "o9b_report_unreadable_after_pass"
+      },
+      "stage_moved": false,
+      "covers": [
+        "C-GATE-19.isolation#cases/o9b_report_unreadable_after_pass"
+      ],
+      "today": "RED",
+      "red_reason": "PROBE: the --resume-only answer of the revision-2 driver has no `input_stamp` (KS key set: missing ['input_stamp']), so no INSPECT line can be built; the parser would also refuse --expect-input-hash and --expect-input-stamp as unrecognized arguments",
+      "why": "C-GATE-19 (o): o9b_report_unreadable_after_pass as an INSPECT line: token 4 still wins over every later probe"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "claim": "C-GATE-20",
+  "why": "round 4 (revision 7), carry lane: the locked inspection and resume-only pairs of C-GATE-20 re-run in the 0.7 shape; equal runs still differ only in id and at (and row_id), input_stamp included",
+  "mutation_note": "On a revision-7 build: M28 turns c2 red (the second run skips); a stamp that reads the clock turns f and f2 red (the two answers differ) and c2 at its second PROBE.",
+  "carry": [
+    {
+      "name": "c2_inspection_twice",
+      "kind": "inspection_twice",
+      "from": {
+        "file": "C-GATE-20.isolation",
+        "key": "cases",
+        "case": "c2_inspection_twice"
+      },
+      "stage_moved": true,
+      "covers": [
+        "C-GATE-20.isolation#cases/c2_inspection_twice"
+      ],
+      "today": "RED",
+      "red_reason": "PROBE: the --resume-only answer of the revision-2 driver has no `input_stamp` (KS key set: missing ['input_stamp']), so no INSPECT line can be built; the parser would also refuse --expect-input-hash and --expect-input-stamp as unrecognized arguments",
+      "why": "C-GATE-20 (c): the same INSPECT line twice (moved from spec); the second row call's PROBE reads the same values, so the line is the same; rows equal minus id/at, objects equal minus row_id"
+    },
+    {
+      "name": "f_resume_only_twice_after_pass",
+      "kind": "rerun",
+      "module": "test_gate_phase_isolation",
+      "test": "test_C_GATE_20_f_resume_only_twice_gives_equal_answers_and_no_row",
+      "from": {
+        "file": "C-GATE-20.isolation",
+        "key": "cases",
+        "case": "f_resume_only_twice_after_pass"
+      },
+      "stage_moved": false,
+      "covers": [
+        "C-GATE-20.isolation#cases/f_resume_only_twice_after_pass"
+      ],
+      "today": "RED",
+      "red_reason": "KS key set (resume-only): missing ['input_stamp']: the revision-2 resume answer prints K13 alone",
+      "why": "C-GATE-20 (f): f_resume_only_twice_after_pass re-runs in the locked test with KS; the aging keeps the inputs' change times, so the two answers stay equal whole, input_stamp included"
+    },
+    {
+      "name": "f2_resume_only_twice_fresh",
+      "kind": "rerun",
+      "module": "test_gate_phase_isolation",
+      "test": "test_C_GATE_20_f_resume_only_twice_gives_equal_answers_and_no_row",
+      "from": {
+        "file": "C-GATE-20.isolation",
+        "key": "cases",
+        "case": "f2_resume_only_twice_fresh"
+      },
+      "stage_moved": false,
+      "covers": [
+        "C-GATE-20.isolation#cases/f2_resume_only_twice_fresh"
+      ],
+      "today": "RED",
+      "red_reason": "KS key set (resume-only): missing ['input_stamp']: the revision-2 resume answer prints K13 alone",
+      "why": "C-GATE-20 (f): f2_resume_only_twice_fresh re-runs in the locked test with KS; the aging keeps the inputs' change times, so the two answers stay equal whole, input_stamp included"
+    }
+  ]
+}
