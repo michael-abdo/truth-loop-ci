@@ -1,0 +1,903 @@
+{
+  "claim": "C-GATE-28",
+  "lane": "unreadable",
+  "round": 4,
+  "why": "R-GATE-12 with R-GATE-05 (revision 7) and the open-question default J-5: the pin reasons number six; `unreadable` joins for a well-formed pin naming a regular file inside the repo whose bytes the driver cannot read: `pin` = {spec, path: the repo-relative name, added: false, reason: unreadable}, the record stays out of `inputs`, and the checker still runs and decides. Over every pin reading, the pull record sits in `inputs` (and in the stored row) exactly when `pin.added` reads true. A read-only record is added; a directory keeps reason `missing`.",
+  "verbs": "as C-GATE-02.unreadable.json; `pinspec` writes docs/specs/a.md (a body named in claims 0.5) and PULL. `expect.record` = the repo-relative name of the pull record the reading concerns (null when it has none): J-5 is tested on `pin.path` as the claim writes it and on that name.",
+  "lane_faults": {
+    "M79": "claims section 2, round 4: an unreadable pull record added to inputs with the hash of empty bytes",
+    "U2": "readability tested with os.access(R_OK | W_OK), so a read-only record reads as unreadable",
+    "U3": "the record tested for existence only, so a directory reaches the read and reads unreadable",
+    "U4": "the record left out of the input set while `added` reads true",
+    "U5": "a record whose link target leaves the repo joins the set under the link's name while the reading says outside",
+    "U8": "an unreadable record reported as `missing`",
+    "U14a": "a reading of `multiple` that still adds the first pin's file to the input set",
+    "U14b": "a reading of `malformed` that still adds the path written on the malformed pin line",
+    "U14c": "a reading of `unpinned` that still adds pulls/<spec name>.json beside the spec by convention",
+    "U14d": "a reading of `missing` whose name still joins `inputs`, hashed as empty bytes",
+    "U14e": "a reading of `outside` whose file still joins the set under its path relative to the repo"
+  },
+  "round4_cases": [
+    {
+      "check": "4a",
+      "name": "4a_unreadable_record_is_a_reading",
+      "setup": [
+        {
+          "pinspec": "PIN_OK"
+        },
+        {
+          "chmod": [
+            "docs/specs/pulls/a.json",
+            "000"
+          ]
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/specs/a.md",
+        "--pin-input",
+        "docs/specs/a.md",
+        "--force"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "pass"
+      ],
+      "inspection": null,
+      "unreadable": [
+        "docs/specs/pulls/a.json"
+      ],
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "pin",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "pin": {
+          "spec": "docs/specs/a.md",
+          "path": "docs/specs/pulls/a.json",
+          "added": false,
+          "reason": "unreadable"
+        },
+        "record": "docs/specs/pulls/a.json",
+        "inputs_oracle": [
+          "docs/specs/a.md"
+        ],
+        "checker_exit": 0,
+        "sentinel": false,
+        "resume_oracle": true,
+        "row_equals_ledger_gate": {
+          "status": "pass",
+          "checker": "$PYBASE",
+          "report": ""
+        }
+      },
+      "today": "RED",
+      "red_reason": "no_traceback: the revision-2 read_pin adds the record after an isfile test and ledger.py's sha256_file cannot open it: a PermissionError traceback on stderr, exit 1, stdout 0 bytes (measured)",
+      "why": "(4a) `PIN_OK` with `chmod 000` on the pinned record, checker `python3 -c pass` (as $PY), `--force`: one pass row; `pin` == {spec, path: the record's repo-relative name, added: false, reason: unreadable}, compared whole; `inputs` hold the spec alone; the checker ran and decided (the pin never fails a gate by itself)",
+      "teeth": "M79 (the record added to inputs with the hash of empty bytes), U8 (the reading called missing), a traceback: red"
+    },
+    {
+      "check": "4a",
+      "name": "4a_unreadable_record_failing_checker_fails",
+      "setup": [
+        {
+          "pinspec": "PIN_OK"
+        },
+        {
+          "chmod": [
+            "docs/specs/pulls/a.json",
+            "000"
+          ]
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/specs/a.md",
+        "--pin-input",
+        "docs/specs/a.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; print('{}'); sys.exit(1)"
+      ],
+      "inspection": null,
+      "unreadable": [
+        "docs/specs/pulls/a.json"
+      ],
+      "expect": {
+        "exit": 1,
+        "status": "fail",
+        "rows_added": 1,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "pin",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "pin": {
+          "spec": "docs/specs/a.md",
+          "path": "docs/specs/pulls/a.json",
+          "added": false,
+          "reason": "unreadable"
+        },
+        "record": "docs/specs/pulls/a.json",
+        "inputs_oracle": [
+          "docs/specs/a.md"
+        ],
+        "checker_exit": 1,
+        "sentinel": false,
+        "resume_oracle": true,
+        "row_equals_ledger_gate": {
+          "status": "fail",
+          "checker": "$PYBASE",
+          "report": "{}\n"
+        }
+      },
+      "today": "RED",
+      "red_reason": "no_traceback: the revision-2 read_pin adds the record after an isfile test and ledger.py's sha256_file cannot open it: a PermissionError traceback on stderr, exit 1, stdout 0 bytes (measured)",
+      "why": "(4a) the other half of `the checker still runs and decides`: the same unreadable record with checker BAD1 lands one `fail` row, exit 1, `ok: false`, the reading `unreadable` unchanged (the reading neither fails nor rescues a gate)",
+      "teeth": "M79, U8, a driver that reads the gate's status from the pin: red"
+    },
+    {
+      "check": "4b",
+      "name": "4b_j5_pin_ok_added",
+      "setup": [
+        {
+          "pinspec": "PIN_OK"
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/specs/a.md",
+        "--pin-input",
+        "docs/specs/a.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "pin",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "pin": {
+          "spec": "docs/specs/a.md",
+          "path": "docs/specs/pulls/a.json",
+          "added": true,
+          "reason": null
+        },
+        "record": "docs/specs/pulls/a.json",
+        "inputs_oracle": [
+          "docs/specs/a.md",
+          "docs/specs/pulls/a.json"
+        ],
+        "checker_exit": 0,
+        "sentinel": true,
+        "resume_oracle": true,
+        "row_equals_ledger_gate": {
+          "status": "pass",
+          "checker": "$PYBASE",
+          "report": ""
+        },
+        "pull_rows": {
+          "docs/specs/pulls/a.json": "$PULLSHA"
+        }
+      },
+      "today": "GREEN",
+      "why": "(4b) J-5 on the added reading: the record is in `inputs` and `pin.added` is true",
+      "teeth": "U4 (the record left out of the set while `added` reads true): red"
+    },
+    {
+      "check": "4b",
+      "name": "4b_j5_unpinned",
+      "setup": [
+        {
+          "pinspec": "PIN_NONE"
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/specs/a.md",
+        "--pin-input",
+        "docs/specs/a.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "pin",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "pin": {
+          "spec": "docs/specs/a.md",
+          "path": null,
+          "added": false,
+          "reason": "unpinned"
+        },
+        "record": "docs/specs/pulls/a.json",
+        "inputs_oracle": [
+          "docs/specs/a.md"
+        ],
+        "checker_exit": 0,
+        "sentinel": true,
+        "resume_oracle": true,
+        "row_equals_ledger_gate": {
+          "status": "pass",
+          "checker": "$PYBASE",
+          "report": ""
+        }
+      },
+      "today": "GREEN",
+      "why": "(4b) J-5 on `unpinned`: no pin line; the pull record that sits beside the spec stays out of `inputs`",
+      "teeth": "U14c (no pin line, the record added by a naming convention while the reading says unpinned): red on the record-name test; the literal test cannot see it, `pin.path` being null"
+    },
+    {
+      "check": "4b",
+      "name": "4b_j5_multiple",
+      "setup": [
+        {
+          "pinspec": "PIN_TWO"
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/specs/a.md",
+        "--pin-input",
+        "docs/specs/a.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "pin",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "pin": {
+          "spec": "docs/specs/a.md",
+          "path": null,
+          "added": false,
+          "reason": "multiple"
+        },
+        "record": "docs/specs/pulls/a.json",
+        "inputs_oracle": [
+          "docs/specs/a.md"
+        ],
+        "checker_exit": 0,
+        "sentinel": true,
+        "resume_oracle": true,
+        "row_equals_ledger_gate": {
+          "status": "pass",
+          "checker": "$PYBASE",
+          "report": ""
+        }
+      },
+      "today": "GREEN",
+      "why": "(4b) J-5 on `multiple`: two pin lines naming the record; it stays out of `inputs`",
+      "teeth": "U14a (the first of several pins added while the reading says multiple): red on the record-name test; the literal test cannot see it, `pin.path` being null"
+    },
+    {
+      "check": "4b",
+      "name": "4b_j5_malformed",
+      "setup": [
+        {
+          "pinspec": "PIN_MALFORMED"
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/specs/a.md",
+        "--pin-input",
+        "docs/specs/a.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "pin",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "pin": {
+          "spec": "docs/specs/a.md",
+          "path": null,
+          "added": false,
+          "reason": "malformed"
+        },
+        "record": "docs/specs/pulls/a.json",
+        "inputs_oracle": [
+          "docs/specs/a.md"
+        ],
+        "checker_exit": 0,
+        "sentinel": true,
+        "resume_oracle": true,
+        "row_equals_ledger_gate": {
+          "status": "pass",
+          "checker": "$PYBASE",
+          "report": ""
+        }
+      },
+      "today": "GREEN",
+      "why": "(4b) J-5 on `malformed`: a pin line with no hash naming the record; it stays out of `inputs`",
+      "teeth": "U14b (a malformed pin's path added while the reading says malformed): red on the record-name test; the literal test cannot see it, `pin.path` being null"
+    },
+    {
+      "check": "4b",
+      "name": "4b_j5_missing",
+      "setup": [
+        {
+          "pinspec": "PIN_MISSING"
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/specs/a.md",
+        "--pin-input",
+        "docs/specs/a.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "pin",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "pin": {
+          "spec": "docs/specs/a.md",
+          "path": "docs/specs/pulls/none.json",
+          "added": false,
+          "reason": "missing"
+        },
+        "record": "docs/specs/pulls/none.json",
+        "inputs_oracle": [
+          "docs/specs/a.md"
+        ],
+        "checker_exit": 0,
+        "sentinel": true,
+        "resume_oracle": true,
+        "row_equals_ledger_gate": {
+          "status": "pass",
+          "checker": "$PYBASE",
+          "report": ""
+        }
+      },
+      "today": "GREEN",
+      "why": "(4b) J-5 on `missing`: the pinned name is no file; nothing joins",
+      "teeth": "U14d (the missing name listed in `inputs` with the hash of empty bytes): red on the literal test"
+    },
+    {
+      "check": "4b",
+      "name": "4b_j5_outside_by_name",
+      "setup": [
+        {
+          "pinspec": "PIN_OUTSIDE"
+        },
+        {
+          "write_outside": "outside.json",
+          "text": "{\"rows\": 1}\n"
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/specs/a.md",
+        "--pin-input",
+        "docs/specs/a.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "pin",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "pin": {
+          "spec": "docs/specs/a.md",
+          "path": "../../../outside.json",
+          "added": false,
+          "reason": "outside"
+        },
+        "record": null,
+        "inputs_oracle": [
+          "docs/specs/a.md"
+        ],
+        "checker_exit": 0,
+        "sentinel": true,
+        "resume_oracle": true,
+        "row_equals_ledger_gate": {
+          "status": "pass",
+          "checker": "$PYBASE",
+          "report": ""
+        }
+      },
+      "today": "GREEN",
+      "why": "(4b) J-5 on `outside` by name: the pin's path as written leaves the repo; nothing joins",
+      "teeth": "U14e (the outside file listed under its relative name `../outside.json`): red on the inputs oracle; neither J-5 test can see it (`pin.path` holds the text as written, the record has no repo-relative name)"
+    },
+    {
+      "check": "4b",
+      "name": "4b_j5_outside_by_target",
+      "setup": [
+        {
+          "pinspec": "PIN_OK"
+        },
+        {
+          "rm": "docs/specs/pulls/a.json"
+        },
+        {
+          "write_outside": "outside.json",
+          "text": "{\"rows\": 1}\n"
+        },
+        {
+          "symlink": [
+            "docs/specs/pulls/a.json",
+            "$OUTSIDE/outside.json"
+          ]
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/specs/a.md",
+        "--pin-input",
+        "docs/specs/a.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "links": [
+        "docs/specs/pulls/a.json"
+      ],
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "pin",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "pin": {
+          "spec": "docs/specs/a.md",
+          "path": "pulls/a.json",
+          "added": false,
+          "reason": "outside"
+        },
+        "record": "docs/specs/pulls/a.json",
+        "inputs_oracle": [
+          "docs/specs/a.md"
+        ],
+        "checker_exit": 0,
+        "sentinel": true,
+        "resume_oracle": true,
+        "row_equals_ledger_gate": {
+          "status": "pass",
+          "checker": "$PYBASE",
+          "report": ""
+        }
+      },
+      "today": "GREEN",
+      "why": "(4b) J-5 on `outside` by target: the record's name lies inside the repo, its link target outside; `pin.path` is the text as written, so the literal J-5 test (`pin.path in inputs`) cannot see the link's own name join; the case also tests the record's repo-relative name",
+      "teeth": "U5 (the link's repo-relative name added while the reading says outside), U14e: red on the record-name test"
+    },
+    {
+      "check": "4b",
+      "name": "4b_j5_unreadable",
+      "setup": [
+        {
+          "pinspec": "PIN_OK"
+        },
+        {
+          "chmod": [
+            "docs/specs/pulls/a.json",
+            "000"
+          ]
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/specs/a.md",
+        "--pin-input",
+        "docs/specs/a.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "unreadable": [
+        "docs/specs/pulls/a.json"
+      ],
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "pin",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "pin": {
+          "spec": "docs/specs/a.md",
+          "path": "docs/specs/pulls/a.json",
+          "added": false,
+          "reason": "unreadable"
+        },
+        "record": "docs/specs/pulls/a.json",
+        "inputs_oracle": [
+          "docs/specs/a.md"
+        ],
+        "checker_exit": 0,
+        "sentinel": true,
+        "resume_oracle": true,
+        "row_equals_ledger_gate": {
+          "status": "pass",
+          "checker": "$PYBASE",
+          "report": ""
+        }
+      },
+      "today": "RED",
+      "red_reason": "no_traceback: the revision-2 read_pin adds the record after an isfile test and ledger.py's sha256_file cannot open it: a PermissionError traceback on stderr, exit 1, stdout 0 bytes (measured)",
+      "why": "(4b) J-5 on `unreadable` (round 4): the record sits right there but cannot be read; it stays out of `inputs`",
+      "teeth": "M79 (listed with the hash of empty bytes while `added` reads false), U8: red"
+    },
+    {
+      "check": "4c",
+      "name": "4c_record_0400_is_added",
+      "setup": [
+        {
+          "pinspec": "PIN_OK"
+        },
+        {
+          "chmod": [
+            "docs/specs/pulls/a.json",
+            "400"
+          ]
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/specs/a.md",
+        "--pin-input",
+        "docs/specs/a.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "readable": [
+        "docs/specs/pulls/a.json"
+      ],
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "pin",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "pin": {
+          "spec": "docs/specs/a.md",
+          "path": "docs/specs/pulls/a.json",
+          "added": true,
+          "reason": null
+        },
+        "record": "docs/specs/pulls/a.json",
+        "inputs_oracle": [
+          "docs/specs/a.md",
+          "docs/specs/pulls/a.json"
+        ],
+        "checker_exit": 0,
+        "sentinel": true,
+        "resume_oracle": true,
+        "row_equals_ledger_gate": {
+          "status": "pass",
+          "checker": "$PYBASE",
+          "report": ""
+        },
+        "pull_rows": {
+          "docs/specs/pulls/a.json": "$PULLSHA"
+        }
+      },
+      "today": "GREEN",
+      "why": "(4c) known-good: the same record at mode 0400 is readable: `added: true`, its row's sha256 == PULLSHA (the bytes)",
+      "teeth": "U2 (os.access(R_OK | W_OK) reads a read-only record as unreadable), U4: red"
+    },
+    {
+      "check": "4d",
+      "name": "4d_directory_record_stays_missing",
+      "setup": [
+        {
+          "pinspec": "PIN_OK"
+        },
+        {
+          "rm": "docs/specs/pulls/a.json"
+        },
+        {
+          "mkdir": "docs/specs/pulls/a.json"
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/specs/a.md",
+        "--pin-input",
+        "docs/specs/a.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "dirs": [
+        "docs/specs/pulls/a.json"
+      ],
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "pin",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "pin": {
+          "spec": "docs/specs/a.md",
+          "path": "docs/specs/pulls/a.json",
+          "added": false,
+          "reason": "missing"
+        },
+        "record": "docs/specs/pulls/a.json",
+        "inputs_oracle": [
+          "docs/specs/a.md"
+        ],
+        "checker_exit": 0,
+        "sentinel": true,
+        "resume_oracle": true,
+        "row_equals_ledger_gate": {
+          "status": "pass",
+          "checker": "$PYBASE",
+          "report": ""
+        }
+      },
+      "today": "GREEN",
+      "why": "(4d) a pin that names a directory keeps reason `missing` (no regular file after following links), never `unreadable` (the open of a directory fails too, so a driver that tests existence and then reads would call it unreadable)",
+      "teeth": "U3 (the record tested for existence only, so the directory reaches the read probe and reads unreadable), U14d (the directory listed with the hash of empty bytes): red"
+    }
+  ]
+}
