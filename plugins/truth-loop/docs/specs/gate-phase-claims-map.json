@@ -1,11 +1,12 @@
 {
   "claims": {
     "C-GATE-01": {
-      "known_bad": "fixtures/known-bad/C-GATE-01.json",
+      "known_bad": "fixtures/known-bad/C-GATE-01.cli.json",
       "tests": [
         "skills/pipeline/scripts/test_gate_phase.py",
         "skills/pipeline/scripts/test_gate_phase_inspection.py",
         "skills/pipeline/scripts/test_gate_phase_isolation.py",
+        "skills/pipeline/scripts/test_gate_phase_r4_cli.py",
         "skills/pipeline/scripts/test_gate_phase_refuse_input.py"
       ],
       "title": "A refused command line runs nothing and records nothing"
@@ -14,31 +15,35 @@
       "known_bad": "fixtures/known-bad/C-GATE-02.json",
       "tests": [
         "skills/pipeline/scripts/test_gate_phase.py",
+        "skills/pipeline/scripts/test_gate_phase_r4_unreadable.py",
         "skills/pipeline/scripts/test_gate_phase_refuse_input.py",
         "skills/pipeline/scripts/test_gate_phase_resume_only.py"
       ],
       "title": "The input set is hashed exactly as `ledger.py` hashes it, and a bad input stops the run"
     },
     "C-GATE-03": {
-      "known_bad": "fixtures/known-bad/C-GATE-03.json",
+      "known_bad": "fixtures/known-bad/C-GATE-03.carry.json",
       "tests": [
         "skills/pipeline/scripts/test_gate_phase.py",
+        "skills/pipeline/scripts/test_gate_phase_r4_carry.py",
         "skills/pipeline/scripts/test_gate_phase_refuse_input.py"
       ],
       "title": "The checker argv runs as given: no shell, cwd = repo, output captured"
     },
     "C-GATE-04": {
-      "known_bad": "fixtures/known-bad/C-GATE-04.json",
+      "known_bad": "fixtures/known-bad/C-GATE-04.carry.json",
       "tests": [
         "skills/pipeline/scripts/test_gate_phase.py",
+        "skills/pipeline/scripts/test_gate_phase_r4_carry.py",
         "skills/pipeline/scripts/test_gate_phase_resume_status.py"
       ],
       "title": "Resume first: a passed gate on these bytes skips the checker, with no new row"
     },
     "C-GATE-05": {
-      "known_bad": "fixtures/known-bad/C-GATE-05.json",
+      "known_bad": "fixtures/known-bad/C-GATE-05.carry.json",
       "tests": [
         "skills/pipeline/scripts/test_gate_phase.py",
+        "skills/pipeline/scripts/test_gate_phase_r4_carry.py",
         "skills/pipeline/scripts/test_gate_phase_resume_status.py"
       ],
       "title": "Resume says run, or `--force` says run: the checker runs and one row lands"
@@ -52,10 +57,11 @@
       "title": "Status comes from the exit code and from nothing else"
     },
     "C-GATE-07": {
-      "known_bad": "fixtures/known-bad/C-GATE-07.json",
+      "known_bad": "fixtures/known-bad/C-GATE-07.checker-bytes.json",
       "tests": [
         "skills/pipeline/scripts/test_gate_phase.py",
         "skills/pipeline/scripts/test_gate_phase_checker_run.py",
+        "skills/pipeline/scripts/test_gate_phase_r4_checker_bytes.py",
         "skills/pipeline/scripts/test_gate_phase_resume_status.py"
       ],
       "title": "The report is the checker's stdout verbatim, capped and annotated by one fixed rule"
@@ -64,7 +70,8 @@
       "known_bad": "fixtures/known-bad/C-GATE-08.checker-run.json",
       "tests": [
         "skills/pipeline/scripts/test_gate_phase.py",
-        "skills/pipeline/scripts/test_gate_phase_checker_run.py"
+        "skills/pipeline/scripts/test_gate_phase_checker_run.py",
+        "skills/pipeline/scripts/test_gate_phase_r4_stores.py"
       ],
       "title": "The driver's source holds the sandbox shape and nothing that could load the checker"
     },
@@ -85,10 +92,11 @@
       "title": "A checker that cannot start still yields a fail row, and the default timeout is 600"
     },
     "C-GATE-11": {
-      "known_bad": "fixtures/known-bad/C-GATE-11.checker-run.json",
+      "known_bad": "fixtures/known-bad/C-GATE-11.checker-bytes.json",
       "tests": [
         "skills/pipeline/scripts/test_gate_phase.py",
-        "skills/pipeline/scripts/test_gate_phase_checker_run.py"
+        "skills/pipeline/scripts/test_gate_phase_checker_run.py",
+        "skills/pipeline/scripts/test_gate_phase_r4_checker_bytes.py"
       ],
       "title": "The `checker` object tells the truth about the subprocess, and names the checker as R-GATE-11 does"
     },
@@ -97,7 +105,8 @@
       "tests": [
         "skills/pipeline/scripts/test_gate_phase.py",
         "skills/pipeline/scripts/test_gate_phase_isolation.py",
-        "skills/pipeline/scripts/test_gate_phase_json_ledger.py"
+        "skills/pipeline/scripts/test_gate_phase_json_ledger.py",
+        "skills/pipeline/scripts/test_gate_phase_r4_json_tokens.py"
       ],
       "title": "One JSON object on stdout, the K13 key set, and `ok` that cannot lie"
     },
@@ -105,15 +114,17 @@
       "known_bad": "fixtures/known-bad/C-GATE-13.json",
       "tests": [
         "skills/pipeline/scripts/test_gate_phase.py",
-        "skills/pipeline/scripts/test_gate_phase_json_ledger.py"
+        "skills/pipeline/scripts/test_gate_phase_json_ledger.py",
+        "skills/pipeline/scripts/test_gate_phase_r4_json_tokens.py"
       ],
       "title": "A ledger that cannot be opened or written stops the run before any checker starts"
     },
     "C-GATE-14": {
-      "known_bad": "fixtures/known-bad/C-GATE-14.json",
+      "known_bad": "fixtures/known-bad/C-GATE-14.carry.json",
       "tests": [
         "skills/pipeline/scripts/test_gate_phase.py",
-        "skills/pipeline/scripts/test_gate_phase_json_ledger.py"
+        "skills/pipeline/scripts/test_gate_phase_json_ledger.py",
+        "skills/pipeline/scripts/test_gate_phase_r4_carry.py"
       ],
       "title": "A driver row is the row `ledger.py gate` would write"
     },
@@ -121,7 +132,8 @@
       "known_bad": "fixtures/known-bad/C-GATE-15.json",
       "tests": [
         "skills/pipeline/scripts/test_gate_phase.py",
-        "skills/pipeline/scripts/test_gate_phase_json_ledger.py"
+        "skills/pipeline/scripts/test_gate_phase_json_ledger.py",
+        "skills/pipeline/scripts/test_gate_phase_r4_stores.py"
       ],
       "title": "Rows go through `ledger.py`'s code, so the database and the jsonl always agree"
     },
@@ -129,6 +141,7 @@
       "known_bad": "fixtures/known-bad/C-GATE-16.inspection.json",
       "tests": [
         "skills/pipeline/scripts/test_gate_phase_inspection.py",
+        "skills/pipeline/scripts/test_gate_phase_r4_stamp.py",
         "skills/pipeline/scripts/test_gate_phase_refuse_input.py"
       ],
       "title": "An inspection row names the inspector, the author and the verdict as given"
@@ -136,31 +149,35 @@
     "C-GATE-17": {
       "known_bad": "fixtures/known-bad/C-GATE-17.inspection.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase_inspection.py"
+        "skills/pipeline/scripts/test_gate_phase_inspection.py",
+        "skills/pipeline/scripts/test_gate_phase_r4_stamp.py"
       ],
       "title": "The same model may not inspect its own work"
     },
     "C-GATE-18": {
-      "known_bad": "fixtures/known-bad/C-GATE-18.inspection.json",
+      "known_bad": "fixtures/known-bad/C-GATE-18.carry.json",
       "tests": [
-        "skills/pipeline/scripts/test_gate_phase_inspection.py"
+        "skills/pipeline/scripts/test_gate_phase_inspection.py",
+        "skills/pipeline/scripts/test_gate_phase_r4_carry.py"
       ],
       "title": "Inspection never resumes and never takes `--force`; every relayed verdict becomes a row"
     },
     "C-GATE-19": {
-      "known_bad": "fixtures/known-bad/C-GATE-19.isolation.json",
+      "known_bad": "fixtures/known-bad/C-GATE-19.carry.json",
       "tests": [
         "skills/pipeline/scripts/test_gate_phase.py",
         "skills/pipeline/scripts/test_gate_phase_inspection.py",
-        "skills/pipeline/scripts/test_gate_phase_isolation.py"
+        "skills/pipeline/scripts/test_gate_phase_isolation.py",
+        "skills/pipeline/scripts/test_gate_phase_r4_carry.py"
       ],
       "title": "The driver touches nothing under the repo except `.truth/`"
     },
     "C-GATE-20": {
-      "known_bad": "fixtures/known-bad/C-GATE-20.isolation.json",
+      "known_bad": "fixtures/known-bad/C-GATE-20.carry.json",
       "tests": [
         "skills/pipeline/scripts/test_gate_phase.py",
-        "skills/pipeline/scripts/test_gate_phase_isolation.py"
+        "skills/pipeline/scripts/test_gate_phase_isolation.py",
+        "skills/pipeline/scripts/test_gate_phase_r4_carry.py"
       ],
       "title": "Idempotent: two equal runs differ only in `id` and `at`"
     },
@@ -168,31 +185,35 @@
       "known_bad": "fixtures/known-bad/C-GATE-21.isolation.json",
       "tests": [
         "skills/pipeline/scripts/test_gate_phase.py",
-        "skills/pipeline/scripts/test_gate_phase_isolation.py"
+        "skills/pipeline/scripts/test_gate_phase_isolation.py",
+        "skills/pipeline/scripts/test_gate_phase_r4_stores.py"
       ],
       "title": "The audit trail only grows: one line per verdict, old bytes untouched, replayable"
     },
     "C-GATE-22": {
-      "known_bad": "fixtures/known-bad/C-GATE-22.isolation.json",
+      "known_bad": "fixtures/known-bad/C-GATE-22.carry.json",
       "tests": [
         "skills/pipeline/scripts/test_gate_phase.py",
         "skills/pipeline/scripts/test_gate_phase_inspection.py",
-        "skills/pipeline/scripts/test_gate_phase_isolation.py"
+        "skills/pipeline/scripts/test_gate_phase_isolation.py",
+        "skills/pipeline/scripts/test_gate_phase_r4_carry.py"
       ],
       "title": "Slug, stage and repo isolate each other; nothing leaks across tenants"
     },
     "C-GATE-23": {
-      "known_bad": "fixtures/known-bad/C-GATE-23.isolation.json",
+      "known_bad": "fixtures/known-bad/C-GATE-23.carry.json",
       "tests": [
         "skills/pipeline/scripts/test_gate_phase.py",
-        "skills/pipeline/scripts/test_gate_phase_isolation.py"
+        "skills/pipeline/scripts/test_gate_phase_isolation.py",
+        "skills/pipeline/scripts/test_gate_phase_r4_carry.py"
       ],
       "title": "No verdict without a run: empty ledgers run, empty output invents nothing"
     },
     "C-GATE-24": {
-      "known_bad": "fixtures/known-bad/C-GATE-24.json",
+      "known_bad": "fixtures/known-bad/C-GATE-24.carry.json",
       "tests": [
         "skills/pipeline/scripts/test_gate_phase.py",
+        "skills/pipeline/scripts/test_gate_phase_r4_carry.py",
         "skills/pipeline/scripts/test_gate_phase_refuse_input.py"
       ],
       "title": "Runs under `python3 -I` from any directory, finds `ledger.py` beside itself, stdlib only"
@@ -201,6 +222,7 @@
       "known_bad": "fixtures/known-bad/C-GATE-25.json",
       "tests": [
         "skills/pipeline/scripts/test_gate_phase.py",
+        "skills/pipeline/scripts/test_gate_phase_r4_workflow.py",
         "skills/pipeline/scripts/test_gate_phase_workflow.py"
       ],
       "title": "`pipeline.workflow.js` exists, parses, and runs every Spec-box phase through the driver as R-GATE-09 orders it"
@@ -209,6 +231,7 @@
       "known_bad": "fixtures/known-bad/C-GATE-26.json",
       "tests": [
         "skills/pipeline/scripts/test_gate_phase.py",
+        "skills/pipeline/scripts/test_gate_phase_r4_workflow.py",
         "skills/pipeline/scripts/test_gate_phase_workflow.py"
       ],
       "title": "The workflow writes no ledger row except through the driver"
@@ -216,6 +239,7 @@
     "C-GATE-27": {
       "known_bad": "fixtures/known-bad/C-GATE-27.resume-only.json",
       "tests": [
+        "skills/pipeline/scripts/test_gate_phase_r4_stamp.py",
         "skills/pipeline/scripts/test_gate_phase_resume_only.py"
       ],
       "title": "`--resume-only` answers the resume question and touches nothing"
@@ -224,71 +248,70 @@
       "known_bad": "fixtures/known-bad/C-GATE-28.pin-input.json",
       "tests": [
         "skills/pipeline/scripts/test_gate_phase_pin_input.py",
+        "skills/pipeline/scripts/test_gate_phase_r4_unreadable.py",
         "skills/pipeline/scripts/test_gate_phase_resume_only.py"
       ],
       "title": "`--pin-input` adds the pinned pull record to the input set and never fails a gate on its own"
     },
     "C-GATE-29": {
-      "known_bad": null,
-      "tests": [],
+      "known_bad": "fixtures/known-bad/C-GATE-29.json",
+      "tests": [
+        "skills/pipeline/scripts/test_gate_phase_r4_stores.py"
+      ],
       "title": "The record and the index must be in step, or the run refuses with `ledger_stale` and changes nothing"
     },
     "C-GATE-30": {
-      "known_bad": null,
-      "tests": [],
+      "known_bad": "fixtures/known-bad/C-GATE-30.json",
+      "tests": [
+        "skills/pipeline/scripts/test_gate_phase_r4_stamp.py"
+      ],
       "title": "`input_stamp` names the inputs' change times, and an inspection row lands only on the probe's bytes and stamp"
     },
     "C-GATE-31": {
-      "known_bad": null,
-      "tests": [],
+      "known_bad": "fixtures/known-bad/C-GATE-31.json",
+      "tests": [
+        "skills/pipeline/scripts/test_gate_phase_r4_json_tokens.py"
+      ],
       "title": "A fault no token names ends as an `internal_error` object, never as a traceback"
     },
     "C-GATE-32": {
-      "known_bad": null,
-      "tests": [],
+      "known_bad": "fixtures/known-bad/C-GATE-32.json",
+      "tests": [
+        "skills/pipeline/scripts/test_gate_phase_r4_workflow.py"
+      ],
       "title": "The workflow trusts a driver answer only when the relay's copy checks out; a void call ends the run and records nothing"
     }
   },
-  "hash": "f0154c1b068009bccc0a26b04946f0b5d161b6889cd1b31becf8d3cad91aa71b",
+  "hash": "04f63d42fa139b6bb474059089a2886ed7975078702cc9a015a975b0a04d4705",
   "header": "GENERATED by claims_check.py \u2014 do not edit; a wrong map gets a generator fix",
   "id_pattern": "C-GATE-[0-9]+",
   "report": {
     "counts": {
       "claims": 32,
-      "claims_with_tests": 28,
-      "known_bad": 28,
+      "claims_with_tests": 32,
+      "known_bad": 32,
       "source_pins": 3,
       "table_row_definitions": 0,
-      "test_files": 10
+      "test_files": 18
     },
-    "exit": 1,
+    "exit": 0,
     "findings": {
       "duplicate_ids": [],
       "malformed_ids": {},
-      "missing_known_bad": [
-        "C-GATE-29",
-        "C-GATE-30",
-        "C-GATE-31",
-        "C-GATE-32"
-      ],
-      "orphan_claims": [
-        "C-GATE-29",
-        "C-GATE-30",
-        "C-GATE-31",
-        "C-GATE-32"
-      ],
+      "missing_known_bad": [],
+      "orphan_claims": [],
       "orphan_tests": [],
       "source_drift": [],
       "unknown_ids": {}
     },
     "fixtures_checked": true,
-    "map_hash": "f0154c1b068009bccc0a26b04946f0b5d161b6889cd1b31becf8d3cad91aa71b",
-    "ok": false
+    "map_hash": "04f63d42fa139b6bb474059089a2886ed7975078702cc9a015a975b0a04d4705",
+    "ok": true
   },
   "sources": [
     {
       "path": "docs/specs/gate-phase-claims.md",
-      "sha256": "536bfc05bf66fe1af2169f2ee8b25885b9c21c5a1d824e534e0b27b265e1daba"
+      "sha256": "74c3fc40372b2b97fdfcfa5e29166b2f100c3cf65974261ac9ac80c8938437af"
     }
   ],
   "tests": {
@@ -349,6 +372,51 @@
     ],
     "skills/pipeline/scripts/test_gate_phase_pin_input.py": [
       "C-GATE-28"
+    ],
+    "skills/pipeline/scripts/test_gate_phase_r4_carry.py": [
+      "C-GATE-03",
+      "C-GATE-04",
+      "C-GATE-05",
+      "C-GATE-14",
+      "C-GATE-18",
+      "C-GATE-19",
+      "C-GATE-20",
+      "C-GATE-22",
+      "C-GATE-23",
+      "C-GATE-24"
+    ],
+    "skills/pipeline/scripts/test_gate_phase_r4_checker_bytes.py": [
+      "C-GATE-07",
+      "C-GATE-11"
+    ],
+    "skills/pipeline/scripts/test_gate_phase_r4_cli.py": [
+      "C-GATE-01"
+    ],
+    "skills/pipeline/scripts/test_gate_phase_r4_json_tokens.py": [
+      "C-GATE-12",
+      "C-GATE-13",
+      "C-GATE-31"
+    ],
+    "skills/pipeline/scripts/test_gate_phase_r4_stamp.py": [
+      "C-GATE-16",
+      "C-GATE-17",
+      "C-GATE-27",
+      "C-GATE-30"
+    ],
+    "skills/pipeline/scripts/test_gate_phase_r4_stores.py": [
+      "C-GATE-08",
+      "C-GATE-15",
+      "C-GATE-21",
+      "C-GATE-29"
+    ],
+    "skills/pipeline/scripts/test_gate_phase_r4_unreadable.py": [
+      "C-GATE-02",
+      "C-GATE-28"
+    ],
+    "skills/pipeline/scripts/test_gate_phase_r4_workflow.py": [
+      "C-GATE-25",
+      "C-GATE-26",
+      "C-GATE-32"
     ],
     "skills/pipeline/scripts/test_gate_phase_refuse_input.py": [
       "C-GATE-01",

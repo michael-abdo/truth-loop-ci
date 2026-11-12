@@ -16,10 +16,14 @@ sqlite `gate` table back (E2). Oracles (R17) come from the bytes the test wrote 
 nothing here imports the driver or ledger.py in-process.
 
 Colours (claims 0.7): the driver in this tree implements revision 2. A case that needs revision 7 reads RED today and
-its fixture names the assert that fails (`red_reason`); a case whose behaviour already holds reads GREEN and is a pin
-whose teeth are the planted faults its `teeth` names (claims §2 mutants M58, M59, M60, M71, M71b, or the lane faults
-JT-1 to JT-9 each fixture file describes). A measured colour that differs from the claims doc carries a
-`colour_note`. Each case asserts its behaviour first and its key set last, so a red names the first thing that moved.
+its fixture names the assert that fails (`red_reason`); a case whose behaviour already holds reads GREEN and is a pin.
+`teeth` names the planted faults (claims §2 mutants M58, M59, M60, M71, M71b, or the lane faults JT-1 to JT-17 each
+fixture file describes) that turn the case red on a scratch stand-in of a revision-7 driver; a pin's `today_teeth`
+names, in words, the faults planted in a copy of today's driver that turn it red, since a pin no fault can turn red
+reads green for nothing. A measured colour that differs from the claims doc carries a `colour_note`. Each case asserts
+its behaviour first and its key set last, so a red names the first thing that moved. The two meta tests (the
+assert_ks self-check of C-GATE-12 and the RAISING_LEDGER anchor test of C-GATE-31) read no driver and carry their own
+teeth: the review dropped each assert of the reader, and each statement of the plant, in turn on a scratch copy.
 
 Shared helpers come from test_gate_phase.py (the locked module) and the strict read of C-GATE-12 from the round-3 lane
 of these claims (test_gate_phase_json_ledger.py); the round-4 helpers of claims 0.7 (KS, assert_ks, STAMP,
@@ -62,11 +66,16 @@ INSPECTION_TOKENS = ("same_model", "report_unreadable", "inputs_changed")
 PIN_KEYS = frozenset({"spec", "path", "added", "reason"})
 PIN_REASONS_R7 = (None, "unpinned", "multiple", "malformed", "missing", "outside", "unreadable")
 ANCHOR = "    def gate(self, slug, stage, checker, status, inputs, report=None, model=None):"
+ANCHORS = {  # RAISING_LEDGER's plant points: the first statement of one `Ledger` method (claims 0.7, C-GATE-31)
+    "gate": ANCHOR,  # the row's append: after a checker child ran, or an inspection row
+    "init": "    def __init__(self, repo: str):",  # the ledger's construction: after the probes, before resume and any child
+    "resume": "    def resume(self, slug, stage, inputs):",  # the resume question: before any child; all of a resume-only answer
+}
 PINSPEC_REL, PULL_REL, PULL_TEXT = "docs/specs/a.md", "docs/specs/pulls/a.json", '{"rows": 1}\n'
 ABSENT = "<absent>"
 
 CASE_KEYS = frozenset({"name", "mode", "setup", "planted", "flags", "checker", "inspection", "expect", "why", "today",
-                       "red_reason", "teeth", "colour_note", "skip_if_root"})
+                       "red_reason", "teeth", "today_teeth", "colour_note", "skip_if_root"})
 EXPECT_REQUIRED = frozenset({"exit", "key_set", "status", "skipped", "ok", "rows_added", "checker", "resume",
                              "inputs"})
 EXPECT_OPTIONAL = frozenset({"error_prefix", "type_name", "detail_holds", "detail_lacks", "sentinel", "checker_exit",
@@ -74,7 +83,7 @@ EXPECT_OPTIONAL = frozenset({"error_prefix", "type_name", "detail_holds", "detai
                              "truthsnap_equal", "row_checker", "row_model"})
 INSPECTION_KEYS = frozenset({"model", "independent_of", "status", "report", "expect_input_hash",
                              "expect_input_stamp"})
-SETUP_VERBS = ("scripts_copy", "passrow", "probe", "pinspec", "mkdir", "touch", "rm", "db_text", "chmod")
+SETUP_VERBS = ("scripts_copy", "plant", "passrow", "probe", "pinspec", "mkdir", "touch", "rm", "db_text", "chmod")
 PLANTED_VERBS = ("absent", "is_dir", "gate_lines", "hash_differs", "report_absent")
 
 
@@ -260,25 +269,30 @@ def scripts_copy(dest):
     return os.path.join(dest, os.path.basename(SCRIPT))
 
 
-def plant_in_ledger(ledger_py, statement):
-    """RAISING_LEDGER's plant: `statement` becomes the first statement of `Ledger.gate` in this copy of ledger.py. The
-    anchor line must occur exactly once, so a changed signature fails the fixture loudly instead of running with no
-    fault planted."""
+def plant_in_ledger(ledger_py, statement, anchor="gate"):
+    """RAISING_LEDGER's plant: `statement` becomes the first statement of one `Ledger` method in this copy of
+    ledger.py, named by `anchor` (ANCHORS: `gate` the append, `init` the construction, `resume` the resume question).
+    The anchor line must occur exactly once, so a changed signature fails the fixture loudly instead of running with
+    no fault planted."""
+    line_ = ANCHORS[anchor]
+    method = line_.strip()[len("def "):].split("(")[0]
     with open(ledger_py, encoding="utf-8") as f:
         text = f.read()
     lines = text.split("\n")
-    hits = [i for i, line in enumerate(lines) if line == ANCHOR]
-    assert len(hits) == 1 and text.count("def gate(") == 1, (
-        "the Ledger.gate anchor line must occur exactly once in ledger.py", len(hits), text.count("def gate("))
+    hits = [i for i, line in enumerate(lines) if line == line_]
+    assert len(hits) == 1 and text.count(f"def {method}(") == 1, (
+        "the Ledger anchor line must occur exactly once in ledger.py", anchor, len(hits),
+        text.count(f"def {method}("))
     lines.insert(hits[0] + 1, "        " + statement)
     with open(ledger_py, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
 
 
-def raising_ledger(dest, statement):
-    """RAISING_LEDGER: a SCRIPTS_COPY whose ledger.py raises through `statement` first thing in `Ledger.gate`."""
+def raising_ledger(dest, statement, anchor="gate"):
+    """RAISING_LEDGER: a SCRIPTS_COPY whose ledger.py raises through `statement` first thing in the `Ledger` method
+    `anchor` names (default `gate`, the row's append)."""
     script = scripts_copy(dest)
-    plant_in_ledger(os.path.join(dest, "ledger.py"), statement)
+    plant_in_ledger(os.path.join(dest, "ledger.py"), statement, anchor)
     return script
 
 
@@ -355,7 +369,12 @@ def validate(case):
     assert case["name"] and case["why"], case.get("name")
     assert case["today"] in ("RED", "GREEN"), case["today"]
     assert case["today"] == "GREEN" or case.get("red_reason"), ("a RED case names its red_reason", case["name"])
-    assert case["today"] == "RED" or case.get("teeth"), ("a GREEN case is a pin and names its teeth", case["name"])
+    assert case.get("teeth"), ("a case names the faults of the stand-in that turn it red", case["name"])
+    assert (case["today"] == "GREEN") is ("today_teeth" in case), (
+        "a GREEN case is a pin and names today_teeth, the faults of today's driver that turn it red; a RED case names none",
+        case["name"])
+    assert case["today"] == "RED" or (case["today_teeth"] and all(isinstance(t, str) and t for t in case["today_teeth"])), (
+        "today_teeth: a non-empty list of words", case["name"])
     mode, flags, exp, insp = case["mode"], case["flags"], case["expect"], case["inspection"]
     assert mode in MODES, mode
     assert ("--resume-only" in flags) is (mode == "resume-only"), flags
@@ -367,10 +386,20 @@ def validate(case):
         "the fixture's literal key set disagrees with KS", case["name"])
     assert ("error_prefix" in exp) is (exp["exit"] == 2), case["name"]
     assert "error_prefix" not in exp or exp["error_prefix"].endswith(": "), exp.get("error_prefix")
-    assert exp["inputs"] in ("oracle", "empty") and exp["resume"] in ("oracle", "null"), exp
-    assert exp["checker"] in ("object", "null"), exp["checker"]
+    assert exp["inputs"] in ("oracle", "empty") and exp["resume"] in ("oracle", "null", "by_child"), exp
+    assert exp["checker"] in ("object", "null", "by_child"), exp["checker"]
+    if "by_child" in (exp["resume"], exp["checker"]):  # a driver may build the Ledger before or after the child
+        assert mode == "checker" and any("$HIT" in part for part in case["checker"]), (
+            "by_child reads whether the child ran: a checker case whose child writes $HIT", case["name"])
     verbs = [verb_of(s) for s in case["setup"]]
     assert "scripts_copy" not in verbs[1:], "scripts_copy comes first: every later run uses the copy"
+    planted_faults = [s for s in case["setup"] if "plant" in s or s.get("scripts_copy") == "raising"]
+    assert len(planted_faults) <= 1, ("one planted fault per case: a mutant plants one", case["name"])
+    for i, step in enumerate(case["setup"]):
+        if "plant" in step:
+            assert step["plant"] in ANCHORS and step.get("statement"), ("a plant names an anchor and a statement", step)
+            assert verbs[:i].count("scripts_copy") == 1 and case["setup"][0].get("scripts_copy") == "plain", (
+                "a plant changes the plain copy made first (RAISING_LEDGER = SCRIPTS_COPY + one statement)", step)
     tail = verbs[verbs.index("chmod"):] if "chmod" in verbs else []
     assert all(v == "chmod" for v in tail), "chmod steps come last (TRUTHSNAP is read before the modes are planted)"
     assert bool(tail) is bool(case.get("skip_if_root")), "a chmod case skips as root (claims 0.7 Permissions)"
@@ -434,6 +463,8 @@ def run_r4(site, case):
             dest = os.path.join(site.base, "scripts-copy")
             script = (scripts_copy(dest) if step["scripts_copy"] == "plain"
                       else raising_ledger(dest, step["statement"]))
+        elif verb == "plant":  # after the copy, and after any passrow that needs the working ledger
+            plant_in_ledger(os.path.join(os.path.dirname(script), "ledger.py"), step["statement"], step["plant"])
         elif verb == "passrow":
             passrow(site, script)
         elif verb == "probe":
@@ -468,7 +499,7 @@ def run_r4(site, case):
     for fact in case.get("planted", []):
         check_planted(site, fact, digest, h_s, report)
     oracle_resume = None
-    if exp["resume"] == "oracle":
+    if exp["resume"] in ("oracle", "by_child"):
         oracle_resume = resume_on(take_copy(site), "acme", flag_value(flags, "--stage"), inputs_paths, site.repo)
         assert oracle_resume is not None, "ledger.py resume could not answer on the pre-run copy"
     cmd = site.driver_cmd(flags, checker=tail, script=script)
@@ -530,17 +561,25 @@ def check_r4(site, r):
     if exp.get("stamp_equals_probe"):
         assert (obj.get("input_hash"), found) == r.probe, ("hash and stamp found vs the PROBE's", obj.get("input_hash"),
                                                            found, r.probe)
-    # resume: ledger.py's own answer on the pre-run copy where resume ran, null where the stop came first
+    # resume: ledger.py's own answer on the pre-run copy where resume ran, null where the stop came first. `by_child`
+    # (a fault at the Ledger's construction, claims 0.7): a driver may build the Ledger before resume or only at the
+    # append, so the sentinel of the child decides. A child that ran means resume was asked and answered; no child
+    # means null or the answer (the driver may have asked resume without a Ledger when .truth stood absent).
+    ran = os.path.exists(r.hit)
     if exp["resume"] == "null":
         assert obj.get("resume") is None, ("resume null", obj.get("resume"))
+    elif exp["resume"] == "by_child" and not ran:
+        assert obj.get("resume") in (None, r.oracle_resume), ("resume with no child: null or ledger.py's answer",
+                                                              obj.get("resume"), r.oracle_resume)
     else:
         assert obj.get("resume") == r.oracle_resume, ("resume vs ledger.py resume", obj.get("resume"), r.oracle_resume)
     if "resume_skip" in exp:
         assert type(obj["resume"]) is dict and obj["resume"].get("skip") is exp["resume_skip"], obj["resume"]
     # the checker object
     ch = obj.get("checker", ABSENT)
-    if exp["checker"] == "null":
-        assert ch is None, ("checker null: no child started", ch)
+    want_checker = ("object" if ran else "null") if exp["checker"] == "by_child" else exp["checker"]
+    if want_checker == "null":
+        assert ch is None, ("checker null: no child started", ch, "child ran" if ran else "no child")
     else:
         assert type(ch) is dict and set(ch) == CHECKER_KEYS_R2 and ch["argv"] == r.tail, ("the checker object", ch)
         assert type(ch["name"]) is str and ch["name"], ("checker.name set", ch)
@@ -676,6 +715,10 @@ GOOD = [
     ("inspection row", "inspection", False, _sample("inspection", stage="spec-inspection", **_ROW)),
     ("inspection token 3", "inspection", False, _sample("inspection", **_err("same_model"))),
     ("inspection token 8", "inspection", False, _sample("inspection", **_err("internal_error"))),
+    ("checker token 2", "checker", False, _sample("checker", **_err("input_unreadable"), **_NOHASH)),
+    ("inspection token 4", "inspection", False, _sample("inspection", **_err("report_unreadable"))),
+    ("inspection token 7", "inspection", False, _sample("inspection", **_err("inputs_changed"))),
+    ("resume-only token 5", "resume-only", False, _sample("resume-only", **_err("ledger_unwritable"))),
 ]
 
 BAD = [
@@ -734,6 +777,77 @@ BAD = [
     ("a resume-only answer that skipped against its resume", "resume-only", False,
      _sample("resume-only", ok=True, skipped=True, resume=_MISS)),
     ("a checker row without a checker object", "checker", False, _sample("checker", resume=_MISS, **_ROW)),
+    # the value rules each stand alone: one sample per rule that no other rule above would also refuse
+    ("mode names another mode", "resume-only", False, dict(_sample("resume-only", resume=_MISS), mode="checker")),
+    ("skipped 0 for false", "checker", False, _sample("checker", checker=_CHECKER, resume=_MISS, skipped=0, **_ROW)),
+    ("status outside pass and fail", "checker", False,
+     _sample("checker", checker=_CHECKER, resume=_MISS, ok=False, status="skip", row_id=1, report_bytes=0)),
+    ("exit 1 on a pass row", "checker", False, _sample("checker", checker=_CHECKER, resume=_MISS, exit=1, **_ROW)),
+    ("exit 0 on a fail row", "checker", False,
+     _sample("checker", exit=0, status="fail", row_id=1, report_bytes=1, checker=dict(_CHECKER, exit=1),
+             resume=_MISS)),
+    ("slug null", "checker", False, _sample("checker", checker=_CHECKER, resume=_MISS, slug=None, **_ROW)),
+    ("stage a number", "checker", False, _sample("checker", checker=_CHECKER, resume=_MISS, stage=7, **_ROW)),
+    ("inputs an object, not a list", "checker", False,
+     _sample("checker", checker=_CHECKER, resume=_MISS, inputs={}, **_ROW)),
+    ("an inputs entry with an extra key", "checker", False,
+     _sample("checker", checker=_CHECKER, resume=_MISS,
+             inputs=[{"path": "docs/a.md", "sha256": "b" * 64, "size": 3}], **_ROW)),
+    ("an inputs entry with a 63-digit sha256", "checker", False,
+     _sample("checker", checker=_CHECKER, resume=_MISS, inputs=[{"path": "docs/a.md", "sha256": "b" * 63}], **_ROW)),
+    ("inputs out of order", "checker", False,
+     _sample("checker", checker=_CHECKER, resume=_MISS,
+             inputs=[{"path": "docs/b.md", "sha256": "b" * 64}, {"path": "docs/a.md", "sha256": "b" * 64}], **_ROW)),
+    ("inputs repeat a path", "checker", False,
+     _sample("checker", checker=_CHECKER, resume=_MISS,
+             inputs=[{"path": "docs/a.md", "sha256": "b" * 64}] * 2, **_ROW)),
+    ("input_hash in upper case", "checker", False,
+     _sample("checker", checker=_CHECKER, resume=_MISS, input_hash="A" * 64, **_ROW)),
+    ("input_hash null beside inputs", "checker", False,
+     _sample("checker", checker=_CHECKER, resume=_MISS, input_hash=None, **_ROW)),
+    ("input_hash filled beside no inputs", "checker", False,
+     _sample("checker", checker=_CHECKER, resume=_MISS, inputs=[], **_ROW)),
+    ("row_id negative", "checker", False,
+     _sample("checker", checker=_CHECKER, resume=_MISS, **dict(_ROW, row_id=-1))),
+    ("report_bytes a string", "checker", False,
+     _sample("checker", checker=_CHECKER, resume=_MISS, **dict(_ROW, report_bytes="0"))),
+    ("a row without report_bytes", "checker", False,
+     _sample("checker", checker=_CHECKER, resume=_MISS, **dict(_ROW, report_bytes=None))),
+    ("resume.skip a string", "checker", False,
+     _sample("checker", checker=_CHECKER, resume=dict(_MISS, skip="no"), **_ROW)),
+    ("a checker object without its seconds", "checker", False,
+     _sample("checker", checker={k: v for k, v in _CHECKER.items() if k != "seconds"}, resume=_MISS, **_ROW)),
+    ("a checker object with an empty name", "checker", False,
+     _sample("checker", checker=dict(_CHECKER, name=""), resume=_MISS, **_ROW)),
+    ("a checker object with an empty argv", "checker", False,
+     _sample("checker", checker=dict(_CHECKER, argv=[]), resume=_MISS, **_ROW)),
+    ("an error text without a detail", "checker", False, _sample("checker", exit=2, error="ledger_unwritable")),
+    ("token 8 with a checker object in resume-only mode", "resume-only", False,
+     _sample("resume-only", **_err("internal_error"), checker=_CHECKER, resume=_MISS)),
+    ("an inspection answer without a row", "inspection", False, _sample("inspection")),
+    ("a checker skip without a resume answer", "checker", False, _sample("checker", ok=True, skipped=True)),
+    ("a checker skip whose resume says run", "checker", False,
+     _sample("checker", ok=True, skipped=True, resume=_MISS)),
+    ("a pin list that holds no reading", "checker", True,
+     _sample("checker", checker=_CHECKER, resume=_MISS, pin=[], **_ROW)),
+    ("a pin without its path key", "checker", True,
+     _sample("checker", checker=_CHECKER, resume=_MISS, pin={k: v for k, v in _PIN.items() if k != "path"}, **_ROW)),
+    ("a pin added with a reason", "checker", True,
+     _sample("checker", checker=_CHECKER, resume=_MISS, pin=dict(_PIN, reason="missing"), **_ROW)),
+    ("a pin not added and with no reason", "checker", True,
+     _sample("checker", checker=_CHECKER, resume=_MISS, pin=dict(_PIN, added=False), **_ROW)),
+    ("a pin path that is a number", "checker", True,
+     _sample("checker", checker=_CHECKER, resume=_MISS, pin=dict(_PIN, added=False, reason="missing", path=5),
+             **_ROW)),
+    ("a pin added with no path", "checker", True,
+     _sample("checker", checker=_CHECKER, resume=_MISS, pin=dict(_PIN, path=None), **_ROW)),
+    ("token 2 with the inputs hashed", "checker", False, _sample("checker", **_err("input_unreadable"))),
+    ("report_unreadable in checker mode", "checker", False, _sample("checker", **_err("report_unreadable"))),
+    ("an inspection that says skipped", "inspection", False, _sample("inspection", skipped=True, **_ROW)),
+    ("a refusal that claims a skip", "checker", False,
+     _sample("checker", ok=True, skipped=True, **_err("ledger_unwritable"))),
+    ("an inspection row carrying a checker object", "inspection", False,
+     _sample("inspection", checker=_CHECKER, **_ROW)),
 ]
 
 
@@ -745,7 +859,10 @@ def test_C_GATE_12_r4_assert_ks_self_check_says_no_to_each_violation():
     beside a null hash, not 64 lower-case hex; `pin` and `error` off their rule; an extra key; a token in the wrong
     mode or on the wrong side of the hashing; a resume answer or checker object on a token 1-7 object; a checker
     object on an inspection; the round-3 type and fill-together rules. A reader that stops refusing one reads red
-    here before any driver runs. Beside the driver cases of test_C_GATE_12_r4_key_set_is_ks_by_mode_and_outcome."""
+    here before any driver runs: the review dropped each of the 44 asserts of assert_ks in turn on a scratch copy of
+    this file and the GOOD and BAD lists, with the unknown-mode check at the end, refused every one of the 44 (two
+    single-clause drops of the refusal branch read alike, since the `ok` rule covers each; their combination dies).
+    Beside the driver cases of test_C_GATE_12_r4_key_set_is_ks_by_mode_and_outcome."""
     for label, mode, pinned, obj in GOOD:
         try:
             assert_ks(obj, mode, pinned)
@@ -759,6 +876,12 @@ def test_C_GATE_12_r4_assert_ks_self_check_says_no_to_each_violation():
             continue
         survivors.append(label)
     assert not survivors, ("assert_ks accepted a violation", survivors)
+    try:
+        assert_ks(_sample("bogus", checker=_CHECKER, resume=_MISS, **_ROW), "bogus", False)
+    except AssertionError:
+        pass
+    else:
+        raise AssertionError("assert_ks accepted a mode outside the three")
     assert ks("checker", False, False) == K13 and ks("inspection", True, True) == K13 | {"pin", "error",
                                                                                         "input_stamp"}
 
@@ -775,10 +898,15 @@ def test_C_GATE_13_r4_token_5_is_file_system_only_and_the_lower_token_wins(site,
     5 over 6 (4b, 4c2), 4 over 5 (4c1), 6 over 7 (4c3); a record or `.truth/` the driver cannot read is token 5 (4d1,
     4d1b, 4d2); a db at 0200, a jsonl at 0444, `.truth/` at 0555 and a 0555 repo with no `.truth/` are token 5 (4e);
     the locked order cases that run --inspection or --resume-only, carried into the round-4 shape (claims 0.7):
-    1 over 4, 5 and 7 (f2), 3 over 5 (g), a resume-only run still probing token 5 (h). Every case: KS, `checker:
-    null`, `resume: null`, no checker started (the sentinel absent), no row, TRUTHSNAP equal. Today: 4a RED
-    (`ledger_unwritable: file is not a database`), 4d1, 4d1b, 4d2 RED (the run records a row), 4c1, 4c3, f2, g RED
-    (PROBE / INSPECT), h RED (no `input_stamp`); 4b, 4c2, 4e GREEN (pins; teeth M60, JT-3, JT-4)."""
+    1 over 4, 5 and 7 (f2), 3 over 5 (g), a resume-only run still probing token 5 (h). Review additions: (4a2) the
+    plant of (4a) under --force still answers `ledger_stale` (R-GATE-02: --force lifts only a resume skip), (4c4)
+    token 5 alone in inspection mode and (4e5) token 5 under --force: no mode and no flag skips the probe. Every
+    case: KS, `checker: null`, `resume: null`, no checker started (the sentinel absent), no row, TRUTHSNAP equal.
+    Today, RED: 4a and 4a2 (`ledger_unwritable: file is not a database`: no token 6), 4d1, 4d1b, 4d2 (the run records
+    a row), 4c1, 4c3, 4c4, f2, g (PROBE / INSPECT: no `input_stamp`, the `--expect-*` flags refused), h (no
+    `input_stamp`). Today, GREEN pins: 4b, 4c2 (by accident: token 6 does not exist yet) and 4e1 to 4e5; the fixture
+    names each pin's `today_teeth` (faults planted in a copy of today's driver) and every case's `teeth` (M58, M59,
+    M60, JT-1 to JT-8, JT-10, JT-15 to JT-17 on the stand-in)."""
     check_r4(site, run_r4(site, case))
 
 
@@ -793,10 +921,15 @@ def test_C_GATE_31_internal_error_object_never_a_traceback(site, case):
     returned, `status`, `row_id`, `report_bytes` null, `checker` (exit, name) and `resume` filled, inputs the 0.1
     oracle, no gate line and no gate row (a)-(d); in inspection mode K13 + `error` + `input_stamp` with `checker` and
     `resume` null (e); never chosen while a token above applies: the claim's pins 1, 5 and 3 (f1, f2, f3) and, for
-    the same rule, 7, 6, 2 and 4 (f4 to f7); an unchanged copy records its row and a resume-only run answers (g).
-    Today: (a)-(d) RED (a traceback with an empty stdout, or `ledger_unwritable`), (e), (f3), (f4), (f7) RED (PROBE /
-    INSPECT), (f5) RED (no token 6), (f6) RED (a traceback), (g2) RED (key set only); (f1), (f2), (g1) GREEN (pins;
-    teeth JT-1, JT-2, JT-4)."""
+    the same rule, 7, 6, 2 and 4 (f4 to f7); an unchanged copy records its row and a resume-only run answers (g);
+    a fault planted before the append ends the same way, so the catch-all covers the whole run and not the append
+    alone: the Ledger's construction raising a `RuntimeError` (h1) or a locked database, an `OperationalError`, which
+    no file-system fault names and so reads `internal_error`, never `ledger_unwritable` (h2), and the resume question
+    raising in a --resume-only run (h3). Today, RED: (a), (b), (c), (h1), (h3) a traceback with an empty stdout;
+    (d1), (d2), (h2) `ledger_unwritable` where `internal_error` belongs; (e), (f3), (f4), (f7) PROBE / INSPECT;
+    (f5) no token 6; (f6) a traceback; (g2) key set only. Today, GREEN pins: (f1), (f2), (g1); the fixture names each
+    pin's `today_teeth` and every case's `teeth` (M58, M59, M60, M71, M71b, JT-1, JT-2, JT-4, JT-5, JT-8, JT-11 to
+    JT-14 on the stand-in)."""
     check_r4(site, run_r4(site, case))
 
 
@@ -806,7 +939,9 @@ def test_C_GATE_31_raising_ledger_plants_one_fault_at_the_anchor(tmp_path):
     exactly one line, the planted statement, right after the `Ledger.gate` anchor; the copy's own `ledger.py gate`
     (its own `python3 -I` subprocess) then raises the planted type and writes no gate row, while the plain copy's
     records one; a ledger.py whose anchor is missing or doubled fails the plant loudly instead of running with no
-    fault."""
+    fault. The two further plant points of cases h1 to h3 stand the same way: `init` (the Ledger's construction)
+    makes every ledger.py command raise before `.truth/` exists, `resume` leaves `gate` working (one row) and makes
+    only `ledger.py resume` raise; each adds exactly one line and fails loudly on a missing or doubled anchor."""
     src = os.path.dirname(os.path.abspath(SCRIPT))
     plain = scripts_copy(str(tmp_path / "plain"))
     raising = raising_ledger(str(tmp_path / "raising"), 'raise KeyError("planted")')
@@ -833,8 +968,52 @@ def test_C_GATE_31_raising_ledger_plants_one_fault_at_the_anchor(tmp_path):
         if want_rows == 0:
             assert "KeyError" in stderr_text(p) and "planted" in stderr_text(p), stderr_text(p)[-300:]
         assert len(gate_records(repo)) == want_rows and (sqlite_gate_count(repo) or 0) == want_rows, folder
-    for broken in ("    def gate(self, slug, stage, checker, status, inputs):\n", ANCHOR + "\n" + ANCHOR + "\n"):
-        path = os.path.join(tmp_path, f"broken-{len(broken)}.py")
+    # an anchor that fails the plant loudly: a changed signature (no anchor line at all), the anchor line twice, and the
+    # anchor line once beside a second `def gate(` of another signature (the plant could land in the wrong method)
+    broken_gate = ("    def gate(self, slug, stage, checker, status, inputs):\n", ANCHOR + "\n" + ANCHOR + "\n",
+                   ANCHOR + "\n        pass\n    def gate(self, other):\n")
+    for i, broken in enumerate(broken_gate):
+        path = os.path.join(tmp_path, f"broken-gate-{i}.py")
         write_file(path, "class Ledger:\n" + broken + "        pass\n")
-        with pytest.raises(AssertionError):
+        with pytest.raises(AssertionError, match="anchor line must occur exactly once"):
             plant_in_ledger(path, 'raise RuntimeError("planted")')
+    # SCRIPTS_COPY's import walk reads plain and from-imports of a module that sits beside the file; a relative import,
+    # a standard-library name and a name with no file beside it stay out
+    folder_ = os.path.join(tmp_path, "imports")
+    for name_ in ("b", "c", "d"):
+        write_file(os.path.join(folder_, name_ + ".py"), "")
+    write_file(os.path.join(folder_, "a.py"), "import b\nimport sys\nfrom c import x\nfrom .d import y\nimport nowhere\n")
+    assert sibling_imports(os.path.join(folder_, "a.py"), folder_) == ["b", "c"], "the import walk"
+    # the two further plant points (cases h1 to h3): `init` makes the Ledger's construction raise, so every ledger.py
+    # command stops before it makes `.truth/`; `resume` leaves `gate` working and makes only the resume question raise
+    gate_cli = ["gate", "--stage", "spec", "--checker", "x", "--status", "pass", "--input", "docs/a.md"]
+    resume_cli = ["resume", "--stage", "spec", "--input", "docs/a.md"]
+    for anchor, plan in (("init", ((gate_cli, True),)), ("resume", ((gate_cli, False), (resume_cli, True)))):
+        dest = os.path.join(tmp_path, f"anchor-{anchor}")
+        script = raising_ledger(dest, 'raise KeyError("planted")', anchor)
+        with open(os.path.join(dest, "ledger.py"), encoding="utf-8") as f:
+            planted = f.read().split("\n")
+        at = original.index(ANCHORS[anchor])
+        assert planted == original[:at + 1] + ['        raise KeyError("planted")'] + original[at + 1:], (
+            "one line added", anchor)
+        assert sha256_path(script) == sha256_path(SCRIPT), "the driver copy stays byte for byte"
+        repo = os.path.join(tmp_path, f"repo-{anchor}")
+        write_file(os.path.join(repo, "docs", "a.md"), "# A\n")
+        for cli, must_raise in plan:
+            p = subprocess.run([PY, "-I", os.path.join(dest, "ledger.py"), "--repo", repo, "--slug", "acme"] + cli,
+                               cwd=repo, capture_output=True, timeout=TIMEOUT)
+            assert (p.returncode != 0) is must_raise, (anchor, cli[0], p.returncode, stderr_text(p)[-300:])
+            if must_raise:
+                assert "KeyError" in stderr_text(p) and "planted" in stderr_text(p), (anchor, stderr_text(p)[-300:])
+        if anchor == "init":
+            assert not os.path.exists(os.path.join(repo, ".truth")), "the raise comes before `.truth/` is made"
+        else:
+            assert len(gate_records(repo)) == 1, "a gate row lands: only the resume question raises"
+        other_signature = ANCHORS[anchor].replace("self, ", "self, extra, ")
+        broken_here = (other_signature + "\n", ANCHORS[anchor] + "\n" + ANCHORS[anchor] + "\n",
+                       ANCHORS[anchor] + "\n        pass\n" + other_signature + "\n")
+        for i, broken in enumerate(broken_here):
+            path = os.path.join(tmp_path, f"broken-{anchor}-{i}.py")
+            write_file(path, "class Ledger:\n" + broken + "        pass\n")
+            with pytest.raises(AssertionError, match="anchor line must occur exactly once"):
+                plant_in_ledger(path, 'raise RuntimeError("planted")', anchor)

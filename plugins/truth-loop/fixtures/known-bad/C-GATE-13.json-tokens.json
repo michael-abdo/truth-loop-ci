@@ -1,7 +1,7 @@
 {
   "claim": "C-GATE-13",
   "why": "round 4 (spec revision 7, R-GATE-05 tokens 5 and 6, R-GATE-13): `ledger_unwritable` covers a file-system fault on the ledger's own paths and nothing else, permission to read included; an index file that holds no database is `ledger_stale`; when two faults are planted the lower token names the refusal. Every case asserts KS, `checker: null`, no row, no checker started and an equal TRUTHSNAP; each pair case asserts both planted faults before the run. The superseded locked case `c2_db_not_a_database` (C-GATE-13.json-ledger.json) keeps its file and reads red after the build.",
-  "mutation_note": "Sweep on scratch copies only (never committed): a scratch stand-in of a revision-7 driver (KS with `input_stamp`, the eight tokens in order, six inspection flags, the read-only store comparison, the catch-all) reads every case of this file GREEN; each fault below, planted in a copy of that stand-in (and, where it applies, in a copy of today's revision-2 driver), turns the cases named red. Today's revision-2 driver is the known-bad of every RED case. M60 turns 4b and 4c2 red (and 4d1, 4d1b, 4e1, h_r4); JT-3 turns 4d1, 4d1b, 4d2 and 4e1 red; JT-4 turns 4b, 4c2 and 4e1 to 4e4 red (stand-in and revision 2); JT-5 turns 4a red, JT-6 turns 4c1 red, JT-7 turns 4c3 red; M59 turns the carries f2, g and h red.",
+  "mutation_note": "Sweep on scratch copies only (never committed), round-4 review. A scratch stand-in of a revision-7 driver (KS with `input_stamp`, the eight tokens in order, the six inspection flags, the read-only store comparison, the catch-all) reads all eighteen cases GREEN. Each fault of `mutants` and `lane_faults`, planted alone in a copy of that stand-in, turns these cases red: M58 4a2, 4a, 4b, 4c2, 4d1, 4d1b, 4d2, 4e1 to 4e5; M59 4c1, 4c3, 4c4, f2, g, h; M60 4b, 4c2, 4c4, 4d1, 4d1b, 4e1, h; JT-1 all eighteen; JT-2 4a2, 4a, 4c1, 4c2, 4c3, 4c4, 4d1b, 4e1, 4e2, 4e3, 4e5, g; JT-3 4d1, 4d1b, 4d2, 4e1; JT-4 4a2, 4a, 4b, 4c2, 4d1, 4d1b, 4d2, 4e1 to 4e5; JT-5 4a2, 4a; JT-6 4c1; JT-7 4c3; JT-8 4c1, 4c3, 4c4, g; JT-10 4c2, 4e2, 4e3, 4e5; JT-15 4c4; JT-16 4e5; JT-17 4a2. No case of this file turns red on M71, M71b, JT-9 or JT-11 to JT-14. JT-16 survives every other test file of the suite, so 4e5 alone kills it; JT-15 and JT-17 also die in other lanes (C-GATE-30 j4; six tests of C-GATE-05, C-GATE-21 and C-GATE-29), and 4c4 and 4a2 give each a catch in this lane too. The pins (4b, 4c2, 4e1 to 4e5) name `today_teeth`: faults planted in a copy of today's revision-2 driver that turn each one red. Today's revision-2 driver is the known-bad of every RED case.",
   "lane": "json-tokens",
   "placeholders": "$PY = the test's sys.executable; $HIT = a sentinel file outside the repo (its folder exists, the file does not)",
   "mutants": {
@@ -20,7 +20,15 @@
     "JT-6": "the token-5 probe made before the report read (token 4)",
     "JT-7": "`inputs_changed` (token 7) probed before the store comparison (token 6)",
     "JT-8": "`input_stamp` left out of answers and rows (error objects keep it)",
-    "JT-9": "a constant slug (`acme`) printed in every object"
+    "JT-9": "a constant slug (`acme`) printed in every object",
+    "JT-10": "token 5 asks for read permission alone (no write test on `.truth`, `ledger.jsonl`, `ledger.db`)",
+    "JT-11": "the catch-all wraps only the row's append (a fault anywhere before it keeps its traceback)",
+    "JT-12": "every exception raised while the ledger opens answered as `ledger_unwritable` (token 5 filing what is no file-system fault)",
+    "JT-13": "only `OSError` and `sqlite3.Error` raised while the ledger opens answered as `ledger_unwritable` (a locked database filed under token 5)",
+    "JT-14": "the catch-all misses a `--resume-only` run (a fault in the resume question keeps its traceback)",
+    "JT-15": "the token-5 probe skipped in inspection mode",
+    "JT-16": "the token-5 probe skipped under `--force`",
+    "JT-17": "the token-6 probe skipped under `--force`"
   },
   "round4_cases": [
     {
@@ -89,7 +97,86 @@
       "today": "RED",
       "red_reason": "the error reads `ledger_unwritable: file is not a database`: revision 2 has no token 6 and maps the sqlite open fault to token 5",
       "teeth": [
+        "M58",
+        "JT-1",
+        "JT-2",
+        "JT-4",
         "JT-5"
+      ]
+    },
+    {
+      "name": "4a2_force_db_text_is_ledger_stale",
+      "mode": "checker",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "db_text": "not a database"
+        }
+      ],
+      "planted": [
+        {
+          "gate_lines": 1
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--force"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$HIT', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "ledger_stale: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "detail_holds": [
+          "ledger.db"
+        ],
+        "sentinel": false,
+        "truthsnap_equal": true
+      },
+      "why": "(4a) the same plant as (4a) and the run carries --force (which only lifts a resume skip, R-GATE-02): the token-6 comparison still runs (R-GATE-13: in every mode): `ledger_stale` naming `ledger.db`, no checker, no row, `.truth/` left as it was",
+      "today": "RED",
+      "red_reason": "the error reads `ledger_unwritable: file is not a database`: revision 2 has no token 6 and maps the sqlite open fault to token 5, with or without --force",
+      "teeth": [
+        "M58",
+        "JT-1",
+        "JT-2",
+        "JT-4",
+        "JT-5",
+        "JT-17"
       ]
     },
     {
@@ -154,8 +241,16 @@
       "why": "(4b) both faults at once: `ledger.jsonl` a folder (token 5) and `ledger.db` holding text (token 6): the lower number names the refusal, so a build that moved every database fault to token 6, or that compares the stores first, reads red",
       "today": "GREEN",
       "teeth": [
+        "M58",
         "M60",
+        "JT-1",
         "JT-4"
+      ],
+      "today_teeth": [
+        "`input_stamp` printed in every object, checker objects too (M58)",
+        "the store comparison made ahead of the file-system probe, so an index that holds text answers `ledger_stale` (M60)",
+        "a refusal path that first records a gate row",
+        "`input_stamp` printed on a `ledger_unwritable` object alone"
       ]
     },
     {
@@ -229,7 +324,11 @@
       "today": "RED",
       "red_reason": "PROBE: the resume-only answer on spec-inspection holds no `input_stamp` (revision 2 prints K13), so no INSPECT line can carry `--expect-input-stamp`; that line is also a usage refusal on the revision-2 parser (`--expect-input-hash` unknown, empty stdout)",
       "teeth": [
-        "JT-6"
+        "M59",
+        "JT-1",
+        "JT-2",
+        "JT-6",
+        "JT-8"
       ],
       "colour_note": "the claims doc gives this pair GREEN, derived from the locked order cases; measured RED: the round-4 inspection line carries the two --expect-* flags R-GATE-01 (j) requires, which the revision-2 parser refuses, and the PROBE answer holds no `input_stamp`"
     },
@@ -304,11 +403,23 @@
       "why": "(4c) pair 5 over 6: PASSROW, then `ledger.db` deleted (record and index out of step, token 6) and `ledger.jsonl` at mode 0444 (token 5): `ledger_unwritable`, no checker, no row, no index created",
       "today": "GREEN",
       "teeth": [
+        "M58",
         "M60",
-        "JT-4"
+        "JT-1",
+        "JT-2",
+        "JT-4",
+        "JT-10"
       ],
       "colour_note": "GREEN by accident, as the claims doc says: token 6 does not exist yet, so nothing can come first",
-      "skip_if_root": true
+      "skip_if_root": true,
+      "today_teeth": [
+        "`input_stamp` printed in every object, checker objects too (M58)",
+        "no token-5 probe: the driver learns of an unwritable ledger at the append, after the checker ran (the JT-4 shape)",
+        "`internal_error` printed in place of the answer of a run (the JT-2 shape)",
+        "a refusal path that first records a gate row",
+        "`input_stamp` printed on a `ledger_unwritable` object alone",
+        "no write test on `ledger.jsonl` or `ledger.db` (a read-only record passes the probe)"
+      ]
     },
     {
       "name": "4c3_ledger_stale_over_inputs_changed",
@@ -390,7 +501,11 @@
       "today": "RED",
       "red_reason": "PROBE: the resume-only answer on spec-inspection holds no `input_stamp` (revision 2 prints K13), so no INSPECT line can carry `--expect-input-stamp`; that line is also a usage refusal on the revision-2 parser (`--expect-input-hash` unknown, empty stdout)",
       "teeth": [
-        "JT-7"
+        "M59",
+        "JT-1",
+        "JT-2",
+        "JT-7",
+        "JT-8"
       ]
     },
     {
@@ -461,8 +576,8 @@
       "today": "RED",
       "red_reason": "a usage refusal (stdout empty, exit 2): the revision-2 parser does not know `--expect-input-hash`",
       "teeth": [
-        "JT-1",
-        "M59"
+        "M59",
+        "JT-1"
       ]
     },
     {
@@ -536,8 +651,10 @@
       "today": "RED",
       "red_reason": "PROBE: the resume-only answer on spec-inspection holds no `input_stamp` (revision 2 prints K13), so no INSPECT line can carry `--expect-input-stamp`; that line is also a usage refusal on the revision-2 parser (`--expect-input-hash` unknown, empty stdout)",
       "teeth": [
+        "M59",
         "JT-1",
-        "M59"
+        "JT-2",
+        "JT-8"
       ]
     },
     {
@@ -599,6 +716,7 @@
       "red_reason": "the error object holds no `input_stamp` (revision 2 prints K13 + error); the token, the inputs and `.truth/` already hold",
       "teeth": [
         "M59",
+        "M60",
         "JT-1"
       ]
     },
@@ -664,7 +782,11 @@
       "today": "RED",
       "red_reason": "the run records a row: exit 0, `status: pass`, the sentinel written (the revision-2 probe asks for write permission alone)",
       "teeth": [
-        "JT-3"
+        "M58",
+        "M60",
+        "JT-1",
+        "JT-3",
+        "JT-4"
       ],
       "skip_if_root": true
     },
@@ -730,7 +852,12 @@
       "today": "RED",
       "red_reason": "the run records a row on stage design: exit 0, `status: pass`, the sentinel written",
       "teeth": [
-        "JT-3"
+        "M58",
+        "M60",
+        "JT-1",
+        "JT-2",
+        "JT-3",
+        "JT-4"
       ],
       "skip_if_root": true
     },
@@ -796,7 +923,10 @@
       "today": "RED",
       "red_reason": "the run records a row: exit 0, `status: pass`, the sentinel written, and `.truth/` gains `ledger.db`, `ledger.jsonl` and `.gitignore`",
       "teeth": [
-        "JT-3"
+        "M58",
+        "JT-1",
+        "JT-3",
+        "JT-4"
       ],
       "skip_if_root": true
     },
@@ -861,10 +991,23 @@
       "why": "(4e) pin: PASSROW, then `ledger.db` at mode 0200: `ledger_unwritable` before resume (a skip would follow) and before any checker",
       "today": "GREEN",
       "teeth": [
+        "M58",
+        "M60",
+        "JT-1",
+        "JT-2",
         "JT-3",
         "JT-4"
       ],
-      "skip_if_root": true
+      "skip_if_root": true,
+      "today_teeth": [
+        "`input_stamp` printed in every object, checker objects too (M58)",
+        "the store comparison made ahead of the file-system probe, so an index that holds text answers `ledger_stale` (M60)",
+        "every sqlite error at the open answered as `ledger_stale`",
+        "`internal_error` printed in place of the answer of a run (the JT-2 shape)",
+        "a refusal path that first records a gate row",
+        "`input_stamp` printed on a `ledger_unwritable` object alone",
+        "no write test on a repo that holds no `.truth/`, and the folder fault that then raises filed as `ledger_stale`"
+      ]
     },
     {
       "name": "4e2_jsonl_read_only_is_ledger_unwritable",
@@ -927,9 +1070,21 @@
       "why": "(4e) pin: PASSROW, then `ledger.jsonl` at mode 0444: `ledger_unwritable`, never a skip object",
       "today": "GREEN",
       "teeth": [
-        "JT-4"
+        "M58",
+        "JT-1",
+        "JT-2",
+        "JT-4",
+        "JT-10"
       ],
-      "skip_if_root": true
+      "skip_if_root": true,
+      "today_teeth": [
+        "`input_stamp` printed in every object, checker objects too (M58)",
+        "no token-5 probe: the driver learns of an unwritable ledger at the append, after the checker ran (the JT-4 shape)",
+        "`internal_error` printed in place of the answer of a run (the JT-2 shape)",
+        "a refusal path that first records a gate row",
+        "`input_stamp` printed on a `ledger_unwritable` object alone",
+        "no write test on `ledger.jsonl` or `ledger.db` (a read-only record passes the probe)"
+      ]
     },
     {
       "name": "4e3_truth_read_only_is_ledger_unwritable",
@@ -992,9 +1147,21 @@
       "why": "(4e) pin: PASSROW, then `.truth/` at mode 0555 (sqlite cannot make its journal there): `ledger_unwritable`, never a skip object",
       "today": "GREEN",
       "teeth": [
-        "JT-4"
+        "M58",
+        "JT-1",
+        "JT-2",
+        "JT-4",
+        "JT-10"
       ],
-      "skip_if_root": true
+      "skip_if_root": true,
+      "today_teeth": [
+        "`input_stamp` printed in every object, checker objects too (M58)",
+        "no token-5 probe: the driver learns of an unwritable ledger at the append, after the checker ran (the JT-4 shape)",
+        "`internal_error` printed in place of the answer of a run (the JT-2 shape)",
+        "a refusal path that first records a gate row",
+        "`input_stamp` printed on a `ledger_unwritable` object alone",
+        "no write test on `.truth/` (a read-only folder passes the probe)"
+      ]
     },
     {
       "name": "4e4_repo_read_only_without_truth_is_ledger_unwritable",
@@ -1054,9 +1221,175 @@
       "why": "(4e) pin: a repo at mode 0555 with no `.truth/` (the folder cannot be created): `ledger_unwritable`, no `.truth/` appears, no checker",
       "today": "GREEN",
       "teeth": [
+        "M58",
+        "JT-1",
         "JT-4"
       ],
-      "skip_if_root": true
+      "skip_if_root": true,
+      "today_teeth": [
+        "`input_stamp` printed in every object, checker objects too (M58)",
+        "a refusal path that first records a gate row",
+        "`input_stamp` printed on a `ledger_unwritable` object alone",
+        "no write test on a repo that holds no `.truth/`, and the folder fault that then raises filed as `ledger_stale`"
+      ]
+    },
+    {
+      "name": "4c4_ledger_unwritable_alone_in_inspection_mode",
+      "mode": "inspection",
+      "setup": [
+        {
+          "probe": true
+        },
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        }
+      ],
+      "planted": [
+        {
+          "is_dir": ".truth/ledger.jsonl"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report": {
+          "verdict": "pass",
+          "body": "fine\n"
+        },
+        "expect_input_hash": "probe",
+        "expect_input_stamp": "probe"
+      },
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "ledger_unwritable: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "stamp_oracle": true,
+        "stamp_equals_probe": true,
+        "truthsnap_equal": true
+      },
+      "why": "(4c4) token 5 alone in inspection mode (the PROBE made before the plant): `ledger.jsonl` a folder, a readable report, equal models absent: `ledger_unwritable`, `input_hash` and `input_stamp` filled, no row, `.truth/` left as it was; pins that the token-5 probe also runs for a row an inspection would write",
+      "today": "RED",
+      "red_reason": "PROBE: the resume-only answer on spec-inspection holds no `input_stamp` (revision 2 prints K13), so no INSPECT line can carry `--expect-input-stamp`; that line is also a usage refusal on the revision-2 parser (`--expect-input-hash` unknown, empty stdout)",
+      "teeth": [
+        "M59",
+        "M60",
+        "JT-1",
+        "JT-2",
+        "JT-8",
+        "JT-15"
+      ]
+    },
+    {
+      "name": "4e5_force_jsonl_read_only_is_ledger_unwritable",
+      "mode": "checker",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "chmod": [
+            ".truth/ledger.jsonl",
+            "0444"
+          ]
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--force"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$HIT', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "ledger_unwritable: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "sentinel": false,
+        "truthsnap_equal": true
+      },
+      "why": "(4e) pin: PASSROW, then `ledger.jsonl` at mode 0444, and the run carries --force (which only lifts a skip): `ledger_unwritable` still, no checker, no row; the token-5 probe does not read the flag",
+      "today": "GREEN",
+      "teeth": [
+        "M58",
+        "JT-1",
+        "JT-2",
+        "JT-4",
+        "JT-10",
+        "JT-16"
+      ],
+      "skip_if_root": true,
+      "today_teeth": [
+        "`input_stamp` printed in every object, checker objects too (M58)",
+        "no token-5 probe: the driver learns of an unwritable ledger at the append, after the checker ran (the JT-4 shape)",
+        "`internal_error` printed in place of the answer of a run (the JT-2 shape)",
+        "a refusal path that first records a gate row",
+        "`input_stamp` printed on a `ledger_unwritable` object alone",
+        "no write test on `ledger.jsonl` or `ledger.db` (a read-only record passes the probe)"
+      ]
     }
   ]
 }

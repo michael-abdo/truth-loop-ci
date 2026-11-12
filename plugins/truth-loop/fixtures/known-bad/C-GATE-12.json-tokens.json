@@ -1,7 +1,7 @@
 {
   "claim": "C-GATE-12",
   "why": "round 4 (spec revision 7, R-GATE-05, R-GATE-12): the key set of every object past argument parsing is KS (claims 0.7): K13, plus `pin` exactly under --pin-input, plus `error` exactly when the exit reads 2, plus `input_stamp` exactly in resume-only and inspection mode (answers, rows and error objects alike, never in checker mode); `input_stamp` is STAMP of the inputs, or null exactly when `input_hash` is. Each case states its key set as a literal list, compared as a set with == (never issubset). M58 turns 4a, 4b, 4g and 4h red; M59 turns 4e and 4f red.",
-  "mutation_note": "Sweep on scratch copies only (never committed): a scratch stand-in of a revision-7 driver (KS with `input_stamp`, the eight tokens in order, six inspection flags, the read-only store comparison, the catch-all) reads every case of this file GREEN; each fault below, planted in a copy of that stand-in (and, where it applies, in a copy of today's revision-2 driver), turns the cases named red. Today's revision-2 driver is the known-bad of every RED case. M58 turns 4a, 4b, 4g and 4h red (stand-in and revision 2); M59 turns 4e and 4f red; JT-8 turns 4c, 4c2, 4d and g2 red; JT-9 turns the carried slug-and-stage test alone red.",
+  "mutation_note": "Sweep on scratch copies only (never committed), round-4 review. A scratch stand-in of a revision-7 driver (KS with `input_stamp`, the eight tokens in order, the six inspection flags, the read-only store comparison, the catch-all) reads all ten cases GREEN. Each fault of `mutants` and `lane_faults`, planted alone in a copy of that stand-in, turns these cases red: M58 4a, 4b, 4g, 4h; M59 4e, 4f; M60 4g; JT-1 4e, 4f, 4g; JT-2 4a, 4b, 4c, 4c2, 4d, 4f, 4h, g2; JT-4 4g, 4h; JT-8 4c, 4c2, 4d, 4f, g2. No case of this file turns red on M71, M71b, JT-3, JT-5, JT-6, JT-7 or JT-9 to JT-17 (the carried slug-and-stage test kills JT-9; the stamp lane kills a stamp built from the file's mtime, M68 of C-GATE-30). The four GREEN-today cases (4a, 4b, 4g, 4h) are pins: `today_teeth` names the faults planted in a copy of today's revision-2 driver that turn each one red. Today's revision-2 driver is the known-bad of every RED case.",
   "lane": "json-tokens",
   "placeholders": "$PY = the test's sys.executable; $HIT = a sentinel file outside the repo (its folder exists, the file does not)",
   "mutants": {
@@ -20,7 +20,15 @@
     "JT-6": "the token-5 probe made before the report read (token 4)",
     "JT-7": "`inputs_changed` (token 7) probed before the store comparison (token 6)",
     "JT-8": "`input_stamp` left out of answers and rows (error objects keep it)",
-    "JT-9": "a constant slug (`acme`) printed in every object"
+    "JT-9": "a constant slug (`acme`) printed in every object",
+    "JT-10": "token 5 asks for read permission alone (no write test on `.truth`, `ledger.jsonl`, `ledger.db`)",
+    "JT-11": "the catch-all wraps only the row's append (a fault anywhere before it keeps its traceback)",
+    "JT-12": "every exception raised while the ledger opens answered as `ledger_unwritable` (token 5 filing what is no file-system fault)",
+    "JT-13": "only `OSError` and `sqlite3.Error` raised while the ledger opens answered as `ledger_unwritable` (a locked database filed under token 5)",
+    "JT-14": "the catch-all misses a `--resume-only` run (a fault in the resume question keeps its traceback)",
+    "JT-15": "the token-5 probe skipped in inspection mode",
+    "JT-16": "the token-5 probe skipped under `--force`",
+    "JT-17": "the token-6 probe skipped under `--force`"
   },
   "round4_cases": [
     {
@@ -72,7 +80,12 @@
       "why": "(4a) a checker-mode pass row carries K13 exactly: no `input_stamp` in checker mode, no `error` off exit 2, no `pin` without the flag",
       "today": "GREEN",
       "teeth": [
-        "M58"
+        "M58",
+        "JT-2"
+      ],
+      "today_teeth": [
+        "`input_stamp` printed in every object, checker objects too (M58)",
+        "`internal_error` printed in place of the answer of a run (the JT-2 shape)"
       ]
     },
     {
@@ -143,7 +156,12 @@
       "why": "(4b) a checker row under --pin-input carries K13 + `pin` (the reading: the pull record added) and no `input_stamp`; the row hashes the two inputs, the spec and the pinned record",
       "today": "GREEN",
       "teeth": [
-        "M58"
+        "M58",
+        "JT-2"
+      ],
+      "today_teeth": [
+        "`input_stamp` printed in every object, checker objects too (M58)",
+        "`internal_error` printed in place of the answer of a run (the JT-2 shape)"
       ]
     },
     {
@@ -194,6 +212,7 @@
       "today": "RED",
       "red_reason": "the answer holds no `input_stamp` (revision 2 prints K13); every value beyond that key already holds",
       "teeth": [
+        "JT-2",
         "JT-8"
       ]
     },
@@ -249,6 +268,7 @@
       "today": "RED",
       "red_reason": "the answer holds no `input_stamp` (revision 2 prints K13); every value beyond that key already holds",
       "teeth": [
+        "JT-2",
         "JT-8"
       ]
     },
@@ -315,6 +335,7 @@
       "today": "RED",
       "red_reason": "PROBE: the resume-only answer on spec-inspection holds no `input_stamp` (revision 2 prints K13), so no INSPECT line can carry `--expect-input-stamp`; that line is also a usage refusal on the revision-2 parser (`--expect-input-hash` unknown, empty stdout)",
       "teeth": [
+        "JT-2",
         "JT-8"
       ]
     },
@@ -381,6 +402,7 @@
       "today": "RED",
       "red_reason": "PROBE: the resume-only answer on spec-inspection holds no `input_stamp` (revision 2 prints K13), so no INSPECT line can carry `--expect-input-stamp`; that line is also a usage refusal on the revision-2 parser (`--expect-input-hash` unknown, empty stdout)",
       "teeth": [
+        "JT-2",
         "JT-8"
       ]
     },
@@ -433,7 +455,8 @@
       "today": "RED",
       "red_reason": "the error object holds no `input_stamp` (revision 2 prints K13 + error); token, inputs [] and input_hash null already hold",
       "teeth": [
-        "M59"
+        "M59",
+        "JT-1"
       ]
     },
     {
@@ -499,7 +522,10 @@
       "today": "RED",
       "red_reason": "PROBE: the resume-only answer on spec-inspection holds no `input_stamp` (revision 2 prints K13), so no INSPECT line can carry `--expect-input-stamp`; that line is also a usage refusal on the revision-2 parser (`--expect-input-hash` unknown, empty stdout)",
       "teeth": [
-        "M59"
+        "M59",
+        "JT-1",
+        "JT-2",
+        "JT-8"
       ]
     },
     {
@@ -574,7 +600,17 @@
       "why": "(4g) a checker error object under --pin-input (`.truth/ledger.jsonl` a folder, token 5): K13 + `error` + `pin`, the pin holding its reading (token 5 comes after the pins were read), no `input_stamp`, the inputs hashed, no checker started",
       "today": "GREEN",
       "teeth": [
-        "M58"
+        "M58",
+        "M60",
+        "JT-1",
+        "JT-4"
+      ],
+      "today_teeth": [
+        "`input_stamp` printed in every object, checker objects too (M58)",
+        "no token-5 probe: the driver learns of an unwritable ledger at the append, after the checker ran (the JT-4 shape)",
+        "a refusal path that first records a gate row",
+        "`input_stamp` printed on a `ledger_unwritable` object alone",
+        "a folder where `ledger.jsonl` belongs passes the probe"
       ]
     },
     {
@@ -630,7 +666,14 @@
       "why": "(4h) a checker skip (PASSROW, the same stage and bytes) carries K13 exactly: `skipped: true`, `ok: true`, exit 0, the resume answer, no `input_stamp`, no checker started",
       "today": "GREEN",
       "teeth": [
-        "M58"
+        "M58",
+        "JT-2",
+        "JT-4"
+      ],
+      "today_teeth": [
+        "`input_stamp` printed in every object, checker objects too (M58)",
+        "`internal_error` printed in place of the answer of a run (the JT-2 shape)",
+        "`input_stamp` printed on the skip answer alone"
       ]
     }
   ]

@@ -1822,19 +1822,62 @@ of checker objects breaks); a refusal in inspection mode that drops the key, so 
 which stamp the driver found.
 Check (round 4): (4a) checker pass row: `set(obj) == K13` (today: GREEN, pin; teeth: M58). (4b) checker
 row with `--pin-input`: K13 + `pin` (GREEN). (4c) resume-only answer: K13 + `input_stamp`, the value equal
-to `STAMP` (today: **RED**: no such key). (4d) inspection row through `INSPECT`: K13 + `input_stamp`
-(today: **RED**). (4e) resume-only error object (`input_missing`): K13 + `error` + `input_stamp`, the
+to `STAMP` (today: **RED**: no such key); (4c2) the same on a hit after a `PASSROW` (`skipped: true`,
+`ok: true`, exit 0; today: **RED**), so a driver that adds the key to a miss alone reads red.
+(4d) inspection row through `INSPECT`: K13 + `input_stamp`
+(today: **RED**); (g2) the same for a `fail` row (exit 1, `ok: false`; the locked (g2) carried into `KS`,
+0.7 carry rule; today: **RED**). (4e) resume-only error object (`input_missing`): K13 + `error` + `input_stamp`, the
 stamp `null` beside `input_hash: null` (today: **RED**). (4f) inspection error object (`same_model`, equal
 names): K13 + `error` + `input_stamp`, both `input_hash` and `input_stamp` filled, since the inputs hash
 before token 3 (today: **RED**). (4g) checker error object under `--pin-input` (`.truth/ledger.jsonl` a
 directory): K13 + `error` + `pin`, the pin holding its reading, no `input_stamp` (today: GREEN, pin). (4h)
 checker skip: K13 (GREEN).
-B_f (round 4), `C-GATE-12.r4.json`, key `round4_cases`: per case the mode, the setup, the expected key set
-as a list and `today`. Mutants: M58 (`input_stamp` printed in every mode) turns (4a), (4b), (4g) and (4h)
-red; M59 (`input_stamp` left out of error objects) turns (4e) and (4f) red.
+B_f (round 4), `C-GATE-12.json-tokens.json`, key `round4_cases` (ten cases: (4a) to (4h), (4c2), (g2)): per
+case the mode, the setup, the expected key set as a list, `today` and `teeth` (the mutants of section 2 and the
+lane faults JT-1 to JT-17 of the fixture that turn it red on a stand-in for the revision-7 driver); a case that
+reads GREEN today also names `today_teeth`, the faults planted in a copy of today's driver that turn it red.
+Mutants: M58 (`input_stamp` printed in every mode) turns (4a), (4b), (4g) and (4h) red; M59 (`input_stamp` left
+out of error objects) turns (4e) and (4f) red; the lane fault JT-8 (`input_stamp` left out of answers and rows,
+kept on error objects) turns (4c), (4c2), (4d), (g2) and, through the PROBE its `INSPECT` line needs, (4f) red.
+Beside the cases, the lane file carries the slug and stage echo in every `KS` mode (carried from round 3: a
+checker row, a PROBE and an `INSPECT` row, a resume-only skip; JT-9, a constant slug, turns it red alone; today
+RED on the PROBE) and a self-check of `assert_ks` (twenty well-formed objects it must accept, seventy-three
+violations it must refuse and a mode outside the three; GREEN today, it reads no driver, so a reader that stops
+refusing one violation turns it red).
 Tautology notes (round 4): the asserts compare whole key sets with `==`, never `issubset`; the expected
 sets sit in the fixture as literals; (4e) and (4f) keep a driver that adds the key on the success path
 alone from passing.
+Mutation sweep (round-4 review, 2026-11-12, scratch copies only, the real script untouched): the lane file
+reads GREEN (49 of 49) on a scratch stand-in for the revision-7 driver and RED on 33 of its 49 tests against
+today's driver (the other 16 are pins). 43 one-fault copies of the stand-in and 13 of today's driver were run
+against it. For this claim they planted `input_stamp` in every mode (M58), on a skip alone, on a pin-mode error
+object alone, left out of error objects (M59), left out of answers and rows (JT-8), `null` beside a filled hash,
+`null` on every error object, built over the first input alone, built over the inputs in reverse order, a
+constant slug (JT-9), and a resume-only run that appends a row; the faults of the two sibling claims reach it
+too: every refusal answered as `internal_error` (JT-1) turns (4e), (4f) and (4g) red, `internal_error` printed in
+place of every answer (JT-2) turns (4a), (4b), (4c), (4c2), (4d), (4f), (4h) and (g2) red, the checker run before
+the token-5 probe (JT-4) turns (4g) and (4h) red, and the store comparison ahead of the file-system probe (M60)
+turns (4g) red. Every one dies here. The one survivor of the lane, a stamp built from the modification time
+(M68), reads GREEN here because the lane writes each input once, and on a freshly written file the two times
+coincide; it dies in `test_gate_phase_r4_stamp.py`, the claim that owns the stamp's value (C-GATE-30 (d), (e):
+the cases `[d_same_bytes_and_old_times_restored]`, `[e_chmod_to_the_mode_it_has]`,
+`[c2_copied_out_and_back_like_cp_p]` and `[g2_link_target_given_its_own_mode]` turn red). Why the four GREEN-today
+cases read GREEN: they pin the key set K13 that today's driver prints in checker mode, and each has a red run on
+a copy of today's driver: M58 turns (4a), (4b), (4g) and (4h) red; `input_stamp` on a skip alone turns (4h) red;
+on a pin-mode error object alone, (4g); the closing answer replaced by `internal_error`, (4a), (4b) and (4h);
+(4g) also dies when the token-5 probe is gone, when a refusal path first records a row, and when a folder where
+`ledger.jsonl` belongs passes the probe.
+Review finding on the self-check (2026-11-12): dropping each of the 44 asserts of `assert_ks` in turn on a
+scratch copy of the lane file left 28 of them unseen by the check, so its docstring ("refuses each violation")
+overreached: a reader that no longer refused a wrong type, a repeated path, a wrong stamp width, a pin without
+its reading, a checker object on an inspection or a token on the wrong side of the hashing would have passed the
+lane's cases, since no driver case plants that fault. The lists gained four well-formed objects (a checker
+token 2, an inspection token 4, an inspection token 7, a resume-only token 5) and about forty violations, and the
+check an unknown-mode call; now each of the 44 asserts dies when dropped alone, and so does every expression-level
+change tried (a pin or error rule always on or never, the stamp rule in one mode only, `==` loosened to `>=` or
+`<=`, a token list cut or extended, a stamp rule loosened). Two single-clause drops of the refusal branch (the
+`ok` clause, the `skipped` clause) survive alone, since the identity rule `ok == (skipped or status == "pass")`
+covers each; their combination dies.
 Covers: R-GATE-05, R-GATE-12 ((i), (j): the `pin` key).
 
 #### C-GATE-13 · A ledger that cannot be opened or written stops the run before any checker starts
@@ -1923,7 +1966,7 @@ closes a probe that refuses a read-only input; (i), (j) and known-good (3) pin t
 three sides, so neither "any link refuses" nor "a dangling link reads as absent" survives.
 Not tested (accepted, review, 2026-11-11): a sqlite file locked by another process (the 5-second busy
 timeout makes the case slow and timing-dependent); a read-only repo root with no `.truth` (the same stop
-as (b): a folder that cannot be made).
+as (b): a folder that cannot be made; round 4 plants it after all, (4e), the repo at mode 0555).
 Mutation sweep (review, 2026-11-11): 25 one-fault copies of a stand-in for the revision-2 driver (no
 probe, a probe of the jsonl alone or of the db alone, a probe skipped on a resume-only run, a skip
 answered before the probe, a checker run before the probe, the ledger probe placed before
@@ -1951,25 +1994,82 @@ Violation (round 4): an index file full of text reported as `ledger_unwritable` 
 permissions and finds nothing wrong, while the repair is to remove the file and rebuild); a record the
 driver cannot read (mode 0200) appended to blind, with no comparison made.
 Check (round 4): (4a) a `ledger.db` that holds the text `not a database`, both files writable: `error`
-starts `ledger_stale` and names `ledger.db` (today: **RED**: `ledger_unwritable: file is not a database`).
-(4b) both faults: `ledger.jsonl` a directory and `ledger.db` holding text: `ledger_unwritable` (today:
-GREEN, pin). (4c) neighbour pairs: a missing report beside `ledger.jsonl` planted as a directory gives
-`report_unreadable` (4 over 5; GREEN, derived from the locked order cases); `ledger.jsonl` at mode 0444
-beside a deleted `ledger.db` on a `PASSROW` gives `ledger_unwritable` (5 over 6; today: GREEN by accident,
-token 6 does not exist yet; teeth: M60); a deleted `ledger.db` on a `PASSROW` beside `--expect-input-hash
-HASH0` gives `ledger_stale` (6 over 7; today: **RED**); pairs 1 over 2 and 2 over 3 sit in C-GATE-02 (4d)
-and (4h), pair 3 over 4 in the locked C-GATE-17 (h). (4d) permission to read: `ledger.jsonl` at mode 0200
-gives `ledger_unwritable` (today: **RED**: the run records a row); `.truth/` at mode 0300 gives
-`ledger_unwritable` (today: **RED**: records). (4e) pins: `ledger.db` at mode 0200, `ledger.jsonl` at
-0444, `.truth/` at 0555, and a repo at 0555 with no `.truth/` each give `ledger_unwritable` (today:
-GREEN). Every case asserts the error object's key set (`KS`), `checker: null`, no row and an equal
-`TRUTHSNAP`.
-B_f (round 4), `C-GATE-13.r4.json`, key `round4_cases`: setup verbs, the expected token and `today` per
-case; the superseded locked case `c2_db_not_a_database` keeps its file and reads red after the build
-(header table).
+starts `ledger_stale` and names `ledger.db` (today: **RED**: `ledger_unwritable: file is not a database`);
+(4a2) the same state with `--force`, which lifts a resume skip and nothing else: `ledger_stale` still (today:
+**RED**, same cause; teeth: JT-17, the token-6 probe skipped under `--force`, which no other case of the lane
+plants). (4b) both faults: `ledger.jsonl` a directory and `ledger.db` holding text: `ledger_unwritable` (today:
+GREEN, pin; teeth: M60, the store comparison made ahead of the file-system probe). (4c) neighbour pairs: a
+missing report beside `ledger.jsonl` planted as a directory gives `report_unreadable` (4 over 5, case `4c1`,
+inspection mode; today: **RED**, measured: its `INSPECT` line needs the PROBE's `input_stamp` and the two
+`--expect-*` flags of R-GATE-01 (j), which today's driver neither prints nor knows; the locked (e) holds the
+revision-2 form of the pair and stays GREEN); `ledger.jsonl` at mode 0444 beside a deleted `ledger.db` on a
+`PASSROW` gives `ledger_unwritable` (5 over 6, `4c2`; today: GREEN by accident, token 6 does not exist yet, so
+nothing can come first; teeth: M60, JT-4, JT-10); `ledger.jsonl` planted as a directory and nothing else wrong,
+in inspection mode, gives `ledger_unwritable` alone (`4c4`; today: **RED**, the same `INSPECT` cause; teeth:
+JT-15, the token-5 probe skipped in inspection mode: no other case of this claim plants token 5 alone in
+inspection mode, so the fault died in one outside case only, C-GATE-30
+`j4_changed_input_beside_a_record_that_is_a_folder_is_ledger_unwritable`); a deleted `ledger.db` on a `PASSROW`
+beside `--expect-input-hash HASH0` gives `ledger_stale` (6 over 7, `4c3`; today: **RED**, the same `INSPECT`
+cause); pairs 1 over 2 and 2 over 3 sit in C-GATE-02 (4d) and (4h), pair 3 over 4 in the locked C-GATE-17 (h).
+(4d) permission to read: `ledger.jsonl` empty at mode 0200 (`4d1`), a record that holds a row at mode 0200
+(`4d1b`, the driver must not append to a record it cannot read, with no comparison made) and `.truth/` at mode
+0300 (`4d2`) each give `ledger_unwritable` (today: **RED**: the run records a row, today's probe asks write
+permission alone; teeth: JT-3, token 5 asking write permission alone). (4e) pins: `ledger.db` at mode 0200
+(`4e1`), `ledger.jsonl` at 0444 (`4e2`), `.truth/` at 0555 (`4e3`), a repo at 0555 with no `.truth/` (`4e4`) and
+`ledger.jsonl` at 0444 under `--force` (`4e5`) each give `ledger_unwritable` (today: GREEN: the probe asks write
+permission and does not read `--force`, and `Ledger()` raises on what the probe does not see, a write-only index
+inside sqlite's own open and the missing `.truth/` inside `makedirs`, both filed under token 5; teeth: JT-10,
+token 5 asking read permission alone, turns (4c2), (4e2), (4e3) and (4e5) red, and JT-16, the token-5 probe
+skipped under `--force`, turns (4e5) red; it survived every case of the 18 files before (4e5)). Every case
+asserts the error object's key set (`KS`), `checker: null`, no row and an equal `TRUTHSNAP`; every chmod case
+skips as root, asserts the planted mode took hold and restores the modes in a `finally`.
+B_f (round 4), `C-GATE-13.json-tokens.json`, key `round4_cases` (eighteen cases: (4a) and (4a2), (4b), (4c)
+as `4c1` to `4c4`, (4d) as `4d1`/`4d1b`/`4d2`, (4e) as `4e1` to `4e5`, and the three round-3 order cases carried
+into the round-4 shapes by the 0.7 carry rule, `f2_r4` (a missing input beside a missing report and a record
+that is a folder: `input_missing`), `g_r4` (equal names beside a record that is a folder: `same_model`) and
+`h_r4` (a resume-only run beside a record that is a folder: `ledger_unwritable`, key set `KS`; today: **RED**,
+no `input_stamp`)): per case the mode, the setup verbs, the expected token, `today` and `teeth` (the mutants of
+section 2 and the lane faults JT-1 to JT-17 of the fixture that turn it red on a stand-in for the revision-7
+driver); a case that reads GREEN today also names `today_teeth`, the faults planted in a copy of today's driver
+that turn it red; the superseded locked case `c2_db_not_a_database` keeps its file and reads red after the
+build (header table).
 Tautology notes (round 4): each pair case plants both faults and asserts the planted state before the run,
 so a wrong order cannot hide behind a missing fault; (4b) keeps a build that moved every database fault to
-token 6 from passing; a dangling ledger link stays out (Q28).
+token 6 from passing; (4a2), (4c4) and (4e5) close three probes that skip themselves (the token-6 probe under
+`--force`, the token-5 probe in inspection mode, the token-5 probe under `--force`), each of which survived
+every other case of this lane; a dangling ledger link stays out (Q28).
+Mutation sweep (round-4 review, 2026-11-12, scratch copies only, the real script untouched): the 18 cases of
+this claim read GREEN on a scratch stand-in for the revision-7 driver and RED on 11 of 18 against today's driver
+(the other seven, (4b), (4c2) and (4e1) to (4e5), are the pins above). 43 one-fault copies of the stand-in and
+13 of today's driver were run against the lane file. On the stand-in the faults that reach this claim turn red:
+`internal_error` in place of every refusal (JT-1), all eighteen; `input_stamp` printed in every mode (M58),
+twelve: (4a), (4a2), (4b), (4c2), (4d1), (4d1b), (4d2), (4e1) to (4e5); the checker run before the token-5 probe
+(JT-4), the same twelve; `input_stamp` left out of error objects (M59), six: (4c1), (4c3), (4c4), `f2_r4`,
+`g_r4`, `h_r4`; the store comparison ahead of the file-system probe (M60), seven: (4b), (4c2), (4c4), (4d1),
+(4d1b), (4e1), `h_r4`; `internal_error` printed in place of every answer, skip and row (JT-2), twelve: (4a),
+(4a2), (4c1) to (4c4), (4d1b), (4e1) to (4e3), (4e5), `g_r4` (the cases that start with a `PASSROW` die in their
+setup, the rest on the answer); token 5 asking write permission alone (JT-3): (4d1), (4d1b), (4d2), (4e1); token
+5 asking read permission alone (JT-10): (4c2), (4e2), (4e3), (4e5); an index that holds text answered as
+`ledger_unwritable` (JT-5): (4a), (4a2); the token-5 probe made before the report read (JT-6): (4c1); token 7
+probed before token 6 (JT-7): (4c3); `input_stamp` left out of answers and rows (JT-8): (4c1), (4c3), (4c4),
+`g_r4`; the token-5 probe skipped in inspection mode (JT-15): (4c4) alone; the token-5 probe skipped under
+`--force` (JT-16): (4e5) alone; the token-6 probe skipped under `--force` (JT-17): (4a2) alone. Against today's
+driver ten of the 13 copies turn at least one pin red: `input_stamp` printed in every object, a refusal path
+that first records a row, and `input_stamp` printed on a `ledger_unwritable` object alone, each all seven pins;
+the closing answer of a run replaced by `internal_error` (the `PASSROW` setup then fails), (4c2), (4e1) to (4e3)
+and (4e5); no token-5 probe at all, (4c2), (4e2), (4e3), (4e5); no write test on a record, (4c2), (4e2), (4e5);
+no write test on `.truth/`, (4e3); the store comparison ahead of the probe (M60), (4b) and (4e1); every sqlite
+error at the open answered as `ledger_stale`, (4e1); the repo check removed beside a folder fault filed as
+`ledger_stale`, (4e1) and (4e4). The other three change nothing here: `input_stamp` printed on a skip answer
+alone (it reaches C-GATE-12 (4h)); a folder that passes the jsonl probe (it reaches C-GATE-12 (4g) and C-GATE-31
+(f2) only: today's `Ledger()` raises on the folder and the driver files that raise under the same token); and
+the repo-cannot-create-`.truth` check removed alone, an equivalent mutant (the open's `OSError` already files
+that fault under token 5), so (4e4) rightly stays GREEN on it. No fault of the 43 that belongs to this claim
+survives. Survivors that belong elsewhere: a constant slug (JT-9) cannot show here, since every case runs slug
+`acme` (the echo test of C-GATE-12 owns it); the faults on a path no token names (M71, M71b, JT-11 to JT-14)
+never fire on these cases (C-GATE-31 owns them); a stamp built from the modification time (M68) and a token 7
+that compares the hash alone read GREEN here and die in the stamp lane (C-GATE-30, and C-GATE-19
+`4j_inputs_changed`).
 Covers: R-GATE-05, R-GATE-08.
 
 #### C-GATE-14 · A driver row is the row `ledger.py gate` would write
@@ -3724,13 +3824,20 @@ started, `checker` holds the checker object of the run (`name`, `argv`, `exit`, 
 checker's own verdict never becomes the exit code. In inspection mode `checker` and `resume` read `null`
 and `input_stamp` is filled. The token is never chosen while a token above applies.
 Scope: faults the test can plant without touching the driver's text: `RAISING_LEDGER` (0.7) and its
-variants. A fault inside `ledger.py`'s write can leave one store changed; that state is C-GATE-29's to
+variants, planted at one of three anchors of the `Ledger` class in the copy of `ledger.py`: the append
+(`gate`), the construction (`__init__`, case family (h): the fault comes before any child) and the resume
+question (`resume`, (h3)). The tests lean on one assumption: the driver reaches the ledger through the
+`Ledger` class of the pinned `ledger.py` (0.4), as today's driver does. A driver that bypassed the class
+would never run a planted line, the run would record its row, and (a) to (e) and (h) would read red, the
+loud outcome. A fault inside `ledger.py`'s write can leave one store changed; that state is C-GATE-29's to
 refuse on the next run, and no case here plants it (section 2, residual). stderr may hold anything.
 Evidence: E1 + E3 + E2.
 Violation: a traceback on stderr, nothing on stdout, exit 1; an object with `status: "pass"` and a
 `row_id` for a row that never landed; exit 1 relayed from a failing checker, so the fault reads as a plain
 failed gate; every `OSError` in the append reported as `ledger_unwritable`, sending the reader to check
-permissions that are fine.
+permissions that are fine; a catch-all that wraps the append alone, so a fault at the open or in the resume
+question keeps its traceback (round-4 review, (h1) to (h3)); a locked database at the open reported as
+`ledger_unwritable` (token 5 is a file-system fault on the ledger's own paths and nothing else, C-GATE-13).
 Check: (a) `RAISING_LEDGER`, checker mode, a checker that exits 0 and writes a sentinel: one object,
 `error` starts `internal_error: ` and holds `RuntimeError`, exit 2, the sentinel exists (the child ran),
 `checker.exit == 0`, `checker.name` set, `resume.skip is False`, `inputs` and `input_hash` equal the 0.1
@@ -3742,20 +3849,98 @@ locked")`, and `OSError(28, "No space left on device")`: `internal_error` holdin
 `OSError`, never `ledger_unwritable` (today: **RED**, derived: the driver maps both to
 `ledger_unwritable`). (e) inspection mode through `INSPECT` on `RAISING_LEDGER`: `internal_error`, key set
 K13 + `error` + `input_stamp`, `checker: null`, `resume: null`, no row. (f) never chosen over a named
-token: `RAISING_LEDGER` with a missing input gives `input_missing`; with `.truth/ledger.jsonl` planted as
-a directory gives `ledger_unwritable`; with equal model names gives `same_model` (GREEN, pins). (g)
-known-good: an unchanged `SCRIPTS_COPY` records the row; `RAISING_LEDGER` in resume-only mode answers as
-usual (no append happens there).
-B_f: `fixtures/known-bad/C-GATE-31.json`: per case the planted statement as text, the mode, the expected
-type name and `today`. The test inserts the statement after asserting that the anchor line `    def
-gate(self, slug, stage, checker, status, inputs, report=None, model=None):` occurs exactly once in the
-copy of `ledger.py`. Mutant M71: the catch-all prints `status` from the checker and exits with the
-checker's verdict ((b) reads red); M71b: a constant `internal_error: Exception` ((c) reads red).
+token, one plant for each of the tokens 1 to 7, every plant beside `RAISING_LEDGER` (round-4 review: the
+older text named three plants and called all of them GREEN; the fixture holds seven, and five read RED
+today): a missing input gives `input_missing` (token 1, `f1`; today GREEN, pin); an input at mode 0000
+gives `input_unreadable` (token 2, `f6`; today **RED**: revision 2 has no token 2; skips as root); equal
+model names through `INSPECT` give `same_model` (token 3, `f3`; today **RED**: the round-4 `INSPECT` line
+needs the PROBE's `input_stamp` and the two `--expect-*` flags, which today's driver neither prints nor
+knows); a missing report file gives `report_unreadable` (token 4, `f7`; today **RED**, the same cause);
+`.truth/ledger.jsonl` planted as a directory gives `ledger_unwritable` (token 5, `f2`; today GREEN, pin);
+`ledger.db` holding text gives `ledger_stale` (token 6, `f5`; today **RED**: revision 2 files the fault
+under token 5); `--expect-input-hash` set to sixty-four zeros gives `inputs_changed` (token 7, `f4`;
+today **RED**, the same cause as `f3`). (g1) known-good: an unchanged `SCRIPTS_COPY` records the row
+(today GREEN, pin). (g2) `RAISING_LEDGER` in `--resume-only` mode answers as usual: exit 0, no `error`, the
+resume answer, `KS` with `input_stamp` (no append happens there; today **RED** on the key set alone).
+(h) the other two anchors (round-4 review, 2026-11-12): (h1) the planted line sits at the Ledger's
+construction and raises `RuntimeError` before any child can start: one `internal_error` object holding
+`RuntimeError`, exit 2, `inputs` and `input_hash` the 0.1 oracle (the hash comes first), `status`, `row_id`
+and `report_bytes` null, no row. `checker` and `resume` follow the child: when the sentinel exists,
+`checker` is an object and `resume` ledger.py's answer; otherwise `checker` is `null` and `resume` is `null`
+or that answer, because a driver may build the Ledger before the resume question or only at the append
+(0.7; today **RED**: traceback, exit 1, stdout empty). (h2) the planted line raises
+`sqlite3.OperationalError("database is locked")` at the construction: `internal_error` holding
+`OperationalError`, never `ledger_unwritable`, since a locked database is no file-system fault on the
+ledger's own paths (C-GATE-13); same `checker` and `resume` rule (today **RED**: revision 2 files every
+`sqlite3.Error` from the construction under token 5, with `checker: null`). (h3) the planted line raises in
+the resume question, in a `--resume-only` run after a `PASSROW`: one `internal_error` object, `KS` with
+`input_stamp` filled (the hash was read), `checker` and `resume` `null` (no answer came), no row, exit 2
+(today **RED**: traceback).
+B_f: `fixtures/known-bad/C-GATE-31.json`, key `round4_cases` (eighteen cases: (a), (b), (c), (d1), (d2),
+(e), (f1) to (f7), (g1), (g2), (h1) to (h3)): per case the planted statement as text, the anchor it goes to
+(`gate`, `init` or `resume`; `gate` when the case names none), the mode, the expected type name, `today` and
+`teeth` (the mutants of section 2 and the lane faults of the fixture, key `lane_faults`, that turn the case red
+on a stand-in for the revision-7 driver); a case that reads GREEN today also names `today_teeth`, the faults
+planted in a copy of today's driver that turn it red. The test inserts the statement after asserting that the
+anchor line occurs exactly once in the copy of `ledger.py`
+(`    def gate(self, slug, stage, checker, status, inputs, report=None, model=None):`,
+`    def __init__(self, repo: str):`, `    def resume(self, slug, stage, inputs):`). A self-check
+(`test_C_GATE_31_raising_ledger_plants_one_fault_at_the_anchor`, GREEN today, it reads no driver) runs
+`RAISING_LEDGER` through `ledger.py`'s own command line at each anchor: one line added; the `gate` anchor raises
+on a `gate` call and leaves no row; the `init` anchor raises on every command and leaves no `.truth/`; the
+`resume` anchor raises on a `resume` call and leaves `gate` working (one row); and a missing or doubled anchor
+stops with an `AssertionError` that names the anchor rule. Round-4 review: at each anchor three broken texts
+must stop the plant (another signature, the anchor line twice, the anchor line once beside a second `def` of the
+same name with another signature, which a plant that counted the line alone would put in the wrong method), and
+the import walk of `SCRIPTS_COPY` has its own check (a plain import and a from-import of a sibling file count; a
+relative import, a standard-library name and a name with no file beside it stay out). Mutant M71: the catch-all
+prints `status` from the checker and exits with the checker's verdict ((b) reads red); M71b: a constant
+`internal_error: Exception` ((c) reads red). Lane faults JT-11 to JT-14 (round-4 review): JT-11, the catch-all
+wraps only the row's append, turns (h1), (h2) and (h3) red (a to g2 all passed it before the review: every plant
+sat at `gate`); JT-12, every exception raised while the ledger opens answered as `ledger_unwritable`, turns (h1)
+and (h2) red; JT-13, only `OSError` and `sqlite3.Error` from the open answered as `ledger_unwritable` (the
+locked database filed under token 5), turns (h2) red; JT-14, the catch-all missing a `--resume-only` run, turns
+(h3) red.
 Tautology closed: (a) asserts the sentinel, so a driver that fails before the child and calls it an
-internal error does not pass as "after the child"; (g) keeps a driver that reports `internal_error` on
-every run from passing; the type name is asserted by substring because the spec leaves its spelling free
-beyond "the exception type" (`OperationalError` or its dotted form, Q35); the anchor assert turns a
-changed `ledger.py` signature into a loud failure of the fixture, never a silent no-fault run.
+internal error does not pass as "after the child"; (g1) keeps a driver that reports `internal_error` on
+every run from passing, (g2) one that does so in resume-only mode; the type name is asserted by substring
+because the spec leaves its spelling free beyond "the exception type" (`OperationalError` or its dotted
+form, Q35); the anchor assert turns a changed `ledger.py` signature into a loud failure of the fixture,
+never a silent no-fault run; (h1) and (h2) let `checker` and `resume` follow the sentinel instead of
+fixing them, so a driver that opens the ledger first and one that opens it at the append both pass, and
+a driver that reports a child it never started, or none for one it started, does not.
+Not tested (accepted, round-4 review): a token-8 fault that comes before the hash is read (inside the
+argument handling's tail or the input reads). No plant reaches it without touching the driver's text,
+because a driver may read and hash the inputs without calling `ledger.input_hash`, and a planted line in
+a helper it does not call never fires. The token's rule (never chosen while a token above applies, one
+object, exit 2) holds for it through the same catch-all, and (a) to (h) pin the catch-all at every point
+the test can plant.
+Mutation sweep (round-4 review, 2026-11-12, scratch copies only, the real script untouched): the 18 cases and
+the anchor self-check read GREEN on a scratch stand-in for the revision-7 driver; against today's driver 15 of
+the 18 cases read RED and (f1), (f2), (g1) and the self-check read GREEN (pins). 43 one-fault copies of the
+stand-in and 13 of today's driver were run against the lane file; on the stand-in these reach this claim (the
+cases each turns red): `input_stamp` printed in every mode (M58), twelve: (a), (b), (c), (d1), (d2), (f1), (f2),
+(f5), (f6), (g1), (h1), (h2); `input_stamp` left out of error objects (M59): (f3), (f4), (f7); the store
+comparison ahead of the file-system probe (M60): (f2); the catch-all that keeps the checker's status and exit
+code (M71): (a), (b), (c), (d1), (d2); a constant type name (M71b): (a), (b), (c), (d1), (d2), (e), (h1), (h2),
+(h3); every refusal answered as `internal_error` (JT-1): (f1) to (f7); `internal_error` printed in place of
+every answer, skip and row (JT-2): (e), (f3), (f4), (f7), (g1), (g2), (h3); the checker run before the token-5
+probe (JT-4): (f2), (f5), (h1), (h2); an index that holds text answered as `ledger_unwritable` (JT-5): (f5);
+`input_stamp` left out of answers and rows (JT-8): (e), (f3), (f4), (f7), (g2); JT-11: (h1), (h2), (h3); JT-12:
+(h1), (h2); JT-13: (h2); JT-14: (h3). The faults the sibling claims own (token 5 asking write or read permission
+alone, a probe made in another order, a token-5 or token-6 probe skipped in inspection mode or under `--force`,
+a constant slug) do not fire on these cases and need not: C-GATE-12 and C-GATE-13 hold them. Against today's
+driver the three pins die as follows: (f1) to `input_stamp` printed in every object and to a refusal path that
+first records a row; (f2) to those two, to no token-5 probe at all, to `input_stamp` printed on a
+`ledger_unwritable` object alone and to a folder that passes the jsonl probe; (g1) to `input_stamp` printed in
+every object and to the closing answer of a run replaced by `internal_error`. The anchor self-check was mutated
+as text: 28 one-change copies of the lane file's plant helpers (the plant line, its place and indent, the anchor
+count and the method count, the copy of the driver and of the sibling files, the import walk) and of the check's
+own assertions; 20 die. The third broken text and the import-walk check came from this sweep: before them one
+copy that dropped the method count and four that broke the import walk read GREEN. Eight single-assertion drops
+survive, each beside a second assertion that proves the same fact by another route (the exit code and the
+planted type's name on stderr for the raise, the same helper at the other two anchors for the copy and the
+plant); dropping both of a pair would let a helper fault through, and no case plants that.
 Covers: R-GATE-05 (token 8, exit 2), R-GATE-03 (the checker's exit never decides after a fault).
 
 #### C-GATE-32 · The workflow trusts a driver answer only when the relay's copy checks out; a void call ends the run and records nothing
