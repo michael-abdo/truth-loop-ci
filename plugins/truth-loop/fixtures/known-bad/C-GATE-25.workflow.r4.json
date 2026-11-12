@@ -3372,6 +3372,20 @@
       "problem_contains": "threw",
       "why": "(4b) the slug pattern wants at least two characters: the one-character slug is refused",
       "today": "GREEN"
+    },
+    {
+      "name": "m5_relay_forbids_the_repo_as_the_working_folder",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "From the folder ${A.repo}, run the command on the last line",
+        "with": "Never run from ${A.repo}; run the command on the last line"
+      },
+      "scenarios": [
+        "j4_every_driver_relay_names_the_repo_as_its_working_folder"
+      ],
+      "problem_contains": "never tells its agent to run from the folder",
+      "why": "(4j) every relay prompt names the repo after a folder word but forbids it: an order not to run from the folder tells nothing",
+      "today": "GREEN"
     }
   ]
 }

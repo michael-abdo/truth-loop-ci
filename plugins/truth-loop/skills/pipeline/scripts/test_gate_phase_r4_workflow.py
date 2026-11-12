@@ -633,8 +633,9 @@ def working_folder_problems(calls, folder, report_text):
     workflow can only say so in the prompt, so every agent call that carries a driver command or the formula probe
     names `folder` (the `repo` arg) as the place to run from: besides its command line and the report text, its prompt
     holds that absolute path as a whole (never the head of a longer path such as the scripts folder or the report
-    file) after a word that sets a folder (from, in, inside, within, at, cd, folder, directory) in the same sentence.
-    At least one such call must exist, so the check never judges nothing."""
+    file) after a word that sets a folder (from, in, inside, within, at, cd, folder, directory) in the same clause
+    (back to the last sentence end or semicolon), and that clause holds no negation (a prompt that forbids running
+    from the folder tells nothing). At least one such call must exist, so the check never judges nothing."""
     if not (isinstance(folder, str) and folder.startswith("/")):
         return [f"working_folder names no absolute folder: {folder!r}"]
     runs = [c for c in calls if c["kind"] in ("driver", "probe")]
@@ -648,7 +649,8 @@ def working_folder_problems(calls, folder, report_text):
         for m in whole.finditer(rest):
             ends = [e.end() for e in SENTENCE_END.finditer(rest, 0, m.start())]
             sentence = rest[(ends[-1] if ends else 0):m.start()]
-            if FOLDER_WORD.search(sentence):
+            clause = sentence[sentence.rfind(";") + 1:]
+            if FOLDER_WORD.search(clause) and not NEGATION.search(clause):
                 told = True
                 break
         if not told:
@@ -849,8 +851,8 @@ def test_C_GATE_25_r4_harness_runs_the_phases_as_R_GATE_09_revision_7_orders(tmp
     answer with process_exit 2 and exit 2 (4g); the return holds five-key phase entries and the names as given (4h);
     the inspector prompt names the five blocking classes (4i). Review additions: every command, the formula probe
     included, runs with working folder `repo` (H-4): each relay prompt, less its command line and the report text,
-    holds a sentence that names the repo folder with from, in, inside, within, at, cd, folder or directory (4j,
-    r4-10); an `inspector_model` given as the empty string throws (empty after trimming; the default opus covers an
+    holds a clause that names the repo folder with from, in, inside, within, at, cd, folder or directory and no
+    negation (4j, r4-10); an `inspector_model` given as the empty string throws (empty after trimming; the default opus covers an
     omitted arg only; a derived reading, 4b); the formula probe's answer is a closed whitelist, so an `error` that
     holds no_formulas but does not start with it, an answer with no `error` key and an answer with no `process_exit`
     each throw (4g); every character the slug pattern allows, and the one-character slug, run (4b)."""
@@ -868,8 +870,8 @@ def test_C_GATE_25_r4_harness_mutants_turn_their_scenarios_red(tmp_path, mutant)
     constants (J-3), the report without its first line, the dashboard line without --force, the probe's answer unread
     (M76) or the probe sent after the spec phase, the `error` key dropped, a class missing from the inspector prompt,
     and a workflow that throws on everything; review additions: a relay prompt with no folder sentence, with the
-    scripts folder in its place or with the repo named in passing only, a formula probe or a dashboard-match relay
-    without it (4j); the inspector default applied by truthiness; the probe's error read by `includes`, its `error`
+    scripts folder in its place, with the repo named in passing only or forbidden ("never run from"), a formula
+    probe or a dashboard-match relay without it (4j); the inspector default applied by truthiness; the probe's error read by `includes`, its `error`
     key or its `process_exit` made optional (4g); a slug pattern that drops a digit-first, dot, underscore, hyphen,
     uppercase, trailing-punctuation or one-character slug (4b); each still parses and turns the scenarios it names
     red for its reason."""
