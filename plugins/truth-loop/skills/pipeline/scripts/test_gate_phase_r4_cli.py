@@ -14,8 +14,9 @@ What a case asserts:
   HOME and the folder around G stay as they were, and TRUTHSNAP(G) is equal before and after (a repo without .truth/
   still has none).
 - "twin" (0.7 twin rule): the same line with the planted fault removed must end in one JSON object of the entry's
-  mode, so a refusal that came from a flag the driver does not know cannot read green. A line holding
-  --expect-input-hash or --expect-input-stamp always carries one; (4c), (4d), (4i) and (4m) carry one on every line.
+  mode, so a refusal that came from a flag the driver does not know cannot read green. A refused line holding
+  --expect-input-hash or --expect-input-stamp always carries one; so does every refused line of (4c), (4i) and (4m),
+  and every refused line of (4d) but its three help requests. A known-good line carries none: it ends in an object.
 - "object" (known-good): exactly one JSON object of the entry's mode, and the row it records: exit 0, one more gate
   line in the jsonl and one more sqlite gate row, both read back here (E2), with the slug, stage, model, report header
   or input names the entry names.
@@ -36,8 +37,10 @@ reason line, the 12 known-good lines ((4f) 3 and (4j) 6 refused for the same rea
 2147484 s and above crash the driver with an OverflowError) and nine (4l) lines. GREEN = the pins: 9 (4a) values, 11
 (4d) lines, 15 (4i) lines (the two --expect-* flags by accident: they do not exist yet), 14 (4m) lines (the mode
 count, the common flags and the outside inputs in checker and resume-only mode), (4k)'s refusal, 18 known-good
-lines, three (4l) lines and the fixture check. A GREEN case is a pin: its teeth are the faults named in its `why`
-(M47, M48, M49 of the claims' section 2 among them), shown on a copy of the driver through GATE_PHASE_SCRIPT.
+lines, three (4l) lines and the fixture check. A GREEN case is a pin: every one of the 205 entries, pins included,
+turns red under at least one of 126 planted faults (scratch copies of a revision-7 parser and of the driver, run
+through GATE_PHASE_SCRIPT; M47, M48 and M49 of the claims' section 2 among them; the review paragraph of the claim
+holds the table), so no entry passes by accident.
 """
 import hashlib
 import json
@@ -383,7 +386,7 @@ CLAIM_LIST = {
                       "--stage in inspection mode", "--repo in resume-only mode"},
     ("4c", "object"): {"--input", "--pin-input"},
     ("4d", "usage"): {"--bogus", "--rep", "--inp", "--time", "<no value> --slug", "<bare> extra", "-h", "--help",
-                      "--resume", "--inspect", "--independent", "<no value> --input",
+                      "--help beside a full line", "--resume", "--inspect", "--independent", "<no value> --input",
                       # --report-file takes a free path, so an empty one breaks no other rule: these two lines isolate
                       # "a flag has no value" (--slug before --stage fails the slug pattern as well)
                       "<no value> --report-file", "<no value> --report-file at the end"},
@@ -445,7 +448,7 @@ def claim_key(c):
         if "--" in c["argv"] and c["argv"][-1] in ("-h", "--help"):  # after the first --: the checker's own argument
             return f"{c['argv'][-1]} after --"
         if "-h" in words or "--help" in words:
-            return "-h" if "-h" in words else "--help"
+            return ("-h" if "-h" in words else "--help") + ("" if len(words) == 1 else " beside a full line")
         odd = [w for w in words if w.startswith("-") and w not in KNOWN_FLAGS]
         if odd:
             return odd[0]
@@ -509,11 +512,12 @@ def test_C_GATE_01_r4_fixture_holds_the_claims_whole_check_list():
     """@claim C-GATE-01 round 4, B_f (fixtures/known-bad/C-GATE-01.cli.json, key round4_cases): one entry per line of
     the claim's check list, (4a) to (4m), each named by the value the claim names (CLAIM_LIST is copied from the claim
     text, not from the fixture, so a dropped, edited or tidied entry reads red here and can never shrink the
-    parametrized tests above into a vacuous pass); entry ids unique; every entry with a mode, an expectation, a colour
-    and a why, a RED one with its red_reason; every refused line that holds --expect-input-hash or
-    --expect-input-stamp with a twin (0.7 twin rule), and so every (4c), (4d), (4i) and (4m) line but the help requests;
-    every known-good line with the row it records; every family holding a known-good line or twins, so a driver that
-    refuses everything reads red. today: GREEN (it reads the fixture alone, beside the driver cases above)."""
+    parametrized tests above into a vacuous pass); (4l) with two of its lines from (4m); entry ids unique; every entry
+    with a mode, an expectation, a colour and a why, a RED one with its red_reason; every refused line that holds
+    --expect-input-hash or --expect-input-stamp with a twin (0.7 twin rule), and so every refused (4c), (4d), (4i) and
+    (4m) line but the help requests; every known-good line with the row it records; every family holding a known-good
+    line or twins, so a driver that refuses everything reads red. today: GREEN (it reads the fixture alone, beside the
+    driver cases above)."""
     ids = [c["id"] for c in CASES]
     assert len(ids) == len(set(ids)), "duplicate ids"
     found = {}
@@ -531,6 +535,8 @@ def test_C_GATE_01_r4_fixture_holds_the_claims_whole_check_list():
         found.setdefault((c["group"], c["expect"]), set()).add(claim_key(c))
     for key, want in CLAIM_LIST.items():
         assert want <= found.get(key, set()), (key, "missing", sorted(want - found.get(key, set())))
+    # (4l) names one refused line of each of (4a)-(4j) and TWO of (4m): the key set above counts a group once
+    assert len([c for c in NOTHING_CREATED if c["id"].startswith("4l_4m_")]) >= 2, "(4l) names two lines of (4m)"
     for g in GROUPS:
         if g == "4l":  # (4l) re-runs lines of the other groups; its own rule sits in the test of its own
             continue
