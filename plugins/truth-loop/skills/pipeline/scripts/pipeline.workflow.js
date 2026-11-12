@@ -64,9 +64,14 @@ Read, read-only, in ${A.repo}: the spec ${A.spec} and the design docs it cites: 
 Checklist (the Spec box): every design element reaches at least one requirement that names it; every requirement
 has an id, a precise predicate and one human-verifiable Pass/fail line; non-goals and open questions (each with a
 default) are present; no requirement restates an implementation; no requirement is untestable or contradicts another;
-the spec names no company, repo, cloud account or person (project-agnostic). Answer verdict pass only when every
-item holds. report = a markdown list: each finding with the requirement or element id, what fails, and the fix;
-or "no findings" plus the checklist items you confirmed. Edit no file.`, { label: 'inspect:spec', phase: 'Spec inspection', model: INSPECTOR, effort: 'max', schema: INSPECT_SCHEMA })
+the spec names no company, repo, cloud account or person (project-agnostic). Severity rule (PIPELINE.md I2): a finding
+is BLOCKING when two rules (or the spec and a design element) cannot both hold, when a rule lets a gate pass, skip or
+record a verdict it should not (fail-open), when no test could check a requirement, when an id, a Pass/fail line or an
+open question's default is missing, or when the spec names a project; every other finding (wording, an undefined term,
+an edge case the spec leaves open) is NON-BLOCKING. Answer verdict pass when no finding is blocking. report = a
+markdown list under "## Blocking" then "## Non-blocking": each finding with the requirement or element id, what fails,
+and the fix (for a non-blocking one, the default an open question should carry); or "no findings" plus the checklist
+items you confirmed. Edit no file.`, { label: 'inspect:spec', phase: 'Spec inspection', model: INSPECTOR, effort: 'max', schema: INSPECT_SCHEMA })
     if (!v) return null
     return relay('spec-inspection', `python3 -I ${S}/gate_phase.py --repo ${A.repo} --slug ${A.slug} --stage spec-inspection ${inputs} --inspection --model ${INSPECTOR} --independent-of ${AUTHOR} --status ${v.verdict} --report-file ${REPORT}`,
       `\nFirst write the inspector's report text below, verbatim, to ${REPORT} (mkdir -p its folder). Then run the command on the last line.\n--- report text (write exactly this) ---\n${v.report}\n--- end of report text ---`)
