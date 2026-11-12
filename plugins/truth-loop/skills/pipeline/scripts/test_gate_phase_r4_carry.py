@@ -6,7 +6,10 @@ Claims: docs/specs/gate-phase-claims.md, section 0.7 (round-4 definitions, the c
   C-GATE-19  round-4 predicate (R-GATE-08): for every outcome the recursive listing of SCRIPTS_COPY (names, bytes,
              modes) reads the same before and after a run made with -I and without -B, and `.truth/` holds no name
              beyond ledger.jsonl, ledger.db and .gitignore after any run, the refusals of tokens 5 to 8 included:
-             cases (4a)-(4h) of the claim, plus (4i) and (4j) for tokens 5 and 7, which the predicate names.
+             cases (4a)-(4r) of the claim: (4a)-(4h) the first eight endings, (4i) and (4j) tokens 5 and 7, and
+             (4k)-(4r) the endings the predicate names that those never reach (a fail row, a timeout, a checker that
+             cannot start, tokens 1 to 4, an inspection fail row), each with a stray write on that one ending as its
+             teeth.
   C-GATE-03, C-GATE-04, C-GATE-05, C-GATE-14, C-GATE-18, C-GATE-20, C-GATE-22, C-GATE-23, C-GATE-24 (and the locked
              inspection and resume-only cases of C-GATE-19): "predicate unchanged"; every LOCKED case that runs
              --inspection or --resume-only re-runs in the 0.7 shape and keeps its other assertions. An inspection
@@ -40,10 +43,11 @@ come from ledger.py run as its own `python3 -I` process. Nothing imports the dri
 
 Today (the driver at revision 2, commit 6efa782): no object carries `input_stamp` and the parser knows neither
 --expect-* flag, so every carried inspection case reads RED at its PROBE and every carried resume-only case on the KS
-key set; C-GATE-19 (4c), (4d), (4g), (4j) and C-GATE-05's case read RED on the outcome revision 7 adds. GREEN today:
-C-GATE-19 (4a), (4b), (4e), (4f), (4h), (4i), C-GATE-03's and C-GATE-04's cases and the self-checks; each one's teeth
-are the planted fault its descriptor names (GATE_PHASE_SCRIPT pointed at a scratch copy of the driver named
-gate_phase.py with ledger.py beside it, as in test_gate_phase.py; SCRIPTS_COPY copies from that folder).
+key set; C-GATE-19 (4c), (4d), (4g), (4j), (4o), (4p), (4q), (4r) and C-GATE-05's case read RED on the outcome revision
+7 adds or at the PROBE. GREEN today: C-GATE-19 (4a), (4b), (4e), (4f), (4h), (4i), (4k), (4l), (4m), (4n), C-GATE-03's and
+C-GATE-04's cases and the self-checks; each one's teeth are the planted fault its descriptor names (GATE_PHASE_SCRIPT
+pointed at a scratch copy of the driver named gate_phase.py with ledger.py beside it, as in test_gate_phase.py;
+SCRIPTS_COPY copies from that folder).
 """
 import ast
 import copy
@@ -456,11 +460,34 @@ def listing_diff(a, b):
     return [(k, a.get(k), b.get(k)) for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)]
 
 
+def sha256_or_none(path):
+    """The world walk's hash for a file this test made unreadable: None (its mode and mtime_ns still compare)."""
+    try:
+        return base.sha256_path(path)
+    except PermissionError:
+        return None
+
+
+def plant_mode(site, step, state):
+    """0.7 Permissions: remember the file's mode (the test restores it in a `finally` block), plant the mode, and
+    assert it took hold: the file can no longer be opened for reading here, so the case cannot decay into a readable
+    input."""
+    path = site.path(step["chmod"])
+    state.setdefault("planted", []).append((path, stat.S_IMODE(os.stat(path).st_mode)))
+    site.apply_setup(step)
+    assert stat.S_IMODE(os.stat(path).st_mode) == int(step["mode"], 8), ("the planted mode did not take hold", step)
+    with pytest.raises(PermissionError):
+        with open(path, "rb") as f:
+            f.read(1)
+
+
 def apply_r4_step(site, step, script, state):
     """Setup verbs of the round-4 cases, run through the copy's driver where a verb runs the driver: `passrow`
     (PASSROW(G): one pass row on acme/spec recorded by the driver itself), `probe` (stores h and s), `rewrite_same`
-    (the same bytes written back: a new change time), `rm`, and the house verbs."""
-    if "passrow" in step:
+    (the same bytes written back: a new change time), `chmod` (plant_mode), `rm`, and the house verbs."""
+    if "chmod" in step:
+        plant_mode(site, step, state)
+    elif "passrow" in step:
         p, _ = base.Site.run_driver(site, base.Site.driver_cmd(site, base.DEFAULT_FLAGS, checker=base.OK,
                                                                script=script), script=script)
         assert p.returncode == 0, ("PASSROW did not land", p.returncode, base.stderr_text(p)[-300:])
@@ -484,45 +511,60 @@ def test_C_GATE_19_r4_scripts_folder_unchanged_and_truth_holds_three_names(site,
     PYTHONDONTWRITEBYTECODE and PYTHONPYCACHEPREFIX unset): the case reaches its outcome (a pass row (4a), a skip (4b),
     `ledger_stale` (4c), an inspection row through INSPECT (4d), a resume-only answer (4e), a usage refusal (4f),
     `internal_error` through RAISING_LEDGER (4g), a pass row beside a stale `__pycache__/ledger.cpython-00.pyc` (4h),
-    `ledger_unwritable` (4i, token 5) and `inputs_changed` (4j, token 7)); the copy's recursive listing (names, bytes,
-    modes) reads as it did right after the copy was made, after every run of the case (no __pycache__, no .pyc, no
-    temp file; the stale file keeps its bytes and nothing joins it); `.truth/` lists no name beyond ledger.jsonl,
-    ledger.db and .gitignore (no journal, -wal, -shm or lock file); nothing else under tmp_path outside G/.truth/
-    moved. Today: GREEN on (4a), (4b), (4e), (4f), (4h), (4i) (teeth: M54, the byte-code line removed); RED on (4c),
-    (4d), (4g), (4j) (revision 2 has no such refusal or flag)."""
+    `ledger_unwritable` (4i, token 5), `inputs_changed` (4j, token 7), a fail row (4k), a timeout (4l), a checker that
+    cannot start (4m), `input_missing` (4n, token 1), `input_unreadable` through a mode-000 input (4o, token 2; skips as
+    root, restores the mode in a `finally`), `same_model` (4p, token 3), `report_unreadable` (4q, token 4) and an
+    inspection fail row (4r), the last three through INSPECT); the copy's recursive listing (names, bytes, modes) reads
+    as it did right after the copy was made, after every run of the case (no __pycache__, no .pyc, no temp file; the
+    stale file keeps its bytes and nothing joins it); `.truth/` lists no name beyond ledger.jsonl, ledger.db and
+    .gitignore (no journal, -wal, -shm or lock file); nothing else under tmp_path outside G/.truth/ moved. Today: GREEN
+    on (4a), (4b), (4e), (4f), (4h), (4i), (4k), (4l), (4m), (4n) (teeth: M54, the byte-code line removed, for all of
+    them; and for (4k)-(4r) a file written beside the driver on that one ending only, which (4a)-(4j) never notice);
+    RED on (4c), (4d), (4g), (4j), (4o) (revision 2 has no such refusal or flag) and on (4p), (4q), (4r) (RED at the
+    PROBE)."""
     case = site.expand(case)
     first = case["setup"][0]
+    plants_mode = any("chmod" in s for s in case["setup"])
+    if plants_mode and os.geteuid() == 0:
+        pytest.skip("claims 0.7 Permissions: running as root, a chmod fault does not hold (skipped, never passed)")
+    if plants_mode:  # the world walk hashes every file: the file this case made unreadable reads None
+        monkeypatch.setattr(iso, "sha256_path", sha256_or_none)
     dest = os.path.join(site.base, "scripts-copy")
     script = make_scripts_copy(dest, first["scripts_copy"], first.get("statement"), case.get("cache", ()))
     initial = listing(dest)
     assert {"gate_phase.py", "ledger.py"} <= set(initial), sorted(initial)
     state = {}
-    age_new_files(site)
-    for step in case["setup"][1:]:
-        apply_r4_step(site, step, script, state)
-    assert listing_diff(initial, listing(dest)) == [], ("a setup run wrote into the scripts folder",
-                                                       listing_diff(initial, listing(dest)))
-    run, exp = case["run"], case["expect"]
-    cmd = site.driver_cmd(run["flags"], checker=run.get("checker"), inspection=run.get("inspection"), script=script,
-                          probe_now=False)
-    monkeypatch.setattr(iso, "age_files", age_new_files)
-    if run.get("inspection") is not None:
-        cmd = (cmd + expect_flags(*state["probe"]) if run.get("probe") == "setup"
-               else probed(site, cmd, base.flag_inputs(run["flags"]), script=script))
-    m = iso.measure(site, cmd, script=script)
-    # the outcome first (the case reached the ending it names), then the claim: the scripts folder, `.truth/`, the world
-    iso.assert_outcome(m, exp, case["name"])
-    if exp.get("stdout_empty"):
-        err = base.stderr_text(m.proc)
-        assert "usage" in err.lower() and "gate_phase.py" in err, ("no usage text from gate_phase.py", err[-300:])
-    else:
-        assert iso.answer(m)["mode"] == exp["mode"], (iso.answer(m)["mode"], exp["mode"])
-    assert listing_diff(initial, listing(dest)) == [], ("the run wrote into the scripts folder",
-                                                       listing_diff(initial, listing(dest)))
-    assert truth_names_problems(site.repo) == [], truth_names_problems(site.repo)
-    if exp.get("truth_absent"):
-        assert not os.path.lexists(site.path(".truth")), "a usage refusal created .truth/"
-    iso.assert_world_untouched(site, m)
+    try:
+        age_new_files(site)
+        for step in case["setup"][1:]:
+            apply_r4_step(site, step, script, state)
+        assert listing_diff(initial, listing(dest)) == [], ("a setup run wrote into the scripts folder",
+                                                           listing_diff(initial, listing(dest)))
+        run, exp = case["run"], case["expect"]
+        cmd = site.driver_cmd(run["flags"], checker=run.get("checker"), inspection=run.get("inspection"),
+                              script=script, probe_now=False)
+        monkeypatch.setattr(iso, "age_files", age_new_files)
+        if run.get("inspection") is not None:
+            cmd = (cmd + expect_flags(*state["probe"]) if run.get("probe") == "setup"
+                   else probed(site, cmd, base.flag_inputs(run["flags"]), script=script))
+        m = iso.measure(site, cmd, script=script)
+        # the outcome first (the case reached the ending it names), then the claim: the scripts folder, `.truth/`, the
+        # world
+        iso.assert_outcome(m, exp, case["name"])
+        if exp.get("stdout_empty"):
+            err = base.stderr_text(m.proc)
+            assert "usage" in err.lower() and "gate_phase.py" in err, ("no usage text from gate_phase.py", err[-300:])
+        else:
+            assert iso.answer(m)["mode"] == exp["mode"], (iso.answer(m)["mode"], exp["mode"])
+        assert listing_diff(initial, listing(dest)) == [], ("the run wrote into the scripts folder",
+                                                           listing_diff(initial, listing(dest)))
+        assert truth_names_problems(site.repo) == [], truth_names_problems(site.repo)
+        if exp.get("truth_absent"):
+            assert not os.path.lexists(site.path(".truth")), "a usage refusal created .truth/"
+        iso.assert_world_untouched(site, m)
+    finally:
+        for path, mode in reversed(state.get("planted", [])):
+            os.chmod(path, mode)
 
 
 # ---- C-GATE-19 · the carry: its locked inspection and resume-only cases ---------------------------------------------

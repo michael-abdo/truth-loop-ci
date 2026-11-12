@@ -1,7 +1,7 @@
 {
   "claim": "C-GATE-19",
   "why": "round 4 (R-GATE-08, revision 7), carry lane: the driver writes nothing into the folder that holds its scripts (SCRIPTS_COPY listing equal for every outcome) and `.truth/` holds three names at most after any run, refusals of tokens 5 to 8 included; and the locked inspection and resume-only cases of C-GATE-19 re-run in the 0.7 shape",
-  "mutation_note": "Teeth of the GREEN cases, planted in a scratch copy of the driver (GATE_PHASE_SCRIPT; SCRIPTS_COPY copies from that folder): M54, the line `sys.dont_write_bytecode = True` removed. The RED cases read red today on the outcome or at the PROBE; their kills on a revision-7 build are in each entry's `teeth`.",
+  "mutation_note": "Teeth of the GREEN cases, planted in a scratch copy of the driver (GATE_PHASE_SCRIPT; SCRIPTS_COPY copies from that folder): M54, the line `sys.dont_write_bytecode = True` removed. The RED cases read red today on the outcome or at the PROBE; their kills on a revision-7 build are in each entry's `teeth`. Cases 4k to 4r are the outcomes the claim names that 4a to 4j never reach (a fail row, a timeout, a checker that cannot start, and the error tokens 1 to 4, with an inspection fail row): their teeth are a stray file written into the folder that holds the driver on that one ending only (a scratch copy of the driver, GATE_PHASE_SCRIPT, one planted write per ending); 4a to 4j stay green under every one of them, so the cases are no repeat.",
   "round4_cases": [
     {
       "name": "4a_pass_row",
@@ -356,6 +356,280 @@
       "today": "RED",
       "red_reason": "PROBE: the --resume-only answer of the revision-2 driver has no `input_stamp` (KS key set: missing ['input_stamp']), so no INSPECT line can be built; the parser would also refuse --expect-input-hash and --expect-input-stamp as unrecognized arguments (the setup PROBE)",
       "why": "(4j) token 7: a PROBE through the copy, then the spec written back with the same bytes (a new change time), then INSPECT with that PROBE's h and s: `inputs_changed` (equal bytes included), exit 2, no row, the listing as copied, `.truth/` three names at most"
+    },
+    {
+      "name": "4k_fail_row",
+      "setup": [
+        {
+          "scripts_copy": "plain"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "checker": [
+          "$PY",
+          "-c",
+          "import sys; print('{}'); sys.exit(1)"
+        ]
+      },
+      "expect": {
+        "exit": 1,
+        "status": "fail",
+        "rows_added": 1,
+        "mode": "checker"
+      },
+      "teeth": "a copy that writes a file beside the driver on a fail row only",
+      "today": "GREEN",
+      "why": "(4k) a fail row (the checker exits 1): the copy's listing stays as copied and `.truth/` lists three names at most"
+    },
+    {
+      "name": "4l_timeout",
+      "setup": [
+        {
+          "scripts_copy": "plain"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md",
+          "--timeout",
+          "1"
+        ],
+        "checker": [
+          "$PY",
+          "-c",
+          "import time; time.sleep(5)"
+        ]
+      },
+      "expect": {
+        "exit": 1,
+        "status": "fail",
+        "rows_added": 1,
+        "mode": "checker"
+      },
+      "teeth": "a copy that writes a file beside the driver on the timeout path only",
+      "today": "GREEN",
+      "why": "(4l) a timeout (`--timeout 1`, a checker that sleeps 5 s): a fail row, the copy's listing as copied, `.truth/` three names at most; the run ends in about a second"
+    },
+    {
+      "name": "4m_cannot_start",
+      "setup": [
+        {
+          "scripts_copy": "plain"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "checker": [
+          "$REPO/no/such/binary"
+        ]
+      },
+      "expect": {
+        "exit": 1,
+        "status": "fail",
+        "rows_added": 1,
+        "mode": "checker"
+      },
+      "teeth": "a copy that writes a file beside the driver when the checker cannot start only",
+      "today": "GREEN",
+      "why": "(4m) a checker that cannot start (no such file): a fail row, the copy's listing as copied, `.truth/` three names at most"
+    },
+    {
+      "name": "4n_input_missing",
+      "setup": [
+        {
+          "scripts_copy": "plain"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/missing.md"
+        ],
+        "checker": [
+          "$PY",
+          "-c",
+          "print('{\"ok\": true}')"
+        ]
+      },
+      "expect": {
+        "exit": 2,
+        "status": null,
+        "error_prefix": "input_missing: ",
+        "rows_added": 0,
+        "mode": "checker"
+      },
+      "teeth": "a copy that writes a file beside the driver on the `input_missing` refusal only",
+      "today": "GREEN",
+      "why": "(4n) token 1: an input that does not exist ends as `input_missing`, exit 2, no row; the copy's listing as copied, `.truth/` three names at most"
+    },
+    {
+      "name": "4o_input_unreadable",
+      "setup": [
+        {
+          "scripts_copy": "plain"
+        },
+        {
+          "chmod": "docs/acme-design.md",
+          "mode": "000"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "checker": [
+          "$PY",
+          "-c",
+          "print('{\"ok\": true}')"
+        ]
+      },
+      "expect": {
+        "exit": 2,
+        "status": null,
+        "error_prefix": "input_unreadable: ",
+        "rows_added": 0,
+        "mode": "checker"
+      },
+      "teeth": "a copy that writes a file beside the driver on the `input_unreadable` refusal only",
+      "today": "RED",
+      "red_reason": "revision 2 hands the unreadable file to `open` unguarded: a PermissionError traceback, exit 1 and nothing on stdout, no `input_unreadable` token (the process exit differs from the 2 the case names)",
+      "why": "(4o) token 2: one input made mode 000 (the case skips as root, restores the mode in a `finally`): `input_unreadable`, exit 2, no row; the copy's listing as copied, `.truth/` three names at most"
+    },
+    {
+      "name": "4p_same_model",
+      "setup": [
+        {
+          "scripts_copy": "plain"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec-inspection",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "inspection": {
+          "model": "opus",
+          "independent_of": "opus",
+          "status": "pass",
+          "report_text": "fine\n"
+        },
+        "probe": "fresh"
+      },
+      "expect": {
+        "exit": 2,
+        "status": null,
+        "error_prefix": "same_model: ",
+        "rows_added": 0,
+        "mode": "inspection"
+      },
+      "teeth": "a copy that writes a file beside the driver on the `same_model` refusal only",
+      "today": "RED",
+      "red_reason": "RED at the PROBE: the revision-2 --resume-only answer on spec-inspection has no `input_stamp`, so the INSPECT line never gets its two --expect-* values (assert_ks fails before the row call)",
+      "why": "(4p) token 3: the reader and the author name the same model, through INSPECT: `same_model`, exit 2, no row; the copy's listing as copied (the PROBE through the copy included), `.truth/` three names at most"
+    },
+    {
+      "name": "4q_report_unreadable",
+      "setup": [
+        {
+          "scripts_copy": "plain"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec-inspection",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "inspection": {
+          "model": "opus",
+          "independent_of": "fable",
+          "status": "pass",
+          "report_missing": true
+        },
+        "probe": "fresh"
+      },
+      "expect": {
+        "exit": 2,
+        "status": null,
+        "error_prefix": "report_unreadable: ",
+        "rows_added": 0,
+        "mode": "inspection"
+      },
+      "teeth": "a copy that writes a file beside the driver on the `report_unreadable` refusal only",
+      "today": "RED",
+      "red_reason": "RED at the PROBE: the revision-2 --resume-only answer on spec-inspection has no `input_stamp`, so the INSPECT line never gets its two --expect-* values (assert_ks fails before the row call)",
+      "why": "(4q) token 4: the report file does not exist, through INSPECT: `report_unreadable`, exit 2, no row; the copy's listing as copied, `.truth/` three names at most"
+    },
+    {
+      "name": "4r_inspection_fail",
+      "setup": [
+        {
+          "scripts_copy": "plain"
+        }
+      ],
+      "run": {
+        "flags": [
+          "--stage",
+          "spec-inspection",
+          "--input",
+          "docs/acme-spec.md",
+          "--input",
+          "docs/acme-design.md"
+        ],
+        "inspection": {
+          "model": "opus",
+          "independent_of": "fable",
+          "status": "fail",
+          "report_text": "no\n"
+        },
+        "probe": "fresh"
+      },
+      "expect": {
+        "exit": 1,
+        "status": "fail",
+        "rows_added": 1,
+        "mode": "inspection"
+      },
+      "teeth": "a copy that writes a file beside the driver on an inspection fail row only",
+      "today": "RED",
+      "red_reason": "RED at the PROBE: the revision-2 --resume-only answer on spec-inspection has no `input_stamp`, so the INSPECT line never gets its two --expect-* values (assert_ks fails before the row call)",
+      "why": "(4r) an inspection fail row, through INSPECT (`--status fail`): one fail row, exit 1; the copy's listing as copied, `.truth/` three names at most"
     }
   ],
   "carry": [
