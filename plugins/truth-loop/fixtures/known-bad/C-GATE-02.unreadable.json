@@ -2,7 +2,7 @@
   "claim": "C-GATE-02",
   "lane": "unreadable",
   "round": 4,
-  "why": "R-GATE-05 token 2 (revision 7, D12): an input that resolves to an existing regular file whose bytes the driver cannot read ends, in every mode, as an error object `input_unreadable: <detail>` with exit 2, `inputs: []`, `input_hash: null`, the KS key set (`input_stamp: null` in resume-only and inspection mode, `pin: null` under --pin-input) and no traceback; no checker starts, no row lands and `.truth/` stays as it was. Token 1 still wins in either flag order; token 2 precedes the same-model test, the report read and every ledger probe; a read-only input still records.",
+  "why": "R-GATE-05 token 2 (revision 7, D12): an input that resolves to an existing regular file whose bytes the driver cannot read ends, in every mode, as an error object `input_unreadable: <detail>` with exit 2, `inputs: []`, `input_hash: null`, the KS key set (`input_stamp: null` in resume-only and inspection mode, `pin: null` under --pin-input) and no traceback; no checker starts, no row lands and `.truth/` stays as it was. Token 1 still wins in either flag order; token 2 precedes the same-model test, the report read and every ledger probe; a read-only input still records. The probe covers every input wherever it sits (first, middle, last, a `--pin-input` spec) and tries the bytes, so mode 0004 reads unreadable; an unreadable pinned record that is also an `--input` is an unreadable input. A zero-byte file reads fine, so an empty input is no unreadable input.",
   "verbs": "setup verbs read by test_gate_phase_r4_unreadable.py: {\"chmod\": [<rel>, <octal mode>]} (claims 0.7 Permissions: skipped as root, the planted mode asserted, restored in a finally block), {\"symlink\": [<name>, <target>]}, {\"rm\": <rel>}, {\"passrow\": true} (0.7 PASSROW: one pass row recorded by the driver itself), and the shared verbs (mkdir, pinspec, write_outside). Guards checked in the test's own process before the driver runs: `unreadable` (a regular file after following links that open(..., 'rb') refuses), `readable`, `absent`, `links`, `dirs`. `inspection` = the six-flag line of 0.7 INSPECT, with $HASH0 (sixty-four 0s) for both expect flags.",
   "lane_faults": {
     "M78": "claims section 2, round 4: an unreadable input reported as input_missing",
@@ -14,7 +14,45 @@
     "U10": "the `pin` key dropped from a token-2 object under --pin-input",
     "U11": "the report file read ahead of the input probe",
     "U12": "no token-2 probe: an unreadable input hashed as empty bytes and the run goes on (the claim's third violation, a row recorded over an input hashed as empty)",
-    "U13": "token 2 answered with the readable inputs hashed into `inputs` and `input_hash` (0.7 T8: tokens 1 and 2 stop before the inputs hash)"
+    "U13": "token 2 answered with the readable inputs hashed into `inputs` and `input_hash` (0.7 T8: tokens 1 and 2 stop before the inputs hash)",
+    "U15": "the probe tests only the last input in sorted order",
+    "U15b": "the probe tests only the first input in sorted order",
+    "U15c": "the probe tests the first and the last input in sorted order, never the middle ones",
+    "U15e": "the probe tests only the first input in argv order (the `--input` names, then the `--pin-input` specs)",
+    "U15f": "the probe tests only the last input in argv order",
+    "U15d": "the probe tests the `--input` names only: a `--pin-input` spec goes unprobed",
+    "U16a": "readability read off the mode bits (`st_mode & 0o444`), so mode 0004 reads as readable",
+    "U21": "a pin reading of `unreadable` shadows an explicit `--input` of the same record: the probe skips it and the run goes on, the file hashed as empty bytes",
+    "U22": "the inspection's expect flags compared before the input probe: token 7 ahead of token 2",
+    "U23a": "the input probe runs in checker mode only (none in resume-only or inspection mode)",
+    "U23b": "no input probe in resume-only mode",
+    "U23c": "no input probe in inspection mode",
+    "U23d": "no input probe in checker mode",
+    "U26": "a look-only staleness test ahead of the input probe: `.truth/ledger.jsonl` exists and `.truth/ledger.db` does not, so the run stops as `ledger_stale`",
+    "U27": "a look-only ledger write test ahead of the input probe (the folder or a ledger file cannot take a write: `ledger_unwritable`)",
+    "U28": "the input probe skips a symlink (judged on the link, never on the bytes it reaches)",
+    "U29": "readability read off the mode alone: only mode 000 reads as unreadable",
+    "U30": "the input probe takes an empty read for a failed read: a zero-byte file reads as unreadable",
+    "E1": "a checker starts before the token-2 stop",
+    "E2": "the error object leaves with exit 1",
+    "E3": "`ok: true` on the refusal",
+    "E4": "a `fail` row written to both stores before the stop",
+    "E5a": "`status` non-null on the refusal",
+    "E5b": "`row_id` non-null on the refusal",
+    "E5c": "`checker` non-null on the refusal",
+    "E5d": "`resume` non-null on the refusal",
+    "E5e": "`report_bytes` non-null on the refusal",
+    "E5f": "`skipped: true` on the refusal",
+    "E6a": "an `input_stamp` key in a checker-mode error object",
+    "E6b": "a `pin` key in an error object without `--pin-input`",
+    "E6c": "a non-null `input_stamp` on the refusal",
+    "E7": "a traceback on stderr beside a correct error object and exit 2",
+    "E8a": "an empty detail after `input_unreadable: `",
+    "E8b": "no space after the colon (`input_unreadable:docs/...`)",
+    "E9": "the driver sets the unreadable file's mode to 0644 before it stops (a repair nobody asked for)",
+    "E10": "`inputs` non-empty on the refusal",
+    "E11": "`input_hash` non-null on the refusal",
+    "E12": "two JSON objects on stdout"
   },
   "round4_cases": [
     {
@@ -73,7 +111,7 @@
       "today": "RED",
       "red_reason": "no_traceback: the revision-2 driver has no readability probe, so ledger.py's sha256_file raises PermissionError while the inputs hash: a traceback on stderr, exit 1, stdout 0 bytes (measured)",
       "why": "(4a) checker mode, two inputs, `chmod 000` on one (the second in sorted order, so a probe of the first input alone misses it): token 2 `input_unreadable`, exit 2, `inputs: []`, `input_hash: null`, the K13 + error key set, no traceback, no checker (SENTINEL absent), no row, `.truth/` never appears (TRUTHSNAP equal)",
-      "teeth": "M78 (the fault reported as input_missing), a traceback with exit 1, U12 (a row or a hash over the input read as empty bytes), U13 (the readable inputs hashed into the error object): red"
+      "teeth": "M78 (the fault reported as input_missing), a traceback with exit 1, U12 (a row or a hash over the input read as empty bytes), U13 (the readable inputs hashed into the error object), U15b (the probe tests only the first input in sorted order), U15f (the probe tests only the last input in argv order), U23d (no probe in checker mode), E1 to E12 (the effect and null-oracle faults of the error object: a checker started, a row written, a mode repaired, exit 1, `ok` true, a non-null status, row_id, checker, resume, report_bytes or skipped, an extra `input_stamp` or `pin` key, two objects, a traceback beside a correct object, an empty detail): red"
     },
     {
       "check": "4b",
@@ -129,7 +167,7 @@
       "today": "RED",
       "red_reason": "no_traceback: the revision-2 driver has no readability probe, so ledger.py's sha256_file raises PermissionError while the inputs hash: a traceback on stderr, exit 1, stdout 0 bytes (measured)",
       "why": "(4b) the same fault in resume-only mode: `input_unreadable`, and the object carries `input_stamp: null` (KS: every resume-only object, error objects included) beside `input_hash: null`",
-      "teeth": "M78, a traceback, `input_stamp` left out of the error object (U9 / M59): red"
+      "teeth": "M78, a traceback, `input_stamp` left out of the error object (U9 / M59), U23a (the probe runs in checker mode only), U23b (no probe in resume-only mode): red"
     },
     {
       "check": "4c",
@@ -191,7 +229,7 @@
       "today": "RED",
       "red_reason": "stdout: a usage refusal, the revision-2 parser knows no `--expect-input-hash` (stderr `unrecognized arguments`), exit 2, stdout 0 bytes (measured); with that flag parsed the line would still reach the hash and crash as in 4b (derived from the code)",
       "why": "(4c) the same fault in inspection mode with the six flags of revision 7 (0.7 INSPECT; HASH0 for both expect flags, since token 2 precedes token 7 and the values are never compared): `input_unreadable`, `input_stamp: null`, no row",
-      "teeth": "M78, a traceback, the expect flags compared before the input probe (inputs_changed), `input_stamp` left out: red"
+      "teeth": "M78, a traceback, the expect flags compared before the input probe (U22: `inputs_changed` ahead of token 2), `input_stamp` left out, U23a (the probe runs in checker mode only), U23c (no probe in inspection mode): red"
     },
     {
       "check": "4d",
@@ -378,7 +416,7 @@
       "today": "RED",
       "red_reason": "no_traceback: the revision-2 driver has no readability probe, so ledger.py's sha256_file raises PermissionError while the inputs hash: a traceback on stderr, exit 1, stdout 0 bytes (measured)",
       "why": "(4e) an input that is a symlink inside the repo to a file with no read permission: a regular file after following the link (so never token 1) whose bytes cannot be read: `input_unreadable`",
-      "teeth": "M78, a probe on the link itself (lstat or a read of the link text) instead of the bytes it reaches: red"
+      "teeth": "M78, U28 (the probe skips a symlink, judging the link itself and never the bytes it reaches: lstat or a read of the link text), a probe on the link itself: red"
     },
     {
       "check": "4f",
@@ -436,7 +474,7 @@
       "today": "RED",
       "red_reason": "no_traceback: the revision-2 driver has no readability probe, so ledger.py's sha256_file raises PermissionError while the inputs hash: a traceback on stderr, exit 1, stdout 0 bytes (measured)",
       "why": "(4f) mode 0200 (write-only): the owner may write but not read; `input_unreadable`",
-      "teeth": "M78, a probe that tests write or existence instead of read: red"
+      "teeth": "M78, U29 (the probe tests the mode for 000 alone), a probe that tests write or existence instead of read: red"
     },
     {
       "check": "4g",
@@ -565,7 +603,7 @@
       "today": "RED",
       "red_reason": "no_traceback: the revision-2 driver has no readability probe, so ledger.py's sha256_file raises PermissionError while the inputs hash: a traceback on stderr, exit 1, stdout 0 bytes (measured)",
       "why": "(4h) order, token 2 before token 5: an unreadable input beside `.truth/ledger.jsonl` planted as a directory answers `input_unreadable`, never `ledger_unwritable`, and `.truth/` stays exactly as it was",
-      "teeth": "U6 (the ledger probe ahead of the input probe): red"
+      "teeth": "U6 (the ledger probe ahead of the input probe), U27 (a look-only ledger write test ahead of the input probe: `ledger_unwritable`): red"
     },
     {
       "check": "4h",
@@ -627,7 +665,7 @@
       "today": "RED",
       "red_reason": "no_traceback: the revision-2 driver has no readability probe, so ledger.py's sha256_file raises PermissionError while the inputs hash: a traceback on stderr, exit 1, stdout 0 bytes (measured)",
       "why": "(4h) the same order in resume-only mode",
-      "teeth": "U6 (the ledger probe ahead of the input probe): red"
+      "teeth": "U6 (the ledger probe ahead of the input probe), U27 (a look-only ledger write test ahead of the input probe: `ledger_unwritable`): red"
     },
     {
       "check": "4h",
@@ -695,7 +733,7 @@
       "today": "RED",
       "red_reason": "stdout: a usage refusal, the revision-2 parser knows no `--expect-input-hash` (stderr `unrecognized arguments`), exit 2, stdout 0 bytes (measured); with that flag parsed the line would still reach the hash and crash as in 4b (derived from the code)",
       "why": "(4h) the same order in inspection mode",
-      "teeth": "U6 (the ledger probe ahead of the input probe): red"
+      "teeth": "U6 (the ledger probe ahead of the input probe), U27 (a look-only ledger write test ahead of the input probe: `ledger_unwritable`): red"
     },
     {
       "check": "4h",
@@ -887,7 +925,7 @@
       "today": "RED",
       "red_reason": "no_traceback: the revision-2 driver has no readability probe, so ledger.py's sha256_file raises PermissionError while the inputs hash: a traceback on stderr, exit 1, stdout 0 bytes (measured)",
       "why": "(4h) order, token 2 before token 6: a PASSROW repo whose `ledger.db` was deleted (record and index out of step) with an unreadable input answers `input_unreadable`, never `ledger_stale`, and no `ledger.db` appears",
-      "teeth": "U6 (the ledger opened first creates ledger.db: TRUTHSNAP differs): red"
+      "teeth": "U6 (the ledger opened first creates ledger.db: TRUTHSNAP differs), U26 (a look-only staleness test ahead of the input probe: `ledger_stale`): red"
     },
     {
       "check": "4h",
@@ -952,7 +990,7 @@
       "today": "RED",
       "red_reason": "no_traceback: the revision-2 driver has no readability probe, so ledger.py's sha256_file raises PermissionError while the inputs hash: a traceback on stderr, exit 1, stdout 0 bytes (measured)",
       "why": "(4h) the same order in resume-only mode",
-      "teeth": "U6 (the ledger opened first creates ledger.db: TRUTHSNAP differs): red"
+      "teeth": "U6 (the ledger opened first creates ledger.db: TRUTHSNAP differs), U26 (a look-only staleness test ahead of the input probe: `ledger_stale`): red"
     },
     {
       "check": "4i",
@@ -1076,7 +1114,320 @@
       "today": "RED",
       "red_reason": "error_prefix: the revision-2 driver maps read_pin's OSError on the spec to token 1 and answers `input_missing: docs/specs/a.md`, exit 2 (measured)",
       "why": "(4i) the same spec given only as `--pin-input` (it is an input all the same): `input_unreadable`, `pin: null`",
-      "teeth": "M78, U10 (the `pin` key dropped from a token-2 object): red"
+      "teeth": "M78, U10 (the `pin` key dropped from a token-2 object), U15d (a `--pin-input` spec left out of the probe): red"
+    },
+    {
+      "check": "4j",
+      "name": "4j_unreadable_sorted_first_last_in_argv",
+      "setup": [
+        {
+          "chmod": [
+            "docs/acme-design.md",
+            "000"
+          ]
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "unreadable": [
+        "docs/acme-design.md"
+      ],
+      "expect": {
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "truthsnap_equal": true,
+        "rows_added": 0,
+        "sentinel": false,
+        "error_prefix": "input_unreadable: "
+      },
+      "today": "RED",
+      "red_reason": "no_traceback: the revision-2 driver has no readability probe, so ledger.py's sha256_file raises PermissionError while the inputs hash: a traceback on stderr, exit 1, stdout 0 bytes (measured)",
+      "why": "(4j) the unreadable input sorts first and comes last in argv (docs/acme-design.md sorts before docs/acme-spec.md): token 2 `input_unreadable` as in (4a). In (4a) the unreadable input sorts last and comes first in argv, so a probe of one end alone (the first or the last input, in sorted order or in argv order) passes one of the two cases and reads red on the other",
+      "teeth": "U15 (the probe tests only the last input in sorted order), U15e (only the first input in argv order): red; the mirror faults (the first in sorted order, the last in argv order) die on (4a)"
+    },
+    {
+      "check": "4j",
+      "name": "4j_unreadable_middle_of_three",
+      "setup": [
+        {
+          "write": "docs/acme-notes.md",
+          "text": "# Acme notes\n"
+        },
+        {
+          "chmod": [
+            "docs/acme-notes.md",
+            "000"
+          ]
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-notes.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "unreadable": [
+        "docs/acme-notes.md"
+      ],
+      "expect": {
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "truthsnap_equal": true,
+        "rows_added": 0,
+        "sentinel": false,
+        "error_prefix": "input_unreadable: "
+      },
+      "today": "RED",
+      "red_reason": "no_traceback: the revision-2 driver has no readability probe, so ledger.py's sha256_file raises PermissionError while the inputs hash: a traceback on stderr, exit 1, stdout 0 bytes (measured)",
+      "why": "(4j) three inputs, the unreadable one in the middle both in argv and in sorted order (docs/acme-design.md, docs/acme-notes.md, docs/acme-spec.md): token 2 `input_unreadable`; a probe of the two ends alone passes (4a) and the case above, and reads red here",
+      "teeth": "U15c (the probe tests the first and the last input in sorted order only): red"
+    },
+    {
+      "check": "4k",
+      "name": "4k_read_bit_for_others_only_0004",
+      "setup": [
+        {
+          "chmod": [
+            "docs/acme-spec.md",
+            "004"
+          ]
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "unreadable": [
+        "docs/acme-spec.md"
+      ],
+      "expect": {
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "truthsnap_equal": true,
+        "rows_added": 0,
+        "sentinel": false,
+        "error_prefix": "input_unreadable: "
+      },
+      "today": "RED",
+      "red_reason": "no_traceback: the revision-2 driver has no readability probe, so ledger.py's sha256_file raises PermissionError while the inputs hash: a traceback on stderr, exit 1, stdout 0 bytes (measured)",
+      "why": "(4k) mode 0004 (read for others only): the owner cannot read the file, yet `st_mode & 0o444` is not zero; token 2 `input_unreadable`. The probe has to try the bytes: a test of the mode bits cannot stand in for it (modes 000 and 0200, in (4a) and (4f), read the same under a mode test and under a read)",
+      "teeth": "U16a (readability read off the mode bits: any read bit at all counts as readable), U29 (only mode 000 counts as unreadable): red"
+    },
+    {
+      "check": "4l",
+      "name": "4l_unreadable_pinned_record_also_input",
+      "setup": [
+        {
+          "pinspec": "PIN_OK"
+        },
+        {
+          "chmod": [
+            "docs/specs/pulls/a.json",
+            "000"
+          ]
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/specs/a.md",
+        "--input",
+        "docs/specs/pulls/a.json",
+        "--pin-input",
+        "docs/specs/a.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "unreadable": [
+        "docs/specs/pulls/a.json"
+      ],
+      "expect": {
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "pin",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "truthsnap_equal": true,
+        "rows_added": 0,
+        "sentinel": false,
+        "error_prefix": "input_unreadable: "
+      },
+      "today": "RED",
+      "red_reason": "no_traceback: the revision-2 read_pin adds the record (also an explicit input) after an isfile test and ledger.py's sha256_file cannot open it: a PermissionError traceback on stderr, exit 1, stdout 0 bytes (measured)",
+      "why": "(4l) the unreadable pull record of a pin that the line also gives as `--input` (the unreadable twin of C-GATE-28.pin-input a3, where the readable record counts once): it is an input, so `input_unreadable`, `pin: null`, no checker, no row. The reading `unreadable` of C-GATE-28 belongs to a record nobody gave as an input; it never shadows token 2",
+      "teeth": "U21 (an explicit input that a pin reading calls unreadable is not probed again, so the run goes on and hashes it as empty bytes): red"
+    },
+    {
+      "check": "4m",
+      "name": "4m_empty_readable_input_records_a_pass_row",
+      "setup": [
+        {
+          "write": "docs/acme-notes.md",
+          "text": ""
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-notes.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "readable": [
+        "docs/acme-notes.md"
+      ],
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "inputs_oracle": [
+          "docs/acme-spec.md",
+          "docs/acme-notes.md"
+        ],
+        "checker_exit": 0,
+        "sentinel": false,
+        "row_equals_ledger_gate": {
+          "status": "pass",
+          "checker": "$PYBASE",
+          "report": "{\"ok\": true}\n"
+        },
+        "pull_rows": {
+          "docs/acme-notes.md": "$EMPTYSHA"
+        }
+      },
+      "today": "GREEN",
+      "why": "(4m) known-good: a regular file of zero bytes can be read (there is nothing to read), so it is no unreadable input: the run records one pass row, and the `inputs` row of the empty file holds the sha256 of empty bytes (`$EMPTYSHA`, from hashlib) and the digest equals the oracle. It keeps a probe that takes an empty read for a failed read from passing",
+      "teeth": "U30 (the probe takes an empty read for a failed read, so a zero-byte file reads `input_unreadable`): red",
+      "empty": [
+        "docs/acme-notes.md"
+      ]
     }
   ]
 }

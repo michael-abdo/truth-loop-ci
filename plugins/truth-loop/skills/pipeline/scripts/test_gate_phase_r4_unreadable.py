@@ -1,7 +1,7 @@
 """Round-4 tests for gate_phase.py, lane `unreadable` (truth-loop v2, build step 7; spec revision 7).
 
-Claims: docs/specs/gate-phase-claims.md, C-GATE-02 round 4 ((4a) to (4i): token 2 `input_unreadable`, R-GATE-05, D12)
-and C-GATE-28 round 4 ((4a) to (4d): the pin reading `unreadable` and the default J-5, R-GATE-12). Every test names its
+Claims: docs/specs/gate-phase-claims.md, C-GATE-02 round 4 ((4a) to (4m): token 2 `input_unreadable`, R-GATE-05, D12)
+and C-GATE-28 round 4 ((4a) to (4i): the pin reading `unreadable` and the default J-5, R-GATE-12). Every test names its
 claim in its name and carries an `@claim` tag. Known-bad descriptors (claims §5, round 4, key `round4_cases`):
 fixtures/known-bad/C-GATE-02.unreadable.json and fixtures/known-bad/C-GATE-28.unreadable.json.
 
@@ -28,12 +28,14 @@ Nothing here imports the driver or ledger.py.
 Colour today (claims 0.7 "Colours"; the driver in this tree implements revision 2): RED where the case asserts the
 revision-7 token 2 or the reading `unreadable` (a PermissionError traceback with exit 1 and 0 bytes on stdout; a usage
 refusal of the six-flag inspection line; `input_missing` for an unreadable pin spec), GREEN where revision 2 already
-behaves (token 1 before token 2, a read-only input or record, a directory record, J-5 on the six older readings).
-Each case's `today`, `red_reason` and `teeth` sit in the descriptor.
+behaves (token 1 before token 2, a read-only input or record, an empty input or record, a directory record, a dangling
+link record, an outside link target whose file cannot be read, J-5 on the six older readings). Each case's `today`,
+`red_reason` and `teeth` sit in the descriptor.
 
 Overrides for the mutation sweep (claims §2, round 4): GATE_PHASE_SCRIPT, read by test_gate_phase.py, points every
 driver run, PASSROW's included, at a copy of the driver (keep its name gate_phase.py, with ledger.py beside it).
 """
+import hashlib
 import json
 import os
 import re
@@ -64,6 +66,7 @@ TOKENS_R7 = ("input_missing", "input_unreadable", "same_model", "report_unreadab
              "ledger_stale", "inputs_changed", "internal_error")  # T8, in probe order
 STAGE_I = "spec-inspection"
 HASH0 = "0" * 64
+EMPTYSHA = hashlib.sha256(b"").hexdigest()  # a zero-byte file reads fine: its inputs row holds this digest
 STAMP_MODES = ("resume-only", "inspection")  # KS: `input_stamp` on every object of these two modes, never checker mode
 # R-GATE-12 revision 7 (C-GATE-28 round 4): six reasons, and null for an added pin. Written from the claim, not from the
 # round-3 PIN_REASONS (superseded, header table), which stays as it is.
@@ -89,19 +92,20 @@ def group(cid, *checks):
 J5_CASES = group("C-GATE-28", "4b")
 _J5_READINGS = {c["expect"]["pin"]["reason"] for c in J5_CASES}
 assert _J5_READINGS == set(PIN_REASONS_R7), ("C-GATE-28 (4b) covers every pin reading", sorted(map(str, _J5_READINGS)))
-for _cid in DESCRIPTORS:  # every lane fault a case names as its teeth is described in its descriptor (`lane_faults`)
+for _cid in DESCRIPTORS:  # every lane fault (U, E) a case names as its teeth is described in its descriptor (`lane_faults`)
     _doc = descriptor(_cid)
-    _named = {u for c in _doc["round4_cases"] for u in re.findall(r"\bU[0-9]+[a-z]?\b", c["teeth"])}
+    _named = {u for c in _doc["round4_cases"] for u in re.findall(r"\b[UE][0-9]+[a-z]?\b", c["teeth"])}
     assert _named <= set(_doc["lane_faults"]), (_cid, "undescribed lane faults", sorted(_named - set(_doc["lane_faults"])))
 
 
 def expand(site, raw):
-    """The shared placeholders ($PY, $PYBASE, $SENTINEL, $REPO, $OUTSIDE, ...), $PULLSHA and $FOLDER, and $HASH0."""
+    """The shared placeholders ($PY, $PYBASE, $SENTINEL, $REPO, $OUTSIDE, ...), $PULLSHA and $FOLDER, $HASH0, and
+    $EMPTYSHA (the sha256 of zero bytes, from hashlib)."""
     value = tp.pin_expand(site, raw)
 
     def sub(v):
         if isinstance(v, str):
-            return v.replace("$HASH0", HASH0)
+            return v.replace("$HASH0", HASH0).replace("$EMPTYSHA", EMPTYSHA)
         if isinstance(v, list):
             return [sub(x) for x in v]
         if isinstance(v, dict):
@@ -287,6 +291,11 @@ def guard_fixture(site, case):
         assert os.path.isfile(path), f"fixture broken: {rel} is no regular file"
         with open(path, "rb") as f:
             f.read()
+    for rel in case.get("empty", []):
+        path = site.path(rel)
+        assert os.path.isfile(path) and os.path.getsize(path) == 0, f"fixture broken: {rel} is no zero-byte regular file"
+        with open(path, "rb") as f:
+            assert f.read() == b"", rel
     for rel in case.get("absent", []):
         assert not os.path.lexists(site.path(rel)), f"fixture broken: {rel} exists"
     for rel in case.get("links", []):
@@ -487,15 +496,18 @@ def run_r4_case(site, raw):
 
 
 # ---- C-GATE-02 round 4 -------------------------------------------------------------------------------------------------
-@pytest.mark.parametrize("case", group("C-GATE-02", "4a", "4b", "4c", "4e", "4f"), ids=tg.case_ids)
+@pytest.mark.parametrize("case", group("C-GATE-02", "4a", "4b", "4c", "4e", "4f", "4j", "4k"), ids=tg.case_ids)
 def test_C_GATE_02_r4_unreadable_input_is_token_2_in_every_mode(site, case):
-    """@claim C-GATE-02 — round 4 (4a), (4b), (4c), (4e), (4f) (R-GATE-05 token 2, D12): an input that resolves to an
-    existing regular file whose bytes cannot be read (mode 000, mode 0200, or a symlink to such a file) ends, in checker,
-    resume-only and six-flag inspection mode alike, as one JSON object whose `error` starts `input_unreadable: ` with a
-    non-empty detail, exit 2, `inputs: []`, `input_hash: null`, `status`, `row_id`, `checker`, `resume` and
-    `report_bytes` null, `ok: false`, key set KS (`input_stamp: null` in resume-only and inspection mode); no
-    `Traceback` on stderr; no checker (SENTINEL absent); no row; TRUTHSNAP equal (no `.truth/` appears). Today RED:
-    a PermissionError traceback, exit 1, empty stdout (4a, 4b, 4e, 4f); a usage refusal of the six-flag line (4c)."""
+    """@claim C-GATE-02 — round 4 (4a), (4b), (4c), (4e), (4f), (4j), (4k) (R-GATE-05 token 2, D12): an input that resolves
+    to an existing regular file whose bytes cannot be read (mode 000, mode 0200, mode 0004 (read for others only), or a
+    symlink to such a file), wherever it sits among the inputs (the first or the last in argv or in sorted order, or the
+    middle of three), ends, in checker, resume-only and six-flag inspection mode alike, as one JSON object whose `error`
+    starts `input_unreadable: ` with a non-empty detail, exit 2, `inputs: []`, `input_hash: null`, `status`, `row_id`,
+    `checker`, `resume` and `report_bytes` null, `ok: false`, key set KS (`input_stamp: null` in resume-only and
+    inspection mode); no `Traceback` on stderr; no checker (SENTINEL absent); no row; TRUTHSNAP equal (no `.truth/`
+    appears); the planted mode and every other byte of the repo unchanged. Today RED: a PermissionError traceback, exit 1,
+    empty stdout (4a, 4b, 4e, 4f, 4j, 4k); a usage refusal of the six-flag line (4c). Teeth: M78, lane faults U12, U13,
+    U15, U15b, U15c, U15e, U15f, U16a, U23a to U23d, U28, U29 and E1 to E12."""
     run_r4_case(site, case)
 
 
@@ -538,6 +550,27 @@ def test_C_GATE_02_r4_unreadable_pin_spec_is_an_unreadable_input(site, case):
     run_r4_case(site, case)
 
 
+@pytest.mark.parametrize("case", group("C-GATE-02", "4l"), ids=tg.case_ids)
+def test_C_GATE_02_r4_unreadable_pinned_record_given_as_input_is_token_2(site, case):
+    """@claim C-GATE-02 — round 4 (4l) (R-GATE-05 token 2 with R-GATE-12): a pull record that cannot be read, named by the
+    spec's pin and also given as `--input`, is an unreadable input, not a mere reading: `input_unreadable`, exit 2,
+    `inputs: []`, `input_hash: null`, `pin: null` (the stop comes before any pin is read), K13 + error + pin, no checker,
+    no row, `.truth/` as it was. C-GATE-28's reading `unreadable` belongs to a record nobody gave as an input. Today RED:
+    a PermissionError traceback, exit 1, empty stdout; teeth: lane fault U21 (the reading shadows the input: the run goes
+    on and the file hashes as empty bytes)."""
+    run_r4_case(site, case)
+
+
+@pytest.mark.parametrize("case", group("C-GATE-02", "4m"), ids=tg.case_ids)
+def test_C_GATE_02_r4_empty_readable_input_is_not_unreadable(site, case):
+    """@claim C-GATE-02 — round 4 (4m), known-good: a regular file of zero bytes can be read, so it is no unreadable input:
+    one pass row; the `inputs` row of the empty file holds the sha256 of empty bytes (hashlib) and `input_hash` and the
+    stored row equal the oracle over the bytes and the `ledger.py gate` row for the same set. It keeps a probe that takes
+    an empty read for a failed read from passing. Today GREEN (pin): the revision-2 driver hashes an empty file like any
+    other; teeth: lane fault U30."""
+    run_r4_case(site, case)
+
+
 # ---- C-GATE-28 round 4 -------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("case", group("C-GATE-28", "4a"), ids=tg.case_ids)
 def test_C_GATE_28_r4_unreadable_record_is_a_reading_the_checker_decides(site, case):
@@ -546,8 +579,8 @@ def test_C_GATE_28_r4_unreadable_record_is_a_reading_the_checker_decides(site, c
     "added": false, "reason": "unreadable"}, compared whole; `inputs` hold the spec alone (oracle over the bytes); the
     row equals the `ledger.py gate` row for that set; no traceback. The same record under checker BAD1 lands one `fail`
     row, exit 1, with the same reading: the checker decides, the reading neither fails nor rescues the gate. Today RED:
-    a PermissionError traceback, exit 1, empty stdout. Teeth after the build: M79, lane fault U8 (the reading called
-    `missing`)."""
+    a PermissionError traceback, exit 1, empty stdout. Teeth after the build: M79, lane faults U8 (the reading called
+    `missing`), U24a (the reading fails the gate), U24b (the reading rescues it) and U25 (the record treated as an input)."""
     run_r4_case(site, case)
 
 
@@ -559,7 +592,7 @@ def test_C_GATE_28_r4_j5_record_in_inputs_exactly_when_added(site, case):
     the row equal to the oracle, the checker ran (SENTINEL) and passed. The literal test alone cannot see a record that
     joins under `unpinned`, `multiple` or `malformed` (`pin.path` is null there) or under `outside` (`pin.path` holds the
     text as written): the record-name test and the inputs oracle carry those readings. Today GREEN on the older
-    readings (pins) and RED on `unreadable`; teeth: M79, lane faults U4, U5, U8, U14a to U14e."""
+    readings (pins) and RED on `unreadable`; teeth: M79, lane faults U4, U5, U8, U14a to U14e, U20."""
     run_r4_case(site, case)
 
 
@@ -574,5 +607,45 @@ def test_C_GATE_28_r4_read_only_record_is_added(site, case):
 def test_C_GATE_28_r4_directory_record_keeps_reason_missing(site, case):
     """@claim C-GATE-28 — round 4 (4d): a pin naming a directory keeps reason `missing` (no regular file after following
     links), never `unreadable`; nothing joins, the checker runs and passes. Today GREEN (measured, pin); teeth: lane
-    fault U3 (the record tested for existence only, so the directory reaches the read and reads unreadable)."""
+    faults U3 (the record tested for existence only, so the directory reaches the read and reads unreadable) and U20 (no
+    test before the read)."""
+    run_r4_case(site, case)
+
+
+@pytest.mark.parametrize("case", group("C-GATE-28", "4e"), ids=tg.case_ids)
+def test_C_GATE_28_r4_outside_link_target_beats_unreadable(site, case):
+    """@claim C-GATE-28 — round 4 (4e) (R-GATE-12, the first matching row decides): a record whose link target leaves the
+    repo reads `outside` even when the file behind the link cannot be read: `pin` == {spec, path: the text as written,
+    added: false, reason: outside}; nothing joins, the checker runs and passes, and the bytes behind the link are never
+    tried. Today GREEN (pin): the revision-2 driver never reads the bytes of an outside record; teeth: lane fault U17 (the
+    bytes tried before the outside test)."""
+    run_r4_case(site, case)
+
+
+@pytest.mark.parametrize("case", group("C-GATE-28", "4f", "4g"), ids=tg.case_ids)
+def test_C_GATE_28_r4_unreadable_record_by_link_or_by_mode_is_a_reading(site, case):
+    """@claim C-GATE-28 — round 4 (4f), (4g) (R-GATE-12): the reading `unreadable` holds for a record that is a symlink
+    inside the repo to a file with no read permission (a regular file after following links, whose bytes cannot be read)
+    and for a record at mode 0004 (the owner cannot read it, though a read bit stands in the mode): `pin` == {spec, path:
+    the record's repo-relative name, added: false, reason: unreadable}, nothing joins, the checker runs and passes, the
+    row equals the `ledger.py gate` row. Today RED: a PermissionError traceback, exit 1, empty stdout; teeth: lane faults
+    U18 (the link judged on itself, so it reads `added`) and U16b (readability read off the mode bits)."""
+    run_r4_case(site, case)
+
+
+@pytest.mark.parametrize("case", group("C-GATE-28", "4h"), ids=tg.case_ids)
+def test_C_GATE_28_r4_dangling_link_record_keeps_reason_missing(site, case):
+    """@claim C-GATE-28 — round 4 (4h) (R-GATE-12): a pin that names a dangling symlink (the link exists, its target does
+    not) names no regular file after following links: reason `missing` with the link's repo-relative name, never
+    `unreadable`; nothing joins, the checker runs and passes. Today GREEN (pin); teeth: lane faults U19 (the name tested
+    with `lexists`, so the dangling link reaches the read and reads unreadable) and U20 (no test before the read)."""
+    run_r4_case(site, case)
+
+
+@pytest.mark.parametrize("case", group("C-GATE-28", "4i"), ids=tg.case_ids)
+def test_C_GATE_28_r4_empty_record_is_read_and_added(site, case):
+    """@claim C-GATE-28 — round 4 (4i), known-good: a pinned pull record of zero bytes can be read, so it is no `unreadable`
+    record: `pin` == {spec, path: the record, added: true, reason: null}, the record joins `inputs` with the sha256 of empty
+    bytes (hashlib), J-5 holds, the row equals the `ledger.py gate` row. Today GREEN (pin); teeth: lane fault U31 (an
+    empty read taken for a failed read)."""
     run_r4_case(site, case)
