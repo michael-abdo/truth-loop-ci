@@ -2737,27 +2737,60 @@ cannot read; and (J-4) an `F` whose first line reads `verdict: ` followed by the
 Violation (round 4): an inspection row lands without the probe's hash and stamp, so bytes the inspector
 never read carry its verdict; a report that says `verdict: fail` on its first line is stored under a
 `pass` row; a relative report path read from inside the repo picks up another file of the same name.
-Check (round 4): (4a) the round-4 known-good: `PROBE`, then `INSPECT("opus", "fable", "pass",
-REPORT("pass", body), h, s)`: one row, exit 0, `KS`, `input_stamp == s == STAMP` (today: **RED**: the
-two flags do not exist). (4b) the same with `--status fail` and `REPORT("fail", body)`: one `fail` row,
-exit 1. (4c) `F` planted as a directory, then as a FIFO with no writer (the run sits under a 20 second
-limit, so a driver that opens the FIFO reads red by time-out), then at mode 000: `report_unreadable`
-each time (today: **RED** through the six flags; with four flags the directory case reads GREEN). (4d)
-J-4: `--status pass` with first line `verdict: fail`, and `--status fail` with first line `verdict:
-pass`: `report_unreadable`, no row (today: **RED**: both record, locked cases `h_…` and `g_…`). (4e)
-known-good beside (4d): the other verdict on line 2 with a matching first line records; an empty `F`
-records (round 3). (4f) H-8: with the working folder set to the parent of the repo, `--repo` given as a
-relative name and `--report-file` given relative to that working folder, the row lands and the report's
-bytes come from that file; a file of the same relative name planted inside the repo with other bytes
-stays unread (today: GREEN with four flags, pin; teeth: M61).
-B_f (round 4), `C-GATE-16.r4.json`, key `round4_cases`: per case the report recipe (`{"first_line": …,
-"body": …}` or `{"fifo": true}`, `{"dir": true}`, `{"chmod": "000"}`), the status, the expected outcome
-and `today`. The exact first-line form the driver compares: Q31; a stricter rule (refuse unless the first
-line names the given status: Q27) stays unclaimed, so no case here plants a report without a `verdict:`
-line and expects a refusal.
+Check (round 4; the 19 cases of `fixtures/known-bad/C-GATE-16.stamp.json`, each run after a `PROBE` on a
+fresh repo unless it says `fresh`): (4a) the round-4 known-good: `PROBE`, then `INSPECT("opus", "fable",
+"pass", REPORT("pass", body), h, s)`: one row, exit 0, `KS`, `input_stamp == s == STAMP`, the stored
+report's first line `independent_of: fable` (today: **RED**: the `PROBE` answer lacks `input_stamp`, and
+the six-flag row call is a usage refusal: exit 2, empty stdout). (4b) the same with `--status fail` and
+`REPORT("fail", body)`: one `fail` row, exit 1. (4c) an `F` the driver cannot read gives
+`report_unreadable` each time, exit 2, no row, `TRUTHSNAP` equal, `input_hash` and `input_stamp` the
+probe's, the detail the path as passed: `F` planted as a directory; as a link to a directory; as a FIFO
+with no writer (the run sits under a 2.5 second limit of the test's own, inside the 3 seconds each
+timeout case may take, so a driver that opens the FIFO reads red by time-out; the case asserts
+`stat.S_ISFIFO` on the path before the run); at mode 000 (skipped as root); and missing (today: **RED**
+through the six flags; with four flags the directory and missing-`F` cases already refuse, and the FIFO
+case times out). Two more missing-`F` cases test the order: a fresh world (no `PROBE`, no `.truth/`
+before, none after: the refusal opens no ledger) and a stale store (a pass row recorded, then
+`ledger.db` deleted: token 4 over token 6; C-GATE-13 owns 4 over 5); both read **RED** today through the
+six flags. (4d) J-4: `--status pass` with first line `verdict: fail`, and `--status fail` with first
+line `verdict: pass`: `report_unreadable`, no row, a non-empty detail (free text: the path is pinned
+only for a missing, a non-regular and an unreadable `F`); the same refusal in a fresh world; the same
+beside a record that is a folder (`.truth/ledger.jsonl` made a directory, so token 5 would fire if it
+came first: J-4 over places 5 to 7); and a first line `verdict: fail` followed by a carriage return (the
+line-end characters come off before the compare, Q31's exact form) (today: **RED**: the six-flag line;
+with four flags both locked cases `g_status_fail_text_says_pass` and `h_status_pass_text_says_fail`
+assert the row these refuse). (4e) known-good beside (4d): the other verdict on line 2 with a matching
+first line records (each status); an empty `F` records (round 3); a link to a regular `F` records. (4f)
+H-8: with the working folder set to the parent of the repo, `--repo` given as a relative name and
+`--report-file` given relative to that working folder, the row lands (a `fail` row, exit 1, with
+`--independent-of` given with blanks on both sides of `fable`, so the stored first line reads
+`independent_of: fable`) and the report's bytes come from that file; a file of the same relative name
+planted inside the repo with other bytes stays unread (today: **RED**: the six-flag line; the rule
+itself already holds at revision 2 with four flags, verified on the driver, so an earlier text of this
+paragraph called the case a GREEN pin: section 0.7 colours rule; teeth: M61). All 19 cases read **RED**
+today, each for the reason its `red_reason` gives.
+B_f (round 4), `fixtures/known-bad/C-GATE-16.stamp.json`, key `round4_cases` (section 5): per case the
+report recipe (`{"first_line": …, "body": …}` or `{"text": …}`, `{"fifo": true}`, `{"dir": true}`,
+`{"link_to_dir": true}`, `{"link_to_file": true}`, `{"missing": true}`, `{"chmod": "000"}` beside the
+text, `{"relative": <rel>, "decoy": <text>}`), the status, `fresh` or `between` where the case needs
+them, the expected outcome (a refusal names `detail_is_report_path` or `detail_non_empty`, one of the
+two) and `today`. The exact first-line form the driver compares: Q31; a stricter rule (refuse unless the
+first line names the given status: Q27) stays unclaimed, so no case here plants a report without a
+`verdict:` line and expects a refusal.
 Tautology notes (round 4): (4d) asserts no row and equal stores, so a driver that records and then
 complains reads red; (4e) keeps a driver that greps the whole report for the other verdict from passing;
-the FIFO case asserts `stat.S_ISFIFO` on the path before the run.
+the carriage return case keeps a driver that compares the line with its end characters kept from
+passing; the FIFO case asserts `stat.S_ISFIFO` on the path before the run, and the mode-000 case reads
+the mode back before it, so a plant that failed cannot read green; (4a), (4b) and (4e) keep a driver
+that refuses every inspection from passing.
+Round 4 review (stamp lane): the test pins the count of 19. A `PROBE` creates `.truth/` on a fresh repo,
+so after a `PROBE` a refusal that opens the ledger leaves no trace: the fresh-world twins (a missing
+`F`, J-4) have no `PROBE` and read red on such a driver. The stale-store case reads red on a driver that
+probes the stores before it reads `F`; the folder-record case on a J-4 check that sits after place 5, 6
+or 7. The J-4 detail is free text because no source pins it (a first draft pinned the path, an over-pin
+a correct driver could fail). The locked cases `g_status_fail_text_says_pass` and
+`h_status_pass_text_says_fail` stay (header table, Q25) and read red after the build; the other 17
+locked inspection cases are carried (0.7), each re-run in the six-flag shape, the count pinned.
 Covers: R-GATE-07, R-GATE-02 (never resumes), R-GATE-05 (`mode`, `resume: null`), R-GATE-08 (the report
 file stays untouched).
 
@@ -2830,17 +2863,43 @@ stops a run sooner. The refusal keeps its place in the order: after tokens 1 and
 and every ledger probe, with `input_hash`, `inputs` and `input_stamp` filled.
 Violation (round 4): `--model opus --independent-of x-opus-1` records an inspection of a model's work by
 that same model under a longer name.
-Check (round 4, all through `INSPECT`): (4a) refuse `opus-4` against `opus`, `opus` against `opus-4`,
-`x-opus-1` against `opus`, `Opus-4` against `OPUS`, and ` opus ` against `x-opus-1`: `error` starts
-`same_model`, exit 2, no row (today: **RED**: with four flags the driver records each pair; the locked
-known-good `kg3_longer_name_is_another_name` asserts that). (4b) known-good: `opal` against `opus`,
-`fable` against `opus`, and `op us` against `opus` each record one row. (4c) order: a containing pair with
-a missing report gives `same_model`; a containing pair with an unreadable input gives `input_unreadable`.
-B_f (round 4), `C-GATE-17.r4.json`, key `round4_cases`: `{"model", "independent_of", "expect":
-"same_model" or "row", "today"}` per pair.
-Tautology notes (round 4): the fixture holds both directions and one infix pair, so a prefix test or a
-one-way test reads red; `op us` keeps a driver that drops blanks before it compares from passing; the
-known-good pairs share three letters, so a similarity score would refuse them.
+Check (round 4, all through `INSPECT`; the 14 cases of `fixtures/known-bad/C-GATE-17.stamp.json`, each
+after a `PROBE`): (4a) refuse these pairs of `--model` against `--independent-of`: `opus-4` against
+`opus`; the same pair on a repo with no `.truth/` and no `PROBE` (the values come from the test's own
+digest and `STAMP`, and the folder must stay absent); `opus` against `opus-4`; `x-opus-1` against
+`opus`; `Opus-4` against `OPUS`; `x-Maß-1` against `MASS` (containment after full case folding:
+`"x-Maß-1".casefold()` reads `x-mass-1`, while `.lower()` keeps the `ß`); ` opus ` against `x-opus-1`;
+and `x-opus-1` against ` opus ` (containment after trimming, on either side): `error` starts
+`same_model`, exit 2, no row, `TRUTHSNAP` equal, the detail holds a trimmed, case-folded name of one
+side or the other (a pair names one model twice, so which name the driver prints stays its choice),
+`input_hash` and `input_stamp` the probe's values (today: **RED**: the `PROBE` answer lacks
+`input_stamp`, and the six-flag row call is a usage refusal, exit 2 with empty stdout; with four flags
+the revision-2 driver records every one of these pairs, and the locked known-good
+`kg3_longer_name_is_another_name` asserts that for `opus` against `opus-4`). (4b) known-good: `opal`
+against `opus`, `fable` against `opus`, and `op us` against `opus` each record one row (the last a
+`fail` row, exit 1; today: **RED** for the same two reasons). (4c) order: a containing pair with a
+missing report gives `same_model` (token 3 over 4); a containing pair with an input at mode 000 gives
+`input_unreadable` (2 over 3; skipped as root; `inputs: []`, hash and stamp `null`); a containing pair
+beside a record that holds a pass row and an index that is gone gives `same_model` (3 over 6, so a
+driver that probes the stores before it compares the names reads red; C-GATE-13 owns 3 over 5, and this
+lane's C-GATE-16 owns 4 over 6). All 14 cases read **RED** today, each for the reason its `red_reason`
+gives.
+B_f (round 4), `fixtures/known-bad/C-GATE-17.stamp.json`, key `round4_cases` (section 5): `{"model",
+"independent_of", "status", "expect": "same_model", "row" or "input_unreadable", "today"}` per pair,
+with `fresh`, `report: "missing"` and `between` (planted changes after the probe) where the case needs
+them.
+Tautology notes (round 4): the fixture holds both directions, an infix, and a padded name on each side,
+so a prefix test, a one-way test or a test that trims one side reads red; `x-Maß-1` keeps a containment
+test that lowercases from passing (the claim's word is `casefold()`); `op us` keeps a driver that drops
+blanks before it compares from passing; the known-good pairs share three letters, so a similarity score
+would refuse them.
+Round 4 review (stamp lane): a `PROBE` creates `.truth/` on a fresh repo, so after a `PROBE` a refusal
+that opens the ledger leaves no trace in `TRUTHSNAP`; the fresh-world twin of the first pair has no
+`PROBE` and reads red on such a driver. The locked case `kg3_longer_name_is_another_name` asserts the
+opposite (a row for `opus` against `opus-4`); it stays (header table), reads red after the build, and
+the pair lives on as `4a_opus_against_opus_4`. The carry re-runs the other 12 locked inspection cases
+and the two locked `--force` refusals with their twins; the test pins the counts (14 cases, 12 and 2
+carried).
 Covers: R-GATE-07, R-GATE-05 (token order), R-GATE-01 (`--force` beside `--inspection`).
 
 #### C-GATE-18 · Inspection never resumes and never takes `--force`; every relayed verdict becomes a row
@@ -3745,17 +3804,51 @@ the answer's sake).
 Violation (round 4): a fresh clone (record present, index absent) answers `skipped: false` from an empty
 index, the workflow spends an inspector's run, and the row call then refuses; a resume answer without a
 stamp leaves the row call nothing to send.
-Check (round 4): (4a) hit and miss answers both carry `input_stamp == STAMP` (today: **RED**: no such
-key). (4b) a `PASSROW` on `STAGE_I` recorded through `INSPECT`, then `ledger.db` deleted: `--resume-only`
-gives `ledger_stale`, exit 2, the detail names `rebuild`, no `ledger.db` exists afterwards (today:
-**RED**: the run answers `skipped: false` and creates an index). (4c) after `ledger.py rebuild` the same
-run answers `skipped: true`, `ok: true`, exit 0. (4d) the locked setup verb that appends a gate line to
-the record alone needs `ledger_rebuild` after it before any round-4 case expects an answer; without it the
-round-4 expectation is `ledger_stale` (carry rule).
-B_f (round 4), `C-GATE-27.r4.json`, key `round4_cases`: setup verbs, the expected outcome and `today` per
-case.
+Check (round 4; the ten cases of `fixtures/known-bad/C-GATE-27.stamp.json`; each answer is compared
+whole with the answer `ledger.py resume` gives on a copy of the repository taken right before the driver
+runs, R17): (4a) hit and miss answers both carry `input_stamp == STAMP` (today: **RED**: no such key;
+the answers themselves hold, measured). (4b) a `PASSROW` on `STAGE_I` recorded through `INSPECT` (the
+setup verb `inspect_passrow`: a `PROBE`, then one pass row), then `ledger.db` deleted (`rm`):
+`--resume-only` gives `ledger_stale`, exit 2, the detail names `rebuild`, no `ledger.db` exists
+afterwards, the record still holds the pass line, and the listing of `.truth/` and `TRUTHSNAP` read
+equal (today: **RED**: the setup's own `PROBE` answer lacks `input_stamp`, so the `INSPECT` row cannot
+land; the twin with the pass line written by `ledger.py` itself (`ledger_gate`) shows the driver's own
+fault: it answers `skipped: false` from an empty index and creates `ledger.db`). (4c) after `ledger.py
+rebuild` (`ledger_rebuild`) the same run answers `skipped: true`, `ok: true`, exit 0, in both worlds
+(today: **RED** in both: the `INSPECT` world on the setup's `PROBE`, the `ledger.py` world on the
+missing key alone, the answer itself holding). (4d) on stage `spec`, the locked setup verb that appends
+a gate line to the record alone (`mkdir .truth`, `append_fake_gate_line`) needs `ledger_rebuild` after
+it before any round-4 case expects an answer; without it the round-4 expectation is `ledger_stale`, no
+index created, the record still holding the line (carry rule); with it the answer is a hit (today:
+**RED** for both: the first answers `skipped: false` from an empty index and creates `ledger.db`, the
+second lacks the key). (4e) an unreadable input (mode 000, asserted before the run, restored in a
+`finally`, skipped as root): a resume-only run meets token 2: `input_unreadable`, exit 2, `inputs: []`,
+`input_hash` and `input_stamp` `null`, `resume: null`, `TRUTHSNAP` equal (today: **RED**: the revision-2
+hash raises `PermissionError`: a traceback, empty stdout, exit 1). (4f) token 6 beside an index that
+holds no database (a pass line written by `ledger.py`, then text written over `.truth/ledger.db`,
+`db_text`): `ledger_stale`, exit 2, the detail names `ledger.db` (R-GATE-13 Pass/fail, last step),
+`TRUTHSNAP` equal, so the text is not replaced (today: **RED**: the object lacks `input_stamp` first,
+and beyond it the token reads `ledger_unwritable: file is not a database`, never `ledger_stale`;
+C-GATE-29 owns the other stale shapes). All ten cases read **RED** today, each for the reason its
+`red_reason` gives.
+Carry: the 17 run cases of the locked descriptor `C-GATE-27.resume-only.json` (read as it is: 13
+answers, `ledger_unwritable` twice and `input_missing` twice; its 11 cases that expect a usage refusal
+run no resume and stay with C-GATE-01 (4c) and (4i)) re-run with `KS` in place of `K13`: `input_stamp ==
+STAMP` on every answer and on `ledger_unwritable`, `null` beside `input_missing`, and each case keeps
+its other assertions. The four error cases carry tokens 1 and 5 of the predicate; all 17 read **RED**
+today for the missing key.
+B_f (round 4), `fixtures/known-bad/C-GATE-27.stamp.json`, key `round4_cases` (section 5): per case the
+`setup` verbs applied in order on a fresh repository (`ledger_gate`, `inspect_passrow`, `rm`,
+`ledger_rebuild`, `mkdir`, `append_fake_gate_line`, `chmod`, `db_text`), the expected outcome,
+`skip_if_root` where it applies, `today` and for RED the `red_reason`.
 Tautology notes (round 4): (4b) asserts the record still holds the pass line before the run and compares
-`os.listdir` of `.truth/` after it; (4c) keeps a driver that refuses every resume-only run from passing.
+`os.listdir` of `.truth/` after it; (4c) keeps a driver that refuses every resume-only run from passing;
+(4e) keeps a driver that hashes first and lets the traceback out from passing; (4f) keeps a driver that
+reports a text file in the index's place as `ledger_unwritable` from passing, and its detail pin keeps
+one that names no file from passing.
+Round 4 review (stamp lane): (4b) and (4c) run in two worlds, the pass line written through `INSPECT`
+and the same line written by `ledger.py`, so a red cause stays the driver's alone; the test pins the
+counts (10 cases, 17 carried).
 Covers: R-GATE-01 (the third shape and its refusals), R-GATE-02 (the resume answer; the inspection
 pass/fail line), R-GATE-05 (K13, `mode`, exit 0, the two tokens in order), R-GATE-06 (the same answer as
 `ledger.py resume`), R-GATE-08 (nothing written).
@@ -4228,39 +4321,75 @@ Violation: the spec gains one byte after the probe and the inspection row still 
 answers `skip: true` for bytes the inspector never read; the file is overwritten and restored during the
 read and the row lands; the driver prints the stamp it was sent, so the caller cannot see a difference; a
 stamp built from `st_mtime_ns`, which a restore with `os.utime` sets back.
-Check (each case starts with a `PROBE` giving `h` and `s`, two inputs, a fresh repo): (a) known-good:
-`INSPECT` with `h` and `s` at once records one row; the object's `input_stamp == s == STAMP` (today:
-**RED**: the flags are unknown). (b) B-1: one byte appended to the spec after the probe: `inputs_changed`;
-`input_hash` equals the test's own digest of the new bytes and differs from `h`; no row; a new
-`--resume-only` answers `skipped: false`. (c) J-1: the spec's bytes written out and written back unchanged
-(`open(…, "wb")` with the same bytes): `inputs_changed`, `input_hash == h`, `input_stamp != s`. (d) the
-same as (c), followed by `os.utime` that restores the old `st_atime_ns` and `st_mtime_ns`:
-`inputs_changed` (teeth against a stamp built from the modification time, M68). (e) `os.chmod` of an input
-to the mode it already has: bytes and modification time equal, change time moved: `inputs_changed`. (f)
-after a fresh probe: `--expect-input-hash HASH0` with the right stamp gives `inputs_changed`, and the
-right hash with `--expect-input-stamp HASH0` gives `inputs_changed`; in both the object's `input_hash` and
-`input_stamp` equal the fresh probe's values (teeth: M70). (g) a symlink input: the link removed and made
-again with the same target after the probe (the target untouched): `inputs_changed` (the `lstat` half;
-teeth: M69); the target given `os.chmod` to its own mode, the link untouched: `inputs_changed` (the `stat`
-half). (h) order of entries: the two `--input` flags given in reverse order: `input_stamp == STAMP` over
-`inputs` as printed (sorted names), and a probe with one flag order feeds a row call with the other. (i)
-`null` together: a resume-only run with a missing input prints `input_hash: null` and `input_stamp: null`.
-(j) order of tokens: a changed input beside equal model names gives `same_model`; beside a missing report
-gives `report_unreadable`; beside a deleted `ledger.db` on a ledger with a row gives `ledger_stale`
-(C-GATE-13 (4c)). (k) the second input changed, not the first: `inputs_changed` (every entry counts).
-Today: every case **RED** (the key and the two flags do not exist), measured for (a), derived for the
-rest.
-B_f: `fixtures/known-bad/C-GATE-30.json`: per case the action between probe and row call as a verb
-(`{"append_byte": <rel>}`, `{"rewrite_same": <rel>}`, `{"utime_restore": <rel>}`, `{"chmod_same": <rel>}`,
-`{"relink": <rel>}`), the expected outcome and which of `input_hash` and `input_stamp` must differ from
-the probe's. Mutants in section 2: M68 (modification time), M69 (`os.stat` twice, no `lstat`), M70 (the
-error object echoes the values sent), M70b (the stamp without the final newline or with one value per
-entry: (a) reads red against the oracle), M70c (only `--expect-input-hash` compared).
+Check (each case starts with a `PROBE` giving `h` and `s`, two inputs, a fresh repo; 21 cases in all,
+held in `fixtures/known-bad/C-GATE-30.json`): (a) known-good: `INSPECT` with `h` and `s` at once records
+one row; the object's `input_stamp == s == STAMP` (today: **RED**: the flags are unknown). (b) B-1: one
+byte appended to the spec after the probe: `inputs_changed`; `input_hash` equals the test's own digest
+of the new bytes and differs from `h`; no row; a new `--resume-only` answers `skipped: false`. (c) J-1:
+the spec's bytes written out and written back unchanged (`open(…, "wb")` with the same bytes):
+`inputs_changed`, `input_hash == h`, `input_stamp != s`. (c2) the spec copied out of the repo and copied
+back with `shutil.copy2` (the modification time travels along, as with `cp -p`; the same two facts as
+(d) in another spelling, Q19): the same answer as (c), and the case checks in its own process that the
+modification time held and the change time moved. (d) the same as (c), followed by `os.utime` that
+restores the old `st_atime_ns` and `st_mtime_ns`: `inputs_changed` (teeth against a stamp built from the
+modification time, M68). (e) `os.chmod` of an input to the mode it already has: bytes and modification
+time equal, change time moved: `inputs_changed`. (f) after a fresh probe: `--expect-input-hash HASH0`
+with the right stamp gives `inputs_changed`, and (f2) the right hash with `--expect-input-stamp HASH0`
+gives `inputs_changed`; in both the object's `input_hash` and `input_stamp` equal the fresh probe's
+values (teeth: M70). (g) a symlink input: the link removed and made again with the same target after the
+probe (the target untouched: the change time `os.stat` reads through the link holds, the one `os.lstat`
+reads moves): `inputs_changed` (the `lstat` half; teeth: M69); (g2) the target given `os.chmod` to its
+own mode, the link untouched (`os.lstat` holds, `os.stat` moves): `inputs_changed` (the `stat` half).
+(h) order of entries: the probe given the two `--input` flags in one order and the row call in the
+other: the row lands and `input_stamp == STAMP` over `inputs` as printed (sorted names); (h2) the mirror
+(the probe in reverse order, the row call in the sorted one, a `fail` verdict, exit 1). (i) `null`
+together: a resume-only run with a missing input prints `inputs: []`, `input_hash: null` and
+`input_stamp: null`; (i2) the same in inspection mode with `HASH0` sent for both expect flags: token 1
+prints both `null`, never the values sent, and `.truth/` stays absent. (j) order of tokens, each beside
+a spec changed after the probe: equal model names give `same_model`; (j2) a missing report gives
+`report_unreadable`; (j3) a deleted `ledger.db` on a ledger with a row gives `ledger_stale` (C-GATE-13
+(4c); no index afterwards); (j4) a record that is a folder (`ledger.jsonl` made a directory) gives
+`ledger_unwritable`; and (j5), with the spec at mode 000 in place of the change, `input_unreadable`
+(skipped as root; hash and stamp read `null`). In (j) to (j4) the object holds the values found on disk,
+never the values sent. Each of tokens 1 to 6 sits over token 7: (i2) token 1, (j5) token 2, (j) token 3,
+(j2) token 4, (j4) token 5, (j3) token 6. (k) the second `--input` (`docs/acme-design.md`, the first
+name in sorted order) written back with the same bytes, the first (`docs/acme-spec.md`) untouched, its
+change time held: `inputs_changed` (every entry counts); (k2) one byte appended to the second `--input`.
+Today: every case **RED** (the key and the two flags do not exist): all 21 measured on the revision-2
+driver, none derived.
+B_f: `fixtures/known-bad/C-GATE-30.json` (key `round4_cases`; each case carries `today`, `why` and for
+RED a `red_reason`, section 5): per case the setup before the probe (`pre`: `{"symlink": <rel>,
+"target": <name>}`, `{"passrow": true}`), the inputs (`inputs`, and `probe_inputs` where the probe takes
+another order; `mode: "resume-only"` and `probe: false` where the case needs them), the row call (`row`:
+the two model names, the status, the report as `verdict` or `missing` with its body, and the values sent
+for `--expect-input-hash` and `--expect-input-stamp`, the probe's or `HASH0`), the action between probe
+and row call as verbs in `between` (`{"append_byte": <rel>}`, `{"rewrite_same": <rel>}`,
+`{"copy_out_and_back": <rel>}`, `{"utime_restore": <rel>}`, `{"chmod_same": <rel>}`, `{"chmod": [<rel>,
+<octal>]}`, `{"relink": <rel>}`, `{"rm": <rel>}`, `{"mkdir": <rel>}`), the change times the test reads
+right after the action (`ctime_moves`, `ctime_holds`, `mtime_holds`: a case whose planted change did not
+do what it names SKIPS and never passes; `skip_if_root` skips a mode-000 case as root), the expected
+outcome and which of `input_hash` and `input_stamp` must differ from the probe's (`hash_vs_probe`,
+`stamp_vs_probe`: a case that names a hashed answer carries both). Mutants in section 2: M68
+(modification time), M69 (`os.stat` twice, no `lstat`), M70 (the error object echoes the values sent),
+M70b (the stamp without the final newline or with one value per entry: (a) reads red against the
+oracle), M70c (only `--expect-input-hash` compared).
 Tautology closed: `STAMP` is computed by the test from `os.lstat` and `os.stat`, never read back from a
 second driver run; each change case asserts in the test's own process that `st_ctime_ns` moved (else it
-skips), so a coarse clock cannot turn a real fault green or a correct driver red; (a) keeps a driver that
-refuses every row call from passing; (f) keeps a driver that compares nothing and (c) one that compares
-bytes alone from passing.
+skips), so a coarse clock cannot turn a real fault green or a correct driver red; (a) keeps a driver
+that refuses every row call from passing; (b) and (f) keep a driver that compares nothing from passing;
+(f) also keeps one that compares the stamp alone, and (f2) and (c) keep one that compares the hash alone
+from passing; (c) with (k) keeps a stamp over one entry alone from passing, whichever entry it takes;
+(k2) is (k) again with a change in bytes.
+Round 4 review (stamp lane): the test pins the count of 21 (an emptied list would SKIP every case, never
+fail). Every case that names a hashed answer, a row or a refusal after the hash, pins `input_hash` and
+`input_stamp` twice: against the test's own digest and `STAMP` of the disk after the run, and against
+the probe's values as the case says (equal or different), so a driver that echoes the values sent (M70),
+or fills the pair with `null` on tokens 3 to 7, reads red. Two self-checks sit beside the cases and read
+GREEN today because they run no driver: the oracle self-check proves that each planted change moves
+`STAMP`, that the stamps the cases name as faults (built from modification times, from `os.stat` twice,
+from `os.lstat` twice) stay equal where the case needs them to, and that a stamp text without the final
+newline, with one value per entry, or with the two values of an entry run together, differs from `STAMP`
+itself; the helper self-check proves that the key-set check and `TRUTHSNAP` can say no.
 Covers: R-GATE-02 (the stamp rule, B-1, J-1), R-GATE-01 (the two `--expect-*` flags), R-GATE-05 (token 7,
 `input_stamp`).
 

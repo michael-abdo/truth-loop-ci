@@ -319,6 +319,19 @@ def probe(site, inputs=DEFAULT_INPUTS, stage=STAGE_I, slug="acme", repo=None, cw
     return obj["input_hash"], obj["input_stamp"]
 
 
+def start_values(site, case, repo=None, cwd=None):
+    """The two values an INSPECT line carries: a PROBE's, or, for a case with `fresh: true`, the digest and STAMP the
+    test computes from the disk with no PROBE run. A PROBE makes `.truth/` on a repo that has none, so after a PROBE a
+    refusal that opens the ledger leaves no trace in TRUTHSNAP; a fresh case starts with no `.truth/` (asserted), so
+    a refusal that makes one reads red (claims 0.7: an absent folder staying absent)."""
+    if case.get("fresh"):
+        assert not case.get("between"), ("a fresh case has no steps between: they would need a store", case["name"])
+        assert not os.path.lexists(site.path(".truth")), "a fresh world holds no .truth/ before the call"
+        digest, _, stamp = disk_values(site.repo, DEFAULT_INPUTS)
+        return digest, stamp
+    return probe(site, repo=repo, cwd=cwd)
+
+
 def passrow(site):
     """PASSROW(G) of claims 0.7: one pass row on slug acme, stage spec, recorded by the driver itself (checker OK)."""
     p, _ = site.run_driver(site.driver_cmd(common("spec", DEFAULT_INPUTS), checker=OK))
@@ -342,6 +355,10 @@ def plant(site, step):
     if verb == "chmod":
         rel, mode = arg
         site.plant_mode(site.path(rel), mode)
+        return
+    if verb == "passrow":  # a pass row on spec by the driver itself; with `rm .truth/ledger.db` after it: a stale store
+        assert arg is True, step
+        passrow(site)
         return
     path = site.path(arg)
     if verb == "append_byte":
@@ -568,22 +585,27 @@ CASE_KEYS = {
     "C-GATE-30": {"name", "why", "today", "red_reason", "pre", "inputs", "probe_inputs", "between", "ctime_moves",
                   "ctime_holds", "mtime_holds", "row", "expect", "mode", "probe", "skip_if_root"},
     "C-GATE-16": {"name", "why", "today", "red_reason", "model", "independent_of", "status", "report", "expect",
-                  "skip_if_root"},
+                  "skip_if_root", "fresh", "between"},
     "C-GATE-17": {"name", "why", "today", "red_reason", "model", "independent_of", "status", "expect", "report",
-                  "between", "skip_if_root"},
+                  "between", "skip_if_root", "fresh"},
     "C-GATE-27": {"name", "why", "today", "red_reason", "stage", "setup", "expect", "skip_if_root"},
 }
 EXPECT_KEYS = {
     "C-GATE-30": {"outcome", "exit", "error_prefix", "hashed", "hash_vs_probe", "stamp_vs_probe", "resume_after_skipped",
                   "no_index_after"},
-    "C-GATE-16": {"outcome", "exit", "error_prefix", "detail_is_report_path", "report_first_line", "report_equals",
-                  "report_bytes"},
+    "C-GATE-16": {"outcome", "exit", "error_prefix", "detail_is_report_path", "detail_non_empty", "report_first_line",
+                  "report_equals", "report_bytes"},
     "C-GATE-27": {"outcome", "exit", "skipped", "ok", "resume_reason", "error_prefix", "hashed", "detail_holds",
                   "no_index_after", "record_holds_pass_line"},
 }
 ROW_RECIPE_KEYS = {"model", "independent_of", "status", "report", "body", "expect_hash", "expect_stamp"}
 REPORT_RECIPE_KEYS = {"first_line", "body", "text", "dir", "link_to_dir", "fifo", "missing", "chmod", "link_to_file",
                       "relative", "decoy"}
+
+
+# How many cases each descriptor holds, as the claim's Check lists them. An empty `parametrize` list SKIPS the test
+# without a word, so a descriptor that lost its cases (or one of them) must read red here, never skip.
+R4_COUNT = {"C-GATE-30": 21, "C-GATE-16": 19, "C-GATE-17": 14, "C-GATE-27": 10}
 
 
 def r4_cases(cid):
@@ -594,16 +616,27 @@ def r4_cases(cid):
     cases = doc["round4_cases"]
     names = [c["name"] for c in cases]
     assert len(names) == len(set(names)), names
+    assert len(cases) == R4_COUNT[cid], (cid, len(cases), "a case lost or added: change R4_COUNT and the claim's Check together")
     for c in cases:
         assert set(c) <= CASE_KEYS[cid], (cid, c["name"], sorted(set(c) - CASE_KEYS[cid]))
         assert c.get("why"), (cid, c["name"], "every case carries a non-empty why")
         assert c.get("today") in COLOURS and (c["today"] == "RED") is bool(c.get("red_reason")), (cid, c["name"])
         if cid in EXPECT_KEYS:
             assert set(c["expect"]) <= EXPECT_KEYS[cid], (cid, c["name"], sorted(set(c["expect"]) - EXPECT_KEYS[cid]))
+        if cid == "C-GATE-30":
+            # the C-GATE-30 test reads `hash_vs_probe` and `stamp_vs_probe` only when a case carries them, so a case
+            # that names a hashed answer (a row, or a refusal after the hash) must carry both: a key left out would
+            # pass for nothing, and a pair on a null answer would pin a value that does not exist
+            hashed_answer = c["expect"]["outcome"] == "row" or bool(c["expect"].get("hashed"))
+            both = {"hash_vs_probe", "stamp_vs_probe"} <= set(c["expect"])
+            assert hashed_answer == both, (c["name"], "a hashed answer pins both values against the probe's", sorted(c["expect"]))
         if "row" in c:
             assert set(c["row"]) <= ROW_RECIPE_KEYS, (c["name"], sorted(set(c["row"]) - ROW_RECIPE_KEYS))
         if cid == "C-GATE-16":
             assert set(c["report"]) <= REPORT_RECIPE_KEYS, (c["name"], sorted(set(c["report"]) - REPORT_RECIPE_KEYS))
+        if c.get("fresh"):  # a world with no `.truth/` shows a refusal that makes one: a refusal case, and no steps
+            want = c["expect"]["outcome"] == "error" if cid == "C-GATE-16" else c["expect"] == "same_model"
+            assert cid in ("C-GATE-16", "C-GATE-17") and want and not c.get("between"), (cid, c["name"])
     return cases
 
 
@@ -824,10 +857,14 @@ def test_C_GATE_16_r4_inspect_report_rules(site, case):
     if "relative" in recipe:
         cwd, repo_arg = site.base, os.path.relpath(site.repo, site.base)
         assert not os.path.isabs(repo_arg) and os.path.join(cwd, repo_arg) == site.repo
-    h, s = probe(site, repo=repo_arg, cwd=cwd)
+    h, s = start_values(site, case, repo_arg, cwd)
+    for step in case.get("between", []):
+        plant(site, step)
     report, text, watch = build_report16(site, recipe)
     flags = inspect_line(case["model"], case["independent_of"], status, report, h, s)
     run = observed(site, flags, watch=watch, repo=repo_arg, cwd=cwd, limit=FIFO_LIMIT if recipe.get("fifo") else None)
+    if case.get("fresh"):
+        assert run.before.truth == {"exists": False}, ("a fresh case starts with no .truth/", run.before.truth)
     if exp["outcome"] == "row":
         assert exp["exit"] == (0 if status == "pass" else 1), "fixture exit disagrees with the status"
         rec = expect_inspection_row(site, run, status, case["model"], case["independent_of"], text, DEFAULT_INPUTS, h, s,
@@ -842,8 +879,15 @@ def test_C_GATE_16_r4_inspect_report_rules(site, case):
         assert exp["outcome"] == "error" and exp["exit"] == 2, exp
         expect_refusal(site, run, INSP, exp["error_prefix"], DEFAULT_INPUTS, hashed=True, cwd_used=cwd)
         assert (run.obj["input_hash"], run.obj["input_stamp"]) == (h, s), "token 4 after the hash: the probe's values"
+        detail = run.obj["error"][len(exp["error_prefix"]):]
+        # exactly one detail rule per refusal case (a case that names neither would pin no detail at all): the path
+        # as passed where the claims pin it (a missing, non-regular or unreadable F, rounds 1 to 3), free non-empty
+        # text for the J-4 refusal, whose detail the spec and the claims leave open
+        assert bool(exp.get("detail_is_report_path")) != bool(exp.get("detail_non_empty")), exp
         if exp.get("detail_is_report_path"):
-            assert run.obj["error"][len(exp["error_prefix"]):] == report, (run.obj["error"], report)
+            assert detail == report, (run.obj["error"], report)
+        else:
+            assert detail.strip() != "", ("the J-4 refusal names no detail", run.obj["error"])
 
 
 # ==== C-GATE-17 round 4 ================================================================================================
@@ -855,7 +899,7 @@ def test_C_GATE_17_r4_a_name_inside_the_other_is_the_same_model(site, case):
     each other (`opal`, `fable`, `op us` against `opus`) each land one row. Order: same_model comes before a missing
     report (token 4) and after an unreadable input (token 2)."""
     skip_as_root(case)
-    h, s = probe(site)
+    h, s = start_values(site, case)
     for step in case.get("between", []):
         plant(site, step)
     status = case["status"]
@@ -865,13 +909,18 @@ def test_C_GATE_17_r4_a_name_inside_the_other_is_the_same_model(site, case):
         text = f"verdict: {status}\nreasons: the model read the spec\n"
         report = report_file(site, text)
     run = observed(site, inspect_line(case["model"], case["independent_of"], status, report, h, s), watch=[report])
+    if case.get("fresh"):
+        assert run.before.truth == {"exists": False}, ("a fresh case starts with no .truth/", run.before.truth)
     want = case["expect"]
     if want == "row":
         expect_inspection_row(site, run, status, case["model"], case["independent_of"], text, DEFAULT_INPUTS, h, s)
     elif want == "same_model":
         expect_refusal(site, run, INSP, "same_model: ", DEFAULT_INPUTS, hashed=True)
         detail = run.obj["error"][len("same_model: "):]
-        assert case["model"].strip().casefold() in detail.casefold(), ("the detail names the model", detail)
+        # "the detail names the model": which of the two names a refusal prints when one holds the other is the
+        # driver's choice (a pair is two names for one model), so either trimmed name counts; an empty detail never
+        names = (case["model"].strip().casefold(), case["independent_of"].strip().casefold())
+        assert any(n and n in detail.casefold() for n in names), ("the detail names neither name", detail, names)
         assert (run.obj["input_hash"], run.obj["input_stamp"]) == (h, s), "token 3 after the hash: the probe's values"
     else:
         assert want == "input_unreadable", want
@@ -943,6 +992,10 @@ CARRY_EXPECT = {"exit", "ok", "status", "skipped", "rows_added", "row_id", "chec
                 "error_names_model", "jsonl_absent", "ledger_bytes_unchanged", "oracle_skip_before",
                 "jsonl_is_empty_dir", "sentinel", "mode"}
 CARRY_REFUSAL_EXPECT = {"exit", "stdout_empty", "rows_added", "truth_dir", "stderr_contains", "sentinel"}
+# The locked cases each carry reads (after the retired and the superseded). A descriptor that lost one, or came to
+# read as an empty list, must fail here: an empty `parametrize` list skips its test without a word.
+CARRY_COUNT = {("C-GATE-16", "cases"): 17, ("C-GATE-17", "cases"): 12, ("C-GATE-17", "refusal_cases"): 2}
+CARRY27_COUNT = 17
 
 
 def carry_cases(cid, key="cases"):
@@ -958,6 +1011,7 @@ def carry_cases(cid, key="cases"):
     if key == "cases":
         assert set(R4_SUPERSEDED[cid]) <= names, sorted(set(R4_SUPERSEDED[cid]) - names)
     out = [c for c in out if c["name"] not in R4_SUPERSEDED[cid]]
+    assert len(out) == CARRY_COUNT[(cid, key)], (cid, key, len(out), "a locked case lost or added: change CARRY_COUNT")
     for c in out:
         assert c["inspection"] is not None and c["checker"] is None, c["name"]
         allowed = CARRY_REFUSAL_EXPECT if key == "refusal_cases" else CARRY_EXPECT
@@ -1164,6 +1218,7 @@ def carry27_cases():
     doc = fixture("C-GATE-27.resume-only")
     assert doc["claim"] == "C-GATE-27"
     out = [c for c in doc["cases"] if not c["expect"].get("stdout_empty")]
+    assert len(out) == CARRY27_COUNT, (len(out), "a locked case lost or added: change CARRY27_COUNT")
     for c in out:
         assert c["flags"][-1] == "--resume-only" and c["checker"] is None and c["inspection"] is None, c["name"]
         assert set(c["expect"]) <= CARRY27_EXPECT, (c["name"], sorted(set(c["expect"]) - CARRY27_EXPECT))
