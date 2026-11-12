@@ -67,9 +67,9 @@ SEPARATOR = "\n--- stderr ---\n"  # R-GATE-03: only when stderr is non-empty
 CHECKPY_TEXT = "import json, sys; print(json.dumps(sys.argv[1:]))\n"  # claims 0.5 CHECKPY, at G/tools/check.py
 HEX = re.compile(r"^(?:[0-9a-f]{2})+$")
 # The claims' own round-4 check lists (C-GATE-07 "Check (round 4)": (4a)-(4d); C-GATE-11 "Check (round 4)":
-# (4a)-(4k)). The parameters follow these, never the fixture, so a check left without a case reads red.
+# (4a)-(4l)). The parameters follow these, never the fixture, so a check left without a case reads red.
 C07_CHECKS = ("4a", "4b", "4c", "4d")
-C11_CHECKS = ("4a", "4b", "4c", "4d", "4e", "4f", "4g", "4h", "4i", "4j", "4k")
+C11_CHECKS = ("4a", "4b", "4c", "4d", "4e", "4f", "4g", "4h", "4i", "4j", "4k", "4l")
 # Every key a case may hold; a key no code here reads would pass for nothing (claims section 5).
 C07_KEYS = frozenset({"id", "check", "stdout", "stderr", "checker_exit", "report", "report_bytes", "today", "why",
                       "red_reason"})
@@ -278,34 +278,44 @@ def test_C_GATE_11_r4_checker_name_by_five_rules_read_left_to_right(site, case):
     `-W ignore -c pass` names python3; (4b) `-W ignore tools/check.py` names check.py, and `-W ignore
     <abs>/tools/spec_check.py --spec x.md` (R-GATE-11's own Pass/fail shape) names spec_check.py; (4c) `-X dev -c
     pass` names python3 and `-X dev tools/check.py` names check.py; (4d) `-W ignore -m platform` names platform; (4e)
-    `-W tools/check.py -c pass` names python3 (the value of -W is skipped even when it looks like a file); (4f)
-    `--check-hash-based-pycs never tools/check.py` names check.py; (4g) `-W ignore -X dev -c pass` names python3;
-    (4h) `-W`, `-X`, `--check-hash-based-pycs` or `-m` as the last element names python3, whatever the checker's own
-    exit; (4i) `-m pkg.tool` names pkg.tool, `-m pkg/tool` names pkg/tool (as typed, never its basename), `-m
-    platform tools/check.py` names platform and `-c pass tools/check.py` names python3 (the first rule that names
-    ends the reading); (4j) links named Python3, python3.14t, python2, pypy3 and python3.x name themselves before
-    tools/check.py, while python, python3.9, python3.exe and python3.9.exe name check.py; (4k) `-I -B -u
-    tools/check.py` names check.py.
+    `-W tools/check.py -c pass` names python3 (the value of -W is skipped even when it looks like a file), `-W -c
+    tools/check.py` names check.py (even when the value is `-c`) and `-X -m tools/check.py` names check.py (even
+    when it is `-m`); (4f) `--check-hash-based-pycs never tools/check.py` names check.py; (4g) `-W ignore -X dev -c
+    pass` names python3; (4h) `-W`, `-X`, `--check-hash-based-pycs` or `-m` as the last element names python3,
+    whatever the checker's own exit; (4i) `-m pkg.tool` names pkg.tool, `-m pkg/tool` names pkg/tool (as typed,
+    never its basename), `-m platform tools/check.py` names platform and `-c pass tools/check.py` names python3 (the
+    first rule that names ends the reading), while `tools/check.py -m platform` and `tools/check.py -c pass` name
+    check.py (a script ends it too: a later -m or -c belongs to the script); (4j) links named Python3, python3.14t,
+    python2, pypy3, python3.x, `python3.`, python3.EXE and py name themselves before tools/check.py, while python,
+    python3.9, python3.exe and python3.9.exe name check.py; (4k) `-I -B -u tools/check.py` and `-B tools/check.py`
+    name check.py; (4l) `-Wignore tools/check.py` and `-Xdev tools/check.py` name check.py (an attached value is one
+    more element that starts with a dash, skipped alone by r4; r3 names the exact elements only).
     Part A, first, holds on every revision: one row in both stores, the status the checker's own exit gives (the
     driver exits 0 on pass, 1 on fail), checker.argv the tail as given, checker.exit and the two raw byte counts equal
     to the test's own run of the same argv, the stored report R-GATE-03's rule over those bytes, seconds, the input
     set. Part B, last: the row's checker column (jsonl and sqlite) and the JSON's checker.name both equal the
     fixture's literal.
-    today: RED on (4a)-(4g) and on (4i)'s `-m pkg/tool`, at part B on the row's column: revision 2 skips -W, -X and
-    --check-hash-based-pycs alone and names their value (`ignore`, `dev`, `never`, `check.py`), and names the
-    basename after -m (`tool`); part A holds on each. GREEN on the rest, because revision 2 gives the same name: (4h)
-    it skips every dash element and falls back to the interpreter when the elements run out; (4i) `pkg.tool` holds
-    no slash, so its basename is the text as typed, `platform` is the first element without a dash, and `-c` names
+    today: RED on (4a)-(4g) (the `-W -c tools/check.py` case of (4e) included) and on (4i)'s `-m pkg/tool`, at part B
+    on the row's column: revision 2 skips -W, -X and --check-hash-based-pycs alone and names their value (`ignore`,
+    `dev`, `never`, `check.py`), reads the -c that follows -W as the -c rule (`python3`), and names the basename
+    after -m (`tool`); part A holds on each. GREEN on the rest, because revision 2 gives the same name: (4e)
+    `-X -m tools/check.py` (it skips -X and -m as dash elements and names the script); (4h) it skips every dash
+    element and falls back to the interpreter when the elements run out; (4i) `pkg.tool` holds no slash, so its
+    basename is the text as typed, `platform` and the script are the first elements without a dash, and `-c` names
     the interpreter in both revisions; (4j) the interpreter pattern did not change; (4k) plain options were skipped
-    one by one in revision 2 as well.
+    one by one in revision 2 as well; (4l) an attached value was a dash element there too.
     Teeth (claims section 2, round 4; no revision-7 driver exists yet, so the faults go into a scratch reference: a
     copy of the revision-2 driver whose name function follows R-GATE-11's five rules, on which every case here reads
-    green): M55 (r3 skips the flag but not its value) turns (4a)-(4g) red; M56 (-m names the basename) turns (4i)'s
-    `pkg/tool` red; M57 (a case-insensitive interpreter test) turns (4j)'s `Python3` red. The pins no claimed mutant
-    reaches name a planted fault in their fixture `why`: a flag left without its value naming itself ((4h)), -m
-    naming the interpreter and a reading that keeps the last name ((4i)), a prefix match, a `py` prefix, a list
-    without .exe, without dotted versions or without bare `python` ((4j)), and the element right after the
-    interpreter as the name ((4k))."""
+    green; each fault below turns the cases named red, measured on such copies): M55 (r3 skips the flag but not its
+    value) turns (4a)-(4g) red, (4e)'s two new cases included; M56 (-m names the basename) turns (4i)'s `pkg/tool`
+    red; M57 (a case-insensitive interpreter test) turns (4j)'s `Python3` and `python3.EXE` red. The pins no claimed
+    mutant reaches name a planted fault in their fixture `why`: a flag left without its value naming itself ((4h)); a
+    -c or -m tested before the pending value of -W or -X, or a value skipped only when it looks plain ((4e)); -m
+    naming the interpreter, a reading that keeps the last name, or one that looks for -m or -c anywhere ((4i)); a
+    prefix match, a `py` prefix, a pattern with an optional `thon`, an empty digit run, a suffix test that ignores
+    case, a list without .exe, without dotted versions or without bare `python` ((4j)); the name taken from the
+    element right after the interpreter, or -u or -B in the value-taking set ((4k), (4k2); the locked `-B -I
+    <script>` case sees -I there); and a prefix match on -W or -X ((4l))."""
     assert_descriptor("C-GATE-11")
     assert_case_notes(case, "C-GATE-11", C11_KEYS, C11_REQUIRED, C11_CHECKS)
     name = case["name"]
