@@ -70,7 +70,7 @@
       "name": "4d_pass_status_first_line_verdict_fail",
       "model": "opus", "independent_of": "fable", "status": "pass",
       "report": {"first_line": "verdict: fail", "body": "FAIL\nreasons: the spec misses a line\n"},
-      "expect": {"outcome": "error", "error_prefix": "report_unreadable: ", "exit": 2, "detail_is_report_path": true},
+      "expect": {"outcome": "error", "error_prefix": "report_unreadable: ", "exit": 2, "detail_non_empty": true},
       "today": "RED",
       "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag line, a usage refusal at revision 2 (with four flags the revision-2 driver records a pass row: locked case h_status_pass_text_says_fail)",
       "why": "J-4: --status pass with a first line that reads `verdict: fail` (Q31 exact form): report_unreadable before any row, TRUTHSNAP equal, so a relay that sent the wrong --status never lands a pass (register row 82)"
@@ -79,7 +79,7 @@
       "name": "4d_fail_status_first_line_verdict_pass",
       "model": "opus", "independent_of": "fable", "status": "fail",
       "report": {"first_line": "verdict: pass", "body": "PASS\nok: true\n"},
-      "expect": {"outcome": "error", "error_prefix": "report_unreadable: ", "exit": 2, "detail_is_report_path": true},
+      "expect": {"outcome": "error", "error_prefix": "report_unreadable: ", "exit": 2, "detail_non_empty": true},
       "today": "RED",
       "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag line, a usage refusal at revision 2 (with four flags the revision-2 driver records a fail row: locked case g_status_fail_text_says_pass)",
       "why": "J-4 the other way: --status fail with a first line that reads `verdict: pass`: report_unreadable, no row; with the case above, a driver that checks one direction only reads red"
@@ -88,7 +88,7 @@
       "name": "4d_pass_status_crlf_first_line_verdict_fail",
       "model": "opus", "independent_of": "fable", "status": "pass",
       "report": {"first_line": "verdict: fail\r", "body": "reasons: written with CRLF line ends\r\n"},
-      "expect": {"outcome": "error", "error_prefix": "report_unreadable: ", "exit": 2, "detail_is_report_path": true},
+      "expect": {"outcome": "error", "error_prefix": "report_unreadable: ", "exit": 2, "detail_non_empty": true},
       "today": "RED",
       "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag line, a usage refusal at revision 2",
       "why": "J-4 in Q31's form: the first line `verdict: fail` ends in CRLF; after rstrip of the line-end characters it equals `verdict: fail` exactly, so --status pass refuses as report_unreadable, no row; a driver that compares the first line with its `\\r` still on records a pass row over a fail verdict"

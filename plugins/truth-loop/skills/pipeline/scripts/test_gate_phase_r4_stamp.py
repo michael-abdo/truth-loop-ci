@@ -576,8 +576,8 @@ CASE_KEYS = {
 EXPECT_KEYS = {
     "C-GATE-30": {"outcome", "exit", "error_prefix", "hashed", "hash_vs_probe", "stamp_vs_probe", "resume_after_skipped",
                   "no_index_after"},
-    "C-GATE-16": {"outcome", "exit", "error_prefix", "detail_is_report_path", "report_first_line", "report_equals",
-                  "report_bytes"},
+    "C-GATE-16": {"outcome", "exit", "error_prefix", "detail_is_report_path", "detail_non_empty", "report_first_line",
+                  "report_equals", "report_bytes"},
     "C-GATE-27": {"outcome", "exit", "skipped", "ok", "resume_reason", "error_prefix", "hashed", "detail_holds",
                   "no_index_after", "record_holds_pass_line"},
 }
@@ -842,8 +842,15 @@ def test_C_GATE_16_r4_inspect_report_rules(site, case):
         assert exp["outcome"] == "error" and exp["exit"] == 2, exp
         expect_refusal(site, run, INSP, exp["error_prefix"], DEFAULT_INPUTS, hashed=True, cwd_used=cwd)
         assert (run.obj["input_hash"], run.obj["input_stamp"]) == (h, s), "token 4 after the hash: the probe's values"
+        detail = run.obj["error"][len(exp["error_prefix"]):]
+        # exactly one detail rule per refusal case (a case that names neither would pin no detail at all): the path
+        # as passed where the claims pin it (a missing, non-regular or unreadable F, rounds 1 to 3), free non-empty
+        # text for the J-4 refusal, whose detail the spec and the claims leave open
+        assert bool(exp.get("detail_is_report_path")) != bool(exp.get("detail_non_empty")), exp
         if exp.get("detail_is_report_path"):
-            assert run.obj["error"][len(exp["error_prefix"]):] == report, (run.obj["error"], report)
+            assert detail == report, (run.obj["error"], report)
+        else:
+            assert detail.strip() != "", ("the J-4 refusal names no detail", run.obj["error"])
 
 
 # ==== C-GATE-17 round 4 ================================================================================================
