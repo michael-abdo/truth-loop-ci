@@ -93,14 +93,25 @@ FAULTS = ["closing_line_reopens", "fence_flips_inside_comment", "marker_line_ope
 # (`candidate_without_U+0085`), one fault per blank
 RUN_FAULTS = {"marker_after_three_blanks_at_most": 3, "marker_after_one_blank_at_most": 1}  # fault -> blanks allowed before a marker
 SWEEP_FAULT = re.compile(r"(marker|candidate)_without_(U\+[0-9A-F]{4})")
-# round 4b (the shapes): a marker of two backticks or of two tildes, a marker anywhere in the line, a closer that must be as
-# long as its opener or bare, fences that work for the first pair only; a candidate test that ignores case, that stops at
-# the end of the word `pull` and wants no colon, that wants a blank after the `>`, that finds its `>` behind other text,
-# that takes the `>` as optional, or that lets a longer word follow `pull`
-SHAPE_FAULTS = ["marker_two_backticks", "marker_two_tildes", "marker_anywhere_in_line", "fence_closer_at_least_as_long",
-                "fence_closer_bare_only", "fence_only_the_first_pair", "candidate_case_insensitive",
-                "candidate_word_boundary_not_colon", "candidate_blank_required_after_gt", "candidate_text_before_gt",
-                "candidate_gt_optional", "candidate_longer_word"]
+# round 4b (the shapes): a marker of two backticks or of two tildes, a marker anywhere in the line, a marker behind a quote
+# mark, a bullet, a list number or a heading mark, a line of backticks that counts only when no backtick follows its run
+# (CommonMark's info string), a closer that must be as long as its opener or bare, fences that work for the first pair
+# only; a candidate test that ignores case, that stops at the end of the word `pull` and wants no colon, that wants a
+# blank after the `>`, that finds its `>` behind other text, that takes the `>` as optional, or that lets a longer word
+# follow `pull`; and the two closing lines: a line that ends a comment and also flips the fence when it starts with a
+# marker, a marker line that closes a fence and also opens a comment; a candidate test that takes a run of `>` marks
+# or a bullet before the `>`
+SHAPE_FAULTS = ["marker_two_backticks", "marker_two_tildes", "marker_anywhere_in_line", "marker_behind_a_quote_mark",
+                "marker_behind_a_bullet", "marker_behind_a_number", "marker_behind_a_heading_mark",
+                "marker_info_string_without_backtick", "fence_closer_at_least_as_long", "fence_closer_bare_only",
+                "fence_only_the_first_pair", "candidate_case_insensitive", "candidate_word_boundary_not_colon",
+                "candidate_blank_required_after_gt", "candidate_text_before_gt", "candidate_gt_optional",
+                "candidate_longer_word", "closing_line_flips_fence", "closing_marker_line_opens_comment",
+                "candidate_nested_gt", "candidate_behind_a_bullet"]
+# the one mark a prefix fault lets stand before a marker, as the text of a line begins with it: a quote mark (blanks
+# after it optional), a bullet, a list number, a heading mark (a blank after each of those)
+PREFIX_FAULT_MARKS = {"marker_behind_a_quote_mark": r">[\s>]*", "marker_behind_a_bullet": r"[-*+]\s+",
+                      "marker_behind_a_number": r"[0-9]+[.)]\s+", "marker_behind_a_heading_mark": r"#+\s+"}
 
 
 def known_fault(fault):
@@ -127,8 +138,9 @@ def skip_blanks(text, i, blanks):
 
 def marker_line(text, blanks=BLANKS, max_run=None, fault=None):
     """Rule 2's test: the line's first non-blank characters are three backticks or `~~~` (when `max_run` is given, only
-    behind that many blanks at most: a run fault; a shape fault widens the test to two backticks, two tildes, or the
-    marker anywhere in the line)."""
+    behind that many blanks at most: a run fault; a shape fault widens the test to two backticks, two tildes, the marker
+    anywhere in the line, or the marker behind a quote mark, a bullet, a list number or a heading mark, or narrows it to
+    a run of backticks with no backtick after it)."""
     i = skip_blanks(text, 0, blanks)
     head = text[i:i + 3]
     if fault == "marker_two_backticks":
@@ -137,6 +149,11 @@ def marker_line(text, blanks=BLANKS, max_run=None, fault=None):
         return head[:2] == "~~" or head == "```"
     if fault == "marker_anywhere_in_line":
         return "```" in text or "~~~" in text
+    if fault == "marker_info_string_without_backtick":  # a backtick after the run of backticks: no marker
+        return head == "~~~" or (head == "```" and "`" not in text[i:].lstrip("`"))
+    if fault in PREFIX_FAULT_MARKS:
+        mark = re.match(PREFIX_FAULT_MARKS[fault], text[i:])
+        return head in ("```", "~~~") or (mark is not None and text[i + mark.end():i + mark.end() + 3] in ("```", "~~~"))
     return (max_run is None or i <= max_run) and head in ("```", "~~~")
 
 
@@ -171,14 +188,19 @@ def opens_a_comment(text):
 def pin_candidate(text, blanks=BLANKS, fault=None):
     """§0.5's candidate test `^\\s*>\\s*pull\\s*:`, its `\\s` the blanks given (§0.3's unless a fault narrows them); a
     shape fault ignores case, drops the colon (the end of the word `pull` ends the test), wants a blank after `>`, finds its
-    `>` behind other text, takes the `>` as optional, or lets a longer word follow `pull`."""
+    `>` behind other text, takes the `>` as optional, lets a longer word follow `pull`, or takes a run of `>` marks or a
+    bullet before the `>`."""
     if fault == "candidate_text_before_gt":  # no anchor: any `>` of the line may start the test
         return any(pin_candidate(text[k:], blanks) for k, c in enumerate(text) if c == ">")
     i = skip_blanks(text, 0, blanks)
+    if fault == "candidate_behind_a_bullet" and text[i:i + 1] in ("-", "*", "+") and skip_blanks(text, i + 1, blanks) > i + 1:
+        i = skip_blanks(text, i + 1, blanks)  # a bullet and the blanks after it, then the `>`
     if text[i:i + 1] == ">":
         j = skip_blanks(text, i + 1, blanks)
         if fault == "candidate_blank_required_after_gt" and j == i + 1:
             return False
+        while fault == "candidate_nested_gt" and text[j:j + 1] == ">":  # more `>` marks, blanks between them optional
+            j = skip_blanks(text, j + 1, blanks)
     elif fault == "candidate_gt_optional":  # `pull:` with no `>` at all
         j = i
     else:
@@ -199,7 +221,8 @@ def pin_candidate(text, blanks=BLANKS, fault=None):
 def scan_rules(texts, fault=None, plain_markers=frozenset()):
     """§0.3's ordered scan: the rule (1-5) each line takes, top to bottom, fence and comment state off above line 1.
     `fault` reads the lines as one of the faults the claims name for the round-4 entries would (FAULTS, and the
-    round-4b faults: RUN_FAULTS, the per-blank ones of the blank sweeps, and the marker and closer faults of SHAPE_FAULTS);
+    round-4b faults: RUN_FAULTS, the per-blank ones of the blank sweeps, and the marker, closer and closing-line faults of
+    SHAPE_FAULTS);
     the test uses that reading only to prove that an entry separates its fault, never as an expectation."""
     blanks, max_run = blanks_under(fault, "marker"), RUN_FAULTS.get(fault)
     rules, fence, comment, opened_at, opened_with, closed_once = [], False, False, None, 0, False
@@ -214,6 +237,8 @@ def scan_rules(texts, fault=None, plain_markers=frozenset()):
                 comment = opens_a_comment(t)
             if fault == "fence_flips_inside_comment" and is_marker:
                 fence = not fence
+            if fault == "closing_line_flips_fence" and not comment and is_marker:  # only the line that ends the comment
+                fence = not fence
             continue
         if fault == "rule_4_before_rule_2" and not fence and opens_a_comment(t):
             rules.append(4)
@@ -227,6 +252,8 @@ def scan_rules(texts, fault=None, plain_markers=frozenset()):
             else:
                 closed_once = True
             if fault == "marker_line_opens_comment":
+                comment = opens_a_comment(t)
+            if fault == "closing_marker_line_opens_comment" and not fence:  # only the marker line that closed a fence
                 comment = opens_a_comment(t)
             continue
         if fence:  # rule 3
@@ -578,15 +605,20 @@ def test_c_dash_09_and_10_blank_sweep_entries_hold_for_any_keys_area_and_line_of
 # ---- C-DASH-09 w (round 4b), C-DASH-10 l: the shapes of a marker, of a closer and of a pin candidate ---------------
 SHAPE_GROUPS = {
     "marker": ["w_order_two_backticks_open_no_fence", "w_order_two_tildes_open_no_fence",
-               "w_order_backticks_after_text_open_no_fence", "w_order_tildes_after_text_open_no_fence"],
+               "w_order_backticks_after_text_open_no_fence", "w_order_tildes_after_text_open_no_fence",
+               "w_order_a_marker_behind_a_quote_a_bullet_a_number_or_a_heading_mark_is_no_marker"],
     "fence": ["w_order_a_shorter_marker_closes_a_fence_opened_with_an_info_string",
               "w_order_a_marker_of_another_kind_with_text_after_it_closes_a_fence",
-              "w_order_a_second_fence_pair_hides_its_pin"],
+              "w_order_a_second_fence_pair_hides_its_pin",
+              "w_order_a_backtick_after_the_marker_still_makes_a_marker_line"],
+    "closing": ["w_order_the_line_that_closes_a_comment_flips_no_fence_whatever_it_shows",
+                "w_order_the_marker_line_that_closes_a_fence_opens_no_comment"],
     "candidate": ["w_order_a_capital_pull_line_is_no_pin_candidate",
                   "w_order_a_pull_line_without_a_colon_is_no_pin_candidate",
                   "w_order_a_line_with_text_before_the_gt_is_no_pin_candidate",
                   "w_order_a_line_without_a_gt_is_no_pin_candidate",
                   "w_order_a_longer_word_than_pull_is_no_pin_candidate",
+                  "w_order_a_pin_behind_a_second_quote_mark_or_a_bullet_is_no_pin_candidate",
                   "w_order_a_pin_line_with_no_blank_after_the_gt_is_a_candidate"],
 }
 SHAPE_BY_NAME = {e["name"]: e for e in SHAPE_ENTRIES}
@@ -600,12 +632,16 @@ def shape_group(name):
 @pytest.mark.parametrize("entry", shape_group("marker"), ids=lambda e: e["name"])
 def test_c_dash_09_a_fence_marker_line_starts_with_three_backticks_or_three_tildes(baseline, writer_baseline, tmp_path, entry):
     """@claim C-DASH-09, C-DASH-10 — C-DASH-09 w (round 4b), C-DASH-10 l: rule 2's marker is three backticks or `~~~` as
-    the first non-blank characters of the line, nothing shorter and nothing later. The title, one line of text as line 2
-    (``code`` span; ~~struck~~ out; see ``` below; see ~~~ below), G_spec's lines 2-20: line 2 is live text, the real pin
-    on line 3 is the one live candidate and already right: unchanged in both modes with S at 0o444, bytes identical, the
-    checker exit 0 with formulas 2. A writer that counts two backticks, two tildes, or a marker anywhere in the line opens
-    a fence on line 2, reads the real pin as inert, and inserts a second pin after the title. One line to an entry: a writer
-    that counted both kinds of two would close the fence again on a second such line."""
+    the first non-blank characters of the line, nothing shorter, nothing later and nothing in front. The title, one line
+    of text as line 2 (``code`` span; ~~struck~~ out; see ``` below; see ~~~ below), G_spec's lines 2-20: line 2 is live
+    text, the real pin on line 3 is the one live candidate and already right: unchanged in both modes with S at 0o444,
+    bytes identical, the checker exit 0 with formulas 2. The title, four lines that each put a mark before three
+    backticks (`> ```, `- ```, `1. ```, `# ```), G_spec's lines 2-20: all four are live text and the real pin on line 6
+    is the one live candidate: unchanged in both modes. A writer that counts two backticks, two tildes, a marker anywhere
+    in the line, or a marker behind a quote mark, a bullet, a list number or a heading mark opens a fence on line 2 (on
+    the line that carries its mark in the last entry), reads the real pin as inert, and inserts a second pin after the
+    title. One line to an entry, one line of each mark in the last: a writer that counted both kinds of two, or two of
+    the four marks, would close the fence again on a second such line."""
     assert_baseline(baseline)
     assert_writer_baseline(writer_baseline)
     assert_scan_order_entry(tmp_path, entry)
@@ -614,13 +650,33 @@ def test_c_dash_09_a_fence_marker_line_starts_with_three_backticks_or_three_tild
 @pytest.mark.parametrize("entry", shape_group("fence"), ids=lambda e: e["name"])
 def test_c_dash_09_any_marker_line_flips_the_fence_whatever_it_shows_and_whatever_follows_it(baseline, writer_baseline, tmp_path, entry):
     """@claim C-DASH-09, C-DASH-10 — C-DASH-09 w (round 4b), C-DASH-10 l: a fence marker line flips fence state whichever
-    marker it shows and whatever follows the marker (an info string, a fourth backtick); any marker closes any fence, and
-    the fence opens again after it closed. Four backticks and an info string, a zero-hash pin, three backticks; three
-    backticks, a zero-hash pin, four tildes and text; two fences in a row, the second round a zero-hash pin: each hides
-    its zero-hash pin, the real pin is the one live candidate and already right: unchanged in both modes with S at 0o444,
-    bytes identical, the checker exit 0 with formulas 2. A writer that closes a fence only with a marker at least as long
-    as its opener, or only with a bare one, never leaves the fence and inserts a second pin after the title; one whose
-    fences work for the first pair only reads the zero-hash pin of the second as a live candidate: pin_duplicate."""
+    marker it shows and whatever follows the marker (an info string, a fourth backtick, a backtick); any marker closes
+    any fence, and the fence opens again after it closed. Four backticks and an info string, a zero-hash pin, three
+    backticks; three backticks, a zero-hash pin, four tildes and text; two fences in a row, the second round a zero-hash
+    pin; a line of three backticks, x and three backticks again, a zero-hash pin, three backticks: each hides its zero-hash
+    pin, the real pin is the one live candidate and already right: unchanged in both modes with S at 0o444, bytes
+    identical, the checker exit 0 with formulas 2. A writer that closes a fence only with a marker at least as long as its
+    opener, or only with a bare one, never leaves the fence and inserts a second pin after the title; one whose fences
+    work for the first pair only reads the zero-hash pin of the second as a live candidate: pin_duplicate; one that bars
+    a backtick from the text after a run of backticks reads the first line of the last entry as text, finds the zero-hash
+    pin live, and answers replaced."""
+    assert_baseline(baseline)
+    assert_writer_baseline(writer_baseline)
+    assert_scan_order_entry(tmp_path, entry)
+
+
+@pytest.mark.parametrize("entry", shape_group("closing"), ids=lambda e: e["name"])
+def test_c_dash_09_a_line_that_closes_a_comment_or_a_fence_does_nothing_besides_closing_it(baseline, writer_baseline, tmp_path, entry):
+    """@claim C-DASH-09, C-DASH-10 — C-DASH-09 w (round 4b), C-DASH-10 l: the line that ends a comment (rule 1) and the
+    marker line that closes a fence (rule 2) end their state and count for nothing else. The title, `<!--`, a line of
+    three backticks and `-->`, a zero-hash pin, G_spec's lines 3-20: line 3 ends the comment and flips no fence, so the
+    zero-hash pin on line 4 is the one live candidate. The title, three backticks, a marker line that goes on with `<!--`,
+    a zero-hash pin, G_spec's lines 3-20: line 3 closes the fence and opens no comment, so again the zero-hash pin on line
+    4 is the one live candidate. Each: exit 0 with action replaced and the pin on line 4 now the pin line the writer would
+    write, the rest of the file as it was; --check exit 1 pin_drift with the identical bytes; a plain rerun unchanged; the
+    checker exit 0 with formulas 2. A writer that flips the fence on the closing line of a comment, or opens a comment on
+    the line that closes a fence, reads the pin and every later line as inert, finds no live candidate, and inserts a
+    second pin after the title."""
     assert_baseline(baseline)
     assert_writer_baseline(writer_baseline)
     assert_scan_order_entry(tmp_path, entry)
@@ -631,13 +687,15 @@ def test_c_dash_09_a_pin_candidate_is_a_lower_case_pull_and_a_colon_with_any_bla
     """@claim C-DASH-09, C-DASH-10 — C-DASH-09 w (round 4b), C-DASH-10 l: §0.5's candidate test is `^\\s*>\\s*pull\\s*:`:
     `pull` in lower case, then the colon, and any number of blanks, none included, between the parts. G_spec with a line
     above its real pin that reads like a pin and is none (`> Pull:` and a zero hash; `> pull before you push`; `see >
-    pull:` and a zero hash; `pull:` and a zero hash; `> pulled:` and a zero hash): the real pin is the one live candidate
-    and already right: unchanged in both modes with S at 0o444, bytes identical, the checker exit 0 with formulas 2.
+    pull:` and a zero hash; `pull:` and a zero hash; `> pulled:` and a zero hash; `>> pull:` and a zero hash with `- >
+    pull:` and a zero hash below it): the real pin is the one live candidate and already right: unchanged in both modes
+    with S at 0o444, bytes identical, the checker exit 0 with formulas 2.
     G_spec with a zero-hash `>pull:` line, no blank after the `>`, as line 3: two candidates, so exit 1 pin_duplicate in
     both modes with the identical object, and the checker's verdict is [PULL_PIN_DUPLICATE line 3]. A writer whose test
-    ignores case, ends at the word `pull` and wants no colon, finds its `>` behind text, takes the `>` as optional, or lets
-    a longer word follow `pull` answers pin_duplicate on the first five; one that wants a blank after the `>` answers
-    unchanged on the sixth."""
+    ignores case, ends at the word `pull` and wants no colon, finds its `>` behind text, takes the `>` as optional, lets a
+    longer word follow `pull`, takes a run of `>` marks, or takes a bullet before the `>` answers pin_duplicate on the
+    first six (one extra candidate each; the last entry holds one line of each of the two last kinds); one that wants a
+    blank after the `>` answers unchanged on the last."""
     assert_baseline(baseline)
     assert_writer_baseline(writer_baseline)
     assert_scan_order_entry(tmp_path, entry)
@@ -778,32 +836,40 @@ CLAIMED_SHAPE_FAULTS = {  # C-DASH-09 w, round 4b: the plain run's answer under 
     "w_order_two_tildes_open_no_fence": {"marker_two_tildes": "inserted"},
     "w_order_backticks_after_text_open_no_fence": {"marker_anywhere_in_line": "inserted"},
     "w_order_tildes_after_text_open_no_fence": {"marker_anywhere_in_line": "inserted"},
+    "w_order_a_marker_behind_a_quote_a_bullet_a_number_or_a_heading_mark_is_no_marker": {
+        "marker_behind_a_quote_mark": "inserted", "marker_behind_a_bullet": "inserted", "marker_behind_a_number": "inserted",
+        "marker_behind_a_heading_mark": "inserted"},
     "w_order_a_shorter_marker_closes_a_fence_opened_with_an_info_string": {"fence_closer_at_least_as_long": "inserted"},
     "w_order_a_marker_of_another_kind_with_text_after_it_closes_a_fence": {"fence_closer_bare_only": "inserted"},
     "w_order_a_second_fence_pair_hides_its_pin": {"fence_only_the_first_pair": "pin_duplicate"},
+    "w_order_a_backtick_after_the_marker_still_makes_a_marker_line": {"marker_info_string_without_backtick": "replaced"},
+    "w_order_the_line_that_closes_a_comment_flips_no_fence_whatever_it_shows": {"closing_line_flips_fence": "inserted"},
+    "w_order_the_marker_line_that_closes_a_fence_opens_no_comment": {"closing_marker_line_opens_comment": "inserted"},
     "w_order_a_capital_pull_line_is_no_pin_candidate": {"candidate_case_insensitive": "pin_duplicate"},
     "w_order_a_pull_line_without_a_colon_is_no_pin_candidate": {"candidate_word_boundary_not_colon": "pin_duplicate"},
     "w_order_a_line_with_text_before_the_gt_is_no_pin_candidate": {"candidate_text_before_gt": "pin_duplicate"},
     "w_order_a_line_without_a_gt_is_no_pin_candidate": {"candidate_gt_optional": "pin_duplicate"},
     "w_order_a_longer_word_than_pull_is_no_pin_candidate": {"candidate_longer_word": "pin_duplicate"},
+    "w_order_a_pin_behind_a_second_quote_mark_or_a_bullet_is_no_pin_candidate": {
+        "candidate_nested_gt": "pin_duplicate", "candidate_behind_a_bullet": "pin_duplicate"},
     "w_order_a_pin_line_with_no_blank_after_the_gt_is_a_candidate": {"candidate_blank_required_after_gt": "unchanged"},
 }
 
 
-def test_c_dash_09_pin_order_fixture_lists_the_thirteen_shape_entries_and_names_every_shape_fault():
+def test_c_dash_09_pin_order_fixture_lists_the_eighteen_shape_entries_and_names_every_shape_fault():
     """@claim C-DASH-09, C-DASH-10 — the fixture-shape guard of the round-4b shape entries (the `shape` sub-list of
     fixtures/known-bad/C-DASH-09.pin-order.json): pytest silently skips a parametrized test whose list comes up empty, so
-    the sub-list must hold exactly the thirteen entries the claims name (C-DASH-09 w, round 4b), in this order, each in one test
-    group, each with the faults the claims give it and the answer under each, and together all twelve shape faults, every one
+    the sub-list must hold exactly the eighteen entries the claims name (C-DASH-09 w, round 4b), in this order, each in one test
+    group, each with the faults the claims give it and the answer under each, and together all twenty-one shape faults, every one
     of which the sub-list also describes. Every string that stands for a spec's text writes each blank as a JSON \\u escape
     in the raw file, so an editor cannot swap one blank for another unseen."""
     assert sorted(SHAPE) == ["cases", "faults", "why"], sorted(SHAPE)
     names = [n for group_names in SHAPE_GROUPS.values() for n in group_names]
-    assert [e["name"] for e in SHAPE_ENTRIES] == names and len(names) == len(set(names)) == 13, [e["name"] for e in SHAPE_ENTRIES]
+    assert [e["name"] for e in SHAPE_ENTRIES] == names and len(names) == len(set(names)) == 18, [e["name"] for e in SHAPE_ENTRIES]
     assert not set(names) & ({e["name"] for e in SWEEP_ENTRIES} | set(NAMES)), "a name shared with another group"
     assert all(e["claim_case"] == "C-DASH-09 w (round 4b)" for e in SHAPE_ENTRIES), [e["claim_case"] for e in SHAPE_ENTRIES]
     assert {e["name"]: e["faults"] for e in SHAPE_ENTRIES} == CLAIMED_SHAPE_FAULTS
-    assert len(SHAPE_FAULTS) == len(set(SHAPE_FAULTS)) == 12 and sorted(SHAPE["faults"]) == sorted(SHAPE_FAULTS), sorted(SHAPE["faults"])
+    assert len(SHAPE_FAULTS) == len(set(SHAPE_FAULTS)) == 21 and sorted(SHAPE["faults"]) == sorted(SHAPE_FAULTS), sorted(SHAPE["faults"])
     assert set().union(*(e["faults"] for e in SHAPE_ENTRIES)) == set(SHAPE_FAULTS), "a fault no entry stands for"
     assert all(known_fault(f) for e in SHAPE_ENTRIES for f in e["faults"])
     path = os.path.join(FIX, "C-DASH-09.pin-order.json")

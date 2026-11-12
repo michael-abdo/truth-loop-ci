@@ -218,11 +218,16 @@
     ]
   },
   "shape": {
-    "why": "the entry shape of scan_order, each entry written out. What the sweep above leaves untouched: the three shapes of 0.3's rule 2 (three backticks or `~~~`, first among the non-blank characters, the same test for the line that opens a fence and the line that closes it, whatever follows), a fence that opens again after it closed, and the shapes of 0.5's candidate test (the `>` first among the non-blank characters, `pull` in lower case and no longer word, the colon, any blanks or none between the parts).",
+    "why": "the entry shape of scan_order, each entry written out. What the sweep above leaves untouched: the shapes of 0.3's rule 2 (three backticks or `~~~`, first among the non-blank characters with no quote mark, bullet, number or heading mark before them, the same test for the line that opens a fence and the line that closes it, whatever follows, a backtick included), a fence that opens again after it closed, the two closing lines (a comment's closing line that starts with a marker, the marker line that closes a fence and holds `<!--`), and the shapes of 0.5's candidate test (one `>` first among the non-blank characters, `pull` in lower case and no longer word, the colon, any blanks or none between the parts).",
     "faults": {
       "marker_two_backticks": "two backticks at the start of a line count as a fence marker",
       "marker_two_tildes": "two tildes at the start of a line count as a fence marker",
       "marker_anywhere_in_line": "three backticks or `~~~` anywhere in a line, not only first among its non-blank characters, count as a fence marker",
+      "marker_behind_a_quote_mark": "a fence marker counts behind a quote mark (`> ```)",
+      "marker_behind_a_bullet": "a fence marker counts behind a list bullet (`- ```, `* ```, `+ ```)",
+      "marker_behind_a_number": "a fence marker counts behind a list number (`1. ```, `1) ```)",
+      "marker_behind_a_heading_mark": "a fence marker counts behind a heading mark (`# ```)",
+      "marker_info_string_without_backtick": "a line of backticks is a marker only when no backtick follows its run (CommonMark's rule for the info string of a backtick fence)",
       "fence_closer_at_least_as_long": "a marker line closes a fence only when its run of backticks or tildes is at least as long as the opener's (CommonMark)",
       "fence_closer_bare_only": "a marker line closes a fence only when nothing but blanks follows its run of backticks or tildes",
       "fence_only_the_first_pair": "markers count for the first fence only: once a fence has closed, no later marker line flips the state",
@@ -231,6 +236,10 @@
       "candidate_text_before_gt": "the pin-candidate test finds its `>` anywhere in the line, not only as the first non-blank character",
       "candidate_gt_optional": "the pin-candidate test takes the `>` as optional: a line that starts with `pull:` is a candidate",
       "candidate_longer_word": "the pin-candidate test lets more word characters follow `pull` (`pulled:` is a candidate)",
+      "closing_line_flips_fence": "the line that closes a comment is read again as a line outside it, so a closing line that starts with a marker flips the fence",
+      "closing_marker_line_opens_comment": "the marker line that closes a fence opens a comment when it holds `<!--` with no `-->` after it",
+      "candidate_nested_gt": "the pin-candidate test takes a run of `>` marks before `pull` (`>> pull:` is a candidate)",
+      "candidate_behind_a_bullet": "the pin-candidate test takes a list bullet before the `>` (`- > pull:` is a candidate)",
       "candidate_blank_required_after_gt": "the pin-candidate test wants at least one blank between the `>` and `pull`"
     },
     "cases": [
@@ -387,6 +396,53 @@
         }
       },
       {
+        "name": "w_order_a_marker_behind_a_quote_a_bullet_a_number_or_a_heading_mark_is_no_marker",
+        "claim_case": "C-DASH-09 w (round 4b)",
+        "why": "the title, four lines that put a mark before three backticks (`> ```, `- ```, `1. ```, `# ```), G_spec lines 2-20 (the real pin on line 6): a fence marker line has its three backticks or `~~~` as its first non-blank characters, so a quote mark, a bullet, a list number or a heading mark in front of them makes the line plain text, none of the four opens a fence, and the real pin is the one live candidate and already right: unchanged in both modes, S at 0o444, bytes identical, the checker exit 0 with formulas 2. A writer that reads a marker behind one of those marks opens a fence on the one line that carries its mark (each kind stands once, so none closes it again), reads the real pin as inert, and inserts a second pin after the title.",
+        "spec_lines": [
+          "<G_spec:1>",
+          ">\u0020```",
+          "-\u0020```",
+          "1.\u0020```",
+          "#\u0020```",
+          "<G_spec:2-20>"
+        ],
+        "pull": "G_pull",
+        "blanks": {
+          "2": ["U+0020"],
+          "3": ["U+0020"],
+          "4": ["U+0020"],
+          "5": ["U+0020"]
+        },
+        "scan_rules": {
+          "head": [5, 5, 5, 5, 5, 5],
+          "rest": 5
+        },
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "unchanged",
+            "live_pin_lines": [6]
+          },
+          "check": {
+            "exit": 0,
+            "action": "unchanged"
+          }
+        },
+        "bytes_after_plain": "identical",
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        },
+        "faults": {
+          "marker_behind_a_quote_mark": "inserted",
+          "marker_behind_a_bullet": "inserted",
+          "marker_behind_a_number": "inserted",
+          "marker_behind_a_heading_mark": "inserted"
+        }
+      },
+      {
         "name": "w_order_a_shorter_marker_closes_a_fence_opened_with_an_info_string",
         "claim_case": "C-DASH-09 w (round 4b)",
         "why": "the title, four backticks and the info string text, a zero-hash pin, three backticks, G_spec lines 2-20 (the real pin on line 5): a fence marker line toggles the fence whatever follows its marker (an info string, a fourth backtick) and any marker closes any fence, so line 2 opens a fence, the zero-hash pin is inert, the shorter line 4 closes it, and the real pin is the one live candidate: unchanged in both modes, S at 0o444, bytes identical, the checker exit 0 with formulas 2. A writer that closes a fence only with a marker at least as long as its opener (CommonMark) keeps the fence open, reads the real pin as inert, and inserts a second pin after the title.",
@@ -509,6 +565,140 @@
         },
         "faults": {
           "fence_only_the_first_pair": "pin_duplicate"
+        }
+      },
+      {
+        "name": "w_order_a_backtick_after_the_marker_still_makes_a_marker_line",
+        "claim_case": "C-DASH-09 w (round 4b)",
+        "why": "the title, three backticks, the text x and three backticks again on one line, a zero-hash pin, three backticks, G_spec lines 2-20 (the real pin on line 5): a fence marker line toggles the fence whatever follows its marker, a backtick included (CommonMark's rule that the info string of a backtick fence holds none does not apply), so line 2 opens a fence, the zero-hash pin is inert, line 4 closes it, and the real pin is the one live candidate: unchanged in both modes, S at 0o444, bytes identical, the checker exit 0 with formulas 2. A writer that bars a backtick from the text after a run of backticks reads line 2 as plain text, sees the zero-hash pin as the one live candidate, opens a fence on line 4, and answers replaced: it rewrites a pin that needs no change.",
+        "spec_lines": [
+          "<G_spec:1>",
+          "```x```",
+          ">\u0020pull:\u0020G_pull.json\u0020sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "```",
+          "<G_spec:2-20>"
+        ],
+        "pull": "G_pull",
+        "blanks": {
+          "3": ["U+0020", "U+0020", "U+0020"]
+        },
+        "scan_rules": {
+          "head": [5, 2, 3, 2, 5],
+          "rest": 5
+        },
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "unchanged",
+            "live_pin_lines": [5]
+          },
+          "check": {
+            "exit": 0,
+            "action": "unchanged"
+          }
+        },
+        "bytes_after_plain": "identical",
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        },
+        "faults": {
+          "marker_info_string_without_backtick": "replaced"
+        }
+      },
+      {
+        "name": "w_order_the_line_that_closes_a_comment_flips_no_fence_whatever_it_shows",
+        "claim_case": "C-DASH-09 w (round 4b)",
+        "why": "the title, `<!--`, a line that starts with three backticks and holds `-->`, a zero-hash pin, then G_spec lines 3-20: line 3 sits inside the comment, so rule 1 takes it before rule 2 could; it ends the comment and flips nothing, so no fence opens and the zero-hash pin on line 4 is the one live candidate: replaced in place at line 4; under --check pin_drift. A writer that reads the closing line again as a line outside the comment flips the fence on it, reads the pin and every later line as fenced, and inserts a second pin after the title.",
+        "spec_lines": [
+          "<G_spec:1>",
+          "<!--",
+          "```\u0020-->",
+          ">\u0020pull:\u0020G_pull.json\u0020sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "<G_spec:3-20>"
+        ],
+        "pull": "G_pull",
+        "blanks": {
+          "3": ["U+0020"],
+          "4": ["U+0020", "U+0020", "U+0020"]
+        },
+        "scan_rules": {
+          "head": [5, 4, 1, 5],
+          "rest": 5
+        },
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "replaced",
+            "live_pin_lines": [4]
+          },
+          "check": {
+            "exit": 1,
+            "reason": "pin_drift"
+          }
+        },
+        "bytes_after_plain": [
+          "<G_spec:1>",
+          "<!--",
+          "```\u0020-->",
+          ">\u0020pull:\u0020G_pull.json\u0020sha256:<H>",
+          "<G_spec:3-20>"
+        ],
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        },
+        "faults": {
+          "closing_line_flips_fence": "inserted"
+        }
+      },
+      {
+        "name": "w_order_the_marker_line_that_closes_a_fence_opens_no_comment",
+        "claim_case": "C-DASH-09 w (round 4b)",
+        "why": "the title, three backticks, a marker line that goes on with a space and `<!--`, a zero-hash pin, then G_spec lines 3-20: line 2 opens a fence, line 3 is a marker line whatever follows its marker, so it closes the fence and nothing else on it counts (rule 2 before rule 4): no comment opens, and the zero-hash pin on line 4 is the one live candidate: replaced in place at line 4; under --check pin_drift. A writer whose closing marker line opens a comment as well stays in comment state to the end of the file and inserts a second pin after the title.",
+        "spec_lines": [
+          "<G_spec:1>",
+          "```",
+          "```\u0020<!--",
+          ">\u0020pull:\u0020G_pull.json\u0020sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "<G_spec:3-20>"
+        ],
+        "pull": "G_pull",
+        "blanks": {
+          "3": ["U+0020"],
+          "4": ["U+0020", "U+0020", "U+0020"]
+        },
+        "scan_rules": {
+          "head": [5, 2, 2, 5],
+          "rest": 5
+        },
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "replaced",
+            "live_pin_lines": [4]
+          },
+          "check": {
+            "exit": 1,
+            "reason": "pin_drift"
+          }
+        },
+        "bytes_after_plain": [
+          "<G_spec:1>",
+          "```",
+          "```\u0020<!--",
+          ">\u0020pull:\u0020G_pull.json\u0020sha256:<H>",
+          "<G_spec:3-20>"
+        ],
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        },
+        "faults": {
+          "closing_marker_line_opens_comment": "inserted"
         }
       },
       {
@@ -699,6 +889,47 @@
         },
         "faults": {
           "candidate_longer_word": "pin_duplicate"
+        }
+      },
+      {
+        "name": "w_order_a_pin_behind_a_second_quote_mark_or_a_bullet_is_no_pin_candidate",
+        "claim_case": "C-DASH-09 w (round 4b)",
+        "why": "the title, two lines that read like a pin behind more marks (`>> pull:` and a zero hash; `- > pull:` and a zero hash), G_spec lines 2-20 (the real pin on line 4): the candidate test of 0.5 has one `>` between the blanks and `pull`, first among the non-blank characters, so lines 2 and 3 are plain text, and the real pin is the one live candidate and already right: unchanged in both modes, S at 0o444, bytes identical, the checker exit 0 with formulas 2. A writer whose candidate test takes a run of `>` marks, or a bullet before the `>`, sees two live candidates and answers pin_duplicate (each kind stands once, so each fault finds exactly one extra candidate).",
+        "spec_lines": [
+          "<G_spec:1>",
+          ">>\u0020pull:\u0020G_pull.json\u0020sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "-\u0020>\u0020pull:\u0020G_pull.json\u0020sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "<G_spec:2-20>"
+        ],
+        "pull": "G_pull",
+        "blanks": {
+          "2": ["U+0020", "U+0020", "U+0020"],
+          "3": ["U+0020", "U+0020", "U+0020", "U+0020"]
+        },
+        "scan_rules": {
+          "head": [5, 5, 5, 5],
+          "rest": 5
+        },
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "unchanged",
+            "live_pin_lines": [4]
+          },
+          "check": {
+            "exit": 0,
+            "action": "unchanged"
+          }
+        },
+        "bytes_after_plain": "identical",
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        },
+        "faults": {
+          "candidate_nested_gt": "pin_duplicate",
+          "candidate_behind_a_bullet": "pin_duplicate"
         }
       },
       {
