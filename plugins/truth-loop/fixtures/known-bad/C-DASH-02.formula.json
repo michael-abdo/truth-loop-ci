@@ -1748,5 +1748,297 @@
         "2026-11-10T16:00:00Z"
       ]
     }
+  ],
+  "scan_order": [
+    {
+      "name": "z1_a_closing_line_opens_nothing",
+      "claim_case": "C-DASH-02 z (1)",
+      "script": "dashboard_match.py",
+      "why": "`<!--`, then `--> <!--` after line 13: comment state is on, so rule 1 decides the second line (rule 4 could claim it too): it closes the comment and opens nothing again, and the wrong total below it is live, T(16). A checker whose closing line opens the comment again hides the total: exit 0, formulas 1",
+      "kills": [
+        "a closing line opens the comment again"
+      ],
+      "spec_edits": [
+        {
+          "line": 14,
+          "text": "Formula:\u0020sessions_30d\u0020=\u0020sum(web,\u0020app)"
+        },
+        {
+          "line": 14,
+          "insert": "<!--"
+        },
+        {
+          "line": 15,
+          "insert": "-->\u0020<!--"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 16,
+          "requirement": "R-ACME-02",
+          "code": "MISMATCH",
+          "detail": "lhs=sessions_30d expected=100.0 actual=90.0 difference=10.0 tolerance=exact"
+        }
+      ],
+      "expect_error_prefix": null,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "z2_a_marker_line_inside_a_comment_flips_nothing",
+      "claim_case": "C-DASH-02 z (2)",
+      "script": "dashboard_match.py",
+      "why": "`<!--`, a marker line, `-->`: rule 1 decides the marker line (rule 2 could claim it too), so no fence opens and the total after the closer is live, T(17). A checker that flips the fence there reads the total as fenced: exit 0, formulas 1",
+      "kills": [
+        "a fence marker line flips the fence from inside a comment"
+      ],
+      "spec_edits": [
+        {
+          "line": 14,
+          "text": "Formula:\u0020sessions_30d\u0020=\u0020sum(web,\u0020app)"
+        },
+        {
+          "line": 14,
+          "insert": "<!--"
+        },
+        {
+          "line": 15,
+          "insert": "```"
+        },
+        {
+          "line": 16,
+          "insert": "-->"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 17,
+          "requirement": "R-ACME-02",
+          "code": "MISMATCH",
+          "detail": "lhs=sessions_30d expected=100.0 actual=90.0 difference=10.0 tolerance=exact"
+        }
+      ],
+      "expect_error_prefix": null,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "z3_a_marker_line_that_opens_a_fence_opens_no_comment",
+      "claim_case": "C-DASH-02 z (3)",
+      "script": "dashboard_match.py",
+      "why": "a marker line that goes on with a space and `<!--`, then `Formula: web = 59`, then a marker line: rule 2 decides the first line before rule 4 can, so the fence hides web = 59 and ends on the third line: T(17) alone. A checker that lets the marker line open a comment as well, or that tries rule 4 before rule 2, stays in comment state to the end of the file: exit 0, formulas 1",
+      "kills": [
+        "a fence marker line opens a comment",
+        "rule 4 tried before rule 2"
+      ],
+      "spec_edits": [
+        {
+          "line": 14,
+          "text": "Formula:\u0020sessions_30d\u0020=\u0020sum(web,\u0020app)"
+        },
+        {
+          "line": 14,
+          "insert": "```\u0020<!--"
+        },
+        {
+          "line": 15,
+          "insert": "Formula:\u0020web\u0020=\u002059"
+        },
+        {
+          "line": 16,
+          "insert": "```"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 17,
+          "requirement": "R-ACME-02",
+          "code": "MISMATCH",
+          "detail": "lhs=sessions_30d expected=100.0 actual=90.0 difference=10.0 tolerance=exact"
+        }
+      ],
+      "expect_error_prefix": null,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "z4_a_marker_line_that_closes_a_fence_opens_no_comment",
+      "claim_case": "C-DASH-02 z (4)",
+      "script": "dashboard_match.py",
+      "why": "a marker line, `Formula: web = 59`, then a marker line that goes on with a space and `<!--`: rule 2 closes the fence and nothing else on the line counts (rules 3 and 4 could claim it too): T(17) alone. A checker whose closing marker line opens a comment: exit 0, formulas 1",
+      "kills": [
+        "a fence marker line opens a comment"
+      ],
+      "spec_edits": [
+        {
+          "line": 14,
+          "text": "Formula:\u0020sessions_30d\u0020=\u0020sum(web,\u0020app)"
+        },
+        {
+          "line": 14,
+          "insert": "```"
+        },
+        {
+          "line": 15,
+          "insert": "Formula:\u0020web\u0020=\u002059"
+        },
+        {
+          "line": 16,
+          "insert": "```\u0020<!--"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 17,
+          "requirement": "R-ACME-02",
+          "code": "MISMATCH",
+          "detail": "lhs=sessions_30d expected=100.0 actual=90.0 difference=10.0 tolerance=exact"
+        }
+      ],
+      "expect_error_prefix": null,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "z5_a_tab_and_a_no_break_space_stand_before_fence_markers",
+      "claim_case": "C-DASH-02 z (5)",
+      "script": "dashboard_match.py",
+      "why": "a tab and three backticks, `Formula: web = 59`, then U+00A0 and `~~~`: any str.isspace() blank may stand before a marker, so both are fence marker lines: T(17) alone. A checker that strips spaces only reads neither marker, so web = 59 is live too (MISMATCH line 15, formulas 3); one that strips the space and the tab, or ASCII whitespace alone, opens the fence and never closes it: exit 0, formulas 1",
+      "kills": [
+        "a fence marker counted behind spaces only",
+        "a fence marker counted behind the space and the tab only",
+        "a fence marker counted behind ASCII whitespace only"
+      ],
+      "spec_edits": [
+        {
+          "line": 14,
+          "text": "Formula:\u0020sessions_30d\u0020=\u0020sum(web,\u0020app)"
+        },
+        {
+          "line": 14,
+          "insert": "\u0009```"
+        },
+        {
+          "line": 15,
+          "insert": "Formula:\u0020web\u0020=\u002059"
+        },
+        {
+          "line": 16,
+          "insert": "\u00a0~~~"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 17,
+          "requirement": "R-ACME-02",
+          "code": "MISMATCH",
+          "detail": "lhs=sessions_30d expected=100.0 actual=90.0 difference=10.0 tolerance=exact"
+        }
+      ],
+      "expect_error_prefix": null,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "z6_a_form_feed_and_an_ideographic_space_stand_before_fence_markers",
+      "claim_case": "C-DASH-02 z (6)",
+      "script": "dashboard_match.py",
+      "why": "U+000C and `~~~`, `Formula: web = 59`, then U+3000 and three backticks: both are fence marker lines: T(17) alone. ASCII whitespace alone opens the fence and never closes it (exit 0, formulas 1); spaces only, or the space and the tab, read neither marker: formulas 3 with the extra MISMATCH on line 15",
+      "kills": [
+        "a fence marker counted behind spaces only",
+        "a fence marker counted behind the space and the tab only",
+        "a fence marker counted behind ASCII whitespace only"
+      ],
+      "spec_edits": [
+        {
+          "line": 14,
+          "text": "Formula:\u0020sessions_30d\u0020=\u0020sum(web,\u0020app)"
+        },
+        {
+          "line": 14,
+          "insert": "\u000c~~~"
+        },
+        {
+          "line": 15,
+          "insert": "Formula:\u0020web\u0020=\u002059"
+        },
+        {
+          "line": 16,
+          "insert": "\u3000```"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 17,
+          "requirement": "R-ACME-02",
+          "code": "MISMATCH",
+          "detail": "lhs=sessions_30d expected=100.0 actual=90.0 difference=10.0 tolerance=exact"
+        }
+      ],
+      "expect_error_prefix": null,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "z7_a_fence_that_never_closes_runs_to_the_end_of_the_file",
+      "claim_case": "C-DASH-02 z (7)",
+      "script": "dashboard_match.py",
+      "why": "one marker line and no later one: rule 3 makes the total on line 15 and every line below it inert: no finding, formulas 1, exit 0, the requirement ids still the two of G_spec. A checker that drops a fence with no closing line reports T(15), formulas 2, exit 1",
+      "kills": [
+        "a fence with no closing line dropped"
+      ],
+      "spec_edits": [
+        {
+          "line": 14,
+          "text": "Formula:\u0020sessions_30d\u0020=\u0020sum(web,\u0020app)"
+        },
+        {
+          "line": 14,
+          "insert": "```"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 1,
+      "expect_findings": [],
+      "expect_error_prefix": null,
+      "expect_requirement_ids": [
+        "R-ACME-01",
+        "R-ACME-02"
+      ],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    }
   ]
 }

@@ -508,5 +508,336 @@
       "--pull",
       "other.json"
     ]
+  ],
+  "scan_order": [
+    {
+      "name": "l1_a_closing_line_opens_nothing",
+      "claim_case": "C-DASH-03 l (1)",
+      "script": "dashboard_match.py",
+      "why": "`<!--`, then `--> <!--` between lines 1 and 2: the closing line opens nothing (rule 1), so the real pin, now line 4, is live: the baseline. A checker that opens the comment again finds every later line inert: exit 2 zero_requirements",
+      "kills": [
+        "a closing line opens the comment again"
+      ],
+      "spec_edits": [
+        {
+          "line": 2,
+          "insert": "<!--"
+        },
+        {
+          "line": 3,
+          "insert": "-->\u0020<!--"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "expect_error_prefix": null,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "l2_a_marker_line_inside_a_comment_flips_nothing",
+      "claim_case": "C-DASH-03 l (2)",
+      "script": "dashboard_match.py",
+      "why": "`<!--`, a marker line, `-->` between lines 1 and 2: the marker line flips nothing (rule 1), so the real pin, now line 5, is live: the baseline. A checker that flips the fence inside the comment: exit 2 zero_requirements",
+      "kills": [
+        "a fence marker line flips the fence from inside a comment"
+      ],
+      "spec_edits": [
+        {
+          "line": 2,
+          "insert": "<!--"
+        },
+        {
+          "line": 3,
+          "insert": "```"
+        },
+        {
+          "line": 4,
+          "insert": "-->"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "expect_error_prefix": null,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "l3_a_marker_line_that_opens_a_fence_opens_no_comment",
+      "claim_case": "C-DASH-03 l (3)",
+      "script": "dashboard_match.py",
+      "why": "a marker line that goes on with a space and `<!--`, then <Z> (a well-formed pin with the wrong hash), then a marker line: the fence hides <Z> and ends, so the real pin on line 5 is the only one: the baseline. A checker whose marker line opens a comment, or that tries rule 4 before rule 2, finds every later line inert: exit 2 zero_requirements",
+      "kills": [
+        "a fence marker line opens a comment",
+        "rule 4 tried before rule 2"
+      ],
+      "spec_edits": [
+        {
+          "line": 2,
+          "insert": "```\u0020<!--"
+        },
+        {
+          "line": 3,
+          "insert": ">\u0020pull:\u0020G_pull.json\u0020sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "line": 4,
+          "insert": "```"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "expect_error_prefix": null,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "l4_a_tab_and_a_no_break_space_stand_before_fence_markers",
+      "claim_case": "C-DASH-03 l (4)",
+      "script": "dashboard_match.py",
+      "why": "a tab and three backticks, <Z>, then U+00A0 and `~~~`: both are fence marker lines, <Z> is fenced: the baseline. Spaces only: <Z> is live, [PULL_PIN_DUPLICATE line 5], formulas 0; the space and the tab, or ASCII whitespace alone: the fence opens and never closes, exit 2 zero_requirements",
+      "kills": [
+        "a fence marker counted behind spaces only",
+        "a fence marker counted behind the space and the tab only",
+        "a fence marker counted behind ASCII whitespace only"
+      ],
+      "spec_edits": [
+        {
+          "line": 2,
+          "insert": "\u0009```"
+        },
+        {
+          "line": 3,
+          "insert": ">\u0020pull:\u0020G_pull.json\u0020sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "line": 4,
+          "insert": "\u00a0~~~"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "expect_error_prefix": null,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "l5_a_form_feed_and_an_ideographic_space_stand_before_fence_markers",
+      "claim_case": "C-DASH-03 l (5)",
+      "script": "dashboard_match.py",
+      "why": "U+000C and `~~~`, <Z>, then U+3000 and three backticks: both are fence marker lines: the baseline. Spaces only, or the space and the tab: <Z> is live, [PULL_PIN_DUPLICATE line 5], formulas 0; ASCII whitespace alone: the fence opens and never closes, exit 2 zero_requirements",
+      "kills": [
+        "a fence marker counted behind spaces only",
+        "a fence marker counted behind the space and the tab only",
+        "a fence marker counted behind ASCII whitespace only"
+      ],
+      "spec_edits": [
+        {
+          "line": 2,
+          "insert": "\u000c~~~"
+        },
+        {
+          "line": 3,
+          "insert": ">\u0020pull:\u0020G_pull.json\u0020sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        },
+        {
+          "line": 4,
+          "insert": "\u3000```"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "expect_error_prefix": null,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "l6_odd_blanks_inside_the_pin_line_leave_it_well_formed",
+      "claim_case": "C-DASH-03 l (6)",
+      "script": "dashboard_match.py",
+      "why": "line 2 as U+000C, `>`, U+00A0, `pull:`, U+3000, `G_pull.json`, U+2003, `sha256:<H>`, U+00A0: every one is a blank of 0.3, in the candidate test as in the format, so the pin is well-formed: the baseline. A candidate test that knows the space and the tab only, or ASCII whitespace only, sees no pin: [PULL_UNPINNED], exit 1",
+      "kills": [
+        "the pin-candidate test for the space and the tab only",
+        "the pin-candidate test for ASCII whitespace only"
+      ],
+      "spec_edits": [
+        {
+          "line": 2,
+          "text": "\u000c>\u00a0pull:\u3000G_pull.json\u2003sha256:<H>\u00a0"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "expect_error_prefix": null,
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    },
+    {
+      "name": "l7_odd_blanks_make_a_second_pin_candidate",
+      "claim_case": "C-DASH-03 l (7)",
+      "script": "dashboard_match.py",
+      "why": "line 3 inserted as U+2003, `>`, U+000C, `pull`, U+00A0, `:`: a second pin candidate, so [PULL_PIN_DUPLICATE line 3] with that line stripped as detail, pull and pull_sha256 null, formulas 0, exit 1. Under either narrower candidate test the spec with two pins reads clean: exit 0",
+      "kills": [
+        "the pin-candidate test for the space and the tab only",
+        "the pin-candidate test for ASCII whitespace only"
+      ],
+      "spec_edits": [
+        {
+          "line": 3,
+          "insert": "\u2003>\u000cpull\u00a0:"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 3,
+          "requirement": null,
+          "code": "PULL_PIN_DUPLICATE",
+          "detail": ">\u000cpull\u00a0:"
+        }
+      ],
+      "expect_error_prefix": null,
+      "expect_pull": null,
+      "expect_pull_sha256": null,
+      "expect_pulled_at": null,
+      "expect_sources": [],
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ]
+    }
+  ],
+  "path_by_name": [
+    {
+      "name": "m_spec_named_through_the_link",
+      "claim_case": "C-DASH-03 m",
+      "script": "dashboard_match.py",
+      "why": "`--spec b/link/spec.md` with b/link a link to a/real and the pin path ../rec/G_pull.json: the path resolves by name against the spec path as passed, so `..` collapses b/link to b and the record at b/rec/G_pull.json is read: the baseline, pull = that path as text. A checker that resolves through os.path.realpath lands on a/rec, which does not exist: PULL_MISSING",
+      "kills": [
+        "the pin's path resolved through a link's target"
+      ],
+      "variant": false,
+      "folders": {
+        "spec": "a/real/spec.md",
+        "record": "b/rec/G_pull.json",
+        "link": "b/link",
+        "link_to": "a/real",
+        "absent": "a/rec"
+      },
+      "spec_edits": [
+        {
+          "line": 2,
+          "text": ">\u0020pull:\u0020../rec/G_pull.json\u0020sha256:<H>"
+        }
+      ],
+      "spec_form": "absolute",
+      "spec_arg": "b/link/spec.md",
+      "pull_by_name": "b/rec/G_pull.json",
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "expect_error_prefix": null
+    },
+    {
+      "name": "m_spec_named_by_its_own_folder",
+      "claim_case": "C-DASH-03 m",
+      "script": "dashboard_match.py",
+      "why": "the same bytes passed as a/real/spec.md: the pin resolves to a/rec/G_pull.json, which does not exist: [PULL_MISSING line 2] with that path as detail and as pull, formulas 0, exit 1 (the contrast: by name, the folder the spec path names decides, never the folder the bytes sit in)",
+      "kills": [],
+      "variant": false,
+      "folders": {
+        "spec": "a/real/spec.md",
+        "record": "b/rec/G_pull.json",
+        "link": "b/link",
+        "link_to": "a/real",
+        "absent": "a/rec"
+      },
+      "spec_edits": [
+        {
+          "line": 2,
+          "text": ">\u0020pull:\u0020../rec/G_pull.json\u0020sha256:<H>"
+        }
+      ],
+      "spec_form": "absolute",
+      "spec_arg": "a/real/spec.md",
+      "pull_by_name": "a/rec/G_pull.json",
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ],
+      "expect_exit": 1,
+      "expect_formulas": 0,
+      "expect_findings": [
+        {
+          "file": "spec",
+          "line": 2,
+          "requirement": null,
+          "code": "PULL_MISSING",
+          "detail": "<pull>"
+        }
+      ],
+      "expect_error_prefix": null,
+      "expect_pull_sha256": null,
+      "expect_pulled_at": null,
+      "expect_sources": []
+    },
+    {
+      "name": "m_spec_passed_relative",
+      "claim_case": "C-DASH-03 m",
+      "script": "dashboard_match.py",
+      "why": "the same layout and bytes as the first run, `--spec b/link/spec.md` passed as a relative path with the test's folder as the working directory: the baseline, pull = b/rec/G_pull.json, still relative (os.path.normpath of the spec path as passed). A checker that makes the resolved path absolute answers the same verdict with an absolute pull, so the whole object differs",
+      "kills": [
+        "the pin's resolved path made absolute although the spec path came relative"
+      ],
+      "variant": false,
+      "folders": {
+        "spec": "a/real/spec.md",
+        "record": "b/rec/G_pull.json",
+        "link": "b/link",
+        "link_to": "a/real",
+        "absent": "a/rec"
+      },
+      "spec_edits": [
+        {
+          "line": 2,
+          "text": ">\u0020pull:\u0020../rec/G_pull.json\u0020sha256:<H>"
+        }
+      ],
+      "spec_form": "relative",
+      "spec_arg": "b/link/spec.md",
+      "pull_by_name": "b/rec/G_pull.json",
+      "argv_extra": [
+        "--now",
+        "2026-11-10T16:00:00Z"
+      ],
+      "expect_exit": 0,
+      "expect_formulas": 2,
+      "expect_findings": [],
+      "expect_error_prefix": null
+    }
   ]
 }
