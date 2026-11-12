@@ -1,0 +1,97 @@
+{
+  "claim": "C-GATE-17",
+  "why": "Round 4 (revision 7, R-GATE-07 with the J-6 default): token 3 same_model also refuses when one trimmed, case-folded name contains the other as a substring, in either direction; the refusal keeps its place in the order (after tokens 1 and 2, before the report read and every ledger probe) with input_hash, inputs and input_stamp filled. Every case runs through INSPECT after a PROBE. `expect` is `same_model` (error object, exit 2, no row, TRUTHSNAP equal, the detail names the model) or `row` (one inspection row) or another token where the order case says so. The fixture holds both directions and one infix pair, so a prefix test or a one-way test reads red; `op us` keeps a driver that drops blanks before it compares from passing; the known-good pairs share three letters, so a similarity score would refuse them.",
+  "round4_cases": [
+    {
+      "name": "4a_opus_4_against_opus",
+      "model": "opus-4", "independent_of": "opus", "status": "pass",
+      "expect": "same_model",
+      "today": "RED",
+      "red_reason": "measured: the PROBE's --resume-only object carries no `input_stamp`; the six-flag row call is a usage refusal today (with four flags the revision-2 driver records this pair: equality alone)",
+      "why": "--model contains --independent-of (a longer name of the same model): same_model, no row"
+    },
+    {
+      "name": "4a_opus_against_opus_4",
+      "model": "opus", "independent_of": "opus-4", "status": "fail",
+      "expect": "same_model",
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag row call, a usage refusal at revision 2 (the locked known-good kg3_longer_name_is_another_name asserts a row for this pair at revision 2)",
+      "why": "the other direction: --independent-of contains --model; a one-way containment test reads red on this case or the one above"
+    },
+    {
+      "name": "4a_x_opus_1_against_opus",
+      "model": "x-opus-1", "independent_of": "opus", "status": "pass",
+      "expect": "same_model",
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag row call, a usage refusal at revision 2",
+      "why": "an infix: `opus` inside `x-opus-1` (register row 81, J-6's own example); a prefix test reads red here"
+    },
+    {
+      "name": "4a_Opus_4_against_OPUS",
+      "model": "Opus-4", "independent_of": "OPUS", "status": "pass",
+      "expect": "same_model",
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag row call, a usage refusal at revision 2",
+      "why": "containment after case folding: `opus-4` contains `opus`; a containment test on the raw text reads red"
+    },
+    {
+      "name": "4a_spaced_opus_against_x_opus_1",
+      "model": " opus ", "independent_of": "x-opus-1", "status": "pass",
+      "expect": "same_model",
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag row call, a usage refusal at revision 2",
+      "why": "containment after trimming: ` opus ` trims to `opus`, inside `x-opus-1`; a containment test on the untrimmed text reads red"
+    },
+    {
+      "name": "4a_x_opus_1_against_spaced_opus",
+      "model": "x-opus-1", "independent_of": " opus ", "status": "pass",
+      "expect": "same_model",
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag row call, a usage refusal at revision 2",
+      "why": "the mirror on the --independent-of side: ` opus ` trims to `opus`, inside `x-opus-1`; a driver that trims --model alone before it compares reads red. Under J-6 the locked trim cases (`opus` against ` Opus ` or a tab-and-newline `Opus`) refuse even untrimmed, since ` opus ` contains `opus`, so only a padded name inside the other one tests the trim"
+    },
+    {
+      "name": "4b_opal_against_opus",
+      "model": "opal", "independent_of": "opus", "status": "pass",
+      "expect": "row",
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag row call, a usage refusal at revision 2",
+      "why": "known-good: `opal` and `opus` share three letters and neither contains the other: one row (a similarity score would refuse it)"
+    },
+    {
+      "name": "4b_fable_against_opus",
+      "model": "fable", "independent_of": "opus", "status": "pass",
+      "expect": "row",
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag row call, a usage refusal at revision 2",
+      "why": "known-good: two different models, one row; a driver that refuses every inspection reads red here"
+    },
+    {
+      "name": "4b_op_us_against_opus",
+      "model": "op us", "independent_of": "opus", "status": "fail",
+      "expect": "row",
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag row call, a usage refusal at revision 2",
+      "why": "known-good: an inner blank makes another name (`op us` does not contain `opus`); a driver that drops blanks before it compares reads red; one fail row, exit 1, model stored as `op us`"
+    },
+    {
+      "name": "4c_containing_pair_beside_a_missing_report_is_same_model",
+      "model": "opus", "independent_of": "opus-4", "status": "pass",
+      "report": "missing",
+      "expect": "same_model",
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag row call, a usage refusal at revision 2",
+      "why": "order: a containing pair with a missing report gives same_model (token 3) before report_unreadable (token 4)"
+    },
+    {
+      "name": "4c_containing_pair_beside_an_unreadable_input_is_input_unreadable",
+      "model": "opus-4", "independent_of": "opus", "status": "pass",
+      "between": [{"chmod": ["docs/acme-spec.md", "000"]}],
+      "expect": "input_unreadable",
+      "skip_if_root": true,
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag row call, a usage refusal at revision 2",
+      "why": "order: a containing pair with an input at mode 000 (planted after the probe, asserted before the run, restored in a finally; skipped as root) gives input_unreadable (token 2) before same_model (token 3), with inputs [], input_hash and input_stamp null"
+    }
+  ]
+}
