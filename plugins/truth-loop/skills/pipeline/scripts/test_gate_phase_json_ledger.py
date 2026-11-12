@@ -156,11 +156,33 @@ def assert_k13(obj, mode, with_error=False, with_pin=False):
             assert type(pin["added"]) is bool and pin["reason"] in PIN_REASONS, pin
 
 
+def _no_repeated_key(pairs):
+    keys = [k for k, _ in pairs]
+    assert len(keys) == len(set(keys)), ("a key repeated in one object", sorted({k for k in keys if keys.count(k) > 1}))
+    return dict(pairs)
+
+
+def _no_constant(name):
+    raise AssertionError(f"{name} is no JSON value")
+
+
+def strict_object(stdout_bytes):
+    """E3 read strictly (C-GATE-12): the locked reader's rule (one object on one line, at most one trailing
+    newline), then three rules it lacks: the bytes decode as UTF-8 without replacement, no key repeats at any depth
+    (`json.loads` keeps the last one, a consumer that keeps the first reads another object), and no NaN/Infinity
+    (`json.loads` reads them, strict JSON has none)."""
+    obj = parse_one_object(stdout_bytes)
+    text = stdout_bytes.decode("utf-8")
+    again = json.loads(text.strip(), object_pairs_hook=_no_repeated_key, parse_constant=_no_constant)
+    assert again == obj, "the strict parse differs from the plain one"
+    return again
+
+
 def one_object(proc):
-    """E3: stdout parses whole as one JSON object (0.3); a failure names the exit code and the stderr tail, so a
-    usage refusal (stdout 0 bytes, exit 2) reads as what it is."""
+    """E3: stdout parses whole as one strict JSON object (0.3); a failure names the exit code and the stderr tail,
+    so a usage refusal (stdout 0 bytes, exit 2) reads as what it is."""
     try:
-        return parse_one_object(proc.stdout)
+        return strict_object(proc.stdout)
     except (AssertionError, ValueError) as e:
         raise AssertionError(f"stdout is not one JSON object (exit {proc.returncode}, stdout {len(proc.stdout)} "
                              f"bytes): {e}; stderr tail: {stderr_text(proc)[-300:]!r}") from None
@@ -211,13 +233,25 @@ def assert_truth_only_ledger_open(before, after, oracle, repo):
                                                oracle[rel])
 
 
+def _jsonl_link_target(before, after):
+    """Where a symlinked ledger.jsonl points, as a path under .truth (None when it is no link, or points out)."""
+    for state in (before, after):
+        entry = (state or {}).get("ledger.jsonl")
+        if entry and entry[0] == "link" and not os.path.isabs(entry[1]):
+            rel = os.path.normpath(entry[1])
+            return None if rel.startswith("..") else rel
+    return None
+
+
 def assert_truth_only_ledger_files(before, after, oracle):
     """A row run (C-GATE-15, R-GATE-08 observed at run time): .truth ends holding only names ledger.py itself
-    writes (those its own open makes in the oracle copy, plus ledger.jsonl), and every entry but the two ledger
-    files keeps its bytes; a new one other than the two equals ledger.py's own."""
+    writes (those its own open makes in the oracle copy, plus ledger.jsonl, plus the file a symlinked ledger.jsonl
+    points at), and every entry but the ledger files keeps its bytes; a new one other than those equals ledger.py's
+    own."""
     before, after, oracle = before or {}, after or {}, oracle or {}
-    stores = ("ledger.jsonl", "ledger.db")
-    names_ok = set(before) | set(oracle) | {"ledger.jsonl"}
+    target = _jsonl_link_target(before, after)
+    stores = ("ledger.jsonl", "ledger.db") + ((target,) if target else ())
+    names_ok = set(before) | set(oracle) | set(stores)
     assert set(after) <= names_ok, ("a file under .truth that ledger.py does not write", sorted(set(after) - names_ok))
     for rel in sorted(set(after) - set(stores)):
         want = before[rel] if rel in before else oracle[rel]
@@ -231,6 +265,28 @@ def assert_every_row_agrees(repo):
     assert len(recs) == len(rows), ("jsonl gate lines vs sqlite gate rows", len(recs), len(rows))
     for rec, row in zip(recs, rows):
         assert {k: rec.get(k, "<missing>") for k in SQLITE_COLS} == row, (rec, row)
+
+
+def assert_only_the_row_was_added(old, new, raw):
+    """C-GATE-15 (and the one line of C-GATE-14): a writing run appends exactly one line to the jsonl and nothing
+    else. `old` and `new` are the file's bytes before and after (None = no file), `raw` is the new gate row's own
+    line as the test reads it back; the bytes the run added are that line alone, ending in one newline. The shared
+    `gate_records` skips a blank line and every line whose op is not gate, and the count compares gate lines only,
+    so only this byte comparison sees a blank line, a second copy of the row or a line of another op written beside
+    the row."""
+    old = old or b""
+    assert new is not None and new.startswith(old), "old ledger bytes rewritten"
+    added = new[len(old):]
+    assert added == raw.encode("utf-8") and added.endswith(b"\n") and added.count(b"\n") == 1, (
+        "the bytes the run added to ledger.jsonl are not the new gate row's line alone", added[:300], raw[:200])
+
+
+def expect_one_row(site, out, status, exit_code, **kw):
+    """The locked expect_row (one row in both stores, the stores agree, the object's row_id and report_bytes match
+    the record) and the byte check on what the run appended to the jsonl; returns the jsonl record."""
+    rec = expect_row(site, out, status, exit_code, **kw)
+    assert_only_the_row_was_added(out.before["jsonl"], out.after["jsonl"], gate_records(site.repo)[-1][0])
+    return rec
 
 
 # ---- one fixture case: setup, oracles on a pre-run copy, the run, then every assertion ---------------------------
@@ -350,7 +406,7 @@ def check_case(site, r):
         assert r.after["jsonl"] == r.before["jsonl"], "ledger bytes changed without a row"
         assert_truth_only_ledger_open(r.truth_before, r.truth_after, r.truth_oracle, site.repo)
     else:
-        assert r.after["jsonl"].startswith(r.before["jsonl"] or b""), "old ledger bytes rewritten"
+        assert_only_the_row_was_added(r.before["jsonl"], r.after["jsonl"], gate_records(site.repo)[-1][0])
         assert_truth_only_ledger_files(r.truth_before, r.truth_after, r.truth_oracle)
         rec, row = latest_pair(site.repo)
         assert set(rec) == ROW_KEYS and rec["op"] == "gate", rec
@@ -430,11 +486,11 @@ def test_C_GATE_12_slug_and_stage_echo_the_flags_in_every_mode_k13(site):
     slug, rest = "beta-2", DEFAULT_FLAGS[2:]
     outs = []
     out1 = drive_r3(site, ["--stage", "dashboard-match"] + rest, checker=OK, slug=slug)
-    rec1 = expect_row(site, out1, "pass", 0, row_id=1, slug=slug)
+    rec1 = expect_one_row(site, out1, "pass", 0, row_id=1, slug=slug)
     assert rec1["stage"] == "dashboard-match", rec1
     outs.append((out1, "checker"))
     out2 = drive_r3(site, ["--stage", "spec-inspection"] + rest, inspection=INSPECTION_PASS, slug=slug)
-    rec2 = expect_row(site, out2, "pass", 0, row_id=2, slug=slug)
+    rec2 = expect_one_row(site, out2, "pass", 0, row_id=2, slug=slug)
     assert rec2["stage"] == "spec-inspection", rec2
     outs.append((out2, "inspection"))
     out3 = drive_r3(site, ["--stage", "dashboard-match"] + rest + ["--resume-only"], slug=slug)
@@ -476,9 +532,12 @@ _PIN = {"spec": "docs/specs/a.md", "path": "docs/specs/pulls/a.json", "added": T
 def test_C_GATE_12_assert_k13_self_check_says_no_to_each_violation():
     """@claim C-GATE-12 — GREEN-TODAY: self-check of this module's K13 reader on sample objects and stdout bytes (reads
     no driver; sits beside the driver cases above). Every well-formed outcome passes; every violation the claim names
-    is refused: two objects, a banner or a trailing log line on stdout, `ok: true` with fail or with error, an exit
-    field that disagrees with the outcome, an extra key, `status: "skipped"`/`"error"`, `mode` missing or `check`,
-    `pin: null` on a run without the flag, `exit: 3` relayed from a checker."""
+    is refused: two objects, a banner or a trailing log line on stdout, an object over several lines, a key repeated
+    at any depth, NaN/Infinity, stdout that is not UTF-8, `ok: true` with fail or with error, an exit field that
+    disagrees with the outcome, a number where a boolean or an integer belongs (`ok: 1`, `exit: 0.0`), an input
+    pair or a status/row_id/report_bytes triple that does not fill together, an extra key, `status: "skipped"`/
+    `"error"`, `mode` missing or `check`, `pin: null` on a run without the flag, `exit: 3` relayed from a
+    checker."""
     good = [
         ("checker pass", _sample(), "checker", False, False),
         ("checker fail", _sample(**_FAIL), "checker", False, False),
@@ -518,6 +577,13 @@ def test_C_GATE_12_assert_k13_self_check_says_no_to_each_violation():
         ("exit 2 on a fail row (the checker's code passed through)", _sample(**{**_FAIL, "exit": 2}), "checker",
          False, False),
         ("exit a bool", _sample(exit=False), "checker", False, False),
+        ("ok the number 1 on a pass", _sample(ok=1), "checker", False, False),
+        ("exit the float 0.0 on a pass", _sample(exit=0.0), "checker", False, False),
+        ("skipped the number 0", _sample(skipped=0), "checker", False, False),
+        ("input_hash null beside input rows", _sample(input_hash=None), "checker", False, False),
+        ("input_hash set beside no input rows", _sample(inputs=[]), "checker", False, False),
+        ("row_id null beside a status", _sample(row_id=None), "checker", False, False),
+        ("report_bytes null beside a row", _sample(report_bytes=None), "checker", False, False),
         ("inputs rows without sha256", _sample(inputs=[{"path": "docs/a.md"}]), "checker", False, False),
         ("inputs unsorted", _sample(inputs=[{"path": "b", "sha256": "a" * 64}, {"path": "a", "sha256": "a" * 64}]),
          "checker", False, False),
@@ -540,18 +606,28 @@ def test_C_GATE_12_assert_k13_self_check_says_no_to_each_violation():
         except Exception:
             continue
         misses.append(("accepted a bad object", label))
-    for label, raw in [("one object", b'{"a": 1}\n'), ("one object, no newline", b'{"a": 1}')]:
+    for label, raw in [("one object", b'{"a": 1}\n'), ("one object, no newline", b'{"a": 1}'),
+                       ("nested values", b'{"a": {"b": [1, 2.5, null, true]}, "c": ""}\n'),
+                       ("non-ASCII text as UTF-8", '{"a": "\u00e9"}\n'.encode("utf-8"))]:
         try:
-            parse_one_object(raw)
+            strict_object(raw)
         except (AssertionError, ValueError) as e:
             misses.append(("refused good stdout", label, str(e)[:200]))
     for label, raw in [("two objects (resume, then result)", b'{"a": 1}\n{"b": 2}\n'),
                        ("a banner before the object", b'running checker\n{"a": 1}\n'),
                        ("a trailing log line", b'{"a": 1}\ndone\n'),
                        ("two objects on one line", b'{"a": 1}{"b": 2}'),
-                       ("empty stdout", b"")]:
+                       ("empty stdout", b""),
+                       ("a blank line after the object", b'{"a": 1}\n\n'),
+                       ("one object over several lines", b'{\n  "a": 1\n}\n'),
+                       ("a key repeated at the top level", b'{"ok": true, "ok": false}\n'),
+                       ("a key repeated inside a nested object", b'{"checker": {"exit": 0, "exit": 1}}\n'),
+                       ("NaN", b'{"seconds": NaN}\n'),
+                       ("Infinity", b'{"seconds": Infinity}\n'),
+                       ("-Infinity", b'{"seconds": -Infinity}\n'),
+                       ("stdout bytes that are not UTF-8", b'{"a": "\xff"}\n')]:
         try:
-            parse_one_object(raw)
+            strict_object(raw)
         except (AssertionError, ValueError):
             continue
         misses.append(("accepted bad stdout", label))
@@ -563,14 +639,16 @@ def test_C_GATE_12_assert_k13_self_check_says_no_to_each_violation():
 # =================================================================================================================
 @pytest.mark.parametrize("case", lane_cases("C-GATE-13"), ids=case_ids)
 def test_C_GATE_13_unwritable_ledger_k13_and_token_order(site, case):
-    """@claim C-GATE-13 — the jsonl a directory, .truth a file, the db a directory, a 0444 jsonl (also beside a gate
-    that would skip), a 0444 db, a 0555 .truth folder: a K13 + error object `ledger_unwritable`, exit 2,
-    status/row_id/checker/resume null, sentinel absent (no checker started), the entries under .truth unchanged and
-    only ledger.py's own open may add any; a writable prior ledger, or a read-only input, lets the row land; two
-    faults name the token R-GATE-05 puts first (input_missing, same_model, report_unreadable before the probe; a
-    resume-only run still probes). Today RED: K12 on every case; (e) also the token (ledger_unwritable before the
-    report read); (d3)/(d4) also resume and the sentinel (the probe tests the jsonl alone, so the checker runs and
-    the write fails afterwards); (h) a usage refusal."""
+    """@claim C-GATE-13 — the jsonl a directory, .truth a file, the db a directory or a text file, a 0444 jsonl (also
+    beside a gate that would skip), a 0444 db, a 0555 .truth folder, a jsonl that is a dangling symlink (its target
+    folder missing (i) or read-only (j)): a K13 + error object `ledger_unwritable`, exit 2, status/row_id/checker/
+    resume null, sentinel absent (no checker started), the entries under .truth unchanged and only ledger.py's own
+    open may add any; a writable prior ledger, a read-only input, or a dangling symlink into a writable folder lets
+    the row land (the last keeps a probe from refusing every link); two faults name the token R-GATE-05 puts first
+    (input_missing, same_model, report_unreadable before the probe; a resume-only run still probes). Today RED:
+    K12 on every case; (e) also the token (ledger_unwritable before the report read); (d3)/(d4)/(i)/(j) also
+    resume and the sentinel (the probe tests the jsonl alone, or reads a dangling link as an absent file, so the
+    checker runs and the write fails afterwards, the verdict lost); (h) a usage refusal."""
     r = run_case(site, case)
     check_case(site, r)
 
@@ -582,9 +660,10 @@ def test_C_GATE_13_unwritable_ledger_k13_and_token_order(site, case):
 def test_C_GATE_14_driver_row_equals_ledger_py_row_k13(site, case):
     """@claim C-GATE-14 — the driver's row equals, key set and every value except id and at, the row `ledger.py gate`
     writes on a copy of G taken before the run (same inputs, status, report text, model, and the R-GATE-11 checker
-    name); the raw jsonl line is sorted; the sqlite rows match; `ledger.py resume` skips on a driver pass row and the
-    driver skips on a ledger.py pass row with ledger.py's own answer. Today RED: K12 on every case; (f) also the row's
-    checker (`python3`, want `check.py`)."""
+    name); the raw jsonl line is sorted; the bytes the run added to the jsonl are that line alone (one `\\n`, no blank
+    line, no second line); the sqlite rows match; `ledger.py resume` skips on a driver pass row and the driver skips
+    on a ledger.py pass row with ledger.py's own answer. Today RED: K12 on every case; (f) also the row's checker
+    (`python3`, want `check.py`)."""
     r = run_case(site, case)
     check_case(site, r)
 
@@ -593,15 +672,16 @@ def test_C_GATE_14_c_mixed_ledger_rebuild_log_orphans_k13(site):
     """@claim C-GATE-14 (c) — a driver OK row, a `ledger.py gate` row and a driver inspection row in one ledger: each
     driver row equals its `ledger.py gate` twin on a copy taken before it (minus id/at; the inspection row carries
     model = the inspector), `log` lists ids 1-3 with ledger.py's own fields, `rebuild` replays 3 and `log` after equals
-    `log` before, `orphans` answers byte-for-byte as before any row, `resume` skips on the driver pass row. Then the
-    revision-2 checks: the inspection object carries checker and resume null, and all three objects are K13."""
+    `log` before, `orphans` answers byte-for-byte as before any row, `resume` skips on the driver pass row, each
+    driver run added its row's line alone to the jsonl, which ends with three lines. Then the revision-2 checks: the
+    inspection object carries checker and resume null, and all three objects are K13."""
     mixed = lane_fixture("C-GATE-14")["mixed"]
     fresh = ledger_cli(take_copy(site), ["orphans"])
     assert fresh.returncode == 0, stderr_text(fresh)[-300:]
     steps = []
     c1 = take_copy(site)
     out1 = drive_r3(site, DEFAULT_FLAGS, checker=OK)
-    rec1 = expect_row(site, out1, "pass", 0, row_id=1)
+    rec1 = expect_one_row(site, out1, "pass", 0, row_id=1)
     assert rec1["checker"] == PYBASE and rec1["model"] is None, rec1
     assert_twin_of_last_row(site.repo, c1, "spec", "pass", PYBASE, DEFAULT_INPUTS, '{"ok": true}\n')
     steps.append((out1, "checker"))
@@ -611,7 +691,7 @@ def test_C_GATE_14_c_mixed_ledger_rebuild_log_orphans_k13(site):
     insp, stage3 = mixed["inspection"], mixed["inspection_stage"]
     c3 = take_copy(site)
     out3 = drive_r3(site, ["--stage", stage3] + DEFAULT_FLAGS[2:], inspection=insp)
-    rec3 = expect_row(site, out3, "fail", 1, row_id=3)
+    rec3 = expect_one_row(site, out3, "fail", 1, row_id=3)
     assert rec3["checker"] == "inspection" and rec3["model"] == insp["model"] and rec3["stage"] == stage3, rec3
     assert_twin_of_last_row(site.repo, c3, stage3, "fail", "inspection", DEFAULT_INPUTS,
                             "independent_of: " + insp["independent_of"] + "\n" + insp["report_text"], insp["model"])
@@ -641,8 +721,9 @@ def test_C_GATE_14_c_mixed_ledger_rebuild_log_orphans_k13(site):
 @pytest.mark.parametrize("case", lane_cases("C-GATE-15"), ids=case_ids)
 def test_C_GATE_15_stores_agree_and_the_driver_reads_what_ledger_py_reads_k13(site, case):
     """@claim C-GATE-15 — after the run count(sqlite gate) == count(jsonl gate lines), every jsonl gate line equals its
-    sqlite row and the latest pair matches with its id; a pass line only the jsonl holds (the test's own append) never
-    makes the driver skip: it reads the store ledger.py reads. Today RED: K12 on every case."""
+    sqlite row and the latest pair matches with its id; a writing run adds exactly one line to the jsonl, the new gate
+    row's own, and one sqlite row; a pass line only the jsonl holds (the test's own append) never makes the driver
+    skip: it reads the store ledger.py reads. Today RED: K12 on every case."""
     r = run_case(site, case)
     check_case(site, r)
 
@@ -650,8 +731,9 @@ def test_C_GATE_15_stores_agree_and_the_driver_reads_what_ledger_py_reads_k13(si
 def test_C_GATE_15_stores_agree_after_ok_inspection_force_and_bad1_k13(site):
     """@claim C-GATE-15 — the claim's Check line on one ledger: after each of OK, an inspection, OK --force (over a
     passing gate) and BAD1 --force, count(sqlite gate) == count(jsonl gate lines) == the step number, every line
-    equals its sqlite row field for field, and the latest pair matches with its id. Then the revision-2 checks: the
-    inspection object carries resume null, and every object is K13."""
+    equals its sqlite row field for field, the latest pair matches with its id, and each run added its row's line
+    alone to the jsonl. Then the revision-2 checks: the inspection object carries resume null, and every object is
+    K13."""
     seq = lane_fixture("C-GATE-15")["sequence"]
     assert seq["why"] and seq["today"] in ("RED", "GREEN")
     insp_flags = ["--stage", "spec-inspection"] + DEFAULT_FLAGS[2:]
@@ -662,7 +744,7 @@ def test_C_GATE_15_stores_agree_after_ok_inspection_force_and_bad1_k13(site):
     outs = []
     for n, (flags, checker, insp, status, code, mode) in enumerate(steps, 1):
         out = drive_r3(site, flags, checker=checker, inspection=insp)
-        expect_row(site, out, status, code, row_id=n)
+        expect_one_row(site, out, status, code, row_id=n)
         assert_every_row_agrees(site.repo)
         assert len(gate_records(site.repo)) == sqlite_gate_count(site.repo) == n
         rec, row = latest_pair(site.repo)
@@ -675,3 +757,46 @@ def test_C_GATE_15_stores_agree_after_ok_inspection_force_and_bad1_k13(site):
             assert out.obj["resume"] is None, ("inspection never consults resume", out.obj["resume"])
     for out, mode in outs:
         assert_k13(out.obj, mode)
+
+
+def test_C_GATE_15_added_bytes_self_check_says_no_to_each_violation():
+    """@claim C-GATE-15 — GREEN-TODAY: self-check of this module's row-growth guard on sample bytes (reads no driver).
+    A first row (no file, or an empty file) and a row after old lines pass; a blank line before or after the row, the
+    row twice, a line of another op before or after it, junk text after it, a row without its newline, a rewritten
+    old line, no row at all and a vanished file are each refused (the shared reader skips blank and non-gate lines,
+    so only these bytes tell)."""
+    def line(**kw):
+        return (json.dumps({"op": "gate", "slug": "acme", **kw}, sort_keys=True) + "\n").encode("utf-8")
+
+    old, new_row, other = line(id=1), line(id=2), line(id=1, op="artifact")
+    raw = new_row.decode("utf-8")
+    good = [("a row after one old line", old, old + new_row),
+            ("a first row, no ledger file before", None, new_row),
+            ("a first row in an empty file", b"", new_row)]
+    bad = [("a blank line before the row", old, old + b"\n" + new_row),
+           ("a blank line after the row", old, old + new_row + b"\n"),
+           ("the row twice", old, old + new_row + new_row),
+           ("a line of another op after the row", old, old + new_row + other),
+           ("a line of another op before the row", old, old + other + new_row),
+           ("junk text after the row", old, old + new_row + b"x\n"),
+           ("an old line rewritten", old, old.replace(b"acme", b"beta") + new_row),
+           ("no row added", old, old),
+           ("the file gone", old, None)]
+    misses = []
+    for label, o, n in good:
+        try:
+            assert_only_the_row_was_added(o, n, raw)
+        except Exception as e:
+            misses.append(("refused good growth", label, f"{type(e).__name__}: {e}"[:200]))
+    for label, o, n in bad:
+        try:
+            assert_only_the_row_was_added(o, n, raw)
+        except Exception:
+            continue
+        misses.append(("accepted bad growth", label))
+    try:  # the row without its newline: the added bytes equal the raw text, yet no line ends
+        assert_only_the_row_was_added(old, old + new_row[:-1], raw[:-1])
+        misses.append(("accepted bad growth", "the row without its newline"))
+    except AssertionError:
+        pass
+    assert misses == [], misses

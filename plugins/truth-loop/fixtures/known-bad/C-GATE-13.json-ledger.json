@@ -454,6 +454,49 @@
       "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds"
     },
     {
+      "name": "known_good_jsonl_dangling_link_into_writable_folder_k13",
+      "setup": [
+        {
+          "mkdir": ".truth/real"
+        },
+        {
+          "symlink": ".truth/ledger.jsonl",
+          "target": "real/ledger.jsonl"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 1,
+        "sentinel": true,
+        "row_checker": "$PYBASE",
+        "report_equals": ""
+      },
+      "why": "known-good (the claim's scope: only a ledger that cannot take an append is a ledger problem): .truth/ledger.jsonl a symlink to a file not yet made in a writable folder (.truth/real), as when the ledger sits on another disk: the checker runs and the row lands in the target, never ledger_unwritable. It keeps a probe from refusing every symlink, or every dangling one, to satisfy (i) and (j)",
+      "today": "RED",
+      "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds"
+    },
+    {
       "name": "e_report_unreadable_before_ledger",
       "setup": [
         {
@@ -637,6 +680,90 @@
       "why": "(h) --resume-only --stage spec with the jsonl a directory -> ledger_unwritable, exit 2, K13 + error, mode resume-only, the .truth bytes unchanged (a run with nothing to write still probes)",
       "today": "RED",
       "red_reason": "usage refusal: the parser knows no --resume-only; stdout 0 bytes, exit 2 (the first assertion, one JSON object on stdout, fails on an empty stdout)"
+    },
+    {
+      "name": "i_jsonl_dangling_symlink_k13",
+      "setup": [
+        {
+          "symlink": ".truth/ledger.jsonl",
+          "target": "gone/ledger.jsonl"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "rows_added": 0,
+        "error_prefix": "ledger_unwritable: ",
+        "sentinel": false
+      },
+      "why": "(i) .truth/ledger.jsonl a dangling symlink whose target folder (.truth/gone) does not exist, as when the ledger sits on a disk that is not mounted: an append fails, so the same token before resume and before any checker (sentinel absent), the link and every other entry under .truth unchanged. A probe built on os.path.exists reads the link as absent, lets the checker run, and the write then fails with the verdict lost",
+      "today": "RED",
+      "red_reason": "resume and sentinel: the probe reads the dangling link as an absent file, so resume runs (`resume` filled), the checker runs (G/hit appears), the sqlite row lands and only the jsonl append fails (`ledger_unwritable: [Errno 2] ...` beside a checker object): the claim's violation, the verdict evaporates and the stores disagree; want the stop before resume and before any checker; then K12"
+    },
+    {
+      "name": "j_jsonl_dangling_symlink_into_read_only_folder_k13",
+      "setup": [
+        {
+          "mkdir": ".truth/ro"
+        },
+        {
+          "chmod": ".truth/ro",
+          "mode": "0555"
+        },
+        {
+          "symlink": ".truth/ledger.jsonl",
+          "target": "ro/ledger.jsonl"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "mode": "checker",
+        "exit": 2,
+        "ok": false,
+        "status": null,
+        "skipped": false,
+        "rows_added": 0,
+        "error_prefix": "ledger_unwritable: ",
+        "sentinel": false
+      },
+      "why": "(j) .truth/ledger.jsonl a dangling symlink whose target folder (.truth/ro, mode 0555) exists but cannot take a new file: the append would fail, so the same token before resume and before any checker (sentinel absent), the link and every other entry under .truth unchanged. A probe that only asks whether the target folder exists, as a partial fix of (i) does, lets the checker run and the write then fails with the verdict lost",
+      "today": "RED",
+      "red_reason": "resume and sentinel: the probe reads the dangling link as an absent file, so resume runs (`resume` filled), the checker runs (G/hit appears), the sqlite row lands and only the jsonl append fails (`ledger_unwritable: [Errno 13] ...` beside a checker object); want the stop before resume and before any checker; then K12",
+      "skip_if_root": true
     }
   ]
 }
