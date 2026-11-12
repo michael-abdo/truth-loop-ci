@@ -37,8 +37,11 @@ the caller asks resume first, through a resume-only mode, and spawns the inspect
 when the caller asks for a fresh inspection (`force_inspection`; revision 5, 2026-11-12, closing
 fourth-inspection finding 3). The caller hands the hash from that resume-only answer to the row call,
 and the driver refuses, writing no row, when the inputs on disk hash otherwise, so an inspection row
-lands only on the bytes that answer hashed and no later resume skips on bytes edited while the
-inspector read (revision 6, 2026-11-12, closing fifth-inspection finding B-1).
+lands only on the bytes that answer hashed (revision 6, 2026-11-12, closing fifth-inspection finding
+B-1). The answer also carries a stamp of each input's file change times, and the row call hands it
+back: the driver refuses the same way when a stamp moved, equal bytes included, so an input
+rewritten while the inspector read gets no row, undone or not; what a change time cannot show stays an
+open question of the spec (revision 7, 2026-11-12, closing sixth-inspection finding J-1).
 A resume answer counts only while the index resume reads holds the same rows as the committed record.
 When the two are out of step (a fresh clone has the record and no index) the driver refuses, runs no
 checker, writes no row and names `ledger.py rebuild` as the repair, so it never answers "no gate yet"
