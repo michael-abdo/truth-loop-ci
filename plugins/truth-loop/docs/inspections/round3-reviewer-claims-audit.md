@@ -43,6 +43,10 @@ changes.
 | D9 | gate | C-GATE-01 (p6) | `spec\n` refused (fullmatch), where Python's `$` alone would accept it. | refused |
 | D10 | gate | C-GATE-12, C-GATE-27 | `input_hash` is null exactly when `inputs == []`; `input_missing` carries null, `ledger_unwritable` the digest. | as claimed |
 | D11 | gate | R-GATE-09 wording | "A phase whose driver JSON has `ok: false` ends the run" also catches a resume miss (`ok: false`, exit 0), which the Pass/fail line says must not stop the run. A spec wording fix. | the Pass/fail reading |
+| D12 | gate (build review) | R-GATE-05, R-GATE-12 | An input that exists but cannot be read (mode 000), or a pinned pull record that cannot be read, makes the driver die with a traceback: exit 1, no JSON, no row, the checker never runs. R-GATE-05 promises exactly one JSON object; the spec has no token for an unreadable regular file (revision 1 crashed the same way). Add a token such as `input_unreadable`, and where in the order? | none yet: today's crash stands; C-GATE-28 already lists the mode-000 case as untested |
+| D13 | gate (build review) | R-GATE-08 | The ledger probe checks every `.truth/ledger*` entry (the driver may not name the two file names, C-GATE-08 (d)), so a foreign read-only `.truth/ledger-notes` stops a good run with `ledger_unwritable`. R-GATE-08 says `.truth/` holds only ledger.py's files. | outside the contract; keep |
+
+**Build follow-ups (gate).** The workflow unit ended `blocked` on two TEST gaps, not code faults: no scenario has `agent()` return null, and none sets `max_age_hours: 0`. All three fix-round reviewers agreed the code handles both; the builder may not add tests. The test author adds them with the retire commit (Q18).
 
 **Also worth a fresh claims pass (not a reviewer issue):** the dashboard spec never settles what claims
 §0.1 (binary = a NUL in the first 8192 bytes) and §0.3 (the whole HTML-comment rule) define.
