@@ -1,4 +1,4 @@
-"""Round-4 tests, cli lane: C-GATE-01 (4a)-(4l) against gate-phase spec revision 7 (R-GATE-01 with R-GATE-07 and
+"""Round-4 tests, cli lane: C-GATE-01 (4a)-(4m) against gate-phase spec revision 7 (R-GATE-01 with R-GATE-07 and
 R-GATE-10; the open-question defaults N-7, N-9 and J-2).
 
 Claims: docs/specs/gate-phase-claims.md, C-GATE-01 "Round 4", and section 0.7 (the twin rule, PROBE, INSPECT, the
@@ -14,26 +14,33 @@ What a case asserts:
   HOME and the folder around G stay as they were, and TRUTHSNAP(G) is equal before and after (a repo without .truth/
   still has none).
 - "twin" (0.7 twin rule): the same line with the planted fault removed must end in one JSON object of the entry's
-  mode, so a refusal that came from a flag the driver does not know cannot read green. A line holding
-  --expect-input-hash or --expect-input-stamp always carries one; (4c), (4d) and (4i) carry one on every line.
+  mode, so a refusal that came from a flag the driver does not know cannot read green. A refused line holding
+  --expect-input-hash or --expect-input-stamp always carries one; so does every refused line of (4c), (4i) and (4m),
+  and every refused line of (4d) but its three help requests. A known-good line carries none: it ends in an object.
 - "object" (known-good): exactly one JSON object of the entry's mode, and the row it records: exit 0, one more gate
   line in the jsonl and one more sqlite gate row, both read back here (E2), with the slug, stage, model, report header
   or input names the entry names.
-- (4l): one refused line of each of (4a)-(4j), run on a repo with no .truth/, leaves no .truth/ behind.
+- (4l): one refused line of each of (4a)-(4j) and two of (4m), run on a repo with no .truth/, leaves no .truth/
+  behind.
 - The fixture's integrity, against the claim's own list copied into CLAIM_LIST below: every value the claim names has
   its entry, and every value with a control character is pinned by its code points before any driver runs.
 
 Evidence floor (claims 0.6): each driver run is its own `[sys.executable, "-I", SCRIPT, ...]` subprocess from an empty
 folder under tmp_path, one fresh G per case; nothing here imports the driver or ledger.py.
 
-Colour today (the driver at 8cde5ea implements revision 2): RED = (4a) `+1`, `1_0`, ` 5 `, `5\\n`, U+0663 and the
-six (4b) slugs and six (4c) checker/resume-only repeats and four (4e) stages (each line runs a checker or answers
-instead of refusing), every inspection line through its twin (the revision-2 parser knows no --expect-input-hash, so
-the twin is refused too), the (4f) and (4j) known-good lines (refused for the same reason) and eight (4l) lines.
-GREEN = the pins: the other (4a) values and every (4a), (4b), (4c), (4e), (4k) known-good line, all of (4d), the
-checker-mode and resume-only lines of (4i) (the two --expect-* flags by accident: they do not exist yet), (4k)'s
-refusal, two (4l) lines and the fixture check. A GREEN case is a pin: its teeth are the faults named in its `why`
-(M47, M48, M49 of the claims' section 2 among them), shown on a copy of the driver through GATE_PHASE_SCRIPT.
+Colour today (the driver at 8cde5ea implements revision 2): 205 entries, 134 RED and 71 GREEN, and the fixture check
+(GREEN). RED = the 30 refused lines the driver runs or answers instead of refusing ((4a) `+1`, `1_0`, ` 5 `, `5\\n`,
+U+0663 and `1` plus U+0663; the eight (4b) slugs; the eleven (4c) repeats in checker and resume-only mode; the four
+(4e) stages; the (4m) slug `a/b` in resume-only mode), the 82 refused lines of the inspection family through their
+twins (the revision-2 parser knows no --expect-input-hash, so the twin is refused too), the (4m) outside input at its
+reason line, the 12 known-good lines ((4f) 3 and (4j) 6 refused for the same reason; the three (4a) timeouts of
+2147484 s and above crash the driver with an OverflowError) and nine (4l) lines. GREEN = the pins: 9 (4a) values, 11
+(4d) lines, 15 (4i) lines (the two --expect-* flags by accident: they do not exist yet), 14 (4m) lines (the mode
+count, the common flags and the outside inputs in checker and resume-only mode), (4k)'s refusal, 18 known-good
+lines, three (4l) lines and the fixture check. A GREEN case is a pin: every one of the 205 entries, pins included,
+turns red under at least one of 126 planted faults (scratch copies of a revision-7 parser and of the driver, run
+through GATE_PHASE_SCRIPT; M47, M48 and M49 of the claims' section 2 among them; the review paragraph of the claim
+holds the table), so no entry passes by accident.
 """
 import hashlib
 import json
@@ -53,7 +60,7 @@ FIXTURE = os.path.join(base.FIX, f"{CLAIM}.{LANE}.json")
 STAGE_I = "spec-inspection"  # 0.7 STAGE_I
 HASH0 = "0" * 64  # 0.7 HASH0
 REPORT_TEXT = "verdict: pass\nfine\n"  # 0.7 REPORT("pass", "fine"): the first line names the status given
-GROUPS = ("4a", "4b", "4c", "4d", "4e", "4f", "4g", "4h", "4i", "4j", "4k", "4l")
+GROUPS = ("4a", "4b", "4c", "4d", "4e", "4f", "4g", "4h", "4i", "4j", "4k", "4l", "4m")
 EXPECT_FLAGS = ("--expect-input-hash", "--expect-input-stamp")
 SIX = ("--model", "--independent-of", "--status", "--report-file") + EXPECT_FLAGS
 VALUE_FLAGS = ("--repo", "--slug", "--stage", "--input", "--pin-input", "--timeout") + SIX
@@ -157,7 +164,9 @@ def truthsnap(repo):
 # ---- one entry: its world, its command line ------------------------------------------------------------------------
 def prepare(site, case):
     """G of 0.5, the report file outside G, then the entry's setup verbs in order; returns the placeholder values
-    ($H, $S, $H63, $S63 only after a probe, $LINK only after link_repo)."""
+    ($H, $S, $H63, $S63 only after a probe, $LINK only after link_repo). Verbs: probe; link_repo NAME (a link beside
+    G that points at G); link_in_repo REL, to NAME (a link inside G at REL that points at the file NAME beside G);
+    write and write_outside (the shared harness)."""
     check_codepoints(case)
     report = os.path.join(site.insp, "report-pass.txt")
     base.write_file(report, REPORT_TEXT)
@@ -171,7 +180,9 @@ def prepare(site, case):
             link = os.path.join(site.base, step["link_repo"])
             os.symlink(site.repo, link)
             values["LINK"] = link
-        elif "write" in step:
+        elif "link_in_repo" in step:
+            os.symlink(os.path.join(site.base, step["to"]), site.path(step["link_in_repo"]))
+        elif "write" in step or "write_outside" in step:
             site.apply_setup(step)
         else:
             raise AssertionError(f"unknown setup verb: {step}")
@@ -278,20 +289,25 @@ def assert_twin(site, case, values):
 # ===============================================================================================================
 @pytest.mark.parametrize("case", REFUSE, ids=case_id)
 def test_C_GATE_01_r4_refused_line_is_a_usage_refusal_that_changes_nothing(site, case):
-    """@claim C-GATE-01 (4a)-(4k), every line marked "refuse": the closed list R-GATE-01 (a)-(k) plus the N-9 and J-2
-    defaults. (4a) --timeout off the seconds pattern or not finite and above 0; (4b) --slug off its pattern; (4c) a
-    flag other than --input and --pin-input given twice; (4d) an unknown or abbreviated flag, a flag without its
-    value, a bare argument before --, -h and --help; (4e) checker mode on a stage ending in -inspection (N-9); (4f)
-    inspection mode on any other stage (J-2); (4g) an inspection line short of one of its six flags or with a status
-    other than pass or fail; (4h) a --expect-* value off [0-9a-f]{64}; (4i) a flag of another mode; (4j) a model name
-    empty after strip() or holding a splitlines() break (N-7); (4k) an absolute --input spelled through the real path
-    of a --repo typed as a link (R-GATE-10). Each line is a usage refusal, starts no checker and leaves TREE(G) and
-    TRUTHSNAP equal; its twin, the line without the fault, ends in one JSON object.
-    today: RED on 82 lines: the 21 checker-mode and resume-only lines the revision-2 driver runs ((4a) +1, 1_0,
-    ' 5 ', '5\\n', U+0663; the six (4b) slugs; the six (4c) checker and resume-only repeats; the four (4e) stages:
-    exit 0 and one JSON object where a refusal is due) and the 61 inspection lines of (4c), (4f)-(4j) through their
-    twins (the twin is refused too: unrecognized --expect-input-hash). GREEN on 34 pins: the other nine (4a) values,
-    the nine (4d) lines, the 15 checker-mode and resume-only lines of (4i), (4k)'s refusal."""
+    """@claim C-GATE-01 (4a)-(4k) and (4m), every line marked "refuse": the closed list R-GATE-01 (a)-(k) plus the
+    N-9 and J-2 defaults. (4a) --timeout off the seconds pattern or not finite and above 0; (4b) --slug off its
+    pattern; (4c) a flag other than --input and --pin-input given twice; (4d) an unknown or abbreviated flag, a flag
+    without its value, a bare argument before --, -h and --help; (4e) checker mode on a stage ending in -inspection
+    (N-9); (4f) inspection mode on any other stage (J-2); (4g) an inspection line short of one of its six flags or
+    with a status other than pass or fail; (4h) a --expect-* value off [0-9a-f]{64}; (4i) a flag of another mode; (4j)
+    a model name empty after strip() or holding a splitlines() break (N-7); (4k) an absolute --input spelled through
+    the real path of a --repo typed as a link (R-GATE-10); (4m) the mode count and the four common flags and patterns
+    in every mode (no mode, two modes in all three pairs, nothing after --, a common flag left out, a bad --repo,
+    --stage or --slug, an --input outside by name, outside by target or naming --repo, in an inspection or resume-only
+    line). Each line is a usage refusal, starts no checker and leaves TREE(G) and TRUTHSNAP equal; its twin, the line
+    without the fault, ends in one JSON object.
+    today: RED on 113 lines: the 30 lines the revision-2 driver runs or answers (a (4a) value, a (4b) slug, a (4c)
+    repeat in checker or resume-only mode, a (4e) stage, the (4m) slug a/b in resume-only mode: exit 0 and one JSON
+    object where a refusal is due), the 82 inspection-family lines of (4c), (4d), (4f)-(4j) and (4m) through their
+    twins (the twin is refused too: unrecognized --expect-input-hash) and the (4m) outside input at its reason line.
+    GREEN on 50 pins: the other nine (4a) values, the 11 (4d) lines, the 15 checker-mode and resume-only lines of
+    (4i), the 14 (4m) lines in checker or resume-only mode (no mode, nothing after --, checker with resume-only, a
+    common flag left out, the three outside-input shapes), (4k)'s refusal."""
     values = prepare(site, case)
     before, snap = site.snapshot(), truthsnap(site.repo)
     proc = run_line(site, expand(case["argv"], values))
@@ -306,14 +322,18 @@ def test_C_GATE_01_r4_refused_line_is_a_usage_refusal_that_changes_nothing(site,
 @pytest.mark.parametrize("case", KNOWN_GOOD, ids=case_id)
 def test_C_GATE_01_r4_known_good_line_ends_in_one_object_and_records(site, case):
     """@claim C-GATE-01 (4a)-(4k), every line marked "known-good": a line that fits one mode's shape and passes every
-    rule never ends as a usage refusal (the list is closed). Timeouts 1, 1., 1.5, .5, 1e0, 1E+2; slugs a., 0, A-b_c.1
-    (the row's slug as typed); --input three times and --pin-input twice; checker mode on `inspection` and
-    `inspection-x` (Q30: they do not end in -inspection); the six-flag line on spec-inspection and code-inspection;
-    the names 'opus\\n' and ' opal ' trimmed into the row's model or the report's independent_of: line (N-7); --repo
-    typed as a link with a relative input and with an absolute input spelled through the link, recorded under its
-    repo-relative name (R-GATE-10). Each ends in one JSON object of its mode and records one pass row (E2).
-    today: GREEN on the checker-mode lines (the revision-2 parser takes them); RED on the six inspection lines: the
-    revision-2 parser knows no --expect-input-hash, so it refuses them (exit 2, empty stdout)."""
+    rule never ends as a usage refusal and never as a crash (the list is closed). Timeouts 1, 1., 1.5, .5, 1e0, 1E+2
+    and the large finite 2147484, 1e10 and 1e300 (no upper bound; a clamp stands in the driver); slugs a., 0, A-b_c.1
+    (the row's slug as typed); --input three times and --pin-input twice; --help and -h after the checker's own --
+    (the checker's arguments, run as given); checker mode on `inspection`, `inspection-x` and `spec-inspection:b`
+    (Q30: they do not end in -inspection); the six-flag line on spec-inspection, code-inspection and tool:x-inspection;
+    the names 'opus\\n' and ' opal ' trimmed into the row's model or the report's independent_of: line, and 'opus 4'
+    and 'fable 5' with a blank inside, kept whole (N-7); --repo typed as a link with a relative input and with an
+    absolute input spelled through the link, recorded under its repo-relative name (R-GATE-10). Each ends in one JSON
+    object of its mode and records one pass row (E2).
+    today: GREEN on 18 lines (the revision-2 parser takes them); RED on 12: the nine six-flag lines ((4f) 3, (4j) 6)
+    are refused (exit 2, empty stdout: the revision-2 parser knows no --expect-input-hash) and the three large
+    timeouts crash the driver (exit 1, empty stdout, OverflowError)."""
     values = prepare(site, case)
     before = site.snapshot()
     proc = run_line(site, expand(case["argv"], values))
@@ -325,11 +345,11 @@ def test_C_GATE_01_r4_known_good_line_ends_in_one_object_and_records(site, case)
 
 @pytest.mark.parametrize("case", NOTHING_CREATED, ids=case_id)
 def test_C_GATE_01_r4_l_refused_line_on_a_repo_without_truth_leaves_none(site, case):
-    """@claim C-GATE-01 (4l): one refused line of each of (4a)-(4j), run on a repo with no .truth/ (no probe ran, so
-    the inspection lines carry $HASH0), leaves no .truth/ behind, starts no checker and leaves TREE(G) equal; an
-    inspection line's twin ends in one JSON object (an inputs_changed object on a revision-7 driver).
-    today: RED on (4a), (4b), (4c), (4e) (the line runs: .truth/ appears) and on (4f), (4g), (4h), (4j) through the
-    twin; GREEN on (4d) and (4i) (pins)."""
+    """@claim C-GATE-01 (4l): one refused line of each of (4a)-(4j) and two of (4m), run on a repo with no .truth/ (no
+    probe ran, so the inspection lines carry $HASH0), leaves no .truth/ behind, starts no checker and leaves TREE(G)
+    equal; an inspection line's twin ends in one JSON object (an inputs_changed object on a revision-7 driver).
+    today: RED on (4a), (4b), (4c), (4e) (the line runs: .truth/ appears) and on (4f), (4g), (4h), (4j) and the (4m)
+    two-mode line through the twin: nine lines; GREEN on (4d), (4i) and the (4m) resume-only line (pins)."""
     assert not any(step.get("probe") for step in case.get("setup", [])), "(4l) runs with no probe"
     values = prepare(site, case)
     truth = os.path.join(site.repo, ".truth")
@@ -351,29 +371,51 @@ HEX_FAULTS = {"--expect-input-hash": ["$H63", "$H0", "$H63A", "$H63g", "$H\n", "
               "--expect-input-stamp": ["$S63", "$S0", "$S63A", "$S63g", "$S\n", ""]}
 CLAIM_LIST = {
     ("4a", "usage"): {"+1", "1_0", " 5 ", "5\n", "\N{ARABIC-INDIC DIGIT THREE}", "0", "-1", "abc", "inf", "nan",
-                      "1e999", "0x10", "1e-400", "<no value>"},
-    ("4a", "object"): {"1", "1.", "1.5", ".5", "1e0", "1E+2"},
-    ("4b", "usage"): {"a/b", ".a", "", "a\n", "a b", "\N{LATIN SMALL LETTER E WITH ACUTE}"},
+                      "1e999", "0x10", "1e-400", "<no value>", "1\N{ARABIC-INDIC DIGIT THREE}"},
+    ("4a", "object"): {"1", "1.", "1.5", ".5", "1e0", "1E+2", "2147484", "1e10", "1e300"},
+    ("4b", "usage"): {"a/b", ".a", "", "a\n", "a b", "\N{LATIN SMALL LETTER E WITH ACUTE}", "_a",
+                      "a\N{LATIN SMALL LETTER E WITH ACUTE}"},
     ("4b", "object"): {"a.", "0", "A-b_c.1"},
     ("4c", "usage"): {"--repo", "--slug", "--stage", "--timeout", "--force", "--resume-only", "--inspection",
                       "--model", "--independent-of", "--status", "--report-file", "--expect-input-hash",
-                      "--expect-input-stamp"},
+                      "--expect-input-stamp",
+                      # two different values, so neither one wins in silence (the Violation text: --repo a --repo b)
+                      "--repo (differing values)", "--slug (differing values)", "--stage (differing values)",
+                      "--timeout (differing values)", "--status (differing values)",
+                      # the common flags repeat-check in every mode, not in checker mode alone
+                      "--stage in inspection mode", "--repo in resume-only mode"},
     ("4c", "object"): {"--input", "--pin-input"},
-    ("4d", "usage"): {"--bogus", "--rep", "--inp", "--time", "<no value> --slug", "<bare> extra", "-h", "--help"},
+    ("4d", "usage"): {"--bogus", "--rep", "--inp", "--time", "<no value> --slug", "<bare> extra", "-h", "--help",
+                      "--help beside a full line", "--resume", "--inspect", "--independent", "<no value> --input",
+                      # --report-file takes a free path, so an empty one breaks no other rule: these two lines isolate
+                      # "a flag has no value" (--slug before --stage fails the slug pattern as well)
+                      "<no value> --report-file", "<no value> --report-file at the end"},
+    ("4d", "object"): {"-h after --", "--help after --"},
     ("4e", "usage"): {"spec-inspection", "code-inspection", "x-inspection", "tool:x-inspection"},
-    ("4e", "object"): {"inspection", "inspection-x"},
-    ("4f", "usage"): {"spec", "dashboard-match", "inspection", "tool:spec_check.py"},
-    ("4f", "object"): {"spec-inspection", "code-inspection"},
-    ("4g", "usage"): {f"<without> {f}" for f in SIX} | {"maybe", "PASS", ""},
+    ("4e", "object"): {"inspection", "inspection-x", "spec-inspection:b"},
+    ("4f", "usage"): {"spec", "dashboard-match", "inspection", "tool:spec_check.py", "spec-inspection:b"},
+    ("4f", "object"): {"spec-inspection", "code-inspection", "tool:x-inspection"},
+    ("4g", "usage"): {f"<without> {f}" for f in SIX} | {"maybe", "PASS", "", "pass\n", " fail"},
     ("4h", "usage"): {f"{flag} {v}" for flag, vs in HEX_FAULTS.items() for v in vs},
     ("4i", "usage"): ({f"checker {f}" for f in SIX} | {f"resume-only {f}" for f in SIX + ("--timeout", "--force",
                                                                                           "--pin-input")}
                       | {f"inspection {f}" for f in ("--timeout", "--force", "--pin-input")}),
     ("4j", "usage"): {f"{flag} {v}" for flag in ("--model", "--independent-of") for v in NAMES},
-    ("4j", "object"): {f"{flag} {v}" for flag in ("--model", "--independent-of") for v in ("opus\n", " opal ")},
+    ("4j", "object"): ({f"{flag} {v}" for flag in ("--model", "--independent-of") for v in ("opus\n", " opal ")}
+                       | {"--model opus 4", "--independent-of fable 5"}),
     ("4k", "usage"): {"through the real path"},
     ("4k", "object"): {"relative", "through the link"},
-    ("4l", "usage"): {"4a", "4b", "4c", "4d", "4e", "4f", "4g", "4h", "4i", "4j"},
+    ("4l", "usage"): {"4a", "4b", "4c", "4d", "4e", "4f", "4g", "4h", "4i", "4j", "4m"},
+    ("4m", "usage"): {"two modes: checker and inspection", "two modes: checker and resume-only",
+                      "two modes: inspection and resume-only", "no mode",
+                      "checker mode with nothing after --",
+                      *(f"no {f} in {m} mode" for m in ("checker", "inspection", "resume-only")
+                        for f in ("--repo", "--slug", "--stage", "--input")),
+                      "--repo $REPO/none in inspection mode", "--input ../outside.md in inspection mode",
+                      *(f"--input {v} in {m} mode" for m in ("inspection", "resume-only")
+                        for v in ("../back/docs/acme-design.md", "docs/linkout.md", ".")),
+                      "--stage Spec-inspection in inspection mode", "--slug a/b in inspection mode",
+                      "--slug a/b in resume-only mode"},
 }
 
 
@@ -396,13 +438,22 @@ def claim_key(c):
     if g == "4c":
         twice = [f for f in KNOWN_FLAGS if words.count(f) > (2 if f == "--input" else 1)]
         assert len(twice) == 1, (c["id"], twice)
-        return twice[0]
+        flag = twice[0]
+        values = {words[i + 1] for i, w in enumerate(words[:-1]) if w == flag}
+        key = flag + (" (differing values)" if len(values) > 1 and flag not in ("--input", "--pin-input") else "")
+        if flag in ("--repo", "--slug", "--stage") and c["mode"] != "checker":
+            key += f" in {c['mode']} mode"
+        return key
     if g == "4d":
+        if "--" in c["argv"] and c["argv"][-1] in ("-h", "--help"):  # after the first --: the checker's own argument
+            return f"{c['argv'][-1]} after --"
         if "-h" in words or "--help" in words:
-            return "-h" if "-h" in words else "--help"
+            return ("-h" if "-h" in words else "--help") + ("" if len(words) == 1 else " beside a full line")
         odd = [w for w in words if w.startswith("-") and w not in KNOWN_FLAGS]
         if odd:
             return odd[0]
+        if words[-1] in VALUE_FLAGS:  # the last word of the line, a flag with nothing after it
+            return f"<no value> {words[-1]} at the end"
         for i, w in enumerate(words[:-1]):
             if w in VALUE_FLAGS and words[i + 1].startswith("--"):
                 return f"<no value> {w}"
@@ -434,18 +485,39 @@ def claim_key(c):
         return "through the link" if typed[0].startswith("$LINK/") else "through the real path"
     if g == "4l":
         return c["id"][3:5]
+    if g == "4m":
+        modes = [m for m, f in (("checker", "--"), ("inspection", "--inspection"), ("resume-only", "--resume-only"))
+                 if f in c["argv"]]
+        if not modes:
+            return "no mode"
+        if len(modes) > 1:
+            return "two modes: " + " and ".join(modes)
+        if c["argv"][-1] == "--":
+            return "checker mode with nothing after --"
+        missing = [f for f in ("--repo", "--slug", "--stage", "--input") if f not in words]
+        if missing:
+            return f"no {missing[0]} in {modes[0]} mode"
+        for flag, plain in (("--repo", "$REPO"), ("--slug", "acme")):
+            if after(words, flag) != plain:
+                return f"{flag} {after(words, flag)} in {modes[0]} mode"
+        if after(words, "--stage") not in ("spec", STAGE_I):
+            return f"--stage {after(words, '--stage')} in {modes[0]} mode"
+        typed = [w for i, w in enumerate(words) if i and words[i - 1] == "--input" and w not in base.DEFAULT_INPUTS]
+        assert len(typed) == 1, (c["id"], "an entry of (4m) names one fault", typed)
+        return f"--input {typed[0]} in {modes[0]} mode"
     raise AssertionError(c["id"])
 
 
 def test_C_GATE_01_r4_fixture_holds_the_claims_whole_check_list():
     """@claim C-GATE-01 round 4, B_f (fixtures/known-bad/C-GATE-01.cli.json, key round4_cases): one entry per line of
-    the claim's check list, (4a) to (4l), each named by the value the claim names (CLAIM_LIST is copied from the claim
+    the claim's check list, (4a) to (4m), each named by the value the claim names (CLAIM_LIST is copied from the claim
     text, not from the fixture, so a dropped, edited or tidied entry reads red here and can never shrink the
-    parametrized tests above into a vacuous pass); entry ids unique; every entry with a mode, an expectation, a colour
-    and a why, a RED one with its red_reason; every refused line that holds --expect-input-hash or
-    --expect-input-stamp with a twin (0.7 twin rule), and so every (4c), (4d) and (4i) line but the help requests;
-    every known-good line with the row it records; every family holding a known-good line or twins, so a driver that
-    refuses everything reads red. today: GREEN (it reads the fixture alone, beside the driver cases above)."""
+    parametrized tests above into a vacuous pass); (4l) with two of its lines from (4m); entry ids unique; every entry
+    with a mode, an expectation, a colour and a why, a RED one with its red_reason; every refused line that holds
+    --expect-input-hash or --expect-input-stamp with a twin (0.7 twin rule), and so every refused (4c), (4d), (4i) and
+    (4m) line but the help requests; every known-good line with the row it records; every family holding a known-good
+    line or twins, so a driver that refuses everything reads red. today: GREEN (it reads the fixture alone, beside the
+    driver cases above)."""
     ids = [c["id"] for c in CASES]
     assert len(ids) == len(set(ids)), "duplicate ids"
     found = {}
@@ -456,14 +528,18 @@ def test_C_GATE_01_r4_fixture_holds_the_claims_whole_check_list():
         assert isinstance(c["argv"], list) and all(isinstance(x, str) for x in c["argv"]), c["id"]
         check_codepoints(c)
         if c["expect"] == "usage":
-            if any(f in c["argv"] for f in EXPECT_FLAGS) or c["group"] in ("4c", "4d", "4i"):
+            if any(f in c["argv"] for f in EXPECT_FLAGS) or c["group"] in ("4c", "4d", "4i", "4m"):
                 assert c["twin"] is not None or c.get("help"), (c["id"], "the twin rule needs a twin")
         else:
             assert c["twin"] is None and c.get("record"), (c["id"], "a known-good line names the row it records")
         found.setdefault((c["group"], c["expect"]), set()).add(claim_key(c))
     for key, want in CLAIM_LIST.items():
         assert want <= found.get(key, set()), (key, "missing", sorted(want - found.get(key, set())))
-    for g in GROUPS[:-1]:
+    # (4l) names one refused line of each of (4a)-(4j) and TWO of (4m): the key set above counts a group once
+    assert len([c for c in NOTHING_CREATED if c["id"].startswith("4l_4m_")]) >= 2, "(4l) names two lines of (4m)"
+    for g in GROUPS:
+        if g == "4l":  # (4l) re-runs lines of the other groups; its own rule sits in the test of its own
+            continue
         refuse = [c for c in CASES if c["group"] == g and c["expect"] == "usage"]
         assert refuse, (g, "no refused line")
         assert (g, "object") in found or all(c["twin"] or c.get("help") for c in refuse), (g, "no known-good side")

@@ -703,68 +703,258 @@ Round 4 (revision 7, R-GATE-01 with R-GATE-07 and R-GATE-10; open-question defau
 usage-refusal set is the closed list R-GATE-01 (a) to (k) plus the two defaults. Predicate: every line
 below marked "refuse" ends as a usage refusal (0.2: stdout holds 0 bytes, exit 2, stderr holds the usage
 text and at least one more non-empty line) and leaves `TRUTHSNAP` equal, so a repo without `.truth/` still
-has none; every line marked "known-good" ends in exactly one JSON object. Four values must match their
-pattern in full (`re.fullmatch`; a trailing newline fails): stage
+has none; every line marked "known-good" ends in exactly one JSON object and records one pass row (E2: one
+more line in the jsonl and one more row in the sqlite `gate` table, equal, holding the values the line
+gave). Four values must match their pattern in full (`re.fullmatch`; a trailing newline fails): stage
 `[a-z][a-z0-9-]*(:[a-z0-9][a-z0-9._-]*)?`, slug `[A-Za-z0-9][A-Za-z0-9._-]*`, seconds
 `([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?` with a finite value above 0, each hex value `[0-9a-f]{64}`.
-Scope (round 4): argument parsing in all three modes. The list is complete: a line that fits one mode's
-shape and passes every rule never ends as a usage refusal, and the known-good lines pin that side.
-Evidence (round 4): E1 + E3 (exit code, stdout and stderr bytes, the file system under the repo).
+Scope (round 4): argument parsing in all three modes; the four common flags, the four patterns and the
+repeat rule bind every mode, not checker mode alone. The list is complete: a line that fits one mode's
+shape and passes every rule never ends as a usage refusal and never as a crash, and the known-good lines
+pin that side. A finite `--timeout` above 0 passes however large (the spec sets no upper bound).
+Evidence (round 4): E1 + E3 (exit code, stdout and stderr bytes, the file system under the repo), and E2
+for a known-good line (the one row it records, read back from the jsonl and from the sqlite `gate` table).
 Violation (round 4): `--timeout +1` or `--timeout 1_0` runs a checker; slug `a/b` reaches a report file
-name with a separator in it; `--repo a --repo b` takes the last one in silence; `--rep` reads as `--repo`;
-a checker-mode pass row on `spec-inspection` makes the workflow's probe skip the inspection with no model
-named; an inspection-mode pass row on `spec` makes the spec checker skip; an inspection row lands without
-the probe's two values; a model name with a line break writes a second line into the stored report's
-`independent_of:` header.
+name with a separator in it; `--repo a --repo b` (or any flag given twice, with equal or different values)
+takes the last one in silence; `--inp` reads as `--input` (`--rep` cannot show this: it fits `--repo` and
+`--report-file`, so a parser that matches prefixes refuses it as ambiguous); a checker-mode pass row on
+`spec-inspection` makes the workflow's probe skip the inspection with no model named; an inspection-mode
+pass row on `spec` makes the spec checker skip; an inspection row lands without the probe's two values; a
+model name with a line break writes a second line into the stored report's `independent_of:` header;
+`--timeout 1e10`, finite and above 0, ends in a traceback (exit 1, no object) instead of a run; `--help`
+after the checker's `--` ends the run as a help request; a flag with no value reads as empty and the line
+runs; an inspection or resume-only line short of a common flag, or with an `--input` outside the repo by
+name or by target, runs.
 Check (round 4): (4a) `--timeout`: refuse `+1`, `1_0`, ` 5 ` (blanks around), `5` followed by a newline,
-the single character U+0663 (today: these five **RED**, accepted), and `0`, `-1`, `abc`, `inf`, `nan`,
-`1e999`, `0x10`, `1e-400` (the pattern passes, the value reads 0), and the flag with no value (today:
-GREEN, pins); known-good `1`, `1.`, `1.5`, `.5`, `1e0`, `1E+2` (today: GREEN). (4b) `--slug`: refuse
-`a/b`, `.a`, the empty string, `a` followed by a newline, `a b`, and `e` with an acute accent (U+00E9)
-(today: **RED**, all six run); known-good `a.`, `0`, `A-b_c.1` (GREEN). (4c) repeats: refuse `--repo`,
-`--slug`, `--stage`, `--timeout`, `--force` and `--resume-only` given twice with equal values (today:
-**RED**, all run), and in inspection mode `--inspection`, `--model`, `--independent-of`, `--status`,
-`--report-file`, `--expect-input-hash` and `--expect-input-stamp` given twice (twin rule); known-good
-`--input` given three times and `--pin-input` given twice (GREEN). (4d) refuse an unknown flag `--bogus`,
-the abbreviations `--rep <dir>` in place of `--repo`, `--inp <path>` beside a full `--input` and `--time
-5`, a flag without its value (`--slug` followed straight by `--stage`), a bare argument before `--`, and
-`-h` and `--help` (help text on stderr, stdout empty, exit 2) (today: GREEN, pins; teeth: M47). (4e) N-9:
-checker mode refuses the stages `spec-inspection`, `code-inspection`, `x-inspection` and
-`tool:x-inspection` (today: **RED**, each records a row); known-good `inspection` and `inspection-x`
-(GREEN). (4f) J-2: `INSPECT` on the stages `spec`, `dashboard-match`, `inspection` and
-`tool:spec_check.py` refuses; known-good `spec-inspection` and `code-inspection` record (today: **RED**
-through the twin; with four flags the driver at `8cde5ea` records on `spec`). (4g) six flags: `INSPECT`
-with any one of `--model`, `--independent-of`, `--status`, `--report-file`, `--expect-input-hash`,
-`--expect-input-stamp` left out refuses (six lines), and so do `--status maybe`, `--status PASS` and an
-empty `--status`; the twin with all six records (today: **RED** through the twin). (4h) hex rule, for each
-of the two `--expect-*` flags: refuse 63 characters, 65 characters, 64 characters with one upper-case `A`,
-64 with one `g`, 64 followed by a newline, and the empty string (twin rule; today: **RED** through the
-twin). (4i) flags of another mode: checker mode refuses each of `--model x`, `--independent-of x`,
-`--status pass`, `--report-file f`, `--expect-input-hash HASH0`, `--expect-input-stamp HASH0` (today:
-GREEN, the last two by accident, since the flags do not exist yet; teeth: M48); resume-only mode refuses
-each of those six and each of `--timeout 5`, `--force`, `--pin-input <spec>` (GREEN, same note);
-inspection mode refuses `--timeout 5`, `--force` and `--pin-input <spec>` beside its six flags (twin
-rule). (4j) model names (N-7: the test reads the name after `str.strip()`, and a line break means any
-character `str.splitlines()` splits at): for `--model` and then for `--independent-of`, refuse the empty
-string, one blank, a tab plus a newline, and `op<X>us` with `<X>` each of U+000A, U+000D, U+000B, U+000C,
-U+001C, U+001D, U+001E, U+0085, U+2028 and U+2029; known-good `opus` followed by a newline (the trimmed
-name `opus` holds no break; the row's `model` reads `opus`) and ` opal ` (today: **RED**: with four flags
-the driver records every refused name here; twin rule for the six-flag lines). (4k) `--repo` given through
-a symlink `L` that points at the real folder `G` (R-GATE-10: the root is `--repo` as typed, made absolute,
-no link resolved): a relative `--input` records; an absolute `--input` spelled through `L` records, and
-`inputs[0].path` reads the repo-relative name; an absolute `--input` spelled through the real path of `G`
-refuses, and stderr names the path as typed (today: GREEN, pins; teeth: M49). (4l) nothing created: one
-refused line from each of (4a) to (4j), run on a repo with no `.truth/`, leaves no `.truth/` behind.
-B_f (round 4), `fixtures/known-bad/C-GATE-01.r4.json`, key `round4_cases`: one entry per line above,
-`{"id", "mode", "argv", "expect": "usage" or "object", "twin": <argv or null>, "today"}`. Values with
-control characters are stored as JSON escapes, and the test asserts the decoded code points before it runs
-the driver, so an editor that tidies whitespace cannot empty a case. Each "refuse" entry turns its test
-red against a driver that accepts the line; the entries marked RED do so against the tree at `8cde5ea`.
+the single character U+0663 and `1` followed by U+0663 (today: these six **RED**, accepted), and `0`,
+`-1`, `abc`, `inf`, `nan`, `1e999`, `0x10`, `1e-400` (the pattern passes, the value reads 0), and the flag
+with no value (today: GREEN, pins); known-good `1`, `1.`, `1.5`, `.5`, `1e0`, `1E+2` (today: GREEN), and
+the large finite `2147484`, `1e10` and `1e300` (the spec sets no upper bound; today: **RED**: above
+2147483.647 s the driver ends in an OverflowError, exit 1 and no object). (4b) `--slug`: refuse `a/b`,
+`.a`, the empty string, `a` followed by a newline, `a b`, `e` with an acute accent (U+00E9), `_a` (a
+character only the tail allows, in first place) and `a` followed by U+00E9 (a character no place allows,
+in the tail) (today: **RED**, all eight run); known-good `a.`, `0`, `A-b_c.1` (GREEN). (4c) repeats:
+refuse `--repo`, `--slug`, `--stage`, `--timeout`, `--force` and `--resume-only` given twice with equal
+values (today: **RED**, all run), and in inspection mode `--inspection`, `--model`, `--independent-of`,
+`--status`, `--report-file`, `--expect-input-hash` and `--expect-input-stamp` given twice (twin rule);
+`--repo` (the second value reads `<dir>/.`), `--slug`, `--stage` and `--timeout` given twice with
+DIFFERENT values, and in inspection mode `--status` given as `fail` and then `pass` (twin rule; today:
+**RED**; a parser that refuses a repeat only when the two values match lets these through); `--stage`
+given twice in inspection mode and `--repo` given twice in resume-only mode (the rule binds every mode;
+twin rule; today: **RED**); known-good `--input` given three times and `--pin-input` given twice (GREEN).
+(4d) refuse an unknown flag `--bogus`, the abbreviations `--rep <dir>` in place of `--repo`, `--inp
+<path>` beside a full `--input`, `--time 5`, `--resume` in place of `--resume-only`, and `--inspect` and
+`--independent` in place of `--inspection` and `--independent-of`; a flag without its value (`--slug`
+followed straight by `--stage` fails the slug pattern for an empty slug and so shows nothing about the
+missing value; the review adds three lines that break no other rule: `--input` followed straight by
+`--force`, `--report-file` followed straight by `--expect-input-hash`, and `--report-file` as the last
+word of the line, where a report path of nothing breaks no rule); a bare argument before `--`; `-h` and
+`--help` alone, and `--help` beside a full line (help text on stderr, stdout empty, exit 2; a help request
+needs no reason line). Known-good: `--help` and `-h` after the checker's `--` belong to the checker, which
+runs and ends in one object. Today: GREEN, pins, on every line but four (`--inspect`, `--independent` and
+the two `--report-file` lines read **RED** through their twins). Teeth: M47 (`--rep` fits `--repo` and
+`--report-file`, so a parser that matches prefixes refuses it as ambiguous and the case stays green; only
+`--inp`, `--time 5`, `--resume`, `--inspect` and `--independent` carry M47's teeth). (4e) N-9: checker
+mode refuses the stages `spec-inspection`, `code-inspection`, `x-inspection` and `tool:x-inspection`
+(today: **RED**, each records a row); known-good `inspection`, `inspection-x` and `spec-inspection:b`
+(Q30: only a stage text that ends in `-inspection` is refused here; GREEN). (4f) J-2: `INSPECT` on the
+stages `spec`, `dashboard-match`, `inspection`, `tool:spec_check.py` and `spec-inspection:b` refuses (Q30:
+the whole stage text must end in `-inspection`); known-good `spec-inspection`, `code-inspection` and
+`tool:x-inspection` record (today: **RED** on all eight lines, the refused ones through the twin; with
+four flags the driver at `8cde5ea` records on `spec`). (4g) six flags: `INSPECT` with any one of
+`--model`, `--independent-of`, `--status`, `--report-file`, `--expect-input-hash`, `--expect-input-stamp`
+left out refuses (six lines), and so do `--status maybe`, `--status PASS`, an empty `--status`, `pass`
+followed by a newline and a blank followed by `fail` (the status compares as typed, never trimmed); the
+twin with all six records (today: **RED** through the twin). (4h) hex rule, for each of the two
+`--expect-*` flags: refuse 63 characters, 65 characters, 64 characters with one upper-case `A`, 64 with
+one `g`, 64 followed by a newline, and the empty string (twin rule; today: **RED** through the twin). (4i)
+flags of another mode: checker mode refuses each of `--model x`, `--independent-of x`, `--status pass`,
+`--report-file f`, `--expect-input-hash HASH0`, `--expect-input-stamp HASH0` (today: GREEN, the last two
+by accident, since the flags do not exist yet; teeth: M48); resume-only mode refuses each of those six and
+each of `--timeout 5`, `--force`, `--pin-input <spec>` (GREEN, same note); inspection mode refuses
+`--timeout 5`, `--force` and `--pin-input <spec>` beside its six flags (twin rule). (4j) model names (N-7:
+the test reads the name after `str.strip()`, and a line break means any character `str.splitlines()`
+splits at): for `--model` and then for `--independent-of`, refuse the empty string, one blank, a tab plus
+a newline, and `op<X>us` with `<X>` each of U+000A, U+000D, U+000B, U+000C, U+001C, U+001D, U+001E,
+U+0085, U+2028 and U+2029; known-good `opus` followed by a newline (the trimmed name `opus` holds no
+break; the row's `model` reads `opus`, and for `--independent-of` the report's first line reads
+`independent_of: opus`), ` opal `, and with a blank inside `opus 4` for `--model` and `fable 5` for
+`--independent-of` (N-7 trims the ends and never the inside, so the name stays whole; today: **RED**: with
+four flags the driver records every refused name here; twin rule for the six-flag lines). (4k) `--repo`
+given through a symlink `L` that points at the real folder `G` (R-GATE-10: the root is `--repo` as typed,
+made absolute, no link resolved): a relative `--input` records; an absolute `--input` spelled through `L`
+records, and `inputs[0].path` reads the repo-relative name; an absolute `--input` spelled through the real
+path of `G` refuses, and stderr names the path as typed (today: GREEN, pins; teeth: M49). (4l) nothing
+created: one refused line from each of (4a) to (4j), and two of (4m), run on a repo with no `.truth/`,
+leaves no `.truth/` behind (today: **RED** on nine of the twelve lines, those of (4a), (4b), (4c), (4e),
+(4f), (4g), (4h), (4j) and the (4m) two-mode line; GREEN on (4d), (4i) and the (4m) resume-only line,
+which are pins). (4m) the mode count, the four common flags and the patterns in every mode (added in the
+review; every line carries a twin). Modes (R-GATE-01 (a) and (b)): the four common flags with no mode
+flag; `--` followed by nothing; the three pairs of modes on one line, which are the full inspection line
+with `-- CHECKER` after it, the full inspection line with `--resume-only` beside it, and the resume-only
+line with `-- CHECKER` after it (the checker never starts). Required flags (c): each of `--repo`,
+`--slug`, `--stage` and `--input` left out, once in checker mode, once in inspection mode and once in
+resume-only mode (twelve lines). Values: in inspection mode a `--repo` that names no folder (g), the stage
+`Spec-inspection`, which ends in `-inspection` and fails the stage pattern alone (f), and the slug `a/b`
+(f); in resume-only mode the slug `a/b` (f). `--input` (h), each of these in inspection mode and in
+resume-only mode: the name test alone (`../back/docs/acme-design.md`, where `back` is a link beside
+`--repo` that points at it, so the name lies outside and the target inside), the target test alone
+(`docs/linkout.md`, a link inside `--repo` that points at a file beside it, so the name lies inside and
+the target outside) and `.` (the root itself); and in inspection mode `../outside.md`, a file beside
+`--repo`; stderr names each path as typed. Today: **RED** for the 13 inspection lines (each twin reads
+red; the outside input `../outside.md` reads red at its reason line) and for the resume-only slug; GREEN
+for the 14 other lines, which are pins (teeth: a parser that drops one common flag from one mode's
+required set, that lets one mode win over another in silence, or that leaves one of the three (h) tests
+out of one mode; the table in the review below).
+B_f (round 4), `fixtures/known-bad/C-GATE-01.cli.json`, key `round4_cases`: one entry per line above and
+in the review below, `{"id", "group", "mode", "setup", "argv", "expect": "usage" or "object", "twin":
+<argv or null>, "today", "why"}`, plus `red_reason` on every entry marked RED and, where a line needs
+them, `values`, `record`, `twin_record`, `stderr_reason_holds` and `help`. Values with control characters
+are stored as JSON escapes, and the test asserts the decoded code points before it runs the driver, so an
+editor that tidies whitespace cannot empty a case. Each "refuse" entry turns its test red against a driver
+that accepts the line; the entries marked RED do so against the tree at `8cde5ea`.
 Tautology notes (round 4): each refuse family holds a known-good line that differs by the fault alone, so
 a driver that refuses everything reads red; the usage assert checks all three of stdout `== b""`, exit `==
 2` and usage text on stderr, since exit 2 alone cannot tell a usage refusal from an error object; the twin
 rule keeps the unknown `--expect-*` flags of today's driver from faking green; (4e) and (4f) run on fresh
-repos, so no earlier row can turn a refusal into a skip.
+repos, so no earlier row can turn a refusal into a skip. Review additions: 46 of the 49 refused lines
+added carry a twin that differs by the fault alone; the three without (`--timeout` `1` followed by U+0663,
+and the slugs `_a` and `a` followed by U+00E9) stand beside the known-good lines of their group, like the
+round-4 lines of (4a) and (4b). A known-good line can say NO only to a parser that refuses too much or to
+a driver that records the wrong value, so the review plants such faults too, and every one of the 205
+entries, pins and known-good lines included, turns red under at least one planted fault (the table in the
+review below). The lane's fixture test fails when an entry leaves the file (each of the 205 dropped in
+turn), when a named value changes, when an expectation flips, when an id repeats, or when a twin, a record
+or a red reason goes missing.
+Review (round 4 review, cli lane, 2026-11-12; a reviewer on a different model from the claims and tests
+authors, with a scratch revision-7 parser that never enters the repo and 126 planted faults (124 on the
+parser, two on a copy of the real driver)): the text above names the whole closed list, and the lane
+stopped short of it. On its 147 entries 56 of the 126 faults stayed alive (counted on the lane file alone,
+the locked tests not run): no case could say NO to a parser that lets two modes through, that needs no
+common flag (`--repo`, `--slug`, `--stage` or `--input`) in one mode, that takes `--repo a --repo b` when
+the two values differ, that reads a flag with no value as empty, that hands `--help` after the checker's
+`--` to itself, or that skips the outside-name or the outside-target test in inspection or resume-only
+mode. A known-good line can only say NO to a parser that refuses too much or to a driver that records the
+wrong value, and 15 of the 30 known-good lines turned red under none of the first 108 faults; the review
+plants 18 faults of that kind, and every one of the 205 entries, pins and known-good lines included, now
+turns red under at least one fault. The review adds 58 entries (205 in all; each entry runs as one test),
+and the lane now leaves 5 of the 126 faults alive: two equivalent faults and three that a locked test owns
+(below). With the revision-7 scratch parser the lane passes whole (205 cases and the fixture check). With
+the real driver, which still implements revision 2, 134 cases read RED and 71 GREEN and the fixture check
+reads GREEN, and every case's colour equals its `today` field (0 of 205 differ). Of the 134 RED, 30 are
+lines the driver runs or answers instead of refusing, 82 are refused lines of the inspection family that
+read RED through their twins (revision 2 knows no `--expect-*` flag), one is an outside input read at its
+reason line, 12 are known-good lines and nine are (4l) lines. The 71 GREEN are 53 pins of refused lines
+(three of them (4l) lines) and 18 known-good lines.
+What the 58 added entries pin, by group. (4a): `--timeout` `1` plus U+0663 refuses (a Unicode digit passes
+`float()`); a finite timeout of any size runs, so `2147484`, `1e10` and `1e300` stand as known-good lines
+(RED today: above 2147483.647 s the revision-2 driver ends in an OverflowError, exit 1 and no object,
+while the spec sets no upper bound; the fix belongs to the driver). (4b): the slugs `_a` (a character only
+the tail allows, in first place) and `a` plus U+00E9 (a character no place allows, in the tail). (4c):
+`--repo`, `--slug`, `--stage`, `--timeout` and `--status` each given twice with DIFFERENT values (the
+round-4 lines repeat one value twice, so a parser that refuses a repeat only when the two values match
+still passes all of them while it takes the last of two differing values in silence; the second `--repo`
+reads `<dir>/.`, and `--status` reads `fail` and then `pass`), `--stage` twice in inspection mode and
+`--repo` twice in resume-only mode (the rule binds every mode). (4d): the abbreviations `--resume`,
+`--inspect` and `--independent` of the three newer names; `--input` followed straight by `--force`;
+`--report-file` followed straight by `--expect-input-hash`; `--report-file` as the very last word. The
+round-4 line `--slug` followed by `--stage` fails the slug pattern for an empty slug, whatever a parser
+does with a missing value, so it proved nothing about it (an empty stage, model, status, hash or timeout
+fails its own rule just the same, an empty `--repo` fails the folder test and an empty `--input` names the
+repo itself); the three added lines break no other rule. Two known-good lines send `--help` and `-h` after
+the checker's `--` to the checker. (4e): known-good `spec-inspection:b` in checker mode (Q30: the whole
+text must end in `-inspection`). (4f): `spec-inspection:b` refused in inspection mode and
+`tool:x-inspection` known-good there. (4g): the statuses `pass` plus a newline and a blank plus `fail`
+(the status compares as typed). (4j): known-good names with a blank inside, `opus 4` and `fable 5` (N-7
+trims the ends and refuses a line break, never a blank inside). (4l): two lines of (4m). (4m): the 28
+lines of the check list. R-GATE-01 (h) and R-GATE-10 bind every mode, and the lane held no outside-input
+line in inspection or resume-only mode; the locked cases cover checker mode and one resume-only line,
+`d6_resume_only_input_outside_name` (`../outside.md`, where name and target both lie outside, so it cannot
+say which of the two tests refused it), and none in inspection mode.
+Faults by family (planted; alive on the 147-entry lane; alive now). Each fault ran on a scratch copy of
+the driver folder (`gate_phase.py` and `ledger.py`) that `GATE_PHASE_SCRIPT` names, never on the real
+script. Modes and required flags 18; 18; 0. Unknown, abbreviated, value-less, bare and help 9; 5; 1.
+Repeats 7; 2; 0. Outside names, folders and the reason path 15; 11; 0. Flags of another mode 3; 0; 0.
+Stage defaults J-2 and N-9 10; 3; 0. N-7 names 11; 2; 1. Hex patterns 4; 0; 0. Seconds pattern and the
+clamp 15; 3; 0. Slug pattern 12; 5; 0. Stage pattern 6; 6; 3. Structure of the refusal (exit code, usage
+text, reason line, nothing created, no log file) 10; 0; 0. Status and the six flags 4; 1; 0. The two
+faults on the real driver 2; 0; 0 (a fault on the real driver counts as killed only when a case turns from
+green to red: the real driver already fails 134 cases). The 18 faults added last are the over-refusals and
+wrong records: a seconds pattern that drops the trailing dot, drops the exponent, takes a lower-case `e`
+only, takes no plus sign in the exponent, takes no fraction after an integer, or wants a value of 1 or
+more (six); a slug pattern that drops the trailing dot, takes a letter and never a digit in first place,
+or takes lower case only (three); a parser that allows `--input` twice at most, or refuses a repeated
+`--pin-input` (two); an outside test that compares the target with the unresolved root (one); an N-7 that
+records the name untrimmed (for `--model` or for `--independent-of`), refuses a name that differs from its
+trim, or refuses a leading blank (four); a J-2 that runs backwards, or lets `spec-inspection` alone
+through (two).
+The five that live. Two have no observable difference, so no test can kill them: `H_help_only_when_alone`
+(a help request beside other flags, refused as an ordinary usage error, still gives exit 2, empty stdout
+and usage text on stderr, which R-GATE-01 (k) allows) and `N7_empty_not_checked_after_trim`
+(`"".splitlines()` holds no line, so the line-break rule already refuses an empty name). Three stay alive
+on this lane because the locked round-3 refuse-input cases own the stage pattern and kill them:
+`P_stage_dollar` dies on `p6_stage_trailing_newline`; `P_stage_pattern_not_in_resume_only` dies on
+`p17_stage_upper_beside_resume_only`; `P_stage_no_end_anchor` dies on 17 locked cases (`a_stage_dot`,
+`a_stage_underscore`, `m_stage_colon_empty_suffix`, `o_stage_suffix_upper_case`, `p2` to `p4`, `p6`, `p8`
+to `p15` and `p_stage_two_suffixes`). The lane does not copy them.
+The three faults the round names. M47 (the parser's prefix matching left on):
+`4d_abbrev_inp_beside_input`, `4d_abbrev_time_for_timeout`, `4d_abbrev_resume_for_resume_only`,
+`4d_abbrev_inspect_for_inspection` and `4d_abbrev_independent_for_independent_of` kill it on the scratch
+parser; on the real driver with `allow_abbrev` on, the first three kill it (the other two read RED today
+through their twins). `--rep` shows nothing: it fits `--repo` and `--report-file`, so a prefix-matching
+parser refuses it as ambiguous and its case stays green; the Violation text above now names `--inp`. M48
+(`--expect-input-hash` and `--expect-input-stamp` accepted and ignored outside inspection mode):
+`4i_checker_with_expect_input_hash`, `4i_checker_with_expect_input_stamp`,
+`4i_resume_only_with_expect_input_hash` and `4i_resume_only_with_expect_input_stamp`. M49 (the repo root
+resolved through its links): `4k_link_repo_absolute_input_through_real_path` and
+`4k_kg_link_repo_absolute_input_through_link`, on the scratch parser and on the real driver. The 147-entry
+lane already killed M47 (through `--inp` and `--time` alone), M48 and M49.
+Changes to this section. (1) B_f named `C-GATE-01.r4.json`; the file reads `C-GATE-01.cli.json`, and B_f
+now lists the entry shape the file uses. (2) The Violation text said `--rep` reads as `--repo`; a parser
+that matches prefixes finds `--rep` ambiguous (it also starts `--report-file`) and refuses it, so that
+line could never show the fault. The text names `--inp` now. (3) The Violation text held no repeat with
+different values, no large-timeout crash, no `--help` after the checker's `--`, no flag without its value,
+and no inspection or resume-only line short of a common flag or with an outside `--input`; all six stand
+there now. (4) R-GATE-01 (h) in inspection and resume-only mode: seven lines. Six of them (three per mode)
+break one rule each: the name test alone, the target test alone and the root itself. The seventh, in
+inspection mode, holds the outside input `../outside.md`, which breaks both tests at once (the locked
+cases hold it for resume-only mode). A parser that drops one test, or both, in one mode now fails
+(`H_outside_input_unchecked_in_inspection`, `H_outside_unchecked_in_inspection_both_rules`,
+`H_name_test_off_in_resume_only`, `H_target_test_off_in_inspection`, `H_target_test_off_in_resume_only`,
+`H_root_allowed_in_inspection`, `H_root_allowed_in_resume_only`; all seven lived on the 147-entry lane).
+(5) The third pair of modes (checker with resume-only) had one pin, the locked
+`r2_resume_only_with_checker`, green today by accident; the lane now carries its own,
+`4m_two_modes_checker_and_resume_only`, with the teeth `A_two_modes_checker_and_resume_only_tolerated`,
+which the 147-entry lane left alive. (6) The Check text named none of the 58 added lines; it names all of
+them now, with their colours. (7) The Predicate and the Evidence line spoke of an object alone for a
+known-good line, while the lane reads the row it records back from both stores (E2); both say so now. (8)
+In the lane file: the fixture test did not count the two (4m) lines of (4l) and did not tell `--help`
+beside a full line from `--help` alone, so a dropped entry could pass; it fails on both now (each of the
+205 entries dropped in turn, one at a time, fails it). Its docstring said that every line of (4c), (4d)
+and (4i) carries a twin (a known-good line needs none, and the three help requests of (4d) carry none) and
+that each pin's `why` names its teeth (27 of the 53 pins do); the first sentence says "refused line" now
+and the second one is gone.
+Left as they stand. (9) Lost isolation: the carry rule of the round-4 brief does not name C-GATE-01, so
+eleven locked lines keep the four-flag inspection shape and now refuse for a second reason as well, the
+missing `--expect-*` flags; each of them stops isolating its own fault, and a parser that ignores that
+fault still refuses them: `g_inspection_with_dashdash`, `h_inspection_status_maybe`,
+`h2_inspection_missing_model`, `h3_inspection_missing_independent_of` and
+`h4_inspection_missing_report_file` (fixture `C-GATE-01`), and `p16_stage_upper_beside_inspection`,
+`k_inspection_with_force`, `k2_inspection_with_timeout`, `t_inspection_with_pin_input`,
+`r5e_resume_only_with_bare_inspection` and `r6_resume_only_with_inspection_line` (fixture
+`C-GATE-01.refuse-input`). The lane's own six-flag lines carry each of these faults
+(`4m_two_modes_inspection_and_checker`, `4m_two_modes_inspection_and_resume_only`, `4g_status_maybe`,
+`4g_without_model`, `4g_without_independent_of`, `4g_without_report_file`, `4m_inspection_stage_capital`,
+`4i_inspection_with_force`, `4i_inspection_with_timeout`, `4i_inspection_with_pin_input`), so no fault
+goes unseen; the locked cases stay untouched, and so do the 13 locked assertions of the superseded table.
+(10) Spec silence, nothing pinned: neither the spec nor the claims say how the spelling `--flag=value` or
+a value that starts with a dash (`--model -x`) reads; the real driver (argparse) takes the first and
+refuses the second. A question for the spec owner. (11) Shared sections hold the old shape of this lane
+and belong to their owners: section 0.7 "Fixture files" names `C-GATE-NN.r4.json` (this lane's file reads
+`C-GATE-01.cli.json`, as the round-3 lane's reads `C-GATE-01.refuse-input.json`); register row 71 gives
+`--rep` for `--repo` as its example, which a prefix-matching parser refuses as ambiguous (`--inp` for
+`--input` shows the fault); and `gate-phase-claims-map.json` goes stale with this edit until its owner
+regenerates it.
 Covers: R-GATE-01, R-GATE-07 (refusal clause), R-GATE-08, R-GATE-10 (the outside-name refusals and their
 stderr line), R-GATE-12 (`--pin-input` is checker-mode only).
 
