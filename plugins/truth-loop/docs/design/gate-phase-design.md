@@ -37,11 +37,16 @@ the caller asks resume first, through a resume-only mode, and spawns the inspect
 when the caller asks for a fresh inspection (`force_inspection`; revision 5, 2026-11-12, closing
 fourth-inspection finding 3). The caller hands the hash from that resume-only answer to the row call,
 and the driver refuses, writing no row, when the inputs on disk hash otherwise, so an inspection row
-lands only on the bytes that answer hashed (revision 6, 2026-11-12, closing fifth-inspection finding
-B-1). The answer also carries a stamp of each input's file change times, and the row call hands it
+lands only on the bytes that answer hashed, up to the instant after the row call's own reading, which
+the spec logs as an open question (revision 6, 2026-11-12, closing fifth-inspection finding B-1; the
+"up to" clause since revision 9, 2026-11-12, closing eighth-inspection finding L-5). The answer also
+carries a stamp of each input's file change times, and the row call hands it
 back: the driver refuses the same way when a stamp moved, equal bytes included, so an input
 rewritten while the inspector read gets no row, undone or not; what a change time cannot show stays an
-open question of the spec (revision 7, 2026-11-12, closing sixth-inspection finding J-1).
+open question of the spec (revision 7, 2026-11-12, closing sixth-inspection finding J-1). On an
+inspection stage that resume-only answer counts as a hit only for a row an inspection wrote, one that
+names its model (E-GATE-05); any other pass row reads as a miss, so the inspector runs (revision 9,
+2026-11-12, closing eighth-inspection finding L-2).
 A resume answer counts only while the index resume reads holds the same rows as the committed record.
 When the two are out of step (a fresh clone has the record and no index) the driver refuses, runs no
 checker, writes no row and names the repair that works (for a fresh clone, `ledger.py rebuild`), so it
@@ -82,4 +87,9 @@ formula (revision 3, 2026-11-11, closing second-inspection findings 2, 6 and 8).
 workflow makes its one check outside the driver: it asks the dashboard-match checker, read-only,
 whether the spec holds a formula. That answer passes the same exit-code cross-check as a driver
 answer and writes no row; it can only stop the run or leave the phase marked not run, and it never
-records or implies a pass (revision 4, 2026-11-12, closing third-inspection finding 6).
+records or implies a pass (revision 4, 2026-11-12, closing third-inspection finding 6). In the
+`spec-inspection` phase the inspecting agent writes its own report file, verdict line first, and the
+workflow hands the driver the verdict from that agent's own answer; the agents that only run commands
+write no file, so one slipped relay cannot make the file and the flag agree on a verdict the
+inspector did not give, and the driver, which holds the test, refuses the mismatch (revision 9,
+2026-11-12, closing eighth-inspection finding L-1).
