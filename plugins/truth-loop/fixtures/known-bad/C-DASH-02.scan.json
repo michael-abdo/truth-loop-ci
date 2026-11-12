@@ -1,0 +1,94 @@
+{
+  "claim": "C-DASH-02",
+  "z8_every_blank_stands_before_a_fence_marker": {
+    "claim_case": "C-DASH-02 z (8)",
+    "why": "each of the 28 blanks of 0.3 stands before a fence marker: <X> and three backticks, `Formula: web = 59`, then <X> and `~~~` are two marker lines, so web = 59 stays hidden and the wrong total below them is the one finding, MISMATCH on line 17. A checker whose fence test lacks this one blank reads neither line as a marker: web = 59 goes live (MISMATCH on line 15) and formulas reads 3. The 28 blanks together make the packed run: 28 groups of those three lines in code point order, 84 inserted lines, the wrong total on line 98. Every fault that lacks a blank of the 28 changes the packed run: the space only, the space and the tab, ASCII whitespace, and each single blank left out of the 28",
+    "kills": ["a fence marker counted behind spaces only", "a fence marker counted behind the space and the tab only", "a fence marker counted behind ASCII whitespace only", "a fence marker counted behind all but one of the 28 blanks"],
+    "placeholder": "<X>",
+    "lines": [
+      "<X>```",
+      "Formula:\u0020web\u0020=\u002059",
+      "<X>~~~"
+    ],
+    "wrong_total": "Formula:\u0020sessions_30d\u0020=\u0020sum(web,\u0020app)",
+    "one_blank": {
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {"file": "spec", "line": 17, "requirement": "R-ACME-02", "code": "MISMATCH", "detail": "lhs=sessions_30d expected=100.0 actual=90.0 difference=10.0 tolerance=exact"}
+      ]
+    },
+    "all_blanks": {
+      "expect_exit": 1,
+      "expect_formulas": 2,
+      "expect_findings": [
+        {"file": "spec", "line": 98, "requirement": "R-ACME-02", "code": "MISMATCH", "detail": "lhs=sessions_30d expected=100.0 actual=90.0 difference=10.0 tolerance=exact"}
+      ]
+    },
+    "blanks": [
+      "\u0009",
+      "\u000b",
+      "\u000c",
+      "\u000d",
+      "\u001c",
+      "\u001d",
+      "\u001e",
+      "\u001f",
+      "\u0020",
+      "\u0085",
+      "\u00a0",
+      "\u1680",
+      "\u2000",
+      "\u2001",
+      "\u2002",
+      "\u2003",
+      "\u2004",
+      "\u2005",
+      "\u2006",
+      "\u2007",
+      "\u2008",
+      "\u2009",
+      "\u200a",
+      "\u2028",
+      "\u2029",
+      "\u202f",
+      "\u205f",
+      "\u3000"
+    ]
+  },
+  "z9_no_other_character_stands_before_a_fence_marker": {
+    "claim_case": "C-DASH-02 z (9)",
+    "why": "no other character stands before a fence marker. A real marker line opens a fence; inside it, for every code point of the Basic Multilingual Plane that is no blank (but the surrogates, NUL and the marker's own character) and for the astral probes, <Y> and a marker form, then `Formula: web = 59`; a real marker line closes the fence and the wrong total follows. No probe line is a marker line, so the fence stays open to its closing line, every probe stays hidden, and the wrong total is the one finding. A checker that counts one more character as a blank reads that probe line as a marker, closes the fence early, and the formula below it goes live",
+    "kills": ["a fence marker counted behind one character that is no blank"],
+    "placeholder": "<Y>",
+    "probe": "Formula:\u0020web\u0020=\u002059",
+    "marker_forms": ["```", "~~~"],
+    "skipped_marker_characters": ["`", "~"],
+    "bmp_count_per_form": 63457,
+    "astral_named": [
+      "U+10000",
+      "U+110BD",
+      "U+110CD",
+      "U+13430",
+      "U+13438",
+      "U+1BCA0",
+      "U+1BCA3",
+      "U+1D173",
+      "U+1D17A",
+      "U+1F600",
+      "U+E0001",
+      "U+E0020",
+      "U+E007F",
+      "U+E0100",
+      "U+F0000",
+      "U+10FFFF"
+    ],
+    "expect": {
+      "exit": 1,
+      "formulas": 2,
+      "findings": [
+        {"requirement": "R-ACME-02", "code": "MISMATCH", "line": "the wrong total"}
+      ]
+    }
+  }
+}
