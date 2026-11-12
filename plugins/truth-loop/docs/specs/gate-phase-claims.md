@@ -1217,6 +1217,17 @@ Round 4 (revision 7): predicate unchanged. The cases of this claim that run `--i
 of 0.7 (R-GATE-01 six flags and the N-9 and J-2 defaults, R-GATE-05 `KS`); a case that plants a ledger
 line in one store alone must bring the stores in step first (R-GATE-13) or expect `ledger_stale`
 (C-GATE-29).
+Check (round 4): (4a) a checker run on stage `spec` whose tail after the first `--` holds the revision-7
+driver words (`--expect-input-hash` and `--expect-input-stamp` with hex values, `--stage spec-inspection`,
+`--inspection`, `--resume-only`): `ECHOARGV` prints the tail byte for byte, the object stays in checker
+mode (KS = K13: no `input_stamp`), resume runs unforced (`no gate yet`), one pass row. Today: GREEN,
+measured (the revision-2 parser cuts at the first `--`); teeth, planted in scratch copies of the driver: a
+parser that reads either `--expect-*` flag from the whole argv (a refusal), one that drops the
+`--expect-*` pairs from the tail, one that takes the tail's `--stage` for its own (the N-9 rule against
+`spec-inspection`), and M58 (`input_stamp` in checker mode). The grep of 0.7 meets this claim's
+`--resume-only` and `--inspection` words only after `--` (refuse-input lane (e), (f)): checker argv,
+checker mode on stage `spec`, where KS is K13, so those locked tests carry as they stand. B_f (round 4):
+`C-GATE-03.carry.json`, case `f4_revision_7_words_after_dashdash`.
 Covers: R-GATE-01, R-GATE-04.
 
 #### C-GATE-04 · Resume first: a passed gate on these bytes skips the checker, with no new row
@@ -1288,6 +1299,17 @@ Round 4 (revision 7): predicate unchanged. The cases of this claim that run `--i
 of 0.7 (R-GATE-01 six flags and the N-9 and J-2 defaults, R-GATE-05 `KS`); a case that plants a ledger
 line in one store alone must bring the stores in step first (R-GATE-13) or expect `ledger_stale`
 (C-GATE-29).
+Check (round 4): the driver reads both stores before it resumes (R-GATE-13), so the skip's "ledger files
+byte-identical" (0.2) reads `.truth/` through `TRUTHSNAP`: (4a) a pass the driver wrote, (4b) a pass
+`ledger.py gate` wrote, (4c) a hand-dated pass line (year 2000) that `ledger.py rebuild` brought into the
+index (the stores in step first), each followed by the sentinel checker on the same bytes: the skip object
+equals `ledger.py resume`'s answer on a copy (KS = K13 in checker mode), the sentinel never starts, no
+row, and every name in `.truth/` keeps its bytes, mode, inode and `mtime_ns`. Today: GREEN, measured.
+Teeth: a driver that rebuilds the index on every run (the always form of M64: in step or not) replaces
+`ledger.db` on each skip and reads red on all three; the stale-only form of M64 rebuilds only when the
+stores differ, so it leaves these three green (C-GATE-29 (a), C-GATE-05 (4a) and C-GATE-19 (4c) catch that
+form). B_f (round 4): `C-GATE-04.carry.json`, cases `t1_driver_pass_then_skip`,
+`t2_ledger_py_pass_then_skip`, `t3_hand_dated_pass_in_step_then_skip`.
 Covers: R-GATE-02, R-GATE-05 (the skip object's shape), R-GATE-06.
 
 #### C-GATE-05 · Resume says run, or `--force` says run: the checker runs and one row lands
@@ -1343,6 +1365,17 @@ Round 4 (revision 7): predicate unchanged. The cases of this claim that run `--i
 of 0.7 (R-GATE-01 six flags and the N-9 and J-2 defaults, R-GATE-05 `KS`); a case that plants a ledger
 line in one store alone must bring the stores in step first (R-GATE-13) or expect `ledger_stale`
 (C-GATE-29).
+Check (round 4): (4a) the spec's own `--force` line on a fresh clone: a prior pass through `ledger.py
+gate`, `.truth/ledger.db` removed (the index is gitignored, the record committed), then `--force` with a
+failing sentinel checker: `ledger_stale`, exit 2, status null, no row, the checker never starts, `.truth/`
+exactly as it was (no index created). `--force` changes nothing but the skip decision, so it never carries
+a run past a record and an index out of step. Its twin, after `ledger.py rebuild` brought the stores in
+step, is the locked (d): row 2 `fail`, exit 1, `skipped` false, resume reporting the truth (skip true,
+gate 1), one sentinel line. Today: **RED** (revision 2 opens a fresh index, answers `no gate yet`, runs
+the checker and appends a second line that takes id 1, the id the record already holds). Teeth on a
+revision-7 build, each planted in a scratch copy: M62 (the store comparison skipped under `--force`), M64
+(the index rebuilt and the run goes on) and M72 (a refusal that leaves an empty `ledger.db` behind) each
+turn (4a) red. B_f (round 4): `C-GATE-05.carry.json`, case `d_force_on_a_fresh_clone`.
 Covers: R-GATE-02, R-GATE-03, R-GATE-05 (exit 0/1).
 
 #### C-GATE-06 · Status comes from the exit code and from nothing else
@@ -3084,12 +3117,67 @@ M54). (4b) a skip (GREEN, derived). (4c) a `ledger_stale` refusal (today: **RED*
 an inspection row through `INSPECT` (today: **RED**). (4e) a resume-only answer (GREEN, derived). (4f) a
 usage refusal (GREEN, derived). (4g) an `internal_error` refusal through `RAISING_LEDGER` (today: **RED**:
 traceback). (4h) a copy that already holds `__pycache__/ledger.cpython-00.pyc` with five stale bytes: the
-file keeps its bytes and nothing joins it (today: GREEN, measured).
-B_f (round 4), `C-GATE-19.r4.json`, key `round4_cases`: the outcome to reach and `today` per case. Mutant
-M54 (the line that stops byte-code writing removed) turns (4a) red.
+file keeps its bytes and nothing joins it (today: GREEN, measured). (4i) a `ledger_unwritable` refusal
+(token 5: `ledger.jsonl` as a directory; GREEN, measured) and (4j) an `inputs_changed` refusal (token 7,
+an inspection: an input written back with the same bytes between the PROBE and the INSPECT, so only its
+change time moves; **RED**: no such refusal), the two refusals of tokens 5 to 8 that (4g) does not reach.
+(4k) a fail row (`BAD1`), (4l) a timeout (`SLEEP(5)` + `--timeout 1`) and (4m) a checker that cannot start
+(GREEN, measured), (4n) an `input_missing` refusal (token 1; GREEN, measured), (4o) an `input_unreadable`
+refusal (token 2, an input of mode 000; **RED**: today a `PermissionError` traceback out of `ledger.py`'s
+`sha256_file`, exit 1, nothing on stdout; the case skips for root, plants the mode through `plant_mode`,
+which asserts the mode took hold and restores it in a `finally`), (4p) a `same_model` refusal, (4q) a
+`report_unreadable` refusal and (4r) an inspection fail row (the last three through `INSPECT`; **RED** at
+the PROBE: today's answer has no `input_stamp`, so the INSPECT line cannot carry its two `--expect-*`
+values). (4s) a `--help` run and (4t) a `-h` run, each the line of (4a) with that one flag added: the help
+ending of R-GATE-01 (k), help text on stderr, exit 2, nothing on stdout, no `.truth/` (GREEN, measured). The
+test asserts that each line equals (4a)'s plus its flag and that the checker matches, so nothing else can
+refuse it, and (4a), the same line without the flag, ends in one pass row.
+Why (4k) to (4r): the predicate says "for every outcome". Ten cases left eight endings open: a driver copy
+that writes a stray file beside its scripts on one ending only (a fail row, a timeout, a checker that
+cannot start, `input_missing`, `input_unreadable`, `same_model`, `report_unreadable`, an inspection fail
+row) passed (4a) to (4j), measured on eight such copies. Each of the eight cases now reads red under the
+copy that strays on its ending, and only under that one (measured: one red, nineteen green per copy).
+Why (4s) and (4t): the driver answers `-h` and `--help` in a branch of its own, before it parses the rest of
+the line, and R-GATE-01 (k) names that ending. A copy that strays only there passed (4a) to (4r), measured on
+three copies (both spellings, `--help` only, `-h` only); the copy for both spellings now turns (4s) and (4t)
+red and no other case, and each single-spelling copy turns its own case red alone. (4f) has teeth of its own
+beside M54: a copy that strays in the usage-refusal path only turns (4f) red and no other case.
+B_f (round 4), `C-GATE-19.carry.json` (this lane's descriptor, the file the test reads), key
+`round4_cases`: setup verbs, the run, the expected outcome and `today` per case. Mutant M54 (the line that
+stops byte-code writing removed) turns every case (4a) to (4t) red, each through the first import of
+`ledger`; a stray file on one ending only turns that ending's case red and no other; on a revision-7
+build (4c) also reads red under M64 (the index rebuilt and the run goes on: exit 0, a skip) and (4j) under M70c
+(the hash compared alone: a row lands, exit 0).
 Tautology notes (round 4): the listing walks the copy recursively and compares bytes, so a rewritten `.py`
 file reads red; the run uses the copy and not the plugin's own scripts folder, so a cache left by another
-test cannot mask a write; the `.truth/` listing uses `os.listdir`, hidden names included.
+test cannot mask a write; the `.truth/` listing uses `os.listdir`, hidden names included; (4o)'s planted
+mode is asserted (an open of the input must raise `PermissionError`) before the run, so a filesystem that
+ignores the mode fails the case loudly and never lets the refusal pass for a read that worked; (4s)'s and
+(4t)'s line is asserted equal to (4a)'s plus its one flag, so a typo that lets another usage refusal answer the
+case (a bad `--stage`) fails loudly and the stray-write teeth stay on the help branch (measured: a typo in the
+`--help` case and a `-h` case with its flag dropped each turn that case red before the driver runs).
+Carry lists (round 4 review): the lane holds the grep of 0.7 to account in a green-today self-check, one
+parameter per carried claim, no driver run (`test_C_GATE_19_r4_carry_lists_name_every_locked_case_and_resolve`).
+It reads both places the grep looks. Every locked descriptor value that runs `--inspection` or `--resume-only`
+(`flags` before any `--`, or a non-null `inspection`) sits in a carry entry's `covers` or under `not_carried`
+with its reason. Every locked Python test of the claim that no descriptor drives (no `parametrize`, or inline
+cases in its decorators) and whose docstring, code or decorators hold one of the four words is named by a
+`module` + `test` entry. The comparison lives in `carry_list_problems`, and
+`test_C_GATE_19_r4_carry_list_check_says_no_to_planted_gaps` runs it and the scan on planted gaps: a locked case
+no entry carries, an entry for no case, a case on both lists and an unnamed test each read as their own kind of
+problem, and the scan finds an unparametrised test that runs `--resume-only`, one whose docstring says
+`--inspection` and one with an inline `-inspection` case, and passes over a test of another claim, a test with no
+carry word, a descriptor-driven test and a helper; the descriptor reader finds `--resume-only` before any `--`
+and a non-null `inspection` at any depth, and passes over `--resume-only` after the first `--` (the checker's
+argv) and a null `inspection`. Measured: eleven planted faults in those helpers (a dropped comparison, a scan of
+decorators only, a loose claim prefix, a module list that misses `test_gate_phase_workflow`, round-4 files read
+as locked, a descriptor reader that scans the words after `--`, ignores `inspection` or never looks inside a
+list, and the like) each turn at least one of the two tests red, and two planted gaps in the real lists
+(C-GATE-22's `h2` entry removed, C-GATE-24's test left unnamed) each turn that claim's parameter red.
+Limit: a parametrised locked test is read through its descriptor values; one whose descriptor holds no carry
+word while its code adds the flag would escape. None does today: the only code that adds a carry flag to
+descriptor cases (`test_C_GATE_19_m_inspection_leaves_the_report_file_alone`) reads the `inspection` key from
+the descriptor, and a scan that also named such tests would turn four real lists red for no missed case.
 Covers: R-GATE-08.
 
 #### C-GATE-20 · Idempotent: two equal runs differ only in `id` and `at`
@@ -4814,18 +4902,18 @@ E-GATE-05 (R-GATE-07), E-GATE-06 (R-GATE-09, 12).
 | 80 | (Round 4) Probe the two stores before the file-system fault, or the inputs' change before either, so the reader repairs the wrong thing | C-GATE-13 (4b), (4c), M60 |
 | 81 | (Round 4) Test same-model by equality alone, so `opus` inspects the work of `x-opus-1` (J-6, N-2) | C-GATE-17 (4a), C-GATE-25 (4b) |
 | 82 | (Round 4) Record a `pass` row over a report whose first line says `verdict: fail` (a relay that sent the wrong `--status`, J-4) | C-GATE-16 (4d) |
-| 83 | (Round 4) Let Python write `__pycache__` beside the driver in a shared scripts folder | C-GATE-19 (4a), (4h), M54 |
+| 83 | (Round 4) Let the driver write into the shared scripts folder: Python's `__pycache__`, or a stray file on one ending only (a fail row, a timeout, a refusal, a help run) | C-GATE-19 (4a)–(4t), M54 |
 | 84 | (Round 4) List an unreadable pull record in `inputs` with a made-up hash, or call it `missing` | C-GATE-28 (4a), (4b), M79 |
-| 85 | (Round 4) Rebuild the index in silence when the stores differ (the drift vanishes from every report and the driver's write set grows) | C-GATE-29 (a), (c), (i) with `TRUTHSNAP`, M64 |
-| 86 | (Round 4) Create an empty `ledger.db` while comparing, so a fresh clone gains an index nobody built | C-GATE-29 (a), C-GATE-27 (4b), C-GATE-15 (4c), M72 |
+| 85 | (Round 4) Rebuild the index in silence when the stores differ (the drift vanishes from every report and the driver's write set grows), or on every run (a skip rewrites `ledger.db`) | C-GATE-29 (a), (c), (i) with `TRUTHSNAP`, C-GATE-05 (4a), C-GATE-19 (4c), M64; the always form: C-GATE-04 (4a)–(4c) |
+| 86 | (Round 4) Create an empty `ledger.db` while comparing, so a fresh clone gains an index nobody built | C-GATE-29 (a), C-GATE-27 (4b), C-GATE-15 (4c), C-GATE-05 (4a), M72 |
 | 87 | (Round 4) Compare ids alone, so a status edited in the record, or an index kept from another branch under the same ids, passes | C-GATE-29 (i), M65 |
 | 88 | (Round 4) Compare the `gate` kind alone, so an `item_close` the record lacks passes | C-GATE-29 (i2), (j), M66 |
-| 89 | (Round 4) Skip the comparison under `--force`, or outside checker mode | C-GATE-29 (p), C-GATE-27 (4b), M62, M63 |
+| 89 | (Round 4) Skip the comparison under `--force`, or outside checker mode | C-GATE-29 (p), C-GATE-27 (4b), C-GATE-05 (4a), M62, M63 |
 | 90 | (Round 4) Name `rebuild` as the repair for a record that `rebuild` cannot read, or for a missing record | C-GATE-29 (d2), (e), (g), (l), M73 |
 | 91 | (Round 4) Build `input_stamp` from modification times, which a restore sets back | C-GATE-30 (d), (e), M68 |
 | 92 | (Round 4) Stamp the reached file alone, so a link made again goes unseen | C-GATE-30 (g), M69 |
 | 93 | (Round 4) Print the hash and stamp that were sent in place of the ones found (every later comparison reads equal) | C-GATE-30 (f), M70 |
-| 94 | (Round 4) Compare the hash alone: bytes restored after an edit carry the verdict | C-GATE-30 (c), (d), (e), M70c |
+| 94 | (Round 4) Compare the hash alone: bytes restored after an edit carry the verdict | C-GATE-30 (c), (d), (e), C-GATE-19 (4j), M70c |
 | 95 | (Round 4) Report a fault in the append as a `fail` row, or relay the checker's exit code | C-GATE-31 (a), (b), M71 |
 | 96 | (Round 4) Map every exception in the append to `ledger_unwritable` | C-GATE-31 (d) |
 | 97 | (Round 4, workflow) Believe the relay's copy: `ok: true` typed for a failed run, another stage's answer, a probe's `skipped` flipped | C-GATE-32 (c)–(g), (i), M74, M74b, M75 |
@@ -4841,9 +4929,12 @@ E-GATE-05 (R-GATE-07), E-GATE-06 (R-GATE-09, 12).
   included: `// if (!r.ok) throw` satisfies the window.
 - C-GATE-15 (c) sees one node at a time: a path assembled from pieces (`"ledger." + "jsonl"`) escapes the
   literal rule; the open-mode and writer rules still catch the write, and (a)/(b) catch a stray row.
-- `import ledger` under `python3 -I` may write `__pycache__/` beside the scripts (Python's default). The
-  tests' repos sit under `tmp_path`, so C-GATE-19 never sees it; when the repo under test holds the
-  scripts, that directory would land in the repo (a driver can set `sys.dont_write_bytecode = True`).
+- (Round 4 review) `import ledger` under `python3 -I` may write `__pycache__/` beside the scripts (Python's
+  default). This no longer escapes: C-GATE-19 round 3 (i) and round 4 (4a) to (4t) run copies of the driver
+  and `ledger.py` under `tmp_path` without `-B` and compare the copy's listing, bytes and modes, so a driver
+  that drops `sys.dont_write_bytecode = True` reads red (M54, every case). What stays open is the copy
+  itself: a driver that wrote bytecode only when it runs from the plugin's own folder (a test on
+  `__file__`, say) passes, since no case runs from that folder.
 - C-GATE-01 (a) `--stage -spec`: argparse refuses the value before the stage pattern runs; the outcome
   (exit 2, usage, nothing written) is the claim, not the path.
 - Round 2 pins names by exact spelling: on a case-insensitive volume `docs/Acme-spec.md` and
@@ -5019,22 +5110,23 @@ on → C-GATE-01 (4d); (M48) `--expect-input-hash` and `--expect-input-stamp` ac
 inspection mode → C-GATE-01 (4i); (M49) the repo root resolved through its links → C-GATE-01 (4k); (M50)
 decode before the cut → C-GATE-07 (4a), (4b); (M51) `errors="ignore"` → C-GATE-07 (4c); (M52) the note's
 `N` counted on decoded text → C-GATE-07 (4a); (M53) the stderr head cut after decoding → C-GATE-07 (4d);
-(M54) the line that stops byte-code writing removed → C-GATE-19 (4a); (M55) rule r3 skips the flag and not
+(M54) the line that stops byte-code writing removed → every case of C-GATE-19 (4a)–(4t); (M55) rule r3 skips the flag and not
 its value → C-GATE-11 (4a)–(4g); (M56) `-m` names the basename → C-GATE-11 (4i); (M57) a case-insensitive
 interpreter test → C-GATE-11 (4j); (M58) `input_stamp` printed in every mode → C-GATE-12 (4a), (4b), (4g),
 (4h); (M59) `input_stamp` left out of error objects → C-GATE-12 (4e), (4f); (M60) the store comparison
 ahead of the file-system probe → C-GATE-13 (4b), (4c); (M61) a relative `--report-file` joined to `--repo`
-→ C-GATE-16 (4f); (M62) the comparison skipped under `--force` → C-GATE-29 (p); (M63) the comparison made
+→ C-GATE-16 (4f); (M62) the comparison skipped under `--force` → C-GATE-29 (p), C-GATE-05 (4a); (M63) the comparison made
 in checker mode alone → C-GATE-29 (p), C-GATE-27 (4b); (M64) the driver rebuilds the index and goes on →
-C-GATE-29 (a), (c), (i); (M65) ids compared, columns not → C-GATE-29 (i); (M65b) `at` compared for a line
+C-GATE-29 (a), (c), (i), C-GATE-05 (4a), C-GATE-19 (4c) (rebuilt on every run, in step or not: also
+C-GATE-04 (4a)–(4c)); (M65) ids compared, columns not → C-GATE-29 (i); (M65b) `at` compared for a line
 that holds none → C-GATE-29 (n); (M66) the `gate` kind compared alone → C-GATE-29 (i2), (j); (M67) the
 line number counted without blank lines → C-GATE-29 (m); (M68) the stamp built from `st_mtime_ns` →
 C-GATE-30 (d), (e); (M69) `os.stat` used for both halves of the stamp → C-GATE-30 (g); (M70) the error
 object echoes the values sent → C-GATE-30 (f); (M70b) the stamp's text without the final newline, or with
-one value per entry → C-GATE-30 (a); (M70c) the hash compared alone → C-GATE-30 (c), (d), (e); (M71) the
+one value per entry → C-GATE-30 (a); (M70c) the hash compared alone → C-GATE-30 (c), (d), (e), C-GATE-19 (4j); (M71) the
 catch-all keeps the checker's status and exit code → C-GATE-31 (a), (b); (M71b) a constant type name in
 the detail → C-GATE-31 (c); (M72) a `ledger_stale` refusal that leaves a new, empty `ledger.db` behind →
-C-GATE-29 (a), C-GATE-27 (4b); (M73) every stale detail names `rebuild` → C-GATE-29 (d2), (e), (g), (l);
+C-GATE-29 (a), C-GATE-27 (4b), C-GATE-05 (4a); (M73) every stale detail names `rebuild` → C-GATE-29 (d2), (e), (g), (l);
 (M74, workflow) the test of `exit` against `process_exit` dropped → C-GATE-32 (c); (M74b, workflow) `ok`
 read in place of `exit` → C-GATE-32 (e); (M75, workflow) the probe's `skipped` read alone → C-GATE-32 (g);
 (M76, workflow) the formula probe's answer unread → C-GATE-25 (4g); (M77, workflow) a falsy
