@@ -44,13 +44,14 @@ rewritten while the inspector read gets no row, undone or not; what a change tim
 open question of the spec (revision 7, 2026-11-12, closing sixth-inspection finding J-1).
 A resume answer counts only while the index resume reads holds the same rows as the committed record.
 When the two are out of step (a fresh clone has the record and no index) the driver refuses, runs no
-checker, writes no row and names `ledger.py rebuild` as the repair, so it never answers "no gate yet"
-from an empty index and never reuses a row id (revision 3, 2026-11-11, closing second-inspection
-finding 1). "The same rows" means every column of every row, as a replay of the record gives them, not
-the ids alone: an index that another branch left behind under the same ids is out of step too
-(revision 4, 2026-11-12, closing third-inspection finding 1). A record that will not replay refuses
-the same way, but the driver names the bad line and no rebuild, since a rebuild cannot mend the record
-(revision 5, 2026-11-12, closing fourth-inspection finding 1).
+checker, writes no row and names the repair that works (for a fresh clone, `ledger.py rebuild`), so it
+never answers "no gate yet" from an empty index and never reuses a row id (revision 3, 2026-11-11,
+closing second-inspection finding 1; "the repair that works" since revision 8, 2026-11-12, closing
+seventh-inspection finding K-4). "The same rows" means every column of every row, as a replay of the
+record gives them, not the ids alone: an index that another branch left behind under the same ids is
+out of step too (revision 4, 2026-11-12, closing third-inspection finding 1). A record that will not
+replay refuses the same way, but the driver names the bad line and no rebuild, since a rebuild cannot
+mend the record (revision 5, 2026-11-12, closing fourth-inspection finding 1).
 
 #### E-GATE-04 · The checker runs sandboxed from the driver
 Cites decision D-PIPE-AGNOSTIC and the doctrine rule "no agent-reported success": the driver runs the
