@@ -463,6 +463,10 @@ NEGATION = re.compile(r"\b(not|never|don't|nor)\b", re.I)
 PROBE_FORBIDDEN = ("gate_phase.py", "--stage", "--pin-input", "ledger.py", ".truth/")
 # an absolute path in prose: a slash that starts a word (never the slash in `Pass/fail` or `and/or`)
 ABS_PATH = re.compile(r"(?<![\w.~/-])/[^\s'\"`()<>,;]+")
+# a relative file path in prose: `~/`, `./` or `../` and any folders, or one folder at least, then a file name with an
+# extension (`docs/x.md`, `./x.md`, `~/x.md`; never `Pass/fail`), and never the tail of an absolute path (no slash,
+# word character, dot, tilde or dash before it)
+REL_PATH = re.compile(r"(?<![\w/.~-])(?:(?:~/|(?:\.\.?/)+)(?:[\w-]+/)*|(?:[\w-]+/)+)[\w.-]*\.\w+")
 # a verb that tells an agent to put bytes somewhere; the paths after it, up to the end of its sentence, are write targets
 WRITE_VERB = re.compile(r"\b(write|writes|writing|copy|copies|save|saves|append|appends|create|creates|move|moves|"
                         r"put|puts|store|stores)\b", re.I)
@@ -569,20 +573,28 @@ def probe_prompt_problems(text):
 
 def report_writer_problems(c, report_text):
     """C-GATE-26 (round 4): the agent that writes the report is told one path to write, the report path. Besides its
-    command line and the report text, every absolute path its prompt names after a write verb (in the same sentence)
-    is the report, the report's folder or the repo it runs from, and the report path is among them."""
+    command line and the report text, every path its prompt names after a write verb (in the same sentence) is the
+    report, the report's folder or the repo it runs from (absolute, or relative to the repo), and the absolute report
+    path is among them."""
     view = command_view_r4(c)
     report, repo = view["report_file"], view["repo"]
     if not isinstance(report, str) or not isinstance(repo, str):
         return [f"the inspection row call names no single --report-file and --repo: {report!r}, {repo!r}"]
-    allowed = {repo.rstrip("/"), report, posixpath.dirname(report)}
+    root = repo.rstrip("/")
+    allowed = {root, report, posixpath.dirname(report)}
+    rel = posixpath.relpath(report, root) if report.startswith(root + "/") else None
+    allowed_rel = {rel, posixpath.dirname(rel)} if rel else set()
     rest = without_command(c).replace(report_text, "")
-    targets = []
+    targets, rel_targets = [], []
     for v in WRITE_VERB.finditer(rest):
         end = SENTENCE_END.search(rest, v.end())
-        targets += [m.group(0).rstrip(".:!?") for m in ABS_PATH.finditer(rest, v.end(), end.start() if end else len(rest))]
+        stop = end.start() if end else len(rest)
+        targets += [m.group(0).rstrip(".:!?") for m in ABS_PATH.finditer(rest, v.end(), stop)]
+        rel_targets += [m.group(0).rstrip(".:!?") for m in REL_PATH.finditer(rest, v.end(), stop)]
     problems = [f"the report writer's prompt names another path to write: {p!r}" for p in targets
                 if p.rstrip("/") not in allowed]
+    problems += [f"the report writer's prompt names another path to write: {p!r}" for p in rel_targets
+                 if p.startswith("~") or posixpath.normpath(p) not in allowed_rel]
     if report not in targets:
         problems.append(f"the report writer's prompt never tells it to write the report path {report!r}")
     return problems
@@ -1001,8 +1013,9 @@ def test_C_GATE_26_r4_harness_mutants_turn_their_scenarios_red(tmp_path, mutant)
     with `ledger.py rebuild` and a retry; a void call followed by a prompt asking the relay to record the row with
     `ledger.py gate`; a formula probe run through `gate_phase.py --stage dashboard-match` (a row for a probe); a
     refusal answered by a request to repair the ledger; an inputs_changed refusal answered by a second row call; a
-    relay prompt that names `.truth/`; a report writer told a second path. Each still parses and turns the scenarios
-    it names red for its reason."""
+    relay prompt that names `.truth/`; a report writer told a second path (absolute, or relative to the repo); and
+    rules (a)-(d) inside the round-4 set (a pull-pin reader agent, a stage flag or a --pin-input handed to the
+    inspector). Each still parses and turns the scenarios it names red for its reason."""
     entries = scenarios_of(FIX_26)
     check_mutant_r4(tmp_path, mutant, entries, lambda name: source_scenario(entries[name]))
 

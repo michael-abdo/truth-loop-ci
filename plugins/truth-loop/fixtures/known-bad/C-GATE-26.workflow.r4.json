@@ -784,6 +784,42 @@
       "today": "GREEN"
     },
     {
+      "name": "k4_report_writer_told_a_relative_second_path",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "it is the one file you write.",
+        "with": "then copy it to docs/inspections/latest.md."
+      },
+      "scenarios": [
+        "p25_b4_ok_author_fable_inspector_opal",
+        "p25_c4_defaults_on_a_probe_miss",
+        "p25_carry_c_inspection_command",
+        "p25_carry_c_inspection_relay_carries_the_report_text_and_path",
+        "p25_carry_c_inspector_prompt_names_the_spec_and_every_design_doc",
+        "p25_carry_c_spec_command",
+        "p25_carry_d_resume_question_before_the_inspector",
+        "p25_carry_f_stop_at_dashboard_match",
+        "p25_carry_f_stop_at_spec_inspection_on_a_fail_verdict",
+        "p25_carry_f_stop_on_a_driver_error_at_dashboard_match",
+        "p25_carry_g_force_inspection_spawns_the_inspector_anyway",
+        "p25_carry_i_overrides_reach_the_command_lines",
+        "p25_d4_row_call_carries_other_probe_values",
+        "p25_d4_row_call_carries_the_probe_values",
+        "p25_e4_report_text_starts_with_verdict_fail",
+        "p25_e4_report_text_starts_with_verdict_pass",
+        "p25_g4_probe_no_formulas_goes_on",
+        "p25_h4_full_pass_returns_five_key_entries",
+        "p25_i4_inspector_prompt_names_the_five_classes",
+        "p32_f_probe_clean_miss_goes_on",
+        "p32_i_row_call_inputs_changed_is_not_void",
+        "p32_i_row_call_status_differs_from_the_verdict",
+        "p32_j_three_consistent_pass_answers"
+      ],
+      "problem_contains": "names another path",
+      "why": "(round 4) the second path to write given relative to the repo, which no absolute-path reader sees",
+      "today": "GREEN"
+    },
+    {
       "name": "k4_pull_pin_reader_agent",
       "mutate": {
         "file": "sample_r7",
