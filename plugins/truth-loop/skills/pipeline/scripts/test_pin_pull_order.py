@@ -74,6 +74,8 @@ with open(os.path.join(FIX, "C-DASH-09.pin-order.json"), encoding="utf-8") as _f
     PIN_ORDER = json.load(_f)
 SWEEP = PIN_ORDER["blank_sweep"]
 SWEEP_BLANKS = SWEEP["blanks"]  # "U+0085" -> its name, in code point order
+SHAPE = PIN_ORDER["shape"]  # round 4b: the shapes of a marker, of a closer and of a pin candidate
+SHAPE_ENTRIES = SHAPE["cases"]
 
 # ---- the test's own reading of §0.3 and §0.5 (R17: from the claims' words, never from the writer) -------------
 BLANKS = frozenset(" \t\x0b\x0c\r\x1c\x1d\x1e\x1f\x85\xa0     　"
@@ -91,12 +93,18 @@ FAULTS = ["closing_line_reopens", "fence_flips_inside_comment", "marker_line_ope
 # (`candidate_without_U+0085`), one fault per blank
 RUN_FAULTS = {"marker_after_three_blanks_at_most": 3, "marker_after_one_blank_at_most": 1}  # fault -> blanks allowed before a marker
 SWEEP_FAULT = re.compile(r"(marker|candidate)_without_(U\+[0-9A-F]{4})")
+# round 4b (the shapes): a marker of two backticks or of two tildes, a marker anywhere in the line, a closer that must be as
+# long as its opener or bare, fences that work for the first pair only; a candidate test that ignores case, that stops at
+# the end of the word `pull` and wants no colon, or that wants a blank after the `>`
+SHAPE_FAULTS = ["marker_two_backticks", "marker_two_tildes", "marker_anywhere_in_line", "fence_closer_at_least_as_long",
+                "fence_closer_bare_only", "fence_only_the_first_pair", "candidate_case_insensitive",
+                "candidate_word_boundary_not_colon", "candidate_blank_required_after_gt"]
 
 
 def known_fault(fault):
-    """One of the ten faults the eight round-4 entries name, a run fault, or one blank of §0.3 left out."""
+    """One of the ten faults the eight round-4 entries name, a run fault, one blank of §0.3 left out, or a shape fault."""
     m = SWEEP_FAULT.fullmatch(fault)
-    return fault in FAULTS or fault in RUN_FAULTS or bool(m and m.group(2) in SWEEP_BLANKS)
+    return fault in FAULTS or fault in RUN_FAULTS or fault in SHAPE_FAULTS or bool(m and m.group(2) in SWEEP_BLANKS)
 
 
 def blanks_under(fault, side):
@@ -115,11 +123,40 @@ def skip_blanks(text, i, blanks):
     return i
 
 
-def marker_line(text, blanks=BLANKS, max_run=None):
+def marker_line(text, blanks=BLANKS, max_run=None, fault=None):
     """Rule 2's test: the line's first non-blank characters are three backticks or `~~~` (when `max_run` is given, only
-    behind that many blanks at most: a run fault)."""
+    behind that many blanks at most: a run fault; a shape fault widens the test to two backticks, two tildes, or the
+    marker anywhere in the line)."""
     i = skip_blanks(text, 0, blanks)
-    return (max_run is None or i <= max_run) and text[i:i + 3] in ("```", "~~~")
+    head = text[i:i + 3]
+    if fault == "marker_two_backticks":
+        return head[:2] == "``" or head == "~~~"
+    if fault == "marker_two_tildes":
+        return head[:2] == "~~" or head == "```"
+    if fault == "marker_anywhere_in_line":
+        return "```" in text or "~~~" in text
+    return (max_run is None or i <= max_run) and head in ("```", "~~~")
+
+
+def marker_run(text, blanks=BLANKS):
+    """The length of the run of one marker character the line starts with (after its blanks), and the text after that
+    run with its blanks skipped."""
+    i = skip_blanks(text, 0, blanks)
+    j = i
+    while j < len(text) and text[j] == text[i]:
+        j += 1
+    return j - i, text[skip_blanks(text, j, blanks):]
+
+
+def closes_a_fence(fault, text, opened_with, blanks=BLANKS):
+    """Whether a marker line closes the fence on. §0.3: any marker closes any fence, whatever follows it; the two closer
+    faults narrow that (a run at least as long as the opener's, a run with nothing after it)."""
+    run, after = marker_run(text, blanks)
+    if fault == "fence_closer_at_least_as_long":
+        return run >= opened_with
+    if fault == "fence_closer_bare_only":
+        return after == ""
+    return True
 
 
 def opens_a_comment(text):
@@ -129,26 +166,35 @@ def opens_a_comment(text):
     return bool(starts) and "-->" not in text[starts[-1] + 4:]
 
 
-def pin_candidate(text, blanks=BLANKS):
-    """§0.5's candidate test `^\\s*>\\s*pull\\s*:`, its `\\s` the blanks given (§0.3's unless a fault narrows them)."""
+def pin_candidate(text, blanks=BLANKS, fault=None):
+    """§0.5's candidate test `^\\s*>\\s*pull\\s*:`, its `\\s` the blanks given (§0.3's unless a fault narrows them); a
+    shape fault ignores case, drops the colon (the end of the word `pull` ends the test), or wants a blank after `>`."""
     i = skip_blanks(text, 0, blanks)
     if text[i:i + 1] != ">":
         return False
-    i = skip_blanks(text, i + 1, blanks)
-    if text[i:i + 4] != "pull":
+    j = skip_blanks(text, i + 1, blanks)
+    if fault == "candidate_blank_required_after_gt" and j == i + 1:
         return False
-    return text[skip_blanks(text, i + 4, blanks):][:1] == ":"
+    word = text[j:j + 4]
+    if (word.lower() if fault == "candidate_case_insensitive" else word) != "pull":
+        return False
+    if fault == "candidate_word_boundary_not_colon":
+        after = text[j + 4:j + 5]
+        return not (after.isalnum() or after == "_")
+    return text[skip_blanks(text, j + 4, blanks):][:1] == ":"
 
 
 def scan_rules(texts, fault=None, plain_markers=frozenset()):
     """§0.3's ordered scan: the rule (1-5) each line takes, top to bottom, fence and comment state off above line 1.
     `fault` reads the lines as one of the faults the claims name for the round-4 entries would (FAULTS, and the
-    round-4b faults of the blank sweeps: RUN_FAULTS and the per-blank ones); the test uses that reading only to prove
-    that an entry separates its fault, never as an expectation."""
+    round-4b faults: RUN_FAULTS, the per-blank ones of the blank sweeps, and the marker and closer faults of SHAPE_FAULTS);
+    the test uses that reading only to prove that an entry separates its fault, never as an expectation."""
     blanks, max_run = blanks_under(fault, "marker"), RUN_FAULTS.get(fault)
-    rules, fence, comment, opened_at = [], False, False, None
+    rules, fence, comment, opened_at, opened_with, closed_once = [], False, False, None, 0, False
     for n, t in enumerate(texts):
-        is_marker = n not in plain_markers and marker_line(t, blanks, max_run)
+        is_marker = n not in plain_markers and marker_line(t, blanks, max_run, fault)
+        if fault == "fence_only_the_first_pair" and closed_once:  # once a fence has closed, no marker counts any more
+            is_marker = False
         if comment:  # rule 1: inert; a `-->` anywhere ends the comment; the line opens nothing, flips nothing
             rules.append(1)
             comment = "-->" not in t
@@ -161,10 +207,13 @@ def scan_rules(texts, fault=None, plain_markers=frozenset()):
             rules.append(4)
             comment = True
             continue
-        if is_marker:  # rule 2: inert; fence state flips; nothing else on the line counts
-            rules.append(2)
+        if is_marker and not (fence and not closes_a_fence(fault, t, opened_with, blanks)):
+            rules.append(2)  # rule 2: inert; fence state flips; nothing else on the line counts
             fence = not fence
-            opened_at = n if fence else opened_at
+            if fence:
+                opened_at, opened_with = n, marker_run(t, blanks)[0]
+            else:
+                closed_once = True
             if fault == "marker_line_opens_comment":
                 comment = opens_a_comment(t)
             continue
@@ -188,7 +237,7 @@ def verdict_under(data, pin, fault=None):
     lines = split_lines(data)
     texts = [ln[0].decode("utf-8", "replace") for ln in lines]
     live = [(t, ln[0]) for t, ln, r in zip(texts, lines, scan_rules(texts, fault)) if r == 5]
-    cands = [raw for t, raw in live if pin_candidate(t, blanks_under(fault, "candidate"))]
+    cands = [raw for t, raw in live if pin_candidate(t, blanks_under(fault, "candidate"), fault)]
     if len(cands) >= 2:
         return "pin_duplicate"
     if cands:
@@ -514,6 +563,80 @@ def test_c_dash_09_and_10_blank_sweep_entries_hold_for_any_keys_area_and_line_of
     assert_scan_order_entry(tmp_path, entry, random.Random(f"{VARIANT_SEED}:pin_pull_order_sweep:{entry['name']}"))
 
 
+# ---- C-DASH-09 w (round 4b), C-DASH-10 l: the shapes of a marker, of a closer and of a pin candidate ---------------
+SHAPE_GROUPS = {
+    "marker": ["w_order_two_backticks_open_no_fence", "w_order_two_tildes_open_no_fence",
+               "w_order_backticks_after_text_open_no_fence", "w_order_tildes_after_text_open_no_fence"],
+    "fence": ["w_order_a_shorter_marker_closes_a_fence_opened_with_an_info_string",
+              "w_order_a_marker_of_another_kind_with_text_after_it_closes_a_fence",
+              "w_order_a_second_fence_pair_hides_its_pin"],
+    "candidate": ["w_order_a_capital_pull_line_is_no_pin_candidate",
+                  "w_order_a_pull_line_without_a_colon_is_no_pin_candidate",
+                  "w_order_a_pin_line_with_no_blank_after_the_gt_is_a_candidate"],
+}
+SHAPE_BY_NAME = {e["name"]: e for e in SHAPE_ENTRIES}
+
+
+def shape_group(name):
+    """The group's shape entries by name; a name the fixture lost comes back as a stub the runner fails on."""
+    return [SHAPE_BY_NAME.get(n, {"name": n, "missing": True}) for n in SHAPE_GROUPS[name]]
+
+
+@pytest.mark.parametrize("entry", shape_group("marker"), ids=lambda e: e["name"])
+def test_c_dash_09_a_fence_marker_line_starts_with_three_backticks_or_three_tildes(baseline, writer_baseline, tmp_path, entry):
+    """@claim C-DASH-09, C-DASH-10 — C-DASH-09 w (round 4b), C-DASH-10 l: rule 2's marker is three backticks or `~~~` as
+    the first non-blank characters of the line, nothing shorter and nothing later. The title, one line of text as line 2
+    (``code`` span; ~~struck~~ out; see ``` below; see ~~~ below), G_spec's lines 2-20: line 2 is live text, the real pin
+    on line 3 is the one live candidate and already right: unchanged in both modes with S at 0o444, bytes identical, the
+    checker exit 0 with formulas 2. A writer that counts two backticks, two tildes, or a marker anywhere in the line opens
+    a fence on line 2, reads the real pin as inert, and inserts a second pin after the title. One line to an entry: a writer
+    that counted both kinds of two would close the fence again on a second such line."""
+    assert_baseline(baseline)
+    assert_writer_baseline(writer_baseline)
+    assert_scan_order_entry(tmp_path, entry)
+
+
+@pytest.mark.parametrize("entry", shape_group("fence"), ids=lambda e: e["name"])
+def test_c_dash_09_any_marker_line_flips_the_fence_whatever_it_shows_and_whatever_follows_it(baseline, writer_baseline, tmp_path, entry):
+    """@claim C-DASH-09, C-DASH-10 — C-DASH-09 w (round 4b), C-DASH-10 l: a fence marker line flips fence state whichever
+    marker it shows and whatever follows the marker (an info string, a fourth backtick); any marker closes any fence, and
+    the fence opens again after it closed. Four backticks and an info string, a zero-hash pin, three backticks; three
+    backticks, a zero-hash pin, four tildes and text; two fences in a row, the second round a zero-hash pin: each hides
+    its zero-hash pin, the real pin is the one live candidate and already right: unchanged in both modes with S at 0o444,
+    bytes identical, the checker exit 0 with formulas 2. A writer that closes a fence only with a marker at least as long
+    as its opener, or only with a bare one, never leaves the fence and inserts a second pin after the title; one whose
+    fences work for the first pair only reads the zero-hash pin of the second as a live candidate: pin_duplicate."""
+    assert_baseline(baseline)
+    assert_writer_baseline(writer_baseline)
+    assert_scan_order_entry(tmp_path, entry)
+
+
+@pytest.mark.parametrize("entry", shape_group("candidate"), ids=lambda e: e["name"])
+def test_c_dash_09_a_pin_candidate_is_a_lower_case_pull_and_a_colon_with_any_blanks_or_none_between(baseline, writer_baseline, tmp_path, entry):
+    """@claim C-DASH-09, C-DASH-10 — C-DASH-09 w (round 4b), C-DASH-10 l: §0.5's candidate test is `^\\s*>\\s*pull\\s*:`:
+    `pull` in lower case, then the colon, and any number of blanks, none included, between the parts. G_spec with a line
+    above its real pin that reads like a pin and is none (`> Pull:` and a zero hash; `> pull before you push`): the real
+    pin is the one live candidate and already right: unchanged in both modes with S at 0o444, bytes identical, the checker
+    exit 0 with formulas 2. G_spec with a zero-hash `>pull:` line, no blank after the `>`, as line 3: two candidates, so
+    exit 1 pin_duplicate in both modes with the identical object, and the checker's verdict is [PULL_PIN_DUPLICATE line 3].
+    A writer whose test ignores case, or ends at the word `pull` and wants no colon, answers pin_duplicate on the first
+    two; one that wants a blank after the `>` answers unchanged on the third."""
+    assert_baseline(baseline)
+    assert_writer_baseline(writer_baseline)
+    assert_scan_order_entry(tmp_path, entry)
+
+
+@pytest.mark.parametrize("entry", SHAPE_ENTRIES, ids=lambda e: e["name"])
+def test_c_dash_09_and_10_shape_entries_hold_for_any_keys_area_and_line_offset(baseline, writer_baseline, tmp_path, entry):
+    """@claim C-DASH-09, C-DASH-10 (variant) — every shape entry with random value keys, a random area id and 1-3 blank
+    lines above the title gives the same answer in both modes, the fixture's whole bytes under the same renames and shift,
+    the live pins moved by the shift, the blanks and the rules of every line moved with them, and the checker's verdict.
+    DASH_MATCH_TEST_SEED=<seed> replays."""
+    assert_baseline(baseline)
+    assert_writer_baseline(writer_baseline)
+    assert_scan_order_entry(tmp_path, entry, random.Random(f"{VARIANT_SEED}:pin_pull_order_shape:{entry['name']}"))
+
+
 # ---- the fixture-shape guard ---------------------------------------------------------------------------------------
 NAMES = [n for names in GROUPS.values() for n in names]
 CLAIMED_FAULTS = {  # C-DASH-09 w, round 4: the plain run's answer under each fault the claims name for the entry
@@ -598,7 +721,7 @@ def test_c_dash_09_pin_order_fixture_gives_each_of_the_28_blanks_its_own_entry_i
     order, the characters str.isspace() and the `\\s` of a str pattern take besides `\\n`; and every fault the sweep
     lists has an entry that stands for it. The file holds nothing but ASCII, so an editor cannot swap one blank for
     another unseen, and every string that stands for a spec's text writes each blank as a JSON \\u escape."""
-    assert PIN_ORDER["claim"] == "C-DASH-09" and sorted(PIN_ORDER) == ["blank_sweep", "claim", "why"], sorted(PIN_ORDER)
+    assert PIN_ORDER["claim"] == "C-DASH-09" and sorted(PIN_ORDER) == ["blank_sweep", "claim", "shape", "why"], sorted(PIN_ORDER)
     assert sorted(SWEEP) == ["blanks", "candidate", "cases", "faults", "marker", "why"], sorted(SWEEP)
     assert list(SWEEP_BLANKS) == [f"U+{ord(c):04X}" for c in sorted(BLANKS)], list(SWEEP_BLANKS)
     assert len(SWEEP_BLANKS) == 28 and all(n.strip() == n and n for n in SWEEP_BLANKS.values()), SWEEP_BLANKS
@@ -631,3 +754,41 @@ def test_c_dash_09_pin_order_fixture_gives_each_of_the_28_blanks_its_own_entry_i
                                 + len(e["checker_after_plain"].get("findings", [])) for e in templates), len(literals)
     assert [lit for lit in literals if any(c.isspace() for c in lit)] == [], "a raw blank in a line: write it as a JSON \\u escape"
     assert any("\\u00a0" in lit for lit in literals) and any("\\u0009" in lit for lit in literals), "the blanks are escapes"
+
+
+CLAIMED_SHAPE_FAULTS = {  # C-DASH-09 w, round 4b: the plain run's answer under each fault the claims name for a shape entry
+    "w_order_two_backticks_open_no_fence": {"marker_two_backticks": "inserted"},
+    "w_order_two_tildes_open_no_fence": {"marker_two_tildes": "inserted"},
+    "w_order_backticks_after_text_open_no_fence": {"marker_anywhere_in_line": "inserted"},
+    "w_order_tildes_after_text_open_no_fence": {"marker_anywhere_in_line": "inserted"},
+    "w_order_a_shorter_marker_closes_a_fence_opened_with_an_info_string": {"fence_closer_at_least_as_long": "inserted"},
+    "w_order_a_marker_of_another_kind_with_text_after_it_closes_a_fence": {"fence_closer_bare_only": "inserted"},
+    "w_order_a_second_fence_pair_hides_its_pin": {"fence_only_the_first_pair": "pin_duplicate"},
+    "w_order_a_capital_pull_line_is_no_pin_candidate": {"candidate_case_insensitive": "pin_duplicate"},
+    "w_order_a_pull_line_without_a_colon_is_no_pin_candidate": {"candidate_word_boundary_not_colon": "pin_duplicate"},
+    "w_order_a_pin_line_with_no_blank_after_the_gt_is_a_candidate": {"candidate_blank_required_after_gt": "unchanged"},
+}
+
+
+def test_c_dash_09_pin_order_fixture_lists_the_ten_shape_entries_and_names_every_shape_fault():
+    """@claim C-DASH-09, C-DASH-10 — the fixture-shape guard of the round-4b shape entries (the `shape` sub-list of
+    fixtures/known-bad/C-DASH-09.pin-order.json): pytest silently skips a parametrized test whose list comes up empty, so
+    the sub-list must hold exactly the ten entries the claims name (C-DASH-09 w, round 4b), in this order, each in one test
+    group, each with the faults the claims give it and the answer under each, and together all nine shape faults, every one
+    of which the sub-list also describes. Every string that stands for a spec's text writes each blank as a JSON \\u escape
+    in the raw file, so an editor cannot swap one blank for another unseen."""
+    assert sorted(SHAPE) == ["cases", "faults", "why"], sorted(SHAPE)
+    names = [n for group_names in SHAPE_GROUPS.values() for n in group_names]
+    assert [e["name"] for e in SHAPE_ENTRIES] == names and len(names) == len(set(names)) == 10, [e["name"] for e in SHAPE_ENTRIES]
+    assert not set(names) & ({e["name"] for e in SWEEP_ENTRIES} | set(NAMES)), "a name shared with another group"
+    assert all(e["claim_case"] == "C-DASH-09 w (round 4b)" for e in SHAPE_ENTRIES), [e["claim_case"] for e in SHAPE_ENTRIES]
+    assert {e["name"]: e["faults"] for e in SHAPE_ENTRIES} == CLAIMED_SHAPE_FAULTS
+    assert len(SHAPE_FAULTS) == len(set(SHAPE_FAULTS)) == 9 and sorted(SHAPE["faults"]) == sorted(SHAPE_FAULTS), sorted(SHAPE["faults"])
+    assert set().union(*(e["faults"] for e in SHAPE_ENTRIES)) == set(SHAPE_FAULTS), "a fault no entry stands for"
+    assert all(known_fault(f) for e in SHAPE_ENTRIES for f in e["faults"])
+    path = os.path.join(FIX, "C-DASH-09.pin-order.json")
+    literals = raw_line_literals(path, "shape", SHAPE)
+    assert len(literals) == sum(len(e["spec_lines"]) + (len(e["bytes_after_plain"]) if isinstance(e["bytes_after_plain"], list) else 1)
+                                + len(e["checker_after_plain"].get("findings", [])) for e in SHAPE_ENTRIES), len(literals)
+    assert [lit for lit in literals if any(c.isspace() for c in lit)] == [], "a raw blank in a line: write it as a JSON \\u escape"
+    assert any("\\u0020" in lit for lit in literals), "the blanks are escapes"
