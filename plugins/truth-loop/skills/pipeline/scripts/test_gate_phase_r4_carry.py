@@ -52,6 +52,7 @@ SCRIPTS_COPY copies from that folder).
 import ast
 import copy
 import os
+import re
 import shutil
 import stat
 import sys
@@ -834,7 +835,8 @@ def test_C_GATE_04_r4_skip_leaves_truth_exactly_as_it_was(site, monkeypatch, cas
     whole object equals ledger.py's resume answer on a copy (KS = K13 in checker mode), the sentinel checker never
     starts, no row. Revision 7 has the driver read both stores before resume, so the skip's "ledger files
     byte-identical" (0.2) is read through TRUTHSNAP: every name in `.truth/` keeps its bytes, mode, inode and
-    mtime_ns. Today: GREEN; teeth: a driver that rebuilds the index before it resumes (M64) reads red."""
+    mtime_ns. Today: GREEN; teeth: a driver that rebuilds the index on every run, in step or not (the always form of
+    M64), reads red; the stale-only form of M64 leaves these cases green (C-GATE-05's case and C-GATE-19 (4c) catch it)."""
     carry_world(monkeypatch)
     out, case, pre, (ts_before, ts_after) = run_carry_case(site, case)
     base.check_outcome(site, out, case, oracle_resume=pre["resume"])
@@ -876,7 +878,8 @@ def test_C_GATE_05_r4_force_never_carries_a_run_past_stores_out_of_step(site, mo
     starts, `.truth/` exactly as it was: no index created). --force changes nothing but the skip decision. Its twin,
     after `ledger.py rebuild` brought the stores in step, is the locked (d): row 2 `fail`, exit 1, skipped false, ok
     false, resume equal to ledger.py's answer with skip true, one sentinel line. Today: RED (revision 2 opens a fresh
-    index, answers `no gate yet`, runs the checker and appends a second line with id 1)."""
+    index, answers `no gate yet`, runs the checker and appends a second line with id 1). Teeth on a revision-7 build:
+    M62 (the comparison skipped under --force), M64 (rebuild and go on), M72 (an empty index left behind)."""
     carry_world(monkeypatch)
     out, case, pre, truthsnaps = run_carry_case(site, case)
     check_refused_before_resume(site, out, case, truthsnaps)
@@ -930,6 +933,60 @@ def locked_carry_set(cid):
     return found
 
 
+CARRY_WORDS = ("--inspection", "inspection_flags", "--resume-only", "-inspection")  # 0.7: the words its grep looks for
+
+
+def locked_test_modules():
+    """The locked test modules: every `test_gate_phase*.py` beside this file that no round wrote (`_r<N>_` in its name)."""
+    return sorted(fn[:-len(".py")] for fn in os.listdir(HERE)
+                  if re.fullmatch(r"test_gate_phase[a-z0-9_]*\.py", fn) and not re.match(r"test_gate_phase_r\d+_", fn))
+
+
+def python_tests_with_carry_words(src, cid):
+    """The top-level `test_C_GATE_<NN>_*` functions of one test module's source, for the claim `cid`, that the grep of
+    the 0.7 carry rule hits and that no descriptor drives: a function with no `parametrize` decorator whose docstring
+    or code holds a carry word, or one whose decorators hold a carry word (cases written inline). A parametrised
+    test whose decorators hold no carry word takes its cases from a descriptor, which `locked_carry_set` reads."""
+    prefix = "test_" + cid.replace("-", "_") + "_"
+    found = set()
+    for node in ast.parse(src).body:
+        if not (isinstance(node, ast.FunctionDef) and node.name.startswith(prefix)):
+            continue
+        decorators = " ".join(ast.get_source_segment(src, d) or "" for d in node.decorator_list)
+        body = ast.get_source_segment(src, node) or ""
+        parametrised = "parametrize" in decorators
+        if any(w in decorators for w in CARRY_WORDS) or (not parametrised and any(w in body for w in CARRY_WORDS)):
+            found.add(node.name)
+    return found
+
+
+def locked_python_tests_the_grep_hits(cid):
+    """{(module, test)} over the locked test modules."""
+    found = set()
+    for module in locked_test_modules():
+        with open(os.path.join(HERE, module + ".py"), encoding="utf-8") as f:
+            found |= {(module, name) for name in python_tests_with_carry_words(f.read(), cid)}
+    return found
+
+
+def carry_list_problems(fx, found_cases, found_tests):
+    """Every way one claim's carry lists disagree with what the grep of 0.7 finds: `found_cases` = the locked
+    descriptor values that run an inspection or a resume-only line (`locked_carry_set`), `found_tests` = the locked
+    Python tests no descriptor drives that the grep hits. [] when they agree."""
+    carried = {c for e in fx.get("carry", []) for c in e.get("covers") or []}
+    not_carried = {n["covers"] for n in fx.get("not_carried", [])}
+    named = {(e["module"], e["test"]) for e in list(fx.get("carry", [])) + list(fx.get("not_carried", []))
+             if "test" in e}
+    problems = []
+    for kind, items in (("locked cases the carry misses", found_cases - carried - not_carried),
+                        ("carry entries for no such locked case", (carried | not_carried) - found_cases),
+                        ("a locked case both carried and not carried", carried & not_carried),
+                        ("locked Python tests the grep hits, named by no entry", found_tests - named)):
+        if items:
+            problems.append((kind, sorted(items)))
+    return problems
+
+
 @pytest.mark.parametrize("cid", CARRY_IDS)
 def test_C_GATE_19_r4_carry_lists_name_every_locked_case_and_resolve(cid):
     """@claim C-GATE-03 C-GATE-04 C-GATE-05 C-GATE-14 C-GATE-18 C-GATE-19 C-GATE-20 C-GATE-22 C-GATE-23 C-GATE-24
@@ -937,25 +994,60 @@ def test_C_GATE_19_r4_carry_lists_name_every_locked_case_and_resolve(cid):
     case of the claim that runs --inspection or --resume-only (found on the parsed descriptors the way the rule's grep
     finds them) is carried by an entry of `<claim id>.carry.json` (its `covers`) or listed under `not_carried` with a
     reason; every entry resolves to exactly one locked case or locked test, has a `why`, a colour and, for RED, a
-    `red_reason`. A locked case added later without a carry, or a carry whose locked case vanished, reads red here."""
+    `red_reason`. The grep of 0.7 also covers the locked test files: a locked Python test of the claim (not driven by a
+    descriptor) whose docstring, code or inline cases hold `--inspection`, `inspection_flags`, `--resume-only` or
+    `-inspection` is named (`module` + `test`) by a carry or not_carried entry. A locked case or test added later
+    without a carry, or a carry whose locked case vanished, reads red here (`carry_list_problems`, which the next test
+    runs on planted gaps)."""
     fx = carry_fixture(cid)
-    covered = {}
     for e in fx.get("carry", []):
         if "from" in e:
             locked_case(e["from"])
         if "test" in e:
             locked_test(e)
         assert e.get("covers"), (cid, e["name"], "a carry entry names the locked values it carries")
-        for c in e["covers"]:
-            covered.setdefault(c, []).append(e["name"])
-    not_carried = {n["covers"]: n for n in fx.get("not_carried", [])}
-    assert all(n.get("why") for n in not_carried.values()), (cid, "every not_carried entry gives its reason")
-    found = locked_carry_set(cid)
-    assert sorted(found - set(covered) - set(not_carried)) == [], (cid, "locked cases the carry misses")
-    assert sorted((set(covered) | set(not_carried)) - found) == [], (cid, "carry entries for no such locked case")
-    assert not (set(covered) & set(not_carried)), (cid, "a locked case both carried and not carried")
+    assert all(n.get("why") for n in fx.get("not_carried", [])), (cid, "every not_carried entry gives its reason")
+    assert carry_list_problems(fx, locked_carry_set(cid), locked_python_tests_the_grep_hits(cid)) == [], cid
     for e in fx.get("round4_cases", []):
         assert e.get("name") and e.get("expect"), (cid, e)
+
+
+def test_C_GATE_19_r4_carry_list_check_says_no_to_planted_gaps():
+    """@claim C-GATE-03 C-GATE-04 C-GATE-05 C-GATE-14 C-GATE-18 C-GATE-19 C-GATE-20 C-GATE-22 C-GATE-23 C-GATE-24
+    (the checks behind the carry lists: `carry_list_problems` and the scan of the locked test files) — GREEN-TODAY: no
+    driver runs. Lists that agree with the grep read clean; a locked case no entry carries, an entry for a case that
+    does not exist, a case both carried and not carried, and a locked Python test no entry names each read as a
+    problem. The scan finds an unparametrised test of the claim whose code runs `--resume-only`, one whose docstring
+    says `--inspection`, and one whose parametrize decorator holds an inline `-inspection` case, and says no to a test
+    of another claim, a test with no carry word, a descriptor-driven test whose decorators hold none, and a helper
+    that is no test."""
+    fx = {"carry": [{"name": "a", "covers": ["f#cases/a"]}, {"name": "t", "covers": ["f#cases/b"], "module": "m",
+                                                               "test": "test_x"}],
+          "not_carried": [{"covers": "f#cases/c", "why": "w"}]}
+    cases, tests = {"f#cases/a", "f#cases/b", "f#cases/c"}, {("m", "test_x")}
+    assert carry_list_problems(fx, cases, tests) == []
+    planted = {"missed": (cases | {"f#cases/new"}, tests), "stale_entry": (cases - {"f#cases/a"}, tests),
+               "both": (cases, tests), "unnamed_test": (cases, tests | {("m", "test_y")})}
+    both = copy.deepcopy(fx)
+    both["not_carried"].append({"covers": "f#cases/a", "why": "w"})
+    seen = {name: carry_list_problems(both if name == "both" else fx, c, t) for name, (c, t) in planted.items()}
+    assert all(seen.values()), ("a planted gap read clean", sorted(n for n, p in seen.items() if not p))
+    assert len({tuple(k for k, _ in p) for p in seen.values()}) == 4, "each gap reads as its own kind of problem"
+    src = (
+        "import pytest\n"
+        "def test_C_GATE_24_code(site):\n    run(['--resume-only'])\n"
+        "def test_C_GATE_24_doc(site):\n    \"\"\"Runs --inspection once.\"\"\"\n    pass\n"
+        "@pytest.mark.parametrize('case', [{'stage': 'spec-inspection'}, 'x -inspection'])\n"
+        "def test_C_GATE_24_inline(case):\n    pass\n"
+        "def test_C_GATE_23_other(site):\n    run(['--resume-only'])\n"
+        "def test_C_GATE_24_plain(site):\n    run(['--stage', 'spec'])\n"
+        "@pytest.mark.parametrize('case', descriptor_cases)\n"
+        "def test_C_GATE_24_driven(case):\n    run(case['flags'])\n"
+        "def helper_for_24(site):\n    run(['--resume-only'])\n")
+    assert python_tests_with_carry_words(src, "C-GATE-24") == {"test_C_GATE_24_code", "test_C_GATE_24_doc",
+                                                                "test_C_GATE_24_inline"}
+    assert set(locked_test_modules()) >= {"test_gate_phase", "test_gate_phase_isolation", "test_gate_phase_workflow"}
+    assert not [m for m in locked_test_modules() if "_r4_" in m]
 
 
 def test_C_GATE_19_r4_carry_ks_and_truthsnap_say_no_to_fakes(tmp_path):
