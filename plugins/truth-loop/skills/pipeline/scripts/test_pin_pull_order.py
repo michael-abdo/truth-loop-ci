@@ -95,10 +95,12 @@ RUN_FAULTS = {"marker_after_three_blanks_at_most": 3, "marker_after_one_blank_at
 SWEEP_FAULT = re.compile(r"(marker|candidate)_without_(U\+[0-9A-F]{4})")
 # round 4b (the shapes): a marker of two backticks or of two tildes, a marker anywhere in the line, a closer that must be as
 # long as its opener or bare, fences that work for the first pair only; a candidate test that ignores case, that stops at
-# the end of the word `pull` and wants no colon, or that wants a blank after the `>`
+# the end of the word `pull` and wants no colon, that wants a blank after the `>`, that finds its `>` behind other text,
+# that takes the `>` as optional, or that lets a longer word follow `pull`
 SHAPE_FAULTS = ["marker_two_backticks", "marker_two_tildes", "marker_anywhere_in_line", "fence_closer_at_least_as_long",
                 "fence_closer_bare_only", "fence_only_the_first_pair", "candidate_case_insensitive",
-                "candidate_word_boundary_not_colon", "candidate_blank_required_after_gt"]
+                "candidate_word_boundary_not_colon", "candidate_blank_required_after_gt", "candidate_text_before_gt",
+                "candidate_gt_optional", "candidate_longer_word"]
 
 
 def known_fault(fault):
@@ -168,12 +170,18 @@ def opens_a_comment(text):
 
 def pin_candidate(text, blanks=BLANKS, fault=None):
     """§0.5's candidate test `^\\s*>\\s*pull\\s*:`, its `\\s` the blanks given (§0.3's unless a fault narrows them); a
-    shape fault ignores case, drops the colon (the end of the word `pull` ends the test), or wants a blank after `>`."""
+    shape fault ignores case, drops the colon (the end of the word `pull` ends the test), wants a blank after `>`, finds its
+    `>` behind other text, takes the `>` as optional, or lets a longer word follow `pull`."""
+    if fault == "candidate_text_before_gt":  # no anchor: any `>` of the line may start the test
+        return any(pin_candidate(text[k:], blanks) for k, c in enumerate(text) if c == ">")
     i = skip_blanks(text, 0, blanks)
-    if text[i:i + 1] != ">":
-        return False
-    j = skip_blanks(text, i + 1, blanks)
-    if fault == "candidate_blank_required_after_gt" and j == i + 1:
+    if text[i:i + 1] == ">":
+        j = skip_blanks(text, i + 1, blanks)
+        if fault == "candidate_blank_required_after_gt" and j == i + 1:
+            return False
+    elif fault == "candidate_gt_optional":  # `pull:` with no `>` at all
+        j = i
+    else:
         return False
     word = text[j:j + 4]
     if (word.lower() if fault == "candidate_case_insensitive" else word) != "pull":
@@ -181,7 +189,11 @@ def pin_candidate(text, blanks=BLANKS, fault=None):
     if fault == "candidate_word_boundary_not_colon":
         after = text[j + 4:j + 5]
         return not (after.isalnum() or after == "_")
-    return text[skip_blanks(text, j + 4, blanks):][:1] == ":"
+    k = j + 4
+    if fault == "candidate_longer_word":
+        while k < len(text) and (text[k].isalnum() or text[k] == "_"):
+            k += 1
+    return text[skip_blanks(text, k, blanks):][:1] == ":"
 
 
 def scan_rules(texts, fault=None, plain_markers=frozenset()):
@@ -572,6 +584,9 @@ SHAPE_GROUPS = {
               "w_order_a_second_fence_pair_hides_its_pin"],
     "candidate": ["w_order_a_capital_pull_line_is_no_pin_candidate",
                   "w_order_a_pull_line_without_a_colon_is_no_pin_candidate",
+                  "w_order_a_line_with_text_before_the_gt_is_no_pin_candidate",
+                  "w_order_a_line_without_a_gt_is_no_pin_candidate",
+                  "w_order_a_longer_word_than_pull_is_no_pin_candidate",
                   "w_order_a_pin_line_with_no_blank_after_the_gt_is_a_candidate"],
 }
 SHAPE_BY_NAME = {e["name"]: e for e in SHAPE_ENTRIES}
@@ -615,12 +630,14 @@ def test_c_dash_09_any_marker_line_flips_the_fence_whatever_it_shows_and_whateve
 def test_c_dash_09_a_pin_candidate_is_a_lower_case_pull_and_a_colon_with_any_blanks_or_none_between(baseline, writer_baseline, tmp_path, entry):
     """@claim C-DASH-09, C-DASH-10 — C-DASH-09 w (round 4b), C-DASH-10 l: §0.5's candidate test is `^\\s*>\\s*pull\\s*:`:
     `pull` in lower case, then the colon, and any number of blanks, none included, between the parts. G_spec with a line
-    above its real pin that reads like a pin and is none (`> Pull:` and a zero hash; `> pull before you push`): the real
-    pin is the one live candidate and already right: unchanged in both modes with S at 0o444, bytes identical, the checker
-    exit 0 with formulas 2. G_spec with a zero-hash `>pull:` line, no blank after the `>`, as line 3: two candidates, so
-    exit 1 pin_duplicate in both modes with the identical object, and the checker's verdict is [PULL_PIN_DUPLICATE line 3].
-    A writer whose test ignores case, or ends at the word `pull` and wants no colon, answers pin_duplicate on the first
-    two; one that wants a blank after the `>` answers unchanged on the third."""
+    above its real pin that reads like a pin and is none (`> Pull:` and a zero hash; `> pull before you push`; `see >
+    pull:` and a zero hash; `pull:` and a zero hash; `> pulled:` and a zero hash): the real pin is the one live candidate
+    and already right: unchanged in both modes with S at 0o444, bytes identical, the checker exit 0 with formulas 2.
+    G_spec with a zero-hash `>pull:` line, no blank after the `>`, as line 3: two candidates, so exit 1 pin_duplicate in
+    both modes with the identical object, and the checker's verdict is [PULL_PIN_DUPLICATE line 3]. A writer whose test
+    ignores case, ends at the word `pull` and wants no colon, finds its `>` behind text, takes the `>` as optional, or lets
+    a longer word follow `pull` answers pin_duplicate on the first five; one that wants a blank after the `>` answers
+    unchanged on the sixth."""
     assert_baseline(baseline)
     assert_writer_baseline(writer_baseline)
     assert_scan_order_entry(tmp_path, entry)
@@ -766,24 +783,27 @@ CLAIMED_SHAPE_FAULTS = {  # C-DASH-09 w, round 4b: the plain run's answer under 
     "w_order_a_second_fence_pair_hides_its_pin": {"fence_only_the_first_pair": "pin_duplicate"},
     "w_order_a_capital_pull_line_is_no_pin_candidate": {"candidate_case_insensitive": "pin_duplicate"},
     "w_order_a_pull_line_without_a_colon_is_no_pin_candidate": {"candidate_word_boundary_not_colon": "pin_duplicate"},
+    "w_order_a_line_with_text_before_the_gt_is_no_pin_candidate": {"candidate_text_before_gt": "pin_duplicate"},
+    "w_order_a_line_without_a_gt_is_no_pin_candidate": {"candidate_gt_optional": "pin_duplicate"},
+    "w_order_a_longer_word_than_pull_is_no_pin_candidate": {"candidate_longer_word": "pin_duplicate"},
     "w_order_a_pin_line_with_no_blank_after_the_gt_is_a_candidate": {"candidate_blank_required_after_gt": "unchanged"},
 }
 
 
-def test_c_dash_09_pin_order_fixture_lists_the_ten_shape_entries_and_names_every_shape_fault():
+def test_c_dash_09_pin_order_fixture_lists_the_thirteen_shape_entries_and_names_every_shape_fault():
     """@claim C-DASH-09, C-DASH-10 — the fixture-shape guard of the round-4b shape entries (the `shape` sub-list of
     fixtures/known-bad/C-DASH-09.pin-order.json): pytest silently skips a parametrized test whose list comes up empty, so
-    the sub-list must hold exactly the ten entries the claims name (C-DASH-09 w, round 4b), in this order, each in one test
-    group, each with the faults the claims give it and the answer under each, and together all nine shape faults, every one
+    the sub-list must hold exactly the thirteen entries the claims name (C-DASH-09 w, round 4b), in this order, each in one test
+    group, each with the faults the claims give it and the answer under each, and together all twelve shape faults, every one
     of which the sub-list also describes. Every string that stands for a spec's text writes each blank as a JSON \\u escape
     in the raw file, so an editor cannot swap one blank for another unseen."""
     assert sorted(SHAPE) == ["cases", "faults", "why"], sorted(SHAPE)
     names = [n for group_names in SHAPE_GROUPS.values() for n in group_names]
-    assert [e["name"] for e in SHAPE_ENTRIES] == names and len(names) == len(set(names)) == 10, [e["name"] for e in SHAPE_ENTRIES]
+    assert [e["name"] for e in SHAPE_ENTRIES] == names and len(names) == len(set(names)) == 13, [e["name"] for e in SHAPE_ENTRIES]
     assert not set(names) & ({e["name"] for e in SWEEP_ENTRIES} | set(NAMES)), "a name shared with another group"
     assert all(e["claim_case"] == "C-DASH-09 w (round 4b)" for e in SHAPE_ENTRIES), [e["claim_case"] for e in SHAPE_ENTRIES]
     assert {e["name"]: e["faults"] for e in SHAPE_ENTRIES} == CLAIMED_SHAPE_FAULTS
-    assert len(SHAPE_FAULTS) == len(set(SHAPE_FAULTS)) == 9 and sorted(SHAPE["faults"]) == sorted(SHAPE_FAULTS), sorted(SHAPE["faults"])
+    assert len(SHAPE_FAULTS) == len(set(SHAPE_FAULTS)) == 12 and sorted(SHAPE["faults"]) == sorted(SHAPE_FAULTS), sorted(SHAPE["faults"])
     assert set().union(*(e["faults"] for e in SHAPE_ENTRIES)) == set(SHAPE_FAULTS), "a fault no entry stands for"
     assert all(known_fault(f) for e in SHAPE_ENTRIES for f in e["faults"])
     path = os.path.join(FIX, "C-DASH-09.pin-order.json")

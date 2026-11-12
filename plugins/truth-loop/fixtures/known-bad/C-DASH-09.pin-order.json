@@ -218,7 +218,7 @@
     ]
   },
   "shape": {
-    "why": "the entry shape of scan_order, each entry written out. What the sweep above leaves untouched: the three shapes of 0.3's rule 2 (three backticks or `~~~`, first among the non-blank characters, the same test for the line that opens a fence and the line that closes it, whatever follows), a fence that opens again after it closed, and the three shapes of 0.5's candidate test (`pull` in lower case, the colon, any blanks or none).",
+    "why": "the entry shape of scan_order, each entry written out. What the sweep above leaves untouched: the three shapes of 0.3's rule 2 (three backticks or `~~~`, first among the non-blank characters, the same test for the line that opens a fence and the line that closes it, whatever follows), a fence that opens again after it closed, and the shapes of 0.5's candidate test (the `>` first among the non-blank characters, `pull` in lower case and no longer word, the colon, any blanks or none between the parts).",
     "faults": {
       "marker_two_backticks": "two backticks at the start of a line count as a fence marker",
       "marker_two_tildes": "two tildes at the start of a line count as a fence marker",
@@ -228,6 +228,9 @@
       "fence_only_the_first_pair": "markers count for the first fence only: once a fence has closed, no later marker line flips the state",
       "candidate_case_insensitive": "the pin-candidate test takes `pull` in any case",
       "candidate_word_boundary_not_colon": "the pin-candidate test stops at the end of the word `pull` and wants no colon",
+      "candidate_text_before_gt": "the pin-candidate test finds its `>` anywhere in the line, not only as the first non-blank character",
+      "candidate_gt_optional": "the pin-candidate test takes the `>` as optional: a line that starts with `pull:` is a candidate",
+      "candidate_longer_word": "the pin-candidate test lets more word characters follow `pull` (`pulled:` is a candidate)",
       "candidate_blank_required_after_gt": "the pin-candidate test wants at least one blank between the `>` and `pull`"
     },
     "cases": [
@@ -582,6 +585,120 @@
         },
         "faults": {
           "candidate_word_boundary_not_colon": "pin_duplicate"
+        }
+      },
+      {
+        "name": "w_order_a_line_with_text_before_the_gt_is_no_pin_candidate",
+        "claim_case": "C-DASH-09 w (round 4b)",
+        "why": "the title, a line that reads like a pin behind a word (`see > pull:` and a zero hash), G_spec lines 2-20 (the real pin on line 3): the candidate test of 0.5 is anchored at the first non-blank character of the line, which must be the `>`, so line 2 is plain text, and the real pin is the one live candidate and already right: unchanged in both modes, S at 0o444, bytes identical, the checker exit 0 with formulas 2 (it reads line 2 the same way). A writer whose candidate test looks for the `>` anywhere in the line sees two live candidates and answers pin_duplicate.",
+        "spec_lines": [
+          "<G_spec:1>",
+          "see\u0020>\u0020pull:\u0020G_pull.json\u0020sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "<G_spec:2-20>"
+        ],
+        "pull": "G_pull",
+        "blanks": {
+          "2": ["U+0020", "U+0020", "U+0020", "U+0020"]
+        },
+        "scan_rules": {
+          "head": [5, 5, 5],
+          "rest": 5
+        },
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "unchanged",
+            "live_pin_lines": [3]
+          },
+          "check": {
+            "exit": 0,
+            "action": "unchanged"
+          }
+        },
+        "bytes_after_plain": "identical",
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        },
+        "faults": {
+          "candidate_text_before_gt": "pin_duplicate"
+        }
+      },
+      {
+        "name": "w_order_a_line_without_a_gt_is_no_pin_candidate",
+        "claim_case": "C-DASH-09 w (round 4b)",
+        "why": "the title, a line that reads like a pin with no `>` (`pull:` and a zero hash), G_spec lines 2-20 (the real pin on line 3): the candidate test of 0.5 needs the `>` first among the non-blank characters, so line 2 is plain text, and the real pin is the one live candidate and already right: unchanged in both modes, S at 0o444, bytes identical, the checker exit 0 with formulas 2. A writer whose candidate test takes the `>` as optional sees two live candidates and answers pin_duplicate.",
+        "spec_lines": [
+          "<G_spec:1>",
+          "pull:\u0020G_pull.json\u0020sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "<G_spec:2-20>"
+        ],
+        "pull": "G_pull",
+        "blanks": {
+          "2": ["U+0020", "U+0020"]
+        },
+        "scan_rules": {
+          "head": [5, 5, 5],
+          "rest": 5
+        },
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "unchanged",
+            "live_pin_lines": [3]
+          },
+          "check": {
+            "exit": 0,
+            "action": "unchanged"
+          }
+        },
+        "bytes_after_plain": "identical",
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        },
+        "faults": {
+          "candidate_gt_optional": "pin_duplicate"
+        }
+      },
+      {
+        "name": "w_order_a_longer_word_than_pull_is_no_pin_candidate",
+        "claim_case": "C-DASH-09 w (round 4b)",
+        "why": "the title, a line that reads like a pin with a longer word (`> pulled:` and a zero hash), G_spec lines 2-20 (the real pin on line 3): the candidate test of 0.5 is the word `pull` and then blanks or none and the colon, so `pulled` is no candidate, line 2 is plain text, and the real pin is the one live candidate and already right: unchanged in both modes, S at 0o444, bytes identical, the checker exit 0 with formulas 2. A writer whose candidate test lets more word characters follow `pull` sees two live candidates and answers pin_duplicate.",
+        "spec_lines": [
+          "<G_spec:1>",
+          ">\u0020pulled:\u0020G_pull.json\u0020sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "<G_spec:2-20>"
+        ],
+        "pull": "G_pull",
+        "blanks": {
+          "2": ["U+0020", "U+0020", "U+0020"]
+        },
+        "scan_rules": {
+          "head": [5, 5, 5],
+          "rest": 5
+        },
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "unchanged",
+            "live_pin_lines": [3]
+          },
+          "check": {
+            "exit": 0,
+            "action": "unchanged"
+          }
+        },
+        "bytes_after_plain": "identical",
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        },
+        "faults": {
+          "candidate_longer_word": "pin_duplicate"
         }
       },
       {
