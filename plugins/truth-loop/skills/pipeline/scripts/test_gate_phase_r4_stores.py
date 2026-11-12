@@ -37,6 +37,11 @@ whenever `.truth/` exists or whenever the index is absent turned every GREEN kno
 record line turned (m) red, and `shell=True`, a plain `sqlite3.connect`, an append to the record or a second call site
 turned the real-file walk cases red. A stand-in built its SELECTs with an f-string first and read red on the
 store walk: the standing rule admits constant reads only, so a build reads each table with its own literal SELECT.
+Review round (2026-11-12): a stand-in that reads a JSON `true` as the integer 1 reads red on e15 alone (fault
+`bool_id`); one that skips the `at` comparison for a missing or null `at` only reads red on the two new `at` cases
+(`at_none_only`). On the static walk (plain edits of a scratch copy of this file, none committed): accepting a line
+when ANY opener on it reads read-only, or when ANY record open on it has an allowed mode, reads red on kb13 and kb14;
+dropping the VACUUM INTO / ATTACH rule reads red on kb15 and kb16, and a rule that bans the bare words reads red on kg3.
 """
 import ast
 import hashlib
@@ -585,17 +590,20 @@ def run_case(site, case, fx):
 def test_C_GATE_29_record_and_index_in_step_or_ledger_stale(site, case):
     """@claim C-GATE-29 — cases (a) to (q), with (d2), (g2) and (i2): after the token-5 probe and before resume, any
     checker or any row, the driver compares the two stores in every mode. An unreplayable record (first faulty line in
-    file order, blank lines counted; a duplicate id within a kind; a missing final newline), an index file that holds
-    no database, or stores not in step (ids per kind, then every column as `ledger.py rebuild` stores it, `at` skipped
-    for a line whose `at` is missing or falsy) each refuse with `ledger_stale: ` and the detail the case names (the
-    repair that works, or none): exit 2, KS, status/row_id/checker/resume/report_bytes null, inputs and input_hash
+    file order, blank lines counted; a duplicate id within a kind; a missing final newline; an `id` of JSON `true`, which
+    is no integer: e15, read back from the record's bytes), an index file that holds no database, or stores not in step
+    (ids per kind, then every column as `ledger.py rebuild` stores it, `at` skipped for a line whose `at` is missing or
+    falsy) each refuse with `ledger_stale: ` and the detail the case names (the repair that works, or none): exit 2,
+    KS, status/row_id/checker/resume/report_bytes null, inputs and input_hash
     from the oracle, no sentinel, TRUTHSNAP equal (no index created, no store rewritten). Known-good cases (b), (g2),
     (i2 in step), (j closed in both), (m), (n), (o), (q) answer without refusal: a skip equal to ledger.py's own resume
     answer, or a row through ledger.py's code. RED today: every refusal case (revision 2 never compares the stores:
     it skips, lands a row behind the fault, or calls an index of text `ledger_unwritable`; each case's red_reason).
     GREEN today: the known-good cases (revision 2 never compares, so it never refuses a ledger in step); teeth: a
     driver copy that refuses whenever `.truth/` exists, or whenever the index is absent, turns them red, a refusal of
-    blank record lines turns (m) red, and on a revision-7 stand-in M65b turns (n) red."""
+    blank record lines turns (m) red, and on a revision-7 stand-in M65b turns (n) red, `bool_id` (a boolean taken as an
+    integer id) turns e15 red, and `at_none_only` (the `at` comparison skipped for a missing or null `at` alone) turns
+    the empty-string and zero cases of (n) red."""
     run_case(site, case, fixture("C-GATE-29"))
 
 
@@ -774,10 +782,15 @@ def test_C_GATE_15_r4_c_static_rules_on_text_fixtures(case):
     one appended shape; reads no driver, sits beside the run cases above and the real-file case below). A plain
     `sqlite3.connect(path)`, a `?mode=rwc` URI, `?mode=ro` without `uri=True`, a URI held in a variable, `open(<record>,
     "a")` or `"r+"`, `INSERT INTO gate`, `.commit()` and a from-import of the opener each read red for the rule they
-    plant; the known-good texts (a read-only URI with `uri=True`, a constant SELECT, the record opened `rb` or with no
-    mode) read green, while the locked extended walk refuses them only for the rules round 4 relaxed, so a walk that
-    still bans every opener reads red here. Teeth: the walk with the read-only test dropped, or with the old opener ban
-    kept, turns these cases red."""
+    plant; so do a read-only opener and a plain `connect` on one line (kb13), an `rb` open and an open with its mode held
+    in a name on one line (kb14), `VACUUM INTO` and `ATTACH` of a new file through a read-only opener (kb15, kb16: both
+    create a file). The known-good texts (a read-only URI with `uri=True`, a constant SELECT, the record opened `rb` or
+    with no mode, prose that holds the words attach and vacuum) read green, while the locked extended walk refuses them
+    only for the rules round 4 relaxed, so a walk that still bans every opener reads red here. Teeth: the walk with the
+    read-only test dropped, or with the old opener ban kept, turns these cases red; one that passes a line when ANY
+    opener on it reads read-only dies on kb13, one that passes a line when ANY record open on it has an allowed mode
+    dies on kb14, one without the SQL-file-writer rule dies on kb15 and kb16, and one that bans the bare words dies on
+    kg3."""
     text = SAMPLE_DRIVER + mutate_text("", case["mutate"])
     problems = walk_driver_extended_r4(text)
     _check_walk_case(problems, case)

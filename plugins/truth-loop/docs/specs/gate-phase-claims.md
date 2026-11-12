@@ -1345,6 +1345,28 @@ driver compare `.truth/ledger.jsonl` with `.truth/ledger.db` in every mode, so i
 What the text may do with them moved to C-GATE-15 round 4 (read, never write); the sandbox rules (a) to
 (c) and (e) stand unchanged. The locked structural test that still asserts (d) sits in the round-4
 superseded table.
+Check (round 4): the walk over `gate_phase.py` with rule (d) left out and rules (a) to (c) and (e) as they
+stand. The unmutated driver passes, and every locked mutant (a) to (t) still fails for the rule it names. Six
+shapes, each appended to a copy of the driver so that no anchor drifts: the two store names as plain string
+literals draw no problem at all (the locked walk draws exactly two more problems on that text, both rule (d), so
+the retirement is the only difference between the two walks); a store name beside a second `subprocess` call
+site (rule (a)), beside `os.system` (rule (b)), beside the alias `import subprocess as _sp` (rule (e)), beside
+`__import__("sqlite3")` (rule (b)) or beside `import requests` (rule (c)) still fails for that rule. A
+self-check runs the same shapes on the locked sample text, so each one shows it bites whatever the driver looks
+like. Today: every case reads **GREEN** (derived: revision 2 holds the sandbox shape and no store name, and the
+walk reads each shape as written here). A retirement has no RED case, so the proof of each case is the planted
+fault named below, never the colour.
+B_f (round 4), `C-GATE-08.stores.json`, key `round4_cases`: the six shapes as appended texts (`d_retired_*`),
+each with `today: GREEN` and a `why`; a known-bad case must fail for the rule it names, never for a syntax
+error or for the retired literal rule. The locked cases of this claim run again under the round-4 walk as
+`locked_*` (the twenty mutants (a) to (t) and the real file).
+Tautology notes (round 4): the known-good case also counts the locked walk's rule-(d) problems on its text, so a
+walk that reports nothing cannot pass it; a known-bad case names the rule that must fire, so a kill by an
+unrelated problem never counts.
+Mutation proof (round 4, review 2026-11-12; the lane's walk helper edited in a scratch copy of the lane file,
+one fault at a time, never in the file itself): a walk that keeps rule (d) → the known-good case and the
+self-check red (2 cases); a walk that reports nothing → the five known-bad cases, the twenty locked mutants
+(a) to (t) and the self-check red (26 cases). No survivor.
 Covers: R-GATE-04.
 
 #### C-GATE-09 · A timeout kills the checker, records a fail row and costs no more than the timeout
@@ -2123,8 +2145,9 @@ no mode, `r` or `rb`; every write rule of this predicate (no file opened for wri
 writer, no SQL write, no `.commit`, no rebinding) stands. The static form of this amendment is the claims'
 own default (Q29).
 Violation (round 4): the driver opens `ledger.db` with a plain `sqlite3.connect` to compare the stores and
-so creates an empty index on a fresh clone, or commits a repair of its own; a stray record line stays
-unread and the next row takes an id the record already holds.
+so creates an empty index on a fresh clone, or commits a repair of its own, or writes a file through a
+read-only connection (`VACUUM INTO`, `ATTACH`); a stray record line stays unread and the next row takes an
+id the record already holds.
 Check (round 4): (4a) the superseded locked setup, a pass line appended to `ledger.jsonl` alone, then a
 checker run on the same bytes: `error` starts `ledger_stale`, exit 2, no sentinel from the checker, both
 stores byte-identical (today: **RED**: the line is ignored and the checker runs). (4b) after `ledger.py
@@ -2134,12 +2157,38 @@ rebuild` on that repo the same run skips, and the jsonl gate-line count equals t
 …")` reads red; the known-good text with `sqlite3.connect("file:" + p + "?mode=ro", uri=True)`, a constant
 `SELECT` and `open(p, "rb")` reads green, and so must the real driver once built (today: the real driver
 reads **RED** on the behavioural case (4a); the static rule's colour on the real file: derived GREEN, the
-driver holds no opener today).
-B_f (round 4), `C-GATE-15.r4.json`, key `round4_cases` for (4a) and (4b), key `static_mutants_r4` for
-(4c): four known-bad driver texts and one known-good text, each a few lines long.
+driver holds no opener today). Review additions (2026-11-12), GREEN today like the rest of (4c): a line passes
+only when every opener on it does, so a read-only opener and a plain `connect` on one line read red, and so do
+an `rb` open and an open with its mode held in a name on one line (the writing rule fires there too; the case
+names the record rule's own message); `VACUUM INTO` and `ATTACH` of a new file through a read-only opener read
+red (each creates a file, and the SQL-write list the walk already holds names neither); and a constant
+`SELECT` beside a message that holds the words attach and vacuum as plain text reads green.
+B_f (round 4), `C-GATE-15.stores.json`, key `round4_cases` for (4a) and (4b), key `static_mutants_r4` for
+(4c): 19 driver texts, each a few lines long: 3 known-good (`kg1` to `kg3`) and 16 known-bad (`kb1` to `kb16`),
+each with `today: GREEN` and a `why`.
 Tautology notes (round 4): (4c)'s known-good text keeps a rule that bans every opener from passing; the
 read-only rule looks at the call's arguments in the syntax tree, never at a comment; (4a) asserts the
-stray line sits in the record before the run.
+stray line sits in the record before the run. The relaxation works on lines, because the walk's own problems
+carry a line number: a line passes only when every opener, and every record open, that starts on it has the
+allowed form (`kb13`, `kb14`; a rule that lets the line through for any one allowed call would let a plain
+`connect` ride behind a read-only one). The SQL-file-writer rule reads string literals and names the two
+statements, never the bare words (`kg3`).
+Consequence for the build (review, 2026-11-12): under these rules the driver compares the stores by replaying
+the record in plain Python and reads each index table with its own constant `SELECT`. A second, in-memory
+database reads red (the `:memory:` opener is no read-only form, and a `CREATE TABLE` is an SQL write), and so
+does a scratch copy of the repo made to run `Ledger.rebuild` (the temp-folder maker and the file copy are
+file-system writers, and `Ledger(repo)` makes a folder and an index when it starts). The claims leave no other
+route and say so before the build.
+Mutation proof (round 4, review 2026-11-12; the lane's walk helpers edited in a scratch copy of the lane file,
+one rule at a time, never in the file itself; each fault dies in the text-fixture test and in the real-file
+test, and the locked cases `c1` and `c2` (a write-mode `open(` of a `.jsonl` path, a plain `connect`) die in the
+real-file test alone): the read-only test dropped, so any opener passes → `kb1`, `kb2`, `kb5`, `kb6`, `kb9`,
+`kb10`, `kb13` and `c2`; the relaxation left out, so every opener and every record open still reads red →
+`kg1`, `kg2`, `kg3`; a record open passes in any mode → `kb3`, `kb8`, `kb12`, `kb14` and `c1`; the `?mode=ro`
+literal test dropped → `kb2`, `kb6`, `kb10`; the `uri=True` test dropped → `kb5`, `kb9`; a line passes when
+any one opener on it reads read-only → `kb13`; a line passes when any one record open on it has an allowed
+mode → `kb14`; the SQL-file-writer rule dropped → `kb15`, `kb16`; the bare words attach and vacuum banned →
+`kg3`. No survivor.
 Covers: R-GATE-06, R-GATE-08.
 
 #### C-GATE-16 · An inspection row names the inspector, the author and the verdict as given
@@ -2578,10 +2627,33 @@ write a sentinel: `error` starts `ledger_stale: unreplayable line 2` (the half l
 skips). (4b) the sequence pass, stale refusal, trailer removed by the test, forced fail: after each step
 the earlier jsonl content reads as a byte prefix of the later one, and `ledger.py rebuild` replays every
 line.
-B_f (round 4), `C-GATE-21.r4.json`, key `round4_cases`: the three trailers as JSON-escaped strings and
-`today: RED`.
+(4c) the other non-writing outcomes, and the one that may write. `input_unreadable`: one input at mode 0000
+(read back to confirm it took hold, skipped when the test runs as root, restored afterwards) and a checker run;
+`inputs_changed`: a probe on the inspection stage, then one input edited, then the inspection run with the
+probe's hash and stamp. Both answer exit 2 with their token and leave the jsonl byte-identical, with the same
+inode and the same `st_mtime_ns`, and `.truth/` equal as a whole; the unreadable run also starts no checker (a
+sentinel file the checker would write stays absent). Today: **RED**, measured on revision 2: it dies on the
+unreadable input with a traceback and an empty stdout, and its probe prints no `input_stamp`. `internal_error`
+raised inside the append (a copy of the scripts folder whose `Ledger.gate` writes the half line `{"op": "gate"`
+and raises, run under `--force`): exit 2 with an `internal_error` object, the old record bytes stay a prefix of
+the new, the `gate` table keeps its row, and the next run refuses the half line as `ledger_stale: unreplayable
+line 2` and builds nothing on it (today: **RED**: a traceback and an empty stdout).
+B_f (round 4), `C-GATE-21.stores.json`: key `round4_cases`: the three trailers as JSON-escaped strings and
+`today: RED` (4a); key `sequence_4b`: the trailer, the forced-fail checker and `today: RED` (4b); key
+`refusal_cases`: `4c_input_unreadable`, `4c_inputs_changed` and `4c_internal_error_in_the_append`, each with its
+token, `today: RED` and a measured `red_reason` (4c).
 Tautology notes (round 4): (4a) asserts the trailer sits at the end of the file before the run; the inode
-and time checks keep a driver that rewrites equal bytes from passing.
+and time checks keep a driver that rewrites equal bytes from passing, since every untouched-record check first
+pins the `.truth` times to a fixed past, so a rewrite with equal bytes moves `st_mtime_ns` and reads red.
+Mutation proof (round 4, review 2026-11-12; one-fault copies of a revision-7 stand-in built in a scratch folder,
+each run against the lane): an `input_unreadable` refusal that touches the record's time, or that rewrites the
+record through a temp file and a rename → the unreadable-input case red; an `inputs_changed` refusal that
+touches the record's time, or that appends a newline to it → the changed-inputs case red; a catch-all that cuts
+the last 40 bytes of the record before it answers `internal_error` → the internal-error case red (a cut of 3
+bytes stays inside the 13-byte half line, breaks no rule and counts as no fault); `--force` skipping the
+comparison (M62) → the three (4a) cases, the (4b) case and C-GATE-29's `p_checker_force` red. Each of the five
+(4c) faults also turns five real-file cases of C-GATE-15 (4c) red, since the fault is a write that the walk
+names; the behavioural case alone kills each of them. No survivor.
 Covers: R-GATE-06, R-GATE-08.
 
 #### C-GATE-22 · Slug, stage and repo isolate each other; nothing leaks across tenants
@@ -3611,13 +3683,18 @@ gate line with `"id": "2"`; one with `"id": 2.5`; `{"op": "gatex", "id": 2}`; a 
 more key `"bogus": 1`; a full gate line whose `report` holds a list; `{"op": "item_close", "id": 1}`; and
 by N-3 `{"id": 2}` (no `op`), `{"op": "item_close", "id": 1, "closed_by": []}`, and the two bytes
 `\xff\xfe`: each stale, the detail starts `unreplayable line 2: ` and holds no `rebuild` (today: **RED**:
-a row lands or the run skips). (f) the half line `{"op":` appended with no final newline: the detail
-starts `unreplayable line 2` (the spec's own Pass/fail line; the earlier fault wins over the missing
-newline). (g) duplicate: the record's gate line written twice: the detail starts `duplicate gate id 1` and
-ends ` at line 2` (N-4), no `rebuild` (today: **RED**: skips). (g2) the same id in two kinds (an
-`artifact` line with id 1 beside the gate line with id 1, the index rebuilt): in step, no refusal
-(known-good). (h) `ledger.db` overwritten with the text `not a database`: stale, the detail holds
-`ledger.db` and `rebuild` (today: **RED**: `ledger_unwritable`). (i) not in step by one column, same ids:
+a row lands or the run skips). One more case (`e15_gate_id_true`) edits the record's own line 1 in place, its
+`"id"` set to the JSON boolean `true`, the index still holding gate id 1: stale, the detail starts
+`unreplayable line 1: ` and holds no `rebuild` (today: **RED**: exit 0 and `skipped: true`). A boolean is no
+integer in JSON, the words of R-GATE-13 ("holds no integer `id`") read as JSON-typed, and the case follows
+them, although Python's `isinstance(True, int)` says yes and `ledger.py rebuild` binds `true` as 1; a spec
+owner who reads "integer" the Python way drops this case and the fault `bool_id` below. (f) the half line
+`{"op":` appended with no final newline: the detail starts `unreplayable line 2` (the spec's own Pass/fail
+line; the earlier fault wins over the missing newline). (g) duplicate: the record's gate line written twice:
+the detail starts `duplicate gate id 1` and ends ` at line 2` (N-4), no `rebuild` (today: **RED**: skips). (g2)
+the same id in two kinds (an `artifact` line with id 1 beside the gate line with id 1, the index rebuilt): in
+step, no refusal (known-good). (h) `ledger.db` overwritten with the text `not a database`: stale, the detail
+holds `ledger.db` and `rebuild` (today: **RED**: `ledger_unwritable`). (i) not in step by one column, same ids:
 the gate line's `"status"` changed from `pass` to `fail` in the record (today: **RED**: skips); the index
 row's `status` set to `fail` by the test (today: **RED**: a new row lands); the index row's `report`
 changed by one character; the index row's `at` changed while the line holds an `at`: each stale, names
@@ -3632,9 +3709,13 @@ names `ledger.db`. (l) J-8: the record's final newline removed: the detail start
 line 1` and holds `append` and no `rebuild` (wording: Q34) (today: **RED**: skips). (m) blank lines: two
 blank lines appended after the record's line: in step, `skipped: true` (today: GREEN, pin); a blank line
 placed ahead of an appended `not json`: the detail names `unreplayable line 3` (blank lines count). (n)
-`at`: a hand-written record line with no `at` (and one with `"at": null`), then `ledger.py rebuild`: in
-step, the run answers without refusal (known-good; teeth: M65b). (o) a number under a text column: a
-hand-written gate line whose `model` holds the number `5`, then `ledger.py rebuild`: in step (known-good).
+`at`: a hand-written record line with no `at` (and one with `"at": null`, one with `"at": ""`, one with `"at":
+0`: the spec names null, "" and 0), then `ledger.py rebuild`: in step, the run answers without refusal
+(known-good; teeth: M65b, and review fault `at_none_only`, an `at` comparison skipped for a missing or null
+`at` alone). In the last two the test plants the difference first: the index row's `at` differs from the line's
+`""` or 0 (rebuild stamps a clock of its own for a falsy `at`), so a driver that compared `at` for them would
+refuse. (o) a number under a text column: a hand-written gate line whose `model` holds the number `5`, then
+`ledger.py rebuild`: in step (known-good).
 (p) every mode: case (a) run as `--resume-only` (C-GATE-27 (4b)), as `INSPECT` with a fresh probe taken
 before the delete, and in checker mode with `--force`: stale each time (today: **RED**). (q) empty sides:
 no `.truth/` at all, an empty `.truth/`, and an empty record beside no index: each in step, the checker
@@ -3643,15 +3724,55 @@ B_f: `fixtures/known-bad/C-GATE-29.json`, cases keyed as above. Setup verbs: `{"
 ".truth/ledger.db"}`, `{"append_bytes": [<file>, <JSON-escaped text or hex>]}`, `{"truncate_last_newline":
 <file>}`, `{"db_exec": <one SQL statement the test runs on the fixture's index>}`, `{"db_text": "not a
 database"}`, `{"ledger_rebuild": true}`, `{"ledger_cli": [<ledger.py arguments>]}`. Each case names its
-expected detail prefix, the words the detail must hold and must not hold, and `today`. Every RED case
-reads red against the tree at `8cde5ea`.
+expected detail prefix, the words the detail must hold and must not hold, and `today`. Two record verbs
+belong to this fixture: `{"record_copy_line": {"line": N, "set": {...}, "drop": [...]}}` (line N of the record
+parsed, keys dropped and set, appended as one sorted-key line) and `{"record_edit_line": {...}}` (the same,
+line N rewritten in place); `{"probe": true}`, `{"mkdir": <dir>}` and `{"touch": <file>}` complete the verbs.
+`planted` names the state the test reads back from both stores before the run (record lines, ids and ops,
+index ids and values, `record_holds` for bytes the record must hold, `differs` for an index column that must
+differ from the record's value, absence of either store). Every RED case reads red against the tree at
+`8cde5ea` (the driver file is the same at the review base).
 Tautology closed: each stale case asserts the planted state before the run (the test reads both stores
-itself), so a setup that failed cannot pass as "no refusal needed"; the known-good cases (b), (g2), (m),
+itself), so a setup that failed cannot pass as "no refusal needed"; where a case turns on a JSON type
+(`"id": true`, `"at": ""`, `"at": 0`) `planted.record_holds` reads the record's bytes, because a parsed `true`
+equals `1` and a read-back by `==` cannot tell them apart; the known-good cases (b), (g2), (m),
 (n), (o), (q) keep a driver that refuses whenever `.truth/` exists from passing; (d), (i) and (i2) plant
 the difference in the index with the test's own `sqlite3` call, never through `ledger.py`, so the oracle
 shares no code with the driver; `TRUTHSNAP` compares inode and `st_mtime_ns`, so a rebuild that restores
 equal bytes reads red; the detail asserts use `startswith` on the spec's own words and a plain substring
 for `rebuild`, never a full-text match on free text.
+Review (2026-11-12, tests of the stores lane, `test_gate_phase_r4_stores.py`). Measured after the review fixes,
+against the driver of the review base (`84ae1ad`, revision 2): the lane's 141 cases read 47 red and 94 green
+(the 47: 38 cases of this fixture, the spec's pass/fail sequence, the (4a) case of C-GATE-15 and the seven
+round-4 cases of C-GATE-21; each fixture case reads the colour its `today` names). On a revision-7 stand-in
+built in a scratch folder (the replay in plain Python with constant `SELECT`s, the only shape the C-GATE-15
+rules admit) all 141 read green, and 26 one-fault copies of it each turn at least one case red. Nine of the
+faults come from the shared sweep, in the order M62 (`--force` skips the comparison), M63 (checker mode
+alone), M64 (rebuild and go on), M65 (ids alone), M65b (`at` compared for a line with none), M66 (the `gate`
+kind alone), M67 (blank lines out of the count), M72 (a stray empty `ledger.db`) and M73 (every detail names
+`rebuild`). Seventeen are review faults: the `at` skip limited to a missing or null `at` (`at_none_only`: the
+`""` and 0 cases of (n), nothing else); a blank line read as unreplayable (`blank_unreplayable`: both (m)
+cases); a JSON boolean taken for an integer id (`bool_id`: `e15` alone); one id in two kinds read as a
+duplicate (`dup_across_kinds`: (g2), (i2) and (j), eight cases); an `item_close` line left unread
+(`item_close_ignored`: two (j) cases); only the `gate` and `item` kinds replayed (`kinds_gate_item_only`: (g2)
+and (i2), five cases); a number compared against a text column without the column's affinity (`no_affinity`:
+(o)); five refusals of a state that stands in step: an index file newer than the record (`refuse_db_newer`:
+nine cases, among them (b), (g2), (n) and (o), since a rebuilt index sits newer than its record), an empty
+record beside no index, an empty `.truth/` and a record missing beside an index with no rows (each caught by
+its own (q) case alone), and a repo with no `.truth/` at all (`refuse_no_truth`: 57 cases, since every PASSROW
+starts on such a repo); and five faults of C-GATE-21's (4c) cases, listed in its section. Eleven more faults
+of the lane's static walk sit under C-GATE-08 and C-GATE-15. No survivor.
+One case reads red today for another reason first: `p_inspection` dies at its PROBE step, since the
+resume-only object of revision 2 holds no `input_stamp` and the driver knows neither `--expect-*` flag
+(C-GATE-30; its `red_reason` says so). It tells the store comparison apart only once C-GATE-30 stands; on
+the stand-in, M63 turns it red, with `p_resume_only`.
+Open for the spec owner (two readings the claims did not settle): (1) `e15` follows the JSON-typed words of
+R-GATE-13 ("holds no integer `id`"); a spec owner who reads "integer" the Python way, where `True` counts as 1 and
+`ledger.py rebuild` accepts it, drops `e15` and the fault `bool_id`. (2) An `id` beyond the signed 64-bit range
+(`9223372036854775808`) parses as an integer, so no item of the unreplayable list names it, yet `ledger.py
+rebuild` raises `OverflowError` on it: the stale detail would send the reader to a `rebuild` that cannot run,
+the violation this claim names above. The claims add no case for it until the spec names the answer (an
+unreplayable line, or a bound on `id`).
 Covers: R-GATE-13, R-GATE-05 (token 6), R-GATE-02 (no skip from an index the record does not back),
 R-GATE-06, R-GATE-08.
 
