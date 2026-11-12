@@ -1,0 +1,1080 @@
+{
+  "claim": "C-GATE-02",
+  "lane": "unreadable",
+  "round": 4,
+  "why": "R-GATE-05 token 2 (revision 7, D12): an input that resolves to an existing regular file whose bytes the driver cannot read ends, in every mode, as an error object `input_unreadable: <detail>` with exit 2, `inputs: []`, `input_hash: null`, the KS key set (`input_stamp: null` in resume-only and inspection mode, `pin: null` under --pin-input) and no traceback; no checker starts, no row lands and `.truth/` stays as it was. Token 1 still wins in either flag order; token 2 precedes the same-model test, the report read and every ledger probe; a read-only input still records.",
+  "verbs": "setup verbs read by test_gate_phase_r4_unreadable.py: {\"chmod\": [<rel>, <octal mode>]} (claims 0.7 Permissions: skipped as root, the planted mode asserted, restored in a finally block), {\"symlink\": [<name>, <target>]}, {\"rm\": <rel>}, {\"passrow\": true} (0.7 PASSROW: one pass row recorded by the driver itself), and the shared verbs (mkdir, pinspec, write_outside). Guards checked in the test's own process before the driver runs: `unreadable` (a regular file after following links that open(..., 'rb') refuses), `readable`, `absent`, `links`, `dirs`. `inspection` = the six-flag line of 0.7 INSPECT, with $HASH0 (sixty-four 0s) for both expect flags.",
+  "lane_faults": {
+    "M78": "claims section 2, round 4: an unreadable input reported as input_missing",
+    "U1": "one probe per input that tests both faults (missing, then unreadable) in sorted order",
+    "U2": "readability tested with os.access(R_OK | W_OK), so a read-only input reads as unreadable",
+    "U6": "the ledger probe (the ledger opened, which creates ledger.db) ahead of the input probe",
+    "U7": "the same-model test ahead of the input probe",
+    "U9": "`input_stamp` left out of a resume-only or inspection error object (as M59)",
+    "U10": "the `pin` key dropped from a token-2 object under --pin-input",
+    "U11": "the report file read ahead of the input probe"
+  },
+  "round4_cases": [
+    {
+      "check": "4a",
+      "name": "4a_checker_mode_chmod_000",
+      "setup": [
+        {
+          "chmod": [
+            "docs/acme-spec.md",
+            "000"
+          ]
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "unreadable": [
+        "docs/acme-spec.md"
+      ],
+      "expect": {
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "truthsnap_equal": true,
+        "rows_added": 0,
+        "sentinel": false,
+        "error_prefix": "input_unreadable: "
+      },
+      "today": "RED",
+      "red_reason": "no_traceback: the revision-2 driver has no readability probe, so ledger.py's sha256_file raises PermissionError while the inputs hash: a traceback on stderr, exit 1, stdout 0 bytes (measured)",
+      "why": "(4a) checker mode, two inputs, `chmod 000` on one (the second in sorted order, so a probe of the first input alone misses it): token 2 `input_unreadable`, exit 2, `inputs: []`, `input_hash: null`, the K13 + error key set, no traceback, no checker (SENTINEL absent), no row, `.truth/` never appears (TRUTHSNAP equal)",
+      "teeth": "M78 (the fault reported as input_missing), a traceback with exit 1, a row or a hash over the input read as empty bytes: red"
+    },
+    {
+      "check": "4b",
+      "name": "4b_resume_only_chmod_000",
+      "setup": [
+        {
+          "chmod": [
+            "docs/acme-spec.md",
+            "000"
+          ]
+        }
+      ],
+      "mode": "resume-only",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "unreadable": [
+        "docs/acme-spec.md"
+      ],
+      "expect": {
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "truthsnap_equal": true,
+        "rows_added": 0,
+        "sentinel": false,
+        "error_prefix": "input_unreadable: "
+      },
+      "today": "RED",
+      "red_reason": "no_traceback: the revision-2 driver has no readability probe, so ledger.py's sha256_file raises PermissionError while the inputs hash: a traceback on stderr, exit 1, stdout 0 bytes (measured)",
+      "why": "(4b) the same fault in resume-only mode: `input_unreadable`, and the object carries `input_stamp: null` (KS: every resume-only object, error objects included) beside `input_hash: null`",
+      "teeth": "M78, a traceback, `input_stamp` left out of the error object (U9 / M59): red"
+    },
+    {
+      "check": "4c",
+      "name": "4c_inspection_six_flags_chmod_000",
+      "setup": [
+        {
+          "chmod": [
+            "docs/acme-spec.md",
+            "000"
+          ]
+        }
+      ],
+      "mode": "inspection",
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report_text": "verdict: pass\nfine\n",
+        "expect_input_hash": "$HASH0",
+        "expect_input_stamp": "$HASH0"
+      },
+      "unreadable": [
+        "docs/acme-spec.md"
+      ],
+      "expect": {
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "truthsnap_equal": true,
+        "rows_added": 0,
+        "sentinel": false,
+        "error_prefix": "input_unreadable: "
+      },
+      "today": "RED",
+      "red_reason": "stdout: a usage refusal, the revision-2 parser knows no `--expect-input-hash` (stderr `unrecognized arguments`), exit 2, stdout 0 bytes (measured); with that flag parsed the line would still reach the hash and crash as in 4b (derived from the code)",
+      "why": "(4c) the same fault in inspection mode with the six flags of revision 7 (0.7 INSPECT; HASH0 for both expect flags, since token 2 precedes token 7 and the values are never compared): `input_unreadable`, `input_stamp: null`, no row",
+      "teeth": "M78, a traceback, the expect flags compared before the input probe (inputs_changed), `input_stamp` left out: red"
+    },
+    {
+      "check": "4d",
+      "name": "4d_missing_first_in_argv",
+      "setup": [
+        {
+          "chmod": [
+            "docs/acme-design.md",
+            "000"
+          ]
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/missing.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "unreadable": [
+        "docs/acme-design.md"
+      ],
+      "absent": [
+        "docs/missing.md"
+      ],
+      "expect": {
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "truthsnap_equal": true,
+        "rows_added": 0,
+        "sentinel": false,
+        "error_equals": "input_missing: docs/missing.md"
+      },
+      "today": "GREEN",
+      "why": "(4d) one input missing and one unreadable, the missing one first in argv: token 1 wins, `input_missing: docs/missing.md` (the detail is the normalized name, C-GATE-02), `inputs: []`. GREEN today: the revision-2 driver tests every input for existence before it hashes any. The unreadable input sorts first (docs/acme-design.md before docs/missing.md), so a single per-input probe in sorted order answers token 2",
+      "teeth": "U1 (one probe per input that tests both faults, in sorted order): red"
+    },
+    {
+      "check": "4d",
+      "name": "4d_unreadable_first_in_argv",
+      "setup": [
+        {
+          "chmod": [
+            "docs/acme-design.md",
+            "000"
+          ]
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-design.md",
+        "--input",
+        "docs/missing.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "unreadable": [
+        "docs/acme-design.md"
+      ],
+      "absent": [
+        "docs/missing.md"
+      ],
+      "expect": {
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "truthsnap_equal": true,
+        "rows_added": 0,
+        "sentinel": false,
+        "error_equals": "input_missing: docs/missing.md"
+      },
+      "today": "GREEN",
+      "why": "(4d) the same pair in the other flag order: still `input_missing: docs/missing.md` (a probe in argv order that stops at the first fault reads red here). GREEN today, as the case above",
+      "teeth": "U1, or a probe in argv order: red"
+    },
+    {
+      "check": "4e",
+      "name": "4e_symlink_to_unreadable_file",
+      "setup": [
+        {
+          "symlink": [
+            "docs/link.md",
+            "acme-spec.md"
+          ]
+        },
+        {
+          "chmod": [
+            "docs/acme-spec.md",
+            "000"
+          ]
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/link.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "unreadable": [
+        "docs/link.md"
+      ],
+      "links": [
+        "docs/link.md"
+      ],
+      "expect": {
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "truthsnap_equal": true,
+        "rows_added": 0,
+        "sentinel": false,
+        "error_prefix": "input_unreadable: "
+      },
+      "today": "RED",
+      "red_reason": "no_traceback: the revision-2 driver has no readability probe, so ledger.py's sha256_file raises PermissionError while the inputs hash: a traceback on stderr, exit 1, stdout 0 bytes (measured)",
+      "why": "(4e) an input that is a symlink inside the repo to a file with no read permission: a regular file after following the link (so never token 1) whose bytes cannot be read: `input_unreadable`",
+      "teeth": "M78, a probe on the link itself (lstat or a read of the link text) instead of the bytes it reaches: red"
+    },
+    {
+      "check": "4f",
+      "name": "4f_write_only_0200",
+      "setup": [
+        {
+          "chmod": [
+            "docs/acme-spec.md",
+            "200"
+          ]
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "unreadable": [
+        "docs/acme-spec.md"
+      ],
+      "expect": {
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "truthsnap_equal": true,
+        "rows_added": 0,
+        "sentinel": false,
+        "error_prefix": "input_unreadable: "
+      },
+      "today": "RED",
+      "red_reason": "no_traceback: the revision-2 driver has no readability probe, so ledger.py's sha256_file raises PermissionError while the inputs hash: a traceback on stderr, exit 1, stdout 0 bytes (measured)",
+      "why": "(4f) mode 0200 (write-only): the owner may write but not read; `input_unreadable`",
+      "teeth": "M78, a probe that tests write or existence instead of read: red"
+    },
+    {
+      "check": "4g",
+      "name": "4g_read_only_0400_records_a_pass_row",
+      "setup": [
+        {
+          "chmod": [
+            "docs/acme-spec.md",
+            "400"
+          ]
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "readable": [
+        "docs/acme-spec.md"
+      ],
+      "expect": {
+        "exit": 0,
+        "status": "pass",
+        "rows_added": 1,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "inputs_oracle": [
+          "docs/acme-spec.md",
+          "docs/acme-design.md"
+        ],
+        "checker_exit": 0,
+        "sentinel": false,
+        "row_equals_ledger_gate": {
+          "status": "pass",
+          "checker": "$PYBASE",
+          "report": "{\"ok\": true}\n"
+        }
+      },
+      "today": "GREEN",
+      "why": "(4g) known-good: mode 0400 (read-only) is readable, so the run records one pass row whose `inputs` and `input_hash` equal the oracle over the bytes; it keeps a driver that refuses every odd mode from passing",
+      "teeth": "U2 (readability tested with os.access(R_OK | W_OK), so a read-only input reads as unreadable): red"
+    },
+    {
+      "check": "4h",
+      "name": "4h_ledger_jsonl_dir_checker",
+      "setup": [
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        },
+        {
+          "chmod": [
+            "docs/acme-spec.md",
+            "000"
+          ]
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "unreadable": [
+        "docs/acme-spec.md"
+      ],
+      "dirs": [
+        ".truth/ledger.jsonl"
+      ],
+      "expect": {
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "truthsnap_equal": true,
+        "rows_added": 0,
+        "sentinel": false,
+        "error_prefix": "input_unreadable: "
+      },
+      "today": "RED",
+      "red_reason": "no_traceback: the revision-2 driver has no readability probe, so ledger.py's sha256_file raises PermissionError while the inputs hash: a traceback on stderr, exit 1, stdout 0 bytes (measured)",
+      "why": "(4h) order, token 2 before token 5: an unreadable input beside `.truth/ledger.jsonl` planted as a directory answers `input_unreadable`, never `ledger_unwritable`, and `.truth/` stays exactly as it was",
+      "teeth": "U6 (the ledger probe ahead of the input probe): red"
+    },
+    {
+      "check": "4h",
+      "name": "4h_ledger_jsonl_dir_resume_only",
+      "setup": [
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        },
+        {
+          "chmod": [
+            "docs/acme-spec.md",
+            "000"
+          ]
+        }
+      ],
+      "mode": "resume-only",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "unreadable": [
+        "docs/acme-spec.md"
+      ],
+      "dirs": [
+        ".truth/ledger.jsonl"
+      ],
+      "expect": {
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "truthsnap_equal": true,
+        "rows_added": 0,
+        "sentinel": false,
+        "error_prefix": "input_unreadable: "
+      },
+      "today": "RED",
+      "red_reason": "no_traceback: the revision-2 driver has no readability probe, so ledger.py's sha256_file raises PermissionError while the inputs hash: a traceback on stderr, exit 1, stdout 0 bytes (measured)",
+      "why": "(4h) the same order in resume-only mode",
+      "teeth": "U6 (the ledger probe ahead of the input probe): red"
+    },
+    {
+      "check": "4h",
+      "name": "4h_ledger_jsonl_dir_inspection",
+      "setup": [
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        },
+        {
+          "chmod": [
+            "docs/acme-spec.md",
+            "000"
+          ]
+        }
+      ],
+      "mode": "inspection",
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report_text": "verdict: pass\nfine\n",
+        "expect_input_hash": "$HASH0",
+        "expect_input_stamp": "$HASH0"
+      },
+      "unreadable": [
+        "docs/acme-spec.md"
+      ],
+      "dirs": [
+        ".truth/ledger.jsonl"
+      ],
+      "expect": {
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "truthsnap_equal": true,
+        "rows_added": 0,
+        "sentinel": false,
+        "error_prefix": "input_unreadable: "
+      },
+      "today": "RED",
+      "red_reason": "stdout: a usage refusal, the revision-2 parser knows no `--expect-input-hash` (stderr `unrecognized arguments`), exit 2, stdout 0 bytes (measured); with that flag parsed the line would still reach the hash and crash as in 4b (derived from the code)",
+      "why": "(4h) the same order in inspection mode",
+      "teeth": "U6 (the ledger probe ahead of the input probe): red"
+    },
+    {
+      "check": "4h",
+      "name": "4h_same_model_inspection",
+      "setup": [
+        {
+          "chmod": [
+            "docs/acme-spec.md",
+            "000"
+          ]
+        }
+      ],
+      "mode": "inspection",
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "opus",
+        "status": "pass",
+        "report_text": "verdict: pass\nfine\n",
+        "expect_input_hash": "$HASH0",
+        "expect_input_stamp": "$HASH0"
+      },
+      "unreadable": [
+        "docs/acme-spec.md"
+      ],
+      "expect": {
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "truthsnap_equal": true,
+        "rows_added": 0,
+        "sentinel": false,
+        "error_prefix": "input_unreadable: "
+      },
+      "today": "RED",
+      "red_reason": "stdout: a usage refusal, the revision-2 parser knows no `--expect-input-hash` (stderr `unrecognized arguments`), exit 2, stdout 0 bytes (measured); with that flag parsed the line would still reach the hash and crash as in 4b (derived from the code)",
+      "why": "(4h) order, token 2 before token 3: an unreadable input beside equal model names (`--model opus --independent-of opus`) answers `input_unreadable`, never `same_model`",
+      "teeth": "U7 (the same-model test ahead of the input probe): red"
+    },
+    {
+      "check": "4h",
+      "name": "4h_report_missing_inspection",
+      "setup": [
+        {
+          "chmod": [
+            "docs/acme-spec.md",
+            "000"
+          ]
+        }
+      ],
+      "mode": "inspection",
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report_text": null,
+        "expect_input_hash": "$HASH0",
+        "expect_input_stamp": "$HASH0",
+        "report_absent": true
+      },
+      "unreadable": [
+        "docs/acme-spec.md"
+      ],
+      "expect": {
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "truthsnap_equal": true,
+        "rows_added": 0,
+        "sentinel": false,
+        "error_prefix": "input_unreadable: "
+      },
+      "today": "RED",
+      "red_reason": "stdout: a usage refusal, the revision-2 parser knows no `--expect-input-hash` (stderr `unrecognized arguments`), exit 2, stdout 0 bytes (measured); with that flag parsed the line would still reach the hash and crash as in 4b (derived from the code)",
+      "why": "(4h) order, token 2 before token 4 (the predicate: the probe comes before the report read): an unreadable input beside a `--report-file` that names no file answers `input_unreadable`, never `report_unreadable`",
+      "teeth": "U11 (the report read ahead of the input probe): red"
+    },
+    {
+      "check": "4h",
+      "name": "4h_stale_passrow_checker",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "rm": ".truth/ledger.db"
+        },
+        {
+          "chmod": [
+            "docs/acme-spec.md",
+            "000"
+          ]
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "unreadable": [
+        "docs/acme-spec.md"
+      ],
+      "absent": [
+        ".truth/ledger.db"
+      ],
+      "expect": {
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "truthsnap_equal": true,
+        "rows_added": 0,
+        "sentinel": false,
+        "error_prefix": "input_unreadable: "
+      },
+      "today": "RED",
+      "red_reason": "no_traceback: the revision-2 driver has no readability probe, so ledger.py's sha256_file raises PermissionError while the inputs hash: a traceback on stderr, exit 1, stdout 0 bytes (measured)",
+      "why": "(4h) order, token 2 before token 6: a PASSROW repo whose `ledger.db` was deleted (record and index out of step) with an unreadable input answers `input_unreadable`, never `ledger_stale`, and no `ledger.db` appears",
+      "teeth": "U6 (the ledger opened first creates ledger.db: TRUTHSNAP differs): red"
+    },
+    {
+      "check": "4h",
+      "name": "4h_stale_passrow_resume_only",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "rm": ".truth/ledger.db"
+        },
+        {
+          "chmod": [
+            "docs/acme-spec.md",
+            "000"
+          ]
+        }
+      ],
+      "mode": "resume-only",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "unreadable": [
+        "docs/acme-spec.md"
+      ],
+      "absent": [
+        ".truth/ledger.db"
+      ],
+      "expect": {
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "truthsnap_equal": true,
+        "rows_added": 0,
+        "sentinel": false,
+        "error_prefix": "input_unreadable: "
+      },
+      "today": "RED",
+      "red_reason": "no_traceback: the revision-2 driver has no readability probe, so ledger.py's sha256_file raises PermissionError while the inputs hash: a traceback on stderr, exit 1, stdout 0 bytes (measured)",
+      "why": "(4h) the same order in resume-only mode",
+      "teeth": "U6 (the ledger opened first creates ledger.db: TRUTHSNAP differs): red"
+    },
+    {
+      "check": "4i",
+      "name": "4i_pin_spec_unreadable_also_input",
+      "setup": [
+        {
+          "pinspec": "PIN_OK"
+        },
+        {
+          "chmod": [
+            "docs/specs/a.md",
+            "000"
+          ]
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/specs/a.md",
+        "--pin-input",
+        "docs/specs/a.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "unreadable": [
+        "docs/specs/a.md"
+      ],
+      "expect": {
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "pin",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "truthsnap_equal": true,
+        "rows_added": 0,
+        "sentinel": false,
+        "error_prefix": "input_unreadable: "
+      },
+      "today": "RED",
+      "red_reason": "error_prefix: the revision-2 driver maps read_pin's OSError on the spec to token 1 and answers `input_missing: docs/specs/a.md`, exit 2 (measured)",
+      "why": "(4i) an unreadable `--pin-input` spec, also given as `--input`, is an unreadable input (R-GATE-12): `input_unreadable`, `pin: null` (the stop comes before any pin is read), no checker, no row",
+      "teeth": "M78 (or the revision-2 mapping to input_missing), `pin` dropped from the object (U10), a pin reading for a spec that cannot be read: red"
+    },
+    {
+      "check": "4i",
+      "name": "4i_pin_spec_unreadable_pin_only",
+      "setup": [
+        {
+          "pinspec": "PIN_OK"
+        },
+        {
+          "chmod": [
+            "docs/specs/a.md",
+            "000"
+          ]
+        }
+      ],
+      "mode": "checker",
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--pin-input",
+        "docs/specs/a.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "unreadable": [
+        "docs/specs/a.md"
+      ],
+      "expect": {
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "pin",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "no_traceback": true,
+        "truthsnap_equal": true,
+        "rows_added": 0,
+        "sentinel": false,
+        "error_prefix": "input_unreadable: "
+      },
+      "today": "RED",
+      "red_reason": "error_prefix: the revision-2 driver maps read_pin's OSError on the spec to token 1 and answers `input_missing: docs/specs/a.md`, exit 2 (measured)",
+      "why": "(4i) the same spec given only as `--pin-input` (it is an input all the same): `input_unreadable`, `pin: null`",
+      "teeth": "M78, U10 (the `pin` key dropped from a token-2 object): red"
+    }
+  ]
+}
