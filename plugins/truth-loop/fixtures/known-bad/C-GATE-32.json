@@ -2048,6 +2048,2446 @@
       "why": "(j, known-good) three consistent pass answers: stopped_at null, three entries with error null",
       "today": "RED",
       "red_reason": "the file's phase entries hold four keys and no error (line 91). Seen today on the real file: return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\", \"row_id\": 2, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"dashb…"
+    },
+    {
+      "name": "f_probe_answered_process_exit_alone",
+      "answers": {
+        "spec-inspection/resume-only": [
+          {
+            "process_exit": 2
+          }
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec-inspection",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": "no_driver_answer"
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(f4) the resume probe answered {process_exit: 2} with no driver keys: a void result at spec-inspection, no inspector prompt",
+      "today": "RED",
+      "red_reason": "the file stops on the answer (lines 61 and 93) but copies its own four keys and records no error. Seen today on the real file: return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec-inspection\"} != {\"models\": {\"author\": \"fable\", \"insp…"
+    },
+    {
+      "name": "f_probe_miss_with_another_process_exit",
+      "answers": {
+        "spec-inspection/resume-only": [
+          {
+            "ok": false,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "resume-only",
+            "skipped": false,
+            "status": null,
+            "row_id": null,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": null,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 1
+          }
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec-inspection",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": "no_driver_answer"
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(f5, D14) the resume probe answered a clean miss (exit 0, ok false, skipped false, resume.skip false) with process_exit 1: void, no inspector prompt",
+      "today": "RED",
+      "red_reason": "the file never compares exit with process_exit (line 61 reads exit alone): the miss goes on to the inspector. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only']; return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"…"
+    },
+    {
+      "name": "f_probe_refusal_with_another_process_exit",
+      "answers": {
+        "spec-inspection/resume-only": [
+          {
+            "ok": false,
+            "exit": 2,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "resume-only",
+            "skipped": false,
+            "status": null,
+            "row_id": null,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": null,
+            "report_bytes": null,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "error": "ledger_stale: x",
+            "process_exit": 0
+          }
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec-inspection",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": "no_driver_answer"
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(f6, D14) the resume probe answered exit 2 with error ledger_stale: x and process_exit 0: void (the relay saw another exit), so no error is copied",
+      "today": "RED",
+      "red_reason": "the file reads the refusal as a phase result (line 61) and copies no error: it never calls an exit that differs from process_exit void. Seen today on the real file: return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\", \"row_id\": null, \"skipped\": false, \"status\": null}], \"slug\": \"acme\", \"spec\": \"docs…"
+    },
+    {
+      "name": "f_probe_answer_names_another_slug",
+      "answers": {
+        "spec-inspection/resume-only": [
+          {
+            "ok": false,
+            "exit": 0,
+            "slug": "other",
+            "stage": "spec-inspection",
+            "mode": "resume-only",
+            "skipped": false,
+            "status": null,
+            "row_id": null,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": null,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec-inspection",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": "no_driver_answer"
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(f7, N-1) the resume probe answered a clean miss whose slug reads 'other': the relay ran another command, void",
+      "today": "RED",
+      "red_reason": "the file never compares the answer's slug with the command's (line 61): the miss goes on to the inspector. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only']; return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"sta…"
+    },
+    {
+      "name": "f_probe_answer_names_another_stage",
+      "answers": {
+        "spec-inspection/resume-only": [
+          {
+            "ok": false,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec",
+            "mode": "resume-only",
+            "skipped": false,
+            "status": null,
+            "row_id": null,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": null,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec-inspection",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": "no_driver_answer"
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(f7, N-1) the resume probe answered a clean miss whose stage reads 'spec': the relay ran another command, void",
+      "today": "RED",
+      "red_reason": "the file never compares the answer's stage with the command's (line 61): the miss goes on to the inspector. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only']; return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"st…"
+    },
+    {
+      "name": "f_probe_answer_names_another_mode",
+      "answers": {
+        "spec-inspection/resume-only": [
+          {
+            "ok": false,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "checker",
+            "skipped": false,
+            "status": null,
+            "row_id": null,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": null,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec-inspection",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": "no_driver_answer"
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(f7, N-1) the resume probe answered a clean miss whose mode reads 'checker': the relay ran another command, void",
+      "today": "RED",
+      "red_reason": "the file never compares the answer's mode with the command's (line 61): the miss goes on to the inspector. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only']; return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"sta…"
+    },
+    {
+      "name": "k_row_call_answered_null",
+      "answers": {
+        "spec-inspection/inspection": [
+          null
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec-inspection",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": "no_driver_answer"
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(k1) the inspection row call (verdict pass) got no answer: a void result at spec-inspection, no dashboard prompt",
+      "today": "RED",
+      "red_reason": "the file reads a null answer as ok false (lines 90 and 93) and stops at spec-inspection, but its entry holds four keys and no error. Seen today on the real file: return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\", \"row_id\": null, \"skipped\": false, \"status\": null}], \"slug\": \"acme\", \"spec\": \"docs/ac…"
+    },
+    {
+      "name": "k_row_call_answered_process_exit_alone",
+      "answers": {
+        "spec-inspection/inspection": [
+          {
+            "process_exit": 2
+          }
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec-inspection",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": "no_driver_answer"
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(k2) the inspection row call answered {process_exit: 2} with no driver keys: void at spec-inspection, no dashboard prompt",
+      "today": "RED",
+      "red_reason": "the file stops on the answer (line 93) but copies its own four keys and records no error. Seen today on the real file: return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec-inspection\"} != {\"models\": {\"author\": \"fable\", \"inspector\": …"
+    },
+    {
+      "name": "k_row_call_pass_with_another_process_exit",
+      "answers": {
+        "spec-inspection/inspection": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "inspection",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 2,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": null,
+            "report_bytes": 60,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 1
+          }
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec-inspection",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": "no_driver_answer"
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(k3, D14) the inspection row call answered a pass row (exit 0, status pass, row_id 2) with process_exit 1: void although ok reads true",
+      "today": "RED",
+      "red_reason": "the file never compares exit with process_exit: it reads ok (line 93) and goes on to dashboard-match. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']; return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"},…"
+    },
+    {
+      "name": "k_row_call_answer_names_another_slug",
+      "answers": {
+        "spec-inspection/inspection": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "other",
+            "stage": "spec-inspection",
+            "mode": "inspection",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 2,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": null,
+            "report_bytes": 60,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec-inspection",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": "no_driver_answer"
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(k4, N-1) the inspection row call answered a pass row whose slug reads 'other': the relay ran another command, void",
+      "today": "RED",
+      "red_reason": "the file never compares the answer's slug with the command's: it reads ok (line 93) and goes on to dashboard-match. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']; return value {\"models\": {\"author\": \"fable\", \"inspec…"
+    },
+    {
+      "name": "k_row_call_answer_names_another_stage",
+      "answers": {
+        "spec-inspection/inspection": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec",
+            "mode": "inspection",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 2,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": null,
+            "report_bytes": 60,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec-inspection",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": "no_driver_answer"
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(k4, N-1) the inspection row call answered a pass row whose stage reads 'spec': the relay ran another command, void",
+      "today": "RED",
+      "red_reason": "the file never compares the answer's stage with the command's: it reads ok (line 93) and goes on to dashboard-match. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']; return value {\"models\": {\"author\": \"fable\", \"inspe…"
+    },
+    {
+      "name": "k_row_call_answer_names_another_mode",
+      "answers": {
+        "spec-inspection/inspection": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "checker",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 2,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": null,
+            "report_bytes": 60,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec-inspection",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": "no_driver_answer"
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(k4, N-1) the inspection row call answered a pass row whose mode reads 'checker': the relay ran another command, void",
+      "today": "RED",
+      "red_reason": "the file never compares the answer's mode with the command's: it reads ok (line 93) and goes on to dashboard-match. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']; return value {\"models\": {\"author\": \"fable\", \"inspec…"
+    },
+    {
+      "name": "k_row_call_miscopied_ok_exit_decides",
+      "answers": {
+        "spec-inspection/inspection": [
+          {
+            "ok": true,
+            "exit": 1,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "inspection",
+            "skipped": false,
+            "status": "fail",
+            "row_id": 2,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": null,
+            "report_bytes": 60,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 1
+          }
+        ]
+      },
+      "verdict": "fail",
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec-inspection",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": 2,
+              "status": "fail",
+              "skipped": false,
+              "error": null
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(k5, N-1; the twin of (e)) the inspection row call (verdict fail) answered ok: true with exit 1, process_exit 1, status fail, row_id 2 (a relay that miscopied ok): not void, the exit decides, the run ends at spec-inspection with row 2, status fail, error null and sends no dashboard prompt",
+      "today": "RED",
+      "red_reason": "the file reads ok (line 93), not exit: a miscopied ok: true carries the failed row on to dashboard-match. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']; return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opu…"
+    },
+    {
+      "name": "k_row_call_pass_row_for_a_fail_verdict",
+      "answers": {
+        "spec-inspection/inspection": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "inspection",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 2,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": null,
+            "report_bytes": 60,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ]
+      },
+      "verdict": "fail",
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec-inspection",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": "no_driver_answer"
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(k6, N-1) the inspector's verdict fail, and the row call answered status pass, row_id 2, exit 0 (the relay sent another --status): void, not a recorded pass, no dashboard prompt",
+      "today": "RED",
+      "red_reason": "the file never compares the row's status with the verdict sent: it believes a pass row for a fail verdict and goes on to dashboard-match. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']; return value {\"models\": {\"aut…"
+    },
+    {
+      "name": "l_dashboard_answered_null",
+      "answers": {
+        "spec/checker": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec",
+            "mode": "checker",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 1,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": {
+              "name": "spec_check.py",
+              "argv": [
+                "python3",
+                "-I",
+                "$REPO/tools/gate/spec_check.py",
+                "--spec",
+                "docs/acme-spec.md",
+                "--design",
+                "docs/acme-design.md",
+                "--design",
+                "docs/acme-ui.md"
+              ],
+              "exit": 0,
+              "stdout_bytes": 3,
+              "stderr_bytes": 0,
+              "seconds": 0.01
+            },
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": 3,
+            "process_exit": 0
+          }
+        ],
+        "spec-inspection/resume-only": [
+          {
+            "ok": false,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "resume-only",
+            "skipped": false,
+            "status": null,
+            "row_id": null,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": null,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ],
+        "inspector": [
+          {
+            "verdict": "pass",
+            "report": "## Blocking\nnone\n## Non-blocking\n- one wording note"
+          }
+        ],
+        "spec-inspection/inspection": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "inspection",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 2,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": null,
+            "report_bytes": 60,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ],
+        "dashboard-match/checker": [
+          null
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection",
+          "dashboard-match/checker"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "dashboard-match",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": 2,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "dashboard-match",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": "no_driver_answer"
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(l1) the dashboard-match row call got no answer: a void result at dashboard-match with the two earlier entries kept, no later prompt",
+      "today": "RED",
+      "red_reason": "the file reads a null answer as ok false (lines 90 and 93) and stops at dashboard-match, but its entry holds four keys and no error. Seen today on the real file: return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\", \"row_id\": 2, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"dashboard-match\", \"row_…"
+    },
+    {
+      "name": "l_dashboard_answered_process_exit_alone",
+      "answers": {
+        "spec/checker": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec",
+            "mode": "checker",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 1,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": {
+              "name": "spec_check.py",
+              "argv": [
+                "python3",
+                "-I",
+                "$REPO/tools/gate/spec_check.py",
+                "--spec",
+                "docs/acme-spec.md",
+                "--design",
+                "docs/acme-design.md",
+                "--design",
+                "docs/acme-ui.md"
+              ],
+              "exit": 0,
+              "stdout_bytes": 3,
+              "stderr_bytes": 0,
+              "seconds": 0.01
+            },
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": 3,
+            "process_exit": 0
+          }
+        ],
+        "spec-inspection/resume-only": [
+          {
+            "ok": false,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "resume-only",
+            "skipped": false,
+            "status": null,
+            "row_id": null,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": null,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ],
+        "inspector": [
+          {
+            "verdict": "pass",
+            "report": "## Blocking\nnone\n## Non-blocking\n- one wording note"
+          }
+        ],
+        "spec-inspection/inspection": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "inspection",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 2,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": null,
+            "report_bytes": 60,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ],
+        "dashboard-match/checker": [
+          {
+            "process_exit": 2
+          }
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection",
+          "dashboard-match/checker"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "dashboard-match",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": 2,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "dashboard-match",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": "no_driver_answer"
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(l2) the dashboard-match row call answered {process_exit: 2} with no driver keys: void at dashboard-match",
+      "today": "RED",
+      "red_reason": "the file stops on the answer (line 93) but copies its own four keys and records no error. Seen today on the real file: return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\", \"row_id\": 2, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"dashboard-match\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"…"
+    },
+    {
+      "name": "l_dashboard_pass_with_another_process_exit",
+      "answers": {
+        "spec/checker": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec",
+            "mode": "checker",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 1,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": {
+              "name": "spec_check.py",
+              "argv": [
+                "python3",
+                "-I",
+                "$REPO/tools/gate/spec_check.py",
+                "--spec",
+                "docs/acme-spec.md",
+                "--design",
+                "docs/acme-design.md",
+                "--design",
+                "docs/acme-ui.md"
+              ],
+              "exit": 0,
+              "stdout_bytes": 3,
+              "stderr_bytes": 0,
+              "seconds": 0.01
+            },
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": 3,
+            "process_exit": 0
+          }
+        ],
+        "spec-inspection/resume-only": [
+          {
+            "ok": false,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "resume-only",
+            "skipped": false,
+            "status": null,
+            "row_id": null,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": null,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ],
+        "inspector": [
+          {
+            "verdict": "pass",
+            "report": "## Blocking\nnone\n## Non-blocking\n- one wording note"
+          }
+        ],
+        "spec-inspection/inspection": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "inspection",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 2,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": null,
+            "report_bytes": 60,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ],
+        "dashboard-match/checker": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "dashboard-match",
+            "mode": "checker",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 3,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": {
+              "name": "dashboard_match.py",
+              "argv": [
+                "python3",
+                "-I",
+                "$REPO/tools/gate/dashboard_match.py",
+                "--spec",
+                "docs/acme-spec.md",
+                "--max-age",
+                "24"
+              ],
+              "exit": 0,
+              "stdout_bytes": 3,
+              "stderr_bytes": 0,
+              "seconds": 0.01
+            },
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": 3,
+            "pin": {
+              "spec": "docs/acme-spec.md",
+              "path": null,
+              "added": false,
+              "reason": "unpinned"
+            },
+            "process_exit": 1
+          }
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection",
+          "dashboard-match/checker"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "dashboard-match",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": 2,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "dashboard-match",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": "no_driver_answer"
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(l3, D14) the dashboard-match row call answered a pass row (exit 0, status pass, row_id 3) with process_exit 1: void although ok reads true",
+      "today": "RED",
+      "red_reason": "the file never compares exit with process_exit: it reads ok (line 93) and ends the run with stopped_at null and a pass row. Seen today on the real file: return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\", \"row_id\": 2, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"dashboard-match\", \"row_id\": 3, \"…"
+    },
+    {
+      "name": "l_dashboard_answer_names_another_slug",
+      "answers": {
+        "spec/checker": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec",
+            "mode": "checker",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 1,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": {
+              "name": "spec_check.py",
+              "argv": [
+                "python3",
+                "-I",
+                "$REPO/tools/gate/spec_check.py",
+                "--spec",
+                "docs/acme-spec.md",
+                "--design",
+                "docs/acme-design.md",
+                "--design",
+                "docs/acme-ui.md"
+              ],
+              "exit": 0,
+              "stdout_bytes": 3,
+              "stderr_bytes": 0,
+              "seconds": 0.01
+            },
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": 3,
+            "process_exit": 0
+          }
+        ],
+        "spec-inspection/resume-only": [
+          {
+            "ok": false,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "resume-only",
+            "skipped": false,
+            "status": null,
+            "row_id": null,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": null,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ],
+        "inspector": [
+          {
+            "verdict": "pass",
+            "report": "## Blocking\nnone\n## Non-blocking\n- one wording note"
+          }
+        ],
+        "spec-inspection/inspection": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "inspection",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 2,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": null,
+            "report_bytes": 60,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ],
+        "dashboard-match/checker": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "other",
+            "stage": "dashboard-match",
+            "mode": "checker",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 3,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": {
+              "name": "dashboard_match.py",
+              "argv": [
+                "python3",
+                "-I",
+                "$REPO/tools/gate/dashboard_match.py",
+                "--spec",
+                "docs/acme-spec.md",
+                "--max-age",
+                "24"
+              ],
+              "exit": 0,
+              "stdout_bytes": 3,
+              "stderr_bytes": 0,
+              "seconds": 0.01
+            },
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": 3,
+            "pin": {
+              "spec": "docs/acme-spec.md",
+              "path": null,
+              "added": false,
+              "reason": "unpinned"
+            },
+            "process_exit": 0
+          }
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection",
+          "dashboard-match/checker"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "dashboard-match",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": 2,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "dashboard-match",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": "no_driver_answer"
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(l4, N-1) the dashboard-match row call answered a pass row whose slug reads 'other': the relay ran another command, void",
+      "today": "RED",
+      "red_reason": "the file never compares the answer's slug with the command's: it reads ok (line 93) and records a pass row. Seen today on the real file: return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\", \"row_id\": 2, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"dashboard-match\", \"row_id\": 3, \"skipped\": false,…"
+    },
+    {
+      "name": "l_dashboard_answer_names_another_stage",
+      "answers": {
+        "spec/checker": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec",
+            "mode": "checker",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 1,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": {
+              "name": "spec_check.py",
+              "argv": [
+                "python3",
+                "-I",
+                "$REPO/tools/gate/spec_check.py",
+                "--spec",
+                "docs/acme-spec.md",
+                "--design",
+                "docs/acme-design.md",
+                "--design",
+                "docs/acme-ui.md"
+              ],
+              "exit": 0,
+              "stdout_bytes": 3,
+              "stderr_bytes": 0,
+              "seconds": 0.01
+            },
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": 3,
+            "process_exit": 0
+          }
+        ],
+        "spec-inspection/resume-only": [
+          {
+            "ok": false,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "resume-only",
+            "skipped": false,
+            "status": null,
+            "row_id": null,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": null,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ],
+        "inspector": [
+          {
+            "verdict": "pass",
+            "report": "## Blocking\nnone\n## Non-blocking\n- one wording note"
+          }
+        ],
+        "spec-inspection/inspection": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "inspection",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 2,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": null,
+            "report_bytes": 60,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ],
+        "dashboard-match/checker": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec",
+            "mode": "checker",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 3,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": {
+              "name": "dashboard_match.py",
+              "argv": [
+                "python3",
+                "-I",
+                "$REPO/tools/gate/dashboard_match.py",
+                "--spec",
+                "docs/acme-spec.md",
+                "--max-age",
+                "24"
+              ],
+              "exit": 0,
+              "stdout_bytes": 3,
+              "stderr_bytes": 0,
+              "seconds": 0.01
+            },
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": 3,
+            "pin": {
+              "spec": "docs/acme-spec.md",
+              "path": null,
+              "added": false,
+              "reason": "unpinned"
+            },
+            "process_exit": 0
+          }
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection",
+          "dashboard-match/checker"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "dashboard-match",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": 2,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "dashboard-match",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": "no_driver_answer"
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(l4, N-1) the dashboard-match row call answered a pass row whose stage reads 'spec': the relay ran another command, void",
+      "today": "RED",
+      "red_reason": "the file never compares the answer's stage with the command's: it reads ok (line 93) and records a pass row. Seen today on the real file: return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\", \"row_id\": 2, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"dashboard-match\", \"row_id\": 3, \"skipped\": false…"
+    },
+    {
+      "name": "l_dashboard_answer_names_another_mode",
+      "answers": {
+        "spec/checker": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec",
+            "mode": "checker",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 1,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": {
+              "name": "spec_check.py",
+              "argv": [
+                "python3",
+                "-I",
+                "$REPO/tools/gate/spec_check.py",
+                "--spec",
+                "docs/acme-spec.md",
+                "--design",
+                "docs/acme-design.md",
+                "--design",
+                "docs/acme-ui.md"
+              ],
+              "exit": 0,
+              "stdout_bytes": 3,
+              "stderr_bytes": 0,
+              "seconds": 0.01
+            },
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": 3,
+            "process_exit": 0
+          }
+        ],
+        "spec-inspection/resume-only": [
+          {
+            "ok": false,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "resume-only",
+            "skipped": false,
+            "status": null,
+            "row_id": null,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": null,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ],
+        "inspector": [
+          {
+            "verdict": "pass",
+            "report": "## Blocking\nnone\n## Non-blocking\n- one wording note"
+          }
+        ],
+        "spec-inspection/inspection": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "inspection",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 2,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": null,
+            "report_bytes": 60,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ],
+        "dashboard-match/checker": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "dashboard-match",
+            "mode": "resume-only",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 3,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": {
+              "name": "dashboard_match.py",
+              "argv": [
+                "python3",
+                "-I",
+                "$REPO/tools/gate/dashboard_match.py",
+                "--spec",
+                "docs/acme-spec.md",
+                "--max-age",
+                "24"
+              ],
+              "exit": 0,
+              "stdout_bytes": 3,
+              "stderr_bytes": 0,
+              "seconds": 0.01
+            },
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": 3,
+            "pin": {
+              "spec": "docs/acme-spec.md",
+              "path": null,
+              "added": false,
+              "reason": "unpinned"
+            },
+            "process_exit": 0
+          }
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection",
+          "dashboard-match/checker"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "dashboard-match",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": 2,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "dashboard-match",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": "no_driver_answer"
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(l4, N-1) the dashboard-match row call answered a pass row whose mode reads 'resume-only': the relay ran another command, void",
+      "today": "RED",
+      "red_reason": "the file never compares the answer's mode with the command's: it reads ok (line 93) and records a pass row. Seen today on the real file: return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\", \"row_id\": 2, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"dashboard-match\", \"row_id\": 3, \"skipped\": false,…"
+    },
+    {
+      "name": "l_dashboard_miscopied_ok_exit_decides",
+      "answers": {
+        "spec/checker": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec",
+            "mode": "checker",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 1,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": {
+              "name": "spec_check.py",
+              "argv": [
+                "python3",
+                "-I",
+                "$REPO/tools/gate/spec_check.py",
+                "--spec",
+                "docs/acme-spec.md",
+                "--design",
+                "docs/acme-design.md",
+                "--design",
+                "docs/acme-ui.md"
+              ],
+              "exit": 0,
+              "stdout_bytes": 3,
+              "stderr_bytes": 0,
+              "seconds": 0.01
+            },
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": 3,
+            "process_exit": 0
+          }
+        ],
+        "spec-inspection/resume-only": [
+          {
+            "ok": false,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "resume-only",
+            "skipped": false,
+            "status": null,
+            "row_id": null,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": null,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ],
+        "inspector": [
+          {
+            "verdict": "pass",
+            "report": "## Blocking\nnone\n## Non-blocking\n- one wording note"
+          }
+        ],
+        "spec-inspection/inspection": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "inspection",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 2,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": null,
+            "report_bytes": 60,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ],
+        "dashboard-match/checker": [
+          {
+            "ok": true,
+            "exit": 1,
+            "slug": "acme",
+            "stage": "dashboard-match",
+            "mode": "checker",
+            "skipped": false,
+            "status": "fail",
+            "row_id": 3,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": {
+              "name": "dashboard_match.py",
+              "argv": [
+                "python3",
+                "-I",
+                "$REPO/tools/gate/dashboard_match.py",
+                "--spec",
+                "docs/acme-spec.md",
+                "--max-age",
+                "24"
+              ],
+              "exit": 0,
+              "stdout_bytes": 3,
+              "stderr_bytes": 0,
+              "seconds": 0.01
+            },
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": 3,
+            "pin": {
+              "spec": "docs/acme-spec.md",
+              "path": null,
+              "added": false,
+              "reason": "unpinned"
+            },
+            "process_exit": 1
+          }
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection",
+          "dashboard-match/checker"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "dashboard-match",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": 2,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "dashboard-match",
+              "row_id": 3,
+              "status": "fail",
+              "skipped": false,
+              "error": null
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(l5, N-1; the twin of (e)) the dashboard-match row call answered ok: true with exit 1, process_exit 1, status fail, row_id 3: not void, the exit decides, stopped_at dashboard-match with row 3, status fail, error null",
+      "today": "RED",
+      "red_reason": "the file reads ok (line 93), not exit: a miscopied ok: true ends the run with stopped_at null. Seen today on the real file: return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\", \"row_id\": 2, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"dashboard-match\", \"row_id\": 3, \"skipped\": false, \"status\": \"f…"
     }
   ],
   "harness_mutants_r4": [
@@ -2349,6 +4789,323 @@
       ],
       "problem_contains": "return value",
       "why": "(j, tautology note) a workflow that treats every answer as void reads red on the known-good",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_probe_void_test_reads_null_only",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (isVoid(q, 'spec-inspection', 'resume-only'))",
+        "with": "if (!q)"
+      },
+      "scenarios": [
+        "f_probe_miss_with_another_process_exit",
+        "f_probe_refusal_with_another_process_exit",
+        "f_probe_answer_names_another_slug",
+        "f_probe_answer_names_another_stage",
+        "f_probe_answer_names_another_mode"
+      ],
+      "problem_contains": "return value",
+      "why": "(f) the probe's void test reads null only: a miss or a refusal the relay copied wrongly, or another command's answer, passes",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_probe_no_driver_json_read_as_a_miss",
+      "mutate": [
+        {
+          "file": "sample_r7",
+          "replace": "if (isVoid(q, 'spec-inspection', 'resume-only'))",
+          "with": "if (!q)"
+        },
+        {
+          "file": "sample_r7",
+          "replace": "if (q.exit !== 0 || (!hit && !miss)) return stop('spec-inspection', 'no_driver_answer')",
+          "with": ""
+        }
+      ],
+      "scenarios": [
+        "f_probe_answered_process_exit_alone"
+      ],
+      "problem_contains": "call kinds",
+      "why": "(f) an answer with no driver JSON reads as a miss: the run goes on to the inspector",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_probe_slug_stage_mode_test_dropped",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (isVoid(q, 'spec-inspection', 'resume-only'))",
+        "with": "if (!q || typeof q !== 'object' || !('exit' in q) || q.exit !== q.process_exit)"
+      },
+      "scenarios": [
+        "f_probe_answer_names_another_slug",
+        "f_probe_answer_names_another_stage",
+        "f_probe_answer_names_another_mode"
+      ],
+      "problem_contains": "return value",
+      "why": "(f, N-1) the probe's slug, stage and mode test dropped: another command's answer passes",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_probe_exit_against_process_exit_dropped",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (isVoid(q, 'spec-inspection', 'resume-only'))",
+        "with": "if (!q || typeof q !== 'object' || !('exit' in q) || q.slug !== A.slug || q.stage !== 'spec-inspection' || q.mode !== 'resume-only')"
+      },
+      "scenarios": [
+        "f_probe_miss_with_another_process_exit",
+        "f_probe_refusal_with_another_process_exit"
+      ],
+      "problem_contains": "return value",
+      "why": "(f, D14) the probe's exit-against-process_exit test dropped",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_probe_refusal_read_before_the_void_test",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (isVoid(q, 'spec-inspection', 'resume-only')) return stop('spec-inspection', 'no_driver_answer')\nif (q.exit === 2) { keep('spec-inspection', q); return done('spec-inspection') }",
+        "with": "if (q && q.exit === 2) { keep('spec-inspection', q); return done('spec-inspection') }\nif (isVoid(q, 'spec-inspection', 'resume-only')) return stop('spec-inspection', 'no_driver_answer')"
+      },
+      "scenarios": [
+        "f_probe_refusal_with_another_process_exit"
+      ],
+      "problem_contains": "return value",
+      "why": "(f, D14) the refusal branch reads exit 2 before the void test: a refusal the relay saw another exit for is copied as the driver's",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_row_call_void_test_dropped",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (isVoid(r2, 'spec-inspection', 'inspection') || (typeof r2.row_id === 'number' && r2.status !== v.verdict))",
+        "with": "if (typeof r2.row_id === 'number' && r2.status !== v.verdict)"
+      },
+      "scenarios": [
+        "k_row_call_answered_null"
+      ],
+      "problem_contains": "threw",
+      "why": "(k) the row call's void test dropped (the status test kept): a null answer crashes the run",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_row_call_void_test_reads_null_and_status_only",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (isVoid(r2, 'spec-inspection', 'inspection') || (typeof r2.row_id === 'number' && r2.status !== v.verdict))",
+        "with": "if (!r2 || (typeof r2.row_id === 'number' && r2.status !== v.verdict))"
+      },
+      "scenarios": [
+        "k_row_call_answered_process_exit_alone",
+        "k_row_call_pass_with_another_process_exit",
+        "k_row_call_answer_names_another_slug",
+        "k_row_call_answer_names_another_stage",
+        "k_row_call_answer_names_another_mode"
+      ],
+      "problem_contains": "return value",
+      "why": "(k) the row call's void test reads null and the status only: an answer with no driver JSON, another exit or another command's answer passes",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_row_call_exit_against_process_exit_dropped",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (isVoid(r2, 'spec-inspection', 'inspection') || (typeof r2.row_id === 'number' && r2.status !== v.verdict))",
+        "with": "if (!r2 || typeof r2 !== 'object' || !('exit' in r2) || r2.slug !== A.slug || r2.stage !== 'spec-inspection' || r2.mode !== 'inspection' || (typeof r2.row_id === 'number' && r2.status !== v.verdict))"
+      },
+      "scenarios": [
+        "k_row_call_pass_with_another_process_exit"
+      ],
+      "problem_contains": "return value",
+      "why": "(k, D14) the row call's exit-against-process_exit test dropped",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_row_call_slug_stage_mode_test_dropped",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (isVoid(r2, 'spec-inspection', 'inspection') || (typeof r2.row_id === 'number' && r2.status !== v.verdict))",
+        "with": "if (!r2 || typeof r2 !== 'object' || !('exit' in r2) || r2.exit !== r2.process_exit || (typeof r2.row_id === 'number' && r2.status !== v.verdict))"
+      },
+      "scenarios": [
+        "k_row_call_answer_names_another_slug",
+        "k_row_call_answer_names_another_stage",
+        "k_row_call_answer_names_another_mode"
+      ],
+      "problem_contains": "return value",
+      "why": "(k, N-1) the row call's slug, stage and mode test dropped",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_row_call_reads_ok_in_place_of_exit",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "  if (r2.exit !== 0) return done('spec-inspection')",
+        "with": "  if (r2.ok !== true) return done('spec-inspection')"
+      },
+      "scenarios": [
+        "k_row_call_miscopied_ok_exit_decides"
+      ],
+      "problem_contains": "return value",
+      "why": "(k, N-1) the row call goes on when ok reads true: a miscopied ok carries a failed row on",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_row_call_status_test_reads_a_pass_verdict_only",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "r2.status !== v.verdict))",
+        "with": "(v.verdict === 'pass' && r2.status !== 'pass')))"
+      },
+      "scenarios": [
+        "k_row_call_pass_row_for_a_fail_verdict"
+      ],
+      "problem_contains": "return value",
+      "why": "(k, N-1) the status test judges a pass verdict only: a pass row for a fail verdict is believed",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_row_call_void_entry_copies_the_answer",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "return stop('spec-inspection', 'no_driver_answer')\n  keep('spec-inspection', r2)",
+        "with": "{ phases.push({ phase: 'spec-inspection', row_id: r2 && r2.row_id, status: r2 && r2.status, skipped: false, error: 'no_driver_answer' }); return done('spec-inspection') }\n  keep('spec-inspection', r2)"
+      },
+      "scenarios": [
+        "k_row_call_pass_with_another_process_exit",
+        "k_row_call_pass_row_for_a_fail_verdict",
+        "k_row_call_answer_names_another_slug",
+        "k_row_call_answer_names_another_stage",
+        "k_row_call_answer_names_another_mode"
+      ],
+      "problem_contains": "return value",
+      "why": "(k, G-5) a void row call's entry copies the answer's row_id and status in place of null",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_phase3_void_test_dropped",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (isVoid(r3, 'dashboard-match', 'checker')) return stop('dashboard-match', 'no_driver_answer')\n",
+        "with": ""
+      },
+      "scenarios": [
+        "l_dashboard_answered_null"
+      ],
+      "problem_contains": "threw",
+      "why": "(l) the dashboard call's void test dropped: a null answer crashes the run",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_phase3_void_test_reads_null_only",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (isVoid(r3, 'dashboard-match', 'checker'))",
+        "with": "if (!r3)"
+      },
+      "scenarios": [
+        "l_dashboard_answered_process_exit_alone",
+        "l_dashboard_pass_with_another_process_exit",
+        "l_dashboard_answer_names_another_slug",
+        "l_dashboard_answer_names_another_stage",
+        "l_dashboard_answer_names_another_mode"
+      ],
+      "problem_contains": "return value",
+      "why": "(l) the dashboard call's void test reads null only: an answer with no driver JSON, another exit or another command's answer is recorded as a row",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_phase3_exit_against_process_exit_dropped",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (isVoid(r3, 'dashboard-match', 'checker'))",
+        "with": "if (!r3 || !('exit' in r3) || r3.slug !== A.slug || r3.stage !== 'dashboard-match' || r3.mode !== 'checker')"
+      },
+      "scenarios": [
+        "l_dashboard_pass_with_another_process_exit"
+      ],
+      "problem_contains": "return value",
+      "why": "(l, D14) the dashboard call's exit-against-process_exit test dropped",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_phase3_slug_stage_mode_test_dropped",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (isVoid(r3, 'dashboard-match', 'checker'))",
+        "with": "if (!r3 || typeof r3 !== 'object' || !('exit' in r3) || r3.exit !== r3.process_exit)"
+      },
+      "scenarios": [
+        "l_dashboard_answer_names_another_slug",
+        "l_dashboard_answer_names_another_stage",
+        "l_dashboard_answer_names_another_mode"
+      ],
+      "problem_contains": "return value",
+      "why": "(l, N-1) the dashboard call's slug, stage and mode test dropped",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_phase3_reads_ok_in_place_of_exit",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "return done(r3.exit === 0 ? null : 'dashboard-match')",
+        "with": "return done(r3.ok === true ? null : 'dashboard-match')"
+      },
+      "scenarios": [
+        "l_dashboard_miscopied_ok_exit_decides"
+      ],
+      "problem_contains": "return value",
+      "why": "(l, N-1) the dashboard call's stop test reads ok: a miscopied ok ends the run with stopped_at null",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_phase3_void_entry_copies_the_answer",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (isVoid(r3, 'dashboard-match', 'checker')) return stop('dashboard-match', 'no_driver_answer')",
+        "with": "if (isVoid(r3, 'dashboard-match', 'checker')) { phases.push({ phase: 'dashboard-match', row_id: r3 && r3.row_id, status: r3 && r3.status, skipped: false, error: 'no_driver_answer' }); return done('dashboard-match') }"
+      },
+      "scenarios": [
+        "l_dashboard_pass_with_another_process_exit",
+        "l_dashboard_answer_names_another_slug",
+        "l_dashboard_answer_names_another_stage",
+        "l_dashboard_answer_names_another_mode"
+      ],
+      "problem_contains": "return value",
+      "why": "(l, G-5) a void dashboard call's entry copies the answer's row_id and status in place of null",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_void_stop_throws_everywhere",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "const stop = (name, error) => { phases.push({ phase: name, row_id: null, status: null, skipped: false, error }); return done(name) }",
+        "with": "const stop = (name, error) => { throw new Error(`sample: ${error} at ${name}`) }"
+      },
+      "scenarios": [
+        "f_probe_answered_process_exit_alone",
+        "f_probe_miss_with_another_process_exit",
+        "f_probe_refusal_with_another_process_exit",
+        "f_probe_answer_names_another_slug",
+        "f_probe_answer_names_another_stage",
+        "f_probe_answer_names_another_mode",
+        "k_row_call_answered_null",
+        "k_row_call_answered_process_exit_alone",
+        "k_row_call_pass_with_another_process_exit",
+        "k_row_call_answer_names_another_slug",
+        "k_row_call_answer_names_another_stage",
+        "k_row_call_answer_names_another_mode",
+        "k_row_call_pass_row_for_a_fail_verdict",
+        "l_dashboard_answered_null",
+        "l_dashboard_answered_process_exit_alone",
+        "l_dashboard_pass_with_another_process_exit",
+        "l_dashboard_answer_names_another_slug",
+        "l_dashboard_answer_names_another_stage",
+        "l_dashboard_answer_names_another_mode"
+      ],
+      "problem_contains": "threw",
+      "why": "(f, k, l) a void call at the probe, the inspection row call or the dashboard call ends the run by a throw: the caller loses phases and stopped_at",
       "today": "GREEN"
     }
   ]

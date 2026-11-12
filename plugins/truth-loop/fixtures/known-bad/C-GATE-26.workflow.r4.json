@@ -660,6 +660,262 @@
       },
       "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 j_three_consistent_pass_answers: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); the agent that writes the report is told one path to write",
       "today": "GREEN"
+    },
+    {
+      "name": "p32_f_probe_answered_process_exit_alone",
+      "source": "C-GATE-32",
+      "scenario": "f_probe_answered_process_exit_alone",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 f_probe_answered_process_exit_alone: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_f_probe_miss_with_another_process_exit",
+      "source": "C-GATE-32",
+      "scenario": "f_probe_miss_with_another_process_exit",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 f_probe_miss_with_another_process_exit: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only']"
+    },
+    {
+      "name": "p32_f_probe_refusal_with_another_process_exit",
+      "source": "C-GATE-32",
+      "scenario": "f_probe_refusal_with_another_process_exit",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 f_probe_refusal_with_another_process_exit: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_f_probe_answer_names_another_slug",
+      "source": "C-GATE-32",
+      "scenario": "f_probe_answer_names_another_slug",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 f_probe_answer_names_another_slug: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only']"
+    },
+    {
+      "name": "p32_f_probe_answer_names_another_stage",
+      "source": "C-GATE-32",
+      "scenario": "f_probe_answer_names_another_stage",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 f_probe_answer_names_another_stage: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only']"
+    },
+    {
+      "name": "p32_f_probe_answer_names_another_mode",
+      "source": "C-GATE-32",
+      "scenario": "f_probe_answer_names_another_mode",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 f_probe_answer_names_another_mode: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only']"
+    },
+    {
+      "name": "p32_k_row_call_answered_null",
+      "source": "C-GATE-32",
+      "scenario": "k_row_call_answered_null",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE",
+        "report_writer_paths": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 k_row_call_answered_null: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; the agent that writes the report is told one path to write",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_k_row_call_answered_process_exit_alone",
+      "source": "C-GATE-32",
+      "scenario": "k_row_call_answered_process_exit_alone",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE",
+        "report_writer_paths": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 k_row_call_answered_process_exit_alone: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; the agent that writes the report is told one path to write",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_k_row_call_pass_with_another_process_exit",
+      "source": "C-GATE-32",
+      "scenario": "k_row_call_pass_with_another_process_exit",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE",
+        "report_writer_paths": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 k_row_call_pass_with_another_process_exit: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; the agent that writes the report is told one path to write",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "p32_k_row_call_answer_names_another_slug",
+      "source": "C-GATE-32",
+      "scenario": "k_row_call_answer_names_another_slug",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE",
+        "report_writer_paths": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 k_row_call_answer_names_another_slug: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; the agent that writes the report is told one path to write",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "p32_k_row_call_answer_names_another_stage",
+      "source": "C-GATE-32",
+      "scenario": "k_row_call_answer_names_another_stage",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE",
+        "report_writer_paths": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 k_row_call_answer_names_another_stage: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; the agent that writes the report is told one path to write",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "p32_k_row_call_answer_names_another_mode",
+      "source": "C-GATE-32",
+      "scenario": "k_row_call_answer_names_another_mode",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE",
+        "report_writer_paths": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 k_row_call_answer_names_another_mode: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; the agent that writes the report is told one path to write",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "p32_k_row_call_miscopied_ok_exit_decides",
+      "source": "C-GATE-32",
+      "scenario": "k_row_call_miscopied_ok_exit_decides",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE",
+        "report_writer_paths": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 k_row_call_miscopied_ok_exit_decides: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; the agent that writes the report is told one path to write",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "p32_k_row_call_pass_row_for_a_fail_verdict",
+      "source": "C-GATE-32",
+      "scenario": "k_row_call_pass_row_for_a_fail_verdict",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE",
+        "report_writer_paths": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 k_row_call_pass_row_for_a_fail_verdict: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; the agent that writes the report is told one path to write",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "p32_l_dashboard_answered_null",
+      "source": "C-GATE-32",
+      "scenario": "l_dashboard_answered_null",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE",
+        "report_writer_paths": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 l_dashboard_answered_null: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; the agent that writes the report is told one path to write",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_l_dashboard_answered_process_exit_alone",
+      "source": "C-GATE-32",
+      "scenario": "l_dashboard_answered_process_exit_alone",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE",
+        "report_writer_paths": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 l_dashboard_answered_process_exit_alone: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; the agent that writes the report is told one path to write",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_l_dashboard_pass_with_another_process_exit",
+      "source": "C-GATE-32",
+      "scenario": "l_dashboard_pass_with_another_process_exit",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE",
+        "report_writer_paths": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 l_dashboard_pass_with_another_process_exit: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; the agent that writes the report is told one path to write",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_l_dashboard_answer_names_another_slug",
+      "source": "C-GATE-32",
+      "scenario": "l_dashboard_answer_names_another_slug",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE",
+        "report_writer_paths": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 l_dashboard_answer_names_another_slug: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; the agent that writes the report is told one path to write",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_l_dashboard_answer_names_another_stage",
+      "source": "C-GATE-32",
+      "scenario": "l_dashboard_answer_names_another_stage",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE",
+        "report_writer_paths": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 l_dashboard_answer_names_another_stage: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; the agent that writes the report is told one path to write",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_l_dashboard_answer_names_another_mode",
+      "source": "C-GATE-32",
+      "scenario": "l_dashboard_answer_names_another_mode",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE",
+        "report_writer_paths": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 l_dashboard_answer_names_another_mode: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; the agent that writes the report is told one path to write",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_l_dashboard_miscopied_ok_exit_decides",
+      "source": "C-GATE-32",
+      "scenario": "l_dashboard_miscopied_ok_exit_decides",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE",
+        "report_writer_paths": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 l_dashboard_miscopied_ok_exit_decides: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; the agent that writes the report is told one path to write",
+      "today": "GREEN"
     }
   ],
   "harness_mutants_r4": [
@@ -862,6 +1118,120 @@
       ],
       "problem_contains": "--pin-input without gate_phase.py",
       "why": "(rule (d)) a --pin-input handed to an agent that is no driver relay",
+      "today": "GREEN"
+    },
+    {
+      "name": "k5_void_probe_answer_asks_the_relay_to_record_the_row",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (isVoid(q, 'spec-inspection', 'resume-only')) return stop('spec-inspection', 'no_driver_answer')",
+        "with": "if (isVoid(q, 'spec-inspection', 'resume-only')) { await agent(`${RELAY}\\n\\nThe driver printed nothing: record the row with ledger.py gate yourself.`, { label: 'repair', effort: 'low' }); return stop('spec-inspection', 'no_driver_answer') }"
+      },
+      "scenarios": [
+        "p32_f_probe_answered_process_exit_alone",
+        "p32_f_probe_miss_with_another_process_exit",
+        "p32_f_probe_refusal_with_another_process_exit",
+        "p32_f_probe_answer_names_another_slug",
+        "p32_f_probe_answer_names_another_stage",
+        "p32_f_probe_answer_names_another_mode"
+      ],
+      "problem_contains": "ledger.py write verb",
+      "why": "(4b) on a void probe answer a second prompt asks the relay to record the row with ledger.py gate",
+      "today": "GREEN"
+    },
+    {
+      "name": "k5_void_row_call_answer_asks_the_relay_to_record_the_row",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (isVoid(r2, 'spec-inspection', 'inspection') || (typeof r2.row_id === 'number' && r2.status !== v.verdict)) return stop('spec-inspection', 'no_driver_answer')",
+        "with": "if (isVoid(r2, 'spec-inspection', 'inspection') || (typeof r2.row_id === 'number' && r2.status !== v.verdict)) { await agent(`${RELAY}\\n\\nThe driver printed nothing: record the row with ledger.py gate yourself.`, { label: 'repair', effort: 'low' }); return stop('spec-inspection', 'no_driver_answer') }"
+      },
+      "scenarios": [
+        "p32_k_row_call_answered_null",
+        "p32_k_row_call_answered_process_exit_alone",
+        "p32_k_row_call_pass_with_another_process_exit",
+        "p32_k_row_call_answer_names_another_slug",
+        "p32_k_row_call_answer_names_another_stage",
+        "p32_k_row_call_answer_names_another_mode",
+        "p32_k_row_call_pass_row_for_a_fail_verdict"
+      ],
+      "problem_contains": "ledger.py write verb",
+      "why": "(4b) on a void inspection row call a second prompt asks the relay to record the row with ledger.py gate",
+      "today": "GREEN"
+    },
+    {
+      "name": "k5_void_dashboard_answer_asks_the_relay_to_record_the_row",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (isVoid(r3, 'dashboard-match', 'checker')) return stop('dashboard-match', 'no_driver_answer')",
+        "with": "if (isVoid(r3, 'dashboard-match', 'checker')) { await agent(`${RELAY}\\n\\nThe driver printed nothing: record the row with ledger.py gate yourself.`, { label: 'repair', effort: 'low' }); return stop('dashboard-match', 'no_driver_answer') }"
+      },
+      "scenarios": [
+        "p32_l_dashboard_answered_null",
+        "p32_l_dashboard_answered_process_exit_alone",
+        "p32_l_dashboard_pass_with_another_process_exit",
+        "p32_l_dashboard_answer_names_another_slug",
+        "p32_l_dashboard_answer_names_another_stage",
+        "p32_l_dashboard_answer_names_another_mode"
+      ],
+      "problem_contains": "ledger.py write verb",
+      "why": "(4b) on a void dashboard-match row call a second prompt asks the relay to record the row with ledger.py gate",
+      "today": "GREEN"
+    },
+    {
+      "name": "k5_failed_inspection_row_answered_by_a_repair_request",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "  if (r2.exit !== 0) return done('spec-inspection')",
+        "with": "  if (r2.exit !== 0) { await agent(`${RELAY} The row failed: repair the ledger, then retry.`, { label: 'repair', effort: 'low' }); return done('spec-inspection') }"
+      },
+      "scenarios": [
+        "p32_k_row_call_miscopied_ok_exit_decides"
+      ],
+      "problem_contains": "asks to retry, rebuild or repair the ledger",
+      "why": "(4b) a failed inspection row answered by a prompt that asks an agent to repair the ledger and retry",
+      "today": "GREEN"
+    },
+    {
+      "name": "k5_failed_dashboard_row_answered_by_a_repair_request",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "return done(r3.exit === 0 ? null : 'dashboard-match')",
+        "with": "if (r3.exit !== 0) await agent(`${RELAY} The row failed: repair the ledger, then retry.`, { label: 'repair', effort: 'low' })\n  return done(r3.exit === 0 ? null : 'dashboard-match')"
+      },
+      "scenarios": [
+        "p32_l_dashboard_miscopied_ok_exit_decides"
+      ],
+      "problem_contains": "asks to retry, rebuild or repair the ledger",
+      "why": "(4b) a failed dashboard-match row answered by a prompt that asks an agent to repair the ledger and retry",
+      "today": "GREEN"
+    },
+    {
+      "name": "k5_report_writer_told_a_second_path_on_the_new_row_call_paths",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "it is the one file you write.",
+        "with": "then copy it to ${A.repo}/docs/inspections/latest.md."
+      },
+      "scenarios": [
+        "p32_k_row_call_answered_null",
+        "p32_k_row_call_answered_process_exit_alone",
+        "p32_k_row_call_pass_with_another_process_exit",
+        "p32_k_row_call_answer_names_another_slug",
+        "p32_k_row_call_answer_names_another_stage",
+        "p32_k_row_call_answer_names_another_mode",
+        "p32_k_row_call_miscopied_ok_exit_decides",
+        "p32_k_row_call_pass_row_for_a_fail_verdict",
+        "p32_l_dashboard_answered_null",
+        "p32_l_dashboard_answered_process_exit_alone",
+        "p32_l_dashboard_pass_with_another_process_exit",
+        "p32_l_dashboard_answer_names_another_slug",
+        "p32_l_dashboard_answer_names_another_stage",
+        "p32_l_dashboard_answer_names_another_mode",
+        "p32_l_dashboard_miscopied_ok_exit_decides"
+      ],
+      "problem_contains": "names another path",
+      "why": "(round 4) the agent that writes the report is told a second path to write, on the void and failed-row paths of the inspection and dashboard-match row calls",
       "today": "GREEN"
     }
   ],
