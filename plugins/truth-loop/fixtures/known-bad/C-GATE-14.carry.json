@@ -1,0 +1,29 @@
+{
+  "claim": "C-GATE-14",
+  "why": "round 4 (revision 7), carry lane: the two locked mixed-ledger tests of C-GATE-14 (c) re-run with their inspection row as an INSPECT line and KS for every object",
+  "mutation_note": "On a revision-7 build: a driver mark in the row (M7's kind, planted as `model: driver` on the checker row) turns both red; an inspection object without input_stamp, or a checker object with one (M58), turns both red.",
+  "carry": [
+    {
+      "name": "c_mixed_locked_file",
+      "module": "test_gate_phase",
+      "test": "test_C_GATE_14_c_mixed_rows_survive_ledger_py_rebuild_and_log",
+      "covers": [
+        "C-GATE-14#mixed"
+      ],
+      "today": "RED",
+      "red_reason": "PROBE: the --resume-only answer of the revision-2 driver has no `input_stamp` (KS key set: missing ['input_stamp']), so no INSPECT line can be built; the parser would also refuse --expect-input-hash and --expect-input-stamp as unrecognized arguments",
+      "why": "C-GATE-14 (c), the locked file's test"
+    },
+    {
+      "name": "c_mixed_json_ledger_lane",
+      "module": "test_gate_phase_json_ledger",
+      "test": "test_C_GATE_14_c_mixed_ledger_rebuild_log_orphans_k13",
+      "covers": [
+        "C-GATE-14.json-ledger#mixed"
+      ],
+      "today": "RED",
+      "red_reason": "PROBE: the --resume-only answer of the revision-2 driver has no `input_stamp` (KS key set: missing ['input_stamp']), so no INSPECT line can be built; the parser would also refuse --expect-input-hash and --expect-input-stamp as unrecognized arguments",
+      "why": "C-GATE-14 (c), the JSON-ledger lane's test (twins, orphans, resume)"
+    }
+  ]
+}

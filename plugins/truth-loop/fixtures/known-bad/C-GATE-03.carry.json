@@ -1,0 +1,61 @@
+{
+  "claim": "C-GATE-03",
+  "why": "round 4 (revision 7): predicate unchanged. The 0.7 grep finds `--inspection` and `--resume-only` in this claim's descriptors only after `--` (C-GATE-03.refuse-input (e), (f)), where they are checker argv: those cases run checker mode on stage spec, where KS is K13, so the locked test carries them as they stand. The one round-4 case puts the revision-7 driver words after the first `--`.",
+  "carry": [],
+  "not_carried": [],
+  "round4_cases": [
+    {
+      "name": "f4_revision_7_words_after_dashdash",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import json, sys; print(json.dumps(sys.argv[1:]))",
+        "--stage",
+        "spec-inspection",
+        "--inspection",
+        "--expect-input-hash",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "--expect-input-stamp",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "--resume-only"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "report_json_equals": [
+          "--stage",
+          "spec-inspection",
+          "--inspection",
+          "--expect-input-hash",
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "--expect-input-stamp",
+          "0000000000000000000000000000000000000000000000000000000000000000",
+          "--resume-only"
+        ],
+        "checker_argv": true,
+        "checker_exit": 0,
+        "resume_reason": "no gate yet",
+        "mode": "checker",
+        "checker_name": "$PYBASE"
+      },
+      "teeth": "a driver that reads either --expect-* flag from the whole argv (planted as a refusal), one that drops the --expect-* pairs from the tail, one that takes the tail's --stage for its own, or one that prints input_stamp in checker mode (M58, KS)",
+      "today": "GREEN",
+      "why": "(f), revision 7: `--expect-input-hash` and `--expect-input-stamp` with hex values, `--stage spec-inspection`, `--inspection` and `--resume-only` after the first `--` are checker argv: ECHOARGV sees them whole, the run stays in checker mode on stage spec (KS = K13), resume runs unforced, one pass row"
+    }
+  ]
+}
