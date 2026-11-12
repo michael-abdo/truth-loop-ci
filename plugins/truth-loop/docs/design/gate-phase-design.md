@@ -22,7 +22,9 @@ stdout is stored as the row's report text, verbatim, for humans and for `orphans
 the one fixed rule of R-GATE-03: stdout decoded as UTF-8 with replacement, cut at a cap counted in raw
 bytes with a note of the bytes dropped, then the head of stderr behind a separator when stderr is not
 empty; nothing else is added, removed or rewritten (revision 3, 2026-11-11, closing second-inspection
-finding 7).
+finding 7). That rule covers a checker that ran to its end. For a timeout or a failed start
+(E-GATE-04) the reason leads the report: one line ahead of the partial output on a timeout, the whole
+report when the checker never started (revision 4, 2026-11-12, closing third-inspection finding 2).
 
 #### E-GATE-03 · Resume before run
 Cites decision D-PIPE-LEDGER (`resume` answers skip only on a passed gate with the same input
@@ -35,7 +37,9 @@ A resume answer counts only while the index resume reads holds the same rows as 
 When the two are out of step (a fresh clone has the record and no index) the driver refuses, runs no
 checker, writes no row and names `ledger.py rebuild` as the repair, so it never answers "no gate yet"
 from an empty index and never reuses a row id (revision 3, 2026-11-11, closing second-inspection
-finding 1).
+finding 1). "The same rows" means every column of every row, as a replay of the record gives them, not
+the ids alone: an index that another branch left behind under the same ids is out of step too
+(revision 4, 2026-11-12, closing third-inspection finding 1).
 
 #### E-GATE-04 · The checker runs sandboxed from the driver
 Cites decision D-PIPE-AGNOSTIC and the doctrine rule "no agent-reported success": the driver runs the
@@ -62,4 +66,8 @@ design doc), `dashboard-match` (dashboard_match.py). A failed row stops the work
 box. Later phases (claim → test → review → handoff → build → …) join in later slices. A driver call
 that refuses, or that returns no answer the workflow can read, stops the workflow the same way; it
 never reads as a pass. The `dashboard-match` phase may be left out only for a spec that holds no
-formula (revision 3, 2026-11-11, closing second-inspection findings 2, 6 and 8).
+formula (revision 3, 2026-11-11, closing second-inspection findings 2, 6 and 8). To learn that, the
+workflow makes its one check outside the driver: it asks the dashboard-match checker, read-only,
+whether the spec holds a formula. That answer passes the same exit-code cross-check as a driver
+answer and writes no row; it can only stop the run or leave the phase marked not run, and it never
+records or implies a pass (revision 4, 2026-11-12, closing third-inspection finding 6).

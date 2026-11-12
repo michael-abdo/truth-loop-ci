@@ -34,29 +34,45 @@ number, absolute (`2`) or relative with a trailing `%` (`0.5%`). No tolerance = 
 grammar refuses is `FORMULA_MALFORMED`; a second formula for the same `<lhs>` anywhere in the spec is
 `DUPLICATE_FORMULA`; a key absent from `values` (on either side) is `UNKNOWN_KEY`; division by zero or
 overflow is `FORMULA_ERROR`. A requirement may carry zero formulas (not every requirement is a
-number). Lines inside fenced code blocks and HTML comments are inert, as in `spec_check.py`.
+number). Lines inside fenced code blocks and HTML comments are inert, by the line rule R-DASH-03
+writes out (amended 2026-11-12, gate-phase third spec inspection, finding 7: `spec_check.py`'s own
+scan skips fences only, so it no longer serves as the reference).
 Pass/fail: write `Formula: active = sessions_30d / 0` under a requirement; the JSON lists one `FORMULA_ERROR` for that line and exit 1.
 
 #### R-DASH-03 · The pin
 Elements: E-DASH-03
-The spec carries exactly one line `> pull: <path> sha256:<64 hex>` outside any fenced block, where
-`<path>` is relative to the spec file's directory. The checker hashes that file's bytes: no pin line is
-`PULL_UNPINNED`, two pin lines are `PULL_PIN_DUPLICATE`, a hash that differs from the bytes is
+The spec carries exactly one pin line `> pull: <path> sha256:<64 hex>`, found by the line rule below,
+where `<path>` is relative to the spec file's directory. The checker hashes that file's bytes: no pin
+line is `PULL_UNPINNED`, two pin lines are `PULL_PIN_DUPLICATE`, a hash that differs from the bytes is
 `PULL_HASH_DRIFT` (the finding names both hashes), a path that does not resolve to a regular readable
 file is `PULL_MISSING`, a hex field of the wrong length or alphabet is `PULL_PIN_MALFORMED`. The
 checker takes no `--pull` flag: the spec names its own record, so a caller cannot swap it.
-Amended 2026-11-11 (gate-phase second spec inspection, finding 11), to write the line rule out in
-full, as R-GATE-12 of `gate-phase-spec.md` states it too. The spec is decoded as UTF-8 with
-replacement and split at `\n`, dropping one trailing `\r` per line. Inert lines are the ones R-DASH-02
-names: a fence marker line (first non-blank characters three backticks or three tildes; each marker
-flips the fenced state), a line between two markers, and a line in an HTML comment (opener `<!--`, closer `-->`;
-a line whose last opener has no closer after it starts a comment, inert through the first later line
-that holds a closer). A pin line is any other line that starts, after optional blanks, with `>`,
-optional blanks, `pull`, optional blanks and `:`. It is well-formed when the whole line reads `>`,
-`pull:`, `<path>`, `sha256:<hex>` in that order, with optional blanks before `>`, after `>`, after
-`pull:` and at the line end, a `<path>` that holds no blank and is not absolute, at least one blank
-before `sha256:`, and a `<hex>` of 64 lower-case hex digits. One pin line that is not well-formed, an
-absolute `<path>` included, is `PULL_PIN_MALFORMED`.
+The line rule, written out in full on 2026-11-11 (gate-phase second spec inspection, finding 11) and
+amended 2026-11-12 (third inspection, findings 4 and 7) into one ordered scan, stands in the same
+words in R-GATE-12 of `gate-phase-spec.md`:
+
+The spec is decoded as UTF-8 with replacement and split at `\n`, dropping one trailing `\r` per line.
+A blank is any character Python's `str.isspace()` accepts (space and tab among them; the set
+`str.strip()` removes). Two states, fenced and in-comment, start off. Each line, top to bottom, takes
+the first of these five rules that fits:
+1. in-comment is on: the line is inert; in-comment turns off when the line holds `-->` anywhere, and
+   the line opens nothing new;
+2. the line's first non-blank characters are three backticks or three tildes (a fence marker): the
+   line is inert and fenced flips;
+3. fenced is on: the line is inert (a fence that never closes runs to the end of the file);
+4. the line holds `<!--`, and the text that follows the four characters of its last `<!--` holds no
+   `-->`: the line is inert and in-comment turns on;
+5. otherwise the line is live.
+
+A pin line is a live line that starts, after optional blanks, with `>`, optional blanks, `pull`,
+optional blanks and `:`. It is well-formed when the whole line reads, in this order and with nothing
+else: optional blanks, `>`, optional blanks, `pull:`, optional blanks, `<path>`, one or more blanks,
+`sha256:`, `<hex>`, optional blanks; where `<path>` is one or more non-blank characters and does not
+start with `/`, and `<hex>` is 64 lower-case hex digits.
+
+One pin line that is not well-formed, a `<path>` that starts with `/` included, is
+`PULL_PIN_MALFORMED`. The checker tests no repo boundary: a `<path>` that leaves the repo is read like
+any other (open questions here and in `gate-phase-spec.md`).
 Pass/fail: change one byte in the pinned record; the JSON shows `PULL_HASH_DRIFT` with the pinned and actual hashes and exit 1; restore the byte and the finding goes away.
 
 #### R-DASH-04 · Freshness
