@@ -279,6 +279,70 @@
    },
    "today": "GREEN",
    "why": "a mode the text does not fix is never trusted on the record"
+  },
+  {
+   "name": "kb13_two_openers_on_one_line",
+   "mutate": {
+    "file": "driver",
+    "append": "\nimport os\nimport sqlite3\n\n\ndef _r4_store_shape(repo, mode):\n    index = os.path.join(repo, \".truth\", \"ledger.db\")\n    ro = sqlite3.connect(\"file:\" + index + \"?mode=ro\", uri=True); rw = sqlite3.connect(index)\n    ro.close()\n    rw.close()\n"
+   },
+   "expect": {
+    "walk_ok": false,
+    "problem_contains": "sqlite3.connect call"
+   },
+   "today": "GREEN",
+   "why": "a read-only opener and a plain one start on the same line: the relaxation lets a line through only when every opener that starts on it is read-only, so a relaxation that lets the line through for any one read-only opener (the plain one rides along) turns this red (review mutant W10)"
+  },
+  {
+   "name": "kb14_two_record_opens_on_one_line",
+   "mutate": {
+    "file": "driver",
+    "append": "\nimport os\nimport sqlite3\n\n\ndef _r4_store_shape(repo, mode):\n    a = open(os.path.join(repo, \".truth\", \"ledger.jsonl\"), \"rb\"); b = open(os.path.join(repo, \".truth\", \"ledger.jsonl\"), mode)\n    a.close()\n    b.close()\n"
+   },
+   "expect": {
+    "walk_ok": false,
+    "problem_contains": "open() on a .jsonl path"
+   },
+   "today": "GREEN",
+   "why": "the same for the record: an open with mode rb and an open with a mode the text does not fix start on one line; the line stays refused for the second, so a relaxation that takes any one read-only open as enough turns this red (review mutant W11)"
+  },
+  {
+   "name": "kg3_prose_with_the_words_attach_and_vacuum",
+   "mutate": {
+    "file": "driver",
+    "append": "\nimport os\nimport sqlite3\n\n\ndef _r4_store_shape(repo, mode):\n    index = os.path.join(repo, \".truth\", \"ledger.db\")\n    con = sqlite3.connect(\"file:\" + index + \"?mode=ro\", uri=True)\n    rows = con.execute(\"SELECT id FROM gate WHERE status = 'attach'\").fetchall()\n    note = \"cannot attach a row to the record; no vacuum of the index\"\n    con.close()\n    return rows, note\n"
+   },
+   "expect": {
+    "walk_ok": true
+   },
+   "today": "GREEN",
+   "why": "known-good: a constant SELECT and a message that hold the words attach and vacuum as plain text draw no problem, so a rule that bans the bare words (not the two statements) reads red here"
+  },
+  {
+   "name": "kb15_vacuum_into_a_new_file",
+   "mutate": {
+    "file": "driver",
+    "append": "\nimport os\nimport sqlite3\n\n\ndef _r4_store_shape(repo, mode):\n    index = os.path.join(repo, \".truth\", \"ledger.db\")\n    con = sqlite3.connect(\"file:\" + index + \"?mode=ro\", uri=True)\n    con.execute(\"VACUUM INTO 'copy.db'\")\n    con.close()\n"
+   },
+   "expect": {
+    "walk_ok": false,
+    "problem_contains": "SQL file writer"
+   },
+   "today": "GREEN",
+   "why": "review loophole: through a read-only opener VACUUM INTO writes a new database file, and no word of the locked SQL-write list (INSERT, REPLACE, UPDATE, DELETE, CREATE, DROP, ALTER) names it, so only the round-4 rule can kill it (review mutant W12 drops that rule)"
+  },
+  {
+   "name": "kb16_attach_a_new_file",
+   "mutate": {
+    "file": "driver",
+    "append": "\nimport os\nimport sqlite3\n\n\ndef _r4_store_shape(repo, mode):\n    index = os.path.join(repo, \".truth\", \"ledger.db\")\n    con = sqlite3.connect(\"file:\" + index + \"?mode=ro\", uri=True)\n    con.execute(\"ATTACH DATABASE 'side.db' AS side\")\n    con.close()\n"
+   },
+   "expect": {
+    "walk_ok": false,
+    "problem_contains": "SQL file writer"
+   },
+   "today": "GREEN",
+   "why": "review loophole: ATTACH opens a second database file from a read-only connection (a ?mode=rwc URI creates it), and the locked SQL-write list does not name it; only the round-4 rule kills it (review mutant W12)"
   }
  ],
  "static_why": "(4c) each text is appended to the locked sample driver text (a text fixture, reads no driver) and to the real driver (append forms, so no anchor drifts when the build rewrites the file); a known-bad text fails for the rule it plants, a known-good one draws no problem, so a rule that bans every opener reads red on the known-good texts"
