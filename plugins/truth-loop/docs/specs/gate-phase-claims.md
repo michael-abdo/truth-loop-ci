@@ -2536,37 +2536,77 @@ pass/fail line), R-GATE-05 (K13, `mode`, exit 0, the two tokens in order), R-GAT
 New in round 3 (revision 2, R-GATE-12, I-2, I-4; R-GATE-10 for the names). Revision 1 had the workflow
 spawn an agent to read the `> pull:` line and pass the path as `--input` (C-GATE-26 (d) now forbids that),
 so a pull record could be pinned by one rule and read by two others.
+Review (2026-11-11; a reviewer on a different model from the claims and tests authors, with a scratch
+revision-2 driver that never enters the repo): round 3 stated the line rule for plain cases only, and the
+tests stopped at the same place. Not stated and not run: which rule wins when two inert rules meet on one
+line (a fence marker inside a comment, a comment opener inside a fence, a closing line that opens again);
+how the spec's bytes become lines (a BOM, U+2028, a bare CR, invalid UTF-8); the symlink half of
+`outside`; the normalization of the pinned name and of an absolute spec flag; candidates against
+well-formed lines in the count; a spec that names a directory. B_o tied only two regex literals, `isabs`
+and the fence tuple to the checker's text, so 19 planted changes to the checker's rule (18 to the line
+rule, one trading the two regex names) read clean. The predicate below now states all of it and the tests
+run it: 21 new run cases ((a7), (n1), (n2), (c2), (f2), (g4)–(g6), (h5)–(h11), (l1)–(l5), (j4)), B_o's
+pins on the line rule and on the regex names, and 22 new text cases (19 named changes, 3 harmless edits).
+The descriptor already held 11 run cases this claim never named ((a6), (b2), (d3), (d4), (g2), (g3), (h3),
+(h4), (j3), (m2), (p2)); B_f now names them. None of the 34 earlier run cases changed.
 Predicate: in checker mode each `--pin-input <spec>` (repeatable) is first an input under 0.1's rules:
-`rel(spec)` joins the input set; a spec whose name or resolved target leaves `R` is a usage refusal
-(C-GATE-01); a spec that is not a regular file is `input_missing` (first token, before the ledger probe
-and before any checker). Then the driver reads the spec's bytes and applies the line rule
-`dashboard_match.py` applies (its `scan()` and the two regexes, pinned by B_o below): walking the lines in
-order, a line whose `lstrip()` starts with ``` or `~~~` toggles **fenced** and is inert; a line inside a
-fence is inert; a line holding `<!--` with no `-->` after its last `<!--` opens a comment, and that line
-and every line through the one holding `-->` are inert; every other line is live. A **candidate** = a live
-line matching `^\s*>\s*pull\s*:`; a candidate is **well-formed** when it matches
+`rel(spec)` joins the input set whatever the spelling (an absolute spelling of a file inside `R` gives the
+same repo-relative name, so `pin.spec` never holds the flag as typed); a spec whose name or resolved
+target leaves `R` is a usage refusal (C-GATE-01); a spec that is not a regular file (missing, or a
+directory) is `input_missing` (first token, before the ledger probe and before any checker). Then the
+driver reads the spec's bytes and applies the line rule `dashboard_match.py` applies (its `split_lines()`,
+`scan()` and `run()` and the two regexes, pinned by B_o below). **Lines:** the bytes decode as UTF-8 with
+`errors="replace"` (a BOM stays in the text; an invalid byte becomes U+FFFD and breaks nothing) and split
+on `\n` alone, so U+2028, U+0085, a bare `\r` and every other separator that `str.splitlines()` knows cut
+nothing; one trailing `\r` is dropped per line. **Inert lines**, the first rule that applies to a line
+winning: (1) a comment is open: the line is inert, a fence marker on it toggles nothing, and a `-->`
+anywhere on it closes the comment (the rest of that line stays inert, and a `<!--` after the `-->` opens
+nothing); (2) the line's `lstrip()` starts with three backticks or with `~~~`: it toggles **fenced** and
+is inert (either marker opens or closes a fence of either kind, at any indent, and a `<!--` on it opens
+nothing); (3) the line sits inside a fence: it is inert, and a `<!--` on it opens nothing; (4) otherwise
+the LAST `<!--` on the line decides: with no `-->` after it the line is inert and opens a comment that
+runs through the line holding `-->` (to the end of the file when no line does); a line whose last `<!--`
+has a `-->` after it stays live, whole; every other line is live. A **candidate** = a live line matching
+`^\s*>\s*pull\s*:`; a candidate is **well-formed** when it matches
 `^\s*>\s*pull:\s*(\S+)\s+sha256:([0-9a-f]{64})\s*$` (one regex, no space before the colon, exactly 64
-lowercase hex digits) and its `<path>` is not absolute (`os.path.isabs`). Reasons, in this order: no candidate → `unpinned`;
-two or more candidates → `multiple`; one candidate not well-formed, or absolute → `malformed`; else `path
-= posixpath.normpath(posixpath.join(dirname(rel(spec)), <path>))`, the pinned name relative to the spec's
-folder (never to `R`, I-4) and then normalized (R-GATE-10); a name that leaves `R` by 0.1's by-name test →
-`outside`; a name that is not a regular file after following links → `missing`; else the file joins the
-input set under that name (the same file named by `--input` too counts once; a symlink inside `R` keeps the
-link's name and is hashed through it), `added: true`, `reason: null`. The object `pin` (0.3; a list in
-argv order when several flags were given, Q14) = `{"spec": rel(spec), "path": <per Q15>, "added": bool,
-"reason": null|"unpinned"|"multiple"|"malformed"|"missing"|"outside"}`; `pin` appears only when the flag
-was given (C-GATE-12 (j)) and on an error object of such a run it holds the reading when the spec was read
-before the stop and `null` when the stop came first. Whatever the reason, the checker runs and `status`
-comes from its exit code alone (R-GATE-03, R-GATE-12 "never fails a gate on its own reading"); the pin's
+lowercase hex digits, nothing after them) and its `<path>` is not absolute (`os.path.isabs`). Reasons, in
+this order: no candidate → `unpinned`; two or more candidates → `multiple` (the count is of candidates: a
+malformed line beside a well-formed one makes two); one candidate that is not well-formed, or whose path
+is absolute → `malformed`; else `name = posixpath.normpath(posixpath.join(dirname(rel(spec)), <path>))`,
+the pinned name relative to the spec's folder (never to `R`, I-4) and then normalized (R-GATE-10), and
+`A = os.path.abspath(os.path.join(R, name))`; `A` outside `R` by name, or `os.path.realpath(A)` outside
+`os.path.realpath(R)` (0.1's two tests, in that order) → `outside`; `A` not a regular file after following
+links → `missing`; else the file joins the input set under `os.path.relpath(A, R)` (0.1's canonical name:
+a pin that leaves `R` and comes back by the repo's own folder name, `../../../<basename of
+R>/docs/specs/pulls/a.json` read from `docs/specs/a.md`, counts as inside and reads
+`docs/specs/pulls/a.json`; C-GATE-02 (l), Q10), `added: true`, `reason: null` (the same file named by
+`--input` too counts once; a symlink inside `R` keeps the link's name and is hashed through it). The
+object `pin` (0.3; a list in argv order when several flags were given, Q14) = `{"spec": rel(spec), "path":
+<per Q15>, "added": bool, "reason": null|"unpinned"|"multiple"|"malformed"|"missing"|"outside"}`, where
+`path` holds the normalized name for `added` and `missing`, the pin's `<path>` as written for `outside`,
+and `null` for `unpinned`, `multiple` and `malformed`; `pin` appears only when the flag was given
+(C-GATE-12 (j)) and on an error object of such a run it holds the reading when the spec was read before
+the stop and `null` when the stop came first. Whatever the reason, the checker runs and `status` comes
+from its exit code alone (R-GATE-03, R-GATE-12 "never fails a gate on its own reading"); the pin's
 `sha256` text is neither compared with the file nor used as the file's hash: the pinned file's input row
 carries the sha256 of its bytes (I-2: hash drift is the checker's `PULL_HASH_DRIFT` to find), so the
 resume identity of the stage includes the pull record and a change to its bytes alone turns a skip into
 `inputs changed`. The row equals the `ledger.py gate` row for the same set (C-GATE-14), and `input_hash`
-equals the 0.1 oracle over the set. Scope: checker mode only (refusals of the flag elsewhere: C-GATE-01
-(r4), (t)); the checker's own verdicts (`PULL_UNPINNED`, `PULL_MISSING`, `PULL_HASH_DRIFT`, `--max-age`)
-and a run of the real checker are out of scope (§3); decoding corners (a BOM, `\r\n`, invalid UTF-8, an
-unterminated `<!--`) are a named residual (§2). Evidence: E1 + E3 + E2 + the test's own `hashlib` oracle
-over the fixture bytes + sentinel ("the checker ran") + the `ledger.py gate` oracle row for (a).
+equals the 0.1 oracle over the set.
+Scope: checker mode only (a usage refusal elsewhere: C-GATE-01 (r4), (t); here (p) and (p2) mirror them);
+the checker's own verdicts (`PULL_UNPINNED`, `PULL_MISSING`, `PULL_HASH_DRIFT`, `--max-age`) and a run of
+the real checker are out of scope (§3). The decoding corners that change a reading run: a BOM (l3), a bare
+CR (l2), U+2028 (l1), invalid UTF-8 after and before the marker ((l4), (l5)), and a comment with no `-->`
+that reads to the end of the file (h11); (l1) and (l2) name two of the `splitlines()` separators, and the
+others follow the same rule untried. Still untested (this list replaces the shorter one in the §2 residual
+bullet): a spec whose lines end in `\r\n` alone (no mutant tells it from the original: the well-formed
+regex's `\s*$` takes a CR); an unreadable spec or pull record (mode 000); a NUL byte in the spec or the
+record (the checker refuses a NUL in the first 8192 bytes as `<kind>_binary`; no case runs the driver's
+reading of such a file); a dangling symlink whose target lies outside `R` (`outside` or `missing`); a pin
+that names the spec itself or `R`; the same spec named by two `--pin-input` flags; the copies of the two
+regexes in `pin_pull.py` (the writer script; B_o reads `dashboard_match.py` only).
+Evidence: E1 + E3 + E2 + the test's own `hashlib` oracle over the fixture bytes + sentinel ("the checker
+ran") + the `ledger.py gate` oracle row for every case that writes a row (48 of the 55 run cases).
 Violation: the driver fails the gate on `unpinned` or `missing` (deciding the dashboard itself, spec
 non-goal 1); drops the spec from the inputs when no pin is found; joins the pin path to `R`, so
 `pulls/a.json` reads `missing` for every spec under `docs/specs/`; takes the pinned file's `sha256` from
@@ -2574,80 +2614,192 @@ the pin text, so a stale pin keeps resume green while the record changed; counts
 (the driver and the checker read one spec two ways); reports `multiple` as `malformed` or an absolute path
 as `outside`; crashes with a traceback on an outside path; prints `pin` on every run, or drops it from the
 `ledger_unwritable` object after the spec was read; reads the pin with its own regex (`pull:` anywhere on
-the line) so a line in a paragraph pins a file the checker never sees.
+the line) so a line in a paragraph pins a file the checker never sees; cuts the spec with `splitlines()`
+(a U+2028 or a bare `\r` inside a paragraph starts a line the checker never sees), decodes strictly (one
+invalid byte hides every pin) or strips a BOM (a pin on the first line, which the checker misses, gets
+read); lets a fence marker inside a comment toggle the fence, or a `<!--` inside a fence open a comment;
+decides a line by its first `<!--` instead of its last; reopens a comment on its own closing line or keeps
+the text after a `-->` live; ends a comment at a blank line instead of at `-->`; takes a fence marker only
+at column 0, or only of its own kind (an indented fence, or a `~~~` that should close a backtick fence,
+then leaves a pin counted or hidden); strips a complete `<!-- … -->` off the pin line and reads the rest
+as well-formed; tests the pinned name alone, so a symlink inside `R` that leaves `R` joins the set; joins
+the pin text without normalizing it; counts the well-formed lines instead of the candidates (a malformed
+line beside a good pin then reads as one pin, not `multiple`); tests only that the spec exists (a
+directory spec then reaches the reader instead of `input_missing`); stores `pin.spec` as typed (an
+absolute flag shows its absolute spelling).
 Check: `obj["inputs"]` == the oracle rows for the expected set (sorted by path, `sha256` from the bytes
 the test wrote); `obj["input_hash"]` == the oracle digest; `obj["pin"]` == the expected literal, whole
 (`expect.pin`, §5); `json.loads(ROW(n)["inputs"])` == the same rows; `status` and `exit` per the checker's
-exit alone; sentinel present where the case says the checker ran; for (a) the `ledger.py gate` oracle row
-minus `id`/`at`.
+exit alone; sentinel present where the case says the checker ran; for every case that writes a row (48 of
+the 55) the `ledger.py gate` oracle row, jsonl and sqlite, minus `id`/`at`, equals the driver's row, and
+`obj["resume"]` equals `ledger.py resume` on a copy of `G` over the same set (a fresh `G` answers "no
+prior gate" for any set, so little rides on that outside (o), whose sequence carries the resume proof).
 B_f (fixture `C-GATE-28`, new file, §5; default flags `--repo G --slug acme --stage spec --input
 docs/specs/a.md --pin-input docs/specs/a.md`, setup `{"pinspec": <body name from 0.5>}` writing
-`docs/specs/a.md` and `PULL`, checker `OK` unless named; every run case **today: RED** with `red_reason`
-"usage refusal: the parser knows no `--pin-input`; stdout 0 bytes, exit 2"; (j2) and (p) **today: GREEN**
-by accident, the same reason, C-GATE-01 (r4), (t)): (a) `PIN_OK` → `inputs` = the rows for
-`docs/specs/a.md` and `docs/specs/pulls/a.json`, `input_hash` = the oracle, `pin == {"spec":
+`docs/specs/a.md` and `PULL`, checker `OK` unless named; 55 run cases and the (o) sequence; every run
+case **today: RED** with `red_reason` "usage refusal: the parser knows no `--pin-input`; stdout 0 bytes,
+exit 2", except (j2), (p) and (p2), **today: GREEN** by accident, the same reason, C-GATE-01 (r4), (t);
+the setup verbs beyond `pinspec` (`pinspec_text`: a body written in the case, `$PULLSHA` expands;
+`pinspec_latin1`: the same written as latin-1, so U+00FF becomes the one invalid byte 0xFF; `pinspec_b`;
+`remove`; the placeholder `$FOLDER`, the basename of `G`) live in the test's `apply_pin_setup` and
+`pin_expand` and in each case's `why`, and §5 names only `pinspec`): (a) `PIN_OK` → `inputs` = the rows
+for `docs/specs/a.md` and `docs/specs/pulls/a.json`, `input_hash` = the oracle, `pin == {"spec":
 "docs/specs/a.md", "path": "docs/specs/pulls/a.json", "added": true, "reason": null}`, `status: pass`,
-`exit: 0`, `ROW(1)` equals the `ledger.py gate --stage spec --checker <basename of $PY> --status pass
---input docs/specs/a.md --input docs/specs/pulls/a.json --report '{"ok": true}\n'` oracle row minus
+`exit: 0`, `ROW(1)` equals the `ledger.py gate --stage spec --checker <basename of $PY> --status
+pass --input docs/specs/a.md --input docs/specs/pulls/a.json --report '{"ok": true}\n'` oracle row minus
 `id`/`at` (the spec's own line). (a2) `--input docs/acme-spec.md --pin-input docs/specs/a.md`, `PIN_OK` →
 three inputs (`docs/acme-spec.md`, `docs/specs/a.md`, `docs/specs/pulls/a.json`), `pin.added: true`. (a3)
 `--input docs/specs/a.md --input docs/specs/pulls/a.json --pin-input docs/specs/a.md`, `PIN_OK` → the set
 of (a), two rows, the same `input_hash` (the same file named twice counts once, R-GATE-10). (a4) `--input
-./docs/specs/a.md --pin-input docs//specs/a.md`, `PIN_OK` → the set of (a), `pin.spec == "docs/specs/a.md"`
-(spellings normalize). (a5) `PIN_OK` with `docs/specs/pulls/a.json` replaced by a symlink to
-`G/docs/pull-real.json` (inside `R`, holding `PULL`'s bytes) → added under `docs/specs/pulls/a.json`, its
-row's `sha256 == PULLSHA` (the link's name, the target's bytes). (b) `PIN_NONE` → `inputs` = the spec's
-row alone, `pin == {"spec": "docs/specs/a.md", "path": null, "added": false, "reason": "unpinned"}`,
-`status: pass`, `exit: 0` (the spec's second line). (c) `PIN_TWO` → `reason: "multiple"`, `path: null`,
-`added: false`, pass. (d) `PIN_MALFORMED` → `reason: "malformed"`, `path: null`, pass. (d2) `PIN_ABS` →
-`reason: "malformed"`, `path: null` (an absolute pin path is malformed under the checker's rule, never
-`outside`). (e) `PIN_MISSING` with checker `SENTINEL(G/hit)` → `reason: "missing"`, `path:
-"docs/specs/pulls/none.json"`, `added: false`, `inputs` = the spec alone, `status: pass`, `exit: 0`, `hit`
-present (the checker ran). (e2) `PIN_OK` with `docs/specs/pulls/a.json` replaced by a directory → `reason:
-"missing"`, `path: "docs/specs/pulls/a.json"`, pass. (f) `PIN_OUTSIDE` (with `tmp_path/outside.json`
-present) → `reason: "outside"`, `path: "../../../outside.json"` (as the spec wrote it, Q15), `added:
-false`, `inputs` = the spec alone, pass, no refusal (the flag's own name was inside `R`; the pin's is a
-reading, not a usage error). (g) `PIN_FENCED` → `reason: "unpinned"`, `path: null` (the only pin line sits
-inside a fence). (h) `PIN_COMMENTED2` → `unpinned` (a comment spanning lines: inert). (h2) `PIN_COMMENTED`
-→ `unpinned` (one line, not inert, but it starts with `<`, so no candidate). (i) `PIN_DRIFT` → `added:
-true`, `path: "docs/specs/pulls/a.json"`, `reason: null`, and the pull file's input row carries `sha256 ==
-PULLSHA` (the bytes), not the 64 zeros; `status: pass` (drift is the checker's finding). (j) `--pin-input
+./docs/specs/a.md --pin-input docs//specs/a.md`, `PIN_OK` → the set of (a), `pin.spec ==
+"docs/specs/a.md"` (spellings normalize). (a5) `PIN_OK` with `docs/specs/pulls/a.json` replaced by a
+symlink to `G/docs/pull-real.json` (inside `R`, holding `PULL`'s bytes) → added under
+`docs/specs/pulls/a.json`, its row's `sha256 == PULLSHA` (the link's name, the target's bytes). (a6) the
+pin line (`> pull: pulls/a.json sha256:<PULLSHA>`) indented by two spaces → the set and `pin` of (a) (both
+regexes take leading white space). (a7) `--input docs/specs/a.md --pin-input $REPO/docs/specs/a.md` (the
+absolute spelling of the spec, `$REPO` = `G`), `PIN_OK` → the set and `pin` of (a); `pin.spec ==
+"docs/specs/a.md"`, never the flag as typed. (n1) the pin written `./pulls/../pulls//a.json` → the set of
+(a), `pin.path == "docs/specs/pulls/a.json"`, the pull row's `sha256 == PULLSHA` (the name normalizes
+before it joins the set, R-GATE-10). (n2) the pin written `../../../$FOLDER/docs/specs/pulls/a.json`
+(three folders up to the one that holds `G`, then back down into `G` by its own name) → the reading of
+(a): `path == "docs/specs/pulls/a.json"`, `added: true`, `reason: null`, never `outside` (0.1 tests the
+name after `abspath`, so a name that comes back in lies inside: C-GATE-02 (l), Q10). (b) `PIN_NONE` →
+`inputs` = the spec's row alone, `pin == {"spec": "docs/specs/a.md", "path": null, "added": false,
+"reason": "unpinned"}`, `status: pass`, `exit: 0` (the spec's second line). (b2) `--input
+docs/acme-spec.md --pin-input docs/specs/a.md`, `PIN_NONE` → `inputs` = `docs/acme-spec.md` and
+`docs/specs/a.md` (the spec joins the set although no pin is found), `pin.reason == "unpinned"`, `path:
+null`, pass. (c) `PIN_TWO` → `reason: "multiple"`, `path: null`, `added: false`, pass. (c2) a candidate
+with no hash (`> pull: pulls/a.json`) followed by a well-formed line → `reason: "multiple"`, `path: null`,
+pass (the count is of candidates, not of well-formed lines). (d) `PIN_MALFORMED` → `reason: "malformed"`,
+`path: null`, pass. (d2) `PIN_ABS` → `reason: "malformed"`, `path: null` (an absolute pin path is
+malformed under the checker's rule, never `outside`). (d3) `> pull : pulls/a.json sha256:<PULLSHA>` (a
+space before the colon: a candidate, not well-formed) → `malformed`, `path: null`. (d4) the hash written
+as 64 uppercase hex digits → `malformed`, `path: null`. (e) `PIN_MISSING` with checker `SENTINEL(G/hit)` →
+`reason: "missing"`, `path: "docs/specs/pulls/none.json"`, `added: false`, `inputs` = the spec alone,
+`status: pass`, `exit: 0`, `hit` present (the checker ran). (e2) `PIN_OK` with `docs/specs/pulls/a.json`
+replaced by a directory → `reason: "missing"`, `path: "docs/specs/pulls/a.json"`, pass. (f) `PIN_OUTSIDE`
+(with `tmp_path/outside.json` present) → `reason: "outside"`, `path: "../../../outside.json"` (as the spec
+wrote it, Q15), `added: false`, `inputs` = the spec alone, pass, no refusal (the flag's own name was
+inside `R`; the pin's is a reading, not a usage error). (f2) `PIN_OK` with `docs/specs/pulls/a.json`
+replaced by a symlink to a regular file outside `R` (`$OUTSIDE/outside.json`, holding `PULL`'s bytes) →
+`reason: "outside"`, `path: "pulls/a.json"` (as the spec wrote it), `added: false`, `inputs` = the spec
+alone, pass, no refusal (the name lies inside `R`, its target does not: 0.1's second test). (g)
+`PIN_FENCED` → `reason: "unpinned"`, `path: null` (the only pin line sits inside a fence). (g2) the pin
+between two `~~~` lines → `unpinned` (a tilde fence hides it). (g3) a closed fence (a line of three
+backticks, `code`, a line of three backticks), then the pin → the set and `pin` of (a) (the second marker
+ends the fence). (g4) a fence holding the line `<!--`, then the pin → the set and `pin` of (a) (a `<!--`
+inside a fence opens no comment). (g5) a backtick fence closed by a `~~~` line, then the pin → the set and
+`pin` of (a) (either marker closes a fence of either kind). (g6) the pin between two fence lines, each
+indented four spaces → `unpinned` (a fence marker toggles at any indent). (h) `PIN_COMMENTED2` →
+`unpinned` (a comment spanning lines: inert). (h2) `PIN_COMMENTED` → `unpinned` (one line, not inert, but
+it starts with `<`, so no candidate). (h3) `see > pull: pulls/a.json sha256:<PULLSHA>` inside a paragraph
+→ `unpinned` (a candidate starts its line). (h4) `<!--`, `note`, `-->`, then the pin → the set and `pin`
+of (a) (the comment closes). (h5) `<!--`, a line holding a fence marker, `-->`, then the pin → the set and
+`pin` of (a) (a fence marker inside a comment toggles nothing). (h6) `> pull: pulls/a.json
+sha256:<PULLSHA> <!--`, `note`, `-->` → `unpinned` (the line that opens a comment stays inert). (h7) `<!--
+a --> text <!-- b`, the pin, `-->` → `unpinned` (the last `<!--` of a line decides, so the comment stays
+open through the pin). (h8) `<!--`, `--> <!-- x`, then the pin → the set and `pin` of (a) (the closing
+line opens nothing). (h9) `<!--`, then `--> > pull: pulls/a.json sha256:<PULLSHA>` → `unpinned` (the text
+after a `-->` stays inert). (h10) `> pull: pulls/a.json sha256:<PULLSHA> <!-- note -->` → `malformed`,
+`path: null` (a complete comment leaves the line live whole: it is a candidate, and the hash is followed
+by text). (h11) `<!--`, `note`, a blank line, then the pin → `unpinned` (a comment ends at a `-->` only,
+so this one reads to the end of the file, the pin included). (l1) `see` and the pin on one line, joined by
+U+2028 → `unpinned` (U+2028 cuts nothing, so the pin does not start its line). (l2) the same with a bare
+`\r` between `see` and the pin → `unpinned`. (l3) a BOM before the `>` of a pin on the first line →
+`unpinned` (the BOM stays in the text). (l4) the spec written as latin-1, `caf\xff` on a line before the
+pin → the set and `pin` of (a) (the invalid byte becomes U+FFFD and hides nothing else). (l5) the spec
+written as latin-1, `\xff` directly before the `>` of the pin → `unpinned` (the invalid byte becomes
+U+FFFD, and the line no longer starts with `>`). (i) `PIN_DRIFT` → `added: true`, `path:
+"docs/specs/pulls/a.json"`, `reason: null`, and the pull file's input row carries `sha256 == PULLSHA` (the
+bytes), not the 64 zeros; `status: pass` (drift is the checker's finding). (j) `--pin-input
 docs/specs/missing.md` (no such file; `--input docs/acme-spec.md`) → K13 + `error` + `pin`,
-`error.startswith("input_missing: ")`, `pin: null`, `exit: 2`, no checker (sentinel absent), no row. (j2)
-`--pin-input ../outside.md` (the file one level above `G`) → usage refusal, stdout 0 bytes, `.truth/`
-absent (C-GATE-01's outside rule applies to the flag). (k) `PIN_OK` + `BAD1` → `status: fail`, `exit: 1`,
-`ok: false`, `pin.added: true`, both rows in `inputs` and in `ROW(1)["inputs"]` (the pin never rescues a
-failing checker). (k2) `PIN_MISSING` + `GRUMP` → `status: pass`, `exit: 0` (neither the pin reading nor
-the output decides, C-GATE-06). (m) `--input docs/specs/a.md --input docs/specs/b.md --pin-input
+`error.startswith("input_missing: ")`, `pin: null`, `exit: 2`, no checker (sentinel absent), no row. (j4)
+`--input docs/acme-spec.md --pin-input docs/specs` (a directory), `PIN_OK` → as (j): `input_missing: `,
+`pin: null`, exit 2, no checker, no row (the spec must be a regular file, not merely exist). (j3) (j)'s
+flags with `.truth/ledger.jsonl` a directory → `input_missing: ` (not `ledger_unwritable`), `pin: null`,
+exit 2, no checker, no row (the spec is checked before the ledger probe). (j2) `--pin-input ../outside.md`
+(the file one level above `G`) → usage refusal, stdout 0 bytes, `.truth/` absent (C-GATE-01's outside rule
+applies to the flag). (k) `PIN_OK` + `BAD1` → `status: fail`, `exit: 1`, `ok: false`, `pin.added: true`,
+both rows in `inputs` and in `ROW(1)["inputs"]` (the pin never rescues a failing checker). (k2)
+`PIN_MISSING` + `GRUMP` → `status: pass`, `exit: 0` (neither the pin reading nor the output
+decides, C-GATE-06). (m) `--input docs/specs/a.md --input docs/specs/b.md --pin-input
 docs/specs/a.md --pin-input docs/specs/b.md` with `PIN_OK` and `PINSPEC_B` → four inputs, `pin` = a list
 of two objects in argv order (`a.md`'s then `b.md`'s, each `added: true`), `input_hash` = the oracle over
-the four. (o) resume identity: `PIN_OK` + `OK` (row 1, pass), the same line again → `skipped: true` (the
-skip object with `pin` = the (a) object, C-GATE-04); then `PULL` changed by one byte and the same line →
-`skipped: false`, `resume.reason == "inputs changed"`, `resume.changed == ["docs/specs/pulls/a.json"]`,
-row 2. (p) `--pin-input docs/specs/a.md` beside `--inspection …` and beside `--resume-only` → usage
-refusals (mirrors of C-GATE-01 (t), (r4)). (q) `G/.truth/ledger.jsonl` a directory, `PIN_OK` → K13 +
-`error` + `pin`, `error.startswith("ledger_unwritable: ")`, `pin` = the (a) object (`added: true`),
-`inputs` = both rows, `input_hash` = the oracle (the pin is read with the inputs, before the ledger probe),
-`exit: 2`, no checker.
+the four. (m2) (m)'s flags with the two `--pin-input` flags reversed (`b.md` first) → the same four inputs
+and `input_hash`, `pin` = the list `b.md`'s then `a.md`'s (argv order, not sorted order). (o) resume
+identity: `PIN_OK` + `OK` (row 1, pass), the same line again → `skipped: true` (the skip object with
+`pin` = the (a) object, C-GATE-04); then `PULL` changed by one byte and the same line → `skipped: false`,
+`resume.reason == "inputs changed"`, `resume.changed == ["docs/specs/pulls/a.json"]`, row 2. (p)
+`--pin-input docs/specs/a.md` beside `--inspection …` → usage refusal (exit 2, stdout 0 bytes, `.truth/`
+absent; a mirror of C-GATE-01 (t)). (p2) `--pin-input docs/specs/a.md` beside `--resume-only` → the same
+refusal (a mirror of C-GATE-01 (r4)). (q) `G/.truth/ledger.jsonl` a directory, `PIN_OK` → K13 + `error` +
+`pin`, `error.startswith("ledger_unwritable: ")`, `pin` = the (a) object (`added: true`), `inputs` = both
+rows, `input_hash` = the oracle (the pin is read with the inputs, before the ledger probe), `exit: 2`, no
+checker.
 B_o (**today: GREEN**; the one place the two readings are tied together):
-`test_C_GATE_28_checker_pin_regex_text_pinned` reads `skills/pipeline/scripts/dashboard_match.py` and
-asserts its text holds, verbatim, the two regex literals `^\s*>\s*pull\s*:` and `^\s*>\s*pull:\s*(\S+)\s+sha256:([0-9a-f]{64})\s*$`, the
-token `isabs` and the fence tuple `("```", "~~~")`. A change to the checker's rule turns this test red
-before the driver's copy of the rule can drift from it; the rule text in this claim then moves with it.
-Running the checker on a fixture to compare the two readings is out of scope (§3: it needs a `Formula:`
-line and a schema-valid pull record).
+`test_C_GATE_28_checker_pin_regex_text_pinned` reads `skills/pipeline/scripts/dashboard_match.py` as text
+(never runs it, 0.6) and asserts, from the text and from its `ast`: the two regex literals
+`^\s*>\s*pull\s*:` and `^\s*>\s*pull:\s*(\S+)\s+sha256:([0-9a-f]{64})\s*$` verbatim, each the exact
+argument of a module-level `re.compile` bound to `PIN_CANDIDATE_RX` (the regex that counts the pins) and
+to `PIN_RX` (the regex that reads the one) in that order; the token `isabs` and an `isabs` call; the fence
+tuple `("```", "~~~")` verbatim and as a tuple in the code; in `split_lines`, the decode (`utf-8`,
+`errors='replace'`) and then the cut on `'\n'` alone; the seven statements that head `scan`'s loop, in
+order (the open-comment state, the fence toggle on `lstrip()`, the fenced skip, the `rfind('<!--')`
+position, the opener's close test, the opener line's skip, the live line `inert.append(False)`), their
+order being the precedence of the inert rules; and in `run` the statement that skips inert lines, the one
+that collects the candidates, `m = PIN_RX.match(text)`, the `normpath(join(dirname(spec), …))` join, and
+the three tests `not pins`, `len(pins) > 1` and `not m or os.path.isabs(m.group(1))`. A change to any
+statement or literal named here turns this test red before the driver's copy of the rule can drift from
+it; the rule text in this claim then moves with it. What it does not name stays free to change: the CR
+strip after the split (its removal changes no pin reading, since `\s*$` takes a CR, so no run case could
+tell it) and the header handling inside `scan`. Its teeth:
+`test_C_GATE_28_checker_pin_regex_text_known_bad`, one case per planted change to a copy of the checker's
+text: 25 changes it must name (four to the regexes, `isabs` dropped, the `~~~` fence dropped, the two
+regexes trading names, and 18 to the line rule: 4 in how the bytes become lines, 9 in `scan`, 5 in `run`)
+and 4 cases that must read clean (the unmutated text and three harmless edits: a comment appended, the CR
+strip dropped, the header text rewritten). Running the checker on a fixture to compare the two readings is
+out of scope (§3: it needs a `Formula:` line and a schema-valid pull record).
 Tautology closed: every reason case pins `path`, `added` and `reason` together and lets the checker's exit
-decide `status`, so a driver that fails on a bad pin reads red on (b)–(h2) and one that never reads the pin
-reads red on (a), (i), (k), (o); (i) tells "the file's bytes" from "the pin's text" (`PULLSHA` against
-zeros); (g), (h), (h2) against (a) tell the checker's inert rule from a substring search; (d2) against (f)
-tells `malformed` from `outside`; (e2) against (a) tells "regular file" from "exists"; (j) against (q) fix
-when `pin` is `null`; (a3) and (m) pull on the set semantics (once, and in argv order); (a4) and (a5) hold
-R-GATE-10's names; (k) and (k2) hold R-GATE-03 under the flag; the known-good C-GATE-12 (j) stops `pin`
-from appearing without the flag; the B_o text test ties the rule stated here to the checker's source so a
+decide `status`, so a driver that fails on a bad pin reads red on (b)–(h11) and one that never reads the
+pin reads red on (a), (i), (k), (o); (i) tells "the file's bytes" from "the pin's text" (`PULLSHA` against
+zeros); (g), (h), (h2) against (a) tell the checker's inert rule from a substring search, and (g2)–(g6),
+(h3)–(h11) tell its precedence apart rule by rule (each case is built so that a driver wrong on that one
+rule lands on another reason or another set); (l1)–(l5) do the same for how the bytes become lines; (c2)
+against (c) tells a count of candidates from a count of well-formed lines; (d2) against (f) tells
+`malformed` from `outside`; (f2) against (a5) tells a symlink that stays inside `R` from one that leaves
+it (a driver that tests the name alone passes (a5) and fails (f2)); (e2) against (a) tells "regular file"
+from "exists"; (n1) and (n2) against (a) tell a normalized name from a joined one; (j), (j3) and (j4)
+against (q) fix when `pin` is `null` (the stop came before the spec was read), and (j3) fixes the order of
+the two refusals; (a3), (m) and (m2) pull on the set semantics (once, and in argv order, both ways round);
+(a4), (a5) and (a7) hold R-GATE-10's names (an absolute spelling names the same file); (k) and (k2) hold
+R-GATE-03 under the flag; the known-good C-GATE-12 (j) stops `pin` from appearing without the flag;
+`resume_oracle` on a fresh `G` (every case but (o) runs on one) answers "no prior gate" for any set, so
+(o) carries the resume proof; the B_o text test ties the rule stated here to the checker's source so a
 silent change in either shows.
-Covers: R-GATE-12, R-GATE-10 (the pinned name normalized, the same file twice, the symlink's name),
-R-GATE-09 (the flag the dashboard line carries), R-GATE-05 (`pin` on the object; `input_missing` before
-`ledger_unwritable`), R-GATE-03 ((k), (k2)), R-GATE-02 ((o)).
+Review sweep (2026-11-11, with the review above; a scratch copy of a revision-2 driver that never enters
+the repo, so the real sweep of §4 still runs once the driver exists): 27 faults planted one at a time,
+each in its own copy of that driver, each turning red the case or cases it targets. Symlink half of
+`outside` dropped ((f2)). Comment: a `<!--` read before the fence test ((g4)); a fence marker read before
+the open-comment state ((h5)); the opener line kept live, or the text before its `<!--` kept ((h6)); the
+first `<!--` of a line used, or any `-->` on the opener's own line closing it ((h7)); a closing line that
+reopens a comment, or a comment that closes only on a line ending with `-->` ((h8)); the text after a
+closing `-->` kept live ((h9)); a complete `<!-- … -->` stripped off the pin line, or any line holding
+`<!--` made inert with no comment opened ((h10)); a comment that ends at a blank line ((h11)). Fence: a
+fence that only a marker of its own kind closes ((g5)); a marker taken only at column 0, or only at
+columns 0 to 3 ((g6)). Bytes: `splitlines()` ((l1), (l2)); a text-mode read ((l2)); a BOM strip ((l3)); a
+strict decode ((l4), (l5)); an `errors="ignore"` decode ((l5)). Names: the pinned name joined without
+normalizing ((n1), (n2)), kept as the join's text instead of 0.1's canonical `relpath` ((n2) alone, since
+(n1)'s name is already normal in that form), or tested outside by its `..` prefix ((n2)); the spec stored
+as typed ((a7)); the spec tested for existence only ((j4)); candidates counted by the strict regex first
+((c2)). Two faults also turned neighbours red that their change reaches: the one that made every line
+holding `<!--` inert, with no comment opened, also turned (h), (h5) and (h7) red beside (h10), and the one
+that stored the spec as typed also turned (a4) red beside (a7). The scratch driver itself passes all 86
+tests of this lane; each of the 25 named text cases turns the B_o reader red and the 4 clean ones leave it
+quiet.
+Covers: R-GATE-12, R-GATE-10 (the pinned name normalized ((n1), (n2)), an absolute spelling of the spec
+(a7), the same file twice, the symlink's name, a symlink that leaves `R` (f2)), R-GATE-09 (the flag the
+dashboard line carries), R-GATE-05 (`pin` on the object; `input_missing` before `ledger_unwritable` (j3);
+a directory as the spec (j4)), R-GATE-03 ((k), (k2)), R-GATE-02 ((o)).
 
 ### 1.1 Coverage: requirement → claims
 
