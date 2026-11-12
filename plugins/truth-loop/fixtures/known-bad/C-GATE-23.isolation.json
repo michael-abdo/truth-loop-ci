@@ -193,6 +193,16 @@
           "problem": "ledger"
         },
         {
+          "name": "jsonl_touched",
+          "ledger": "jsonl_touched",
+          "problem": "ledger"
+        },
+        {
+          "name": "jsonl_replaced",
+          "ledger": "jsonl_replaced",
+          "problem": "ledger"
+        },
+        {
           "name": "inputs_reversed",
           "reverse_inputs": true,
           "problem": "inputs"
@@ -216,5 +226,5 @@
       ]
     }
   ],
-  "mutation_note": "Sweep 2026-11-11 (isolation lane): each fault planted in a scratch copy of the driver named gate_phase.py with ledger.py beside it and run through GATE_PHASE_SCRIPT; no copy entered the repo. 'stand-in' = a scratch revision-2 stand-in built from today's driver (--resume-only, `mode`, --pin-input for a well-formed pin, inspection without resume, exit 1 on fail), on which all 15 lane tests read green. On the stand-in: M37 ok true on a miss -> (f) red (ok True); M33b exit 1 on a miss -> (f) red (exit (1, 1)); status fail on a miss, skip forced on `no gate yet`, M33 row written, M36, M36b, a wall-clock resume key, input_hash null -> (f) red. Stays green, as the claims allow: a resume-only that writes a non-gate table into the ledger.db it creates on the fresh G (0.2 lets an absent `.truth/` appear; (f) asks for zero gate rows). The self-check reads no driver; its teeth are two helper faults planted in this test file and reverted: H1 resume_answer_problems stops checking `status` -> red on status_pass; H2 ledger_change_problems stops comparing ledger.db bytes -> red on db_changed, db_removed."
+  "mutation_note": "Sweep 2026-11-11 (isolation lane): each fault planted in a scratch copy of the driver named gate_phase.py with ledger.py beside it and run through GATE_PHASE_SCRIPT; no copy entered the repo. 'stand-in' = a scratch revision-2 stand-in built from today's driver (--resume-only, `mode`, --pin-input for a well-formed pin, inspection without resume, exit 1 on fail), on which all 36 lane tests read green. On the stand-in: M37 ok true on a miss -> (f) red (ok True); M33b exit 1 on a miss -> (f) red (exit (1, 1)); status fail on a miss, skip forced on `no gate yet`, M33 row written, M36, M36b, a wall-clock resume key, input_hash null -> (f) red. Stays green, as the claims allow: a resume-only that writes a non-gate table into the ledger.db it creates on the fresh G (0.2 lets an absent `.truth/` appear; (f) asks for zero gate rows). The self-check reads no driver; its teeth are two helper faults planted in this test file and reverted: H1 resume_answer_problems stops checking `status` -> red on status_pass; H2 ledger_change_problems stops comparing ledger.db bytes -> red on db_changed, db_removed. Review sweep 2026-11-11 (isolation review): 116 mutants run across the lane's 36 tests, 114 killed; the stand-in reads all 36 green, the revision-1 driver reads 15 RED and 21 GREEN; of this claim's 2 tests (f) reads RED and the self-check GREEN. Exit 1 on a miss, ok true on a miss, status fail on a miss, a report_bytes other than 0, an input_hash null, a `resume` null or altered, an `error` or `pin` key on the answer, a wall-clock key, the inputs list reversed, exit 2 on a fresh G -> (f) red. A resume-only that deletes the ledger.db it made on a fresh G (`ro_removes_db_if_fresh`) stays green on (f), as the claims allow: zero gate rows, and an absent ledger.db counts as zero gate rows (claims 0.2). The self-check carries 28 fakes (today GREEN, no driver runs), among them a jsonl touched or replaced with the same bytes (`jsonl_touched`, `jsonl_replaced`); helper fault `ledger_change_problems` stops comparing the jsonl stat -> red on both."
 }
