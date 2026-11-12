@@ -12,7 +12,18 @@
    "report": [{"text": "�", "times": 65536}, {"text": "…[truncated 4464 bytes]", "times": 1}],
    "report_bytes": 196633,
    "today": "GREEN",
-   "why": "(4a) and R-GATE-03's own Pass/fail line: 70 000 bytes that each decode alone. The cut keeps the first 65 536 raw bytes, each stored as one U+FFFD (3 UTF-8 bytes), and the note counts the 4 464 raw bytes dropped: report_bytes = 65 536 x 3 + 25 = 196 633. A note counted on the decoded text's UTF-8 bytes (M52) reads 144 464; errors='ignore' (M51) stores no U+FFFD at all and report_bytes 25."
+   "why": "(4a) and R-GATE-03's own Pass/fail line: 70 000 bytes that each decode alone. The cut keeps the first 65 536 raw bytes, each stored as one U+FFFD (3 UTF-8 bytes), and the note counts the 4 464 raw bytes dropped: report_bytes = 65 536 x 3 + 25 = 196 633. A note counted on the decoded text's UTF-8 bytes (M52b) reads 144 464; errors='ignore' (M51) stores no U+FFFD at all and report_bytes 25."
+  },
+  {
+   "id": "4a2_valid_euro_signs_30000_cut_inside_a_character",
+   "check": "4a",
+   "stdout": [{"repeat": "e282ac", "times": 30000}],
+   "stderr": [],
+   "checker_exit": 0,
+   "report": [{"text": "€", "times": 21845}, {"text": "�", "times": 1}, {"text": "…[truncated 24464 bytes]", "times": 1}],
+   "report_bytes": 65564,
+   "today": "GREEN",
+   "why": "(4a) on text that decodes: the round-4 Violation line's checker 'that prints many multi-byte characters'. 30 000 euro signs are 90 000 bytes; the raw cut at 65 536 keeps 21 845 whole euro signs (65 535 bytes) and the first byte of the next, stored as one U+FFFD, and the note counts the 24 464 raw bytes dropped: report_bytes 65 564 = 65 535 + 3 + 26. Decode before the cut (M50) keeps all 30 000 characters (they fit the cap), so the stored text holds the whole 90 000 bytes; a note counted in characters (M52a) or from the kept text (M52c) reads another number. (4a)'s FF bytes cannot tell a decode before the cut from the claim's rule, because each of them decodes alone."
   },
   {
    "id": "4b_euro_sign_cut_after_its_first_byte",
@@ -23,7 +34,7 @@
    "report": [{"text": "a", "times": 65535}, {"text": "�", "times": 1}, {"text": "…[truncated 2 bytes]", "times": 1}],
    "report_bytes": 65560,
    "today": "GREEN",
-   "why": "(4b): 65 535 a then the 3-byte euro sign (65 538 bytes). The cut at byte 65 536 keeps the euro sign's first byte, stored as one U+FFFD, and the note counts the 2 raw bytes dropped: 65 535 + 3 + 22 = 65 560. Decode before the cut (M50) keeps the whole euro sign, since 65 536 characters fit the cap; a note that counts characters (a form of M52) reads 0. (4a) cannot tell cut-then-decode from decode-then-cut, because every byte there decodes alone; this case can."
+   "why": "(4b): 65 535 a then the 3-byte euro sign (65 538 bytes). The cut at byte 65 536 keeps the euro sign's first byte, stored as one U+FFFD, and the note counts the 2 raw bytes dropped: 65 535 + 3 + 22 = 65 560. Decode before the cut (M50) keeps the whole euro sign, since 65 536 characters fit the cap; a note that counts characters (M52a) reads 0. (4a) cannot tell cut-then-decode from decode-then-cut, because every byte there decodes alone; this case can."
   },
   {
    "id": "4b2_four_byte_character_cut_after_three_bytes",
@@ -90,6 +101,41 @@
    "report_bytes": 69674,
    "today": "GREEN",
    "why": "(4b) and (4d) in one failing run: the stdout part, then its note, then the separator and the stderr head; each cut on raw bytes leaves one U+FFFD, and only stdout carries a note (2 raw bytes): 65 535 + 3 + 22 + 16 + 4 095 + 3 = 69 674. Decode before either cut keeps a whole euro sign on that stream (M50 on stdout, M53 on stderr)."
+  },
+  {
+   "id": "4d4_passing_checker_stderr_euro_sign_cut_at_4096",
+   "check": "4d",
+   "stdout": [],
+   "stderr": [{"repeat": "65", "times": 4095}, {"repeat": "e282ac", "times": 1}],
+   "checker_exit": 0,
+   "report": [{"text": "\n--- stderr ---\n", "times": 1}, {"text": "e", "times": 4095}, {"text": "�", "times": 1}],
+   "report_bytes": 4114,
+   "today": "GREEN",
+   "why": "(4d), the bytes of 4d2 on a checker that exits 0: R-GATE-03 stores the stderr head whenever stderr is non-empty, whatever the exit, so a passing checker's stderr stays in the report: 16 + 4 095 + 3 = 4 114. A driver that stores the stderr part only on a failing run stores an empty report here (report_bytes 0); 4d to 4d3 all run a failing checker, so none of them can see that fault. M53 (the head cut after decoding) keeps the whole euro sign here too."
+  },
+  {
+   "id": "4e_timeout_partial_stdout_cut_inside_a_character",
+   "check": "4e",
+   "stdout": [{"repeat": "61", "times": 65535}, {"repeat": "e282ac", "times": 1}],
+   "stderr": [],
+   "checker_exit": null,
+   "timeout": "1",
+   "report": [{"text": "TIMEOUT after 1s\n", "times": 1}, {"text": "a", "times": 65535}, {"text": "�", "times": 1}, {"text": "…[truncated 2 bytes]", "times": 1}],
+   "report_bytes": 65577,
+   "today": "GREEN",
+   "why": "(4e), the claim's Scope clause: on a timeout the same rule applies to the bytes captured before the kill. The checker writes 65 538 bytes (65 535 a and the euro sign), flushes and sleeps; the driver kills it after 1 s (checker.exit null, status fail, exit 1) and the report is `TIMEOUT after 1s`, a newline, then R-GATE-03's report of the partial output: 65 535 a, one U+FFFD for the euro sign's first byte and the note for 2 raw bytes, report_bytes 65 577 = 17 + 65 535 + 3 + 22. The locked C-GATE-09 timeout cases cut only ASCII at the cap and decode only a few characters with no cut, so a timeout branch that decodes before it cuts, or counts the note in characters, passes them (measured on scratch copies) and reads red here."
+  },
+  {
+   "id": "4e2_timeout_both_streams_cut_inside_a_character",
+   "check": "4e",
+   "stdout": [{"repeat": "61", "times": 65535}, {"repeat": "e282ac", "times": 1}],
+   "stderr": [{"repeat": "65", "times": 4095}, {"repeat": "e282ac", "times": 1}],
+   "checker_exit": null,
+   "timeout": "1",
+   "report": [{"text": "TIMEOUT after 1s\n", "times": 1}, {"text": "a", "times": 65535}, {"text": "�", "times": 1}, {"text": "…[truncated 2 bytes]", "times": 1}, {"text": "\n--- stderr ---\n", "times": 1}, {"text": "e", "times": 4095}, {"text": "�", "times": 1}],
+   "report_bytes": 69691,
+   "today": "GREEN",
+   "why": "(4e) with both streams, the timeout twin of 4d3: stdout 65 535 a and the euro sign, stderr 4 095 e and the euro sign, then a sleep. After the prefix come the stdout part, its note (2 raw bytes), the separator and the stderr head, each cut on raw bytes with one U+FFFD left, and only stdout carries a note: report_bytes 69 691 = 17 + 65 535 + 3 + 22 + 16 + 4 095 + 3, checker.stdout_bytes 65 538 and checker.stderr_bytes 4 098 (the raw counts, whatever was cut). A timeout branch that decodes the stderr head before cutting it, or puts the stderr part ahead of the note, passes the locked cases (measured on scratch copies) and reads red here, and in 4e only a stdout fault does."
   }
  ]
 }

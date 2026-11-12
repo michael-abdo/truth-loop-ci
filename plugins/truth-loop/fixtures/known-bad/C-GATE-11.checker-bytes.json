@@ -68,6 +68,23 @@
    "why": "(4e): the value of -W is skipped even when it looks like a file, so r1 names the interpreter. M55, or a rule that skips only values that look like options, reads `check.py`."
   },
   {
+   "id": "4e2_W_value_that_looks_like_an_option",
+   "check": "4e",
+   "argv_tail": ["$PYLINK:python3", "-W", "-c", "tools/check.py"],
+   "name": "check.py",
+   "today": "RED",
+   "red_reason": "part B, the row's checker column: ('python3', 'python3') != 'check.py' (revision 2 reads the `-c` after -W as the -c rule and names the interpreter); part A held",
+   "why": "(4e), the other way round: the value of -W is skipped even when it is `-c`, so r5 names the script (Python itself runs the script and only warns that `-c` is no warning action). A rule that skips the value only when it does not start with a dash, or that tests `-c` before it looks at the pending value, reads `python3`."
+  },
+  {
+   "id": "4e3_X_value_that_looks_like_dash_m",
+   "check": "4e",
+   "argv_tail": ["$PYLINK:python3", "-X", "-m", "tools/check.py"],
+   "name": "check.py",
+   "today": "GREEN",
+   "why": "(4e): the value of -X is skipped even when it is `-m`, so r5 names the script, not r2 (which would name `tools/check.py` as typed). GREEN today: revision 2 skips -X and -m as dash elements and names the first element without a dash. Teeth: a rule that tests `-m` before it looks at the pending value reads `tools/check.py`."
+  },
+  {
    "id": "4f_check_hash_based_pycs_never_then_script",
    "check": "4f",
    "argv_tail": ["$PYLINK:python3", "--check-hash-based-pycs", "never", "tools/check.py"],
@@ -84,6 +101,15 @@
    "today": "RED",
    "red_reason": "part B, the row's checker column: ('ignore', 'ignore') != 'python3'; part A held",
    "why": "(4g): two r3 pairs in a row, then r1. M55 reads `ignore`; a rule that skips only the first pair reads `dev`."
+  },
+  {
+   "id": "4g2_all_three_skip_pairs_then_script",
+   "check": "4g",
+   "argv_tail": ["$PYLINK:python3", "-W", "ignore", "-X", "dev", "--check-hash-based-pycs", "never", "tools/check.py"],
+   "name": "check.py",
+   "today": "RED",
+   "red_reason": "part B, the row's checker column: ('ignore', 'ignore') != 'check.py'; part A held",
+   "why": "(4g) with all three elements of r3 in one line: `-W ignore`, `-X dev` and `--check-hash-based-pycs never` are each skipped together with their value, so r5 names the script. A reading that skips at most two such pairs (or only the first) names `never`; a flag list without `--check-hash-based-pycs` names it too. Today RED: revision 2 skips the three flags alone and names `ignore`."
   },
   {
    "id": "4h_W_last_names_the_interpreter",
@@ -149,6 +175,22 @@
    "name": "python3",
    "today": "GREEN",
    "why": "(4i): r1 ends the reading; the program text and the element after it are never read as names. GREEN today: revision 2 has the same -c rule. Teeth: a reading that goes on and keeps the last name reads `check.py`."
+  },
+  {
+   "id": "4i5_script_first_then_dash_m_is_the_scripts_argument",
+   "check": "4i",
+   "argv_tail": ["$PYLINK:python3", "tools/check.py", "-m", "platform"],
+   "name": "check.py",
+   "today": "GREEN",
+   "why": "(4i): r5 ends the reading at the script, so a later `-m platform` is the script's own argument and is never read. GREEN today: revision 2 names the first element without a dash. Teeth: a reading that looks for `-m` anywhere in the list reads `platform`."
+  },
+  {
+   "id": "4i6_script_first_then_dash_c_is_the_scripts_argument",
+   "check": "4i",
+   "argv_tail": ["$PYLINK:python3", "tools/check.py", "-c", "pass"],
+   "name": "check.py",
+   "today": "GREEN",
+   "why": "(4i): the same for `-c`: after the script, `-c pass` belong to the script. GREEN today (same reason). Teeth: a reading that looks for `-c` anywhere in the list reads `python3`."
   },
   {
    "id": "4j_Python3_names_itself",
@@ -223,12 +265,92 @@
    "why": "(4j): `.exe` after a dotted version. GREEN today (same pattern). A list without `.exe`, or without dotted versions, reads `python3.9.exe`."
   },
   {
+   "id": "4j10_python3_dot_names_itself",
+   "check": "4j",
+   "argv_tail": ["$PYLINK:python3.", "tools/check.py"],
+   "name": "python3.",
+   "today": "GREEN",
+   "why": "(4j): `python3.<digits>` needs at least one digit, so `python3.` names itself. GREEN today (same pattern). A pattern that takes an empty digit run reads `check.py`."
+  },
+  {
+   "id": "4j11_python3_upper_case_EXE_names_itself",
+   "check": "4j",
+   "argv_tail": ["$PYLINK:python3.EXE", "tools/check.py"],
+   "name": "python3.EXE",
+   "today": "GREEN",
+   "why": "(4j): the test is exact and case-sensitive, the suffix included, so `python3.EXE` names itself. GREEN today (same pattern). A suffix test that ignores case reads `check.py`; `Python3` above sees a case-insensitive name part only."
+  },
+  {
+   "id": "4j12_py_launcher_names_itself",
+   "check": "4j",
+   "argv_tail": ["$PYLINK:py", "tools/check.py"],
+   "name": "py",
+   "today": "GREEN",
+   "why": "(4j): the `py` launcher is not on R-GATE-11's list, so it names itself. GREEN today (same pattern). A pattern with an optional `thon` (`py(thon)?`) reads `check.py`; `pypy3` above sees only a plain `py` prefix test."
+  },
+  {
+   "id": "4j13_ipython_names_itself",
+   "check": "4j",
+   "argv_tail": ["$PYLINK:ipython", "tools/check.py"],
+   "name": "ipython",
+   "today": "GREEN",
+   "why": "(4j): a name that only ends in `python` is no interpreter, because the test is an exact match on the whole basename. GREEN today (same pattern). A pattern with a free prefix (`.*python`) or a suffix test reads `check.py`."
+  },
+  {
+   "id": "4j14_python3_9_1_names_itself",
+   "check": "4j",
+   "argv_tail": ["$PYLINK:python3.9.1", "tools/check.py"],
+   "name": "python3.9.1",
+   "today": "GREEN",
+   "why": "(4j): `python3.<digits>` holds one dot and one run of digits, so `python3.9.1` names itself. GREEN today (same pattern). A pattern that repeats the dotted part (`(\\.[0-9]+)*`) reads `check.py`."
+  },
+  {
+   "id": "4j15_python_exe_is_an_interpreter",
+   "check": "4j",
+   "argv_tail": ["$PYLINK:python.exe", "tools/check.py"],
+   "name": "check.py",
+   "today": "GREEN",
+   "why": "(4j): `.exe` goes with every form on R-GATE-11's list, the bare `python` included, so `python.exe` is an interpreter and the script names. GREEN today (same pattern). A pattern that allows `.exe` only after a version (`python3`, `python3.9`) reads `python.exe`."
+  },
+  {
    "id": "4k_I_B_u_then_script",
    "check": "4k",
    "argv_tail": ["$PYLINK:python3", "-I", "-B", "-u", "tools/check.py"],
    "name": "check.py",
    "today": "GREEN",
-   "why": "(4k): three plain options, each skipped alone by r4, then r5 names the script. GREEN today: revision 2 skips every dash element the same way. Teeth: the name taken from the element right after the interpreter reads `-I`. A fault that puts -B into the r3 set swallows -u and still names the script, so this case cannot see that one."
+   "why": "(4k): three plain options, each skipped alone by r4, then r5 names the script. GREEN today: revision 2 skips every dash element the same way. Teeth: the name taken from the element right after the interpreter reads `-I`; a fault that puts the last option (-u) into the value-taking set swallows the script and reads `python3`. A fault that puts -I or -B there hides behind the options that follow it, which is why 4k2 puts -B right before the script (the locked `-B -I <script>` case does the same for -I)."
+  },
+  {
+   "id": "4k2_B_then_script",
+   "check": "4k",
+   "argv_tail": ["$PYLINK:python3", "-B", "tools/check.py"],
+   "name": "check.py",
+   "today": "GREEN",
+   "why": "(4k): one plain option directly before the script, so nothing after it can hide a fault. GREEN today: revision 2 skips every dash element. Teeth: a fault that puts -B into the value-taking set (r3) swallows the script and reads `python3`; the case above cannot see that one, because -B swallows -u there and the script still names."
+  },
+  {
+   "id": "4k3_I_then_script",
+   "check": "4k",
+   "argv_tail": ["$PYLINK:python3", "-I", "tools/check.py"],
+   "name": "check.py",
+   "today": "GREEN",
+   "why": "(4k): the isolated-mode option directly before the script, the shape every checker the pipeline runs has (`python3 -I <script>`). GREEN today: revision 2 skips every dash element. Teeth: a fault that puts -I into the value-taking set (r3) swallows the script and reads `python3`; 4k hides -I behind -B and -u, so before this case only the locked checker-run cases saw that fault."
+  },
+  {
+   "id": "4l_Wignore_attached_then_script",
+   "check": "4l",
+   "argv_tail": ["$PYLINK:python3", "-Wignore", "tools/check.py"],
+   "name": "check.py",
+   "today": "GREEN",
+   "why": "(4l): an attached value is one element that starts with a dash, so r4 skips it alone (r3 names the exact elements `-W`, `-X` and `--check-hash-based-pycs`) and r5 names the script; Python itself reads `-Wignore` as -W with its value attached. GREEN today: revision 2 skips every dash element. Teeth: a prefix match on `-W` swallows the script and reads `python3`."
+  },
+  {
+   "id": "4l2_Xdev_attached_then_script",
+   "check": "4l",
+   "argv_tail": ["$PYLINK:python3", "-Xdev", "tools/check.py"],
+   "name": "check.py",
+   "today": "GREEN",
+   "why": "(4l): the same for -X: `-Xdev` is one element, skipped alone by r4, and the script names. GREEN today (same reason). Teeth: a prefix match on `-X` swallows the script and reads `python3`."
   }
  ]
 }

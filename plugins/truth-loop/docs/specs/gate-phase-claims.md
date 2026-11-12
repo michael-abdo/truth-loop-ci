@@ -1495,32 +1495,105 @@ fixes the empty-stdout pass that (f) already pins. Every whole-object case here 
 Round 3b: (r) and (s) are the cases where S + E + T and S + T + E differ, and (u), (v), (w), (x) and (y)
 each state the report as a literal built from the parts the fixture chose (`report_parts`,
 `report_template`), never from the stdout the driver printed.
-Round 4 (revision 7, R-GATE-03): the cut comes first and works on raw bytes. Predicate: the stored stdout
-part is `stdout_bytes[:65536].decode("utf-8", errors="replace")`; when the checker wrote more, the note's
-`N` counts the raw bytes dropped (`len(stdout_bytes) - 65536`), never characters and never re-encoded
-bytes; the stderr head stored on a failing run is `stderr_bytes[:4096].decode("utf-8", errors="replace")`
-with no note. A cut that falls inside a multi-byte character therefore stores one U+FFFD for the partial
-character. The test computes each expected report and `report_bytes` with these formulas from the bytes it
-made the checker write.
-Violation (round 4): the driver decodes the whole stdout and cuts the text, so a checker that prints many
-multi-byte characters stores more than 65 536 bytes of its output, or the note counts characters; a
+Round 4 (revision 7, R-GATE-03): the cut comes first and works on raw bytes. Predicate: the stored
+stdout part is `stdout_bytes[:65536].decode("utf-8", errors="replace")`; when the checker wrote more,
+the note's `N` counts the raw bytes dropped (`len(stdout_bytes) - 65536`), never characters and never
+re-encoded bytes; the stderr part, stored whenever stderr is non-empty and whatever the exit (a passing
+checker's stderr too), is the separator `"\n--- stderr ---\n"` (16 bytes) plus
+`stderr_bytes[:4096].decode("utf-8", errors="replace")`, with no note. Replacement leaves one U+FFFD for
+each maximal ill-formed subpart: `b"\xff\xff"` gives two, and a multi-byte character the cap cuts gives
+one, whatever its length, so a cut inside a character stores one U+FFFD for the partial character. Both
+caps count raw bytes: the stored stdout part can reach 196 608 UTF-8 bytes (65 536 U+FFFD at three bytes
+each) before the note, and `report_bytes` is the UTF-8 length of the whole report. Scope: a finished run
+and a timeout alike (the Scope line above); on a timeout the report is `TIMEOUT after <n>s` (n as
+typed), a newline when the child left any output, then this same report of the bytes captured before the
+kill, with `checker.exit` null, status `fail`, driver exit 1, and `stdout_bytes` and `stderr_bytes` the
+raw counts before any cap. The test computes each expected report and `report_bytes` with these formulas
+from the bytes it made the checker write, and compares the fixture's own text recipe with that result
+before it runs the driver.
+Violation (round 4): the driver decodes the whole stdout and cuts the text, so a checker that prints
+many multi-byte characters stores more than 65 536 bytes of its output, or the note counts characters; a
 partial character at the cut vanishes (`errors="ignore"`) and the stored text hides that the cut fell
-there.
-Check (round 4; today all GREEN, pins measured on the tree at `8cde5ea`; teeth: mutants M50 to M53): (4a)
-stdout `b"\xff" * 70000`: 65 536 U+FFFD characters, then the note with `N == 4464`; `report_bytes ==
-196633`. (4b) stdout `b"a" * 65535` plus the three bytes of the euro sign: 65 535 `a`, one U+FFFD, the
-note with `N == 2`; `report_bytes == 65560`. (4c) no cut: stdout `b"\xe2\x82A"` stores U+FFFD and `A`
-(`report_bytes == 4`); stdout `b"\xff\xff"` stores two U+FFFD (`report_bytes == 6`). (4d) a failing
-checker that writes stderr `b"\xff" * 5000`: the head holds 4 096 U+FFFD and no note; stderr `b"e" * 4095`
-plus the euro sign: 4 095 `e` and one U+FFFD.
-B_f (round 4), `C-GATE-07.r4.json`, key `round4_cases`: the checker bodies as byte recipes (`{"repeat":
-"ff", "times": 70000}`), the expected stored text as a recipe, and `today: GREEN`. The four mutants each
-turn at least one case red: decode before the cut (M50: (4a) stores 65 536 characters cut by characters
-and a wrong `N`; (4b) keeps the whole euro sign), `errors="ignore"` (M51: (4c) stores `A` alone), `N`
-counted on decoded text (M52: (4a)), the stderr head cut after decoding (M53: (4d) keeps the euro sign).
-Tautology notes (round 4): expected values come from the byte formulas above, never from a driver run;
-(4b) exists because (4a) cannot tell cut-then-decode from decode-then-cut when every byte decodes alone.
-Covers: R-GATE-03.
+there; the stderr head is stored only when the checker failed, so a passing checker's warnings vanish;
+the timeout path keeps a rule of its own (an uncapped body, a decode before the cut, a note in
+characters, the stderr part ahead of the note).
+Check (round 4; today all GREEN, pins measured on the tree at `8cde5ea`, whose driver code is unchanged
+since; teeth: M50 to M53 and the further faults under B_f). One case per label; the lane's case ids
+start with it. (4a) stdout `b"\xff" * 70000`: 65 536 U+FFFD characters, then the note with `N == 4464`;
+`report_bytes == 196633`. (4a2) stdout of 30 000 euro signs (90 000 bytes, the Violation line's "many
+multi-byte characters"): 21 845 euro signs, one U+FFFD, the note with `N == 24464`; `report_bytes ==
+65564`. (4b) stdout `b"a" * 65535` plus the three bytes of the euro sign: 65 535 `a`, one U+FFFD, the
+note with `N == 2`; `report_bytes == 65560`. (4b2) `b"a" * 65533` plus a four-byte character (U+1F600):
+the cut keeps three of its four bytes and stores one U+FFFD, the note with `N == 1`; `report_bytes ==
+65558`. (4c) no cut: stdout `b"\xe2\x82A"` stores U+FFFD and `A` (`report_bytes == 4`); (4c2) stdout
+`b"\xff\xff"` stores two U+FFFD (`report_bytes == 6`). (4d) a failing checker that writes stderr
+`b"\xff" * 5000`: the separator and 4 096 U+FFFD, no note (`report_bytes == 12304`). (4d2) a failing
+checker, stderr `b"e" * 4095` plus the euro sign: 4 095 `e` and one U+FFFD (`report_bytes == 4114`).
+(4d3) a failing checker that writes both streams, each cut inside a character: the stdout part, its
+note, the separator and the stderr part, in that order (`report_bytes == 69674`). (4d4) the bytes of
+(4d2) on a checker that exits 0: the same report, because the stderr part is stored whatever the exit
+(`report_bytes == 4114`). (4e) a timeout, `--timeout 1` on a checker that writes its bytes and then
+hangs: stdout `b"a" * 65535` plus the euro sign gives `TIMEOUT after 1s`, a newline, 65 535 `a`, one
+U+FFFD and the note with `N == 2` (`report_bytes == 65577`), `checker.exit` null, status `fail`, driver
+exit 1, the run under 3 s. (4e2) the same with stderr `b"e" * 4095` plus the euro sign: the text of
+(4e), then the separator, 4 095 `e` and one U+FFFD (`report_bytes == 69691`; `checker.stdout_bytes ==
+65538`, `checker.stderr_bytes == 4098`).
+B_f (round 4), `C-GATE-07.checker-bytes.json` (the lane's own file, section 5), key `round4_cases`: the
+12 cases above, `today: GREEN` on each; the checker bodies as byte recipes (`{"repeat": "ff", "times":
+70000}`), the expected stored text as a recipe, `report_bytes` as a literal and, for (4e) and (4e2),
+`timeout: "1"`. Each fault below was planted alone on a scratch copy of the driver (the real script
+stays untouched; `GATE_PHASE_SCRIPT` points the lane at the copy), and the cases named are the lane's
+own that turn red. M50, decode before the cut (stdout and stderr alike): (4a2), (4b), (4b2), (4d2),
+(4d3), (4d4), (4e), (4e2), and not (4a): every `\xff` byte decodes alone to one character, so the cut
+falls on the same byte. The same fault on stdout alone: (4a2), (4b), (4b2), (4d3), (4e), (4e2). M51,
+`errors="ignore"`: all 12, since every case stores a U+FFFD. M52, the note's `N` counted on decoded
+text, has three forms that need different cases: M52a, `N` = the characters of the whole decode minus
+65 536: (4a2), (4b), (4b2), (4d3), (4e), (4e2) (not (4a): one character per byte gives the right `N`);
+M52b, `N` = the UTF-8 length of the whole decode minus 65 536: (4a) alone (a decode of valid characters
+re-encodes to the same bytes); M52c, `N` = the raw length minus the stored text's length in characters:
+(4a2), (4b2) (not (4b): the cut takes one byte of a three-byte character, so the stored text holds
+65 536 characters, as many as the cut held bytes). M53, the stderr head cut after decoding: (4d2),
+(4d3), (4d4), (4e2) (not (4d): the same `\xff` bytes).
+Further faults, planted the same way; each list names the lane's own cases that turn red. The note: one
+byte high, the total in place of the excess, or an extra U+FFFD at each cut turn the seven cases that
+cut stdout red; `N` taken from the re-encoded kept bytes, six of those seven; a note on the stderr part:
+(4d), (4d2), (4d3), (4d4), (4e2); a joint cap, the note counting both streams: (4d3) (the locked (r),
+(s), (t) kill it too). The decode: one U+FFFD per invalid byte, where R-GATE-03 wants one per maximal
+ill-formed subpart: (4b2), (4c); a partial character at the cut dropped silently by an incremental
+decoder: 8 cases; the cut backed up to a character boundary: 10; `errors="backslashreplace"`: all 12.
+The stderr part: stored only on a failing run: (4d4) alone (the locked cases that run a passing checker
+with stderr kill it as well); stored only on a passing run: (4d), (4d2), (4d3). The counts:
+`report_bytes` in characters: all 12; `checker.stdout_bytes` in characters: 5 cases, capped at 65 536:
+5, re-encoded after the decode: 3; `checker.stderr_bytes` in characters: 3, capped at 4 096: 4. The
+timeout branch, which has its own lines in the driver: an uncapped stdout body, `errors="ignore"` on
+stdout, a stdout byte count in characters and a note that counts the total turn (4e) and (4e2) red; an
+uncapped stderr head and a stderr byte count in characters turn (4e2) alone red; the locked C-GATE-09
+timeout cases catch all six too. A stdout part decoded before its cut and a note counted in characters
+turn (4e) and (4e2) red; a stderr head decoded before its cut and the stderr part placed ahead of the
+note turn (4e2) alone red; the locked C-GATE-09 timeout cases stay green on all four, because none of
+them cuts inside a character (the cap cases write ASCII, the multi-byte cases stay under the caps) and
+none holds a stdout note together with a stderr part. A kill counts only when the case fails alone as
+well: under heavy load a locked timeout case can fail on a fault that cannot reach it.
+Residuals (round 4): `>=` for `>` at the cap (a note on a stdout of exactly 65 536 bytes) survives the
+lane, which holds no case at the cap; the locked `BIG(65536, 0)` and `MARK(65536, 0)` cases, (b) and (n)
+above, kill it. A `report_bytes` taken as `len(report.encode("utf-8", "ignore"))` is an equivalent
+fault: a text decoded with replacement holds no lone surrogate, so both encodings give the same bytes
+and no case can tell them apart. The two timeout cases wait about 1 s each for the checker to write and
+hang; a child that has not written its bytes within that second (a machine under heavy load) reads as a
+short capture, an exposure the locked C-GATE-09 timeout cases share.
+Tautology notes (round 4): the expected values come from the byte formulas above, never from a driver
+run; the fixture's text recipe and the formula must agree before the driver runs, and `report_bytes` is
+a literal the test also computes, so a typo in either reads red first. Both derive from the claim's
+words, so a misreading of R-GATE-03 shared by both would pass; the literals in the Check line are the
+third source, and each rests on arithmetic a reader can redo (65 536 x 3 + 25 = 196 633 for (4a)).
+(4a2), (4b) and (4b2) exist because (4a) cannot tell cut-then-decode from decode-then-cut when every
+byte decodes alone, and (4b2) adds a cut inside a four-byte character, where one U+FFFD (a maximal
+subpart) and three (one per byte) differ. (4d4) exists because (4d) to (4d3) all run a failing checker,
+so a driver that stores stderr only on a failing run passed the lane. (4e) and (4e2) exist because no
+locked timeout case cuts inside a character or holds a stdout note together with a stderr part, so a
+timeout branch with a rule of its own passed them.
+Covers: R-GATE-03, R-GATE-04 (the timeout report's body, (4e) and (4e2); the frame `TIMEOUT after <n>s`
+is C-GATE-09's).
 
 #### C-GATE-08 · The driver's source holds the sandbox shape and nothing that could load the checker
 Predicate: `ast.parse` of `gate_phase.py` succeeds and the walk finds: (a) exactly one subprocess call
@@ -1921,11 +1994,15 @@ Residuals (not closed here): (1) `checker.exit` against the driver's own exit co
 `checker.seconds` stays bounded by the sleep's floor, the test's wall as the ceiling and the statistical
 test for the thousandths digit: a figure inside those bounds that is not the subprocess's own duration (the
 driver's whole run less its start-up, say) cannot be told from it, since the test has no clock inside the
-checker. (3) R-GATE-11 leaves several edges open and no case pins them: an interpreter option that takes a
-separate argument (`-W x`, `-X dev`, where the literal rule names the argument), an empty element, `env
-python3` (names `env`), an upper-case `.EXE`, `python3.`, `pythonw`, an `argv[0]` that ends in `/`, an
-element whose basename but not whole text starts with a dash, and a tail whose first element is itself `--`
-(a driver that drops that second `--` survives). (4) Argv elements that are not valid UTF-8: the spec is
+checker. (3) R-GATE-11 leaves several edges open and no case pins them: an empty element, `env python3`
+(names `env`), `pythonw`, an `argv[0]` that ends in `/`, an element whose basename but not whole text
+starts with a dash, and a tail whose first element is itself `--` (a driver that drops that second `--`
+survives). Revision 7 closed three that stood here: an interpreter option that takes a separate argument
+(rule r3 below: `-W x`, `-X dev`, `--check-hash-based-pycs never`), an upper-case `.EXE` and `python3.`
+(the round-4 cases (4j) pin that both name themselves). Clustered and odd forms (`-Ic`, `-Im`, `-cX`,
+`-mX`, a bare `-`, `--check-hash-based-pycs=never`) stay unclaimed (Q33); the attached `-Wignore` and
+`-Xdev` are one element that starts with a dash, which r4 skips, and (4l) pins that. (4) Argv elements
+that are not valid UTF-8: the spec is
 silent. (5) The literal rule (the first later element without a dash) and the spec's `-c` example disagree
 on `-c` itself: Q17 settles a leading `-c`, and (o) pins a `-c` after the script by the literal rule, which
 Q17 does not name.
@@ -1938,33 +2015,91 @@ and the first rule that names ends the reading: (r1) the element `-c` names the 
 (r3) the element `-W`, `-X` or `--check-hash-based-pycs` is skipped together with the next element; (r4)
 any other element that starts with `-` is skipped; (r5) any other element names its basename. When the
 elements run out, the name is the interpreter's basename. The row's `checker` and the JSON's
-`checker.name` hold the same name.
+`checker.name` hold the same name. A value attached to its option (`-Wignore`, `-Xdev`) is one element
+that starts with a dash, so r4 skips it alone; r3 names the exact elements only.
 Violation (round 4): `python3 -W ignore <scripts>/spec_check.py` lands a row whose `checker` reads
 `ignore`, so a reader of the ledger cannot tell which checker gave the verdict, and two different checkers
 run with `-W ignore` share one name.
-Check (round 4; `PYB` = the basename of the interpreter the test runs, each case on a fresh repo): (4a)
-`<py> -W ignore -c pass` names `PYB` (today: **RED**, `ignore`). (4b) `<py> -W ignore tools/check.py`
-names `check.py` (today: **RED**, `ignore`). (4c) `<py> -X dev -c pass` names `PYB`, and `<py> -X dev
-tools/check.py` names `check.py` (today: **RED**, `dev`). (4d) `<py> -W ignore -m platform` names
-`platform` (today: **RED**, `ignore`). (4e) `<py> -W tools/check.py -c pass` names `PYB`: the value of
-`-W` is skipped even when it looks like a file (today: **RED**, `check.py`). (4f) `<py>
---check-hash-based-pycs never tools/check.py` names `check.py` (today: **RED**, `never`). (4g) `<py> -W
-ignore -X dev -c pass` names `PYB` (today: **RED**, `ignore`). (4h) elements run out: `<py> -W`, `<py>
--X`, `<py> --check-hash-based-pycs` and `<py> -m` each name `PYB`, whatever the checker's own exit (today:
-GREEN, pins). (4i) `-m`: `<py> -m pkg.tool` names `pkg.tool` (GREEN); `<py> -m pkg/tool` names `pkg/tool`,
-the element as typed and not its basename (today: **RED**, `tool`); `<py> -m platform tools/check.py`
-names `platform` and `<py> -c pass tools/check.py` names `PYB`: the first rule that names ends the reading
-(GREEN). (4j) the interpreter test, through symlinks to the real interpreter in a temp folder: `Python3`,
-`python3.14t`, `python2`, `pypy3` and `python3.x` each name themselves with `tools/check.py` as the next
-element; `python`, `python3.9`, `python3.exe` and `python3.9.exe` name `check.py` (today: GREEN, pins).
-(4k) `<py> -I -B -u tools/check.py` names `check.py` (GREEN).
-B_f (round 4), `C-GATE-11.r4.json`, key `round4_cases`: `{"id", "argv_tail", "name", "today"}` per line.
-The RED entries read red against the tree at `8cde5ea`. Mutants for the GREEN pins: M55 (rule r3 skips the
-flag but not its value), M56 (`-m` takes the basename), M57 (a case-insensitive interpreter test).
+Check (round 4; `<py>` = a symlink named `python3` in a temp folder, pointing at the interpreter the
+test runs, and `PYB` = `python3`, the fixture's literal and never the machine's; each case on a fresh
+repo holding `tools/check.py`; one case per label, the lane's case ids start with it): (4a) `<py> -W
+ignore -c pass` names `PYB` (today: **RED**, `ignore`). (4b) `<py> -W ignore tools/check.py` names
+`check.py` (today: **RED**, `ignore`); (4b2) `<py> -W ignore <repo>/tools/spec_check.py --spec x.md`,
+the Violation line's shape with an absolute path and the script's own arguments, names `spec_check.py`
+(**RED**, `ignore`). (4c) `<py> -X dev -c pass` names `PYB` and (4c2) `<py> -X dev tools/check.py` names
+`check.py` (**RED**, `dev`). (4d) `<py> -W ignore -m platform` names `platform` (**RED**, `ignore`).
+(4e) `<py> -W tools/check.py -c pass` names `PYB`: the value of `-W` is skipped even when it looks like
+a file (**RED**, `check.py`); (4e2) `<py> -W -c tools/check.py` names `check.py`: the value is skipped
+even when it is `-c`, so r5 names the script (**RED**, `PYB`: revision 2 reads that `-c` as r1); (4e3)
+`<py> -X -m tools/check.py` names `check.py`: the same for `-m` (GREEN: revision 2 skips both as dash
+elements and names the script). (4f) `<py> --check-hash-based-pycs never tools/check.py` names
+`check.py` (**RED**, `never`). (4g) `<py> -W ignore -X dev -c pass` names `PYB` (**RED**, `ignore`);
+(4g2) `<py> -W ignore -X dev --check-hash-based-pycs never tools/check.py` names `check.py`: all three
+skip pairs in one line (**RED**, `ignore`). (4h) to (4h4) elements run out: `<py> -W`, `<py> -X`, `<py>
+--check-hash-based-pycs` and `<py> -m` each name `PYB`, whatever the checker's own exit (GREEN, pins).
+(4i) `-m`: `<py> -m pkg.tool` names `pkg.tool` (GREEN); (4i2) `<py> -m pkg/tool` names `pkg/tool`, the
+element as typed and not its basename (today: **RED**, `tool`); (4i3) `<py> -m platform tools/check.py`
+names `platform` and (4i4) `<py> -c pass tools/check.py` names `PYB`: the first rule that names ends the
+reading; and the script is a name too, so (4i5) `<py> tools/check.py -m platform` and (4i6) `<py>
+tools/check.py -c pass` name `check.py`, a later `-m` or `-c` belonging to the script (these four GREEN;
+round 3's (o) pins the `-c` half with `-I` before the script). (4j) to (4j15) the interpreter test,
+through symlinks to the real interpreter in a temp folder, each followed by `tools/check.py`: `Python3`,
+`python3.14t`, `python2`, `pypy3`, `python3.x`, `python3.`, `python3.9.1`, `ipython`, `python3.EXE` and
+`py` name themselves; `python`, `python.exe`, `python3.9`, `python3.exe` and `python3.9.exe` name
+`check.py` (GREEN, pins). (4k) `<py> -I -B -u tools/check.py`, (4k2) `<py> -B tools/check.py` and (4k3)
+`<py> -I tools/check.py` name `check.py`: plain options are skipped one by one, each of the three with
+the script right behind it in one case (GREEN). (4l) an attached value is one element that starts with a
+dash: `<py> -Wignore tools/check.py` and (4l2) `<py> -Xdev tools/check.py` name `check.py` (GREEN).
+B_f (round 4), `C-GATE-11.checker-bytes.json` (the lane's own file, section 5), key `round4_cases`: 42
+cases, each `{"id", "check", "argv_tail", "name", "today", "why"}` (`red_reason` on a RED one, `setup`
+for a case that needs a file), argv[0] always `$PYLINK:<name>` and `name` the literal from R-GATE-11's
+text. RED today, 12, each on the row's `checker` column and on `checker.name` with part A holding: (4a),
+(4b), (4b2), (4c), (4c2), (4d), (4e), (4e2), (4f), (4g), (4g2), (4i2). The other 30 read GREEN, and each
+`why` says why revision 2 gives the same name. Faults planted alone on a scratch reference (a copy of
+the revision-2 driver whose name function follows the five rules; all 42 cases read green on it), and
+the cases named are the lane's own that turn red. M55, r3 skips the flag and not its value: (4a), (4b),
+(4b2), (4c), (4c2), (4d), (4e), (4e2), (4e3), (4f), (4g), (4g2). M56, `-m` names the basename: (4i2)
+alone. M57, a case-insensitive interpreter test: (4j) and (4j11).
+Further faults, planted the same way (the cases' `why` texts name them). Rules r1 and r2: `-m` naming
+the interpreter, or skipping its module: (4d), (4i), (4i2), (4i3); `-m` read as a plain dash option:
+(4i2); `-c` read as one: (4a), (4c), (4e), (4g), (4i4); a `-c` found anywhere in the tail: (4e2), (4i6);
+a `-m` found anywhere: (4e3), (4i5); the last name kept instead of the first: (4b2), (4i5), (4i6), and,
+when `-c` and `-m` no longer end the reading either, (4b2), (4i3), (4i4), (4i5), (4i6); a `-c` tested
+before the pending value of `-W` or `-X`: (4e2) alone; a `-m` tested before it: (4e3) alone; a value
+skipped only when it looks plain: (4e2), (4e3); no bound on `-m` at the end of the argv: (4h4); a flag
+left without its value naming itself: (4h) to (4h4). Rule r3: `-W` missing from the list: (4a), (4b),
+(4b2), (4d), (4e), (4e2), (4g), (4g2); `-X` missing: (4c), (4c2), (4e3), (4g), (4g2);
+`--check-hash-based-pycs` missing: (4f), (4g2); at most two pairs skipped: (4g2) alone; only the first:
+(4g), (4g2); `-u`, `-B` or `-I` added to the list: (4k), (4k2) or (4k3) alone (each hides behind the
+options after it, hence one case with the script right behind it for each); every dash element taking a
+value: (4k), (4k2), (4k3), (4l), (4l2); a prefix match on `-W` or `-X`: (4l), (4l2). Rule r5: the name
+as typed, or its directory, instead of its basename: 18 cases each (the script by a path). The
+interpreter test: a prefix match: (4j2), (4j3), (4j5), (4j10), (4j11), (4j14); a `py` prefix: eight
+cases, (4j12) among them; a pattern with an optional `thon`: (4j12) alone; a repeated dotted part:
+(4j14); an empty digit run: (4j10); `.EXE` taken: (4j11); no `.exe`: (4j8), (4j9), (4j15); `.exe` only
+after a version: (4j15); no dotted versions: (4j7), (4j9); no bare `python`: (4j6), (4j15); `python2`
+taken: (4j3); an unanchored search: (4j13); the test run on the whole argv[0] instead of its basename:
+22 cases; the interpreter's name taken from `sys.executable`: (4a), (4c), (4e), (4g), (4h) to (4h4),
+(4i4). Row and JSON: the row's column, or the JSON's `name`, left at round 1's value (the basename of
+argv[0]) while the other follows the rules: 22 cases each; the row's column taken from anything but the
+name: all 42.
 Tautology notes (round 4): the expected name is written in the fixture from R-GATE-11's text, never
-computed by the code under test; each case asserts the name twice (row and JSON); (4e) keeps a rule that
-"skips values that look like options" from passing; a clustered form such as `-Ic` stays unclaimed (the
-spec's rules read whole elements; section 4, skipped defaults).
+computed by the code under test; each case asserts part A first (the row, the status, the argv, the exit
+and byte counts, the stored report), then the name twice (row and JSON), so a name that matches only
+because the run misbehaved reads red first. (4e), (4e2) and (4e3) keep a rule that tests the pending
+value after, or instead of, the skip from passing; (4g2) puts the third skip pair behind two others, so
+a list that stops at two pairs reads red; (4i5) and (4i6) put `-m` and `-c` behind the script, where a
+reading that goes on after the script's name would find them; (4k3) keeps `-I` right before the script,
+the shape of every checker the pipeline runs; (4l) keeps a prefix match on `-W` or `-X` from swallowing
+an attached value. Clustered and odd forms stay unclaimed (Q33, "clustered options: default no"): `-Ic`,
+`-Im`, `-cX`, `-mX`, a bare `-` (a program read from stdin, which r4 would skip by its letter) and
+`--check-hash-based-pycs=never`. The lane pins none of them, because the rules read whole elements and a
+pin would invent one (CPython itself runs `-mplatform` as a module, so a pinned skip would contradict
+the real interpreter); faults confined to them survive on purpose: a prefix match on `-m`, `-c` or the
+hash-based-pycs option, and a bare `-` that names itself. A fault that adds one more arbitrary option
+(`-Q`, say) to the value-taking set survives too, because the lane holds no case for every option; its
+generic form (every dash element takes a value) is killed by (4k), (4k2), (4k3), (4l) and (4l2), and
+each option the pipeline's own checkers use has a case.
 Covers: R-GATE-03, R-GATE-04, R-GATE-11.
 
 #### C-GATE-12 · One JSON object on stdout, the K13 key set, and `ok` that cannot lie
