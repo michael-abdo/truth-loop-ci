@@ -12,7 +12,7 @@
    "report": [{"text": "�", "times": 65536}, {"text": "…[truncated 4464 bytes]", "times": 1}],
    "report_bytes": 196633,
    "today": "GREEN",
-   "why": "(4a) and R-GATE-03's own Pass/fail line: 70 000 bytes that each decode alone. The cut keeps the first 65 536 raw bytes, each stored as one U+FFFD (3 UTF-8 bytes), and the note counts the 4 464 raw bytes dropped: report_bytes = 65 536 x 3 + 25 = 196 633. A note counted on the decoded text's UTF-8 bytes (M52) reads 144 464; errors='ignore' (M51) stores no U+FFFD at all and report_bytes 25."
+   "why": "(4a) and R-GATE-03's own Pass/fail line: 70 000 bytes that each decode alone. The cut keeps the first 65 536 raw bytes, each stored as one U+FFFD (3 UTF-8 bytes), and the note counts the 4 464 raw bytes dropped: report_bytes = 65 536 x 3 + 25 = 196 633. A note counted on the decoded text's UTF-8 bytes (M52b) reads 144 464; errors='ignore' (M51) stores no U+FFFD at all and report_bytes 25."
   },
   {
    "id": "4a2_valid_euro_signs_30000_cut_inside_a_character",
@@ -34,7 +34,7 @@
    "report": [{"text": "a", "times": 65535}, {"text": "�", "times": 1}, {"text": "…[truncated 2 bytes]", "times": 1}],
    "report_bytes": 65560,
    "today": "GREEN",
-   "why": "(4b): 65 535 a then the 3-byte euro sign (65 538 bytes). The cut at byte 65 536 keeps the euro sign's first byte, stored as one U+FFFD, and the note counts the 2 raw bytes dropped: 65 535 + 3 + 22 = 65 560. Decode before the cut (M50) keeps the whole euro sign, since 65 536 characters fit the cap; a note that counts characters (a form of M52) reads 0. (4a) cannot tell cut-then-decode from decode-then-cut, because every byte there decodes alone; this case can."
+   "why": "(4b): 65 535 a then the 3-byte euro sign (65 538 bytes). The cut at byte 65 536 keeps the euro sign's first byte, stored as one U+FFFD, and the note counts the 2 raw bytes dropped: 65 535 + 3 + 22 = 65 560. Decode before the cut (M50) keeps the whole euro sign, since 65 536 characters fit the cap; a note that counts characters (M52a) reads 0. (4a) cannot tell cut-then-decode from decode-then-cut, because every byte there decodes alone; this case can."
   },
   {
    "id": "4b2_four_byte_character_cut_after_three_bytes",

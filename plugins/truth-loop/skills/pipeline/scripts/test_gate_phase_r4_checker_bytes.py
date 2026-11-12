@@ -40,11 +40,11 @@ Colours (claims 0.7, measured on the driver at 8cde5ea): C-GATE-07 round 4 reads
 revision-2 driver already slices the raw bytes before it decodes, counts the note on the raw length and slices
 stderr raw (one pair of functions serves a finished run and a timeout); each case is a pin whose teeth are M50 to
 M53 and the further planted faults the C-GATE-07 test's docstring lists (the case's `why` names which). C-GATE-11
-reads RED on
-(4a) to (4g) and on (4i)'s `-m pkg/tool`, all on the row's checker column: revision 2 skips `-W`, `-X` and
-`--check-hash-based-pycs` alone and then names their value, and takes the basename of the element after `-m`. Its
-other cases read GREEN because revision 2 gives the same name there (each case's `why` says why); M57 is the claimed
-teeth of (4j)'s `Python3`, and the pins no claimed mutant reaches name a planted fault in their `why`.
+reads RED on 12 cases, (4a), (4b), (4b2), (4c), (4c2), (4d), (4e), (4e2), (4f), (4g), (4g2) and (4i2), all on the
+row's checker column: revision 2 skips `-W`, `-X` and `--check-hash-based-pycs` alone, so it names their value or
+reads that value as a rule, and it takes the basename of the element after `-m`. Its other 30 cases read GREEN
+because revision 2 gives the same name there (each case's `why` says why); M57 is the claimed teeth of (4j) and
+(4j11), and the pins no claimed mutant reaches name a planted fault in their `why`.
 
 Order inside a case: what revision 2 already does comes first (part A), the round-4 name last (part B), so today's
 red names the revision-7 gap and the assertions ahead of it show the rest still holds.
@@ -263,10 +263,10 @@ def test_C_GATE_07_r4_raw_cut_first_decode_after_note_counts_raw_bytes(site, cas
     joint cap (the note counting both streams) turns (4d)'s both-streams case red; byte counts taken in characters or
     after a cap turn the cases that cut or decode red. On the timeout branch alone, a body decoded before its cut, a
     note counted in characters, a stderr head decoded before its cut and the stderr part placed ahead of the note
-    turn (4e) red while the locked C-GATE-09 cases stay green (they cut only ASCII and never in a run that holds both
-    streams). Two faults live on in the
-    lane and both stay: `>=` for `>` at the exact cap (the locked `BIG(65536, 0)` cases kill it) and
-    `encode("utf-8", "ignore")` in report_bytes (equivalent: a text decoded with replacement holds no lone surrogate)."""
+    turn (4e) red while the locked C-GATE-09 cases stay green (none of them cuts inside a character, and none holds a
+    stdout note together with a stderr part). Two faults live on in the lane and both stay: `>=` for `>` at the exact cap (the locked `BIG(65536,
+    0)` cases kill it) and `encode("utf-8", "ignore")` in report_bytes (equivalent: a text decoded with replacement
+    holds no lone surrogate)."""
     assert_descriptor("C-GATE-07")
     assert_case_notes(case, "C-GATE-07", C07_KEYS, C07_REQUIRED, C07_CHECKS)
     out_b, err_b, code = recipe_bytes(case["stdout"]), recipe_bytes(case["stderr"]), case["checker_exit"]
@@ -322,15 +322,17 @@ def test_C_GATE_11_r4_checker_name_by_five_rules_read_left_to_right(site, case):
     `-W tools/check.py -c pass` names python3 (the value of -W is skipped even when it looks like a file), `-W -c
     tools/check.py` names check.py (even when the value is `-c`) and `-X -m tools/check.py` names check.py (even
     when it is `-m`); (4f) `--check-hash-based-pycs never tools/check.py` names check.py; (4g) `-W ignore -X dev -c
-    pass` names python3; (4h) `-W`, `-X`, `--check-hash-based-pycs` or `-m` as the last element names python3,
-    whatever the checker's own exit; (4i) `-m pkg.tool` names pkg.tool, `-m pkg/tool` names pkg/tool (as typed,
+    pass` names python3, and `-W ignore -X dev --check-hash-based-pycs never tools/check.py` names check.py (all
+    three skip pairs in one line); (4h) `-W`, `-X`, `--check-hash-based-pycs` or `-m` as the last element names
+    python3, whatever the checker's own exit; (4i) `-m pkg.tool` names pkg.tool, `-m pkg/tool` names pkg/tool (as typed,
     never its basename), `-m platform tools/check.py` names platform and `-c pass tools/check.py` names python3 (the
     first rule that names ends the reading), while `tools/check.py -m platform` and `tools/check.py -c pass` name
     check.py (a script ends it too: a later -m or -c belongs to the script); (4j) links named Python3, python3.14t,
-    python2, pypy3, python3.x, `python3.`, python3.EXE and py name themselves before tools/check.py, while python,
-    python3.9, python3.exe and python3.9.exe name check.py; (4k) `-I -B -u tools/check.py` and `-B tools/check.py`
-    name check.py; (4l) `-Wignore tools/check.py` and `-Xdev tools/check.py` name check.py (an attached value is one
-    more element that starts with a dash, skipped alone by r4; r3 names the exact elements only).
+    python2, pypy3, python3.x, `python3.`, python3.9.1, ipython, python3.EXE and py name themselves before
+    tools/check.py, while python, python.exe, python3.9, python3.exe and python3.9.exe name check.py; (4k) `-I -B -u
+    tools/check.py`, `-B tools/check.py` and `-I tools/check.py` name check.py; (4l) `-Wignore tools/check.py` and
+    `-Xdev tools/check.py` name check.py (an attached value is one more element that starts with a dash, skipped
+    alone by r4; r3 names the exact elements only).
     Part A, first, holds on every revision: one row in both stores, the status the checker's own exit gives (the
     driver exits 0 on pass, 1 on fail), checker.argv the tail as given, checker.exit and the two raw byte counts equal
     to the test's own run of the same argv, the stored report R-GATE-03's rule over those bytes, seconds, the input
@@ -353,10 +355,13 @@ def test_C_GATE_11_r4_checker_name_by_five_rules_read_left_to_right(site, case):
     mutant reaches name a planted fault in their fixture `why`: a flag left without its value naming itself ((4h)); a
     -c or -m tested before the pending value of -W or -X, or a value skipped only when it looks plain ((4e)); -m
     naming the interpreter, a reading that keeps the last name, or one that looks for -m or -c anywhere ((4i)); a
-    prefix match, a `py` prefix, a pattern with an optional `thon`, an empty digit run, a suffix test that ignores
-    case, a list without .exe, without dotted versions or without bare `python` ((4j)); the name taken from the
-    element right after the interpreter, or -u or -B in the value-taking set ((4k), (4k2); the locked `-B -I
-    <script>` case sees -I there); and a prefix match on -W or -X ((4l))."""
+    prefix match, a `py` prefix, a pattern with an optional `thon`, an empty digit run, a repeated dotted part, a
+    free prefix (`ipython`), a suffix test that ignores case, a list without .exe, with .exe only after a version,
+    without dotted versions or without bare `python` ((4j)); a reading that skips at most two flag-value pairs, or
+    only the first, or leaves `--check-hash-based-pycs` out of the list ((4g2)); the name taken from the
+    element right after the interpreter, or -u, -B or -I in the value-taking set ((4k), (4k2), (4k3); each hides
+    behind the options after it, so each has the script right behind it in one case); and a prefix match on -W or -X
+    ((4l))."""
     assert_descriptor("C-GATE-11")
     assert_case_notes(case, "C-GATE-11", C11_KEYS, C11_REQUIRED, C11_CHECKS)
     name = case["name"]
