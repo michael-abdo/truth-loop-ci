@@ -1,103 +1,90 @@
-Inspects revision 8 (commit `e6a6514`) of `docs/specs/gate-phase-spec.md` against `docs/design/gate-phase-design.md`. Result: 0 blocking findings and 6 non-blocking ones (L-1…L-6). Paths start at the plugin root. I edited no file. Scratch runs used copies in the session scratchpad.
+verdict: pass
+
+Inspects revision 9 (commit `497e7f0`, sha256 `b0490e08…`) of `docs/specs/gate-phase-spec.md` against `docs/design/gate-phase-design.md`. Result: 0 blocking findings and 9 non-blocking ones (M-1…M-9). Paths start at the plugin root. I edited no file; scratch runs used copies in the session scratchpad.
 
 ## Blocking
 
 - None.
-  - No two rules clash in a way a normal build must hit.
-  - No rule on its own lets the driver or the workflow pass, skip or record a wrong verdict.
-  - Every requirement has an id, one Pass/fail line and a test.
-  - Every open question has a default, and the spec names no project.
-  - L-1 and L-2 fail open only through a relay slip, or through a ledger write from outside the driver. The sixth and seventh reports logged that class as non-blocking (J-4, N-9, K-7).
-  - L-3 needs a fault that the spec's fault model leaves out. J-9 treated that family as wording.
-  - L-5 is design wording, the class K-3 set.
+  - No two rules clash on a path a normal build takes. M-2 needs a token-8 fault, the family J-9 and L-3 logged as wording.
+  - No rule by itself lets the driver or the workflow pass, skip or record a wrong verdict. M-1 fails open only through a hand-written ledger row, the class N-9 and L-2 logged as non-blocking.
+  - Every requirement has an id, one Pass/fail line and a test. Every open question has a default. The spec names no project.
 
 ## Non-blocking
 
-Each item ends with the default an open question should carry.
+Each item ends with the default an open question should carry, or the wording fix.
 
-- **L-1 · R-GATE-07 with R-GATE-09 phase 2 and J-4's default. K-7 still leaves the second half of J-4 open.**
-  - One mechanical agent writes both the `verdict:` line and `--status`. So the token-4 test only catches a mismatch between the two.
-  - A consistent slip lands a `pass` row. Example: the agent takes the verdict as `pass` and uses it in both places.
-  - J-4's default says N-1's status test "sees that once the row exists, and the run ends there as void". But the row stays.
-  - The next run's probe then answers `skipped: true` on those bytes, and phase 2 skips I2 on a verdict no inspector gave. This is the path the sixth report named (J-4 (2)).
-  - Default: the inspector writes the report file itself, with line 1 `verdict: <its verdict>`. The workflow sends `--status` from the inspector's own answer, and no mechanical agent writes the file. A relay that flips the flag then meets R-GATE-07's refusal before any row lands. Every gate rule stays in the driver (E-GATE-01).
+- **M-1 · R-GATE-02 and E-GATE-03 read as absolute against N-9's default.**
+  - R-GATE-02: "a `pass` row that no inspection made … never lets the caller skip the inspector". E-GATE-03: "a hit only for a row an inspection wrote … any other pass row reads as a miss".
+  - N-9's default: a hand-written `ledger.py gate --stage spec-inspection --checker inspection --model opus --status pass` "still reads as a hit", so phase 2 skips I2 on it.
+  - A claim written from either sentence expects a miss there; the L-2 test gives a hit. Same class as K-3 and L-5.
+  - Default: R-GATE-02 reads "a `pass` row that names no model, or another checker, never lets the caller skip"; E-GATE-03 reads "a hit only for a row that reads as an inspection's (checker `inspection`, a model named); the same row written by hand stays the spec's open question (N-9)".
 
-- **L-2 · N-9's default ("so only inspection mode writes those rows").**
-  - The default closes only the checker-mode half of N-9.
-  - A `ledger.py gate --stage spec-inspection --status pass` row with no `--model` still turns the R-GATE-09 probe into a hit. A test or a person makes that call to plant a pass.
-  - The reason: resume-only mode copies `ledger.py resume`, which never reads `checker` or `model`.
-  - Phase 2 then skips I2 on a row that no inspection made.
-  - Default: on a stage that ends in `-inspection`, resume-only mode counts a hit only when the latest pass row reads `checker: inspection` with a non-blank `model`. Any other pass row reads as a miss (`skipped: false`), so the inspector runs. R-GATE-02 points to this default.
+- **M-2 · R-GATE-04 and R-GATE-07 state exits with no token-8 exception.**
+  - R-GATE-04: "Both record status `fail` and exit 1". R-GATE-07: "the driver exits 1 on `fail` and 0 on `pass`". Design: E-GATE-03 "still records a row", E-GATE-04 "still yields a row".
+  - Revision 9 put the exception in R-GATE-03 ("unless a fault after the child started …") and R-GATE-05, but "Token 8 alone bends these two clauses" bends only R-GATE-05's own two.
+  - Case: a timeout run, or an inspection call, whose append raises after the record gained the whole line. Token 8 answers exit 2 with the row stored; R-GATE-04 or R-GATE-07 asks for 1 (or 0).
+  - No wrong verdict follows: the run stops, and the row holds a real exit code or the given verdict.
+  - Default: each sentence adds "unless token 8 stops the run (R-GATE-05)", as R-GATE-03 now does.
 
-- **L-3 · R-GATE-03 and token 8 of R-GATE-05: two edges of the catch-all.**
-  - (a) A fault while the child still runs.
-    - R-GATE-03 excuses the one row only for "a fault after the child ended".
-    - Token 8 answers with a refusal for any fault "after a checker child started".
-    - Example: a `MemoryError` while the driver buffers a huge stdout, after which `subprocess.run` kills the child. R-GATE-03 wants a row; token 8 forbids one.
-  - (b) A fault after the record gained the whole line. Four statements meet here:
-    - H-9: a run "appended a row exactly when the record gained that row's line".
-    - `row_id` reads `null` "exactly when it appended none".
-    - Exit 2 means "a refusal, which appended none".
-    - Token 8: the next run refuses as `ledger_stale`.
-    - Causes: a `close()` that fails on a network disk, or a fault planted after the write.
-    - Then the record holds the row and the JSON names none.
-    - The built `ledger.py` commits the db row before it appends the line. So both stores hold the row and sit in step, and no `ledger_stale` follows. All four statements fail.
-  - Neither edge lets a gate pass wrongly: the run stops, and any row holds a real exit code or the relayed verdict. But a claim on "exactly one row" or "exactly when" cannot hold there.
-  - Default:
-    - R-GATE-03 reads "unless a fault after the child started stops the run as `internal_error`".
-    - A fault after the record gained the whole line still answers `internal_error`, with `status`, `row_id` and `report_bytes` set to `null`.
-    - The "exactly when" and "appended none" clauses make an exception for that one case, as token 8 already does for the index.
-    - The next run reads that row as written.
+- **M-3 · R-GATE-13 (D17): "a record line never matches an index row through a value that is no number".**
+  - Read alone, the clause covers every column; `slug` and `status` hold text, and the rule above compares text columns as text.
+  - Default: "through an `id` that is no number".
 
-- **L-4 · R-GATE-07 and token 4 (K-7): which text the row stores.**
-  - The verdict test reads the report file at token 4, before the ledger probes.
-  - Nothing says the row stores that same text.
-  - A build that reads the file a second time at the append can store a report whose first line says `verdict: fail` under status `pass`. That happens when a write lands on the file between the two reads (N-8's shared report file).
-  - Default: the driver reads and decodes the report file once, at the token-4 probe. That one text feeds both the verdict test and the row.
+- **M-4 · R-GATE-02, the L-6 note: "since no outcome depends on it".**
+  - One case shows two outcomes: a `touch` (or a same-bytes write) lands inside the probe's own pass. Stamp read first: the probe keeps the old stamp, and the row call refuses with `inputs_changed`. Bytes read first: the probe keeps the new stamp, and the row lands on the bytes the inspector read.
+  - Neither outcome gives a wrong row.
+  - Default: "since either order fails closed: no order lands a row on bytes the inspector did not read".
 
-- **L-5 · E-GATE-03 ("so an inspection row lands only on the bytes that answer hashed") against the "In checker mode…" open question.**
-  - The spec accepts a write in the instant after the row call's own read of the inputs and before `ledger.py` hashes them at the append.
-  - That row lands with the new bytes' hash.
-  - K-3 pointed R-GATE-02 and R-GATE-09 at that open question. This design sentence still reads as absolute.
-  - Default: E-GATE-03 reads "so an inspection row lands only on the bytes that answer hashed, up to the instant after the row call's own reading, which the spec logs as an open question".
+- **M-5 · Token 8 for a fault while the child still runs (R-GATE-03's new "unless", L-3 (a)).**
+  - Token 8 fills `checker` "as for a run that reached its row". A run that faults while it buffers stdout (a `MemoryError`) never learns `exit`, `stdout_bytes`, `stderr_bytes` or `seconds`. Nothing says the driver kills the child before it answers.
+  - Default: the driver kills the child; `checker` then holds `name`, `argv`, `exit` when it reaped the child, and `null` for each value the run did not learn.
 
-- **L-6 · R-GATE-02 (K-6): "before them" spells out how to build it (checklist item 4).**
-  - No outcome depends on the read order.
-  - The same sentence's next clause ("a fault in that pass counts as a fault before the inputs were hashed") already gives `inputs: []` and both values `null`, in either order.
-  - Either order fails closed: a write between the two reads moves the stamp or the hash, so token 7 refuses.
-  - The K-6 open question itself admits that no step can check the order.
-  - Default: the build may read the change times and the bytes in either order inside the one pass. R-GATE-02 drops "before them", and the K-6 question drops its reading check.
+- **M-6 · R-GATE-02's Pass/fail line: two gaps.**
+  - (a) The first step names no stage. Its later steps run on `spec-inspection`, and N-9's default refuses checker mode on that stage, so a tester who reuses it gets a usage refusal from a correct build.
+  - (b) No step plants a `model` of blanks only. A build that tests "`model` not null" instead of "at least one non-blank character" passes every step.
+  - Default: the first step names `--stage spec`; one more step records `ledger.py gate --stage spec-inspection --checker inspection --model " " --status pass` and expects `"skipped": false`.
+
+- **M-7 · R-GATE-09's reading step leaves four inspector-prompt clauses unchecked.**
+  - The rule lists: the path, the `verdict:` first line, "any earlier content replaced and the folder made when missing", "to change no other file", "to answer with that same verdict". The step checks the severity classes, the path and the first line only.
+  - A prompt without "any earlier content replaced" passes every step and widens the L-1 residual (an old `verdict: pass` file stays).
+  - Default: the reading step also finds the replace, the folder, the no-other-file and the same-verdict clauses.
+
+- **M-8 · R-GATE-07 (L-4) states the mechanism: "reads and decodes the report file once" (checklist item 4).**
+  - Observable core: in every inspection row, the report's second line (the file's first), trimmed, reads `verdict: ` plus the row's status. A scan of any ledger can check that.
+  - Default: R-GATE-07 states that line rule as its predicate; "one reading, at token 4" stays the reading check of the L-4 open question.
+
+- **M-9 · Open-questions preamble: "A default that became a rule left this list".**
+  - Four older entries keep a default a rule already states: the exit-0 checker and the report cap (R-GATE-03), the exit pass-through (R-GATE-05), rebuild by itself (R-GATE-13). Each keeps the other fix an earlier finding offered, as revision 3's note says.
+  - Default: "A widening default that became a rule left this list, or kept only its open part; an entry whose default a rule states keeps the other fix the owner may still pick".
 
 ## Confirmed
 
 - **Item 1:** each of E-GATE-01…06 reaches a requirement whose `Elements:` line names it.
   - 01 → R-GATE-01/05/10/12; 02 → 03/05/06/11; 03 → 02/06/10/13; 04 → 04/08; 05 → 07; 06 → 09/12.
   - `spec_check.py` on scratch copies: exit 0, 13 requirements, 6 elements defined and cited, 0 findings.
-- **Item 2:** 13 ids, each with exactly one `Pass/fail:` line. On scratch (APFS), the new steps tell right builds from wrong ones:
-  - `cp -p` out and back keeps the `mtime` and the inode and moves the `ctime`. So the J-1 step now fails a build that stamps `mtime`.
-  - A link pointed away and back moves only the `lstat` half. So the first link step fails a build that stamps with `os.stat` only.
-  - The second link step fails a build that stamps with `lstat` only.
-- **Item 3:** 10 non-goals and 39 open questions, each with a `Default:`.
-- **Item 4:** the rules state behaviour a test can observe, except L-6.
-- **Item 5:** every requirement has a test. No rule clashes with another, or with its design, in a way a normal build must hit. L-3 sits at a fault edge the spec leaves out; L-5 is design wording.
-- **Item 6:** `agnostic_check.py` on copies of the spec and the design: exit 0, 26 entries, 0 hits. The only names in them: models (`opus`, `fable`), tool and file names, and one file-system type (APFS).
-- K-1…K-7 each landed with the seventh report's default (K-7 in its strict form). The J-9 question went away with E-GATE-03's new "the repair that works".
-- The shared pin rule still matches R-DASH-03 word for word (19 lines, diffed).
-- The formula probe fits R-DASH-06 (`no_formulas`, exit 2). It needs no `--max-age`, which defaults to 24.
+- **Item 2:** 13 ids, each with exactly one `Pass/fail:` line. Each new step fails a build that skips its rule: the L-1 stand-in run (a flipped `--status` meets `report_unreadable`), the L-2 probes, the L-3 planted fault, the D17 `"id": true` line.
+- **Item 3:** 10 non-goals and 41 open questions, each with a `Default:`.
+- **Item 4:** rules state behaviour a test can observe, except M-8 (and the L-6 note, which binds nothing).
+- **Item 5:** every requirement has a test; the workflow steps can run under the stub harness in `skills/pipeline/scripts/test_gate_phase_workflow.py` (node vm, fake `agent()`). No clash a normal build must hit.
+- **Item 6:** `agnostic_check.py` on copies of the two files: exit 0, 26 entries, 0 hits. Names: models (`opus`, `fable`), tool and file names, one file-system type (APFS).
+- L-1…L-6 and D17 each landed with the eighth report's default.
+- The new rules fit each other:
+  - L-2's miss prints `skipped`, `ok` and `resume.skip` all `false`, so J-4's three-way test reads a miss, not a void call.
+  - In the L-1 stand-in step the entry's `error` reads `report_unreadable`, not `no_driver_answer`, because J-4's default runs N-1's status test only on a numeric `row_id`.
+  - L-3's fault after the store leaves both stores in step, so the rerun skips, as the step expects.
 - The built `ledger.py` matches the spec's "as built" claims:
-  - it commits the db row before it appends the jsonl line;
-  - `rebuild` deletes and recreates the db, replays explicit ids and stamps a falsy `at`;
+  - `resume` names `gate_id` = the latest gate row of that slug and stage, with `input_hash` and `reason`;
+  - `_write` commits the db row before it appends the jsonl line;
+  - `rebuild` binds `true` as id 1, replays explicit ids and stamps a falsy `at`;
   - `Ledger()` runs the schema on open, so it cannot open a file that holds no database.
-- K-5's link sentence holds on scratch:
-  - a new report file leaves the stamps of nearby inputs alone;
-  - replacing a hard-linked report path by rename still moves the linked input's change time (the link count drops), so that case also ends in `inputs_changed`.
-- On scratch, a rename away and back moves the change time, and change times carry sub-microsecond digits. This matches the platform claim in the frozen-copy default.
+- The shared pin rule still matches R-DASH-03 word for word (1 405 characters, blanks folded). R-DASH-06 still answers `no_formulas` with exit 2.
+- Note: this run's prompt still comes from the revision-2 workflow build ("Edit no file"; a relay writes the report), so this report's first line carries the `verdict:` line R-GATE-07 asks for.
 
 ## Next steps
 
 | Step | Risk (U×I×D×T) | Who |
 |---|---|---|
-| Log L-1…L-6 with the defaults above, or fix them | 1 = U1 (each checked against quoted text, the built `ledger.py`, or on scratch) × I1 (spec and design text only) × D1 (`spec_check.py` and the next inspection catch a slip) × T1 (git revert) | spec author |
-| Next box: round 4 claims and tests on revision 8, then build to match | 1 = U1 (PIPELINE.md step 7 names this order) × I1 (worktree only) × D1 (locked tests turn red on a slip) × T1 (git revert) | pipeline workflow |
+| Log M-1…M-9 with the defaults above, or fix them | 1 = U1 (each checked against quoted text, the built `ledger.py`, or a scratch run) × I1 (spec and design text only) × D1 (`spec_check.py` and the next inspection catch a slip) × T1 (git revert) | spec author |
+| Next box: truth round on revision 9, then the build to match | 1 = U1 (PIPELINE.md step 7 names this order) × I1 (worktree only) × D1 (locked tests turn red on a slip) × T1 (git revert) | pipeline workflow |
 
-Nothing blocking you now: 6 open items, all non-blocking, all with the spec author.
+Nothing blocking you now: 9 open items, all non-blocking, all with the spec author.
