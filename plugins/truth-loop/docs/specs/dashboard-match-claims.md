@@ -1298,8 +1298,8 @@ m. The writer's plan can move a NUL that sat past the probe into it, so the prob
 
 **Status today.** a–l read GREEN on the writer as it stands, k's three contrasts included (each reads RED
 under the lazier probe it names) and k's two record cases (each reads RED under the record probe the other
-lets through). m reads RED today in its two refusing cases
-(`shift_lands_at_8191`, `shift_lands_at_7000`): the writer probes S only, replaces the 1527-byte candidate
+lets through). m read RED before commit af4b2e5 (GREEN since) in its two refusing cases
+(`shift_lands_at_8191`, `shift_lands_at_7000`): the writer probed S only, replaced the 1527-byte candidate
 line by the 91-byte pin and writes a spec whose NUL sits inside the probe, which the checker, a rerun and
 `--check` then refuse as `spec_binary`. Its contrast (`shift_lands_at_8192`) reads GREEN today and RED under
 a probe over 8193 bytes. The fix belongs to the writer, not to the claims: probe `new[:8192]` after the plan
