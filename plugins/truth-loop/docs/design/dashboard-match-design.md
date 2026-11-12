@@ -38,5 +38,7 @@ a spec from the record's bytes, so no agent retypes a hash. It touches only that
 #### E-DASH-06 · Gate row in the ledger
 Cites decision D-PIPE-STAGES (every box ends with one gate; the ledger holds the proof row). A
 dashboard-match run that a pipeline phase trusts is recorded as a ledger `gate` row, stage
-`dashboard-match`, inputs = the spec and the pull record, so `resume` can skip a box whose inputs
+`dashboard-match`, inputs = the spec and, when it lies inside the repo, the pull record (the pin's
+sha256 in the spec fixes the record's bytes either way; amended 2026-11-12, gate-phase fifth spec
+inspection, finding B-2), so `resume` can skip a box whose inputs
 did not change and `orphans` can find a spec without a passed match.
