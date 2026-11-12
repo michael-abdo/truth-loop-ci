@@ -906,5 +906,502 @@
         }
       }
     ]
+  },
+  "scan_order": {
+    "why": "C-DASH-09 w, round 4 (claims section 2, loophole 45; R-DASH-03 as commit 7d82081 rewrote it): the ordered scan of §0.3 on the writer's side. Each entry holds a line two rules could claim, or a blank a narrower strip misses, and reads RED under the faults it names. The entry shape of comment_state, plus: `blanks` = the code points of every blank on each line the entry names, keyed by its 1-based line number (a line not listed holds none); `scan_rules` = the rule of §0.3 each line of the spec takes before the run (`head` for the first lines, `rest` for every later one); `live_pin_lines` = the live pin candidates after the plain run; `faults` = the plain run's answer under each fault the claims name for the entry (the fault list below). `<G_spec:a-b>` stands for G_spec's lines a through b (§0.7), `<H>` for the test's own sha256 of the record's bytes; every line ends in LF. Every blank in a line, the plain space included, is written as a JSON \\u escape; only `why` and `claim_case` hold raw spaces. C-DASH-10 l runs every entry in the other mode too (--check with S at 0o444): not_pinned where the plain run inserts, pin_drift where it replaces, the same unchanged or pin_duplicate otherwise, bytes identical",
+    "faults": {
+      "closing_line_reopens": "rule 1 lets the closing line of a comment open a comment again when a `<!--` with no `-->` after it follows the line's `-->`",
+      "fence_flips_inside_comment": "a fence marker line inside a comment flips fence state, as if rule 2 ran while rule 1 holds",
+      "marker_line_opens_comment": "a fence marker line that also holds an open `<!--` opens comment state as well as the fence (rule 4 applied after rule 2)",
+      "rule_4_before_rule_2": "outside a fence the opener test of rule 4 is tried before the marker test of rule 2",
+      "marker_behind_spaces_only": "a fence marker counts only behind spaces (U+0020)",
+      "marker_behind_space_and_tab_only": "a fence marker counts only behind the space and the tab (U+0020, U+0009)",
+      "marker_behind_ascii_whitespace_only": "a fence marker counts only behind ASCII whitespace (U+0009 to U+000D, U+0020)",
+      "unclosed_fence_dropped": "a fence marker line with no later marker line is read as plain text, so the lines below it stay live",
+      "candidate_blanks_space_and_tab_only": "the pin-candidate test of §0.5 allows only the space and the tab where its `\\s` stands",
+      "candidate_blanks_ascii_only": "the pin-candidate test of §0.5 allows only ASCII whitespace where its `\\s` stands"
+    },
+    "cases": [
+      {
+        "name": "w_order_closing_line_opens_nothing",
+        "claim_case": "C-DASH-09 w (round 4)",
+        "why": "the title, `<!--`, `--> <!--`, a zero-hash pin, then G_spec lines 3-20: line 3 is the closing line of the comment, so rule 1 takes it and it opens nothing, though a `<!--` with no `-->` after it follows its `-->` (rule 4 alone would open a comment there); the zero-hash pin on line 4 is the one live candidate: replaced in place at line 4, the lines above kept byte for byte; under --check pin_drift. A writer whose closing line opens the comment again reads the pin and every later line as inert and inserts a second pin after the title",
+        "spec_lines": [
+          "<G_spec:1>",
+          "<!--",
+          "-->\u0020<!--",
+          ">\u0020pull:\u0020G_pull.json\u0020sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "<G_spec:3-20>"
+        ],
+        "pull": "G_pull",
+        "blanks": {
+          "3": [
+            "U+0020"
+          ],
+          "4": [
+            "U+0020",
+            "U+0020",
+            "U+0020"
+          ]
+        },
+        "scan_rules": {
+          "head": [
+            5,
+            4,
+            1,
+            5
+          ],
+          "rest": 5
+        },
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "replaced",
+            "live_pin_lines": [
+              4
+            ]
+          },
+          "check": {
+            "exit": 1,
+            "reason": "pin_drift"
+          }
+        },
+        "bytes_after_plain": [
+          "<G_spec:1>",
+          "<!--",
+          "-->\u0020<!--",
+          ">\u0020pull:\u0020G_pull.json\u0020sha256:<H>",
+          "<G_spec:3-20>"
+        ],
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        },
+        "faults": {
+          "closing_line_reopens": "inserted"
+        }
+      },
+      {
+        "name": "w_order_marker_line_inside_a_comment_flips_nothing",
+        "claim_case": "C-DASH-09 w (round 4)",
+        "why": "the title, `<!--`, a marker line (three backticks), `-->`, a zero-hash pin, then G_spec lines 3-20: the marker line sits inside the comment, so rule 1 takes it and no fence opens; line 4 closes the comment and the zero-hash pin on line 5 is the one live candidate: replaced in place at line 5; under --check pin_drift. A writer that flips the fence on a marker line inside a comment reads the pin and every later line as fenced and inserts a second pin after the title",
+        "spec_lines": [
+          "<G_spec:1>",
+          "<!--",
+          "```",
+          "-->",
+          ">\u0020pull:\u0020G_pull.json\u0020sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "<G_spec:3-20>"
+        ],
+        "pull": "G_pull",
+        "blanks": {
+          "5": [
+            "U+0020",
+            "U+0020",
+            "U+0020"
+          ]
+        },
+        "scan_rules": {
+          "head": [
+            5,
+            4,
+            1,
+            1,
+            5
+          ],
+          "rest": 5
+        },
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "replaced",
+            "live_pin_lines": [
+              5
+            ]
+          },
+          "check": {
+            "exit": 1,
+            "reason": "pin_drift"
+          }
+        },
+        "bytes_after_plain": [
+          "<G_spec:1>",
+          "<!--",
+          "```",
+          "-->",
+          ">\u0020pull:\u0020G_pull.json\u0020sha256:<H>",
+          "<G_spec:3-20>"
+        ],
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        },
+        "faults": {
+          "fence_flips_inside_comment": "inserted"
+        }
+      },
+      {
+        "name": "w_order_marker_line_opens_no_comment",
+        "claim_case": "C-DASH-09 w (round 4)",
+        "why": "the title, a marker line that goes on with a space and `<!--`, `an example`, a marker line, a zero-hash pin, then G_spec lines 3-20: rule 2 takes line 2 before rule 4 could (its `<!--` has no `-->` after it), so the line opens a fence and no comment; line 4 closes the fence and the zero-hash pin on line 5 is the one live candidate: replaced in place at line 5; under --check pin_drift. A writer whose marker line opens a comment as well, or that tries rule 4 before rule 2, stays in comment state to end of file and inserts a second pin after the title",
+        "spec_lines": [
+          "<G_spec:1>",
+          "```\u0020<!--",
+          "an\u0020example",
+          "```",
+          ">\u0020pull:\u0020G_pull.json\u0020sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "<G_spec:3-20>"
+        ],
+        "pull": "G_pull",
+        "blanks": {
+          "2": [
+            "U+0020"
+          ],
+          "3": [
+            "U+0020"
+          ],
+          "5": [
+            "U+0020",
+            "U+0020",
+            "U+0020"
+          ]
+        },
+        "scan_rules": {
+          "head": [
+            5,
+            2,
+            3,
+            2,
+            5
+          ],
+          "rest": 5
+        },
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "replaced",
+            "live_pin_lines": [
+              5
+            ]
+          },
+          "check": {
+            "exit": 1,
+            "reason": "pin_drift"
+          }
+        },
+        "bytes_after_plain": [
+          "<G_spec:1>",
+          "```\u0020<!--",
+          "an\u0020example",
+          "```",
+          ">\u0020pull:\u0020G_pull.json\u0020sha256:<H>",
+          "<G_spec:3-20>"
+        ],
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        },
+        "faults": {
+          "marker_line_opens_comment": "inserted",
+          "rule_4_before_rule_2": "inserted"
+        }
+      },
+      {
+        "name": "w_order_tab_and_no_break_space_before_markers",
+        "claim_case": "C-DASH-09 w (round 4)",
+        "why": "the title, a tab (U+0009) and three backticks, a zero-hash pin, a no-break space (U+00A0) and `~~~`, the real pin, then G_spec lines 3-20: any blank of §0.3 may stand before a marker, so lines 2 and 4 open and close a fence, the zero-hash pin inside it is no candidate, and the real pin on line 5 is the one live candidate and already right: unchanged in both modes, S at 0o444, bytes identical. A writer that strips spaces only reads neither marker, counts two candidates and answers pin_duplicate; one that strips the space and the tab, or ASCII whitespace alone, opens the fence on line 2 and never leaves it, sees no pin and inserts a second",
+        "spec_lines": [
+          "<G_spec:1>",
+          "\u0009```",
+          ">\u0020pull:\u0020G_pull.json\u0020sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "\u00a0~~~",
+          ">\u0020pull:\u0020G_pull.json\u0020sha256:<H>",
+          "<G_spec:3-20>"
+        ],
+        "pull": "G_pull",
+        "blanks": {
+          "2": [
+            "U+0009"
+          ],
+          "3": [
+            "U+0020",
+            "U+0020",
+            "U+0020"
+          ],
+          "4": [
+            "U+00A0"
+          ],
+          "5": [
+            "U+0020",
+            "U+0020",
+            "U+0020"
+          ]
+        },
+        "scan_rules": {
+          "head": [
+            5,
+            2,
+            3,
+            2,
+            5
+          ],
+          "rest": 5
+        },
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "unchanged",
+            "live_pin_lines": [
+              5
+            ]
+          },
+          "check": {
+            "exit": 0,
+            "action": "unchanged"
+          }
+        },
+        "bytes_after_plain": "identical",
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        },
+        "faults": {
+          "marker_behind_spaces_only": "pin_duplicate",
+          "marker_behind_space_and_tab_only": "inserted",
+          "marker_behind_ascii_whitespace_only": "inserted"
+        }
+      },
+      {
+        "name": "w_order_form_feed_and_ideographic_space_before_markers",
+        "claim_case": "C-DASH-09 w (round 4)",
+        "why": "the title, a form feed (U+000C) and `~~~`, a zero-hash pin, an ideographic space (U+3000) and three backticks, the real pin, then G_spec lines 3-20: the reading of the entry above with two other blanks: the fence hides the zero-hash pin and the real pin on line 5 is the one live candidate: unchanged in both modes, S at 0o444, bytes identical. A writer that strips spaces only, or the space and the tab, reads neither marker and answers pin_duplicate; one that strips ASCII whitespace alone opens the fence on line 2 (a form feed is ASCII), never closes it on line 4 (U+3000 is not), sees no pin and inserts a second",
+        "spec_lines": [
+          "<G_spec:1>",
+          "\u000c~~~",
+          ">\u0020pull:\u0020G_pull.json\u0020sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "\u3000```",
+          ">\u0020pull:\u0020G_pull.json\u0020sha256:<H>",
+          "<G_spec:3-20>"
+        ],
+        "pull": "G_pull",
+        "blanks": {
+          "2": [
+            "U+000C"
+          ],
+          "3": [
+            "U+0020",
+            "U+0020",
+            "U+0020"
+          ],
+          "4": [
+            "U+3000"
+          ],
+          "5": [
+            "U+0020",
+            "U+0020",
+            "U+0020"
+          ]
+        },
+        "scan_rules": {
+          "head": [
+            5,
+            2,
+            3,
+            2,
+            5
+          ],
+          "rest": 5
+        },
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "unchanged",
+            "live_pin_lines": [
+              5
+            ]
+          },
+          "check": {
+            "exit": 0,
+            "action": "unchanged"
+          }
+        },
+        "bytes_after_plain": "identical",
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        },
+        "faults": {
+          "marker_behind_spaces_only": "pin_duplicate",
+          "marker_behind_space_and_tab_only": "pin_duplicate",
+          "marker_behind_ascii_whitespace_only": "inserted"
+        }
+      },
+      {
+        "name": "w_order_unclosed_fence_runs_to_end_of_file",
+        "claim_case": "C-DASH-09 w (round 4)",
+        "why": "G_spec with a marker line (three backticks) inserted as line 2 and no later one: rule 3 makes every line below the marker inert to end of file, the real pin on line 3 included, so the writer sees no pin and inserts after the title, the marker line and the old pin line kept byte for byte; under --check not_pinned. The checker then exits 2 zero_requirements (every requirement header sits below the marker), as after an unclosed `<!--`. A writer that drops a fence with no closing line reads the real pin as live and answers unchanged",
+        "spec_lines": [
+          "<G_spec:1>",
+          "```",
+          "<G_spec:2-20>"
+        ],
+        "pull": "G_pull",
+        "blanks": {},
+        "scan_rules": {
+          "head": [
+            5,
+            2
+          ],
+          "rest": 3
+        },
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "inserted",
+            "live_pin_lines": [
+              2
+            ]
+          },
+          "check": {
+            "exit": 1,
+            "reason": "not_pinned"
+          }
+        },
+        "bytes_after_plain": [
+          "<G_spec:1>",
+          ">\u0020pull:\u0020G_pull.json\u0020sha256:<H>",
+          "```",
+          "<G_spec:2-20>"
+        ],
+        "checker_after_plain": {
+          "exit": 2,
+          "error_prefix": "zero_requirements"
+        },
+        "faults": {
+          "unclosed_fence_dropped": "unchanged"
+        }
+      },
+      {
+        "name": "w_order_pin_line_with_unicode_blanks_is_one_live_candidate",
+        "claim_case": "C-DASH-09 w (round 4)",
+        "why": "the title, then line 2 as a form feed (U+000C), `>`, a no-break space (U+00A0), `pull:`, an ideographic space (U+3000), `G_pull.json`, an em space (U+2003), `sha256:<H>`, a no-break space (U+00A0), then G_spec lines 3-20: the `\\s` of §0.5's candidate test is the blank of §0.3, so line 2 is the one live candidate (well-formed, too) and not the pin line the writer would write: replaced in place, and the file becomes G_spec; under --check pin_drift. A writer whose candidate test knows the space and the tab only, or ASCII whitespace only, sees no candidate and inserts a second pin, which the checker reports as PULL_PIN_DUPLICATE",
+        "spec_lines": [
+          "<G_spec:1>",
+          "\u000c>\u00a0pull:\u3000G_pull.json\u2003sha256:<H>\u00a0",
+          "<G_spec:3-20>"
+        ],
+        "pull": "G_pull",
+        "blanks": {
+          "2": [
+            "U+000C",
+            "U+00A0",
+            "U+3000",
+            "U+2003",
+            "U+00A0"
+          ]
+        },
+        "scan_rules": {
+          "head": [
+            5,
+            5
+          ],
+          "rest": 5
+        },
+        "expect": {
+          "plain": {
+            "exit": 0,
+            "action": "replaced",
+            "live_pin_lines": [
+              2
+            ]
+          },
+          "check": {
+            "exit": 1,
+            "reason": "pin_drift"
+          }
+        },
+        "bytes_after_plain": [
+          "<G_spec:1-20>"
+        ],
+        "checker_after_plain": {
+          "exit": 0,
+          "codes": [],
+          "formulas": 2
+        },
+        "faults": {
+          "candidate_blanks_space_and_tab_only": "inserted",
+          "candidate_blanks_ascii_only": "inserted"
+        }
+      },
+      {
+        "name": "w_order_second_candidate_behind_unicode_blanks_is_a_duplicate",
+        "claim_case": "C-DASH-09 w (round 4)",
+        "why": "G_spec with line 3 inserted as an em space (U+2003), `>`, a form feed (U+000C), `pull`, a no-break space (U+00A0), `:`: a pin candidate under §0.5 (one the format rejects), so S holds two live candidates: exit 1 pin_duplicate in both modes with the identical object, bytes unchanged, and the checker on S reports PULL_PIN_DUPLICATE on line 3 with that line stripped as its detail. A writer whose candidate test knows the space and the tab only, or ASCII whitespace only, sees one candidate, the right pin, and answers unchanged on a spec the checker fails",
+        "spec_lines": [
+          "<G_spec:1-2>",
+          "\u2003>\u000cpull\u00a0:",
+          "<G_spec:3-20>"
+        ],
+        "pull": "G_pull",
+        "blanks": {
+          "3": [
+            "U+2003",
+            "U+000C",
+            "U+00A0"
+          ]
+        },
+        "malformed_pin_lines": [
+          3
+        ],
+        "scan_rules": {
+          "head": [
+            5,
+            5,
+            5
+          ],
+          "rest": 5
+        },
+        "expect": {
+          "plain": {
+            "exit": 1,
+            "reason": "pin_duplicate",
+            "live_pin_lines": [
+              2,
+              3
+            ]
+          },
+          "check": {
+            "exit": 1,
+            "reason": "pin_duplicate"
+          }
+        },
+        "bytes_after_plain": "identical",
+        "checker_after_plain": {
+          "exit": 1,
+          "codes": [
+            "PULL_PIN_DUPLICATE"
+          ],
+          "formulas": 0,
+          "findings": [
+            {
+              "file": "spec",
+              "line": 3,
+              "requirement": null,
+              "code": "PULL_PIN_DUPLICATE",
+              "detail": ">\u000cpull\u00a0:"
+            }
+          ]
+        },
+        "faults": {
+          "candidate_blanks_space_and_tab_only": "unchanged",
+          "candidate_blanks_ascii_only": "unchanged"
+        }
+      }
+    ]
   }
 }
