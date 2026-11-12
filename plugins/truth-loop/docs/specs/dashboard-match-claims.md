@@ -1312,8 +1312,9 @@ w. Comment state across lines, writer side (0.3). The title, `<!--`, `an explana
    `PULL_PIN_DUPLICATE`). After each `replaced` and each `unchanged` here the checker exits 0 with `formulas
    2`; under `--check` each `replaced` reads `pin_drift` and the unclosed fence `not_pinned`, bytes
    identical. The fixture names every blank by code point, and each entry also runs as a variant (0.8).
-   Round 4b (the pin-order review). Round 4 tried four blanks before a marker and four in a candidate, besides
-   the space. The review found the rest of 0.3's 28 blanks unasserted, and the shapes 0.3 and 0.5 give a fence
+   Round 4b (the pin-order review). Round 4 tried four of 0.3's 28 blanks before a marker, the space not among
+   them, and four in a candidate, the space among them through the writer's read-back (below).
+   The review found the rest of 0.3's 28 blanks unasserted, and the shapes 0.3 and 0.5 give a fence
    marker, a closing line and a pin candidate too (Status, below). Two sub-lists of `C-DASH-09.pin-order.json`
    close that (the entry shape of `scan_order`; `<Z>`, `<H>` and "a marker line" as above): `blank_sweep`, 58
    entries (two templates, each run over the 28 blanks, and two entries of their own), and `shape`, 18. The
@@ -1324,11 +1325,13 @@ w. Comment state across lines, writer side (0.3). The title, `<!--`, `an explana
    `pin_duplicate`). Second: the title, then as line 2 the blank, `>`, the blank, `pull`, the blank, `:`, the
    blank, `G_pull.json`, the blank and `sha256:<H>` → one live candidate that is not the pin line: `replaced`,
    and the file becomes `G_spec`; `pin_drift` under `--check` (a writer whose candidate test leaves that blank
-   out sees no candidate and inserts a second pin, `not_pinned` under `--check`). Two more entries use runs of
-   blanks: four spaces before each of two marker lines with `<Z>` between them, then the real pin; and the 28
-   blanks in code point order as one run before each marker → `unchanged` in both modes (a writer that counts
-   a marker behind three blanks at most, or behind one, answers `pin_duplicate`, and so does one whose strip
-   stops at any one of the 28). The 18 `shape` entries each run on `G_spec`; all but the last put the lines
+   out sees no candidate and inserts a second pin, `not_pinned` under `--check`; one that leaves out the space
+   cannot read back the pin line it would write, `> pull: G_pull.json sha256:<H>`, and refuses
+   `path_not_pinnable` in both modes, bytes unchanged). Two more entries use runs of blanks: four spaces
+   before each of two marker lines with `<Z>` between them, then the real pin; and the 28 blanks in code point
+   order as one run before each marker → `unchanged` in both modes (a writer that counts a marker behind three
+   blanks at most, or behind one, answers `pin_duplicate`, and so does one whose strip stops at any one of the
+   28). The 18 `shape` entries each run on `G_spec`; all but the last put the lines
    named here above its real pin. A marker has three backticks or `~~~` as its first non-blank characters,
    never two, never later in the line, never behind a mark: line 2 as a code span marked by two backticks, as
    struck-out text marked by two tildes, as the word `see`, three backticks and the word `below`, or as the
@@ -1410,13 +1413,15 @@ oracle, never from the writer's answer, and the test checks the entry's pin cand
 the run (`malformed_pin_lines` names the ones the format must reject), so a comment-rule fault cannot hide
 behind a mislabelled line. The `scan_order` entries (round 4) follow the same rule: the test's oracle applies
 0.3's five rules in order to the entry's lines, and asserts the code point of every blank the entry names.
-The round-4b entries (`blank_sweep`, `shape`) follow it and add two rules. The test holds its own list of the
-28 blanks by code point and asserts that the fixture's blanks equal it, so no entry stands for a blank the
+The round-4b entries (`blank_sweep`, `shape`) follow it and add three rules. The test holds its own list of
+the 28 blanks by code point and asserts that the fixture's blanks equal it, so no entry stands for a blank the
 claim does not name. For each fault an entry names, the test's own reading of the lines under that fault,
 never the writer's answer, gives the answer the entry lists, and that answer must differ from the right one
-(`got == under != want`), so an entry cannot name a fault it does not separate. Every string that stands for a
-spec's text writes each blank as a JSON `\u` escape in the raw fixture, and a guard reads the raw file for it,
-so an editor cannot swap one blank for another unseen.
+(`got == under != want`), so an entry cannot name a fault it does not separate. The reading takes the refusals
+in the order C-DASH-09 gives them, so a candidate test without the space, which cannot read back the pin line
+the writer would write, lists `path_not_pinnable` where the other 27 blanks list `inserted`. Every string that
+stands for a spec's text writes each blank as a JSON `\u` escape in the raw fixture, and a guard reads the raw
+file for it, so an editor cannot swap one blank for another unseen.
 
 #### C-DASH-10 · `--check` only looks, and the writer's JSON tells the exact outcome
 Covers: R-DASH-08
