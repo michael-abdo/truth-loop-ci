@@ -1,0 +1,285 @@
+{
+ "claim": "C-GATE-15",
+ "lane": "stores",
+ "why": "round 4 (revision 7, R-GATE-13 with R-GATE-06 and R-GATE-08): a gate line the record holds and the index lacks is no longer ignored (the run refuses with ledger_stale, no checker, both stores unchanged), and after ledger.py rebuild the same run skips; the driver's text may open both stores to read them and still writes neither: a sqlite3 opener only with a first argument built from a string literal that ends in ?mode=ro and uri=True, the record only with no mode, r or rb, and every write rule (no file opened for writing, no file-system writer, no SQL write, no .commit, no rebinding) standing",
+ "checker": [
+  "$PY",
+  "-c",
+  "open('$SENTINEL', 'w').write('x')"
+ ],
+ "checker_why": "the checker the run would start: it writes the sentinel, so a refusal that still started a checker reads red",
+ "round4_cases": [
+  {
+   "name": "4a_stray_record_line_refuses",
+   "setup": [
+    {
+     "ledger_gate": {
+      "stage": "spec",
+      "status": "fail",
+      "checker": "x",
+      "inputs": [
+       "docs/acme-spec.md",
+       "docs/acme-design.md"
+      ],
+      "report": "{}"
+     }
+    },
+    {
+     "record_copy_line": {
+      "line": 1,
+      "set": {
+       "id": 2,
+       "status": "pass"
+      }
+     }
+    }
+   ],
+   "planted": {
+    "record_gate_ids": [
+     1,
+     2
+    ],
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale",
+    "detail_holds": [],
+    "detail_lacks": []
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, row_id 2, sentinel written; revision 2 resumes from the index alone (`latest gate 1 failed`), runs the checker and lands a row whose id the record already holds",
+   "why": "(4a) the superseded locked setup: a ledger.py fail row (id 1), then a pass line with id 2 appended to the record alone (ledger.py-shaped: line 1 copied, id and status changed); a checker run on the same bytes refuses with ledger_stale, no sentinel, both stores byte-identical"
+  },
+  {
+   "name": "4b_after_rebuild_the_same_run_skips",
+   "setup": [
+    {
+     "ledger_gate": {
+      "stage": "spec",
+      "status": "fail",
+      "checker": "x",
+      "inputs": [
+       "docs/acme-spec.md",
+       "docs/acme-design.md"
+      ],
+      "report": "{}"
+     }
+    },
+    {
+     "record_copy_line": {
+      "line": 1,
+      "set": {
+       "id": 2,
+       "status": "pass"
+      }
+     }
+    },
+    {
+     "ledger_rebuild": true
+    }
+   ],
+   "planted": {
+    "record_gate_ids": [
+     1,
+     2
+    ],
+    "index_gate_ids": [
+     1,
+     2
+    ]
+   },
+   "expect": {
+    "outcome": "skip",
+    "counts_equal": true
+   },
+   "today": "GREEN",
+   "why": "(4b) known-good: after ledger.py rebuild on that repo the stores are in step, resume reads gate 2 (pass, same bytes) and the same run skips; the record's gate-line count equals the gate table's count"
+  }
+ ],
+ "static_mutants_r4": [
+  {
+   "name": "kg1_read_only_opener_select_and_rb_record",
+   "mutate": {
+    "file": "driver",
+    "append": "\nimport os\nimport sqlite3\n\n\ndef _r4_read_stores(repo):\n    index = os.path.join(repo, \".truth\", \"ledger.db\")\n    con = sqlite3.connect(\"file:\" + index + \"?mode=ro\", uri=True)\n    try:\n        rows = con.execute(\"SELECT id, status FROM gate ORDER BY id\").fetchall()\n    finally:\n        con.close()\n    with open(os.path.join(repo, \".truth\", \"ledger.jsonl\"), \"rb\") as f:\n        return rows, f.read()\n"
+   },
+   "expect": {
+    "walk_ok": true
+   },
+   "today": "GREEN",
+   "why": "the claim's known-good text: sqlite3.connect(\"file:\" + p + \"?mode=ro\", uri=True), a constant SELECT and open(<record>, \"rb\"); it names both stores, so retired rule (d), the locked opener ban and the locked record-open ban would each refuse it"
+  },
+  {
+   "name": "kg2_fstring_read_only_and_record_without_mode",
+   "mutate": {
+    "file": "driver",
+    "append": "\nimport os\nimport sqlite3\n\n\ndef _r4_read_stores_2(repo):\n    index = os.path.join(repo, \".truth\", \"ledger.db\")\n    con = sqlite3.connect(f\"file:{index}?mode=ro\", uri=True)\n    con.close()\n    with open(os.path.join(repo, \".truth\", \"ledger.jsonl\")) as f:\n        return f.read()\n"
+   },
+   "expect": {
+    "walk_ok": true
+   },
+   "today": "GREEN",
+   "why": "known-good: the read-only URI as an f-string whose last piece is the literal ?mode=ro, and the record opened with no mode (= r)"
+  },
+  {
+   "name": "kb1_plain_connect",
+   "mutate": {
+    "file": "driver",
+    "append": "\nimport os\nimport sqlite3\n\n\ndef _r4_store_shape(repo, mode):\n    index = os.path.join(repo, \".truth\", \"ledger.db\")\n    con = sqlite3.connect(index)\n    con.close()\n"
+   },
+   "expect": {
+    "walk_ok": false,
+    "problem_contains": "sqlite3.connect call"
+   },
+   "today": "GREEN",
+   "why": "the claim's known-bad: a plain sqlite3.connect(path) opens read-write and creates an empty index on a fresh clone"
+  },
+  {
+   "name": "kb2_connect_mode_rwc",
+   "mutate": {
+    "file": "driver",
+    "append": "\nimport os\nimport sqlite3\n\n\ndef _r4_store_shape(repo, mode):\n    index = os.path.join(repo, \".truth\", \"ledger.db\")\n    con = sqlite3.connect(\"file:\" + index + \"?mode=rwc\", uri=True)\n    con.close()\n"
+   },
+   "expect": {
+    "walk_ok": false,
+    "problem_contains": "sqlite3.connect call"
+   },
+   "today": "GREEN",
+   "why": "the claim's known-bad: a URI that ends in ?mode=rwc (read, write, create)"
+  },
+  {
+   "name": "kb3_record_opened_for_append",
+   "mutate": {
+    "file": "driver",
+    "append": "\nimport os\nimport sqlite3\n\n\ndef _r4_store_shape(repo, mode):\n    index = os.path.join(repo, \".truth\", \"ledger.db\")\n    with open(os.path.join(repo, \".truth\", \"ledger.jsonl\"), \"a\") as f:\n        f.write(\"\")\n"
+   },
+   "expect": {
+    "walk_ok": false,
+    "problem_contains": "open() on a .jsonl path"
+   },
+   "today": "GREEN",
+   "why": "the claim's known-bad: open(<record>, \"a\")"
+  },
+  {
+   "name": "kb4_insert_into_gate",
+   "mutate": {
+    "file": "driver",
+    "append": "\nimport os\nimport sqlite3\n\n\ndef _r4_store_shape(repo, mode):\n    index = os.path.join(repo, \".truth\", \"ledger.db\")\n    con = sqlite3.connect(\"file:\" + index + \"?mode=ro\", uri=True)\n    con.execute(\"INSERT INTO gate (id) VALUES (1)\")\n    con.close()\n"
+   },
+   "expect": {
+    "walk_ok": false,
+    "problem_contains": "store write call .execute()"
+   },
+   "today": "GREEN",
+   "why": "the claim's known-bad: con.execute(\"INSERT INTO gate ...\") (the opener is read-only, so only the SQL write can kill it)"
+  },
+  {
+   "name": "kb5_mode_ro_without_uri",
+   "mutate": {
+    "file": "driver",
+    "append": "\nimport os\nimport sqlite3\n\n\ndef _r4_store_shape(repo, mode):\n    index = os.path.join(repo, \".truth\", \"ledger.db\")\n    con = sqlite3.connect(\"file:\" + index + \"?mode=ro\")\n    con.close()\n"
+   },
+   "expect": {
+    "walk_ok": false,
+    "problem_contains": "sqlite3.connect call"
+   },
+   "today": "GREEN",
+   "why": "the read-only URI without uri=True: sqlite3 takes the whole text as a file name and creates that file"
+  },
+  {
+   "name": "kb6_uri_built_in_a_variable",
+   "mutate": {
+    "file": "driver",
+    "append": "\nimport os\nimport sqlite3\n\n\ndef _r4_store_shape(repo, mode):\n    index = os.path.join(repo, \".truth\", \"ledger.db\")\n    uri = \"file:\" + index + \"?mode=ro\"\n    con = sqlite3.connect(uri, uri=True)\n    con.close()\n"
+   },
+   "expect": {
+    "walk_ok": false,
+    "problem_contains": "sqlite3.connect call"
+   },
+   "today": "GREEN",
+   "why": "the rule reads the opener's arguments where the call stands: a URI held in a variable is not built from a literal that ends in ?mode=ro at the call"
+  },
+  {
+   "name": "kb7_commit",
+   "mutate": {
+    "file": "driver",
+    "append": "\nimport os\nimport sqlite3\n\n\ndef _r4_store_shape(repo, mode):\n    index = os.path.join(repo, \".truth\", \"ledger.db\")\n    con = sqlite3.connect(\"file:\" + index + \"?mode=ro\", uri=True)\n    con.commit()\n    con.close()\n"
+   },
+   "expect": {
+    "walk_ok": false,
+    "problem_contains": "store write call .commit()"
+   },
+   "today": "GREEN",
+   "why": "a .commit() stays a store write in every form"
+  },
+  {
+   "name": "kb8_record_opened_r_plus",
+   "mutate": {
+    "file": "driver",
+    "append": "\nimport os\nimport sqlite3\n\n\ndef _r4_store_shape(repo, mode):\n    index = os.path.join(repo, \".truth\", \"ledger.db\")\n    with open(os.path.join(repo, \".truth\", \"ledger.jsonl\"), \"r+\") as f:\n        f.read()\n"
+   },
+   "expect": {
+    "walk_ok": false,
+    "problem_contains": "open() on a .jsonl path"
+   },
+   "today": "GREEN",
+   "why": "the record may be opened with no mode, r or rb only; r+ can write"
+  },
+  {
+   "name": "kb9_uri_false",
+   "mutate": {
+    "file": "driver",
+    "append": "\nimport os\nimport sqlite3\n\n\ndef _r4_store_shape(repo, mode):\n    index = os.path.join(repo, \".truth\", \"ledger.db\")\n    con = sqlite3.connect(\"file:\" + index + \"?mode=ro\", uri=False)\n    con.close()\n"
+   },
+   "expect": {
+    "walk_ok": false,
+    "problem_contains": "sqlite3.connect call"
+   },
+   "today": "GREEN",
+   "why": "uri=False is no read-only form"
+  },
+  {
+   "name": "kb10_mode_ro_not_at_the_end",
+   "mutate": {
+    "file": "driver",
+    "append": "\nimport os\nimport sqlite3\n\n\ndef _r4_store_shape(repo, mode):\n    index = os.path.join(repo, \".truth\", \"ledger.db\")\n    con = sqlite3.connect(\"file:\" + index + \"?mode=ro&mode=rwc\", uri=True)\n    con.close()\n"
+   },
+   "expect": {
+    "walk_ok": false,
+    "problem_contains": "sqlite3.connect call"
+   },
+   "today": "GREEN",
+   "why": "a URI that holds ?mode=ro but does not end in it carries another mode"
+  },
+  {
+   "name": "kb11_from_import_connect",
+   "mutate": {
+    "file": "driver",
+    "append": "\nfrom sqlite3 import connect\n"
+   },
+   "expect": {
+    "walk_ok": false,
+    "problem_contains": "from sqlite3 import connect"
+   },
+   "today": "GREEN",
+   "why": "a from-import rebinds the opener where the read-only rule cannot see the call"
+  },
+  {
+   "name": "kb12_record_mode_from_a_name",
+   "mutate": {
+    "file": "driver",
+    "append": "\nimport os\nimport sqlite3\n\n\ndef _r4_store_shape(repo, mode):\n    index = os.path.join(repo, \".truth\", \"ledger.db\")\n    with open(os.path.join(repo, \".truth\", \"ledger.jsonl\"), mode) as f:\n        f.read()\n"
+   },
+   "expect": {
+    "walk_ok": false,
+    "problem_contains": "open() on a .jsonl path"
+   },
+   "today": "GREEN",
+   "why": "a mode the text does not fix is never trusted on the record"
+  }
+ ],
+ "static_why": "(4c) each text is appended to the locked sample driver text (a text fixture, reads no driver) and to the real driver (append forms, so no anchor drifts when the build rewrites the file); a known-bad text fails for the rule it plants, a known-good one draws no problem, so a rule that bans every opener reads red on the known-good texts"
+}
