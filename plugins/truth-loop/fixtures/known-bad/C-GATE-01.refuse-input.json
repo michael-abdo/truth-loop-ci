@@ -269,6 +269,401 @@
       "teeth": "`re.I` on the stage pattern accepts `Spec:a`: red"
     },
     {
+      "name": "p6_stage_trailing_newline",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec\n",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "RED",
+      "red_reason": "the revision-1 pattern is `^[a-z][a-z0-9-]*$` run with `re.match`, and Python's `$` also matches before a final newline: the driver accepts `spec\\n`, runs the checker and writes a row (exit 0, one JSON object), so check_refusal sees returncode 0, not 2",
+      "why": "(p6) the pattern binds the whole string: `spec` plus a newline is no stage, because the ledger would hold a stage that spans two lines, and the driver never trims. Python's `re.match` with a `$` anchor lets the trailing newline through; a `fullmatch` does not",
+      "teeth": "`re.match` or `re.search` with a `$` anchor (not `fullmatch`) accepts `spec\\n`: the SENTINEL checker runs and a row lands: red"
+    },
+    {
+      "name": "p7_stage_leading_space",
+      "setup": [],
+      "flags": [
+        "--stage",
+        " spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(p7) no trimming: a leading space is not in the pattern, and the driver never fixes an argument",
+      "teeth": "`a.stage.strip()` before the match accepts ` spec`: the SENTINEL checker runs: red"
+    },
+    {
+      "name": "p8_stage_trailing_space",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec ",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(p8) no trimming: a trailing space is not in the pattern",
+      "teeth": "`a.stage.strip()` before the match accepts `spec `: the SENTINEL checker runs: red"
+    },
+    {
+      "name": "p9_stage_non_ascii_letter",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "sp\u00e9c",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(p9) the classes are ASCII ranges: `\u00e9` (U+00E9) is a letter to Unicode and no member of `[a-z0-9-]`",
+      "teeth": "a Unicode class in the base (`[^\\W_]`, `str.isalnum()`) accepts `sp\u00e9c`: red"
+    },
+    {
+      "name": "p10_stage_non_ascii_digit_in_base",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec\u0663",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(p10) `[0-9]` means the ASCII digits: the Arabic-indic digit three (U+0663) in the base is no member, while Python's `\\d` matches it",
+      "teeth": "`\\d` for `0-9` in the base class accepts `spec\u0663`: red"
+    },
+    {
+      "name": "p11_stage_non_ascii_digit_first_suffix",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec:\u0663",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(p11) the same digit as the suffix's first character: that class is `[a-z0-9]`, ASCII only",
+      "teeth": "`\\d` for `0-9` in the suffix's first class accepts `spec:\u0663`: red"
+    },
+    {
+      "name": "p12_stage_non_ascii_digit_in_suffix",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec:a\u0663",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(p12) the same digit inside the suffix: that class is `[a-z0-9._-]`, ASCII only",
+      "teeth": "`\\d` for `0-9` in the suffix's rest class accepts `spec:a\u0663`: red"
+    },
+    {
+      "name": "p13_stage_upper_in_base_rest",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "specX",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(p13) an upper-case letter after the first character of the base: the base's rest class is `[a-z0-9-]`; (a) and (p5) pin the first character only",
+      "teeth": "`[a-zA-Z0-9-]` for the base's rest class accepts `specX`: red"
+    },
+    {
+      "name": "p14_stage_upper_in_suffix_rest",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec:aB",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(p14) an upper-case letter after the first character of the suffix: the suffix's rest class is `[a-z0-9._-]`; (o) pins the first suffix character only",
+      "teeth": "`[a-zA-Z0-9._-]` for the suffix's rest class accepts `spec:aB`: red"
+    },
+    {
+      "name": "p15_stage_slash_in_suffix",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec:a/b",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(p15) a slash is no suffix character: a stage names one phase and never becomes a path; a class typed `[a-z0-9.-_]` reads `.-_` as a range that holds `/`, `:` and upper case",
+      "teeth": "`[a-z0-9._/-]`, or the range slip `[a-z0-9.-_]`, accepts `spec:a/b`: red"
+    },
+    {
+      "name": "p16_stage_upper_beside_inspection",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "Spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "a",
+        "independent_of": "b",
+        "status": "pass",
+        "report_text": "r\n"
+      },
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(p16) the stage test belongs to every mode: `Spec` with a full inspection line is a usage refusal and no row lands; a driver that tests the stage on the checker path only records an inspection row for it",
+      "teeth": "the stage test skipped when `--inspection` is set: an inspection row lands: red"
+    },
+    {
+      "name": "p17_stage_upper_beside_resume_only",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "Spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(p17) the same for the third shape: `Spec` with `--resume-only` is a usage refusal. GREEN by accident today: the revision-1 parser knows no --resume-only (the known-good resume-only row is the RED half)",
+      "teeth": "the stage test skipped when `--resume-only` is set: a resume answer for stage `Spec` lands: red"
+    },
+    {
       "name": "q_repo_is_a_regular_file",
       "setup": [],
       "flags": [
@@ -345,6 +740,81 @@
       "teeth": "the --repo directory test dropped: an input_missing object lands on stdout: red"
     },
     {
+      "name": "q3_repo_empty_string",
+      "setup": [],
+      "flags": [
+        "--repo",
+        "",
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "--repo",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "RED",
+      "red_reason": "the revision-1 driver runs `os.path.abspath('')` before its directory test, so `--repo ''` becomes the launch directory (an empty cwd): the inputs end as an `input_missing` object on stdout (exit 2), and check_refusal sees one JSON object where it expects 0 bytes",
+      "omit": [
+        "--repo"
+      ],
+      "why": "(q3) `--repo ''` names no directory (an unset shell variable gives exactly this): a usage refusal naming --repo. The driver never fixes an argument, so the empty string never turns into the launch directory, where the inputs would resolve against an empty cwd and end as an `input_missing` object on stdout",
+      "teeth": "`os.path.abspath(a.repo)` before the directory test selects the launch directory: an `input_missing` object lands on stdout (exit 2): red"
+    },
+    {
+      "name": "q3b_resume_only_repo_missing",
+      "setup": [],
+      "flags": [
+        "--repo",
+        "$REPO/none",
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "--repo",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "RED",
+      "red_reason": "the revision-1 parser refuses the unknown --resume-only first: its reason line names that flag and never `--repo` (the usage text holds `--repo R`, which no longer counts as the reason)",
+      "omit": [
+        "--repo"
+      ],
+      "why": "(q3b) `--repo` naming a missing path beside `--resume-only` is the same usage refusal, and its reason line names `--repo`",
+      "teeth": "the repo test skipped in the third shape: a `none/.truth/` appears, or an `input_missing` object lands on stdout: red"
+    },
+    {
       "name": "k_inspection_with_force",
       "setup": [],
       "flags": [
@@ -415,6 +885,41 @@
       "today": "GREEN",
       "why": "(k2) --timeout beside --inspection: no checker runs, so the flag belongs to another mode; today GREEN (the parser already refuses it)",
       "teeth": "the --timeout refusal beside --inspection dropped: an inspection row lands: red"
+    },
+    {
+      "name": "k3_timeout_nan",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--timeout",
+        "nan"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(k3) `--timeout nan` is no positive number (`nan > 0` is false): a usage refusal. A driver that tests only `value <= 0` lets `nan` through, and `subprocess.run(timeout=nan)` never expires",
+      "teeth": "the finite test dropped (`value <= 0` alone): the checker runs under a timeout that never fires: red"
     },
     {
       "name": "r_resume_only_with_force",
@@ -916,6 +1421,117 @@
       "teeth": "--pin-input accepted beside --inspection: an inspection row lands: red"
     },
     {
+      "name": "u_no_mode_flags_only",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "usage",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(u) no mode at all: the common flags and nothing else (no `--`, no `--inspection`, no `--resume-only`) is a usage refusal; a driver that takes `--resume-only` as the quiet default answers instead",
+      "teeth": "no mode taken as `--resume-only`: a resume answer lands on stdout (exit 0): red"
+    },
+    {
+      "name": "d6_resume_only_input_outside_name",
+      "setup": [
+        {
+          "write_outside": "outside.md",
+          "text": "x\n"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--input",
+        "../outside.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "--input outside the repo: ../outside.md",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "RED",
+      "red_reason": "the revision-1 parser refuses the unknown --resume-only before it reads any input, so stderr never names `../outside.md`; beyond that the build must run the outside-name test in the third shape too",
+      "why": "(d6) the outside-name test belongs to the third shape: `--input ../outside.md` (the file exists one level above G) beside `--resume-only` is a usage refusal whose stderr names the path (R-GATE-01)",
+      "teeth": "the outside-name test skipped in the third shape: the outside file is hashed and a resume answer lands on stdout (exit 0): red"
+    },
+    {
+      "name": "d7_input_through_dir_link_outside",
+      "setup": [
+        {
+          "write_outside": "outdir/outside.md",
+          "text": "x\n"
+        },
+        {
+          "symlink": "docs/outdir",
+          "target": "$OUTSIDE/outdir"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--input",
+        "docs/outdir/outside.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "stdout_empty": true,
+        "stderr_contains": "docs/outdir/outside.md",
+        "sentinel": false,
+        "truth_dir": false,
+        "rows_added": 0,
+        "tree_equal": true,
+        "cwd_home_empty": true
+      },
+      "today": "GREEN",
+      "why": "(d7) R-GATE-10 refuses \"a symlink whose resolved target lies outside\" the repo: a link in the middle of a name counts as much as one at its end ((d2), (d2b)). `docs/outdir` is a directory link to a folder beside G; `docs/outdir/outside.md` is no link itself, yet its bytes live outside, so the run is a usage refusal whose reason line names the path (R-GATE-01), with no checker, no row, no .truth/",
+      "teeth": "the realpath test run on a link at the end of the name only (`os.path.islink(path)` first): the outside bytes are hashed and the SENTINEL checker runs: red"
+    },
+    {
       "name": "kg_stage_infra_runner_a",
       "setup": [],
       "flags": [
@@ -1066,6 +1682,44 @@
       "red_reason": "the revision-1 driver refuses the colon (`bad --stage 'spec:9'`, round 1's ^[a-z][a-z0-9-]*$): exit 2 and an empty stdout, so the stdout parse fails; beyond the key set the build must widen the stage pattern (R-GATE-01, I-7)",
       "why": "known-good from the pattern: the suffix's first character is [a-z0-9], so a digit-led suffix is accepted (a builder who writes [a-z] there reads red here)",
       "teeth": "round 1's stage pattern, or a first suffix character from [a-z] only: refused: red"
+    },
+    {
+      "name": "kg_stage_single_letter",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "a",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 1,
+        "truth_dir": true,
+        "sentinel": false,
+        "inputs_oracle": true,
+        "mode": "checker",
+        "checker_name": "$PYBASE",
+        "resume_reason": "no gate yet"
+      },
+      "today": "RED",
+      "red_reason": "key set only: the revision-1 driver accepts a one-letter stage (exit 0, one row) but its object carries no `mode` key and its checker object no `name`",
+      "why": "known-good from the pattern: the base is `[a-z]` then `[a-z0-9-]*`, so a one-letter stage is accepted (a base written with `+` refuses it)",
+      "teeth": "`[a-z][a-z0-9-]+` for the base: `a` refused: red"
     },
     {
       "name": "kg_resume_only_common_flags_fresh_repo",
