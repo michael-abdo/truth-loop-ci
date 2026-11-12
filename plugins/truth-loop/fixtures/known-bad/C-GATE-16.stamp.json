@@ -1,0 +1,133 @@
+{
+  "claim": "C-GATE-16",
+  "why": "Round 4 (revision 7, R-GATE-07 with R-GATE-01, R-GATE-02, R-GATE-05; J-4; H-8): INSPECT (six flags, stage spec-inspection, h and s from a PROBE of the same inputs) with names that pass token 3 appends exactly one row as the round-3 predicate says (checker inspection, model M.strip(), report `independent_of: ` + A.strip() + newline + the file's text verbatim) and prints K13 + input_stamp with input_hash == h and input_stamp == s == STAMP; token 4 report_unreadable refuses, exit 2, no row, TRUTHSNAP equal, for a missing F, an F that is no regular file after following links (a directory, a FIFO), an F the driver cannot read, and (J-4) an F whose first line reads `verdict: ` plus the other status; a relative --report-file resolves against the driver's working folder (H-8). Report recipes: {first_line, body} writes first_line + newline + body; {text} writes the text alone; {dir}, {link_to_dir}, {fifo}, {missing} plant the other shapes; {chmod} sets the mode after writing; {link_to_file} reads through a link; {relative, decoy} for H-8. The known-bad cases (4c), (4d) must refuse; the known-good cases (4a), (4b), (4e), (4f) must record.",
+  "round4_cases": [
+    {
+      "name": "4a_pass_verdict_on_the_probe_values",
+      "model": "opus", "independent_of": "fable", "status": "pass",
+      "report": {"first_line": "verdict: pass", "body": "reasons: the spec reads clean\n"},
+      "expect": {"outcome": "row", "exit": 0, "report_first_line": "independent_of: fable"},
+      "today": "RED",
+      "red_reason": "measured: the PROBE's --resume-only object carries no `input_stamp`; the six-flag row call is a usage refusal today (the revision-2 parser knows neither --expect-* flag)",
+      "why": "the round-4 known-good: PROBE, then INSPECT(opus, fable, pass, REPORT(pass, body), h, s): one row, exit 0, KS, input_stamp == s == STAMP; a driver that refuses every inspection reads red here"
+    },
+    {
+      "name": "4b_fail_verdict_on_the_probe_values",
+      "model": "opus", "independent_of": "fable", "status": "fail",
+      "report": {"first_line": "verdict: fail", "body": "reasons: the pass/fail line does not run in ten seconds\n"},
+      "expect": {"outcome": "row", "exit": 1, "report_first_line": "independent_of: fable"},
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag row call, a usage refusal at revision 2",
+      "why": "the same with --status fail and REPORT(fail, body): one fail row, exit 1, ok false"
+    },
+    {
+      "name": "4c_report_is_a_directory",
+      "model": "opus", "independent_of": "fable", "status": "pass",
+      "report": {"dir": true},
+      "expect": {"outcome": "error", "error_prefix": "report_unreadable: ", "exit": 2, "detail_is_report_path": true},
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag line, a usage refusal at revision 2 (with four flags the revision-2 driver refuses this one already)",
+      "why": "an F that is a directory: report_unreadable, exit 2, no row, TRUTHSNAP equal, the detail names the path as passed"
+    },
+    {
+      "name": "4c_report_is_a_link_to_a_directory",
+      "model": "opus", "independent_of": "fable", "status": "pass",
+      "report": {"link_to_dir": true},
+      "expect": {"outcome": "error", "error_prefix": "report_unreadable: ", "exit": 2, "detail_is_report_path": true},
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag line, a usage refusal at revision 2",
+      "why": "an F that is no regular file after following links: a symlink to a directory refuses as report_unreadable"
+    },
+    {
+      "name": "4c_report_is_a_fifo_with_no_writer",
+      "model": "opus", "independent_of": "fable", "status": "pass",
+      "report": {"fifo": true},
+      "expect": {"outcome": "error", "error_prefix": "report_unreadable: ", "exit": 2, "detail_is_report_path": true},
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag line, a usage refusal at revision 2 (with four flags the revision-2 driver opens the FIFO and blocks)",
+      "why": "a FIFO with no writer (stat.S_ISFIFO asserted before the run): report_unreadable before any open; the run sits under a 2.5 s limit (under the claim's 20 s and the brief's 3 s), so a driver that opens the FIFO reads red by time-out"
+    },
+    {
+      "name": "4c_report_mode_000",
+      "model": "opus", "independent_of": "fable", "status": "fail",
+      "report": {"first_line": "verdict: fail", "body": "reasons: hidden\n", "chmod": "000"},
+      "expect": {"outcome": "error", "error_prefix": "report_unreadable: ", "exit": 2, "detail_is_report_path": true},
+      "skip_if_root": true,
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag line, a usage refusal at revision 2",
+      "why": "an F the driver cannot read (mode 000, asserted before the run, restored in a finally; skipped as root, which reads it anyway): report_unreadable, and the file's state reads the same after the run"
+    },
+    {
+      "name": "4c_report_missing",
+      "model": "opus", "independent_of": "fable", "status": "pass",
+      "report": {"missing": true},
+      "expect": {"outcome": "error", "error_prefix": "report_unreadable: ", "exit": 2, "detail_is_report_path": true},
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag line, a usage refusal at revision 2",
+      "why": "a missing F: report_unreadable, no row, and the path stays missing (the driver creates nothing there)"
+    },
+    {
+      "name": "4d_pass_status_first_line_verdict_fail",
+      "model": "opus", "independent_of": "fable", "status": "pass",
+      "report": {"first_line": "verdict: fail", "body": "FAIL\nreasons: the spec misses a line\n"},
+      "expect": {"outcome": "error", "error_prefix": "report_unreadable: ", "exit": 2, "detail_is_report_path": true},
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag line, a usage refusal at revision 2 (with four flags the revision-2 driver records a pass row: locked case h_status_pass_text_says_fail)",
+      "why": "J-4: --status pass with a first line that reads `verdict: fail` (Q31 exact form): report_unreadable before any row, TRUTHSNAP equal, so a relay that sent the wrong --status never lands a pass (register row 82)"
+    },
+    {
+      "name": "4d_fail_status_first_line_verdict_pass",
+      "model": "opus", "independent_of": "fable", "status": "fail",
+      "report": {"first_line": "verdict: pass", "body": "PASS\nok: true\n"},
+      "expect": {"outcome": "error", "error_prefix": "report_unreadable: ", "exit": 2, "detail_is_report_path": true},
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag line, a usage refusal at revision 2 (with four flags the revision-2 driver records a fail row: locked case g_status_fail_text_says_pass)",
+      "why": "J-4 the other way: --status fail with a first line that reads `verdict: pass`: report_unreadable, no row; with the case above, a driver that checks one direction only reads red"
+    },
+    {
+      "name": "4e_other_verdict_on_line_two_pass",
+      "model": "opus", "independent_of": "fable", "status": "pass",
+      "report": {"first_line": "verdict: pass", "body": "verdict: fail\nreasons: the line above is a quote\n"},
+      "expect": {"outcome": "row", "exit": 0, "report_first_line": "independent_of: fable"},
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag row call, a usage refusal at revision 2",
+      "why": "known-good beside (4d): the other verdict on line 2 below a matching first line records, verbatim; a driver that greps the whole report for the other verdict reads red"
+    },
+    {
+      "name": "4e_other_verdict_on_line_two_fail",
+      "model": "opus", "independent_of": "fable", "status": "fail",
+      "report": {"first_line": "verdict: fail", "body": "verdict: pass\n"},
+      "expect": {"outcome": "row", "exit": 1, "report_first_line": "independent_of: fable"},
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag row call, a usage refusal at revision 2",
+      "why": "the mirror known-good: a fail first line, `verdict: pass` on line 2: a fail row"
+    },
+    {
+      "name": "4e_empty_report_records",
+      "model": "opus", "independent_of": "fable", "status": "pass",
+      "report": {"text": ""},
+      "expect": {"outcome": "row", "exit": 0, "report_equals": "independent_of: fable\n", "report_bytes": 22},
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag row call, a usage refusal at revision 2",
+      "why": "known-good beside (4d) (round 3 (d)): an empty F holds no `verdict:` line and records, report == `independent_of: fable\\n`, 22 bytes (Q27's stricter rule stays unclaimed)"
+    },
+    {
+      "name": "4e_link_to_a_regular_report_records",
+      "model": "opus", "independent_of": "fable", "status": "pass",
+      "report": {"first_line": "verdict: pass", "body": "reasons: read through a link\n", "link_to_file": true},
+      "expect": {"outcome": "row", "exit": 0, "report_first_line": "independent_of: fable"},
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag row call, a usage refusal at revision 2",
+      "why": "known-good beside (4c): `no regular file after following links` follows the link; a link to a regular report records the target's text, and both the link and its target read the same after the run"
+    },
+    {
+      "name": "4f_relative_report_reads_from_the_driver_working_folder",
+      "model": "opus", "independent_of": "  fable  ", "status": "fail",
+      "report": {"relative": "reports/acme-report.md", "first_line": "verdict: fail", "body": "reasons: written in the working folder\n", "decoy": "verdict: fail\nreasons: DECOY inside the repo, never read\n"},
+      "expect": {"outcome": "row", "exit": 1, "report_first_line": "independent_of: fable"},
+      "today": "RED",
+      "red_reason": "measured: the PROBE's answer carries no `input_stamp` (the first assert that fails); not reached today: the six-flag row call, a usage refusal at revision 2. The claims doc colours this case GREEN (measured with four flags, a pin); the H-8 behaviour itself holds today, the round-4 shape does not",
+      "why": "H-8 (the R-GATE-07 Pass/fail line): the working folder is the repo's parent, --repo is the relative name `repo`, --report-file is relative to the working folder; the row lands with the working folder's bytes, while a file of the same relative name inside the repo, with other bytes, stays unread (teeth: M61, a relative --report-file joined to --repo, stores the decoy)"
+    }
+  ]
+}

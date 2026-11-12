@@ -1,0 +1,97 @@
+{
+  "claim": "C-GATE-27",
+  "why": "Round 4 (revision 7, R-GATE-02, R-GATE-05, R-GATE-13): the resume answer's key set is K13 + input_stamp with the value equal to STAMP (claims 0.7) of the inputs on disk; a resume-only run meets every probe of tokens 1, 2, 5 and 6 before it answers, so `exit 0 either way` holds for answers only: an unreadable input ends as input_unreadable and a record and an index that are out of step end as ledger_stale, each with exit 2, key set K13 + error + input_stamp, resume: null and an equal TRUTHSNAP (no index is created for the answer's sake). Setup verbs, applied in order on a fresh G: ledger_gate (an oracle row through a ledger.py subprocess), inspect_passrow (PASSROW on spec-inspection through INSPECT: a PROBE, then a pass row with its values), rm, ledger_rebuild (ledger.py --repo G rebuild), mkdir and append_fake_gate_line (a gate line in the record alone, the shared verb), chmod [rel, mode], db_text (text written over .truth/ledger.db). Every answer is compared whole with ledger.py resume run by the test on a copy of G taken right before the driver (R17).",
+  "round4_cases": [
+    {
+      "name": "4a_miss_answer_carries_the_stamp",
+      "stage": "spec-inspection",
+      "setup": [],
+      "expect": {"outcome": "answer", "exit": 0, "skipped": false, "ok": false, "resume_reason": "no gate yet"},
+      "today": "RED",
+      "red_reason": "measured: the answer prints K13 and no `input_stamp` (key set); the answer itself is right today",
+      "why": "a miss on a fresh repo: skipped false, ok false, exit 0, resume == ledger.py's answer, input_stamp == STAMP"
+    },
+    {
+      "name": "4a_hit_answer_carries_the_stamp",
+      "stage": "spec-inspection",
+      "setup": [{"ledger_gate": {"stage": "spec-inspection", "status": "pass", "checker": "inspection", "inputs": ["docs/acme-spec.md", "docs/acme-design.md"], "report": "independent_of: fable\nfine\n", "model": "opus"}}],
+      "expect": {"outcome": "answer", "exit": 0, "skipped": true, "ok": true, "resume_reason": "latest gate passed on these inputs"},
+      "today": "RED",
+      "red_reason": "measured: the answer prints K13 and no `input_stamp` (key set only; the hit itself is right today)",
+      "why": "a hit (a passing inspection row on these bytes): skipped true, ok true, exit 0, input_stamp == STAMP; with the miss above neither a constant stamp nor a stamp printed on hits alone passes"
+    },
+    {
+      "name": "4b_index_deleted_after_an_inspect_passrow",
+      "stage": "spec-inspection",
+      "setup": [{"inspect_passrow": true}, {"rm": ".truth/ledger.db"}],
+      "expect": {"outcome": "error", "exit": 2, "error_prefix": "ledger_stale", "hashed": true, "detail_holds": ["rebuild"], "no_index_after": true, "record_holds_pass_line": true},
+      "today": "RED",
+      "red_reason": "measured: the setup's PROBE answer carries no `input_stamp`, so PASSROW cannot be recorded through INSPECT (its six-flag row call is a usage refusal at revision 2)",
+      "why": "the claim's (4b): PASSROW on spec-inspection recorded through INSPECT, then ledger.db deleted (a fresh clone: record present, index absent): --resume-only gives ledger_stale naming `rebuild`, exit 2, no ledger.db afterwards, the listing of .truth/ unchanged, TRUTHSNAP equal (teeth: M63, the comparison in checker mode alone; M72, an empty index left behind)"
+    },
+    {
+      "name": "4b_index_deleted_after_a_ledger_py_passrow",
+      "stage": "spec-inspection",
+      "setup": [{"ledger_gate": {"stage": "spec-inspection", "status": "pass", "checker": "inspection", "inputs": ["docs/acme-spec.md", "docs/acme-design.md"], "report": "independent_of: fable\nfine\n", "model": "opus"}}, {"rm": ".truth/ledger.db"}],
+      "expect": {"outcome": "error", "exit": 2, "error_prefix": "ledger_stale", "hashed": true, "detail_holds": ["rebuild"], "no_index_after": true, "record_holds_pass_line": true},
+      "today": "RED",
+      "red_reason": "measured: the revision-2 driver answers `skipped: false` (`no gate yet`, exit 0) from an empty index and creates .truth/ledger.db for it",
+      "why": "the same fresh-clone world with the pass line written by ledger.py itself, so this case's red is the driver's alone: ledger_stale naming rebuild, no index created (the violation: the workflow spends an inspector's run on a stage that passed)"
+    },
+    {
+      "name": "4c_rebuild_then_the_run_answers_skip",
+      "stage": "spec-inspection",
+      "setup": [{"inspect_passrow": true}, {"rm": ".truth/ledger.db"}, {"ledger_rebuild": true}],
+      "expect": {"outcome": "answer", "exit": 0, "skipped": true, "ok": true, "resume_reason": "latest gate passed on these inputs"},
+      "today": "RED",
+      "red_reason": "measured: the setup's PROBE answer carries no `input_stamp` (its six-flag INSPECT row call is a usage refusal at revision 2)",
+      "why": "the claim's (4c): after ledger.py rebuild the same run answers skipped true, ok true, exit 0; keeps a driver that refuses every resume-only run from passing (4b)"
+    },
+    {
+      "name": "4c_rebuild_after_a_ledger_py_passrow_answers_skip",
+      "stage": "spec-inspection",
+      "setup": [{"ledger_gate": {"stage": "spec-inspection", "status": "pass", "checker": "inspection", "inputs": ["docs/acme-spec.md", "docs/acme-design.md"], "report": "independent_of: fable\nfine\n", "model": "opus"}}, {"rm": ".truth/ledger.db"}, {"ledger_rebuild": true}],
+      "expect": {"outcome": "answer", "exit": 0, "skipped": true, "ok": true, "resume_reason": "latest gate passed on these inputs"},
+      "today": "RED",
+      "red_reason": "measured: key set only (no `input_stamp`); the answer itself is right today",
+      "why": "the known-good beside (4b) with a ledger.py pass line: the stores in step again after rebuild, the answer is a hit"
+    },
+    {
+      "name": "4d_record_only_gate_line_is_stale",
+      "stage": "spec",
+      "setup": [{"mkdir": ".truth"}, {"append_fake_gate_line": {"id": 1, "status": "pass"}}],
+      "expect": {"outcome": "error", "exit": 2, "error_prefix": "ledger_stale", "hashed": true, "no_index_after": true, "record_holds_pass_line": true},
+      "today": "RED",
+      "red_reason": "measured: the revision-2 driver answers from an empty index (`no gate yet`, exit 0) and creates ledger.db",
+      "why": "the claim's (4d): the locked setup verb that appends a gate line to the record alone, with no ledger_rebuild after it: the round-4 expectation is ledger_stale, no index created"
+    },
+    {
+      "name": "4d_record_only_gate_line_after_rebuild_answers",
+      "stage": "spec",
+      "setup": [{"mkdir": ".truth"}, {"append_fake_gate_line": {"id": 1, "status": "pass"}}, {"ledger_rebuild": true}],
+      "expect": {"outcome": "answer", "exit": 0, "skipped": true, "ok": true, "resume_reason": "latest gate passed on these inputs"},
+      "today": "RED",
+      "red_reason": "measured: key set only (no `input_stamp`); the answer itself is right today",
+      "why": "the claim's (4d) carry: the same verb followed by ledger_rebuild; the stores agree and the answer is a hit"
+    },
+    {
+      "name": "4e_unreadable_input_is_input_unreadable",
+      "stage": "spec",
+      "setup": [{"chmod": ["docs/acme-spec.md", "000"]}],
+      "expect": {"outcome": "error", "exit": 2, "error_prefix": "input_unreadable", "hashed": false},
+      "skip_if_root": true,
+      "today": "RED",
+      "red_reason": "measured: the revision-2 driver's hash raises PermissionError: a traceback, empty stdout, exit 1",
+      "why": "a resume-only run meets token 2: an input at mode 000 (asserted before the run, restored in a finally; skipped as root) ends as input_unreadable, inputs [], input_hash and input_stamp null, resume null, .truth/ still absent"
+    },
+    {
+      "name": "4f_index_that_holds_no_database_is_stale",
+      "stage": "spec",
+      "setup": [{"ledger_gate": {"stage": "spec", "status": "pass", "checker": "x", "inputs": ["docs/acme-spec.md", "docs/acme-design.md"], "report": "{}", "model": null}}, {"db_text": "not a database\n"}],
+      "expect": {"outcome": "error", "exit": 2, "error_prefix": "ledger_stale", "hashed": true},
+      "today": "RED",
+      "red_reason": "measured: the object's key set is K13 + error, no `input_stamp` (the first assert that fails); beyond it the token reads `ledger_unwritable: file is not a database`, never ledger_stale",
+      "why": "token 6 in resume-only mode: an index file that holds no database is ledger_stale (R-GATE-05 token 5 leaves what a file holds to token 6), exit 2, TRUTHSNAP equal (the text index is not replaced)"
+    }
+  ]
+}
