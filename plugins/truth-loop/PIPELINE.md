@@ -117,6 +117,7 @@ The fix splits the work, not the test run (a full suite run takes minutes; autho
 - **Review:** one reviewer per lane, on a different model from the authors, then one review merge.
 - **Read rule:** never read more than 40 KB in one call; grep for line numbers, then read that slice; commit early.
 - **Models:** `author_models` picks the author order; `review_model` keeps the reviewer on a different model when one model runs out.
+- **Re-check:** a reviewer may add claim entries and write their tests in the same pass, which makes one model the author of both. So when review changed the claims doc, a model that is neither the reviewer nor the test author checks only those changes against the spec. A contradiction stops the handoff; an invented rule goes to the owner; a test that cannot say NO turns `independence_ok` false.
 
 ## Where gates run: test infra (`<repo>/.truth/pipeline.toml`)
 

@@ -320,6 +320,40 @@ if (!check2) throw new Error('claims-check: agent failed to run claims_check.py 
 log(`claims-check after review: ${check2.ok ? 'ok' : 'FINDINGS'} — ${check2.report.slice(0, 400)}`)
 if (!check2.ok) throw new Error(`claims-check still reports findings after review — no handoff. Report: ${check2.report.slice(0, 1500)}`)
 
+// ---- 3c. Reviewer-written claims get a second model (fix 2026-11-11) ------------------------------
+// A reviewer that adds or changes claim entries and then writes their tests in the same pass is the sole author of
+// both: a misreading of the spec makes its test agree with it, and the role-level model check cannot see that.
+// So when the claims doc moved between the tests merge and the review merge, a model that is neither the reviewer
+// nor the test author audits ONLY those hunks against the spec. CONTRADICTS blocks the handoff; INVENTED entries
+// travel in the result as owner decisions; independence_ok accounts for this step.
+const reviewModels = String(reviewModelUsed).split('+')
+const recheckModel = [claims.model, 'fable', 'opus'].find((m) => !reviewModels.includes(m) && m !== tests.model) ||
+  [claims.model, 'fable', 'opus'].find((m) => !reviewModels.includes(m))
+const RECHECK_SCHEMA = { type: 'object', properties: {
+  changed: { type: 'boolean' }, diff_stat: { type: 'string' },
+  entries: { type: 'array', items: { type: 'object', properties: {
+    claim: { type: 'string' }, verdict: { type: 'string', enum: ['SUPPORTED', 'INVENTED', 'CONTRADICTS'] },
+    spec_quote: { type: 'string' }, test_can_say_no: { type: 'boolean' }, note: { type: 'string' } },
+    required: ['claim', 'verdict', 'spec_quote', 'test_can_say_no', 'note'] } },
+  wording_only_hunks: { type: 'number' }, summary: { type: 'string' } },
+  required: ['changed', 'diff_stat', 'entries', 'wording_only_hunks', 'summary'] }
+const recheckPrompt = `READ-ONLY independent audit. Write no file in any repo; no git command that changes state.
+In ${A.repo}, run: git diff --stat ${tests.r.branch} ${review.branch} -- ${CLAIMS_REL}
+If it prints nothing, return changed=false, entries [] and stop. Otherwise the reviewer (model ${reviewModelUsed}) changed the claims doc AND wrote the tests for its own changes, so no second model has checked those parts. Check ONLY those hunks (git diff ${tests.r.branch} ${review.branch} -- ${CLAIMS_REL}, read in pieces) against the spec, the source of truth: find it in the claims doc header or in these context paths: ${(A.context_paths || []).join('; ') || '(see the claims doc header)'}.
+For each claim entry or case the reviewer ADDED or whose MEANING it changed: verdict SUPPORTED (the spec says it or it follows directly), INVENTED (the spec is silent; the reviewer chose a behaviour) or CONTRADICTS (the spec says otherwise), with the spec line quoted ('none' if silent); then read its test and fixture rows (git diff --stat ${tests.r.branch} ${review.branch}) and say whether the test asserts the entry and can say NO. Count wording-only hunks instead of listing them. For INVENTED, say in note whether it is a sensible default or a risk an owner should decide.
+${SAFETY}`
+let recheck = await agent(recheckPrompt, { label: 'claims-recheck', phase: 'Review', model: recheckModel, effort: 'high', schema: RECHECK_SCHEMA })
+const recheckAlt = recheckModel !== 'opus' && !reviewModels.includes('opus') ? 'opus' : null
+if (!recheck && recheckAlt) {
+  log(`claims-recheck: ${recheckModel} unavailable — falling back to ${recheckAlt}`)
+  recheck = await agent(recheckPrompt, { label: 'claims-recheck', phase: 'Review', model: recheckAlt, effort: 'high', schema: RECHECK_SCHEMA })
+}
+if (!recheck) throw new Error(`claims-recheck: no model answered — reviewer-written claims unchecked; stop and tell Mike`)
+const contradicts = recheck.entries.filter((e) => e.verdict === 'CONTRADICTS')
+const toothless = recheck.entries.filter((e) => !e.test_can_say_no)
+log(`claims-recheck (${recheckModel}): ${recheck.changed ? `${recheck.entries.length} entries, ${contradicts.length} contradict, ${toothless.length} toothless` : 'claims doc unchanged by review'}`)
+if (contradicts.length) throw new Error(`claims-recheck: reviewer-written claims contradict the spec — no handoff: ${contradicts.map((e) => `${e.claim}: ${e.note}`).join(' | ').slice(0, 1500)}`)
+
 // ---- 4. Handoff file (the contract the `execute` skill runs against) ---------------------------
 phase('Handoff')
 const HANDOFF = A.handoff_path || `docs/specs/${A.slug}-handoff.json`
@@ -384,7 +418,9 @@ return {
   handoff,
   target: A.target,
   models: { claims: claims.model, tests: tests.model, review: reviewModelUsed },
-  independence_ok: reviewModelUsed !== claims.model && reviewModelUsed !== tests.model,
+  // role-level: no reviewer model wrote claims or tests; line-level: reviewer-written claims passed a second model
+  independence_ok: !reviewModels.includes(claims.model) && !reviewModels.includes(tests.model) && toothless.length === 0,
+  claims_recheck: { model: recheckModel, ...recheck, owner_decisions: recheck.entries.filter((e) => e.verdict === 'INVENTED') },
   claims: claims.r,
   tests: tests.r,
   review,
