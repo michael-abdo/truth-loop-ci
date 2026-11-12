@@ -753,6 +753,29 @@ imports a checker; `dashboard_match.py` is one): it re-implements the inert-line
 pins the checker's rule text so the two readings cannot drift apart unnoticed. The `--resume-only` and
 `--pin-input` code adds no second subprocess call
 site (today: GREEN, and it stays the mutant-proof walk of round 1).
+Round 3 review (checker-run lane): the walk lives in the locked module (`walk_driver`, `SAMPLE_DRIVER`), so
+this lane adds cases to it and writes no second walk. Six cases and a self-check, all GREEN today (the
+revision-1 driver passes the walk, and each planted shape fails for its own rule). Each case appends one valid
+shape to a copy of the driver (append forms, so no anchor drifts when the build rewrites the file), and a
+syntax error or an unrelated problem never counts as the kill: (u) `import dashboard_match` → problem
+`non-stdlib import dashboard_match`, rule (c) `Import`; (u2) `from dashboard_match import scan` → `non-stdlib
+import from 'dashboard_match'`, rule (c) `ImportFrom`; (u3) `dashboard_match.py` loaded by path
+(`importlib.util.spec_from_file_location`, then `loader_spec.loader.exec_module`) → `banned call
+loader_spec.loader.exec_module`, rule (b)'s `.exec_module` suffix; (v) a `--resume-only` answer through a
+`ledger.py resume` child and (v2) a `--pin-input` hash through a `shasum` child, each a well-shaped
+`subprocess.run` → `subprocess call sites (the driver runs one checker)`, rule (a); (w) known-good: a read-only
+pull-pin reader (`open` in a `with` block, `re`) → no problem at all, so the walk does not force the C-GATE-28
+build red. The self-check runs the same six on the locked sample text, so each shape shows it bites whatever
+the driver looks like.
+Mutation proof (review; the walk edited one rule at a time, no survivor): no `Import` rule → (u) and the
+self-check red; no `ImportFrom` rule → (u2) and the self-check; no `.exec_module`/`.load_module` suffix ban →
+(u3) and the self-check; two call sites allowed, or no site rule → (v), (v2) and the self-check;
+`dashboard_match` added to the allowed siblings → (u) and the self-check; a walk that bans `open`, `re` or
+`with` → (w) and the self-check; a walk that reports nothing → the five bad cases and the self-check; a walk
+that reports a syntax error for every file → all six cases and the self-check.
+Residuals (not closed here): the walk reads `gate_phase.py` alone, so the one admitted sibling, `ledger.py`,
+sits outside it; R-GATE-04 says nothing of the child's stdin, environment or process group, so no rule here
+pins them; shapes the walk cannot see stay with rule (e) and round 1's B_f (h)–(t).
 Covers: R-GATE-04.
 
 #### C-GATE-09 · A timeout kills the checker, records a fail row and costs no more than the timeout
@@ -795,12 +818,53 @@ them all: a canonical rule (`str(int(n))` for a whole value, else `repr(n)`, M25
 it passes (d) and (e); a driver that echoes the typed text except an exponent's reads red on (h) alone.
 Only the flag's text, echoed, passes every case. (Review correction: round 2 said a `str(float)` or
 `repr(float)` driver reads red on (e); it passes (e), since `repr(1.0)` is `1.0`, review sweep M25b.)
-Round 3: R-GATE-04 now carries the round-2 rule itself (`<n>` as typed, or `600` for the default, Q13 of
-the spec) and `checker: {name, argv, exit, stdout_bytes, stderr_bytes, seconds}`; the default spelling
-`600` is not observable under the 3 s rule and stays with C-GATE-10 (d)/(e). (i) `SLEEP(5)` with `--timeout
-1` → `checker.name == os.path.basename(sys.executable)` per C-GATE-11 (the stub's argv[0] is `$PY` and its
-form is `-c`, which names the interpreter; today: RED, no `name` key). Every whole-object
-case here is RED today on K13 and `checker.name` (key set only beyond (i)).
+Round 3: R-GATE-04 now carries the round-2 rule itself (`<n>` as typed, or `600` for the default) and
+`checker: {name, argv, exit, stdout_bytes, stderr_bytes, seconds}`. The default spelling `600` cannot show
+under the 3 s rule: `TIMEOUT after 600s` stays the §2 residual (Q13), and C-GATE-10 (d)/(e) read only the
+help text and the `600.0` handed to `subprocess.run`, never a report. (i) `SLEEP(5)` with `--timeout 1` →
+`checker.name == os.path.basename(sys.executable)` per C-GATE-11 (the stub's argv[0] is `$PY` and its form is
+`-c`, which names the interpreter; today: RED, no `name` key). Every whole-object case here is RED today on K13
+and `checker.name` (key set only beyond (i)). (Review correction: round 3 cited "Q13 of the spec" and said the
+default `600` text "stays with C-GATE-10 (d)/(e)". The spec holds no Q-numbers (the Q-list is §4 of this
+document), and (d)/(e) never see the report of a default-timeout run.)
+Round 3 review (checker-run lane): six more cases pin what the kill and the partial output must do. Each reads
+RED today on the key set (`mode`, then `checker.name`), and every assertion ahead of the key set holds on the
+revision-1 driver. The report half of (c2)–(c6) rests on the Q4 default, as (c) does: R-GATE-04 pins the prefix
+only, so an owner answer that keeps the partial output out of a timeout's report retires that half of (c) and
+(c2)–(c6) together, while the kill, the byte counts and the layout stay. (b2) a child that ignores SIGTERM
+(`signal.signal(SIGTERM, SIG_IGN)`, `sleep(2)`, then a write to the sentinel) under `--timeout 1` → the
+sentinel never appears, checked 3 s after the driver returned: (b)'s child dies on SIGTERM, so a driver that
+only terminates passes (b) and leaves this child alive to write at +2 s. (c2) `out1` on stdout and `err1` on
+stderr, then `sleep(5)` → after the first line the report is exactly `out1\n` + `\n--- stderr ---\n` +
+`err1\n`, counts 5 and 5 (every earlier timeout case writes stdout alone). (c3) 70 000 `a` on stdout → the
+first 65 536 bytes, then `…[truncated 4464 bytes]` (25 bytes, the `…` taking three): the report runs 17 + 65 536
++ 25 = 65 578 bytes (bound 66 000), `stdout_bytes == 70000`. (c4) stderr of `H`, 4 092 `e`, `END` and 904 `Z`
+(5 000 bytes) with stdout empty → the report starts `TIMEOUT after 1s\n\n--- stderr ---\nHeee`, holds `eeeEND`
+and runs 17 + 16 + 4 096 = 4 129 bytes (bound 4 130), `stderr_bytes == 5000`: the head (Q12), and the empty
+stdout pins the layout (prefix, newline, a blank line, the separator). (c5) three `é` (6 bytes) on stdout and
+one `ü` (2 bytes) on stderr → the report shows the decoded text, the counts read 6 and 2 (every other timeout
+case writes ASCII, where bytes and characters agree). (c6) stdout `ok` + byte `\xff`, stderr byte `\xc3` →
+after the prefix line the report is `ok\ufffd` + `\n--- stderr ---\n` + `\ufffd`, counts 3 and 1 (Q4:
+`errors="replace"`; an invalid byte neither crashes the driver nor vanishes).
+Mutation proof (review; the reference revision-2 driver, one edit in the timeout branch each; the cases that
+turn red): stderr dropped → (c2), (c4), (c5), (c6); no separator before stderr → (c2), (c4), (c5), (c6); stdout
+dropped → (c), (c2), (c3), (c5), (c6); the whole partial output dropped → (c), (c2)–(c6); no newline after the
+prefix → (c), (c2)–(c6); both counts 0 → (c), (c2)–(c6); stdout stored uncapped, stored with the cap but no
+note, a note that counts the whole stream, a cap of 65 535, or the stdout count capped at 65 536 → (c3) alone;
+stderr stored uncapped, its tail kept, capped at 4 095 or 4 097 bytes, or its count capped at 4 096 → (c4)
+alone; counts taken from the decoded text → (c5) alone; a driver that terminates the child but never kills it,
+with or without a wait, → (b2) (the same edit turns C-GATE-08 (w) and the C-GATE-10 (e) probes red too, since it
+replaces `subprocess.run` with a `Popen`; rule (a) of C-GATE-08 refuses such a driver by its text, and (b2)
+keeps the kill claim standing by its effect alone); a timeout-branch decode that is strict, `ignore`,
+`backslashreplace` or Latin-1, or one that differs in one stream only, → (c6) alone ((c5) also turns red on
+Latin-1); a control rewrite of the same branch with `replace` stays green on every test of the lane.
+Residuals (not closed here): (1) the default `TIMEOUT after 600s` text (§2, Q13). (2) An empty-body timeout
+pins the prefix only; whether a newline follows it stays open. (3) Grandchildren are not killed (spec
+non-goals, §3): a child that spawns its own sleeper is out of scope. (4) The `n + 2` s bound reads the
+machine's load: one run stalled past it under a heavy parallel sweep (`r3_h_timeout_1e0_text`, green on
+rerun), and the module ran green on a quiet machine; (b2)'s child must also start Python and install its
+handler inside the 1 s timeout, so under extreme load a SIGTERM-only driver could slip past (b2) by killing a
+child that had not yet ignored the signal.
 Covers: R-GATE-03, R-GATE-04.
 
 #### C-GATE-10 · A checker that cannot start still yields a fail row, and the default timeout is 600
@@ -810,7 +874,8 @@ raises `FileNotFoundError`, `PermissionError`, `NotADirectoryError`, or any othe
 with `CANNOT START: ` followed by the exception's text, `status == "fail"`, driver exit 1, `ok: false`,
 `checker == {"name": <per C-GATE-11>, "argv": <argv>, "exit": null, "stdout_bytes": 0, "stderr_bytes": 0,
 "seconds": <float>}`, exactly one row appended, `checker` column = the name per C-GATE-11 (for every stub
-here = `os.path.basename(argv[0])`, since none is an interpreter). When `--timeout` is absent the run call
+here but (c3) = `os.path.basename(argv[0])`, since none is an interpreter; (c3) names a missing `python3`, so
+its name is its script's). When `--timeout` is absent the run call
 uses 600 seconds: the `--help` text names `600` as the default, a `SLEEP(1)` with no `--timeout` passes
 (no premature kill), and (round 2) the `timeout=` keyword the driver hands to `subprocess.run` on such a
 run equals `600.0`, observed by the probe of (e) (0.6's one white-box exception). Scope: start failures
@@ -865,6 +930,26 @@ number is the test's own literal, never a value read back from the driver. Round
 driver that catches only `FileNotFoundError` and `PermissionError` (a traceback, no row, no JSON on an
 `ENOEXEC`); the expected `checker.name` is the test's literal basename, so a driver that fills `name` from
 the exception text or leaves it `null` on a start failure reads red.
+Round 3 review (checker-run lane): (c3) is new, and (c2) stood in the lane with no claim text; both are
+whole-object like (f)–(h). (c3) `[G/no/such/python3, G/tools/check.py]` (the interpreter is missing, the
+script exists) → `CANNOT START: ` + `No such file or
+directory`, fail, exit 1, no `error` key, `checker.exit` null, 0 and 0 bytes, and the name `check.py` in the
+row's column and in `checker.name`: R-GATE-11 reads argv alone, so a checker that never ran still names its
+script when argv[0] is an interpreter. Every other start failure here has a non-interpreter argv[0], so a
+driver that names a start failure by `basename(argv[0])` while it names a run by R-GATE-11 reads green on
+(a)–(h) and red only here (today: RED on the column, which reads `python3`, then on the key set). (c2)
+`[G/docs/acme-spec.md/x]`, a path through a regular file → `CANNOT START: ` + `Not a directory` (ENOTDIR, the
+predicate's `NotADirectoryError`), fail, exit 1, name `x` (today: RED on the key set alone; the revision-1
+driver already catches every `OSError`). It adds no unique kill: a driver that catches only
+`FileNotFoundError` and `PermissionError` also reads red on (f); it stands as the named class of the predicate.
+Mutation proof (review; the reference revision-2 driver, one edit each): the start failure's name taken from
+`basename(argv[0])` in the row's column, or in the object's `name` → (c3) alone; a catch of `FileNotFoundError`
+and `PermissionError` only → (c2), (f); of `FileNotFoundError` only → (b), (c), (c2), (f), (g); no colon after
+`CANNOT START` → every start-failure case; no reason text, or the exception's class alone → (a), (b), (c2),
+(c3), (f), (g).
+Residuals (not closed here): an argv[0] with no basename (`""`, or a path that ends in `/`) gives the name `""`
+in the reference driver, and no case pins what R-GATE-11 intends there; the OS text of a start failure varies
+by platform, so (a)–(c3) pin the prefix and one stable fragment, never the whole text.
 Covers: R-GATE-03, R-GATE-04, R-GATE-11 (`name` on a row whose checker never ran).
 
 #### C-GATE-11 · The `checker` object tells the truth about the subprocess, and names the checker as R-GATE-11 does
@@ -882,7 +967,8 @@ start with `-`, or the interpreter's basename when no such element exists; the `
 interpreter (the spec's own example; Q17 fixes the edges). The name never comes from the checker's
 output, from `PATH`, or from the resolved target of argv[0] (a symlink named `python3` is an interpreter;
 a symlink named `check` is `check`). Scope: the stdout object and the row; the report's cap never
-changes the byte counts; cannot-start rows carry the same `name` (C-GATE-10 (f)). Evidence: E1 + E3 +
+changes the byte counts (a timeout's partial output included, C-GATE-09 (c3)–(c5)); cannot-start rows carry
+the same `name` (C-GATE-10 (f), (c3)). Evidence: E1 + E3 +
 E2 + the test's wall clock.
 Violation: `stdout_bytes` reports the capped length; `seconds` is `0` or an integer or a timestamp;
 `argv` is the joined string; `checker` column holds the whole command line (so `orphans`/`log` show a
@@ -922,6 +1008,93 @@ both sides, so a constant `0.0` reads red on (d) and a timestamp reads red on th
 the second element" nor a case-folded or prefix match survives; (j)–(k) keep the no-later-element
 fallback honest; (m) plants the name in stdout, so a driver that reads output reads red; (n) tells the
 literal rule from a `.py`-suffix heuristic.
+Round 3 review (checker-run lane): colour today, on the revision-1 driver. The row's `checker` column holds
+the interpreter's basename where R-GATE-11 wants the script's, so (f), (f2), (g), (h), (h2), (h3), (h4),
+(m), (n), (o) and (q) read RED on the column. Every other case reads RED on the key set alone (`mode`
+absent, then `checker.name`), because its column already holds the right string (revision 1 writes
+`basename(argv[0])`). The three-decimal `seconds` test reads GREEN: revision 1 already rounds to three
+decimals.
+New in this review: (a3)–(a6), (h3), (h4), (i3)–(i5), (o), (p), (q) and the three-decimal test. (a2), (e2), (e3)
+and (f2) stood in the lane with no claim text, and get it below.
+Cases added by this review, each closing a wrong rule that every earlier case leaves green. (h3)
+`[PYLINK("python3.12.exe"), CHECKPY]` and (h4) `[PYLINK("python.exe"), CHECKPY]` → `check.py`: `.exe` after
+a dotted version and on the bare name ((h) holds `python3.exe` alone, so a rule that takes `.exe` on one or
+two of the three spellings reads green there). (i3) `[PYLINK("python2"), CHECKPY]` → `python2`, (i4)
+`[PYLINK("python3.1.2"), CHECKPY]` → `python3.1.2` and (i5) `[PYLINK("ipython"), CHECKPY]` → `ipython`: the
+list closes at `python`, `python3` and `python3.<digits>`, so another digit, a repeated dotted group, and a
+match that is not anchored at the start of the basename (a search, leading letters, a name that ends in
+`python`) each read the name as an interpreter and lose the script's. (i) and (i2) cannot tell these apart,
+since `Python3` and `python3.14t` fail every one of those patterns.
+(o) `[PYLINK("python3"), "-I", CHECKPY, "-c", "conf.yml"]` → `check.py`: a `-c` after the script belongs to
+the script (Python stops reading its own options at the script), so the first later element without a dash
+still names the checker. Every other `-c` case puts the `-c` ahead of any script, so a rule that looks for
+`-c` anywhere in the tail reads green on all of them. Q17 pins `-c` by the spec's example only; an owner
+answer that makes any `-c` name the interpreter flips (o) alone. (q) `[PYLINK("python3"), "-I",
+G/tools/spec-check.py]` → `spec-check.py`: a dash inside the script's name does not make it an option, since
+only a leading dash does. Without (q) the kill of a rule that reads a dash anywhere in an element rests on
+the temporary path holding a dash, which the default pytest base directory does and an overridden one need
+not.
+(e2) `[$PY, "-c", "print('{\"ok\": true}')"]` → `basename(sys.executable)`: the whole-object form of (e)'s
+`-c` half, with the key set and the row. (e3) `[PYLINK("check"), CHECKPY]` → `check`: the predicate's "a
+symlink named `check` is `check`" (the link resolves to an interpreter, and the name still comes from
+argv[0] as given). It has no unique kill: a rule that follows the link also reads red on (i)–(i5). (f2)
+`["python3", "-I", CHECKPY]`, the bare name found through `PATH` → `check.py`: the shape of R-GATE-11's own
+Pass/fail line. It needs a `python3` on `PATH`, as (e) does; without one it reads red on the status, not on
+the name.
+Byte counts, the predicate's "before decoding, before the cap" for every row. (a2) ten `\xff` bytes on
+stdout and seven `\xfe` bytes on stderr → 10 and 7: the stored report holds one 3-byte U+FFFD per invalid
+byte, so a count taken after a decode and re-encode reads 30 and 21. (a3) three `é` on stdout and one `ü` on
+stderr → 6 and 2, with the report `ééé`, the separator and `ü`: the decoded text holds 3 and 1 characters,
+which (a2) cannot tell from bytes, since each invalid byte decodes to one character. (a4) `out` on stdout
+and `errs` on stderr, then exit 1 → 3 and 4. (a5) `boom\n` on stderr alone, then exit 1 → 0 and 5. (a6) both
+streams flushed, then SIGKILL → `checker.exit` -9, counts 3 and 4. (a4)–(a6) close a driver that zeroes a
+count, borrows the other stream's length or swaps the streams on a failing or dying checker: every earlier
+case with a nonzero count passes, and the cases that fail or die write nothing.
+(p) `[$PY, "-c", "import json, sys; print(json.dumps(sys.argv[1:]))", "--", "x", "--", "--", "y"]` →
+`checker.argv` equals the eight-element tail and the checker prints back `["--", "x", "--", "--", "y"]` (29
+bytes, stderr 0): everything after the first `--` is the checker's argv (R-GATE-03), so a `--` inside the
+tail stays, two side by side included.
+The three-decimal test: twelve passing runs of a checker that sleeps 0.05 s, each on its own stage so none
+resumes. Every `checker.seconds` is a float equal to its own rounding to three decimals and lies in [0.05,
+wall] (the sleep a floor, the test's clock a ceiling), and across the twelve at least one value has a
+nonzero thousandths digit: a rounding to one or two decimals, or a floor to 10 ms, prints multiples of 0.01
+only, and twelve honest timings all landing on one has odds near 1e-12 (GREEN today).
+Mutation proof (review; the reference revision-2 driver, one edit each; the cases that turn red in this
+lane): `.exe` taken after `python` and `python3` but not after a dotted version → (h3); after `python3`
+alone → (h3), (h4); after dotted versions alone → (h), (h4); no `.exe` at all → (h), (h3), (h4); a bare
+`python` or `python3` only, with no dotted version and no `.exe` → (g), (h), (h3), (h4). `python2` or any
+single digit taken as an interpreter → (i3); `python[0-9.]*` → (i3), (i4); a repeated dotted group → (i4)
+alone; letters allowed after the dotted digits → (i2) alone; a case-folded match → (i); a prefix test →
+(i2), (i3), (i4); an unanchored search, leading letters, or a name that ends in `python` → (i5) alone (the
+same pattern without `^`, still applied with `match`, is the same rule and survives). A `-c` anywhere in the
+tail, or anywhere in argv, naming the interpreter → (o) alone; `-m` naming the interpreter → (n) alone. A
+dash anywhere in an element making it an option → (q) alone when the temporary path holds no dash; the
+default pytest base directory does hold dashes, and then every case that runs a script from it turns red
+too. The name taken from the element after the interpreter whatever it is (`-I` → `-I`) → (f), (f2), (g),
+(h2), (j2), (k), (m), (n), (o); a skip of `-I` alone → (h2), (k), (n); a name read from the first word of
+the report → (m) and every other case whose checker prints; a name from the link's target → (e3), (i)–(i5).
+Counts: a decode and re-encode → (a2) alone; the decoded length → (a3) alone; the stored report's length →
+(a), (a2)–(a6); both counts zero on a nonzero exit → (a4), (a5), (a6); only the stdout count zero on a
+nonzero exit → (a4), (a6); only the stderr count zero → (a4), (a5), (a6); zero on exactly exit 1 → (a4),
+(a5); zero on a signal death → (a6) alone; the two counts swapped on a stderr-only run → (a5) alone; a
+`checker.exit` that maps a signal death to 1 or to 128 plus the signal → (a6) and (b). A `--` inside the
+tail stripped, cut at the last `--`, collapsed in adjacent pairs or swallowed as an argument parser would →
+(p) alone. `seconds` rounded to one or two decimals, or floored to 10 ms → the three-decimal test alone;
+rounded to four decimals, left unrounded, an integer, a constant, the timeout or a clock reading → that test
+and many other cases, since every whole-object case reads `seconds` too.
+Residuals (not closed here): (1) `checker.exit` against the driver's own exit code belongs to C-GATE-06
+(c)–(e), so a driver that exits with the checker's positive code instead of 1 reads green here. (2)
+`checker.seconds` stays bounded by the sleep's floor, the test's wall as the ceiling and the statistical
+test for the thousandths digit: a figure inside those bounds that is not the subprocess's own duration (the
+driver's whole run less its start-up, say) cannot be told from it, since the test has no clock inside the
+checker. (3) R-GATE-11 leaves several edges open and no case pins them: an interpreter option that takes a
+separate argument (`-W x`, `-X dev`, where the literal rule names the argument), an empty element, `env
+python3` (names `env`), an upper-case `.EXE`, `python3.`, `pythonw`, an `argv[0]` that ends in `/`, an
+element whose basename but not whole text starts with a dash, and a tail whose first element is itself `--`
+(a driver that drops that second `--` survives). (4) Argv elements that are not valid UTF-8: the spec is
+silent. (5) The literal rule (the first later element without a dash) and the spec's `-c` example disagree
+on `-c` itself: Q17 settles a leading `-c`, and (o) pins a `-c` after the script by the literal rule, which
+Q17 does not name.
 Covers: R-GATE-03, R-GATE-04, R-GATE-11.
 
 #### C-GATE-12 · One JSON object on stdout, the K13 key set, and `ok` that cannot lie

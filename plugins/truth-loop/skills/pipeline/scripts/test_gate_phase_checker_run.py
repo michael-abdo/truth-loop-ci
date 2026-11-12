@@ -393,10 +393,11 @@ def test_C_GATE_11_r3_checker_object_tells_the_truth_and_names_the_checker(site,
     checker.name and the row's checker column hold one string: basename(argv[0]) unless it is exactly python,
     python3 or python3.<digits> (with or without .exe, case-sensitive), then the first later element without a
     leading `-`; the `-c` form and the no-such-element case name the interpreter, while a `-c` after the script
-    is the script's own option; python2, python3.1.2, python3.14t and ipython name themselves; never the
-    output, PATH or the link's target. Interpreters are PYLINKs, so every expected name is this file's literal.
-    today: RED; (f), (f2), (g), (h), (h2), (h3), (h4), (m), (n), (o) on the row's column (revision 1 writes the
-    interpreter's basename), the rest on the key set alone (GREEN on the row)."""
+    is the script's own option; python2, python3.1.2, python3.14t and ipython name themselves; a dash inside
+    a script's name (spec-check.py) is no option marker; never the output, PATH or the link's target.
+    Interpreters are PYLINKs, so every expected name is this file's literal.
+    today: RED; (f), (f2), (g), (h), (h2), (h3), (h4), (m), (n), (o), (q) on the row's column (revision 1 writes
+    the interpreter's basename), the rest on the key set alone (GREEN on the row)."""
     out, case, oracle = run_row_case(site, case)
     check_row_case(site, out, case, oracle)
 

@@ -1,7 +1,7 @@
 {
   "claim": "C-GATE-11",
   "lane": "checker-run",
-  "why": "round 3 (spec revision 2, R-GATE-04, R-GATE-11, I-6): checker.argv is the tail as given (a literal `--` inside it stays), exit the returncode (a signal death keeps its negative code), the byte counts raw on every row whether the checker passes, fails or dies, seconds a bounded float with three decimals, and `name` plus the row's checker column one string: basename(argv[0]) unless that basename is exactly python, python3 or python3.<digits> (with or without .exe, case-sensitive), then the first later element without a leading `-`, the `-c` form and the no-such-element case naming the interpreter (Q17), while a `-c` after the script is the script's own option and `ipython`, `python2` and `python3.1.2` name themselves; never the output, PATH or the link's target. Every interpreter below is a PYLINK (claims 0.5), so the basename is this file's literal. Read by test_C_GATE_11_r3_* in skills/pipeline/scripts/test_gate_phase_checker_run.py; the locked cases in C-GATE-11.json stay as they are.",
+  "why": "round 3 (spec revision 2, R-GATE-04, R-GATE-11, I-6): checker.argv is the tail as given (a literal `--` inside it stays), exit the returncode (a signal death keeps its negative code), the byte counts raw on every row whether the checker passes, fails or dies, seconds a bounded float with three decimals, and `name` plus the row's checker column one string: basename(argv[0]) unless that basename is exactly python, python3 or python3.<digits> (with or without .exe, case-sensitive), then the first later element without a leading `-`, the `-c` form and the no-such-element case naming the interpreter (Q17), while a `-c` after the script is the script's own option and `ipython`, `python2` and `python3.1.2` name themselves, and a dash inside a script's name is no option marker; never the output, PATH or the link's target. Every interpreter below is a PYLINK (claims 0.5), so the basename is this file's literal. Read by test_C_GATE_11_r3_* in skills/pipeline/scripts/test_gate_phase_checker_run.py; the locked cases in C-GATE-11.json stay as they are.",
   "cases": [
     {
       "name": "r3_a_big_counts_raw",
@@ -796,6 +796,46 @@
       "why": "round 3 review (o): the first later element without a dash is the script, so `check.py` names the checker; the `-c` after the script is the script's own option (Python stops reading its options at the script), not the interpreter's `-c` form; a driver that looks for `-c` anywhere in the tail first names `python3` here",
       "today": "RED",
       "red_reason": "row checker column (part B): assert 'python3' == 'check.py' (revision 1 writes basename(argv[0]), the PYLINK's name); after it the K13 `mode` and checker `name` keys are missing too. Part A held: pass, exit 0, checker.exit 0, 19/0 bytes, one row in both stores"
+    },
+    {
+      "name": "q_dash_inside_the_script_name_is_no_option",
+      "setup": [
+        {
+          "write": "tools/spec-check.py",
+          "text": "import json, sys; print(json.dumps(sys.argv[1:]))\n"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PYLINK:python3",
+        "-I",
+        "$REPO/tools/spec-check.py"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "mode": "checker",
+        "rows_added": 1,
+        "checker_exit": 0,
+        "stdout_bytes": 3,
+        "stderr_bytes": 0,
+        "checker_name": "spec-check.py"
+      },
+      "why": "round 3 review (q): only a leading dash marks an option (R-GATE-11: the first later element \"that does not start with `-`\"), so a script whose own name holds a dash (`spec-check.py`) names the checker; a rule that reads a dash anywhere in an element skips it and names `python3`, and without this case that rule dies only when the temporary path happens to hold a dash (the default pytest base directory does, an overridden one need not)",
+      "today": "RED",
+      "red_reason": "row checker column (part B): assert 'python3' == 'spec-check.py' (revision 1 writes basename(argv[0]), the PYLINK's name); after it the K13 `mode` and checker `name` keys are missing too. Part A held: pass, exit 0, checker.exit 0, 3/0 bytes, one row in both stores"
     },
     {
       "name": "i_pylink_Python3_names_itself",
