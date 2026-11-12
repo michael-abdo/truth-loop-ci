@@ -1182,8 +1182,15 @@ L9_FORM_PINS = {"after_colon": lambda y: "> pull: " + y + " G_pull.json sha256:<
 L9_CANDIDATES = ["before_gt", "between_gt_and_pull", "between_pull_and_colon"]
 # a one-probe run reads each of these before a sweep. No `>`, `p` or `:`: a pin test widened by one of them stops
 # reading the real pin on line 2 as a candidate (the sweeps probe all three all the same).
-L9_CHARS = [chr(c) for c in SUSPECTS + ASTRAL] + list("a0-<!#|")
-L9_FORMAT_RUNS = [(name, chr(c)) for name in L9_FORMS for c in SUSPECTS]
+FORMAT_EXTRA = [0x0301, 0xE000, 0x0378]  # one mark (Mn), one private-use (Co), one unassigned (Cn) code point
+FORMAT_ASCII = list("a0-<!#|")  # ordinary ASCII: a letter, a digit, punctuation
+# The format side cannot pack (a format place sees one character per run) and 3 x 63k runs would take hours, so it
+# samples by category: the suspects (control, format, invisible), a mark, a private-use and an unassigned code point,
+# and ordinary ASCII. A format test that counts a whole category as blank (`not c.isprintable()`) shows in it; one that
+# counts one code point outside the sample does not (the claims text says so).
+FORMAT_SAMPLE = [chr(c) for c in SUSPECTS + FORMAT_EXTRA] + FORMAT_ASCII
+L9_CHARS = [chr(c) for c in SUSPECTS + ASTRAL] + FORMAT_ASCII
+L9_FORMAT_RUNS = [(name, y) for name in L9_FORMS for y in FORMAT_SAMPLE]
 
 
 def l9_group():
@@ -1195,7 +1202,7 @@ def l9_group():
     assert g["candidate_counts"] == [len(plane()), len(plane()), len(plane()) - 1] == [63458, 63458, 63457]
     assert [chr(int(n[2:], 16)) for n in g["astral_named"]] == [chr(c) for c in ASTRAL], g["astral_named"]
     assert g["expect_candidates"] == {"exit": 0, "formulas": 2, "findings": []}, g["expect_candidates"]
-    assert g["format_chars"] == [chr(c) for c in SUSPECTS], g["format_chars"]
+    assert g["format_chars"] == FORMAT_SAMPLE and len(FORMAT_SAMPLE) == 21, g["format_chars"]
     assert sorted(g["format_pins"]) == sorted(L9_FORMS) == sorted(g["expect_format"]), sorted(g["format_pins"])
     pack = g["format_pack"]
     assert pack["placeholder"] == "<PACK>" and pack["guard"] == "x", pack
@@ -1321,10 +1328,11 @@ def test_c_dash_03_l9_no_other_character_stands_in_the_candidate_test(baseline, 
 
 @pytest.mark.parametrize("name,y", L9_FORMAT_RUNS, ids=[f"{n}-{cp_id(y)}" for n, y in L9_FORMAT_RUNS])
 def test_c_dash_03_l9_no_other_character_stands_in_the_pin_format(baseline, tmp_path, name, y):
-    """@claim C-DASH-03 — l (9), the format, at three places (suspects: control, format and invisible characters): the one
-    candidate holds Y between `pull:` and the path (with a space at each side), between the path and `sha256:` (no space),
-    or after the hash. Each fails the format: PULL_PIN_MALFORMED on line 2 with the line as its detail, formulas 0. A
-    format that counts Y as a blank reads a well-formed pin there: the baseline. Each reads that way before the run."""
+    """@claim C-DASH-03 — l (9), the format, at three places, a sample of 21 characters (the eleven suspects, a mark, a
+    private-use and an unassigned code point, seven ordinary ASCII): the one candidate holds Y between `pull:` and the
+    path (with a space at each side), between the path and `sha256:` (no space), or after the hash. Each fails the
+    format: PULL_PIN_MALFORMED on line 2 with the line as its detail, formulas 0. A format that counts Y as a blank
+    reads a well-formed pin there: the baseline. Each reads that way before the run."""
     assert_baseline(baseline)
     g = l9_group()
     case = l9_format_case(g, name, y)

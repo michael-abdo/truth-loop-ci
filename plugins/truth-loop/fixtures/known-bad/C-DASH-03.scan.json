@@ -50,7 +50,7 @@
   },
   "l9_no_other_character_stands_in_the_pin_line": {
     "claim_case": "C-DASH-03 l (9)",
-    "why": "no other character stands for a blank in the pin line. Candidate test: three runs, one per form, <Y>`> pull:`, `>`<Y>`pull:` and `> pull`<Y>`:`. Each run keeps the real pin on line 2 and adds one line of its form for every code point of the Basic Multilingual Plane that is no blank (but the surrogates, NUL and, for the third form, `:`, which would make a candidate), then one for each of the sixteen astral probes. No added line is a candidate, so each run reads as the baseline; a checker that counts one more character as a blank reports PULL_PIN_DUPLICATE on that character's line. Format: eleven characters (format_chars: control, format and invisible characters, the suspects), each as the only candidate, between `pull:` and the path, between the path and `sha256:`, and after the hash: PULL_PIN_MALFORMED on line 2 with that line as its detail. At those three places the format side samples by suspect category, not by every code point. Inside the path it covers the whole Plane: two more runs put code points in one path, after a guard character: the suspects and every other default-ignorable code point of the Plane, and then every code point of the Plane that is no blank (but the surrogates, NUL and `/`), 63457 in all, with the sixteen astral probes. Each pin names no record, PULL_MISSING on line 2 (the second path outruns the file system's name limit, still PULL_MISSING), and a format test that counts any one of them as a blank splits the path and reads PULL_PIN_MALFORMED",
+    "why": "no other character stands for a blank in the pin line. Candidate test: three runs, one per form, <Y>`> pull:`, `>`<Y>`pull:` and `> pull`<Y>`:`. Each run keeps the real pin on line 2 and adds one line of its form for every code point of the Basic Multilingual Plane that is no blank (but the surrogates, NUL and, for the third form, `:`, which would make a candidate), then one for each of the sixteen astral probes. No added line is a candidate, so each run reads as the baseline; a checker that counts one more character as a blank reports PULL_PIN_DUPLICATE on that character's line. Format: twenty-one characters (format_chars: the eleven suspects, which are control, format and invisible characters, then a combining mark, a private-use and an unassigned code point, then seven ordinary ASCII characters), each as the only candidate, between `pull:` and the path, between the path and `sha256:`, and after the hash: PULL_PIN_MALFORMED on line 2 with that line as its detail. At those three places the format side samples by category, not by every code point: a format test that counts every character of one category as a blank (as `not c.isprintable()` would) shows in the sample, a test that counts one code point outside the sample does not. Inside the path it covers the whole Plane: two more runs put code points in one path, after a guard character: the suspects and every other default-ignorable code point of the Plane, and then every code point of the Plane that is no blank (but the surrogates, NUL and `/`), 63457 in all, with the sixteen astral probes. Each pin names no record, PULL_MISSING on line 2 (the second path outruns the file system's name limit, still PULL_MISSING), and a format test that counts any one of them as a blank splits the path and reads PULL_PIN_MALFORMED",
     "kills": ["the pin's candidate test counts one character that is no blank", "the pin's format counts one character that is no blank"],
     "placeholder": "<Y>",
     "candidate_lines": [
@@ -100,7 +100,17 @@
       "\u2060",
       "\u2800",
       "\u3164",
-      "\ufeff"
+      "\ufeff",
+      "\u0301",
+      "\ue000",
+      "\u0378",
+      "a",
+      "0",
+      "-",
+      "<",
+      "!",
+      "#",
+      "|"
     ],
     "format_pack": {
       "placeholder": "<PACK>",
