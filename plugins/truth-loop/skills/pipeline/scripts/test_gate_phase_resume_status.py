@@ -20,6 +20,16 @@ behaviour itself (driver exit 2/3/127 where revision 2 exits 1; the integration 
 revision 2 names `spec_check.py`). Per-case notes sit in the fixtures as `today` / `red_reason`. One harness self-check
 (no driver run) reads green today.
 
+Round 3b (review): the cases above got company. C-GATE-04 added the other-slug pass, a fail row older than the latest
+pass, an open item on an older gate only, a closed item, and an input set that shrinks or grows with every byte
+unchanged. C-GATE-05 added one sentinel-counted run per resume reason, so a driver that starts the checker twice reads
+red on each. C-GATE-06 added repo files that claim a pass, and verdict words in both streams (failure words with exit
+0 stay a pass, pass words with exit 1 stay a fail). C-GATE-07 added both streams at once (order, caps, the cap edge), a
+stdout that already ends in a newline, CRLF, CR, tab, NUL and a byte-order mark kept verbatim, and leading whitespace,
+a tab and a byte-order mark on one stream alone. The
+`checker.exit` default no longer accepts any non-zero int on a fail row: it reads the code from the stub's own text
+(`stub_exit`), and a case whose stub hides its code states `checker_exit`.
+
 Mutation sweep: GATE_PHASE_SCRIPT=<path to a copy of the driver> (read by test_gate_phase at import; the copy keeps
 the name gate_phase.py and has ledger.py beside it).
 """
@@ -113,13 +123,19 @@ def assert_k13(obj, with_error=False, with_pin=False):
 
 # ---- the case protocol -------------------------------------------------------------------------------------------
 def apply_step(site, step):
-    """The base setup verbs (claims §5) plus three this lane needs: `utime` moves a file's mtime by `offset_s` seconds
+    """The base setup verbs (claims §5) plus four this lane needs: `utime` moves a file's mtime by `offset_s` seconds
     (same bytes), `replace_keep_stat` swaps one substring for another of the same length and puts the old mtime back
     (same size, same mtime, other bytes), `ledger_rebuild` runs `ledger.py rebuild` as its own subprocess (the index
-    replays the jsonl, a hand-dated line's `at` included) and checks its answer."""
+    replays the jsonl, a hand-dated line's `at` included) and checks its answer, `ledger_item_close` runs
+    `ledger.py item --close ID --by WHO` as its own subprocess ({"item": ID, "by": WHO}, the finding an earlier
+    `ledger_item` opened) and checks the record it prints."""
     if "ledger_rebuild" in step:
         got = base.ledger_json(site.repo, ["rebuild"], slug=None)
         assert got == step["ledger_rebuild"], (got, step["ledger_rebuild"])
+    elif "ledger_item_close" in step:
+        it = step["ledger_item_close"]
+        got = base.ledger_json(site.repo, ["item", "--close", str(it["item"]), "--by", it["by"]])
+        assert got["op"] == "item_close" and got["id"] == it["item"] and got["closed_by"] == it["by"], got
     elif "utime" in step:
         p = site.path(step["utime"])
         t = os.stat(p).st_mtime_ns + int(step["offset_s"] * 1_000_000_000)
@@ -169,6 +185,21 @@ def expected_checker_name(exp, tail):
         return exp["checker_name"]
     assert len(tail) >= 2 and tail[0] == PY and tail[1] == "-c", f"case must state checker_name for argv {tail}"
     return PYBASE
+
+
+STUB_EXIT = re.compile(r"(?:sys\.exit|SystemExit|os\._exit)\(\s*(-?\d+)\s*\)")
+
+
+def stub_exit(tail):
+    """The code a `$PY -c` stub ends with, read from the stub's own text: `sys.exit(N)`, `raise SystemExit(N)` or
+    `os._exit(N)` gives N, no exit call gives 0 (the code falls off its end). None when the text cannot tell (a stub
+    that kills itself with a signal, or a script file): such a case states its `checker_exit`, or only its status
+    bounds the code."""
+    if len(tail) != 3 or tail[0] != PY or tail[1] != "-c" or "os.kill" in tail[2]:
+        return None
+    hits = STUB_EXIT.findall(tail[2])
+    assert len(hits) <= 1, f"a stub with two exit calls has no one code: {tail[2]}"
+    return int(hits[0]) if hits else 0
 
 
 def check_report_first_line(rec, want):
@@ -251,12 +282,14 @@ def check_case(site, out, case, oracle, max_before):
         assert isinstance(ch, dict), f"a checker row without a checker object: {obj}"
         assert ch.get("argv") == tail, (ch.get("argv"), tail)
         code = ch.get("exit")
-        if "checker_exit" in exp:
-            assert code == exp["checker_exit"] and (exp["checker_exit"] is not None or code is None), ch
-        elif exp["status"] == "pass":
-            assert code == 0, ch
+        want_code = exp["checker_exit"] if "checker_exit" in exp else stub_exit(tail)
+        if want_code is None and "checker_exit" not in exp:
+            # the stub's code cannot be read from its text and the case states none: the status alone bounds it (a pass
+            # row means 0, a fail row a non-zero int; never null, which only a timeout or a failure to start earns and
+            # those cases state as `checker_exit: null`)
+            assert is_int(code) and (code == 0) == (exp["status"] == "pass"), ch
         else:
-            assert code is None or (is_int(code) and code != 0), ch
+            assert code == want_code and is_int(code) == (want_code is not None), ch
         for k in ("stdout_bytes", "stderr_bytes"):
             assert is_int(ch.get(k)) and ch[k] >= 0, ch
             if k in exp:
@@ -325,8 +358,11 @@ def test_C_GATE_04_latest_pass_on_these_bytes_skips_whole_k13_object(site, case)
     status / row_id / checker / report_bytes null, input_hash and inputs from the bytes), the checker never starts,
     the jsonl bytes and the sqlite gate count stay equal. Resume reads the input bytes only (R-GATE-02, I-2): a pass
     row a revision-1 driver wrote still resumes; the checker's file and name, an input's mtime and the clock (a pass
-    dated 2000) never decide, while one changed byte at the same size and mtime always runs. Only the latest row counts: an older pass under a newer
-    fail on the same bytes runs. An open item, a changed byte or another stage's pass runs the checker.
+    dated 2000) never decide, while one changed byte at the same size and mtime always runs. Only the latest row
+    counts: an older pass under a newer fail on the same bytes runs, and an older fail under a newer pass skips. Only
+    the latest gate's open items count (an item on an older gate does not block, a closed item does not block). An open
+    item, a changed byte, another stage's pass, another slug's pass, or an input set that shrank or grew (every byte
+    unchanged) runs the checker.
     today: RED, key set only (`mode`; `checker.name` on the run cases)."""
     run_case(site, case)
 
@@ -337,8 +373,10 @@ def test_C_GATE_05_resume_says_run_or_force_says_run_one_row_exit_0_or_1(site, c
     """@claim C-GATE-05 — revision 2. No gate yet, a failed latest gate, changed inputs, or --force: the checker runs
     once (one sentinel line), exactly one row lands in both stores, `resume` equals ledger.py's answer (skip true
     under --force: the driver overrode the decision, not the answer), status follows the checker's exit, and the
-    driver exits 0 on a pass row and 1 on a fail row whatever code the checker returned (R-GATE-05).
-    today: RED — key set only on the locked cases; the driver exit itself on g (2) and h (3)."""
+    driver exits 0 on a pass row and 1 on a fail row whatever code the checker returned (R-GATE-05). Each resume
+    reason (no gate yet, latest gate N failed, inputs changed, N open finding(s)) has a SENTINEL case that counts one
+    start; the checker's code is the stub's own (a fail row never takes a null or an invented code).
+    today: RED — key set only on the locked cases and the x_ cases; the driver exit itself on g (2) and h (3)."""
     run_case(site, case)
 
 
@@ -349,6 +387,9 @@ def test_C_GATE_06_status_from_the_exit_code_only_driver_exit_0_or_1(site, case)
     ok) is a fail, GRUMP (exit 0, stdout says fail) a pass, an empty stdout on exit 0 a pass with report "", KILL9 a
     fail; env hints and --force change nothing. The driver exits 1 on every fail row (exit 2, 3, 127 from the
     checker included: a verdict, never a refusal) while checker.exit keeps the checker's own code (R-GATE-05, I-17).
+    Files under the repo that say pass or force pass (a status file, a JSON verdict, a config under .truth/, a
+    pipeline.toml) change nothing: the exit code alone decides, and so do words in either stream (failure words on
+    both streams with exit 0 stay a pass; a pass verdict on both streams with exit 1 stays a fail).
     today: RED — the driver exit on c2, d2, e2, j (2, 3, 127, 2); key set only on the rest."""
     run_case(site, case)
 
@@ -381,7 +422,12 @@ def test_C_GATE_07_report_is_stdout_verbatim_capped_and_annotated_k13(site, case
     E = `\\n--- stderr ---\\n` + the first 4 096 bytes of stderr only when stderr is non-empty; report_bytes = the
     stored text's UTF-8 length; an empty stdout stores "" (never null, never a placeholder). Round 3 adds caps that
     cut a multi-byte character (the cut is on bytes, so the partial character becomes U+FFFD) and a stream of
-    invalid bytes under the cap that stays whole. today: RED, key set only (`mode`, `checker.name`)."""
+    invalid bytes under the cap that stays whole. Round 3b adds both streams at once (S, then T, then E in that order;
+    both caps; the cap edge with stderr behind it), a stdout that already ends in a newline (the separator stays
+    fixed), CRLF, a lone CR, a tab, NUL and a leading byte-order mark kept verbatim (never re-encoded), and each
+    stream alone: leading whitespace and a tab on stdout, a byte-order mark and tabs on stderr, and leading
+    whitespace on stderr (no trim, no tab expansion, no byte-order-mark decode on one stream).
+    today: RED, key set only (`mode`, `checker.name`)."""
     run_case(site, case)
 
 
@@ -413,3 +459,21 @@ def test_C_GATE_04_05_06_07_lane_fixtures_are_complete_and_every_expect_key_has_
         == "aaa�…[truncated 2 bytes]"
     assert expected_report({"report_mark": {"n": 4, "m": 0}}) == "AaaZ"
     assert key_set_problems({k: None for k in base.K12}) == ["top level: missing ['mode'], extra []"]
+    # the checker.exit default reads the stub's own text (a stub with no exit call falls off its end: 0), and answers
+    # None, which asks the case to state its code, only where the text cannot say
+    assert stub_exit([PY, "-c", "import sys; print('{}'); sys.exit(2)"]) == 2
+    assert stub_exit([PY, "-c", "import sys; sys.exit(127)"]) == 127
+    assert stub_exit([PY, "-c", "print('{}'); raise SystemExit(1)"]) == 1
+    assert stub_exit([PY, "-c", "import os; os._exit(3)"]) == 3
+    assert stub_exit([PY, "-c", "open('s', 'a').write('x\\n')"]) == 0
+    assert stub_exit([PY, "-c", "import os, signal; os.kill(os.getpid(), signal.SIGKILL)"]) is None
+    assert stub_exit([PY, "-I", "tools/check.py"]) is None
+    assert stub_exit([PY, "-c"]) is None
+    with pytest.raises(AssertionError, match="two exit calls"):
+        stub_exit([PY, "-c", "import sys; sys.exit(1); sys.exit(2)"])
+    # a stated checker_exit and the stub's text never disagree (a typo in the fixture reads here, before any run)
+    for cid in LANE_IDS:
+        for c in lane_fixture(cid)["cases"]:
+            argv = [PY if a == "$PY" else a for a in c["checker"]]
+            if "checker_exit" in c["expect"] and stub_exit(argv) is not None:
+                assert c["expect"]["checker_exit"] == stub_exit(argv), (cid, c["name"])

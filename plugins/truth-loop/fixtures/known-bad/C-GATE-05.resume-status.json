@@ -91,6 +91,213 @@
       "why": "claims (h): a prior pass, --force and BAD3: resume still answers skip true, the checker runs anyway, a fail row lands and the driver exits 1, not 3",
       "today": "RED",
       "red_reason": "driver exit 3, expected 1 (R-GATE-05): the current driver passes the checker's code through; past that, the key set (`mode`, `checker.name`)"
+    },
+    {
+      "name": "x_fresh_runs_once",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 1,
+        "sentinel": true,
+        "sentinel_lines": 1,
+        "resume_reason": "no gate yet",
+        "report_equals": "",
+        "checker_exit": 0,
+        "stdout_bytes": 0,
+        "stderr_bytes": 0
+      },
+      "why": "the claim's Check, `no gate yet`: a fresh repo and a SENTINEL checker leave exactly one sentinel line and one row, so a driver that starts the checker twice (a probe run, a retry) reads red; the locked (a) carries no sentinel",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']` and `checker: missing ['name']`; the run, the row in both stores, the report and resume all held on the current driver"
+    },
+    {
+      "name": "x_latest_failed_runs_once",
+      "setup": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 2,
+        "sentinel": true,
+        "sentinel_lines": 1,
+        "resume_reason": "latest gate 1 failed",
+        "resume_gate_id": 1,
+        "report_equals": "",
+        "checker_exit": 0,
+        "stdout_bytes": 0,
+        "stderr_bytes": 0
+      },
+      "why": "the claim's Check, `latest gate N failed`: a failed gate 1 (BAD1, no sentinel), then SENTINEL: one sentinel line, row 2, resume answers latest gate 1 failed",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']` and `checker: missing ['name']`; the run, the row in both stores, the report and resume all held on the current driver",
+      "pre_runs": [
+        {
+          "checker": [
+            "$PY",
+            "-c",
+            "import sys; print('{}'); sys.exit(1)"
+          ]
+        }
+      ]
+    },
+    {
+      "name": "x_inputs_changed_runs_once",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        },
+        {
+          "append_bytes": "docs/acme-design.md",
+          "text": "!"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 2,
+        "sentinel": true,
+        "sentinel_lines": 1,
+        "resume_reason": "inputs changed",
+        "resume_changed": [
+          "docs/acme-design.md"
+        ],
+        "resume_gate_id": 1,
+        "report_equals": "",
+        "checker_exit": 0,
+        "stdout_bytes": 0,
+        "stderr_bytes": 0
+      },
+      "why": "the claim's Check, `inputs changed`: a prior pass, one byte appended to the design, SENTINEL: one sentinel line, row 2, resume answers inputs changed with changed [design]",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']` and `checker: missing ['name']`; the run, the row in both stores, the report and resume all held on the current driver"
+    },
+    {
+      "name": "x_open_item_runs_once",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}",
+            "model": null,
+            "slug": "acme"
+          }
+        },
+        {
+          "ledger_item": {
+            "gate": 1,
+            "text": "open finding"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": "pass",
+        "skipped": false,
+        "rows_added": 1,
+        "row_id": 2,
+        "sentinel": true,
+        "sentinel_lines": 1,
+        "resume_reason_prefix": "1 open finding",
+        "resume_gate_id": 1,
+        "report_equals": "",
+        "checker_exit": 0,
+        "stdout_bytes": 0,
+        "stderr_bytes": 0
+      },
+      "why": "the claim's Check, `N open finding(s)`: a prior pass with one open finding, SENTINEL: one sentinel line, row 2, resume answers 1 open finding(s) on gate 1",
+      "today": "RED",
+      "red_reason": "key set only: the last assertion, assert_k13, fails with `top level: missing ['mode']` and `checker: missing ['name']`; the run, the row in both stores, the report and resume all held on the current driver"
     }
   ]
 }
