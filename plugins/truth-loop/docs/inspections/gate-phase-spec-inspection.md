@@ -1,60 +1,114 @@
-**Verdict: fail.** Checklist items 2 (precise predicates) and 5 (testable, no contradictions) fail, and item 4 fails on one clause. Items 1 (by id), 3 and 6 hold. Findings run most severe first. "Proven" means a run of the built driver, copied to a scratch folder, showed it. No file in the tree changed.
+**Verdict: fail.** Item 2 (precise predicates) fails, and so does item 5 (no contradictions). Item 4 slips on one Pass/fail line (finding 9). Items 1, 3 and 6 hold. Findings run most severe first. Paths start at the plugin root. I changed no file.
 
-- **1. R-GATE-10 x R-GATE-02 x R-GATE-06: a fresh clone can't resume or rebuild (item 5).**
-  - Fails: git carries `ledger.jsonl`, but `ledger.db` stays ignored. On a clone, resume reads an empty db. So the driver answers `skip: false` ("no gate yet") on bytes the jsonl shows passed (proven). That goes against R-GATE-10's "a clone on another machine resumes the same rows". The driver's first write then reuses gate id 1, so the committed, append-only jsonl now holds two gate lines with id 1. After that, `ledger.py rebuild` dies on `UNIQUE constraint failed: gate.id` (proven). That goes against R-GATE-06's "after rebuild, log shows the same gate rows". No requirement covers this state.
-  - Fix: add a rule. When `.truth/ledger.jsonl` holds lines and `ledger.db` is missing or holds fewer rows than the jsonl, the driver runs `ledger.py rebuild` before resume. Or it refuses with a new token (`ledger_stale`, exit 2). Pass/fail: record a pass, delete `ledger.db`, then rerun the same stage on the same bytes. Expect `"skipped": true`, and no two gate lines with one id. Two branches that each append rows will clash the same way after a merge, so add that as an open question for `ledger.py`'s spec.
+- **1. R-GATE-13 × E-GATE-03: the in-step test compares ids only, so resume can give a false skip (items 2, 5).**
+  - Fails: E-GATE-03 lets a resume answer count only while the index "holds the same rows as the committed record". R-GATE-13 checks only that each kind's ids match. The gitignored `ledger.db` survives `git checkout`. Two branches that each added rows to one shared record end up with the same ids but different content.
+    - Example: on branch B the index can hold branch A's `spec-inspection` pass (id 5) on the same bytes where B's record holds a fail (id 5). R-GATE-13 calls that "in step", resume answers `skip: true`, and the inspector never runs. The I2 gate fails open.
+    - The same gap lets an `item_close` that only the index holds hide a finding the record keeps open. So the open question's "never a false skip" fails too.
+  - Fix: define "in step" as: replaying the record the way `ledger.py rebuild` does (with `item_close` lines applied) gives exactly the index's rows, every column equal, kind by kind. Keep the `duplicate <kind> id <n>` detail.
+    - Pass/fail: record a pass. In `ledger.jsonl`, change that gate line's `status` to `fail` (same id). Rerun the same stage on the same bytes. Expect `ledger_stale`, no checker, no row. Under today's text the driver answers `"skipped": true`.
 
-- **2. R-GATE-02 x R-GATE-05 x R-GATE-09: a resume-only miss means "green" under one rule and "stop" under another (item 5).**
-  - Fails: a miss prints `skipped: false`, `status: null` and exit 0 (R-GATE-02). R-GATE-05 says `ok` is true only on a skip or a pass, which forces `ok: false` (proven: `"ok": false, "exit": 0`). R-GATE-09 says "A phase whose driver JSON has `ok: false` ends the run", and the spec-inspection phase makes two driver calls. If that rule applies to the probe, a literal build stops before the inspector on every new spec. The preamble says "0 = pass or skip", and the open question says callers can read the exit code alone. So a caller that reads only the exit code skips an inspection it needs. R-GATE-09 also gives no step for a probe that refuses (exit 2): its "otherwise" spawns the inspector. And "only when" still lets a pass print `ok: false`.
-  - Fix: in R-GATE-05, `ok` is true if and only if `skipped` is true or `status` is `"pass"`. Exit 0 also covers a resume-only answer, and only `skipped` tells a hit from a miss; the preamble and the open question should say so too. In R-GATE-09, the stop rule reads the call that writes the phase's row, and the probe ends the phase only on exit 2. Pass/fail: start from an empty ledger, run the workflow on a fixture spec, and expect a `spec-inspection` row. (The claims doc assumes this answer as Q16.)
+- **2. R-GATE-03 × R-GATE-04 (and E-GATE-02 × E-GATE-04): two rules for one report (item 5).**
+  - Fails: R-GATE-03 covers every outcome, "a timeout, a failure to start" included. It says the report holds the stdout part, then the stderr part, "and nothing else is added or removed". R-GATE-04 puts `TIMEOUT after <n>s` in front of that text, and makes a failed start read `CANNOT START: <reason>`. Both can't hold. The design repeats the clash: "nothing else is added" (E-GATE-02) vs "the reason in the report" (E-GATE-04).
+  - Fix: scope R-GATE-03's rule to a checker that ran and exited. Say that R-GATE-04 alone sets the report for a timeout (one prefix line, then the R-GATE-03 rule on the partial output) and for a failed start. Amend E-GATE-02 to match.
 
-- **3. R-GATE-07 x R-GATE-09: an empty model name gets an inspection past I2 (item 2).**
-  - Fails: nothing refuses an empty or blank `--model` or `--independent-of`. `--model opus --independent-of ""` writes a `pass` row whose report starts `independent_of: ` with no name after it. `--model "  "` writes `model: ""`. Both proven, exit 0. Such a row makes `--resume-only` answer `skipped: true` on those bytes, so the box never gets a real inspection. A quoted shell variable that was never set gives exactly this. The spec also doesn't say whether the `independent_of:` line keeps the author name trimmed or as typed. Nor does it say when the workflow's "equal names throw" happens.
-  - Fix: in R-GATE-07, a name that is empty after trimming is a usage refusal: exit 2, no row. The `independent_of:` line keeps the trimmed name. In R-GATE-09, an empty or blank `author_model` or `inspector_model`, or two equal names, throws before any agent runs. Pass/fail: `--independent-of ""` gives exit 2 and the ledger line count doesn't change.
+- **3. R-GATE-05: a fault after the checker started has no single answer (items 2, 5).**
+  - Fails: `internal_error` covers "any other fault between argument parsing and the row's append". That includes an append that fails after the child ran (a locked db, a full disk).
+    - That run started a child, so `checker` must hold the R-GATE-04 object. It also ends in a refusal, so `checker` must read `null`.
+    - Token 5's words ("cannot be ... written") fit the same failed append, yet "Tokens 1 to 6 stop the run before any checker starts".
+    - So the spec fixes neither the token nor `checker` for this case.
+  - Fix: give a fault after the child started one token (`internal_error`, or name token 5). Keep the R-GATE-04 `checker` object in that answer. Limit `checker: null` to refusals that happen before any child starts.
+    - Pass/fail: in a scratch copy, make `ledger.py`'s gate write raise. Expect exit 2, `checker.exit` filled, no row.
 
-- **4. R-GATE-05 x R-GATE-12: the key set leaves out `pin`, and `pin` has no shape for two flags (item 5).**
-  - Fails: R-GATE-05 allows "exactly these keys ... plus `error`". R-GATE-12 adds `pin`, and its own Pass/fail reads `pin.added`. Every dashboard-match run prints 14 keys, because R-GATE-09 passes `--pin-input` (proven). So a parser built from R-GATE-05 rejects it. `--pin-input` can repeat, but `pin` holds only one `spec`. With two flags the build prints a list (proven), a shape no requirement describes. The spec also never says when `pin.path` is null, whether an error object carries `pin`, or what `checker` holds on a skip, a resume-only answer or an inspection.
-  - Fix: R-GATE-05 lists `pin`, present only with `--pin-input`: one object, or a list in argv order. State what `pin.path` holds for each reason, whether error objects carry `pin`, and `checker: null` outside a checker run. The claims doc already assumes answers (Q1, Q14, Q15); adopt or change them here.
+- **4. R-GATE-12 × R-DASH-03: wrong checker codes, and a pin outside the repo can pass without its record (item 5).**
+  - Fails: R-GATE-12 says that whenever a reading adds no file, the checker "reports `PULL_UNPINNED` or `PULL_MISSING` itself". R-DASH-03 gives `PULL_PIN_DUPLICATE` for two pin lines and `PULL_PIN_MALFORMED` for a malformed one.
+    - R-DASH-03 also has no repo boundary and no control-character rule. So for `outside`, and for a control character in `<path>`, the checker can find the file, match the hash and pass. The row then holds the spec alone, not the `--input <spec> --input <record>` shape R-DASH-09 sets.
+    - R-GATE-12 also says its line rule "is also R-DASH-03's", while its own open question names the control-character difference.
+  - Fix: name the code per row:
+    - unpinned → `PULL_UNPINNED`
+    - multiple → `PULL_PIN_DUPLICATE`
+    - malformed → `PULL_PIN_MALFORMED`
+    - missing and unreadable → `PULL_MISSING`
+    - Then drop the control-character clause, or add it to R-DASH-03 in the same commit.
+    - For `outside`, add a repo-boundary finding to R-DASH-03. Or add an open question with a default that says such a row can pass without its record.
 
-- **5. R-GATE-11: the rule contradicts its own example and Pass/fail (item 5).**
-  - Fails: "the first later argv element that does not start with `-`" gives `print('{}')` for `python3 -c "print('{}')"`. But the example and the Pass/fail both say `python3`. The rule also picks up a flag's value: `python3 -W ignore -c pass` names the row `ignore` (proven). The build added a `-c` rule that the spec never states.
-  - Fix: state that `-c` gives the interpreter's basename, `-m <mod>` gives `<mod>`, and the values after `-W`, `-X` and `--check-hash-based-pycs` get skipped. Add to the Pass/fail: `python3 -W ignore <scripts>/spec_check.py ...` names `spec_check.py`. (Claims Q17.)
+- **5. R-GATE-09: "exactly as many rows" breaks on a void call the spec itself expects (items 2, 5).**
+  - Fails: the rule says "a run adds exactly as many ledger rows as it returns phase entries with a `row_id`". A relay that "answers nothing" counts as void. Its likeliest cause comes after the driver added its row (the agent dies or times out on a long checker).
+    - That run adds a row but returns no `row_id` for it. The workflow never reads the ledger (I-4), and the open question keeps trusting the relay, so nothing fixes the count.
+    - The spec also never says what a void or `no_verdict` entry holds in `row_id`, `status` and `skipped`.
+  - Fix: scope the count to runs with no void call. Say a void or `no_verdict` entry reads `row_id: null, status: null, skipped: false`. Add an open question with a default for a void call after an append (for example: `ledger.py log` shows the extra row, and the next run's resume reads it).
 
-- **6. R-GATE-05 x R-GATE-09: no outcome for a run that prints no JSON (items 2, 5).**
-  - Fails: R-GATE-05 names four tokens and no catch-all. `spec_check.py` and `dashboard_match.py` both have one (`internal_error`). A spec whose pin path holds a NUL byte crashes the driver under `--pin-input`: traceback, exit 1, empty stdout, no row (proven). Exit 1 says a fail row exists when none does, and R-GATE-12 promises the checker still runs. R-GATE-09 stops only on "driver JSON with `ok: false`". A usage refusal prints nothing on stdout (R-GATE-01), and a crash leaves no JSON either, so a literal build keeps going (fail-open). Also, "holds no gate logic of its own" gives nothing to test.
-  - Fix: in R-GATE-05, any fault after argument parsing that no token covers prints the JSON with `internal_error: <type>`, exit 2, no row. In R-GATE-09, a call that prints no parseable JSON, or whose JSON `exit` differs from the real exit code, ends the run with `stopped_at` set to that phase. Replace "no gate logic" with a testable line: each phase's `status` in the result matches the status of the row its `row_id` names, and the workflow writes no row itself.
+- **6. R-GATE-09 × E-GATE-01/E-GATE-02: the formula probe switches a gate off with no driver call and no record (item 5, spec vs design).**
+  - Fails: with `dashboard: false`, the run goes on when a relayed, parsed field reads `no_formulas` (an exit-2 answer). Every driver call gets a `process_exit` cross-check; this relay gets none, and it leaves no ledger row.
+    - E-GATE-01 keeps gate logic out of the workflow. E-GATE-02 keeps decisions off parsed output. The open question trusts relays because "`ledger.py log` is the record".
+    - Here the record shows nothing, so one wrongly relayed answer can drop the formula gate without a trace.
+  - Fix: route the probe through the driver, so an exit code decides and a row shows why `dashboard-match` did not run (for example, a stage whose checker exits 0 only when the spec holds no live `Formula:` line). At the least, apply the void rule (`process_exit` must equal the JSON `exit`, 2) and add an open question with a default.
 
-- **7. E-GATE-02 x R-GATE-03: "verbatim" vs a capped, decoded report, and the cap has no unit (items 1, 2).**
-  - Fails: E-GATE-02 stores stdout "verbatim". R-GATE-03 decodes it with replacement, caps it and appends stderr, but E-GATE-02 never got an amendment (E-GATE-04 got one for I-9). "Decoded ..., capped at 65 536 bytes" doesn't say whether the cap counts raw or stored bytes. 70 000 bytes of `0xFF` store a 196 633-byte report (proven), 3x the size the open question calls readable. R-GATE-06 calls the stderr part a "tail", but R-GATE-03 keeps its first 4 096 bytes. R-DASH-09 (`docs/specs/dashboard-match-spec.md`, which says it binds this phase) wants the row's report to hold the checker's JSON. Every failing dashboard-match row now ends in `--- stderr ---` plus `dashboard_match.py: exit 1`, so the report no longer parses as JSON (proven).
-  - Fix: amend E-GATE-02 with a revision note. State that the cap counts raw bytes, that N counts the raw bytes dropped, and that the stored text can reach 3x the cap. Or cut the decoded text at a character boundary within 65 536 bytes. Say "stderr head" in R-GATE-06. Change R-DASH-09 to "the R-GATE-03 report", or log the clash as an open question. (Claims Q4.)
+- **7. R-GATE-12: the inert-line rule leaves four cases open (item 2).**
+  - Fails: the text doesn't settle these cases:
+    - (a) the line that opens a comment ("every line after it" leaves that line live);
+    - (b) a fence marker inside a comment ("each marker flips");
+    - (c) `<!--` on a fenced line, or on a comment's closing line;
+    - (d) an unclosed fence ("between two fence markers" vs "the fenced state").
+  - The driver and `dashboard_match.py` chose the same answer in each case, and the literal text gives a different one:
+    - `> pull: pulls/a.json sha256:<hex> <!-- todo` reads `malformed` by the text, but unpinned in both tools.
+    - Five lines (`<!--`, a fence line, `-->`, a pin line, a fence line) read `unpinned` by the text (line 2 flips the fence), but `added: true` in both tools.
+  - Fix: write the scan as one ordered rule per line, matching both tools:
+    - in a comment → inert; the comment ends on the first line that holds `-->`, and that line opens nothing new;
+    - else a fence marker → inert, and it flips the fence;
+    - else inside a fence → inert (an unclosed fence runs to the end of the file);
+    - else a line whose last `<!--` has no `-->` after it → inert, and it opens a comment;
+    - else live.
+    - Change R-DASH-03 in the same commit. Its chain through R-DASH-02 ends at "as in `spec_check.py`", and that scan skips fences only.
 
-- **8. Non-goals x R-GATE-09: "always runs all three phases" vs `dashboard: false` (item 5).**
-  - Fails: the tier non-goal says this slice always runs all three phases. But `dashboard: false` drops one, leaves no ledger trace, and works on any spec, even one with `Formula:` lines. So a caller can skip the formula gate whenever they like.
-  - Fix: reword the non-goal. Refuse `dashboard: false` when the spec has a `Formula:` line, or add that as an open question with a default.
+- **8. R-GATE-03: "each byte that does not decode" doesn't match UTF-8 replacement (item 2).**
+  - Fails: standard replacement (Unicode's "maximal subpart" practice, which Python's `errors="replace"` follows) gives one U+FFFD per bad sequence, not one per byte. `b'\xe2\x82A'` decodes to U+FFFD then `A`, not two U+FFFD (checked). So for such output the spec fixes neither the report text nor `report_bytes` (4 vs 7).
+    - Also, "a replaced byte is stored as three bytes" holds for the db only. The committed jsonl writes U+FFFD as the six-byte escape `�`.
+  - Fix: write "one U+FFFD per maximal ill-formed subsequence", and "UTF-8-encoded as three bytes". The `\xff` example stays right, since each `\xff` counts as its own bad sequence.
 
-- **9. R-GATE-01: the refusal list leaves cases open (item 2).**
-  - Fails: the synopsis puts `--timeout` and `--force` among the common flags. Yet "anything but the common flags with `--resume-only`" and R-GATE-02 both refuse `--force` there, and no rule covers `--timeout` with `--resume-only`. R-GATE-12 makes `--pin-input` checker-only, but R-GATE-01 neither lists it nor refuses it in the other modes. No rule covers a missing `--repo`/`--slug`/`--stage`/`--input`, a missing inspection flag, a `--status` other than `pass`/`fail`, a repeated single-value flag, or an unknown flag. "A positive number" allows `inf`, though the build refuses it. "Matches `^...$`" lets Python's `$` accept `spec` followed by a newline. `--slug` has no pattern, yet R-GATE-09 builds a file path from it.
-  - Fix: name the common flags (`--repo`, `--slug`, `--stage`, `--input`) and list every refusal. Say "finite" and "full match", and give `--slug` a pattern in R-GATE-01 and R-GATE-09.
+- **9. R-GATE-05 Pass/fail: the catch-all check tests a call no rule requires (items 4, 5).**
+  - Fails: the check makes `ledger.py`'s `resume` raise. R-GATE-02 asks only for "the same answer" as `ledger.py resume`.
+    - D8 (one subprocess call site, so no `ledger.py resume` child) appears only in an open question and in the audit doc. The preamble's list of adopted decisions leaves it out.
+    - A driver that gets the same answer another way meets R-GATE-02 but fails this check.
+  - Fix: state D8 as a rule: the checker runs as the driver's only child, and the resume answer comes from `ledger.py`'s own resume code inside the driver's process. Add D8 to the preamble's list. Or inject the fault on the write path, which R-GATE-06 does require (this merges with finding 3's Pass/fail).
 
-- **10. R-GATE-08: the Pass/fail can't catch bytecode, and one clause restates the build (items 4, 5).**
-  - Fails: if a fresh `__pycache__/ledger.*.pyc` already exists (the real scripts folder has one), Python writes nothing new. So a driver with bytecode writing turned on still passes the before/after listing (proven with a mutant). "Every file in the scripts folder" also doesn't say whether subfolders count. "(bytecode writing off before any import)" describes how, not what.
-  - Fix: run the check on a fresh copy of the scripts folder with no `__pycache__`, list files recursively, and expect no `__pycache__` afterwards. Drop the parenthetical.
+- **10. R-GATE-05 × R-GATE-13: token 5 overlaps token 6, and hashing has no place in the order (item 2).**
+  - Fails: token 5 (files that "cannot be ... read") gets checked first. An index file that holds no database "cannot be read" as one, which R-GATE-13 assigns to `ledger_stale`.
+    - The spec also never places input hashing among the probes, so the build decides whether a `same_model` or `report_unreadable` answer carries filled `inputs`.
+  - Fix: limit token 5 to file-system access (a missing permission, a folder where a file belongs, a folder the driver can't create). Say the inputs get hashed right after tokens 1-2 and the pin readings.
 
-- **11. R-GATE-12: the pin line rule lives only in another tool's code (item 2).**
-  - Fails: "the same line rule `dashboard_match.py` applies" points at code, not at a written rule. R-DASH-03's text mentions only fenced blocks. The code also skips lines inside HTML comments and treats an absolute path as malformed. A change to that code would quietly change this requirement.
-  - Fix: write the rule out here, or cite R-DASH-03 and update it to match the code.
+- **11. R-GATE-04: no `checker.exit` for a signal death (item 2).**
+  - Fails: R-GATE-03 counts a signal death as `fail`, but R-GATE-04 sets `checker.exit: null` only for a timeout and a failed start. A raw negative code, `null` and 128+n all fit the text.
+  - Fix: pick one and state it.
 
-- **12. R-GATE-10: the Pass/fail can't run as written (item 5).** With a passing checker, the second run skips, so only one row ever exists (proven). Fix: add `--force`, or use a failing checker.
+- **12. R-GATE-01 (j): the wording takes in `same_model` (item 5).**
+  - Fails: "a model name R-GATE-07 refuses" also covers R-GATE-07's `same_model` refusal. R-GATE-07 and token 3 make that a JSON refusal on stdout, not a usage refusal.
+  - Fix: "a model name that comes out empty after trimming or holds a line break (R-GATE-07)".
 
-- **13. R-GATE-09: the Pass/fail depends on a live verdict (item 5).** The dashboard-match check runs only when a live model answers `pass`, so a verifier may never see it. Fix: record a passing `spec-inspection` row on the fixture's bytes first, so the probe skips and dashboard-match runs every time. Check the inspection row in a second run with `force_inspection: true`.
+- **13. R-GATE-09: open values in the call lines and the return (item 2).**
+  - Fails:
+    - (a) the three driver call lines leave out `--repo <repo> --slug <slug>`, which R-GATE-01 (c) requires;
+    - (b) `design[]` must hold an entry, but the throw list names only a missing arg;
+    - (c) the spec doesn't say whether phases after `stopped_at` appear in `phases`, or with what `status`;
+    - (d) "a model other than `author_model`" doesn't name `inspector_model`;
+    - (e) "recorded as skipped" can read as a ledger write.
+  - Fix: add the two flags, throw on an empty `design`, state what `phases` lists after a stop, name `inspector_model`, and write "the phase entry reads `skipped: true`".
 
-- **14. R-GATE-09: the `scripts_dir` default only works for this plugin's own repo (item 2).** Any other repo has no `<repo>/skills/pipeline/scripts`, so no phase can start. Fix: default to the folder that holds `pipeline.workflow.js`, or make `scripts_dir` required.
+- **14. R-GATE-07, R-GATE-10, R-GATE-12: undefined terms (item 2).**
+  - Fails:
+    - "whitespace" and "line break" (R-GATE-07) and "blank" (R-GATE-12) name no character set.
+    - The workflow trims and case-folds in JS, the driver in Python, and the two differ. Python's `strip()` keeps U+FEFF, which JS `trim()` drops. `casefold()` maps `ß` to `ss`; `toLowerCase()` keeps `ß`. I checked the Python side. Each mismatch fails closed, but the spec still leaves the rule open.
+    - R-GATE-10's "the same file named twice counts once" clashes with a symlink stored under its own name (one file, two names).
+    - R-GATE-10 doesn't say whether `<repo>`, in the normalization and in "resolved target lies outside it", means `--repo` as typed or with links resolved. That matters when a temp folder sits behind a symlink.
+  - Fix: define each set (for example: "blank" = space or tab; "line break" = `\n` or `\r`; whitespace = the set the workflow uses). Write "the same normalized name", and "against `--repo` with links resolved".
+
+- **Minor (no checklist item):** the preamble says each requirement names the findings it closes, but F-12 and F-13 have no `(F-n)` tag in any requirement. Their fixes did land, in the R-GATE-10 and R-GATE-09 Pass/fail lines.
 
 - **Confirmed:**
-  - Item 1 by id: each of E-GATE-01 to E-GATE-06 reaches a requirement that names it (`spec_check.py`: 12 requirements, 6 elements defined, 6 cited, 0 findings). One exception: E-GATE-02's "verbatim" clause reaches no requirement (finding 7).
-  - Item 2, structure: 12 ids, one Pass/fail line each.
-  - Item 3: 8 non-goals and 9 open questions, each question with a Default.
-  - Item 6: `agnostic_check.py` on copies of the spec and the design found 0 hits against 26 deny entries. Examples use invented names; the only real names are the model names `opus` and `fable`.
-  - Revision 2 puts each round-1 answer (I-1 to I-19) where it says it does. The findings above reopen parts of I-6, I-10, I-12, I-13, I-15, I-16, I-17 and I-18.
+  - Item 1: each of E-GATE-01...06 reaches a requirement whose `Elements:` line names it. `spec_check.py --spec docs/specs/gate-phase-spec.md --design docs/design/gate-phase-design.md` exits 0: 13 requirements, 6 elements defined, 6 cited, 0 findings.
+  - Item 2, structure: 13 ids, one `Pass/fail:` line each. R-GATE-03's numbers check out: 70 000 × `\xff` gives 196 608 + 25 = 196 633 bytes and `...[truncated 4464 bytes]`.
+  - Item 3: 10 non-goals; 17 open questions, each with a Default.
+  - Item 4: apart from finding 9, the rules state behavior, not code.
+  - Item 6: `agnostic_check.py` on copies of the spec and the design found 0 hits against 26 deny entries. The only real names: the model names `opus` and `fable`, and the plugin's own `CLAUDE.md` file name in the design.
+  - Revision 3 places each F-1...F-14 answer where its preamble says (two tags missing, above). Both checker command lines in R-GATE-09 fit the real parsers: `spec_check.py` takes repeated `--design`, and `dashboard_match.py` takes `--max-age` in hours, `0` allowed.
 
-- **Fix order:** fix 1-3 first: a corrupted committed record, a workflow that can't pass a new spec, and a false I2 pass. Then fix 4-7 (contradictions), then the rest. The claims doc's Q1, Q4 and Q14-Q17 already give defaults for findings 2, 4, 5 and 7; turn them into rules in the spec.
+- **Fix order:** fix 1 first (a false skip on the I2 gate). Then 2-5 (contradictions), then 6-8, then the rest.
