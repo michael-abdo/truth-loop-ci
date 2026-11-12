@@ -509,6 +509,42 @@
    "why": "(e) a full gate line whose id is 2.5, not an integer, written as line 2 (line 1 copied, then changed): unreplayable, no rebuild named"
   },
   {
+   "name": "e15_gate_id_true",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "record_edit_line": {
+      "line": 1,
+      "set": {
+       "id": true
+      }
+     }
+    }
+   ],
+   "planted": {
+    "record_lines": 1,
+    "record_holds": [
+     "\"id\": true"
+    ],
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: unreplayable line 1: ",
+    "detail_holds": [],
+    "detail_lacks": [
+     "rebuild"
+    ]
+   },
+   "today": "RED",
+   "red_reason": "measured on the revision-2 driver: exit 0, skipped true, no error key; revision 2 never reads the record and resumes from the index (gate 1 passed)",
+   "why": "(e) the gate line's id edited in place to the JSON boolean true: a boolean is no integer (Python's isinstance(True, int) lets it through as id 1, and ledger.py's own replay binds it as 1), so the record cannot be replayed and the detail names line 1 and no rebuild; the index still holds gate id 1, so a lax id check finds the stores in step and skips (review fault bool_id)"
+  },
+  {
    "name": "e09_unknown_column",
    "setup": [
     {
@@ -1540,6 +1576,92 @@
    },
    "today": "GREEN",
    "why": "known-good (n): the same with \"at\": null (falsy under Python's truth test, so rebuild stamps its clock)"
+  },
+  {
+   "name": "n_line_with_at_empty_string",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "record_copy_line": {
+      "line": 1,
+      "set": {
+       "id": 2,
+       "at": ""
+      }
+     }
+    },
+    {
+     "ledger_rebuild": true
+    }
+   ],
+   "planted": {
+    "record_gate_ids": [
+     1,
+     2
+    ],
+    "record_holds": [
+     "\"at\": \"\","
+    ],
+    "index_gate_ids": [
+     1,
+     2
+    ],
+    "differs": {
+     "table": "gate",
+     "id": 2,
+     "column": "at"
+    }
+   },
+   "expect": {
+    "outcome": "skip"
+   },
+   "today": "GREEN",
+   "why": "known-good (n): the same with \"at\": \"\" (falsy under Python's truth test, so rebuild stamps its clock; the spec names null, \"\" and 0): in step, since at is not compared for that line (a driver that skips only a missing or null at refuses here: review fault at_none_only)"
+  },
+  {
+   "name": "n_line_with_at_zero",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "record_copy_line": {
+      "line": 1,
+      "set": {
+       "id": 2,
+       "at": 0
+      }
+     }
+    },
+    {
+     "ledger_rebuild": true
+    }
+   ],
+   "planted": {
+    "record_gate_ids": [
+     1,
+     2
+    ],
+    "record_holds": [
+     "\"at\": 0,"
+    ],
+    "index_gate_ids": [
+     1,
+     2
+    ],
+    "differs": {
+     "table": "gate",
+     "id": 2,
+     "column": "at"
+    }
+   },
+   "expect": {
+    "outcome": "skip"
+   },
+   "today": "GREEN",
+   "why": "known-good (n): the same with \"at\": 0 (falsy, so rebuild stamps its clock): in step (review fault at_none_only refuses it)"
   },
   {
    "name": "o_number_under_a_text_column",

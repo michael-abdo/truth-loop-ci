@@ -78,8 +78,8 @@ CASE_KEYS = frozenset({"name", "setup", "planted", "mode", "force", "expect", "t
 EXPECT_KEYS = frozenset({"outcome", "error_prefix", "error_suffix", "detail_holds", "detail_lacks", "db_absent_after",
                          "no_duplicate_ids", "counts_equal", "row_id"})
 PLANTED_KEYS = frozenset({"db_absent", "record_absent", "truth_absent", "db_bytes", "record_ends_with", "record_lines",
-                          "record_gate_ids", "index_gate_ids", "record_ids_by_kind", "index_ids_by_kind", "record_ops",
-                          "differs", "index_value"})
+                          "record_holds", "record_gate_ids", "index_gate_ids", "record_ids_by_kind", "index_ids_by_kind",
+                          "record_ops", "differs", "index_value"})
 
 
 def validate_case(case):
@@ -260,6 +260,12 @@ def check_planted(site, planted):
     if "record_lines" in planted:
         assert (record_bytes(repo) or b"").count(b"\n") == planted["record_lines"], (
             "planted: the record's newline count", record_bytes(repo))
+    if "record_holds" in planted:
+        # read back as bytes: `==` on the parsed line cannot tell `true` from `1`, and the verbs' own read-back
+        # (json.loads(line) == rec) shares that blind spot
+        body = record_bytes(repo) or b""
+        for fragment in planted["record_holds"]:
+            assert payload_bytes(fragment) in body, ("planted: the record holds no", fragment, body[-200:])
     if "record_gate_ids" in planted:
         assert [rec["id"] for _, rec in gate_records(repo)] == planted["record_gate_ids"], (
             "planted: gate ids in the record", [rec["id"] for _, rec in gate_records(repo)])
@@ -650,6 +656,10 @@ D_RULE = re.compile(r"^line \d+: string literal '(?:ledger\.jsonl|ledger\.db)'$"
 LOCKED_OPENER = re.compile(r"^line (\d+): sqlite3\.(?:connect|Connection) call$")
 LOCKED_RECORD_OPEN = re.compile(r"^line (\d+): open\(\) on a \.jsonl path$")
 RO_SUFFIX = "?mode=ro"
+# Review (2026-11-12): a read-only opener still runs SQL, and two statements write a file with no word the locked
+# SQL-write list holds: VACUUM [schema] INTO <file> writes a new database file, ATTACH [DATABASE] <file> AS <name> opens
+# (as a ?mode=rwc URI, creates) another. A revision-7 driver reads with SELECT alone, so the round-4 walk refuses both.
+SQL_FILE_WRITE = re.compile(r"\bVACUUM\s+(?:\w+\s+)?INTO\b|\bATTACH\s+(?:DATABASE\s+)?(?:['\"?:]|\w+\s+AS\b)", re.I)
 
 
 def walk_driver_r4(text):
@@ -705,12 +715,16 @@ def walk_driver_extended_r4(text):
     """C-GATE-15 round 4 over C-GATE-08 round 4: the locked extended walk (every store-writer rule: no file opened for
     writing, no file-system writer, no SQL write, no .commit, no rebinding), minus the retired literal rule, with a
     sqlite3 opener allowed only in read-only form and an open() of a `.jsonl` path only with no mode, r or rb. A line
-    is let through only when every opener (or record open) that starts on it is in that form."""
+    is let through only when every opener (or record open) that starts on it is in that form. Round 4 adds one more
+    rule (SQL_FILE_WRITE): no string literal holds a statement that writes a file through a read-only opener."""
     problems = walk_driver_extended(text)
     try:
         tree_ = ast.parse(text)
     except SyntaxError:
         return problems
+    for node in ast.walk(tree_):
+        if isinstance(node, ast.Constant) and isinstance(node.value, str) and SQL_FILE_WRITE.search(node.value):
+            problems.append(f"line {node.lineno}: SQL file writer in a string literal (VACUUM INTO or ATTACH)")
     openers, record_opens = {}, {}
     for node in ast.walk(tree_):
         if not isinstance(node, ast.Call):
