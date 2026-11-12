@@ -53,7 +53,7 @@ FIXTURE = os.path.join(base.FIX, f"{CLAIM}.{LANE}.json")
 STAGE_I = "spec-inspection"  # 0.7 STAGE_I
 HASH0 = "0" * 64  # 0.7 HASH0
 REPORT_TEXT = "verdict: pass\nfine\n"  # 0.7 REPORT("pass", "fine"): the first line names the status given
-GROUPS = ("4a", "4b", "4c", "4d", "4e", "4f", "4g", "4h", "4i", "4j", "4k", "4l")
+GROUPS = ("4a", "4b", "4c", "4d", "4e", "4f", "4g", "4h", "4i", "4j", "4k", "4l", "4m")
 EXPECT_FLAGS = ("--expect-input-hash", "--expect-input-stamp")
 SIX = ("--model", "--independent-of", "--status", "--report-file") + EXPECT_FLAGS
 VALUE_FLAGS = ("--repo", "--slug", "--stage", "--input", "--pin-input", "--timeout") + SIX
@@ -171,7 +171,7 @@ def prepare(site, case):
             link = os.path.join(site.base, step["link_repo"])
             os.symlink(site.repo, link)
             values["LINK"] = link
-        elif "write" in step:
+        elif "write" in step or "write_outside" in step:
             site.apply_setup(step)
         else:
             raise AssertionError(f"unknown setup verb: {step}")
@@ -351,29 +351,44 @@ HEX_FAULTS = {"--expect-input-hash": ["$H63", "$H0", "$H63A", "$H63g", "$H\n", "
               "--expect-input-stamp": ["$S63", "$S0", "$S63A", "$S63g", "$S\n", ""]}
 CLAIM_LIST = {
     ("4a", "usage"): {"+1", "1_0", " 5 ", "5\n", "\N{ARABIC-INDIC DIGIT THREE}", "0", "-1", "abc", "inf", "nan",
-                      "1e999", "0x10", "1e-400", "<no value>"},
-    ("4a", "object"): {"1", "1.", "1.5", ".5", "1e0", "1E+2"},
-    ("4b", "usage"): {"a/b", ".a", "", "a\n", "a b", "\N{LATIN SMALL LETTER E WITH ACUTE}"},
+                      "1e999", "0x10", "1e-400", "<no value>", "1\N{ARABIC-INDIC DIGIT THREE}"},
+    ("4a", "object"): {"1", "1.", "1.5", ".5", "1e0", "1E+2", "2147484", "1e10", "1e300"},
+    ("4b", "usage"): {"a/b", ".a", "", "a\n", "a b", "\N{LATIN SMALL LETTER E WITH ACUTE}", "_a",
+                      "a\N{LATIN SMALL LETTER E WITH ACUTE}"},
     ("4b", "object"): {"a.", "0", "A-b_c.1"},
     ("4c", "usage"): {"--repo", "--slug", "--stage", "--timeout", "--force", "--resume-only", "--inspection",
                       "--model", "--independent-of", "--status", "--report-file", "--expect-input-hash",
-                      "--expect-input-stamp"},
+                      "--expect-input-stamp",
+                      # two different values, so neither one wins in silence (the Violation text: --repo a --repo b)
+                      "--repo (differing values)", "--slug (differing values)", "--stage (differing values)",
+                      "--timeout (differing values)", "--status (differing values)",
+                      # the common flags repeat-check in every mode, not in checker mode alone
+                      "--stage in inspection mode", "--repo in resume-only mode"},
     ("4c", "object"): {"--input", "--pin-input"},
-    ("4d", "usage"): {"--bogus", "--rep", "--inp", "--time", "<no value> --slug", "<bare> extra", "-h", "--help"},
+    ("4d", "usage"): {"--bogus", "--rep", "--inp", "--time", "<no value> --slug", "<bare> extra", "-h", "--help",
+                      "--resume", "--inspect", "--independent", "<no value> --input"},
+    ("4d", "object"): {"-h after --", "--help after --"},
     ("4e", "usage"): {"spec-inspection", "code-inspection", "x-inspection", "tool:x-inspection"},
-    ("4e", "object"): {"inspection", "inspection-x"},
-    ("4f", "usage"): {"spec", "dashboard-match", "inspection", "tool:spec_check.py"},
-    ("4f", "object"): {"spec-inspection", "code-inspection"},
-    ("4g", "usage"): {f"<without> {f}" for f in SIX} | {"maybe", "PASS", ""},
+    ("4e", "object"): {"inspection", "inspection-x", "spec-inspection:b"},
+    ("4f", "usage"): {"spec", "dashboard-match", "inspection", "tool:spec_check.py", "spec-inspection:b"},
+    ("4f", "object"): {"spec-inspection", "code-inspection", "tool:x-inspection"},
+    ("4g", "usage"): {f"<without> {f}" for f in SIX} | {"maybe", "PASS", "", "pass\n", " fail"},
     ("4h", "usage"): {f"{flag} {v}" for flag, vs in HEX_FAULTS.items() for v in vs},
     ("4i", "usage"): ({f"checker {f}" for f in SIX} | {f"resume-only {f}" for f in SIX + ("--timeout", "--force",
                                                                                           "--pin-input")}
                       | {f"inspection {f}" for f in ("--timeout", "--force", "--pin-input")}),
     ("4j", "usage"): {f"{flag} {v}" for flag in ("--model", "--independent-of") for v in NAMES},
-    ("4j", "object"): {f"{flag} {v}" for flag in ("--model", "--independent-of") for v in ("opus\n", " opal ")},
+    ("4j", "object"): ({f"{flag} {v}" for flag in ("--model", "--independent-of") for v in ("opus\n", " opal ")}
+                       | {"--model opus 4", "--independent-of fable 5"}),
     ("4k", "usage"): {"through the real path"},
     ("4k", "object"): {"relative", "through the link"},
-    ("4l", "usage"): {"4a", "4b", "4c", "4d", "4e", "4f", "4g", "4h", "4i", "4j"},
+    ("4l", "usage"): {"4a", "4b", "4c", "4d", "4e", "4f", "4g", "4h", "4i", "4j", "4m"},
+    ("4m", "usage"): {"two modes: checker and inspection", "two modes: inspection and resume-only",
+                      *(f"no {f} in {m} mode" for m in ("inspection", "resume-only")
+                        for f in ("--repo", "--slug", "--stage", "--input")),
+                      "--repo $REPO/none in inspection mode", "--input ../outside.md in inspection mode",
+                      "--stage Spec-inspection in inspection mode", "--slug a/b in inspection mode",
+                      "--slug a/b in resume-only mode"},
 }
 
 
@@ -396,8 +411,15 @@ def claim_key(c):
     if g == "4c":
         twice = [f for f in KNOWN_FLAGS if words.count(f) > (2 if f == "--input" else 1)]
         assert len(twice) == 1, (c["id"], twice)
-        return twice[0]
+        flag = twice[0]
+        values = {words[i + 1] for i, w in enumerate(words[:-1]) if w == flag}
+        key = flag + (" (differing values)" if len(values) > 1 and flag not in ("--input", "--pin-input") else "")
+        if flag in ("--repo", "--slug", "--stage") and c["mode"] != "checker":
+            key += f" in {c['mode']} mode"
+        return key
     if g == "4d":
+        if "--" in c["argv"] and c["argv"][-1] in ("-h", "--help"):  # after the first --: the checker's own argument
+            return f"{c['argv'][-1]} after --"
         if "-h" in words or "--help" in words:
             return "-h" if "-h" in words else "--help"
         odd = [w for w in words if w.startswith("-") and w not in KNOWN_FLAGS]
@@ -434,6 +456,22 @@ def claim_key(c):
         return "through the link" if typed[0].startswith("$LINK/") else "through the real path"
     if g == "4l":
         return c["id"][3:5]
+    if g == "4m":
+        modes = [m for m, f in (("checker", "--"), ("inspection", "--inspection"), ("resume-only", "--resume-only"))
+                 if f in c["argv"]]
+        if len(modes) > 1:
+            return "two modes: " + " and ".join(modes)
+        missing = [f for f in ("--repo", "--slug", "--stage", "--input") if f not in words]
+        if missing:
+            return f"no {missing[0]} in {modes[0]} mode"
+        for flag, plain in (("--repo", "$REPO"), ("--slug", "acme")):
+            if after(words, flag) != plain:
+                return f"{flag} {after(words, flag)} in {modes[0]} mode"
+        if after(words, "--stage") not in ("spec", STAGE_I):
+            return f"--stage {after(words, '--stage')} in {modes[0]} mode"
+        typed = [w for i, w in enumerate(words) if i and words[i - 1] == "--input" and w not in base.DEFAULT_INPUTS]
+        assert len(typed) == 1, (c["id"], "an entry of (4m) names one fault", typed)
+        return f"--input {typed[0]} in {modes[0]} mode"
     raise AssertionError(c["id"])
 
 
@@ -456,14 +494,16 @@ def test_C_GATE_01_r4_fixture_holds_the_claims_whole_check_list():
         assert isinstance(c["argv"], list) and all(isinstance(x, str) for x in c["argv"]), c["id"]
         check_codepoints(c)
         if c["expect"] == "usage":
-            if any(f in c["argv"] for f in EXPECT_FLAGS) or c["group"] in ("4c", "4d", "4i"):
+            if any(f in c["argv"] for f in EXPECT_FLAGS) or c["group"] in ("4c", "4d", "4i", "4m"):
                 assert c["twin"] is not None or c.get("help"), (c["id"], "the twin rule needs a twin")
         else:
             assert c["twin"] is None and c.get("record"), (c["id"], "a known-good line names the row it records")
         found.setdefault((c["group"], c["expect"]), set()).add(claim_key(c))
     for key, want in CLAIM_LIST.items():
         assert want <= found.get(key, set()), (key, "missing", sorted(want - found.get(key, set())))
-    for g in GROUPS[:-1]:
+    for g in GROUPS:
+        if g == "4l":  # (4l) re-runs lines of the other groups; its own rule sits in the test of its own
+            continue
         refuse = [c for c in CASES if c["group"] == g and c["expect"] == "usage"]
         assert refuse, (g, "no refused line")
         assert (g, "object") in found or all(c["twin"] or c.get("help") for c in refuse), (g, "no known-good side")
