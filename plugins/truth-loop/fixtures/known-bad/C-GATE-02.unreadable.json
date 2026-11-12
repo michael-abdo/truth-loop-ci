@@ -12,7 +12,9 @@
     "U7": "the same-model test ahead of the input probe",
     "U9": "`input_stamp` left out of a resume-only or inspection error object (as M59)",
     "U10": "the `pin` key dropped from a token-2 object under --pin-input",
-    "U11": "the report file read ahead of the input probe"
+    "U11": "the report file read ahead of the input probe",
+    "U12": "no token-2 probe: an unreadable input hashed as empty bytes and the run goes on (the claim's third violation, a row recorded over an input hashed as empty)",
+    "U13": "token 2 answered with the readable inputs hashed into `inputs` and `input_hash` (0.7 T8: tokens 1 and 2 stop before the inputs hash)"
   },
   "round4_cases": [
     {
@@ -71,7 +73,7 @@
       "today": "RED",
       "red_reason": "no_traceback: the revision-2 driver has no readability probe, so ledger.py's sha256_file raises PermissionError while the inputs hash: a traceback on stderr, exit 1, stdout 0 bytes (measured)",
       "why": "(4a) checker mode, two inputs, `chmod 000` on one (the second in sorted order, so a probe of the first input alone misses it): token 2 `input_unreadable`, exit 2, `inputs: []`, `input_hash: null`, the K13 + error key set, no traceback, no checker (SENTINEL absent), no row, `.truth/` never appears (TRUTHSNAP equal)",
-      "teeth": "M78 (the fault reported as input_missing), a traceback with exit 1, a row or a hash over the input read as empty bytes: red"
+      "teeth": "M78 (the fault reported as input_missing), a traceback with exit 1, U12 (a row or a hash over the input read as empty bytes), U13 (the readable inputs hashed into the error object): red"
     },
     {
       "check": "4b",

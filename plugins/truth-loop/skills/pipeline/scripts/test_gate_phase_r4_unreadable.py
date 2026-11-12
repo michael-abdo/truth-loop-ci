@@ -533,8 +533,8 @@ def test_C_GATE_02_r4_token_2_before_model_report_and_ledger_probes(site, case):
 def test_C_GATE_02_r4_unreadable_pin_spec_is_an_unreadable_input(site, case):
     """@claim C-GATE-02 — round 4 (4i) (R-GATE-12 with R-GATE-05): a `--pin-input` spec that cannot be read, given also as
     `--input` or alone, is an unreadable input: `input_unreadable`, `pin: null` (the stop comes before any pin is
-    read), K13 + error + pin, no checker, no row. Today RED: the revision-2 driver answers `input_missing` and names
-    the spec."""
+    read), K13 + error + pin, no checker, no row. C-GATE-28's round-4 predicate states the same rule and points here.
+    Today RED: the revision-2 driver answers `input_missing` and names the spec."""
     run_r4_case(site, case)
 
 
