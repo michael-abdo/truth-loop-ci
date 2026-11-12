@@ -27,17 +27,17 @@ What a case asserts:
 Evidence floor (claims 0.6): each driver run is its own `[sys.executable, "-I", SCRIPT, ...]` subprocess from an empty
 folder under tmp_path, one fresh G per case; nothing here imports the driver or ledger.py.
 
-Colour today (the driver at 8cde5ea implements revision 2): 196 entries, 129 RED and 67 GREEN, and the fixture check
+Colour today (the driver at 8cde5ea implements revision 2): 205 entries, 134 RED and 71 GREEN, and the fixture check
 (GREEN). RED = the 30 refused lines the driver runs or answers instead of refusing ((4a) `+1`, `1_0`, ` 5 `, `5\\n`,
 U+0663 and `1` plus U+0663; the eight (4b) slugs; the eleven (4c) repeats in checker and resume-only mode; the four
-(4e) stages; the (4m) slug `a/b` in resume-only mode), the 77 refused lines of the inspection family through their
+(4e) stages; the (4m) slug `a/b` in resume-only mode), the 82 refused lines of the inspection family through their
 twins (the revision-2 parser knows no --expect-input-hash, so the twin is refused too), the (4m) outside input at its
 reason line, the 12 known-good lines ((4f) 3 and (4j) 6 refused for the same reason; the three (4a) timeouts of
 2147484 s and above crash the driver with an OverflowError) and nine (4l) lines. GREEN = the pins: 9 (4a) values, 11
-(4d) lines, 15 (4i) lines (the two --expect-* flags by accident: they do not exist yet), 10 (4m) lines (the common
-flags and the mode count in checker and resume-only mode), (4k)'s refusal, 18 known-good lines, three (4l) lines and
-the fixture check. A GREEN case is a pin: its teeth are the faults named in its `why` (M47, M48, M49 of the claims'
-section 2 among them), shown on a copy of the driver through GATE_PHASE_SCRIPT.
+(4d) lines, 15 (4i) lines (the two --expect-* flags by accident: they do not exist yet), 14 (4m) lines (the mode
+count, the common flags and the outside inputs in checker and resume-only mode), (4k)'s refusal, 18 known-good
+lines, three (4l) lines and the fixture check. A GREEN case is a pin: its teeth are the faults named in its `why`
+(M47, M48, M49 of the claims' section 2 among them), shown on a copy of the driver through GATE_PHASE_SCRIPT.
 """
 import hashlib
 import json
@@ -161,7 +161,9 @@ def truthsnap(repo):
 # ---- one entry: its world, its command line ------------------------------------------------------------------------
 def prepare(site, case):
     """G of 0.5, the report file outside G, then the entry's setup verbs in order; returns the placeholder values
-    ($H, $S, $H63, $S63 only after a probe, $LINK only after link_repo)."""
+    ($H, $S, $H63, $S63 only after a probe, $LINK only after link_repo). Verbs: probe; link_repo NAME (a link beside
+    G that points at G); link_in_repo REL, to NAME (a link inside G at REL that points at the file NAME beside G);
+    write and write_outside (the shared harness)."""
     check_codepoints(case)
     report = os.path.join(site.insp, "report-pass.txt")
     base.write_file(report, REPORT_TEXT)
@@ -175,6 +177,8 @@ def prepare(site, case):
             link = os.path.join(site.base, step["link_repo"])
             os.symlink(site.repo, link)
             values["LINK"] = link
+        elif "link_in_repo" in step:
+            os.symlink(os.path.join(site.base, step["to"]), site.path(step["link_in_repo"]))
         elif "write" in step or "write_outside" in step:
             site.apply_setup(step)
         else:
@@ -290,16 +294,17 @@ def test_C_GATE_01_r4_refused_line_is_a_usage_refusal_that_changes_nothing(site,
     with a status other than pass or fail; (4h) a --expect-* value off [0-9a-f]{64}; (4i) a flag of another mode; (4j)
     a model name empty after strip() or holding a splitlines() break (N-7); (4k) an absolute --input spelled through
     the real path of a --repo typed as a link (R-GATE-10); (4m) the mode count and the four common flags and patterns
-    in every mode (no mode, two modes, nothing after --, a common flag left out, a bad --repo, --input, --stage or
-    --slug in an inspection or resume-only line). Each line is a usage refusal, starts no checker and leaves TREE(G)
-    and TRUTHSNAP equal; its twin, the line without the fault, ends in one JSON object.
-    today: RED on 108 lines: the 30 lines the revision-2 driver runs or answers (a (4a) value, a (4b) slug, a (4c)
+    in every mode (no mode, two modes in all three pairs, nothing after --, a common flag left out, a bad --repo,
+    --stage or --slug, an --input outside by name, outside by target or naming --repo, in an inspection or resume-only
+    line). Each line is a usage refusal, starts no checker and leaves TREE(G) and TRUTHSNAP equal; its twin, the line
+    without the fault, ends in one JSON object.
+    today: RED on 113 lines: the 30 lines the revision-2 driver runs or answers (a (4a) value, a (4b) slug, a (4c)
     repeat in checker or resume-only mode, a (4e) stage, the (4m) slug a/b in resume-only mode: exit 0 and one JSON
-    object where a refusal is due), the 77 inspection-family lines of (4c), (4f)-(4j) and (4m) through their twins
-    (the twin is refused too: unrecognized --expect-input-hash) and the (4m) outside input at its reason line. GREEN
-    on 46 pins: the other nine (4a) values, the 11 (4d) lines, the 15 checker-mode and resume-only lines of (4i), the
-    ten (4m) lines with no mode, nothing after --, or a common flag left out in checker or resume-only mode, (4k)'s
-    refusal."""
+    object where a refusal is due), the 82 inspection-family lines of (4c), (4d), (4f)-(4j) and (4m) through their
+    twins (the twin is refused too: unrecognized --expect-input-hash) and the (4m) outside input at its reason line.
+    GREEN on 50 pins: the other nine (4a) values, the 11 (4d) lines, the 15 checker-mode and resume-only lines of
+    (4i), the 14 (4m) lines in checker or resume-only mode (no mode, nothing after --, checker with resume-only, a
+    common flag left out, the three outside-input shapes), (4k)'s refusal."""
     values = prepare(site, case)
     before, snap = site.snapshot(), truthsnap(site.repo)
     proc = run_line(site, expand(case["argv"], values))
@@ -378,7 +383,10 @@ CLAIM_LIST = {
                       "--stage in inspection mode", "--repo in resume-only mode"},
     ("4c", "object"): {"--input", "--pin-input"},
     ("4d", "usage"): {"--bogus", "--rep", "--inp", "--time", "<no value> --slug", "<bare> extra", "-h", "--help",
-                      "--resume", "--inspect", "--independent", "<no value> --input"},
+                      "--resume", "--inspect", "--independent", "<no value> --input",
+                      # --report-file takes a free path, so an empty one breaks no other rule: these two lines isolate
+                      # "a flag has no value" (--slug before --stage fails the slug pattern as well)
+                      "<no value> --report-file", "<no value> --report-file at the end"},
     ("4d", "object"): {"-h after --", "--help after --"},
     ("4e", "usage"): {"spec-inspection", "code-inspection", "x-inspection", "tool:x-inspection"},
     ("4e", "object"): {"inspection", "inspection-x", "spec-inspection:b"},
@@ -395,11 +403,14 @@ CLAIM_LIST = {
     ("4k", "usage"): {"through the real path"},
     ("4k", "object"): {"relative", "through the link"},
     ("4l", "usage"): {"4a", "4b", "4c", "4d", "4e", "4f", "4g", "4h", "4i", "4j", "4m"},
-    ("4m", "usage"): {"two modes: checker and inspection", "two modes: inspection and resume-only", "no mode",
+    ("4m", "usage"): {"two modes: checker and inspection", "two modes: checker and resume-only",
+                      "two modes: inspection and resume-only", "no mode",
                       "checker mode with nothing after --",
                       *(f"no {f} in {m} mode" for m in ("checker", "inspection", "resume-only")
                         for f in ("--repo", "--slug", "--stage", "--input")),
                       "--repo $REPO/none in inspection mode", "--input ../outside.md in inspection mode",
+                      *(f"--input {v} in {m} mode" for m in ("inspection", "resume-only")
+                        for v in ("../back/docs/acme-design.md", "docs/linkout.md", ".")),
                       "--stage Spec-inspection in inspection mode", "--slug a/b in inspection mode",
                       "--slug a/b in resume-only mode"},
 }
@@ -438,6 +449,8 @@ def claim_key(c):
         odd = [w for w in words if w.startswith("-") and w not in KNOWN_FLAGS]
         if odd:
             return odd[0]
+        if words[-1] in VALUE_FLAGS:  # the last word of the line, a flag with nothing after it
+            return f"<no value> {words[-1]} at the end"
         for i, w in enumerate(words[:-1]):
             if w in VALUE_FLAGS and words[i + 1].startswith("--"):
                 return f"<no value> {w}"
