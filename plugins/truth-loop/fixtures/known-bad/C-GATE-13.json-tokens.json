@@ -1,0 +1,1062 @@
+{
+  "claim": "C-GATE-13",
+  "why": "round 4 (spec revision 7, R-GATE-05 tokens 5 and 6, R-GATE-13): `ledger_unwritable` covers a file-system fault on the ledger's own paths and nothing else, permission to read included; an index file that holds no database is `ledger_stale`; when two faults are planted the lower token names the refusal. Every case asserts KS, `checker: null`, no row, no checker started and an equal TRUTHSNAP; each pair case asserts both planted faults before the run. The superseded locked case `c2_db_not_a_database` (C-GATE-13.json-ledger.json) keeps its file and reads red after the build.",
+  "mutation_note": "Sweep on scratch copies only (never committed): a scratch stand-in of a revision-7 driver (KS with `input_stamp`, the eight tokens in order, six inspection flags, the read-only store comparison, the catch-all) reads every case of this file GREEN; each fault below, planted in a copy of that stand-in (and, where it applies, in a copy of today's revision-2 driver), turns the cases named red. Today's revision-2 driver is the known-bad of every RED case. M60 turns 4b and 4c2 red (and 4d1, 4d1b, 4e1, h_r4); JT-3 turns 4d1, 4d1b, 4d2 and 4e1 red; JT-4 turns 4b, 4c2 and 4e1 to 4e4 red (stand-in and revision 2); JT-5 turns 4a red, JT-6 turns 4c1 red, JT-7 turns 4c3 red; M59 turns the carries f2, g and h red.",
+  "lane": "json-tokens",
+  "placeholders": "$PY = the test's sys.executable; $HIT = a sentinel file outside the repo (its folder exists, the file does not)",
+  "mutants": {
+    "M58": "`input_stamp` printed in every mode (claims §2)",
+    "M59": "`input_stamp` left out of error objects (claims §2)",
+    "M60": "the store comparison (token 6) made ahead of the file-system probe (token 5) (claims §2)",
+    "M71": "the catch-all keeps the checker's status and exit code (claims §2)",
+    "M71b": "a constant type name in the catch-all's detail, `internal_error: Exception` (claims §2)"
+  },
+  "lane_faults": {
+    "JT-1": "every refusal answered as `internal_error` (the token of fail_out replaced): the catch-all chosen while a named token applies",
+    "JT-2": "`internal_error` printed in place of every answer, skip and row (a passing run included); refusals keep their token",
+    "JT-3": "token 5 asks for write permission alone (no read test on `.truth`, `ledger.jsonl`, `ledger.db`)",
+    "JT-4": "the checker runs before the token-5 probe and before resume (the write then fails after the child ran)",
+    "JT-5": "an index that holds no database answered as `ledger_unwritable` (token 5 judging what a file holds)",
+    "JT-6": "the token-5 probe made before the report read (token 4)",
+    "JT-7": "`inputs_changed` (token 7) probed before the store comparison (token 6)",
+    "JT-8": "`input_stamp` left out of answers and rows (error objects keep it)",
+    "JT-9": "a constant slug (`acme`) printed in every object"
+  },
+  "round4_cases": [
+    {
+      "name": "4a_db_holds_text_is_ledger_stale_naming_ledger_db",
+      "mode": "checker",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "db_text": "not a database"
+        }
+      ],
+      "planted": [
+        {
+          "gate_lines": 1
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$HIT', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "ledger_stale: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "detail_holds": [
+          "ledger.db"
+        ],
+        "sentinel": false,
+        "truthsnap_equal": true
+      },
+      "why": "(4a) `ledger.db` holds the text `not a database` beside a writable record (PASSROW): what a ledger file holds is never token 5, so the refusal is `ledger_stale` naming `ledger.db`; no checker, no row, `.truth/` left exactly as it was",
+      "today": "RED",
+      "red_reason": "the error reads `ledger_unwritable: file is not a database`: revision 2 has no token 6 and maps the sqlite open fault to token 5",
+      "teeth": [
+        "JT-5"
+      ]
+    },
+    {
+      "name": "4b_jsonl_folder_and_db_text_is_ledger_unwritable",
+      "mode": "checker",
+      "setup": [
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        },
+        {
+          "db_text": "not a database"
+        }
+      ],
+      "planted": [
+        {
+          "is_dir": ".truth/ledger.jsonl"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$HIT', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "ledger_unwritable: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "sentinel": false,
+        "truthsnap_equal": true
+      },
+      "why": "(4b) both faults at once: `ledger.jsonl` a folder (token 5) and `ledger.db` holding text (token 6): the lower number names the refusal, so a build that moved every database fault to token 6, or that compares the stores first, reads red",
+      "today": "GREEN",
+      "teeth": [
+        "M60",
+        "JT-4"
+      ]
+    },
+    {
+      "name": "4c1_report_unreadable_over_ledger_unwritable",
+      "mode": "inspection",
+      "setup": [
+        {
+          "probe": true
+        },
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        }
+      ],
+      "planted": [
+        {
+          "is_dir": ".truth/ledger.jsonl"
+        },
+        {
+          "report_absent": true
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report": "missing",
+        "expect_input_hash": "probe",
+        "expect_input_stamp": "probe"
+      },
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "report_unreadable: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "stamp_oracle": true,
+        "stamp_equals_probe": true,
+        "truthsnap_equal": true
+      },
+      "why": "(4c) pair 4 over 5: a missing report file beside `ledger.jsonl` planted as a folder, in inspection mode through INSPECT (the PROBE made before the plant): `report_unreadable`, with `input_hash` and `input_stamp` filled (tokens 3 to 7 come after hashing)",
+      "today": "RED",
+      "red_reason": "PROBE: the resume-only answer on spec-inspection holds no `input_stamp` (revision 2 prints K13), so no INSPECT line can carry `--expect-input-stamp`; that line is also a usage refusal on the revision-2 parser (`--expect-input-hash` unknown, empty stdout)",
+      "teeth": [
+        "JT-6"
+      ],
+      "colour_note": "the claims doc gives this pair GREEN, derived from the locked order cases; measured RED: the round-4 inspection line carries the two --expect-* flags R-GATE-01 (j) requires, which the revision-2 parser refuses, and the PROBE answer holds no `input_stamp`"
+    },
+    {
+      "name": "4c2_ledger_unwritable_over_ledger_stale",
+      "mode": "checker",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "rm": ".truth/ledger.db"
+        },
+        {
+          "chmod": [
+            ".truth/ledger.jsonl",
+            "0444"
+          ]
+        }
+      ],
+      "planted": [
+        {
+          "gate_lines": 1
+        },
+        {
+          "absent": ".truth/ledger.db"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$HIT', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "ledger_unwritable: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "sentinel": false,
+        "truthsnap_equal": true
+      },
+      "why": "(4c) pair 5 over 6: PASSROW, then `ledger.db` deleted (record and index out of step, token 6) and `ledger.jsonl` at mode 0444 (token 5): `ledger_unwritable`, no checker, no row, no index created",
+      "today": "GREEN",
+      "teeth": [
+        "M60",
+        "JT-4"
+      ],
+      "colour_note": "GREEN by accident, as the claims doc says: token 6 does not exist yet, so nothing can come first",
+      "skip_if_root": true
+    },
+    {
+      "name": "4c3_ledger_stale_over_inputs_changed",
+      "mode": "inspection",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "probe": true
+        },
+        {
+          "rm": ".truth/ledger.db"
+        }
+      ],
+      "planted": [
+        {
+          "gate_lines": 1
+        },
+        {
+          "absent": ".truth/ledger.db"
+        },
+        {
+          "hash_differs": true
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report": {
+          "verdict": "pass",
+          "body": "fine\n"
+        },
+        "expect_input_hash": "HASH0",
+        "expect_input_stamp": "probe"
+      },
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "ledger_stale: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "stamp_oracle": true,
+        "stamp_equals_probe": true,
+        "truthsnap_equal": true
+      },
+      "why": "(4c) pair 6 over 7: PASSROW, the PROBE, then `ledger.db` deleted (token 6), and INSPECT with `--expect-input-hash` = HASH0 (token 7): `ledger_stale`; the object's hash and stamp are the ones found (the PROBE's), no row, no index created",
+      "today": "RED",
+      "red_reason": "PROBE: the resume-only answer on spec-inspection holds no `input_stamp` (revision 2 prints K13), so no INSPECT line can carry `--expect-input-stamp`; that line is also a usage refusal on the revision-2 parser (`--expect-input-hash` unknown, empty stdout)",
+      "teeth": [
+        "JT-7"
+      ]
+    },
+    {
+      "name": "f2_r4_input_missing_over_report_ledger_and_hash",
+      "mode": "inspection",
+      "setup": [
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        }
+      ],
+      "planted": [
+        {
+          "absent": "docs/missing.md"
+        },
+        {
+          "report_absent": true
+        },
+        {
+          "is_dir": ".truth/ledger.jsonl"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/missing.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report": "missing",
+        "expect_input_hash": "HASH0",
+        "expect_input_stamp": "HASH0"
+      },
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "input_missing: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "empty",
+        "stamp_null": true,
+        "truthsnap_equal": true
+      },
+      "why": "(f2) carried into the round-4 shape (locked `f2_input_missing_before_report_and_ledger`): inspection mode with a missing --input, a missing report file, `ledger.jsonl` a folder and both --expect-* flags at HASH0 (the PROBE of these inputs would itself refuse): `input_missing`, the first of four planted tokens (1, 4, 5, 7); `inputs: []`, `input_hash` and `input_stamp` null",
+      "today": "RED",
+      "red_reason": "a usage refusal (stdout empty, exit 2): the revision-2 parser does not know `--expect-input-hash`",
+      "teeth": [
+        "JT-1",
+        "M59"
+      ]
+    },
+    {
+      "name": "g_r4_same_model_over_ledger_unwritable",
+      "mode": "inspection",
+      "setup": [
+        {
+          "probe": true
+        },
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        }
+      ],
+      "planted": [
+        {
+          "is_dir": ".truth/ledger.jsonl"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "opus",
+        "status": "pass",
+        "report": {
+          "verdict": "pass",
+          "body": "fine\n"
+        },
+        "expect_input_hash": "probe",
+        "expect_input_stamp": "probe"
+      },
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "same_model: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "stamp_oracle": true,
+        "stamp_equals_probe": true,
+        "truthsnap_equal": true
+      },
+      "why": "(g) carried into the round-4 shape (locked `g_same_model_before_ledger`): equal model names beside `ledger.jsonl` planted as a folder after the PROBE: `same_model` (3 over 5), K13 + `error` + `input_stamp`, both filled",
+      "today": "RED",
+      "red_reason": "PROBE: the resume-only answer on spec-inspection holds no `input_stamp` (revision 2 prints K13), so no INSPECT line can carry `--expect-input-stamp`; that line is also a usage refusal on the revision-2 parser (`--expect-input-hash` unknown, empty stdout)",
+      "teeth": [
+        "JT-1",
+        "M59"
+      ]
+    },
+    {
+      "name": "h_r4_resume_only_ledger_unwritable_ks",
+      "mode": "resume-only",
+      "setup": [
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        }
+      ],
+      "planted": [
+        {
+          "is_dir": ".truth/ledger.jsonl"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "ledger_unwritable: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "stamp_oracle": true,
+        "truthsnap_equal": true
+      },
+      "why": "(h) carried into the round-4 shape (locked `h_resume_only_ledger_unwritable`): --resume-only with `ledger.jsonl` a folder: `ledger_unwritable` (a run with nothing to write still probes), K13 + `error` + `input_stamp`, the stamp filled since token 5 comes after hashing, `.truth/` left as it was",
+      "today": "RED",
+      "red_reason": "the error object holds no `input_stamp` (revision 2 prints K13 + error); the token, the inputs and `.truth/` already hold",
+      "teeth": [
+        "M59",
+        "JT-1"
+      ]
+    },
+    {
+      "name": "4d1_jsonl_write_only_empty_record_is_ledger_unwritable",
+      "mode": "checker",
+      "setup": [
+        {
+          "touch": ".truth/ledger.jsonl"
+        },
+        {
+          "chmod": [
+            ".truth/ledger.jsonl",
+            "0200"
+          ]
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$HIT', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "ledger_unwritable: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "sentinel": false,
+        "truthsnap_equal": true
+      },
+      "why": "(4d) permission to read: an empty `ledger.jsonl` at mode 0200 (writable, not readable): `ledger_unwritable` before resume and before any checker; a record the driver cannot read is never appended to blind",
+      "today": "RED",
+      "red_reason": "the run records a row: exit 0, `status: pass`, the sentinel written (the revision-2 probe asks for write permission alone)",
+      "teeth": [
+        "JT-3"
+      ],
+      "skip_if_root": true
+    },
+    {
+      "name": "4d1b_jsonl_write_only_with_rows_is_ledger_unwritable",
+      "mode": "checker",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "chmod": [
+            ".truth/ledger.jsonl",
+            "0200"
+          ]
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "design",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$HIT', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "ledger_unwritable: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "sentinel": false,
+        "truthsnap_equal": true
+      },
+      "why": "(4d) the same on a record that holds a row (PASSROW on stage spec, then `ledger.jsonl` at 0200 and a run on stage design, where resume would say run): `ledger_unwritable`, no checker, no row",
+      "today": "RED",
+      "red_reason": "the run records a row on stage design: exit 0, `status: pass`, the sentinel written",
+      "teeth": [
+        "JT-3"
+      ],
+      "skip_if_root": true
+    },
+    {
+      "name": "4d2_truth_folder_without_read_is_ledger_unwritable",
+      "mode": "checker",
+      "setup": [
+        {
+          "mkdir": ".truth"
+        },
+        {
+          "chmod": [
+            ".truth",
+            "0300"
+          ]
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$HIT', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "ledger_unwritable: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "sentinel": false,
+        "truthsnap_equal": true
+      },
+      "why": "(4d) permission to read: an empty `.truth/` at mode 0300 (write and search, no read): `ledger_unwritable`, nothing created inside it",
+      "today": "RED",
+      "red_reason": "the run records a row: exit 0, `status: pass`, the sentinel written, and `.truth/` gains `ledger.db`, `ledger.jsonl` and `.gitignore`",
+      "teeth": [
+        "JT-3"
+      ],
+      "skip_if_root": true
+    },
+    {
+      "name": "4e1_db_write_only_is_ledger_unwritable",
+      "mode": "checker",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "chmod": [
+            ".truth/ledger.db",
+            "0200"
+          ]
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$HIT', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "ledger_unwritable: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "sentinel": false,
+        "truthsnap_equal": true
+      },
+      "why": "(4e) pin: PASSROW, then `ledger.db` at mode 0200: `ledger_unwritable` before resume (a skip would follow) and before any checker",
+      "today": "GREEN",
+      "teeth": [
+        "JT-3",
+        "JT-4"
+      ],
+      "skip_if_root": true
+    },
+    {
+      "name": "4e2_jsonl_read_only_is_ledger_unwritable",
+      "mode": "checker",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "chmod": [
+            ".truth/ledger.jsonl",
+            "0444"
+          ]
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$HIT', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "ledger_unwritable: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "sentinel": false,
+        "truthsnap_equal": true
+      },
+      "why": "(4e) pin: PASSROW, then `ledger.jsonl` at mode 0444: `ledger_unwritable`, never a skip object",
+      "today": "GREEN",
+      "teeth": [
+        "JT-4"
+      ],
+      "skip_if_root": true
+    },
+    {
+      "name": "4e3_truth_read_only_is_ledger_unwritable",
+      "mode": "checker",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "chmod": [
+            ".truth",
+            "0555"
+          ]
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$HIT', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "ledger_unwritable: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "sentinel": false,
+        "truthsnap_equal": true
+      },
+      "why": "(4e) pin: PASSROW, then `.truth/` at mode 0555 (sqlite cannot make its journal there): `ledger_unwritable`, never a skip object",
+      "today": "GREEN",
+      "teeth": [
+        "JT-4"
+      ],
+      "skip_if_root": true
+    },
+    {
+      "name": "4e4_repo_read_only_without_truth_is_ledger_unwritable",
+      "mode": "checker",
+      "setup": [
+        {
+          "chmod": [
+            ".",
+            "0555"
+          ]
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$HIT', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "ledger_unwritable: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "sentinel": false,
+        "truthsnap_equal": true
+      },
+      "why": "(4e) pin: a repo at mode 0555 with no `.truth/` (the folder cannot be created): `ledger_unwritable`, no `.truth/` appears, no checker",
+      "today": "GREEN",
+      "teeth": [
+        "JT-4"
+      ],
+      "skip_if_root": true
+    }
+  ]
+}
