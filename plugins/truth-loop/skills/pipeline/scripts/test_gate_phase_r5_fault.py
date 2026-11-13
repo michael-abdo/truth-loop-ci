@@ -41,6 +41,25 @@ driver); C-GATE-29 (5d) (revision 2 skips on an untouched record; teeth: a copy 
 record newer than its index) and the rewrite self-check; C-GATE-15 (5a) (revision 2 holds no sqlite3 call and no
 tempfile call; the text fixtures read no driver; teeth: the walk faults W1-W8) and (5b) pass row, skip and resume-only
 (revision 2 makes no temp file; teeth: M111 in a copy of today's driver); the 0.8 helper self-check.
+
+Review (2026-11-12), what the independent review added, each with the colour it reads today:
+  C-GATE-29  (5f) range edges, (5g) every op, (5h) line number and fault order (fixtures/known-bad/C-GATE-29.fault.json,
+             thirteen cases, sixteen lane-local X-* faults): RED fl1, fk1-fk5, fn1-fn3 (revision 2 skips); GREEN fb1-fb4
+             (a record that backs the index skips; teeth: LF-29b) and the edit self-check (reads no driver).
+  C-GATE-31  a case must assert an answer or a follow-up run (the `answers31` guard) and the guard's self-check
+             (GREEN, reads no driver).
+  C-GATE-15  (5a) a scratch name cannot leave its folder: a join part that is absolute or holds `..`, a splat part, a
+             `prefix` that escapes or that a name computes, a positional `dir`, a maker call with a star argument
+             (kg8, kb26-kb37, faults X-*; GREEN today, the walk reads text); (5b) a refusal or a fault of the append
+             leaves the temp folder empty too (fr1-fr5): RED fr1, fr2 (revision 2 never reads the record and skips),
+             GREEN fr3-fr5 (revision 2 makes no temp file; teeth: T-leak-end in a copy of today's driver, X-leak-* in
+             a stand-in).
+  C-GATE-14, 19, 20  every carry asserts from the report file's own bytes that it states the run's verdict (or, for
+             C-GATE-19 `m1u` and `m2u`, that it states nothing or the other verdict and the run ends in a
+             `report_unreadable` refusal with the file equal); `test_C_GATE_19_r5_stating_report_helpers_say_no`
+             (GREEN, reads no driver) pins the 0.8 reading of a first line (it ends at a newline byte alone; the blanks
+             are everything `str.isspace()` accepts) against seventeen planted helper faults.
+Measured: today's driver 48 red and 90 green of 138; a revision-9 stand-in 138 green.
 """
 import ast
 import copy
@@ -1335,12 +1354,17 @@ def test_C_GATE_19_r5_stating_report_helpers_say_no():
     report says no where 0.8 does. `verdict: pass` + a body states pass and not fail; so do the line with blanks round
     it, a CRLF line end and a lone line with no newline; the other verdict, a capital, a trailing word or full stop, a
     leading byte-order mark, a later line, an empty file and REPORT_RAW state nothing; stating_text puts the body after
-    one newline byte for byte, and stored_report is `independent_of: <author trimmed>` + the whole text."""
+    one newline byte for byte, and stored_report is `independent_of: <author trimmed>` + the whole text.
+    Review (2026-11-12): the first line ends at `\\n` alone and the blanks are everything `str.isspace()` accepts
+    (claims 0.8), so a first line cut at any other line boundary (`str.splitlines`: `\\r`, `\\x0b`, `\\x85`, U+2028)
+    or stripped of ASCII blanks only reads wrong here; seventeen planted faults of the helpers turn this test red."""
     assert states(b"verdict: pass\nfine\n", "pass") and not states(b"verdict: pass\nfine\n", "fail")
-    for good in (b" verdict: pass \r\nx", b"verdict: pass\r\n", b"verdict: pass", b"\tverdict: pass\x0b\n"):
+    for good in (b" verdict: pass \r\nx", b"verdict: pass\r\n", b"verdict: pass", b"\tverdict: pass\x0b\n",
+                 "\u00a0verdict: pass\u2003\n".encode(), b"\x1cverdict: pass\x1f\nx", "\x85verdict: pass\n".encode()):
         assert states(good, "pass"), good
     for bad in (b"verdict: fail\n", b"Verdict: pass\n", b"verdict: pass, with notes\n", b"verdict: pass.\n",
-                b"\xef\xbb\xbfverdict: pass\n", b"# Report\nverdict: pass\n", b"", b"verdict:  pass\n", iso.REPORT_RAW):
+                b"\xef\xbb\xbfverdict: pass\n", b"# Report\nverdict: pass\n", b"", b"verdict:  pass\n", iso.REPORT_RAW,
+                b"verdict: pass\x0bmore\n", b"verdict: pass\rmore\n", "verdict: pass\u2028more\n".encode()):
         assert not states(bad, "pass"), bad
     assert stating_text("fail", "reasons\n") == "verdict: fail\nreasons\n"
     raw = stating_text("pass", "a\r\nb\t").encode("utf-8") + b"\xff"

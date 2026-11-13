@@ -2771,8 +2771,20 @@ of 0.7 (R-GATE-01 six flags and the N-9 and J-2 defaults, R-GATE-05 `KS`); a cas
 line in one store alone must bring the stores in step first (R-GATE-13) or expect `ledger_stale`
 (C-GATE-29).
 Round 5 (revision 9, R-GATE-07; K-7): carry only. The case `mixed` re-runs with a stating report (0.8, round-5
-carry rule): every other step and assertion stands, and the inspection row's stored report is computed from
-the file as written. today: **RED** (derived: the `INSPECT` line ends as a usage refusal at revision 2).
+carry rule) in both lanes that hold it, `mixed_locked_file` (the locked file's test) and
+`mixed_json_ledger_lane` (the JSON-ledger lane's test), each through its round-4 carry with the descriptor it
+reads stated: `mixed.inspection.report_text` becomes `verdict: fail`, one newline, `reasons\n`. Every other
+step and assertion stands, and the inspection row's stored report is computed from the file as written. Each
+case asserts that the carry stated exactly one inspection and that the report file handed to the INSPECT line
+states `fail` and equals the stated text, so a descriptor the stating never reached cannot pass.
+B_f (round 5): `fixtures/known-bad/C-GATE-14.r5.json`, key `round5_cases` (per case the round-4 test it re-runs,
+the descriptor it states, its colour and its red reason); today's driver is the known-bad of both. today:
+**RED**, both cases (measured: the PROBE right before the INSPECT line reads a `--resume-only` answer with no
+`input_stamp`, `KS key set (resume-only): extra [], missing ['input_stamp']`, so no INSPECT line gets built; the
+revision-2 parser would also refuse the two `--expect-*` flags, a usage refusal that no run reaches).
+Mutation proof (round 5, carry faults of `C-GATE-14.r5.json`, measured 2026-11-12, each planted alone in a
+scratch revision-9 stand-in that reads both cases green): CF-1 (the verdict test refuses every report) and CF-2
+(the stored report without its verdict line) turn both cases red.
 Covers: R-GATE-06, R-GATE-10 ((g)), R-GATE-11 ((f)).
 
 #### C-GATE-15 · Rows go through `ledger.py`'s code, so the database and the jsonl always agree
@@ -2929,12 +2941,14 @@ is the repository's record), `kb22` (`tempfile.mkdtemp(dir=repo)`), `kb23` (`Led
 `open(` in write mode on the repository's own `.truth/` path), `kb24` (SQL text held in a name, run on a memory
 name) and `kb25` (a name bound to a maker and to the repository, then removed) read red, each naming its line. The
 real driver read under the amended rules: unmutated it draws no problem, each shape appended to it reads as on the
-sample text, and the round-4 shapes and the locked walk cases keep their colour. today: **GREEN** (derived: revision
-2 holds no `sqlite3` call and no `tempfile` call). (5b) behavioural pin: with `TMPDIR` set to a fresh, empty folder,
+sample text, and the round-4 shapes and the locked walk cases keep their colour. today: **GREEN** (measured: every
+static test reads green on today's driver, which holds no `sqlite3` call and no `tempfile` call). (5b) behavioural
+pin: with `TMPDIR` set to a fresh, empty folder,
 that folder is empty after each of five runs: a pass row, a skip, a `ledger_stale` refusal, a resume-only run and an
 inspection run. today: **GREEN** on the pass row, the skip and the resume-only run (measured: 0 names left), **RED**
-on the `ledger_stale` refusal and the inspection run (derived: revision 2 knows no `ledger_stale` and refuses the
-six-flag line).
+on the `ledger_stale` refusal (measured: exit 0, `status: pass`, `row_id: 1`, since revision 2 reads no stale
+record) and on the inspection run (measured: the setup PROBE answers with no `input_stamp`, so no INSPECT line gets
+built; the revision-2 parser would also refuse the six-flag line).
 B_f (round 5), `fixtures/known-bad/C-GATE-15.r5.json`: `static_mutants_r5` (per entry the source text,
 `expect` green or red, and for red the rule it breaks) and `round5_cases` (the five runs of (5b)).
 Tautology notes (round 5): `kg4` to `kg7` keep the amended walk from reading every source red; `kb17` to
@@ -3580,8 +3594,39 @@ the descriptor, and a scan that also named such tests would turn four real lists
 Round 5 (revision 9, R-GATE-07; K-7): carry only. `4d_inspection_row`, `4r_inspection_fail`,
 `4j_inputs_changed`, `h_inspection`, `m1_inspection_pass_report_file` and `m2_inspection_fail_report_file`
 re-run with a stating report (0.8). The report file's bytes, mode and times read equal after each run, a
-`report_unreadable` refusal included (C-GATE-16 round 5 asserts the same on its refusals). today: **RED**
-(derived: usage refusal at revision 2).
+`report_unreadable` refusal included: `m1u_report_that_states_nothing` (the m1 world with `REPORT_RAW` alone,
+which states nothing) and `m2u_report_that_states_the_other_verdict` (the m2 world, `--status fail`, under
+`verdict: pass`) end in exit 2, status null, `report_unreadable` and no row, and the file reads equal after the
+refusal (C-GATE-16 round 5 asserts the same on its refusals). Every case asserts the planted report's reading
+from its own bytes (the stating ones state the run's status, the two refusal ones do not), that each row
+stores the file as written and that the rows added match the locked outcome.
+B_f (round 5): `fixtures/known-bad/C-GATE-19.r5.json`, key `round5_cases`; today's driver is the known-bad of
+all eight. today: **RED**, all eight cases (measured: the PROBE reads a `--resume-only` answer with no
+`input_stamp`, `KS key set (resume-only): extra [], missing ['input_stamp']`, so no INSPECT line gets built; the
+revision-2 parser would also refuse the two `--expect-*` flags).
+Mutation proof (round 5, carry faults, measured 2026-11-12, each planted alone in a scratch revision-9 stand-in
+that reads all eight cases green): CF-1 (the verdict test refuses every report) turns all eight red, the two
+refusal cases too, since a report that states nothing then records a row; CF-2 (the stored report without
+its verdict line) turns `4d`, `4r`, `h`, `m1` and `m2` red (`4j` ends before a row lands); CF-3 (the
+`report_unreadable` refusal writes the report file back with the same bytes, a new mtime and change time) turns
+`m1u` and `m2u` red.
+A GREEN-today test, `test_C_GATE_19_r5_stating_report_helpers_say_no`, reads no driver: it pins the carries' own
+reading of a stating report against 0.8, the reading every carry case above relies on. Seven reports state
+`pass` (blanks round the line, a CRLF end, a lone line with no newline, a tab and `\x0b`, and the Unicode
+blanks U+00A0, U+2003, `\x1c`, `\x1f` and `\x85`), twelve do not (the other verdict, a capital, a trailing word
+or full stop, a byte-order mark, a later line, an empty file, `REPORT_RAW`, two spaces after the colon, and
+`\x0b`, `\r` or U+2028 after the verdict inside the first line, which `str.splitlines` would cut and `\n` does
+not), `stating_text` puts the body behind one newline byte for byte, `stored_report` is `independent_of: <author
+trimmed>` + the whole decoded text, and `state_every_inspection` states a copy and counts what it stated.
+Mutation proof (review, measured 2026-11-12, each planted alone in a scratch copy of the lane file; the test
+reads no driver, so the colour does not depend on one): 17 faults turn it red: a verdict compared with
+`.lower()`, with `startswith`, with `strip(" ")` and with an ASCII-only `strip`; a first line cut by
+`splitlines`, the whole text as the first line, any line stating the verdict; a strict decode and a
+`utf-8-sig` decode; `stating_text` with no newline and with two; `stored_report` with an untrimmed author,
+with `errors="ignore"` and with no author line; `state_every_inspection` editing its input in place, counting
+nothing and stating `pass` for every status. Before the review the `splitlines` fault and the ASCII-only
+`strip` fault each left the test green (measured on the unreviewed lane file); the Unicode-blank and
+inner-boundary reports close both.
 Covers: R-GATE-08.
 
 #### C-GATE-20 · Idempotent: two equal runs differ only in `id` and `at`
@@ -3616,9 +3661,16 @@ Round 4 (revision 7): predicate unchanged. The cases of this claim that run `--i
 of 0.7 (R-GATE-01 six flags and the N-9 and J-2 defaults, R-GATE-05 `KS`); a case that plants a ledger
 line in one store alone must bring the stores in step first (R-GATE-13) or expect `ledger_stale`
 (C-GATE-29).
-Round 5 (revision 9, R-GATE-07; K-7): carry only. `c2_inspection_twice` re-runs with a stating report (0.8):
-two rows that differ in `id` and `at` alone, two equal answers but for `row_id`. today: **RED** (derived:
-usage refusal at revision 2).
+Round 5 (revision 9, R-GATE-07; K-7): carry only. `c2_inspection_twice` re-runs with a stating report (0.8)
+through its round-4 carry (`verdict: pass`, one newline, `fine\n`): two rows that differ in `id` and `at`
+alone in both stores, two equal answers but for `row_id` (`input_stamp` included), resume null, `KS`, and both
+stored reports equal the file as written; the case asserts that the carry stated exactly one inspection.
+B_f (round 5): `fixtures/known-bad/C-GATE-20.r5.json`, key `round5_cases`; today's driver is its known-bad.
+today: **RED** (measured: the PROBE reads a `--resume-only` answer with no `input_stamp`, `KS key set
+(resume-only): extra [], missing ['input_stamp']`, so no INSPECT line gets built; the revision-2 parser would
+also refuse the two `--expect-*` flags). Mutation proof (round 5, carry faults, measured 2026-11-12, planted
+alone in a scratch revision-9 stand-in that reads the case green): CF-1 (the verdict test refuses every
+report) and CF-2 (the stored report without its verdict line) turn it red.
 Covers: R-GATE-06, R-GATE-08.
 
 #### C-GATE-21 · The audit trail only grows: one line per verdict, old bytes untouched, replayable
