@@ -5065,6 +5065,62 @@ original in the `id` value alone; (5d) keeps a driver that refuses every record 
 Mutation proof (round 5): M107 (`int(id)` coercion) → (5a) `"1"`, `true`; (5c) `1.0`. M108 (a line with a
 `null` id skipped as blank) → (5a) `null`. M109 (whole floats accepted) → (5c) `1.0`, `1e0`. M110 (no range
 test) → (5c), the third case. The round-4 lane fault `bool_id` reads red on (5a) `true` and `false`.
+Round 5 review (2026-11-12, fault lane; `fixtures/known-bad/C-GATE-29.fault.json`, thirteen cases in the round-4 case
+shape, read by `stores.run_case`). Predicate (review): the id rule is a total test on a record line. An `id` that is an
+integer in the signed 64-bit range passes and nothing else does, on a line of any of the six ops `ledger.py` writes
+(`gate`, `artifact`, `link`, `signoff`, `item`, `item_close`), at any line number, whatever other fault the record
+holds. A negative id and zero are integers. The detail names the first fault in file order, and `<n>` counts the
+lines from 1, blank lines included. Violation (review): a build whose id test has no lower bound, an edge off by one,
+a refusal of negative ids or of zero, a test on gate lines alone or on the first line alone, a `<n>` that leaves
+blank lines out, or a pass of its own that outranks an earlier fault. Sixteen such faults read green on all twenty-one
+cases of (5a) to (5e) (measured, 2026-11-12: `X-nolow`, `X-lowoff`, `X-highoff`, `X-negzero`, `X-posonly`,
+`X-gateonly`, `X-line1only`, `X-skip-artifact`, `X-skip-link`, `X-skip-signoff`, `X-skip-item`, `X-skip-item_close`,
+`X-n0id`, `X-twopass`, `X-idfirst`, `X-lastfault`), since those cases hold the upper edge (2**63) and the
+non-number shapes on gate line 1 and nothing else.
+Check (review; each case starts from one `PASSROW`, rewrites the `id` value of one record line, leaves every other
+byte, then runs the same stage and bytes with a checker that would write a sentinel; a refusal is the round-4 one:
+`ledger_stale: unreplayable line <n>: `, no `rebuild` in the detail, exit 2, key set, no checker run, no new line,
+`TRUTHSNAP` equal; a pin is a skip equal to `ledger.py`'s own `resume` answer on a copy). (5f) the range edges: `id`
+one below the floor, `-9223372036854775809`: the refusal with `<n>` = 1 (`ledger.py rebuild` exits 1 on it, so the
+case plants the record alone, as (5c) does for the upper edge). today: **RED** (measured: exit 0, `skipped: true`, no
+`error` key, no checker run). Four pins, each set after `ledger.py rebuild` exited 0 on the edited record so the index
+holds the same id: `9223372036854775807`, `-9223372036854775808`, `-1` and `0` skip. today: **GREEN** (measured:
+revision 2 never reads the record, so a record and an index in step skip). (5g) every op: line 2 of op `artifact`
+with `"id": true`, `link` with `"id": "1"`, `signoff` with `"id": null`, `item` with `"id": false`, and line 3 of op
+`item_close` with `"id": "1"`: the refusal with `<n>` the line's own number (2, 2, 2, 2, 3). today: **RED** (measured:
+`skipped: true` for the `artifact`, `link`, `signoff` and `item_close` cases; the open item of the `item` case blocks
+the skip, so that run re-checks, appends row 2 and leaves the sentinel). (5h) the line number and the fault order: a
+blank line 2 before an id fault on line 3 gives `<n>` = 3; an id fault on line 2 before a line that is no JSON on
+line 3 gives `<n>` = 2; a line that is no JSON on line 2 before an id fault on line 3 gives `<n>` = 2. today: **RED**
+(measured: `skipped: true`).
+B_f (review), `C-GATE-29.fault.json`: per case `setup` (the verbs of the round-4 stores lane, among them
+`record_edit_line` and `record_copy_line`), `planted` (the record's line count and ops, the text it holds, the gate
+ids of the index), `expect` (the refusal, or a skip), `today`, `why` and, for a RED case, `red_reason`; the map
+`teeth` (per case, the planted faults that turn it red on a stand-in for the revision-9 driver, at least one per
+case), `today_teeth` (per GREEN pin, the fault planted in a copy of today's driver) and `faults` (each planted fault
+in words; the test refuses a fixture whose `teeth` name a fault `faults` leaves out, or whose GREEN pin names no
+`today_teeth`).
+Tautology notes (review): each case reads the planted record back before the run (the id text, the ops, the line
+count, the ids of the index), so a setup step that did nothing cannot turn a case green. The pins answer the opposite
+risk twice: a build that refuses part of the integer range reads red on them (`X-highoff`, `X-lowoff`, `X-negzero`,
+`X-posonly`), and so does a copy of today's driver with a lazy fix that refuses every record (LF-29b). The self-check
+`test_C_GATE_29_r5_review_the_record_edit_moves_the_id_value_alone` (GREEN today, reads no driver) proves, on the six
+lines `ledger.py` writes, that the edit step changes the JSON text of the `id` and no other byte, for each of the nine
+values the cases plant (keyed on the JSON text, so `false` and `0` stay two values). Accepted: an `id` of `NaN` or
+`Infinity` (Python's reader takes them as floats, strict JSON does not): the refusal prefix is the same whichever way
+a build reads them, but the fixture would hold a token no strict JSON reader takes, so no case plants them.
+Mutation proof (review; measured 2026-11-12 on a scratch stand-in for the revision-9 driver, one fault per copy, the
+real script untouched; the stand-in reads the thirteen cases and the self-check green): `X-nolow` (no lower bound) →
+`fl1`. `X-highoff` (upper bound off by one) → `fb1`. `X-lowoff` (lower bound off by one) → `fb2`. `X-negzero`
+(negative ids refused) → `fb2`, `fb3`. `X-posonly` (zero and negative ids refused) → `fb2`, `fb3`, `fb4`.
+`X-gateonly` (the id test on gate lines alone) → `fk1` to `fk5`. `X-line1only` (the id test on line 1 alone) → `fk1`
+to `fk5`, `fn1`, `fn2`. `X-skip-<op>` (the id test skips one op) → that op's `fk` case alone, for each of `artifact`,
+`link`, `signoff`, `item` and `item_close`. `X-n0id` (`<n>` leaves blank lines out) → `fn1`. `X-twopass` (the line
+shape over the whole file first, the ids after) → `fn2`. `X-idfirst` (the ids first, the line shape after) → `fn3`.
+`X-lastfault` (the last fault in file order reported) → `fn2`, `fn3`. LF-29b (a copy of today's driver that answers
+`ledger_stale: planted` whenever the record exists) → all thirteen cases, so the four pins have teeth. No survivor of
+the sixteen. Against today's driver the review reads nine red (`fl1`, `fk1` to `fk5`, `fn1` to `fn3`) and five green
+(`fb1` to `fb4` and the self-check).
 Covers: R-GATE-13, R-GATE-05 (token 6), R-GATE-02 (no skip from an index the record does not back),
 R-GATE-06, R-GATE-08.
 

@@ -23,30 +23,37 @@
     ],
     "fk1_artifact_line_id_true": [
       "X-skip-artifact",
-      "X-gateonly"
+      "X-gateonly",
+      "X-line1only"
     ],
     "fk2_link_line_id_text": [
       "X-skip-link",
-      "X-gateonly"
+      "X-gateonly",
+      "X-line1only"
     ],
     "fk3_signoff_line_id_null": [
       "X-skip-signoff",
-      "X-gateonly"
+      "X-gateonly",
+      "X-line1only"
     ],
     "fk4_item_line_id_false": [
       "X-skip-item",
-      "X-gateonly"
+      "X-gateonly",
+      "X-line1only"
     ],
     "fk5_item_close_line_id_text": [
       "X-skip-item_close",
-      "X-gateonly"
+      "X-gateonly",
+      "X-line1only"
     ],
     "fn1_blank_line_before_the_id_fault": [
-      "X-n0id"
+      "X-n0id",
+      "X-line1only"
     ],
     "fn2_id_fault_before_a_json_fault": [
       "X-twopass",
-      "X-lastfault"
+      "X-lastfault",
+      "X-line1only"
     ],
     "fn3_json_fault_before_an_id_fault": [
       "X-idfirst",
@@ -74,6 +81,7 @@
     "X-negzero": "negative ids refused (`0 <= v < 2**63`): -2**63 and -1 read as unreplayable",
     "X-posonly": "zero and negative ids refused (`0 < v < 2**63`)",
     "X-gateonly": "the id test runs on `gate` lines alone",
+    "X-line1only": "the id test runs on the record's first line alone (`n == 1`): an id fault on a later line passes",
     "X-skip-artifact": "the id test skips the lines whose op is `artifact`",
     "X-skip-link": "the id test skips the lines whose op is `link`",
     "X-skip-signoff": "the id test skips the lines whose op is `signoff`",
