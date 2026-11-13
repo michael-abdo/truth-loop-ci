@@ -1,0 +1,178 @@
+{
+ "claim": "C-GATE-16",
+ "why": "Round 5 review additions (loopholes the claims left open, found by planting hand-made drivers that all passed the 73 tests of the report lane): the verdict line rule of R-GATE-07 with R-GATE-12's blanks. (5q) blanks at the edge of str.isspace() that a hand-made list misses; (5r) the controls next to them that are no blank; (5s) look-alikes that Unicode folding would join; (5t) a first line longer than any read buffer. Same case shape as C-GATE-16.r5.json, one more key: report_parts, a list of [escaped byte string, times] pairs joined into the report, so a long line needs no long fixture.",
+ "counts_by_letter": {
+  "5q": 3,
+  "5r": 2,
+  "5s": 2,
+  "5t": 2
+ },
+ "report_cases": [
+  {
+   "name": "5q_c0_separators_both_ends",
+   "letter": "5q",
+   "status": "pass",
+   "report_escaped": "\\x1c\\x1d\\x1e\\x1fverdict: pass\\x1f\\x1e\\x1d\\x1c\\nreasons: four C0 separators on both sides\\n",
+   "expect": {
+    "outcome": "row",
+    "exit": 0,
+    "states": true,
+    "stored_report_oracle": true,
+    "stored_first_line": "independent_of: fable"
+   },
+   "why": "U+001C to U+001F are blanks (str.isspace) on both ends; a blank list made by hand without them refuses (M85b)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5q_next_line_mark_both_ends",
+   "letter": "5q",
+   "status": "fail",
+   "report_escaped": "\\xc2\\x85verdict: fail\\xc2\\x85\\nreasons: U+0085 on both sides\\n",
+   "expect": {
+    "outcome": "row",
+    "exit": 1,
+    "states": true,
+    "stored_report_oracle": true,
+    "stored_first_line": "independent_of: fable"
+   },
+   "why": "U+0085 is a blank (str.isspace) on both ends, under fail; a hand-made blank list refuses it (M85b)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5q_unicode_separators_ahead_and_behind",
+   "letter": "5q",
+   "status": "pass",
+   "report_escaped": "\\xe1\\x9a\\x80\\xe2\\x80\\xafverdict: pass\\xe2\\x80\\xa8\\xe2\\x80\\xa9\\xe2\\x81\\x9f\\nreasons: U+1680 U+202F ahead, U+2028 U+2029 U+205F behind\\n",
+   "expect": {
+    "outcome": "row",
+    "exit": 0,
+    "states": true,
+    "stored_report_oracle": true,
+    "stored_first_line": "independent_of: fable"
+   },
+   "why": "U+1680, U+202F, U+2028, U+2029 and U+205F are blanks (str.isspace); the line still ends at the line feed alone; a hand-made blank list refuses it (M85b)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5r_nul_behind",
+   "letter": "5r",
+   "status": "pass",
+   "report_escaped": "verdict: pass\\x00\\nreasons: a NUL byte behind\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "U+0000 is no blank: it refuses; a driver that strips every control character records it (M85c)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5r_escape_ahead",
+   "letter": "5r",
+   "status": "fail",
+   "report_escaped": "\\x1bverdict: fail\\nreasons: an ESC byte ahead\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "U+001B is no blank (its neighbours U+001C to U+001F are): it refuses; a driver that strips every control character records it (M85c)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5s_no_break_space_after_the_colon",
+   "letter": "5s",
+   "status": "pass",
+   "report_escaped": "verdict:\\xc2\\xa0pass\\nreasons: U+00A0 inside the line\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "U+00A0 inside the line is no space after the colon (blanks count at the ends only): it refuses; a driver that folds compatibility characters before the test records it (M84b)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5s_full_width_colon",
+   "letter": "5s",
+   "status": "fail",
+   "report_escaped": "verdict\\xef\\xbc\\x9a fail\\nreasons: U+FF1A for the colon\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "U+FF1A is no colon: it refuses; NFKC maps it to a colon, so a driver that folds before the test records it (M84b)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5t_long_blank_run_then_text_refuses",
+   "letter": "5t",
+   "status": "pass",
+   "report_parts": [
+    [
+     "verdict: pass",
+     1
+    ],
+    [
+     " ",
+     1100000
+    ],
+    [
+     "x\\nreasons: text on line 1 behind a long run of blanks\\n",
+     1
+    ]
+   ],
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "line 1 is the verdict, 1 100 000 blanks, then a letter: the text after the verdict refuses; a driver that tests only the head of the line or of the file (4 096, 8 192, 65 536 or 1 048 576 characters) sees the verdict and records it (M90c)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5t_long_blank_run_ahead_records",
+   "letter": "5t",
+   "status": "fail",
+   "report_parts": [
+    [
+     " ",
+     1100000
+    ],
+    [
+     "verdict: fail\\nreasons: a long lead of blanks\\n",
+     1
+    ]
+   ],
+   "expect": {
+    "outcome": "row",
+    "exit": 1,
+    "states": true,
+    "stored_report_oracle": true,
+    "stored_first_line": "independent_of: fable"
+   },
+   "why": "1 100 000 blanks ahead of the verdict still strip away, and the row keeps the whole text; a driver that tests only the head of the line sees blanks and refuses it (M90c)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  }
+ ]
+}

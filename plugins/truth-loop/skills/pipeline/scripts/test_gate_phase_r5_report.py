@@ -8,10 +8,14 @@ replacement, FIRSTLINE = the text up to its first `\n`); every other readable re
 untouched); a report that cannot be read is case one, its detail the path as passed (D19); a row stores
 `independent_of: <author, trimmed>`, one `\n`, then the file's text whole, the verdict line as written (L-4, M-8).
 C-GATE-17 round 5: carry only, each case that reaches the report re-runs with a stating report.
+Review additions to the same rule, cases (5q) to (5t), mutants M85b, M85c, M84b and M90c: blanks at the edge of
+`str.isspace()` that a hand-made list misses, the controls next to them that are no blank, look-alikes that Unicode
+folding would join, and a first line longer than any read buffer.
 
 Known-bad fixtures: fixtures/known-bad/C-GATE-16.r5.json (`round5_cases`, counted by letter; `round5_carry`, the
-(5p) carry list) and fixtures/known-bad/C-GATE-17.r5.json (`round5_cases`, the C-GATE-17 carry list). Every case
-carries `today`, a `why` and, when RED, the `red_reason` measured against the revision-2 driver of this tree.
+(5p) carry list), fixtures/known-bad/C-GATE-16.report.json (`report_cases`, the review additions, counted by letter)
+and fixtures/known-bad/C-GATE-17.r5.json (`round5_cases`, the C-GATE-17 carry list). Every case carries `today`, a
+`why` and, when RED, the `red_reason` measured against the revision-2 driver of this tree.
 
 The round-5 carry rule (claims 0.8): a locked or round-4 case that expects an inspection row keeps every assertion
 and re-runs with its report text, byte for byte, behind `verdict: <status>` and one `\n`; asserts on the stored
@@ -134,6 +138,20 @@ def stored_report_oracle(rec, obj, raw, indep, status):
     assert obj["report_bytes"] == len(rec["report"].encode("utf-8")), (obj["report_bytes"], len(rec["report"]))
 
 
+def case_bytes(case):
+    """The report's bytes: `report_escaped` unescaped, or `report_parts` ([escaped byte string, times] pairs) joined;
+    None for a report that does not exist."""
+    if case.get("report_missing"):
+        return None
+    if "report_parts" in case:
+        out = []
+        for part, times in case["report_parts"]:
+            assert 1 <= times <= MAX_REPEAT, (case["name"], part[:20], times)
+            out.append(unescape(part) * times)
+        return b"".join(out)
+    return unescape(case["report_escaped"])
+
+
 def write_bytes(path, raw):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "wb") as f:
@@ -144,14 +162,17 @@ def write_bytes(path, raw):
 # ---- the round-5 descriptor of C-GATE-16 -------------------------------------------------------------------------
 LETTER_COUNTS = {"5a": 2, "5b": 2, "5c": 5, "5d": 2, "5e": 3, "5f": 9, "5g": 1, "5h": 9, "5i": 4, "5j": 4, "5k": 2,
                  "5n": 5}  # the claim's Check, counted by letter: a case lost or added changes this and the claim
-CASE_KEYS = {"name", "letter", "status", "report_escaped", "report_missing", "report_spelling", "model",
+CASE_KEYS = {"name", "letter", "status", "report_escaped", "report_parts", "report_missing", "report_spelling", "model",
              "independent_of", "relative", "between", "expect_hash", "expect_stamp", "fresh", "control", "expect",
              "why", "today", "red_reason"}
 EXPECT_KEYS = {"outcome", "exit", "error_prefix", "detail_has", "detail_is_report_path", "detail_names_model", "states",
                "stored_report_oracle", "stored_first_line", "stored_line2", "stored_contains", "no_truth_after"}
 DETAIL_RULES = ("detail_has", "detail_is_report_path", "detail_names_model")
+REPORT_LETTER_COUNTS = {"5q": 3, "5r": 2, "5s": 2, "5t": 2}  # C-GATE-16.report.json, the review additions, by letter
 BETWEEN_VERBS = {"mkdir", "passrow", "rm"}
 CONTROL_KEYS = {"report_escaped", "error_prefix"}
+MAX_REPEAT = 2_000_000  # one part of a long report repeats at most this often: a broken fixture never makes a huge file
+LONG_LINE = 1_048_576   # every read buffer the claim names (4 096, 8 192, 65 536, 1 MiB) sits at or below this
 
 
 def r5_doc():
@@ -160,19 +181,35 @@ def r5_doc():
     return doc
 
 
+def report_doc():
+    doc = fixture("C-GATE-16.report")
+    assert doc["claim"] == "C-GATE-16" and doc.get("why"), doc.get("claim")
+    return doc
+
+
 def r5_cases():
-    """`round5_cases` of C-GATE-16.r5.json, each checked for the keys a reader here reads (a key nobody reads would pass
-    for nothing), one detail rule per refusal, a non-empty `why` and a colour (RED carries its `red_reason`); the
-    counts by letter are pinned here and in the descriptor alike. An empty parametrize list skips without a word, so
-    a lost case reads red here instead."""
+    """`round5_cases` of C-GATE-16.r5.json, checked by `checked_cases`."""
     doc = r5_doc()
-    cases = doc["round5_cases"]
+    return checked_cases(doc["round5_cases"], LETTER_COUNTS, doc["counts_by_letter"])
+
+
+def report_cases():
+    """`report_cases` of C-GATE-16.report.json, the review additions (5q) to (5t), checked by `checked_cases`."""
+    doc = report_doc()
+    return checked_cases(doc["report_cases"], REPORT_LETTER_COUNTS, doc["counts_by_letter"])
+
+
+def checked_cases(cases, pinned, in_fixture):
+    """The cases of one fixture list, each checked for the keys a reader here reads (a key nobody reads would pass for
+    nothing), one detail rule per refusal, a non-empty `why` and a colour (RED carries its `red_reason`); the counts by
+    letter are pinned here and in the descriptor alike. An empty parametrize list skips without a word, so a lost
+    case reads red here instead."""
     names = [c["name"] for c in cases]
     assert len(names) == len(set(names)), names
     got = {}
     for c in cases:
         got[c["letter"]] = got.get(c["letter"], 0) + 1
-    assert got == LETTER_COUNTS == doc["counts_by_letter"], (got, doc["counts_by_letter"])
+    assert got == pinned == in_fixture, (got, in_fixture)
     for c in cases:
         name, exp = c["name"], c["expect"]
         assert set(c) <= CASE_KEYS, (name, sorted(set(c) - CASE_KEYS))
@@ -180,7 +217,10 @@ def r5_cases():
         assert name.startswith(c["letter"] + "_") and c.get("why"), name
         assert c.get("today") in COLOURS and (c["today"] == "RED") is bool(c.get("red_reason")), name
         assert c["status"] in ("pass", "fail"), name
-        assert ("report_escaped" in c) is not bool(c.get("report_missing")), (name, "a report or a missing one")
+        sources = [k for k in ("report_escaped", "report_parts") if k in c]
+        assert len(sources) + bool(c.get("report_missing")) == 1, (name, "one source: bytes, parts or a missing report")
+        for part in c.get("report_parts", []):
+            assert len(part) == 2 and isinstance(part[0], str) and isinstance(part[1], int), (name, part[:1])
         if exp["outcome"] == "row":
             assert exp["exit"] == (0 if c["status"] == "pass" else 1) and exp["states"] is True, name
             assert exp.get("stored_report_oracle") is True, (name, "(5m) on every recording case")
@@ -188,7 +228,7 @@ def r5_cases():
         else:
             assert exp["outcome"] == "refusal" and exp["exit"] == 2 and exp.get("error_prefix"), name
             assert sum(k in exp for k in DETAIL_RULES) == 1, (name, "exactly one detail rule per refusal")
-            assert ("states" in exp) is ("report_escaped" in c), (name, "a written report says whether it states")
+            assert ("states" in exp) is bool(sources), (name, "a written report says whether it states")
         for step in c.get("between", []):
             assert len(step) == 1 and set(step) <= BETWEEN_VERBS, (name, step)
         if c.get("fresh"):
@@ -205,7 +245,9 @@ def test_C_GATE_16_r5_oracle_self_check_firstline_states_and_escapes_say_no():
     """@claim C-GATE-16 — GREEN today, no driver run: the oracle this lane computes in its own process can say no.
     `unescape` reads every escape and refuses broken ones; `states` accepts a verdict line with blanks (str.isspace)
     at its ends and refuses every near miss the claim lists (another word, case, inner blanks, a mark that is no
-    blank, a break other than `\\n`, a later line, an empty file); FIRSTLINE stops at `\\n` alone."""
+    blank, a break other than `\\n`, a later line, an empty file) and the review additions (the blanks at the edge of
+    str.isspace, the controls beside them, a no-break space or a full-width colon inside, a long run of blanks then a
+    letter); FIRSTLINE stops at `\\n` alone."""
     assert unescape("verdict: pass\\n") == b"verdict: pass\n"
     assert unescape("\\xef\\xbb\\xbf\\\\x\\r\\t") == b"\xef\xbb\xbf\\x\r\t"
     assert unescape("") == b""
@@ -215,13 +257,17 @@ def test_C_GATE_16_r5_oracle_self_check_firstline_states_and_escapes_say_no():
     assert firstline("a\rb\u2028c\x0bd\x0ce\nf") == "a\rb\u2028c\x0bd\x0ce" and firstline("no break") == "no break"
     yes = [b"verdict: pass", b"verdict: pass\n", b"   verdict: pass\nx", b"\tverdict: pass\r\nx\r\n",
            "\u00a0verdict: pass\u00a0\n".encode(), "\u2003verdict: pass\u3000\n".encode(), b"verdict: pass\x0c\n",
-           b"verdict: pass\nverdict: fail\n", b"verdict: pass\nbad \xff\n"]
+           b"verdict: pass\nverdict: fail\n", b"verdict: pass\nbad \xff\n",
+           b"\x1c\x1d\x1e\x1fverdict: pass\x1f\x1e\x1d\x1c\n", "\u0085verdict: pass\u0085\n".encode(),
+           "\u1680\u202fverdict: pass\u2028\u2029\u205f\n".encode(), b" " * 70000 + b"verdict: pass\n"]
     no = [b"", b"\n", b"  \n\t\n", b"verdict: fail\n", b"Verdict: pass\n", b"VERDICT: PASS\n", b"verdict:pass\n",
           b"verdict:  pass\n", b"verdict:\tpass\n", b"verdict : pass\n", b"> verdict: pass\n", b"verdict: pas\n",
           b"verdict: pass.\n", b"verdict: passed\n", b"verdict: pass, with notes\n", b"verdict: pass verdict: fail\n",
           b"# Report\nverdict: pass", b"\nverdict: pass\n", "\ufeffverdict: pass\n".encode(),
           "verdict: pass\u200b\n".encode(), b"verdict: pa\xffss\n", b"verdict: pass\rmore\n",
-          "verdict: pass\u2028more\n".encode(), b"verdict: pass\x0bmore\n"]
+          "verdict: pass\u2028more\n".encode(), b"verdict: pass\x0bmore\n", b"verdict: pass\x00\n",
+          b"\x1bverdict: pass\n", "verdict:\u00a0pass\n".encode(), "verdict\uff1a pass\n".encode(),
+          b"verdict: pass" + b" " * 70000 + b"x\n"]
     for raw in yes:
         assert states(raw, "pass") and not states(raw, "fail"), raw
     for raw in no:
@@ -236,26 +282,33 @@ def test_C_GATE_16_r5_descriptor_reports_state_what_each_case_expects():
     FIRSTLINE check and agrees with its case: a row case states its status, a case-two refusal does not (and names
     `verdict` as its detail rule), a control states the case's status. Rows and refusals sit under each status, and
     (5i) and (5j) hold their recording neighbours, so a driver that refuses every report and one that accepts every
-    report both read red on the driver cases. The counts by letter are pinned at collection (r5_cases)."""
-    cases = r5_cases()
+    report both read red on the driver cases. The review additions (5q) to (5t) sit beside them: (5q) rows, (5r) and
+    (5s) refusals, (5t) one of each, its reports longer than every read buffer the claim names. The counts by letter
+    are pinned at collection (r5_cases, report_cases)."""
+    cases = r5_cases() + report_cases()
     rows = [c for c in cases if c["expect"]["outcome"] == "row"]
     refusals = [c for c in cases if c["expect"]["outcome"] == "refusal"]
     assert rows and refusals
     for c in cases:
         exp = c["expect"]
-        if "report_escaped" in c:
-            raw = unescape(c["report_escaped"])
-            assert states(raw, c["status"]) is exp["states"], (c["name"], firstline(decoded(raw)))
-        if exp["outcome"] == "refusal" and exp["error_prefix"] == "report_unreadable: " and "report_escaped" in c:
+        raw = case_bytes(c)
+        if raw is not None:
+            assert states(raw, c["status"]) is exp["states"], (c["name"], firstline(decoded(raw))[:80])
+        if exp["outcome"] == "refusal" and exp["error_prefix"] == "report_unreadable: " and raw is not None:
             assert exp["states"] is False and exp.get("detail_has") == "verdict", c["name"]
         if "control" in c:
             assert states(unescape(c["control"]["report_escaped"]), c["status"]), (c["name"], "a control states")
     for status in ("pass", "fail"):
         assert any(c["status"] == status for c in rows) and any(c["status"] == status for c in refusals), status
     # each refusal letter of the verdict rule has a recording case in the file; (5i) and (5j) hold their own
-    for letter in ("5i", "5j"):
+    for letter in ("5i", "5j", "5t"):
         group = [c for c in cases if c["letter"] == letter]
         assert {c["expect"]["outcome"] for c in group} == {"row", "refusal"}, letter
+    for letter, outcome in (("5q", "row"), ("5r", "refusal"), ("5s", "refusal")):
+        assert {c["expect"]["outcome"] for c in cases if c["letter"] == letter} == {outcome}, letter
+    for c in cases:
+        if c["letter"] == "5t":
+            assert len(case_bytes(c)) > LONG_LINE, (c["name"], "a long line is longer than every read buffer named")
 
 
 # ==== C-GATE-16 round 5: (5a) to (5n) ====================================================================================
@@ -307,20 +360,20 @@ def control_alone_gives_its_token(csite, case, model, indep):
     assert a.watch == b.watch, "the control's report file changed"
 
 
-@pytest.mark.parametrize("case", r5_cases(), ids=case_ids)
+@pytest.mark.parametrize("case", r5_cases() + report_cases(), ids=case_ids)
 def test_C_GATE_16_r5_first_line_states_the_status_or_no_row(site, tmp_path, case):
-    """@claim C-GATE-16 — round 5 (K-7, L-4, M-8, D19), each case of C-GATE-16.r5.json through INSPECT after a fresh
-    PROBE (or, for the fresh world, the test's own digest and STAMP replaced by HASH0). Refusals (5a)-(5f), (5i),
-    (5j), (5k): `error` starts `report_unreadable`, exit 2, no row, status / row_id / report_bytes null, inputs /
+    """@claim C-GATE-16 — round 5 (K-7, L-4, M-8, D19), each case of C-GATE-16.r5.json and of the review additions
+    C-GATE-16.report.json (5q)-(5t) through INSPECT after a fresh PROBE (or, for the fresh world, the test's own digest
+    and STAMP replaced by HASH0). Refusals (5a)-(5f), (5i), (5j), (5k), (5r), (5s), (5t): `error` starts `report_unreadable`, exit 2, no row, status / row_id / report_bytes null, inputs /
     input_hash / input_stamp the probe's (= the disk's), KS with error, TRUTHSNAP and TREE(G) equal, the report file
     untouched; case two's detail holds `verdict` (paths taken out first), case one's detail is the path as passed.
-    Rows (5g), (5h), (5i), (5j): one row, its status, exit 0 / 1, and (5m) the stored report computed here from the
+    Rows (5g), (5h), (5i), (5j), (5q), (5t): one row, its status, exit 0 / 1, and (5m) the stored report computed here from the
     fixture's bytes, line 2 the file's line 1 as written. (5n): each planted fault alone gives its own token on a
     stating report (control); then same_model before token 4, and token 4 before 5, 6 and 7, with no .truth/ made
     on a fresh repo."""
     exp, status = case["expect"], case["status"]
     model, indep = case.get("model", "opus"), case.get("independent_of", "fable")
-    raw = None if case.get("report_missing") else unescape(case["report_escaped"])
+    raw = case_bytes(case)
     if raw is not None:  # the test's own FIRSTLINE check on the fixture's bytes, before any run (claims 0.8)
         assert states(raw, status) is exp["states"], (case["name"], firstline(decoded(raw)))
     if "control" in case:
