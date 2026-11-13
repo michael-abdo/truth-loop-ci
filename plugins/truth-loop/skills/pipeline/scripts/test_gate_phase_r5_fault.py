@@ -777,10 +777,31 @@ def memory_opener(node):
     return isinstance(db[0], ast.Constant) and isinstance(db[0].value, str) and db[0].value == MEMORY
 
 
+def escapes(part):
+    """A path text that leaves the folder it lands in: it starts with `/` (os.path.join drops everything before an
+    absolute part) or holds a `..` component."""
+    return part.startswith("/") or ".." in part.split("/")
+
+
+def inside_literal(node):
+    """False for a string literal that escapes; True for anything else (a join part that is no literal stays
+    admitted: residual (d))."""
+    return not (isinstance(node, ast.Constant) and isinstance(node.value, str) and escapes(node.value))
+
+
+def literal_prefix(node):
+    """A `prefix` argument that keeps the folder inside the temp folder: absent, `None`, or a string literal that does
+    not escape. Fail-closed (Q46): a prefix built from a name, a join or a call reads red, as `dir=` does."""
+    return node is None or (isinstance(node, ast.Constant)
+                            and (node.value is None or (isinstance(node.value, str) and not escapes(node.value))))
+
+
 def maker(node, which=MAKERS):
-    """`tempfile.mkdtemp()` or `tempfile.TemporaryDirectory()` with no `dir` (keyword or third positional)."""
+    """`tempfile.mkdtemp()` or `tempfile.TemporaryDirectory()` with no `dir` (keyword or third positional) and a
+    `prefix` (second positional or keyword) that is absent or a literal that stays inside: an absolute prefix names
+    its own place and `../x-` climbs out, the same door `dir=` opens."""
     return (isinstance(node, ast.Call) and base.dotted(node.func) in which and not splat(node)
-            and len(node.args) < 3 and base.kw(node, "dir") is None)
+            and len(node.args) < 3 and base.kw(node, "dir") is None and literal_prefix(arg(node, 1, "prefix")))
 
 
 def memory_names(binds):
@@ -790,9 +811,10 @@ def memory_names(binds):
 
 
 def joined_on(node, names):
-    """`os.path.join(<one of names>, ...)`."""
+    """`os.path.join(<one of names>, ...)`, no later part a literal that escapes (`/etc`, `..`)."""
     return (isinstance(node, ast.Call) and base.dotted(node.func) == "os.path.join" and not splat(node)
-            and bool(node.args) and isinstance(node.args[0], ast.Name) and node.args[0].id in names)
+            and bool(node.args) and isinstance(node.args[0], ast.Name) and node.args[0].id in names
+            and all(inside_literal(a) for a in node.args[1:]))
 
 
 def scratch_names(binds):
@@ -1033,6 +1055,104 @@ def test_C_GATE_15_r5_b_every_run_leaves_the_temp_folder_empty(site, case):
                                                                                                          seen)
     if outcome != "row":
         assert not os.path.exists(site.sentinel), "a checker started"
+    empty("after the run")
+
+
+# =====================================================================================================================
+# C-GATE-15 · review of round 5: a scratch name cannot leave its folder, and a refusal or a fault leaves the temp folder
+# empty (fixtures/known-bad/C-GATE-15.fault.json)
+# =====================================================================================================================
+def fault15_fixture():
+    """`C-GATE-15.fault.json`: the review's static entries (the form of `static_mutants_r5`) and its fault runs. Every
+    entry names its colour (a RED entry its red_reason) and the faults (`teeth`) that turn it the wrong colour, each
+    described in `faults`; a GREEN-today run also names its `today_teeth`, faults planted in a copy of today's driver."""
+    fx = base.fixture("C-GATE-15.fault")
+    assert fx.get("claim") == "C-GATE-15" and fx.get("why") and fx.get("faults"), fx.get("claim")
+    seen = set()
+    for key in ("static_mutants_fault", "fault_runs"):
+        assert fx.get(key), key
+        for c in fx[key]:
+            assert c.get("name") and c["name"] not in seen, (key, c.get("name"), "names are unique")
+            seen.add(c["name"])
+            assert c.get("why") and c.get("today") in COLOURS, c["name"]
+            assert (c["today"] == "RED") is bool(c.get("red_reason")), (c["name"], "RED needs a red_reason")
+            assert c.get("teeth") and set(c["teeth"]) <= set(fx["faults"]), (c["name"], "every tooth is a described fault")
+            if key == "fault_runs" and c["today"] == "GREEN":
+                assert c.get("today_teeth"), (c["name"], "a GREEN-today run names its today_teeth")
+    return fx
+
+
+def fault15_params(key):
+    return [pytest.param(c, id=c["name"]) for c in fault15_fixture()[key]]
+
+
+@pytest.mark.parametrize("case", fault15_params("static_mutants_fault"))
+def test_C_GATE_15_r5_review_a_scratch_name_cannot_leave_its_folder(case):
+    """@claim C-GATE-15 (round 5 review, (5a), D16, Q46) — GREEN-TODAY, reads no driver for the sample head and the real
+    driver's text for the second (revision 2 holds no tempfile call): the amended default on each entry appended to the
+    locked sample driver text and to the driver under test. Known-good (kg8): a scratch folder with a literal `prefix`,
+    a join on a name bound to a join, and a copy into a join whose last part is a name; no problem, while the round-4
+    walk refuses it. Known-bad, each naming its line: `os.path.join(<scratch>, \"/etc/hosts\")` (the join drops the
+    scratch folder) behind a copy (kb26); a `..` part behind a write-mode open (kb27) and behind `shutil.rmtree` (kb28);
+    a maker with an absolute `prefix` (kb29), a `..` prefix (kb30), a prefix the walk cannot read (kb31), an absolute
+    prefix in the second positional place (kb32); a join with a `*parts` argument (kb33); a maker with `dir` as the
+    third positional argument (kb34). Teeth: the walk faults X-join-abs, X-join-dotdot, X-join-splat, X-maker-abs,
+    X-maker-dotdot, X-maker-name, X-maker-kwonly, X-maker-posdir and X-strict-part of the fixture, planted in a scratch
+    copy of this file, each turn their named entries the wrong colour."""
+    text = check_static(base.SAMPLE_DRIVER, case)
+    if case["expect"]["walk_ok"]:
+        assert stores.walk_driver_extended_r4(text), (case["name"], "the round-4 walk passes it: it tests no relaxation")
+    real = base.read_text(base.SCRIPT)
+    assert walk_driver_extended_r5(real) == [], ("the unmutated driver", walk_driver_extended_r5(real))
+    check_static(real, case)
+
+
+@pytest.mark.parametrize("case", fault15_params("fault_runs"))
+def test_C_GATE_15_r5_b_review_a_refusal_or_a_fault_leaves_the_temp_folder_empty(site, case):
+    """@claim C-GATE-15 (round 5 review, (5b), R-GATE-08) — the temp-folder pin on the paths the five runs of (5b) do not
+    take, with TMPDIR set to a fresh, empty folder under tmp_path in the driver's environment (every run of the case,
+    setup included): after a PASSROW whose record then ends in a half line `{\"op\":` (fr1) or holds `\"id\": true` on
+    line 1 (fr2) the run refuses `ledger_stale: unreplayable line <n>: `, exit 2, no checker; through a SCRIPTS_COPY with
+    RAISING_LEDGER (fr3), STORED_RAISING_LEDGER (fr4) or POISONED_RETURN (fr5) and a checker that passes the run ends in
+    its fault path (fr3, fr4: the plant fired, `RuntimeError` in stdout or on stderr; fr5 allows two answers and asks no
+    evidence). The folder is asserted to exist and be empty before the setup, after each setup step, before the run and
+    after it. Today: RED on fr1 and fr2 (revision 2 never reads the record and skips); GREEN on fr3-fr5 (revision 2
+    makes no temp file and its fault path is a traceback; teeth: T-leak-end, a `tempfile.mkdtemp()` made before the gate
+    write and removed after the answer printed, planted in a copy of today's driver). Teeth of a revision-9 stand-in:
+    X-leak-notjson (fr1), X-leak-id (fr2), X-leak-append (fr3, fr4), X-leak-catchall (fr5); the five runs of (5b) stay
+    green under each of them."""
+    case = site.expand(case)
+    tmpdir = os.path.join(site.base, "tmpdir")
+    os.makedirs(tmpdir)
+    env = {"TMPDIR": tmpdir}
+
+    def empty(when):
+        assert os.path.isdir(tmpdir) and os.listdir(tmpdir) == [], (when, "the temp folder holds", os.listdir(tmpdir))
+
+    for step in case["setup"]:
+        empty("before setup")
+        if step.get("passrow"):
+            p = run_with_env(site, base.DEFAULT_FLAGS, base.OK, env)
+            obj = base.parse_one_object(p.stdout)
+            assert (p.returncode, obj.get("status"), obj.get("row_id")) == (0, "pass", 1), ("PASSROW", p.returncode, obj)
+        else:
+            stores.apply_setup(site, step, {})  # an edit of the record: no driver run
+        empty(f"after setup step {step}")
+    empty("before the run")
+    script = make_copy(site, case["plant"], "planted") if case["plant"] else None
+    p, _ = site.run_driver(site.driver_cmd(list(base.DEFAULT_FLAGS), checker=case["checker"], script=script), env=env,
+                           script=script)
+    exp = case["expect"]
+    if exp["outcome"] == "stale":
+        error = base.parse_one_object(p.stdout).get("error")
+        assert p.returncode == 2 and isinstance(error, str) and error.startswith(exp["error_prefix"]), (
+            case["name"], p.returncode, error)
+        assert not os.path.exists(site.sentinel), "a checker started"
+    else:
+        assert exp["outcome"] == "fault", exp
+        if exp["fired"]:
+            assert b"RuntimeError" in p.stdout + p.stderr, (
+                case["name"], "the planted fault never fired", p.returncode, p.stdout[-200:], p.stderr[-200:])
     empty("after the run")
 
 
