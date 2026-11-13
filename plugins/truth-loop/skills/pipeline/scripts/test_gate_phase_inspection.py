@@ -351,8 +351,10 @@ def shape_problems(obj, case, pre, aspect):
     """The key set, `mode` and an inspection's `resume`: exact in the object aspect (revision 2); in the row aspect
     `mode` may be absent (revision 1) and `resume` may be ledger.py's own answer, nothing else."""
     with_error = "error_prefix" in case["expect"]
-    want_keys = K13 | ({"error"} if with_error else set())
     mode = expected_mode(case)
+    # re-pinned by the round-5 retire commit (claims round-4 row `assert_k13`): KS of claims 0.7, K13 + `input_stamp`
+    # on an inspection object (R-GATE-05, revision 7)
+    want_keys = K13 | ({"error"} if with_error else set()) | ({"input_stamp"} if mode == "inspection" else set())
     inspection = case["inspection"] is not None
     problems = []
     if aspect == "object":
@@ -376,7 +378,8 @@ def shape_problems(obj, case, pre, aspect):
 def check_shape(obj, case, pre, aspect):
     problems = shape_problems(obj, case, pre, aspect)
     assert problems == [], problems
-    assert_k12({k: v for k, v in obj.items() if k != "mode"}, "error_prefix" in case["expect"])  # the 0.3 value rules
+    assert_k12({k: v for k, v in obj.items() if k not in ("mode", "input_stamp")},
+               "error_prefix" in case["expect"])  # the 0.3 value rules
 
 
 def run_lane_case(site, case, aspect):
@@ -400,107 +403,22 @@ def check_force_refusal_and_control(site, tmp_path, case):
 
 
 # ---- C-GATE-16 -------------------------------------------------------------------------------------------------
-@pytest.mark.parametrize("case", lane_cases("C-GATE-16"), ids=case_ids)
-def test_C_GATE_16_inspection_row_names_inspector_author_and_verdict(site, case):
-    """@claim C-GATE-16 (row aspect) — `--inspection --model M --independent-of A --status s --report-file F` with
-    M != A lands exactly one row, and one jsonl line: checker inspection, model M.strip() with its case, status s from
-    the flag and never from the report's words, report = "independent_of: " + A.strip() + "\\n" + F's bytes decoded
-    UTF-8 with errors="replace", verbatim (any size: m; a leading BOM stays: n; F inside G: o; tab and newline names
-    trimmed: p); the object says status s, ok (s == "pass"), skipped false, checker null, row_id and report_bytes of
-    that row, and the driver exits 0 on pass, 1 on fail. F reads the same after the run as before it (R-GATE-08, every
-    case). A missing, directory or unreadable F is a `report_unreadable: <path>` error object, exit 2, no row, also
-    behind a passing history (c4). Today GREEN on every case but c4 (RED: the revision-1 driver skips before it reads
-    the report)."""
-    run_lane_case(site, case, "row")
-
-
-@pytest.mark.parametrize("case", lane_cases("C-GATE-16"), ids=case_ids)
-def test_C_GATE_16_inspection_object_is_k13_mode_inspection_resume_null(site, case):
-    """@claim C-GATE-16 (object aspect) — every row-aspect assertion, then the whole revision-2 object: exactly the
-    K13 keys (+ error), mode "inspection", and resume None by identity on every inspection object, rows and errors
-    alike (R-GATE-02/05: the inspection never asks resume, so there is no answer to print). Today RED on every case:
-    no `mode`, and a resume answer on every row and on report_unreadable."""
-    run_lane_case(site, case, "object")
-
-
-# ---- C-GATE-17 -------------------------------------------------------------------------------------------------
-@pytest.mark.parametrize("case", lane_cases("C-GATE-17"), ids=case_ids)
-def test_C_GATE_17_same_model_refused_before_report_and_ledger(site, case):
-    """@claim C-GATE-17 (row aspect) — when strip().casefold() of --model equals that of --independent-of (case,
-    spaces, tabs, newlines, sharp s), the outcome is a same_model error object whose detail names the model, exit 2,
-    no row, ledger bytes unchanged (or no jsonl on a fresh repo); the names are compared before the report is read
-    (h), before the ledger is probed (i) and whatever the ledger holds (d2); names that differ after both steps land a
-    row (known-good, kg2, kg3). Today GREEN on every case."""
-    run_lane_case(site, case, "row")
-
-
-@pytest.mark.parametrize("case", lane_cases("C-GATE-17"), ids=case_ids)
-def test_C_GATE_17_same_model_object_is_k13_error_mode_inspection(site, case):
-    """@claim C-GATE-17 (object aspect) — every row-aspect assertion, then the whole object: K13 + error on a refusal
-    (stdout is never empty: a wrapper reads the token), K13 on a known-good row, mode "inspection", resume None.
-    Today RED on every case: the key set lacks `mode` (the rows also carry a resume answer)."""
-    run_lane_case(site, case, "object")
-
-
-@pytest.mark.parametrize("case", lane_part("C-GATE-17", "refusal_cases"), ids=case_ids)
-def test_C_GATE_17_force_never_reaches_the_same_model_test(site, tmp_path, case):
-    """@claim C-GATE-17 — `--force` never reaches the same-model test (R-GATE-01, C-GATE-01 (k), loophole 64): beside
-    --inspection it is a usage refusal, exit 2, usage text from gate_phase.py on stderr, nothing on stdout, no row,
-    nothing created (d2 on a fresh repo; d3 over a ledger that already holds a passing inspection row); this replaces
-    the retired d_force_never_bypasses. The control (the same pair without --force)
-    must still be the same_model error object with its token on stdout, so a driver that turns the name test itself
-    into a usage refusal reads red here. Today RED: the revision-1 parser accepts --force and prints the same_model
-    object."""
-    check_force_refusal_and_control(site, tmp_path, case)
-
-
-# ---- C-GATE-18 -------------------------------------------------------------------------------------------------
-@pytest.mark.parametrize("case", lane_cases("C-GATE-18"), ids=case_ids)
-def test_C_GATE_18_every_relayed_verdict_lands_a_row(site, case):
-    """@claim C-GATE-18 (row aspect) — an inspection appends one row whatever the ledger holds: a latest pass on these
-    bytes (the oracle ledger.py resume says skip: true before the run) does not skip it (a2, e, e2), a latest fail
-    does not change it (c, c2), a pass under another stage never stands for it (d2), and old rows stay byte-for-byte;
-    a spec-inspection pass never greens a checker run on --stage spec (d: it runs, `no gate yet`). Today RED on a2, e,
-    e2 (the revision-1 driver skips: exit 0, skipped true, no row); GREEN on c, c2, d, d2."""
-    run_lane_case(site, case, "row")
-
-
-@pytest.mark.parametrize("case", lane_cases("C-GATE-18"), ids=case_ids)
-def test_C_GATE_18_inspection_object_never_carries_a_resume_answer(site, case):
-    """@claim C-GATE-18 (object aspect) — every row-aspect assertion, then the whole object: skipped false, resume None,
-    mode "inspection", row_id the new row's id, K13 exactly (the checker run of d: mode "checker" and ledger.py's own
-    resume answer). Today RED on every case."""
-    run_lane_case(site, case, "object")
-
-
-@pytest.mark.parametrize("case", lane_part("C-GATE-18", "refusal_cases"), ids=case_ids)
-def test_C_GATE_18_force_beside_inspection_is_a_usage_refusal(site, tmp_path, case):
-    """@claim C-GATE-18 — there is no --force in inspection mode (R-GATE-01; C-GATE-01 (k)): after a pass (b2) or on a
-    fresh repo (b3), `--inspection ... --force` is a usage refusal, exit 2, empty stdout, no row, so --force can never
-    decide whether a verdict is recorded; the control (the same line without --force) lands its row, exit per
-    --status. Today RED: the revision-1 driver accepts the flag and records a row."""
-    check_force_refusal_and_control(site, tmp_path, case)
-
-
-@pytest.mark.parametrize("seq", lane_part("C-GATE-18", "sequence_cases"), ids=case_ids)
-def test_C_GATE_18_f_three_inspections_land_three_rows_in_order(site, seq):
-    """@claim C-GATE-18 (f) — three inspections in a row on the same bytes (pass, pass, fail): each run lands its own
-    row (ids 1, 2, 3, exits 0, 0, 1, each checked as a row case against ledger.py's answer before it), `ledger.py log`
-    on a copy of G lists exactly those three gate rows in order, and then every object is the revision-2 K13 object
-    with mode "inspection" and resume None. Today RED: run 2 skips (exit 0, skipped true, no row 2)."""
-    seq = site.expand(seq)
-    runs = []
-    for k, step in enumerate(seq["runs"], start=1):
-        case = {"name": f"{seq['name']} run {k}", "flags": seq["flags"], "checker": None,
-                "inspection": step["inspection"], "expect": step["expect"]}
-        pre = oracle_before_run(site, case)
-        before = site.snapshot()
-        proc, wall = site.run_driver(site.driver_cmd(case["flags"], inspection=case["inspection"]))
-        out = Outcome(proc, wall, parse_one_object(proc.stdout), None, before, site.snapshot())
-        check_behaviour(site, out, case, pre)
-        runs.append((out, case, pre))
-    log = ledger_json(take_copy(site), ["log"], slug=None)
-    keys = ("id", "stage", "checker", "status", "model", "report")
-    assert [{k: g[k] for k in keys} for g in log["gate"]] == seq["log_gates"], log["gate"]
-    for out, case, pre in runs:
-        check_shape(out.obj, case, pre, "object")
+# ---- retired by the round-5 retire commit ---------------------------------------------------------------------------
+# The nine tests that stood here ran each C-GATE-16, C-GATE-17 and C-GATE-18 descriptor case as a four-flag inspection
+# line on the case's stage (claims round-4 row `inspection_flags`, override above; R-GATE-01 (j): six flags; the carry
+# row: an inspection runs on a stage that ends in -inspection, J-2), with reports that state no verdict (claims round-5
+# rows on the C-GATE-16 to C-GATE-18 carries, R-GATE-07 K-7), and their cases g_status_fail_text_says_pass,
+# h_status_pass_text_says_fail (round-4 row, J-4) and kg3_longer_name_is_another_name (round-4 row, J-6). Every case
+# runs on, unedited in its descriptor, through the carries that read it:
+#   C-GATE-16: test_gate_phase_r4_stamp.py::test_C_GATE_16_r4_carry_locked_inspection_case (c, c2, c3) and
+#              test_gate_phase_r5_report.py::test_C_GATE_16_r5_carry_row_cases_keep_their_assertions_on_a_stating_report
+#              (the row cases, stated); d_report_file_empty in C-GATE-16 (5e); g and h in C-GATE-16 (4d).
+#   C-GATE-17: test_gate_phase_r4_stamp.py::test_C_GATE_17_r4_carry_locked_inspection_case,
+#              test_C_GATE_17_r4_carry_force_beside_inspect_is_refused_and_its_twin_answers,
+#              test_gate_phase_r5_report.py::test_C_GATE_17_r5_carry_different_names_record_on_a_stating_report; kg3
+#              in test_C_GATE_17_r4_a_name_inside_the_other_is_the_same_model (4a_opus_against_opus_4).
+#   C-GATE-18: test_gate_phase_r5_resume.py::test_C_GATE_18_r5_carry_every_stated_verdict_lands_a_row,
+#              test_C_GATE_18_r5_carry_force_beside_inspect_refused_and_its_stated_twin_lands and
+#              test_C_GATE_18_r5_carry_f_three_stated_inspections_land_three_rows_in_order, which re-run the round-4
+#              carry through this file's LaneSite, check_behaviour and check_shape.
+# The helpers above stay: the round-4 carry imports them.

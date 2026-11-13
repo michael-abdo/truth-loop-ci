@@ -83,12 +83,15 @@ def assert_k13(obj, with_error, mode):
     (0 for a pass, a skip or a resume answer, 1 for a fail row, 2 for an error object), and every value rule the
     locked assert_k12 holds for the other twelve keys (run on the object minus `mode`)."""
     assert mode in MODES, mode
-    expected = K13 | ({"error"} if with_error else set())
+    # re-pinned by the round-5 retire commit (claims round-4 row `assert_k13`): KS of claims 0.7, K13 + `input_stamp`
+    # on a resume-only or inspection object (R-GATE-05, revision 7)
+    expected = K13 | ({"error"} if with_error else set()) | ({"input_stamp"} if mode in base.STAMP_MODES else set())
     assert set(obj) == expected, ("K13 key set", sorted(set(obj) - expected), sorted(expected - set(obj)))
+    assert base.input_stamp_problems(obj, mode) == [], base.input_stamp_problems(obj, mode)
     assert obj["mode"] == mode, ("mode", obj["mode"], mode)
     want_exit = 2 if with_error else (1 if obj["status"] == "fail" else 0)
     assert obj["exit"] == want_exit, ("exit", obj["exit"], want_exit)
-    LOCKED_ASSERT_K12({k: v for k, v in obj.items() if k != "mode"}, with_error)
+    LOCKED_ASSERT_K12({k: v for k, v in obj.items() if k not in ("mode", "input_stamp")}, with_error)
 
 
 def assert_checker_shape_k13(ch, tail, wall):

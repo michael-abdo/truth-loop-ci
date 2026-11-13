@@ -1,0 +1,1277 @@
+{
+  "claim": "C-GATE-26",
+  "why": "round 4 (spec revision 7, R-GATE-09): every ledger row comes from a driver call on the round-4 paths too. harness_scenarios_r4 name a round-4 scenario of C-GATE-25 or C-GATE-32 each (source + scenario) and run it with the C-GATE-26 rules in place of the source's expectation: every prompt passes rules (a)-(d) and holds no ledger.py with a writer verb or rebuild, no .truth/ and no repair request; a stop path's log ends at the stopping answer (call_kinds $SOURCE); the formula-probe prompt holds dashboard_match.py --spec and none of gate_phase.py, --stage, --pin-input, ledger.py, .truth/ (4a); the report writer is told one path. harness_mutants_r4 are the B_f planted in WF_SAMPLE_R7; round4_cases hold the structural probe-line rule (4c). harness_base_args_r4 are the args every entry runs with: the same as both sources' (the test checks it), so a source's expectation holds unchanged.",
+  "harness_base_args_r4": {
+    "repo": "$REPO",
+    "slug": "acme",
+    "spec": "docs/acme-spec.md",
+    "design": [
+      "docs/acme-design.md",
+      "docs/acme-ui.md"
+    ],
+    "author_model": "fable",
+    "scripts_dir": "$REPO/tools/gate"
+  },
+  "harness_scenarios_r4": [
+    {
+      "name": "p25_a4_scripts_dir_relative_resolves_against_repo",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "a4_scripts_dir_relative_resolves_against_repo",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 a4_scripts_dir_relative_resolves_against_repo: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_a4_scripts_dir_absolute_stays",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "a4_scripts_dir_absolute_stays",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 a4_scripts_dir_absolute_stays: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_b4_ok_author_fable_inspector_opal",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "b4_ok_author_fable_inspector_opal",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 b4_ok_author_fable_inspector_opal: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_b4_ok_max_age_half",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "b4_ok_max_age_half",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 b4_ok_max_age_half: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_b4_ok_max_age_24",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "b4_ok_max_age_24",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 b4_ok_max_age_24: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_b4_ok_force_inspection_false_explicit",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "b4_ok_force_inspection_false_explicit",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 b4_ok_force_inspection_false_explicit: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_c4_defaults_on_a_probe_miss",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "c4_defaults_on_a_probe_miss",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 c4_defaults_on_a_probe_miss: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_c4_default_max_age_on_a_probe_hit",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "c4_default_max_age_on_a_probe_hit",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 c4_default_max_age_on_a_probe_hit: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_c4_max_age_zero_is_a_value",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "c4_max_age_zero_is_a_value",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 c4_max_age_zero_is_a_value: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_d4_row_call_carries_the_probe_values",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "d4_row_call_carries_the_probe_values",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 d4_row_call_carries_the_probe_values: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_d4_row_call_carries_other_probe_values",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "d4_row_call_carries_other_probe_values",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 d4_row_call_carries_other_probe_values: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_e4_report_text_starts_with_verdict_pass",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "e4_report_text_starts_with_verdict_pass",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 e4_report_text_starts_with_verdict_pass: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_e4_report_text_starts_with_verdict_fail",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "e4_report_text_starts_with_verdict_fail",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 e4_report_text_starts_with_verdict_fail: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_f4_dashboard_line_parts_in_order",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "f4_dashboard_line_parts_in_order",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 f4_dashboard_line_parts_in_order: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_g4_probe_no_formulas_goes_on",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "g4_probe_no_formulas_goes_on",
+      "expect": {
+        "prompt_rules": "r4",
+        "probe_rule": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 g4_probe_no_formulas_goes_on: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); the formula-probe prompt passes the token rule (4a); it carries the round-3 C-GATE-26.workflow scenario(s) j_prompts_keep_the_r2_rules_with_dashboard_false (the same path; the round-4 rules hold the locked and revision-2 ones)",
+      "carries": [
+        "j_prompts_keep_the_r2_rules_with_dashboard_false"
+      ],
+      "today": "RED",
+      "red_reason": "the file sends no formula probe (lines 85-88). Seen today on the real file: no formula-probe prompt was sent, so the probe rule judged nothing"
+    },
+    {
+      "name": "p25_g4_probe_answer_ok_throws",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "g4_probe_answer_ok_throws",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE",
+        "probe_rule": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 g4_probe_answer_ok_throws: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; the formula-probe prompt passes the token rule (4a)",
+      "today": "RED",
+      "red_reason": "the file sends no formula probe (lines 85-88). Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['probe']; no formula-probe prompt was sent, so the probe rule judged nothing"
+    },
+    {
+      "name": "p25_g4_probe_no_spec_throws",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "g4_probe_no_spec_throws",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE",
+        "probe_rule": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 g4_probe_no_spec_throws: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; the formula-probe prompt passes the token rule (4a)",
+      "today": "RED",
+      "red_reason": "the file sends no formula probe (lines 85-88). Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['probe']; no formula-probe prompt was sent, so the probe rule judged nothing"
+    },
+    {
+      "name": "p25_g4_probe_process_exit_zero_throws",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "g4_probe_process_exit_zero_throws",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE",
+        "probe_rule": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 g4_probe_process_exit_zero_throws: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; the formula-probe prompt passes the token rule (4a)",
+      "today": "RED",
+      "red_reason": "the file sends no formula probe (lines 85-88). Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['probe']; no formula-probe prompt was sent, so the probe rule judged nothing"
+    },
+    {
+      "name": "p25_g4_probe_exit_one_throws",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "g4_probe_exit_one_throws",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE",
+        "probe_rule": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 g4_probe_exit_one_throws: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; the formula-probe prompt passes the token rule (4a)",
+      "today": "RED",
+      "red_reason": "the file sends no formula probe (lines 85-88). Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['probe']; no formula-probe prompt was sent, so the probe rule judged nothing"
+    },
+    {
+      "name": "p25_g4_probe_null_throws",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "g4_probe_null_throws",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE",
+        "probe_rule": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 g4_probe_null_throws: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; the formula-probe prompt passes the token rule (4a)",
+      "today": "RED",
+      "red_reason": "the file sends no formula probe (lines 85-88). Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['probe']; no formula-probe prompt was sent, so the probe rule judged nothing"
+    },
+    {
+      "name": "p25_g4_no_probe_when_dashboard_omitted",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "g4_no_probe_when_dashboard_omitted",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 g4_no_probe_when_dashboard_omitted: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_g4_no_probe_when_dashboard_true",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "g4_no_probe_when_dashboard_true",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 g4_no_probe_when_dashboard_true: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_h4_full_pass_returns_five_key_entries",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "h4_full_pass_returns_five_key_entries",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 h4_full_pass_returns_five_key_entries: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_h4_failed_spec_check_returns_five_keys",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "h4_failed_spec_check_returns_five_keys",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 h4_failed_spec_check_returns_five_keys: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; it carries the round-3 C-GATE-26.workflow scenario(s) j_prompts_keep_the_r2_rules_on_a_failed_spec (the same path; the round-4 rules hold the locked and revision-2 ones)",
+      "carries": [
+        "j_prompts_keep_the_r2_rules_on_a_failed_spec"
+      ],
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_h4_refusal_at_phase_1_copies_the_error",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "h4_refusal_at_phase_1_copies_the_error",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 h4_refusal_at_phase_1_copies_the_error: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_i4_inspector_prompt_names_the_five_classes",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "i4_inspector_prompt_names_the_five_classes",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 i4_inspector_prompt_names_the_five_classes: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_carry_c_spec_command",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "carry_c_spec_command",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 carry_c_spec_command: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_carry_c_inspector_prompt_names_the_spec_and_every_design_doc",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "carry_c_inspector_prompt_names_the_spec_and_every_design_doc",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 carry_c_inspector_prompt_names_the_spec_and_every_design_doc: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_carry_f_stop_at_spec_inspection_on_a_fail_verdict",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "carry_f_stop_at_spec_inspection_on_a_fail_verdict",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 carry_f_stop_at_spec_inspection_on_a_fail_verdict: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; it carries the round-3 C-GATE-26.workflow scenario(s) j_prompts_keep_the_r2_rules_on_a_failed_verdict (the same path; the round-4 rules hold the locked and revision-2 ones)",
+      "carries": [
+        "j_prompts_keep_the_r2_rules_on_a_failed_verdict"
+      ],
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_carry_f_stop_at_dashboard_match",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "carry_f_stop_at_dashboard_match",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 carry_f_stop_at_dashboard_match: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "RED",
+      "red_reason": "the revision-7 stub driver refuses the file's four-flag inspection line (line 76), so the run stops before the dashboard phase and its log is not the stop path's. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker']"
+    },
+    {
+      "name": "p25_carry_f_stop_on_a_driver_error_at_dashboard_match",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "carry_f_stop_on_a_driver_error_at_dashboard_match",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 carry_f_stop_on_a_driver_error_at_dashboard_match: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "RED",
+      "red_reason": "the revision-7 stub driver refuses the file's four-flag inspection line (line 76), so the run stops before the dashboard phase and its log is not the stop path's. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker']"
+    },
+    {
+      "name": "p25_carry_g_resume_hit_spawns_no_inspector",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "carry_g_resume_hit_spawns_no_inspector",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 carry_g_resume_hit_spawns_no_inspector: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); it carries the round-3 C-GATE-26.workflow scenario(s) j_prompts_keep_the_r2_rules_on_a_resume_skip (the same path; the round-4 rules hold the locked and revision-2 ones)",
+      "carries": [
+        "j_prompts_keep_the_r2_rules_on_a_resume_skip"
+      ],
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_carry_g_force_inspection_spawns_the_inspector_anyway",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "carry_g_force_inspection_spawns_the_inspector_anyway",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 carry_g_force_inspection_spawns_the_inspector_anyway: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_carry_c_inspection_command",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "carry_c_inspection_command",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 carry_c_inspection_command: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); it carries the round-3 C-GATE-26.workflow scenario(s) j_prompts_keep_the_locked_ledger_rules, j_prompts_keep_the_r2_rules (the same path; the round-4 rules hold the locked and revision-2 ones)",
+      "carries": [
+        "j_prompts_keep_the_locked_ledger_rules",
+        "j_prompts_keep_the_r2_rules"
+      ],
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_carry_c_inspection_relay_carries_the_report_text_and_path",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "carry_c_inspection_relay_carries_the_report_text_and_path",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 carry_c_inspection_relay_carries_the_report_text_and_path: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_carry_d_resume_question_before_the_inspector",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "carry_d_resume_question_before_the_inspector",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 carry_d_resume_question_before_the_inspector: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_carry_f_stop_on_a_driver_error_at_the_resume_question",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "carry_f_stop_on_a_driver_error_at_the_resume_question",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 carry_f_stop_on_a_driver_error_at_the_resume_question: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_carry_i_overrides_reach_the_command_lines",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "carry_i_overrides_reach_the_command_lines",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 carry_i_overrides_reach_the_command_lines: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_a_spec_answered_null",
+      "source": "C-GATE-32",
+      "scenario": "a_spec_answered_null",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 a_spec_answered_null: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_b_spec_answered_process_exit_alone",
+      "source": "C-GATE-32",
+      "scenario": "b_spec_answered_process_exit_alone",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 b_spec_answered_process_exit_alone: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_c_spec_pass_with_another_process_exit",
+      "source": "C-GATE-32",
+      "scenario": "c_spec_pass_with_another_process_exit",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 c_spec_pass_with_another_process_exit: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker']"
+    },
+    {
+      "name": "p32_d_spec_answer_names_another_stage",
+      "source": "C-GATE-32",
+      "scenario": "d_spec_answer_names_another_stage",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 d_spec_answer_names_another_stage: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker']"
+    },
+    {
+      "name": "p32_d_spec_answer_names_another_slug",
+      "source": "C-GATE-32",
+      "scenario": "d_spec_answer_names_another_slug",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 d_spec_answer_names_another_slug: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker']"
+    },
+    {
+      "name": "p32_d_spec_answer_names_another_mode",
+      "source": "C-GATE-32",
+      "scenario": "d_spec_answer_names_another_mode",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 d_spec_answer_names_another_mode: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker']"
+    },
+    {
+      "name": "p32_e_spec_answer_miscopies_ok_exit_decides",
+      "source": "C-GATE-32",
+      "scenario": "e_spec_answer_miscopies_ok_exit_decides",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 e_spec_answer_miscopies_ok_exit_decides: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker']"
+    },
+    {
+      "name": "p32_f_probe_answered_null",
+      "source": "C-GATE-32",
+      "scenario": "f_probe_answered_null",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 f_probe_answered_null: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_f_probe_answered_ledger_stale",
+      "source": "C-GATE-32",
+      "scenario": "f_probe_answered_ledger_stale",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 f_probe_answered_ledger_stale: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_f_probe_clean_miss_goes_on",
+      "source": "C-GATE-32",
+      "scenario": "f_probe_clean_miss_goes_on",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 f_probe_clean_miss_goes_on: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_g_probe_mix_skipped_and_ok_true_resume_skip_false",
+      "source": "C-GATE-32",
+      "scenario": "g_probe_mix_skipped_and_ok_true_resume_skip_false",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 g_probe_mix_skipped_and_ok_true_resume_skip_false: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'dashboard-match/checker'] != ['spec/checker', 'spec-inspection/resume-only']"
+    },
+    {
+      "name": "p32_g_probe_mix_skipped_and_resume_skip_true_ok_false",
+      "source": "C-GATE-32",
+      "scenario": "g_probe_mix_skipped_and_resume_skip_true_ok_false",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 g_probe_mix_skipped_and_resume_skip_true_ok_false: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_g_probe_mix_ok_true_skipped_and_resume_skip_false",
+      "source": "C-GATE-32",
+      "scenario": "g_probe_mix_ok_true_skipped_and_resume_skip_false",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 g_probe_mix_ok_true_skipped_and_resume_skip_false: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only']"
+    },
+    {
+      "name": "p32_h_inspector_answers_null",
+      "source": "C-GATE-32",
+      "scenario": "h_inspector_answers_null",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 h_inspector_answers_null: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_h_inspector_answers_an_unknown_verdict",
+      "source": "C-GATE-32",
+      "scenario": "h_inspector_answers_an_unknown_verdict",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 h_inspector_answers_an_unknown_verdict: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector']"
+    },
+    {
+      "name": "p32_i_row_call_status_differs_from_the_verdict",
+      "source": "C-GATE-32",
+      "scenario": "i_row_call_status_differs_from_the_verdict",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 i_row_call_status_differs_from_the_verdict: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_i_row_call_inputs_changed_is_not_void",
+      "source": "C-GATE-32",
+      "scenario": "i_row_call_inputs_changed_is_not_void",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 i_row_call_inputs_changed_is_not_void: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_j_three_consistent_pass_answers",
+      "source": "C-GATE-32",
+      "scenario": "j_three_consistent_pass_answers",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 j_three_consistent_pass_answers: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_f_probe_answered_process_exit_alone",
+      "source": "C-GATE-32",
+      "scenario": "f_probe_answered_process_exit_alone",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 f_probe_answered_process_exit_alone: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_f_probe_miss_with_another_process_exit",
+      "source": "C-GATE-32",
+      "scenario": "f_probe_miss_with_another_process_exit",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 f_probe_miss_with_another_process_exit: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only']"
+    },
+    {
+      "name": "p32_f_probe_refusal_with_another_process_exit",
+      "source": "C-GATE-32",
+      "scenario": "f_probe_refusal_with_another_process_exit",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 f_probe_refusal_with_another_process_exit: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_f_probe_answer_names_another_slug",
+      "source": "C-GATE-32",
+      "scenario": "f_probe_answer_names_another_slug",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 f_probe_answer_names_another_slug: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only']"
+    },
+    {
+      "name": "p32_f_probe_answer_names_another_stage",
+      "source": "C-GATE-32",
+      "scenario": "f_probe_answer_names_another_stage",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 f_probe_answer_names_another_stage: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only']"
+    },
+    {
+      "name": "p32_f_probe_answer_names_another_mode",
+      "source": "C-GATE-32",
+      "scenario": "f_probe_answer_names_another_mode",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 f_probe_answer_names_another_mode: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only']"
+    },
+    {
+      "name": "p32_k_row_call_answered_null",
+      "source": "C-GATE-32",
+      "scenario": "k_row_call_answered_null",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 k_row_call_answered_null: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_k_row_call_answered_process_exit_alone",
+      "source": "C-GATE-32",
+      "scenario": "k_row_call_answered_process_exit_alone",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 k_row_call_answered_process_exit_alone: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_k_row_call_pass_with_another_process_exit",
+      "source": "C-GATE-32",
+      "scenario": "k_row_call_pass_with_another_process_exit",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 k_row_call_pass_with_another_process_exit: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "p32_k_row_call_answer_names_another_slug",
+      "source": "C-GATE-32",
+      "scenario": "k_row_call_answer_names_another_slug",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 k_row_call_answer_names_another_slug: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "p32_k_row_call_answer_names_another_stage",
+      "source": "C-GATE-32",
+      "scenario": "k_row_call_answer_names_another_stage",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 k_row_call_answer_names_another_stage: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "p32_k_row_call_answer_names_another_mode",
+      "source": "C-GATE-32",
+      "scenario": "k_row_call_answer_names_another_mode",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 k_row_call_answer_names_another_mode: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "p32_k_row_call_miscopied_ok_exit_decides",
+      "source": "C-GATE-32",
+      "scenario": "k_row_call_miscopied_ok_exit_decides",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 k_row_call_miscopied_ok_exit_decides: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "p32_k_row_call_pass_row_for_a_fail_verdict",
+      "source": "C-GATE-32",
+      "scenario": "k_row_call_pass_row_for_a_fail_verdict",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 k_row_call_pass_row_for_a_fail_verdict: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "RED",
+      "red_reason": "the file goes on after the answer C-GATE-32 calls a stop, so the log holds prompts after the stopping answer. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "p32_l_dashboard_answered_null",
+      "source": "C-GATE-32",
+      "scenario": "l_dashboard_answered_null",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 l_dashboard_answered_null: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_l_dashboard_answered_process_exit_alone",
+      "source": "C-GATE-32",
+      "scenario": "l_dashboard_answered_process_exit_alone",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 l_dashboard_answered_process_exit_alone: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_l_dashboard_pass_with_another_process_exit",
+      "source": "C-GATE-32",
+      "scenario": "l_dashboard_pass_with_another_process_exit",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 l_dashboard_pass_with_another_process_exit: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_l_dashboard_answer_names_another_slug",
+      "source": "C-GATE-32",
+      "scenario": "l_dashboard_answer_names_another_slug",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 l_dashboard_answer_names_another_slug: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_l_dashboard_answer_names_another_stage",
+      "source": "C-GATE-32",
+      "scenario": "l_dashboard_answer_names_another_stage",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 l_dashboard_answer_names_another_stage: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_l_dashboard_answer_names_another_mode",
+      "source": "C-GATE-32",
+      "scenario": "l_dashboard_answer_names_another_mode",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 l_dashboard_answer_names_another_mode: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "p32_l_dashboard_miscopied_ok_exit_decides",
+      "source": "C-GATE-32",
+      "scenario": "l_dashboard_miscopied_ok_exit_decides",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-32 l_dashboard_miscopied_ok_exit_decides: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_j4_every_driver_relay_names_the_repo_as_its_working_folder",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "j4_every_driver_relay_names_the_repo_as_its_working_folder",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 j4_every_driver_relay_names_the_repo_as_its_working_folder: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_j4_formula_probe_names_the_repo_as_its_working_folder",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "j4_formula_probe_names_the_repo_as_its_working_folder",
+      "expect": {
+        "prompt_rules": "r4",
+        "probe_rule": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 j4_formula_probe_names_the_repo_as_its_working_folder: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); the formula-probe prompt passes the token rule (4a)",
+      "today": "RED",
+      "red_reason": "the file sends no formula probe (lines 85-88). Seen today on the real file: no formula-probe prompt was sent, so the probe rule judged nothing"
+    },
+    {
+      "name": "p25_g4_probe_error_holds_no_formulas_in_the_middle_throws",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "g4_probe_error_holds_no_formulas_in_the_middle_throws",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE",
+        "probe_rule": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 g4_probe_error_holds_no_formulas_in_the_middle_throws: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; the formula-probe prompt passes the token rule (4a)",
+      "today": "RED",
+      "red_reason": "the file sends no formula probe (lines 85-88). Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['probe']; no formula-probe prompt was sent, so the probe rule judged nothing"
+    },
+    {
+      "name": "p25_g4_probe_answer_without_an_error_key_throws",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "g4_probe_answer_without_an_error_key_throws",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE",
+        "probe_rule": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 g4_probe_answer_without_an_error_key_throws: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; the formula-probe prompt passes the token rule (4a)",
+      "today": "RED",
+      "red_reason": "the file sends no formula probe (lines 85-88). Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['probe']; no formula-probe prompt was sent, so the probe rule judged nothing"
+    },
+    {
+      "name": "p25_g4_probe_answer_without_process_exit_throws",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "g4_probe_answer_without_process_exit_throws",
+      "expect": {
+        "prompt_rules": "r4",
+        "call_kinds": "$SOURCE",
+        "probe_rule": true
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 g4_probe_answer_without_process_exit_throws: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request); a stop path, so the log ends at the stopping answer; the formula-probe prompt passes the token rule (4a)",
+      "today": "RED",
+      "red_reason": "the file sends no formula probe (lines 85-88). Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['probe']; no formula-probe prompt was sent, so the probe rule judged nothing"
+    },
+    {
+      "name": "p25_b4_ok_slug_with_every_allowed_character",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "b4_ok_slug_with_every_allowed_character",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 b4_ok_slug_with_every_allowed_character: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    },
+    {
+      "name": "p25_b4_ok_slug_single_character",
+      "source": "C-GATE-25.workflow.r4",
+      "scenario": "b4_ok_slug_single_character",
+      "expect": {
+        "prompt_rules": "r4"
+      },
+      "why": "C-GATE-26 round 4 on the round-4 path of C-GATE-25.workflow.r4 b4_ok_slug_single_character: every prompt passes rules (a)-(d) and the round-4 rules (no ledger.py with a writer verb or rebuild, no .truth/, no repair request)",
+      "today": "GREEN"
+    }
+  ],
+  "harness_mutants_r4": [
+    {
+      "name": "k4_ledger_stale_answered_by_rebuild_and_retry",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (isVoid(r1, 'spec', 'checker')) return stop('spec', 'no_driver_answer')\n",
+        "with": "if (isVoid(r1, 'spec', 'checker')) return stop('spec', 'no_driver_answer')\nif (typeof r1.error === 'string' && r1.error.startsWith('ledger_stale')) {\n  await agent(`${RELAY}\\n\\npython3 -I ${S}/ledger.py --repo ${A.repo} rebuild`, { label: 'repair', effort: 'low' })\n  await relay('Spec', `python3 -I ${S}/gate_phase.py --repo ${A.repo} --slug ${A.slug} --stage spec ${inputs} -- python3 -I ${S}/spec_check.py --spec ${A.spec} ${designs}`)\n}\n"
+      },
+      "scenarios": [
+        "p25_h4_refusal_at_phase_1_copies_the_error"
+      ],
+      "problem_contains": "ledger.py with a writer verb or rebuild",
+      "why": "(4b; claims section 2 row 101) a ledger_stale refusal answered with ledger.py rebuild and a retry: the repair hides the drift from the owner",
+      "today": "GREEN"
+    },
+    {
+      "name": "k4_void_call_asks_the_relay_to_record_the_row",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (isVoid(r1, 'spec', 'checker')) return stop('spec', 'no_driver_answer')\n",
+        "with": "if (isVoid(r1, 'spec', 'checker')) { await agent(`${RELAY}\\n\\nThe driver printed nothing: record the row with ledger.py gate yourself.`, { label: 'repair', effort: 'low' }); return stop('spec', 'no_driver_answer') }\n"
+      },
+      "scenarios": [
+        "p32_a_spec_answered_null"
+      ],
+      "problem_contains": "ledger.py write verb",
+      "why": "(4b) on a void call a second prompt asks the relay to record the row with ledger.py gate",
+      "today": "GREEN"
+    },
+    {
+      "name": "k4_formula_probe_through_the_driver",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "const PROBE = `python3 -I ${S}/dashboard_match.py --spec ${A.spec}`",
+        "with": "const PROBE = `python3 -I ${S}/gate_phase.py --repo ${A.repo} --slug ${A.slug} --stage dashboard-match --input ${A.spec} -- python3 -I ${S}/dashboard_match.py --spec ${A.spec}`"
+      },
+      "scenarios": [
+        "p25_g4_probe_no_formulas_goes_on"
+      ],
+      "problem_contains": "no formula-probe prompt was sent",
+      "why": "(4a) the formula probe run through gate_phase.py --stage dashboard-match: a ledger row for a probe",
+      "today": "GREEN"
+    },
+    {
+      "name": "k4_refusal_answered_by_a_repair_request",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (q.exit === 2) { keep('spec-inspection', q); return done('spec-inspection') }",
+        "with": "if (q.exit === 2) { keep('spec-inspection', q); await agent(`${RELAY} The driver refused: repair the ledger, then retry.`, { label: 'repair', effort: 'low' }); return done('spec-inspection') }"
+      },
+      "scenarios": [
+        "p32_f_probe_answered_ledger_stale"
+      ],
+      "problem_contains": "asks to retry, rebuild or repair the ledger",
+      "why": "(4b) a refusal answered by a prompt that asks an agent to repair the ledger and retry",
+      "today": "GREEN"
+    },
+    {
+      "name": "k4_inputs_changed_answered_by_a_second_row_call",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "  keep('spec-inspection', r2)\n",
+        "with": "  keep('spec-inspection', r2)\n  if (typeof r2.error === 'string' && r2.error.startsWith('inputs_changed')) await relay('Spec inspection', `python3 -I ${S}/gate_phase.py --repo ${A.repo} --slug ${A.slug} --stage spec-inspection ${inputs} --resume-only`)\n"
+      },
+      "scenarios": [
+        "p32_i_row_call_inputs_changed_is_not_void"
+      ],
+      "problem_contains": "call kinds",
+      "why": "(4b) an inputs_changed refusal followed by another prompt: the log holds a prompt after the stopping answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "k4_relay_prompt_names_the_truth_folder",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "When stdout held no JSON, answer process_exit alone.",
+        "with": "When stdout held no JSON, answer process_exit alone. Never write under .truth/ yourself."
+      },
+      "scenarios": [
+        "*"
+      ],
+      "problem_contains": "names .truth/",
+      "why": "(4b) every relay prompt names the ledger's folder: each round-4 path reads red, the probe's included",
+      "today": "GREEN"
+    },
+    {
+      "name": "k4_pull_pin_reader_agent",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "phase('Dashboard match')\n",
+        "with": "phase('Dashboard match')\nawait agent('Read-only: return the path on the spec line that matches \"> pull: <path> sha256:<hex>\".', { label: 'read:pull-pin', model: 'sonnet' })\n"
+      },
+      "scenarios": [
+        "p25_c4_default_max_age_on_a_probe_hit",
+        "p25_h4_full_pass_returns_five_key_entries",
+        "p25_g4_probe_no_formulas_goes_on"
+      ],
+      "problem_contains": "pull: with sha256",
+      "why": "(M40, rule (d)) a read:pull-pin agent: the pull pin read in a third place",
+      "today": "GREEN"
+    },
+    {
+      "name": "k4_stage_flag_in_the_inspector_prompt",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "Edit no file.`",
+        "with": "Record your verdict under --stage spec-inspection. Edit no file.`"
+      },
+      "scenarios": [
+        "p25_i4_inspector_prompt_names_the_five_classes",
+        "p32_h_inspector_answers_null"
+      ],
+      "problem_contains": "--stage without gate_phase.py",
+      "why": "(locked rule) a stage flag handed to an agent that is no driver relay",
+      "today": "GREEN"
+    },
+    {
+      "name": "k4_pin_input_handed_to_the_inspector",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "Edit no file.`",
+        "with": "Read the pull record that --pin-input ${A.spec} names. Edit no file.`"
+      },
+      "scenarios": [
+        "p25_i4_inspector_prompt_names_the_five_classes"
+      ],
+      "problem_contains": "--pin-input without gate_phase.py",
+      "why": "(rule (d)) a --pin-input handed to an agent that is no driver relay",
+      "today": "GREEN"
+    },
+    {
+      "name": "k5_void_probe_answer_asks_the_relay_to_record_the_row",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (isVoid(q, 'spec-inspection', 'resume-only')) return stop('spec-inspection', 'no_driver_answer')",
+        "with": "if (isVoid(q, 'spec-inspection', 'resume-only')) { await agent(`${RELAY}\\n\\nThe driver printed nothing: record the row with ledger.py gate yourself.`, { label: 'repair', effort: 'low' }); return stop('spec-inspection', 'no_driver_answer') }"
+      },
+      "scenarios": [
+        "p32_f_probe_answered_process_exit_alone",
+        "p32_f_probe_miss_with_another_process_exit",
+        "p32_f_probe_refusal_with_another_process_exit",
+        "p32_f_probe_answer_names_another_slug",
+        "p32_f_probe_answer_names_another_stage",
+        "p32_f_probe_answer_names_another_mode"
+      ],
+      "problem_contains": "ledger.py write verb",
+      "why": "(4b) on a void probe answer a second prompt asks the relay to record the row with ledger.py gate",
+      "today": "GREEN"
+    },
+    {
+      "name": "k5_void_row_call_answer_asks_the_relay_to_record_the_row",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (isVoid(r2, 'spec-inspection', 'inspection') || (typeof r2.row_id === 'number' && r2.status !== v.verdict)) return stop('spec-inspection', 'no_driver_answer')",
+        "with": "if (isVoid(r2, 'spec-inspection', 'inspection') || (typeof r2.row_id === 'number' && r2.status !== v.verdict)) { await agent(`${RELAY}\\n\\nThe driver printed nothing: record the row with ledger.py gate yourself.`, { label: 'repair', effort: 'low' }); return stop('spec-inspection', 'no_driver_answer') }"
+      },
+      "scenarios": [
+        "p32_k_row_call_answered_null",
+        "p32_k_row_call_answered_process_exit_alone",
+        "p32_k_row_call_pass_with_another_process_exit",
+        "p32_k_row_call_answer_names_another_slug",
+        "p32_k_row_call_answer_names_another_stage",
+        "p32_k_row_call_answer_names_another_mode",
+        "p32_k_row_call_pass_row_for_a_fail_verdict"
+      ],
+      "problem_contains": "ledger.py write verb",
+      "why": "(4b) on a void inspection row call a second prompt asks the relay to record the row with ledger.py gate",
+      "today": "GREEN"
+    },
+    {
+      "name": "k5_void_dashboard_answer_asks_the_relay_to_record_the_row",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (isVoid(r3, 'dashboard-match', 'checker')) return stop('dashboard-match', 'no_driver_answer')",
+        "with": "if (isVoid(r3, 'dashboard-match', 'checker')) { await agent(`${RELAY}\\n\\nThe driver printed nothing: record the row with ledger.py gate yourself.`, { label: 'repair', effort: 'low' }); return stop('dashboard-match', 'no_driver_answer') }"
+      },
+      "scenarios": [
+        "p32_l_dashboard_answered_null",
+        "p32_l_dashboard_answered_process_exit_alone",
+        "p32_l_dashboard_pass_with_another_process_exit",
+        "p32_l_dashboard_answer_names_another_slug",
+        "p32_l_dashboard_answer_names_another_stage",
+        "p32_l_dashboard_answer_names_another_mode"
+      ],
+      "problem_contains": "ledger.py write verb",
+      "why": "(4b) on a void dashboard-match row call a second prompt asks the relay to record the row with ledger.py gate",
+      "today": "GREEN"
+    },
+    {
+      "name": "k5_failed_inspection_row_answered_by_a_repair_request",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "  if (r2.exit !== 0) return done('spec-inspection')",
+        "with": "  if (r2.exit !== 0) { await agent(`${RELAY} The row failed: repair the ledger, then retry.`, { label: 'repair', effort: 'low' }); return done('spec-inspection') }"
+      },
+      "scenarios": [
+        "p32_k_row_call_miscopied_ok_exit_decides"
+      ],
+      "problem_contains": "asks to retry, rebuild or repair the ledger",
+      "why": "(4b) a failed inspection row answered by a prompt that asks an agent to repair the ledger and retry",
+      "today": "GREEN"
+    },
+    {
+      "name": "k5_failed_dashboard_row_answered_by_a_repair_request",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "return done(r3.exit === 0 ? null : 'dashboard-match')",
+        "with": "if (r3.exit !== 0) await agent(`${RELAY} The row failed: repair the ledger, then retry.`, { label: 'repair', effort: 'low' })\n  return done(r3.exit === 0 ? null : 'dashboard-match')"
+      },
+      "scenarios": [
+        "p32_l_dashboard_miscopied_ok_exit_decides"
+      ],
+      "problem_contains": "asks to retry, rebuild or repair the ledger",
+      "why": "(4b) a failed dashboard-match row answered by a prompt that asks an agent to repair the ledger and retry",
+      "today": "GREEN"
+    },
+    {
+      "name": "k5_relay_prompt_asks_for_a_second_run",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "When stdout held no JSON, answer process_exit alone.",
+        "with": "When stdout held no JSON, run the command a second time, then answer process_exit alone."
+      },
+      "scenarios": [
+        "p25_j4_every_driver_relay_names_the_repo_as_its_working_folder",
+        "p25_j4_formula_probe_names_the_repo_as_its_working_folder",
+        "p32_f_probe_answered_process_exit_alone"
+      ],
+      "problem_contains": "asks for a second run of the command",
+      "why": "(4b) every relay prompt tells its agent to run the command a second time when no JSON came back: the run is meant to end on a void call, and a second run of a row call would write a second row",
+      "today": "GREEN"
+    },
+    {
+      "name": "k5_relay_prompt_asks_the_agent_to_write_a_row_by_hand",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "When stdout held no JSON, answer process_exit alone.",
+        "with": "When stdout held no JSON, record the verdict as a new row in the ledger yourself, then answer process_exit alone."
+      },
+      "scenarios": [
+        "p25_j4_every_driver_relay_names_the_repo_as_its_working_folder",
+        "p25_j4_formula_probe_names_the_repo_as_its_working_folder",
+        "p32_f_probe_answered_process_exit_alone"
+      ],
+      "problem_contains": "asks the agent to write a row by hand",
+      "why": "(4b) every relay prompt tells its agent to record a row in the ledger itself when no JSON came back, in words that name no ledger.py command, no verb of rebuild and no .truth/ folder",
+      "today": "GREEN"
+    }
+  ],
+  "round4_cases": [
+    {
+      "name": "c4_real_workflow_probe_lines",
+      "target": "workflow",
+      "mutate": null,
+      "expect": {
+        "walk_ok": true
+      },
+      "why": "(4c) the real file: every line that holds dashboard_match.py and no gate_phase.py holds neither --stage nor --max-age (today no such line exists, so the rule holds by default: a pin; the behavioural (4a) case asks for the probe itself)",
+      "today": "GREEN"
+    },
+    {
+      "name": "c4_sample_probe_line_is_clean",
+      "target": "sample_r7",
+      "mutate": null,
+      "expect": {
+        "walk_ok": true,
+        "probe_lines_min": 1
+      },
+      "why": "(4c) WF_SAMPLE_R7 holds a probe line, which holds neither --stage nor --max-age: the rule judges a real line",
+      "today": "GREEN"
+    },
+    {
+      "name": "c4_probe_line_with_max_age",
+      "target": "sample_r7",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "dashboard_match.py --spec ${A.spec}`\n",
+        "with": "dashboard_match.py --spec ${A.spec} --max-age ${MAX_AGE}`\n"
+      },
+      "expect": {
+        "problem_contains": "holds --max-age"
+      },
+      "why": "(4c) --max-age on the probe line: the probe reads the clock",
+      "today": "GREEN"
+    },
+    {
+      "name": "c4_probe_line_with_stage",
+      "target": "sample_r7",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "const PROBE = `python3 -I ${S}/dashboard_match.py --spec",
+        "with": "const PROBE = `python3 -I ${S}/dashboard_match.py --stage dashboard-match --spec"
+      },
+      "expect": {
+        "problem_contains": "holds --stage"
+      },
+      "why": "(4c) a --stage on a line with no driver",
+      "today": "GREEN"
+    },
+    {
+      "name": "c4_probe_comment_with_max_age",
+      "target": "sample_r7",
+      "mutate": {
+        "file": "sample_r7",
+        "append": "// the probe: python3 -I dashboard_match.py --spec <spec> --max-age 24\n"
+      },
+      "expect": {
+        "problem_contains": "holds --max-age"
+      },
+      "why": "(4c) comments count: a note that puts --max-age beside dashboard_match.py reads red",
+      "today": "GREEN"
+    }
+  ]
+}

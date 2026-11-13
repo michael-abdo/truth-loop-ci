@@ -1,0 +1,533 @@
+{
+  "claim": "C-GATE-29",
+  "lane": "fault",
+  "why": "round 5 (spec revision 9, R-GATE-13; owner ruling D17, with the spec's default on number shapes, Q38, Q45): a record line whose `id` is of any JSON type but number cannot be replayed (`true`, `false`, a string, `null`, a list, an object), and by the spec's default neither can a number that is no integer in the signed 64-bit range (`1.0`, `1e0`, `9223372036854775808`). No such line ever matches an index row, and a boolean never counts as 1 or 0. The refusal is the round-4 one: `error` starts `ledger_stale: unreplayable line <n>: `, the detail holds no `rebuild`, exit 2, no checker run, no new line, TRUTHSNAP equal.",
+  "checker": [
+    "$PY",
+    "-c",
+    "open('$SENTINEL', 'w').write('x')"
+  ],
+  "checker_why": "the checker every checker-mode run would start: it writes the sentinel, so a refusal that still started a checker reads red on the sentinel",
+  "rewrite_why": "record_id (claims section 5, round 5): the test rewrites the `id` value of record line 1, the JSON text `1` that follows `\"id\": `, with `id_json` verbatim and leaves every other byte; before the run it asserts the rewritten line still parses as JSON and differs from the original in the `id` value alone, and reads the bytes back (a parsed `true` equals 1 under `==`)",
+  "setup_why": "`passrow`: PASSROW(G), one pass row on acme/spec recorded by the driver itself; `inspect_passrow`: one pass row on spec-inspection recorded through INSPECT (a PROBE, then a stating report `verdict: pass` / `fine`); `rebuild_first`: `ledger.py --repo G rebuild` run on the edited record, its exit asserted 0 before the driver runs",
+  "mutants": {
+    "M107": "`int(id)` coercion before the id test: `\"1\"`, `true` and `1.0` read as 1",
+    "M108": "a line with a `null` id skipped as if it were blank",
+    "M109": "whole floats accepted as integer ids (`1.0`, `1e0`)",
+    "M110": "no range test on the id (2**63 passes the integer test)"
+  },
+  "lane_faults": {
+    "bool_id": "round-4 lane fault: a JSON boolean taken for an integer id (`isinstance(v, int)`)",
+    "LF-29a": "the id test refuses booleans, strings and null alone, so a list or an object reaches the replay",
+    "LF-29b": "today's driver copy that refuses every record (`ledger_stale` whenever `.truth/ledger.jsonl` exists)",
+    "LF-29c": "today's driver copy that refuses a record newer than its index"
+  },
+  "mutation_note": "Mutation proof on scratch copies only (never committed, the real script untouched): a scratch stand-in of a revision-9 driver (the line-by-line replay test of R-GATE-13 with JSON-typed ids, then the in-step comparison) reads every case green; one copy per fault of `mutants` and `lane_faults`, planted alone, turns the cases its `teeth` name red. The two GREEN-today cases (5d) are pins and name `today_teeth`. Today's revision-2 driver, which never reads the record, is the known-bad of every RED case.",
+  "round5_cases": [
+    {
+      "name": "5a_id_true",
+      "setup": "passrow",
+      "id_json": "true",
+      "rebuild_first": false,
+      "mode": "checker",
+      "planted": {
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 1: ",
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "derived: revision 2 never reads the record and resumes from the index (gate 1 passed): exit 0, `skipped: true`, no error key; measured by the tests agent: exit 0, `skipped: true`, no error key, no sentinel",
+      "teeth": [
+        "M107",
+        "bool_id"
+      ],
+      "why": "(5a) the round-4 case e15 as a verbatim rewrite: `\"id\": true` is no number, so line 1 cannot be replayed, although Python reads True == 1 and the index holds gate id 1"
+    },
+    {
+      "name": "5a_id_false",
+      "setup": "passrow",
+      "id_json": "false",
+      "rebuild_first": false,
+      "mode": "checker",
+      "planted": {
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 1: ",
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "derived: revision 2 never reads the record and skips; measured by the tests agent: exit 0, `skipped: true`, no error key, no sentinel",
+      "teeth": [
+        "bool_id",
+        "M107"
+      ],
+      "why": "(5a) `\"id\": false` is no number: a boolean never counts as 0"
+    },
+    {
+      "name": "5a_id_string_1",
+      "setup": "passrow",
+      "id_json": "\"1\"",
+      "rebuild_first": false,
+      "mode": "checker",
+      "planted": {
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 1: ",
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "derived: revision 2 never reads the record and skips; measured by the tests agent: exit 0, `skipped: true`, no error key, no sentinel",
+      "teeth": [
+        "M107"
+      ],
+      "why": "(5a) `\"id\": \"1\"` is a string: no integer, although int(\"1\") == 1 and SQLite's integer key would take it"
+    },
+    {
+      "name": "5a_id_null",
+      "setup": "passrow",
+      "id_json": "null",
+      "rebuild_first": false,
+      "mode": "checker",
+      "planted": {
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 1: ",
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "derived: revision 2 never reads the record and skips; measured by the tests agent: exit 0, `skipped: true`, no error key, no sentinel",
+      "teeth": [
+        "M108"
+      ],
+      "why": "(5a) `\"id\": null` is no number; a line with a null id is no blank line either"
+    },
+    {
+      "name": "5a_id_list",
+      "setup": "passrow",
+      "id_json": "[1]",
+      "rebuild_first": false,
+      "mode": "checker",
+      "planted": {
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 1: ",
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "derived: revision 2 never reads the record and skips; measured by the tests agent: exit 0, `skipped: true`, no error key, no sentinel",
+      "teeth": [
+        "LF-29a"
+      ],
+      "why": "(5a) `\"id\": [1]` is a list: no number"
+    },
+    {
+      "name": "5a_id_object",
+      "setup": "passrow",
+      "id_json": "{\"n\": 1}",
+      "rebuild_first": false,
+      "mode": "checker",
+      "planted": {
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 1: ",
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "derived: revision 2 never reads the record and skips; measured by the tests agent: exit 0, `skipped: true`, no error key, no sentinel",
+      "teeth": [
+        "LF-29a"
+      ],
+      "why": "(5a) `\"id\": {\"n\": 1}` is an object: no number"
+    },
+    {
+      "name": "5b_rebuilt_id_true",
+      "setup": "passrow",
+      "id_json": "true",
+      "rebuild_first": true,
+      "mode": "checker",
+      "planted": {
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 1: ",
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "measured by the claims author: `ledger.py rebuild` exits 0 on the edited record and revision 2 answers `skipped: true`, exit 0; measured by the tests agent: exit 0, `skipped: true`, no error key, no sentinel",
+      "teeth": [
+        "M107",
+        "bool_id"
+      ],
+      "why": "(5b) the same after `ledger.py rebuild` exited 0 on the edited record (it binds true as 1): the index then holds what rebuild stores, and the line still cannot be replayed"
+    },
+    {
+      "name": "5b_rebuilt_id_false",
+      "setup": "passrow",
+      "id_json": "false",
+      "rebuild_first": true,
+      "mode": "checker",
+      "planted": {
+        "index_gate_ids": [
+          0
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 1: ",
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "measured by the claims author: rebuild exits 0 (it binds false as 0, so the index holds gate id 0) and revision 2 skips on that pass row; measured by the tests agent: exit 0, `skipped: true`, no error key, no sentinel",
+      "teeth": [
+        "bool_id",
+        "M107"
+      ],
+      "why": "(5b) `false` after a rebuild that stored gate id 0: still the refusal, never `in step` by 0 == False"
+    },
+    {
+      "name": "5b_rebuilt_id_string_1",
+      "setup": "passrow",
+      "id_json": "\"1\"",
+      "rebuild_first": true,
+      "mode": "checker",
+      "planted": {
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 1: ",
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "measured by the claims author: rebuild exits 0 (SQLite's integer key turns \"1\" into 1) and revision 2 skips; measured by the tests agent: exit 0, `skipped: true`, no error key, no sentinel",
+      "teeth": [
+        "M107"
+      ],
+      "why": "(5b) `\"1\"` after a rebuild: still the refusal"
+    },
+    {
+      "name": "5b_rebuilt_id_null",
+      "setup": "passrow",
+      "id_json": "null",
+      "rebuild_first": true,
+      "mode": "checker",
+      "planted": {
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 1: ",
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "measured by the claims author: rebuild exits 0 (a null integer key takes the next rowid, 1) and revision 2 skips; measured by the tests agent: exit 0, `skipped: true`, no error key, no sentinel",
+      "teeth": [
+        "M108"
+      ],
+      "why": "(5b) `null` after a rebuild that gave the row id 1: still the refusal"
+    },
+    {
+      "name": "5c_id_one_point_zero",
+      "setup": "passrow",
+      "id_json": "1.0",
+      "rebuild_first": false,
+      "mode": "checker",
+      "planted": {
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 1: ",
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "derived: revision 2 never reads the record and skips; measured by the tests agent: exit 0, `skipped: true`, no error key, no sentinel",
+      "teeth": [
+        "M107",
+        "M109"
+      ],
+      "why": "(5c) by the spec's default a number written with a fraction is no integer, whole or not: `1.0` cannot be replayed"
+    },
+    {
+      "name": "5c_id_one_e_zero",
+      "setup": "passrow",
+      "id_json": "1e0",
+      "rebuild_first": false,
+      "mode": "checker",
+      "planted": {
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 1: ",
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "derived: revision 2 never reads the record and skips; measured by the tests agent: exit 0, `skipped: true`, no error key, no sentinel",
+      "teeth": [
+        "M109"
+      ],
+      "why": "(5c) a number written with an exponent is no integer: `1e0` cannot be replayed (Python's json reads it as the float 1.0)"
+    },
+    {
+      "name": "5c_id_two_to_the_63",
+      "setup": "passrow",
+      "id_json": "9223372036854775808",
+      "rebuild_first": false,
+      "mode": "checker",
+      "planted": {
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 1: ",
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "derived: revision 2 never reads the record and skips (`ledger.py rebuild` itself exits 1 on this line, measured by the claims author); measured by the tests agent: exit 0, `skipped: true`, no error key, no sentinel",
+      "teeth": [
+        "M110"
+      ],
+      "why": "(5c) an integer outside the signed 64-bit range cannot be replayed: 2**63, one past the largest SQLite integer"
+    },
+    {
+      "name": "5c_rebuilt_id_one_point_zero",
+      "setup": "passrow",
+      "id_json": "1.0",
+      "rebuild_first": true,
+      "mode": "checker",
+      "planted": {
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 1: ",
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "measured by the claims author as in (5b): rebuild exits 0 on `1.0` and revision 2 answers `skipped: true`; measured by the tests agent: exit 0, `skipped: true`, no error key, no sentinel",
+      "teeth": [
+        "M107",
+        "M109"
+      ],
+      "why": "(5c) `1.0` after a rebuild that stored gate id 1 (the claims' `as in (5b)`): still the refusal"
+    },
+    {
+      "name": "5c_rebuilt_id_one_e_zero",
+      "setup": "passrow",
+      "id_json": "1e0",
+      "rebuild_first": true,
+      "mode": "checker",
+      "planted": {
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 1: ",
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "measured by the claims author as in (5b): rebuild exits 0 on `1e0` and revision 2 answers `skipped: true`; measured by the tests agent: exit 0, `skipped: true`, no error key, no sentinel",
+      "teeth": [
+        "M109"
+      ],
+      "why": "(5c) `1e0` after a rebuild that stored gate id 1: still the refusal"
+    },
+    {
+      "name": "5d_untouched_record_skips",
+      "setup": "passrow",
+      "id_json": null,
+      "rebuild_first": false,
+      "mode": "checker",
+      "planted": {
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "skip"
+      },
+      "today": "GREEN",
+      "teeth": [
+        "LF-29b"
+      ],
+      "today_teeth": [
+        "LF-29b: a copy of today's driver that answers `ledger_stale` whenever `.truth/ledger.jsonl` exists"
+      ],
+      "why": "(5d) known-good: the untouched record and its index are in step, so the run skips with ledger.py's own resume answer (a driver that refuses every record reads red here)"
+    },
+    {
+      "name": "5d_id_rewritten_back_to_1_skips",
+      "setup": "passrow",
+      "id_json": "1",
+      "rebuild_first": false,
+      "mode": "checker",
+      "planted": {
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "skip"
+      },
+      "today": "GREEN",
+      "teeth": [
+        "LF-29b",
+        "LF-29c"
+      ],
+      "today_teeth": [
+        "LF-29b (as above)",
+        "LF-29c: a copy of today's driver that answers `ledger_stale` when the record's mtime is newer than the index's"
+      ],
+      "why": "(5d) known-good: the test's own rewrite step with the original value `1` writes the same bytes back (the record now newer than its index), so the rewrite itself causes no refusal: the run skips"
+    },
+    {
+      "name": "5e_resume_only_id_true",
+      "setup": "inspect_passrow",
+      "id_json": "true",
+      "rebuild_first": false,
+      "mode": "resume-only",
+      "planted": {
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 1: ",
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "measured by the tests agent: the PROBE inside the setup (`inspect_passrow`) answers with no `input_stamp`, so the INSPECT pass row never lands; derived: the INSPECT line itself would end as a usage refusal at revision 2 (its parser knows neither --expect-* flag)",
+      "teeth": [
+        "M107",
+        "bool_id"
+      ],
+      "why": "(5e) the probe of (5a) for `true` again in resume-only mode on spec-inspection behind an inspection-made pass row: the same refusal, no resume answer, `input_stamp` equal to STAMP"
+    },
+    {
+      "name": "5e_resume_only_id_string_1",
+      "setup": "inspect_passrow",
+      "id_json": "\"1\"",
+      "rebuild_first": false,
+      "mode": "resume-only",
+      "planted": {
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 1: ",
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "measured by the tests agent: the PROBE inside the setup (`inspect_passrow`) answers with no `input_stamp`, so the INSPECT pass row never lands; derived: the INSPECT line itself would end as a usage refusal at revision 2 (its parser knows neither --expect-* flag)",
+      "teeth": [
+        "M107"
+      ],
+      "why": "(5e) `\"1\"` in resume-only mode on spec-inspection: the same refusal, no answer"
+    },
+    {
+      "name": "5e_resume_only_id_null",
+      "setup": "inspect_passrow",
+      "id_json": "null",
+      "rebuild_first": false,
+      "mode": "resume-only",
+      "planted": {
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 1: ",
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "measured by the tests agent: the PROBE inside the setup (`inspect_passrow`) answers with no `input_stamp`, so the INSPECT pass row never lands; derived: the INSPECT line itself would end as a usage refusal at revision 2 (its parser knows neither --expect-* flag)",
+      "teeth": [
+        "M108"
+      ],
+      "why": "(5e) `null` in resume-only mode on spec-inspection: the same refusal, no answer"
+    }
+  ]
+}

@@ -1,0 +1,680 @@
+{
+  "claim": "C-GATE-12",
+  "why": "round 4 (spec revision 7, R-GATE-05, R-GATE-12): the key set of every object past argument parsing is KS (claims 0.7): K13, plus `pin` exactly under --pin-input, plus `error` exactly when the exit reads 2, plus `input_stamp` exactly in resume-only and inspection mode (answers, rows and error objects alike, never in checker mode); `input_stamp` is STAMP of the inputs, or null exactly when `input_hash` is. Each case states its key set as a literal list, compared as a set with == (never issubset). M58 turns 4a, 4b, 4g and 4h red; M59 turns 4e and 4f red.",
+  "mutation_note": "Sweep on scratch copies only (never committed), round-4 review. A scratch stand-in of a revision-7 driver (KS with `input_stamp`, the eight tokens in order, the six inspection flags, the read-only store comparison, the catch-all) reads all ten cases GREEN. Each fault of `mutants` and `lane_faults`, planted alone in a copy of that stand-in, turns these cases red: M58 4a, 4b, 4g, 4h; M59 4e, 4f; M60 4g; JT-1 4e, 4f, 4g; JT-2 4a, 4b, 4c, 4c2, 4d, 4f, 4h, g2; JT-4 4g, 4h; JT-8 4c, 4c2, 4d, 4f, g2. No case of this file turns red on M71, M71b, JT-3, JT-5, JT-6, JT-7 or JT-9 to JT-17 (the carried slug-and-stage test kills JT-9; the stamp lane kills a stamp built from the file's mtime, M68 of C-GATE-30). The four GREEN-today cases (4a, 4b, 4g, 4h) are pins: `today_teeth` names the faults planted in a copy of today's revision-2 driver that turn each one red. Today's revision-2 driver is the known-bad of every RED case.",
+  "lane": "json-tokens",
+  "placeholders": "$PY = the test's sys.executable; $HIT = a sentinel file outside the repo (its folder exists, the file does not)",
+  "mutants": {
+    "M58": "`input_stamp` printed in every mode (claims §2)",
+    "M59": "`input_stamp` left out of error objects (claims §2)",
+    "M60": "the store comparison (token 6) made ahead of the file-system probe (token 5) (claims §2)",
+    "M71": "the catch-all keeps the checker's status and exit code (claims §2)",
+    "M71b": "a constant type name in the catch-all's detail, `internal_error: Exception` (claims §2)"
+  },
+  "lane_faults": {
+    "JT-1": "every refusal answered as `internal_error` (the token of fail_out replaced): the catch-all chosen while a named token applies",
+    "JT-2": "`internal_error` printed in place of every answer, skip and row (a passing run included); refusals keep their token",
+    "JT-3": "token 5 asks for write permission alone (no read test on `.truth`, `ledger.jsonl`, `ledger.db`)",
+    "JT-4": "the checker runs before the token-5 probe and before resume (the write then fails after the child ran)",
+    "JT-5": "an index that holds no database answered as `ledger_unwritable` (token 5 judging what a file holds)",
+    "JT-6": "the token-5 probe made before the report read (token 4)",
+    "JT-7": "`inputs_changed` (token 7) probed before the store comparison (token 6)",
+    "JT-8": "`input_stamp` left out of answers and rows (error objects keep it)",
+    "JT-9": "a constant slug (`acme`) printed in every object",
+    "JT-10": "token 5 asks for read permission alone (no write test on `.truth`, `ledger.jsonl`, `ledger.db`)",
+    "JT-11": "the catch-all wraps only the row's append (a fault anywhere before it keeps its traceback)",
+    "JT-12": "every exception raised while the ledger opens answered as `ledger_unwritable` (token 5 filing what is no file-system fault)",
+    "JT-13": "only `OSError` and `sqlite3.Error` raised while the ledger opens answered as `ledger_unwritable` (a locked database filed under token 5)",
+    "JT-14": "the catch-all misses a `--resume-only` run (a fault in the resume question keeps its traceback)",
+    "JT-15": "the token-5 probe skipped in inspection mode",
+    "JT-16": "the token-5 probe skipped under `--force`",
+    "JT-17": "the token-6 probe skipped under `--force`"
+  },
+  "round4_cases": [
+    {
+      "name": "4a_checker_pass_row_k13",
+      "mode": "checker",
+      "setup": [],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "expect": {
+        "exit": 0,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "status": "pass",
+        "skipped": false,
+        "ok": true,
+        "rows_added": 1,
+        "checker": "object",
+        "checker_exit": 0,
+        "resume": "oracle",
+        "resume_skip": false,
+        "inputs": "oracle"
+      },
+      "why": "(4a) a checker-mode pass row carries K13 exactly: no `input_stamp` in checker mode, no `error` off exit 2, no `pin` without the flag",
+      "today": "GREEN",
+      "teeth": [
+        "M58",
+        "JT-2"
+      ],
+      "today_teeth": [
+        "`input_stamp` printed in every object, checker objects too (M58)",
+        "`internal_error` printed in place of the answer of a run (the JT-2 shape)"
+      ]
+    },
+    {
+      "name": "4b_checker_pin_row_k13_pin",
+      "mode": "checker",
+      "setup": [
+        {
+          "pinspec": "PIN_OK"
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--pin-input",
+        "docs/specs/a.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "expect": {
+        "exit": 0,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "pin",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "status": "pass",
+        "skipped": false,
+        "ok": true,
+        "rows_added": 1,
+        "checker": "object",
+        "checker_exit": 0,
+        "resume": "oracle",
+        "resume_skip": false,
+        "inputs": "oracle",
+        "inputs_paths": [
+          "docs/acme-design.md",
+          "docs/acme-spec.md",
+          "docs/specs/a.md",
+          "docs/specs/pulls/a.json"
+        ],
+        "pin": {
+          "spec": "docs/specs/a.md",
+          "path": "docs/specs/pulls/a.json",
+          "added": true,
+          "reason": null
+        }
+      },
+      "why": "(4b) a checker row under --pin-input carries K13 + `pin` (the reading: the pull record added) and no `input_stamp`; the row hashes the two inputs, the spec and the pinned record",
+      "today": "GREEN",
+      "teeth": [
+        "M58",
+        "JT-2"
+      ],
+      "today_teeth": [
+        "`input_stamp` printed in every object, checker objects too (M58)",
+        "`internal_error` printed in place of the answer of a run (the JT-2 shape)"
+      ]
+    },
+    {
+      "name": "4c_resume_only_miss_k13_input_stamp",
+      "mode": "resume-only",
+      "setup": [],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "expect": {
+        "exit": 0,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "checker": "null",
+        "resume": "oracle",
+        "resume_skip": false,
+        "inputs": "oracle",
+        "stamp_oracle": true
+      },
+      "why": "(4c) a resume-only answer (a miss on a fresh repo) carries K13 + `input_stamp`, and the stamp equals STAMP(R, inputs) computed by the test from the inputs' change times",
+      "today": "RED",
+      "red_reason": "the answer holds no `input_stamp` (revision 2 prints K13); every value beyond that key already holds",
+      "teeth": [
+        "JT-2",
+        "JT-8"
+      ]
+    },
+    {
+      "name": "4c2_resume_only_hit_k13_input_stamp",
+      "mode": "resume-only",
+      "setup": [
+        {
+          "passrow": true
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "expect": {
+        "exit": 0,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "status": null,
+        "skipped": true,
+        "ok": true,
+        "rows_added": 0,
+        "checker": "null",
+        "resume": "oracle",
+        "resume_skip": true,
+        "inputs": "oracle",
+        "stamp_oracle": true
+      },
+      "why": "(4c) the same on a hit (after PASSROW): `skipped: true`, `ok: true`, exit 0, and still K13 + `input_stamp` equal to STAMP; a driver that adds the stamp to a miss alone reads red",
+      "today": "RED",
+      "red_reason": "the answer holds no `input_stamp` (revision 2 prints K13); every value beyond that key already holds",
+      "teeth": [
+        "JT-2",
+        "JT-8"
+      ]
+    },
+    {
+      "name": "4d_inspection_row_k13_input_stamp",
+      "mode": "inspection",
+      "setup": [
+        {
+          "probe": true
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report": {
+          "verdict": "pass",
+          "body": "fine\n"
+        },
+        "expect_input_hash": "probe",
+        "expect_input_stamp": "probe"
+      },
+      "expect": {
+        "exit": 0,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "status": "pass",
+        "skipped": false,
+        "ok": true,
+        "rows_added": 1,
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "stamp_oracle": true,
+        "stamp_equals_probe": true,
+        "row_checker": "inspection",
+        "row_model": "opus"
+      },
+      "why": "(4d) an inspection row through INSPECT (six flags, stage spec-inspection, the PROBE's hash and stamp) carries K13 + `input_stamp`; the stamp equals STAMP and the PROBE's, `resume` and `checker` null",
+      "today": "RED",
+      "red_reason": "PROBE: the resume-only answer on spec-inspection holds no `input_stamp` (revision 2 prints K13), so no INSPECT line can carry `--expect-input-stamp`; that line is also a usage refusal on the revision-2 parser (`--expect-input-hash` unknown, empty stdout)",
+      "teeth": [
+        "JT-2",
+        "JT-8"
+      ]
+    },
+    {
+      "name": "g2_r4_inspection_fail_row_ks",
+      "mode": "inspection",
+      "setup": [
+        {
+          "probe": true
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "fail",
+        "report": {
+          "verdict": "fail",
+          "body": "two findings\n"
+        },
+        "expect_input_hash": "probe",
+        "expect_input_stamp": "probe"
+      },
+      "expect": {
+        "exit": 1,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "status": "fail",
+        "skipped": false,
+        "ok": false,
+        "rows_added": 1,
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "stamp_oracle": true,
+        "stamp_equals_probe": true,
+        "row_checker": "inspection",
+        "row_model": "opus"
+      },
+      "why": "(g2) carried into the round-4 shape (claims 0.7 carry rule; locked `g2_inspection_fail_k13`): an inspection `fail` row through INSPECT, the report's first line `verdict: fail`: exit 1, `ok: false`, `status: fail`, K13 + `input_stamp` equal to STAMP and the PROBE's, `resume` and `checker` null",
+      "today": "RED",
+      "red_reason": "PROBE: the resume-only answer on spec-inspection holds no `input_stamp` (revision 2 prints K13), so no INSPECT line can carry `--expect-input-stamp`; that line is also a usage refusal on the revision-2 parser (`--expect-input-hash` unknown, empty stdout)",
+      "teeth": [
+        "JT-2",
+        "JT-8"
+      ]
+    },
+    {
+      "name": "4e_resume_only_input_missing_stamp_null",
+      "mode": "resume-only",
+      "setup": [],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/missing.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "input_missing: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "empty",
+        "stamp_null": true
+      },
+      "why": "(4e) a resume-only error object (`input_missing`, token 1) carries K13 + `error` + `input_stamp`, the stamp null beside `input_hash: null` and `inputs: []` (the stop comes before hashing)",
+      "today": "RED",
+      "red_reason": "the error object holds no `input_stamp` (revision 2 prints K13 + error); token, inputs [] and input_hash null already hold",
+      "teeth": [
+        "M59",
+        "JT-1"
+      ]
+    },
+    {
+      "name": "4f_inspection_same_model_stamp_filled",
+      "mode": "inspection",
+      "setup": [
+        {
+          "probe": true
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "opus",
+        "status": "pass",
+        "report": {
+          "verdict": "pass",
+          "body": "fine\n"
+        },
+        "expect_input_hash": "probe",
+        "expect_input_stamp": "probe"
+      },
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "same_model: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "stamp_oracle": true,
+        "stamp_equals_probe": true
+      },
+      "why": "(4f) an inspection error object (`same_model`, token 3, equal names) carries K13 + `error` + `input_stamp`, `input_hash` and `input_stamp` both filled since the inputs hash before token 3; a driver that adds the key on the success path alone reads red",
+      "today": "RED",
+      "red_reason": "PROBE: the resume-only answer on spec-inspection holds no `input_stamp` (revision 2 prints K13), so no INSPECT line can carry `--expect-input-stamp`; that line is also a usage refusal on the revision-2 parser (`--expect-input-hash` unknown, empty stdout)",
+      "teeth": [
+        "M59",
+        "JT-1",
+        "JT-2",
+        "JT-8"
+      ]
+    },
+    {
+      "name": "4g_checker_pin_ledger_unwritable_no_stamp",
+      "mode": "checker",
+      "setup": [
+        {
+          "pinspec": "PIN_OK"
+        },
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--pin-input",
+        "docs/specs/a.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$HIT', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "pin",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "ledger_unwritable: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "inputs_paths": [
+          "docs/acme-design.md",
+          "docs/acme-spec.md",
+          "docs/specs/a.md",
+          "docs/specs/pulls/a.json"
+        ],
+        "pin": {
+          "spec": "docs/specs/a.md",
+          "path": "docs/specs/pulls/a.json",
+          "added": true,
+          "reason": null
+        },
+        "sentinel": false
+      },
+      "why": "(4g) a checker error object under --pin-input (`.truth/ledger.jsonl` a folder, token 5): K13 + `error` + `pin`, the pin holding its reading (token 5 comes after the pins were read), no `input_stamp`, the inputs hashed, no checker started",
+      "today": "GREEN",
+      "teeth": [
+        "M58",
+        "M60",
+        "JT-1",
+        "JT-4"
+      ],
+      "today_teeth": [
+        "`input_stamp` printed in every object, checker objects too (M58)",
+        "no token-5 probe: the driver learns of an unwritable ledger at the append, after the checker ran (the JT-4 shape)",
+        "a refusal path that first records a gate row",
+        "`input_stamp` printed on a `ledger_unwritable` object alone",
+        "a folder where `ledger.jsonl` belongs passes the probe"
+      ]
+    },
+    {
+      "name": "4h_checker_skip_k13",
+      "mode": "checker",
+      "setup": [
+        {
+          "passrow": true
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$HIT', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "exit": 0,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "status": null,
+        "skipped": true,
+        "ok": true,
+        "rows_added": 0,
+        "checker": "null",
+        "resume": "oracle",
+        "resume_skip": true,
+        "inputs": "oracle",
+        "sentinel": false
+      },
+      "why": "(4h) a checker skip (PASSROW, the same stage and bytes) carries K13 exactly: `skipped: true`, `ok: true`, exit 0, the resume answer, no `input_stamp`, no checker started",
+      "today": "GREEN",
+      "teeth": [
+        "M58",
+        "JT-2",
+        "JT-4"
+      ],
+      "today_teeth": [
+        "`input_stamp` printed in every object, checker objects too (M58)",
+        "`internal_error` printed in place of the answer of a run (the JT-2 shape)",
+        "`input_stamp` printed on the skip answer alone"
+      ]
+    }
+  ]
+}

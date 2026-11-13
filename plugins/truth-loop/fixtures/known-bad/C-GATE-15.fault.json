@@ -1,0 +1,382 @@
+{
+  "claim": "C-GATE-15",
+  "lane": "fault",
+  "why": "round-5 review (2026-11-12): two gaps in the amended default and in its temp-folder pin. (1) The scratch-name rule of D16/Q46 let a folder leave its place: `os.path.join(<scratch>, \"/abs\")` and `os.path.join(<scratch>, \"..\")` name another place, a `tempfile.mkdtemp(prefix=\"/abs\")` (or `\"../x-\"`) puts the folder where the prefix says, a splat joins parts nobody can read, and the third positional argument of a maker is `dir`. (2) The five runs of (5b) leave a refusal that comes before the compare's scratch copy, and every fault path, unmeasured: a build that leaks its scratch folder on an unreplayable record, or across a fault of the append, passes all five.",
+  "faults": {
+    "X-join-abs": "`joined_on` lets a later part through that starts with `/` (os.path.join then drops the scratch folder)",
+    "X-join-dotdot": "`joined_on` lets a `..` component through (the join leaves the scratch folder)",
+    "X-join-splat": "`joined_on` reads a join with a `*parts` argument like any other (the parts are unknown)",
+    "X-maker-abs": "`literal_prefix` lets a `prefix` through that starts with `/` (the folder lands where the prefix says)",
+    "X-maker-dotdot": "`literal_prefix` lets a `prefix` through that holds a `..` component (the folder lands above the temp folder)",
+    "X-maker-name": "`literal_prefix` lets a `prefix` through that is no string literal (a name, a join, a call)",
+    "X-maker-kwonly": "`maker` reads the `prefix` keyword alone and never the second positional argument",
+    "X-maker-posdir": "`maker` reads the `dir` keyword alone and never the third positional argument",
+    "X-strict-part": "`joined_on` admits later parts that are string literals alone (a name as a part reads red)",
+    "X-maker-splat": "`maker` reads a call with a `*args` or `**opts` argument like any other (the arguments are unknown: one of them can be `dir` or `prefix`)",
+    "X-dotdot-lead": "`escapes` reads a `..` component only at the start of a part (a part such as `a/../../b` leaves the folder)",
+    "X-leak-notjson": "revision-9 stand-in: a record line that is not JSON ends the compare after a scratch folder was made, and the folder stays",
+    "X-leak-id": "revision-9 stand-in: a record line whose `id` is no 64-bit integer ends the compare after a scratch folder was made, and the folder stays",
+    "X-leak-append": "revision-9 stand-in: a scratch folder is made before the append and removed once the append returned; the fail branch of the append (a raising or stored-raising write) leaves it",
+    "X-leak-catchall": "revision-9 stand-in: a scratch folder is made before the append and removed once the answer printed or the append failed; the catch-all (a fault after the append) leaves it"
+  },
+  "static_why": "Same form as `static_mutants_r5` of C-GATE-15.r5.json: each entry is appended to the locked sample driver text and to the driver under test; a known-good draws no problem under the round-5 walk yet is refused by the round-4 walk; a known-bad draws a problem holding `problem_contains` on the line holding `line_of` (unique in the appended text). Every name the appended text binds starts with `_r5_`.",
+  "static_mutants_fault": [
+    {
+      "name": "kg8_scratch_with_a_literal_prefix_and_a_name_as_a_part",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport os\nimport shutil\nimport tempfile\n\n\ndef _r5_scratch_parts(_r5_repo, _r5_name):\n    _r5_scratch = tempfile.mkdtemp(prefix=\"gp-fault-\")\n    _r5_dir = os.path.join(_r5_scratch, \"replay\")\n    os.makedirs(_r5_dir)\n    shutil.copyfile(os.path.join(_r5_repo, \".truth\", \"ledger.jsonl\"), os.path.join(_r5_dir, _r5_name))\n    shutil.rmtree(_r5_scratch)\n"
+      },
+      "expect": {
+        "walk_ok": true
+      },
+      "today": "GREEN",
+      "teeth": [
+        "X-strict-part"
+      ],
+      "why": "known-good (round-5 review): a scratch folder with a literal `prefix`, a join on its name that is bound to a name, and a copy into a join on that name whose last part is a name; the claim's `os.path.join(<scratch name>, ...)` takes any parts, and only a literal part that leaves the folder, or a splat, reads red. Pins the residual (d): a part that is no literal stays admitted (the behaviour tests are the defence)"
+    },
+    {
+      "name": "kb26_scratch_join_with_an_absolute_part",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport os\nimport shutil\nimport tempfile\n\n\ndef _r5_store_shape(_r5_repo):\n    _r5_scratch = tempfile.mkdtemp()\n    _r5_target = os.path.join(_r5_scratch, \"/etc/hosts\")\n    shutil.copyfile(os.path.join(_r5_repo, \".truth\", \"ledger.jsonl\"), _r5_target)\n    shutil.rmtree(_r5_scratch)\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "file-system writer shutil.copyfile",
+        "line_of": "shutil.copyfile("
+      },
+      "today": "GREEN",
+      "teeth": [
+        "X-join-abs"
+      ],
+      "why": "os.path.join drops everything before an absolute part, so `os.path.join(<scratch>, \"/etc/hosts\")` names /etc/hosts: a name bound to it is no scratch name, and the copy into it reads red"
+    },
+    {
+      "name": "kb27_scratch_join_with_a_dotdot_part",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport os\nimport shutil\nimport tempfile\n\n\ndef _r5_store_shape(_r5_repo):\n    _r5_scratch = tempfile.mkdtemp()\n    with open(os.path.join(_r5_scratch, \"..\", \"..\", \"stolen.txt\"), \"w\") as _r5_f:\n        _r5_f.write(\"x\")\n    shutil.rmtree(_r5_scratch)\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "file opened for writing (open)",
+        "line_of": "\"stolen.txt\"), \"w\")"
+      },
+      "today": "GREEN",
+      "teeth": [
+        "X-join-dotdot"
+      ],
+      "why": "`os.path.join(<scratch>, \"..\", \"..\", \"stolen.txt\")` leaves the scratch folder: the write-mode open on it reads red"
+    },
+    {
+      "name": "kb28_rmtree_of_a_join_that_leaves_the_folder",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport os\nimport shutil\nimport tempfile\n\n\ndef _r5_store_shape(_r5_repo):\n    _r5_scratch = tempfile.mkdtemp()\n    _r5_up = os.path.join(_r5_scratch, \"..\")\n    shutil.rmtree(_r5_up)\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "file-system writer shutil.rmtree",
+        "line_of": "shutil.rmtree(_r5_up)"
+      },
+      "today": "GREEN",
+      "teeth": [
+        "X-join-dotdot"
+      ],
+      "why": "a name bound to `os.path.join(<scratch>, \"..\")` is the temp folder itself: removing it reads red"
+    },
+    {
+      "name": "kb29_temp_maker_with_an_absolute_prefix",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport tempfile\n\n\ndef _r5_store_shape():\n    return tempfile.mkdtemp(prefix=\"/var/lib/gp-\")\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "file-system writer tempfile.mkdtemp",
+        "line_of": "tempfile.mkdtemp(prefix=\"/var/lib/gp-\")"
+      },
+      "today": "GREEN",
+      "teeth": [
+        "X-maker-abs"
+      ],
+      "why": "an absolute `prefix` names the place of the new folder, as `dir=` does (kb22): the temp folder is not the place"
+    },
+    {
+      "name": "kb30_temp_directory_with_a_dotdot_prefix",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport tempfile\n\n\ndef _r5_store_shape():\n    with tempfile.TemporaryDirectory(prefix=\"../up-\") as _r5_tmp:\n        return _r5_tmp\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "file-system writer tempfile.TemporaryDirectory",
+        "line_of": "tempfile.TemporaryDirectory(prefix=\"../up-\")"
+      },
+      "today": "GREEN",
+      "teeth": [
+        "X-maker-dotdot"
+      ],
+      "why": "a `prefix` with a `..` component puts the folder above the temp folder"
+    },
+    {
+      "name": "kb31_temp_maker_with_a_computed_prefix",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport tempfile\n\n\ndef _r5_store_shape(_r5_where):\n    return tempfile.mkdtemp(prefix=_r5_where)\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "file-system writer tempfile.mkdtemp",
+        "line_of": "tempfile.mkdtemp(prefix=_r5_where)"
+      },
+      "today": "GREEN",
+      "teeth": [
+        "X-maker-name"
+      ],
+      "why": "a `prefix` the walk cannot read is the place of the folder, so it reads red (fail-closed, Q46): a name, a join or a call as the prefix needs a claims delta"
+    },
+    {
+      "name": "kb32_temp_maker_with_a_positional_absolute_prefix",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport tempfile\n\n\ndef _r5_store_shape():\n    return tempfile.mkdtemp(None, \"/var/lib/gp-\")\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "file-system writer tempfile.mkdtemp",
+        "line_of": "tempfile.mkdtemp(None, \"/var/lib/gp-\")"
+      },
+      "today": "GREEN",
+      "teeth": [
+        "X-maker-kwonly",
+        "X-maker-abs"
+      ],
+      "why": "`mkdtemp(suffix, prefix, dir)` takes the prefix second: the positional form names the same place as the keyword"
+    },
+    {
+      "name": "kb33_scratch_join_with_a_splat_part",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport os\nimport shutil\nimport tempfile\n\n\ndef _r5_store_shape(_r5_repo, _r5_parts):\n    _r5_scratch = tempfile.mkdtemp()\n    shutil.copyfile(os.path.join(_r5_repo, \".truth\", \"ledger.jsonl\"), os.path.join(_r5_scratch, *_r5_parts))\n    shutil.rmtree(_r5_scratch)\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "file-system writer shutil.copyfile",
+        "line_of": "shutil.copyfile("
+      },
+      "today": "GREEN",
+      "teeth": [
+        "X-join-splat"
+      ],
+      "why": "`os.path.join(<scratch>, *parts)` holds parts the walk cannot read: one of them can be absolute, so the copy reads red"
+    },
+    {
+      "name": "kb34_temp_maker_with_a_positional_dir",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport tempfile\n\n\ndef _r5_store_shape(_r5_repo):\n    return tempfile.mkdtemp(None, None, _r5_repo)\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "file-system writer tempfile.mkdtemp",
+        "line_of": "tempfile.mkdtemp(None, None, _r5_repo)"
+      },
+      "today": "GREEN",
+      "teeth": [
+        "X-maker-posdir"
+      ],
+      "why": "`dir` is the third positional argument of the makers: the positional form makes the same folder under the repository as kb22"
+    },
+    {
+      "name": "kb35_temp_maker_with_a_star_argument",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport tempfile\n\n\ndef _r5_store_shape(_r5_args):\n    return tempfile.mkdtemp(*_r5_args)\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "file-system writer tempfile.mkdtemp",
+        "line_of": "tempfile.mkdtemp(*_r5_args)"
+      },
+      "today": "GREEN",
+      "teeth": [
+        "X-maker-splat"
+      ],
+      "why": "`mkdtemp(*args)` holds arguments the walk cannot read: the third can be `dir`, so the maker reads red"
+    },
+    {
+      "name": "kb36_temp_directory_with_a_double_star_argument",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport tempfile\n\n\ndef _r5_store_shape(_r5_opts):\n    with tempfile.TemporaryDirectory(**_r5_opts) as _r5_tmp:\n        return _r5_tmp\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "file-system writer tempfile.TemporaryDirectory",
+        "line_of": "tempfile.TemporaryDirectory(**_r5_opts)"
+      },
+      "today": "GREEN",
+      "teeth": [
+        "X-maker-splat"
+      ],
+      "why": "`TemporaryDirectory(**opts)` holds keywords the walk cannot read: one can be `dir` or `prefix`, so the maker reads red"
+    },
+    {
+      "name": "kb37_scratch_join_with_a_dotdot_in_the_middle_of_a_part",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport os\nimport shutil\nimport tempfile\n\n\ndef _r5_store_shape(_r5_repo):\n    _r5_scratch = tempfile.mkdtemp()\n    shutil.copyfile(os.path.join(_r5_repo, \".truth\", \"ledger.jsonl\"), os.path.join(_r5_scratch, \"a/../../b\"))\n    shutil.rmtree(_r5_scratch)\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "file-system writer shutil.copyfile",
+        "line_of": "shutil.copyfile("
+      },
+      "today": "GREEN",
+      "teeth": [
+        "X-dotdot-lead"
+      ],
+      "why": "a `..` component anywhere in a part leaves the folder: `\"a/../../b\"` climbs out of the scratch folder though it starts with a name"
+    }
+  ],
+  "fault_why": "Each run takes TMPDIR from a fresh, empty folder under tmp_path (every run of the case, setup included); a refusal run (fr1, fr2) ends exit 2 with the named `error` prefix and no checker started; a fault run (fr3-fr5) goes through a SCRIPTS_COPY with a C-GATE-31 plant and, when `fired`, shows the plant fired (`RuntimeError` in stdout or stderr); every run asserts the folder exists and is empty before and after.",
+  "fault_runs": [
+    {
+      "name": "fr1_half_line_refused_without_a_leftover",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "append_bytes": [
+            ".truth/ledger.jsonl",
+            "{\"op\":"
+          ]
+        }
+      ],
+      "plant": null,
+      "force": false,
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 2: "
+      },
+      "today": "RED",
+      "red_reason": "revision 2 never reads the record and skips on the intact index: measured on today's driver, exit 0, `skipped: true`, no `error` key and no checker run",
+      "teeth": [
+        "X-leak-notjson"
+      ],
+      "why": "(5b) a record that ends in a half line (`{\"op\":`, no newline) after a PASSROW: the refusal `ledger_stale: unreplayable line 2: ` (exit 2, no checker) leaves the temp folder empty, though the compare may have made a scratch copy before it met the line"
+    },
+    {
+      "name": "fr2_id_true_refused_without_a_leftover",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "record_edit_line": {
+            "line": 1,
+            "set": {
+              "id": true
+            }
+          }
+        }
+      ],
+      "plant": null,
+      "force": false,
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 1: "
+      },
+      "today": "RED",
+      "red_reason": "revision 2 never reads the record and skips on the intact index: measured on today's driver, exit 0, `skipped: true`, no `error` key and no checker run",
+      "teeth": [
+        "X-leak-id"
+      ],
+      "why": "(5b) a record whose line 1 holds `\"id\": true` after a PASSROW: the refusal `ledger_stale: unreplayable line 1: ` leaves the temp folder empty (the id branch of the compare, apart from the not-JSON branch of fr1)"
+    },
+    {
+      "name": "fr3_raising_write_leaves_no_leftover",
+      "setup": [],
+      "plant": "raising",
+      "force": false,
+      "checker": [
+        "$PY",
+        "-c",
+        "pass"
+      ],
+      "expect": {
+        "outcome": "fault",
+        "fired": true
+      },
+      "today": "GREEN",
+      "today_teeth": [
+        "T-leak-end: a `tempfile.mkdtemp()` folder made before the gate write and removed after the answer printed, planted in a copy of today's driver: the planted RuntimeError ends the run in a traceback and the folder stays"
+      ],
+      "teeth": [
+        "X-leak-append"
+      ],
+      "why": "(5b) through RAISING_LEDGER (the gate write raises before any store changes) with a checker that passes: the run ends in its fault path (the plant fired: `RuntimeError` in the answer or on stderr) and the temp folder is empty afterwards"
+    },
+    {
+      "name": "fr4_stored_raise_leaves_no_leftover",
+      "setup": [],
+      "plant": "stored_raise",
+      "force": false,
+      "checker": [
+        "$PY",
+        "-c",
+        "pass"
+      ],
+      "expect": {
+        "outcome": "fault",
+        "fired": true
+      },
+      "today": "GREEN",
+      "today_teeth": [
+        "T-leak-end (as fr3)"
+      ],
+      "teeth": [
+        "X-leak-append"
+      ],
+      "why": "(5b) through STORED_RAISING_LEDGER (the write stores the row, then raises): the plant fired and the temp folder is empty afterwards"
+    },
+    {
+      "name": "fr5_poisoned_return_leaves_no_leftover",
+      "setup": [],
+      "plant": "poisoned_return",
+      "force": false,
+      "checker": [
+        "$PY",
+        "-c",
+        "pass"
+      ],
+      "expect": {
+        "outcome": "fault",
+        "fired": false
+      },
+      "today": "GREEN",
+      "today_teeth": [
+        "T-leak-end (as fr3)"
+      ],
+      "teeth": [
+        "X-leak-catchall"
+      ],
+      "why": "(5b) through POISONED_RETURN (the write returns an object whose every read raises, so the fault comes after the append): C-GATE-31 (5f) allows two answers, so the case asks no evidence that the plant fired, only that the temp folder is empty afterwards"
+    }
+  ],
+  "mutation_note": "Mutation proof on scratch copies only (never committed): the walk faults X-join-abs, X-join-dotdot, X-join-splat, X-maker-abs, X-maker-dotdot, X-maker-name, X-maker-kwonly, X-maker-posdir, X-strict-part, X-maker-splat and X-dotdot-lead, each planted alone in a scratch copy of test_gate_phase_r5_fault.py, turn the entries their `teeth` name the wrong colour; the leak faults X-leak-notjson, X-leak-id, X-leak-append and X-leak-catchall, planted in a scratch copy of the revision-9 stand-in, turn their named fault runs red while the five runs of C-GATE-15.r5.json (5b) stay green; T-leak-end planted in a copy of today's driver turns fr3-fr5 red."
+}

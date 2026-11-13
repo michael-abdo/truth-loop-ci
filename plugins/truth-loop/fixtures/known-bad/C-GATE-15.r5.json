@@ -1,0 +1,374 @@
+{
+  "claim": "C-GATE-15",
+  "lane": "fault",
+  "why": "round 5 (spec revision 9; owner ruling D16, Q46): the spec bans neither an in-memory database nor a scratch copy of the repository, so the static default of Q29 admits two routes it used to read red, and every other rule stands. A memory name = a name whose every binding is `sqlite3.connect(\":memory:\")`, the argument that one string literal (an assignment or a `with ... as`); a scratch name = a name whose every binding is `tempfile.mkdtemp()` or `tempfile.TemporaryDirectory()` with no `dir` argument (or the name a `with` binds from the second), or `os.path.join(<scratch name>, ...)`. These now pass: the `:memory:` opener; `.execute`, `.executemany`, `.executescript` and `.commit` on a memory name when the SQL text is a string constant naming neither ATTACH nor VACUUM INTO; the two tempfile makers with no `dir`; `shutil.copyfile`, `shutil.copy` and `shutil.copy2` whose target is a scratch name or a join on one; `shutil.rmtree` of a scratch name; a write-mode `open(` on a path joined on a scratch name; `Ledger(<scratch name>)`. Behaviour (R-GATE-08): whatever route the build takes, a run leaves nothing behind in the temp folder.",
+  "static_why": "Each entry is a few lines appended (`mutate.append`) to the locked sample driver text and, in the real-file test, to the driver under test. Known-good entries draw no problem under the round-5 walk, yet the round-4 walk refuses them (so they exercise the round-5 relaxation); known-bad entries draw a problem holding `problem_contains` on the line that holds `line_of` (unique in the appended text). Names start with `_r5_` so that no binding of the driver under test can join or split them. Every name the appended text binds (its function parameters included) starts with `_r5_` as well, so no binding in it can turn a memory or scratch name of the driver under test into an ordinary one.",
+  "walk_faults": {
+    "W0": "the round-5 relaxation left out (the round-4 walk alone): kg4 to kg7 read red",
+    "W1": "the SQL-write exemption widened to every connection once any `:memory:` opener exists (kb17 reads green)",
+    "W2": "the copy exemption widened to every target once any temp maker exists (kb21 reads green)",
+    "W3": "the memory opener read as any connect whose first argument starts with the literal `:memory:` (kb18 reads green)",
+    "W4": "the makers admitted with a `dir` argument (kb22 reads green)",
+    "W5": "a write-mode open admitted on any path once a scratch name exists (kb23 reads green)",
+    "W6": "a memory name read as any name with one `:memory:` binding (kb17 reads green)",
+    "W7": "a scratch name read as any name with one maker binding (kb25 reads green)",
+    "W8": "the SQL text test dropped on a memory name (kb24 reads green)"
+  },
+  "static_mutants_r5": [
+    {
+      "name": "kg4_two_stores_replayed_into_memory",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport json\nimport os\nimport sqlite3\n\n\ndef _r5_replay_in_memory(_r5_repo):\n    _r5_index = os.path.join(_r5_repo, \".truth\", \"ledger.db\")\n    _r5_disk = sqlite3.connect(\"file:\" + _r5_index + \"?mode=ro\", uri=True)\n    _r5_mem = sqlite3.connect(\":memory:\")\n    try:\n        _r5_mem.execute(\"CREATE TABLE gate (id INTEGER PRIMARY KEY, slug TEXT, stage TEXT, status TEXT)\")\n        with open(os.path.join(_r5_repo, \".truth\", \"ledger.jsonl\"), \"rb\") as _r5_f:\n            for _r5_line in _r5_f:\n                _r5_rec = json.loads(_r5_line)\n                _r5_mem.execute(\"INSERT INTO gate (id, slug, stage, status) VALUES (?, ?, ?, ?)\",\n                                (_r5_rec[\"id\"], _r5_rec[\"slug\"], _r5_rec[\"stage\"], _r5_rec[\"status\"]))\n        _r5_mem.commit()\n        _r5_want = _r5_mem.execute(\"SELECT id, slug, stage, status FROM gate ORDER BY id\").fetchall()\n        _r5_have = _r5_disk.execute(\"SELECT id, slug, stage, status FROM gate ORDER BY id\").fetchall()\n        return _r5_want == _r5_have\n    finally:\n        _r5_mem.close()\n        _r5_disk.close()\n"
+      },
+      "expect": {
+        "walk_ok": true
+      },
+      "today": "GREEN",
+      "teeth": [
+        "W0"
+      ],
+      "why": "the claim's known-good kg4: the two stores replayed into a `:memory:` connection with CREATE TABLE and INSERT, constants only (a read-only opener on the index, the record opened `rb`, a commit on the memory name)"
+    },
+    {
+      "name": "kg5_scratch_copy_rebuilt_and_removed",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport os\nimport shutil\nimport tempfile\n\nfrom ledger import Ledger\n\n\ndef _r5_rebuild_in_scratch(_r5_repo):\n    _r5_scratch = tempfile.mkdtemp(prefix=\"gate-phase-\")\n    try:\n        os.makedirs(os.path.join(_r5_scratch, \".truth\"))\n        shutil.copyfile(os.path.join(_r5_repo, \".truth\", \"ledger.jsonl\"), os.path.join(_r5_scratch, \".truth\", \"ledger.jsonl\"))\n        _r5_led = Ledger(_r5_scratch)\n        _r5_led.rebuild()\n        return _r5_led.dump()\n    finally:\n        shutil.rmtree(_r5_scratch)\n"
+      },
+      "expect": {
+        "walk_ok": true
+      },
+      "today": "GREEN",
+      "teeth": [
+        "W0"
+      ],
+      "why": "the claim's known-good kg5: a scratch folder from `tempfile.mkdtemp()` (no `dir`), the record copied into it, `Ledger(<that folder>)` and `rebuild` run there, the folder removed"
+    },
+    {
+      "name": "kg6_temporary_directory_holds_the_writes",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport os\nimport shutil\nimport tempfile\n\n\ndef _r5_scratch_writes(_r5_repo, _r5_text):\n    with tempfile.TemporaryDirectory() as _r5_tmp:\n        _r5_copy = os.path.join(_r5_tmp, \"replay.jsonl\")\n        with open(_r5_copy, \"w\") as _r5_f:\n            _r5_f.write(_r5_text)\n        shutil.copy(os.path.join(_r5_repo, \".truth\", \"ledger.jsonl\"), os.path.join(_r5_tmp, \"record.jsonl\"))\n        shutil.copy2(_r5_copy, os.path.join(_r5_tmp, \"second.jsonl\"))\n        return os.path.getsize(_r5_copy)\n"
+      },
+      "expect": {
+        "walk_ok": true
+      },
+      "today": "GREEN",
+      "teeth": [
+        "W0"
+      ],
+      "why": "known-good from the claim's list of what now passes: the name a `with` binds from `tempfile.TemporaryDirectory()`, a write-mode `open(` on a name joined on it, and `shutil.copy` / `shutil.copy2` aimed at joins on it"
+    },
+    {
+      "name": "kg7_memory_connection_from_a_with",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport sqlite3\n\n\ndef _r5_memory_script(_r5_rows):\n    with sqlite3.connect(\":memory:\") as _r5_db:\n        _r5_db.executescript(\"CREATE TABLE gate (id INTEGER PRIMARY KEY, status TEXT);\")\n        _r5_db.executemany(\"INSERT INTO gate (id, status) VALUES (?, ?)\", _r5_rows)\n        _r5_db.commit()\n        return _r5_db.execute(\"SELECT COUNT(*) FROM gate\").fetchone()[0]\n"
+      },
+      "expect": {
+        "walk_ok": true
+      },
+      "today": "GREEN",
+      "teeth": [
+        "W0"
+      ],
+      "why": "known-good from the claim's list: a memory name bound by `with sqlite3.connect(\":memory:\") as ...`, with `.executescript`, `.executemany` and `.commit` on it, SQL text constant"
+    },
+    {
+      "name": "kb17_memory_name_also_bound_to_a_file_opener",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport os\nimport sqlite3\n\n\ndef _r5_store_shape(_r5_repo):\n    _r5_index = os.path.join(_r5_repo, \".truth\", \"ledger.db\")\n    _r5_mem = sqlite3.connect(\":memory:\")\n    _r5_mem.close()\n    _r5_mem = sqlite3.connect(\"file:\" + _r5_index + \"?mode=ro\", uri=True)\n    _r5_mem.execute(\"INSERT INTO gate (id) VALUES (1)\")\n    _r5_mem.close()\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "store write call .execute()",
+        "line_of": "_r5_mem.execute(\"INSERT INTO gate (id) VALUES (1)\")"
+      },
+      "today": "GREEN",
+      "teeth": [
+        "W1",
+        "W6"
+      ],
+      "why": "the claim's kb17: a name bound to `:memory:` and also to a file opener (the read-only one, itself allowed), then an INSERT through it: the name is no memory name, so the SQL write stands"
+    },
+    {
+      "name": "kb18_memory_literal_with_more_text",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport sqlite3\n\n\ndef _r5_store_shape(_r5_repo, _r5_x):\n    _r5_mem = sqlite3.connect(\":memory:\" + _r5_x)\n    _r5_mem.close()\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "sqlite3.connect call",
+        "line_of": "sqlite3.connect(\":memory:\" + _r5_x)"
+      },
+      "today": "GREEN",
+      "teeth": [
+        "W3"
+      ],
+      "why": "the claim's kb18: `sqlite3.connect(\":memory:\" + x)` is no memory opener (the argument is not that one literal) and no read-only one"
+    },
+    {
+      "name": "kb19_attach_through_a_memory_connection",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport sqlite3\n\n\ndef _r5_store_shape(_r5_repo):\n    _r5_mem = sqlite3.connect(\":memory:\")\n    _r5_mem.execute(\"ATTACH DATABASE 'side.db' AS side\")\n    _r5_mem.close()\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "SQL file writer",
+        "line_of": "ATTACH DATABASE"
+      },
+      "today": "GREEN",
+      "teeth": [
+        "the round-4 SQL-file-writer rule dropped"
+      ],
+      "why": "the claim's kb19: ATTACH DATABASE through a memory connection opens (or creates) a file"
+    },
+    {
+      "name": "kb20_vacuum_into_through_a_memory_connection",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport sqlite3\n\n\ndef _r5_store_shape(_r5_repo):\n    _r5_mem = sqlite3.connect(\":memory:\")\n    _r5_mem.execute(\"VACUUM INTO 'copy.db'\")\n    _r5_mem.close()\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "SQL file writer",
+        "line_of": "VACUUM INTO"
+      },
+      "today": "GREEN",
+      "teeth": [
+        "the round-4 SQL-file-writer rule dropped"
+      ],
+      "why": "the claim's kb20: VACUUM INTO through a memory connection writes a new database file"
+    },
+    {
+      "name": "kb21_copy_aimed_at_the_repository_record",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport os\nimport shutil\nimport tempfile\n\n\ndef _r5_store_shape(_r5_repo):\n    _r5_scratch = tempfile.mkdtemp()\n    shutil.copyfile(os.path.join(_r5_scratch, \"ledger.jsonl\"), os.path.join(_r5_repo, \".truth\", \"ledger.jsonl\"))\n    shutil.rmtree(_r5_scratch)\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "file-system writer shutil.copyfile",
+        "line_of": "shutil.copyfile("
+      },
+      "today": "GREEN",
+      "teeth": [
+        "W2"
+      ],
+      "why": "the claim's kb21: a copy whose target is the repository's record (a scratch maker beside it changes nothing)"
+    },
+    {
+      "name": "kb22_temp_maker_inside_the_repository",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport tempfile\n\n\ndef _r5_store_shape(_r5_repo):\n    return tempfile.mkdtemp(dir=_r5_repo)\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "file-system writer tempfile.mkdtemp",
+        "line_of": "tempfile.mkdtemp(dir=_r5_repo)"
+      },
+      "today": "GREEN",
+      "teeth": [
+        "W4"
+      ],
+      "why": "the claim's kb22: `tempfile.mkdtemp(dir=repo)` makes a folder under the repository"
+    },
+    {
+      "name": "kb23_scratch_ledger_beside_a_write_into_truth",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport os\nimport shutil\nimport tempfile\n\nfrom ledger import Ledger\n\n\ndef _r5_store_shape(_r5_repo):\n    _r5_scratch = tempfile.mkdtemp()\n    _r5_led = Ledger(_r5_scratch)\n    with open(os.path.join(_r5_repo, \".truth\", \"notes.txt\"), \"w\") as _r5_f:\n        _r5_f.write(\"x\")\n    shutil.rmtree(_r5_scratch)\n    return _r5_led\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "file opened for writing (open)",
+        "line_of": "\"notes.txt\"), \"w\")"
+      },
+      "today": "GREEN",
+      "teeth": [
+        "W5"
+      ],
+      "why": "the claim's kb23: `Ledger(<scratch name>)` beside an `open(` in write mode on the repository's own `.truth/` path"
+    },
+    {
+      "name": "kb24_memory_name_runs_sql_text_held_in_a_name",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport sqlite3\n\n\ndef _r5_store_shape(_r5_script):\n    _r5_mem = sqlite3.connect(\":memory:\")\n    _r5_mem.executescript(_r5_script)\n    _r5_mem.close()\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "store write call .executescript()",
+        "line_of": "_r5_mem.executescript(_r5_script)"
+      },
+      "today": "GREEN",
+      "teeth": [
+        "W8"
+      ],
+      "why": "the claim's condition `when the SQL text is a string constant`: on a memory name a script held in a name stays a write the walk cannot read (it could ATTACH a file)"
+    },
+    {
+      "name": "kb25_scratch_name_also_bound_to_the_repository",
+      "mutate": {
+        "file": "driver",
+        "append": "\nimport shutil\nimport tempfile\n\n\ndef _r5_store_shape(_r5_repo):\n    _r5_scratch = tempfile.mkdtemp()\n    _r5_scratch = _r5_repo\n    shutil.rmtree(_r5_scratch)\n"
+      },
+      "expect": {
+        "walk_ok": false,
+        "problem_contains": "file-system writer shutil.rmtree",
+        "line_of": "shutil.rmtree(_r5_scratch)"
+      },
+      "today": "GREEN",
+      "teeth": [
+        "W7"
+      ],
+      "why": "the claim's `every binding` for scratch names: a name bound to a maker and also to the repository is no scratch name, so removing it stands"
+    }
+  ],
+  "round5_cases": [
+    {
+      "name": "5b_pass_row",
+      "setup": [
+        {
+          "passrow": true
+        }
+      ],
+      "mode": "checker",
+      "force": true,
+      "checker": [
+        "$PY",
+        "-c",
+        "import os; print(os.environ.get('TMPDIR'))"
+      ],
+      "inspection": null,
+      "expect": {
+        "outcome": "row",
+        "row_id": 2,
+        "report_is_tmpdir": true
+      },
+      "today": "GREEN",
+      "teeth": [
+        "M111"
+      ],
+      "today_teeth": [
+        "M111 planted in a copy of today's driver: a `tempfile.mkdtemp()` folder made at the start of main and never removed"
+      ],
+      "why": "(5b) a pass row (forced over a PASSROW, so a store comparison of a build runs over a record and an index that hold a row): row 2 lands, its report is the checker's own print of TMPDIR (the driver's environment, which the child inherits, holds the value), and the temp folder is empty afterwards"
+    },
+    {
+      "name": "5b_skip",
+      "setup": [
+        {
+          "passrow": true
+        }
+      ],
+      "mode": "checker",
+      "force": false,
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "outcome": "skip"
+      },
+      "today": "GREEN",
+      "teeth": [
+        "M111"
+      ],
+      "today_teeth": [
+        "M111 planted in a copy of today's driver (as above)"
+      ],
+      "why": "(5b) a skip over a PASSROW: no checker runs, and the temp folder is empty afterwards"
+    },
+    {
+      "name": "5b_ledger_stale",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "rm": ".truth/ledger.db"
+        }
+      ],
+      "mode": "checker",
+      "force": false,
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: "
+      },
+      "today": "RED",
+      "red_reason": "derived: revision 2 knows no `ledger_stale`: on a record beside a deleted index it opens a fresh index, runs the checker and lands a second row with id 1 (exit 0); measured by the tests agent: exit 0, `status: pass`, `row_id: 1`",
+      "teeth": [
+        "M111"
+      ],
+      "why": "(5b) a `ledger_stale` refusal (the fresh clone of C-GATE-29 (a)): the comparison that refuses leaves the temp folder empty"
+    },
+    {
+      "name": "5b_resume_only",
+      "setup": [
+        {
+          "passrow": true
+        }
+      ],
+      "mode": "resume-only",
+      "force": false,
+      "checker": null,
+      "inspection": null,
+      "expect": {
+        "outcome": "resume"
+      },
+      "today": "GREEN",
+      "teeth": [
+        "M111"
+      ],
+      "today_teeth": [
+        "M111 planted in a copy of today's driver (as above)"
+      ],
+      "why": "(5b) a resume-only answer over a PASSROW (a hit): the temp folder is empty afterwards"
+    },
+    {
+      "name": "5b_inspection_row",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "probe": true
+        }
+      ],
+      "mode": "inspection",
+      "force": false,
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "body": "fine\n"
+      },
+      "expect": {
+        "outcome": "inspection_row",
+        "row_id": 2
+      },
+      "today": "RED",
+      "red_reason": "derived: the PROBE of the revision-2 driver prints no `input_stamp` and its parser refuses the six-flag INSPECT line; measured by the tests agent: the setup PROBE answers with no `input_stamp`",
+      "teeth": [
+        "M111"
+      ],
+      "why": "(5b) an inspection row through INSPECT with a stating report: row 2 lands with checker `inspection`, and the temp folder is empty afterwards"
+    }
+  ],
+  "mutation_note": "Mutation proof on scratch copies only (never committed): the walk faults W0 to W8, each planted alone in a scratch copy of test_gate_phase_r5_fault.py, turn the entries their `teeth` name the wrong colour, on the sample text and on the real file; M111 planted in a scratch revision-9 stand-in turns all five (5b) runs red, and planted in a copy of today's driver turns the three GREEN-today runs red."
+}

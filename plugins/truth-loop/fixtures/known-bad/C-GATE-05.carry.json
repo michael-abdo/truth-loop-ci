@@ -1,0 +1,79 @@
+{
+  "claim": "C-GATE-05",
+  "why": "round 4 (revision 7): predicate unchanged, and no locked case runs --inspection, --resume-only or a stage that ends in -inspection. The round-4 sentence (bring the stores in step first, or expect ledger_stale) meets the predicate's \"--force changes nothing but the skip decision\" on a fresh clone: --force never carries a run past a record and an index out of step, and once rebuild brought them in step the locked (d) holds.",
+  "carry": [],
+  "not_carried": [],
+  "mutation_note": "Teeth on a revision-7 build: M62 (the store comparison skipped under --force) runs the checker and appends a line whose id the record already holds: red on the first half. M64 (the index rebuilt and the run goes on) lets the run through with exit 1 in place of the refusal, and M72 (the refusal leaves an empty ledger.db behind) changes `.truth/`: each turns the case red too.",
+  "round4_cases": [
+    {
+      "name": "d_force_on_a_fresh_clone",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}"
+          }
+        },
+        {
+          "rm": ".truth/ledger.db"
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--force"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; open('$SENTINEL', 'a').write('x\\n'); print('{}'); sys.exit(1)"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 2,
+        "error_prefix": "ledger_stale: ",
+        "rows_added": 0,
+        "sentinel": false
+      },
+      "twin": {
+        "setup": [
+          {
+            "ledger_rebuild": {
+              "replayed": 1
+            }
+          }
+        ],
+        "expect": {
+          "exit": 1,
+          "ok": false,
+          "status": "fail",
+          "skipped": false,
+          "rows_added": 1,
+          "row_id": 2,
+          "resume_skip": true,
+          "resume_reason": "latest gate passed on these inputs",
+          "resume_gate_id": 1,
+          "sentinel": true,
+          "sentinel_lines": 1,
+          "checker_exit": 1
+        }
+      },
+      "teeth": "M62 (the comparison skipped under --force); also M64 (rebuild and go on) and M72 (an empty index left behind)",
+      "today": "RED",
+      "red_reason": "check_refused_before_resume: exit 1, want 2: the revision-2 driver opens a fresh ledger.db, resume answers `no gate yet`, the sentinel checker runs (exit 1) and the record gains a second gate line with id 1, the id the record already holds",
+      "why": "the spec's own --force line on a fresh clone: a prior pass through `ledger.py gate`, `.truth/ledger.db` removed (the index is gitignored, the record committed), then --force with a failing sentinel checker: `ledger_stale`, exit 2, no row, the checker never starts, `.truth/` exactly as it was. Twin: after `ledger.py rebuild`, the same line lands row 2 `fail`, exit 1, resume reported truthfully (skip true, gate 1), one sentinel line"
+    }
+  ]
+}

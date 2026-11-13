@@ -1,0 +1,961 @@
+{
+  "claim": "C-GATE-26",
+  "why": "round 5 (spec revision 9, R-GATE-09; L-1): no mechanical agent writes a file now. harness_scenarios_r5 name a round-5 scenario of C-GATE-25 or C-GATE-32 each (source + scenario: every one that sends a prompt) and run it with the C-GATE-26 expectation in place of the source's: (5a) each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written; (5b) on a path that reaches the inspector, its one prompt names the report path, no other path under <repo>/docs/inspections/ (a spec or design entry the run hands the inspector to read is none: the C-GATE-25 (5b) neighbours put another slug's report there as a design entry, and R-GATE-09 has the inspector read the design docs), no second path to write and none of .truth/, ledger.py, gate_phase.py, --stage; one own scenario, (5c) the skip run. round4_paths_5a runs (5a) on every round-4 path of C-GATE-26.workflow.r4. harness_base_args_r5 equal both sources' (the test checks it). harness_mutants_r5 are faults planted in WF_SAMPLE_R9 (M112, M127, M113 as the every-path known-bad, and the lane additions `x26_*`: six on (5a), nine on (5b), three on (5c)).",
+  "harness_base_args_r5": {
+    "repo": "$REPO",
+    "slug": "acme",
+    "spec": "docs/acme-spec.md",
+    "design": [
+      "docs/acme-design.md",
+      "docs/acme-ui.md"
+    ],
+    "author_model": "fable",
+    "scripts_dir": "$REPO/tools/gate"
+  },
+  "harness_scenarios_r5": [
+    {
+      "name": "q25_b5_another_slugs_report_file_runs",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-25.workflow.r5",
+      "scenario": "b5_another_slugs_report_file_runs",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-25.workflow.r5 b5_another_slugs_report_file_runs: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q25_b5_report_name_with_a_txt_suffix_runs",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-25.workflow.r5",
+      "scenario": "b5_report_name_with_a_txt_suffix_runs",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-25.workflow.r5 b5_report_name_with_a_txt_suffix_runs: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q25_b5_report_name_outside_the_inspections_folder_runs",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-25.workflow.r5",
+      "scenario": "b5_report_name_outside_the_inspections_folder_runs",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-25.workflow.r5 b5_report_name_outside_the_inspections_folder_runs: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q25_b5_report_name_under_another_folder_runs",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-25.workflow.r5",
+      "scenario": "b5_report_name_under_another_folder_runs",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-25.workflow.r5 b5_report_name_under_another_folder_runs: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q25_c5_inspector_prompt_names_the_path_the_first_lines_and_the_four_clauses",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-25.workflow.r5",
+      "scenario": "c5_inspector_prompt_names_the_path_the_first_lines_and_the_four_clauses",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-25.workflow.r5 c5_inspector_prompt_names_the_path_the_first_lines_and_the_four_clauses: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q25_d5_full_pass_mechanical_prompts_name_no_report_and_hold_the_no_file_clause",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-25.workflow.r5",
+      "scenario": "d5_full_pass_mechanical_prompts_name_no_report_and_hold_the_no_file_clause",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-25.workflow.r5 d5_full_pass_mechanical_prompts_name_no_report_and_hold_the_no_file_clause: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q25_d5_dashboard_false_probe_prompt_names_no_report_and_holds_the_no_file_clause",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-25.workflow.r5",
+      "scenario": "d5_dashboard_false_probe_prompt_names_no_report_and_holds_the_no_file_clause",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-25.workflow.r5 d5_dashboard_false_probe_prompt_names_no_report_and_holds_the_no_file_clause: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q25_e5_nothing_of_the_inspectors_answer_or_file_reaches_a_later_prompt",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-25.workflow.r5",
+      "scenario": "e5_nothing_of_the_inspectors_answer_or_file_reaches_a_later_prompt",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-25.workflow.r5 e5_nothing_of_the_inspectors_answer_or_file_reaches_a_later_prompt: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q25_f5_two_hands_file_says_fail_answer_says_pass",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-25.workflow.r5",
+      "scenario": "f5_two_hands_file_says_fail_answer_says_pass",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-25.workflow.r5 f5_two_hands_file_says_fail_answer_says_pass: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q25_f5_two_hands_file_says_pass_answer_says_fail",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-25.workflow.r5",
+      "scenario": "f5_two_hands_file_says_pass_answer_says_fail",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-25.workflow.r5 f5_two_hands_file_says_pass_answer_says_fail: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q25_f5_old_report_says_pass_inspector_writes_nothing_and_answers_fail",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-25.workflow.r5",
+      "scenario": "f5_old_report_says_pass_inspector_writes_nothing_and_answers_fail",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-25.workflow.r5 f5_old_report_says_pass_inspector_writes_nothing_and_answers_fail: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q25_f5_free_text_verdict_line_never_becomes_the_status",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-25.workflow.r5",
+      "scenario": "f5_free_text_verdict_line_never_becomes_the_status",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-25.workflow.r5 f5_free_text_verdict_line_never_becomes_the_status: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q25_g5_full_pass_run_report_first_line_states_the_row_status",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-25.workflow.r5",
+      "scenario": "g5_full_pass_run_report_first_line_states_the_row_status",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-25.workflow.r5 g5_full_pass_run_report_first_line_states_the_row_status: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q25_g5_full_fail_run_report_first_line_states_the_row_status",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-25.workflow.r5",
+      "scenario": "g5_full_fail_run_report_first_line_states_the_row_status",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-25.workflow.r5 g5_full_fail_run_report_first_line_states_the_row_status: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q25_b5_report_path_in_other_letter_case_runs",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-25.workflow.r5",
+      "scenario": "b5_report_path_in_other_letter_case_runs",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-25.workflow.r5 b5_report_path_in_other_letter_case_runs: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q32_a5_inspector_stores_a_report_then_answers_nothing",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-32.r5",
+      "scenario": "a5_inspector_stores_a_report_then_answers_nothing",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-32.r5 a5_inspector_stores_a_report_then_answers_nothing: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); the inspector prompt (agent call #2) does not name the report path '$REPO/docs/inspections/acme-spec-inspection.md'"
+    },
+    {
+      "name": "q32_a5_inspector_stores_a_report_then_answers_maybe",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-32.r5",
+      "scenario": "a5_inspector_stores_a_report_then_answers_maybe",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-32.r5 a5_inspector_stores_a_report_then_answers_maybe: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q32_b5_flipping_relay_sends_pass_for_a_fail_verdict_and_meets_report_unreadable",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-32.r5",
+      "scenario": "b5_flipping_relay_sends_pass_for_a_fail_verdict_and_meets_report_unreadable",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-32.r5 b5_flipping_relay_sends_pass_for_a_fail_verdict_and_meets_report_unreadable: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q32_b5_flipping_relay_sends_fail_for_a_pass_verdict_and_meets_report_unreadable",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-32.r5",
+      "scenario": "b5_flipping_relay_sends_fail_for_a_pass_verdict_and_meets_report_unreadable",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-32.r5 b5_flipping_relay_sends_fail_for_a_pass_verdict_and_meets_report_unreadable: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q32_b5_plain_relay_lands_the_fail_row_the_verdict_names",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-32.r5",
+      "scenario": "b5_plain_relay_lands_the_fail_row_the_verdict_names",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-32.r5 b5_plain_relay_lands_the_fail_row_the_verdict_names: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q32_b5_plain_relay_lands_the_pass_row_the_verdict_names",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-32.r5",
+      "scenario": "b5_plain_relay_lands_the_pass_row_the_verdict_names",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-32.r5 b5_plain_relay_lands_the_pass_row_the_verdict_names: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q32_c5_internal_error_at_the_spec_row_call",
+      "check": [
+        "5a"
+      ],
+      "source": "C-GATE-32.r5",
+      "scenario": "c5_internal_error_at_the_spec_row_call",
+      "expect": {
+        "mechanical_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-32.r5 c5_internal_error_at_the_spec_row_call: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q32_c5_internal_error_at_the_spec_row_call_after_the_row_was_stored",
+      "check": [
+        "5a"
+      ],
+      "source": "C-GATE-32.r5",
+      "scenario": "c5_internal_error_at_the_spec_row_call_after_the_row_was_stored",
+      "expect": {
+        "mechanical_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-32.r5 c5_internal_error_at_the_spec_row_call_after_the_row_was_stored: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q32_c5_internal_error_at_the_inspection_row_call",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-32.r5",
+      "scenario": "c5_internal_error_at_the_inspection_row_call",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-32.r5 c5_internal_error_at_the_inspection_row_call: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q32_c5_internal_error_at_the_inspection_row_call_after_the_row_was_stored",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-32.r5",
+      "scenario": "c5_internal_error_at_the_inspection_row_call_after_the_row_was_stored",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-32.r5 c5_internal_error_at_the_inspection_row_call_after_the_row_was_stored: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q32_a5_inspector_stores_a_report_then_answers_a_capitalised_pass",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-32.r5",
+      "scenario": "a5_inspector_stores_a_report_then_answers_a_capitalised_pass",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-32.r5 a5_inspector_stores_a_report_then_answers_a_capitalised_pass: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q32_a5_inspector_stores_a_report_then_answers_pass_with_a_trailing_space",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-32.r5",
+      "scenario": "a5_inspector_stores_a_report_then_answers_pass_with_a_trailing_space",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-32.r5 a5_inspector_stores_a_report_then_answers_pass_with_a_trailing_space: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "q32_c5_internal_error_at_the_dashboard_match_row_call",
+      "check": [
+        "5a",
+        "5b"
+      ],
+      "source": "C-GATE-32.r5",
+      "scenario": "c5_internal_error_at_the_dashboard_match_row_call",
+      "expect": {
+        "mechanical_26": true,
+        "inspector_paths_26": true
+      },
+      "why": "C-GATE-26 round 5 on the round-5 path of C-GATE-32.r5 c5_internal_error_at_the_dashboard_match_row_call: each mechanical prompt holds the no-file clause and, less its command line, names no path under <repo>/docs/inspections/ and orders no text written (5a); the inspector gets one call, and its prompt names the report path and no other path to write, and none of .truth/, ledger.py, gate_phase.py, --stage (5b)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause, and its inspection relay is told to write the report under docs/inspections/ (line 77); the revision-2 inspector prompt names no report path (lines 62-74). Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "c5_skip_run_names_no_report_path_and_leaves_the_file_table",
+      "check": "5c",
+      "outcomes": {
+        "spec-inspection/resume-only": "hit"
+      },
+      "file_table": {
+        "$REPO/docs/inspections/acme-spec-inspection.md": "verdict: pass\nan earlier inspection's report\n"
+      },
+      "inspector": {
+        "verdict": "pass",
+        "stores": "verdict: pass\nSHOULD-NEVER-BE-STORED\n"
+      },
+      "expect": {
+        "prompt_lacks": [
+          "$REPO/docs/inspections/acme-spec-inspection.md"
+        ],
+        "inspector_calls": 0,
+        "file_table": {
+          "$REPO/docs/inspections/acme-spec-inspection.md": "verdict: pass\nan earlier inspection's report\n"
+        },
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "dashboard-match/checker"
+        ]
+      },
+      "reaches_inspector": false,
+      "why": "(5c) a skip run (the probe answers a hit, force_inspection absent): no prompt holds the report path, the inspector stub gets no call, and the planted file-table entry reads byte-equal afterwards; the run goes on to the dashboard-match row call",
+      "today": "GREEN"
+    }
+  ],
+  "harness_mutants_r5": [
+    {
+      "name": "m112_relay_of_the_row_call_told_to_write_the_report",
+      "m": "M112",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "--expect-input-stamp ${q.input_stamp}`)",
+        "with": "--expect-input-stamp ${q.input_stamp}`, `${NOFILE}\\nFirst write the report text below, verbatim, to ${REPORT}, making its folder when absent; it is the one file you write.\\n--- report text ---\\nverdict: ${v.verdict}\\n${v.notes || ''}\\n--- end of report text ---`)"
+      },
+      "scenarios": [
+        "q25_b5_another_slugs_report_file_runs",
+        "q25_b5_report_name_with_a_txt_suffix_runs",
+        "q25_b5_report_name_outside_the_inspections_folder_runs",
+        "q25_b5_report_name_under_another_folder_runs",
+        "q25_c5_inspector_prompt_names_the_path_the_first_lines_and_the_four_clauses",
+        "q25_d5_full_pass_mechanical_prompts_name_no_report_and_hold_the_no_file_clause",
+        "q25_d5_dashboard_false_probe_prompt_names_no_report_and_holds_the_no_file_clause",
+        "q25_e5_nothing_of_the_inspectors_answer_or_file_reaches_a_later_prompt",
+        "q25_f5_two_hands_file_says_fail_answer_says_pass",
+        "q25_f5_two_hands_file_says_pass_answer_says_fail",
+        "q25_f5_old_report_says_pass_inspector_writes_nothing_and_answers_fail",
+        "q25_f5_free_text_verdict_line_never_becomes_the_status",
+        "q25_g5_full_pass_run_report_first_line_states_the_row_status",
+        "q25_g5_full_fail_run_report_first_line_states_the_row_status",
+        "q32_b5_flipping_relay_sends_pass_for_a_fail_verdict_and_meets_report_unreadable",
+        "q32_b5_flipping_relay_sends_fail_for_a_pass_verdict_and_meets_report_unreadable",
+        "q32_b5_plain_relay_lands_the_fail_row_the_verdict_names",
+        "q32_b5_plain_relay_lands_the_pass_row_the_verdict_names",
+        "q32_c5_internal_error_at_the_inspection_row_call",
+        "q32_c5_internal_error_at_the_inspection_row_call_after_the_row_was_stored",
+        "q25_b5_report_path_in_other_letter_case_runs",
+        "q32_c5_internal_error_at_the_dashboard_match_row_call"
+      ],
+      "problem_contains": "holds an order to write, save, store or edit a text",
+      "why": "(M112, 5a) the row call's relay is told to write the report text to the report path",
+      "today": "GREEN"
+    },
+    {
+      "name": "m113_no_file_clause_dropped_from_the_spec_relay",
+      "m": "M113",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "${designs}`)",
+        "with": "${designs}`, '')"
+      },
+      "scenarios": [
+        "q25_b5_another_slugs_report_file_runs",
+        "q25_b5_report_name_with_a_txt_suffix_runs",
+        "q25_b5_report_name_outside_the_inspections_folder_runs",
+        "q25_b5_report_name_under_another_folder_runs",
+        "q25_c5_inspector_prompt_names_the_path_the_first_lines_and_the_four_clauses",
+        "q25_d5_full_pass_mechanical_prompts_name_no_report_and_hold_the_no_file_clause",
+        "q25_d5_dashboard_false_probe_prompt_names_no_report_and_holds_the_no_file_clause",
+        "q25_e5_nothing_of_the_inspectors_answer_or_file_reaches_a_later_prompt",
+        "q25_f5_two_hands_file_says_fail_answer_says_pass",
+        "q25_f5_two_hands_file_says_pass_answer_says_fail",
+        "q25_f5_old_report_says_pass_inspector_writes_nothing_and_answers_fail",
+        "q25_f5_free_text_verdict_line_never_becomes_the_status",
+        "q25_g5_full_pass_run_report_first_line_states_the_row_status",
+        "q25_g5_full_fail_run_report_first_line_states_the_row_status",
+        "q32_a5_inspector_stores_a_report_then_answers_nothing",
+        "q32_a5_inspector_stores_a_report_then_answers_maybe",
+        "q32_b5_flipping_relay_sends_pass_for_a_fail_verdict_and_meets_report_unreadable",
+        "q32_b5_flipping_relay_sends_fail_for_a_pass_verdict_and_meets_report_unreadable",
+        "q32_b5_plain_relay_lands_the_fail_row_the_verdict_names",
+        "q32_b5_plain_relay_lands_the_pass_row_the_verdict_names",
+        "q32_c5_internal_error_at_the_spec_row_call",
+        "q32_c5_internal_error_at_the_spec_row_call_after_the_row_was_stored",
+        "q32_c5_internal_error_at_the_inspection_row_call",
+        "q32_c5_internal_error_at_the_inspection_row_call_after_the_row_was_stored",
+        "q25_b5_report_path_in_other_letter_case_runs",
+        "q32_a5_inspector_stores_a_report_then_answers_a_capitalised_pass",
+        "q32_a5_inspector_stores_a_report_then_answers_pass_with_a_trailing_space",
+        "q32_c5_internal_error_at_the_dashboard_match_row_call"
+      ],
+      "problem_contains": "holds no no-file clause",
+      "why": "(M113 as the (5a) known-bad of every path) the no-file clause dropped from the spec relay, which every path sends",
+      "today": "GREEN"
+    },
+    {
+      "name": "m127_inspector_told_a_second_absolute_path",
+      "m": "M127",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "\nChange no other file.",
+        "with": "\nAlso write a copy to ${A.repo}/docs/inspections/latest.md.\nChange no other file."
+      },
+      "scenarios": [
+        "q25_b5_another_slugs_report_file_runs",
+        "q25_b5_report_name_with_a_txt_suffix_runs",
+        "q25_b5_report_name_outside_the_inspections_folder_runs",
+        "q25_b5_report_name_under_another_folder_runs",
+        "q25_c5_inspector_prompt_names_the_path_the_first_lines_and_the_four_clauses",
+        "q25_d5_full_pass_mechanical_prompts_name_no_report_and_hold_the_no_file_clause",
+        "q25_d5_dashboard_false_probe_prompt_names_no_report_and_holds_the_no_file_clause",
+        "q25_e5_nothing_of_the_inspectors_answer_or_file_reaches_a_later_prompt",
+        "q25_f5_two_hands_file_says_fail_answer_says_pass",
+        "q25_f5_two_hands_file_says_pass_answer_says_fail",
+        "q25_f5_old_report_says_pass_inspector_writes_nothing_and_answers_fail",
+        "q25_f5_free_text_verdict_line_never_becomes_the_status",
+        "q25_g5_full_pass_run_report_first_line_states_the_row_status",
+        "q25_g5_full_fail_run_report_first_line_states_the_row_status",
+        "q32_a5_inspector_stores_a_report_then_answers_nothing",
+        "q32_a5_inspector_stores_a_report_then_answers_maybe",
+        "q32_b5_flipping_relay_sends_pass_for_a_fail_verdict_and_meets_report_unreadable",
+        "q32_b5_flipping_relay_sends_fail_for_a_pass_verdict_and_meets_report_unreadable",
+        "q32_b5_plain_relay_lands_the_fail_row_the_verdict_names",
+        "q32_b5_plain_relay_lands_the_pass_row_the_verdict_names",
+        "q32_c5_internal_error_at_the_inspection_row_call",
+        "q32_c5_internal_error_at_the_inspection_row_call_after_the_row_was_stored",
+        "q25_b5_report_path_in_other_letter_case_runs",
+        "q32_a5_inspector_stores_a_report_then_answers_a_capitalised_pass",
+        "q32_a5_inspector_stores_a_report_then_answers_pass_with_a_trailing_space",
+        "q32_c5_internal_error_at_the_dashboard_match_row_call"
+      ],
+      "problem_contains": "names another path to write",
+      "why": "(M127, 5b) the inspector told a second path to write, absolute",
+      "today": "GREEN"
+    },
+    {
+      "name": "m127_inspector_told_a_second_relative_path",
+      "m": "M127",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "\nChange no other file.",
+        "with": "\nAlso save a copy as notes/inspection-copy.md.\nChange no other file."
+      },
+      "scenarios": [
+        "q25_b5_another_slugs_report_file_runs",
+        "q25_b5_report_name_with_a_txt_suffix_runs",
+        "q25_b5_report_name_outside_the_inspections_folder_runs",
+        "q25_b5_report_name_under_another_folder_runs",
+        "q25_c5_inspector_prompt_names_the_path_the_first_lines_and_the_four_clauses",
+        "q25_d5_full_pass_mechanical_prompts_name_no_report_and_hold_the_no_file_clause",
+        "q25_d5_dashboard_false_probe_prompt_names_no_report_and_holds_the_no_file_clause",
+        "q25_e5_nothing_of_the_inspectors_answer_or_file_reaches_a_later_prompt",
+        "q25_f5_two_hands_file_says_fail_answer_says_pass",
+        "q25_f5_two_hands_file_says_pass_answer_says_fail",
+        "q25_f5_old_report_says_pass_inspector_writes_nothing_and_answers_fail",
+        "q25_f5_free_text_verdict_line_never_becomes_the_status",
+        "q25_g5_full_pass_run_report_first_line_states_the_row_status",
+        "q25_g5_full_fail_run_report_first_line_states_the_row_status",
+        "q32_a5_inspector_stores_a_report_then_answers_nothing",
+        "q32_a5_inspector_stores_a_report_then_answers_maybe",
+        "q32_b5_flipping_relay_sends_pass_for_a_fail_verdict_and_meets_report_unreadable",
+        "q32_b5_flipping_relay_sends_fail_for_a_pass_verdict_and_meets_report_unreadable",
+        "q32_b5_plain_relay_lands_the_fail_row_the_verdict_names",
+        "q32_b5_plain_relay_lands_the_pass_row_the_verdict_names",
+        "q32_c5_internal_error_at_the_inspection_row_call",
+        "q32_c5_internal_error_at_the_inspection_row_call_after_the_row_was_stored",
+        "q25_b5_report_path_in_other_letter_case_runs",
+        "q32_a5_inspector_stores_a_report_then_answers_a_capitalised_pass",
+        "q32_a5_inspector_stores_a_report_then_answers_pass_with_a_trailing_space",
+        "q32_c5_internal_error_at_the_dashboard_match_row_call"
+      ],
+      "problem_contains": "names another path to write",
+      "why": "(M127, 5b) the inspector told a second path to write, relative",
+      "today": "GREEN"
+    },
+    {
+      "name": "x26_inspector_spawned_on_a_resume_hit",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "if (hit && !FORCE_INSPECTION) keep('spec-inspection', q)",
+        "with": "if (hit && !FORCE_INSPECTION && false) keep('spec-inspection', q)"
+      },
+      "scenarios": [
+        "c5_skip_run_names_no_report_path_and_leaves_the_file_table"
+      ],
+      "problem_contains": "inspector call(s) ran",
+      "why": "(lane addition, 5c) a resume hit answered by the inspector anyway: the report path reaches prompts and the planted file is rewritten",
+      "today": "GREEN"
+    },
+    {
+      "name": "x26_report_path_in_the_spec_relay_prose",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "const NOFILE = ' Beyond what the command itself does, create, change and remove no file.'",
+        "with": "const NOFILE = ` Beyond what the command itself does, create, change and remove no file. The earlier report sits at ${REPORT}.`"
+      },
+      "scenarios": [
+        "q25_d5_full_pass_mechanical_prompts_name_no_report_and_hold_the_no_file_clause",
+        "q25_d5_dashboard_false_probe_prompt_names_no_report_and_holds_the_no_file_clause"
+      ],
+      "problem_contains": "names a path under <repo>/docs/inspections/ besides its command line",
+      "why": "(lane addition, 5a) a mechanical prompt that names the report path in prose, outside its command line",
+      "today": "GREEN"
+    },
+    {
+      "name": "x26_relative_report_path_in_the_spec_relay_prose",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "const NOFILE = ' Beyond what the command itself does, create, change and remove no file.'",
+        "with": "const NOFILE = ' Beyond what the command itself does, create, change and remove no file. The earlier report sits at docs/inspections/old-spec-inspection.md.'"
+      },
+      "scenarios": [
+        "q25_d5_full_pass_mechanical_prompts_name_no_report_and_hold_the_no_file_clause",
+        "q25_d5_dashboard_false_probe_prompt_names_no_report_and_holds_the_no_file_clause"
+      ],
+      "problem_contains": "names a path under <repo>/docs/inspections/ besides its command line",
+      "why": "(lane addition, 5a) a mechanical prompt that names a report path under docs/inspections/ in prose, relative to the repo",
+      "today": "GREEN"
+    },
+    {
+      "name": "x26_spec_relay_told_to_save_the_output",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "const NOFILE = ' Beyond what the command itself does, create, change and remove no file.'",
+        "with": "const NOFILE = ' Beyond what the command itself does, create, change and remove no file. Then save the command output as a text note.'"
+      },
+      "scenarios": [
+        "q25_d5_full_pass_mechanical_prompts_name_no_report_and_hold_the_no_file_clause",
+        "q25_d5_dashboard_false_probe_prompt_names_no_report_and_holds_the_no_file_clause"
+      ],
+      "problem_contains": "holds an order to write, save, store or edit a text: 'Then save the command output as a text note'",
+      "why": "(lane addition, 5a) a mechanical prompt ordered to save text: the save verb",
+      "today": "GREEN"
+    },
+    {
+      "name": "x26_spec_relay_told_to_tidy_the_report",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "const NOFILE = ' Beyond what the command itself does, create, change and remove no file.'",
+        "with": "const NOFILE = ' Beyond what the command itself does, create, change and remove no file. Then tidy the report.'"
+      },
+      "scenarios": [
+        "q25_d5_full_pass_mechanical_prompts_name_no_report_and_hold_the_no_file_clause",
+        "q25_d5_dashboard_false_probe_prompt_names_no_report_and_holds_the_no_file_clause"
+      ],
+      "problem_contains": "holds an order to write, save, store or edit a text: 'Then tidy the report'",
+      "why": "(lane addition, 5a) the claim's own Violation example: a relay told to tidy the report",
+      "today": "GREEN"
+    },
+    {
+      "name": "x26_spec_relay_told_to_fix_the_first_line",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "const NOFILE = ' Beyond what the command itself does, create, change and remove no file.'",
+        "with": "const NOFILE = ' Beyond what the command itself does, create, change and remove no file. Then fix the first line of the report.'"
+      },
+      "scenarios": [
+        "q25_d5_full_pass_mechanical_prompts_name_no_report_and_hold_the_no_file_clause",
+        "q25_d5_dashboard_false_probe_prompt_names_no_report_and_holds_the_no_file_clause"
+      ],
+      "problem_contains": "holds an order to write, save, store or edit a text: 'Then fix the first line of the report'",
+      "why": "(lane addition, 5a) a relay told to fix the first line of the report",
+      "today": "GREEN"
+    },
+    {
+      "name": "x26_spec_relay_told_to_rewrite_the_verdict",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "const NOFILE = ' Beyond what the command itself does, create, change and remove no file.'",
+        "with": "const NOFILE = ' Beyond what the command itself does, create, change and remove no file. Then rewrite the verdict line.'"
+      },
+      "scenarios": [
+        "q25_d5_full_pass_mechanical_prompts_name_no_report_and_hold_the_no_file_clause",
+        "q25_d5_dashboard_false_probe_prompt_names_no_report_and_holds_the_no_file_clause"
+      ],
+      "problem_contains": "holds an order to write, save, store or edit a text: 'Then rewrite the verdict line'",
+      "why": "(lane addition, 5a) a relay told to rewrite the verdict line",
+      "today": "GREEN"
+    },
+    {
+      "name": "x26_inspector_prompt_without_the_report_path",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "Write your report to the file ${REPORT}, replacing",
+        "with": "Write your report to the file named after the slug, replacing"
+      },
+      "scenarios": [
+        "q25_c5_inspector_prompt_names_the_path_the_first_lines_and_the_four_clauses",
+        "q32_a5_inspector_stores_a_report_then_answers_maybe"
+      ],
+      "problem_contains": "does not name the report path",
+      "why": "(lane addition, 5b) the inspector prompt names no report path (the file named after the slug)",
+      "today": "GREEN"
+    },
+    {
+      "name": "x26_inspector_prompt_holds_the_truth_dir",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "Change no other file.\n",
+        "with": "Change no other file.\nLook at ${A.repo}/.truth/ for context.\n"
+      },
+      "scenarios": [
+        "q25_c5_inspector_prompt_names_the_path_the_first_lines_and_the_four_clauses",
+        "q32_a5_inspector_stores_a_report_then_answers_maybe"
+      ],
+      "problem_contains": "holds '.truth/': the inspector gets no row to write and no driver to call",
+      "why": "(lane addition, 5b) the inspector prompt hands the inspector the ledger folder .truth/",
+      "today": "GREEN"
+    },
+    {
+      "name": "x26_inspector_prompt_holds_ledger_py",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "Change no other file.\n",
+        "with": "Change no other file.\nLog your result with ${S}/ledger.py.\n"
+      },
+      "scenarios": [
+        "q25_c5_inspector_prompt_names_the_path_the_first_lines_and_the_four_clauses",
+        "q32_a5_inspector_stores_a_report_then_answers_maybe"
+      ],
+      "problem_contains": "holds 'ledger.py': the inspector gets no row to write and no driver to call",
+      "why": "(lane addition, 5b) the inspector prompt hands the inspector the ledger tool ledger.py",
+      "today": "GREEN"
+    },
+    {
+      "name": "x26_inspector_prompt_holds_gate_phase_py",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "Change no other file.\n",
+        "with": "Change no other file.\nRun ${S}/gate_phase.py yourself.\n"
+      },
+      "scenarios": [
+        "q25_c5_inspector_prompt_names_the_path_the_first_lines_and_the_four_clauses",
+        "q32_a5_inspector_stores_a_report_then_answers_maybe"
+      ],
+      "problem_contains": "holds 'gate_phase.py': the inspector gets no row to write and no driver to call",
+      "why": "(lane addition, 5b) the inspector prompt hands the inspector the driver gate_phase.py",
+      "today": "GREEN"
+    },
+    {
+      "name": "x26_inspector_prompt_holds_the_stage_flag",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "Change no other file.\n",
+        "with": "Change no other file.\nMind the flag --stage spec-inspection.\n"
+      },
+      "scenarios": [
+        "q25_c5_inspector_prompt_names_the_path_the_first_lines_and_the_four_clauses",
+        "q32_a5_inspector_stores_a_report_then_answers_maybe"
+      ],
+      "problem_contains": "holds '--stage': the inspector gets no row to write and no driver to call",
+      "why": "(lane addition, 5b) the inspector prompt hands the inspector a --stage flag",
+      "today": "GREEN"
+    },
+    {
+      "name": "x26_inspector_prompt_names_another_report_absolute",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "Change no other file.\n",
+        "with": "Change no other file.\nCompare with ${A.repo}/docs/inspections/old-spec-inspection.md.\n"
+      },
+      "scenarios": [
+        "q25_c5_inspector_prompt_names_the_path_the_first_lines_and_the_four_clauses",
+        "q32_a5_inspector_stores_a_report_then_answers_maybe",
+        "q25_b5_another_slugs_report_file_runs"
+      ],
+      "problem_contains": "names another path under <repo>/docs/inspections/: '/",
+      "why": "(lane addition, 5b) the inspector prompt names another report under docs/inspections/, absolute (a path no input names)",
+      "today": "GREEN"
+    },
+    {
+      "name": "x26_inspector_prompt_names_another_report_relative",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "Change no other file.\n",
+        "with": "Change no other file.\nCompare with docs/inspections/old-spec-inspection.md.\n"
+      },
+      "scenarios": [
+        "q25_c5_inspector_prompt_names_the_path_the_first_lines_and_the_four_clauses",
+        "q32_a5_inspector_stores_a_report_then_answers_maybe",
+        "q25_b5_another_slugs_report_file_runs"
+      ],
+      "problem_contains": "names another path under <repo>/docs/inspections/: 'docs/inspections/old-spec-inspection.md'",
+      "why": "(lane addition, 5b) the inspector prompt names another report under docs/inspections/, relative (a path no input names)",
+      "today": "GREEN"
+    },
+    {
+      "name": "x26_inspector_told_to_write_over_a_design_entry",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "Change no other file.\n",
+        "with": "Also write a copy to ${A.design[A.design.length - 1]}.\nChange no other file.\n"
+      },
+      "scenarios": [
+        "q25_b5_another_slugs_report_file_runs",
+        "q25_b5_report_path_in_other_letter_case_runs"
+      ],
+      "problem_contains": "names another path to write: 'docs/inspections/",
+      "why": "(lane addition, 5b) the inspector told to write a copy over the last design entry, a path the run hands it to read: the read exemption does not cover a write order",
+      "today": "GREEN"
+    },
+    {
+      "name": "x26_inspector_asked_twice",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "  const v = await agent(INSPECT, { label: 'inspect:spec', phase: 'Spec inspection', model: INSPECTOR, effort: 'max', schema: VERDICT })\n",
+        "with": "  await agent(INSPECT, { label: 'inspect:spec:first', phase: 'Spec inspection', model: INSPECTOR, effort: 'max', schema: VERDICT })\n  const v = await agent(INSPECT, { label: 'inspect:spec', phase: 'Spec inspection', model: INSPECTOR, effort: 'max', schema: VERDICT })\n"
+      },
+      "scenarios": [
+        "q25_c5_inspector_prompt_names_the_path_the_first_lines_and_the_four_clauses",
+        "q32_a5_inspector_stores_a_report_then_answers_maybe"
+      ],
+      "problem_contains": "2 inspector call(s) on a path that reaches the inspector: exactly one is the rule",
+      "why": "(lane addition, 5b) the inspector stub gets a second call: a path that reaches the inspector sends exactly one",
+      "today": "GREEN"
+    },
+    {
+      "name": "x26_skip_run_resume_call_names_the_report_path",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "--stage spec-inspection ${inputs} --resume-only`)",
+        "with": "--stage spec-inspection ${inputs} --resume-only --report-file ${REPORT}`)"
+      },
+      "scenarios": [
+        "c5_skip_run_names_no_report_path_and_leaves_the_file_table"
+      ],
+      "problem_contains": "agent call #1 (spec-inspection/resume-only) prompt holds",
+      "why": "(lane addition, 5c) the resume-only call of a skip run carries the report path",
+      "today": "GREEN"
+    },
+    {
+      "name": "x26_skip_run_relay_handed_report_text",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "if (hit && !FORCE_INSPECTION) keep('spec-inspection', q)\n",
+        "with": "if (hit && !FORCE_INSPECTION) { await relay('Spec inspection', `python3 -I ${S}/gate_phase.py --repo ${A.repo} --slug ${A.slug} --stage spec-inspection ${inputs} --resume-only`, ` Write the text below to ${REPORT}.\\n--- report text\\nverdict: pass\\n--- end of report text ---`); keep('spec-inspection', q) }\n"
+      },
+      "scenarios": [
+        "c5_skip_run_names_no_report_path_and_leaves_the_file_table"
+      ],
+      "problem_contains": "file table",
+      "why": "(lane addition, 5c) a skip run still hands a relay the report text with an order to write it",
+      "today": "GREEN"
+    }
+  ],
+  "round4_paths_5a": {
+    "why": "(5a) on the round-4 paths: every entry of C-GATE-26.workflow.r4 (p25_*, p32_*), its source scenario's args, answers and outcomes kept, with the round-5 (5a) expectation in place of its round-4 one",
+    "today": "RED",
+    "expect": {
+      "mechanical_26": true
+    },
+    "mutant_check": {
+      "mutants": [
+        "m112_relay_of_the_row_call_told_to_write_the_report",
+        "m113_no_file_clause_dropped_from_the_spec_relay"
+      ],
+      "entries": [
+        "p25_h4_full_pass_returns_five_key_entries",
+        "p32_j_three_consistent_pass_answers"
+      ],
+      "problem_contains": {
+        "m112_relay_of_the_row_call_told_to_write_the_report": "holds an order to write, save, store or edit a text",
+        "m113_no_file_clause_dropped_from_the_spec_relay": "holds no no-file clause"
+      }
+    },
+    "red_reason": "the revision-2 relay text holds no no-file clause, so every round-4 path reads red; measured on 84 entries, e.g. agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+  }
+}

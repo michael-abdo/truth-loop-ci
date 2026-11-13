@@ -1,0 +1,426 @@
+{
+  "claim": "C-GATE-02",
+  "why": "Round 5 (spec revision 9, R-GATE-02 and R-GATE-05 tokens 1 and 2; D18, K-6, L-6): when two or more inputs cannot be read, the detail after `input_unreadable: ` names the first unreadable input in the order of the stored inputs list (sorted by path, R-GATE-10) and no later one (the owner kept that sentence, D18); a fault of token 1 or 2 in the reading pass prints inputs [] with input_hash and input_stamp both null (K-6). Every case runs on a fresh repo, so TRUTHSNAP equal means .truth/ stays absent; each chmod case follows the Permissions rule of 0.7. Lane `resume`, key round5_cases.",
+  "lane": "resume",
+  "lane_faults": {
+    "RS5": "a token-1 or token-2 refusal in resume-only or inspection mode prints input_stamp as the stamp of no entry (the sha256 of empty text) beside input_hash null: half a pair (K-6)",
+    "RS6": "a token-2 refusal prints the digest of the inputs it could read as input_hash beside input_stamp null: half a pair (K-6)",
+    "RS10": "the input_unreadable detail names the first input of the sorted set, readable or not"
+  },
+  "round5_cases": [
+    {
+      "name": "5a_two_unreadable_named_by_sorted_order_checker",
+      "check": "5a",
+      "mode": "checker",
+      "stage": "spec",
+      "files": {
+        "docs/a.md": "# a\n",
+        "docs/b.md": "# b\n"
+      },
+      "modes": {
+        "docs/a.md": "000",
+        "docs/b.md": "000"
+      },
+      "argv_inputs": [
+        "docs/b.md",
+        "docs/a.md",
+        "docs/acme-spec.md"
+      ],
+      "orders_differ": true,
+      "expect": {
+        "error_prefix": "input_unreadable",
+        "detail_has": [
+          "docs/a.md"
+        ],
+        "detail_lacks": [
+          "docs/b.md"
+        ],
+        "exit": 2,
+        "values": {
+          "inputs": [],
+          "input_hash": null
+        }
+      },
+      "skip_if_root": true,
+      "teeth": [
+        "M100",
+        "M101",
+        "RS6",
+        "M78"
+      ],
+      "today": "RED",
+      "red_reason": "measured: the revision-2 driver hashes before any read probe; the PermissionError of the first unreadable input escapes as a traceback, exit 1, stdout empty",
+      "why": "D18: two inputs at mode 000, given in an argv order (b, a, spec) that differs from the sorted order (a, b, spec): the detail names docs/a.md, the first unreadable input in the order of the stored inputs list, and never docs/b.md (the checker would write a sentinel; none appears)"
+    },
+    {
+      "name": "5a_two_unreadable_named_by_sorted_order_resume_only",
+      "check": "5a",
+      "mode": "resume_only",
+      "stage": "spec-inspection",
+      "files": {
+        "docs/a.md": "# a\n",
+        "docs/b.md": "# b\n"
+      },
+      "modes": {
+        "docs/a.md": "000",
+        "docs/b.md": "000"
+      },
+      "argv_inputs": [
+        "docs/b.md",
+        "docs/a.md",
+        "docs/acme-spec.md"
+      ],
+      "orders_differ": true,
+      "expect": {
+        "error_prefix": "input_unreadable",
+        "detail_has": [
+          "docs/a.md"
+        ],
+        "detail_lacks": [
+          "docs/b.md"
+        ],
+        "exit": 2,
+        "values": {
+          "inputs": [],
+          "input_hash": null,
+          "input_stamp": null
+        }
+      },
+      "skip_if_root": true,
+      "teeth": [
+        "M100",
+        "M101",
+        "RS6",
+        "M59",
+        "M78",
+        "RS5"
+      ],
+      "today": "RED",
+      "red_reason": "measured: the same PermissionError traceback, exit 1, stdout empty",
+      "why": "D18: two inputs at mode 000, given in an argv order (b, a, spec) that differs from the sorted order (a, b, spec): the detail names docs/a.md, the first unreadable input in the order of the stored inputs list, and never docs/b.md"
+    },
+    {
+      "name": "5a_two_unreadable_named_by_sorted_order_inspect",
+      "check": "5a",
+      "mode": "inspect",
+      "stage": "spec-inspection",
+      "files": {
+        "docs/a.md": "# a\n",
+        "docs/b.md": "# b\n"
+      },
+      "modes": {
+        "docs/a.md": "000",
+        "docs/b.md": "000"
+      },
+      "argv_inputs": [
+        "docs/b.md",
+        "docs/a.md",
+        "docs/acme-spec.md"
+      ],
+      "orders_differ": true,
+      "expect": {
+        "error_prefix": "input_unreadable",
+        "detail_has": [
+          "docs/a.md"
+        ],
+        "detail_lacks": [
+          "docs/b.md"
+        ],
+        "exit": 2,
+        "values": {
+          "inputs": [],
+          "input_hash": null,
+          "input_stamp": null
+        }
+      },
+      "skip_if_root": true,
+      "teeth": [
+        "M100",
+        "M101",
+        "RS6",
+        "M59",
+        "M78",
+        "RS5"
+      ],
+      "today": "RED",
+      "red_reason": "measured: the revision-2 parser refuses --expect-input-hash and --expect-input-stamp: a usage refusal, exit 2, stdout empty",
+      "why": "D18: two inputs at mode 000, given in an argv order (b, a, spec) that differs from the sorted order (a, b, spec): the detail names docs/a.md, the first unreadable input in the order of the stored inputs list, and never docs/b.md"
+    },
+    {
+      "name": "5b_b_alone_unreadable_is_the_one_named_checker",
+      "check": "5b",
+      "mode": "checker",
+      "stage": "spec",
+      "files": {
+        "docs/a.md": "# a\n",
+        "docs/b.md": "# b\n"
+      },
+      "modes": {
+        "docs/b.md": "000"
+      },
+      "argv_inputs": [
+        "docs/b.md",
+        "docs/a.md",
+        "docs/acme-spec.md"
+      ],
+      "orders_differ": false,
+      "expect": {
+        "error_prefix": "input_unreadable",
+        "detail_has": [
+          "docs/b.md"
+        ],
+        "detail_lacks": [
+          "docs/a.md"
+        ],
+        "exit": 2,
+        "values": {
+          "inputs": [],
+          "input_hash": null
+        }
+      },
+      "skip_if_root": true,
+      "teeth": [
+        "RS10",
+        "RS6",
+        "M78"
+      ],
+      "today": "RED",
+      "red_reason": "measured: the revision-2 driver hashes before any read probe; the PermissionError of the first unreadable input escapes as a traceback, exit 1, stdout empty",
+      "why": "the same command with docs/b.md alone at mode 000: the detail names docs/b.md and not docs/a.md, so a driver that names the first input of the sorted set, readable or not, reads red"
+    },
+    {
+      "name": "5b_b_alone_unreadable_is_the_one_named_resume_only",
+      "check": "5b",
+      "mode": "resume_only",
+      "stage": "spec-inspection",
+      "files": {
+        "docs/a.md": "# a\n",
+        "docs/b.md": "# b\n"
+      },
+      "modes": {
+        "docs/b.md": "000"
+      },
+      "argv_inputs": [
+        "docs/b.md",
+        "docs/a.md",
+        "docs/acme-spec.md"
+      ],
+      "orders_differ": false,
+      "expect": {
+        "error_prefix": "input_unreadable",
+        "detail_has": [
+          "docs/b.md"
+        ],
+        "detail_lacks": [
+          "docs/a.md"
+        ],
+        "exit": 2,
+        "values": {
+          "inputs": [],
+          "input_hash": null,
+          "input_stamp": null
+        }
+      },
+      "skip_if_root": true,
+      "teeth": [
+        "RS10",
+        "RS6",
+        "M59",
+        "M78",
+        "RS5"
+      ],
+      "today": "RED",
+      "red_reason": "measured: the same PermissionError traceback, exit 1, stdout empty",
+      "why": "the same command with docs/b.md alone at mode 000: the detail names docs/b.md and not docs/a.md, so a driver that names the first input of the sorted set, readable or not, reads red"
+    },
+    {
+      "name": "5b_b_alone_unreadable_is_the_one_named_inspect",
+      "check": "5b",
+      "mode": "inspect",
+      "stage": "spec-inspection",
+      "files": {
+        "docs/a.md": "# a\n",
+        "docs/b.md": "# b\n"
+      },
+      "modes": {
+        "docs/b.md": "000"
+      },
+      "argv_inputs": [
+        "docs/b.md",
+        "docs/a.md",
+        "docs/acme-spec.md"
+      ],
+      "orders_differ": false,
+      "expect": {
+        "error_prefix": "input_unreadable",
+        "detail_has": [
+          "docs/b.md"
+        ],
+        "detail_lacks": [
+          "docs/a.md"
+        ],
+        "exit": 2,
+        "values": {
+          "inputs": [],
+          "input_hash": null,
+          "input_stamp": null
+        }
+      },
+      "skip_if_root": true,
+      "teeth": [
+        "RS10",
+        "RS6",
+        "M59",
+        "M78",
+        "RS5"
+      ],
+      "today": "RED",
+      "red_reason": "measured: the revision-2 parser refuses --expect-input-hash and --expect-input-stamp: a usage refusal, exit 2, stdout empty",
+      "why": "the same command with docs/b.md alone at mode 000: the detail names docs/b.md and not docs/a.md, so a driver that names the first input of the sorted set, readable or not, reads red"
+    },
+    {
+      "name": "5c_resume_only_missing_input_prints_both_nulls",
+      "check": "5c",
+      "mode": "resume_only",
+      "stage": "spec-inspection",
+      "files": {},
+      "modes": {},
+      "absent": [
+        "docs/missing.md"
+      ],
+      "argv_inputs": [
+        "docs/missing.md"
+      ],
+      "orders_differ": false,
+      "expect": {
+        "error_prefix": "input_missing",
+        "detail_has": [
+          "docs/missing.md"
+        ],
+        "detail_lacks": [],
+        "exit": 2,
+        "values": {
+          "inputs": [],
+          "input_hash": null,
+          "input_stamp": null
+        }
+      },
+      "skip_if_root": false,
+      "teeth": [
+        "RS5",
+        "M59"
+      ],
+      "today": "RED",
+      "red_reason": "measured: the input_missing object holds no input_stamp key (KS: K13 + error + input_stamp); inputs [], input_hash null and an absent .truth/ already hold",
+      "why": "the spec's K-6 step on a fresh repo: --resume-only --stage spec-inspection --input docs/missing.md: input_missing, inputs [], input_hash and input_stamp both null, key set K13 + error + input_stamp, exit 2, TRUTHSNAP equal (no .truth/)"
+    },
+    {
+      "name": "5d_resume_only_unreadable_spec_prints_both_nulls",
+      "check": "5d",
+      "mode": "resume_only",
+      "stage": "spec-inspection",
+      "files": {},
+      "modes": {
+        "docs/acme-spec.md": "000"
+      },
+      "argv_inputs": [
+        "docs/acme-spec.md"
+      ],
+      "orders_differ": false,
+      "expect": {
+        "error_prefix": "input_unreadable",
+        "detail_has": [
+          "docs/acme-spec.md"
+        ],
+        "detail_lacks": [],
+        "exit": 2,
+        "values": {
+          "inputs": [],
+          "input_hash": null,
+          "input_stamp": null
+        }
+      },
+      "skip_if_root": true,
+      "teeth": [
+        "RS5",
+        "M59",
+        "M78"
+      ],
+      "today": "RED",
+      "red_reason": "measured: the same PermissionError traceback, exit 1, stdout empty",
+      "why": "the spec's K-6 step: the spec at mode 000, resume-only with the spec as the input: input_unreadable with inputs [], input_hash and input_stamp both null, exit 2"
+    },
+    {
+      "name": "5e_inspect_missing_input_prints_both_nulls",
+      "check": "5e",
+      "mode": "inspect",
+      "stage": "spec-inspection",
+      "files": {},
+      "modes": {},
+      "absent": [
+        "docs/missing.md"
+      ],
+      "argv_inputs": [
+        "docs/missing.md"
+      ],
+      "orders_differ": false,
+      "expect": {
+        "error_prefix": "input_missing",
+        "detail_has": [
+          "docs/missing.md"
+        ],
+        "detail_lacks": [],
+        "exit": 2,
+        "values": {
+          "inputs": [],
+          "input_hash": null,
+          "input_stamp": null
+        }
+      },
+      "skip_if_root": false,
+      "teeth": [
+        "RS5",
+        "M59"
+      ],
+      "today": "RED",
+      "red_reason": "measured: the revision-2 parser refuses --expect-input-hash and --expect-input-stamp: a usage refusal, exit 2, stdout empty",
+      "why": "the inspection twin of (5c) through INSPECT (HASH0 for both expect values, a stating report): the same answer, no row"
+    },
+    {
+      "name": "5e_inspect_unreadable_spec_prints_both_nulls",
+      "check": "5e",
+      "mode": "inspect",
+      "stage": "spec-inspection",
+      "files": {},
+      "modes": {
+        "docs/acme-spec.md": "000"
+      },
+      "argv_inputs": [
+        "docs/acme-spec.md"
+      ],
+      "orders_differ": false,
+      "expect": {
+        "error_prefix": "input_unreadable",
+        "detail_has": [
+          "docs/acme-spec.md"
+        ],
+        "detail_lacks": [],
+        "exit": 2,
+        "values": {
+          "inputs": [],
+          "input_hash": null,
+          "input_stamp": null
+        }
+      },
+      "skip_if_root": true,
+      "teeth": [
+        "RS5",
+        "M59",
+        "M78"
+      ],
+      "today": "RED",
+      "red_reason": "measured: the revision-2 parser refuses --expect-input-hash and --expect-input-stamp: a usage refusal, exit 2, stdout empty",
+      "why": "the inspection twin of (5d) through INSPECT: the same answer, no row"
+    }
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "claim": "C-GATE-22",
+  "why": "round 4 (revision 7), carry lane: the locked resume-only cases of C-GATE-22 re-run with KS; the slug and the whole stage still key the answer",
+  "mutation_note": "On a revision-7 build: M43 (--resume-only ignoring --stage or --slug) turns f, h and h2 red; a resume answer without input_stamp turns all three red.",
+  "carry": [
+    {
+      "name": "f_r3_beta_after_acme",
+      "module": "test_gate_phase_isolation",
+      "test": "test_C_GATE_22_f_r3_resume_only_for_another_slug_answers_no_gate_yet",
+      "covers": [
+        "C-GATE-22.isolation#cases/f_r3_beta_after_acme"
+      ],
+      "today": "RED",
+      "red_reason": "KS key set (resume-only): missing ['input_stamp']: the revision-2 resume answer prints K13 alone",
+      "why": "C-GATE-22 (f): --resume-only for slug beta after acme's pass, the locked test with KS"
+    },
+    {
+      "name": "h_resume_only_other_stage",
+      "module": "test_gate_phase_isolation",
+      "test": "test_C_GATE_22_h_resume_only_keys_by_the_whole_stage_it_names",
+      "from": {
+        "file": "C-GATE-22.isolation",
+        "key": "cases",
+        "case": "h_resume_only_other_stage"
+      },
+      "stage_moved": false,
+      "covers": [
+        "C-GATE-22.isolation#cases/h_resume_only_other_stage"
+      ],
+      "today": "RED",
+      "red_reason": "KS key set (resume-only): missing ['input_stamp']: the revision-2 resume answer prints K13 alone",
+      "why": "C-GATE-22 (h): h_resume_only_other_stage, the locked test with KS"
+    },
+    {
+      "name": "h2_resume_only_colon_stage",
+      "module": "test_gate_phase_isolation",
+      "test": "test_C_GATE_22_h_resume_only_keys_by_the_whole_stage_it_names",
+      "from": {
+        "file": "C-GATE-22.isolation",
+        "key": "cases",
+        "case": "h2_resume_only_colon_stage"
+      },
+      "stage_moved": false,
+      "covers": [
+        "C-GATE-22.isolation#cases/h2_resume_only_colon_stage"
+      ],
+      "today": "RED",
+      "red_reason": "KS key set (resume-only): missing ['input_stamp']: the revision-2 resume answer prints K13 alone",
+      "why": "C-GATE-22 (h): h2_resume_only_colon_stage, the locked test with KS"
+    }
+  ]
+}

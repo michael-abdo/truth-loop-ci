@@ -1,0 +1,667 @@
+{
+  "claim": "C-GATE-31",
+  "lane": "fault",
+  "why": "round 5 (spec revision 9, R-GATE-05 token 8 with R-GATE-03; L-3, M-2, M-5): token 8 reaches past the append. Any fault from the end of argument parsing until the driver prints its answer, the append and the lines after it included, ends as one `internal_error` object with exit 2 and no traceback. After a checker child started, or failed to start, the answer holds `status`, `row_id` and `report_bytes` null with `checker`, `inputs`, `input_hash` and `resume` filled as for a run that reached its row (in inspection mode `checker` and `resume` stay null). When the fault comes after the record gained the row's whole line the answer is that same object although the record holds the row, the driver leaves both stores as ledger.py wrote them (no removal, no rebuild, no second append), and the next run reads the row as written: a pass row resumes, a fail row runs again. The exit is 2 whatever the checker's exit or the verdict was.",
+  "placeholders": "$PY = the test's sys.executable; $PYBASE = its basename (R-GATE-11 names a `-c` checker after the interpreter); $SENTINEL = the shared Site's sentinel file G/hit, which TREE(G) leaves out and which no run creates unless its checker starts",
+  "plants": {
+    "stored_raise": "STORED_RAISING_LEDGER (claims 0.8): in a SCRIPTS_COPY, the last statement of Ledger.gate (the one line that starts with eight spaces and `return self._write(\"gate\", `) has `return` changed to `rec =`, the rest of the line kept, and the line `raise RuntimeError(\"planted\")` follows at the same depth: the gate write stores the index row and the record line, then raises",
+    "poisoned_return": "POISONED_RETURN (claims 0.8): the same change, except that the new lines define a class whose __getattr__, __getitem__, __iter__, __len__, __bool__ and __contains__ each raise RuntimeError(\"planted\"), and return an instance of it in place of the row",
+    "raising": "RAISING_LEDGER (claims 0.7): `raise RuntimeError(\"planted\")` as the first statement of Ledger.gate: the write raises before any store changes"
+  },
+  "stored_anchor": "        return self._write(\"gate\", ",
+  "mutants": {
+    "M102": "a caught append fault answered from the record: `status` and `row_id` filled from the line the record gained, or the plain row answer with `ok: true`",
+    "M103": "after a caught append fault the record's last line is cut (and the index rebuilt to match), or the index is rebuilt alone",
+    "M104": "the append tried once more after a fault (a second gate line)",
+    "M105": "the catch-all closed at the append call's return, so a fault that comes later (reading the returned row) escapes as a traceback",
+    "M106": "the exit taken from the checker once the record holds the line (0 after a passing child, 1 after a failing one)"
+  },
+  "lane_faults": {
+    "LF-31a": "the catch-all lets a fault out when the child never started (`checker.exit` null after a failed start): a traceback, or a fail row's answer with exit 1",
+    "M103b": "M103's second form alone: after a caught append fault the index is rebuilt from the record (both stores still hold the row, the index file is a new one)"
+  },
+  "mutation_note": "Mutation proof on scratch copies only (never committed, the real script untouched): a scratch stand-in of a revision-9 driver (the catch-all wraps everything from the end of parsing to the printed answer and keeps what the run knew: checker, resume, inputs, hash, stamp) reads every case green; one copy per mutant of `mutants`, planted alone in that stand-in, turns the cases its `teeth` name red. The GREEN-today cases are pins and name `today_teeth`, faults planted in a copy of today's driver that turn them red. Today's revision-2 driver is the known-bad of every RED case.",
+  "round5_cases": [
+    {
+      "name": "5a_stored_raise_after_a_passing_child",
+      "plant": "stored_raise",
+      "mode": "checker",
+      "setup": [],
+      "checker": [
+        "$PY",
+        "-c",
+        "pass"
+      ],
+      "inspection": null,
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "skipped": false,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "error_prefix": "internal_error: ",
+        "type_name": "RuntimeError",
+        "no_traceback": true,
+        "checker": "object",
+        "checker_exit": 0,
+        "checker_bytes": [
+          0,
+          0
+        ],
+        "resume": "oracle",
+        "inputs": "oracle",
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ]
+      },
+      "record_gate_lines": [
+        {
+          "status": "pass",
+          "checker": "$PYBASE",
+          "model": null
+        }
+      ],
+      "index_gate_rows": 1,
+      "today": "RED",
+      "red_reason": "measured on the revision-2 driver: a `RuntimeError: planted` traceback on stderr, exit 1, stdout empty (one_object fails: stdout 0 bytes), while the record holds the pass line: revision 2 catches OSError and sqlite3.Error alone around the append",
+      "teeth": [
+        "M102",
+        "M103",
+        "M104",
+        "M106"
+      ],
+      "why": "(5a) STORED_RAISING_LEDGER, checker `python3 -c \"pass\"`: one JSON object, `error` = `internal_error: ` holding `RuntimeError`, `ok: false`, `exit` 2 equal to the process exit, `status`, `row_id`, `report_bytes` null, `checker` the object of the run (`checker.exit` 0), `resume` ledger.py's own answer and `inputs`/`input_hash` the 0.1 oracle, no traceback on stderr; afterwards the record holds exactly one gate line, status pass, and the index exactly one gate row with the same id and values, and nothing else was appended"
+    },
+    {
+      "name": "5a2_stored_raise_keeps_the_index_file_it_found",
+      "plant": "stored_raise",
+      "mode": "checker",
+      "setup": [
+        {
+          "ledger_init": true
+        }
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "pass"
+      ],
+      "inspection": null,
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "skipped": false,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "error_prefix": "internal_error: ",
+        "type_name": "RuntimeError",
+        "no_traceback": true,
+        "checker": "object",
+        "checker_exit": 0,
+        "checker_bytes": [
+          0,
+          0
+        ],
+        "resume": "oracle",
+        "inputs": "oracle",
+        "index_kept": true,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ]
+      },
+      "record_gate_lines": [
+        {
+          "status": "pass",
+          "checker": "$PYBASE",
+          "model": null
+        }
+      ],
+      "index_gate_rows": 1,
+      "today": "RED",
+      "red_reason": "measured on the revision-2 driver: the same traceback as 5a, exit 1, stdout empty",
+      "teeth": [
+        "M103",
+        "M103b"
+      ],
+      "why": "(5a) on a repo whose index `ledger.py init` made first (schema only, no record: the stores in step): the same answer, and `.truth/ledger.db` keeps the inode it had before the run, so the predicate's `no rebuild` reads where a rebuild, which removes and recreates the file with equal rows, would leave every count and value as they were (M103's rebuild variant)"
+    },
+    {
+      "name": "5b_next_run_skips_on_the_stored_pass_row",
+      "plant": "stored_raise",
+      "mode": "checker",
+      "setup": [],
+      "checker": [
+        "$PY",
+        "-c",
+        "pass"
+      ],
+      "inspection": null,
+      "expect": null,
+      "record_gate_lines": [
+        {
+          "status": "pass",
+          "checker": "$PYBASE",
+          "model": null
+        }
+      ],
+      "index_gate_rows": 1,
+      "then": {
+        "mode": "checker",
+        "checker": [
+          "$PY",
+          "-c",
+          "import sys; open('$SENTINEL', 'w').write('x'); sys.exit(1)"
+        ],
+        "expect": {
+          "exit": 0,
+          "ok": true,
+          "skipped": true,
+          "status": null,
+          "row_id": null,
+          "report_bytes": null,
+          "checker": "null",
+          "resume": "oracle",
+          "resume_skip": true,
+          "inputs": "oracle",
+          "sentinel": false,
+          "key_set": [
+            "checker",
+            "exit",
+            "input_hash",
+            "inputs",
+            "mode",
+            "ok",
+            "report_bytes",
+            "resume",
+            "row_id",
+            "skipped",
+            "slug",
+            "stage",
+            "status"
+          ]
+        },
+        "record_gate_lines": [
+          {
+            "status": "pass",
+            "checker": "$PYBASE",
+            "model": null
+          }
+        ],
+        "index_gate_rows": 1
+      },
+      "today": "GREEN",
+      "teeth": [
+        "M103"
+      ],
+      "today_teeth": [
+        "M103 planted in a copy of today's driver: the append wrapped so that a fault cuts the record's last line and rebuilds the index before it lets the fault out; the follow-up then finds no row, runs the checker (sentinel) and lands a fail row"
+      ],
+      "why": "(5b) the next run on that repository, same stage and bytes, with the unchanged driver beside the unchanged ledger.py and a checker that exits 1 and would write a sentinel: `skipped: true`, exit 0, resume equal to ledger.py's answer, no sentinel, no new line, no `ledger_stale` (no error key). The first run is the 5a run, whose answer 5a holds; this case asserts what it left (one pass line, one row) before the follow-up"
+    },
+    {
+      "name": "5c_stored_raise_after_a_failing_child",
+      "plant": "stored_raise",
+      "mode": "checker",
+      "setup": [],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.exit(1)"
+      ],
+      "inspection": null,
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "skipped": false,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "error_prefix": "internal_error: ",
+        "type_name": "RuntimeError",
+        "no_traceback": true,
+        "checker": "object",
+        "checker_exit": 1,
+        "checker_bytes": [
+          0,
+          0
+        ],
+        "resume": "oracle",
+        "inputs": "oracle",
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ]
+      },
+      "record_gate_lines": [
+        {
+          "status": "fail",
+          "checker": "$PYBASE",
+          "model": null
+        }
+      ],
+      "index_gate_rows": 1,
+      "today": "RED",
+      "red_reason": "derived from 5a (measured): a `RuntimeError: planted` traceback, exit 1, stdout empty; the exit 1 is the uncaught exception's, and the record holds the fail line",
+      "teeth": [
+        "M102",
+        "M106"
+      ],
+      "why": "(5c) the fail twin of 5a: the checker exits 1 on STORED_RAISING_LEDGER: `internal_error` holding `RuntimeError`, exit 2 (never 1: the checker's verdict never becomes the exit after a fault), the three nulls, `checker.exit` 1; the record holds one fail line and the index its row"
+    },
+    {
+      "name": "5c2_next_run_after_the_stored_fail_row_runs_again",
+      "plant": "stored_raise",
+      "mode": "checker",
+      "setup": [],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; sys.exit(1)"
+      ],
+      "inspection": null,
+      "expect": null,
+      "record_gate_lines": [
+        {
+          "status": "fail",
+          "checker": "$PYBASE",
+          "model": null
+        }
+      ],
+      "index_gate_rows": 1,
+      "then": {
+        "mode": "checker",
+        "checker": [
+          "$PY",
+          "-c",
+          "open('$SENTINEL', 'w').write('x')"
+        ],
+        "expect": {
+          "exit": 0,
+          "ok": true,
+          "skipped": false,
+          "status": "pass",
+          "row_id": 2,
+          "report_bytes": 0,
+          "checker": "object",
+          "checker_exit": 0,
+          "checker_bytes": [
+            0,
+            0
+          ],
+          "resume": "oracle",
+          "resume_skip": false,
+          "inputs": "oracle",
+          "sentinel": true,
+          "key_set": [
+            "checker",
+            "exit",
+            "input_hash",
+            "inputs",
+            "mode",
+            "ok",
+            "report_bytes",
+            "resume",
+            "row_id",
+            "skipped",
+            "slug",
+            "stage",
+            "status"
+          ]
+        },
+        "record_gate_lines": [
+          {
+            "status": "fail",
+            "checker": "$PYBASE",
+            "model": null
+          },
+          {
+            "status": "pass",
+            "checker": "$PYBASE",
+            "model": null
+          }
+        ],
+        "index_gate_rows": 2
+      },
+      "today": "GREEN",
+      "teeth": [
+        "M103"
+      ],
+      "today_teeth": [
+        "M103 planted in a copy of today's driver (as in 5b): the follow-up finds an empty ledger and lands row 1, not a second line with id 2"
+      ],
+      "why": "(5c) second half: the next run with the unchanged driver and a checker that exits 0 runs it (a latest fail row never resumes: resume says `latest gate 1 failed`) and lands a second line, pass, id 2; the stores agree line for line"
+    },
+    {
+      "name": "5d_raising_after_a_failed_start",
+      "plant": "raising",
+      "mode": "checker",
+      "setup": [],
+      "checker": [
+        "./no-such-file"
+      ],
+      "inspection": null,
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "skipped": false,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "error_prefix": "internal_error: ",
+        "type_name": "RuntimeError",
+        "no_traceback": true,
+        "checker": "valid",
+        "resume": "oracle",
+        "inputs": "oracle",
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ]
+      },
+      "record_gate_lines": [],
+      "index_gate_rows": 0,
+      "twin": {
+        "plant": null,
+        "expect": {
+          "exit": 1,
+          "ok": false,
+          "skipped": false,
+          "status": "fail",
+          "row_id": 1,
+          "report_bytes": "record",
+          "report_prefix": "CANNOT START",
+          "checker": "object",
+          "checker_exit": null,
+          "checker_bytes": [
+            0,
+            0
+          ],
+          "resume": "oracle",
+          "inputs": "oracle",
+          "key_set": [
+            "checker",
+            "exit",
+            "input_hash",
+            "inputs",
+            "mode",
+            "ok",
+            "report_bytes",
+            "resume",
+            "row_id",
+            "skipped",
+            "slug",
+            "stage",
+            "status"
+          ]
+        },
+        "record_gate_lines": [
+          {
+            "status": "fail",
+            "checker": "no-such-file",
+            "model": null
+          }
+        ],
+        "index_gate_rows": 1
+      },
+      "today": "RED",
+      "red_reason": "derived from the code: run_checker turns the failed start into a `CANNOT START` report, then Ledger.gate raises RuntimeError first thing and record() catches OSError and sqlite3.Error alone, so a traceback, exit 1, stdout empty; the twin (a plain SCRIPTS_COPY, its own fresh repo) already records the fail row",
+      "teeth": [
+        "LF-31a"
+      ],
+      "why": "(5d) a fault after a failed start: checker `./no-such-file` on RAISING_LEDGER (0.7: it raises before any store changes): `internal_error` holding `RuntimeError`, exit 2, the three nulls, `resume` and `inputs` filled as for a run that reached its row, `checker` unclaimed beyond a valid object or null (M-5, Q40), no line in the record and no row in the index. The twin, the same line on an unchanged SCRIPTS_COPY over a second fresh repo, records a fail row whose report starts `CANNOT START` (C-GATE-10), so the planted raise is what moves the outcome"
+    },
+    {
+      "name": "5e_inspection_stored_raise_then_the_probe_skips",
+      "plant": "stored_raise",
+      "mode": "inspection",
+      "setup": [
+        {
+          "probe": true
+        }
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "body": "fine\n"
+      },
+      "expect": {
+        "exit": 2,
+        "ok": false,
+        "skipped": false,
+        "status": null,
+        "row_id": null,
+        "report_bytes": null,
+        "error_prefix": "internal_error: ",
+        "type_name": "RuntimeError",
+        "no_traceback": true,
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "stamp_oracle": true,
+        "stamp_equals_probe": true,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ]
+      },
+      "record_gate_lines": [
+        {
+          "status": "pass",
+          "checker": "inspection",
+          "model": "opus"
+        }
+      ],
+      "index_gate_rows": 1,
+      "then": {
+        "mode": "resume-only",
+        "checker": null,
+        "expect": {
+          "exit": 0,
+          "ok": true,
+          "skipped": true,
+          "status": null,
+          "row_id": null,
+          "report_bytes": null,
+          "checker": "null",
+          "resume": "oracle",
+          "resume_skip": true,
+          "inputs": "oracle",
+          "stamp_oracle": true,
+          "key_set": [
+            "checker",
+            "exit",
+            "input_hash",
+            "input_stamp",
+            "inputs",
+            "mode",
+            "ok",
+            "report_bytes",
+            "resume",
+            "row_id",
+            "skipped",
+            "slug",
+            "stage",
+            "status"
+          ]
+        },
+        "record_gate_lines": [
+          {
+            "status": "pass",
+            "checker": "inspection",
+            "model": "opus"
+          }
+        ],
+        "index_gate_rows": 1
+      },
+      "today": "RED",
+      "red_reason": "derived: the PROBE (a --resume-only run on spec-inspection) of the revision-2 driver prints no `input_stamp`, so the INSPECT line cannot be built, and its parser refuses --expect-input-hash and --expect-input-stamp (a usage refusal)",
+      "teeth": [
+        "M102"
+      ],
+      "why": "(5e) the inspection twin: INSPECT on STORED_RAISING_LEDGER with a stating report (`verdict: pass`, then `fine`): `internal_error` holding `RuntimeError`, exit 2, key set K13 + `error` + `input_stamp` (the stamp equals STAMP and the PROBE's), `checker: null`, `resume: null`, the three nulls; the record holds one line with `checker: inspection` and `model: opus`, the index its row; the next PROBE with the unchanged driver answers `skipped: true` (an inspection-made pass row on these bytes, R-GATE-02 L-2) and writes no line"
+    },
+    {
+      "name": "5f_poisoned_return",
+      "plant": "poisoned_return",
+      "mode": "checker",
+      "setup": [],
+      "checker": [
+        "$PY",
+        "-c",
+        "pass"
+      ],
+      "inspection": null,
+      "expect": null,
+      "one_of": [
+        {
+          "exit": 2,
+          "ok": false,
+          "skipped": false,
+          "status": null,
+          "row_id": null,
+          "report_bytes": null,
+          "error_prefix": "internal_error: ",
+          "type_name": "RuntimeError",
+          "no_traceback": true,
+          "checker": "object",
+          "checker_exit": 0,
+          "checker_bytes": [
+            0,
+            0
+          ],
+          "resume": "oracle",
+          "inputs": "oracle",
+          "key_set": [
+            "checker",
+            "error",
+            "exit",
+            "input_hash",
+            "inputs",
+            "mode",
+            "ok",
+            "report_bytes",
+            "resume",
+            "row_id",
+            "skipped",
+            "slug",
+            "stage",
+            "status"
+          ]
+        },
+        {
+          "exit": 0,
+          "ok": true,
+          "skipped": false,
+          "status": "pass",
+          "row_id": "record",
+          "report_bytes": "record",
+          "no_traceback": true,
+          "checker": "object",
+          "checker_exit": 0,
+          "checker_bytes": [
+            0,
+            0
+          ],
+          "resume": "oracle",
+          "inputs": "oracle",
+          "key_set": [
+            "checker",
+            "exit",
+            "input_hash",
+            "inputs",
+            "mode",
+            "ok",
+            "report_bytes",
+            "resume",
+            "row_id",
+            "skipped",
+            "slug",
+            "stage",
+            "status"
+          ]
+        }
+      ],
+      "record_gate_lines": [
+        {
+          "status": "pass",
+          "checker": "$PYBASE",
+          "model": null
+        }
+      ],
+      "index_gate_rows": 1,
+      "today": "RED",
+      "red_reason": "derived from the code: revision 2 reads `row[\"id\"]` from the returned value after record() returned it, so the poisoned __getitem__ raises RuntimeError outside any catch: a traceback, exit 1, stdout empty",
+      "teeth": [
+        "M105"
+      ],
+      "why": "(5f) POISONED_RETURN, checker `python3 -c \"pass\"`: stdout holds exactly one JSON object and the record exactly one gate line (the index its row); the object is either the internal_error answer of 5a or, for a driver that reads nothing from the returned value before it prints, the plain row answer with `ok: true`, exit 0, `status: pass` and `row_id` equal to the record line's id (`report_bytes` the line's report length); nothing else passes, so the case pins one object, one row and no lie, not a build choice"
+    }
+  ]
+}

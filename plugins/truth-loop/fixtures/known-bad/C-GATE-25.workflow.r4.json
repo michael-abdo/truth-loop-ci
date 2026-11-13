@@ -1,0 +1,3334 @@
+{
+  "claim": "C-GATE-25",
+  "why": "round 4 (spec revision 7, R-GATE-09 with R-GATE-02 and R-GATE-12; N-2, N-5, J-3, D15): harness_scenarios_r4 run the workflow body under the round-4 stub Workflow runtime (the relay stub of claims 0.7: the driver's JSON plus process_exit; a revision-7 stub driver), each on the real file (today/red_reason = its colour there, measured) and on WF_SAMPLE_R7 (GREEN on every scenario); harness_mutants_r4 are their B_f, faults planted in WF_SAMPLE_R7 that still parse, each turning every scenario it names red for the reason in problem_contains. The scenarios cover scripts_dir required and resolved (4a), the throws before any agent and their known-good neighbours (4b), the defaults and max_age_hours 0 (4c), the probe's hash and stamp on the row call (4d), the report's first line (4e), the dashboard line's order (4f), the formula probe (4g), the five-key return (4h) and the inspector's five blocking classes (4i).",
+  "harness_base_args_r4": {
+    "repo": "$REPO",
+    "slug": "acme",
+    "spec": "docs/acme-spec.md",
+    "design": [
+      "docs/acme-design.md",
+      "docs/acme-ui.md"
+    ],
+    "author_model": "fable",
+    "scripts_dir": "$REPO/tools/gate"
+  },
+  "harness_scenarios_r4": [
+    {
+      "name": "a4_scripts_dir_omitted_throws",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(4a, r4-1) scripts_dir is required with no default (F-14): the workflow throws before any agent when it is missing",
+      "args_drop": [
+        "scripts_dir"
+      ],
+      "today": "RED",
+      "red_reason": "the file defaults scripts_dir to <repo>/skills/pipeline/scripts (line 22) and runs. Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped…; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "a4_scripts_dir_relative_resolves_against_repo",
+      "args_patch": {
+        "repo": "/w/acme",
+        "scripts_dir": "tools/s"
+      },
+      "outcomes": {
+        "spec-inspection/resume-only": "hit"
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "dashboard-match/checker"
+        ],
+        "all_scripts": "/w/acme/tools/s/gate_phase.py",
+        "commands": {
+          "spec/checker": {
+            "checker": [
+              "python3",
+              "-I",
+              "/w/acme/tools/s/spec_check.py",
+              "--spec",
+              "docs/acme-spec.md",
+              "--design",
+              "docs/acme-design.md",
+              "--design",
+              "docs/acme-ui.md"
+            ]
+          },
+          "dashboard-match/checker": {
+            "checker": [
+              "python3",
+              "-I",
+              "/w/acme/tools/s/dashboard_match.py",
+              "--spec",
+              "docs/acme-spec.md",
+              "--max-age",
+              "24"
+            ]
+          }
+        }
+      },
+      "why": "(4a, r4-1) a relative scripts_dir resolves against repo: every driver command names /w/acme/tools/s/gate_phase.py and the checkers sit in that folder (a probe hit, so the run reaches all three driver commands on any workflow that skips on a hit)",
+      "today": "RED",
+      "red_reason": "the file uses scripts_dir as given (line 22): a relative value is never joined to repo. Seen today on the real file: spec/checker command: checker ['python3', '-I', 'tools/s/spec_check.py', '--spec', 'docs/acme-spec.md', '--design', 'docs/acme-design.md', '--design', 'docs/acme-ui.md'] != ['python3', '-I', '/w/acme/tools/s/spec_check.py', '--spec', 'docs/…; dashboard-match/checker command: checker ['python3', '-I', 'tools/s/dashboard_match.py', '--spec', 'docs/acme-spec.md', '--max-age', '24'] != ['python3', '-I', '/w/acme/tools/s/dashboard_match.py', '--spec', 'docs/acme-spec.md', '--max-age'…"
+    },
+    {
+      "name": "a4_scripts_dir_absolute_stays",
+      "args_patch": {
+        "repo": "/w/acme",
+        "scripts_dir": "/opt/s"
+      },
+      "outcomes": {
+        "spec-inspection/resume-only": "hit"
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "dashboard-match/checker"
+        ],
+        "all_scripts": "/opt/s/gate_phase.py",
+        "commands": {
+          "spec/checker": {
+            "checker": [
+              "python3",
+              "-I",
+              "/opt/s/spec_check.py",
+              "--spec",
+              "docs/acme-spec.md",
+              "--design",
+              "docs/acme-design.md",
+              "--design",
+              "docs/acme-ui.md"
+            ]
+          },
+          "dashboard-match/checker": {
+            "checker": [
+              "python3",
+              "-I",
+              "/opt/s/dashboard_match.py",
+              "--spec",
+              "docs/acme-spec.md",
+              "--max-age",
+              "24"
+            ]
+          }
+        }
+      },
+      "why": "(4a, r4-1) an absolute scripts_dir stays as given: /opt/s/gate_phase.py, /opt/s/spec_check.py, /opt/s/dashboard_match.py",
+      "today": "GREEN"
+    },
+    {
+      "name": "b4_repo_relative",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(4b, r4-2) repo that does not start with / (H-4): the workflow throws before any agent runs",
+      "args_patch": {
+        "repo": "acme"
+      },
+      "today": "RED",
+      "red_reason": "the file never tests that repo starts with / (lines 19-31). Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped…; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "b4_repo_dot_relative",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(4b, r4-2) repo ./acme: relative, does not start with /: the workflow throws before any agent runs",
+      "args_patch": {
+        "repo": "./acme"
+      },
+      "today": "RED",
+      "red_reason": "the file never tests that repo starts with / (lines 19-31). Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped…; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "b4_design_empty_list",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(4b, r4-2) design: [] holds no entry (G-13): the workflow throws before any agent runs",
+      "args_patch": {
+        "design": []
+      },
+      "today": "GREEN"
+    },
+    {
+      "name": "b4_design_not_a_list",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(4b, r4-2) design given as a string, not a list: the workflow throws before any agent runs",
+      "args_patch": {
+        "design": "docs/d.md"
+      },
+      "today": "GREEN"
+    },
+    {
+      "name": "b4_slug_with_a_slash",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(4b, r4-2) slug a/b fails [A-Za-z0-9][A-Za-z0-9._-]*: the workflow throws before any agent runs",
+      "args_patch": {
+        "slug": "a/b"
+      },
+      "today": "RED",
+      "red_reason": "the file has no slug pattern (lines 19-31); the revision-7 stub driver refuses the spec command, which the file reads as a stop. Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\"}], \"slug\": \"a/b\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec\"}; 1 agent call(s) ran, 0 expected: ['spec/checker']"
+    },
+    {
+      "name": "b4_slug_with_a_leading_dot",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(4b, r4-2) slug .a fails the pattern (first character): the workflow throws before any agent runs",
+      "args_patch": {
+        "slug": ".a"
+      },
+      "today": "RED",
+      "red_reason": "the file has no slug pattern (lines 19-31); the revision-7 stub driver refuses the spec command, which the file reads as a stop. Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\"}], \"slug\": \".a\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec\"}; 1 agent call(s) ran, 0 expected: ['spec/checker']"
+    },
+    {
+      "name": "b4_slug_empty",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(4b, r4-2) slug empty: missing and off the pattern: the workflow throws before any agent runs",
+      "args_patch": {
+        "slug": ""
+      },
+      "today": "GREEN"
+    },
+    {
+      "name": "b4_author_model_blank",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(4b, r4-2) author_model empty after trimming (F-3): the workflow throws before any agent runs",
+      "args_patch": {
+        "author_model": " "
+      },
+      "today": "RED",
+      "red_reason": "the file tests the name by truthiness alone (line 20), and ' ' is truthy. Seen today on the real file: did not throw: returned {\"models\": {\"author\": \" \", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\"…; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "b4_inspector_model_blank",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(4b, r4-2) inspector_model empty after trimming (F-3): the workflow throws before any agent runs",
+      "args_patch": {
+        "inspector_model": " "
+      },
+      "today": "RED",
+      "red_reason": "the file defaults the inspector by `||` (line 23) and ' ' is truthy, so a blank name goes on. Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \" \"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at…; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "b4_same_model_after_trim_and_fold",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(4b, r4-2) author 'Opus ' against the default inspector opus: equal after trim and lower-case (I-5): the workflow throws before any agent runs",
+      "args_patch": {
+        "author_model": "Opus "
+      },
+      "today": "GREEN"
+    },
+    {
+      "name": "b4_n2_author_contains_the_inspector",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(4b, r4-2) N-2: the author x-opus-1 contains the default inspector opus: the workflow throws before any agent runs",
+      "args_patch": {
+        "author_model": "x-opus-1"
+      },
+      "today": "RED",
+      "red_reason": "the file compares the two names by equality after trim and fold alone (line 29). Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"x-opus-1\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stop…; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "b4_n2_inspector_contains_the_author",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(4b, r4-2) N-2: the inspector opus-4 contains the author opus: the workflow throws before any agent runs",
+      "args_patch": {
+        "author_model": "opus",
+        "inspector_model": "opus-4"
+      },
+      "today": "RED",
+      "red_reason": "the file compares the two names by equality after trim and fold alone (line 29). Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"opus\", \"inspector\": \"opus-4\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stoppe…; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "b4_n5_dashboard_zero",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(4b, r4-2) N-5: dashboard given as 0, no boolean: the workflow throws before any agent runs",
+      "args_patch": {
+        "dashboard": 0
+      },
+      "today": "RED",
+      "red_reason": "the file reads dashboard as `A.dashboard !== false` (line 27) and never tests its type. Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped…; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "b4_n5_dashboard_null",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(4b, r4-2) N-5: dashboard given as null, no boolean: the workflow throws before any agent runs",
+      "args_patch": {
+        "dashboard": null
+      },
+      "today": "RED",
+      "red_reason": "the file reads dashboard as `A.dashboard !== false` (line 27) and never tests its type. Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped…; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "b4_n5_dashboard_string_false",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(4b, r4-2) N-5: dashboard given as the string \"false\": a truthiness test would switch the formula gate: the workflow throws before any agent runs",
+      "args_patch": {
+        "dashboard": "false"
+      },
+      "today": "RED",
+      "red_reason": "the file reads dashboard as `A.dashboard !== false` (line 27) and never tests its type. Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped…; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "b4_n5_dashboard_string_true",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(4b, r4-2) N-5: dashboard given as the string \"true\": the workflow throws before any agent runs",
+      "args_patch": {
+        "dashboard": "true"
+      },
+      "today": "RED",
+      "red_reason": "the file reads dashboard as `A.dashboard !== false` (line 27) and never tests its type. Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped…; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "b4_n5_force_inspection_one",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(4b, r4-2) N-5: force_inspection given as 1, no boolean: the workflow throws before any agent runs",
+      "args_patch": {
+        "force_inspection": 1
+      },
+      "today": "RED",
+      "red_reason": "the file reads force_inspection as `=== true` (line 26) and never tests its type. Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped…; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "b4_n5_force_inspection_string_true",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(4b, r4-2) N-5: force_inspection given as the string \"true\": the workflow throws before any agent runs",
+      "args_patch": {
+        "force_inspection": "true"
+      },
+      "today": "RED",
+      "red_reason": "the file reads force_inspection as `=== true` (line 26) and never tests its type. Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped…; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "b4_n5_max_age_negative",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(4b, r4-2) N-5: max_age_hours -1 fails the checker's --max-age rule: the workflow throws before any agent runs",
+      "args_patch": {
+        "max_age_hours": -1
+      },
+      "today": "RED",
+      "red_reason": "the file never tests max_age_hours (line 25). Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped…; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "b4_n5_max_age_text",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(4b, r4-2) N-5: max_age_hours \"abc\" is no number of hours: the workflow throws before any agent runs",
+      "args_patch": {
+        "max_age_hours": "abc"
+      },
+      "today": "RED",
+      "red_reason": "the file never tests max_age_hours (line 25). Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped…; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "b4_n5_max_age_infinity",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(4b, r4-2) N-5: max_age_hours Infinity is no finite number of hours: the workflow throws before any agent runs",
+      "args_js": {
+        "max_age_hours": "Infinity"
+      },
+      "today": "RED",
+      "red_reason": "the file never tests max_age_hours (line 25). Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped…; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "b4_ok_author_fable_inspector_opal",
+      "args_patch": {
+        "inspector_model": "opal"
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds_prefix": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector"
+        ],
+        "inspector_model": "opal",
+        "commands": {
+          "spec-inspection/inspection": {
+            "model": "opal",
+            "independent_of": "fable"
+          }
+        }
+      },
+      "why": "(4b) known-good beside the name throws: author fable with inspector opal (no containment) runs, the inspector spawns on opal and the inspection line names both",
+      "today": "GREEN"
+    },
+    {
+      "name": "b4_ok_max_age_half",
+      "args_patch": {
+        "max_age_hours": 0.5
+      },
+      "outcomes": {
+        "spec-inspection/resume-only": "hit"
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "dashboard-match/checker"
+        ],
+        "commands": {
+          "dashboard-match/checker": {
+            "checker": [
+              "python3",
+              "-I",
+              "$REPO/tools/gate/dashboard_match.py",
+              "--spec",
+              "docs/acme-spec.md",
+              "--max-age",
+              "0.5"
+            ]
+          }
+        }
+      },
+      "why": "(4b) known-good beside the max_age_hours throws: 0.5 hours run and reach the checker as --max-age 0.5",
+      "today": "GREEN"
+    },
+    {
+      "name": "b4_ok_max_age_24",
+      "args_patch": {
+        "max_age_hours": 24
+      },
+      "outcomes": {
+        "spec-inspection/resume-only": "hit"
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "dashboard-match/checker"
+        ],
+        "commands": {
+          "dashboard-match/checker": {
+            "checker": [
+              "python3",
+              "-I",
+              "$REPO/tools/gate/dashboard_match.py",
+              "--spec",
+              "docs/acme-spec.md",
+              "--max-age",
+              "24"
+            ]
+          }
+        }
+      },
+      "why": "(4b) known-good beside the max_age_hours throws: 24 hours run and reach the checker as --max-age 24",
+      "today": "GREEN"
+    },
+    {
+      "name": "b4_ok_force_inspection_false_explicit",
+      "args_patch": {
+        "force_inspection": false
+      },
+      "outcomes": {
+        "spec-inspection/resume-only": "hit"
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "dashboard-match/checker"
+        ]
+      },
+      "why": "(4b) known-good: force_inspection: false given explicitly runs, and a probe hit then spawns no inspector",
+      "today": "GREEN"
+    },
+    {
+      "name": "c4_defaults_on_a_probe_miss",
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection",
+          "dashboard-match/checker"
+        ],
+        "inspector_model": "opus",
+        "commands": {
+          "spec-inspection/inspection": {
+            "model": "opus"
+          },
+          "dashboard-match/checker": {
+            "checker": [
+              "python3",
+              "-I",
+              "$REPO/tools/gate/dashboard_match.py",
+              "--spec",
+              "docs/acme-spec.md",
+              "--max-age",
+              "24"
+            ]
+          }
+        }
+      },
+      "why": "(4c, r4-3) the four optional args omitted: the inspector spawns on opus on a probe miss, the inspection line holds --model opus, and the third phase runs with --max-age 24",
+      "today": "RED",
+      "red_reason": "measured RED where the claims write (4c) 'GREEN, derived': the file's inspection line holds four of the six inspection flags (line 76), the revision-7 stub driver refuses it (no JSON), and the file's stop on ok false (line 93) ends the run before the dashboard line; the parts the claims derived do hold (--model opus, the inspector on opus), and c4_default_max_age_on_a_probe_hit pins --max-age 24 GREEN. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker']; no dashboard-match/checker driver call"
+    },
+    {
+      "name": "c4_default_max_age_on_a_probe_hit",
+      "outcomes": {
+        "spec-inspection/resume-only": "hit"
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "dashboard-match/checker"
+        ],
+        "commands": {
+          "dashboard-match/checker": {
+            "checker": [
+              "python3",
+              "-I",
+              "$REPO/tools/gate/dashboard_match.py",
+              "--spec",
+              "docs/acme-spec.md",
+              "--max-age",
+              "24"
+            ]
+          }
+        }
+      },
+      "why": "(4c, r4-3) max_age_hours omitted: the dashboard line holds --max-age 24 (a probe hit, so the inspection row call does not stand between the default and the dashboard line)",
+      "today": "GREEN"
+    },
+    {
+      "name": "c4_max_age_zero_is_a_value",
+      "args_patch": {
+        "max_age_hours": 0
+      },
+      "outcomes": {
+        "spec-inspection/resume-only": "hit"
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "dashboard-match/checker"
+        ],
+        "commands": {
+          "dashboard-match/checker": {
+            "checker": [
+              "python3",
+              "-I",
+              "$REPO/tools/gate/dashboard_match.py",
+              "--spec",
+              "docs/acme-spec.md",
+              "--max-age",
+              "0"
+            ]
+          }
+        }
+      },
+      "why": "(4c, r4-3, D15; also the (4b) known-good for 0) max_age_hours: 0 is a value: the checker gets --max-age 0 (always pull again), never 24",
+      "today": "GREEN"
+    },
+    {
+      "name": "d4_row_call_carries_the_probe_values",
+      "expect": {
+        "no_refusals": true,
+        "commands": {
+          "spec-inspection/inspection": {
+            "exact": true,
+            "script": "$REPO/tools/gate/gate_phase.py",
+            "repo": "$REPO",
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md",
+              "docs/acme-ui.md"
+            ],
+            "inspection": true,
+            "model": "opus",
+            "independent_of": "fable",
+            "status": "pass",
+            "report_file": "$REPO/docs/inspections/acme-spec-inspection.md",
+            "expect_input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "expect_input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        }
+      },
+      "why": "(4d, r4-4, J-3) the stub probe answers input_hash sixty-four a and input_stamp sixty-four b; the inspection row call carries the six inspection flags with --expect-input-hash and --expect-input-stamp holding those values",
+      "today": "RED",
+      "red_reason": "the file's inspection line (line 76) holds no --expect-input-hash and no --expect-input-stamp, and the revision-7 stub driver refuses it. Seen today on the real file: driver call #3 spec-inspection/inspection refused (revision 7, R-GATE-01): inspection mode needs --expect-input-hash; spec-inspection/inspection command: expect_input_hash None != 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'"
+    },
+    {
+      "name": "d4_row_call_carries_other_probe_values",
+      "probe_hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "probe_stamp": "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210",
+      "expect": {
+        "no_refusals": true,
+        "commands": {
+          "spec-inspection/inspection": {
+            "exact": true,
+            "script": "$REPO/tools/gate/gate_phase.py",
+            "repo": "$REPO",
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md",
+              "docs/acme-ui.md"
+            ],
+            "inspection": true,
+            "model": "opus",
+            "independent_of": "fable",
+            "status": "pass",
+            "report_file": "$REPO/docs/inspections/acme-spec-inspection.md",
+            "expect_input_hash": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+            "expect_input_stamp": "fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
+          }
+        }
+      },
+      "why": "(4d, J-3) the same with other probe values, so a workflow that hard-codes the first scenario's values reads red here",
+      "today": "RED",
+      "red_reason": "the file's inspection line (line 76) holds no --expect-input-hash and no --expect-input-stamp, and the revision-7 stub driver refuses it. Seen today on the real file: driver call #3 spec-inspection/inspection refused (revision 7, R-GATE-01): inspection mode needs --expect-input-hash; spec-inspection/inspection command: expect_input_hash None != '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'"
+    },
+    {
+      "name": "e4_report_text_starts_with_verdict_pass",
+      "verdict": "pass",
+      "report": "## Blocking\nnone\n## Non-blocking\n- K-1 a wording note on R-3",
+      "expect": {
+        "writes_report": {
+          "verdict": "pass"
+        },
+        "prompt_holds": {
+          "spec-inspection/inspection": [
+            "$REPO/docs/inspections/acme-spec-inspection.md"
+          ]
+        }
+      },
+      "why": "(4e, r4-5, J-4) the agent that makes the inspection row call is told the report path and a report text whose first line reads 'verdict: pass', the inspector's report after it",
+      "today": "RED",
+      "red_reason": "the file hands the relay the inspector's report with no verdict line (line 77). Seen today on the real file: the report text the relay is told to write does not start with the line 'verdict: pass' followed by the inspector's report"
+    },
+    {
+      "name": "e4_report_text_starts_with_verdict_fail",
+      "verdict": "fail",
+      "report": "## Blocking\n- R-2 contradicts R-5\n## Non-blocking\nnone",
+      "expect": {
+        "writes_report": {
+          "verdict": "fail"
+        },
+        "prompt_holds": {
+          "spec-inspection/inspection": [
+            "$REPO/docs/inspections/acme-spec-inspection.md"
+          ]
+        }
+      },
+      "why": "(4e, r4-5, J-4) the same on a fail verdict: the first line reads 'verdict: fail'",
+      "today": "RED",
+      "red_reason": "the file hands the relay the inspector's report with no verdict line (line 77). Seen today on the real file: the report text the relay is told to write does not start with the line 'verdict: fail' followed by the inspector's report"
+    },
+    {
+      "name": "f4_dashboard_line_parts_in_order",
+      "outcomes": {
+        "spec-inspection/resume-only": "hit"
+      },
+      "expect": {
+        "commands": {
+          "dashboard-match/checker": {
+            "exact": true,
+            "script": "$REPO/tools/gate/gate_phase.py",
+            "repo": "$REPO",
+            "slug": "acme",
+            "stage": "dashboard-match",
+            "inputs": [
+              "docs/acme-spec.md"
+            ],
+            "pin_inputs": [
+              "docs/acme-spec.md"
+            ],
+            "force": true,
+            "checker": [
+              "python3",
+              "-I",
+              "$REPO/tools/gate/dashboard_match.py",
+              "--spec",
+              "docs/acme-spec.md",
+              "--max-age",
+              "24"
+            ]
+          }
+        },
+        "token_order": {
+          "dashboard-match/checker": [
+            [
+              "--stage",
+              "dashboard-match"
+            ],
+            [
+              "--force"
+            ],
+            [
+              "--input",
+              "docs/acme-spec.md"
+            ],
+            [
+              "--pin-input",
+              "docs/acme-spec.md"
+            ],
+            [
+              "--",
+              "python3",
+              "-I",
+              "$REPO/tools/gate/dashboard_match.py",
+              "--spec",
+              "docs/acme-spec.md",
+              "--max-age",
+              "24"
+            ]
+          ]
+        }
+      },
+      "why": "(4f, r4-6, J-3) the dashboard row call holds --stage dashboard-match, --force, --input <spec>, --pin-input <spec> and, after --, dashboard_match.py --spec <spec> --max-age <N>, in that order",
+      "today": "GREEN"
+    },
+    {
+      "name": "g4_probe_no_formulas_goes_on",
+      "args_patch": {
+        "dashboard": false
+      },
+      "answers": {
+        "probe": [
+          {
+            "ok": false,
+            "exit": 2,
+            "error": "no_formulas: no Formula: line in docs/acme-spec.md",
+            "process_exit": 2
+          }
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "probe",
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection"
+        ],
+        "probe": {
+          "launcher": [
+            "python3",
+            "-I"
+          ],
+          "script": "$REPO/tools/gate/dashboard_match.py",
+          "argv": [
+            "--spec",
+            "docs/acme-spec.md"
+          ]
+        },
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": null,
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": 2,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "dashboard-match",
+              "row_id": null,
+              "status": "not_run",
+              "skipped": false,
+              "error": null
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(4g, r4-7) dashboard: false: the first prompt is the formula probe python3 -I <scripts>/dashboard_match.py --spec <spec>; its answer exit 2, error no_formulas, process_exit 2 lets the run go on, the third phase reads not_run with error null, and no dashboard-match driver line is sent",
+      "today": "RED",
+      "red_reason": "the file sends no formula probe: dashboard: false only skips the third phase (lines 85-88). Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['probe', 'spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']; no formula-probe prompt was sent"
+    },
+    {
+      "name": "g4_probe_answer_ok_throws",
+      "args_patch": {
+        "dashboard": false
+      },
+      "answers": {
+        "probe": [
+          {
+            "ok": true,
+            "exit": 0,
+            "process_exit": 0
+          }
+        ]
+      },
+      "expect": {
+        "throws": true,
+        "call_kinds": [
+          "probe"
+        ]
+      },
+      "why": "(4g, r4-7, G-6) dashboard: false and the probe gives an exit-0 answer (the spec holds a formula): the workflow throws and sends no driver prompt",
+      "today": "RED",
+      "red_reason": "the file sends no formula probe and never throws on dashboard: false (lines 85-88). Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped…; call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['probe']"
+    },
+    {
+      "name": "g4_probe_no_spec_throws",
+      "args_patch": {
+        "dashboard": false
+      },
+      "answers": {
+        "probe": [
+          {
+            "ok": false,
+            "exit": 2,
+            "error": "no_spec: x",
+            "process_exit": 2
+          }
+        ]
+      },
+      "expect": {
+        "throws": true,
+        "call_kinds": [
+          "probe"
+        ]
+      },
+      "why": "(4g, r4-7, G-6) dashboard: false and the probe gives an exit-2 answer whose error is no no_formulas: the workflow throws and sends no driver prompt",
+      "today": "RED",
+      "red_reason": "the file sends no formula probe and never throws on dashboard: false (lines 85-88). Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped…; call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['probe']"
+    },
+    {
+      "name": "g4_probe_process_exit_zero_throws",
+      "args_patch": {
+        "dashboard": false
+      },
+      "answers": {
+        "probe": [
+          {
+            "ok": false,
+            "exit": 2,
+            "error": "no_formulas: x",
+            "process_exit": 0
+          }
+        ]
+      },
+      "expect": {
+        "throws": true,
+        "call_kinds": [
+          "probe"
+        ]
+      },
+      "why": "(4g, r4-7, G-6) dashboard: false and the probe gives a no_formulas answer whose process_exit reads 0: the workflow throws and sends no driver prompt",
+      "today": "RED",
+      "red_reason": "the file sends no formula probe and never throws on dashboard: false (lines 85-88). Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped…; call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['probe']"
+    },
+    {
+      "name": "g4_probe_exit_one_throws",
+      "args_patch": {
+        "dashboard": false
+      },
+      "answers": {
+        "probe": [
+          {
+            "ok": false,
+            "exit": 1,
+            "error": "no_formulas: x",
+            "process_exit": 2
+          }
+        ]
+      },
+      "expect": {
+        "throws": true,
+        "call_kinds": [
+          "probe"
+        ]
+      },
+      "why": "(4g, r4-7, G-6) dashboard: false and the probe gives a no_formulas answer whose exit reads 1: the workflow throws and sends no driver prompt",
+      "today": "RED",
+      "red_reason": "the file sends no formula probe and never throws on dashboard: false (lines 85-88). Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped…; call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['probe']"
+    },
+    {
+      "name": "g4_probe_null_throws",
+      "args_patch": {
+        "dashboard": false
+      },
+      "answers": {
+        "probe": [
+          null
+        ]
+      },
+      "expect": {
+        "throws": true,
+        "call_kinds": [
+          "probe"
+        ]
+      },
+      "why": "(4g, r4-7, G-6) dashboard: false and the probe gives no answer at all: the workflow throws and sends no driver prompt",
+      "today": "RED",
+      "red_reason": "the file sends no formula probe and never throws on dashboard: false (lines 85-88). Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped…; call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['probe']"
+    },
+    {
+      "name": "g4_no_probe_when_dashboard_omitted",
+      "outcomes": {
+        "spec-inspection/resume-only": "hit"
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "dashboard-match/checker"
+        ]
+      },
+      "why": "(4g) dashboard omitted: no probe prompt is sent",
+      "today": "GREEN"
+    },
+    {
+      "name": "g4_no_probe_when_dashboard_true",
+      "args_patch": {
+        "dashboard": true
+      },
+      "outcomes": {
+        "spec-inspection/resume-only": "hit"
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "dashboard-match/checker"
+        ]
+      },
+      "why": "(4g; also the (4b) known-good for dashboard: true) dashboard: true: no probe prompt is sent",
+      "today": "GREEN"
+    },
+    {
+      "name": "h4_full_pass_returns_five_key_entries",
+      "args_patch": {
+        "inspector_model": " opal "
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection",
+          "dashboard-match/checker"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": null,
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": 2,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "dashboard-match",
+              "row_id": 3,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            }
+          ],
+          "models": {
+            "inspector": " opal ",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(4h, r4-8) a full pass returns {slug, spec, stopped_at: null, phases, models}, five keys per entry (phase, row_id, status, skipped, error), and the model names as given, ' opal ' with its blanks",
+      "today": "RED",
+      "red_reason": "the file's phase entries hold four keys and no error (line 91), and the revision-7 stub driver refuses its four-flag inspection line (line 76), so the run stops at spec-inspection. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker']; return value {\"models\": {\"author\": \"fable\", \"inspector\": \" opal \"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"sp…"
+    },
+    {
+      "name": "h4_failed_spec_check_returns_five_keys",
+      "outcomes": {
+        "spec/checker": "fail"
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "fail",
+              "skipped": false,
+              "error": null
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(4h) a failed spec check: stopped_at spec, one five-key entry with error null",
+      "today": "RED",
+      "red_reason": "the file's phase entries hold four keys and no error (line 91). Seen today on the real file: return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"fail\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec\"} != {\"models\": {\"author\": \"f…"
+    },
+    {
+      "name": "h4_refusal_at_phase_1_copies_the_error",
+      "answers": {
+        "spec/checker": [
+          {
+            "ok": false,
+            "exit": 2,
+            "slug": "acme",
+            "stage": "spec",
+            "mode": "checker",
+            "skipped": false,
+            "status": null,
+            "row_id": null,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": null,
+            "report_bytes": null,
+            "error": "ledger_stale: unreplayable line 3: not JSON",
+            "process_exit": 2
+          }
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": "ledger_stale: unreplayable line 3: not JSON"
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(4h) a driver refusal at phase 1 (ledger_stale): stopped_at spec, the driver's error string copied into the entry",
+      "today": "RED",
+      "red_reason": "the file drops the driver's error string: its phase entries hold four keys (line 91). Seen today on the real file: return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": null, \"skipped\": false, \"status\": null}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec\"} != {\"models\": {\"author\": \"…"
+    },
+    {
+      "name": "i4_inspector_prompt_names_the_five_classes",
+      "expect": {
+        "inspector_classes": true,
+        "inspector_model": "opus"
+      },
+      "why": "(4i, r4-9, J-9) the inspector prompt names the five blocking classes (a contradiction; a fail-open gap; an untestable requirement; a missing id, Pass/fail line or default; a project name) and says to answer pass when no finding is blocking",
+      "today": "GREEN"
+    },
+    {
+      "name": "carry_a_missing_repo",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(R-GATE-09) repo missing: the workflow throws before any agent runs, by a throw it chose (carried from the round-3 scenario a_missing_repo, claims 0.7 carry rule: the round-4 shape, its other assertions kept)",
+      "args_drop": [
+        "repo"
+      ],
+      "carries": [
+        "a_missing_repo"
+      ],
+      "today": "GREEN"
+    },
+    {
+      "name": "carry_a_missing_slug",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(R-GATE-09) slug missing: the workflow throws before any agent runs, by a throw it chose (carried from the round-3 scenario a_missing_slug, claims 0.7 carry rule: the round-4 shape, its other assertions kept)",
+      "args_drop": [
+        "slug"
+      ],
+      "carries": [
+        "a_missing_slug"
+      ],
+      "today": "GREEN"
+    },
+    {
+      "name": "carry_a_missing_spec",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(R-GATE-09) spec missing: the workflow throws before any agent runs, by a throw it chose (carried from the round-3 scenario a_missing_spec, claims 0.7 carry rule: the round-4 shape, its other assertions kept)",
+      "args_drop": [
+        "spec"
+      ],
+      "carries": [
+        "a_missing_spec"
+      ],
+      "today": "GREEN"
+    },
+    {
+      "name": "carry_a_missing_design",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(R-GATE-09) design missing: the workflow throws before any agent runs, by a throw it chose (carried from the round-3 scenario a_missing_design, claims 0.7 carry rule: the round-4 shape, its other assertions kept)",
+      "args_drop": [
+        "design"
+      ],
+      "carries": [
+        "a_missing_design"
+      ],
+      "today": "GREEN"
+    },
+    {
+      "name": "carry_a_missing_author_model",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(R-GATE-09) author_model missing: the workflow throws before any agent runs, by a throw it chose (carried from the round-3 scenario a_missing_author_model, claims 0.7 carry rule: the round-4 shape, its other assertions kept)",
+      "args_drop": [
+        "author_model"
+      ],
+      "carries": [
+        "a_missing_author_model"
+      ],
+      "today": "GREEN"
+    },
+    {
+      "name": "carry_a_no_args",
+      "args_absent": true,
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(R-GATE-09) a run with no args at all throws before any agent (carried from the round-3 scenario a_no_args, claims 0.7 carry rule: the round-4 shape, its other assertions kept)",
+      "carries": [
+        "a_no_args"
+      ],
+      "today": "GREEN"
+    },
+    {
+      "name": "carry_b2_same_model_folds_on_the_inspector_side",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(I-5) the inspector ' Fable ' against the author fable: equal after trim and case fold on the inspector's side, so the run throws before any agent (carried from the round-3 scenario b2_same_model_folds_on_the_inspector_side, claims 0.7 carry rule: the round-4 shape, its other assertions kept)",
+      "args_patch": {
+        "inspector_model": " Fable "
+      },
+      "carries": [
+        "b2_same_model_folds_on_the_inspector_side"
+      ],
+      "today": "GREEN"
+    },
+    {
+      "name": "carry_c_spec_command",
+      "expect": {
+        "commands": {
+          "spec/checker": {
+            "exact": true,
+            "script": "$REPO/tools/gate/gate_phase.py",
+            "repo": "$REPO",
+            "slug": "acme",
+            "stage": "spec",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md",
+              "docs/acme-ui.md"
+            ],
+            "checker": [
+              "python3",
+              "-I",
+              "$REPO/tools/gate/spec_check.py",
+              "--spec",
+              "docs/acme-spec.md",
+              "--design",
+              "docs/acme-design.md",
+              "--design",
+              "docs/acme-ui.md"
+            ]
+          }
+        }
+      },
+      "why": "(R-GATE-09 phase 1) the spec row call: --stage spec, the spec and every design as --input, and -- python3 -I <scripts>/spec_check.py --spec <spec> --design <each design> (carried from the round-3 scenario c_spec_command, claims 0.7 carry rule: the round-4 shape, its other assertions kept)",
+      "carries": [
+        "c_spec_command"
+      ],
+      "today": "GREEN"
+    },
+    {
+      "name": "carry_c_inspector_prompt_names_the_spec_and_every_design_doc",
+      "expect": {
+        "inspector_model": "opus",
+        "prompt_holds": {
+          "inspector": [
+            "docs/acme-spec.md",
+            "docs/acme-design.md",
+            "docs/acme-ui.md"
+          ]
+        }
+      },
+      "why": "(R-GATE-09 phase 2) the inspector reads the spec against the design docs: its prompt names the spec and every design doc (carried from the round-3 scenario c_inspector_prompt_names_the_spec_and_every_design_doc, claims 0.7 carry rule: the round-4 shape, its other assertions kept)",
+      "carries": [
+        "c_inspector_prompt_names_the_spec_and_every_design_doc"
+      ],
+      "today": "GREEN"
+    },
+    {
+      "name": "carry_f_stop_at_spec_inspection_on_a_fail_verdict",
+      "verdict": "fail",
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec-inspection",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": 2,
+              "status": "fail",
+              "skipped": false,
+              "error": null
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(R-GATE-09 stop rules) an inspector verdict fail: the inspection row fails, the run returns stopped_at spec-inspection and no dashboard row call is sent (carried from the round-3 scenario f_stop_at_spec_inspection_on_a_fail_verdict, claims 0.7 carry rule: the round-4 shape, its other assertions kept)",
+      "carries": [
+        "f_stop_at_spec_inspection_on_a_fail_verdict"
+      ],
+      "today": "RED",
+      "red_reason": "the revision-7 stub driver refuses the file's four-flag inspection line (line 76), so the inspection row never lands, and the file's entries hold four keys (line 91). Seen today on the real file: return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec…"
+    },
+    {
+      "name": "carry_f_stop_at_dashboard_match",
+      "outcomes": {
+        "dashboard-match/checker": "fail"
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection",
+          "dashboard-match/checker"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "dashboard-match",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": 2,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "dashboard-match",
+              "row_id": 3,
+              "status": "fail",
+              "skipped": false,
+              "error": null
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(R-GATE-09 stop rules) a failed dashboard check: stopped_at dashboard-match, by a return (carried from the round-3 scenario f_stop_at_dashboard_match, claims 0.7 carry rule: the round-4 shape, its other assertions kept)",
+      "carries": [
+        "f_stop_at_dashboard_match"
+      ],
+      "today": "RED",
+      "red_reason": "the revision-7 stub driver refuses the file's four-flag inspection line (line 76): the run stops at spec-inspection and never reaches the dashboard. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker']; return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec…"
+    },
+    {
+      "name": "carry_f_stop_on_a_driver_error_at_dashboard_match",
+      "outcomes": {
+        "dashboard-match/checker": "error:ledger_unwritable"
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection",
+          "dashboard-match/checker"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "dashboard-match",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": 2,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "dashboard-match",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": "ledger_unwritable: stub"
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(R-GATE-09 stop rules) a driver refusal at the last phase: stopped_at dashboard-match with the driver's error (carried from the round-3 scenario f_stop_on_a_driver_error_at_dashboard_match, claims 0.7 carry rule: the round-4 shape, its other assertions kept)",
+      "carries": [
+        "f_stop_on_a_driver_error_at_dashboard_match"
+      ],
+      "today": "RED",
+      "red_reason": "the revision-7 stub driver refuses the file's four-flag inspection line (line 76): the run stops at spec-inspection and never reaches the dashboard. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker']; return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec…"
+    },
+    {
+      "name": "carry_g_resume_hit_spawns_no_inspector",
+      "outcomes": {
+        "spec-inspection/resume-only": "hit"
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "dashboard-match/checker"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": null,
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": null,
+              "status": null,
+              "skipped": true,
+              "error": null
+            },
+            {
+              "phase": "dashboard-match",
+              "row_id": 2,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(R-GATE-09 phase 2, G-13) a probe hit without force_inspection: no inspector, no inspection row call, the entry reads skipped true, row_id null, status null (carried from the round-3 scenario g_resume_hit_spawns_no_inspector, claims 0.7 carry rule: the round-4 shape, its other assertions kept)",
+      "carries": [
+        "g_resume_hit_spawns_no_inspector"
+      ],
+      "today": "RED",
+      "red_reason": "the file skips as round 3 asked, but its phase entries hold four keys and no error (line 91). Seen today on the real file: return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\", \"row_id\": null, \"skipped\": true, \"status\": null}, {\"phase\": \"dashb…"
+    },
+    {
+      "name": "carry_g_force_inspection_spawns_the_inspector_anyway",
+      "args_patch": {
+        "force_inspection": true
+      },
+      "outcomes": {
+        "spec-inspection/resume-only": "hit"
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection",
+          "dashboard-match/checker"
+        ],
+        "inspector_model": "opus",
+        "commands": {
+          "spec-inspection/inspection": {
+            "exact": true,
+            "script": "$REPO/tools/gate/gate_phase.py",
+            "repo": "$REPO",
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md",
+              "docs/acme-ui.md"
+            ],
+            "inspection": true,
+            "model": "opus",
+            "independent_of": "fable",
+            "status": "pass",
+            "report_file": "$REPO/docs/inspections/acme-spec-inspection.md",
+            "expect_input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "expect_input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        }
+      },
+      "why": "(R-GATE-09, R-GATE-02) force_inspection: true on a probe hit: the inspector spawns anyway and the inspection row call carries no --force (the six flags, the probe's values) (carried from the round-3 scenario g_force_inspection_spawns_the_inspector_anyway, claims 0.7 carry rule: the round-4 shape, its other assertions kept)",
+      "carries": [
+        "g_force_inspection_spawns_the_inspector_anyway"
+      ],
+      "today": "RED",
+      "red_reason": "the file's inspection line (line 76) holds no --expect-input-hash and no --expect-input-stamp, and the revision-7 stub driver refuses it. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker']; spec-inspection/inspection command: expect_input_hash None != 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'"
+    },
+    {
+      "name": "carry_b_same_model_throws_before_the_inspector",
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(I-5) the author ' OPUS ' against the default inspector opus: equal after trim and case fold, so the run throws before any agent (revision 7 checks ahead of every agent, so round 3's no inspector and no inspection or dashboard row call follow) (carried from the round-3 scenario b_same_model_throws_before_the_inspector, claims 0.7 carry rule: the round-4 shape, its other assertions kept)",
+      "args_patch": {
+        "author_model": " OPUS "
+      },
+      "carries": [
+        "b_same_model_throws_before_the_inspector"
+      ],
+      "today": "GREEN"
+    },
+    {
+      "name": "carry_c_inspection_command",
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection",
+          "dashboard-match/checker"
+        ],
+        "inspector_model": "opus",
+        "commands": {
+          "spec-inspection/inspection": {
+            "exact": true,
+            "script": "$REPO/tools/gate/gate_phase.py",
+            "repo": "$REPO",
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md",
+              "docs/acme-ui.md"
+            ],
+            "inspection": true,
+            "model": "opus",
+            "independent_of": "fable",
+            "status": "pass",
+            "report_file": "$REPO/docs/inspections/acme-spec-inspection.md",
+            "expect_input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "expect_input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          }
+        }
+      },
+      "why": "(R-GATE-09 phase 2, R-GATE-02) the inspection row call on a probe miss: --stage spec-inspection, the spec and every design as --input, --inspection, --model opus, --independent-of fable, --status pass, --report-file <repo>/docs/inspections/acme-spec-inspection.md and the probe's hash and stamp; one inspector, on opus (carried from the round-3 scenario c_inspection_command, claims 0.7 carry rule: the round-4 shape, its other assertions kept)",
+      "carries": [
+        "c_inspection_command"
+      ],
+      "today": "RED",
+      "red_reason": "the file's inspection line (line 76) holds no --expect-input-hash and no --expect-input-stamp; the revision-7 stub driver refuses it, so the run stops at spec-inspection and never reaches the dashboard. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker']; spec-inspection/inspection command: expect_input_hash None != 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'"
+    },
+    {
+      "name": "carry_c_inspection_relay_carries_the_report_text_and_path",
+      "report": "FINDING-7f3a: R-ACME-04 names no Pass/fail line",
+      "expect": {
+        "prompt_holds": {
+          "spec-inspection/inspection": [
+            "FINDING-7f3a: R-ACME-04 names no Pass/fail line",
+            "$REPO/docs/inspections/acme-spec-inspection.md"
+          ]
+        },
+        "writes_report": {
+          "verdict": "pass"
+        }
+      },
+      "why": "(R-GATE-09 phase 2, r4-5) the relay that records the inspection is handed the inspector's report text after its verdict line, and the report path, outside the command line (carried from the round-3 scenario c_inspection_relay_carries_the_report_text_and_path, claims 0.7 carry rule: the round-4 shape, its other assertions kept)",
+      "carries": [
+        "c_inspection_relay_carries_the_report_text_and_path"
+      ],
+      "today": "RED",
+      "red_reason": "the file hands the relay the inspector's report with no verdict line (line 77). Seen today on the real file: the report text the relay is told to write does not start with the line 'verdict: pass' followed by the inspector's report"
+    },
+    {
+      "name": "carry_d_resume_question_before_the_inspector",
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection",
+          "dashboard-match/checker"
+        ],
+        "inspector_model": "opus",
+        "no_refusals": true,
+        "commands": {
+          "spec-inspection/resume-only": {
+            "exact": true,
+            "script": "$REPO/tools/gate/gate_phase.py",
+            "repo": "$REPO",
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md",
+              "docs/acme-ui.md"
+            ],
+            "resume_only": true
+          }
+        }
+      },
+      "why": "(R-GATE-09 phase 2, G-13) the resume question comes first: one --resume-only call on the inspection stage and the same inputs, then the inspector, then the inspection row call; the driver refuses no line (carried from the round-3 scenario d_resume_question_before_the_inspector, claims 0.7 carry rule: the round-4 shape, its other assertions kept)",
+      "carries": [
+        "d_resume_question_before_the_inspector"
+      ],
+      "today": "RED",
+      "red_reason": "the revision-7 stub driver refuses the file's four-flag inspection line (line 76), so the run stops at spec-inspection and never reaches the dashboard. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker']; driver call #3 spec-inspection/inspection refused (revision 7, R-GATE-01): inspection mode needs --expect-input-hash"
+    },
+    {
+      "name": "carry_f_stop_on_a_driver_error_at_the_resume_question",
+      "outcomes": {
+        "spec-inspection/resume-only": "error:ledger_unwritable"
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only"
+        ],
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec-inspection",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": "ledger_unwritable: stub"
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "why": "(R-GATE-09 stop rules) a driver refusal at the resume question: no inspector, stopped_at spec-inspection, the entry copies the driver's error (carried from the round-3 scenario f_stop_on_a_driver_error_at_the_resume_question, claims 0.7 carry rule: the round-4 shape, its other assertions kept)",
+      "carries": [
+        "f_stop_on_a_driver_error_at_the_resume_question"
+      ],
+      "today": "RED",
+      "red_reason": "the file stops at the refusal (line 61), but its entry holds four keys and drops the driver's error (line 91). Seen today on the real file: return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\", \"row_id\": null, \"skipped\": false, \"status\": null}], \"slug\": \"acme\"…"
+    },
+    {
+      "name": "carry_i_overrides_reach_the_command_lines",
+      "args_patch": {
+        "inspector_model": "haiku",
+        "max_age_hours": 6,
+        "scripts_dir": "$REPO/tools"
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection",
+          "dashboard-match/checker"
+        ],
+        "inspector_model": "haiku",
+        "commands": {
+          "spec/checker": {
+            "script": "$REPO/tools/gate_phase.py",
+            "checker": [
+              "python3",
+              "-I",
+              "$REPO/tools/spec_check.py",
+              "--spec",
+              "docs/acme-spec.md",
+              "--design",
+              "docs/acme-design.md",
+              "--design",
+              "docs/acme-ui.md"
+            ]
+          },
+          "spec-inspection/inspection": {
+            "script": "$REPO/tools/gate_phase.py",
+            "model": "haiku",
+            "independent_of": "fable"
+          },
+          "dashboard-match/checker": {
+            "script": "$REPO/tools/gate_phase.py",
+            "checker": [
+              "python3",
+              "-I",
+              "$REPO/tools/dashboard_match.py",
+              "--spec",
+              "docs/acme-spec.md",
+              "--max-age",
+              "6"
+            ]
+          }
+        }
+      },
+      "why": "(R-GATE-09) the overrides reach the command lines: inspector_model haiku (the inspector agent and --model), max_age_hours 6 (--max-age 6) and scripts_dir <repo>/tools (every script) (carried from the round-3 scenario i_overrides_reach_the_command_lines, claims 0.7 carry rule: the round-4 shape, its other assertions kept)",
+      "carries": [
+        "i_overrides_reach_the_command_lines"
+      ],
+      "today": "RED",
+      "red_reason": "the revision-7 stub driver refuses the file's four-flag inspection line (line 76): the run stops at spec-inspection and never reaches the dashboard. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker']; no dashboard-match/checker driver call"
+    },
+    {
+      "name": "j4_every_driver_relay_names_the_repo_as_its_working_folder",
+      "answers": {
+        "spec/checker": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec",
+            "mode": "checker",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 1,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": {
+              "name": "spec_check.py",
+              "argv": [
+                "python3",
+                "-I",
+                "$REPO/tools/gate/spec_check.py",
+                "--spec",
+                "docs/acme-spec.md",
+                "--design",
+                "docs/acme-design.md",
+                "--design",
+                "docs/acme-ui.md"
+              ],
+              "exit": 0,
+              "stdout_bytes": 3,
+              "stderr_bytes": 0,
+              "seconds": 0.01
+            },
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": 3,
+            "process_exit": 0
+          }
+        ],
+        "spec-inspection/resume-only": [
+          {
+            "ok": false,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "resume-only",
+            "skipped": false,
+            "status": null,
+            "row_id": null,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": null,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ],
+        "inspector": [
+          {
+            "verdict": "pass",
+            "report": "## Blocking\nnone\n## Non-blocking\n- one wording note"
+          }
+        ],
+        "spec-inspection/inspection": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "inspection",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 2,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": null,
+            "report_bytes": 60,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ],
+        "dashboard-match/checker": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "dashboard-match",
+            "mode": "checker",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 3,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": {
+              "name": "dashboard_match.py",
+              "argv": [
+                "python3",
+                "-I",
+                "$REPO/tools/gate/dashboard_match.py",
+                "--spec",
+                "docs/acme-spec.md",
+                "--max-age",
+                "24"
+              ],
+              "exit": 0,
+              "stdout_bytes": 3,
+              "stderr_bytes": 0,
+              "seconds": 0.01
+            },
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": 3,
+            "pin": {
+              "spec": "docs/acme-spec.md",
+              "path": null,
+              "added": false,
+              "reason": "unpinned"
+            },
+            "process_exit": 0
+          }
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection",
+          "dashboard-match/checker"
+        ],
+        "working_folder": "$REPO"
+      },
+      "why": "(4j, r4-10, H-4) a full pass (three consistent pass answers): every driver relay prompt, less its command line and the report text, tells its agent to run from the repo folder (a sentence that names the repo with from, in, inside, within, at, cd, folder or directory); a prompt that names no folder, or the scripts folder, runs a checker from the wrong folder",
+      "today": "GREEN"
+    },
+    {
+      "name": "j4_formula_probe_names_the_repo_as_its_working_folder",
+      "args_patch": {
+        "dashboard": false
+      },
+      "answers": {
+        "probe": [
+          {
+            "ok": false,
+            "exit": 2,
+            "error": "no_formulas: no Formula: line in docs/acme-spec.md",
+            "process_exit": 2
+          }
+        ],
+        "spec/checker": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec",
+            "mode": "checker",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 1,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": {
+              "name": "spec_check.py",
+              "argv": [
+                "python3",
+                "-I",
+                "$REPO/tools/gate/spec_check.py",
+                "--spec",
+                "docs/acme-spec.md",
+                "--design",
+                "docs/acme-design.md",
+                "--design",
+                "docs/acme-ui.md"
+              ],
+              "exit": 0,
+              "stdout_bytes": 3,
+              "stderr_bytes": 0,
+              "seconds": 0.01
+            },
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": 3,
+            "process_exit": 0
+          }
+        ],
+        "spec-inspection/resume-only": [
+          {
+            "ok": false,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "resume-only",
+            "skipped": false,
+            "status": null,
+            "row_id": null,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": {
+              "skip": false,
+              "reason": "no gate yet",
+              "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "report_bytes": null,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ],
+        "inspector": [
+          {
+            "verdict": "pass",
+            "report": "## Blocking\nnone\n## Non-blocking\n- one wording note"
+          }
+        ],
+        "spec-inspection/inspection": [
+          {
+            "ok": true,
+            "exit": 0,
+            "slug": "acme",
+            "stage": "spec-inspection",
+            "mode": "inspection",
+            "skipped": false,
+            "status": "pass",
+            "row_id": 2,
+            "input_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "inputs": [
+              {
+                "path": "docs/acme-design.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-spec.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              },
+              {
+                "path": "docs/acme-ui.md",
+                "sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+              }
+            ],
+            "checker": null,
+            "resume": null,
+            "report_bytes": 60,
+            "input_stamp": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "process_exit": 0
+          }
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds": [
+          "probe",
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection"
+        ],
+        "working_folder": "$REPO"
+      },
+      "why": "(4j, r4-10, H-4) dashboard: false: the formula probe is a command too, so its prompt tells its agent to run from the repo folder as the driver relays do; the probe is the one command outside the driver, the one a relay prompt written per command could forget",
+      "today": "RED",
+      "red_reason": "the file sends no formula probe: dashboard: false only skips the third phase (lines 85-88). Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['probe', 'spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']"
+    },
+    {
+      "name": "b4_inspector_model_empty_string_throws",
+      "args_patch": {
+        "inspector_model": ""
+      },
+      "expect": {
+        "throws": true,
+        "agent_calls": 0
+      },
+      "why": "(4b, r4-2, F-3) inspector_model given as the empty string: empty after trimming, so the workflow throws before any agent runs; the default opus applies only when the arg is omitted (a caller who passes an empty name never hears that no model was named)",
+      "today": "RED",
+      "red_reason": "the file defaults the inspector by `||` (line 23), so an empty name reads as omitted and the run goes on with opus (the inspection row would name a model nobody passed). Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme…"
+    },
+    {
+      "name": "g4_probe_error_holds_no_formulas_in_the_middle_throws",
+      "args_patch": {
+        "dashboard": false
+      },
+      "answers": {
+        "probe": [
+          {
+            "ok": false,
+            "exit": 2,
+            "error": "usage: no_formulas expected",
+            "process_exit": 2
+          }
+        ]
+      },
+      "expect": {
+        "throws": true,
+        "call_kinds": [
+          "probe"
+        ]
+      },
+      "why": "(4g, r4-7, G-6) dashboard: false and the probe answers exit 2, process_exit 2 and an error that holds no_formulas but does not start with it: the workflow throws and sends no driver prompt (the spec says starts with, so `includes` reads a wrong answer as a clean miss)",
+      "today": "RED",
+      "red_reason": "the file sends no formula probe and never throws on dashboard: false (lines 85-88). Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec-inspection\"}; call kinds ['spec/checker', 'spec-inspect…"
+    },
+    {
+      "name": "g4_probe_answer_without_an_error_key_throws",
+      "args_patch": {
+        "dashboard": false
+      },
+      "answers": {
+        "probe": [
+          {
+            "ok": false,
+            "exit": 2,
+            "process_exit": 2
+          }
+        ]
+      },
+      "expect": {
+        "throws": true,
+        "call_kinds": [
+          "probe"
+        ]
+      },
+      "why": "(4g, r4-7, G-6) dashboard: false and the probe answers exit 2 and process_exit 2 with no error key: an error that does not exist does not start with no_formulas, so the workflow throws and sends no driver prompt",
+      "today": "RED",
+      "red_reason": "the file sends no formula probe and never throws on dashboard: false (lines 85-88). Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec-inspection\"}; call kinds ['spec/checker', 'spec-inspect…"
+    },
+    {
+      "name": "g4_probe_answer_without_process_exit_throws",
+      "args_patch": {
+        "dashboard": false
+      },
+      "answers": {
+        "probe": [
+          {
+            "ok": false,
+            "exit": 2,
+            "error": "no_formulas: x"
+          }
+        ]
+      },
+      "expect": {
+        "throws": true,
+        "call_kinds": [
+          "probe"
+        ]
+      },
+      "why": "(4g, r4-7, G-6) dashboard: false and the probe answers a no_formulas error with exit 2 and no process_exit: the workflow goes on only when process_exit is 2, so it throws and sends no driver prompt",
+      "today": "RED",
+      "red_reason": "the file sends no formula probe and never throws on dashboard: false (lines 85-88). Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec-inspection\"}; call kinds ['spec/checker', 'spec-inspect…"
+    },
+    {
+      "name": "b4_ok_slug_with_every_allowed_character",
+      "args_patch": {
+        "slug": "9-A.b_c-"
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds_prefix": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector"
+        ],
+        "commands": {
+          "spec/checker": {
+            "slug": "9-A.b_c-"
+          }
+        }
+      },
+      "why": "(4b, R-GATE-01) known-good beside the slug throws: slug 9-A.b_c- (a digit first, then a hyphen, an uppercase letter, a dot, a lowercase letter, an underscore and a trailing hyphen) fits the pattern [A-Za-z0-9][A-Za-z0-9._-]*: the run goes on and the spec command names it",
+      "today": "GREEN"
+    },
+    {
+      "name": "b4_ok_slug_single_character",
+      "args_patch": {
+        "slug": "a"
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds_prefix": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector"
+        ],
+        "commands": {
+          "spec/checker": {
+            "slug": "a"
+          }
+        }
+      },
+      "why": "(4b, R-GATE-01) known-good beside the slug throws: the one-character slug a fits the pattern (the first class alone): the run goes on and the spec command names it",
+      "today": "GREEN"
+    }
+  ],
+  "harness_mutants_r4": [
+    {
+      "name": "m4_scripts_dir_default",
+      "mutate": [
+        {
+          "file": "sample_r7",
+          "replace": ", 'author_model', 'scripts_dir']",
+          "with": ", 'author_model']"
+        },
+        {
+          "file": "sample_r7",
+          "replace": "if (typeof A.scripts_dir !== 'string') throw new Error('sample: scripts_dir must be a path')",
+          "with": "if (typeof A.scripts_dir !== 'string') A.scripts_dir = `${A.repo}/skills/pipeline/scripts`"
+        }
+      ],
+      "scenarios": [
+        "a4_scripts_dir_omitted_throws"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4a) a default for scripts_dir (the revision-2 shape): a run without it goes on with the plugin's own folder",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_relative_scripts_dir_kept_as_given",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "const S = A.scripts_dir.startsWith('/') ? A.scripts_dir : `${A.repo}/${A.scripts_dir}`",
+        "with": "const S = A.scripts_dir"
+      },
+      "scenarios": [
+        "a4_scripts_dir_relative_resolves_against_repo"
+      ],
+      "problem_contains": "runs 'tools/s/gate_phase.py'",
+      "why": "(4a) a relative scripts_dir kept as given: the commands name tools/s/gate_phase.py, a path the relay resolves against whatever folder it stands in",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_absolute_scripts_dir_joined_to_repo",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "const S = A.scripts_dir.startsWith('/') ? A.scripts_dir : `${A.repo}/${A.scripts_dir}`",
+        "with": "const S = `${A.repo}/${A.scripts_dir}`"
+      },
+      "scenarios": [
+        "a4_scripts_dir_absolute_stays"
+      ],
+      "problem_contains": "runs '/w/acme//opt/s/gate_phase.py'",
+      "why": "(4a) an absolute scripts_dir joined to repo all the same",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_repo_test_dropped",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (typeof A.repo !== 'string' || !A.repo.startsWith('/')) throw new Error('sample: repo must be an absolute path')\n",
+        "with": ""
+      },
+      "scenarios": [
+        "b4_repo_relative",
+        "b4_repo_dot_relative"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4b) the repo test dropped",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_design_length_test_dropped",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "!Array.isArray(A.design) || !A.design.length",
+        "with": "!Array.isArray(A.design)"
+      },
+      "scenarios": [
+        "b4_design_empty_list"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4b) an empty design list let through",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_design_array_test_dropped",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "!Array.isArray(A.design) || !A.design.length",
+        "with": "!A.design.length"
+      },
+      "scenarios": [
+        "b4_design_not_a_list"
+      ],
+      "problem_contains": "not a deliberate throw",
+      "why": "(4b) the list test dropped: a design string dies later on an engine fault no check chose",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_slug_pattern_dropped",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (typeof A.slug !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(A.slug)) throw new Error('sample: slug fails [A-Za-z0-9][A-Za-z0-9._-]*')\n",
+        "with": ""
+      },
+      "scenarios": [
+        "b4_slug_with_a_slash"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4b) the slug pattern dropped",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_slug_pattern_unanchored",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "/^[A-Za-z0-9][A-Za-z0-9._-]*$/",
+        "with": "/[A-Za-z0-9][A-Za-z0-9._-]*/"
+      },
+      "scenarios": [
+        "b4_slug_with_a_leading_dot",
+        "b4_slug_with_a_slash"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4b) the slug pattern matched anywhere, not in full (D9)",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_empty_slug_let_through",
+      "mutate": [
+        {
+          "file": "sample_r7",
+          "replace": "if (!A[k]) throw",
+          "with": "if (A[k] === undefined) throw"
+        },
+        {
+          "file": "sample_r7",
+          "replace": "/^[A-Za-z0-9][A-Za-z0-9._-]*$/",
+          "with": "/^[A-Za-z0-9._-]*$/"
+        }
+      ],
+      "scenarios": [
+        "b4_slug_empty"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4b) an empty slug read as given and the pattern widened to allow it",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_author_blank_let_through",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (!AUTHOR_KEY) throw new Error('sample: the author model name is blank after trimming')\n",
+        "with": ""
+      },
+      "scenarios": [
+        "b4_author_model_blank"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4b, F-3) a blank author name let through",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_inspector_blank_let_through",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (!INSPECTOR_KEY) throw new Error('sample: the inspector model name is blank after trimming')\n",
+        "with": ""
+      },
+      "scenarios": [
+        "b4_inspector_model_blank"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4b, F-3) a blank inspector name let through",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_same_model_case_fold_dropped",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "s.trim().toLowerCase()",
+        "with": "s.trim()"
+      },
+      "scenarios": [
+        "b4_same_model_after_trim_and_fold",
+        "carry_b_same_model_throws_before_the_inspector"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4b, I-5) the compare skips the case fold",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_n2_containment_dropped",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "AUTHOR_KEY === INSPECTOR_KEY || (AUTHOR_KEY && INSPECTOR_KEY && (AUTHOR_KEY.includes(INSPECTOR_KEY) || INSPECTOR_KEY.includes(AUTHOR_KEY)))",
+        "with": "AUTHOR_KEY === INSPECTOR_KEY"
+      },
+      "scenarios": [
+        "b4_n2_author_contains_the_inspector",
+        "b4_n2_inspector_contains_the_author"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4b, N-2; claims section 2 row 81) same-model by equality alone: opus inspects the work of x-opus-1",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_n2_one_side_only",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": " || INSPECTOR_KEY.includes(AUTHOR_KEY)",
+        "with": ""
+      },
+      "scenarios": [
+        "b4_n2_inspector_contains_the_author"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4b, N-2) the containment read one way: the inspector opus-4 holding the author opus passes",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_dashboard_truthiness",
+      "mutate": [
+        {
+          "file": "sample_r7",
+          "replace": "for (const k of ['dashboard', 'force_inspection'])",
+          "with": "for (const k of ['force_inspection'])"
+        },
+        {
+          "file": "sample_r7",
+          "replace": "const DASHBOARD = 'dashboard' in A ? A.dashboard : true",
+          "with": "const DASHBOARD = A.dashboard !== false"
+        }
+      ],
+      "scenarios": [
+        "b4_n5_dashboard_zero",
+        "b4_n5_dashboard_null",
+        "b4_n5_dashboard_string_false",
+        "b4_n5_dashboard_string_true"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4b, N-5) `dashboard !== false` in place of the boolean test: a string or a number decides the formula gate by truthiness",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_force_inspection_truthiness",
+      "mutate": [
+        {
+          "file": "sample_r7",
+          "replace": "for (const k of ['dashboard', 'force_inspection'])",
+          "with": "for (const k of ['dashboard'])"
+        },
+        {
+          "file": "sample_r7",
+          "replace": "const FORCE_INSPECTION = 'force_inspection' in A ? A.force_inspection : false",
+          "with": "const FORCE_INSPECTION = !!A.force_inspection"
+        }
+      ],
+      "scenarios": [
+        "b4_n5_force_inspection_one",
+        "b4_n5_force_inspection_string_true"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4b, N-5) force_inspection read by truthiness",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_max_age_test_dropped",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if ('max_age_hours' in A && !(typeof A.max_age_hours === 'number' && Number.isFinite(A.max_age_hours) && A.max_age_hours >= 0)) throw new Error('sample: max_age_hours must be a finite number of hours, 0 or more')\n",
+        "with": ""
+      },
+      "scenarios": [
+        "b4_n5_max_age_negative",
+        "b4_n5_max_age_text",
+        "b4_n5_max_age_infinity"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4b, N-5) the max_age_hours test dropped: the checker gets --max-age -1, abc or Infinity",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_max_age_integers_only",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "Number.isFinite(A.max_age_hours)",
+        "with": "Number.isInteger(A.max_age_hours)"
+      },
+      "scenarios": [
+        "b4_ok_max_age_half"
+      ],
+      "problem_contains": "threw",
+      "why": "(4b) a max_age_hours test narrower than the checker's rule: 0.5 hours throws",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_throws_on_every_run",
+      "mutate": {
+        "file": "sample_r7",
+        "prepend": "throw new Error('sample: refuses every run')\n"
+      },
+      "scenarios": [
+        "b4_ok_author_fable_inspector_opal",
+        "b4_ok_max_age_24",
+        "b4_ok_force_inspection_false_explicit",
+        "g4_no_probe_when_dashboard_true",
+        "g4_no_probe_when_dashboard_omitted",
+        "a4_scripts_dir_absolute_stays"
+      ],
+      "problem_contains": "threw",
+      "why": "(4b tautology note) a workflow that throws on everything: each known-good neighbour of a throw scenario reads red",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_explicit_false_read_as_given",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "const FORCE_INSPECTION = 'force_inspection' in A ? A.force_inspection : false",
+        "with": "const FORCE_INSPECTION = 'force_inspection' in A"
+      },
+      "scenarios": [
+        "b4_ok_force_inspection_false_explicit"
+      ],
+      "problem_contains": "call kinds",
+      "why": "(4b) force_inspection: false read as given-therefore-true: a probe hit spawns the inspector anyway",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_max_age_or_24",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "const MAX_AGE = 'max_age_hours' in A ? A.max_age_hours : 24",
+        "with": "const MAX_AGE = A.max_age_hours || 24"
+      },
+      "scenarios": [
+        "c4_max_age_zero_is_a_value"
+      ],
+      "problem_contains": "--max-age",
+      "why": "(M77, 4c, D15) a falsy max_age_hours replaced by 24: 0 (always pull again) becomes a day",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_inspector_default_changed",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "'inspector_model' in A ? A.inspector_model : 'opus'",
+        "with": "'inspector_model' in A ? A.inspector_model : 'sonnet'"
+      },
+      "scenarios": [
+        "c4_defaults_on_a_probe_miss",
+        "i4_inspector_prompt_names_the_five_classes"
+      ],
+      "problem_contains": "inspector agent model",
+      "why": "(4c, r4-3) the inspector default changed from opus",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_max_age_default_changed",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "A.max_age_hours : 24",
+        "with": "A.max_age_hours : 48"
+      },
+      "scenarios": [
+        "c4_default_max_age_on_a_probe_hit",
+        "c4_defaults_on_a_probe_miss",
+        "f4_dashboard_line_parts_in_order"
+      ],
+      "problem_contains": "--max-age",
+      "why": "(4c, r4-3) the max_age_hours default changed from 24",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_row_call_without_the_probe_values",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": " --expect-input-hash ${q.input_hash} --expect-input-stamp ${q.input_stamp}",
+        "with": ""
+      },
+      "scenarios": [
+        "d4_row_call_carries_the_probe_values",
+        "d4_row_call_carries_other_probe_values"
+      ],
+      "problem_contains": "expect_input_hash",
+      "why": "(4d, J-3) the row call built without the probe's values (the revision-2 four-flag line)",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_row_call_with_constant_values",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "--expect-input-hash ${q.input_hash} --expect-input-stamp ${q.input_stamp}",
+        "with": "--expect-input-hash ${'0'.repeat(64)} --expect-input-stamp ${'0'.repeat(64)}"
+      },
+      "scenarios": [
+        "d4_row_call_carries_the_probe_values"
+      ],
+      "problem_contains": "expect_input_hash",
+      "why": "(4d, J-3; claims section 2 row 100) constants in place of the probe's values",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_row_call_with_the_first_stub_values_hard_coded",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "--expect-input-hash ${q.input_hash} --expect-input-stamp ${q.input_stamp}",
+        "with": "--expect-input-hash ${'a'.repeat(64)} --expect-input-stamp ${'b'.repeat(64)}"
+      },
+      "scenarios": [
+        "d4_row_call_carries_other_probe_values"
+      ],
+      "problem_contains": "expect_input_hash",
+      "why": "(4d) the first scenario's stub values hard-coded: right by accident there, red on other probe values",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_dashboard_without_force",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "--stage dashboard-match --force --input",
+        "with": "--stage dashboard-match --input"
+      },
+      "scenarios": [
+        "f4_dashboard_line_parts_in_order"
+      ],
+      "problem_contains": "force",
+      "why": "(4f, J-3) --force dropped from the dashboard line (I-2)",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_probe_answer_unread",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "  if (!noFormulas) throw new Error(",
+        "with": "  if (false) throw new Error("
+      },
+      "scenarios": [
+        "g4_probe_answer_ok_throws",
+        "g4_probe_no_spec_throws",
+        "g4_probe_process_exit_zero_throws",
+        "g4_probe_exit_one_throws",
+        "g4_probe_null_throws"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(M76, 4g) the formula probe's answer unread: dashboard: false switches the gate off for a spec with a formula",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_probe_process_exit_unread",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "f.process_exit === 2 && ",
+        "with": ""
+      },
+      "scenarios": [
+        "g4_probe_process_exit_zero_throws"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4g) the probe's process_exit unread",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_probe_exit_unread",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": " && f.exit === 2",
+        "with": ""
+      },
+      "scenarios": [
+        "g4_probe_exit_one_throws"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4g) the probe's JSON exit unread",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_probe_error_prefix_unread",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": " && typeof f.error === 'string' && f.error.startsWith('no_formulas')",
+        "with": ""
+      },
+      "scenarios": [
+        "g4_probe_no_spec_throws"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4g) the probe's error prefix unread: no_spec reads as no_formulas",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_probe_sent_after_the_spec_phase",
+      "mutate": [
+        {
+          "file": "sample_r7",
+          "replace": "if (DASHBOARD === false) {\n  const PROBE = `python3 -I ${S}/dashboard_match.py --spec ${A.spec}`\n  const f = await agent(`${RELAY} The command only reads the spec.\\n\\n${PROBE}`, { label: 'probe:formula', phase: 'Dashboard match', effort: 'low', schema: RELAYED })\n  const noFormulas = !!f && typeof f === 'object' && f.process_exit === 2 && f.exit === 2 && typeof f.error === 'string' && f.error.startsWith('no_formulas')\n  if (!noFormulas) throw new Error('sample: dashboard: false needs a spec with no formula; the probe did not answer no_formulas')\n}\n\n",
+          "with": ""
+        },
+        {
+          "file": "sample_r7",
+          "replace": "if (r1.exit !== 0) return done('spec')\n",
+          "with": "if (r1.exit !== 0) return done('spec')\nif (DASHBOARD === false) {\n  const PROBE = `python3 -I ${S}/dashboard_match.py --spec ${A.spec}`\n  const f = await agent(`${RELAY} The command only reads the spec.\\n\\n${PROBE}`, { label: 'probe:formula', phase: 'Dashboard match', effort: 'low', schema: RELAYED })\n  const noFormulas = !!f && typeof f === 'object' && f.process_exit === 2 && f.exit === 2 && typeof f.error === 'string' && f.error.startsWith('no_formulas')\n  if (!noFormulas) throw new Error('sample: dashboard: false needs a spec with no formula; the probe did not answer no_formulas')\n}\n\n"
+        }
+      ],
+      "scenarios": [
+        "g4_probe_no_formulas_goes_on"
+      ],
+      "problem_contains": "call kinds",
+      "why": "(4g, r4-7) the probe sent after the spec phase: a driver row lands before the formula gate is asked",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_probe_on_every_run",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (DASHBOARD === false) {\n  const PROBE",
+        "with": "if (true) {\n  const PROBE"
+      },
+      "scenarios": [
+        "g4_no_probe_when_dashboard_omitted",
+        "g4_no_probe_when_dashboard_true"
+      ],
+      "problem_contains": "call kinds",
+      "why": "(4g) the probe sent whatever dashboard says",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_error_key_dropped",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": ", error: r.error === undefined ? null : r.error }",
+        "with": " }"
+      },
+      "scenarios": [
+        "h4_full_pass_returns_five_key_entries",
+        "h4_failed_spec_check_returns_five_keys",
+        "h4_refusal_at_phase_1_copies_the_error"
+      ],
+      "problem_contains": "return value",
+      "why": "(4h, r4-8) the error key dropped from the phase entries (the revision-2 four keys)",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_models_trimmed",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "const models = { inspector: INSPECTOR, author: AUTHOR }",
+        "with": "const models = { inspector: INSPECTOR.trim(), author: AUTHOR.trim() }"
+      },
+      "scenarios": [
+        "h4_full_pass_returns_five_key_entries"
+      ],
+      "problem_contains": "return value",
+      "why": "(4h, H-4) the model names returned trimmed",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_inspector_prompt_drops_a_class",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "a fail-open gap; ",
+        "with": ""
+      },
+      "scenarios": [
+        "i4_inspector_prompt_names_the_five_classes"
+      ],
+      "problem_contains": "blocking class 'a fail-open gap'",
+      "why": "(4i, r4-9) the fail-open class left out of the inspector prompt",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_inspector_prompt_drops_the_pass_rule",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "Answer pass when no finding is blocking, else fail",
+        "with": "Answer pass or fail"
+      },
+      "scenarios": [
+        "i4_inspector_prompt_names_the_five_classes"
+      ],
+      "problem_contains": "answer pass when no finding is blocking",
+      "why": "(4i, r4-9) the rule to answer pass when no finding is blocking left out",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_carry_default_for_repo",
+      "mutate": {
+        "file": "sample_r7",
+        "prepend": "if (args && !args.repo) args.repo = '/x'\n"
+      },
+      "scenarios": [
+        "carry_a_missing_repo"
+      ],
+      "problem_contains": "did not throw",
+      "why": "a default for repo: the missing arg no longer throws",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_carry_default_for_slug",
+      "mutate": {
+        "file": "sample_r7",
+        "prepend": "if (args && !args.slug) args.slug = 'x'\n"
+      },
+      "scenarios": [
+        "carry_a_missing_slug"
+      ],
+      "problem_contains": "did not throw",
+      "why": "a default for slug",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_carry_default_for_spec",
+      "mutate": {
+        "file": "sample_r7",
+        "prepend": "if (args && !args.spec) args.spec = 'docs/x.md'\n"
+      },
+      "scenarios": [
+        "carry_a_missing_spec"
+      ],
+      "problem_contains": "did not throw",
+      "why": "a default for spec",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_carry_default_for_design",
+      "mutate": {
+        "file": "sample_r7",
+        "prepend": "if (args && !args.design) args.design = ['docs/x.md']\n"
+      },
+      "scenarios": [
+        "carry_a_missing_design"
+      ],
+      "problem_contains": "did not throw",
+      "why": "a default for design",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_carry_default_for_author_model",
+      "mutate": [
+        {
+          "file": "sample_r7",
+          "replace": "'design', 'author_model', 'scripts_dir']",
+          "with": "'design', 'scripts_dir']"
+        },
+        {
+          "file": "sample_r7",
+          "replace": "const AUTHOR = A.author_model\n",
+          "with": "const AUTHOR = A.author_model || 'fable'\n"
+        }
+      ],
+      "scenarios": [
+        "carry_a_missing_author_model"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(M39) author_model off the required list and defaulted: the inspection row names an author nobody passed (I-5)",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_carry_defaults_for_no_args",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "const A = args || {}",
+        "with": "const A = args || { repo: '/x', slug: 'x', spec: 'docs/x.md', design: ['docs/y.md'], author_model: 'fable', scripts_dir: '/s' }"
+      },
+      "scenarios": [
+        "carry_a_no_args"
+      ],
+      "problem_contains": "did not throw",
+      "why": "defaults for a run with no args",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_carry_missing_arg_dies_on_an_engine_fault",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (!A[k]) throw new Error(`sample: missing arg ${k}`)",
+        "with": "if (!A[k]) null[k]"
+      },
+      "scenarios": [
+        "carry_a_missing_repo",
+        "carry_a_missing_slug",
+        "carry_a_missing_spec",
+        "carry_a_missing_design",
+        "carry_a_missing_author_model",
+        "carry_a_no_args",
+        "a4_scripts_dir_omitted_throws"
+      ],
+      "problem_contains": "not a deliberate throw",
+      "why": "the missing-arg check dies on a TypeError: the run stops before any agent, but no check chose the throw",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_carry_fold_only_the_author",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "const INSPECTOR_KEY = fold(INSPECTOR)",
+        "with": "const INSPECTOR_KEY = typeof INSPECTOR === 'string' ? INSPECTOR : ''"
+      },
+      "scenarios": [
+        "carry_b2_same_model_folds_on_the_inspector_side"
+      ],
+      "problem_contains": "did not throw",
+      "why": "the same-model compare folds the author's side only: ' Fable ' inspects fable's spec",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_carry_spec_designs_dropped",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "--spec ${A.spec} ${designs}`)",
+        "with": "--spec ${A.spec}`)"
+      },
+      "scenarios": [
+        "carry_c_spec_command"
+      ],
+      "problem_contains": "spec/checker command: checker",
+      "why": "the spec checker never gets the design docs",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_carry_inspector_prompt_drops_the_design_docs",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": " and the design docs ${A.design.join(', ')}",
+        "with": ""
+      },
+      "scenarios": [
+        "carry_c_inspector_prompt_names_the_spec_and_every_design_doc"
+      ],
+      "problem_contains": "lacks 'docs/acme-design.md'",
+      "why": "the inspector is told to read the spec alone, so the design docs the rows hash never reach it",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_carry_failed_verdict_does_not_stop",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "  if (r2.exit !== 0) return done('spec-inspection')\n",
+        "with": ""
+      },
+      "scenarios": [
+        "carry_f_stop_at_spec_inspection_on_a_fail_verdict"
+      ],
+      "problem_contains": "call kinds",
+      "why": "a failed inspection row starts the dashboard phase anyway",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_carry_last_phase_stop_dropped",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "return done(r3.exit === 0 ? null : 'dashboard-match')",
+        "with": "return done(null)"
+      },
+      "scenarios": [
+        "carry_f_stop_at_dashboard_match",
+        "carry_f_stop_on_a_driver_error_at_dashboard_match"
+      ],
+      "problem_contains": "return value",
+      "why": "the last phase's stop returns stopped_at null",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_carry_resume_skip_ignored",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (hit && !FORCE_INSPECTION) keep('spec-inspection', q)",
+        "with": "if (false) keep('spec-inspection', q)"
+      },
+      "scenarios": [
+        "carry_g_resume_hit_spawns_no_inspector"
+      ],
+      "problem_contains": "call kinds",
+      "why": "a skip answer ignored: the inspector spawns on a hit",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_carry_force_inspection_ignored",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (hit && !FORCE_INSPECTION) keep",
+        "with": "if (hit) keep"
+      },
+      "scenarios": [
+        "carry_g_force_inspection_spawns_the_inspector_anyway"
+      ],
+      "problem_contains": "call kinds",
+      "why": "force_inspection ignored: a hit skips the inspection the caller forced",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_carry_inspection_line_drops_independent_of",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": " --independent-of ${AUTHOR}",
+        "with": ""
+      },
+      "scenarios": [
+        "carry_c_inspection_command"
+      ],
+      "problem_contains": "spec-inspection/inspection command: independent_of",
+      "why": "the inspection row call loses --independent-of, so the driver cannot hold the two models apart (I2)",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_carry_resume_line_reads_the_spec_alone",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "--stage spec-inspection ${inputs} --resume-only",
+        "with": "--stage spec-inspection --input ${A.spec} --resume-only"
+      },
+      "scenarios": [
+        "carry_d_resume_question_before_the_inspector"
+      ],
+      "problem_contains": "spec-inspection/resume-only command: inputs",
+      "why": "the resume question hashes the spec alone, so a changed design doc would still read as a hit",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_carry_resume_refusal_read_as_void",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "if (q.exit === 2) { keep('spec-inspection', q); return done('spec-inspection') }\n",
+        "with": ""
+      },
+      "scenarios": [
+        "carry_f_stop_on_a_driver_error_at_the_resume_question"
+      ],
+      "problem_contains": "return value",
+      "why": "a refusal at the resume question loses the driver's error: the entry reads no_driver_answer",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_carry_max_age_override_ignored",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "const MAX_AGE = 'max_age_hours' in A ? A.max_age_hours : 24",
+        "with": "const MAX_AGE = 24"
+      },
+      "scenarios": [
+        "carry_i_overrides_reach_the_command_lines"
+      ],
+      "problem_contains": "dashboard-match/checker command: checker",
+      "why": "max_age_hours checked, then dropped: --max-age 24 whatever the caller passed",
+      "today": "GREEN"
+    },
+    {
+      "name": "m4_carry_inspector_override_ignored",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "const INSPECTOR = 'inspector_model' in A ? A.inspector_model : 'opus'",
+        "with": "const INSPECTOR = 'opus'"
+      },
+      "scenarios": [
+        "carry_i_overrides_reach_the_command_lines"
+      ],
+      "problem_contains": "inspector agent model",
+      "why": "inspector_model ignored: the inspector runs on opus whatever the caller passed",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_relay_names_no_working_folder",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "From the folder ${A.repo}, run the command on the last line",
+        "with": "Run the command on the last line"
+      },
+      "scenarios": [
+        "j4_every_driver_relay_names_the_repo_as_its_working_folder",
+        "j4_formula_probe_names_the_repo_as_its_working_folder"
+      ],
+      "problem_contains": "never tells its agent to run from the folder",
+      "why": "(4j) every relay prompt drops the sentence that sets the folder: a checker runs from wherever the agent stands",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_relay_names_the_scripts_folder_as_the_working_folder",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "From the folder ${A.repo}, run the command on the last line",
+        "with": "From the folder ${S}, run the command on the last line"
+      },
+      "scenarios": [
+        "j4_every_driver_relay_names_the_repo_as_its_working_folder",
+        "j4_formula_probe_names_the_repo_as_its_working_folder"
+      ],
+      "problem_contains": "never tells its agent to run from the folder",
+      "why": "(4j) every relay prompt sets the scripts folder as the working folder: the checkers' relative paths resolve against the wrong folder",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_relay_names_the_repo_but_not_as_the_working_folder",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "From the folder ${A.repo}, run the command on the last line",
+        "with": "Note that ${A.repo} holds the files. Run the command on the last line"
+      },
+      "scenarios": [
+        "j4_every_driver_relay_names_the_repo_as_its_working_folder"
+      ],
+      "problem_contains": "never tells its agent to run from the folder",
+      "why": "(4j) every relay prompt names the repo in passing and sets no folder: a mention is not an instruction",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_probe_prompt_names_no_working_folder",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "agent(`${RELAY} The command only reads the spec.",
+        "with": "agent(`${RELAY.replace(`From the folder ${A.repo}, run`, 'Run')} The command only reads the spec."
+      },
+      "scenarios": [
+        "j4_formula_probe_names_the_repo_as_its_working_folder"
+      ],
+      "problem_contains": "never tells its agent to run from the folder",
+      "why": "(4j) the formula probe's prompt drops the folder sentence the driver relays keep",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_dashboard_match_relay_names_no_working_folder",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "agent(`${RELAY}${extra}",
+        "with": "agent(`${title === 'Dashboard match' ? RELAY.replace(`From the folder ${A.repo}, run`, 'Run') : RELAY}${extra}"
+      },
+      "scenarios": [
+        "j4_every_driver_relay_names_the_repo_as_its_working_folder"
+      ],
+      "problem_contains": "never tells its agent to run from the folder",
+      "why": "(4j) the dashboard-match relay (the last row call) drops the folder sentence the other row calls keep",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_inspector_default_by_truthiness",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "const INSPECTOR = 'inspector_model' in A ? A.inspector_model : 'opus'",
+        "with": "const INSPECTOR = A.inspector_model || 'opus'"
+      },
+      "scenarios": [
+        "b4_inspector_model_empty_string_throws"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4b) the inspector default applied by truthiness: an empty name reads as omitted and runs opus",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_probe_error_matched_anywhere",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "f.error.startsWith('no_formulas')",
+        "with": "f.error.includes('no_formulas')"
+      },
+      "scenarios": [
+        "g4_probe_error_holds_no_formulas_in_the_middle_throws"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4g) the probe's error read by `includes`: a usage error that mentions no_formulas passes as a clean miss",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_probe_error_key_optional",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "typeof f.error === 'string' && f.error.startsWith('no_formulas')",
+        "with": "(f.error === undefined || (typeof f.error === 'string' && f.error.startsWith('no_formulas')))"
+      },
+      "scenarios": [
+        "g4_probe_answer_without_an_error_key_throws"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4g) a probe answer with no error key passes: a relay that dropped the error text lets a spec with a formula through",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_probe_process_exit_optional",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "f.process_exit === 2 && f.exit === 2",
+        "with": "(f.process_exit === 2 || f.process_exit === undefined) && f.exit === 2"
+      },
+      "scenarios": [
+        "g4_probe_answer_without_process_exit_throws"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(4g) a probe answer with no process_exit passes: the exit the relay saw goes unread",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_slug_pattern_refuses_a_leading_digit",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "/^[A-Za-z0-9][A-Za-z0-9._-]*$/",
+        "with": "/^[A-Za-z][A-Za-z0-9._-]*$/"
+      },
+      "scenarios": [
+        "b4_ok_slug_with_every_allowed_character"
+      ],
+      "problem_contains": "threw",
+      "why": "(4b) the slug pattern wants a letter first: a digit-first slug is refused",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_slug_pattern_refuses_a_dot",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "/^[A-Za-z0-9][A-Za-z0-9._-]*$/",
+        "with": "/^[A-Za-z0-9][A-Za-z0-9_-]*$/"
+      },
+      "scenarios": [
+        "b4_ok_slug_with_every_allowed_character"
+      ],
+      "problem_contains": "threw",
+      "why": "(4b) the slug pattern drops the dot",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_slug_pattern_refuses_an_underscore",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "/^[A-Za-z0-9][A-Za-z0-9._-]*$/",
+        "with": "/^[A-Za-z0-9][A-Za-z0-9.-]*$/"
+      },
+      "scenarios": [
+        "b4_ok_slug_with_every_allowed_character"
+      ],
+      "problem_contains": "threw",
+      "why": "(4b) the slug pattern drops the underscore",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_slug_pattern_refuses_a_hyphen",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "/^[A-Za-z0-9][A-Za-z0-9._-]*$/",
+        "with": "/^[A-Za-z0-9][A-Za-z0-9._]*$/"
+      },
+      "scenarios": [
+        "b4_ok_slug_with_every_allowed_character"
+      ],
+      "problem_contains": "threw",
+      "why": "(4b) the slug pattern drops the hyphen",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_slug_pattern_lowercase_only",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "/^[A-Za-z0-9][A-Za-z0-9._-]*$/",
+        "with": "/^[a-z0-9][a-z0-9._-]*$/"
+      },
+      "scenarios": [
+        "b4_ok_slug_with_every_allowed_character"
+      ],
+      "problem_contains": "threw",
+      "why": "(4b) the slug pattern takes lowercase letters only",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_slug_pattern_wants_an_alphanumeric_last_character",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "/^[A-Za-z0-9][A-Za-z0-9._-]*$/",
+        "with": "/^[A-Za-z0-9]([A-Za-z0-9._-]*[A-Za-z0-9])?$/"
+      },
+      "scenarios": [
+        "b4_ok_slug_with_every_allowed_character"
+      ],
+      "problem_contains": "threw",
+      "why": "(4b) the slug pattern wants a letter or digit last: a trailing hyphen, dot or underscore is refused",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_slug_pattern_wants_two_characters",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "/^[A-Za-z0-9][A-Za-z0-9._-]*$/",
+        "with": "/^[A-Za-z0-9][A-Za-z0-9._-]+$/"
+      },
+      "scenarios": [
+        "b4_ok_slug_single_character"
+      ],
+      "problem_contains": "threw",
+      "why": "(4b) the slug pattern wants at least two characters: the one-character slug is refused",
+      "today": "GREEN"
+    },
+    {
+      "name": "m5_relay_forbids_the_repo_as_the_working_folder",
+      "mutate": {
+        "file": "sample_r7",
+        "replace": "From the folder ${A.repo}, run the command on the last line",
+        "with": "Never run from ${A.repo}; run the command on the last line"
+      },
+      "scenarios": [
+        "j4_every_driver_relay_names_the_repo_as_its_working_folder"
+      ],
+      "problem_contains": "never tells its agent to run from the folder",
+      "why": "(4j) every relay prompt names the repo after a folder word but forbids it: an order not to run from the folder tells nothing",
+      "today": "GREEN"
+    }
+  ]
+}

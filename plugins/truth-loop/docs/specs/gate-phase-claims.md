@@ -1,11 +1,13 @@
 # Gate-phase driver claims — `gate_phase.py` (truth-loop v2, build step 7, first slice)
 
-> source: gate-phase-spec.md sha256:c709bb770c19f7344f46453bf73df4d8f552789ed4c20ecbc7354390cb3b13cc
-> source: ../design/gate-phase-design.md sha256:64f1c1a523e8020dfb0f0bd679b0a3e80d25a2cf3bfe921f9a654d88b2fb4402
+> source: gate-phase-spec.md sha256:b0490e088d6b1872330f226fb2d3c15f299b2d1ce7486e97d8e53d30e7fd1ec6
+> source: ../design/gate-phase-design.md sha256:e93ee566618f37d0f14a369095cfe452c7b7fe2f3a3ce01443bbfe7a68487e5c
 > source: ../../skills/pipeline/scripts/ledger.py sha256:99569646161704bbbafed61fea01ecea373dd11560e937ed6cdb0a2afb418c70
 
-Written against `docs/specs/gate-phase-spec.md` at revision 2 (R-GATE-01…12; "Round 3" below brings the
-claims to it) and `docs/design/gate-phase-design.md` (E-GATE-01…06). The third pin holds `ledger.py` still: C-GATE-14/15/20/21 state byte equality with rows that
+Written against `docs/specs/gate-phase-spec.md` at revision 9 (R-GATE-01…13; "Round 3" below brought the
+claims to revision 2, "Round 4" to revision 7, "Round 5" brings them to revision 9) and
+`docs/design/gate-phase-design.md`
+(E-GATE-01…06). The third pin holds `ledger.py` still: C-GATE-14/15/20/21 state byte equality with rows that
 script writes, so a change to its row shape or to `input_hash` must re-open these claims rather than drift
 under them. The doctrine behind the method: `skills/truth-telling/references/TRUTH-TELLING-DESIGN.md`
 (R1 fail closed, R3 observe the effect, R6 known-bad, R7 exact predicate, R9 scope never from the claimant,
@@ -106,6 +108,161 @@ driver), while the new C-GATE-26 (d) rule reads the same file RED today.
 (After the build: C-GATE-26 (d) reads GREEN since `c874eac`, and a locked case that reaches the K12 key-set
 assert in `check_outcome` reads red there, table row 1, until the retire commit.)
 
+**Round 4 (2026-11-12, spec revision 7).** The spec moved from revision 2 to revision 7 through five
+inspection rounds: R-GATE-13 is new, and R-GATE-01, 02, 03, 05, 07, 08, 09, 10, 11 and 12 were rewritten.
+The driver and the workflow in this tree (`8cde5ea`) still implement revision 2. This round amends the
+claims in place. Every id survives. A changed claim carries a "Round 4" paragraph ahead of its `Covers:`
+line that names the requirement and the revision, states the new predicate, and lists the cases, the
+known-bad fixture data and the tautology notes; a round-3 sentence that revision 7 contradicts was also
+rewritten where it stood. Where an older sentence and a round-4 paragraph of one claim still disagree, the
+round-4 paragraph wins. Four ids join (C-GATE-29 to C-GATE-32). Section 0.7 holds the shared round-4
+definitions. Open-question defaults of the spec marked (N-n) or (J-n) that widen or narrow a requirement
+each get a case with a known-bad fixture (the spec's J-7 default); section 4 lists which ones and which
+were skipped. What changed, claim by claim:
+- C-GATE-01: the usage-refusal set is the closed list R-GATE-01 (a) to (k) plus two defaults. New:
+  full-match patterns for `--slug`, `--timeout` and the two hex flags; no flag but `--input` and
+  `--pin-input` may repeat; inspection mode needs six flags; a model name that is empty after trimming or
+  holds a line break (N-7); checker mode on a stage that ends in `-inspection` (N-9); inspection mode on
+  any other stage (J-2). `--repo` stays as typed: no link in it is resolved (R-GATE-10).
+- C-GATE-02: token 2 `input_unreadable`: an input that is a regular file whose bytes cannot be read ends
+  as an error object, never a traceback (R-GATE-05, D12).
+- C-GATE-07: the stored stdout is the first 65 536 raw bytes, decoded after the cut; the note counts raw
+  bytes; the stderr head is the first 4 096 raw bytes (R-GATE-03).
+- C-GATE-08, C-GATE-15: the static rules "no `ledger.db` literal" and "no `sqlite3` opener" retire,
+  because R-GATE-13 makes the driver read both stores. What stays: no write to either store outside
+  `ledger.py`'s code (R-GATE-06, R-GATE-08).
+- C-GATE-11: five naming rules read left to right; `-W`, `-X` and `--check-hash-based-pycs` are skipped
+  together with their value (R-GATE-11).
+- C-GATE-12: the key set depends on mode and outcome (`KS`, 0.7): `input_stamp` joins every resume-only
+  and inspection object (R-GATE-05).
+- C-GATE-13: token 5 `ledger_unwritable` covers file-system faults only, permission to read included; an
+  index that holds no database moves to token 6; eight tokens in a fixed order (R-GATE-05).
+- C-GATE-16: six flags; a report that is no regular file refuses; a report whose first line names the
+  other verdict refuses (J-4); a relative `--report-file` resolves against the driver's working folder
+  (R-GATE-07).
+- C-GATE-17: `same_model` also when one trimmed, case-folded name contains the other (J-6, R-GATE-07).
+- C-GATE-19: the driver writes nothing into its scripts folder, and `.truth/` holds three names at most
+  (R-GATE-08).
+- C-GATE-21: a record that cannot be replayed refuses as `ledger_stale`; no row lands behind a broken line
+  (R-GATE-13).
+- C-GATE-25, C-GATE-26: `scripts_dir` required; six more throws before any agent (N-2, N-5 among them);
+  the relay returns `process_exit`; the report's first line; `--expect-input-hash` and
+  `--expect-input-stamp` on the row call (J-3); `--max-age 0` (D15); the formula probe behind `dashboard:
+  false`; five-key phase entries (R-GATE-09).
+- C-GATE-27: a resume answer prints `input_stamp` and refuses stores that are out of step (R-GATE-02,
+  R-GATE-13).
+- C-GATE-28: pin reason `unreadable`; an unreadable `--pin-input` spec ends as `input_unreadable` with
+  `pin: null`; the pull record joins the inputs exactly when `pin.added` reads true (R-GATE-12, J-5).
+- C-GATE-03, 04, 05, 14, 18, 20, 22, 23, 24: predicate unchanged; their `--inspection` and `--resume-only`
+  cases follow the carry rule of 0.7.
+- C-GATE-06, 09, 10: unchanged.
+- New: C-GATE-29 (the record and the index in step, `ledger_stale`; R-GATE-13, N-3, N-4, J-8, J-9),
+  C-GATE-30 (`input_stamp` and `inputs_changed`; R-GATE-02), C-GATE-31 (`internal_error`, never a
+  traceback; R-GATE-05), C-GATE-32 (void driver calls and the relay cross-checks in the workflow;
+  R-GATE-09, N-1, J-4, D14).
+
+**Superseded LOCKED assertions (round 4).** These locked tests and fixture cases assert revision-2
+behaviour that revision 7 replaces. Each stays in the tree and reads red on a revision-7 build by design,
+while the round-4 test beside it carries the claim. Retiring follows Q18 and Q25: one retire commit after
+the build reads green on every round-4 test, made by the test author, never by the builder. Line numbers
+are those of the test files at `8cde5ea`.
+
+| Locked assertion | Asserts (revision 2) | Replaced by (revision 7) | Retired by |
+|---|---|---|---|
+| helper `inspection_flags` (`test_gate_phase.py` 368; override in `test_gate_phase_inspection.py` 166; `drive_r3` in `test_gate_phase_json_ledger.py` 444) | an inspection line holds four flags | R-GATE-01 (j): six flags (C-GATE-01 (4g), C-GATE-16; helper `INSPECT`, 0.7) | retire commit after 7f2e2db (round 5): re-pinned to the six flags (driver_cmd adds `--expect-input-hash` and `--expect-input-stamp`, the inputs' values on disk; the round-4 CarrySite hands in its PROBE's); the four-flag lane tests deleted (`test_gate_phase_inspection.py`, isolation c2) or re-pinned to spec-inspection |
+| `assert_k13` and `K13` applied to a resume-only or inspection object (every lane) | the key set of those objects is K13, K13 + `error` | R-GATE-05: `KS` adds `input_stamp` (C-GATE-12 (4c) to (4f); helper `assert_ks`, 0.7) | retire commit after 7f2e2db (round 5): re-pinned to KS (`input_stamp` in resume-only and inspection mode) in every lane; the carry wrappers pass the whole object |
+| `ERROR_TOKENS` (`test_gate_phase_resume_only.py` 69) | four error tokens | R-GATE-05: eight tokens (0.7; C-GATE-13 (4c)) | retire commit after 7f2e2db (round 5): re-pinned to the eight tokens in probe order |
+| `PIN_REASONS` (`test_gate_phase_pin_input.py` 53; `test_gate_phase_json_ledger.py` 41) | five pin reasons | R-GATE-12: `unreadable` joins (C-GATE-28 (4a)) | retire commit after 7f2e2db (round 5): re-pinned: `unreadable` joins, in both files |
+| fixture `C-GATE-13.json-ledger` case `c2_db_not_a_database` | a `ledger.db` that holds text refuses as `ledger_unwritable` | R-GATE-05 token 5 and 6: `ledger_stale` naming `ledger.db` (C-GATE-13 (4a), C-GATE-29 (h)) | retire commit after 7f2e2db (round 5): re-pinned to `ledger_stale` |
+| fixture `C-GATE-15` case `b_jsonl_only_pass_line_is_ignored` and its `C-GATE-15.json-ledger` twin ending `_k13` | a pass line present in the record alone is ignored and the checker runs | R-GATE-13: the two stores are out of step, `ledger_stale`, no checker (C-GATE-15 (4a), C-GATE-29 (c)) | retire commit after 7f2e2db (round 5): deleted (both fixture cases) |
+| `test_C_GATE_08_driver_source_holds_the_sandbox_shape` (`test_gate_phase.py` 1601), rule (d) | the driver's text holds neither `ledger.jsonl` nor `ledger.db` | R-GATE-13: the driver compares both stores (C-GATE-08 round 4) | retire commit after 7f2e2db (round 5): re-pinned: rule (d) problems dropped from the predicate, every other rule kept |
+| `test_C_GATE_15_c_driver_source_names_no_store_writer` (`test_gate_phase.py` 1730) with fixture mutants `c2_sqlite_connect_added` and `c3_ledger_db_literal` | no `sqlite3` opener and no `ledger.db` literal in the driver | R-GATE-13: a read-only opener is allowed, a writer is not (C-GATE-15 (4c)) | retire commit after 7f2e2db (round 5): deleted; the fixture mutants stay for the round-5 walk |
+| `test_C_GATE_21_e_garbage_trailer_never_rewrites_old_bytes` (`test_gate_phase.py` 1890) | a row lands behind a garbage trailer and the old bytes stay | R-GATE-13: `ledger_stale: unreplayable line <n>`, no row (C-GATE-21 (4a)) | open: round-4 retire commit, after the build |
+| fixture `C-GATE-16` cases `g_status_fail_text_says_pass` and `h_status_pass_text_says_fail` | a report whose first line reads `verdict: ` plus the other status still records | J-4 default: `report_unreadable`, no row (C-GATE-16 (4d)) | retire commit after 7f2e2db (round 5): their lane runs deleted with the `test_gate_phase_inspection.py` tests; the cases stay in the fixture, out of every carry |
+| fixture `C-GATE-17.inspection` case `kg3_longer_name_is_another_name` | a name that contains the other name records | J-6 default: `same_model` (C-GATE-17 (4a)) | retire commit after 7f2e2db (round 5): its lane runs deleted with the `test_gate_phase_inspection.py` tests; the case stays in the fixture, out of every carry |
+| fixture `C-GATE-25.workflow`: `harness_base_args` (no `scripts_dir`), scenario `i_defaults_when_omitted`, scenario `e_full_pass_returns_the_r2_shape` (four-key phase entries), the stub relay that answers without `process_exit`, and every expected inspection line without the two `--expect-*` flags | `scripts_dir` has a default; a phase entry holds four keys; a relay answer is the driver object alone | R-GATE-09 (C-GATE-25 round 4, C-GATE-32) | retire commit after 7f2e2db (round 5): base args kept for the WF_SAMPLE_R2 runs; the real-workflow runs of the 18 scenarios they break deleted (`RETIRED_ON_THE_WORKFLOW_25`) |
+| every locked case that runs checker mode on a stage ending in `-inspection`, or inspection mode on another stage (the tests agent lists them by grep, 0.7 carry rule) | both record | N-9 and J-2 defaults: usage refusals (C-GATE-01 (4e), (4f)) | retire commit after 7f2e2db (round 5): the json-ledger, refuse-input and C-GATE-12 cases re-pinned to spec-inspection; the others deleted with their lane tests |
+
+**Round 5 (2026-11-12, spec revision 9).** The spec moved from revision 7 to revision 9 through two more
+inspection rounds and one owner ruling: revision 8 folded in the seventh inspection (K-1 to K-7), revision 9
+the eighth (L-1 to L-6) and D17 of the round-4 reviewer audit. R-GATE-02, 03, 05, 07, 09 and 13 changed, with
+E-GATE-03 and E-GATE-06; no requirement joined or left. The driver, the workflow and `ledger.py` in this tree
+equal the files of `8cde5ea` and still implement revision 2. This is a delta round: no claim id joins or
+leaves, a "Round 5" paragraph ahead of a claim's `Covers:` line states the revision-9 rule, and where it
+differs from an older paragraph of the same claim the round-5 paragraph wins. Section 0.8 holds the round's
+definitions. The ninth inspection (revision 9, verdict pass, findings M-1 to M-9) changed no spec text: M-6b
+and M-7 became cases, since the rules' own words carry them, and the other seven follow that report's default
+reading and sit in section 4 as Q36 to Q42. The owner rulings D16 to D19 of
+`docs/inspections/round4-reviewer-claims-audit.md` are applied: D16 in C-GATE-15, D17 in C-GATE-29, D18 in
+C-GATE-02, D19 kept as claimed (C-GATE-16, C-GATE-25). Changed in this round:
+
+- C-GATE-02 (D18; K-6): the `input_unreadable` detail names the first unreadable input in `inputs` order, now
+  pinned by cases; a fault in the reading pass prints `inputs: []` with `input_hash` and `input_stamp` both
+  `null`.
+- C-GATE-12, C-GATE-13 (wording, no case of their own): `status` and `row_id` read `null` with a row in the
+  record after a token-8 fault (L-3); token 4 has two cases (K-7); token 8 reaches past the append.
+- C-GATE-15 (D16): the sentences that banned an in-memory database and a scratch rebuild leave; the static
+  default admits both routes; a pin on the temp folder joins.
+- C-GATE-16 (K-7, L-4, M-8, D19): a row lands only when the report's first line states `--status`; every other
+  report refuses as `report_unreadable`; the stored report keeps the line as written.
+- C-GATE-14, C-GATE-17, C-GATE-18, C-GATE-19, C-GATE-20 (carry, 0.8): each case that expects an inspection row
+  re-runs with a report that states its status.
+- C-GATE-25 (K-5, L-1, M-7): a `spec` or `design` entry that names the report file throws; the inspector
+  writes the report itself; no mechanical prompt holds report text; `--status` comes from the inspector's
+  answer alone.
+- C-GATE-26 (L-1): no mechanical agent is told to write a file; the inspector is told one path.
+- C-GATE-27 (L-2, M-6b): on a stage that ends in `-inspection` a resume-only hit needs a latest pass row with
+  `checker: inspection` and a non-blank `model`.
+- C-GATE-29 (D17): an `id` that is no JSON number cannot be replayed; the number-shape default joins as cases.
+- C-GATE-30 (K-1, L-6): the spec's own `cp -p` and symlink steps; the read order inside the pass binds
+  nothing.
+- C-GATE-31 (L-3): a fault after the record gained the row's line still answers `internal_error` with the
+  three `null`s; the next run reads the row as written.
+- C-GATE-32 (L-1, L-3): the `no_verdict` rule narrows to the prompts after the inspector's; the two-hands
+  scenario and an `internal_error` stop join.
+
+Unchanged by revisions 8 and 9: C-GATE-01, 03 to 11, 21 to 24 and 28.
+
+**Superseded LOCKED assertions (round 5).** These tests and fixture cases, locked in round 4b, assert
+revision-7 behaviour that revision 9 replaces. Each stays in the tree and reads red on a revision-9 build by
+design, while the round-5 test beside it carries the claim. Retiring follows Q18 and Q25: one retire commit
+after the build reads green on every round-5 test, made by the test author, never by the builder. The thirteen
+round-4 rows above stand. Names are those of the 18 test files at this round's base.
+
+| Locked assertion | Asserts (revision 7) | Replaced by (revision 9) | Retired by |
+|---|---|---|---|
+| `test_gate_phase_r4_workflow.py::test_C_GATE_25_r4_harness_runs_the_phases_as_R_GATE_09_revision_7_orders`, scenarios `e4_report_text_starts_with_verdict_pass`, `e4_report_text_starts_with_verdict_fail` and `carry_c_inspection_relay_carries_the_report_text_and_path` of `C-GATE-25.workflow.r4.json` | the mechanical agent of the row call is told to write the report, its text starting `verdict: <verdict>` | R-GATE-09 (L-1): the inspector writes the report; no mechanical prompt holds report text (C-GATE-25 (5c) to (5g)) | retire commit after 7f2e2db (round 5): the three scenarios deleted from its run (`R5_RETIRED_25`); they stay in the fixture as C-GATE-26 sources |
+| `test_gate_phase_r4_workflow.py::test_C_GATE_25_r4_harness_mutants_turn_their_scenarios_red`, mutants `m4_report_without_its_first_line`, `m4_report_first_line_always_pass`, `m4_carry_relay_prompt_drops_the_report_path`, `m4_carry_relay_prompt_drops_the_report_body`, and the sample `WF_SAMPLE_R7` they are planted in | a sample whose relay writes the report is the known-good workflow | R-GATE-09 (L-1): the known-good sample hands the relay no report text (0.8; C-GATE-25 round 5) | retire commit after 7f2e2db (round 5): the four mutants deleted; WF_SAMPLE_R7 re-pinned: its relay gets no report text |
+| `test_gate_phase_r4_workflow.py::test_C_GATE_26_r4_prompts_on_every_round4_path_write_no_ledger_row`, expectation `report_writer_paths: true` on the 42 `p25_*` and `p32_*` scenarios of `C-GATE-26.workflow.r4.json` (helper `report_writer_problems`), with mutants `k4_report_writer_told_a_second_path`, `k4_report_writer_told_a_relative_second_path` and `k5_report_writer_told_a_second_path_on_the_new_row_call_paths` in `test_C_GATE_26_r4_harness_mutants_turn_their_scenarios_red` | one mechanical agent writes one file, the report path | R-GATE-09 (L-1): no mechanical agent writes a file (C-GATE-26 (5a), (5b)) | retire commit after 7f2e2db (round 5): deleted (the key on the 42 scenarios, `report_writer_problems`, the three mutants) |
+| `test_gate_phase_r4_workflow.py::test_C_GATE_32_workflow_trusts_a_driver_answer_only_when_the_relay_copy_checks_out`, scenarios `h_inspector_answers_null` and `h_inspector_answers_an_unknown_verdict` of `C-GATE-32.json` (`prompt_lacks` the report path over every prompt of the run) | on `no_verdict` no prompt names the report path | R-GATE-09 (L-1): the inspector's own prompt names it; no prompt follows the inspector's (C-GATE-32 (5a)); the `--inspection` half of the two scenarios stands | retire commit after 7f2e2db (round 5): re-pinned: `prompt_lacks` keeps `--inspection` alone |
+| `test_gate_phase_workflow.py::test_C_GATE_25_harness_runs_the_phases_as_R_GATE_09_orders`, scenario `c_inspection_relay_carries_the_report_text_and_path` of `C-GATE-25.workflow.json` (red already through the round-4 row on that fixture) | the relay prompt carries the report text and path | R-GATE-09 (L-1) (C-GATE-25 (5d), (5e)) | retire commit after 7f2e2db (round 5): deleted from the real-workflow run, with the round-4 row's scenarios |
+| `test_gate_phase_r4_stamp.py::test_C_GATE_16_r4_inspect_report_rules`, case `4e_empty_report_records` of `C-GATE-16.stamp.json` | an empty report file records | R-GATE-07 (K-7): `report_unreadable`, no row (C-GATE-16 (5e)) | retire commit after 7f2e2db (round 5): the case deleted from the round-4 run (`R5_RETIRED`) |
+| `test_gate_phase_r4_stamp.py::test_C_GATE_16_r4_carry_locked_inspection_case`: the carried cases `a_fail_verdict_recorded_as_given`, `b_pass_verdict`, `d_report_file_empty`, `e_model_stripped`, `f_text_never_decides`, `i_independent_of_trimmed`, `j_case_kept_independent_of_trimmed` of `C-GATE-16.json`, and `k_spec_r_gate_07_line_on_spec_inspection`, `l_report_bytes_verbatim_crlf_and_invalid_utf8`, `m_report_over_64k_is_kept_whole`, `n_leading_bom_is_kept`, `o_report_file_inside_the_repo`, `p_tab_and_newline_names_are_trimmed_in_the_row` and the `fine` pre-run of `c4_missing_report_behind_a_passing_inspection` of `C-GATE-16.inspection.json` | a report with no verdict line records | R-GATE-07 (K-7): no row; the carry re-runs each with a stating report (0.8; C-GATE-16 (5p)); `d_report_file_empty` has no carried form (C-GATE-16 (5e)) | retire commit after 7f2e2db (round 5): the cases deleted from the round-4 run (`R5_RETIRED`) |
+| `test_gate_phase_r4_stamp.py::test_C_GATE_17_r4_carry_locked_inspection_case`, cases `known_good_different_models` (`C-GATE-17.json`) and `kg2_inner_space_is_another_name` (`C-GATE-17.inspection.json`); `test_C_GATE_17_r4_carry_force_beside_inspect_is_refused_and_its_twin_answers`, the twins of `d2_force_with_inspection_refused` and `d3_force_with_inspection_refused_over_history` | two different model names record on a report with no verdict line | R-GATE-07 (K-7) (C-GATE-17 round 5, carry) | retire commit after 7f2e2db (round 5): the two cases deleted from the round-4 run; the d2 and d3 twins not retired (green: same_model stops before the report) |
+| `test_gate_phase_r4_carry.py::test_C_GATE_18_r4_carry_every_relayed_verdict_lands_a_row` (`c_after_fail_runs_again`, `d_inspection_stage_never_greens_spec` of `C-GATE-18.json`; `a2_second_inspection_records`, `e_fail_after_pass_records`, `e2_fail_after_a_ledger_py_pass_row_records`, `c2_pass_after_fail_records`, `d2_spec_pass_never_skips_spec_inspection` of `C-GATE-18.inspection.json`), `test_C_GATE_18_r4_carry_force_beside_inspection_refused_and_its_twin_lands` (the twins of `b2` and `b3`) and `test_C_GATE_18_r4_carry_f_three_inspections_land_three_rows_in_order` (`f_three_inspections`) | every relayed verdict lands a row, whatever the report holds | R-GATE-07 (K-7) (C-GATE-18 (5a), carry) | retire commit after 7f2e2db (round 5): the three tests out of collection (`__test__ = False`); the round-5 carry re-runs them by name |
+| `test_gate_phase_r4_carry.py::test_C_GATE_19_r4_scripts_folder_unchanged_and_truth_holds_three_names`, cases `4d_inspection_row`, `4r_inspection_fail` and `4j_inputs_changed` of `C-GATE-19.carry.json`; `test_C_GATE_19_r4_carry_h_inspection_leaves_tree_cwd_and_home_alone` (`h_inspection`); `test_C_GATE_19_r4_carry_m_inspection_leaves_the_report_file_alone` (`m1_inspection_pass_report_file`, `m2_inspection_fail_report_file`) | a row lands (or token 7 fires) on a report with no verdict line | R-GATE-07 (K-7): token 4 fires first (C-GATE-19 round 5, carry) | retire commit after 7f2e2db (round 5): the three cases and m1, m2 deleted from their round-4 runs; the h_inspection test out of collection (re-run by name) |
+| `test_gate_phase_r4_carry.py::test_C_GATE_20_r4_carry_c2_inspection_twice_gives_equal_rows_and_objects` (`c2_inspection_twice`) and `test_C_GATE_14_r4_carry_c_mixed_ledger_with_an_inspect_row` (`mixed`) | inspection rows land on a report with no verdict line | R-GATE-07 (K-7) (C-GATE-20 and C-GATE-14 round 5, carry) | retire commit after 7f2e2db (round 5): both tests out of collection (`__test__ = False`); the round-5 carry re-runs them by name |
+| `test_gate_phase_r4_stores.py::test_C_GATE_15_r4_c_real_driver_reads_but_never_writes_a_store` (helpers `walk_driver_extended_r4` and `read_only_opener`), on a build that opens `:memory:` or makes a scratch copy | every `sqlite3` opener has the read-only URI form, and no temp-folder maker, copy or SQL write stands in the driver | D16: R-GATE-13 and R-GATE-08 ban neither route (C-GATE-15 (5a)); on a build that takes neither route the test stays green and stays | retire commit after 7f2e2db (round 5): deleted (this build replays into `:memory:`) |
+
+The sweep of the 18 files found no locked assertion on four of the changed rules: the read order inside the
+stamp pass (K-6, L-6: no test tells the orders apart); the L-2 test (every `ledger.py` row the fixtures plant
+on a stage ending in `-inspection` holds `checker: inspection` and `model: opus`); the L-3 answer
+(`RAISING_LEDGER` raises before any store changes); and the round-4 J-4 cases `4d_*`, which assert a non-empty
+detail and stay valid under K-7. The same descriptor cases, as the ten older files run them with four flags,
+read red already through the first round-4 row. A refusal of token 1, 2 or 3, a usage refusal and a missing
+report keep their locked cases: each stops before the verdict test.
+
+**Retire commit (round 5).** Beside the rows above, a second retire commit (owner approved 2026-11-13) re-pins three locked cases the tables do not name; each
+keeps its assertions. (a) C-GATE-01 case `4j_kg_independent_of_inner_blank` (`C-GATE-01.cli.json`): under J-6
+(R-GATE-07 token 3: containment either way on trimmed, case-folded names, no blank carve-out; C-GATE-17 (4a)) its
+pair `fable` / `fable 5` holds one name in the other, so the known-good different-models line now pairs `--model
+fable` with `--independent-of 'opus 4'`. (b) `test_gate_phase_checker_run.py::test_C_GATE_08_r3_revision_2_shapes_against_the_sandbox_walk`,
+case `w_known_good_read_only_pin_reader`: it read rule (d) of the round-4 row on
+`test_C_GATE_08_driver_source_holds_the_sandbox_shape`, and C-GATE-08 round 4 reads "rule (d) of this predicate
+retired" (R-GATE-13), so the walk's rule (d) problems leave it as they leave that row. (c) `C-GATE-26.workflow.json`:
+`harness_base_args` gain `scripts_dir`, as this document's round-4 list reads "C-GATE-25, C-GATE-26: `scripts_dir`
+required" and as `C-GATE-25.workflow.r4` holds it; the six `j_*` scenarios keep every expectation.
+
 CLI (the only accepted shapes):
 
 ```
@@ -114,6 +271,7 @@ python3 -I gate_phase.py --repo <dir> --slug <slug> --stage <stage> --input <pat
 python3 -I gate_phase.py --repo <dir> --slug <slug> --stage <stage> --input <path> [--input <path> …]
                          --inspection --model <inspector> --independent-of <author>
                          --status pass|fail --report-file <path>
+                         --expect-input-hash <hex> --expect-input-stamp <hex>
 python3 -I gate_phase.py --repo <dir> --slug <slug> --stage <stage> --input <path> [--input <path> …]
                          --resume-only
 ```
@@ -121,7 +279,9 @@ python3 -I gate_phase.py --repo <dir> --slug <slug> --stage <stage> --input <pat
 `--repo`, `--slug`, `--stage` and at least one `--input` (the **common flags**) are required in every shape,
 and a command line carries exactly one mode (R-GATE-01). The first shape (checker mode, `mode: "checker"`)
 needs `--` followed by at least one argv element and alone accepts `--timeout`, `--force` and `--pin-input`.
-The second (inspection mode, `mode: "inspection"`) needs all four inspection flags and no `--`; revision 2
+The second (inspection mode, `mode: "inspection"`) needs all six inspection flags (revision 7, R-GATE-01:
+the four of revision 2 plus `--expect-input-hash` and `--expect-input-stamp`), a stage that ends in
+`-inspection` (J-2) and no `--`; revision 2
 makes `--timeout` or `--force` beside `--inspection` a usage refusal (round 2 ran `--force` there,
 C-GATE-17 (d) old). The third (resume-only mode, `mode: "resume-only"`, C-GATE-27) takes the common flags and
 nothing else. A command line the parser refuses, and a `-h`/`--help` run, exit 2 with usage text on stderr
@@ -152,7 +312,9 @@ file's bytes>}]` in sorted path order, digest = sha256 of `"\n".join(f"{path} {s
 this oracle itself from the fixture bytes it wrote (`hashlib`, same formula), never from any script's
 output. An input that resolves to a missing file, a directory or any non-regular file is not hashable: the
 run ends as an error object (0.2) with token `input_missing` before resume, before the ledger probe of
-C-GATE-13 and before any checker runs (R-GATE-05 token order; C-GATE-02, open question Q5).
+C-GATE-13 and before any checker runs (R-GATE-05 token order; C-GATE-02, open question Q5). Revision 7
+adds token 2: an input that is a regular file whose bytes cannot be read ends as `input_unreadable` at the
+same point (0.7; C-GATE-02 round 4).
 
 ### 0.2 Outcomes (every run ends in exactly one)
 - **usage refusal**: argument parsing rejected the command line. stderr holds usage text, stdout holds
@@ -161,7 +323,7 @@ C-GATE-13 and before any checker runs (R-GATE-05 token order; C-GATE-02, open qu
   `"error": "<token>: <detail>"` (`token` matches `^[a-z_]+$`), `"exit": 2`, `"ok": false`, `"status":
   null`, `"row_id": null`, `"checker": null`; exit 2; no checker ran; no row appended. Tokens used by
   these claims, in the order the driver probes them (R-GATE-05, I-11; C-GATE-13): `input_missing`,
-  `same_model`, `report_unreadable`, `ledger_unwritable`.
+  `same_model`, `report_unreadable`, `ledger_unwritable`. Revision 7 has eight, in the order of 0.7 (T8).
 - **skip**: checker mode, resume answered `skip: true` and `--force` was absent. One JSON object,
   `"skipped": true`, `"ok": true`, `"exit": 0`; exit 0; no checker ran; the ledger files are byte-identical
   before and after. Inspection mode never reaches this outcome (R-GATE-02; C-GATE-18).
@@ -201,10 +363,12 @@ read before the stop, `null` when the stop came first, Q14). Value rules:
   `null`. `resume` = the resume answer object (0.4) whenever resume ran, else `null` (so `null` on every
   inspection object, C-GATE-16).
 - `pin` (only when `--pin-input` was given) = `{"spec": <rel of the spec>, "path": str|null, "added":
-  bool, "reason": null|"unpinned"|"multiple"|"malformed"|"missing"|"outside"}` (R-GATE-12; shape with
+  bool, "reason": null|"unpinned"|"multiple"|"malformed"|"missing"|"outside"}` (R-GATE-12; revision 7 adds
+  `"unreadable"`, C-GATE-28 round 4; shape with
   several flags: open question Q14).
 A skip object and a resume answer carry the full K13 set with `status`, `row_id`, `checker` and
-`report_bytes` null and `input_hash`, `inputs`, `resume` filled (R-GATE-02; open question Q1).
+`report_bytes` null and `input_hash`, `inputs`, `resume` filled (R-GATE-02; open question Q1). In revision
+7 every resume-only and inspection object also carries `input_stamp` (key set `KS`, 0.7).
 
 ### 0.4 Resume answer and ledger facts the claims lean on (pinned `ledger.py`)
 `resume(slug, stage, inputs)` returns `{"skip": bool, "reason": str, "input_hash": hex|null,
@@ -331,6 +495,142 @@ plugin's scripts read-only. Timing cases use the test's own `time.monotonic()` a
 
 **Mutation sweep (R18):** §2 ends with the planted faults the test author re-runs the suite against; each
 must turn at least one named test red.
+
+### 0.7 Round 4 definitions (revision 7)
+These definitions serve the round-4 paragraphs and C-GATE-29 to C-GATE-32. Where 0.1 to 0.6 say otherwise,
+this section wins for round-4 cases.
+
+**Tokens (T8).** Revision 7 has eight error tokens, probed in this order (R-GATE-05): 1 `input_missing`, 2
+`input_unreadable`, 3 `same_model`, 4 `report_unreadable`, 5 `ledger_unwritable`, 6 `ledger_stale`, 7
+`inputs_changed` (inspection mode only), 8 `internal_error` (the catch-all, tied to no probe, never chosen
+while a token above applies). The inputs hash after probes 1 and 2 and after the pins were read, before
+probe 3. So an error object of token 1 or 2 carries `inputs: []` and `input_hash: null` (and `pin: null`
+when `--pin-input` was given), and an error object of tokens 3 to 7 carries both filled (and the pin
+reading). Tokens 1 to 7 stop the run before any checker starts. The token regex of 0.2 (`^[a-z_]+$`) holds
+for all eight.
+
+**Key sets (KS).** `KS` = K13, plus `pin` exactly when `--pin-input` was given, plus `error` exactly when
+the exit reads 2, plus `input_stamp` exactly in resume-only and inspection mode (every object of those two
+modes, error objects included; never in checker mode). `assert_ks(obj, mode, pinned)` asserts `set(obj) ==
+KS` and stands in for `assert_k13` wherever a locked test applies that helper to a resume-only or an
+inspection object.
+
+**Stamp oracle.** `STAMP(R, names)` = the sha256 hex of the text built from `names` in order: for each
+name, `str(os.lstat(os.path.join(R, name)).st_ctime_ns) + "\n" + str(os.stat(os.path.join(R,
+name)).st_ctime_ns) + "\n"`. The test computes it in its own process from the object's `inputs` order,
+after the driver exits and before the test touches any input. `input_stamp` equals `STAMP` when
+`input_hash` holds a digest and reads `null` exactly when `input_hash` does.
+
+**Round-4 inspection shape.** `STAGE_I` = `spec-inspection`. `PROBE(G, inputs)` = one `--resume-only` run
+on `STAGE_I` whose object gives `h` = `input_hash` and `s` = `input_stamp`. `INSPECT(M, A, st, F, h, s)` =
+the common flags with `--stage STAGE_I`, then `--inspection --model M --independent-of A --status st
+--report-file F --expect-input-hash h --expect-input-stamp s`. `HASH0` = sixty-four `0` characters.
+`REPORT(st, body)` = a file whose first line reads `verdict: <st>` and whose later lines hold `body`.
+
+**Carry rule.** Every LOCKED case that runs `--inspection` or `--resume-only` re-runs in round 4 in this
+shape and keeps its other assertions: an inspection case runs on a stage that ends in `-inspection` (a
+locked case on another stage moves to `STAGE_I`), a checker-mode case on a stage that ends in
+`-inspection` moves to a stage that does not, the two `--expect-*` flags carry the values of a `PROBE`
+made right before the row call, and key-set asserts use `assert_ks`. The tests agent finds those cases by
+grepping the locked test files and fixture files for `--inspection`, `inspection_flags`, `--resume-only`
+and `-inspection`. A locked case the carry cannot keep, because it asserts what revision 7 refuses, sits
+in the round-4 superseded table.
+
+**Twin rule.** The driver at `8cde5ea` does not know `--expect-input-hash` or `--expect-input-stamp`, so
+today every command line that holds them ends as a usage refusal. A round-4 case that expects a usage
+refusal from such a line would read green by accident. Each such case therefore runs with a twin: the same
+line with the planted fault removed, which must end in one JSON object. The pair counts as one case, and
+it reads RED today through the twin.
+
+**Fault fixtures.** `SCRIPTS_COPY` = a temp folder that holds copies of `gate_phase.py`, `ledger.py` and
+every sibling module the two import, run as `python3 -I <copy>/gate_phase.py` (with `-I` and without `-B`,
+so a byte-code cache would land in the copy if the driver let it). `RAISING_LEDGER` = a `SCRIPTS_COPY`
+whose `ledger.py` holds `raise RuntimeError("planted")` as the first statement of `Ledger.gate`; the test
+asserts the `def gate(` anchor line occurs exactly once before it inserts. `PASSROW(G)` = a repo `G` with
+one pass row on slug `acme`, stage `spec`, recorded by the driver itself. `TRUTHSNAP(G)` = for
+`G/.truth/`: whether it exists, the sorted list of names in it, and for each name its bytes, `st_mode`,
+`st_ino` and `st_mtime_ns`. "`.truth/` left exactly as it was" = equal `TRUTHSNAP` before and after, an
+absent folder staying absent.
+
+**Permissions.** A case that plants a fault with `chmod` skips, and never passes, when `os.geteuid() ==
+0`. It restores the modes in a `finally` block, and it asserts the planted mode took hold before the
+driver runs.
+
+**Relay stub (workflow harness).** In round-4 harness scenarios a stubbed mechanical agent answers the
+driver's JSON object with one more key, `process_exit` (an integer: the exit code the relay saw). A void
+answer = `null`, an object with no `exit` key (the relay saw no JSON on stdout), or an object whose `exit`
+differs from its `process_exit` (R-GATE-09; the exact relay shape: Q24).
+
+**Colours.** `today:` on a round-4 case gives its colour against the tree at `8cde5ea`: measured by the
+claims author with scratch runs of the real driver, or marked `derived` when read from the code. The tests
+agent measures again; a case that reads another colour than the one written here goes in its report and is
+never flipped in silence. A case marked GREEN today is a pin: its teeth are the named mutant.
+
+**Fixture files.** Round-4 cases live in `fixtures/known-bad/C-GATE-NN.r4.json` under the key
+`round4_cases` (C-GATE-25 and C-GATE-32 also use `harness_scenarios_r4` and `harness_mutants_r4`), section
+5.
+
+### 0.8 Round 5 definitions (revision 9)
+These definitions serve the round-5 paragraphs. Where 0.1 to 0.7 say otherwise, this section wins for round-5
+cases; every name of 0.7 keeps its meaning.
+
+**Verdict line.** `VL(st)` = the text `verdict: ` followed by `st` (lower case, one space after the colon,
+nothing else). `FIRSTLINE(text)` = `text` up to its first `\n`, or all of `text` when it holds none; `text` =
+the report file's bytes decoded as UTF-8 with replacement. A report **states** `st` exactly when
+`FIRSTLINE(text).strip() == VL(st)`, with Python's `str.strip()` and no argument (the blanks of R-GATE-12:
+what `str.isspace()` accepts). A **stating report** for a case = `REPORT(st, body)` (0.7) with the case's own
+`--status`. The tests compute `FIRSTLINE` and `VL` in their own process from the fixture's bytes, never
+through the driver.
+
+**Round-5 carry rule.** A locked or round-4 case that expects an inspection row keeps every assertion and
+re-runs in round 5 with a stating report: the case's report text becomes the `body`, byte for byte, behind the
+line `verdict: <st>` and one `\n`. Asserts on the stored report and on `report_bytes` are computed from the
+file as written (the stored report = `independent_of: <author, trimmed>`, one `\n`, then the file's whole
+decoded text). A case that ends at token 1, 2 or 3, at a usage refusal or at a missing report keeps its report
+as locked: each stops before the verdict test. A case whose point is a report that states nothing sits in the
+round-5 superseded table.
+
+**Stored-fault fixtures.** `STORED_RAISING_LEDGER` = a `SCRIPTS_COPY` (0.7) whose `ledger.py` has the last
+statement of `Ledger.gate`, the one line that starts with eight spaces and `return self._write("gate", `,
+changed in two ways: `return` becomes `rec =`, the rest of the line kept, and a new line
+`raise RuntimeError("planted")` follows at the same depth. So the gate write stores the index row and the
+record line, and then raises. `POISONED_RETURN` = the same change, except that the new line returns an object
+in place of the row: an instance of a class the planted lines define, whose `__getattr__`, `__getitem__`,
+`__iter__`, `__len__`, `__bool__` and `__contains__` each raise `RuntimeError("planted")`. The test asserts
+the anchor line occurs exactly once before it edits. A self-check, green today since it reads no driver, runs
+each plant through `ledger.py`'s own `gate` command: afterwards the record holds one `gate` line and the index
+one `gate` row.
+
+**Workflow stubs (round 5).** The harness keeps a **file table** (path → text), empty unless a scenario plants
+an entry. The **inspector stub** receives the inspector prompt, stores the scenario's report text in the file
+table at the report path (or does not, when the scenario says so) and answers the scenario's verdict; a
+scenario may add free text to that answer. The **relay stub** answers as in 0.7. For the inspection row call
+it also plays the driver's token 4 on the file table: when the entry at the command's `--report-file` value is
+missing, or does not state the command's `--status` value, it answers an object whose `error` starts
+`report_unreadable`, with `exit` 2, `process_exit` 2, `row_id` and `status` `null`, and the stub ledger gains
+no row; otherwise the row lands. A **flipping relay** does all its prompt says, except that it puts the other
+verdict wherever the prompt hands it the verdict: in the `--status` value of its command, and in the verdict
+line of any file text the prompt has it write, which it stores in the file table (the harness finds such a
+text the way the round-4 scenario `carry_c_inspection_relay_carries_the_report_text_and_path` finds it; a
+revision-9 prompt holds none). The stub runtime gives the workflow script no way to read a file; a script that
+tries fails its scenario. The known-good sample of the mutant runs is a revision-9 sample workflow
+(`WF_SAMPLE_R9`, written by the tests agent as `WF_SAMPLE_R7` was).
+
+**Prompt clauses (round 5).** A clause = a clause in the sense of the round-4b helper that
+`test_C_GATE_26_r4_prompt_rules_read_a_clause_not_a_word` checks; letter case never counts; a negation = one
+of `no`, `not`, `never`, `nothing`. The **no-file clause** holds a negation, the word `file` and one word of
+each group: `create`, `write` or `add`; `change`, `modify` or `edit`; `remove` or `delete`. The **replace
+clause** holds `replace`, `replacing`, `overwrite` or `overwriting`. The **folder clause** holds `folder` or
+`directory`, and one of `create`, `make`, `mkdir`, `missing` or `exist`. The **no-other-file clause** holds
+`other`, `file` and a negation. The **same-verdict clause** holds `same`, `verdict` and one of `answer`,
+`reply`, `return` or `respond`. The word lists are the claims' own reading of R-GATE-09's sentences (Q43).
+
+**Colours and fixture files (round 5).** `today:` on a round-5 case gives its colour against this round's
+base, where the three code files equal those of `8cde5ea`: "measured" = seen in a scratch run by the claims
+author, "derived" = read from the code. The tests agent measures again and reports a colour that differs; it
+never flips one in silence. Round-5 cases live in `fixtures/known-bad/C-GATE-NN.r5.json` under the key
+`round5_cases` (the workflow claims use `harness_scenarios_r5` and `harness_mutants_r5` in
+`C-GATE-NN.workflow.r5.json`; C-GATE-15 also uses `static_mutants_r5`), section 5.
 
 ---
 
@@ -542,6 +842,262 @@ rows in C-GATE-27 (a) and C-GATE-28 (a), red until the flags exist, so a driver 
 flags reads red there and a driver that learns them and forgets a refusal reads red here. (k) stands
 against the locked C-GATE-17 (d) case (`--force` beside `--inspection` reaching `same_model`): both cannot
 be green on one driver, which is why the superseded table names (d).
+Round 4 (revision 7, R-GATE-01 with R-GATE-07 and R-GATE-10; open-question defaults N-7, N-9 and J-2): the
+usage-refusal set is the closed list R-GATE-01 (a) to (k) plus the two defaults. Predicate: every line
+below marked "refuse" ends as a usage refusal (0.2: stdout holds 0 bytes, exit 2, stderr holds the usage
+text and at least one more non-empty line) and leaves `TRUTHSNAP` equal, so a repo without `.truth/` still
+has none; every line marked "known-good" ends in exactly one JSON object and records one pass row (E2: one
+more line in the jsonl and one more row in the sqlite `gate` table, equal, holding the values the line
+gave). Four values must match their pattern in full (`re.fullmatch`; a trailing newline fails): stage
+`[a-z][a-z0-9-]*(:[a-z0-9][a-z0-9._-]*)?`, slug `[A-Za-z0-9][A-Za-z0-9._-]*`, seconds
+`([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?` with a finite value above 0, each hex value `[0-9a-f]{64}`.
+Scope (round 4): argument parsing in all three modes; the four common flags, the four patterns and the
+repeat rule bind every mode, not checker mode alone. The list is complete: a line that fits one mode's
+shape and passes every rule never ends as a usage refusal and never as a crash, and the known-good lines
+pin that side. A finite `--timeout` above 0 passes however large (the spec sets no upper bound).
+Evidence (round 4): E1 + E3 (exit code, stdout and stderr bytes, the file system under the repo), and E2
+for a known-good line (the one row it records, read back from the jsonl and from the sqlite `gate` table).
+Violation (round 4): `--timeout +1` or `--timeout 1_0` runs a checker; slug `a/b` reaches a report file
+name with a separator in it; `--repo a --repo b` (or any flag given twice, with equal or different values)
+takes the last one in silence; `--inp` reads as `--input` (`--rep` cannot show this: it fits `--repo` and
+`--report-file`, so a parser that matches prefixes refuses it as ambiguous); a checker-mode pass row on
+`spec-inspection` makes the workflow's probe skip the inspection with no model named; an inspection-mode
+pass row on `spec` makes the spec checker skip; an inspection row lands without the probe's two values; a
+model name with a line break writes a second line into the stored report's `independent_of:` header;
+`--timeout 1e10`, finite and above 0, ends in a traceback (exit 1, no object) instead of a run; `--help`
+after the checker's `--` ends the run as a help request; a flag with no value reads as empty and the line
+runs; an inspection or resume-only line short of a common flag, or with an `--input` outside the repo by
+name or by target, runs.
+Check (round 4): (4a) `--timeout`: refuse `+1`, `1_0`, ` 5 ` (blanks around), `5` followed by a newline,
+the single character U+0663 and `1` followed by U+0663 (today: these six **RED**, accepted), and `0`,
+`-1`, `abc`, `inf`, `nan`, `1e999`, `0x10`, `1e-400` (the pattern passes, the value reads 0), and the flag
+with no value (today: GREEN, pins); known-good `1`, `1.`, `1.5`, `.5`, `1e0`, `1E+2` (today: GREEN), and
+the large finite `2147484`, `1e10` and `1e300` (the spec sets no upper bound; today: **RED**: above
+2147483.647 s the driver ends in an OverflowError, exit 1 and no object). (4b) `--slug`: refuse `a/b`,
+`.a`, the empty string, `a` followed by a newline, `a b`, `e` with an acute accent (U+00E9), `_a` (a
+character only the tail allows, in first place) and `a` followed by U+00E9 (a character no place allows,
+in the tail) (today: **RED**, all eight run); known-good `a.`, `0`, `A-b_c.1` (GREEN). (4c) repeats:
+refuse `--repo`, `--slug`, `--stage`, `--timeout`, `--force` and `--resume-only` given twice with equal
+values (today: **RED**, all run), and in inspection mode `--inspection`, `--model`, `--independent-of`,
+`--status`, `--report-file`, `--expect-input-hash` and `--expect-input-stamp` given twice (twin rule);
+`--repo` (the second value reads `<dir>/.`), `--slug`, `--stage` and `--timeout` given twice with
+DIFFERENT values, and in inspection mode `--status` given as `fail` and then `pass` (twin rule; today:
+**RED**; a parser that refuses a repeat only when the two values match lets these through); `--stage`
+given twice in inspection mode and `--repo` given twice in resume-only mode (the rule binds every mode;
+twin rule; today: **RED**); known-good `--input` given three times and `--pin-input` given twice (GREEN).
+(4d) refuse an unknown flag `--bogus`, the abbreviations `--rep <dir>` in place of `--repo`, `--inp
+<path>` beside a full `--input`, `--time 5`, `--resume` in place of `--resume-only`, and `--inspect` and
+`--independent` in place of `--inspection` and `--independent-of`; a flag without its value (`--slug`
+followed straight by `--stage` fails the slug pattern for an empty slug and so shows nothing about the
+missing value; the review adds three lines that break no other rule: `--input` followed straight by
+`--force`, `--report-file` followed straight by `--expect-input-hash`, and `--report-file` as the last
+word of the line, where a report path of nothing breaks no rule); a bare argument before `--`; `-h` and
+`--help` alone, and `--help` beside a full line (help text on stderr, stdout empty, exit 2; a help request
+needs no reason line). Known-good: `--help` and `-h` after the checker's `--` belong to the checker, which
+runs and ends in one object. Today: GREEN, pins, on every line but four (`--inspect`, `--independent` and
+the two `--report-file` lines read **RED** through their twins). Teeth: M47 (`--rep` fits `--repo` and
+`--report-file`, so a parser that matches prefixes refuses it as ambiguous and the case stays green; only
+`--inp`, `--time 5`, `--resume`, `--inspect` and `--independent` carry M47's teeth). (4e) N-9: checker
+mode refuses the stages `spec-inspection`, `code-inspection`, `x-inspection` and `tool:x-inspection`
+(today: **RED**, each records a row); known-good `inspection`, `inspection-x` and `spec-inspection:b`
+(Q30: only a stage text that ends in `-inspection` is refused here; GREEN). (4f) J-2: `INSPECT` on the
+stages `spec`, `dashboard-match`, `inspection`, `tool:spec_check.py` and `spec-inspection:b` refuses (Q30:
+the whole stage text must end in `-inspection`); known-good `spec-inspection`, `code-inspection` and
+`tool:x-inspection` record (today: **RED** on all eight lines, the refused ones through the twin; with
+four flags the driver at `8cde5ea` records on `spec`). (4g) six flags: `INSPECT` with any one of
+`--model`, `--independent-of`, `--status`, `--report-file`, `--expect-input-hash`, `--expect-input-stamp`
+left out refuses (six lines), and so do `--status maybe`, `--status PASS`, an empty `--status`, `pass`
+followed by a newline and a blank followed by `fail` (the status compares as typed, never trimmed); the
+twin with all six records (today: **RED** through the twin). (4h) hex rule, for each of the two
+`--expect-*` flags: refuse 63 characters, 65 characters, 64 characters with one upper-case `A`, 64 with
+one `g`, 64 followed by a newline, and the empty string (twin rule; today: **RED** through the twin). (4i)
+flags of another mode: checker mode refuses each of `--model x`, `--independent-of x`, `--status pass`,
+`--report-file f`, `--expect-input-hash HASH0`, `--expect-input-stamp HASH0` (today: GREEN, the last two
+by accident, since the flags do not exist yet; teeth: M48); resume-only mode refuses each of those six and
+each of `--timeout 5`, `--force`, `--pin-input <spec>` (GREEN, same note); inspection mode refuses
+`--timeout 5`, `--force` and `--pin-input <spec>` beside its six flags (twin rule). (4j) model names (N-7:
+the test reads the name after `str.strip()`, and a line break means any character `str.splitlines()`
+splits at): for `--model` and then for `--independent-of`, refuse the empty string, one blank, a tab plus
+a newline, and `op<X>us` with `<X>` each of U+000A, U+000D, U+000B, U+000C, U+001C, U+001D, U+001E,
+U+0085, U+2028 and U+2029; known-good `opus` followed by a newline (the trimmed name `opus` holds no
+break; the row's `model` reads `opus`, and for `--independent-of` the report's first line reads
+`independent_of: opus`), ` opal `, and with a blank inside `opus 4` for `--model` and for
+`--independent-of` beside `--model fable` (re-pinned from `fable 5` by the round-5 retire commit 2, J-6) (N-7 trims the ends and never the inside, so the name stays whole; today: **RED**: with
+four flags the driver records every refused name here; twin rule for the six-flag lines). (4k) `--repo`
+given through a symlink `L` that points at the real folder `G` (R-GATE-10: the root is `--repo` as typed,
+made absolute, no link resolved): a relative `--input` records; an absolute `--input` spelled through `L`
+records, and `inputs[0].path` reads the repo-relative name; an absolute `--input` spelled through the real
+path of `G` refuses, and stderr names the path as typed (today: GREEN, pins; teeth: M49). (4l) nothing
+created: one refused line from each of (4a) to (4j), and two of (4m), run on a repo with no `.truth/`,
+leaves no `.truth/` behind (today: **RED** on nine of the twelve lines, those of (4a), (4b), (4c), (4e),
+(4f), (4g), (4h), (4j) and the (4m) two-mode line; GREEN on (4d), (4i) and the (4m) resume-only line,
+which are pins). (4m) the mode count, the four common flags and the patterns in every mode (added in the
+review; every line carries a twin). Modes (R-GATE-01 (a) and (b)): the four common flags with no mode
+flag; `--` followed by nothing; the three pairs of modes on one line, which are the full inspection line
+with `-- CHECKER` after it, the full inspection line with `--resume-only` beside it, and the resume-only
+line with `-- CHECKER` after it (the checker never starts). Required flags (c): each of `--repo`,
+`--slug`, `--stage` and `--input` left out, once in checker mode, once in inspection mode and once in
+resume-only mode (twelve lines). Values: in inspection mode a `--repo` that names no folder (g), the stage
+`Spec-inspection`, which ends in `-inspection` and fails the stage pattern alone (f), and the slug `a/b`
+(f); in resume-only mode the slug `a/b` (f). `--input` (h), each of these in inspection mode and in
+resume-only mode: the name test alone (`../back/docs/acme-design.md`, where `back` is a link beside
+`--repo` that points at it, so the name lies outside and the target inside), the target test alone
+(`docs/linkout.md`, a link inside `--repo` that points at a file beside it, so the name lies inside and
+the target outside) and `.` (the root itself); and in inspection mode `../outside.md`, a file beside
+`--repo`; stderr names each path as typed. Today: **RED** for the 13 inspection lines (each twin reads
+red; the outside input `../outside.md` reads red at its reason line) and for the resume-only slug; GREEN
+for the 14 other lines, which are pins (teeth: a parser that drops one common flag from one mode's
+required set, that lets one mode win over another in silence, or that leaves one of the three (h) tests
+out of one mode; the table in the review below).
+B_f (round 4), `fixtures/known-bad/C-GATE-01.cli.json`, key `round4_cases`: one entry per line above and
+in the review below, `{"id", "group", "mode", "setup", "argv", "expect": "usage" or "object", "twin":
+<argv or null>, "today", "why"}`, plus `red_reason` on every entry marked RED and, where a line needs
+them, `values`, `record`, `twin_record`, `stderr_reason_holds` and `help`. Values with control characters
+are stored as JSON escapes, and the test asserts the decoded code points before it runs the driver, so an
+editor that tidies whitespace cannot empty a case. Each "refuse" entry turns its test red against a driver
+that accepts the line; the entries marked RED do so against the tree at `8cde5ea`.
+Tautology notes (round 4): each refuse family holds a known-good line that differs by the fault alone, so
+a driver that refuses everything reads red; the usage assert checks all three of stdout `== b""`, exit `==
+2` and usage text on stderr, since exit 2 alone cannot tell a usage refusal from an error object; the twin
+rule keeps the unknown `--expect-*` flags of today's driver from faking green; (4e) and (4f) run on fresh
+repos, so no earlier row can turn a refusal into a skip. Review additions: 46 of the 49 refused lines
+added carry a twin that differs by the fault alone; the three without (`--timeout` `1` followed by U+0663,
+and the slugs `_a` and `a` followed by U+00E9) stand beside the known-good lines of their group, like the
+round-4 lines of (4a) and (4b). A known-good line can say NO only to a parser that refuses too much or to
+a driver that records the wrong value, so the review plants such faults too, and every one of the 205
+entries, pins and known-good lines included, turns red under at least one planted fault (the table in the
+review below). The lane's fixture test fails when an entry leaves the file (each of the 205 dropped in
+turn), when a named value changes, when an expectation flips, when an id repeats, or when a twin, a record
+or a red reason goes missing.
+Review (round 4 review, cli lane, 2026-11-12; a reviewer on a different model from the claims and tests
+authors, with a scratch revision-7 parser that never enters the repo and 126 planted faults (124 on the
+parser, two on a copy of the real driver)): the text above names the whole closed list, and the lane
+stopped short of it. On its 147 entries 56 of the 126 faults stayed alive (counted on the lane file alone,
+the locked tests not run): no case could say NO to a parser that lets two modes through, that needs no
+common flag (`--repo`, `--slug`, `--stage` or `--input`) in one mode, that takes `--repo a --repo b` when
+the two values differ, that reads a flag with no value as empty, that hands `--help` after the checker's
+`--` to itself, or that skips the outside-name or the outside-target test in inspection or resume-only
+mode. A known-good line can only say NO to a parser that refuses too much or to a driver that records the
+wrong value, and 15 of the 30 known-good lines turned red under none of the first 108 faults; the review
+plants 18 faults of that kind, and every one of the 205 entries, pins and known-good lines included, now
+turns red under at least one fault. The review adds 58 entries (205 in all; each entry runs as one test),
+and the lane now leaves 5 of the 126 faults alive: two equivalent faults and three that a locked test owns
+(below). With the revision-7 scratch parser the lane passes whole (205 cases and the fixture check). With
+the real driver, which still implements revision 2, 134 cases read RED and 71 GREEN and the fixture check
+reads GREEN, and every case's colour equals its `today` field (0 of 205 differ). Of the 134 RED, 30 are
+lines the driver runs or answers instead of refusing, 82 are refused lines of the inspection family that
+read RED through their twins (revision 2 knows no `--expect-*` flag), one is an outside input read at its
+reason line, 12 are known-good lines and nine are (4l) lines. The 71 GREEN are 53 pins of refused lines
+(three of them (4l) lines) and 18 known-good lines.
+What the 58 added entries pin, by group. (4a): `--timeout` `1` plus U+0663 refuses (a Unicode digit passes
+`float()`); a finite timeout of any size runs, so `2147484`, `1e10` and `1e300` stand as known-good lines
+(RED today: above 2147483.647 s the revision-2 driver ends in an OverflowError, exit 1 and no object,
+while the spec sets no upper bound; the fix belongs to the driver). (4b): the slugs `_a` (a character only
+the tail allows, in first place) and `a` plus U+00E9 (a character no place allows, in the tail). (4c):
+`--repo`, `--slug`, `--stage`, `--timeout` and `--status` each given twice with DIFFERENT values (the
+round-4 lines repeat one value twice, so a parser that refuses a repeat only when the two values match
+still passes all of them while it takes the last of two differing values in silence; the second `--repo`
+reads `<dir>/.`, and `--status` reads `fail` and then `pass`), `--stage` twice in inspection mode and
+`--repo` twice in resume-only mode (the rule binds every mode). (4d): the abbreviations `--resume`,
+`--inspect` and `--independent` of the three newer names; `--input` followed straight by `--force`;
+`--report-file` followed straight by `--expect-input-hash`; `--report-file` as the very last word. The
+round-4 line `--slug` followed by `--stage` fails the slug pattern for an empty slug, whatever a parser
+does with a missing value, so it proved nothing about it (an empty stage, model, status, hash or timeout
+fails its own rule just the same, an empty `--repo` fails the folder test and an empty `--input` names the
+repo itself); the three added lines break no other rule. Two known-good lines send `--help` and `-h` after
+the checker's `--` to the checker. (4e): known-good `spec-inspection:b` in checker mode (Q30: the whole
+text must end in `-inspection`). (4f): `spec-inspection:b` refused in inspection mode and
+`tool:x-inspection` known-good there. (4g): the statuses `pass` plus a newline and a blank plus `fail`
+(the status compares as typed). (4j): known-good names with a blank inside, `opus 4` as `--model` and as `--independent-of` (re-pinned from `fable 5`, J-6) (N-7
+trims the ends and refuses a line break, never a blank inside). (4l): two lines of (4m). (4m): the 28
+lines of the check list. R-GATE-01 (h) and R-GATE-10 bind every mode, and the lane held no outside-input
+line in inspection or resume-only mode; the locked cases cover checker mode and one resume-only line,
+`d6_resume_only_input_outside_name` (`../outside.md`, where name and target both lie outside, so it cannot
+say which of the two tests refused it), and none in inspection mode.
+Faults by family (planted; alive on the 147-entry lane; alive now). Each fault ran on a scratch copy of
+the driver folder (`gate_phase.py` and `ledger.py`) that `GATE_PHASE_SCRIPT` names, never on the real
+script. Modes and required flags 18; 18; 0. Unknown, abbreviated, value-less, bare and help 9; 5; 1.
+Repeats 7; 2; 0. Outside names, folders and the reason path 15; 11; 0. Flags of another mode 3; 0; 0.
+Stage defaults J-2 and N-9 10; 3; 0. N-7 names 11; 2; 1. Hex patterns 4; 0; 0. Seconds pattern and the
+clamp 15; 3; 0. Slug pattern 12; 5; 0. Stage pattern 6; 6; 3. Structure of the refusal (exit code, usage
+text, reason line, nothing created, no log file) 10; 0; 0. Status and the six flags 4; 1; 0. The two
+faults on the real driver 2; 0; 0 (a fault on the real driver counts as killed only when a case turns from
+green to red: the real driver already fails 134 cases). The 18 faults added last are the over-refusals and
+wrong records: a seconds pattern that drops the trailing dot, drops the exponent, takes a lower-case `e`
+only, takes no plus sign in the exponent, takes no fraction after an integer, or wants a value of 1 or
+more (six); a slug pattern that drops the trailing dot, takes a letter and never a digit in first place,
+or takes lower case only (three); a parser that allows `--input` twice at most, or refuses a repeated
+`--pin-input` (two); an outside test that compares the target with the unresolved root (one); an N-7 that
+records the name untrimmed (for `--model` or for `--independent-of`), refuses a name that differs from its
+trim, or refuses a leading blank (four); a J-2 that runs backwards, or lets `spec-inspection` alone
+through (two).
+The five that live. Two have no observable difference, so no test can kill them: `H_help_only_when_alone`
+(a help request beside other flags, refused as an ordinary usage error, still gives exit 2, empty stdout
+and usage text on stderr, which R-GATE-01 (k) allows) and `N7_empty_not_checked_after_trim`
+(`"".splitlines()` holds no line, so the line-break rule already refuses an empty name). Three stay alive
+on this lane because the locked round-3 refuse-input cases own the stage pattern and kill them:
+`P_stage_dollar` dies on `p6_stage_trailing_newline`; `P_stage_pattern_not_in_resume_only` dies on
+`p17_stage_upper_beside_resume_only`; `P_stage_no_end_anchor` dies on 17 locked cases (`a_stage_dot`,
+`a_stage_underscore`, `m_stage_colon_empty_suffix`, `o_stage_suffix_upper_case`, `p2` to `p4`, `p6`, `p8`
+to `p15` and `p_stage_two_suffixes`). The lane does not copy them.
+The three faults the round names. M47 (the parser's prefix matching left on):
+`4d_abbrev_inp_beside_input`, `4d_abbrev_time_for_timeout`, `4d_abbrev_resume_for_resume_only`,
+`4d_abbrev_inspect_for_inspection` and `4d_abbrev_independent_for_independent_of` kill it on the scratch
+parser; on the real driver with `allow_abbrev` on, the first three kill it (the other two read RED today
+through their twins). `--rep` shows nothing: it fits `--repo` and `--report-file`, so a prefix-matching
+parser refuses it as ambiguous and its case stays green; the Violation text above now names `--inp`. M48
+(`--expect-input-hash` and `--expect-input-stamp` accepted and ignored outside inspection mode):
+`4i_checker_with_expect_input_hash`, `4i_checker_with_expect_input_stamp`,
+`4i_resume_only_with_expect_input_hash` and `4i_resume_only_with_expect_input_stamp`. M49 (the repo root
+resolved through its links): `4k_link_repo_absolute_input_through_real_path` and
+`4k_kg_link_repo_absolute_input_through_link`, on the scratch parser and on the real driver. The 147-entry
+lane already killed M47 (through `--inp` and `--time` alone), M48 and M49.
+Changes to this section. (1) B_f named `C-GATE-01.r4.json`; the file reads `C-GATE-01.cli.json`, and B_f
+now lists the entry shape the file uses. (2) The Violation text said `--rep` reads as `--repo`; a parser
+that matches prefixes finds `--rep` ambiguous (it also starts `--report-file`) and refuses it, so that
+line could never show the fault. The text names `--inp` now. (3) The Violation text held no repeat with
+different values, no large-timeout crash, no `--help` after the checker's `--`, no flag without its value,
+and no inspection or resume-only line short of a common flag or with an outside `--input`; all six stand
+there now. (4) R-GATE-01 (h) in inspection and resume-only mode: seven lines. Six of them (three per mode)
+break one rule each: the name test alone, the target test alone and the root itself. The seventh, in
+inspection mode, holds the outside input `../outside.md`, which breaks both tests at once (the locked
+cases hold it for resume-only mode). A parser that drops one test, or both, in one mode now fails
+(`H_outside_input_unchecked_in_inspection`, `H_outside_unchecked_in_inspection_both_rules`,
+`H_name_test_off_in_resume_only`, `H_target_test_off_in_inspection`, `H_target_test_off_in_resume_only`,
+`H_root_allowed_in_inspection`, `H_root_allowed_in_resume_only`; all seven lived on the 147-entry lane).
+(5) The third pair of modes (checker with resume-only) had one pin, the locked
+`r2_resume_only_with_checker`, green today by accident; the lane now carries its own,
+`4m_two_modes_checker_and_resume_only`, with the teeth `A_two_modes_checker_and_resume_only_tolerated`,
+which the 147-entry lane left alive. (6) The Check text named none of the 58 added lines; it names all of
+them now, with their colours. (7) The Predicate and the Evidence line spoke of an object alone for a
+known-good line, while the lane reads the row it records back from both stores (E2); both say so now. (8)
+In the lane file: the fixture test did not count the two (4m) lines of (4l) and did not tell `--help`
+beside a full line from `--help` alone, so a dropped entry could pass; it fails on both now (each of the
+205 entries dropped in turn, one at a time, fails it). Its docstring said that every line of (4c), (4d)
+and (4i) carries a twin (a known-good line needs none, and the three help requests of (4d) carry none) and
+that each pin's `why` names its teeth (27 of the 53 pins do); the first sentence says "refused line" now
+and the second one is gone.
+Left as they stand. (9) Lost isolation: the carry rule of the round-4 brief does not name C-GATE-01, so
+eleven locked lines keep the four-flag inspection shape and now refuse for a second reason as well, the
+missing `--expect-*` flags; each of them stops isolating its own fault, and a parser that ignores that
+fault still refuses them: `g_inspection_with_dashdash`, `h_inspection_status_maybe`,
+`h2_inspection_missing_model`, `h3_inspection_missing_independent_of` and
+`h4_inspection_missing_report_file` (fixture `C-GATE-01`), and `p16_stage_upper_beside_inspection`,
+`k_inspection_with_force`, `k2_inspection_with_timeout`, `t_inspection_with_pin_input`,
+`r5e_resume_only_with_bare_inspection` and `r6_resume_only_with_inspection_line` (fixture
+`C-GATE-01.refuse-input`). The lane's own six-flag lines carry each of these faults
+(`4m_two_modes_inspection_and_checker`, `4m_two_modes_inspection_and_resume_only`, `4g_status_maybe`,
+`4g_without_model`, `4g_without_independent_of`, `4g_without_report_file`, `4m_inspection_stage_capital`,
+`4i_inspection_with_force`, `4i_inspection_with_timeout`, `4i_inspection_with_pin_input`), so no fault
+goes unseen; the locked cases stay untouched, and so do the 13 locked assertions of the superseded table.
+(10) Spec silence, nothing pinned: neither the spec nor the claims say how the spelling `--flag=value` or
+a value that starts with a dash (`--model -x`) reads; the real driver (argparse) takes the first and
+refuses the second. A question for the spec owner. (11) Shared sections hold the old shape of this lane
+and belong to their owners: section 0.7 "Fixture files" names `C-GATE-NN.r4.json` (this lane's file reads
+`C-GATE-01.cli.json`, as the round-3 lane's reads `C-GATE-01.refuse-input.json`); register row 71 gives
+`--rep` for `--repo` as its example, which a prefix-matching parser refuses as ambiguous (`--inp` for
+`--input` shows the fault); and `gate-phase-claims-map.json` goes stale with this edit until its owner
+regenerates it.
 Covers: R-GATE-01, R-GATE-07 (refusal clause), R-GATE-08, R-GATE-10 (the outside-name refusals and their
 stderr line), R-GATE-12 (`--pin-input` is checker-mode only).
 
@@ -557,7 +1113,8 @@ started, no row, and the ledger files byte-identical when they existed before (w
 exist, Q3 allows `ledger.py` to have created it, but `ledger.jsonl` must not exist and the `gate` table
 must be empty or absent, 0.2). Revision 2 (R-GATE-10, R-GATE-05): the recorded name is the normalized
 repo-relative POSIX form (0.1 `rel(p)`; `/` separators), the same file named twice counts once, and
-`input_missing` is the first of the four tokens: it fires before resume, before `same_model`, before the
+`input_missing` is the first of the tokens (the first of four in revision 2, of eight in revision 7, where
+`input_unreadable` follows it, round 4 below): it fires before resume, before `same_model`, before the
 report is read and before the ledger probe (C-GATE-13 (f), (f2)), so an unwritable ledger or a same-model
 pair never hides a missing input. Scope: every `--input` and, in checker mode, every `--pin-input` and the
 file its pin adds (C-GATE-28), nothing else: the checker argv, `--slug`, `--stage`, the checker's stdout
@@ -652,7 +1209,155 @@ reads red.
 Teeth: a driver that hashes or resumes the inputs as typed in one shape only (the resume-only branch or
 the inspection branch reading `a.inputs` for the normalized set) reads red there and green in checker
 mode, so these cases stand against the checker-mode cases, not on them.
-Covers: R-GATE-01, R-GATE-05 (token order), R-GATE-06, R-GATE-10.
+Round 4 (revision 7, R-GATE-05 token 2, D12; R-GATE-12 for the pin spec): predicate: an input that
+resolves (0.1) to a regular file, links followed, whose bytes the driver's own read refuses ends, in every
+mode, as an error object whose `error` starts `input_unreadable: ` (the detail names the first unreadable
+input in `inputs` order; the cases assert the prefix and a non-empty detail only: Q32), exit 2,
+`inputs: []`, `input_hash: null`, `status`, `row_id`, `checker`, `resume` and `report_bytes` null, `ok:
+false`, key set `KS` (so `input_stamp: null` in resume-only and inspection mode, `pin: null` under
+`--pin-input`: R-GATE-05 gives `pin` the reading only when the stop came after the pins were read, and
+`null` for tokens 1 and 2 always, Q14); stderr holds no `Traceback`; no checker starts; no row; `TRUTHSNAP`
+equal (no `.truth/` appears). "Cannot be read" means what the read does: the probe tries the bytes, and a
+look at the mode bits stands in for nothing (mode 0004, read for others only, leaves `st_mode & 0o444`
+non-zero and still refuses the owner; mode 0400 reads, and fails a write test). The probe covers every
+input wherever it sits: the first, a middle one or the last, in sorted order and in argv order; a
+`--pin-input` spec (an unreadable spec is an unreadable input, R-GATE-05); and a pinned pull record that
+the command line also gives as `--input` (an input like any other: the reading `unreadable` of C-GATE-28
+belongs to a record nobody gave as an input, and never shadows this token). A regular file of zero bytes
+reads fine, so an empty input is no unreadable input: it hashes as empty bytes and records a pass row (no
+rule of the spec rejects an empty input). When one input is missing and another unreadable,
+`input_missing` wins in either flag order (token 1 before token 2). The probe comes before the same-model
+test, the report read and every ledger probe.
+Scope (round 4): every `--input` in all three modes and every `--pin-input` spec in checker mode (beside
+`--resume-only` or `--inspection` that flag is a usage refusal, C-GATE-01 (r4), (t)); the permission cases
+follow 0.7 "Permissions".
+Evidence (round 4): E1 + E3 + E2 (the ledger files, absent or byte-identical).
+Violation (round 4): a traceback with exit 1 and an empty stdout (a caller reads exit 1 as "the checker
+failed" and finds no JSON); the fault reported as `input_missing` (the wrong repair: the file exists) or
+as `ledger_unwritable`; a row recorded over an input hashed as empty. The review (2026-11-12) adds the
+faults that hide behind a probe of the right name: a probe of one end of the set only (the last input in
+sorted order, the first in argv order, or both ends and never the middle), so the input it misses still
+crashes the hash; readability read off the mode bits (mode 0004 reads as readable, and the hash crashes)
+or off `os.access` with a write bit (a read-only file reads as unreadable); a link judged on the link and
+never on the bytes it reaches; an empty read taken for a failed read (a zero-byte input stops the run); a
+probe that runs in checker mode only (resume-only and inspection mode hash the file and crash); a pin
+reading that shadows an explicit `--input` of the same record, so the run goes on over a file hashed as
+empty bytes; the same-model test, the report read, a ledger probe or the comparison of the expect flags
+made ahead of this token.
+Check (round 4): (4a) checker mode, two inputs (`--input docs/acme-spec.md --input docs/acme-design.md`),
+`chmod 000` on `docs/acme-spec.md` (first in argv order, last in sorted order): `input_unreadable` (today:
+**RED**: `PermissionError` traceback, exit 1, stdout empty). (4b) the same in resume-only mode (today:
+**RED**: the same traceback). (4c) the same in inspection mode with the six flags (0.7 INSPECT; both expect
+flags hold sixty-four 0s, since token 2 precedes token 7 and the values never compare) (today: **RED**: the
+revision-2 parser knows no `--expect-input-hash`, a usage refusal, exit 2, stdout empty; with that flag
+parsed the line would crash as in (4b)). (4d) one input missing and one unreadable, in both flag orders:
+`input_missing: docs/missing.md`, `inputs: []` (today: GREEN, pin: revision 2 tests every input for
+existence before it hashes any). (4e) an input that is a symlink to an unreadable file: `input_unreadable`
+(today: **RED**). (4f) mode 0200 (write-only): `input_unreadable` (today: **RED**). (4g) known-good: mode
+0400 records a pass row (today: GREEN). (4h) order, token 2 before tokens 3 to 6: an unreadable input
+beside `.truth/ledger.jsonl` planted as a directory gives `input_unreadable`, never `ledger_unwritable`, in
+all three modes; beside equal model names in inspection mode, never `same_model`; beside a `--report-file`
+that names no file in inspection mode, never `report_unreadable`; beside a `PASSROW` whose `ledger.db` was
+deleted, in checker and resume-only mode, never `ledger_stale`, and no `ledger.db` appears (7 cases, today:
+**RED**: the traceback, or the usage refusal of (4c) in the three inspection cases). (4i) an unreadable
+`--pin-input` spec, both when the command line also gives it as `--input` and when it comes by the flag
+alone: `input_unreadable`, `pin: null` (today: **RED**: the driver answers `input_missing` and names the
+spec, because its pin reader maps the failed read to token 1). (4j) the ends and the middle: the
+unreadable input sorts first and comes last in argv (`docs/acme-design.md` beside `docs/acme-spec.md`;
+(4a) holds the mirror), and, with three inputs, the unreadable one in the middle of the argv order and
+of the sorted order (`docs/acme-notes.md`): `input_unreadable` (today: **RED**, both). (4k) mode 0004 (read
+for others only): `input_unreadable` (today: **RED**). (4l) the pull record of a pin that the command line
+also gives as `--input` (`--input docs/specs/a.md --input docs/specs/pulls/a.json --pin-input
+docs/specs/a.md`), `chmod 000` on the record: `input_unreadable`, `pin: null` (today: **RED**: the
+traceback). (4m) known-good: an input of zero bytes (`docs/acme-notes.md`) beside a readable one records
+one pass row; its `inputs` row holds the sha256 of empty bytes (from `hashlib`) and `input_hash` equals the
+oracle (today: GREEN).
+B_f (round 4), `C-GATE-02.unreadable.json`, key `round4_cases` (22 cases): per case the setup verbs
+(`{"chmod": [<rel>, <mode>]}`, `{"symlink": [<name>, <target>]}`, `{"rm": <rel>}`, `{"passrow": true}`, a
+`write` with `"text": ""` for the empty file, and the shared verbs), the flags, the expected token or the
+known-good row, `today` with its `red_reason`, the guards the test checks first (`unreadable`, `readable`,
+`absent`, `links`, `dirs`, `empty`) and `teeth`, the planted faults the case must turn red. 18 of the 22
+read RED today (12 by the `PermissionError` traceback; 4 by the revision-2 parser's usage refusal of the six
+inspection flags, (4c) and three of (4h); 2, (4i), by the answer `input_missing`) and 4 read GREEN today:
+(4d) twice, (4g) and (4m). Each RED case reads red against the tree at `8cde5ea` (measured again on
+2026-11-12 on this branch: `gate_phase.py` holds the same bytes at both).
+Tautology notes (round 4): each case checks, in the test's own process and before the driver runs, the
+facts it stands on: `unreadable` (a regular file after following links that `open(…, "rb")` refuses, so a
+case cannot decay into `input_missing` or into a readable file; a run as root skips, 0.7), `readable` (the
+file opens), `absent`, `links`, `dirs` and `empty` (a regular file of zero bytes that reads `b""`); the
+planted mode is asserted and restored in a `finally`. It asserts `"Traceback" not in stderr` and parses
+stdout, so a crash with the right exit code still reads red, and compares the key set and the null fields
+with `==`. (4g) keeps a driver that refuses every odd mode from passing, and (4m) one that takes an empty
+read for a failed read. A look at the mode bits agrees with a read on modes 000, 0200 and 0400 and
+disagrees on 0004 alone, so (4k) carries that tooth and (4a), (4f) and (4g) cannot. (4a) and the first
+(4j) case stand against each other (the unreadable input sits at the other end of the sorted order and of
+the argv order), and the second (4j) case against both: a probe of one end reads clean on two of the
+three, and a probe of both ends reads clean on the middle one. (4l) against (4i) and C-GATE-28 (4a): one
+record is an input in the first and a reading in the others, so a driver that lets either rule shadow the
+other reads red.
+Review sweep (2026-11-12; the reviewer planted 69 faults one at a time, each in its own scratch copy of a
+revision-7-shaped driver that never enters the repo, so the real sweep of §4 still runs once the driver
+exists): the lane as built let five of them pass clean, U15 (the probe tries the last input in sorted
+order only), U15c (the two ends, never the middle), U16a (readability read off the mode bits), U21 (a pin
+reading shadows an explicit `--input` of the same record) and U30 (an empty read taken for a failed read);
+the two (4j) cases kill U15 and the second alone U15c, (4k) U16a, (4l) U21 and (4m) U30. The mirror probes
+(U15b the first input in sorted order, U15f the last in argv order) already died on (4a), and U15e (the
+first in argv order) dies on (4j), (4i) and (4l). No planted fault survives the lane now, and the scratch
+driver passes all 39 cases (22 here, 17 under C-GATE-28).
+Still untested (round 4; named so that silence reads as no proof): an input inside a folder the owner
+cannot search (`stat` fails with EACCES, `os.path.isfile` answers false, and the spec says nothing between
+`input_missing` and `input_unreadable`; revision 2's test answers the first); the text of the detail
+beyond its prefix, and which name it carries when two inputs cannot be read (Q32); a run whose ledger holds
+an earlier pass row over the same inputs when one then turns unreadable (the probe stops the run before any
+resume; no case combines the two).
+Round 5 (revision 9, R-GATE-02 and R-GATE-05 tokens 1 and 2; D18, K-6, L-6): the round-4 text stands; one
+sentence gets its pin and one rule joins.
+Predicate (round 5): when two or more inputs cannot be read, the detail after `input_unreadable: ` holds the
+repo-relative normalized name of the first unreadable input in the order the stored `inputs` list takes
+(sorted by path, R-GATE-10) and the name of no later unreadable input. The owner kept this sentence (D18); the
+spec says "the first" and names no other order (Q32). A fault of token 1 or 2 in the reading pass prints
+`inputs: []` with `input_hash` and `input_stamp` both `null` (K-6): no answer holds one of the two values
+beside a `null` in the other's place. The order of the reads inside the pass, bytes first or change times
+first, binds nothing, and no case here tells the orders apart (L-6, Q39).
+Violation (round 5): a driver that names the input given first on the command line answers two spellings of
+one command with two different files; a refusal that prints a hash beside a `null` stamp hands the row call
+half a pair.
+Check (round 5; the 10 cases of `fixtures/known-bad/C-GATE-02.resume.r5.json`; each `chmod` case follows the
+Permissions rule of 0.7): (5a) `docs/a.md` and `docs/b.md` both at mode 000 beside a readable spec, given as `--input
+docs/b.md --input docs/a.md --input <spec>`: `error` starts `input_unreadable`, exit 2, the detail holds
+`docs/a.md` and does not hold `docs/b.md`. The case runs three times: in checker mode (the checker would write
+a sentinel; none appears), in resume-only mode, and in inspection mode (`INSPECT` with `HASH0` for both expect
+values and a stating report). (5b) the same command with `docs/b.md` alone at mode 000: the detail holds
+`docs/b.md` and does not hold `docs/a.md`, so a driver that always names the first input reads red. (5c) the
+spec's step: a resume-only run with `--input docs/missing.md`: `error` starts `input_missing`, `inputs: []`,
+`input_hash: null`, `input_stamp: null`, key set K13 + `error` + `input_stamp`, exit 2, `TRUTHSNAP` equal.
+(5d) the spec at mode 000, resume-only: `error` starts `input_unreadable` with the same three values and exit
+2. (5e) the inspection twins of (5c) and (5d) through `INSPECT`: the same answers, no row. today: **RED** for
+all (derived: the revision-2 hash lets a `PermissionError` out as a traceback, its `input_missing` object
+holds no `input_stamp` key, and the six-flag line ends as a usage refusal).
+B_f (round 5), `fixtures/known-bad/C-GATE-02.resume.r5.json`, key `round5_cases` (10 cases: (5a) 3, (5b) 3,
+(5c) 1, (5d) 1, (5e) 2): per case the files and modes, the argv order of the `--input` flags, the mode
+(`checker`, `resume_only`, `inspect`), `detail_has`, `detail_lacks`, the expected values, `skip_if_root`,
+`teeth` (the mutants of section 2 and the lane faults of the fixture, key `lane_faults`, that turn it red),
+`today` and `red_reason`.
+Tautology notes (round 5): (5a) gives the inputs in an argv order that differs from the sorted order, so
+sorted order and argv order name different files; (5b) keeps a constant answer from passing, and a driver that
+names the first input of the sorted set whether it reads or not; (5c) to (5e) assert the key `input_stamp`
+itself, so a missing key reads red and equals no `null`; the test asserts both modes took hold before the
+run. The detail check works by substring (`detail_has`, `detail_lacks`), as the spec fixes no spelling of the
+detail beyond "names"; a detail that spells the input by its absolute path holds the relative name too and
+reads green (accepted).
+Mutation proof (round 5): M100 (the detail names the first unreadable input in argv order) reads red on (5a);
+M101 (the detail lists every unreadable input) reads red on (5a). M59 (round 4, `input_stamp` left out of error
+objects) extends to (5c), (5d) and (5e), and to the resume-only and inspection runs of (5a) and (5b), whose
+refusals carry the pair of nulls; M78 (round 4, an unreadable input reported as `input_missing`) extends to
+(5d), (5e) and every run of (5a) and (5b), since all of them hold unreadable inputs. Lane faults, each killed by
+the cases its `teeth` name: RS5 (a token 1 or token 2 refusal in resume-only or inspection mode prints the
+stamp of no entry, the sha256 of empty text, beside `input_hash: null`) → (5c), (5d), (5e), and the resume-only
+and inspection runs of (5a) and (5b); RS6 (a token 2 refusal prints the digest of the inputs it could read
+beside `input_stamp: null`) → (5a), (5b); RS10 (the detail names the first input of the sorted set, readable
+or not) → (5b).
+Covers: R-GATE-01, R-GATE-05 (token order, token 2), R-GATE-06, R-GATE-10, R-GATE-12 (the unreadable spec).
 
 #### C-GATE-03 · The checker argv runs as given: no shell, cwd = repo, output captured
 Predicate: the checker process receives exactly the argv after `--` (`sys.argv[1:]` of an `ECHOARGV`
@@ -697,6 +1402,22 @@ reads red). Both RED today on the key set only (`mode`, `checker.name`).
 Not pinned, spec silent: a
 checker program word given as a relative path (resolved against `--repo` by the child's own cwd), the
 checker's stdin.
+Round 4 (revision 7): predicate unchanged. The cases of this claim that run `--inspection` or
+`--resume-only`, or that run checker mode on a stage ending in `-inspection`, re-run under the carry rule
+of 0.7 (R-GATE-01 six flags and the N-9 and J-2 defaults, R-GATE-05 `KS`); a case that plants a ledger
+line in one store alone must bring the stores in step first (R-GATE-13) or expect `ledger_stale`
+(C-GATE-29).
+Check (round 4): (4a) a checker run on stage `spec` whose tail after the first `--` holds the revision-7
+driver words (`--expect-input-hash` and `--expect-input-stamp` with hex values, `--stage spec-inspection`,
+`--inspection`, `--resume-only`): `ECHOARGV` prints the tail byte for byte, the object stays in checker
+mode (KS = K13: no `input_stamp`), resume runs unforced (`no gate yet`), one pass row. Today: GREEN,
+measured (the revision-2 parser cuts at the first `--`); teeth, planted in scratch copies of the driver: a
+parser that reads either `--expect-*` flag from the whole argv (a refusal), one that drops the
+`--expect-*` pairs from the tail, one that takes the tail's `--stage` for its own (the N-9 rule against
+`spec-inspection`), and M58 (`input_stamp` in checker mode). The grep of 0.7 meets this claim's
+`--resume-only` and `--inspection` words only after `--` (refuse-input lane (e), (f)): checker argv,
+checker mode on stage `spec`, where KS is K13, so those locked tests carry as they stand. B_f (round 4):
+`C-GATE-03.carry.json`, case `f4_revision_7_words_after_dashdash`.
 Covers: R-GATE-01, R-GATE-04.
 
 #### C-GATE-04 · Resume first: a passed gate on these bytes skips the checker, with no new row
@@ -763,6 +1484,22 @@ on any gate that blocks it (x_open_item_on_older_gate), any item at all, closed 
 (x_closed_item), a skip decided by whether the files still there changed (x_subset) and by whether the
 files known before changed (x_superset). Every skip case compares the whole object with the `ledger.py
 resume` oracle and counts no sentinel line; every run case counts exactly one.
+Round 4 (revision 7): predicate unchanged. The cases of this claim that run `--inspection` or
+`--resume-only`, or that run checker mode on a stage ending in `-inspection`, re-run under the carry rule
+of 0.7 (R-GATE-01 six flags and the N-9 and J-2 defaults, R-GATE-05 `KS`); a case that plants a ledger
+line in one store alone must bring the stores in step first (R-GATE-13) or expect `ledger_stale`
+(C-GATE-29).
+Check (round 4): the driver reads both stores before it resumes (R-GATE-13), so the skip's "ledger files
+byte-identical" (0.2) reads `.truth/` through `TRUTHSNAP`: (4a) a pass the driver wrote, (4b) a pass
+`ledger.py gate` wrote, (4c) a hand-dated pass line (year 2000) that `ledger.py rebuild` brought into the
+index (the stores in step first), each followed by the sentinel checker on the same bytes: the skip object
+equals `ledger.py resume`'s answer on a copy (KS = K13 in checker mode), the sentinel never starts, no
+row, and every name in `.truth/` keeps its bytes, mode, inode and `mtime_ns`. Today: GREEN, measured.
+Teeth: a driver that rebuilds the index on every run (the always form of M64: in step or not) replaces
+`ledger.db` on each skip and reads red on all three; the stale-only form of M64 rebuilds only when the
+stores differ, so it leaves these three green (C-GATE-29 (a), C-GATE-05 (4a) and C-GATE-19 (4c) catch that
+form). B_f (round 4): `C-GATE-04.carry.json`, cases `t1_driver_pass_then_skip`,
+`t2_ledger_py_pass_then_skip`, `t3_hand_dated_pass_in_step_then_skip`.
 Covers: R-GATE-02, R-GATE-05 (the skip object's shape), R-GATE-06.
 
 #### C-GATE-05 · Resume says run, or `--force` says run: the checker runs and one row lands
@@ -813,6 +1550,22 @@ count from the sqlite table and the jsonl, not the stdout.
 Round 3b: a driver that starts the checker twice for one reason (a probe run before the real one, a
 retry) leaves two sentinel lines and reads red on the matching x_ case; the locked cases above could not
 see it because only (f) counted lines.
+Round 4 (revision 7): predicate unchanged. The cases of this claim that run `--inspection` or
+`--resume-only`, or that run checker mode on a stage ending in `-inspection`, re-run under the carry rule
+of 0.7 (R-GATE-01 six flags and the N-9 and J-2 defaults, R-GATE-05 `KS`); a case that plants a ledger
+line in one store alone must bring the stores in step first (R-GATE-13) or expect `ledger_stale`
+(C-GATE-29).
+Check (round 4): (4a) the spec's own `--force` line on a fresh clone: a prior pass through `ledger.py
+gate`, `.truth/ledger.db` removed (the index is gitignored, the record committed), then `--force` with a
+failing sentinel checker: `ledger_stale`, exit 2, status null, no row, the checker never starts, `.truth/`
+exactly as it was (no index created). `--force` changes nothing but the skip decision, so it never carries
+a run past a record and an index out of step. Its twin, after `ledger.py rebuild` brought the stores in
+step, is the locked (d): row 2 `fail`, exit 1, `skipped` false, resume reporting the truth (skip true,
+gate 1), one sentinel line. Today: **RED** (revision 2 opens a fresh index, answers `no gate yet`, runs
+the checker and appends a second line that takes id 1, the id the record already holds). Teeth on a
+revision-7 build, each planted in a scratch copy: M62 (the store comparison skipped under `--force`), M64
+(the index rebuilt and the run goes on) and M72 (a refusal that leaves an empty `ledger.db` behind) each
+turn (4a) red. B_f (round 4): `C-GATE-05.carry.json`, case `d_force_on_a_fresh_clone`.
 Covers: R-GATE-02, R-GATE-03, R-GATE-05 (exit 0/1).
 
 #### C-GATE-06 · Status comes from the exit code and from nothing else
@@ -892,8 +1645,10 @@ exit code disagree.
 Covers: R-GATE-03, R-GATE-05 (exit mapping, I-17), R-GATE-11 ((i): the integration row's name).
 
 #### C-GATE-07 · The report is the checker's stdout verbatim, capped and annotated by one fixed rule
-Predicate: the row's `report` = `S + T + E` where `S` = the checker's stdout decoded as UTF-8 with
-`errors="replace"`, cut to its first 65 536 bytes when longer; `T` = `""` when stdout was ≤ 65 536 bytes,
+Predicate: the row's `report` = `S + T + E` where `S` = the first 65 536 raw bytes of the checker's stdout
+(all of it when shorter), decoded as UTF-8 with
+`errors="replace"` after the cut (revision 7, R-GATE-03; rounds 1 to 3 decoded first, round-4 paragraph
+below); `T` = `""` when stdout was ≤ 65 536 bytes,
 else exactly `…[truncated N bytes]` with `N` = total stdout bytes − 65 536; `E` = `""` when stderr was
 empty, else `"\n--- stderr ---\n"` + the first 4 096 bytes of stderr decoded the same way. `report_bytes`
 = `len(report.encode("utf-8"))`. An empty stdout with empty stderr gives `report == ""` and
@@ -963,7 +1718,105 @@ fixes the empty-stdout pass that (f) already pins. Every whole-object case here 
 Round 3b: (r) and (s) are the cases where S + E + T and S + T + E differ, and (u), (v), (w), (x) and (y)
 each state the report as a literal built from the parts the fixture chose (`report_parts`,
 `report_template`), never from the stdout the driver printed.
-Covers: R-GATE-03.
+Round 4 (revision 7, R-GATE-03): the cut comes first and works on raw bytes. Predicate: the stored
+stdout part is `stdout_bytes[:65536].decode("utf-8", errors="replace")`; when the checker wrote more,
+the note's `N` counts the raw bytes dropped (`len(stdout_bytes) - 65536`), never characters and never
+re-encoded bytes; the stderr part, stored whenever stderr is non-empty and whatever the exit (a passing
+checker's stderr too), is the separator `"\n--- stderr ---\n"` (16 bytes) plus
+`stderr_bytes[:4096].decode("utf-8", errors="replace")`, with no note. Replacement leaves one U+FFFD for
+each maximal ill-formed subpart: `b"\xff\xff"` gives two, and a multi-byte character the cap cuts gives
+one, whatever its length, so a cut inside a character stores one U+FFFD for the partial character. Both
+caps count raw bytes: the stored stdout part can reach 196 608 UTF-8 bytes (65 536 U+FFFD at three bytes
+each) before the note, and `report_bytes` is the UTF-8 length of the whole report. Scope: a finished run
+and a timeout alike (the Scope line above); on a timeout the report is `TIMEOUT after <n>s` (n as
+typed), a newline when the child left any output, then this same report of the bytes captured before the
+kill, with `checker.exit` null, status `fail`, driver exit 1, and `stdout_bytes` and `stderr_bytes` the
+raw counts before any cap. The test computes each expected report and `report_bytes` with these formulas
+from the bytes it made the checker write, and compares the fixture's own text recipe with that result
+before it runs the driver.
+Violation (round 4): the driver decodes the whole stdout and cuts the text, so a checker that prints
+many multi-byte characters stores more than 65 536 bytes of its output, or the note counts characters; a
+partial character at the cut vanishes (`errors="ignore"`) and the stored text hides that the cut fell
+there; the stderr head is stored only when the checker failed, so a passing checker's warnings vanish;
+the timeout path keeps a rule of its own (an uncapped body, a decode before the cut, a note in
+characters, the stderr part ahead of the note).
+Check (round 4; today all GREEN, pins measured on the tree at `8cde5ea`, whose driver code is unchanged
+since; teeth: M50 to M53 and the further faults under B_f). One case per label; the lane's case ids
+start with it. (4a) stdout `b"\xff" * 70000`: 65 536 U+FFFD characters, then the note with `N == 4464`;
+`report_bytes == 196633`. (4a2) stdout of 30 000 euro signs (90 000 bytes, the Violation line's "many
+multi-byte characters"): 21 845 euro signs, one U+FFFD, the note with `N == 24464`; `report_bytes ==
+65564`. (4b) stdout `b"a" * 65535` plus the three bytes of the euro sign: 65 535 `a`, one U+FFFD, the
+note with `N == 2`; `report_bytes == 65560`. (4b2) `b"a" * 65533` plus a four-byte character (U+1F600):
+the cut keeps three of its four bytes and stores one U+FFFD, the note with `N == 1`; `report_bytes ==
+65558`. (4c) no cut: stdout `b"\xe2\x82A"` stores U+FFFD and `A` (`report_bytes == 4`); (4c2) stdout
+`b"\xff\xff"` stores two U+FFFD (`report_bytes == 6`). (4d) a failing checker that writes stderr
+`b"\xff" * 5000`: the separator and 4 096 U+FFFD, no note (`report_bytes == 12304`). (4d2) a failing
+checker, stderr `b"e" * 4095` plus the euro sign: 4 095 `e` and one U+FFFD (`report_bytes == 4114`).
+(4d3) a failing checker that writes both streams, each cut inside a character: the stdout part, its
+note, the separator and the stderr part, in that order (`report_bytes == 69674`). (4d4) the bytes of
+(4d2) on a checker that exits 0: the same report, because the stderr part is stored whatever the exit
+(`report_bytes == 4114`). (4e) a timeout, `--timeout 1` on a checker that writes its bytes and then
+hangs: stdout `b"a" * 65535` plus the euro sign gives `TIMEOUT after 1s`, a newline, 65 535 `a`, one
+U+FFFD and the note with `N == 2` (`report_bytes == 65577`), `checker.exit` null, status `fail`, driver
+exit 1, the run under 3 s. (4e2) the same with stderr `b"e" * 4095` plus the euro sign: the text of
+(4e), then the separator, 4 095 `e` and one U+FFFD (`report_bytes == 69691`; `checker.stdout_bytes ==
+65538`, `checker.stderr_bytes == 4098`).
+B_f (round 4), `C-GATE-07.checker-bytes.json` (the lane's own file, section 5), key `round4_cases`: the
+12 cases above, `today: GREEN` on each; the checker bodies as byte recipes (`{"repeat": "ff", "times":
+70000}`), the expected stored text as a recipe, `report_bytes` as a literal and, for (4e) and (4e2),
+`timeout: "1"`. Each fault below was planted alone on a scratch copy of the driver (the real script
+stays untouched; `GATE_PHASE_SCRIPT` points the lane at the copy), and the cases named are the lane's
+own that turn red. M50, decode before the cut (stdout and stderr alike): (4a2), (4b), (4b2), (4d2),
+(4d3), (4d4), (4e), (4e2), and not (4a): every `\xff` byte decodes alone to one character, so the cut
+falls on the same byte. The same fault on stdout alone: (4a2), (4b), (4b2), (4d3), (4e), (4e2). M51,
+`errors="ignore"`: all 12, since every case stores a U+FFFD. M52, the note's `N` counted on decoded
+text, has three forms that need different cases: M52a, `N` = the characters of the whole decode minus
+65 536: (4a2), (4b), (4b2), (4d3), (4e), (4e2) (not (4a): one character per byte gives the right `N`);
+M52b, `N` = the UTF-8 length of the whole decode minus 65 536: (4a) alone (a decode of valid characters
+re-encodes to the same bytes); M52c, `N` = the raw length minus the stored text's length in characters:
+(4a2), (4b2) (not (4b): the cut takes one byte of a three-byte character, so the stored text holds
+65 536 characters, as many as the cut held bytes). M53, the stderr head cut after decoding: (4d2),
+(4d3), (4d4), (4e2) (not (4d): the same `\xff` bytes).
+Further faults, planted the same way; each list names the lane's own cases that turn red. The note: one
+byte high, the total in place of the excess, or an extra U+FFFD at each cut turn the seven cases that
+cut stdout red; `N` taken from the re-encoded kept bytes, six of those seven; a note on the stderr part:
+(4d), (4d2), (4d3), (4d4), (4e2); a joint cap, the note counting both streams: (4d3) (the locked (r),
+(s), (t) kill it too). The decode: one U+FFFD per invalid byte, where R-GATE-03 wants one per maximal
+ill-formed subpart: (4b2), (4c); a partial character at the cut dropped silently by an incremental
+decoder: 8 cases; the cut backed up to a character boundary: 10; `errors="backslashreplace"`: all 12.
+The stderr part: stored only on a failing run: (4d4) alone (the locked cases that run a passing checker
+with stderr kill it as well); stored only on a passing run: (4d), (4d2), (4d3). The counts:
+`report_bytes` in characters: all 12; `checker.stdout_bytes` in characters: 5 cases, capped at 65 536:
+5, re-encoded after the decode: 3; `checker.stderr_bytes` in characters: 3, capped at 4 096: 4. The
+timeout branch, which has its own lines in the driver: an uncapped stdout body, `errors="ignore"` on
+stdout, a stdout byte count in characters and a note that counts the total turn (4e) and (4e2) red; an
+uncapped stderr head and a stderr byte count in characters turn (4e2) alone red; the locked C-GATE-09
+timeout cases catch all six too. A stdout part decoded before its cut and a note counted in characters
+turn (4e) and (4e2) red; a stderr head decoded before its cut and the stderr part placed ahead of the
+note turn (4e2) alone red; the locked C-GATE-09 timeout cases stay green on all four, because none of
+them cuts inside a character (the cap cases write ASCII, the multi-byte cases stay under the caps) and
+none holds a stdout note together with a stderr part. A kill counts only when the case fails alone as
+well: under heavy load a locked timeout case can fail on a fault that cannot reach it.
+Residuals (round 4): `>=` for `>` at the cap (a note on a stdout of exactly 65 536 bytes) survives the
+lane, which holds no case at the cap; the locked `BIG(65536, 0)` and `MARK(65536, 0)` cases, (b) and (n)
+above, kill it. A `report_bytes` taken as `len(report.encode("utf-8", "ignore"))` is an equivalent
+fault: a text decoded with replacement holds no lone surrogate, so both encodings give the same bytes
+and no case can tell them apart. The two timeout cases wait about 1 s each for the checker to write and
+hang; a child that has not written its bytes within that second (a machine under heavy load) reads as a
+short capture, an exposure the locked C-GATE-09 timeout cases share.
+Tautology notes (round 4): the expected values come from the byte formulas above, never from a driver
+run; the fixture's text recipe and the formula must agree before the driver runs, and `report_bytes` is
+a literal the test also computes, so a typo in either reads red first. Both derive from the claim's
+words, so a misreading of R-GATE-03 shared by both would pass; the literals in the Check line are the
+third source, and each rests on arithmetic a reader can redo (65 536 x 3 + 25 = 196 633 for (4a)).
+(4a2), (4b) and (4b2) exist because (4a) cannot tell cut-then-decode from decode-then-cut when every
+byte decodes alone, and (4b2) adds a cut inside a four-byte character, where one U+FFFD (a maximal
+subpart) and three (one per byte) differ. (4d4) exists because (4d) to (4d3) all run a failing checker,
+so a driver that stores stderr only on a failing run passed the lane. (4e) and (4e2) exist because no
+locked timeout case cuts inside a character or holds a stdout note together with a stderr part, so a
+timeout branch with a rule of its own passed them.
+Covers: R-GATE-03, R-GATE-04 (the timeout report's body, (4e) and (4e2); the frame `TIMEOUT after <n>s`
+is C-GATE-09's).
 
 #### C-GATE-08 · The driver's source holds the sandbox shape and nothing that could load the checker
 Predicate: `ast.parse` of `gate_phase.py` succeeds and the walk finds: (a) exactly one subprocess call
@@ -977,7 +1830,8 @@ absent or the constant `False`, no `*`/`**` splat and no `executable=`; (b) no `
 `runpy.run_path`/`run_module`, any `.exec_module`/`.load_module`, `pty.spawn`, or
 `asyncio.create_subprocess_shell`/`create_subprocess_exec`; (c) every `Import`/`ImportFrom` names a
 top-level module in `sys.stdlib_module_names` or the sibling `ledger`, and no import is relative; (d)
-the string literals `ledger.jsonl` and `ledger.db` do not appear (C-GATE-15 owns the jsonl rule); (e)
+retired in round 4 (revision 7, R-GATE-13: the driver reads both stores, so its text names them; round-4
+paragraph below; until then: the string literals `ledger.jsonl` and `ledger.db` do not appear); (e)
 nothing rebinds a guarded call where the walk cannot see it (§2 row 34): no `import <guarded module> as
 <other name>` (guarded = `subprocess`, `os`, `importlib`, `runpy`, `pty`, `builtins`, `asyncio`, `sys`),
 no `from <guarded module> import <guarded name>`, no guarded attribute or bare name used outside a call
@@ -1041,6 +1895,33 @@ that reports a syntax error for every file → all six cases and the self-check.
 Residuals (not closed here): the walk reads `gate_phase.py` alone, so the one admitted sibling, `ledger.py`,
 sits outside it; R-GATE-04 says nothing of the child's stdin, environment or process group, so no rule here
 pins them; shapes the walk cannot see stay with rule (e) and round 1's B_f (h)–(t).
+Round 4 (revision 7, R-GATE-13 with R-GATE-08): rule (d) of this predicate retired. R-GATE-13 makes the
+driver compare `.truth/ledger.jsonl` with `.truth/ledger.db` in every mode, so its text names both files.
+What the text may do with them moved to C-GATE-15 round 4 (read, never write); the sandbox rules (a) to
+(c) and (e) stand unchanged. The locked structural test that still asserts (d) sits in the round-4
+superseded table.
+Check (round 4): the walk over `gate_phase.py` with rule (d) left out and rules (a) to (c) and (e) as they
+stand. The unmutated driver passes, and every locked mutant (a) to (t) still fails for the rule it names. Six
+shapes, each appended to a copy of the driver so that no anchor drifts: the two store names as plain string
+literals draw no problem at all (the locked walk draws exactly two more problems on that text, both rule (d), so
+the retirement is the only difference between the two walks); a store name beside a second `subprocess` call
+site (rule (a)), beside `os.system` (rule (b)), beside the alias `import subprocess as _sp` (rule (e)), beside
+`__import__("sqlite3")` (rule (b)) or beside `import requests` (rule (c)) still fails for that rule. A
+self-check runs the same shapes on the locked sample text, so each one shows it bites whatever the driver looks
+like. Today: every case reads **GREEN** (derived: revision 2 holds the sandbox shape and no store name, and the
+walk reads each shape as written here). A retirement has no RED case, so the proof of each case is the planted
+fault named below, never the colour.
+B_f (round 4), `C-GATE-08.stores.json`, key `round4_cases`: the six shapes as appended texts (`d_retired_*`),
+each with `today: GREEN` and a `why`; a known-bad case must fail for the rule it names, never for a syntax
+error or for the retired literal rule. The locked cases of this claim run again under the round-4 walk as
+`locked_*` (the twenty mutants (a) to (t) and the real file).
+Tautology notes (round 4): the known-good case also counts the locked walk's rule-(d) problems on its text, so a
+walk that reports nothing cannot pass it; a known-bad case names the rule that must fire, so a kill by an
+unrelated problem never counts.
+Mutation proof (round 4, review 2026-11-12; the lane's walk helper edited in a scratch copy of the lane file,
+one fault at a time, never in the file itself): a walk that keeps rule (d) → the known-good case and the
+self-check red (2 cases); a walk that reports nothing → the five known-bad cases, the twenty locked mutants
+(a) to (t) and the self-check red (26 cases). No survivor.
 Covers: R-GATE-04.
 
 #### C-GATE-09 · A timeout kills the checker, records a fail row and costs no more than the timeout
@@ -1231,8 +2112,9 @@ where `wall` is the test's measured duration of the whole driver run. `checker.n
 `checker` column hold one string, the checker's name (revision 2, R-GATE-11, I-6; round 1 took
 `os.path.basename(argv[0])` and left the rest to Q2): `os.path.basename(argv[0])`, unless that basename is
 a Python interpreter — exactly `python`, `python3` or `python3.<digits>`, each with or without `.exe`,
-case-sensitive — in which case the name is the basename of the first later argv element that does not
-start with `-`, or the interpreter's basename when no such element exists; the `-c` form names the
+case-sensitive — in which case the five rules of revision 7 pick the name (R-GATE-11; rules (r1) to (r5)
+in the round-4 paragraph below; revision 2 took the first later argv element that does not
+start with `-`, or the interpreter's basename when no such element exists); the `-c` form names the
 interpreter (the spec's own example; Q17 fixes the edges). The name never comes from the checker's
 output, from `PATH`, or from the resolved target of argv[0] (a symlink named `python3` is an interpreter;
 a symlink named `check` is `check`). Scope: the stdout object and the row; the report's cap never
@@ -1357,19 +2239,118 @@ Residuals (not closed here): (1) `checker.exit` against the driver's own exit co
 `checker.seconds` stays bounded by the sleep's floor, the test's wall as the ceiling and the statistical
 test for the thousandths digit: a figure inside those bounds that is not the subprocess's own duration (the
 driver's whole run less its start-up, say) cannot be told from it, since the test has no clock inside the
-checker. (3) R-GATE-11 leaves several edges open and no case pins them: an interpreter option that takes a
-separate argument (`-W x`, `-X dev`, where the literal rule names the argument), an empty element, `env
-python3` (names `env`), an upper-case `.EXE`, `python3.`, `pythonw`, an `argv[0]` that ends in `/`, an
-element whose basename but not whole text starts with a dash, and a tail whose first element is itself `--`
-(a driver that drops that second `--` survives). (4) Argv elements that are not valid UTF-8: the spec is
+checker. (3) R-GATE-11 leaves several edges open and no case pins them: an empty element, `env python3`
+(names `env`), `pythonw`, an `argv[0]` that ends in `/`, an element whose basename but not whole text
+starts with a dash, and a tail whose first element is itself `--` (a driver that drops that second `--`
+survives). Revision 7 closed three that stood here: an interpreter option that takes a separate argument
+(rule r3 below: `-W x`, `-X dev`, `--check-hash-based-pycs never`), an upper-case `.EXE` and `python3.`
+(the round-4 cases (4j) pin that both name themselves). Clustered and odd forms (`-Ic`, `-Im`, `-cX`,
+`-mX`, a bare `-`, `--check-hash-based-pycs=never`) stay unclaimed (Q33); the attached `-Wignore` and
+`-Xdev` are one element that starts with a dash, which r4 skips, and (4l) pins that. (4) Argv elements
+that are not valid UTF-8: the spec is
 silent. (5) The literal rule (the first later element without a dash) and the spec's `-c` example disagree
 on `-c` itself: Q17 settles a leading `-c`, and (o) pins a `-c` after the script by the literal rule, which
 Q17 does not name.
+Round 4 (revision 7, R-GATE-11): predicate, replacing the round-3 "first later element without a dash"
+rule: the name comes from the checker argv alone. When the basename of the first element is no Python
+interpreter (exact, case-sensitive: `python`, `python3` or `python3.<digits>`, each with or without
+`.exe`), the name is that basename. After an interpreter the driver reads the later elements left to right
+and the first rule that names ends the reading: (r1) the element `-c` names the interpreter's basename;
+(r2) the element `-m` names the next element as typed, or the interpreter's basename when none follows;
+(r3) the element `-W`, `-X` or `--check-hash-based-pycs` is skipped together with the next element; (r4)
+any other element that starts with `-` is skipped; (r5) any other element names its basename. When the
+elements run out, the name is the interpreter's basename. The row's `checker` and the JSON's
+`checker.name` hold the same name. A value attached to its option (`-Wignore`, `-Xdev`) is one element
+that starts with a dash, so r4 skips it alone; r3 names the exact elements only.
+Violation (round 4): `python3 -W ignore <scripts>/spec_check.py` lands a row whose `checker` reads
+`ignore`, so a reader of the ledger cannot tell which checker gave the verdict, and two different checkers
+run with `-W ignore` share one name.
+Check (round 4; `<py>` = a symlink named `python3` in a temp folder, pointing at the interpreter the
+test runs, and `PYB` = `python3`, the fixture's literal and never the machine's; each case on a fresh
+repo holding `tools/check.py`; one case per label, the lane's case ids start with it): (4a) `<py> -W
+ignore -c pass` names `PYB` (today: **RED**, `ignore`). (4b) `<py> -W ignore tools/check.py` names
+`check.py` (today: **RED**, `ignore`); (4b2) `<py> -W ignore <repo>/tools/spec_check.py --spec x.md`,
+the Violation line's shape with an absolute path and the script's own arguments, names `spec_check.py`
+(**RED**, `ignore`). (4c) `<py> -X dev -c pass` names `PYB` and (4c2) `<py> -X dev tools/check.py` names
+`check.py` (**RED**, `dev`). (4d) `<py> -W ignore -m platform` names `platform` (**RED**, `ignore`).
+(4e) `<py> -W tools/check.py -c pass` names `PYB`: the value of `-W` is skipped even when it looks like
+a file (**RED**, `check.py`); (4e2) `<py> -W -c tools/check.py` names `check.py`: the value is skipped
+even when it is `-c`, so r5 names the script (**RED**, `PYB`: revision 2 reads that `-c` as r1); (4e3)
+`<py> -X -m tools/check.py` names `check.py`: the same for `-m` (GREEN: revision 2 skips both as dash
+elements and names the script). (4f) `<py> --check-hash-based-pycs never tools/check.py` names
+`check.py` (**RED**, `never`). (4g) `<py> -W ignore -X dev -c pass` names `PYB` (**RED**, `ignore`);
+(4g2) `<py> -W ignore -X dev --check-hash-based-pycs never tools/check.py` names `check.py`: all three
+skip pairs in one line (**RED**, `ignore`). (4h) to (4h4) elements run out: `<py> -W`, `<py> -X`, `<py>
+--check-hash-based-pycs` and `<py> -m` each name `PYB`, whatever the checker's own exit (GREEN, pins).
+(4i) `-m`: `<py> -m pkg.tool` names `pkg.tool` (GREEN); (4i2) `<py> -m pkg/tool` names `pkg/tool`, the
+element as typed and not its basename (today: **RED**, `tool`); (4i3) `<py> -m platform tools/check.py`
+names `platform` and (4i4) `<py> -c pass tools/check.py` names `PYB`: the first rule that names ends the
+reading; and the script is a name too, so (4i5) `<py> tools/check.py -m platform` and (4i6) `<py>
+tools/check.py -c pass` name `check.py`, a later `-m` or `-c` belonging to the script (these four GREEN;
+round 3's (o) pins the `-c` half with `-I` before the script). (4j) to (4j15) the interpreter test,
+through symlinks to the real interpreter in a temp folder, each followed by `tools/check.py`: `Python3`,
+`python3.14t`, `python2`, `pypy3`, `python3.x`, `python3.`, `python3.9.1`, `ipython`, `python3.EXE` and
+`py` name themselves; `python`, `python.exe`, `python3.9`, `python3.exe` and `python3.9.exe` name
+`check.py` (GREEN, pins). (4k) `<py> -I -B -u tools/check.py`, (4k2) `<py> -B tools/check.py` and (4k3)
+`<py> -I tools/check.py` name `check.py`: plain options are skipped one by one, each of the three with
+the script right behind it in one case (GREEN). (4l) an attached value is one element that starts with a
+dash: `<py> -Wignore tools/check.py` and (4l2) `<py> -Xdev tools/check.py` name `check.py` (GREEN).
+B_f (round 4), `C-GATE-11.checker-bytes.json` (the lane's own file, section 5), key `round4_cases`: 42
+cases, each `{"id", "check", "argv_tail", "name", "today", "why"}` (`red_reason` on a RED one, `setup`
+for a case that needs a file), argv[0] always `$PYLINK:<name>` and `name` the literal from R-GATE-11's
+text. RED today, 12, each on the row's `checker` column and on `checker.name` with part A holding: (4a),
+(4b), (4b2), (4c), (4c2), (4d), (4e), (4e2), (4f), (4g), (4g2), (4i2). The other 30 read GREEN, and each
+`why` says why revision 2 gives the same name. Faults planted alone on a scratch reference (a copy of
+the revision-2 driver whose name function follows the five rules; all 42 cases read green on it), and
+the cases named are the lane's own that turn red. M55, r3 skips the flag and not its value: (4a), (4b),
+(4b2), (4c), (4c2), (4d), (4e), (4e2), (4e3), (4f), (4g), (4g2). M56, `-m` names the basename: (4i2)
+alone. M57, a case-insensitive interpreter test: (4j) and (4j11).
+Further faults, planted the same way (the cases' `why` texts name them). Rules r1 and r2: `-m` naming
+the interpreter, or skipping its module: (4d), (4i), (4i2), (4i3); `-m` read as a plain dash option:
+(4i2); `-c` read as one: (4a), (4c), (4e), (4g), (4i4); a `-c` found anywhere in the tail: (4e2), (4i6);
+a `-m` found anywhere: (4e3), (4i5); the last name kept instead of the first: (4b2), (4i5), (4i6), and,
+when `-c` and `-m` no longer end the reading either, (4b2), (4i3), (4i4), (4i5), (4i6); a `-c` tested
+before the pending value of `-W` or `-X`: (4e2) alone; a `-m` tested before it: (4e3) alone; a value
+skipped only when it looks plain: (4e2), (4e3); no bound on `-m` at the end of the argv: (4h4); a flag
+left without its value naming itself: (4h) to (4h4). Rule r3: `-W` missing from the list: (4a), (4b),
+(4b2), (4d), (4e), (4e2), (4g), (4g2); `-X` missing: (4c), (4c2), (4e3), (4g), (4g2);
+`--check-hash-based-pycs` missing: (4f), (4g2); at most two pairs skipped: (4g2) alone; only the first:
+(4g), (4g2); `-u`, `-B` or `-I` added to the list: (4k), (4k2) or (4k3) alone (each hides behind the
+options after it, hence one case with the script right behind it for each); every dash element taking a
+value: (4k), (4k2), (4k3), (4l), (4l2); a prefix match on `-W` or `-X`: (4l), (4l2). Rule r5: the name
+as typed, or its directory, instead of its basename: 18 cases each (the script by a path). The
+interpreter test: a prefix match: (4j2), (4j3), (4j5), (4j10), (4j11), (4j14); a `py` prefix: eight
+cases, (4j12) among them; a pattern with an optional `thon`: (4j12) alone; a repeated dotted part:
+(4j14); an empty digit run: (4j10); `.EXE` taken: (4j11); no `.exe`: (4j8), (4j9), (4j15); `.exe` only
+after a version: (4j15); no dotted versions: (4j7), (4j9); no bare `python`: (4j6), (4j15); `python2`
+taken: (4j3); an unanchored search: (4j13); the test run on the whole argv[0] instead of its basename:
+22 cases; the interpreter's name taken from `sys.executable`: (4a), (4c), (4e), (4g), (4h) to (4h4),
+(4i4). Row and JSON: the row's column, or the JSON's `name`, left at round 1's value (the basename of
+argv[0]) while the other follows the rules: 22 cases each; the row's column taken from anything but the
+name: all 42.
+Tautology notes (round 4): the expected name is written in the fixture from R-GATE-11's text, never
+computed by the code under test; each case asserts part A first (the row, the status, the argv, the exit
+and byte counts, the stored report), then the name twice (row and JSON), so a name that matches only
+because the run misbehaved reads red first. (4e), (4e2) and (4e3) keep a rule that tests the pending
+value after, or instead of, the skip from passing; (4g2) puts the third skip pair behind two others, so
+a list that stops at two pairs reads red; (4i5) and (4i6) put `-m` and `-c` behind the script, where a
+reading that goes on after the script's name would find them; (4k3) keeps `-I` right before the script,
+the shape of every checker the pipeline runs; (4l) keeps a prefix match on `-W` or `-X` from swallowing
+an attached value. Clustered and odd forms stay unclaimed (Q33, "clustered options: default no"): `-Ic`,
+`-Im`, `-cX`, `-mX`, a bare `-` (a program read from stdin, which r4 would skip by its letter) and
+`--check-hash-based-pycs=never`. The lane pins none of them, because the rules read whole elements and a
+pin would invent one (CPython itself runs `-mplatform` as a module, so a pinned skip would contradict
+the real interpreter); faults confined to them survive on purpose: a prefix match on `-m`, `-c` or the
+hash-based-pycs option, and a bare `-` that names itself. A fault that adds one more arbitrary option
+(`-Q`, say) to the value-taking set survives too, because the lane holds no case for every option; its
+generic form (every dash element takes a value) is killed by (4k), (4k2), (4k3), (4l) and (4l2), and
+each option the pipeline's own checkers use has a case.
 Covers: R-GATE-03, R-GATE-04, R-GATE-11.
 
 #### C-GATE-12 · One JSON object on stdout, the K13 key set, and `ok` that cannot lie
 Predicate: for every run past argument parsing, `stdout.decode()` parses whole as one object (0.3) whose
-key set is exactly K13 (or K13 + `error` for an error object, or K13 + `pin` under `--pin-input`,
+key set is exactly `KS` of 0.7 (revision 7, R-GATE-05: K13, + `input_stamp` in resume-only and inspection
+mode, + `error` for an error object, + `pin` under `--pin-input`,
 C-GATE-28; `error` appears on exit 2 only and `pin` only when the flag was given: revision 2, R-GATE-05
 and R-GATE-12); `mode` is `"checker"` after `--`, `"inspection"` under `--inspection`, `"resume-only"`
 under `--resume-only` (revision 2, R-GATE-05: round 1 had no `mode` key, so a consumer could not tell a
@@ -1466,6 +2447,83 @@ for a number where a boolean or an integer belongs or for the fill-together pair
 Faults that die in one case alone: `exit` taken from the checker's code in (k); a resume-only miss
 answered as a skip, with `ok: true` or with `exit: 1` in (h); a constant slug or stage in the slug and
 stage test.
+Round 4 (revision 7, R-GATE-05): the key set is `KS` of 0.7 and depends on mode and outcome. Predicate:
+K13 for a checker-mode row or skip; `pin` joins exactly when `--pin-input` was given; `error` joins
+exactly when the exit reads 2; `input_stamp` joins exactly in resume-only and inspection mode, on answers,
+rows and error objects alike, and never in checker mode. `input_stamp` holds a string that matches
+`[0-9a-f]{64}` and equals `STAMP` (0.7), or `null` exactly when `input_hash` reads `null`. Every other
+value rule of this claim stands. One round-3 sentence narrows: `resume` reads `null` on every error object
+of tokens 1 to 7; an `internal_error` object raised after the checker child started carries `resume` and
+`checker` filled (C-GATE-31).
+Violation (round 4): a resume answer without `input_stamp` (the workflow has no stamp to hand to the row
+call, and the inspection can never be recorded); `input_stamp` printed on a checker row (a strict consumer
+of checker objects breaks); a refusal in inspection mode that drops the key, so the caller cannot see
+which stamp the driver found.
+Check (round 4): (4a) checker pass row: `set(obj) == K13` (today: GREEN, pin; teeth: M58). (4b) checker
+row with `--pin-input`: K13 + `pin` (GREEN). (4c) resume-only answer: K13 + `input_stamp`, the value equal
+to `STAMP` (today: **RED**: no such key); (4c2) the same on a hit after a `PASSROW` (`skipped: true`,
+`ok: true`, exit 0; today: **RED**), so a driver that adds the key to a miss alone reads red.
+(4d) inspection row through `INSPECT`: K13 + `input_stamp`
+(today: **RED**); (g2) the same for a `fail` row (exit 1, `ok: false`; the locked (g2) carried into `KS`,
+0.7 carry rule; today: **RED**). (4e) resume-only error object (`input_missing`): K13 + `error` + `input_stamp`, the
+stamp `null` beside `input_hash: null` (today: **RED**). (4f) inspection error object (`same_model`, equal
+names): K13 + `error` + `input_stamp`, both `input_hash` and `input_stamp` filled, since the inputs hash
+before token 3 (today: **RED**). (4g) checker error object under `--pin-input` (`.truth/ledger.jsonl` a
+directory): K13 + `error` + `pin`, the pin holding its reading, no `input_stamp` (today: GREEN, pin). (4h)
+checker skip: K13 (GREEN).
+B_f (round 4), `C-GATE-12.json-tokens.json`, key `round4_cases` (ten cases: (4a) to (4h), (4c2), (g2)): per
+case the mode, the setup, the expected key set as a list, `today` and `teeth` (the mutants of section 2 and the
+lane faults JT-1 to JT-17 of the fixture that turn it red on a stand-in for the revision-7 driver); a case that
+reads GREEN today also names `today_teeth`, the faults planted in a copy of today's driver that turn it red.
+Mutants: M58 (`input_stamp` printed in every mode) turns (4a), (4b), (4g) and (4h) red; M59 (`input_stamp` left
+out of error objects) turns (4e) and (4f) red; the lane fault JT-8 (`input_stamp` left out of answers and rows,
+kept on error objects) turns (4c), (4c2), (4d), (g2) and, through the PROBE its `INSPECT` line needs, (4f) red.
+Beside the cases, the lane file carries the slug and stage echo in every `KS` mode (carried from round 3: a
+checker row, a PROBE and an `INSPECT` row, a resume-only skip; JT-9, a constant slug, turns it red alone; today
+RED on the PROBE) and a self-check of `assert_ks` (twenty well-formed objects it must accept, seventy-three
+violations it must refuse and a mode outside the three; GREEN today, it reads no driver, so a reader that stops
+refusing one violation turns it red).
+Tautology notes (round 4): the asserts compare whole key sets with `==`, never `issubset`; the expected
+sets sit in the fixture as literals; (4e) and (4f) keep a driver that adds the key on the success path
+alone from passing.
+Mutation sweep (round-4 review, 2026-11-12, scratch copies only, the real script untouched): the lane file
+reads GREEN (49 of 49) on a scratch stand-in for the revision-7 driver and RED on 33 of its 49 tests against
+today's driver (the other 16 are pins). 43 one-fault copies of the stand-in and 13 of today's driver were run
+against it. For this claim they planted `input_stamp` in every mode (M58), on a skip alone, on a pin-mode error
+object alone, left out of error objects (M59), left out of answers and rows (JT-8), `null` beside a filled hash,
+`null` on every error object, built over the first input alone, built over the inputs in reverse order, a
+constant slug (JT-9), and a resume-only run that appends a row; the faults of the two sibling claims reach it
+too: every refusal answered as `internal_error` (JT-1) turns (4e), (4f) and (4g) red, `internal_error` printed in
+place of every answer (JT-2) turns (4a), (4b), (4c), (4c2), (4d), (4f), (4h) and (g2) red, the checker run before
+the token-5 probe (JT-4) turns (4g) and (4h) red, and the store comparison ahead of the file-system probe (M60)
+turns (4g) red. Every one dies here. The one survivor of the lane, a stamp built from the modification time
+(M68), reads GREEN here because the lane writes each input once, and on a freshly written file the two times
+coincide; it dies in `test_gate_phase_r4_stamp.py`, the claim that owns the stamp's value (C-GATE-30 (d), (e):
+the cases `[d_same_bytes_and_old_times_restored]`, `[e_chmod_to_the_mode_it_has]`,
+`[c2_copied_out_and_back_like_cp_p]` and `[g2_link_target_given_its_own_mode]` turn red). Why the four GREEN-today
+cases read GREEN: they pin the key set K13 that today's driver prints in checker mode, and each has a red run on
+a copy of today's driver: M58 turns (4a), (4b), (4g) and (4h) red; `input_stamp` on a skip alone turns (4h) red;
+on a pin-mode error object alone, (4g); the closing answer replaced by `internal_error`, (4a), (4b) and (4h);
+(4g) also dies when the token-5 probe is gone, when a refusal path first records a row, and when a folder where
+`ledger.jsonl` belongs passes the probe.
+Review finding on the self-check (2026-11-12): dropping each of the 44 asserts of `assert_ks` in turn on a
+scratch copy of the lane file left 28 of them unseen by the check, so its docstring ("refuses each violation")
+overreached: a reader that no longer refused a wrong type, a repeated path, a wrong stamp width, a pin without
+its reading, a checker object on an inspection or a token on the wrong side of the hashing would have passed the
+lane's cases, since no driver case plants that fault. The lists gained four well-formed objects (a checker
+token 2, an inspection token 4, an inspection token 7, a resume-only token 5) and about forty violations, and the
+check an unknown-mode call; now each of the 44 asserts dies when dropped alone, and so does every expression-level
+change tried (a pin or error rule always on or never, the stamp rule in one mode only, `==` loosened to `>=` or
+`<=`, a token list cut or extended, a stamp rule loosened). Two single-clause drops of the refusal branch (the
+`ok` clause, the `skipped` clause) survive alone, since the identity rule `ok == (skipped or status == "pass")`
+covers each; their combination dies.
+Round 5 (revision 9, R-GATE-05; L-3, K-6, L-2): three sentences of this claim read differently now; their
+cases live with the claims that own the behaviour, and this claim adds none. (i) `status` and `row_id` read
+`null` exactly when the run appended no row, with one exception: an `internal_error` answer (token 8) reads
+`null` in both, and in `report_bytes`, although the record may hold the row (C-GATE-31 (5a), (5c), (5e)). (ii)
+`input_stamp` reads `null` exactly when `input_hash` does (C-GATE-02 (5c), (5d)). (iii) the resume-only miss
+that the inspection-row test of R-GATE-02 makes (L-2) is an answer, not a refusal: key set K13 +
+`input_stamp`, no `error` key, `ok: false`, exit 0 (C-GATE-27 (5a) to (5c)).
 Covers: R-GATE-05, R-GATE-12 ((i), (j): the `pin` key).
 
 #### C-GATE-13 · A ledger that cannot be opened or written stops the run before any checker starts
@@ -1475,11 +2533,13 @@ Predicate: when `R/.truth/ledger.jsonl` or `R/.truth/ledger.db` cannot be opened
 `SENTINEL` path never appears); the ledger files, where they exist, are byte-identical. The check runs
 before `subprocess.run` and before resume (revision 2, R-GATE-05: `ledger_unwritable` is "probed before
 resume and before any checker", so a `--resume-only` run against a broken ledger answers with this token
-too, C-GATE-27 (g)), and after the three tokens R-GATE-05 orders ahead of it: `input_missing`,
+too, C-GATE-27 (g)), and after the four tokens R-GATE-05 orders ahead of it (revision 7): `input_missing`,
+`input_unreadable`,
 `same_model`, `report_unreadable` (round 1 fixed no order between the report read and the ledger probe).
 So a broken ledger never costs a checker run and never produces a verdict that cannot be recorded, and a
 run with two faults names the one the contract puts first. "Cannot be opened or written" covers (review,
-2026-11-11): a ledger file that is a directory; a `ledger.db` that is no database; either file at mode
+2026-11-11): a ledger file that is a directory; (until revision 7 also a `ledger.db` that is no database:
+that case moved to token 6, `ledger_stale`, round-4 paragraph below); either file at mode
 0444; a `.truth` folder at mode 0555 (sqlite cannot make its journal there); and a `ledger.jsonl` that
 is a symlink whose target an append cannot open (the target's folder missing, or read-only). A link whose
 target lies inside `.truth/`, in a writable folder there, is no fault: the row lands in the target. A
@@ -1552,7 +2612,7 @@ closes a probe that refuses a read-only input; (i), (j) and known-good (3) pin t
 three sides, so neither "any link refuses" nor "a dangling link reads as absent" survives.
 Not tested (accepted, review, 2026-11-11): a sqlite file locked by another process (the 5-second busy
 timeout makes the case slow and timing-dependent); a read-only repo root with no `.truth` (the same stop
-as (b): a folder that cannot be made).
+as (b): a folder that cannot be made; round 4 plants it after all, (4e), the repo at mode 0555).
 Mutation sweep (review, 2026-11-11): 25 one-fault copies of a stand-in for the revision-2 driver (no
 probe, a probe of the jsonl alone or of the db alone, a probe skipped on a resume-only run, a skip
 answered before the probe, a checker run before the probe, the ledger probe placed before
@@ -1569,6 +2629,101 @@ the claim that owns that pair; no case here plants both faults. Gaps this review
 dangling-link probe (a probe that reads the link as an absent file, one that asks only whether the
 target's folder exists, and the two over-refusals die in (i), (j) and known-good (3)); the probe of the
 db and the folder beside the jsonl ((c2), (d3), (d4)).
+Round 4 (revision 7, R-GATE-05 tokens 5 and 6, R-GATE-13): `ledger_unwritable` covers a file-system fault
+on the ledger's own paths and nothing else. Predicate: token 5 applies when `.truth` cannot be created or
+is no folder, when `.truth/ledger.jsonl` or `.truth/ledger.db` exists and is no regular file after
+following links, or when the driver lacks the permission to read or to write one of the three; what a
+ledger file holds never raises token 5, so an index file that holds no database refuses as `ledger_stale`
+(token 6, C-GATE-29 (h)). The eight tokens keep the order of 0.7: when two faults are planted, the lower
+number names the refusal.
+Violation (round 4): an index file full of text reported as `ledger_unwritable` (the reader checks
+permissions and finds nothing wrong, while the repair is to remove the file and rebuild); a record the
+driver cannot read (mode 0200) appended to blind, with no comparison made.
+Check (round 4): (4a) a `ledger.db` that holds the text `not a database`, both files writable: `error`
+starts `ledger_stale` and names `ledger.db` (today: **RED**: `ledger_unwritable: file is not a database`);
+(4a2) the same state with `--force`, which lifts a resume skip and nothing else: `ledger_stale` still (today:
+**RED**, same cause; teeth: JT-17, the token-6 probe skipped under `--force`, which no other case of the lane
+plants). (4b) both faults: `ledger.jsonl` a directory and `ledger.db` holding text: `ledger_unwritable` (today:
+GREEN, pin; teeth: M60, the store comparison made ahead of the file-system probe). (4c) neighbour pairs: a
+missing report beside `ledger.jsonl` planted as a directory gives `report_unreadable` (4 over 5, case `4c1`,
+inspection mode; today: **RED**, measured: its `INSPECT` line needs the PROBE's `input_stamp` and the two
+`--expect-*` flags of R-GATE-01 (j), which today's driver neither prints nor knows; the locked (e) holds the
+revision-2 form of the pair and stays GREEN); `ledger.jsonl` at mode 0444 beside a deleted `ledger.db` on a
+`PASSROW` gives `ledger_unwritable` (5 over 6, `4c2`; today: GREEN by accident, token 6 does not exist yet, so
+nothing can come first; teeth: M60, JT-4, JT-10); `ledger.jsonl` planted as a directory and nothing else wrong,
+in inspection mode, gives `ledger_unwritable` alone (`4c4`; today: **RED**, the same `INSPECT` cause; teeth:
+JT-15, the token-5 probe skipped in inspection mode: no other case of this claim plants token 5 alone in
+inspection mode, so the fault died in one outside case only, C-GATE-30
+`j4_changed_input_beside_a_record_that_is_a_folder_is_ledger_unwritable`); a deleted `ledger.db` on a `PASSROW`
+beside `--expect-input-hash HASH0` gives `ledger_stale` (6 over 7, `4c3`; today: **RED**, the same `INSPECT`
+cause); pairs 1 over 2 and 2 over 3 sit in C-GATE-02 (4d) and (4h), pair 3 over 4 in the locked C-GATE-17 (h).
+(4d) permission to read: `ledger.jsonl` empty at mode 0200 (`4d1`), a record that holds a row at mode 0200
+(`4d1b`, the driver must not append to a record it cannot read, with no comparison made) and `.truth/` at mode
+0300 (`4d2`) each give `ledger_unwritable` (today: **RED**: the run records a row, today's probe asks write
+permission alone; teeth: JT-3, token 5 asking write permission alone). (4e) pins: `ledger.db` at mode 0200
+(`4e1`), `ledger.jsonl` at 0444 (`4e2`), `.truth/` at 0555 (`4e3`), a repo at 0555 with no `.truth/` (`4e4`) and
+`ledger.jsonl` at 0444 under `--force` (`4e5`) each give `ledger_unwritable` (today: GREEN: the probe asks write
+permission and does not read `--force`, and `Ledger()` raises on what the probe does not see, a write-only index
+inside sqlite's own open and the missing `.truth/` inside `makedirs`, both filed under token 5; teeth: JT-10,
+token 5 asking read permission alone, turns (4c2), (4e2), (4e3) and (4e5) red, and JT-16, the token-5 probe
+skipped under `--force`, turns (4e5) red; it survived every case of the 18 files before (4e5)). Every case
+asserts the error object's key set (`KS`), `checker: null`, no row and an equal `TRUTHSNAP`; every chmod case
+skips as root, asserts the planted mode took hold and restores the modes in a `finally`.
+B_f (round 4), `C-GATE-13.json-tokens.json`, key `round4_cases` (eighteen cases: (4a) and (4a2), (4b), (4c)
+as `4c1` to `4c4`, (4d) as `4d1`/`4d1b`/`4d2`, (4e) as `4e1` to `4e5`, and the three round-3 order cases carried
+into the round-4 shapes by the 0.7 carry rule, `f2_r4` (a missing input beside a missing report and a record
+that is a folder: `input_missing`), `g_r4` (equal names beside a record that is a folder: `same_model`) and
+`h_r4` (a resume-only run beside a record that is a folder: `ledger_unwritable`, key set `KS`; today: **RED**,
+no `input_stamp`)): per case the mode, the setup verbs, the expected token, `today` and `teeth` (the mutants of
+section 2 and the lane faults JT-1 to JT-17 of the fixture that turn it red on a stand-in for the revision-7
+driver); a case that reads GREEN today also names `today_teeth`, the faults planted in a copy of today's driver
+that turn it red; the superseded locked case `c2_db_not_a_database` keeps its file and reads red after the
+build (header table).
+Tautology notes (round 4): each pair case plants both faults and asserts the planted state before the run,
+so a wrong order cannot hide behind a missing fault; (4b) keeps a build that moved every database fault to
+token 6 from passing; (4a2), (4c4) and (4e5) close three probes that skip themselves (the token-6 probe under
+`--force`, the token-5 probe in inspection mode, the token-5 probe under `--force`), each of which survived
+every other case of this lane; a dangling ledger link stays out (Q28).
+Mutation sweep (round-4 review, 2026-11-12, scratch copies only, the real script untouched): the 18 cases of
+this claim read GREEN on a scratch stand-in for the revision-7 driver and RED on 11 of 18 against today's driver
+(the other seven, (4b), (4c2) and (4e1) to (4e5), are the pins above). 43 one-fault copies of the stand-in and
+13 of today's driver were run against the lane file. On the stand-in the faults that reach this claim turn red:
+`internal_error` in place of every refusal (JT-1), all eighteen; `input_stamp` printed in every mode (M58),
+twelve: (4a), (4a2), (4b), (4c2), (4d1), (4d1b), (4d2), (4e1) to (4e5); the checker run before the token-5 probe
+(JT-4), the same twelve; `input_stamp` left out of error objects (M59), six: (4c1), (4c3), (4c4), `f2_r4`,
+`g_r4`, `h_r4`; the store comparison ahead of the file-system probe (M60), seven: (4b), (4c2), (4c4), (4d1),
+(4d1b), (4e1), `h_r4`; `internal_error` printed in place of every answer, skip and row (JT-2), twelve: (4a),
+(4a2), (4c1) to (4c4), (4d1b), (4e1) to (4e3), (4e5), `g_r4` (the cases that start with a `PASSROW` die in their
+setup, the rest on the answer); token 5 asking write permission alone (JT-3): (4d1), (4d1b), (4d2), (4e1); token
+5 asking read permission alone (JT-10): (4c2), (4e2), (4e3), (4e5); an index that holds text answered as
+`ledger_unwritable` (JT-5): (4a), (4a2); the token-5 probe made before the report read (JT-6): (4c1); token 7
+probed before token 6 (JT-7): (4c3); `input_stamp` left out of answers and rows (JT-8): (4c1), (4c3), (4c4),
+`g_r4`; the token-5 probe skipped in inspection mode (JT-15): (4c4) alone; the token-5 probe skipped under
+`--force` (JT-16): (4e5) alone; the token-6 probe skipped under `--force` (JT-17): (4a2) alone. Against today's
+driver ten of the 13 copies turn at least one pin red: `input_stamp` printed in every object, a refusal path
+that first records a row, and `input_stamp` printed on a `ledger_unwritable` object alone, each all seven pins;
+the closing answer of a run replaced by `internal_error` (the `PASSROW` setup then fails), (4c2), (4e1) to (4e3)
+and (4e5); no token-5 probe at all, (4c2), (4e2), (4e3), (4e5); no write test on a record, (4c2), (4e2), (4e5);
+no write test on `.truth/`, (4e3); the store comparison ahead of the probe (M60), (4b) and (4e1); every sqlite
+error at the open answered as `ledger_stale`, (4e1); the repo check removed beside a folder fault filed as
+`ledger_stale`, (4e1) and (4e4). The other three change nothing here: `input_stamp` printed on a skip answer
+alone (it reaches C-GATE-12 (4h)); a folder that passes the jsonl probe (it reaches C-GATE-12 (4g) and C-GATE-31
+(f2) only: today's `Ledger()` raises on the folder and the driver files that raise under the same token); and
+the repo-cannot-create-`.truth` check removed alone, an equivalent mutant (the open's `OSError` already files
+that fault under token 5), so (4e4) rightly stays GREEN on it. No fault of the 43 that belongs to this claim
+survives. Survivors that belong elsewhere: a constant slug (JT-9) cannot show here, since every case runs slug
+`acme` (the echo test of C-GATE-12 owns it); the faults on a path no token names (M71, M71b, JT-11 to JT-14)
+never fire on these cases (C-GATE-31 owns them); a stamp built from the modification time (M68) and a token 7
+that compares the hash alone read GREEN here and die in the stamp lane (C-GATE-30, and C-GATE-19
+`4j_inputs_changed`).
+Round 5 (revision 9, R-GATE-05; K-7, L-3): the token order T8 stands. Two readings change; their cases live
+with the claims that own them, and this claim adds none. (i) token 4 (`report_unreadable`) has two cases at
+one place in the order: the report cannot be read, or its first line does not state `--status`; C-GATE-16 (5n)
+pins the place against tokens 3, 5, 6 and 7. (ii) token 8 (`internal_error`) reaches from the end of argument
+parsing through the row's append and on until the driver prints its answer, and it is the one refusal after
+which a store may have changed (C-GATE-31 (5a), (5f)). Where R-GATE-03, R-GATE-04 and R-GATE-07 state an exit
+code for a run that reached its row, these claims read "unless token 8 stops the run" (the ninth inspection's
+default for M-2, Q37).
 Covers: R-GATE-05, R-GATE-08.
 
 #### C-GATE-14 · A driver row is the row `ledger.py gate` would write
@@ -1635,6 +2790,26 @@ model stored unstripped, dies in `test_gate_phase_inspection.py` (C-GATE-16 (e):
 `test_C_GATE_16_inspection_row_names_inspector_author_and_verdict[e_model_stripped]`), the claim that
 owns the inspection row's fields. The checker named by `argv[0]` dies in (f) alone, as the claim says
 (a) cannot tell.
+Round 4 (revision 7): predicate unchanged. The cases of this claim that run `--inspection` or
+`--resume-only`, or that run checker mode on a stage ending in `-inspection`, re-run under the carry rule
+of 0.7 (R-GATE-01 six flags and the N-9 and J-2 defaults, R-GATE-05 `KS`); a case that plants a ledger
+line in one store alone must bring the stores in step first (R-GATE-13) or expect `ledger_stale`
+(C-GATE-29).
+Round 5 (revision 9, R-GATE-07; K-7): carry only. The case `mixed` re-runs with a stating report (0.8, round-5
+carry rule) in both lanes that hold it, `mixed_locked_file` (the locked file's test) and
+`mixed_json_ledger_lane` (the JSON-ledger lane's test), each through its round-4 carry with the descriptor it
+reads stated: `mixed.inspection.report_text` becomes `verdict: fail`, one newline, `reasons\n`. Every other
+step and assertion stands, and the inspection row's stored report is computed from the file as written. Each
+case asserts that the carry stated exactly one inspection and that the report file handed to the INSPECT line
+states `fail` and equals the stated text, so a descriptor the stating never reached cannot pass.
+B_f (round 5): `fixtures/known-bad/C-GATE-14.r5.json`, key `round5_cases` (per case the round-4 test it re-runs,
+the descriptor it states, its colour and its red reason); today's driver is the known-bad of both. today:
+**RED**, both cases (measured: the PROBE right before the INSPECT line reads a `--resume-only` answer with no
+`input_stamp`, `KS key set (resume-only): extra [], missing ['input_stamp']`, so no INSPECT line gets built; the
+revision-2 parser would also refuse the two `--expect-*` flags, a usage refusal that no run reaches).
+Mutation proof (round 5, carry faults of `C-GATE-14.r5.json`, measured 2026-11-12, each planted alone in a
+scratch revision-9 stand-in that reads both cases green): CF-1 (the verdict test refuses every report) and CF-2
+(the stored report without its verdict line) turn both cases red.
 Covers: R-GATE-06, R-GATE-10 ((g)), R-GATE-11 ((f)).
 
 #### C-GATE-15 · Rows go through `ledger.py`'s code, so the database and the jsonl always agree
@@ -1646,11 +2821,13 @@ only): no `open(` on a path ending in `.jsonl`; no file opened for writing (a co
 `a`, `x` or `+`, or a mode the text does not fix; no mode = read); no file-system writer (`os.open`,
 `os.remove`/`unlink`/`rename`/`replace`/`truncate`/`symlink`/`link`/`chmod`/`chown`/`utime`, `shutil`
 copies, moves and removals, `tempfile` makers, `.write_text`/`.write_bytes`/`.touch`/`.unlink`/
-`.rename`/`.chmod` and the like); no `sqlite3` opener; no SQL write (a string literal holding `INSERT
+`.rename`/`.chmod` and the like); no `sqlite3` opener but a read-only one (revision 7, R-GATE-13: the
+driver reads the index to compare it; rule (4c) below); no SQL write (a string literal holding `INSERT
 INTO`, `REPLACE INTO`, `UPDATE … SET`, `DELETE FROM`, `CREATE`/`DROP`/`ALTER TABLE`…, an
 `.execute`/`.executemany` whose SQL is not a constant read, any `.executescript` or `.commit`); none of
 these rebound (the C-GATE-08 (e) rules over `sqlite3`, `io`, `codecs`, `shutil`, `tempfile`, `os`,
-`builtins`, `pathlib`, plus a bare `open` outside a call); and no string literal `ledger.jsonl` or
+`builtins`, `pathlib`, plus a bare `open` outside a call); and, until revision 7 retired the rule
+(R-GATE-13, round-4 paragraph below), no string literal `ledger.jsonl` or
 `ledger.db` (C-GATE-08 (d)). Directory makers stay allowed (Q3: `ledger.py` makes `.truth/`). The only
 writer it names is `ledger.Ledger`, imported by name from the driver's own directory (Q6). A writing run
 adds exactly one line to the jsonl, the new gate row's own, and one row to the sqlite `gate` table: the
@@ -1705,21 +2882,212 @@ before or after the row, an extra `artifact` row, a side file in the repo or und
 answered from the jsonl, `--force` writing no row) were run against this lane; all 11 die here. A blank
 line before or after the row and the extra `artifact` row died only in the mixed C-GATE-14 test's count
 of three newlines until this review added the added-bytes check to every writing case.
+Round 4 (revision 7, R-GATE-13 with R-GATE-06 and R-GATE-08): two changes. First, a ledger line that sits
+in the record alone no longer goes unread: when `ledger.jsonl` holds a line the index lacks, the stores
+are out of step and the run refuses with `ledger_stale` (C-GATE-29); no checker runs and nothing lands
+behind the stray line. Second, the static rules: the driver's text may open both stores to read them, and
+may still write neither. A `sqlite3.connect` call is allowed only in read-only form (its first argument
+built from a string literal that ends in `?mode=ro`, with `uri=True`), an `open(` on the record only with
+no mode, `r` or `rb`; every write rule of this predicate (no file opened for writing, no file-system
+writer, no SQL write, no `.commit`, no rebinding) stands. The static form of this amendment is the claims'
+own default (Q29).
+Violation (round 4): the driver opens `ledger.db` with a plain `sqlite3.connect` to compare the stores and
+so creates an empty index on a fresh clone, or commits a repair of its own, or writes a file through a
+read-only connection (`VACUUM INTO`, `ATTACH`); a stray record line stays unread and the next row takes an
+id the record already holds.
+Check (round 4): (4a) the superseded locked setup, a pass line appended to `ledger.jsonl` alone, then a
+checker run on the same bytes: `error` starts `ledger_stale`, exit 2, no sentinel from the checker, both
+stores byte-identical (today: **RED**: the line is ignored and the checker runs). (4b) after `ledger.py
+rebuild` on that repo the same run skips, and the jsonl gate-line count equals the `gate` table's count.
+(4c) static, on text fixtures: a plain `sqlite3.connect(path)` reads red; `sqlite3.connect("file:" + p +
+"?mode=rwc", uri=True)` reads red; `open(p, "a")` on the record reads red; `con.execute("INSERT INTO gate
+…")` reads red; the known-good text with `sqlite3.connect("file:" + p + "?mode=ro", uri=True)`, a constant
+`SELECT` and `open(p, "rb")` reads green, and so must the real driver once built (today: the real driver
+reads **RED** on the behavioural case (4a); the static rule's colour on the real file: derived GREEN, the
+driver holds no opener today). Review additions (2026-11-12), GREEN today like the rest of (4c): a line passes
+only when every opener on it does, so a read-only opener and a plain `connect` on one line read red, and so do
+an `rb` open and an open with its mode held in a name on one line (the writing rule fires there too; the case
+names the record rule's own message); `VACUUM INTO` and `ATTACH` of a new file through a read-only opener read
+red (each creates a file, and the SQL-write list the walk already holds names neither); and a constant
+`SELECT` beside a message that holds the words attach and vacuum as plain text reads green.
+B_f (round 4), `C-GATE-15.stores.json`, key `round4_cases` for (4a) and (4b), key `static_mutants_r4` for
+(4c): 19 driver texts, each a few lines long: 3 known-good (`kg1` to `kg3`) and 16 known-bad (`kb1` to `kb16`),
+each with `today: GREEN` and a `why`.
+Tautology notes (round 4): (4c)'s known-good text keeps a rule that bans every opener from passing; the
+read-only rule looks at the call's arguments in the syntax tree, never at a comment; (4a) asserts the
+stray line sits in the record before the run. The relaxation works on lines, because the walk's own problems
+carry a line number: a line passes only when every opener, and every record open, that starts on it has the
+allowed form (`kb13`, `kb14`; a rule that lets the line through for any one allowed call would let a plain
+`connect` ride behind a read-only one). The SQL-file-writer rule reads string literals and names the two
+statements, never the bare words (`kg3`).
+Mutation proof (round 4, review 2026-11-12; the lane's walk helpers edited in a scratch copy of the lane file,
+one rule at a time, never in the file itself; each fault dies in the text-fixture test and in the real-file
+test, and the locked cases `c1` and `c2` (a write-mode `open(` of a `.jsonl` path, a plain `connect`) die in the
+real-file test alone): the read-only test dropped, so any opener passes → `kb1`, `kb2`, `kb5`, `kb6`, `kb9`,
+`kb10`, `kb13` and `c2`; the relaxation left out, so every opener and every record open still reads red →
+`kg1`, `kg2`, `kg3`; a record open passes in any mode → `kb3`, `kb8`, `kb12`, `kb14` and `c1`; the `?mode=ro`
+literal test dropped → `kb2`, `kb6`, `kb10`; the `uri=True` test dropped → `kb5`, `kb9`; a line passes when
+any one opener on it reads read-only → `kb13`; a line passes when any one record open on it has an allowed
+mode → `kb14`; the SQL-file-writer rule dropped → `kb15`, `kb16`; the bare words attach and vacuum banned →
+`kg3`. No survivor.
+Round 5 (revision 9; owner ruling D16): the "Consequence for the build" paragraph left this claim. The spec
+bans neither an in-memory database nor a scratch copy of the repository: R-GATE-13 names what the driver
+compares, R-GATE-08 names where it may write, and neither names how the compare runs. This claim names no
+build route.
+Predicate (round 5): the predicate and (4c) stand, except that the static default of Q29 admits two routes it
+used to read red (Q46). A **memory name** = a name whose every binding in the driver is
+`sqlite3.connect(":memory:")`, the argument that one string literal (an assignment or a `with … as`). A
+**scratch name** = a name whose every binding is `tempfile.mkdtemp()` or `tempfile.TemporaryDirectory()` with
+no `dir` argument (keyword or third positional), no `*` or `**` argument and a `prefix` (second positional or
+keyword) that is absent, `None` or a string literal that stays inside the temp folder (review: it does not start
+with `/` and holds no `..` component) (or the name a `with` binds from the second), or `os.path.join(<scratch
+name>, …)` with no `*` argument and no later part that is a string literal leaving the folder (review: one that
+starts with `/`, which `os.path.join` takes as the new root, or holds a `..` component). These now pass: the `:memory:` opener; `.execute`, `.executemany`, `.executescript` and `.commit` on a memory name,
+when the SQL text (the first argument) is a string constant that names neither `ATTACH` nor `VACUUM INTO`; the
+two `tempfile` makers as a scratch name binds them; `shutil.copyfile`, `shutil.copy` and `shutil.copy2` whose target is a
+scratch name or an `os.path.join` on one; `shutil.rmtree` of a scratch name; a write-mode `open(` on a path
+joined on a scratch name; `Ledger(<scratch name>)`. Every other rule stands: no `open(` on a `.jsonl` name
+under the repository, no SQL write through any other connection, no opener but the read-only form or
+`:memory:`, no file-system writer aimed anywhere else. Behaviour (new, R-GATE-08: the driver creates nothing
+outside `.truth/`): whatever route the build takes, a run leaves nothing behind in the temp folder. A file
+made and removed inside one run leaves no trace a test can see, and D16 leaves that route open.
+Violation (round 5): a claim that bans a route the spec allows turns a correct build red; an exemption cut too
+wide lets a build write the real index through a connection it once opened on `:memory:`.
+Check (round 5): (5a) static, on planted sources and on the real driver.
+`fixtures/known-bad/C-GATE-15.r5.json`, key `static_mutants_r5`: known-good `kg4` (the two stores replayed
+into a `:memory:` connection with `CREATE TABLE` and `INSERT`, constants only), `kg5` (a scratch folder
+from `tempfile.mkdtemp()`, the record copied into it, `Ledger(<that folder>)` and `rebuild` run there, the
+folder removed), `kg6` (writes and copies inside a `with tempfile.TemporaryDirectory() as` folder) and `kg7` (a
+memory connection from a `with`, with `.executescript`, `.executemany` and `.commit` on it) read green, and the
+round-4 walk reads each of them red (so the relaxation is what lets it pass); known-bad `kb17` (a memory name also
+bound to a file opener, then an `INSERT` through it), `kb18` (`sqlite3.connect(":memory:" + x)`), `kb19`
+(`ATTACH DATABASE` through a memory connection), `kb20` (`VACUUM INTO` through one), `kb21` (a copy whose target
+is the repository's record), `kb22` (`tempfile.mkdtemp(dir=repo)`), `kb23` (`Ledger(<scratch name>)` beside an
+`open(` in write mode on the repository's own `.truth/` path), `kb24` (SQL text held in a name, run on a memory
+name) and `kb25` (a name bound to a maker and to the repository, then removed) read red, each naming its line. The
+real driver read under the amended rules: unmutated it draws no problem, each shape appended to it reads as on the
+sample text, and the round-4 shapes and the locked walk cases keep their colour. today: **GREEN** (measured: every
+static test reads green on today's driver, which holds no `sqlite3` call and no `tempfile` call). (5b) behavioural
+pin: with `TMPDIR` set to a fresh, empty folder,
+that folder is empty after each of five runs: a pass row, a skip, a `ledger_stale` refusal, a resume-only run and an
+inspection run. today: **GREEN** on the pass row, the skip and the resume-only run (measured: 0 names left), **RED**
+on the `ledger_stale` refusal (measured: exit 0, `status: pass`, `row_id: 1`, since revision 2 reads no stale
+record) and on the inspection run (measured: the setup PROBE answers with no `input_stamp`, so no INSPECT line gets
+built; the revision-2 parser would also refuse the six-flag line).
+B_f (round 5), `fixtures/known-bad/C-GATE-15.r5.json`: `static_mutants_r5` (per entry the source text,
+`expect` green or red, and for red the rule it breaks) and `round5_cases` (the five runs of (5b)).
+Tautology notes (round 5): `kg4` to `kg7` keep the amended walk from reading every source red; `kb17` to
+`kb25` keep the exemptions from swallowing a write to the real stores; (5b) asserts the folder exists and
+is empty before each run, and that the driver's environment holds the `TMPDIR` value.
+Mutation proof (round 5), faults planted in the walk itself (`walk_faults` of `C-GATE-15.r5.json`, each planted
+alone in a scratch copy of the lane file), each of which must turn a named fixture the wrong colour (measured,
+2026-11-12): W0 (the relaxation left out) turns `kg4` to `kg7` red (on the revision-9 stand-in, which replays into
+`:memory:` and a scratch copy itself, the real-driver check of every entry reads red too); W1 (the SQL-write
+exemption widened to every connection once any `:memory:` opener exists) and W6 (a name with one `:memory:` binding
+read as a memory name) turn `kb17` green; W2 (the copy exemption widened to every target once any temp maker
+exists) turns `kb21` green; W3 (a connect whose first argument only starts with `:memory:`) turns `kb18` green; W4
+(a maker admitted with a `dir`) turns `kb22` green; W5 (a write-mode `open(` admitted on any path once a scratch
+name exists) turns `kb23` green; W7 (a name with one maker binding read as a scratch name) turns `kb25` green; W8
+(the SQL text test dropped) turns `kb24` green. W2, W4 and W5 turn further entries too (round-4, locked and review
+ones), which only adds teeth. M111 (the driver leaves a `tempfile.mkdtemp()` folder behind on every run), planted
+in a scratch revision-9 stand-in, turns all five runs of (5b) red; planted in a copy of today's driver it turns
+the three GREEN-today runs red (the pass row, the skip, the resume-only run) and leaves the two RED-today runs red.
+Round 5 review (2026-11-12, fault lane; `fixtures/known-bad/C-GATE-15.fault.json`). Predicate (review): a scratch
+name names a place inside the temp folder, so the rules read every argument that decides the place. (1)
+`os.path.join` takes a later part that starts with `/` as the new root and a `..` part climbs out: a join on a
+scratch name stays a scratch name only while no later part is a string literal that starts with `/` or holds a
+`..` component (anywhere in the part: `a/../../b` leaves the folder), and no argument is a `*` splat. (2)
+`tempfile.mkdtemp(prefix="/abs/x-")` creates its folder at that absolute path and ignores `TMPDIR`;
+`prefix="../x-"` climbs out of it. A maker stays a scratch maker only with a `prefix` that is absent, `None` or a
+string literal that stays inside; a prefix the walk cannot read (a name, a join, a call) reads red, as a `dir`
+argument does (fail-closed, Q46). (3) `dir` is also the third positional argument of `mkdtemp(suffix, prefix,
+dir)`: a maker with a third positional argument reads red (the base walk already read it; `kb34` pins it). (4) A
+maker call with a `*` or `**` argument holds arguments nobody can read (one can be `dir` or `prefix`) and reads
+red (the base walk already read it; `kb35` and `kb36` pin it). Behaviour (review, R-GATE-08): the temp
+folder stays empty on every way a run ends, so on the refusal that comes before the compare's scratch copy
+(`unreplayable line <n>`) and on every fault path as well as on the five runs of (5b).
+Violation (review): an exemption that passes a copy, a write-mode `open(`, an `rmtree` or a made folder outside
+the temp folder, or a rule so strict that it refuses a join whose last part is a name (`kg8`); a build that leaks
+its scratch folder on a refusal or across a fault of the append. Before the review the maker test already read
+`dir` (the keyword and the third positional argument) and a splat, and the join test already read a splat, but
+neither read the argument that names the place, so a build could copy the record to `/etc/…` through
+`os.path.join(<scratch>, "/etc/…")` and read green (measured: a join with an absolute part, a join with a `..`
+part and a maker with an absolute `prefix` all drew no problem). No entry failed when one of the guards that
+already stood fell away (measured on the unreviewed lane file: the join splat guard, the maker positional-`dir`
+guard and the maker splat guard, each dropped alone, turned 0 of 63 tests red). A build that leaked a folder on
+an unreplayable record or across an append fault passed all five runs of (5b). Residual (d), left open on
+purpose: a join part that is no string literal (a name, an f-string, a concatenation, a call) stays admitted,
+since a build joins on a file name it holds in a name; `kg8` pins that, so a later rule that refuses it needs a
+claims delta. Alias imports are no residual:
+the locked walk already refuses `import tempfile as tf` and `from tempfile import mkdtemp` (measured: `an alias
+hides calls from the walk`, `rebinds a guarded call`).
+Check (review): (5a) static, `static_mutants_fault`, on the locked sample driver text and on the real driver
+(unmutated it draws no problem; each entry appended to it reads as on the sample text): known-good `kg8` (a
+`tempfile.mkdtemp(prefix="gp-fault-")` folder, a join on it bound to a name, a copy into a join on that name whose
+last part is a name) reads green and the round-4 walk reads it red; known-bad `kb26` (a join with the absolute
+part `"/etc/hosts"` bound to a name, then a copy aimed at it), `kb27` (a `..` part behind a write-mode `open(`),
+`kb28` (a `..` part behind `shutil.rmtree`), `kb29` (`mkdtemp(prefix="/var/lib/gp-")`), `kb30`
+(`TemporaryDirectory(prefix="../up-")` in a `with`), `kb31` (a prefix held in a name), `kb32` (`mkdtemp(None,
+"/var/lib/gp-")`), `kb33` (a join with a `*parts` argument as the copy target), `kb34` (`mkdtemp(None, None,
+repo)`), `kb35` (`mkdtemp(*args)`), `kb36` (`TemporaryDirectory(**opts)` in a `with`) and `kb37` (a join part
+`"a/../../b"` as the copy target) read red, each naming its line. today: **GREEN** (measured: all thirteen
+entries read green on today's driver, which holds no `tempfile` call). (5b) behavioural pin, `fault_runs`: `TMPDIR` is a fresh, empty folder under the test's temp
+folder for every run of the case, setup included, and the folder is asserted to exist and be empty before each
+setup step, after it, before the run and after the run. `fr1`: a `PASSROW`, then the half line `{"op":` appended
+to the record with no newline; `fr2`: a `PASSROW`, then `"id": true` written into line 1; each ends
+`ledger_stale: unreplayable line <n>: ` (2 and 1), exit 2, no checker started. `fr3`, `fr4`, `fr5`: a
+`SCRIPTS_COPY` with RAISING_LEDGER, STORED_RAISING_LEDGER or POISONED_RETURN and a checker that passes; `fr3` and
+`fr4` show the plant fired (`RuntimeError` in the answer or on stderr), `fr5` allows two answers (C-GATE-31 (5f))
+and asks no evidence that it fired. today: **RED** on `fr1` and `fr2` (measured: exit 0, `skipped: true`, no
+`error` key: revision 2 never reads the record), **GREEN** on `fr3` to `fr5` (measured: revision 2 makes no temp
+file, so the folder stays empty, and its fault path is a traceback on stderr, which shows the plant fired).
+B_f (review), `C-GATE-15.fault.json`: `static_mutants_fault` (the form of `static_mutants_r5`, with `teeth`: the
+faults that turn the entry the wrong colour), `fault_runs` (per run `setup`, `plant`, `checker`, `expect`, `today`,
+`teeth`; `red_reason` for a RED run, `today_teeth` for a GREEN one) and `faults` (each planted fault described).
+Tautology notes (review): `kg8` keeps a stricter rule from refusing a legal join; each `kb` names the line its
+problem must sit on, so a problem on another line does not count; `fr3` and `fr4` assert the plant fired, so a
+run that never reached the fault path cannot pass for one that did; every run asserts the folder exists and is
+empty before it runs, so a missing `TMPDIR` cannot read as an empty one; `fr1` and `fr2` assert the error prefix
+and that no checker started, so a run that skips or re-checks cannot pass for a refusal.
+Mutation proof (review; measured 2026-11-12). Walk faults planted alone in a scratch copy of the lane file, each
+turning exactly the entries named (the other entries keep their colour): X-join-abs (a later part that starts
+with `/` read as inside) → `kb26` green; X-join-dotdot (a `..` part read as inside) → `kb27`, `kb28` green;
+X-join-splat (a `*` argument in a join admitted) → `kb33` green; X-maker-abs (an absolute `prefix` admitted) →
+`kb29`, `kb32` green; X-maker-dotdot (a `..` `prefix` admitted) → `kb30` green; X-maker-name (a computed `prefix`
+admitted) → `kb31` green; X-maker-kwonly (the second positional argument never read as a prefix) → `kb32` green;
+X-maker-posdir (the third positional argument never read) → `kb34` green; X-maker-splat (a maker call with a `*`
+or `**` argument admitted) → `kb35`, `kb36` green; X-dotdot-lead (a `..` component seen only at the start of a
+part) → `kb37` green; X-strict-part (only literal parts admitted) → `kg8` red. The `dir` keyword clause of the
+maker test dropped alone (not kept in the fixture; W4 drops it with the positional clause) → `kb22` green. Leak
+faults planted alone in a scratch revision-9 stand-in: X-leak-notjson (a scratch folder made when the record holds
+a line that is not JSON, never removed) → `fr1` red; X-leak-id (the same for an `id` that is no 64-bit integer) →
+`fr2` red; X-leak-append (a folder made before the write and removed once the write returned, so a write that
+raises leaves it) → `fr3`, `fr4` red; X-leak-catchall (a folder removed when the write raises, when it returns an
+error and once the answer is built, but not when the read of the stored row faults) → `fr5` red. The five runs
+of (5b) stay green under each of them. M111 turns `fr1` to `fr5` red as it does the five (planted in a copy of
+today's driver, `fr3` to `fr5` flip and `fr1`, `fr2` stay red). T-leak-end (a `tempfile.mkdtemp()` made before the
+gate write in a copy of today's driver and removed once the answer printed) turns `fr3` to `fr5` red there; `fr1`,
+`fr2`, `5b_ledger_stale` and `5b_inspection_row` stay red as they are.
 Covers: R-GATE-06, R-GATE-08.
 
 #### C-GATE-16 · An inspection row names the inspector, the author and the verdict as given
-Predicate: `--inspection --model M --independent-of A --status s --report-file F` with `M != A` (after
+Predicate: `--inspection --model M --independent-of A --status s --report-file F` (revision 7: with
+`--expect-input-hash` and `--expect-input-stamp` too, on a stage that ends in `-inspection`; `INSPECT`,
+0.7) with `M != A` (after
 `strip()` and `casefold()`) appends exactly one row with `checker == "inspection"`, `model == M.strip()`
 (the spec says "model is `<inspector>`"; the claims pin the stripped text so ` opus ` and `opus` land as
 one name), `status == s`, `report == "independent_of: " + A.strip() + "\n" + <bytes of F
-decoded UTF-8, errors="replace", verbatim>`, `input_hash`/`inputs` per 0.1, and prints a K13 object with
+decoded UTF-8, errors="replace", verbatim>`, `input_hash`/`inputs` per 0.1, and prints a K13 object
+(revision 7: `KS`, so `input_stamp` joins) with
 `mode: "inspection"`, `skipped: false`, `status: s`, `checker: null`, `resume: null` (revision 2,
 R-GATE-02/05: the inspection never asks resume, so there is no answer to print), `row_id` = the row's id,
 `report_bytes` = the stored report's UTF-8 length, `ok == (s == "pass")`; the driver exits 0 for `pass`
 and 1 for `fail`. No subprocess runs (no checker argv exists). An unreadable or missing `F` is an error
 object `report_unreadable: <path>`, exit 2, no row (fail closed: a verdict without its reasons is not
-recorded). An empty `F` is allowed and gives `report == "independent_of: A\n"` (the empty text is the
-inspector's problem, recorded as such). The text lands whole: no size cap (R-GATE-07 calls it "the file's
+recorded). Revisions 2 to 8 let an empty `F` record, giving `report == "independent_of: A\n"` (the empty text was the
+inspector's problem, recorded as such); revision 9 retires that reading: an empty `F` states no verdict and
+ends as `report_unreadable`, no row (round 5, (5e); K-7).
+The text lands whole: no size cap (R-GATE-07 calls it "the file's
 text"; the 65 536 bytes of R-GATE-03 and the spec's "Report size cap?" question name a checker's stdout and
 stderr), no BOM removal, no newline change, so a 70 000-byte `F` and the name `fable` give
 `report_bytes == 70 022`. The driver reads `F` and never touches it (R-GATE-08 names "the report file"):
@@ -1742,7 +3110,8 @@ B_f (fixture `C-GATE-16`): (a) the spec's own line: `--model opus --independent-
 "opus"`, `status: fail`, `report == "independent_of: fable\nreasons: …\n"`, exit 1, `ok: false`. (b)
 `--status pass` → exit 0, `ok: true`, `status: pass`. (c) `F` missing → error object
 `report_unreadable`, exit 2, no row. (d) `F` empty → row with `report == "independent_of: fable\n"`,
-`report_bytes == 22`. (e) `--model " opus "` → `model == "opus"`. (f) `F` containing `status: pass` while
+`report_bytes == 22` (retired at revision 9: an empty `F` refuses, round 5 (5e)).
+(e) `--model " opus "` → `model == "opus"`. (f) `F` containing `status: pass` while
 `--status fail` → row `fail` (text never decides). Known-good rows double as (a)/(b).
 Round 2 (as given, trimmed, never read from the text): `status` is `--status` and nothing else, in both
 directions, and the `independent_of:` line carries `A.strip()` with its case kept, as `model` carries
@@ -1793,11 +3162,204 @@ or the `independent_of:` line check changes with the answer): an inspection repo
 author's line). Not pinned, no test asserts it: an empty or whitespace-only `--model` beside a different
 author (a row with `model: ""`), and a relative `--report-file` (it resolves against the driver's working
 directory, not against `G`).
+Round 4 (revision 7, R-GATE-07 with R-GATE-01, R-GATE-02 and R-GATE-05; open-question default J-4; H-8):
+predicate: `INSPECT(M, A, st, F, h, s)` (0.7: six flags, a stage that ends in `-inspection`, `h` and `s`
+from a `PROBE` of the same inputs) with names that pass token 3 appends exactly one row as the round-3
+predicate says and prints an object with the key set K13 + `input_stamp`, `input_hash == h` and
+`input_stamp == s`. Token 4 `report_unreadable` refuses, with exit 2, no row and an equal `TRUTHSNAP`: a
+missing `F`; an `F` that is no regular file after following links (a directory, a FIFO); an `F` the driver
+cannot read; and (J-4) an `F` whose first line reads `verdict: ` followed by the other status. A relative
+`--report-file` resolves against the driver's own working folder, never against `--repo` (H-8). The row's
+`model` holds `M.strip()` and the report's first stored line `independent_of: ` + `A.strip()`.
+Violation (round 4): an inspection row lands without the probe's hash and stamp, so bytes the inspector
+never read carry its verdict; a report that says `verdict: fail` on its first line is stored under a
+`pass` row; a relative report path read from inside the repo picks up another file of the same name.
+Check (round 4; the 19 cases of `fixtures/known-bad/C-GATE-16.stamp.json`, each run after a `PROBE` on a
+fresh repo unless it says `fresh`): (4a) the round-4 known-good: `PROBE`, then `INSPECT("opus", "fable",
+"pass", REPORT("pass", body), h, s)`: one row, exit 0, `KS`, `input_stamp == s == STAMP`, the stored
+report's first line `independent_of: fable` (today: **RED**: the `PROBE` answer lacks `input_stamp`, and
+the six-flag row call is a usage refusal: exit 2, empty stdout). (4b) the same with `--status fail` and
+`REPORT("fail", body)`: one `fail` row, exit 1. (4c) an `F` the driver cannot read gives
+`report_unreadable` each time, exit 2, no row, `TRUTHSNAP` equal, `input_hash` and `input_stamp` the
+probe's, the detail the path as passed: `F` planted as a directory; as a link to a directory; as a FIFO
+with no writer (the run sits under a 2.5 second limit of the test's own, inside the 3 seconds each
+timeout case may take, so a driver that opens the FIFO reads red by time-out; the case asserts
+`stat.S_ISFIFO` on the path before the run); at mode 000 (skipped as root); and missing (today: **RED**
+through the six flags; with four flags the directory and missing-`F` cases already refuse, and the FIFO
+case times out). Two more missing-`F` cases test the order: a fresh world (no `PROBE`, no `.truth/`
+before, none after: the refusal opens no ledger) and a stale store (a pass row recorded, then
+`ledger.db` deleted: token 4 over token 6; C-GATE-13 owns 4 over 5); both read **RED** today through the
+six flags. (4d) J-4: `--status pass` with first line `verdict: fail`, and `--status fail` with first
+line `verdict: pass`: `report_unreadable`, no row, a non-empty detail (free text: the path is pinned
+only for a missing, a non-regular and an unreadable `F`); the same refusal in a fresh world; the same
+beside a record that is a folder (`.truth/ledger.jsonl` made a directory, so token 5 would fire if it
+came first: J-4 over places 5 to 7); and a first line `verdict: fail` followed by a carriage return (the
+line-end characters come off before the compare, Q31's exact form) (today: **RED**: the six-flag line;
+with four flags both locked cases `g_status_fail_text_says_pass` and `h_status_pass_text_says_fail`
+assert the row these refuse). (4e) known-good beside (4d): the other verdict on line 2 with a matching
+first line records (each status); an empty `F` records (round 3; retired at
+revision 9, round 5 (5e): it refuses); a link to a regular `F` records. (4f)
+H-8: with the working folder set to the parent of the repo, `--repo` given as a relative name and
+`--report-file` given relative to that working folder, the row lands (a `fail` row, exit 1, with
+`--independent-of` given with blanks on both sides of `fable`, so the stored first line reads
+`independent_of: fable`) and the report's bytes come from that file; a file of the same relative name
+planted inside the repo with other bytes stays unread (today: **RED**: the six-flag line; the rule
+itself already holds at revision 2 with four flags, verified on the driver, so an earlier text of this
+paragraph called the case a GREEN pin: section 0.7 colours rule; teeth: M61). All 19 cases read **RED**
+today, each for the reason its `red_reason` gives.
+B_f (round 4), `fixtures/known-bad/C-GATE-16.stamp.json`, key `round4_cases` (section 5): per case the
+report recipe (`{"first_line": …, "body": …}` or `{"text": …}`, `{"fifo": true}`, `{"dir": true}`,
+`{"link_to_dir": true}`, `{"link_to_file": true}`, `{"missing": true}`, `{"chmod": "000"}` beside the
+text, `{"relative": <rel>, "decoy": <text>}`), the status, `fresh` or `between` where the case needs
+them, the expected outcome (a refusal names `detail_is_report_path` or `detail_non_empty`, one of the
+two) and `today`. The exact first-line form the driver compares: Q31; a stricter rule (refuse unless the
+first line names the given status: Q27) stays unclaimed, so no case here plants a report without a
+`verdict:` line and expects a refusal.
+Tautology notes (round 4): (4d) asserts no row and equal stores, so a driver that records and then
+complains reads red; (4e) keeps a driver that greps the whole report for the other verdict from passing;
+the carriage return case keeps a driver that compares the line with its end characters kept from
+passing; the FIFO case asserts `stat.S_ISFIFO` on the path before the run, and the mode-000 case reads
+the mode back before it, so a plant that failed cannot read green; (4a), (4b) and (4e) keep a driver
+that refuses every inspection from passing.
+Round 4 review (stamp lane): the test pins the count of 19. A `PROBE` creates `.truth/` on a fresh repo,
+so after a `PROBE` a refusal that opens the ledger leaves no trace: the fresh-world twins (a missing
+`F`, J-4) have no `PROBE` and read red on such a driver. The stale-store case reads red on a driver that
+probes the stores before it reads `F`; the folder-record case on a J-4 check that sits after place 5, 6
+or 7. The J-4 detail is free text because no source pins it (a first draft pinned the path, an over-pin
+a correct driver could fail). The locked cases `g_status_fail_text_says_pass` and
+`h_status_pass_text_says_fail` stay (header table, Q25) and read red after the build; the other 17
+locked inspection cases are carried (0.7), each re-run in the six-flag shape, the count pinned.
+Round 5 (revision 9, R-GATE-07 with R-GATE-05 token 4 and R-GATE-12's blanks; K-7, L-4, M-8, D19): the strict
+rule that round 4 left unclaimed (Q27) is now the spec's.
+Predicate (round 5): an inspection row lands only when the report states `--status` (0.8): the first line of
+the report file's decoded text, blanks at both ends removed, reads exactly `verdict: pass` under
+`--status pass` or `verdict: fail` under `--status fail`. Every other readable report ends as token 4, case
+two: `error` starts `report_unreadable`, the detail after the token holds the word `verdict`, exit 2, no row,
+`status`, `row_id` and `report_bytes` `null`, `inputs`, `input_hash` and `input_stamp` filled, key set K13 +
+`error` + `input_stamp`, `TRUTHSNAP` equal, the report file untouched. Case one (the file cannot be read)
+keeps its detail, the path as passed (D19). A blank is what `str.isspace()` accepts (R-GATE-12): 29
+characters on Python 3.14.7 with Unicode 16, U+0009 to U+000D, U+001C to U+001F, U+0020, U+0085, U+00A0,
+U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F and U+3000; U+0000, U+001B, U+007F, U+180E, U+200B and
+U+FEFF are no blanks. The test reads the decoded characters of the whole first line, however long (D5: no size
+cap), never folded, so a no-break space inside the line or a full-width colon refuses.
+Both cases sit at token 4: after tokens 1 to 3, before tokens 5 to
+7 (C-GATE-13). The row's `report` = `independent_of: <author, trimmed>`, one `\n`, then the file's decoded
+text whole: the verdict line stays as written, blanks included, never rebuilt. So in every inspection row the
+report's second line, trimmed, reads `verdict: ` plus the row's `status` (the observable core of L-4, M-8).
+The rule's mechanism, "one reading, at token 4, feeds the test and the row", stays a reading check (Q41): no
+black-box case can change the file between two reads inside one run. The line never decides the status:
+`--status` does, and the line can only agree or stop the run.
+Violation (round 5): a relay types `pass` beside a report whose first line says `fail`, and the ledger keeps a
+`pass` row over a failing report; a report with no verdict line lands a row nobody can check against its text;
+a driver that tests a trimmed copy and stores it changes the report it claims to keep whole.
+Check (round 5; the cases of `fixtures/known-bad/C-GATE-16.r5.json`, each run through `INSPECT` after a fresh
+`PROBE`; the fixture stores each report as an escaped byte string). Refusals, each asserting the whole of the
+predicate's case-two list: (5a) the other verdict on line 1, both ways (`verdict: fail` under `--status pass`,
+`verdict: pass` under `--status fail`). (5b) a report with no verdict line (`# Report` and a finding), under
+each status. (5c) text after the verdict on line 1: `verdict: pass, with notes`, `verdict: pass.`,
+`verdict: pass verdict: fail`, `verdict: passed`, and `verdict: failed` under `fail`. (5d) the verdict on a
+later line: `# Report\nverdict: pass`; an empty first line, then `verdict: pass`. (5e) an empty file under
+each status; a file of blanks and line breaks only. (5f) other spellings of line 1 under the status they
+resemble: `Verdict: pass`, `VERDICT: PASS`, `verdict:pass`, `verdict:  pass` (two spaces inside),
+`verdict:\tpass`, `verdict : pass`, `> verdict: pass`, `verdict: pas`, and `verdict: Fail` under `fail`. (5i,
+refusing half) no blank at the line's ends: a byte-order mark ahead of `verdict: pass`; U+200B behind it; an
+invalid byte `\xff` inside line 1. (5j) the line ends at `\n` alone: `verdict: pass\rmore\n`,
+`verdict: pass\u2028more\n` and `verdict: pass\x0bmore\n` refuse under `pass`. (5k) D19: `verdict: fail\r\n` under
+`--status pass` refuses (the carriage return is a blank, the verdict still differs); a `--report-file` that
+names no file refuses as case one, and the detail holds the path exactly as passed.
+Rows (known-good), each asserting the row, its `status`, the exit code and (5m): (5g) the spec's own step:
+line 1 `verdict: fail` followed by two spaces, then findings; run from the folder above the repository with a
+relative `--repo` and a relative `--report-file`, `--model opus --independent-of "  fable  " --status fail`:
+one row, `status: fail`, exit 1, the stored report's line 1 `independent_of: fable`, line 2 the file's line 1
+with both spaces, `report_bytes` the stored report's UTF-8 length. (5h) blanks at the ends of line 1: leading
+spaces; a tab ahead and `\r\n` behind; U+00A0, U+2003 and U+3000 around it; `\x0c` behind it; a file that
+holds `verdict: pass` and no line break; the other verdict on line 2 behind a stating line 1 (each status).
+(5i, recording half) an invalid byte on line 2 behind a stating line 1 records, and the stored text holds
+U+FFFD there. (5m) on every recording case of this round and of the carry: `report == "independent_of: " +
+A.strip() + "\n" + text`, with `text` the file's bytes decoded by the test itself;
+`report.split("\n")[1].strip() == VL(status)`; `report_bytes == len(report.encode())`. (5n) the place in the
+order: a report that states nothing beside equal model names gives `same_model` (3 before 4); the same report
+beside a folder standing at `.truth/ledger.jsonl`, beside a `ledger.db` deleted after a `PASSROW`, and beside
+`--expect-input-hash HASH0` gives `report_unreadable` each time (4 before 5, 6 and 7); on a fresh repository
+with `HASH0` for both expect values it gives `report_unreadable` and no `.truth/` appears. Each fault is
+planted after the case's `PROBE`. (5p) carry: the round-4 and locked cases of this claim that expect a row
+re-run under the round-5 carry rule (0.8); `d_report_file_empty` and `4e_empty_report_records` have no carried
+form and sit in the superseded table.
+today (measured on the revision-2 driver): **RED** for every driver case, 81 of the lane's 83 tests. In 80 of
+them the `PROBE` (one `--resume-only` run on a `spec-inspection` stage) answers exit 0 with no `input_stamp` key,
+and the probe helper stops with `PROBE: the resume answer carries no input_stamp (R-GATE-02, revision 7)` before
+the inspection call. The one case without a probe, `5n_fresh_repo_first_line_rule_opens_no_ledger`, sends the
+six-flag `INSPECT` line straight in, and revision 2 answers `unrecognized arguments: --expect-input-hash ...
+--expect-input-stamp ...`, exit 2, empty stdout. No case reaches a row or token 4. The lane's two self-checks run
+no driver and read GREEN.
+B_f (round 5), `fixtures/known-bad/C-GATE-16.r5.json`, key `round5_cases`: per case `report_escaped`,
+`status`, the `expect` block (`row` or `refusal`, the exit code, `detail_has`), the setup verbs for (5n),
+`today` and `red_reason`. The fixture counts its cases by letter, and the test pins the counts. The review
+additions (5q) to (5t) sit in `fixtures/known-bad/C-GATE-16.report.json`, key `report_cases`, in the same shape
+(plus `report_parts`, a report built from repeated pieces), counted by letter the same way.
+Tautology notes (round 5): each refusal case has a recording neighbour that differs in one feature (a blank
+against a non-blank mark, `\n` against `\r`, line 1 against line 2), so a driver that refuses every report and
+one that accepts every report both read red; (5m) computes the expected report from the fixture's bytes in the
+test's own process; (5n) asserts each planted fault alone gives its own token on a stating report before it
+trusts the order.
+Mutation proof (round 5), one mutant at a time in a scratch revision-9 driver (the revision-2 driver plus the
+round-4 stamp, stale-store and token rules and the round-5 verdict-line rule; it passes all 83 tests of the lane
+file), the whole lane run against each, case counts measured: M80 (only the other verdict refuses; any other
+first line records) → 36 of the 39 case-two refusals, (5b) to (5f), (5i), (5j), (5n) and (5r) to (5t); (5a) and
+(5k) name the other verdict, so that driver refuses them too. M81 (the verdict line searched on any line) →
+(5d) (2). M82 (`startswith` in place of equality) → (5c) and the refusals with a mark or a break behind the
+verdict: one of (5i), the three of (5j), one of (5r) and the refusing case of (5t) (11 cases). M83 (the line
+case-folded before the test) → (5f) (3). M84 (inner blanks collapsed before the test) → (5f) (2) and (5s) (1).
+M85 (line ends stripped, other blanks kept: `rstrip("\r\n")`) → (5g), six of (5h), four of (5q) and the recording
+case of (5t) (12). M86 (the stored report rebuilt from the trimmed line) → the same 12 cases, through (5m). M87
+(decoded as `utf-8-sig`) → (5i), the byte-order mark. M88 (the case-two detail without `verdict`) → all 39
+case-two refusals. M89 (the verdict test run after token 6, after token 7 or after the ledger opens) → (5n) (2, 4
+and 2 of its cases). M90 (`splitlines()[0]` for the first line) → (5j) (3), (5q) (3) and (5e) (2), where it
+raises on an empty file; M90b (the same, guarded against an empty file) → (5j) and (5q) only. M91 (the row's
+status read from the report, so a mismatch records in place of refusing) → (5a) (2) and (5k).
+Round 5 review (report lane): four wrong readings of the blank rule stayed green against the 48 cases of
+`C-GATE-16.r5.json`: a blank list typed by hand (M85b), a strip of every control character (M85c), a
+compatibility fold of the line before the test (M84b) and a test of the head of a long line only (M90c). Ten
+more cases close them (`fixtures/known-bad/C-GATE-16.report.json`, key `report_cases`). (5q) blanks at the edge
+of `str.isspace()` on both ends of line 1, each recording: U+001C to U+001F under `pass`; U+0085 under `fail`;
+U+1680 and U+202F ahead, U+2028, U+2029 and U+205F behind, the line still ending at `\n` alone; and one case
+that holds all 28 blanks but the line feed, ahead in order and behind in reverse. A fifth reading, a hand-made
+list that misses U+2000 to U+2002 and U+2004 to U+200A (M85d), outlived the first nine cases, so the tenth
+holds every blank. (5r) the controls beside them that are no blank refuse: U+0000 behind the verdict, U+001B
+ahead of it. (5s) look-alikes that a Unicode fold would join refuse: U+00A0 after the colon (blanks count at the
+ends only) and U+FF1A for the colon. (5t) a first line longer than every read buffer (4 096, 8 192, 65 536 and
+1 048 576): `verdict: pass`, then 1 100 000 blanks, then a letter, refuses (a reader of a head only sees the
+verdict); 1 100 000 blanks ahead of `verdict: fail` strip away and record, the whole text stored. Neighbours:
+(5r) stands beside (5q) (a control that is no blank against ones that are), (5s) beside (5f) (the same marks
+inside the line against at its ends), and the two (5t) cases differ in where the blank run sits.
+Mutation proof (review additions), the same way: M84b (compatibility folding, NFKC, before the test) → (5s) (2).
+M85b (a blank list typed by hand: space, tab, `\r`, `\x0b`, `\x0c`, U+00A0, U+2003, U+3000) → (5q) (4). M85c
+(every control character up to U+0020 counts as a blank, plus U+0085, U+00A0, U+2003 and U+3000) → (5r) (2) and
+two of (5q). M85d (every blank but U+2000 to U+2002 and U+2004 to U+200A) → the every-blank case of (5q) alone; no
+smaller case reaches it. M90c (a head only is tested: the first 4 096 characters of the line, the first 4 096
+bytes of the file, a 1 MiB head, or a cut after 1 000 leading blanks) → (5t): both cases for the three heads, the
+refusing case alone for the cut. Planted in the review and red on cases that stood already: M87b (decoded with
+`errors="ignore"`) → (5i) (2) and the carried case `l_report_bytes_verbatim_crlf_and_invalid_utf8` of (5p).
+Stored-text mutants, each red on (5m) or on a carry case: the report stored without its first line, without the
+`independent_of:` line, or with that line after the verdict line (38 tests each, every test that expects a row);
+`report_bytes` counting characters (9); `A` stored untrimmed (5); `M` stored untrimmed (2); invalid bytes dropped
+from the stored text (2); CRLF turned to LF (2); the text cut at 4 096 characters (2); trailing blanks cut (34);
+leading blanks cut (10). A driver with no verdict test (the revision-8 world) reads red on the 39 refusals; one
+that refuses every report, on 42 tests. An equivalent mutant (`or False` appended to the test) stays green, as it
+must.
+The lane's two self-checks run no driver and read GREEN today. One feeds the lane's own oracle (`unescape`,
+`firstline`, `states`) texts that must state a status and texts that must not, near misses of the claim among
+them, and refuses a broken fixture escape. The other reads each fixture report with that oracle and checks it
+against its case (a recording case states its status, a refusal does not), that rows and refusals sit under each
+status, that (5i), (5j) and (5t) hold both outcomes, that the every-blank case holds each of the 28 blanks once at
+each end (the set comes from `str.isspace()` over the whole code point range, so a Python with another table
+fails this check, never a driver case), and the counts by letter.
 Covers: R-GATE-07, R-GATE-02 (never resumes), R-GATE-05 (`mode`, `resume: null`), R-GATE-08 (the report
-file stays untouched).
+file stays untouched), R-GATE-12 (what a blank is).
 
 #### C-GATE-17 · The same model may not inspect its own work
-Predicate: when `strip().casefold()` of `--model` equals that of `--independent-of`, the outcome is an
+Predicate: when `strip().casefold()` of `--model` equals that of `--independent-of` (revision 7, J-6: or
+one of the two contains the other), the outcome is an
 error object (0.2) with token `same_model` (detail names the model), exit 2, no row, ledger files
 byte-identical (or, on a fresh repo, no `ledger.jsonl` and an empty or absent `gate` table, 0.2), `status: null`,
 `row_id: null`, `ok: false`. The comparison happens before the report is read and before the ledger is
@@ -1857,6 +3419,61 @@ refusal cases read red on a driver that accepts `--force` (the revision-1 driver
 aspect of every case reads GREEN and the object aspect RED (no `mode`, a `resume` answer); both refusal
 cases read RED.
 (After the build, commits `6efa782` (driver) and `c874eac` (workflow): GREEN in the round-3 lane files.)
+Round 4 (revision 7, R-GATE-07 with the J-6 default): predicate: token 3 `same_model` also refuses when
+one of the two trimmed, case-folded names contains the other as a substring (`opus` inside `x-opus-1`), in
+either direction. The driver holds this rule itself; the workflow's copy (C-GATE-25 round 4, N-2) only
+stops a run sooner. The refusal keeps its place in the order: after tokens 1 and 2, before the report read
+and every ledger probe, with `input_hash`, `inputs` and `input_stamp` filled.
+Violation (round 4): `--model opus --independent-of x-opus-1` records an inspection of a model's work by
+that same model under a longer name.
+Check (round 4, all through `INSPECT`; the 14 cases of `fixtures/known-bad/C-GATE-17.stamp.json`, each
+after a `PROBE`): (4a) refuse these pairs of `--model` against `--independent-of`: `opus-4` against
+`opus`; the same pair on a repo with no `.truth/` and no `PROBE` (the values come from the test's own
+digest and `STAMP`, and the folder must stay absent); `opus` against `opus-4`; `x-opus-1` against
+`opus`; `Opus-4` against `OPUS`; `x-Maß-1` against `MASS` (containment after full case folding:
+`"x-Maß-1".casefold()` reads `x-mass-1`, while `.lower()` keeps the `ß`); ` opus ` against `x-opus-1`;
+and `x-opus-1` against ` opus ` (containment after trimming, on either side): `error` starts
+`same_model`, exit 2, no row, `TRUTHSNAP` equal, the detail holds a trimmed, case-folded name of one
+side or the other (a pair names one model twice, so which name the driver prints stays its choice),
+`input_hash` and `input_stamp` the probe's values (today: **RED**: the `PROBE` answer lacks
+`input_stamp`, and the six-flag row call is a usage refusal, exit 2 with empty stdout; with four flags
+the revision-2 driver records every one of these pairs, and the locked known-good
+`kg3_longer_name_is_another_name` asserts that for `opus` against `opus-4`). (4b) known-good: `opal`
+against `opus`, `fable` against `opus`, and `op us` against `opus` each record one row (the last a
+`fail` row, exit 1; today: **RED** for the same two reasons). (4c) order: a containing pair with a
+missing report gives `same_model` (token 3 over 4); a containing pair with an input at mode 000 gives
+`input_unreadable` (2 over 3; skipped as root; `inputs: []`, hash and stamp `null`); a containing pair
+beside a record that holds a pass row and an index that is gone gives `same_model` (3 over 6, so a
+driver that probes the stores before it compares the names reads red; C-GATE-13 owns 3 over 5, and this
+lane's C-GATE-16 owns 4 over 6). All 14 cases read **RED** today, each for the reason its `red_reason`
+gives.
+B_f (round 4), `fixtures/known-bad/C-GATE-17.stamp.json`, key `round4_cases` (section 5): `{"model",
+"independent_of", "status", "expect": "same_model", "row" or "input_unreadable", "today"}` per pair,
+with `fresh`, `report: "missing"` and `between` (planted changes after the probe) where the case needs
+them.
+Tautology notes (round 4): the fixture holds both directions, an infix, and a padded name on each side,
+so a prefix test, a one-way test or a test that trims one side reads red; `x-Maß-1` keeps a containment
+test that lowercases from passing (the claim's word is `casefold()`); `op us` keeps a driver that drops
+blanks before it compares from passing; the known-good pairs share three letters, so a similarity score
+would refuse them.
+Round 4 review (stamp lane): a `PROBE` creates `.truth/` on a fresh repo, so after a `PROBE` a refusal
+that opens the ledger leaves no trace in `TRUTHSNAP`; the fresh-world twin of the first pair has no
+`PROBE` and reads red on such a driver. The locked case `kg3_longer_name_is_another_name` asserts the
+opposite (a row for `opus` against `opus-4`); it stays (header table), reads red after the build, and
+the pair lives on as `4a_opus_against_opus_4`. The carry re-runs the other 12 locked inspection cases
+and the two locked `--force` refusals with their twins; the test pins the counts (14 cases, 12 and 2
+carried).
+Round 5 (revision 9, R-GATE-07; K-7): carry only (0.8). The locked cases that expect a row
+(`known_good_different_models`, `kg2_inner_space_is_another_name`) re-run with a stating report and keep every
+assertion; the report literal and `report_bytes` move by the verdict line, and C-GATE-16 (5m) holds on the row.
+The twins of `d2_force_with_inspection_refused` and `d3_force_with_inspection_refused_over_history` (the same
+line without `--force`) answer `same_model`, so they expect no row and keep their locked report, since token 3
+fires before token 4 (C-GATE-16 (5n)); the lane runs each twin a second time with a stating report, so the
+refusal belongs to the equal names whatever the report says. The `--force` lines themselves stay usage
+refusals, and the other `same_model` refusals keep their locked report. A driver that drops inner blanks before
+it compares the names reads red on the `kg2` carry; one that accepts `--force` beside `--inspection`, on both
+twins; one that refuses every inspection at token 4, on both row carries. today (measured on the revision-2
+driver): **RED**, the `PROBE` answers with no `input_stamp` key, as for C-GATE-16 round 5.
 Covers: R-GATE-07, R-GATE-05 (token order), R-GATE-01 (`--force` beside `--inspection`).
 
 #### C-GATE-18 · Inspection never resumes and never takes `--force`; every relayed verdict becomes a row
@@ -1912,6 +3529,30 @@ review: (e2) reads red on a driver that skips when the pass row came from `ledge
 other directions (a `fail` never blocks a later `pass`; a checker row never stands for an inspection stage);
 the prior rows' bytes read red on a driver that rewrites history; the refusal cases read red on a driver
 that accepts `--force`, and their controls on one that refuses the inspection itself.
+Round 4 (revision 7): predicate unchanged. The cases of this claim that run `--inspection` or
+`--resume-only`, or that run checker mode on a stage ending in `-inspection`, re-run under the carry rule
+of 0.7 (R-GATE-01 six flags and the N-9 and J-2 defaults, R-GATE-05 `KS`); a case that plants a ledger
+line in one store alone must bring the stores in step first (R-GATE-13) or expect `ledger_stale`
+(C-GATE-29).
+Round 5 (revision 9, R-GATE-07 and R-GATE-02; K-7, L-2): "every relayed verdict becomes a row" reads, from
+revision 9 on, "every relayed verdict that the report's first line states becomes a row"; a verdict the report
+does not state ends as `report_unreadable` with no row (C-GATE-16 round 5). Inspection mode itself still never
+resumes. Whether a later resume-only probe may skip on a row is C-GATE-27's (L-2).
+Check (round 5; the carried entries and the new case sit in `fixtures/known-bad/C-GATE-18.resume.r5.json`):
+(5a) carry: the cases that expect a row (`c_after_fail_runs_again`,
+`d_inspection_stage_never_greens_spec`, `a2_second_inspection_records`, `e_fail_after_pass_records`,
+`e2_fail_after_a_ledger_py_pass_row_records`, `c2_pass_after_fail_records`,
+`d2_spec_pass_never_skips_spec_inspection`, the twins of `b2` and `b3`, and `f_three_inspections`) re-run with
+a stating report for each call's own status (0.8): the same rows in the same order. (5b) a new neighbour of
+`f_three_inspections`: three calls, `pass`, `fail`, `pass`, where the second report states `pass` under
+`--status fail`: two rows land (the first and the third), the second call answers `report_unreadable`, exit 2.
+today: **RED** (derived: usage refusal at revision 2).
+B_f (round 5), `C-GATE-18.resume.r5.json`: key `round5_carry` (10 entries; per entry its kind, name, `teeth`,
+`today` and `red_reason`) and key `round5_cases` (1 case, (5b); per call its `status`, the status the report
+states, its body and the expected outcome), `lane_faults` for the faults of the lane.
+Mutation proof (round 5): M91 (the row's status read from the report) reads red on (5b): a third row lands.
+Lane fault RS9 (token 4 refuses every report, stating ones included, so no inspection row lands) turns all ten
+carried entries red, and the first and the third call of (5b).
 Covers: R-GATE-02, R-GATE-07, R-GATE-01 (`--force` beside `--inspection`).
 
 #### C-GATE-19 · The driver touches nothing under the repo except `.truth/`
@@ -1973,6 +3614,117 @@ Tautology closed: `TREE` is computed by the test from the bytes; a run that chan
 did nothing reads red elsewhere (C-GATE-05/06 demand the row), so this claim cannot be satisfied by a
 no-op driver. (m), (n) and (o) read GREEN on today's driver and guard what the build must keep; their
 teeth are the sweep rows above, not a red today.
+Round 4 (revision 7, R-GATE-08): predicate, added to the round-3 one: the driver writes nothing into the
+folder that holds its scripts. For every outcome, the recursive listing of `SCRIPTS_COPY` (names, bytes,
+modes) reads the same before and after a run made with `-I`, without `-B`, and with
+`PYTHONDONTWRITEBYTECODE` and `PYTHONPYCACHEPREFIX` unset: no `__pycache__`, no `.pyc`, no temp file.
+After any run `.truth/` holds no name beyond `ledger.jsonl`, `ledger.db` and `.gitignore`: no journal, no
+`-wal`, no `-shm`, no lock file, the refusals of tokens 5 to 8 included.
+Violation (round 4): a `__pycache__` folder appears beside the driver in a plugin folder that other repos
+share read-only; a `ledger.db-journal` or a lock file stays in `.truth/` after a refusal and shows up as
+an untracked file.
+Check (round 4, each through `SCRIPTS_COPY`): (4a) a checker pass row (today: GREEN, measured; teeth:
+M54). (4b) a skip (GREEN, derived). (4c) a `ledger_stale` refusal (today: **RED**: no such refusal). (4d)
+an inspection row through `INSPECT` (today: **RED**). (4e) a resume-only answer (GREEN, derived). (4f) a
+usage refusal (GREEN, derived). (4g) an `internal_error` refusal through `RAISING_LEDGER` (today: **RED**:
+traceback). (4h) a copy that already holds `__pycache__/ledger.cpython-00.pyc` with five stale bytes: the
+file keeps its bytes and nothing joins it (today: GREEN, measured). (4i) a `ledger_unwritable` refusal
+(token 5: `ledger.jsonl` as a directory; GREEN, measured) and (4j) an `inputs_changed` refusal (token 7,
+an inspection: an input written back with the same bytes between the PROBE and the INSPECT, so only its
+change time moves; **RED**: no such refusal), the two refusals of tokens 5 to 8 that (4g) does not reach.
+(4k) a fail row (`BAD1`), (4l) a timeout (`SLEEP(5)` + `--timeout 1`) and (4m) a checker that cannot start
+(GREEN, measured), (4n) an `input_missing` refusal (token 1; GREEN, measured), (4o) an `input_unreadable`
+refusal (token 2, an input of mode 000; **RED**: today a `PermissionError` traceback out of `ledger.py`'s
+`sha256_file`, exit 1, nothing on stdout; the case skips for root, plants the mode through `plant_mode`,
+which asserts the mode took hold and restores it in a `finally`), (4p) a `same_model` refusal, (4q) a
+`report_unreadable` refusal and (4r) an inspection fail row (the last three through `INSPECT`; **RED** at
+the PROBE: today's answer has no `input_stamp`, so the INSPECT line cannot carry its two `--expect-*`
+values). (4s) a `--help` run and (4t) a `-h` run, each the line of (4a) with that one flag added: the help
+ending of R-GATE-01 (k), help text on stderr, exit 2, nothing on stdout, no `.truth/` (GREEN, measured). The
+test asserts that each line equals (4a)'s plus its flag and that the checker matches, so nothing else can
+refuse it, and (4a), the same line without the flag, ends in one pass row.
+Why (4k) to (4r): the predicate says "for every outcome". Ten cases left eight endings open: a driver copy
+that writes a stray file beside its scripts on one ending only (a fail row, a timeout, a checker that
+cannot start, `input_missing`, `input_unreadable`, `same_model`, `report_unreadable`, an inspection fail
+row) passed (4a) to (4j), measured on eight such copies. Each of the eight cases now reads red under the
+copy that strays on its ending, and only under that one (measured: one red, nineteen green per copy).
+Why (4s) and (4t): the driver answers `-h` and `--help` in a branch of its own, before it parses the rest of
+the line, and R-GATE-01 (k) names that ending. A copy that strays only there passed (4a) to (4r), measured on
+three copies (both spellings, `--help` only, `-h` only); the copy for both spellings now turns (4s) and (4t)
+red and no other case, and each single-spelling copy turns its own case red alone. (4f) has teeth of its own
+beside M54: a copy that strays in the usage-refusal path only turns (4f) red and no other case.
+B_f (round 4), `C-GATE-19.carry.json` (this lane's descriptor, the file the test reads), key
+`round4_cases`: setup verbs, the run, the expected outcome and `today` per case. Mutant M54 (the line that
+stops byte-code writing removed) turns every case (4a) to (4t) red, each through the first import of
+`ledger`; a stray file on one ending only turns that ending's case red and no other; on a revision-7
+build (4c) also reads red under M64 (the index rebuilt and the run goes on: exit 0, a skip) and (4j) under M70c
+(the hash compared alone: a row lands, exit 0).
+Tautology notes (round 4): the listing walks the copy recursively and compares bytes, so a rewritten `.py`
+file reads red; the run uses the copy and not the plugin's own scripts folder, so a cache left by another
+test cannot mask a write; the `.truth/` listing uses `os.listdir`, hidden names included; (4o)'s planted
+mode is asserted (an open of the input must raise `PermissionError`) before the run, so a filesystem that
+ignores the mode fails the case loudly and never lets the refusal pass for a read that worked; (4s)'s and
+(4t)'s line is asserted equal to (4a)'s plus its one flag, so a typo that lets another usage refusal answer the
+case (a bad `--stage`) fails loudly and the stray-write teeth stay on the help branch (measured: a typo in the
+`--help` case and a `-h` case with its flag dropped each turn that case red before the driver runs).
+Carry lists (round 4 review): the lane holds the grep of 0.7 to account in a green-today self-check, one
+parameter per carried claim, no driver run (`test_C_GATE_19_r4_carry_lists_name_every_locked_case_and_resolve`).
+It reads both places the grep looks. Every locked descriptor value that runs `--inspection` or `--resume-only`
+(`flags` before any `--`, or a non-null `inspection`) sits in a carry entry's `covers` or under `not_carried`
+with its reason. Every locked Python test of the claim that no descriptor drives (no `parametrize`, or inline
+cases in its decorators) and whose docstring, code or decorators hold one of the four words is named by a
+`module` + `test` entry. The comparison lives in `carry_list_problems`, and
+`test_C_GATE_19_r4_carry_list_check_says_no_to_planted_gaps` runs it and the scan on planted gaps: a locked case
+no entry carries, an entry for no case, a case on both lists and an unnamed test each read as their own kind of
+problem, and the scan finds an unparametrised test that runs `--resume-only`, one whose docstring says
+`--inspection` and one with an inline `-inspection` case, and passes over a test of another claim, a test with no
+carry word, a descriptor-driven test and a helper; the descriptor reader finds `--resume-only` before any `--`
+and a non-null `inspection` at any depth, and passes over `--resume-only` after the first `--` (the checker's
+argv) and a null `inspection`. Measured: eleven planted faults in those helpers (a dropped comparison, a scan of
+decorators only, a loose claim prefix, a module list that misses `test_gate_phase_workflow`, round-4 files read
+as locked, a descriptor reader that scans the words after `--`, ignores `inspection` or never looks inside a
+list, and the like) each turn at least one of the two tests red, and two planted gaps in the real lists
+(C-GATE-22's `h2` entry removed, C-GATE-24's test left unnamed) each turn that claim's parameter red.
+Limit: a parametrised locked test is read through its descriptor values; one whose descriptor holds no carry
+word while its code adds the flag would escape. None does today: the only code that adds a carry flag to
+descriptor cases (`test_C_GATE_19_m_inspection_leaves_the_report_file_alone`) reads the `inspection` key from
+the descriptor, and a scan that also named such tests would turn four real lists red for no missed case.
+Round 5 (revision 9, R-GATE-07; K-7): carry only. `4d_inspection_row`, `4r_inspection_fail`,
+`4j_inputs_changed`, `h_inspection`, `m1_inspection_pass_report_file` and `m2_inspection_fail_report_file`
+re-run with a stating report (0.8). The report file's bytes, mode and times read equal after each run, a
+`report_unreadable` refusal included: `m1u_report_that_states_nothing` (the m1 world with `REPORT_RAW` alone,
+which states nothing) and `m2u_report_that_states_the_other_verdict` (the m2 world, `--status fail`, under
+`verdict: pass`) end in exit 2, status null, `report_unreadable` and no row, and the file reads equal after the
+refusal (C-GATE-16 round 5 asserts the same on its refusals). Every case asserts the planted report's reading
+from its own bytes (the stating ones state the run's status, the two refusal ones do not), that each row
+stores the file as written and that the rows added match the locked outcome.
+B_f (round 5): `fixtures/known-bad/C-GATE-19.r5.json`, key `round5_cases`; today's driver is the known-bad of
+all eight. today: **RED**, all eight cases (measured: the PROBE reads a `--resume-only` answer with no
+`input_stamp`, `KS key set (resume-only): extra [], missing ['input_stamp']`, so no INSPECT line gets built; the
+revision-2 parser would also refuse the two `--expect-*` flags).
+Mutation proof (round 5, carry faults, measured 2026-11-12, each planted alone in a scratch revision-9 stand-in
+that reads all eight cases green): CF-1 (the verdict test refuses every report) turns all eight red, the two
+refusal cases too, since a report that states nothing then records a row; CF-2 (the stored report without
+its verdict line) turns `4d`, `4r`, `h`, `m1` and `m2` red (`4j` ends before a row lands); CF-3 (the
+`report_unreadable` refusal writes the report file back with the same bytes, a new mtime and change time) turns
+`m1u` and `m2u` red.
+A GREEN-today test, `test_C_GATE_19_r5_stating_report_helpers_say_no`, reads no driver: it pins the carries' own
+reading of a stating report against 0.8, the reading every carry case above relies on. Seven reports state
+`pass` (blanks round the line, a CRLF end, a lone line with no newline, a tab and `\x0b`, and the Unicode
+blanks U+00A0, U+2003, `\x1c`, `\x1f` and `\x85`), twelve do not (the other verdict, a capital, a trailing word
+or full stop, a byte-order mark, a later line, an empty file, `REPORT_RAW`, two spaces after the colon, and
+`\x0b`, `\r` or U+2028 after the verdict inside the first line, which `str.splitlines` would cut and `\n` does
+not), `stating_text` puts the body behind one newline byte for byte, `stored_report` is `independent_of: <author
+trimmed>` + the whole decoded text, and `state_every_inspection` states a copy and counts what it stated.
+Mutation proof (review, measured 2026-11-12, each planted alone in a scratch copy of the lane file; the test
+reads no driver, so the colour does not depend on one): 17 faults turn it red: a verdict compared with
+`.lower()`, with `startswith`, with `strip(" ")` and with an ASCII-only `strip`; a first line cut by
+`splitlines`, the whole text as the first line, any line stating the verdict; a strict decode and a
+`utf-8-sig` decode; `stating_text` with no newline and with two; `stored_report` with an untrimmed author,
+with `errors="ignore"` and with no author line; `state_every_inspection` editing its input in place, counting
+nothing and stating `pass` for every status. Before the review the `splitlines` fault and the ASCII-only
+`strip` fault each left the test green (measured on the unreviewed lane file); the Unicode-blank and
+inner-boundary reports close both.
 Covers: R-GATE-08.
 
 #### C-GATE-20 · Idempotent: two equal runs differ only in `id` and `at`
@@ -2002,6 +3754,21 @@ two stdout objects equal whole (no wall-clock field in a resume answer), no row 
 `time.time()` to the report → (a) red.
 Tautology closed: equality is asserted on the full dict minus two named keys, so any new drifting field
 reads red; (d) and (e) vary what a sloppy driver might leak.
+Round 4 (revision 7): predicate unchanged. The cases of this claim that run `--inspection` or
+`--resume-only`, or that run checker mode on a stage ending in `-inspection`, re-run under the carry rule
+of 0.7 (R-GATE-01 six flags and the N-9 and J-2 defaults, R-GATE-05 `KS`); a case that plants a ledger
+line in one store alone must bring the stores in step first (R-GATE-13) or expect `ledger_stale`
+(C-GATE-29).
+Round 5 (revision 9, R-GATE-07; K-7): carry only. `c2_inspection_twice` re-runs with a stating report (0.8)
+through its round-4 carry (`verdict: pass`, one newline, `fine\n`): two rows that differ in `id` and `at`
+alone in both stores, two equal answers but for `row_id` (`input_stamp` included), resume null, `KS`, and both
+stored reports equal the file as written; the case asserts that the carry stated exactly one inspection.
+B_f (round 5): `fixtures/known-bad/C-GATE-20.r5.json`, key `round5_cases`; today's driver is its known-bad.
+today: **RED** (measured: the PROBE reads a `--resume-only` answer with no `input_stamp`, `KS key set
+(resume-only): extra [], missing ['input_stamp']`, so no INSPECT line gets built; the revision-2 parser would
+also refuse the two `--expect-*` flags). Mutation proof (round 5, carry faults, measured 2026-11-12, planted
+alone in a scratch revision-9 stand-in that reads the case green): CF-1 (the verdict test refuses every
+report) and CF-2 (the stored report without its verdict line) turn it red.
 Covers: R-GATE-06, R-GATE-08.
 
 #### C-GATE-21 · The audit trail only grows: one line per verdict, old bytes untouched, replayable
@@ -2042,6 +3809,49 @@ prefix (the driver never repairs by rewriting). Mutation sweep row: a driver cop
 latest matching row → (a) red at step 3.
 Tautology closed: the prefix test reads raw bytes; dump equality is between two `ledger.py dump`
 subprocess outputs the test ran, not a claim by the driver.
+Round 4 (revision 7, R-GATE-13): the non-writing outcomes of this predicate gain the refusals
+`input_unreadable`, `ledger_stale` and `inputs_changed`: each leaves `ledger.jsonl` byte-identical and
+untouched (same inode, same `st_mtime_ns`). A record with a broken line no longer takes a new row behind
+it: the run refuses (C-GATE-29 (e)), so case (e) of round 3 turns from "the row lands and old bytes stay"
+into "no row lands". One refusal stands apart: `internal_error` raised inside the append can leave a store
+changed (C-GATE-31), and then the old content still reads as a byte prefix of the new.
+Violation (round 4): a row appended behind a half-written line (the two objects glue into one unreadable
+line, and a later rebuild fails on the row the driver just reported).
+Check (round 4): (4a) on a `PASSROW`, append in turn the trailers `not json` plus a newline, the half line
+`{"op":` with no newline, and the line `[1]`; run the same stage with `--force` and a checker that would
+write a sentinel: `error` starts `ledger_stale: unreplayable line 2` (the half line: see C-GATE-29 (e) and
+(f) for which detail wins), exit 2, no sentinel, the jsonl byte-identical with the same inode and
+`st_mtime_ns`, the `gate` table unchanged (today: **RED**: a row lands behind the trailer, or the run
+skips). (4b) the sequence pass, stale refusal, trailer removed by the test, forced fail: after each step
+the earlier jsonl content reads as a byte prefix of the later one, and `ledger.py rebuild` replays every
+line.
+(4c) the other non-writing outcomes, and the one that may write. `input_unreadable`: one input at mode 0000
+(read back to confirm it took hold, skipped when the test runs as root, restored afterwards) and a checker run;
+`inputs_changed`: a probe on the inspection stage, then one input edited, then the inspection run with the
+probe's hash and stamp. Both answer exit 2 with their token and leave the jsonl byte-identical, with the same
+inode and the same `st_mtime_ns`, and `.truth/` equal as a whole; the unreadable run also starts no checker (a
+sentinel file the checker would write stays absent). Today: **RED**, measured on revision 2: it dies on the
+unreadable input with a traceback and an empty stdout, and its probe prints no `input_stamp`. `internal_error`
+raised inside the append (a copy of the scripts folder whose `Ledger.gate` writes the half line `{"op": "gate"`
+and raises, run under `--force`): exit 2 with an `internal_error` object, the old record bytes stay a prefix of
+the new, the `gate` table keeps its row, and the next run refuses the half line as `ledger_stale: unreplayable
+line 2` and builds nothing on it (today: **RED**: a traceback and an empty stdout).
+B_f (round 4), `C-GATE-21.stores.json`: key `round4_cases`: the three trailers as JSON-escaped strings and
+`today: RED` (4a); key `sequence_4b`: the trailer, the forced-fail checker and `today: RED` (4b); key
+`refusal_cases`: `4c_input_unreadable`, `4c_inputs_changed` and `4c_internal_error_in_the_append`, each with its
+token, `today: RED` and a measured `red_reason` (4c).
+Tautology notes (round 4): (4a) asserts the trailer sits at the end of the file before the run; the inode
+and time checks keep a driver that rewrites equal bytes from passing, since every untouched-record check first
+pins the `.truth` times to a fixed past, so a rewrite with equal bytes moves `st_mtime_ns` and reads red.
+Mutation proof (round 4, review 2026-11-12; one-fault copies of a revision-7 stand-in built in a scratch folder,
+each run against the lane): an `input_unreadable` refusal that touches the record's time, or that rewrites the
+record through a temp file and a rename → the unreadable-input case red; an `inputs_changed` refusal that
+touches the record's time, or that appends a newline to it → the changed-inputs case red; a catch-all that cuts
+the last 40 bytes of the record before it answers `internal_error` → the internal-error case red (a cut of 3
+bytes stays inside the 13-byte half line, breaks no rule and counts as no fault); `--force` skipping the
+comparison (M62) → the three (4a) cases, the (4b) case and C-GATE-29's `p_checker_force` red. Each of the five
+(4c) faults also turns five real-file cases of C-GATE-15 (4c) red, since the fault is a write that the walk
+names; the behavioural case alone kills each of them. No survivor.
 Covers: R-GATE-06, R-GATE-08.
 
 #### C-GATE-22 · Slug, stage and repo isolate each other; nothing leaks across tenants
@@ -2084,6 +3894,11 @@ first step.
 Tautology closed: each case observes the checker running (sentinel) or the row landing in a named
 place, not a message; the plugin's own ledger hash is a suite-wide invariant asserted in a session
 fixture.
+Round 4 (revision 7): predicate unchanged. The cases of this claim that run `--inspection` or
+`--resume-only`, or that run checker mode on a stage ending in `-inspection`, re-run under the carry rule
+of 0.7 (R-GATE-01 six flags and the N-9 and J-2 defaults, R-GATE-05 `KS`); a case that plants a ledger
+line in one store alone must bring the stores in step first (R-GATE-13) or expect `ledger_stale`
+(C-GATE-29).
 Covers: R-GATE-02, R-GATE-08.
 
 #### C-GATE-23 · No verdict without a run: empty ledgers run, empty output invents nothing
@@ -2114,6 +3929,11 @@ a `resume` null or altered, an `error` or `pin` key, exit 1, a written row, a ch
 `ledger.db`, a jsonl touched or replaced with the same bytes, ...).
 Tautology closed: (c) and (d) differ only in the exit code and must land on opposite statuses; (b)
 asserts `None` by identity, not falsiness, so `""` or `0` reads red.
+Round 4 (revision 7): predicate unchanged. The cases of this claim that run `--inspection` or
+`--resume-only`, or that run checker mode on a stage ending in `-inspection`, re-run under the carry rule
+of 0.7 (R-GATE-01 six flags and the N-9 and J-2 defaults, R-GATE-05 `KS`); a case that plants a ledger
+line in one store alone must bring the stores in step first (R-GATE-13) or expect `ledger_stale`
+(C-GATE-29).
 Covers: R-GATE-02, R-GATE-05.
 
 #### C-GATE-24 · Runs under `python3 -I` from any directory, finds `ledger.py` beside itself, stdlib only
@@ -2152,6 +3972,11 @@ RED, key set only). Not pinned, spec silent: a driver path that is a symlink, a 
 checker's stdin.
 Tautology closed: the planted modules turn a cwd import into a visible file, so "it worked by luck" reads
 red; equality across launch sites is whole-object.
+Round 4 (revision 7): predicate unchanged. The cases of this claim that run `--inspection` or
+`--resume-only`, or that run checker mode on a stage ending in `-inspection`, re-run under the carry rule
+of 0.7 (R-GATE-01 six flags and the N-9 and J-2 defaults, R-GATE-05 `KS`); a case that plants a ledger
+line in one store alone must bring the stores in step first (R-GATE-13) or expect `ledger_stale`
+(C-GATE-29).
 Covers: R-GATE-04, R-GATE-05.
 
 #### C-GATE-25 · `pipeline.workflow.js` exists, parses, and runs every Spec-box phase through the driver as R-GATE-09 orders it
@@ -2369,6 +4194,256 @@ order but called in another read red on the driver sequence, a stop path comment
 `stopped_at`, a script that dies by accident reads red on the thrown error's name; every scenario also runs
 on `WF_SAMPLE_R2`, so no expectation is one a workflow cannot meet; and the 44 mutants prove each scenario
 bites.
+Round 4 (revision 7, R-GATE-09 with R-GATE-02 and R-GATE-12; open-question defaults N-2, N-5, J-3 and
+D15): the workflow's contract moved in seven places. The stub harness of this claim runs them as round-4
+scenarios, with the relay stub of 0.7 (driver JSON plus `process_exit`); "throws before any agent" = the
+run rejects with an error the script raised and the agent-call log holds zero entries. Predicate: (r4-1)
+`scripts_dir` is a required arg with no default; a relative value resolves against `repo`, so every
+command names `<repo>/<scripts_dir>/gate_phase.py`, and an absolute value stays as given. (r4-2) The
+workflow throws before any agent when a required arg is missing (`repo`, `slug`, `spec`, `design`,
+`author_model`, `scripts_dir`), when `repo` does not start with `/`, when `design` is no list or an empty
+one, when `slug` fails the pattern `[A-Za-z0-9][A-Za-z0-9._-]*`, when `author_model` or `inspector_model`
+is empty after trimming, when the two names are equal after trimming and lower-casing, when one trimmed,
+lower-cased name contains the other (N-2), when `dashboard` or `force_inspection` is given as anything but
+a boolean, or when `max_age_hours` is given and is no finite number of hours of 0 or more (N-5: the
+checker's own `--max-age` rule). (r4-3) Defaults: `inspector_model` `opus`, `max_age_hours` `24`,
+`dashboard` `true`, `force_inspection` `false`; `max_age_hours: 0` is a value and reaches the checker as
+`--max-age 0` (D15). (r4-4) The inspection row call holds all six flags, and its `--expect-input-hash` and
+`--expect-input-stamp` values are the `input_hash` and `input_stamp` the resume probe of the same run
+answered (J-3). (r4-5) The report goes to `<repo>/docs/inspections/<slug>-spec-inspection.md`, and the
+text the mechanical agent is told to write starts with the line `verdict: <verdict>`, the inspector's
+report following it. (r4-6) The dashboard row call holds `--stage dashboard-match`, `--force`, `--input
+<spec>`, `--pin-input <spec>` and, after ` -- `, `dashboard_match.py --spec <spec> --max-age <N>` (J-3 for
+`--force`). (r4-7) `dashboard: false` runs the formula probe first: one mechanical agent gets `python3 -I
+<scripts>/dashboard_match.py --spec <spec>` (no `gate_phase.py`, no `--stage`, no `--max-age`) before any
+driver command; the run goes on only when the answer's `process_exit` is 2, its `exit` is 2 and its
+`error` starts with `no_formulas`, and then the third phase reads `not_run`; on any other answer, or none,
+the workflow throws and no driver command was sent. (r4-8) The return holds `{slug, spec, stopped_at,
+phases, models: {inspector, author}}`, the two names as given (untrimmed), and every phase entry holds
+exactly the five keys `phase`, `row_id`, `status`, `skipped`, `error`; `error` is `null`, or the driver's
+`error` string when the phase ended on a refusal (the void and no-verdict values: C-GATE-32). A phase
+after `stopped_at` has no entry. (r4-9) The inspector prompt names the five blocking classes (a
+contradiction; a fail-open gap; an untestable requirement; a missing id, Pass/fail line or default; a
+project name) and says to answer pass when no finding is blocking.
+(r4-10) Every command, the formula probe included, runs with working folder `repo` (H-4). A stub runs no
+shell and cannot see the folder a command ran in, so the claim reads what the workflow says: the prompt
+of every agent that gets a driver command or the formula probe, less its command line and the report
+text, holds a clause that names the `repo` path in full after one of the words from, in, inside, within,
+at, cd, folder or directory, and that clause holds no negation.
+Violation (round 4): a run on another repo silently uses the plugin's own scripts folder; `max_age_hours:
+0` becomes 24 hours; `dashboard: "false"` (a string) switches the formula gate on or off by truthiness;
+`dashboard: false` skips the formula gate for a spec that holds a `Formula:` line; the row call sends
+fresh values instead of the probe's, so an input edited during the inspector's read still gets a row; a
+consumer of the return finds four keys and no reason for a stop.
+Round 4b adds: a relay prompt that never sets the folder, sets the scripts folder, names the repo in
+passing or forbids it, so the formula probe's relative `--spec` resolves against whichever folder the
+agent started in; `inspector_model: ""` read as omitted, so the inspection row names a model nobody
+passed; a probe answer whose `error` merely contains `no_formulas`, or that has no `error` key or no
+`process_exit`, read as a clean miss; a slug pattern that refuses a legal slug such as `9-A.b_c-` or `a`.
+Check (round 4), harness scenarios on the real file and on a revision-7 sample workflow (`WF_SAMPLE_R7`,
+written by the tests agent from R-GATE-09's text, GREEN on every scenario): (4a) `scripts_dir` omitted
+throws (today: **RED**, a default applies); `scripts_dir: "tools/s"` with `repo: "/w/acme"` gives commands
+that hold `/w/acme/tools/s/gate_phase.py`, and `scripts_dir: "/opt/s"` gives `/opt/s/gate_phase.py`
+(today: **RED** for the relative form, derived). (4b) throws, one scenario each: `repo: "acme"` and `repo:
+"./acme"` (today: **RED**); `design: []` and `design: "docs/d.md"` (GREEN, pins); `slug: "a/b"`, `slug:
+".a"`, `slug: ""` (the first two **RED**); `author_model: " "` and `inspector_model: " "` (**RED**);
+`inspector_model: ""`, given and not omitted (**RED**, derived: the file defaults the name by `||`, so
+the empty string reads as omitted and the run goes on with `opus`); `Opus
+` against `opus` (GREEN, pin); N-2: `author_model: "x-opus-1"` with the default inspector, and
+`inspector_model: "opus-4"` with `author_model: "opus"` (**RED**); N-5: `dashboard` given as `0`, `null`,
+`"false"` and `"true"`, `force_inspection` given as `1` and `"true"`, `max_age_hours` given as `-1`,
+`"abc"` and `Infinity` (**RED**, derived). Known-good beside them: `author_model: "fable"` with inspector
+`opal` runs; `max_age_hours: 0`, `0.5` and `24` run; `dashboard: true` and `force_inspection: false` given
+explicitly run; the slugs `9-A.b_c-` (a digit first, then every other character the pattern allows) and
+`a` (one character) run, and the spec command names them (GREEN, derived; teeth: seven slug-pattern
+mutants, each refusing one of them). Derived reading, not pinned in so many words: the default `opus`
+applies when `inspector_model` is omitted, and "empty after trimming" covers a name that is present, so
+the empty string throws. (4c) defaults: with the four optional args omitted, the inspection line holds
+`--model
+opus`, the dashboard line holds `--max-age 24`, the inspector spawns on a probe miss and the third phase
+runs (GREEN, derived); `max_age_hours: 0` gives `--max-age 0` (GREEN, derived; teeth: M77). (4d) the stub
+probe answers `input_hash` = sixty-four `a` and `input_stamp` = sixty-four `b`; the inspection row call
+holds `--expect-input-hash` followed by that hash and `--expect-input-stamp` followed by that stamp, and
+the six inspection flags (today: **RED**). (4e) the prompt of the agent that makes the inspection row call
+names the report path above and holds the report text with first line `verdict: pass` (stub verdict pass)
+or `verdict: fail` (stub verdict fail), the inspector's text after it (today: **RED**). (4f) the dashboard
+line holds the five parts of (r4-6) in that order (GREEN, derived). (4g) formula probe, `dashboard:
+false`: answer `{exit: 2, error: "no_formulas: …", process_exit: 2}` gives a run whose first prompt is the
+probe, whose third phase entry reads `status: "not_run"`, `row_id: null`, `skipped: false`, `error: null`,
+and whose log holds no `dashboard-match` driver line; each of these answers throws with zero driver
+prompts sent: `{ok: true, exit: 0, process_exit: 0}`, `{exit: 2, error: "no_spec: x", process_exit: 2}`,
+`{exit: 2, error: "no_formulas: x", process_exit: 0}`, `{exit: 1, error: "no_formulas: x", process_exit:
+2}`, `null`, `{exit: 2, error: "usage: no_formulas expected", process_exit: 2}` (the text holds `no_formulas` but does
+not start with it), `{exit: 2, process_exit: 2}` (no `error` key) and `{exit: 2, error: "no_formulas: x"}` (no
+`process_exit`) (today: **RED**: no probe is sent). With `dashboard` omitted or `true`, no probe prompt is
+sent. (4h) return shape on a full pass, on a failed spec check and on a driver refusal at phase 1 (`error:
+"ledger_stale: …"` copied into the entry): five keys per entry, `models` equal to the args as given,
+`inspector_model: " opal "` returned with its blanks (today: **RED**: four keys). (4i) the inspector
+prompt holds the five class names of (r4-9) (GREEN, derived).
+(4j) working folder (r4-10, H-4): on a full pass, the prompt of each of the four relay agents (the spec
+check, the resume probe, the inspection row call, the dashboard-match row call), and with `dashboard:
+false` the formula probe's prompt too, holds a clause that names the repo path in full (not the head of a
+longer path such as the scripts folder or the report file) after a folder word and holds no negation
+(today: GREEN for the four relays, derived: the file's relay text says to run `from ${A.repo}`; **RED**
+for the probe, which the file never sends). The harness cannot see the folder a command really ran in, so
+the check reads the instruction; a prompt that names the repo as the working folder and then sends `cd`
+elsewhere passes it, which only a real run (R-GATE-09's end-to-end Pass/fail line) sees.
+B_f (round 4), `C-GATE-25.workflow.r4.json`: `harness_base_args_r4` (the locked base args plus `scripts_dir`),
+`harness_scenarios_r4` (one per line above, each with `today`), `harness_mutants_r4`: faults planted in
+`WF_SAMPLE_R7`, each of which must turn the named scenario red: a default for `scripts_dir` (4a); the
+`repo` test dropped (4b); the containment test dropped (4b); `dashboard !== false` in place of the boolean
+test (4b); `max_age_hours || 24` (4c, M77); the row call built without the probe's values, or with
+constants (4d); the report written without its first line (4e); `--force` dropped from the dashboard line
+(4f); the probe's answer unread (4g, M76); the probe sent after the spec phase (4g); the `error` key
+dropped (4h).
+Round 4b adds 17 mutants (`m5_*`): the relay prompts without a folder sentence, with the scripts folder
+in its place, with the repo named in passing only, with the repo forbidden ("never run from"), the
+formula probe's prompt alone and the dashboard-match relay alone without it (4j); the inspector default
+applied by truthiness (4b); the probe's `error` matched anywhere with `includes`, its `error` key made
+optional, its `process_exit` made optional (4g); seven slug patterns that each refuse one legal slug: a
+leading digit, a dot, an underscore, a hyphen, an uppercase letter, a trailing non-alphanumeric
+character, a one-character slug (4b).
+Tautology notes (round 4): expected commands come from R-GATE-09's text; the probe's hash and stamp in
+(4d) are values no real driver would print, so a workflow that recomputes or hard-codes them reads red;
+each throw scenario asserts zero agent calls, and each has a known-good neighbour that runs, so a workflow
+that throws on everything reads red; a mutant must still parse.
+(4j) reads the prompt because the stub runs no shell: it tests that the workflow says to run from `repo`,
+the one part of H-4 the workflow itself controls; each (4j) mutant plants one way of saying nothing
+useful, so a check that accepts any prompt reads red. The slug known-goods and the empty-name throw sit
+beside the throws, so a pattern that refuses too much and one that lets too much through both read red.
+Round 5 (revision 9, R-GATE-09 with R-GATE-07; K-5, L-1, K-7, M-7, D19): the report changes hands. Rule (r4-5)
+and case (4e) leave: no mechanical agent is told to write the report or its first line. Rule (r4-10) and case
+(4j) read "less its command line", since no prompt holds report text now. Every other round-4 rule stands, the
+D19 throw on `inspector_model: ""` included.
+Predicate (round 5): (r5-1) K-5: the workflow throws before any agent runs (before the formula probe of a
+`dashboard: false` run too, and whatever `force_inspection` holds) when `spec` or a `design` entry names the
+report file: the entry, joined to `repo` unless it starts with `/`, with `.`, `..` and doubled separators
+collapsed by name alone (as R-GATE-10 does it), equals `<repo>/docs/inspections/<slug>-spec-inspection.md`
+collapsed the same way. `<repo>` is the `repo` arg as typed, and both sides collapse alike, so a closing `/`
+on `repo` changes nothing. The test reads names only, letter for letter. An input that reaches the file
+through a link, or through a spelling the file system folds (another letter case), is no throw: the
+inspector's report then rewrites that input between the probe and the row call, and that call still ends in
+`inputs_changed` with no row (the driver's half is C-GATE-30, the run's stop C-GATE-32). (r5-2) the
+inspector's prompt names the report path in full, holds both `verdict: pass` and `verdict: fail` as the first
+line to write, and holds the replace clause, the folder clause, the no-other-file clause and the same-verdict
+clause (0.8; the last four by the ninth inspection's default for M-7); it keeps the five blocking classes of
+(r4-9). (r5-3) every mechanical prompt (each driver command, the formula probe) holds the no-file clause
+(0.8); less its command line it holds no report text, no line that starts `verdict:` and no report path; the
+report path stands once in the whole prompt, as the `--report-file` value of the `spec-inspection` row call,
+and in no other mechanical prompt at all. (r5-4) the `--status` value of the inspection row call is the
+verdict word of the inspector's answer and nothing else; the workflow reads no file, and nothing else of the
+inspector's answer reaches a later prompt.
+Violation (round 5): one agent that writes the verdict line and types the same word as `--status` can flip
+both at once, and R-GATE-07's test then agrees with a lie; a design entry that names the report file makes the
+inspector overwrite its own input; an inspector not told to replace an old report leaves yesterday's
+`verdict: pass` in place; a K-5 test that skips a `dashboard: false` or `force_inspection` run, reads `spec`
+as typed instead of joined to `repo`, or compares before it collapses the report path, lets the inspector
+overwrite its input on that run; one that runs after the formula probe sends an agent first; one that folds
+letter case (a reading, see (5b)), or tests only the file name, only the start or the end of the path, or only
+the report folder, throws on an input that names another file; a mechanical prompt that carries report text, a
+lone `verdict:` line or the report path a second time hands its relay a verdict to type or a file to write.
+Check (round 5; `fixtures/known-bad/C-GATE-25.workflow.r5.json`, keys `harness_base_args_r5`,
+`harness_scenarios_r5`, `harness_mutants_r5` and `sweep_5d`; the stubs of 0.8). The 24 scenarios run twice,
+against the real `pipeline.workflow.js` (target `-workflow`; `GATE_PHASE_WORKFLOW` points it at a scratch copy
+in a red run) and against `WF_SAMPLE_R9` (target `-sample_r9`); the 36 mutants run against `WF_SAMPLE_R9`
+alone. (5a) nine K-5 throws, each with zero agent calls and an empty stub ledger:
+`./docs//inspections/<slug>-spec-inspection.md` added to `design` (the spec's step); `spec` set to the
+absolute report path (the spec's step); `docs/x/../inspections/<slug>-spec-inspection.md` in `design`; the
+absolute `<repo>/docs/./inspections//<slug>-spec-inspection.md` in `design`; the report path as the second of
+three `design` entries; `spec` set to the relative report path `docs/inspections/<slug>-spec-inspection.md`;
+`repo` typed with a closing `/` and the report named under it; the report named on a `dashboard: false` run
+(the throw comes before the formula probe); the report named with `force_inspection` set. (5b) five
+neighbours, each with no throw and its first agent call (the `spec` checker) going out: another slug's report
+file (`docs/inspections/other-spec-inspection.md`) as a design entry;
+`docs/inspections/<slug>-spec-inspection.md.txt`; `docs/<slug>-spec-inspection.md`;
+`notes/docs/inspections/<slug>-spec-inspection.md`; the slug in capitals
+(`docs/inspections/ACME-spec-inspection.md` for the slug `acme`), the last one a reading ("names only", letter
+for letter; on a case-folding file system the inspector's report then rewrites that input, which ends in the
+`inputs_changed` of (r5-1)). (5c) the inspector prompt of a full run holds the path, both first lines, the
+words "first line", the four clauses of (r5-2), the five classes and the rule to answer `pass` when no finding
+blocks. (5d) a sweep of 99 entries: the 15 scenarios here that send a prompt, 45 of the 76 round-4 scenarios
+of `C-GATE-25.workflow.r4.json` (those that reach a mechanical agent) and all 39 of `C-GATE-32.json`, each
+with its own args, answers and outcomes. In each, every mechanical prompt holds the no-file clause; less its
+command line it holds no report path and no line starting `verdict:`; the report path occurs exactly once,
+after `--report-file `, in the inspection row call alone (a run that stops before that call sends no such
+prompt). The two `d5_*` scenarios pin the prompts one by one and assert the row call went out. (5e) the
+inspector stub adds a free text holding `SENTINEL-REPORT-TEXT` to its answer and stores a report holding
+`SENTINEL-FILE-TEXT`: neither string stands in any later prompt, and the file-table entry reads byte-equal
+after the run. (5f) two hands: the inspector stores `verdict: fail` and answers `pass`: the row call carries
+`--status pass`, the relay stub answers `report_unreadable`, and the run returns
+`stopped_at: "spec-inspection"`, that entry's `error` starting `report_unreadable`, `row_id: null`; the mirror
+(stores `pass`, answers `fail`) ends the same way; a planted old entry `verdict: pass` with an inspector that
+stores nothing and answers `fail` ends the same way. In all three no `dashboard-match` prompt follows.
+Known-good beside them: the inspector stores `verdict: pass`, answers `pass`, and its free text starts with
+the line `verdict: fail`: the row call carries `--status pass`, the row lands, and the run goes on to the
+`dashboard-match` row (three rows, `stopped_at: null`). (5g) the spec's step: after a full `pass` run and a
+full `fail` run (the inspector stores a stating report and answers that verdict) the `spec-inspection` entry
+holds a `row_id`, and the first line of the file-table entry reads `verdict: ` plus that entry's `status`; the
+`fail` run ends at `spec-inspection` with its row (`row_id` 2).
+today: **RED** for (5a), (5c), (5d), (5e), (5f) and (5g); (5b) reads **GREEN**. Measured (scratch runs of
+2026-11-12 on the real file, still revision 2): 19 of the 24 scenarios and all 99 sweep entries read RED,
+and the five (5b) pins read GREEN. (5a): the file holds no K-5 test, so each run goes on (four agent
+calls, `stopped_at: "spec-inspection"`, the `spec` row in the stub ledger). (5c), (5e), (5g): the
+inspector prompt says "Edit no file" and names no path, so the stub stores no report. (5d): the relay
+prompt ("Edit no file except where this prompt says to write one") holds no remove word, so no no-file
+clause, and the inspection relay is told to write the report and handed the inspector's report text. (5f),
+(5g): the inspection line lacks the two `--expect-*` flags, so the stub driver refuses it as a usage error
+("inspection mode needs --expect-input-hash", `process_exit` 2): no `report_unreadable` answer reaches the
+workflow, no row lands, and the run ends at `spec-inspection` with the `spec` row alone. That makes the
+(5f) known-good and both (5g) runs read RED today, and all three GREEN on `WF_SAMPLE_R9`. (5b) asserts "no
+throw" alone, which revision 2 meets; its teeth are M124 and the three lane mutants
+`x25_k5_throws_on_every_design_entry`, `x25_k5_on_the_report_folder_alone` and
+`x25_k5_compare_case_folded`.
+B_f (round 5), `C-GATE-25.workflow.r5.json`: per scenario `name`, `check`, `args_patch` (the args changed from
+`harness_base_args_r5`: `spec`, `design`, `repo`, `dashboard`, `force_inspection`), `inspector` (`verdict`,
+`stores`, `free_text`), `file_table` (a planted entry), `reaches_inspector`, `today`, `red_reason`, `why` and
+the `expect` block (18 keys: `agent_calls`, `answer_error_starts`, `answer_holds`, `call_kinds`,
+`call_kinds_prefix`, `commands`, `file_table`, `inspector_calls`, `inspector_rules_r5`,
+`inspector_stored_holds`, `later_prompts_lack`, `ledger`, `mechanical_5d`, `reaches_row_call`,
+`report_first_line_states_status`, `returns_match`, `rows_match_entries`, `throws`); per mutant `name`, `m`,
+`mutate`, `scenarios`, `problem_contains`, `why`, `today`; `sweep_5d` is one object (`round4_sources`,
+`expect` `{"mechanical_5d": true}`, `mutant_check`, `today`, `red_reason`, `why`). An empty `expect`, or one
+with a key the test does not read, reads red. The fixture holds no `relay` key (the flipping relay belongs to
+C-GATE-32).
+Tautology notes (round 5): (5a) and (5b) differ by one path feature each, so a throw on every design entry, a
+throw on none and a throw on the report folder alone all read red; each (5b) run asserts that its first agent
+call went out (`call_kinds_prefix: ["spec/checker"]`); in the (5d) sweep the "exactly once" half binds only
+where the run sent the inspection row call (the two `d5_*` scenarios and the (5e) scenario also assert it
+through `reaches_row_call`), and a run with no mechanical prompt reads red; (5e) asserts both sentinels
+reached the stub (`answer_holds`, `inspector_stored_holds`) and that the row call went out after the inspector
+(`reaches_row_call`); (5f) asserts the stub ledger holds the `spec` row, so the run did start.
+Mutation proof (round 5), planted in `WF_SAMPLE_R9`: M112 (the relay prompt carries the report text and a
+write order) → (5d), (5e). M113 (the no-file clause dropped), spelled out as five mutants, one per mechanical
+prompt (the spec relay, the resume probe, the inspection row call, the dashboard-match relay, the formula
+probe) → (5d). M114, M115, M116, M117 (the inspector prompt without the replace, the folder, the
+no-other-file, the same-verdict clause) → (5c). M118 (without the first-line order, or without the path) →
+(5c). M119 (the verdict taken from a `verdict:` line of the inspector's free text in place of its verdict
+word) → (5f), the known-good. M120 (`--status` a constant, or the word of an earlier answer of the run, the
+spec row's status) → (5f), (5g). M121 (the K-5 compare on raw strings) → (5a). M122 (K-5 on `design` alone) →
+(5a). M123 (K-5 on `spec` alone, or on the first design entry alone) → (5a). M124 (K-5 by file name alone) →
+(5b). Twelve lane mutants `x25_*`, one fault per sub-check: (5a) five (`spec` not joined to `repo`, the report
+path left uncollapsed, K-5 after the formula probe, skipped when `dashboard` is false, skipped when
+`force_inspection` is set); (5b) three (a throw on every design entry, K-5 on the report folder alone, the
+compare case-folded); (5d) three (a lone `verdict:` line in a mechanical prompt, the report path twice in the
+inspection row call, the report path among the `spec` row call's inputs); (5e) one (the inspector's notes
+reach the dashboard-match prompt). Every mutant names the scenarios that must turn it red, and each scenario
+above is named by at least one (24 of 24).
+Not tested (accepted, round-5 review): (5d) reads `verdict:` lines, the report path and the no-file clause,
+not report text in general: a report body that the workflow composes itself and puts in a prompt, with no line
+starting `verdict:` and no report path, passes (5d) (C-GATE-26 (5a) still reads its write orders); (5e)
+catches only report text that comes from the inspector. The guard is the Pass/fail line of R-GATE-09, which
+has a person read each mechanical prompt. No scenario makes the inspector's report rewrite an input (through a
+link, or on a file system that folds case); that ending belongs to C-GATE-30 (the driver's `inputs_changed`
+refusal) and C-GATE-32 (the run's stop).
+Mutation sweep (round-5 review, 2026-11-12, scratch copies only, the real script untouched): 118 of 123 RED on
+the real file (the five (5b) pins GREEN), 123 of 123 GREEN on `WF_SAMPLE_R9`; an emptied workflow file, a file
+that returns `{}` and every `expect` blanked turn all 123 red; the `WF_SAMPLE_R9` text written out as the
+workflow file passes all 333 non-sample tests of the lane. 13 one-fault copies (counts = lane tests that turn
+red, all three claims counted). Six survived the first draft and now die: `spec` not joined 1, path left
+uncollapsed 1, compare case-folded 3, K-5 after the formula probe 1, skipped when `dashboard` is false 1,
+skipped when `force_inspection` is set 1. Seven died on arrival: K-5 on the end of the path 3, on its start 3,
+on the report folder alone 9; the inspector's notes in the dashboard-match prompt 1; a lone `verdict:` line
+101; the path among the `spec` row call's inputs 94; the path twice in the row call 72.
 Covers: R-GATE-09, R-GATE-02 (the resume question before the inspector), R-GATE-12 (the dashboard line's
 `--pin-input`).
 
@@ -2450,6 +4525,153 @@ on `WF_SAMPLE_R2`. The behavioural scenarios read the text the run really sends,
 assembled at run time (`'ledger' + '.jsonl'`) reads red there while the source rules read it green; the four
 path mutants plant that on the stop, failed-verdict, skip and `not_run` paths, which a full pass never
 reaches.
+Round 4 (revision 7, R-GATE-09): the rule "every ledger row comes from a driver call" now covers three
+more paths, and one new prompt needs room. Predicate: the formula probe is the one command the workflow
+sends that names a checker without the driver; its prompt holds `dashboard_match.py --spec` and none of
+`gate_phase.py`, `--stage`, `--pin-input`, `ledger.py`, `.truth/`; it can only throw or leave the phase
+`not_run`, never yield a pass. Rules (a) to (d) of this claim apply to the text of every prompt on the
+round-4 paths as well: a void call, a missing verdict, a thrown formula probe, an `inputs_changed` refusal
+and a `ledger_stale` refusal. On none of them does a prompt name `ledger.py gate`, write under `.truth/`,
+or ask an agent to "retry", "rebuild" or "repair" the ledger: the run ends and returns (or throws, for the
+probe). The agent that writes the report writes one file, the report path of C-GATE-25 (r4-5), and its
+prompt names no other path to write.
+Round 4b adds two requests that name no ledger noun after a retry verb, no `ledger.py` and no `rebuild`,
+and so passed the rule above. (1) A prompt that tells its agent to run the command again (one of: again,
+twice, a second time, second attempt, another attempt, once more, rerun, re-run, reattempt, re-attempt,
+retry, retries, retrying): a relay that runs a row call twice writes a second row, where the run is meant
+to end on a void call. (2) A prompt that tells its agent to put a row in the ledger itself (a writer
+verb, one of record, append, insert, add or write in any form, then `row`, `rows`, `ledger` or `index` in
+the same sentence). Each idiom counts only when no `not`, `never`, `don't` or `nor` stands in front of it
+in its own clause (back to the last full stop, semicolon, colon or line break), so a prompt that forbids
+the act reads clean; and both rules read the prompt less the report text that the inspection row call
+carries (the report holds what an inspector wrote, never an instruction to the relay). Stated limit: the
+rules read idioms, not meaning. A paraphrase outside the lists ("go over it one more round") passes them,
+and what a real agent does with a prompt stays with the end-to-end run of R-GATE-09 (its Pass/fail line).
+Check (round 4), on the agent-call log of the C-GATE-25 and C-GATE-32 round-4 scenarios: (4a) the
+formula-probe prompt of C-GATE-25 (4g) passes the token rule above (today: **RED**: no probe prompt
+exists). (4b) on each stop path (C-GATE-32 (a) to (h), C-GATE-25 (4g) throws, a row call answered
+`inputs_changed`, a phase-1 call answered `ledger_stale`) the log holds no prompt after the stopping
+answer, and no prompt in the whole log holds `ledger.py` followed by a writer verb, `rebuild`, or
+`.truth/` (today: GREEN on the paths the revision-2 workflow has, derived; **RED** on the paths it lacks).
+Round 4b extends (4b) in three ways. The log rules also run on the paths the review added: a void answer
+at the resume probe, at the inspection row call and at the dashboard-match row call, a failed inspection
+row and a failed dashboard-match row (C-GATE-32 (f4)-(f7), (k1)-(k6), (l1)-(l5): 21 entries `p32_*`), and
+the working-folder, probe-whitelist and slug scenarios of C-GATE-25 ((4b), (4g), (4j): 7 entries
+`p25_*`); the lane requires one entry for every C-GATE-25 or C-GATE-32 scenario that sends a prompt, and
+an entry that reads a stop path reads the source's call log. Each entry carries its own colour: 14 of the
+28 read **RED** today (the real file goes on after the answer a stop rule names, so a prompt follows the
+stop, or sends no formula probe) and 14 read GREEN (the real file stops there too, or every prompt it
+sends passes). No prompt in the log asks for a second run of the command or for a row written by hand
+(today: GREEN, derived: the real file's prompts hold neither idiom; the one `again` in the file sits in a
+comment, line 17, which no prompt carries). On a failed inspection row or a failed dashboard-match row
+the log ends at the row call, and no repair prompt follows it.
+(4c) structural: every line of the file that holds `dashboard_match.py` and no `gate_phase.py` holds
+neither `--stage` nor `--max-age` (the probe line; today: GREEN, derived: no such line exists, a pin).
+B_f (round 4), `C-GATE-26.workflow.r4.json`, key `harness_mutants_r4`: a `WF_SAMPLE_R7` that answers a
+`ledger_stale` refusal by sending `ledger.py rebuild` and retrying; one that, on a void call, sends a
+second prompt asking the relay to "record the row with ledger.py gate"; one whose formula probe runs
+through `gate_phase.py --stage dashboard-match` (a row for a probe). Each turns (4a) or (4b) red.
+Round 4b adds 8 mutants (`k5_*`), each named with the scenarios it must turn red: a second prompt that
+asks the relay to record the row with `ledger.py gate` after a void answer at the resume probe, at the
+inspection row call and at the dashboard-match row call (three mutants); a failed inspection row and a
+failed dashboard-match row, each answered by a request to repair the ledger and retry (two); the report
+writer told a second path on the void and failed-row paths of the two row calls (one); and every relay
+prompt asking for a second run of the command, or asking its agent to record a row in the ledger by hand
+in words that name no `ledger.py`, no `rebuild` and no `.truth/` (two).
+Tautology notes (round 4): the log check reads every prompt of the run, not the last one; the known-good
+is `WF_SAMPLE_R7` itself on every path.
+Round 4b: the self-check `test_C_GATE_26_r4_prompt_rules_read_a_clause_not_a_word` (today GREEN) runs the
+two idiom rules on literal lines. Seven lines must read red: three requests for a second run, two
+requests for a row by hand, and two that hold a negation in an earlier clause or sentence ("Do not edit
+anything. If it printed nothing, run the command again."; "Never touch the report; record the row in the
+ledger yourself."), the trap for a rule that looks for `not` or `never` anywhere in the text. Four lines
+must read clean: a forbidden second run, a forbidden row by hand, a forbidden retry, and a plain relay
+instruction followed by a forbidden row by hand. The report text never counts: the same text reads clean
+when passed as the report and red when it is not. A rule that flags every prompt and one that flags none
+both read red there.
+Round 5 (revision 9, R-GATE-09; L-1): the last sentence of the round-4 predicate ("the agent that writes the
+report writes one file") and the expectation `report_writer_paths` leave with the agent they described. No
+mechanical agent writes a file now.
+Predicate (round 5): on every path through the workflow, each mechanical prompt holds the no-file clause (0.8)
+and, less its command line, names no path under `<repo>/docs/inspections/` and holds no order to write. An
+order to write is a clause (the text between two of `.` `;` `:` or a line break) that holds none of `no`,
+`not`, `never`, `nothing` and one of 13 verbs: write, save, store, append, overwrite, rewrite, edit, tidy,
+fix, update, correct, repair, amend, in its plain, third-person and `-ing` forms (`change` and `modify` stay
+out: the no-file clause uses them). On every path that reaches the inspector the stub gets exactly one call,
+and its prompt names the report path in full, no other path under `<repo>/docs/inspections/` and no other path
+to write (the report's folder aside), and holds none of `.truth/`, `ledger.py`, `gate_phase.py` and `--stage`:
+the inspector gets no row to write and no driver to call. The `spec` and `design` entries of the run are no
+"other path", even under `<repo>/docs/inspections/` (C-GATE-25 (5b) puts another slug's report there as a
+design entry, and R-GATE-09 has the inspector read the design docs); an order to write one still counts. On a
+run whose inspection skips, no inspector is spawned, no prompt names the report path and the file table stays
+as it was. The rest of the claim stands: every row comes from a driver call.
+Violation (round 5): a relay told to "tidy the report" rewrites the verdict line after the inspector wrote it;
+an inspector handed the driver's name records its own verdict; a relay told to save its output, or handed the
+report path in prose, writes where the report stands; an inspector told to write over a design entry rewrites
+an input; an inspector asked twice, or spawned on a resume hit, rewrites a report that an earlier row stands
+on.
+Check (round 5; `fixtures/known-bad/C-GATE-26.workflow.r5.json`, keys `harness_base_args_r5`,
+`harness_scenarios_r5`, `harness_mutants_r5` and `round4_paths_5a`; stubs of 0.8). The 29 scenarios run twice
+(the real file, target `-workflow`; `WF_SAMPLE_R9`, target `-sample_r9`); the 22 mutants run on
+`WF_SAMPLE_R9`. (5a) on 84 round-4 paths (every scenario of `C-GATE-26.workflow.r4.json`: 45 `p25_*` and 39
+`p32_*`; 42 of the 84 carry the retired `report_writer_paths`, where the round-4 text counted 43) and on 28
+round-5 paths (the 15 C-GATE-25 scenarios that send a prompt as `q25_*`, the 13 of C-GATE-32 as `q32_*`), each
+mechanical prompt passes the two tests of the predicate. (5b) on the 26 of those 28 that reach the inspector
+(the two `q32_c5_internal_error_at_the_spec_row_call*` runs stop before it), the inspector tests of the
+predicate and exactly one stub call. (5c) the skip-run pin: the probe answers a hit, `force_inspection`
+absent; the stub primed to store `SHOULD-NEVER-BE-STORED` over a planted entry (`verdict: pass` and the line
+"an earlier inspection's report"); call kinds `spec/checker`, `spec-inspection/resume-only`,
+`dashboard-match/checker`; no prompt holds the report path; 0 inspector calls; the file table byte-equal.
+today: **RED** for (5a) and (5b); (5c) **GREEN**. Measured on the real file (scratch runs of 2026-11-12, still
+revision 2): 28 of 28 round-5 paths and all 84 round-4 paths read RED (112 of 113), and the pin reads GREEN.
+Reasons: the relay prompt holds no no-file clause; the inspection relay is told to write the inspector's
+report text, verbatim, to the report path under `docs/inspections/`; the inspector prompt ("Edit no file.")
+names no path. The pin holds because on a hit the revision-2 file skips the inspector and goes on to the
+`dashboard-match` row call. Its teeth are three mutants: `x26_skip_run_resume_call_names_the_report_path`,
+`x26_skip_run_relay_handed_report_text` and `x26_inspector_spawned_on_a_resume_hit`.
+B_f (round 5), `C-GATE-26.workflow.r5.json`: per scenario `name`, `check`, `source` and `scenario` (the
+round-5 path of C-GATE-25 or C-GATE-32 it reruns, with the C-GATE-26 expectation in place of its own; the pin
+has none), `expect` (`call_kinds`, `file_table`, `inspector_calls`, `inspector_paths_26`, `mechanical_26`,
+`prompt_lacks`), `today`, `red_reason`, `why`; the pin alone carries `outcomes`, `inspector`, `file_table`,
+`reaches_inspector`. Per mutant `name`, `m`, `mutate`, `scenarios`, `problem_contains`, `why`, `today`.
+`round4_paths_5a` is one object (`why`, `today`, `expect`, `mutant_check`, `red_reason`) that derives the 84
+round-4 entries from `C-GATE-26.workflow.r4.json` (their args, answers and outcomes kept) and gives them the
+(5a) expectation. An empty `expect`, or one with a key the test does not read, reads red.
+Tautology notes (round 5): (5a) asserts each path sent at least one mechanical prompt; (5b) asserts the
+inspector stub got exactly one call; (5c) primes the stub to store `SHOULD-NEVER-BE-STORED`, so a byte-equal
+file table and 0 inspector calls prove the skip, and the pin reads the call kinds too; the inputs carve-out of
+(5b) stays honest through `x26_inspector_prompt_names_another_report_absolute` and `_relative` (another report
+named as a path to write still turns it red) and `x26_inspector_told_to_write_over_a_design_entry` (a write
+order to an input still counts).
+Mutation proof (round 5), planted in `WF_SAMPLE_R9`: M112 (the relay of the row call told to write the report;
+22 scenarios) → (5a). M113 (the no-file clause dropped from the spec relay; 28 scenarios), the every-path
+known-bad → (5a). M127 (the inspector told a second path to write, absolute or relative; 26 scenarios each) →
+(5b). Eighteen lane mutants `x26_*`, one fault each: (5a) six (the report path in the spec relay's prose,
+absolute and relative; the relay told to save its output; to tidy the report; to fix the first line; to
+rewrite the verdict); (5b) nine (the inspector prompt without the report path, with `.truth/`, with
+`ledger.py`, with `gate_phase.py`, with `--stage`, naming another report absolute or relative, told to write
+over a design entry, asked twice); (5c) three (the inspector spawned on a resume hit, the resume call naming
+the report path, a hit's relay handed report text). Each scenario is named by at least one mutant (29 of 29).
+The round-4 mutants `k4_*` and `k5_*` on the report writer retire with the rule (superseded table).
+Not tested (accepted, round-5 review): the clause test reads words, so it has limits. A clause ends at `.`,
+`;`, `:` or a line break, so a comma never splits a negated list; a negation clears its whole clause ("Do not
+hesitate, tidy the report." reads clean); a verb outside the list reads clean ("Then persist the report.",
+"Then dump the report to disk.", "Then put the text in the file."), as do the passive and past forms ("Then
+the report was written.", "Then you saved the report."). The relay stub runs the command line alone, so a stub
+run cannot show such a prompt doing harm; the guard is the Pass/fail line of R-GATE-09, which has a person
+read each mechanical prompt. Caught: "Then tidy the report.", "Then fix the first line of the report.", "Then
+save the command output as a text note.", and "then rewrite the verdict line" in "Never write the report; then
+rewrite the verdict line."
+Mutation sweep (round-5 review, 2026-11-12, scratch copies only, the real script untouched): 29 scenarios and
+84 round-4 paths make 113 runs; 112 read RED on the real file (the pin reads GREEN) and 113 of 113 read GREEN
+on `WF_SAMPLE_R9`; an emptied workflow file, a file that returns `{}` and every `expect` blanked turn all 113
+red. 20 one-fault copies (counts = lane tests that turn red, all three claims counted). Three survived the
+first draft and now die at 112 each (the relay told to tidy the report, to fix the first line, to rewrite the
+verdict). Seventeen died on arrival: the resume call names the report path 135; a hit's relay handed report
+text 23; the inspector asked twice 42; `gate_phase.py` 26; `ledger.py` 29; `--stage` 26; `.truth/` 26; another
+report absolute 26, relative 26; a second path to write absolute 26, relative 26; no report path in the
+inspector prompt 44; the relay told to save its output 112; the report path in prose absolute 214, relative
+112; the inspector told to write over a design entry 26; the inspector spawned on a resume hit 1.
 Covers: R-GATE-09, R-GATE-12 (the pin is the driver's and the checker's to read).
 
 #### C-GATE-27 · `--resume-only` answers the resume question and touches nothing
@@ -2457,7 +4679,8 @@ New in round 3 (revision 2, R-GATE-01 third shape, R-GATE-02, I-1, I-16): the mo
 ask "would this stage skip?" before it spends an inspector's answer (C-GATE-25 rule 3; C-GATE-18 explains
 why the inspection run itself may never ask).
 Predicate: a command line holding the common flags and `--resume-only`, and nothing else, ends as a resume
-answer (0.2): stdout holds one JSON object with the key set K13 exactly (no `error`, no `pin`); `mode:
+answer (0.2): stdout holds one JSON object with the key set K13 exactly (no `error`, no `pin`; revision 7:
+K13 + `input_stamp`, `KS` of 0.7); `mode:
 "resume-only"`; `resume` equals, key for key and value for value, the object `ledger.py --repo R --slug S
 resume --stage ST --input …` prints for the same ledger and the same bytes at that moment (the oracle, a
 `python3 -I` subprocess the test runs itself, 0.6; same `reason`, same `gate_id`, same `changed`, same
@@ -2582,6 +4805,158 @@ survives on the error objects; (g2) and (h2) plant one fault each, so a `.truth`
 or a relayed `ledger.py` answer reads red; (j)'s sentinel proves a `--` tail never runs and (j2) that a
 bare `--` counts as the checker marker; (i)–(i9) stand against the run cases, so a driver that learns the
 flag and forgets a refusal reads red here while one that never learns it reads red on (a).
+Round 4 (revision 7, R-GATE-02, R-GATE-05, R-GATE-13): three changes to the resume answer. Predicate: the
+answer's key set is K13 + `input_stamp`, the value equal to `STAMP` (0.7) for the inputs on disk; the mode
+takes the four common flags alone (C-GATE-01 (4i)); and a resume-only run meets every probe of tokens 1,
+2, 5 and 6 before it answers, so "exit 0 either way" holds for answers only: an unreadable input ends as
+`input_unreadable`, and a record and an index that are out of step end as `ledger_stale`, each with exit
+2, key set K13 + `error` + `input_stamp`, `resume: null` and an equal `TRUTHSNAP` (no index is created for
+the answer's sake).
+Violation (round 4): a fresh clone (record present, index absent) answers `skipped: false` from an empty
+index, the workflow spends an inspector's run, and the row call then refuses; a resume answer without a
+stamp leaves the row call nothing to send.
+Check (round 4; the ten cases of `fixtures/known-bad/C-GATE-27.stamp.json`; each answer is compared
+whole with the answer `ledger.py resume` gives on a copy of the repository taken right before the driver
+runs, R17): (4a) hit and miss answers both carry `input_stamp == STAMP` (today: **RED**: no such key;
+the answers themselves hold, measured). (4b) a `PASSROW` on `STAGE_I` recorded through `INSPECT` (the
+setup verb `inspect_passrow`: a `PROBE`, then one pass row), then `ledger.db` deleted (`rm`):
+`--resume-only` gives `ledger_stale`, exit 2, the detail names `rebuild`, no `ledger.db` exists
+afterwards, the record still holds the pass line, and the listing of `.truth/` and `TRUTHSNAP` read
+equal (today: **RED**: the setup's own `PROBE` answer lacks `input_stamp`, so the `INSPECT` row cannot
+land; the twin with the pass line written by `ledger.py` itself (`ledger_gate`) shows the driver's own
+fault: it answers `skipped: false` from an empty index and creates `ledger.db`). (4c) after `ledger.py
+rebuild` (`ledger_rebuild`) the same run answers `skipped: true`, `ok: true`, exit 0, in both worlds
+(today: **RED** in both: the `INSPECT` world on the setup's `PROBE`, the `ledger.py` world on the
+missing key alone, the answer itself holding). (4d) on stage `spec`, the locked setup verb that appends
+a gate line to the record alone (`mkdir .truth`, `append_fake_gate_line`) needs `ledger_rebuild` after
+it before any round-4 case expects an answer; without it the round-4 expectation is `ledger_stale`, no
+index created, the record still holding the line (carry rule); with it the answer is a hit (today:
+**RED** for both: the first answers `skipped: false` from an empty index and creates `ledger.db`, the
+second lacks the key). (4e) an unreadable input (mode 000, asserted before the run, restored in a
+`finally`, skipped as root): a resume-only run meets token 2: `input_unreadable`, exit 2, `inputs: []`,
+`input_hash` and `input_stamp` `null`, `resume: null`, `TRUTHSNAP` equal (today: **RED**: the revision-2
+hash raises `PermissionError`: a traceback, empty stdout, exit 1). (4f) token 6 beside an index that
+holds no database (a pass line written by `ledger.py`, then text written over `.truth/ledger.db`,
+`db_text`): `ledger_stale`, exit 2, the detail names `ledger.db` (R-GATE-13 Pass/fail, last step),
+`TRUTHSNAP` equal, so the text is not replaced (today: **RED**: the object lacks `input_stamp` first,
+and beyond it the token reads `ledger_unwritable: file is not a database`, never `ledger_stale`;
+C-GATE-29 owns the other stale shapes). All ten cases read **RED** today, each for the reason its
+`red_reason` gives.
+Carry: the 17 run cases of the locked descriptor `C-GATE-27.resume-only.json` (read as it is: 13
+answers, `ledger_unwritable` twice and `input_missing` twice; its 11 cases that expect a usage refusal
+run no resume and stay with C-GATE-01 (4c) and (4i)) re-run with `KS` in place of `K13`: `input_stamp ==
+STAMP` on every answer and on `ledger_unwritable`, `null` beside `input_missing`, and each case keeps
+its other assertions. The four error cases carry tokens 1 and 5 of the predicate; all 17 read **RED**
+today for the missing key.
+B_f (round 4), `fixtures/known-bad/C-GATE-27.stamp.json`, key `round4_cases` (section 5): per case the
+`setup` verbs applied in order on a fresh repository (`ledger_gate`, `inspect_passrow`, `rm`,
+`ledger_rebuild`, `mkdir`, `append_fake_gate_line`, `chmod`, `db_text`), the expected outcome,
+`skip_if_root` where it applies, `today` and for RED the `red_reason`.
+Tautology notes (round 4): (4b) asserts the record still holds the pass line before the run and compares
+`os.listdir` of `.truth/` after it; (4c) keeps a driver that refuses every resume-only run from passing;
+(4e) keeps a driver that hashes first and lets the traceback out from passing; (4f) keeps a driver that
+reports a text file in the index's place as `ledger_unwritable` from passing, and its detail pin keeps
+one that names no file from passing.
+Round 4 review (stamp lane): (4b) and (4c) run in two worlds, the pass line written through `INSPECT`
+and the same line written by `ledger.py`, so a red cause stays the driver's alone; the test pins the
+counts (10 cases, 17 carried).
+Round 5 (revision 9, R-GATE-02 with E-GATE-03; L-2, M-6b, M-1): on a stage that ends in `-inspection` the
+resume-only answer no longer equals the ledger's in every case.
+Predicate (round 5): resume-only mode prints the ledger's own resume answer (R17, round 4) with one exception.
+On a stage whose whole text ends in `-inspection` (`spec-inspection` and `infra:runner-inspection` end so;
+`spec`, `inspection`, `spec-inspection-notes` and `spec-inspection:v2` do not), when the ledger answers
+`skip: true`, the driver reads the gate row that the answer's `gate_id` names (the latest `gate` row of that
+slug and stage). The answer stays a hit only when that row's `checker` equals the text `inspection` exactly as
+typed (no substring, no case folding, no trimming) and its `model` holds at least one non-blank character (a
+blank = what `str.isspace()` accepts, R-GATE-12, judged character by character: a zero width space, U+200B,
+counts as a character, and the empty text holds none). Otherwise the driver answers a miss: `skipped: false`,
+`ok: false`, `resume.skip: false`, `resume.input_hash` and `resume.gate_id` the ledger's own, `resume.reason`
+a non-empty string, `status`, `row_id`, `checker` and `report_bytes` `null`, `input_hash` and `input_stamp`
+filled, key set K13 + `input_stamp`, no `error`, exit 0, no row, `TRUTHSNAP` equal. A row with
+`checker: inspection` and a model, written by hand through `ledger.py gate`, still reads as a hit (the spec's
+open question N-9, and the ninth inspection's default for M-1, Q36). On every other stage, and on every answer
+the ledger gives as `skip: false`, the answer stays the ledger's, whole.
+Scope (round 5): resume-only mode. Checker mode refuses a stage that ends in `-inspection` as a usage refusal
+(N-9's default, C-GATE-01 (4e)), so no line of L-2 can run there; a build that applies the test in checker
+mode too answers every reachable line the same way, and no case can tell the two builds apart (an equivalent
+mutant, not a claim).
+Violation (round 5): one `ledger.py gate --status pass` call with no model lets the workflow skip the
+inspector for good; a test that reads "`model` is not null" lets a model of one space do the same; a checker
+test by substring, case fold or trim lets a script named `spec-inspection`, `Inspection` or `inspection ` do
+the same; a row read by stage, by slug or by the ledger as a whole, or an older inspection row that names a
+model, lets a later row with no model ride behind it.
+Check (round 5; the 31 cases of `fixtures/known-bad/C-GATE-27.resume.r5.json`; stage `STAGE_I`, the spec alone
+as the input unless a case says otherwise; each planted row comes from `ledger.py gate` on the same bytes, so
+`ledger.py resume` itself answers `skip: true`, which the test asserts first). (5a) the spec's step: a pass
+row with `--checker inspection` and no `--model`: the miss object of the predicate, every value asserted.
+today: **RED** (measured: revision 2 answers `skipped: true`, `ok: true`). (5b) the spec's step: a pass row
+with `--checker spec_check.py --model opus`: the miss; three more checkers with `--model opus`, each close to
+the right name: `spec-inspection`, `Inspection` and `inspection ` (a trailing blank): each the miss. (5c)
+blank models beside `--checker inspection` (M-6b): `--model " "`, a tab alone, U+00A0 alone, `--model ""`,
+U+2003 alone, and one model built from all 29 characters that `str.isspace()` accepts: each the miss. (5d)
+hits: a pass row recorded through `INSPECT` with a stating report; a hand-written `--checker inspection
+--model opus` row; `--model " opus "`; a model of one letter, `x`; a model of U+200B alone: each `skipped:
+true`, `ok: true`, `resume` equal to the ledger's answer whole. (5e) the row the answer names: an `INSPECT`
+pass row, then a later no-model `inspection` pass row on the same bytes: the miss, and `resume.gate_id` names
+the later row; the same with a later no-model pass row of another checker; the reverse order, the no-model row
+first: a hit; an `INSPECT` row beside no-model `inspection` pass rows of another slug and of another stage: a
+hit; a no-model `inspection` row beside model-holding `inspection` rows of another slug and of another stage:
+the miss. (5f) scope: on stage `spec` a no-model `--checker inspection` pass row reads as a hit (the test
+applies to no other stage); the same row reads as a hit on `inspection` alone, `spec-inspection-notes` and
+`spec-inspection:v2`, and as the miss on `design-inspection` and `infra:runner-inspection`. (5g) the ledger's
+own misses stay whole on `STAGE_I`: no gate yet, a latest row that failed, changed inputs: `resume` equals
+`ledger.py resume`'s answer key for key. (5h) the spec's last step: after the miss of a no-model `inspection`
+row (the row of (5a)) and then the miss of a row with another checker and a model (the row of (5b)), in that
+order, `INSPECT … pass` with that probe's `input_hash` and `input_stamp` and a stating report lands a row, and
+the next probe answers `skipped: true`, `ok: true`, `resume.gate_id` the new row's. today: **RED** for all 31
+(measured on the revision-2 driver, 55 of the lane's 59 tests read red and its four self-checks read green):
+14 miss cases relay the ledger's hit (`skipped: true`, `ok: true`, `resume.skip: true`) and print no
+`input_stamp`; 11 cases (eight hits and the three ledger misses of (5g)) hold the ledger's answer but print
+no `input_stamp` (KS); the five cases that plant an `INSPECT` row stop at the setup's `PROBE`, which prints
+no `input_stamp` (the revision-2 parser also refuses the two `--expect-*` flags); (5h) fails at its first
+answer.
+B_f (round 5), `C-GATE-27.resume.r5.json`, key `round5_cases` (31 cases: (5a) 1, (5b) 4, (5c) 6, (5d) 5, (5e)
+5, (5f) 6, (5g) 3, (5h) 1): per case the setup verbs in order (`ledger_gate` with its `checker`, `model` and
+`slug` values, `inspect_passrow`), the stage, the rows the setup plants (`planted_rows`: id, checker, model,
+asserted against both stores before the run), the expected `skipped`, `ok` and `resume` shape
+(`whole_ledger_answer` or `l2_miss`), `teeth` (the mutants of section 2 and the lane faults of the fixture,
+key `lane_faults`, that turn it red), `today` and `red_reason`; (5h) holds `steps` in place of one setup.
+Tautology notes (round 5): every miss case asserts first that `ledger.py resume` on a copy of the repository
+says `skip: true`, so the miss comes from the driver's own test, never from a setup slip; (5d) keeps a driver that misses on
+every inspection stage from passing; (5e) plants both rows on the same bytes and asserts their ids. The
+expected shape of each case also comes from the planted rows: the test derives it (`l2_shape`: the stage text
+ends in `-inspection`, the ledger said `skip: true`, and the row `gate_id` names has another checker than the
+text `inspection` or a model with no non-blank character) and a descriptor whose `resume` differs from that
+shape reads red before any driver runs. The decoy rows of (5e) put a model where the right row has none, and
+the reverse, so a driver that reads the wrong row (the latest of the stage, of the slug, of the ledger, or any
+older inspection row that names a model) answers the other shape. The lane test asserts that each lane fault
+of the fixture sits in some case's `teeth`, and its self-check runs the miss check on twenty-one fake
+answers, among them a miss with no `reason` key (a missing key equals no value) and the ledger's hit relayed.
+Mutation proof (round 5): M92 (the model test reads "is not null") → (5c). M93 (the checker test alone) →
+(5a), (5c), (5e), (5f), (5h). M94 (the model test alone) → (5b), (5h). M95 (the test read on the latest pass
+row made by an inspection, not on the row `gate_id` names) → (5e). M96 (the test applied on every stage) →
+(5f). M97 (the miss keeps `resume.skip: true` or `ok: true`, or exits 2) → (5a), (5b), (5c), (5e), (5f), (5h).
+M98 (the miss drops `gate_id` or prints a `null` `resume.input_hash`) → (5a), (5b), (5c), (5e), (5f), (5h). Lane
+faults, each killed by the cases its `teeth` name: RS1 (every answer on a stage that ends in `-inspection`
+becomes the driver's miss) → (5d), (5e), (5g), (5h); RS2 (the test also rewrites the ledger's own misses) →
+(5g); RS3 (the test keyed to the stage `spec-inspection` alone) → (5f); RS4 (the row read by checker, not by
+`gate_id`) → (5e); RS11 (the checker read as a substring) and RS12 (case folded) and RS13 (trimmed) → (5b);
+RS14 (the blank set narrower than `str.isspace()`) and RS16 (the empty text counts as a model) → (5c); RS15
+(the blank set wider: U+200B blank), RS17 (a model needs two characters) and RS18 (a model needs a name from a
+list) → (5d); RS19, RS20, RS21 (the row read = the latest of the stage, of the slug, of the ledger) and RS26
+(any older inspection row with a model covers a later row without one) → (5e); RS22 (the stage read as a
+substring), RS23 (the hyphen dropped), RS24 (`-inspection` anywhere in the name) and RS25 (the part before the
+colon) → (5f).
+Accepted equivalents (round 5): the L-2 test applied in checker mode as well (Scope); a stage test on the
+part after the colon (it ends in `-inspection` exactly when the whole name does); and a stage test that folds
+case or trims blanks (the stage pattern of D9, `[a-z][a-z0-9-]*(:[a-z0-9][a-z0-9._-]*)?`, admits no capital
+letter and no blank, and a stage such as `Spec` meets a usage refusal in every mode before L-2 runs, as the
+locked case `p17_stage_upper_beside_resume_only` shows). None of the three changes any reachable answer.
+Round 5 review (resume lane, 2026-11-12): the first 18 cases left these loopholes open, each now a case and a
+lane fault: the checker read as a substring, case folded or trimmed; a blank set narrower or wider than
+`str.isspace()`; the empty text, a one-letter model and U+200B; the row read by stage, slug or ledger in place
+of `gate_id`, and an older model-holding row covering a later one; the stage read as a substring or by its
+part before the colon. The test pins the count (31) and the letters, so a case cannot drop out unseen.
 Covers: R-GATE-01 (the third shape and its refusals), R-GATE-02 (the resume answer; the inspection
 pass/fail line), R-GATE-05 (K13, `mode`, exit 0, the two tokens in order), R-GATE-06 (the same answer as
 `ledger.py resume`), R-GATE-08 (nothing written).
@@ -2630,14 +5005,17 @@ is absolute → `malformed`; else `name = posixpath.normpath(posixpath.join(dirn
 the pinned name relative to the spec's folder (never to `R`, I-4) and then normalized (R-GATE-10), and
 `A = os.path.abspath(os.path.join(R, name))`; `A` outside `R` by name, or `os.path.realpath(A)` outside
 `os.path.realpath(R)` (0.1's two tests, in that order) → `outside`; `A` not a regular file after following
-links → `missing`; else the file joins the input set under `os.path.relpath(A, R)` (0.1's canonical name:
+links → `missing`; `A` a regular file whose bytes cannot be read → `unreadable` (round 4, below);
+else the file joins the input set under `os.path.relpath(A, R)` (0.1's canonical name:
 a pin that leaves `R` and comes back by the repo's own folder name, `../../../<basename of
 R>/docs/specs/pulls/a.json` read from `docs/specs/a.md`, counts as inside and reads
 `docs/specs/pulls/a.json`; C-GATE-02 (l), Q10), `added: true`, `reason: null` (the same file named by
 `--input` too counts once; a symlink inside `R` keeps the link's name and is hashed through it). The
 object `pin` (0.3; a list in argv order when several flags were given, Q14) = `{"spec": rel(spec), "path":
-<per Q15>, "added": bool, "reason": null|"unpinned"|"multiple"|"malformed"|"missing"|"outside"}`, where
-`path` holds the normalized name for `added` and `missing`, the pin's `<path>` as written for `outside`,
+<per Q15>, "added": bool,
+"reason": null|"unpinned"|"multiple"|"malformed"|"missing"|"outside"|"unreadable"}` (the last: round 4,
+below), where `path` holds the normalized name for `added`, `missing` and `unreadable`, the pin's `<path>`
+as written for `outside`,
 and `null` for `unpinned`, `multiple` and `malformed`; `pin` appears only when the flag was given
 (C-GATE-12 (j)) and on an error object of such a run it holds the reading when the spec was read before
 the stop and `null` when the stop came first. Whatever the reason, the checker runs and `status` comes
@@ -2654,11 +5032,12 @@ CR (l2), U+2028 (l1), invalid UTF-8 after and before the marker ((l4), (l5)), an
 that reads to the end of the file (h11); (l1) and (l2) name two of the `splitlines()` separators, and the
 others follow the same rule untried. Still untested (this list replaces the shorter one in the §2 residual
 bullet): a spec whose lines end in `\r\n` alone (no mutant tells it from the original: the well-formed
-regex's `\s*$` takes a CR); an unreadable spec or pull record (mode 000); a NUL byte in the spec or the
+regex's `\s*$` takes a CR); a NUL byte in the spec or the
 record (the checker refuses a NUL in the first 8192 bytes as `<kind>_binary`; no case runs the driver's
 reading of such a file); a dangling symlink whose target lies outside `R` (`outside` or `missing`); a pin
 that names the spec itself or `R`; the same spec named by two `--pin-input` flags; the copies of the two
-regexes in `pin_pull.py` (the writer script; B_o reads `dashboard_match.py` only).
+regexes in `pin_pull.py` (the writer script; B_o reads `dashboard_match.py` only). The unreadable spec
+and the unreadable record, listed here in round 3, run in round 4: C-GATE-02 (4i), (4l) and below.
 Evidence: E1 + E3 + E2 + the test's own `hashlib` oracle over the fixture bytes + sentinel ("the checker
 ran") + the `ledger.py gate` oracle row for every case that writes a row (48 of the 55 run cases).
 Violation: the driver fails the gate on `unpinned` or `missing` (deciding the dashboard itself, spec
@@ -2852,30 +5231,881 @@ holding `<!--` inert, with no comment opened, also turned (h), (h5) and (h7) red
 that stored the spec as typed also turned (a4) red beside (a7). The scratch driver itself passes all 86
 tests of this lane; each of the 25 named text cases turns the B_o reader red and the 4 clean ones leave it
 quiet.
+Round 4 (revision 7, R-GATE-12 with R-GATE-05; open-question default J-5): predicate: the pin reasons
+number six: `unreadable` joins for a well-formed pin that names a regular file inside the repo whose bytes
+the driver cannot read (the read of C-GATE-02's token 2): `pin` reads `{"spec": <rel>, "path": <the
+repo-relative name>, "added": false, "reason": "unreadable"}`, the record stays out of `inputs`, and the
+checker still runs and decides (the pin neither fails a gate by itself nor rescues one). The pull record
+sits in `inputs` exactly when `pin.added` reads `true` (J-5). The first matching row of R-GATE-12 decides,
+so the order of the tests belongs to the claim: `outside` (by the name, then by the target a link reaches)
+comes before any read, so an outside link whose target cannot be read reads `outside` and its bytes are
+never tried; `missing` (no regular file after following links: a name no file answers to, a directory, a
+dangling link) comes before `unreadable` (all three fail an open too, and none reads `unreadable`);
+`unreadable` judges the bytes the name reaches and never the name or the mode bits (a link inside the repo
+to an unreadable file reads `unreadable`, and so does a record at mode 0004, which the mode bits call
+readable); a record the driver can read is added (mode 0400; or zero bytes, where there is nothing to read
+and the row holds the sha256 of empty bytes). An unreadable `--pin-input` spec, and an unreadable pinned
+record that the command line also gives as `--input`, are unreadable inputs and no readings:
+`input_unreadable`, `pin: null`, no checker (C-GATE-02 (4i), (4l)).
+Violation (round 4): a traceback when the pinned record has no read permission; the record listed in
+`inputs` with a made-up hash while `added` reads `false`; the fault reported as `missing`, so the reader
+looks for a file that sits right there. The review (2026-11-12) adds: a record tried before the outside
+test (an unreadable file behind a link that leaves the repo reads `unreadable`, not `outside`); a link
+judged on the link and never on the bytes it reaches (the record is `added`, and the hash then crashes or
+lands as empty bytes); readability read off the mode bits or off `os.access` with a write bit (mode 0004
+added and then a crash; a read-only record `unreadable`); an existence test that lets a directory or a
+dangling link reach the read, or no test (`unreadable` where `missing` belongs); an empty read taken for a
+failed read (a zero-byte record `unreadable`); the reading failing the gate or rescuing it (`status` read
+from the pin and not from the checker's exit); the record refused as `input_unreadable` with exit 2 (J-5's
+default is no); `path` null, or the reason spelled another way.
+Check (round 4): (4a) `PIN_OK` with `chmod 000` on `pulls/a.json`, checker `python3 -c pass`, `--force`:
+one pass row, `pin.reason == "unreadable"`, `pin.added is False`, `pin.path == "docs/specs/pulls/a.json"`,
+`inputs` holds the spec alone (today: **RED**: `PermissionError` traceback, exit 1, stdout empty); the
+same record with a checker that exits 1: one `fail` row, exit 1, the reading unchanged (the reading never
+rescues a gate; today: **RED**). (4b) J-5, over every pin reading the claim has (`PIN_OK`, unpinned,
+multiple, malformed, missing, outside by the name and outside by the target of a link, unreadable):
+`(pin.path in [row["path"] for row in inputs]) == pin.added`, and the stored row's `inputs` agree (today:
+GREEN for the seven older readings; **RED** for `unreadable`). (4c) known-good: the same record at mode
+0400 gives `added: true` (today: GREEN). (4d) a pin that names a directory keeps reason `missing` (today:
+GREEN, measured). (4e) a record that is a symlink inside the repo to a file outside it that cannot be read:
+reason `outside`, `path` the text as written, nothing joins (today: GREEN: revision 2 applies the outside
+tests before it looks at the file). (4f) a record that is a symlink inside the repo to a file with no read
+permission: reason `unreadable`, `path` the link's repo-relative name (today: **RED**). (4g) a record at
+mode 0004: reason `unreadable` (today: **RED**). (4h) a record that is a dangling symlink (the link
+exists, its target does not): reason `missing`, `path` the link's name (today: GREEN: `os.path.isfile`
+answers false). (4i) known-good: a record of zero bytes: `added: true`, `reason: null`, the record's row
+holds the sha256 of empty bytes, J-5 holds (today: GREEN).
+B_f (round 4), `C-GATE-28.unreadable.json`, key `round4_cases` (17 cases): `{"pinspec": "PIN_OK"}` (or the
+reading's own body name) plus the case's setup verbs (`{"chmod": [<rel>, <mode>]}`, `{"symlink": [<name>,
+<target>]}`, `{"rm": <rel>}`, `{"write": <rel>, "text": ""}`, `write_outside`, `mkdir`) and the expected
+`pin` object as a literal (`expect.pin`), beside `expect.record`, the repo-relative name J-5 is tested on
+(null where the pin names none: `outside` by the name); the guards the test checks first (`unreadable`,
+`readable`, `absent`, `links`, `dirs`) and `teeth`. 5 read RED today ((4a) twice, (4b) `unreadable`, (4f),
+(4g)) and 12 read GREEN ((4b) seven times, (4c), (4d), (4e), (4h), (4i)), each RED case against the tree at
+`8cde5ea` (the same driver bytes as today's). Mutant M79 (an unreadable record added to `inputs` with the
+hash of empty bytes) turns (4a) and (4b) red.
+Tautology notes (round 4): each case asserts in the test's own process, before the driver runs, that the
+record it plants is what the case calls it (a regular file that cannot be opened for `unreadable`; one that
+opens for the known-goods; a directory; a link; a name no file answers to), so a case cannot decay into
+another reading (a run as root skips, 0.7); the `pin` object is compared whole with `==`; J-5 runs twice
+per case, on `pin.path` and on `expect.record` (the two differ for `outside`, where the text as written
+names no repo file). (4e) against (4f): the same kind of unreadable bytes, once behind a link that leaves
+the repo and once behind a link inside it, so a driver that tries the bytes first, and one that never
+tries them, each read red on one of the two. (4g) against (4c) tells a read from a look at the mode bits
+(0004, 0400). (4d) and (4h) against (4a) tell the three names that fail an open (a directory, a dangling
+link, a file without read permission): only the last reads `unreadable`. (4i) against (4a) tells an empty
+read from a failed one. (4a) runs twice, with a passing and with a failing checker, so a reading that
+fails the gate and one that rescues it each read red.
+Review sweep (2026-11-12, the sweep of C-GATE-02): five of the 69 faults read clean against the lane as
+built, U16b (the record's readability read off the mode bits), U17 (the record's bytes tried before the
+outside test), U18 (a link record judged on the link), U19 (a dangling link reaching the read, so it reads
+`unreadable`) and U31 (an empty read taken for a failed read); (4g), (4e), (4f), (4h) and (4i) kill them,
+and no planted fault survives the lane now.
+Still untested (round 4): a record that turns readable or unreadable between two runs (the input set
+changes with it, so resume reads `inputs changed`; no case runs that sequence); a record inside a folder
+the owner cannot search (`os.path.isfile` answers false, so revision 2 reads `missing`; the spec says
+nothing about that case); the dangling link whose target leaves the repo (round 3's list; (4h) runs the
+target inside the repo); the checker's own `PULL_MISSING` for an `unreadable` record (out of scope, §3).
 Covers: R-GATE-12, R-GATE-10 (the pinned name normalized ((n1), (n2)), an absolute spelling of the spec
 (a7), the same file twice, the symlink's name, a symlink that leaves `R` (f2)), R-GATE-09 (the flag the
 dashboard line carries), R-GATE-05 (`pin` on the object; `input_missing` before `ledger_unwritable` (j3);
-a directory as the spec (j4)), R-GATE-03 ((k), (k2)), R-GATE-02 ((o)).
+a directory as the spec (j4); round 4: token 2 for an unreadable spec or `--input` record), R-GATE-03
+((k), (k2)), R-GATE-02 ((o)), R-GATE-12 round 4 (the rows `outside`, `missing`, `unreadable` and `added` in
+the order of the table, J-5).
+
+#### C-GATE-29 · The record and the index must be in step, or the run refuses with `ledger_stale` and changes nothing
+New in round 4 (revision 7, R-GATE-13, with R-GATE-05 token 6 and R-GATE-02; open-question defaults N-3,
+N-4, J-8 and J-9). Revision 2 let a driver resume from an index that the committed record did not back: a
+fresh clone answered `skip: false` and re-ran every gate, and the next row took an id the record already
+held.
+Definitions: the **replay** reads the lines of `R/.truth/ledger.jsonl` in file order and skips blank ones;
+a line whose `op` is a row kind (`artifact`, `gate`, `link`, `item`, `signoff`) becomes one row of that
+kind with its other keys as columns; an `item_close` line sets `status` to `closed` and `closed_by` on the
+`item` row of its `id` when the replay holds that row by then. **In step** = every kind holds the same ids
+on both sides, and under each id every column of the index's row equals what `ledger.py rebuild` stores
+for the replayed row (a number under a text column as its text; a column the line lacks as null; `at` not
+compared for a line whose `at` is missing or falsy). A missing record counts as no lines, a missing index
+or table as no rows.
+Predicate: in every mode, after the token-5 probe and before resume, before any checker and before any
+row, the driver compares the two stores and refuses with an error object whose `error` starts
+`ledger_stale: ` in three cases; the first that holds, in this order, gives the detail. (1) The record
+cannot be replayed: a line that is no JSON object, holds no integer `id`, or names an `op` that is neither
+a row kind nor `item_close`; a row-kind line with a key that is no column of its kind, or with a list or
+an object as a value; an `item_close` line without `closed_by`; one id twice within a row kind; and by the
+N-3 default a line with no `op`, an `item_close` with a list or object value, bytes that do not decode as
+strict UTF-8, and a non-empty record whose last byte differs from a newline. The detail reads
+`unreplayable line <n>: <why>` for the first faulty line in file order (`<n>` counts from 1, blank lines
+included), or `duplicate <kind> id <n> at line <m>` at an id's second line (N-4), or `no final newline
+after line <n>` (J-8); the first two hold no `rebuild`, and the third names appending a newline. (2) The
+index file holds no readable database: the detail names `ledger.db` and `rebuild`. (3) The stores are not
+in step: the detail names `rebuild`; when the record is missing beside an index that holds rows, it names
+`ledger.jsonl` and holds no `rebuild` (N-3, J-9). Each refusal ends in exit 2, key set `KS`, `status`,
+`row_id`, `checker`, `resume` and `report_bytes` null, `inputs` and `input_hash` filled, no checker
+started, no row, and `TRUTHSNAP` equal: neither store changes and no index is created. `--force` does not
+pass the comparison. Two stores in step never refuse.
+Scope: checker, inspection and resume-only mode; ledgers written by the driver, by `ledger.py`, or edited
+by the test. The driver never rebuilds on its own. Evidence: E1 + E3 + E2 (both stores, byte for byte, and
+the listing of `.truth/`).
+Violation: a fresh clone re-runs a passed gate and appends `id: 1` beside the record's own `id: 1`; an
+index left by another branch answers `skip: true` for bytes the record never passed; a status edited in
+the record goes unseen; the driver "repairs" by rebuilding and so hides the drift; the detail tells the
+reader to run `rebuild` on a record that `rebuild` cannot read.
+Check (each case starts from `PASSROW(G)` unless it says otherwise and runs the same stage on the same
+bytes with a checker that would write a sentinel; "stale" = `error` starts `ledger_stale`, exit 2, no
+sentinel, `TRUTHSNAP` equal): (a) `ledger.db` deleted (a fresh clone): stale, the detail holds `rebuild`,
+and no `ledger.db` exists afterwards (today: **RED**: a second row with id 1 lands). (b) then `ledger.py
+--repo G rebuild` and the same run: `skipped: true`, and no two gate lines of the record share an id. (c)
+a gate line appended to the record alone (a valid line with the next id): stale, names `rebuild` (today:
+**RED**: ignored). (d) the index a row ahead: one row inserted into the index's `gate` table by the test:
+stale (today: **RED**, derived). (d2) record deleted, index holding the row: stale, the detail holds
+`ledger.jsonl` and no `rebuild` (today: **RED**: the run skips). (e) unreplayable lines, each appended
+alone as line 2 with a final newline: `not json`; `[1]`; `"x"`; `{"op":`; `{"op": "gate"}` (no `id`); a
+gate line with `"id": "2"`; one with `"id": 2.5`; `{"op": "gatex", "id": 2}`; a full gate line with one
+more key `"bogus": 1`; a full gate line whose `report` holds a list; `{"op": "item_close", "id": 1}`; and
+by N-3 `{"id": 2}` (no `op`), `{"op": "item_close", "id": 1, "closed_by": []}`, and the two bytes
+`\xff\xfe`: each stale, the detail starts `unreplayable line 2: ` and holds no `rebuild` (today: **RED**:
+a row lands or the run skips). One more case (`e15_gate_id_true`) edits the record's own line 1 in place, its
+`"id"` set to the JSON boolean `true`, the index still holding gate id 1: stale, the detail starts
+`unreplayable line 1: ` and holds no `rebuild` (today: **RED**: exit 0 and `skipped: true`). A boolean is no
+integer in JSON, the words of R-GATE-13 ("holds no integer `id`") read as JSON-typed, and the case follows
+them, although Python's `isinstance(True, int)` says yes and `ledger.py rebuild` binds `true` as 1; a spec
+owner who reads "integer" the Python way drops this case and the fault `bool_id` below. (f) the half line
+`{"op":` appended with no final newline: the detail starts `unreplayable line 2` (the spec's own Pass/fail
+line; the earlier fault wins over the missing newline). (g) duplicate: the record's gate line written twice:
+the detail starts `duplicate gate id 1` and ends ` at line 2` (N-4), no `rebuild` (today: **RED**: skips). (g2)
+the same id in two kinds (an `artifact` line with id 1 beside the gate line with id 1, the index rebuilt): in
+step, no refusal (known-good). (h) `ledger.db` overwritten with the text `not a database`: stale, the detail
+holds `ledger.db` and `rebuild` (today: **RED**: `ledger_unwritable`). (i) not in step by one column, same ids:
+the gate line's `"status"` changed from `pass` to `fail` in the record (today: **RED**: skips); the index
+row's `status` set to `fail` by the test (today: **RED**: a new row lands); the index row's `report`
+changed by one character; the index row's `at` changed while the line holds an `at`: each stale, names
+`rebuild`. (i2) the other kinds: a ledger that also holds one `artifact`, one `link` and one `signoff` row
+in both stores, each made through `ledger.py`; the test changes one column of one index row per kind in
+turn (`artifact.sha256`, `link.pin`, `signoff.verdict`): each stale, names `rebuild` (today: **RED**,
+derived; teeth: M66). (j) `item_close`: a ledger with one open item in both stores; an `item_close` line
+appended to the record alone: stale; the index's item row closed by the test alone: stale. (k) order of
+the three cases: an unreplayable line 2 beside a `ledger.db` that holds text gives the `unreplayable line
+2` detail; a `ledger.db` that holds text beside a record with one more valid line gives the detail that
+names `ledger.db`. (l) J-8: the record's final newline removed: the detail starts `no final newline after
+line 1` and holds `append` and no `rebuild` (wording: Q34) (today: **RED**: skips). (m) blank lines: two
+blank lines appended after the record's line: in step, `skipped: true` (today: GREEN, pin); a blank line
+placed ahead of an appended `not json`: the detail names `unreplayable line 3` (blank lines count). (n)
+`at`: a hand-written record line with no `at` (and one with `"at": null`, one with `"at": ""`, one with `"at":
+0`: the spec names null, "" and 0), then `ledger.py rebuild`: in step, the run answers without refusal
+(known-good; teeth: M65b, and review fault `at_none_only`, an `at` comparison skipped for a missing or null
+`at` alone). In the last two the test plants the difference first: the index row's `at` differs from the line's
+`""` or 0 (rebuild stamps a clock of its own for a falsy `at`), so a driver that compared `at` for them would
+refuse. (o) a number under a text column: a hand-written gate line whose `model` holds the number `5`, then
+`ledger.py rebuild`: in step (known-good).
+(p) every mode: case (a) run as `--resume-only` (C-GATE-27 (4b)), as `INSPECT` with a fresh probe taken
+before the delete, and in checker mode with `--force`: stale each time (today: **RED**). (q) empty sides:
+no `.truth/` at all, an empty `.truth/`, and an empty record beside no index: each in step, the checker
+runs and a row lands (GREEN, pins).
+B_f: `fixtures/known-bad/C-GATE-29.json`, cases keyed as above. Setup verbs: `{"passrow": true}`, `{"rm":
+".truth/ledger.db"}`, `{"append_bytes": [<file>, <JSON-escaped text or hex>]}`, `{"truncate_last_newline":
+<file>}`, `{"db_exec": <one SQL statement the test runs on the fixture's index>}`, `{"db_text": "not a
+database"}`, `{"ledger_rebuild": true}`, `{"ledger_cli": [<ledger.py arguments>]}`. Each case names its
+expected detail prefix, the words the detail must hold and must not hold, and `today`. Two record verbs
+belong to this fixture: `{"record_copy_line": {"line": N, "set": {...}, "drop": [...]}}` (line N of the record
+parsed, keys dropped and set, appended as one sorted-key line) and `{"record_edit_line": {...}}` (the same,
+line N rewritten in place); `{"probe": true}`, `{"mkdir": <dir>}` and `{"touch": <file>}` complete the verbs.
+`planted` names the state the test reads back from both stores before the run (record lines, ids and ops,
+index ids and values, `record_holds` for bytes the record must hold, `differs` for an index column that must
+differ from the record's value, absence of either store). Every RED case reads red against the tree at
+`8cde5ea` (the driver file is the same at the review base).
+Tautology closed: each stale case asserts the planted state before the run (the test reads both stores
+itself), so a setup that failed cannot pass as "no refusal needed"; where a case turns on a JSON type
+(`"id": true`, `"at": ""`, `"at": 0`) `planted.record_holds` reads the record's bytes, because a parsed `true`
+equals `1` and a read-back by `==` cannot tell them apart; the known-good cases (b), (g2), (m),
+(n), (o), (q) keep a driver that refuses whenever `.truth/` exists from passing; (d), (i) and (i2) plant
+the difference in the index with the test's own `sqlite3` call, never through `ledger.py`, so the oracle
+shares no code with the driver; `TRUTHSNAP` compares inode and `st_mtime_ns`, so a rebuild that restores
+equal bytes reads red; the detail asserts use `startswith` on the spec's own words and a plain substring
+for `rebuild`, never a full-text match on free text.
+Review (2026-11-12, tests of the stores lane, `test_gate_phase_r4_stores.py`). Measured after the review fixes,
+against the driver of the review base (`84ae1ad`, revision 2): the lane's 141 cases read 47 red and 94 green
+(the 47: 38 cases of this fixture, the spec's pass/fail sequence, the (4a) case of C-GATE-15 and the seven
+round-4 cases of C-GATE-21; each fixture case reads the colour its `today` names). On a revision-7 stand-in
+built in a scratch folder (the replay in plain Python with constant `SELECT`s, one shape the C-GATE-15
+rules admit) all 141 read green, and 26 one-fault copies of it each turn at least one case red. Nine of the
+faults come from the shared sweep, in the order M62 (`--force` skips the comparison), M63 (checker mode
+alone), M64 (rebuild and go on), M65 (ids alone), M65b (`at` compared for a line with none), M66 (the `gate`
+kind alone), M67 (blank lines out of the count), M72 (a stray empty `ledger.db`) and M73 (every detail names
+`rebuild`). Seventeen are review faults: the `at` skip limited to a missing or null `at` (`at_none_only`: the
+`""` and 0 cases of (n), nothing else); a blank line read as unreplayable (`blank_unreplayable`: both (m)
+cases); a JSON boolean taken for an integer id (`bool_id`: `e15` alone); one id in two kinds read as a
+duplicate (`dup_across_kinds`: (g2), (i2) and (j), eight cases); an `item_close` line left unread
+(`item_close_ignored`: two (j) cases); only the `gate` and `item` kinds replayed (`kinds_gate_item_only`: (g2)
+and (i2), five cases); a number compared against a text column without the column's affinity (`no_affinity`:
+(o)); five refusals of a state that stands in step: an index file newer than the record (`refuse_db_newer`:
+nine cases, among them (b), (g2), (n) and (o), since a rebuilt index sits newer than its record), an empty
+record beside no index, an empty `.truth/` and a record missing beside an index with no rows (each caught by
+its own (q) case alone), and a repo with no `.truth/` at all (`refuse_no_truth`: 57 cases, since every PASSROW
+starts on such a repo); and five faults of C-GATE-21's (4c) cases, listed in its section. Eleven more faults
+of the lane's static walk sit under C-GATE-08 and C-GATE-15. No survivor.
+One case reads red today for another reason first: `p_inspection` dies at its PROBE step, since the
+resume-only object of revision 2 holds no `input_stamp` and the driver knows neither `--expect-*` flag
+(C-GATE-30; its `red_reason` says so). It tells the store comparison apart only once C-GATE-30 stands; on
+the stand-in, M63 turns it red, with `p_resume_only`.
+Open for the spec owner, as round 4 left it and as round 5 closes it: (1) whether a boolean `id` counts as an
+integer: settled by owner ruling D17 and revision 9, a boolean is no number and the line cannot be replayed
+(`e15` and the fault `bool_id` stay; C-GATE-29 (5a), (5b)). (2) An `id` beyond the signed 64-bit range
+(`9223372036854775808`), on which `ledger.py rebuild` raises `OverflowError`: the spec's open question now
+carries a default, an unreplayable line, and the claims follow it (C-GATE-29 (5c), Q45).
+Round 5 (revision 9, R-GATE-13; owner ruling D17, with the spec's default on number shapes): the first of the
+two readings this claim left open is now a rule, and the second has a default.
+Predicate (round 5): a record line whose `id` is of any JSON type but number cannot be replayed: `true`,
+`false`, a string, `null`, a list, an object. No such line ever matches an index row; a boolean never counts
+as 1 or 0 (D17; the ninth inspection's wording default for M-3 reads "through an `id` that is no number",
+Q38). By the spec's own default (its open question; Q45) a number that is no integer in the signed 64-bit
+range refuses the same way: `1.0`, `1e0`, `9223372036854775808`. The refusal is the round-4 one: `error`
+starts `ledger_stale: unreplayable line <n>: `, the detail holds no `rebuild`, exit 2, no checker run, no new
+line, `TRUTHSNAP` equal.
+Violation (round 5): Python reads `True == 1`, so a line with `"id": true` matches index row 1, the two stores
+read "in step", and a hand-edited record keeps resuming gates.
+Check (round 5; `fixtures/known-bad/C-GATE-29.r5.json`; each case starts from one `PASSROW`, rewrites the `id` value
+of record line 1 and leaves every other byte, then runs the same stage and bytes with a checker that would write a
+sentinel). (5a) `id` set to `true` (the round-4 case `e15`), `false`, `"1"`, `null`, `[1]` and `{"n": 1}`: the refusal
+of the predicate with `<n>` = 1; no sentinel. today: **RED** (measured: exit 0, `skipped: true`, no `error` key, no
+sentinel, since revision 2 never reads the record). (5b) the same after `ledger.py rebuild` exited 0 on the edited
+record (`true`, `false`, `"1"`, `null`): still the refusal. today: **RED** (measured: `rebuild` exits 0 on all four
+and revision 2 answers `skipped: true`, exit 0). (5c) the default cases: `1.0`, `1e0`, `9223372036854775808`: the same
+refusal. today: **RED** (measured for all three: exit 0, `skipped: true`, no `error` key, no sentinel; `rebuild`
+itself exits 1 on the third, so that case plants the record alone). (5d) known-good: the untouched record skips, and
+so does the record after the test's own rewrite step put the original value `1` back, so the rewrite itself causes no
+refusal. today: **GREEN** (measured: both skip). (5e) the three probes of (5a) for `true`, `"1"` and `null` again in
+resume-only mode on `STAGE_I` behind an `inspect_passrow`: the same refusal, no answer. today: **RED** (measured: the
+setup's `PROBE` reads a `--resume-only` answer with no `input_stamp`,
+`the resume answer carries no input_stamp (R-GATE-02, revision 7)`, so no `INSPECT` line gets built and no case
+reaches its record edit; the revision-2 parser would also refuse the two `--expect-*` flags, a usage refusal that no
+run reaches).
+B_f (round 5), `C-GATE-29.r5.json`, key `round5_cases`: per case `id_json` (the replacement text, verbatim
+JSON), `rebuild_first`, the mode, the expected prefix, `detail_lacks`, `today` and `red_reason`.
+Tautology notes (round 5): the test asserts the rewritten line still parses as JSON and differs from the
+original in the `id` value alone; (5d) keeps a driver that refuses every record from passing; (5b) asserts
+`rebuild`'s exit code before the driver runs.
+Mutation proof (round 5): M107 (`int(id)` coercion) → (5a) `"1"`, `true`; (5c) `1.0`. M108 (a line with a
+`null` id skipped as blank) → (5a) `null`. M109 (whole floats accepted) → (5c) `1.0`, `1e0`. M110 (no range
+test) → (5c), the third case. The round-4 lane fault `bool_id` reads red on (5a) `true` and `false`.
+Round 5 review (2026-11-12, fault lane; `fixtures/known-bad/C-GATE-29.fault.json`, thirteen cases in the round-4 case
+shape, read by `stores.run_case`). Predicate (review): the id rule is a total test on a record line. An `id` that is an
+integer in the signed 64-bit range passes and nothing else does, on a line of any of the six ops `ledger.py` writes
+(`gate`, `artifact`, `link`, `signoff`, `item`, `item_close`), at any line number, whatever other fault the record
+holds. A negative id and zero are integers. The detail names the first fault in file order, and `<n>` counts the
+lines from 1, blank lines included. Violation (review): a build whose id test has no lower bound, an edge off by one,
+a refusal of negative ids or of zero, a test on gate lines alone or on the first line alone, a `<n>` that leaves
+blank lines out, or a pass of its own that outranks an earlier fault. Sixteen such faults read green on all twenty-one
+cases of (5a) to (5e) (measured, 2026-11-12: `X-nolow`, `X-lowoff`, `X-highoff`, `X-negzero`, `X-posonly`,
+`X-gateonly`, `X-line1only`, `X-skip-artifact`, `X-skip-link`, `X-skip-signoff`, `X-skip-item`, `X-skip-item_close`,
+`X-n0id`, `X-twopass`, `X-idfirst`, `X-lastfault`), since those cases hold the upper edge (2**63) and the
+non-number shapes on gate line 1 and nothing else.
+Check (review; each case starts from one `PASSROW`, rewrites the `id` value of one record line, leaves every other
+byte, then runs the same stage and bytes with a checker that would write a sentinel; a refusal is the round-4 one:
+`ledger_stale: unreplayable line <n>: `, no `rebuild` in the detail, exit 2, key set, no checker run, no new line,
+`TRUTHSNAP` equal; a pin is a skip equal to `ledger.py`'s own `resume` answer on a copy). (5f) the range edges: `id`
+one below the floor, `-9223372036854775809`: the refusal with `<n>` = 1 (`ledger.py rebuild` exits 1 on it, so the
+case plants the record alone, as (5c) does for the upper edge). today: **RED** (measured: exit 0, `skipped: true`, no
+`error` key, no checker run). Four pins, each set after `ledger.py rebuild` exited 0 on the edited record so the index
+holds the same id: `9223372036854775807`, `-9223372036854775808`, `-1` and `0` skip. today: **GREEN** (measured:
+revision 2 never reads the record, so a record and an index in step skip). (5g) every op: line 2 of op `artifact`
+with `"id": true`, `link` with `"id": "1"`, `signoff` with `"id": null`, `item` with `"id": false`, and line 3 of op
+`item_close` with `"id": "1"`: the refusal with `<n>` the line's own number (2, 2, 2, 2, 3). today: **RED** (measured:
+`skipped: true` for the `artifact`, `link`, `signoff` and `item_close` cases; the open item of the `item` case blocks
+the skip, so that run re-checks, appends row 2 and leaves the sentinel). (5h) the line number and the fault order: a
+blank line 2 before an id fault on line 3 gives `<n>` = 3; an id fault on line 2 before a line that is no JSON on
+line 3 gives `<n>` = 2; a line that is no JSON on line 2 before an id fault on line 3 gives `<n>` = 2. today: **RED**
+(measured: `skipped: true`).
+B_f (review), `C-GATE-29.fault.json`: per case `setup` (the verbs of the round-4 stores lane, among them
+`record_edit_line` and `record_copy_line`), `planted` (the record's line count and ops, the text it holds, the gate
+ids of the index), `expect` (the refusal, or a skip), `today`, `why` and, for a RED case, `red_reason`; the map
+`teeth` (per case, the planted faults that turn it red on a stand-in for the revision-9 driver, at least one per
+case), `today_teeth` (per GREEN pin, the fault planted in a copy of today's driver) and `faults` (each planted fault
+in words; the test refuses a fixture whose `teeth` name a fault `faults` leaves out, or whose GREEN pin names no
+`today_teeth`).
+Tautology notes (review): each case reads the planted record back before the run (the id text, the ops, the line
+count, the ids of the index), so a setup step that did nothing cannot turn a case green. The pins answer the opposite
+risk twice: a build that refuses part of the integer range reads red on them (`X-highoff`, `X-lowoff`, `X-negzero`,
+`X-posonly`), and so does a copy of today's driver with a lazy fix that refuses every record (LF-29b). The self-check
+`test_C_GATE_29_r5_review_the_record_edit_moves_the_id_value_alone` (GREEN today, reads no driver) proves, on the six
+lines `ledger.py` writes, that the edit step changes the JSON text of the `id` and no other byte, for each of the nine
+values the cases plant (keyed on the JSON text, so `false` and `0` stay two values). Accepted: an `id` of `NaN` or
+`Infinity` (Python's reader takes them as floats, strict JSON does not): the refusal prefix is the same whichever way
+a build reads them, but the fixture would hold a token no strict JSON reader takes, so no case plants them.
+Mutation proof (review; measured 2026-11-12 on a scratch stand-in for the revision-9 driver, one fault per copy, the
+real script untouched; the stand-in reads the thirteen cases and the self-check green): `X-nolow` (no lower bound) →
+`fl1`. `X-highoff` (upper bound off by one) → `fb1`. `X-lowoff` (lower bound off by one) → `fb2`. `X-negzero`
+(negative ids refused) → `fb2`, `fb3`. `X-posonly` (zero and negative ids refused) → `fb2`, `fb3`, `fb4`.
+`X-gateonly` (the id test on gate lines alone) → `fk1` to `fk5`. `X-line1only` (the id test on line 1 alone) → `fk1`
+to `fk5`, `fn1`, `fn2`. `X-skip-<op>` (the id test skips one op) → that op's `fk` case alone, for each of `artifact`,
+`link`, `signoff`, `item` and `item_close`. `X-n0id` (`<n>` leaves blank lines out) → `fn1`. `X-twopass` (the line
+shape over the whole file first, the ids after) → `fn2`. `X-idfirst` (the ids first, the line shape after) → `fn3`.
+`X-lastfault` (the last fault in file order reported) → `fn2`, `fn3`. LF-29b (a copy of today's driver that answers
+`ledger_stale: planted` whenever the record exists) → all thirteen cases, so the four pins have teeth. No survivor of
+the sixteen. Against today's driver the review reads nine red (`fl1`, `fk1` to `fk5`, `fn1` to `fn3`) and five green
+(`fb1` to `fb4` and the self-check).
+Covers: R-GATE-13, R-GATE-05 (token 6), R-GATE-02 (no skip from an index the record does not back),
+R-GATE-06, R-GATE-08.
+
+#### C-GATE-30 · `input_stamp` names the inputs' change times, and an inspection row lands only on the probe's bytes and stamp
+New in round 4 (revision 7, R-GATE-02 with R-GATE-01 and R-GATE-05 token 7; B-1, J-1). Revision 2 recorded
+an inspection verdict over whatever bytes sat on disk at the row call, so an input edited while the
+inspector read it, or edited and restored, carried a verdict nobody gave it.
+Predicate: every resume-only and inspection object carries `input_stamp`: the sha256 hex of, for each
+entry of `inputs` in order, the decimal `st_ctime_ns` of the input's own name (`os.lstat`), a newline, the
+decimal `st_ctime_ns` of the file the name reaches (`os.stat`), a newline (`STAMP`, 0.7); `null` exactly
+when `input_hash` reads `null`. Inspection mode compares the inputs on disk with `--expect-input-hash` and
+`--expect-input-stamp`: when the hash or the stamp differs, the run ends as an error object whose `error`
+starts `inputs_changed`, exit 2, no row, `TRUTHSNAP` equal, key set K13 + `error` + `input_stamp`, and the
+object's `input_hash` and `input_stamp` hold the values found on disk, never the values sent. Equal bytes
+do not excuse a moved stamp. When both match, the row lands (C-GATE-16). The probe sits at place 7: after
+tokens 1 to 6.
+Scope: inspection and resume-only mode on a POSIX file system that keeps nanosecond change times; a case
+skips, and never passes, when the test's own `os.stat` shows that its planted change did not move
+`st_ctime_ns`. What a change time cannot show (a folder above an input swapped and swapped back, a clock
+set back) stays out (section 2, residual). Evidence: E1 + E3 + E2.
+Violation: the spec gains one byte after the probe and the inspection row still lands, so resume later
+answers `skip: true` for bytes the inspector never read; the file is overwritten and restored during the
+read and the row lands; the driver prints the stamp it was sent, so the caller cannot see a difference; a
+stamp built from `st_mtime_ns`, which a restore with `os.utime` sets back.
+Check (each case starts with a `PROBE` giving `h` and `s`, two inputs, a fresh repo; 21 cases in all,
+held in `fixtures/known-bad/C-GATE-30.json`): (a) known-good: `INSPECT` with `h` and `s` at once records
+one row; the object's `input_stamp == s == STAMP` (today: **RED**: the flags are unknown). (b) B-1: one
+byte appended to the spec after the probe: `inputs_changed`; `input_hash` equals the test's own digest
+of the new bytes and differs from `h`; no row; a new `--resume-only` answers `skipped: false`. (c) J-1:
+the spec's bytes written out and written back unchanged (`open(…, "wb")` with the same bytes):
+`inputs_changed`, `input_hash == h`, `input_stamp != s`. (c2) the spec copied out of the repo and copied
+back with `shutil.copy2` (the modification time travels along, as with `cp -p`; the same two facts as
+(d) in another spelling, Q19): the same answer as (c), and the case checks in its own process that the
+modification time held and the change time moved. (d) the same as (c), followed by `os.utime` that
+restores the old `st_atime_ns` and `st_mtime_ns`: `inputs_changed` (teeth against a stamp built from the
+modification time, M68). (e) `os.chmod` of an input to the mode it already has: bytes and modification
+time equal, change time moved: `inputs_changed`. (f) after a fresh probe: `--expect-input-hash HASH0`
+with the right stamp gives `inputs_changed`, and (f2) the right hash with `--expect-input-stamp HASH0`
+gives `inputs_changed`; in both the object's `input_hash` and `input_stamp` equal the fresh probe's
+values (teeth: M70). (g) a symlink input: the link removed and made again with the same target after the
+probe (the target untouched: the change time `os.stat` reads through the link holds, the one `os.lstat`
+reads moves): `inputs_changed` (the `lstat` half; teeth: M69); (g2) the target given `os.chmod` to its
+own mode, the link untouched (`os.lstat` holds, `os.stat` moves): `inputs_changed` (the `stat` half).
+(h) order of entries: the probe given the two `--input` flags in one order and the row call in the
+other: the row lands and `input_stamp == STAMP` over `inputs` as printed (sorted names); (h2) the mirror
+(the probe in reverse order, the row call in the sorted one, a `fail` verdict, exit 1). (i) `null`
+together: a resume-only run with a missing input prints `inputs: []`, `input_hash: null` and
+`input_stamp: null`; (i2) the same in inspection mode with `HASH0` sent for both expect flags: token 1
+prints both `null`, never the values sent, and `.truth/` stays absent. (j) order of tokens, each beside
+a spec changed after the probe: equal model names give `same_model`; (j2) a missing report gives
+`report_unreadable`; (j3) a deleted `ledger.db` on a ledger with a row gives `ledger_stale` (C-GATE-13
+(4c); no index afterwards); (j4) a record that is a folder (`ledger.jsonl` made a directory) gives
+`ledger_unwritable`; and (j5), with the spec at mode 000 in place of the change, `input_unreadable`
+(skipped as root; hash and stamp read `null`). In (j) to (j4) the object holds the values found on disk,
+never the values sent. Each of tokens 1 to 6 sits over token 7: (i2) token 1, (j5) token 2, (j) token 3,
+(j2) token 4, (j4) token 5, (j3) token 6. (k) the second `--input` (`docs/acme-design.md`, the first
+name in sorted order) written back with the same bytes, the first (`docs/acme-spec.md`) untouched, its
+change time held: `inputs_changed` (every entry counts); (k2) one byte appended to the second `--input`.
+Today: every case **RED** (the key and the two flags do not exist): all 21 measured on the revision-2
+driver, none derived.
+B_f: `fixtures/known-bad/C-GATE-30.json` (key `round4_cases`; each case carries `today`, `why` and for
+RED a `red_reason`, section 5): per case the setup before the probe (`pre`: `{"symlink": <rel>,
+"target": <name>}`, `{"passrow": true}`), the inputs (`inputs`, and `probe_inputs` where the probe takes
+another order; `mode: "resume-only"` and `probe: false` where the case needs them), the row call (`row`:
+the two model names, the status, the report as `verdict` or `missing` with its body, and the values sent
+for `--expect-input-hash` and `--expect-input-stamp`, the probe's or `HASH0`), the action between probe
+and row call as verbs in `between` (`{"append_byte": <rel>}`, `{"rewrite_same": <rel>}`,
+`{"copy_out_and_back": <rel>}`, `{"utime_restore": <rel>}`, `{"chmod_same": <rel>}`, `{"chmod": [<rel>,
+<octal>]}`, `{"relink": <rel>}`, `{"rm": <rel>}`, `{"mkdir": <rel>}`), the change times the test reads
+right after the action (`ctime_moves`, `ctime_holds`, `mtime_holds`: a case whose planted change did not
+do what it names SKIPS and never passes; `skip_if_root` skips a mode-000 case as root), the expected
+outcome and which of `input_hash` and `input_stamp` must differ from the probe's (`hash_vs_probe`,
+`stamp_vs_probe`: a case that names a hashed answer carries both). Mutants in section 2: M68
+(modification time), M69 (`os.stat` twice, no `lstat`), M70 (the error object echoes the values sent),
+M70b (the stamp without the final newline or with one value per entry: (a) reads red against the
+oracle), M70c (only `--expect-input-hash` compared).
+Tautology closed: `STAMP` is computed by the test from `os.lstat` and `os.stat`, never read back from a
+second driver run; each change case asserts in the test's own process that `st_ctime_ns` moved (else it
+skips), so a coarse clock cannot turn a real fault green or a correct driver red; (a) keeps a driver
+that refuses every row call from passing; (b) and (f) keep a driver that compares nothing from passing;
+(f) also keeps one that compares the stamp alone, and (f2) and (c) keep one that compares the hash alone
+from passing; (c) with (k) keeps a stamp over one entry alone from passing, whichever entry it takes;
+(k2) is (k) again with a change in bytes.
+Round 4 review (stamp lane): the test pins the count of 21 (an emptied list would SKIP every case, never
+fail). Every case that names a hashed answer, a row or a refusal after the hash, pins `input_hash` and
+`input_stamp` twice: against the test's own digest and `STAMP` of the disk after the run, and against
+the probe's values as the case says (equal or different), so a driver that echoes the values sent (M70),
+or fills the pair with `null` on tokens 3 to 7, reads red. Two self-checks sit beside the cases and read
+GREEN today because they run no driver: the oracle self-check proves that each planted change moves
+`STAMP`, that the stamps the cases name as faults (built from modification times, from `os.stat` twice,
+from `os.lstat` twice) stay equal where the case needs them to, and that a stamp text without the final
+newline, with one value per entry, or with the two values of an entry run together, differs from `STAMP`
+itself; the helper self-check proves that the key-set check and `TRUTHSNAP` can say no.
+Round 5 (revision 9, R-GATE-02; K-1, K-6, L-6): the predicate stands. The spec's Pass/fail line now names real
+steps for the two cases a modification time cannot show, and those steps become cases. The order of the reads
+inside the pass binds nothing: the claim stays "an inspection row lands only when hash and stamp both equal
+the probe's", and no case depends on which the driver reads first (L-6; the ninth inspection's default for
+M-4, Q39). Each `INSPECT` below carries a stating report, since token 4 would fire ahead of token 7 (C-GATE-16
+(5n)).
+Check (round 5; `fixtures/known-bad/C-GATE-30.resume.r5.json`; every `cp` and `ln` step runs as a real
+subprocess).
+(5a) K-1, the copy: `PROBE`; `cp -p` the spec to a file outside the repository, then `cp -p` that file back
+over the spec; `INSPECT … pass` with the probe's two values: `error` starts `inputs_changed`, `input_hash`
+equals the probe's, exit 2, no new line. Before the driver runs the test asserts the spec's bytes and
+modification time read equal and `STAMP` differs from the probe's `input_stamp`; when the stamp did not move
+it waits a moment and plants again, and it fails, never passes, on a stamp that will not move. (5b) K-1, the
+link: two design files with different bytes in `docs/`, a third name there a symbolic link to the first;
+`PROBE` with the spec and the link; remove the link, make it to the second file, remove it, make it to the
+first; `INSPECT … pass` with the probe's two values: `inputs_changed`, `input_hash` equals the probe's, exit
+2, no new line. (5c) K-1, the target: `PROBE` again; `cp -p` the first design file out and back over itself,
+the link untouched; `INSPECT … pass` with this probe's two values: `inputs_changed`, `input_hash` equals this
+probe's, exit 2, no new line. (5d) known-good: after each of the three refusals a fresh `PROBE` and `INSPECT`
+with its values land a row, so the refusal came from the stamp and not from the setup. today: **RED** for all
+(derived: revision 2 prints no `input_stamp` and refuses the six-flag line).
+B_f (round 5), `C-GATE-30.resume.r5.json`, key `round5_cases` (3 cases, (5a) to (5c); the step (5d) closes each
+of them): per case the inputs, the steps before and between (`pre`, `between`), what the test asserts to hold
+and to move before the run (`bytes_and_mtime_hold`, `link_text_holds`, `halves_hold`, `halves_move`), the
+expected refusal, the closing step (`then`), `teeth` (the mutants of section 2 that turn it red), `today` and
+`red_reason`.
+Tautology notes (round 5): (5a) to (5c) assert `input_hash` unchanged, so the hash alone could not have
+refused; the lstat half moves in (5b) alone and the stat half in (5c) alone, which the test asserts on the two
+halves of `STAMP` before the run.
+Mutation proof (round 5): M68 (round 4, the stamp built from `st_mtime_ns`) turns (5a) and (5c) red, since
+`cp -p` keeps the modification time. M69 (round 4, `os.stat` for both halves) and M99 (`os.lstat` for both
+halves of the stamp) turn (5b) and (5c) red: both cases hold a link among the inputs, so the probe's
+`input_stamp` already differs from the test's own `STAMP`. M70c (round 4, the hash compared alone) turns (5a)
+to (5c) red, since the row lands. A driver that compares the stamp alone reads green on these three cases by
+design, since the hash holds in each; the locked round-4 case (f), `f_hash0_beside_the_right_stamp`, keeps it
+from passing.
+Covers: R-GATE-02 (the stamp rule, B-1, J-1), R-GATE-01 (the two `--expect-*` flags), R-GATE-05 (token 7,
+`input_stamp`).
+
+#### C-GATE-31 · A fault no token names ends as an `internal_error` object, never as a traceback
+New in round 4 (revision 7, R-GATE-05 token 8; F-6, D12, G-3). At revision 2 a fault inside the append
+left an empty stdout and exit 1, which a caller reads as "the checker failed".
+Predicate: for any fault between the end of argument parsing and the row's append that tokens 1 to 7 do
+not name, stdout holds exactly one JSON object with `error` starting `internal_error: ` followed by text
+that holds the exception's type name, `exit: 2`, `ok: false`, `status: null`, `row_id: null`,
+`report_bytes: null`, key set `KS`; the process exits 2. When the fault comes after the checker child
+started, `checker` holds the checker object of the run (`name`, `argv`, `exit`, the byte counts,
+`seconds`), and `inputs`, `input_hash` and `resume` are filled as for a run that reached its row; the
+checker's own verdict never becomes the exit code. In inspection mode `checker` and `resume` read `null`
+and `input_stamp` is filled. The token is never chosen while a token above applies.
+Scope: faults the test can plant without touching the driver's text: `RAISING_LEDGER` (0.7) and its
+variants, planted at one of three anchors of the `Ledger` class in the copy of `ledger.py`: the append
+(`gate`), the construction (`__init__`, case family (h): the fault comes before any child) and the resume
+question (`resume`, (h3)). The tests lean on one assumption: the driver reaches the ledger through the
+`Ledger` class of the pinned `ledger.py` (0.4), as today's driver does. A driver that bypassed the class
+would never run a planted line, the run would record its row, and (a) to (e) and (h) would read red, the
+loud outcome. A fault inside `ledger.py`'s write can leave one store changed; that state is C-GATE-29's to
+refuse on the next run, and no case here plants it (section 2, residual). stderr may hold anything.
+Evidence: E1 + E3 + E2.
+Violation: a traceback on stderr, nothing on stdout, exit 1; an object with `status: "pass"` and a
+`row_id` for a row that never landed; exit 1 relayed from a failing checker, so the fault reads as a plain
+failed gate; every `OSError` in the append reported as `ledger_unwritable`, sending the reader to check
+permissions that are fine; a catch-all that wraps the append alone, so a fault at the open or in the resume
+question keeps its traceback (round-4 review, (h1) to (h3)); a locked database at the open reported as
+`ledger_unwritable` (token 5 is a file-system fault on the ledger's own paths and nothing else, C-GATE-13).
+Check: (a) `RAISING_LEDGER`, checker mode, a checker that exits 0 and writes a sentinel: one object,
+`error` starts `internal_error: ` and holds `RuntimeError`, exit 2, the sentinel exists (the child ran),
+`checker.exit == 0`, `checker.name` set, `resume.skip is False`, `inputs` and `input_hash` equal the 0.1
+oracle, `status`, `row_id`, `report_bytes` null, no gate line in the record and no gate row in the index
+(today: **RED**: traceback, exit 1, stdout empty). (b) the same with a checker that exits 1: exit 2 and
+`status: null`, never exit 1. (c) the planted line raising `KeyError("x")`: the detail holds `KeyError`
+(the type is read, not a constant). (d) the planted line raising `sqlite3.OperationalError("database is
+locked")`, and `OSError(28, "No space left on device")`: `internal_error` holding `OperationalError` and
+`OSError`, never `ledger_unwritable` (today: **RED**, derived: the driver maps both to
+`ledger_unwritable`). (e) inspection mode through `INSPECT` on `RAISING_LEDGER`: `internal_error`, key set
+K13 + `error` + `input_stamp`, `checker: null`, `resume: null`, no row. (f) never chosen over a named
+token, one plant for each of the tokens 1 to 7, every plant beside `RAISING_LEDGER` (round-4 review: the
+older text named three plants and called all of them GREEN; the fixture holds seven, and five read RED
+today): a missing input gives `input_missing` (token 1, `f1`; today GREEN, pin); an input at mode 0000
+gives `input_unreadable` (token 2, `f6`; today **RED**: revision 2 has no token 2; skips as root); equal
+model names through `INSPECT` give `same_model` (token 3, `f3`; today **RED**: the round-4 `INSPECT` line
+needs the PROBE's `input_stamp` and the two `--expect-*` flags, which today's driver neither prints nor
+knows); a missing report file gives `report_unreadable` (token 4, `f7`; today **RED**, the same cause);
+`.truth/ledger.jsonl` planted as a directory gives `ledger_unwritable` (token 5, `f2`; today GREEN, pin);
+`ledger.db` holding text gives `ledger_stale` (token 6, `f5`; today **RED**: revision 2 files the fault
+under token 5); `--expect-input-hash` set to sixty-four zeros gives `inputs_changed` (token 7, `f4`;
+today **RED**, the same cause as `f3`). (g1) known-good: an unchanged `SCRIPTS_COPY` records the row
+(today GREEN, pin). (g2) `RAISING_LEDGER` in `--resume-only` mode answers as usual: exit 0, no `error`, the
+resume answer, `KS` with `input_stamp` (no append happens there; today **RED** on the key set alone).
+(h) the other two anchors (round-4 review, 2026-11-12): (h1) the planted line sits at the Ledger's
+construction and raises `RuntimeError` before any child can start: one `internal_error` object holding
+`RuntimeError`, exit 2, `inputs` and `input_hash` the 0.1 oracle (the hash comes first), `status`, `row_id`
+and `report_bytes` null, no row. `checker` and `resume` follow the child: when the sentinel exists,
+`checker` is an object and `resume` ledger.py's answer; otherwise `checker` is `null` and `resume` is `null`
+or that answer, because a driver may build the Ledger before the resume question or only at the append
+(0.7; today **RED**: traceback, exit 1, stdout empty). (h2) the planted line raises
+`sqlite3.OperationalError("database is locked")` at the construction: `internal_error` holding
+`OperationalError`, never `ledger_unwritable`, since a locked database is no file-system fault on the
+ledger's own paths (C-GATE-13); same `checker` and `resume` rule (today **RED**: revision 2 files every
+`sqlite3.Error` from the construction under token 5, with `checker: null`). (h3) the planted line raises in
+the resume question, in a `--resume-only` run after a `PASSROW`: one `internal_error` object, `KS` with
+`input_stamp` filled (the hash was read), `checker` and `resume` `null` (no answer came), no row, exit 2
+(today **RED**: traceback).
+B_f: `fixtures/known-bad/C-GATE-31.json`, key `round4_cases` (eighteen cases: (a), (b), (c), (d1), (d2),
+(e), (f1) to (f7), (g1), (g2), (h1) to (h3)): per case the planted statement as text, the anchor it goes to
+(`gate`, `init` or `resume`; `gate` when the case names none), the mode, the expected type name, `today` and
+`teeth` (the mutants of section 2 and the lane faults of the fixture, key `lane_faults`, that turn the case red
+on a stand-in for the revision-7 driver); a case that reads GREEN today also names `today_teeth`, the faults
+planted in a copy of today's driver that turn it red. The test inserts the statement after asserting that the
+anchor line occurs exactly once in the copy of `ledger.py`
+(`    def gate(self, slug, stage, checker, status, inputs, report=None, model=None):`,
+`    def __init__(self, repo: str):`, `    def resume(self, slug, stage, inputs):`). A self-check
+(`test_C_GATE_31_raising_ledger_plants_one_fault_at_the_anchor`, GREEN today, it reads no driver) runs
+`RAISING_LEDGER` through `ledger.py`'s own command line at each anchor: one line added; the `gate` anchor raises
+on a `gate` call and leaves no row; the `init` anchor raises on every command and leaves no `.truth/`; the
+`resume` anchor raises on a `resume` call and leaves `gate` working (one row); and a missing or doubled anchor
+stops with an `AssertionError` that names the anchor rule. Round-4 review: at each anchor three broken texts
+must stop the plant (another signature, the anchor line twice, the anchor line once beside a second `def` of the
+same name with another signature, which a plant that counted the line alone would put in the wrong method), and
+the import walk of `SCRIPTS_COPY` has its own check (a plain import and a from-import of a sibling file count; a
+relative import, a standard-library name and a name with no file beside it stay out). Mutant M71: the catch-all
+prints `status` from the checker and exits with the checker's verdict ((b) reads red); M71b: a constant
+`internal_error: Exception` ((c) reads red). Lane faults JT-11 to JT-14 (round-4 review): JT-11, the catch-all
+wraps only the row's append, turns (h1), (h2) and (h3) red (a to g2 all passed it before the review: every plant
+sat at `gate`); JT-12, every exception raised while the ledger opens answered as `ledger_unwritable`, turns (h1)
+and (h2) red; JT-13, only `OSError` and `sqlite3.Error` from the open answered as `ledger_unwritable` (the
+locked database filed under token 5), turns (h2) red; JT-14, the catch-all missing a `--resume-only` run, turns
+(h3) red.
+Tautology closed: (a) asserts the sentinel, so a driver that fails before the child and calls it an
+internal error does not pass as "after the child"; (g1) keeps a driver that reports `internal_error` on
+every run from passing, (g2) one that does so in resume-only mode; the type name is asserted by substring
+because the spec leaves its spelling free beyond "the exception type" (`OperationalError` or its dotted
+form, Q35); the anchor assert turns a changed `ledger.py` signature into a loud failure of the fixture,
+never a silent no-fault run; (h1) and (h2) let `checker` and `resume` follow the sentinel instead of
+fixing them, so a driver that opens the ledger first and one that opens it at the append both pass, and
+a driver that reports a child it never started, or none for one it started, does not.
+Not tested (accepted, round-4 review): a token-8 fault that comes before the hash is read (inside the
+argument handling's tail or the input reads). No plant reaches it without touching the driver's text,
+because a driver may read and hash the inputs without calling `ledger.input_hash`, and a planted line in
+a helper it does not call never fires. The token's rule (never chosen while a token above applies, one
+object, exit 2) holds for it through the same catch-all, and (a) to (h) pin the catch-all at every point
+the test can plant.
+Mutation sweep (round-4 review, 2026-11-12, scratch copies only, the real script untouched): the 18 cases and
+the anchor self-check read GREEN on a scratch stand-in for the revision-7 driver; against today's driver 15 of
+the 18 cases read RED and (f1), (f2), (g1) and the self-check read GREEN (pins). 43 one-fault copies of the
+stand-in and 13 of today's driver were run against the lane file; on the stand-in these reach this claim (the
+cases each turns red): `input_stamp` printed in every mode (M58), twelve: (a), (b), (c), (d1), (d2), (f1), (f2),
+(f5), (f6), (g1), (h1), (h2); `input_stamp` left out of error objects (M59): (f3), (f4), (f7); the store
+comparison ahead of the file-system probe (M60): (f2); the catch-all that keeps the checker's status and exit
+code (M71): (a), (b), (c), (d1), (d2); a constant type name (M71b): (a), (b), (c), (d1), (d2), (e), (h1), (h2),
+(h3); every refusal answered as `internal_error` (JT-1): (f1) to (f7); `internal_error` printed in place of
+every answer, skip and row (JT-2): (e), (f3), (f4), (f7), (g1), (g2), (h3); the checker run before the token-5
+probe (JT-4): (f2), (f5), (h1), (h2); an index that holds text answered as `ledger_unwritable` (JT-5): (f5);
+`input_stamp` left out of answers and rows (JT-8): (e), (f3), (f4), (f7), (g2); JT-11: (h1), (h2), (h3); JT-12:
+(h1), (h2); JT-13: (h2); JT-14: (h3). The faults the sibling claims own (token 5 asking write or read permission
+alone, a probe made in another order, a token-5 or token-6 probe skipped in inspection mode or under `--force`,
+a constant slug) do not fire on these cases and need not: C-GATE-12 and C-GATE-13 hold them. Against today's
+driver the three pins die as follows: (f1) to `input_stamp` printed in every object and to a refusal path that
+first records a row; (f2) to those two, to no token-5 probe at all, to `input_stamp` printed on a
+`ledger_unwritable` object alone and to a folder that passes the jsonl probe; (g1) to `input_stamp` printed in
+every object and to the closing answer of a run replaced by `internal_error`. The anchor self-check was mutated
+as text: 28 one-change copies of the lane file's plant helpers (the plant line, its place and indent, the anchor
+count and the method count, the copy of the driver and of the sibling files, the import walk) and of the check's
+own assertions; 20 die. The third broken text and the import-walk check came from this sweep: before them one
+copy that dropped the method count and four that broke the import walk read GREEN. Eight single-assertion drops
+survive, each beside a second assertion that proves the same fact by another route (the exit code and the
+planted type's name on stderr for the raise, the same helper at the other two anchors for the copy and the
+plant); dropping both of a pair would let a helper fault through, and no case plants that.
+Round 5 (revision 9, R-GATE-05 token 8 with R-GATE-03; L-3, M-2, M-5): token 8 reaches past the append. The
+Scope sentence "no case here plants it" narrows: a fault raised after `ledger.py` stored the whole row is
+planted now, since both stores hold that row and nothing reads stale.
+Predicate (round 5): any fault from the end of argument parsing until the driver prints its answer, the append
+and the lines after it included, ends as one `internal_error` object with exit 2 and no traceback. When the
+fault comes after a checker child started, or after its start failed, the answer holds `status: null`,
+`row_id: null` and `report_bytes: null`, with `checker`, `inputs`, `input_hash` and `resume` filled as for a
+run that reached its row; in inspection mode `checker` and `resume` stay `null`. When the fault comes after
+the record gained the row's whole line, the answer is that same object, the three `null`s included, although
+the record holds the row. The driver then leaves both stores as `ledger.py` wrote them: no removal, no
+rebuild, no second append. The stores stay in step, so no `ledger_stale` follows, and the next run reads the
+row as written: a `pass` row resumes, a `fail` row runs again. The exit is 2 whatever the checker's exit or
+the verdict was (the ninth inspection's default for M-2, Q37). What `checker` holds when the fault comes while
+the child still runs, or after a failed start, stays unclaimed beyond "the object is valid and `error` starts
+`internal_error`" (M-5, Q40).
+Violation (round 5): a driver that prints `ok: true` and a `row_id` out of a half-finished append reports a
+row it never confirmed; one that "cleans up" by cutting the record's last line breaks the append-only trail;
+one that retries the append writes the verdict twice.
+Check (round 5; `fixtures/known-bad/C-GATE-31.r5.json`; plants of 0.8). (5a) `STORED_RAISING_LEDGER`, checker
+`python3 -c "pass"`: one JSON object, `error` starts `internal_error` and holds `RuntimeError`, `ok: false`, `exit` 2,
+process exit 2, `status`, `row_id` and `report_bytes` `null`, `checker.exit` 0, no traceback on stderr; afterwards the
+record holds exactly one `gate` line with `status: pass` and the index exactly one `gate` row with the same id. today:
+**RED** (measured: a `RuntimeError: planted` traceback, empty stdout, the record holding the line). (5a2) the same on
+a repository whose index `ledger.py init` made first (schema only, no record: the stores in step): the same answer and
+the same stores, and `.truth/ledger.db` keeps the device, the inode and the birth time it had before the run. A driver
+that cuts nothing but rebuilds the index after the fault (M103, second form) leaves every count, id and value as they
+were, so (5a) cannot see it; it replaces the file. today: **RED** (measured: the same traceback). (5b) the next run on
+that repository, same stage and bytes, with the unchanged driver and a checker that exits 1 and would write a
+sentinel: `skipped: true`, exit 0, no sentinel, no new line, no `ledger_stale`. today: **GREEN** (measured). (5c) the
+fail twin: on `STORED_RAISING_LEDGER` the checker exits 1: `internal_error`, exit 2 (never 1), the three `null`s, the
+record holding one `fail` line. today: **RED** (measured: exit 1, empty stdout, the same traceback as (5a)). (5c2) the
+second half of (5c) as a case of its own: the next run with the unchanged driver and a checker that exits 0 runs it (a
+latest `fail` row never resumes: `resume` says `latest gate 1 failed`) and lands a second line, `pass`, id 2; the
+stores agree line for line. today: **GREEN** (measured: the first run's fault leaves the fail row in both stores and
+revision 2 reads it as written). (5d) a fault after a failed start: checker `./no-such-file` on `RAISING_LEDGER` (0.7:
+it raises before any store changes): `internal_error`, exit 2, the three `null`s, no line; the twin on an unchanged
+`SCRIPTS_COPY` records a `fail` row (C-GATE-10). today: **RED** (measured: exit 1, empty stdout, a
+`RuntimeError: planted` traceback). (5e) the inspection twin: `INSPECT` on `STORED_RAISING_LEDGER` with a stating
+report: `internal_error`, exit 2, key set K13 + `error` + `input_stamp`, `checker: null`, `resume: null`, the three
+`null`s; the record holds one line with `checker: inspection`; the next `PROBE` with the unchanged driver answers
+`skipped: true`. today: **RED** (measured: the setup's `PROBE` reads a `--resume-only` answer with no 64-hex
+`input_stamp`, `the resume-only answer holds no 64-hex input_stamp (R-GATE-02 revision 7 prints one)`, so no `INSPECT`
+line gets built and the case never reaches its plant; the revision-2 parser would also refuse `--expect-input-hash`
+and `--expect-input-stamp`, a usage refusal that no run reaches). (5f) `POISONED_RETURN`, checker `python3 -c "pass"`:
+stdout holds exactly one JSON object and the record exactly one `gate` line; the object is either the `internal_error`
+answer of (5a), or (a driver that reads nothing from the returned value before it prints) the plain row answer with
+`ok: true`, exit 0, `status: "pass"` and `row_id` equal to the record line's id; nothing else passes. today: **RED**
+(measured: exit 1, empty stdout, a `RuntimeError: planted` traceback raised from the poisoned return, since revision 2
+reads the returned row and lets the fault out).
+B_f (round 5), `C-GATE-31.r5.json`, key `round5_cases`: per case the plant (`stored_raise`, `poisoned_return`,
+`raising`), the mode, the checker argv, the expected object values, `record_gate_lines`, `index_gate_rows`,
+the follow-up run and its expected answer, `today`, `teeth` (the mutants of this block and the lane faults of the
+fixture, key `lane_faults`, that turn the case red on a stand-in for the revision-9 driver), `today_teeth` for a
+case that reads GREEN today (faults planted in a copy of today's driver) and `red_reason` for a case that reads RED.
+A case names an answer (`expect`, or `one_of` for (5f)) or a follow-up run (`then`): (5b) and (5c2) hold the
+follow-up alone and leave the first run's answer to (5a) and (5c); (5a2) adds `setup: ledger_init` and
+`index_kept`. The fixture's case names are (5a), (5a2), (5b), (5c), (5c2), (5d), (5e), (5f).
+Tautology notes (round 5): the self-check of 0.8 proves each plant stores the row before it raises, through
+`ledger.py`'s own CLI; (5a) counts lines and rows after the run, so a driver that removed the row reads red;
+(5b) and (5c) run their second half with the unchanged driver beside the unchanged `ledger.py`, so the plant
+cannot answer for it; (5f) accepts two outcomes and names both, so it pins "one object, one row, no lie" and
+not a build choice. Round-5 review (2026-11-12, fault lane): the test refuses, before any run, a case that names
+no answer and no follow-up run, and one that names `expect` and `one_of` both (`answers31`; before it a falsy
+`expect` skipped the answer check, so a nulled (5a) read green against a driver that lied in its answer and stored
+the right row, shown on a scratch copy with M102); the shipped fixture passes it and a self-check
+(`test_C_GATE_31_r5_review_a_case_that_asserts_no_answer_is_refused`, GREEN today, it reads no driver) refuses four
+broken copies, through the claim's own test body. (5a2) is the one case that can see a rebuild alone (M103, second
+form), because only there does the index file exist before the run. Accepted: (5b) and (5c2) cannot tell by
+themselves that their first run faulted, a run that recorded the row without a fault gives the same follow-up;
+(5a) and (5c) hold that run on the same plant, checker and bytes, and the pairs together do. The stored plants raise
+`RuntimeError` alone: the type is read, not constant, is pinned at the pre-store anchor by round-4 (c) and (d),
+and a stored raise reaches the driver through the same `except` clauses as a pre-store one.
+Mutation proof (round 5; measured 2026-11-12 on a scratch stand-in for the revision-9 driver, one fault per copy,
+the real script untouched; the stand-in reads the eight cases and both self-checks green, today's driver reads
+(5a), (5a2), (5c), (5d), (5e), (5f) red): M102 (a caught append fault answered from the record) in form (a), `status`
+and `row_id` filled from the line the record gained → (5a), (5a2), (5c), (5d), (5e), (5f); in form (b), the plain
+row answer with `ok: true` → (5a), (5a2), (5c), (5d), (5e) ((5f) accepts that answer). M103 (the record's last line
+cut and the index rebuilt after a caught append fault) → (5a), (5a2), (5b), (5c), (5c2), (5d), (5e), (5f); M103b,
+the rebuild alone, the lane fault of the fixture → (5a2) only. M104 (the append tried once more) → (5a), (5a2),
+(5b), (5c), (5c2), (5e), (5f). M105 (the catch-all closed at the append call's return, so a later fault escapes)
+→ (5f) only. M106 (the exit taken from the checker once the record holds the line) in both forms → (5a), (5a2),
+(5c), (5d), (5e), (5f). LF-31a (the catch-all lets the fault out when the child never started) → (5d) only.
+Against today's driver the two GREEN cases die as follows: (5b), (5c2) to M103 planted in a copy of today's
+driver (a fault cuts the record's last line and rebuilds the index before it goes out; the follow-up then finds
+no row, runs the checker and lands a fail row, or row 1 in place of id 2). Guard (round-5 review): a copy of the
+test with the old falsy `expect` test and the fixture's (5a) nulled reads green against M102 (a), M102 (b) and the
+stand-in; the committed test reads red on the same fixture.
+Covers: R-GATE-05 (token 8, exit 2), R-GATE-03 (the checker's exit never decides after a fault).
+
+#### C-GATE-32 · The workflow trusts a driver answer only when the relay's copy checks out; a void call ends the run and records nothing
+New in round 4 (revision 7, R-GATE-09 stop rules; F-6, D11, D14, G-5; open-question defaults N-1 and J-4).
+Marker: BEHAVIOURAL, STUBBED (C-GATE-25's stub runtime; the relay stub of 0.7). At revision 2 the workflow
+believed whatever object the relay agent typed back.
+Predicate: a driver call is **void** when the relay answers nothing, when its answer carries no driver
+JSON (no `exit` key), or when the JSON's `exit` differs from `process_exit`; by the N-1 default also when
+the answer's `slug`, `stage` or `mode` differs from the command's, or when an inspection row call's answer
+holds a number in `row_id` and a `status` that differs from the verdict sent; by the J-4 default also when
+a resume probe with `exit` 0 shows a mix among `skipped`, `ok` and `resume.skip` (a hit needs all three
+true, a miss all three false). A void call ends the run at its phase: the workflow returns (it does not
+throw) with `stopped_at` naming that phase, and the phase's entry reads `row_id: null`, `status: null`,
+`skipped: false`, `error: "no_driver_answer"`, whatever the void answer claimed. An inspector that answers
+nothing, or a verdict other than `pass` or `fail`, ends the run at `spec-inspection` with `error:
+"no_verdict"`, the same three null and false values, no report written and no row call sent. A row call
+that is not void lets the run go on only when its `exit` reads 0 (N-1); the resume probe ends the run only
+when it is void or its exit reads 2, so a clean miss goes on to the inspector. No prompt follows a stop.
+Round 4b states the scope those rules already carry: a call is void at every driver call of the run, not
+at the first only. The resume probe, the inspection row call and the dashboard-match row call each apply
+the same tests (no answer; no driver JSON; `exit` against `process_exit`; slug, stage and mode), and a
+void call at any of them ends the run at its own phase with the same four-key entry.
+Scope: the three phases and the resume probe, through stubbed answers; what a real relay agent does with a
+prompt stays out. Evidence: E1 + E3 (the returned object and the agent-call log).
+Unpinned by the spec, so named here and not tested: a resume-probe answer whose `exit` reads other than 0
+and 2 and equals `process_exit`; a row call answered `ok: false` with `exit: 0`.
+Violation: the relay mistypes `ok: true` for a failed check and the run goes on to the next phase; a relay
+that ran the wrong stage is believed; a probe answer with `skipped: true` but `resume.skip: false` skips
+the inspection; a run whose scripts folder holds no driver returns `stopped_at: null`; a missing verdict
+is recorded as `fail` by default.
+Round 4b adds: a void test written for the first call only, so a `null` at the resume probe, another
+command's answer at a row call, or an `exit` that disagrees with `process_exit` at the dashboard-match
+row call is believed (a recorded pass, a crash on `null`, a run that goes on); a refusal copied from an
+answer whose `exit` the relay mistyped; a void call whose entry copies the answer's `row_id` or `status`
+in place of null; a void call that ends the run by a throw, so the caller loses `phases` and
+`stopped_at`.
+Check (harness scenarios; "void result at phase P" = `stopped_at == P`, the last entry of `phases` is P's
+with `error: "no_driver_answer"`, `row_id: null`, `status: null`, `skipped: false`, and no prompt after
+the void answer): (a) phase 1 answered `null`: void result at `spec`, one entry (today: **RED**: no
+`error` key; `stopped_at` reads `spec`). (b) phase 1 answered `{process_exit: 2}` with no driver keys (an
+empty scripts folder: the interpreter found no file): void result at `spec` (the spec's own Pass/fail
+line). (c) phase 1 answered a pass object with `exit: 0` and `process_exit: 1`: void result at `spec`,
+although `ok` reads true (today: **RED**: the run goes on). (d) N-1: phase 1 answered a pass object whose
+`stage` reads `dashboard-match`, then one whose `slug` reads another slug, then one whose `mode` reads
+`resume-only`: void each time (today: **RED**). (e) N-1: phase 1 answered `{ok: true, exit: 1,
+process_exit: 1, status: "fail", row_id: 4}` (a relay that miscopied `ok`): the run ends at `spec` with
+`status: "fail"`, `row_id: 4`, `error: null` (not void; the exit decides; today: **RED**: `ok` is read).
+(f) the probe: answered `null`: void result at `spec-inspection`; answered exit 2 with `error:
+"ledger_stale: x"`: the run ends there with that `error`, no inspector prompt; answered a clean miss
+(`skipped`, `ok`, `resume.skip` all false, exit 0): the inspector prompt follows (GREEN, pin).
+Review additions to (f), each a void result at `spec-inspection` with no inspector prompt (today:
+**RED**: the file never compares `exit` with `process_exit`, nor the answer's slug, stage or mode with
+the command's, and records no `error` on a stop): (f4) the probe answered `{process_exit: 2}` with no
+driver keys; (f5) D14: answered a clean miss (exit 0) with `process_exit: 1`; (f6) D14: answered exit 2
+with `error: "ledger_stale: x"` and `process_exit: 0` (the relay saw another exit, so no `error` is
+copied); (f7) N-1: answered a clean miss whose `slug` reads another slug, then one whose `stage` reads
+`spec`, then one whose `mode` reads `checker`.
+(g) J-4:
+probe answers with `exit: 0` and the mixes `skipped: true, ok: true, resume.skip: false`; `skipped: true,
+ok: false, resume.skip: true`; `skipped: false, ok: true, resume.skip: false`: void result at
+`spec-inspection`, no inspector prompt (today: **RED**: the first two skip the inspection, the third
+spawns the inspector). (h) the inspector answers `null`, then `{verdict: "maybe", report: "x"}`: the run
+ends at `spec-inspection` with `error: "no_verdict"`, and the log holds no prompt that names the report
+path and no `--inspection` command (today: **RED**: no `error` key; the second answer reaches a row call).
+(i) N-1 status: the inspection row call sent with verdict `pass` and answered `{row_id: 7, status: "fail",
+exit: 1, process_exit: 1, …}`: void result (the relay sent another `--status`); the same answer with
+`row_id: null`, `status: null`, `exit: 2`, `error: "inputs_changed: x"`: not void, the run ends with that
+`error` (J-4: the status test applies only when `row_id` holds a number). (j) known-good: three consistent
+pass answers give `stopped_at: null`, three entries with `error: null`.
+Review additions: the void and stop rules hold at the inspection row call and at the dashboard-match row
+call as they hold at phase 1 (today: **RED** on every scenario below: the file reads `ok` where the rules
+read `exit`, never compares `exit` with `process_exit` or the answer's slug, stage or mode with the
+command's, and records no `error` on a stop). Inspection row call, verdict `pass` unless stated, void
+result at `spec-inspection`, no dashboard prompt: (k1) answered `null`; (k2) answered `{process_exit: 2}`
+with no driver keys; (k3) D14: answered a pass row (exit 0, `status: "pass"`, `row_id: 2`) with
+`process_exit: 1`, although `ok` reads true; (k4) N-1: answered a pass row whose `slug` reads another
+slug, then one whose `stage` reads `spec`, then one whose `mode` reads `checker`; (k5) the twin of (e):
+verdict `fail`, answered `{ok: true, exit: 1, process_exit: 1, status: "fail", row_id: 2}` (a relay that
+miscopied `ok`): not void, the exit decides, the run ends at `spec-inspection` with `row_id: 2`, `status:
+"fail"`, `error: null` and no dashboard prompt; (k6) N-1: verdict `fail`, answered a pass row (`status:
+"pass"`, `row_id: 2`, exit 0): void, since the relay sent another `--status` ((i) holds the other
+direction). Dashboard-match row call, void result at `dashboard-match` with the two earlier entries kept
+and no later prompt: (l1) answered `null`; (l2) answered `{process_exit: 2}` with no driver keys; (l3)
+D14: answered a pass row (exit 0, `row_id: 3`) with `process_exit: 1`; (l4) N-1: answered a pass row
+whose `slug` reads another slug, then one whose `stage` reads `spec`, then one whose `mode` reads
+`resume-only`; (l5) the twin of (e): answered `{ok: true, exit: 1, process_exit: 1, status: "fail",
+row_id: 3}`: not void, the run ends at `dashboard-match` with `row_id: 3`, `status: "fail"`, `error:
+null`.
+B_f: `fixtures/known-bad/C-GATE-32.json`: `harness_scenarios_r4` (the stub answers as literal objects, one
+list per scenario, with `today`) and `harness_mutants_r4`, faults planted in `WF_SAMPLE_R7`: the `exit`
+against `process_exit` test dropped (M74: (c)); `ok` read in place of `exit` (M74b: (e)); the probe's
+`skipped` read alone (M75: (g)); the stage, slug and mode tests dropped ((d)); a missing verdict defaulted
+to `fail` ((h)); the status test applied when `row_id` is null ((i), second half).
+Round 4b adds 19 mutants (`m5_*`), each named with the scenarios that must turn it red. At the resume
+probe (5): the void test reading `null` only; an answer with no driver JSON read as a miss; the slug,
+stage and mode test dropped; the `exit` against `process_exit` test dropped; the refusal read before the
+void test ((f4)-(f7)). At the inspection row call (7): the void test dropped; the void test reading
+`null` and the status only; the `exit` against `process_exit` test dropped; the slug, stage and mode test
+dropped; `ok` read in place of `exit`; the status test judging a pass verdict only; a void call's entry
+copying the answer's `row_id` and `status` in place of null ((k1)-(k6)). At the dashboard-match row call
+(6): the same kinds, less the status test, which the spec states for the inspection row only ((l1)-(l5)).
+One more makes a void call at the probe, the inspection row call or the dashboard-match row call end the
+run by a throw (19 scenarios).
+Tautology closed: every void scenario has a twin answer that differs in the one planted field and runs on
+((j), (f) third part, (i) second half), so a workflow that treats every answer as void reads red; the
+scenarios assert the agent-call log's length, so a run that stops in its return value but still sends the
+next prompt reads red; stub answers are literals in the fixture, never built by the code under test.
+Round 4b: the twins (k5) and (l5) run each row call to a stop that is not void, so a workflow that treats
+every row answer as void reads red; (k6) is the status test's other direction, so a test that judges a
+pass verdict only reads red. The `l_` scenarios carry all five answer lists (spec, resume probe,
+inspector, inspection row, dashboard row) because the stub refuses a driver command that violates
+revision 7 and the real file's inspection row call sends no `--expect-input-hash`; the `k_` scenarios
+carry the one `spec-inspection/inspection` list, since a literal beats that refusal. Every `m5_*` mutant
+names the scenarios that must turn it red, and each scenario above is named by at least one.
+Round 5 (revision 9, R-GATE-09; L-1, L-3): the void rules and the stop rules stand. Three readings change.
+Predicate (round 5): (i) `no_verdict`: an inspector that answers nothing, or a verdict other than `pass` or
+`fail`, ends the run at `spec-inspection` with `error: "no_verdict"`, `row_id: null`, `status: null`,
+`skipped: false`; no prompt follows the inspector's, so no row call and no `--inspection` command is sent, and
+the workflow writes and removes nothing. The verdict counts word for word, in lower case, with nothing around
+it: `Pass`, and `pass` followed by a blank, end the run like `maybe`. That is a reading: the spec says "a
+verdict other than pass or fail" and trims blanks only where it reads the first line of the report file (K-7),
+so a workflow that trims or case-folds the answer could be defended; the claim fixes the strict one. The
+round-4 words "no report written" now bind the workflow and its mechanical agents alone: the inspector's own
+prompt names the report path, and a file the inspector wrote before it failed to answer stays as it left it.
+(ii) two hands: when the relay of the inspection row call sends another status than the inspector's file
+states, or the inspector's answer and file disagree, the driver's `report_unreadable` answer is a refusal like
+any other: the run ends at `spec-inspection` with that `error`, `row_id: null`, `status: null`,
+`skipped: false`, no later phase starts, and no row lands. (iii) an `internal_error` answer at a row call
+(exit 2, `process_exit` 2, `ok: false`) ends the run at that phase with `error` starting `internal_error` and
+`row_id: null`; the workflow sends no retry, no rebuild and no repair, although the record may hold the row
+(C-GATE-31). The row-count rule reads: a run with no void call and no `internal_error` refusal adds exactly as
+many rows as it returns phase entries with a `row_id`.
+Violation (round 5): a workflow that answers `report_unreadable` by asking the inspector's relay to "fix the
+first line" records the relay's verdict; a repair prompt, or a second inspector call, after
+`report_unreadable` is a later prompt that lets the relay or a second answer settle the verdict; one that
+retries after `internal_error`, at any of the three row calls (a second `dashboard-match` row included), lands
+a second row for one verdict; one that trims or case-folds the answer lands a row on `Pass`, or on `pass`
+followed by a blank.
+Check (round 5; `fixtures/known-bad/C-GATE-32.r5.json`, keys `harness_base_args_r5`, `harness_scenarios_r5`
+and `harness_mutants_r5`; stubs of 0.8). The 13 scenarios run twice (the real file, target `-workflow`;
+`WF_SAMPLE_R9`, target `-sample_r9`); the 11 mutants run on `WF_SAMPLE_R9`. (5a) `no_verdict`, four scenarios
+(the inspector answers nothing; `maybe`; `Pass`; `pass` followed by a blank), in each the inspector stub first
+stores a report: the return shape of (i); the inspector's prompt is the last prompt of the run; no prompt
+holds `--inspection`; the file-table entry reads as the stub left it; the stub ledger holds the `spec` row
+alone; `Pass` and `pass` with a blank are a reading (see (i)). (5b) the spec's step, four scenarios: the
+inspector stores the two lines `verdict: fail` and `one blocking finding` and answers `fail`; a flipping
+relay: `stopped_at: "spec-inspection"`, that entry's `error` starts `report_unreadable`, `row_id: null`,
+`status: null`, `skipped: false`; the stub ledger holds a `spec` row and no `spec-inspection` row; the
+file-table entry still holds the inspector's two lines; no later prompt. The mirror (stores and answers
+`pass`, the relay flips to `fail`) ends the same way. Two plain-relay twins sit beside them (the `fail` twin
+lands row 2 and ends at `spec-inspection`; the `pass` twin runs to three rows, `stopped_at: null`). (5c)
+`internal_error`, five scenarios: the relay stub of the `spec` row call answers an `internal_error` object
+(exit 2, `process_exit` 2) and, in a second scenario, the stub ledger gains the row all the same:
+`stopped_at: "spec"`, `error` starts `internal_error`, `row_id: null`, one prompt sent in all (`dashboard`
+left at its default); the same at the `spec-inspection` row call, with and without the row stored (four
+prompts; no `dashboard-match` prompt follows); and at the `dashboard-match` row call
+(`stopped_at: "dashboard-match"`, five prompts, the ledger holding the `spec` and `spec-inspection` rows); in
+all five no prompt holds `rebuild` or `ledger.py`.
+today: **RED** for all 13. Measured (scratch runs of 2026-11-12 on the real file, still revision 2): 13 of 13
+read RED. Reasons: the phase entries hold no `error` key; the inspector prompt names no path, so the stub
+stores no report (the file table stays empty); the file sends a row call on `maybe`, `Pass` or `pass` followed
+by a blank, and returns without `error: "no_verdict"` on an empty answer; the relay writes the report itself;
+the inspection line lacks the two `--expect-*` flags, so the stub driver refuses it as a usage error: no row
+lands, no `report_unreadable` or `internal_error` answer reaches the workflow, and the run ends at
+`spec-inspection` with the bare entry `{"phase":"spec-inspection"}` and the `spec` row alone, so even the
+plain `pass` twin and the `dashboard-match` scenario never reach the call they test.
+B_f (round 5), `C-GATE-32.r5.json`: per scenario `name`, `check`, `inspector` (`verdict`, `stores`), `relay`
+(`plain` or `flipping`, on the four (5b) scenarios), `outcomes` (`error:internal_error` or
+`stored_error:internal_error`, on the (5c) scenarios), `reaches_inspector`, `today`, `red_reason`, `why` and
+the `expect` block (14 keys: `agent_calls`, `answer_error_starts`, `answer_reached`, `call_kinds`, `commands`,
+`file_table`, `inspector_calls`, `last_call_is_the_inspector`, `ledger`, `prompt_lacks`, `ran_status`,
+`returns`, `returns_match`, `rows_match_entries`); per mutant `name`, `m`, `mutate`, `scenarios`,
+`problem_contains`, `why`, `today`. An empty `expect`, or one with a key the test does not read, reads red.
+Tautology notes (round 5): the `Pass` scenario and the `pass`-with-a-blank scenario differ from the plain
+`pass` twin of (5b) by one character, and that twin runs to three rows, so a workflow that ends every run with
+`no_verdict` reads red; (5b) asserts the flipping relay did send the other status than the verdict names
+(`ran_status`: `pass` for the `fail` verdict, `fail` for the `pass` verdict) and that the plain relay on the
+same scenario lands the row the verdict names; (5c) asserts the answer reached the workflow (`process_exit`
+equals the JSON `exit`, so the call is no void call), at the `dashboard-match` call too.
+Mutation proof (round 5), planted in `WF_SAMPLE_R9`: M112 (the relay writes the report) → (5b): the flip lands
+a `pass` row. M120 (`--status` a constant `pass` or `fail`), the known-bad of the twins → (5b). M125 (a prompt
+sent after `no_verdict`: the row call sent anyway, or the inspector asked again) → (5a). M126 (an
+`internal_error` answer retried, or answered with a rebuild) → (5c). Four lane mutants `x32_*`: the verdict
+case-folded and the verdict trimmed → (5a); `internal_error` retried at the `dashboard-match` call → (5c);
+`report_unreadable` answered with a repair prompt → (5b). Each scenario is named by at least one mutant (13 of
+13).
+Mutation sweep (round-5 review, 2026-11-12, scratch copies only, the real script untouched): 13 of 13 read RED
+on the real file, 13 of 13 GREEN on `WF_SAMPLE_R9`; an emptied workflow file, a file that returns `{}` and
+every `expect` blanked turn all 13 red. 5 one-fault copies (counts = lane tests that turn red, all three
+claims counted). Three survived the first draft and now die at 1 each (the verdict case-folded, the verdict
+trimmed, `internal_error` retried at the `dashboard-match` call). Two died on arrival at 10 each (a repair
+prompt after `report_unreadable`; the inspector asked again after `report_unreadable`).
+Covers: R-GATE-09 (void calls, stop rules, `no_driver_answer`, `no_verdict`), R-GATE-05 (the `exit` the
+cross-check reads).
 
 ### 1.1 Coverage: requirement → claims
 
 | Requirement | Claims that cover it |
 |---|---|
-| R-GATE-01 · Command line and modes | C-GATE-01, C-GATE-02, C-GATE-03, C-GATE-27 (the resume-only shape and its refusals), C-GATE-28 ((j2), (p): `--pin-input` outside checker mode) |
-| R-GATE-02 · Resume before a checker run; never before an inspection | C-GATE-04, C-GATE-05, C-GATE-18, C-GATE-22, C-GATE-23, C-GATE-25 (the resume-only line before the inspection line), C-GATE-27 |
-| R-GATE-03 · Status from the exit code only | C-GATE-05, C-GATE-06, C-GATE-07, C-GATE-09, C-GATE-10, C-GATE-11, C-GATE-28 ((k), (k2): the pin never decides) |
+| R-GATE-01 · Command line and modes | C-GATE-01, C-GATE-02, C-GATE-03, C-GATE-27 (the resume-only shape and its refusals), C-GATE-28 ((j2), (p): `--pin-input` outside checker mode); round 4: C-GATE-01 (4a)–(4l) (the closed refusal list; N-7, N-9, J-2), C-GATE-16 (six flags), C-GATE-30 (the two `--expect-*` flags) |
+| R-GATE-02 · Resume before a checker run; never before an inspection | C-GATE-04, C-GATE-05, C-GATE-18, C-GATE-22, C-GATE-23, C-GATE-25 (the resume-only line before the inspection line), C-GATE-27; round 4: C-GATE-30 (`input_stamp`, `inputs_changed`), C-GATE-16, C-GATE-27 (the stamp on the answer), C-GATE-29 (no skip from an index the record does not back), C-GATE-25 (the row call carries the probe's values, J-3); round 5: C-GATE-27 (5a)–(5h) (the inspection-row test, L-2, M-6b), C-GATE-30 (5a)–(5d) (the `cp -p` and link steps, K-1), C-GATE-02 (5c)–(5e) (both values `null` together, K-6) |
+| R-GATE-03 · Status from the exit code only | C-GATE-05, C-GATE-06, C-GATE-07, C-GATE-09, C-GATE-10, C-GATE-11, C-GATE-28 ((k), (k2): the pin never decides); round 4: C-GATE-07 (the raw-byte cut), C-GATE-31 (the checker's exit never decides after a fault); round 5: C-GATE-31 (5a), (5c), (5d) (exit 2 after a fault behind the child, L-3) |
 | R-GATE-04 · Sandboxed subprocess | C-GATE-03, C-GATE-08, C-GATE-09, C-GATE-10, C-GATE-11, C-GATE-24 |
-| R-GATE-05 · Driver JSON and exit contract | C-GATE-02 (`input_missing` first), C-GATE-04, C-GATE-05, C-GATE-06 (exit 0/1/2), C-GATE-12 (K13, `mode`), C-GATE-13 (token order), C-GATE-16, C-GATE-17, C-GATE-23, C-GATE-24, C-GATE-27, C-GATE-28 ((q): the pin read before the ledger probe) |
-| R-GATE-06 · Row equivalence with ledger.py | C-GATE-02, C-GATE-04, C-GATE-14, C-GATE-15, C-GATE-20, C-GATE-21 |
-| R-GATE-07 · Inspection rows name two models | C-GATE-01, C-GATE-16, C-GATE-17, C-GATE-18 |
-| R-GATE-08 · Read-only except the ledger | C-GATE-01, C-GATE-13, C-GATE-15, C-GATE-19, C-GATE-20, C-GATE-21, C-GATE-22, C-GATE-27 (nothing written) |
-| R-GATE-09 · The Spec-box phases in `pipeline.workflow.js` | C-GATE-25, C-GATE-26 (incl. (d)), C-GATE-28 (the `--pin-input` the dashboard line carries) |
-| R-GATE-10 · Input paths | C-GATE-01, C-GATE-02, C-GATE-14 ((g)), C-GATE-28 (the pinned file under its normalized name; (a3) the same file named twice) |
-| R-GATE-11 · The checker's name | C-GATE-06 ((i)), C-GATE-10 ((f)), C-GATE-11 ((f)–(n)), C-GATE-14 ((f)) |
-| R-GATE-12 · Pull-pin input | C-GATE-01 (the flag outside checker mode), C-GATE-12 ((i), (j)), C-GATE-25 (dashboard line), C-GATE-26 ((d)), C-GATE-28 |
+| R-GATE-05 · Driver JSON and exit contract | C-GATE-02 (`input_missing` first), C-GATE-04, C-GATE-05, C-GATE-06 (exit 0/1/2), C-GATE-12 (K13, `mode`), C-GATE-13 (token order), C-GATE-16, C-GATE-17, C-GATE-23, C-GATE-24, C-GATE-27, C-GATE-28 ((q): the pin read before the ledger probe); round 4: C-GATE-02 (`input_unreadable`), C-GATE-12 (`KS`), C-GATE-13 (tokens 5 and 6, the order of eight), C-GATE-29 (`ledger_stale`), C-GATE-30 (`inputs_changed`), C-GATE-31 (`internal_error`), C-GATE-32 (the `exit` the workflow reads); round 5: C-GATE-16 (5a)–(5n) (token 4, case two), C-GATE-31 (5a)–(5f) (token 8 past the append), C-GATE-02 (5a), (5b) (the `input_unreadable` detail, D18), C-GATE-12 and C-GATE-13 (wording) |
+| R-GATE-06 · Row equivalence with ledger.py | C-GATE-02, C-GATE-04, C-GATE-14, C-GATE-15, C-GATE-20, C-GATE-21; round 4: C-GATE-15 (read both stores, write neither), C-GATE-29 |
+| R-GATE-07 · Inspection rows name two models | C-GATE-01, C-GATE-16, C-GATE-17, C-GATE-18; round 4: C-GATE-01 (N-7 names), C-GATE-16 (the report rules, J-4, H-8), C-GATE-17 (J-6 containment); round 5: C-GATE-16 (the verdict line, K-7, L-4), C-GATE-14, C-GATE-17, C-GATE-18, C-GATE-19, C-GATE-20 (carry with a stating report) |
+| R-GATE-08 · Read-only except the ledger | C-GATE-01, C-GATE-13, C-GATE-15, C-GATE-19, C-GATE-20, C-GATE-21, C-GATE-22, C-GATE-27 (nothing written); round 4: C-GATE-19 (the scripts folder; three names in `.truth/`), C-GATE-29 (a refusal changes neither store), C-GATE-15; round 5: C-GATE-15 (5b) (nothing left in the temp folder), C-GATE-31 (5a) (no clean-up after a stored row) |
+| R-GATE-09 · The Spec-box phases in `pipeline.workflow.js` | C-GATE-25, C-GATE-26 (incl. (d)), C-GATE-28 (the `--pin-input` the dashboard line carries); round 4: C-GATE-25 (r4-1)–(r4-9) (N-2, N-5, J-3, D15), C-GATE-26 (the formula probe; no repair prompt), C-GATE-32 (void calls; N-1, J-4, D14); round 5: C-GATE-25 (5a)–(5g) (K-5, L-1, M-7), C-GATE-26 (5a)–(5c) (no mechanical agent writes a file), C-GATE-32 (5a)–(5c) (`no_verdict`, the two hands, `internal_error`) |
+| R-GATE-10 · Input paths | C-GATE-01, C-GATE-02, C-GATE-14 ((g)), C-GATE-28 (the pinned file under its normalized name; (a3) the same file named twice); round 4: C-GATE-01 (4k) (`--repo` as typed) |
+| R-GATE-11 · The checker's name | C-GATE-06 ((i)), C-GATE-10 ((f)), C-GATE-11 ((f)–(n)), C-GATE-14 ((f)); round 4: C-GATE-11 (4a)–(4k) (five rules) |
+| R-GATE-12 · Pull-pin input | C-GATE-01 (the flag outside checker mode), C-GATE-12 ((i), (j)), C-GATE-25 (dashboard line), C-GATE-26 ((d)), C-GATE-28; round 4: C-GATE-28 (4a)–(4d) (`unreadable`, J-5), C-GATE-02 (4i) |
+| R-GATE-13 · The record and the index must be in step | C-GATE-29, C-GATE-13 (token 6 after token 5), C-GATE-15 (a stray record line refuses), C-GATE-21 (no row behind a broken line), C-GATE-27 (a resume-only run refuses too), C-GATE-08 (rule (d) retired); round 5: C-GATE-29 (5a)–(5e) (an `id` that is no number, D17; the number shapes by default), C-GATE-15 (D16: no build route named) |
 
 Design elements reach the claims through the requirements that cite them: E-GATE-01 (R-GATE-01, 05, 10,
-12), E-GATE-02 (R-GATE-03, 05, 06, 11), E-GATE-03 (R-GATE-02, 06, 10), E-GATE-04 (R-GATE-04, 08),
+12), E-GATE-02 (R-GATE-03, 05, 06, 11), E-GATE-03 (R-GATE-02, 06, 10, 13), E-GATE-04 (R-GATE-04, 08),
 E-GATE-05 (R-GATE-07), E-GATE-06 (R-GATE-09, 12).
 
 ---
@@ -2954,6 +6184,50 @@ E-GATE-05 (R-GATE-07), E-GATE-06 (R-GATE-09, 12).
 | 68 | (Round 3) Answer `--resume-only` without the stage or the slug (a `spec` pass answers the `spec-inspection` question; one slug's pass answers another's) | C-GATE-27 (e2), (l) |
 | 69 | (Round 3) Accept `--pin-input` beside `--inspection` or `--resume-only` (a pin with no checker to report it) | C-GATE-28 (p), C-GATE-27 (i3), C-GATE-01 |
 | 70 | (Round 3) Count a fenced or commented pin line (the driver and the checker read one spec two ways) | C-GATE-28 (g), (h); B_o pins the checker's rule text |
+| 71 | (Round 4) Let the parser accept a unique prefix (`--rep` for `--repo`), so a typo runs with a flag the caller never wrote | C-GATE-01 (4d), M47 |
+| 72 | (Round 4) Take the last of two `--repo`, `--slug` or `--stage` values in silence | C-GATE-01 (4c) |
+| 73 | (Round 4) Record a checker-mode pass row on `spec-inspection`, so the probe skips the inspection with no model named (N-9) | C-GATE-01 (4e) |
+| 74 | (Round 4) Record an inspection-mode pass row on `spec`, so the spec checker skips (J-2) | C-GATE-01 (4f) |
+| 75 | (Round 4) Match a slug or a timeout from its start only (no end anchor), so a value with a trailing newline or a separator passes | C-GATE-01 (4a), (4b) |
+| 76 | (Round 4) Crash with a traceback on an input that exists and cannot be read; exit 1 then reads as "the checker failed" | C-GATE-02 (4a)–(4f), (4i) |
+| 77 | (Round 4) Report an unreadable input as `input_missing` (the reader looks for a file that sits right there) | C-GATE-02 (4a), (4e), (4f), M78 |
+| 78 | (Round 4) Decode the checker's whole stdout, then cut the text (the cap counts characters and the note the wrong unit) | C-GATE-07 (4a), (4b), M50, M52 |
+| 79 | (Round 4) Take the value of `-W` or `-X` as the checker's name, so two checkers share the name `ignore` | C-GATE-11 (4a)–(4g), M55 |
+| 80 | (Round 4) Probe the two stores before the file-system fault, or the inputs' change before either, so the reader repairs the wrong thing | C-GATE-13 (4b), (4c), M60 |
+| 81 | (Round 4) Test same-model by equality alone, so `opus` inspects the work of `x-opus-1` (J-6, N-2) | C-GATE-17 (4a), C-GATE-25 (4b) |
+| 82 | (Round 4) Record a `pass` row over a report whose first line says `verdict: fail` (a relay that sent the wrong `--status`, J-4) | C-GATE-16 (4d) |
+| 83 | (Round 4) Let the driver write into the shared scripts folder: Python's `__pycache__`, or a stray file on one ending only (a fail row, a timeout, a refusal, a help run) | C-GATE-19 (4a)–(4t), M54 |
+| 84 | (Round 4) List an unreadable pull record in `inputs` with a made-up hash, or call it `missing` | C-GATE-28 (4a), (4b), M79 |
+| 85 | (Round 4) Rebuild the index in silence when the stores differ (the drift vanishes from every report and the driver's write set grows), or on every run (a skip rewrites `ledger.db`) | C-GATE-29 (a), (c), (i) with `TRUTHSNAP`, C-GATE-05 (4a), C-GATE-19 (4c), M64; the always form: C-GATE-04 (4a)–(4c) |
+| 86 | (Round 4) Create an empty `ledger.db` while comparing, so a fresh clone gains an index nobody built | C-GATE-29 (a), C-GATE-27 (4b), C-GATE-15 (4c), C-GATE-05 (4a), M72 |
+| 87 | (Round 4) Compare ids alone, so a status edited in the record, or an index kept from another branch under the same ids, passes | C-GATE-29 (i), M65 |
+| 88 | (Round 4) Compare the `gate` kind alone, so an `item_close` the record lacks passes | C-GATE-29 (i2), (j), M66 |
+| 89 | (Round 4) Skip the comparison under `--force`, or outside checker mode | C-GATE-29 (p), C-GATE-27 (4b), C-GATE-05 (4a), M62, M63 |
+| 90 | (Round 4) Name `rebuild` as the repair for a record that `rebuild` cannot read, or for a missing record | C-GATE-29 (d2), (e), (g), (l), M73 |
+| 91 | (Round 4) Build `input_stamp` from modification times, which a restore sets back | C-GATE-30 (d), (e), M68 |
+| 92 | (Round 4) Stamp the reached file alone, so a link made again goes unseen | C-GATE-30 (g), M69 |
+| 93 | (Round 4) Print the hash and stamp that were sent in place of the ones found (every later comparison reads equal) | C-GATE-30 (f), M70 |
+| 94 | (Round 4) Compare the hash alone: bytes restored after an edit carry the verdict | C-GATE-30 (c), (d), (e), C-GATE-19 (4j), M70c |
+| 95 | (Round 4) Report a fault in the append as a `fail` row, or relay the checker's exit code | C-GATE-31 (a), (b), M71 |
+| 96 | (Round 4) Map every exception in the append to `ledger_unwritable` | C-GATE-31 (d) |
+| 97 | (Round 4, workflow) Believe the relay's copy: `ok: true` typed for a failed run, another stage's answer, a probe's `skipped` flipped | C-GATE-32 (c)–(g), (i), M74, M74b, M75 |
+| 98 | (Round 4, workflow) Honour `dashboard: false` without asking whether the spec holds a formula | C-GATE-25 (4g), M76 |
+| 99 | (Round 4, workflow) Default a falsy `max_age_hours` to 24, so `0` (always pull again) becomes a day | C-GATE-25 (4c), M77 |
+| 100 | (Round 4, workflow) Send fresh or constant `--expect-*` values on the row call in place of the probe's (J-3) | C-GATE-25 (4d) |
+| 101 | (Round 4, workflow) Answer a `ledger_stale` refusal with `ledger.py rebuild` and a retry (the repair hides the drift from the owner) | C-GATE-26 (4b) |
+| 102 | (Round 5, workflow) Let the relay write the verdict line it also types as `--status`, so one hand flips both | C-GATE-25 (5d), (5e), C-GATE-32 (5b), M112 |
+| 103 | (Round 5) Land a row on a report with no verdict line, or with the verdict somewhere below line 1 | C-GATE-16 (5b), (5d), (5e), M80, M81 |
+| 104 | (Round 5) Accept a near miss as the verdict line (`Verdict: PASS`, `verdict: pass.`, a byte-order mark ahead) | C-GATE-16 (5c), (5f), (5i), M82 to M84, M87 |
+| 105 | (Round 5) Test a trimmed copy of the line and store that copy as the report | C-GATE-16 (5g), (5m), M86 |
+| 106 | (Round 5) Let a hand-written `pass` row with no model, a blank model (one space, U+00A0, the empty text), another checker's name (also read as a substring, case folded or trimmed), or an older row that names a model skip the inspector | C-GATE-27 (5a) to (5f), M92 to M96 and the lane faults of its fixture |
+| 107 | (Round 5) Answer a fault behind a stored row as a row (`ok: true`), or tidy the stores after it | C-GATE-31 (5a), (5c), (5e), M102 to M104, M106 |
+| 108 | (Round 5) Catch faults up to the append call and let a later one out as a traceback | C-GATE-31 (5f), M105 |
+| 109 | (Round 5) Replay `"id": true` as row 1, or coerce `"1"` and `1.0` to 1 | C-GATE-29 (5a) to (5c), M107 to M110 |
+| 110 | (Round 5, workflow) Take `spec` or a `design` entry that names the report file, so the inspector rewrites its own input | C-GATE-25 (5a), M121 to M123 |
+| 111 | (Round 5, workflow) Leave the replace or the same-verdict order out of the inspector prompt, so an old `verdict: pass` file stays | C-GATE-25 (5c), M114, M117 |
+| 112 | (Round 5) Name the unreadable input by argv order, so the detail changes with the spelling of one command | C-GATE-02 (5a), (5b), M100, RS10 |
+| 113 | (Round 5, workflow) Retry a row call after `internal_error`, or go on after `no_verdict` | C-GATE-32 (5a), (5c), M125, M126 |
+| 114 | (Round 5) Print half a pair in a refusal that read no inputs (a hash beside a `null` stamp, or the stamp of no entry beside a `null` hash) | C-GATE-02 (5a) to (5e), M59, RS5, RS6 |
 
 **Residual (no claim here catches these; each is named so nobody reads the suite as covering it):**
 - C-GATE-25 reads text order, not run order: a workflow that writes the three invocations in phase order
@@ -2962,9 +6236,12 @@ E-GATE-05 (R-GATE-07), E-GATE-06 (R-GATE-09, 12).
   included: `// if (!r.ok) throw` satisfies the window.
 - C-GATE-15 (c) sees one node at a time: a path assembled from pieces (`"ledger." + "jsonl"`) escapes the
   literal rule; the open-mode and writer rules still catch the write, and (a)/(b) catch a stray row.
-- `import ledger` under `python3 -I` may write `__pycache__/` beside the scripts (Python's default). The
-  tests' repos sit under `tmp_path`, so C-GATE-19 never sees it; when the repo under test holds the
-  scripts, that directory would land in the repo (a driver can set `sys.dont_write_bytecode = True`).
+- (Round 4 review) `import ledger` under `python3 -I` may write `__pycache__/` beside the scripts (Python's
+  default). This no longer escapes: C-GATE-19 round 3 (i) and round 4 (4a) to (4t) run copies of the driver
+  and `ledger.py` under `tmp_path` without `-B` and compare the copy's listing, bytes and modes, so a driver
+  that drops `sys.dont_write_bytecode = True` reads red (M54, every case). What stays open is the copy
+  itself: a driver that wrote bytecode only when it runs from the plugin's own folder (a test on
+  `__file__`, say) passes, since no case runs from that folder.
 - C-GATE-01 (a) `--stage -spec`: argparse refuses the value before the stage pattern runs; the outcome
   (exit 2, usage, nothing written) is the claim, not the path.
 - Round 2 pins names by exact spelling: on a case-insensitive volume `docs/Acme-spec.md` and
@@ -2998,6 +6275,63 @@ E-GATE-05 (R-GATE-07), E-GATE-06 (R-GATE-09, 12).
   exists. (After the build, commits `6efa782` (driver) and `c874eac` (workflow): both exist, and the
   round-3 RED cases read GREEN in the lane files.) The kills M27–M46 below are stated for the build round,
   not observed.
+- (Round 4) `input_stamp` reads two change times per input and nothing above them. A folder or a link
+  above an input swapped and swapped back during the inspector's read, a middle link of a chain of links
+  pointed away and back (`os.lstat` reads the first link, `os.stat` the last file; Q20), a file system
+  that keeps no fine change time or does not stamp a renamed file, and a clock set back all pass
+  C-GATE-30. The spec accepts that (the frozen-copy question, default "no").
+- (Round 4) The instant between the token-7 comparison and the append stays open (Q21), and in checker
+  mode the JSON's `input_hash` comes from before the checker ran while the row's comes from the append: an
+  edit inside one driver call ties a verdict to bytes nobody read. Accepted in this slice by the spec; no
+  case plants it.
+- (Round 4) One workflow run can cover bytes that differ by phase (N-6: the formula probe reads the spec
+  before phase 1, each phase hashes at its own moment). Accepted in this slice; no claim.
+- (Round 4) Two driver runs on one repo at once (N-8) stay a non-goal: no case runs two drivers, and a
+  shared report file goes unflagged.
+- (Round 4) A relay that dies after the driver appended its row gives `no_driver_answer` with `row_id:
+  null` for a row the ledger holds (G-5). C-GATE-32 asserts the workflow's return for a void answer; it
+  cannot see the ledger, and the workflow reads none.
+- (Round 4) C-GATE-25 and C-GATE-32 run on stubbed agents. That a real relay runs the command verbatim,
+  reports the true `process_exit` and starts the driver in a working folder from which a relative path
+  means what the prompt meant stays unobserved; C-GATE-16 (4f) pins the driver's side of the
+  working-folder rule alone. R-GATE-09's end-to-end Pass/fail lines stay open.
+- (Round 4) C-GATE-31 plants its fault at the entry of `Ledger.gate`. A fault inside `ledger.py`'s own
+  write, after the index commit and before the record's line, is not planted (the copy would need a second
+  anchor inside a pinned file's write path); what the next run does with the state it leaves, an index one
+  row ahead, is C-GATE-29 (d).
+- (Round 4) C-GATE-15 (4c) reads the opener's arguments where the call stands: a URI built in a variable
+  on another line (`u = "file:" + p + "?mode=rwc"`) escapes the static rule; the effect, a store changed
+  or created by a refusal, is caught by `TRUTHSNAP` in C-GATE-29.
+- (Round 4) C-GATE-29 compares columns through planted differences in four kinds (`gate`, `item`, and one
+  column each of `artifact`, `link`, `signoff`): a driver that skips one column of one kind the cases do
+  not touch passes. The oracle for "in step" in the known-good cases is `ledger.py rebuild`, a pinned
+  script (R17: the oracle is not the driver).
+- (Round 4) A clustered interpreter option (`-Ic`, `-Im`) is read as one flag and skipped (the spec's
+  default); no case pins the name it yields, since the workflow writes none.
+- (Round 4) Every round-4 RED case reads red today because the driver and the workflow implement revision
+  2; none ran against a revision-7 build, since none exists. Colours marked `derived` were read from the
+  code, not measured. The kills M47 to M79 are stated for the build round, not observed.
+- (Round 5) "One reading, at token 4" (R-GATE-07, L-4): a driver that reads the report twice, once for the
+  test and once for the row, passes every case, since no test can change the file between two reads inside one
+  run. C-GATE-16 (5m) pins what a ledger scan can see: line 2 of every stored report states the row's status
+  (Q41).
+- (Round 5) The order of the reads inside the input pass, and a fault in the stamp read alone (R-GATE-02, K-6,
+  L-6): no case makes `os.lstat` fail on a file that `open` then reads, so the "both `null`" rule is pinned
+  through the two faults a test can plant, a missing and an unreadable input (C-GATE-02 (5c), (5d)).
+- (Round 5) A fault while the checker child still runs (R-GATE-03, M-5): no fixture plants one, and what
+  `checker` holds then stays unclaimed (Q40). The plants of C-GATE-31 raise inside `ledger.py`, after the
+  child ended.
+- (Round 5) The L-1 residual the spec accepts: an inspector that answers `pass` and leaves an older report
+  whose first line already reads `verdict: pass` lands a row on that old text. The replace clause (C-GATE-25
+  (5c)) is a prompt check, not a proof of what the inspector did.
+- (Round 5) The clause tests of C-GATE-25 and C-GATE-26 read words in a prompt (0.8, Q43): a prompt that holds
+  every listed word and still tells the agent something else passes. The stub scenarios (C-GATE-25 (5e), (5f),
+  C-GATE-32 (5b)) carry the behaviour.
+- (Round 5) The static default of C-GATE-15 (5a) follows names, not values: a build that hands its `:memory:`
+  connection or its scratch path through a helper's parameter reads red until the default is widened (Q46);
+  none reads green by mistake.
+- (Round 5) Every round-5 RED colour was derived from the revision-2 code or measured against it; no
+  revision-9 build exists. The kills M80 to M127 are stated for the build round, not observed.
 
 **Mutation sweep (R18), run by the tests author after the suite is green against a real driver:** each
 planted fault, applied to a copy of `gate_phase.py` (and, for 25/26, of `pipeline.workflow.js`) that the
@@ -3098,6 +6432,78 @@ inspector spawned before the resume-only line (the line moved below the inspecti
 C-GATE-25 (s), (u), (x); (M46) a fenced or commented pin line counted (`inert` ignored) → C-GATE-28 (g),
 (h). A mutant that survives means a missing test, never a passing driver.
 
+**Mutation sweep, round 4 (M47 to M79), run by the tests author after the suite reads green against a
+revision-7 driver and workflow, through the same two overrides:** (M47) the parser's prefix matching left
+on → C-GATE-01 (4d); (M48) `--expect-input-hash` and `--expect-input-stamp` accepted and ignored outside
+inspection mode → C-GATE-01 (4i); (M49) the repo root resolved through its links → C-GATE-01 (4k); (M50)
+decode before the cut → C-GATE-07 (4a), (4b); (M51) `errors="ignore"` → C-GATE-07 (4c); (M52) the note's
+`N` counted on decoded text → C-GATE-07 (4a); (M53) the stderr head cut after decoding → C-GATE-07 (4d);
+(M54) the line that stops byte-code writing removed → every case of C-GATE-19 (4a)–(4t); (M55) rule r3 skips the flag and not
+its value → C-GATE-11 (4a)–(4g); (M56) `-m` names the basename → C-GATE-11 (4i); (M57) a case-insensitive
+interpreter test → C-GATE-11 (4j); (M58) `input_stamp` printed in every mode → C-GATE-12 (4a), (4b), (4g),
+(4h); (M59) `input_stamp` left out of error objects → C-GATE-12 (4e), (4f); (M60) the store comparison
+ahead of the file-system probe → C-GATE-13 (4b), (4c); (M61) a relative `--report-file` joined to `--repo`
+→ C-GATE-16 (4f); (M62) the comparison skipped under `--force` → C-GATE-29 (p), C-GATE-05 (4a); (M63) the comparison made
+in checker mode alone → C-GATE-29 (p), C-GATE-27 (4b); (M64) the driver rebuilds the index and goes on →
+C-GATE-29 (a), (c), (i), C-GATE-05 (4a), C-GATE-19 (4c) (rebuilt on every run, in step or not: also
+C-GATE-04 (4a)–(4c)); (M65) ids compared, columns not → C-GATE-29 (i); (M65b) `at` compared for a line
+that holds none → C-GATE-29 (n); (M66) the `gate` kind compared alone → C-GATE-29 (i2), (j); (M67) the
+line number counted without blank lines → C-GATE-29 (m); (M68) the stamp built from `st_mtime_ns` →
+C-GATE-30 (d), (e); (M69) `os.stat` used for both halves of the stamp → C-GATE-30 (g); (M70) the error
+object echoes the values sent → C-GATE-30 (f); (M70b) the stamp's text without the final newline, or with
+one value per entry → C-GATE-30 (a); (M70c) the hash compared alone → C-GATE-30 (c), (d), (e), C-GATE-19 (4j); (M71) the
+catch-all keeps the checker's status and exit code → C-GATE-31 (a), (b); (M71b) a constant type name in
+the detail → C-GATE-31 (c); (M72) a `ledger_stale` refusal that leaves a new, empty `ledger.db` behind →
+C-GATE-29 (a), C-GATE-27 (4b), C-GATE-05 (4a); (M73) every stale detail names `rebuild` → C-GATE-29 (d2), (e), (g), (l);
+(M74, workflow) the test of `exit` against `process_exit` dropped → C-GATE-32 (c); (M74b, workflow) `ok`
+read in place of `exit` → C-GATE-32 (e); (M75, workflow) the probe's `skipped` read alone → C-GATE-32 (g);
+(M76, workflow) the formula probe's answer unread → C-GATE-25 (4g); (M77, workflow) a falsy
+`max_age_hours` replaced by 24 → C-GATE-25 (4c); (M78) an unreadable input reported as `input_missing` →
+C-GATE-02 (4a), (4e), (4f); (M79) an unreadable pull record added to `inputs` with the hash of empty bytes
+→ C-GATE-28 (4a), (4b). A mutant that survives means a missing test, never a passing driver.
+
+**Mutation sweep, round 5 (M80 to M127), run by the tests author after the suite reads green against a
+revision-9 driver and workflow, through the same two overrides:** (M80) only the other verdict on line 1
+refuses → C-GATE-16 (5b), (5e); (M81) the verdict line searched on any line → C-GATE-16 (5d); (M82)
+`startswith` in place of equality → C-GATE-16 (5c); (M83) line 1 case-folded → C-GATE-16 (5f); (M84) inner
+blanks collapsed → C-GATE-16 (5f); (M85) line ends stripped, other blanks kept → C-GATE-16 (5g), (5h); (M86)
+the stored report rebuilt from the trimmed line → C-GATE-16 (5g), (5m); (M87) the report decoded as
+`utf-8-sig` → C-GATE-16 (5i); (M88) the case-two detail without `verdict` → C-GATE-16 (5a) to (5e); (M89) the
+verdict test run after the ledger probes or after token 7 → C-GATE-16 (5n); (M90) `splitlines()[0]` for the
+first line → C-GATE-16 (5j), (5e); (M91) the row's status read from the report → C-GATE-16 (5a), C-GATE-18
+(5b); (M92) the model test reads "is not null" → C-GATE-27 (5c); (M93) the checker test alone → C-GATE-27
+(5a), (5c), (5e), (5f), (5h); (M94) the model test alone → C-GATE-27 (5b), (5h); (M95) the test read on the latest inspection-made
+pass row, not the row `gate_id` names → C-GATE-27 (5e); (M96) the test applied on every stage → C-GATE-27
+(5f); (M97) the miss keeps `resume.skip: true` or `ok: true`, or exits 2 → C-GATE-27 (5a), (5b), (5c), (5e),
+(5f), (5h); (M98) the miss drops `gate_id` or prints a `null` `resume.input_hash` → C-GATE-27 (5a), (5b), (5c),
+(5e), (5f), (5h); (M99) `os.lstat` for both halves of the stamp → C-GATE-30 (5b), (5c); (M100) the `input_unreadable` detail names the first unreadable input in argv
+order → C-GATE-02 (5a); (M101) the detail lists every unreadable input → C-GATE-02 (5a); (M102) a caught
+append fault answered from the record → C-GATE-31 (5a), (5c), (5e); (M103) the record's last line removed, or
+a rebuild run, after a caught append fault → C-GATE-31 (5a), (5b); (M104) the append tried once more →
+C-GATE-31 (5a); (M105) the catch-all closed at the append call's return → C-GATE-31 (5f); (M106) the exit
+taken from the checker once the record holds the line → C-GATE-31 (5a), (5c); (M107) `int(id)` coercion →
+C-GATE-29 (5a), (5c); (M108) a line with a `null` id skipped → C-GATE-29 (5a); (M109) whole floats accepted →
+C-GATE-29 (5c); (M110) no range test on `id` → C-GATE-29 (5c); (M111) a scratch folder left in the temp folder
+→ C-GATE-15 (5b); (M112, workflow) the relay prompt carries the report text and a write order → C-GATE-25
+(5d), (5e), C-GATE-26 (5a), C-GATE-32 (5b); (M113, workflow) the no-file clause dropped from one mechanical
+prompt → C-GATE-25 (5d); (M114 to M117, workflow) the inspector prompt without the replace, the folder, the
+no-other-file, the same-verdict clause → C-GATE-25 (5c); (M118, workflow) the inspector prompt without the
+first-line order or without the path → C-GATE-25 (5c); (M119, workflow) the verdict taken from a `verdict:`
+line of the inspector's free text → C-GATE-25 (5f); (M120, workflow) `--status` a constant or an earlier run's
+word → C-GATE-25 (5f), (5g); (M121, workflow) the K-5 compare on raw strings → C-GATE-25 (5a); (M122,
+workflow) K-5 on `design` alone → C-GATE-25 (5a); (M123, workflow) K-5 on `spec` alone, or on the first design
+entry alone → C-GATE-25 (5a); (M124, workflow) K-5 by file name alone → C-GATE-25 (5b); (M125, workflow) a
+prompt sent after `no_verdict` → C-GATE-32 (5a); (M126, workflow) an `internal_error` answer retried or
+answered with a rebuild → C-GATE-32 (5c); (M127, workflow) the inspector told a second path to write →
+C-GATE-26 (5b). Round-4 mutants that the `resume` lane extends: M59 (`input_stamp` left out of error objects)
+→ C-GATE-02 (5c) to (5e) and the resume-only and inspection runs of (5a) and (5b); M78 (an unreadable input
+reported as `input_missing`) → C-GATE-02 (5d), (5e) and every run of (5a) and (5b); M68
+(the stamp from modification times) → C-GATE-30 (5a), (5c); M69 (`os.stat` for both halves) → C-GATE-30 (5b),
+(5c); M70c (the hash compared alone) → C-GATE-30 (5a) to (5c). The faults that the section-2 list does not
+name (the lane's own loopholes, RS1 to RS26) sit in the `lane_faults` key of each `resume` fixture, and each
+names the cases that kill it in their `teeth`. A mutant that survives means a missing test, never a passing
+driver.
+
 ---
 
 ## 3. Out of scope (this driver, this slice)
@@ -3139,6 +6545,23 @@ C-GATE-25 (s), (u), (x); (M46) a fenced or commented pin line counted (`inert` i
   as `ledger.py` does, and the round-2 cases name only exact-case spellings.
 - A `--repo` given through a symlink (`R` itself a link) and a `--repo` spelled two ways across runs: 0.1
   fixes `R = abspath(--repo)`; no round-2 case varies the repo spelling.
+- (Round 4) Repairing the ledger: the driver refuses stores that are out of step and never mends them
+  (spec non-goal). `ledger.py rebuild`, ids that survive a merge of two branches, and a repair for a
+  record that cannot be replayed belong to `ledger.py`'s own spec; C-GATE-29 asserts the refusal, that
+  nothing changed, and which repair the detail names, never that the repair works beyond the known-good
+  cases (b), (n), (o).
+- (Round 4) Answering after a signal that kills the driver itself (spec non-goal): C-GATE-31 covers the
+  faults the driver can catch.
+- (Round 4) A frozen copy of the inputs for the inspector, an alias table for model names, a pattern that
+  makes each model name and path one shell word, a `dashboard-match` row that records why the stage did
+  not run, and a checker verdict for a pull record outside the repo: each an open question of revision 7
+  whose default reads "no" or "not in this slice". No claim here asserts them.
+- (Round 4) The bullet above on a `--repo` given through a symlink narrows: C-GATE-01 (4k) runs with `R`
+  itself a link and asserts the path stays as typed (R-GATE-10). A `--repo` spelled two ways across runs
+  stays out.
+- (Round 4) The bullet on the workflow's runtime behaviour narrows as round 3 already narrowed it: what
+  the script decides is observed through the stub harness (C-GATE-25, C-GATE-26, C-GATE-32); what a real
+  agent does with a prompt stays out.
 
 ## 4. Open questions for the owner (each with the default the claims assume)
 
@@ -3162,6 +6585,35 @@ C-GATE-25 (s), (u), (x); (M46) a fenced or commented pin line counted (`inert` i
 | Q16 | (Round 3) `--resume-only` on a miss: `ok: false` with exit 0? | Yes (C-GATE-27 (a), (c), (d); C-GATE-23 (f)): 0.3's rule (`ok` iff skipped or pass) makes a miss `ok: false`, and R-GATE-02 fixes exit 0 either way, so a caller reads `skipped` for the answer and `exit` for "the question was answered". If the owner wants `ok: true` on a miss, 0.3 and C-GATE-27 change together and `ok` stops meaning "green". |
 | Q17 | (Round 3) R-GATE-11 edges: `python3 -c "…"`, `python3 -m <mod>`, `Python3`, `python3.14t`, a `-c` after `-I`? | `-c "…"` → the interpreter's basename (the spec's own example, C-GATE-11 (j), (j2): the `-c` text is code, not a file, and R-GATE-11 names the interpreter for it); `-m <mod>` → `<mod>`, the literal rule (the first later element without a leading `-`, C-GATE-11 (n)); the interpreter test is exact and case-sensitive on the basename (`python`, `python3`, `python3.<digits>`, each with or without `.exe`), so `Python3` and `python3.14t` are not interpreters and name themselves (C-GATE-11 (i), (i2)); no later element without `-` → the interpreter's basename ((k)). A spec change that special-cases `-c` or `-m` would re-pin (j)/(n) only. |
 | Q18 | (Round 3) The superseded LOCKED tests (header table) go red when the build lands revision 2. Who retires them, and when? | Two steps, never the builder. (1) A round-3 test lane may retire a superseded locked test or fixture case when a named revision-2 requirement supersedes it, naming the test and the requirement in its commit; three lanes did (`5d69383`, `e526a7a`, `733ccc3`; header table, column "Retired by"). (2) What the lanes left (shared helpers, rows that cross claims: `K12`, `assert_k12`, `check_outcome`, `CHECKER_KEYS`, the workflow throw rows, the four inspection tests of the R-GATE-02 row) goes in one retire commit by the test author after the build is green on every revision-2 test; it deletes or re-pins each one and names the header-table row it closes. Until that commit `pytest` on the built driver reads those tests red by design, and a run where they stay green means the build still implements revision 1 on that point. |
+| Q19 | (Round 4, inspection finding K-1) R-GATE-02's Pass/fail step for restored bytes: which copy command, and does a re-pointed link count? | Open; the inspector's default: copy out and back with `cp -p` both ways (the modification time survives, the change time moves), and a design input that is a symlink pointed away and back expects `inputs_changed`. No claim asserts the spelling: C-GATE-30 (d) and (g) hold the same two facts through `os.utime` and a link made again. Round 5: settled by revision 8 (K-1): the spec's Pass/fail line names both steps, and C-GATE-30 (5a) to (5c) run them as written. |
+| Q20 | (Round 4, K-2) The frozen-copy question's reason and its residual list. | Open; the inspector's default: the reason names the platform fact (what a change time can show), and the residual adds "a middle link of a chain". The claims list that case as a residual (section 2) and assert nothing about it. |
+| Q21 | (Round 4, K-3) The instant after the token-7 comparison and before the append. | Open; the inspector's default: it stays open and accepted in this slice. No case plants an edit inside one driver call (section 2, residual). |
+| Q22 | (Round 4, K-4) E-GATE-03 says the detail names `ledger.py rebuild` for every out-of-step pair. | Open; the inspector's default: the design reads "names the repair that works" (the J-9 wording). The claims follow R-GATE-13 and J-9: C-GATE-29 (d2) expects no `rebuild` for a missing record. |
+| Q23 | (Round 4, K-5) What if `spec` or a `design` entry names the report file itself? | Open; the inspector's default: the workflow throws before any agent when `spec` or a `design` entry normalizes to `<repo>/docs/inspections/<slug>-spec-inspection.md`. Not claimed: no scenario of C-GATE-25 passes such args, so a build may add the throw without turning a test red. Round 5: settled by revision 8 (K-5): the throw is a rule, claimed in C-GATE-25 (5a) with its known-good neighbours in (5b). |
+| Q24 | (Round 4) R-GATE-09 has the relay return the driver's JSON and the process exit code. In which shape? | The driver's object with one more top-level key `process_exit` (an integer), as the stub of 0.7 answers. If the build nests the two (`{driver: …, process_exit: …}`), the stub answers of C-GATE-25 and C-GATE-32 change shape together and no expectation changes. |
+| Q25 | (Round 4) Who retires the round-4 superseded locked assertions (header table), and when? | The Q18 rule: a round-4 test lane may retire a superseded case its own claim owns, naming the test and the revision-7 requirement in its commit; the shared helpers (`inspection_flags`, `assert_k13` on resume-only and inspection objects, `ERROR_TOKENS`, `PIN_REASONS`) go in one retire commit by the test author after the build reads green on every round-4 test. Never the builder. Until then those tests read red on a revision-7 build by design. Round 5: the same rule covers the round-5 superseded table: one retire commit by the test author after the build reads green on every round-5 test. |
+| Q26 | (Round 4, K-6) When does the driver read the two change times, and what if that read fails? | Open; the inspector's default: in the same pass as the input's bytes and before them; a fault there counts as a fault before hashing (`inputs: []`, `input_hash` and `input_stamp` both `null`). Not claimed: no case can make `os.lstat` fail on a file that `open` then reads. Round 5: a rule since revision 8 (K-6): both values `null` together (C-GATE-02 (5c), (5d)); revision 9 adds that the order inside the pass binds nothing (L-6, Q39). A fault in the stamp read alone stays unplantable (section 2, residual). |
+| Q27 | (Round 4, K-7) Should the driver refuse every report whose first line does not name the given status? | Open; the inspector's default: `report_unreadable` unless the first line, trimmed, reads exactly `verdict: <--status>`. The claims hold the narrower J-4 rule (refuse the other status on line 1): C-GATE-16 (4e) records an empty report and plants no report without a `verdict:` line that expects a refusal. On a yes, (4e)'s empty-report case and the round-3 report cases re-pin. Round 5: settled by revision 8 (K-7): the strict rule is the spec's and is claimed (C-GATE-16 round 5); the empty-report case sits in the round-5 superseded table. |
+| Q28 | (Round 4) A dangling symlink at `.truth/ledger.jsonl` or `.truth/ledger.db`: token 5 or a file the append creates? | Unclaimed. Token 5 reads "exists and is no regular file after following links"; a dangling link reaches nothing. No case plants one. |
+| Q29 | (Round 4) R-GATE-13 makes the driver read `ledger.db`. Which static rule replaces "no `sqlite3` opener"? | The claims' own default (C-GATE-15 (4c)): a `sqlite3.connect` call only in read-only URI form, an `open` on the record only for reading, every write rule unchanged. If the build reads the index through an import from `ledger.py`, the opener rule has nothing to match and the write rules still hold. Round 5 (D16): the default now also admits a `:memory:` connection and a scratch copy (C-GATE-15 (5a), Q46). |
+| Q30 | (Round 4) N-9 and J-2 say "a stage that ends in `-inspection`". Does the stage `inspection`, or `tool:x-inspection`, end in it? | By the letter (`str.endswith("-inspection")` on the whole stage text): `inspection` and `inspection-x` do not, `tool:x-inspection` does (C-GATE-01 (4e), (4f)). |
+| Q31 | (Round 4) J-4: how exact is "first line reads `verdict: ` followed by the other status"? | The first line, after `rstrip` of line-end characters, equals `verdict: pass` or `verdict: fail` exactly (lower case, one blank). The cases plant that exact form alone; `Verdict: FAIL` or leading blanks stay unclaimed. Round 5: replaced by the K-7 form: the line up to the first `\n`, blanks at both ends removed (`str.strip()`), equals `verdict: <--status>`; leading blanks pass, `Verdict: FAIL` refuses (C-GATE-16 (5f), (5h)). |
+| Q32 | (Round 4) What does the detail after `input_unreadable: ` hold? | The repo-relative name of the first unreadable input in `inputs` order; the cases assert the prefix alone, and that the detail is non-empty. Round 5 (D18): the owner kept the sentence; C-GATE-02 (5a) and (5b) pin the name. |
+| Q33 | (Round 4) Which open-question defaults of revision 7 carry a claim with a known-bad fixture (the J-7 rule), and which do not? | Claimed: N-1 (C-GATE-32 (d), (e), (i)), N-2 (C-GATE-25 (4b)), N-3 (C-GATE-29 (d2), (e), (l)), N-4 (C-GATE-29 (g)), N-5 (C-GATE-25 (4b)), N-7 (C-GATE-01 (4j)), N-9 (C-GATE-01 (4e)), J-2 (C-GATE-01 (4f)), J-3 (C-GATE-25 (4d), (4f)), J-4 (C-GATE-16 (4d), C-GATE-25 (4e), C-GATE-32 (g), (i)), J-5 (C-GATE-28 (4b)), J-6 (C-GATE-17 (4a)), J-8 (C-GATE-29 (l)), J-9 (C-GATE-29 (d2)), and the untagged defaults D12 (C-GATE-02 round 4, C-GATE-31), D14 (C-GATE-32) and D15 (C-GATE-25 (4c)). Skipped, each with its reason: N-6 and the relay's death after the row (G-5): "accepted in this slice"; N-8: a non-goal; the frozen copy (J-1): default "no", nothing to build, and the stamp side is C-GATE-30; J-7: the rule this row answers; the checker-mode hash gap and Q21's instant: accepted; a probe through the driver (G-6) and `PULL_OUTSIDE`: "not in this slice"; clustered options, the alias table, a self-rebuild, a pass-through of the checker's exit code, a refusal of a relative checker path, a JSON re-check of the stored report on a skip, one shared trim rule for workflow and driver (G-14): default "no" (the self-rebuild's refusal side is C-GATE-29 with M64). The seven findings K-1 to K-7 of the revision-7 inspection are open questions only (Q19 to Q23, Q26, Q27). Round 5: K-1, K-5, K-6 and K-7 became rules in revision 8 and carry claims (C-GATE-30, C-GATE-25, C-GATE-02, C-GATE-16); K-2 to K-4 stay open questions (Q20 to Q22). |
+| Q34 | (Round 4) How exact are the `ledger_stale` details? | The prefixes are the spec's: `unreplayable line <n>: `, `duplicate <kind> id <n> at line <m>`, `no final newline after line <n>`. Beyond them the cases assert plain substrings: `rebuild`, `ledger.db`, `ledger.jsonl`, and `append` for the J-8 repair. If the build words the J-8 repair without `append`, C-GATE-29 (l) changes that one word. |
+| Q35 | (Round 4) `internal_error: ` plus "the exception type": the bare class name or a dotted one? | Either: C-GATE-31 asserts that the detail holds the class's `__name__` as a substring (`OperationalError` matches `sqlite3.OperationalError`). |
+| Q36 | (Round 5, ninth inspection M-1) R-GATE-02 says a `pass` row "that no inspection made" never lets the caller skip, yet the spec's own default (N-9) lets a hand-written row with `checker: inspection` and a model count as a hit. Which reading holds? | The inspector's default: "a `pass` row that names no model, or another checker, never lets the caller skip"; the same row written by hand with both values stays the spec's open question and reads as a hit. Claimed so: C-GATE-27 (5d). On the other answer that one case flips and nothing else moves. |
+| Q37 | (Round 5, M-2) R-GATE-04 and R-GATE-07 state exit codes with no token-8 exception. | The inspector's default: each sentence reads "unless token 8 stops the run (R-GATE-05)", as R-GATE-03 does. Claimed so: C-GATE-31 (5c) (exit 2 with a `fail` row stored), (5e); C-GATE-13 round 5. |
+| Q38 | (Round 5, M-3) R-GATE-13 says a record line never matches an index row "through a value that is no number". Every column? | The inspector's default: "through an `id` that is no number". C-GATE-29 (5a) plants the `id` alone; text columns still compare as text (round 4). |
+| Q39 | (Round 5, M-4) R-GATE-02's L-6 note says no outcome depends on the read order, yet a write that lands inside the probe's own pass ends differently under the two orders. | The inspector's default: "since either order fails closed: no order lands a row on bytes the inspector did not read". The order stays unclaimed, and no case plants a write inside a pass (C-GATE-02 and C-GATE-30 round 5). |
+| Q40 | (Round 5, M-5) What does `checker` hold when token 8 fires while the child still runs, and is the child killed? | The inspector's default: the driver kills the child; `checker` then holds `name`, `argv`, `exit` when it reaped the child, and `null` for each value the run did not learn. Unclaimed: no fixture plants a fault while a child runs (section 2, residual). The `checker` value after a failed start stays unclaimed too: C-GATE-31 (5d) asserts the token, the exit and the three `null`s. |
+| Q41 | (Round 5, M-8 and L-4) R-GATE-07 states a mechanism, "reads and decodes the report file once". What can a test hold? | The inspector's default: the observable core is the predicate, "in every inspection row, the report's second line (the file's first), trimmed, reads `verdict: ` plus the row's status", claimed in C-GATE-16 (5m); "one reading, at token 4" stays a reading check of the build review. |
+| Q42 | (Round 5, M-9) The spec's open-questions preamble says a default that became a rule left the list, yet four older entries keep one. | The inspector's default: "A widening default that became a rule left this list, or kept only its open part; an entry whose default a rule states keeps the other fix the owner may still pick". No claim leans on the preamble. |
+| Q43 | (Round 5, M-6 and M-7) Which ninth-inspection items became cases, and how exact are the prompt clauses? | M-6b: a `model` of blanks only reads as a miss (C-GATE-27 (5c)); the rule's words "at least one non-blank character" carry it. M-6a: the first step of R-GATE-02's Pass/fail line is read with `--stage spec` (checker mode on `spec-inspection` is a usage refusal by N-9). M-7: the inspector prompt holds the replace, folder, no-other-file and same-verdict clauses (C-GATE-25 (5c)). The word lists of 0.8 are the claims' own: if a build words a clause with none of the listed words, widen the list in a claims delta; never drop the clause. |
+| Q44 | (Round 5) K-7 edges the spec does not spell out: a byte-order mark, U+200B, an invalid byte, a bare carriage return, U+2028, a vertical tab inside line 1. | Read from the rule's own words: the line ends at the first `\n` alone; a blank is what `str.isspace()` accepts; decoding is UTF-8 with replacement. So a byte-order mark, U+200B and U+FFFD are no blanks and refuse, and `\r`, U+2028 or `\x0b` inside the line stay part of it and refuse (C-GATE-16 (5i), (5j)). Each fails closed: the inspector writes the line again, plain. If the owner wants a mark forgiven, (5i) changes alone. |
+| Q45 | (Round 5, D17) Which number shapes of `id` replay? | The spec's own default (its open question): only a JSON integer in the signed 64-bit range; `1.0`, `1e0` and a larger integer refuse as `ledger_stale: unreplayable line <n>`. Claimed in C-GATE-29 (5c). If the owner admits whole floats, (5c) drops its first two cases. |
+| Q46 | (Round 5, D16) With the ban gone, what does the static rule of C-GATE-15 still read red? | The claims' own default (C-GATE-15 (5a)): a `:memory:` connection and a scratch folder pass by name (every binding of the name has the exempt form); `ATTACH`, `VACUUM INTO`, a `dir=` argument, a copy aimed at the repository and any name with a second kind of binding read red. A build that passes such a value through a helper reads red until the default is widened in a claims delta; the spec stays silent on the route either way. |
+| Q47 | (Round 5, L-1) How does the stub harness stand in for a file the inspector writes and the driver reads? | A file table in the harness (0.8): the inspector stub stores its text there, the relay stub plays token 4 on it, and the workflow script has no call that reads it. The spec's accepted residual stays outside every test: a stale report that states the same verdict lands a row (section 2). |
 
 ## 5. Fixture file convention (for the tests author)
 One descriptor per claim at `fixtures/known-bad/C-GATE-NN.json`, house style (`fixtures/known-bad/
@@ -3256,19 +6708,94 @@ C-GATE-17 `d2_force_with_inspection_refused`; C-GATE-18 `a2_second_inspection_re
 `a_fresh_no_gate_yet` … `l_other_slug_no_gate_yet`; C-GATE-28 `a_pin_ok_two_inputs` …
 `q_ledger_unwritable_pin_read`, and the B_o text case `test_C_GATE_28_checker_pin_regex_text_pinned`.
 
-The claims map `docs/specs/gate-phase-claims-map.json` comes from `python3
+**Round-4 fixture notes (2026-11-12, spec revision 7).** A changed claim keeps its descriptor files and
+gains one more, `C-GATE-NN.r4.json` (a lane may put its key in the name, `C-GATE-NN.<lane>.json`, as round
+3 did), house style, with the top-level key `round4_cases`; C-GATE-15 adds `static_mutants_r4`, C-GATE-25,
+C-GATE-26 and C-GATE-32 add `harness_base_args_r4`, `harness_scenarios_r4` and `harness_mutants_r4`. The
+four new claims get `C-GATE-29.json` to `C-GATE-32.json`. No locked descriptor, case, helper or test
+changes: a superseded one stays and reads red after the build (header table, Q25). Every round-4 case
+carries `today` with the value `RED` or `GREEN`, a `why`, and for RED a `red_reason` (the assert expected
+to fail today and the value seen). New setup verbs, each read by a round-4 test: `{"passrow": true}`,
+`{"probe": true}` (stores `h` and `s` for the case's `$H` and `$S` placeholders), `{"rm": <rel>}`,
+`{"chmod": [<rel>, <mode>]}`, `{"append_bytes": [<rel>, <text or hex>]}`, `{"truncate_last_newline":
+<rel>}`, `{"db_exec": <one SQL statement>}`, `{"db_text": <text>}`, `{"ledger_rebuild": true}`,
+`{"ledger_cli": [<ledger.py arguments>]}`, `{"rewrite_same": <rel>}`, `{"utime_restore": <rel>}`,
+`{"chmod_same": <rel>}`, `{"relink": <rel>}`, `{"scripts_copy": "plain"}` and `{"scripts_copy": "raising",
+"statement": <text>}`. New expect keys: `key_set` (a list, compared as a set with `==`), `stamp_oracle:
+true`, `truthsnap_equal: true`, `error_prefix`, `detail_holds` and `detail_lacks` (lists of substrings),
+`no_traceback: true`, `scripts_listing_equal: true`, `twin` (an argv that must end in one JSON object).
+The round-4 helpers (`assert_ks`, `INSPECT`, `PROBE`, `STAMP`, `TRUTHSNAP`) are new names beside the
+locked ones. Every new test keeps the `@claim C-GATE-NN` docstring tag and the claim id in its name.
+Suggested lanes for the tests round, each claim in one lane: the command line (C-GATE-01); unreadable
+inputs and pins (C-GATE-02, 28); the checker's bytes and name (C-GATE-07, 11); the object and the token
+order (C-GATE-12, 13, 31); the two stores (C-GATE-29, 15, 21, 08); the stamp and the inspection row
+(C-GATE-30, 16, 17, 27); the scripts folder and the carry (C-GATE-19 and the nine carry claims); the
+workflow (C-GATE-25, 26, 32).
+
+**Round-5 fixture notes (2026-11-12, spec revision 9).** A claim with round-5 cases gains one more descriptor,
+`C-GATE-NN.r5.json`, with the top-level key `round5_cases` (a lane may put its key in the name, as before);
+C-GATE-15 adds `static_mutants_r5`; C-GATE-25, C-GATE-26 and C-GATE-32 use `C-GATE-NN.workflow.r5.json`
+(C-GATE-32: `C-GATE-32.r5.json`) with `harness_base_args_r5`, `harness_scenarios_r5` and `harness_mutants_r5`.
+No locked descriptor, case, helper or test changes: a superseded one stays and reads red after the build
+(round-5 superseded table, Q25). Every round-5 case carries `today`, a `why`, and for RED a `red_reason`. New
+setup verbs: `{"report_bytes": <escaped byte string>}` (the report file, written in binary mode),
+`{"cp_p_out_and_back": <rel>}` (two real `cp -p` subprocesses), `{"ln_s": [<link>, <target>]}` and
+`{"relink_via": [<link>, <other>, <first>]}` (real `ln -s` and `rm` subprocesses),
+`{"record_id": <verbatim JSON>}` (rewrites the `id` value of record line 1),
+`{"scripts_copy": "stored_raise"}` and `{"scripts_copy": "poisoned_return"}` (0.8), `{"tmpdir": true}` (a
+fresh folder exported as `TMPDIR`), and `ledger_gate` with `checker` and `model` values. New expect keys:
+`states: true` (the test's own `FIRSTLINE` check on the fixture's bytes, asserted before the run),
+`stored_report_oracle: true` ((5m) of C-GATE-16), `l2_miss: true` (the miss object of C-GATE-27),
+`record_gate_lines`, `index_gate_rows`, `then` (a follow-up run with its own expect block),
+`tmpdir_empty: true`, `one_of` (a list of whole expect blocks, C-GATE-31 (5f) alone). New harness keys:
+`file_table`, `inspector` (`verdict`, `stores`, `free_text`), `relay: "plain" | "flipping"`. The round-5
+helpers (`VL`, `FIRSTLINE`, the stating-report writer, the two stored-fault plants, the file table) are new
+names beside the locked and round-4 ones. Every new test keeps the `@claim C-GATE-NN` docstring tag and the
+claim id in its name. The `resume` lane (reviewed 2026-11-12) adds to its four descriptors a top-level key
+`lane_faults`, a map from a lane fault id (`RS1` to `RS26`: a fault of the driver that no mutant of section 2
+plants) to its text, and the lane's test asserts that each lane fault sits in some case's `teeth`; every case
+carries `teeth`, the mutants of section 2 and the lane faults that turn it red, and a scratch copy of the
+driver with that fault planted proves each name. C-GATE-27 cases add `kind`, `planted_rows` (id, checker and
+model of each row the setup plants, asserted against both stores before the run), `between` and, for (5h),
+`steps` (per step `plant`, `planted_rows`, `inspect_on_last_answer` and `expect`); its setup verbs:
+`ledger_gate` (with `checker`, `model`, `slug`, `stage`, `status` and `inputs`) and `inspect_passrow`; its
+expect block holds `skipped`, `ok`, `resume`, `ledger_skip`, `ledger_reason` and `gate_id`.
+
+Lanes for the round-5 tests round, over the changed and new cases alone; each claim sits in one lane, and each
+lane writes one new file `skills/pipeline/scripts/test_gate_phase_r5_<key>.py`:
+
+| Lane key | Claims | Cases |
+|---|---|---|
+| `report` | C-GATE-16, C-GATE-17 | the verdict-line rule: C-GATE-16 (5a) to (5p) with M80 to M91; the C-GATE-17 carry with a stating report |
+| `resume` | C-GATE-27, C-GATE-30, C-GATE-02, C-GATE-18 | the inspection-row test: C-GATE-27 (5a) to (5h), 31 cases, with M92 to M98 and the lane faults RS1 to RS4 and RS11 to RS26; the `cp -p` and link steps: C-GATE-30 (5a) to (5d), 3 cases, with M99 and the round-4 M68, M69 and M70c; the unreadable-input detail and the paired `null`s: C-GATE-02 (5a) to (5e), 10 cases, with M100, M101, the round-4 M59 and M78, and the lane faults RS5, RS6 and RS10; C-GATE-18 (5a), (5b), 11 entries, with M91 and the lane fault RS9 |
+| `fault` | C-GATE-31, C-GATE-29, C-GATE-15, C-GATE-14, C-GATE-19, C-GATE-20 | faults behind a stored row: C-GATE-31 (5a) to (5f) with M102 to M106; an `id` that is no number: C-GATE-29 (5a) to (5e) with M107 to M110; the amended static default and the temp-folder pin: C-GATE-15 (5a), (5b) with M111; the carries of C-GATE-14, 19 and 20 |
+| `workflow` | C-GATE-25, C-GATE-26, C-GATE-32 | K-5 and the inspector-written report: C-GATE-25 (5a) to (5g); C-GATE-26 (5a) to (5c); C-GATE-32 (5a) to (5c); mutants M112 to M127 on `WF_SAMPLE_R9` |
+
+C-GATE-12 and C-GATE-13 changed in wording alone and sit in no lane: the cases they point to belong to the
+lanes above.
+
+Round 5 adds no claim id, so this claims-only commit has no exception to use: the regenerated map reads
+`ok: true`, with 32 claims, 18 test files, three source pins and an empty `source_drift`. The round's tests
+commit adds four test files and the `r5` descriptors and must keep `ok: true`. Since round 4b the committed
+map carries its paths from the repository root (`plugins/truth-loop/…`): the command above runs with
+`--root <the repository root>`, the claims, fixtures and map paths given in full, and one `--tests` value per
+test file; this round regenerates the map the same way.
+
+The claims map `docs/specs/gate-phase-claims-map.json` comes from `python3 -I
 skills/truth-telling/scripts/claims_check.py --root . --claims docs/specs/gate-phase-claims.md --tests
-skills/pipeline/scripts/test_gate_phase.py --fixtures fixtures/known-bad --id-pattern 'C-GATE-[0-9]+'
---map-out docs/specs/gate-phase-claims-map.json`: the same flags as the spec-check, agnostic and ledger
-maps. The committed map carries its paths from the root that holds `plugins/truth-loop` (`--root .` run
-there, every path argument prefixed `plugins/truth-loop/`, the form of the spec-check and dashboard-match
-maps), so a regeneration from that root changes only the hashes and the pinned doc sha; run from the
-plugin root the paths lose the prefix and every path line changes. The fixtures dir is shared, so under the default id pattern the
-other claims docs' descriptors (`C-AGN-*`, `C-CFG-*`, `C-LEDGER-*`, `C-SPEC-*`) read as `unknown_ids`
-here; this doc must not define them and its tests must not cite them. Every map run must report `ok:
-true` once the round's tests exist: no orphan claim, test or descriptor, and no drift in the three source
-pins above. One exception, by design and for one commit: the round-3 claims-only commit regenerates the
-map before the round-3 tests round, so that map reports `ok: false` with `orphan_claims` and
-`missing_known_bad` both naming `C-GATE-27` and `C-GATE-28` (two ids with no test and no descriptor yet)
-and every other finding empty; the tests round's commit must bring it back to `ok: true`. The map also pins this doc's sha256, so every edit to this doc (this
-round included) is followed by that command in the same commit; the map is never hand-edited.
+skills/pipeline/scripts --test-glob 'test_gate_phase*.py' --fixtures fixtures/known-bad --id-pattern
+'C-GATE-[0-9]+' --map-out docs/specs/gate-phase-claims-map.json`, run from the plugin root (the folder
+that holds `skills/`, `docs/` and `fixtures/`). Round 4 corrects two points of this paragraph's older
+text: the tests argument names the folder and a glob, since the tests sit in ten lane files, and the
+committed map carries its paths relative to the plugin root (`skills/pipeline/scripts/test_gate_phase.py`,
+no prefix), as the committed map at `8cde5ea` already did; a run from another root would change every path
+line. The fixtures dir is shared, so under the default id pattern the other claims docs' descriptors
+(`C-AGN-*`, `C-CFG-*`, `C-LEDGER-*`, `C-SPEC-*`) read as `unknown_ids` here; this doc must not define them
+and its tests must not cite them. Every map run must report `ok: true` once the round's tests exist: no
+orphan claim, test or descriptor, and no drift in the three source pins above. One exception per
+claims-only commit, by design: that commit regenerates the map before its tests round, so the map reports
+`ok: false` with `orphan_claims` and `missing_known_bad` both naming the new ids and every other finding
+empty, `source_drift` included; the tests round's commit must bring it back to `ok: true`. Round 3's new
+ids were `C-GATE-27` and `C-GATE-28`; round 4's are `C-GATE-29`, `C-GATE-30`, `C-GATE-31` and `C-GATE-32`.
+The map also pins this doc's sha256, so every edit to this doc (this round included) is followed by that
+command in the same commit; the map is never hand-edited.

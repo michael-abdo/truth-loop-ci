@@ -1,0 +1,85 @@
+{
+ "claim": "C-GATE-08",
+ "lane": "stores",
+ "why": "round 4 (revision 7, R-GATE-13 with R-GATE-08): rule (d) of the walk (no ledger.jsonl or ledger.db literal) retired, since the driver compares both stores and its text names them; rules (a) to (c) and (e) stand unchanged. Each case appends one valid shape (append forms, so no anchor drifts when the build rewrites the file); a known-bad case fails for the rule it names, never for a syntax error or for the retired literal rule",
+ "round4_cases": [
+  {
+   "name": "d_retired_store_names_known_good",
+   "mutate": {
+    "file": "driver",
+    "append": "\nRECORD_NAME = os.path.join(\".truth\", \"ledger.jsonl\")\nINDEX_NAME = os.path.join(\".truth\", \"ledger.db\")\n"
+   },
+   "expect": {
+    "walk_ok": true,
+    "d_literals_added": 2
+   },
+   "today": "GREEN",
+   "why": "known-good: the two store names as plain string literals; the round-4 walk draws no problem, while the locked walk draws exactly two more rule-(d) problems and nothing else"
+  },
+  {
+   "name": "d_retired_second_call_site_still_refused",
+   "mutate": {
+    "file": "driver",
+    "append": "\n\ndef _r4_cat_record(argv, repo, timeout):\n    return subprocess.run(argv + [\"ledger.jsonl\"], cwd=repo, capture_output=True, timeout=timeout)\n"
+   },
+   "expect": {
+    "walk_ok": false,
+    "problem_contains": "subprocess call sites"
+   },
+   "today": "GREEN",
+   "why": "a store name beside a second subprocess call site: rule (a) still refuses it"
+  },
+  {
+   "name": "d_retired_os_system_still_refused",
+   "mutate": {
+    "file": "driver",
+    "append": "\n\ndef _r4_show_record(repo):\n    os.system(\"cat \" + os.path.join(repo, \".truth\", \"ledger.jsonl\"))\n"
+   },
+   "expect": {
+    "walk_ok": false,
+    "problem_contains": "banned call os.system"
+   },
+   "today": "GREEN",
+   "why": "a store name inside a shell call: rule (b) still refuses it"
+  },
+  {
+   "name": "d_retired_alias_still_refused",
+   "mutate": {
+    "file": "driver",
+    "append": "\nimport subprocess as _sp\nINDEX_FILE = \"ledger.db\"\n"
+   },
+   "expect": {
+    "walk_ok": false,
+    "problem_contains": "import subprocess as _sp"
+   },
+   "today": "GREEN",
+   "why": "a store name beside a module alias: rule (e) still refuses it"
+  },
+  {
+   "name": "d_retired_dunder_import_still_refused",
+   "mutate": {
+    "file": "driver",
+    "append": "\n_reader = __import__(\"sqlite3\")\nINDEX_FILE = \"ledger.db\"\n"
+   },
+   "expect": {
+    "walk_ok": false,
+    "problem_contains": "banned call __import__"
+   },
+   "today": "GREEN",
+   "why": "a store name beside an import by name: rule (b) still refuses it"
+  },
+  {
+   "name": "d_retired_requests_import_still_refused",
+   "mutate": {
+    "file": "driver",
+    "append": "\nimport requests\nRECORD_FILE = \"ledger.jsonl\"\n"
+   },
+   "expect": {
+    "walk_ok": false,
+    "problem_contains": "non-stdlib import requests"
+   },
+   "today": "GREEN",
+   "why": "a store name beside a third-party import: rule (c) still refuses it"
+  }
+ ]
+}

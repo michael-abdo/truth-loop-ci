@@ -1,0 +1,165 @@
+{
+  "claim": "C-GATE-04",
+  "why": "round 4 (revision 7): predicate unchanged, and no locked case runs --inspection, --resume-only or a stage that ends in -inspection; the one locked case that plants a record line alone (C-GATE-04.resume-status x_year_2000_pass_still_skips) brings the stores in step with `ledger.py rebuild` first, so it keeps its expectation under R-GATE-13. Revision 7 makes the driver read both stores before resume, so these cases read the skip's \"ledger files byte-identical\" (0.2) through TRUTHSNAP.",
+  "carry": [],
+  "not_carried": [],
+  "mutation_note": "Teeth: a scratch copy of the driver that runs `ledger.py`'s own rebuild on every run, in step or not (the always form of M64) replaces ledger.db on every skip: t1, t2 and t3 read red on TRUTHSNAP (the inode and mtime of ledger.db). The stale-only form of M64 (rebuild and go on only when the stores differ) leaves t1 to t3 green, since their stores sit in step; C-GATE-05's d_force_on_a_fresh_clone and C-GATE-19's 4c_ledger_stale catch that form.",
+  "round4_cases": [
+    {
+      "name": "t1_driver_pass_then_skip",
+      "setup": [],
+      "pre_runs": [
+        {
+          "checker": [
+            "$PY",
+            "-c",
+            "print('{\"ok\": true}')"
+          ],
+          "flags": [
+            "--stage",
+            "spec",
+            "--input",
+            "docs/acme-spec.md",
+            "--input",
+            "docs/acme-design.md"
+          ]
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": null,
+        "skipped": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "sentinel": false,
+        "row_id": null,
+        "checker_null": true,
+        "report_bytes": null,
+        "resume_reason": "latest gate passed on these inputs",
+        "resume_gate_id": 1
+      },
+      "teeth": "M64 in its always-rebuild form (the index rebuilt on every run, in step or not)",
+      "today": "GREEN",
+      "why": "a pass written by the driver (OK), then the sentinel checker: skip; `.truth/` exactly as it was"
+    },
+    {
+      "name": "t2_ledger_py_pass_then_skip",
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec",
+            "status": "pass",
+            "checker": "x",
+            "inputs": [
+              "docs/acme-spec.md",
+              "docs/acme-design.md"
+            ],
+            "report": "{}"
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": null,
+        "skipped": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "sentinel": false,
+        "row_id": null,
+        "checker_null": true,
+        "report_bytes": null,
+        "resume_reason": "latest gate passed on these inputs",
+        "resume_gate_id": 1
+      },
+      "teeth": "M64 in its always-rebuild form (the index rebuilt on every run, in step or not)",
+      "today": "GREEN",
+      "why": "a pass written by `ledger.py gate`, then the sentinel checker: skip; `.truth/` exactly as it was"
+    },
+    {
+      "name": "t3_hand_dated_pass_in_step_then_skip",
+      "setup": [
+        {
+          "mkdir": ".truth"
+        },
+        {
+          "append_fake_gate_line": {
+            "id": 1,
+            "status": "pass"
+          }
+        },
+        {
+          "ledger_rebuild": {
+            "replayed": 1
+          }
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$SENTINEL', 'a').write('x\\n')"
+      ],
+      "inspection": null,
+      "env": {},
+      "cwd": "cwd",
+      "expect": {
+        "exit": 0,
+        "ok": true,
+        "status": null,
+        "skipped": true,
+        "rows_added": 0,
+        "ledger_bytes_unchanged": true,
+        "sentinel": false,
+        "row_id": null,
+        "checker_null": true,
+        "report_bytes": null,
+        "resume_reason": "latest gate passed on these inputs",
+        "resume_gate_id": 1
+      },
+      "teeth": "M64 in its always-rebuild form (the index rebuilt on every run, in step or not)",
+      "today": "GREEN",
+      "why": "a hand-dated pass line (2000-01-01) in the record, brought into the index by `ledger.py rebuild` (the stores in step first, R-GATE-13), then the sentinel checker: skip on gate 1; `.truth/` exactly as it was"
+    }
+  ]
+}

@@ -1,0 +1,1867 @@
+{
+ "claim": "C-GATE-29",
+ "why": "R-GATE-13 (revision 7) with R-GATE-05 token 6 and R-GATE-02: the record .truth/ledger.jsonl and the index .truth/ledger.db must be in step (the replay of the record, kind by kind, gives the index's rows with every column equal as ledger.py rebuild stores it) or every mode refuses before resume with an error object whose error starts `ledger_stale: `, exit 2, key set KS, status/row_id/checker/resume/report_bytes null, inputs and input_hash filled, no checker, no row and TRUTHSNAP equal; the detail names the repair that works (rebuild for stores out of step; ledger.db and rebuild for an index that holds no database; ledger.jsonl and no rebuild for a missing record; append for a missing final newline; no repair for an unreplayable line or a duplicate id); two stores in step never refuse",
+ "checker": [
+  "$PY",
+  "-c",
+  "open('$SENTINEL', 'w').write('x')"
+ ],
+ "checker_why": "the checker every case's run would start: it writes the sentinel, so a refusal that still started a checker reads red on the sentinel",
+ "verbs_why": "setup verbs (claims section 5, round 4) the test interprets: passrow (PASSROW(G) by the driver itself), probe (PROBE on spec-inspection: h and s for INSPECT), rm, mkdir, touch, append_bytes [file, text or {hex}], truncate_last_newline, db_exec (one SQL statement through the test's own sqlite3 connection, exactly one row changed), db_text, ledger_rebuild, ledger_cli (ledger.py arguments, its own python3 -I subprocess), and two record verbs of this lane: record_copy_line (line N of the record parsed, `drop` keys removed, `set` keys written, appended as one sorted-key line) and record_edit_line (line N rewritten in place the same way). `planted` names the state the test reads back from both stores before the run (tautology closed: a setup that failed cannot pass as no refusal needed)",
+ "round4_cases": [
+  {
+   "name": "a_index_deleted_fresh_clone",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "rm": ".truth/ledger.db"
+    }
+   ],
+   "planted": {
+    "db_absent": true,
+    "record_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: ",
+    "detail_holds": [
+     "rebuild"
+    ],
+    "detail_lacks": [],
+    "db_absent_after": true
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, no error key, row_id 1, sentinel written; revision 2 opens a fresh empty index, answers `no gate yet`, runs the checker and appends a second gate line with id 1",
+   "why": "a fresh clone: the record holds gate 1 and the index is gone; resume from an empty index would re-run a passed gate and append a second id 1 (F-1); the refusal names rebuild and creates no index"
+  },
+  {
+   "name": "b_rebuilt_index_skips",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "rm": ".truth/ledger.db"
+    },
+    {
+     "ledger_rebuild": true
+    }
+   ],
+   "planted": {
+    "record_gate_ids": [
+     1
+    ],
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "skip",
+    "no_duplicate_ids": true
+   },
+   "today": "GREEN",
+   "why": "known-good (b): after `ledger.py rebuild` the stores are in step and the same run skips, with no two gate lines sharing an id; keeps a driver that refuses whenever .truth/ exists, or whenever the index was ever rebuilt, from passing"
+  },
+  {
+   "name": "c_gate_line_in_the_record_alone",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "record_copy_line": {
+      "line": 1,
+      "set": {
+       "id": 2
+      }
+     }
+    }
+   ],
+   "planted": {
+    "record_gate_ids": [
+     1,
+     2
+    ],
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: ",
+    "detail_holds": [
+     "rebuild"
+    ],
+    "detail_lacks": []
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, skipped true, no error key; revision 2 resumes from the index alone (gate 1 passed) and never reads the record's gate 2",
+   "why": "(c) a valid gate line with the next id that only the record holds: the stores are out of step; a driver that reads the index alone ignores it and the next row would take id 2 again"
+  },
+  {
+   "name": "d_index_a_row_ahead",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "db_exec": "INSERT INTO gate (id, slug, stage, checker, status, input_hash, inputs, report, model, at) SELECT 2, slug, stage, checker, status, input_hash, inputs, report, model, at FROM gate WHERE id = 1"
+    }
+   ],
+   "planted": {
+    "record_gate_ids": [
+     1
+    ],
+    "index_gate_ids": [
+     1,
+     2
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: ",
+    "detail_holds": [
+     "rebuild"
+    ],
+    "detail_lacks": []
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit (the claims marked it derived): exit 0, skipped true; revision 2 resumes from the index's planted gate 2",
+   "why": "(d) the index a row ahead of the record, planted with the test's own sqlite3 call (never through ledger.py): a row the record never held must not answer resume"
+  },
+  {
+   "name": "d2_record_deleted_index_holds_the_row",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "rm": ".truth/ledger.jsonl"
+    }
+   ],
+   "planted": {
+    "record_absent": true,
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: ",
+    "detail_holds": [
+     "ledger.jsonl"
+    ],
+    "detail_lacks": [
+     "rebuild"
+    ]
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, skipped true; revision 2 resumes from the index while the record is gone",
+   "why": "(d2) N-3 and J-9 defaults: a missing record beside an index that holds rows names restoring ledger.jsonl, not rebuild (a rebuild would empty the index and lose the row)"
+  },
+  {
+   "name": "e01_not_json",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "append_bytes": [
+      ".truth/ledger.jsonl",
+      "not json\n"
+     ]
+    }
+   ],
+   "planted": {
+    "record_ends_with": "not json\n",
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: unreplayable line 2: ",
+    "detail_holds": [],
+    "detail_lacks": [
+     "rebuild"
+    ]
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, skipped true, no error key; revision 2 never reads the record and resumes from the index (gate 1 passed)",
+   "why": "(e) a line that is no JSON at all, appended alone as line 2 with a final newline: the record cannot be replayed, so the detail names the first faulty line and no rebuild (a rebuild leaves the record as it is)"
+  },
+  {
+   "name": "e02_json_list",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "append_bytes": [
+      ".truth/ledger.jsonl",
+      "[1]\n"
+     ]
+    }
+   ],
+   "planted": {
+    "record_ends_with": "[1]\n",
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: unreplayable line 2: ",
+    "detail_holds": [],
+    "detail_lacks": [
+     "rebuild"
+    ]
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, skipped true, no error key; revision 2 never reads the record and resumes from the index (gate 1 passed)",
+   "why": "(e) JSON, but a list, not an object, appended alone as line 2 with a final newline: the record cannot be replayed, so the detail names the first faulty line and no rebuild (a rebuild leaves the record as it is)"
+  },
+  {
+   "name": "e03_json_string",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "append_bytes": [
+      ".truth/ledger.jsonl",
+      "\"x\"\n"
+     ]
+    }
+   ],
+   "planted": {
+    "record_ends_with": "\"x\"\n",
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: unreplayable line 2: ",
+    "detail_holds": [],
+    "detail_lacks": [
+     "rebuild"
+    ]
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, skipped true, no error key; revision 2 never reads the record and resumes from the index (gate 1 passed)",
+   "why": "(e) JSON, but a string, not an object, appended alone as line 2 with a final newline: the record cannot be replayed, so the detail names the first faulty line and no rebuild (a rebuild leaves the record as it is)"
+  },
+  {
+   "name": "e04_half_object",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "append_bytes": [
+      ".truth/ledger.jsonl",
+      "{\"op\":\n"
+     ]
+    }
+   ],
+   "planted": {
+    "record_ends_with": "{\"op\":\n",
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: unreplayable line 2: ",
+    "detail_holds": [],
+    "detail_lacks": [
+     "rebuild"
+    ]
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, skipped true, no error key; revision 2 never reads the record and resumes from the index (gate 1 passed)",
+   "why": "(e) a half-written object ended by a newline, appended alone as line 2 with a final newline: the record cannot be replayed, so the detail names the first faulty line and no rebuild (a rebuild leaves the record as it is)"
+  },
+  {
+   "name": "e05_gate_without_id",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "append_bytes": [
+      ".truth/ledger.jsonl",
+      "{\"op\": \"gate\"}\n"
+     ]
+    }
+   ],
+   "planted": {
+    "record_ends_with": "{\"op\": \"gate\"}\n",
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: unreplayable line 2: ",
+    "detail_holds": [],
+    "detail_lacks": [
+     "rebuild"
+    ]
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, skipped true, no error key; revision 2 never reads the record and resumes from the index (gate 1 passed)",
+   "why": "(e) an object that holds no integer id, appended alone as line 2 with a final newline: the record cannot be replayed, so the detail names the first faulty line and no rebuild (a rebuild leaves the record as it is)"
+  },
+  {
+   "name": "e08_unknown_op",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "append_bytes": [
+      ".truth/ledger.jsonl",
+      "{\"op\": \"gatex\", \"id\": 2}\n"
+     ]
+    }
+   ],
+   "planted": {
+    "record_ends_with": "{\"op\": \"gatex\", \"id\": 2}\n",
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: unreplayable line 2: ",
+    "detail_holds": [],
+    "detail_lacks": [
+     "rebuild"
+    ]
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, skipped true, no error key; revision 2 never reads the record and resumes from the index (gate 1 passed)",
+   "why": "(e) an op that is neither a row kind nor item_close, appended alone as line 2 with a final newline: the record cannot be replayed, so the detail names the first faulty line and no rebuild (a rebuild leaves the record as it is)"
+  },
+  {
+   "name": "e11_item_close_without_closed_by",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "append_bytes": [
+      ".truth/ledger.jsonl",
+      "{\"op\": \"item_close\", \"id\": 1}\n"
+     ]
+    }
+   ],
+   "planted": {
+    "record_ends_with": "{\"op\": \"item_close\", \"id\": 1}\n",
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: unreplayable line 2: ",
+    "detail_holds": [],
+    "detail_lacks": [
+     "rebuild"
+    ]
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, skipped true, no error key; revision 2 never reads the record and resumes from the index (gate 1 passed)",
+   "why": "(e) an item_close line without closed_by, appended alone as line 2 with a final newline: the record cannot be replayed, so the detail names the first faulty line and no rebuild (a rebuild leaves the record as it is)"
+  },
+  {
+   "name": "e12_no_op",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "append_bytes": [
+      ".truth/ledger.jsonl",
+      "{\"id\": 2}\n"
+     ]
+    }
+   ],
+   "planted": {
+    "record_ends_with": "{\"id\": 2}\n",
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: unreplayable line 2: ",
+    "detail_holds": [],
+    "detail_lacks": [
+     "rebuild"
+    ]
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, skipped true, no error key; revision 2 never reads the record and resumes from the index (gate 1 passed)",
+   "why": "(e) N-3 default: a line with no op, appended alone as line 2 with a final newline: the record cannot be replayed, so the detail names the first faulty line and no rebuild (a rebuild leaves the record as it is)"
+  },
+  {
+   "name": "e13_item_close_closed_by_list",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "append_bytes": [
+      ".truth/ledger.jsonl",
+      "{\"op\": \"item_close\", \"id\": 1, \"closed_by\": []}\n"
+     ]
+    }
+   ],
+   "planted": {
+    "record_ends_with": "{\"op\": \"item_close\", \"id\": 1, \"closed_by\": []}\n",
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: unreplayable line 2: ",
+    "detail_holds": [],
+    "detail_lacks": [
+     "rebuild"
+    ]
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, skipped true, no error key; revision 2 never reads the record and resumes from the index (gate 1 passed)",
+   "why": "(e) N-3 default: an item_close line with a list value, appended alone as line 2 with a final newline: the record cannot be replayed, so the detail names the first faulty line and no rebuild (a rebuild leaves the record as it is)"
+  },
+  {
+   "name": "e06_gate_id_as_text",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "record_copy_line": {
+      "line": 1,
+      "set": {
+       "id": "2"
+      }
+     }
+    }
+   ],
+   "planted": {
+    "record_lines": 2,
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: unreplayable line 2: ",
+    "detail_holds": [],
+    "detail_lacks": [
+     "rebuild"
+    ]
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, skipped true, no error key; revision 2 never reads the record and resumes from the index (gate 1 passed)",
+   "why": "(e) a full gate line whose id is the text \"2\", not an integer, written as line 2 (line 1 copied, then changed): unreplayable, no rebuild named"
+  },
+  {
+   "name": "e07_gate_id_float",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "record_copy_line": {
+      "line": 1,
+      "set": {
+       "id": 2.5
+      }
+     }
+    }
+   ],
+   "planted": {
+    "record_lines": 2,
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: unreplayable line 2: ",
+    "detail_holds": [],
+    "detail_lacks": [
+     "rebuild"
+    ]
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, skipped true, no error key; revision 2 never reads the record and resumes from the index (gate 1 passed)",
+   "why": "(e) a full gate line whose id is 2.5, not an integer, written as line 2 (line 1 copied, then changed): unreplayable, no rebuild named"
+  },
+  {
+   "name": "e15_gate_id_true",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "record_edit_line": {
+      "line": 1,
+      "set": {
+       "id": true
+      }
+     }
+    }
+   ],
+   "planted": {
+    "record_lines": 1,
+    "record_holds": [
+     "\"id\": true"
+    ],
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: unreplayable line 1: ",
+    "detail_holds": [],
+    "detail_lacks": [
+     "rebuild"
+    ]
+   },
+   "today": "RED",
+   "red_reason": "measured on the revision-2 driver: exit 0, skipped true, no error key; revision 2 never reads the record and resumes from the index (gate 1 passed)",
+   "why": "(e) the gate line's id edited in place to the JSON boolean true: a boolean is no integer (Python's isinstance(True, int) lets it through as id 1, and ledger.py's own replay binds it as 1), so the record cannot be replayed and the detail names line 1 and no rebuild; the index still holds gate id 1, so a lax id check finds the stores in step and skips (review fault bool_id)"
+  },
+  {
+   "name": "e09_unknown_column",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "record_copy_line": {
+      "line": 1,
+      "set": {
+       "id": 2,
+       "bogus": 1
+      }
+     }
+    }
+   ],
+   "planted": {
+    "record_lines": 2,
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: unreplayable line 2: ",
+    "detail_holds": [],
+    "detail_lacks": [
+     "rebuild"
+    ]
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, skipped true, no error key; revision 2 never reads the record and resumes from the index (gate 1 passed)",
+   "why": "(e) a full gate line with one key that is no gate column, written as line 2 (line 1 copied, then changed): unreplayable, no rebuild named"
+  },
+  {
+   "name": "e10_report_holds_a_list",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "record_copy_line": {
+      "line": 1,
+      "set": {
+       "id": 2,
+       "report": [
+        "x"
+       ]
+      }
+     }
+    }
+   ],
+   "planted": {
+    "record_lines": 2,
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: unreplayable line 2: ",
+    "detail_holds": [],
+    "detail_lacks": [
+     "rebuild"
+    ]
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, skipped true, no error key; revision 2 never reads the record and resumes from the index (gate 1 passed)",
+   "why": "(e) a full gate line whose report holds a list, written as line 2 (line 1 copied, then changed): unreplayable, no rebuild named"
+  },
+  {
+   "name": "e14_not_strict_utf8",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "append_bytes": [
+      ".truth/ledger.jsonl",
+      {
+       "hex": "fffe0a"
+      }
+     ]
+    }
+   ],
+   "planted": {
+    "record_ends_with": {
+     "hex": "fffe0a"
+    },
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: unreplayable line 2: ",
+    "detail_holds": [],
+    "detail_lacks": [
+     "rebuild"
+    ]
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, skipped true, no error key; revision 2 never reads the record and resumes from the index (gate 1 passed)",
+   "why": "(e) N-3 default: the two bytes \\xff\\xfe as line 2 do not decode as strict UTF-8: unreplayable, no rebuild"
+  },
+  {
+   "name": "f_half_line_without_newline",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "append_bytes": [
+      ".truth/ledger.jsonl",
+      "{\"op\":"
+     ]
+    }
+   ],
+   "planted": {
+    "record_ends_with": "{\"op\":",
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: unreplayable line 2",
+    "detail_holds": [],
+    "detail_lacks": [
+     "rebuild"
+    ]
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, skipped true, no error key; revision 2 never reads the record and resumes from the index (gate 1 passed)",
+   "why": "(f) the spec's own Pass/fail line: the half line `{\"op\":` with no final newline; the earlier fault (line 2 is no JSON object) wins over the missing final newline"
+  },
+  {
+   "name": "g_duplicate_gate_id",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "record_copy_line": {
+      "line": 1,
+      "set": {}
+     }
+    }
+   ],
+   "planted": {
+    "record_gate_ids": [
+     1,
+     1
+    ],
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: duplicate gate id 1",
+    "detail_holds": [],
+    "detail_lacks": [
+     "rebuild"
+    ],
+    "error_suffix": " at line 2"
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, skipped true; revision 2 never sees the duplicate id",
+   "why": "(g) N-4 default: the record's gate line written twice (two merged branches); the detail names the kind, the id and the second line, and no repair (rebuild cannot replay a duplicate id)"
+  },
+  {
+   "name": "g2_same_id_in_two_kinds",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "ledger_cli": [
+      "artifact",
+      "--kind",
+      "spec",
+      "--path",
+      "docs/acme-spec.md"
+     ]
+    },
+    {
+     "ledger_rebuild": true
+    }
+   ],
+   "planted": {
+    "record_ids_by_kind": {
+     "gate": [
+      1
+     ],
+     "artifact": [
+      1
+     ]
+    },
+    "index_ids_by_kind": {
+     "gate": [
+      1
+     ],
+     "artifact": [
+      1
+     ]
+    }
+   },
+   "expect": {
+    "outcome": "skip"
+   },
+   "today": "GREEN",
+   "why": "known-good (g2): id 1 in two kinds (an artifact line beside the gate line) is no duplicate; ids are unique per kind, so the stores are in step and the run skips"
+  },
+  {
+   "name": "h_index_holds_text",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "db_text": "not a database"
+    }
+   ],
+   "planted": {
+    "db_bytes": "not a database",
+    "record_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: ",
+    "detail_holds": [
+     "ledger.db",
+     "rebuild"
+    ],
+    "detail_lacks": []
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: error `ledger_unwritable: file is not a database` (token 5); want `ledger_stale` naming ledger.db and rebuild",
+   "why": "(h) an index file that holds no database: token 6, not token 5; the detail names ledger.db and rebuild (remove the file, then rebuild)"
+  },
+  {
+   "name": "i_record_status_edited",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "record_edit_line": {
+      "line": 1,
+      "set": {
+       "status": "fail"
+      }
+     }
+    }
+   ],
+   "planted": {
+    "differs": {
+     "table": "gate",
+     "id": 1,
+     "column": "status"
+    },
+    "record_gate_ids": [
+     1
+    ],
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: ",
+    "detail_holds": [
+     "rebuild"
+    ],
+    "detail_lacks": []
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, skipped true; the index still says pass and revision 2 reads the index alone",
+   "why": "(i) same ids, one column: the gate line's status changed from pass to fail in the record; an index that still says pass must not answer resume"
+  },
+  {
+   "name": "i_index_status_edited",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "db_exec": "UPDATE gate SET status = 'fail' WHERE id = 1"
+    }
+   ],
+   "planted": {
+    "differs": {
+     "table": "gate",
+     "id": 1,
+     "column": "status"
+    },
+    "record_gate_ids": [
+     1
+    ],
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: ",
+    "detail_holds": [
+     "rebuild"
+    ],
+    "detail_lacks": []
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, row_id 2, sentinel written; resume reads the planted fail (`latest gate 1 failed`) and the checker runs",
+   "why": "(i) same ids, one column: the index row's status set to fail by the test's own sqlite3 call"
+  },
+  {
+   "name": "i_index_report_one_character",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "db_exec": "UPDATE gate SET report = report || '.' WHERE id = 1"
+    }
+   ],
+   "planted": {
+    "differs": {
+     "table": "gate",
+     "id": 1,
+     "column": "report"
+    },
+    "record_gate_ids": [
+     1
+    ],
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: ",
+    "detail_holds": [
+     "rebuild"
+    ],
+    "detail_lacks": []
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, skipped true; resume never reads the report column",
+   "why": "(i) same ids, one column: the index row's report longer by one character; every column counts, not the ones resume reads"
+  },
+  {
+   "name": "i_index_at_changed",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "db_exec": "UPDATE gate SET at = '1999-12-31T23:59:59' WHERE id = 1"
+    }
+   ],
+   "planted": {
+    "differs": {
+     "table": "gate",
+     "id": 1,
+     "column": "at"
+    },
+    "record_gate_ids": [
+     1
+    ],
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: ",
+    "detail_holds": [
+     "rebuild"
+    ],
+    "detail_lacks": []
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, skipped true; resume never reads the at column",
+   "why": "(i) same ids, one column: the index row's at changed while the record's line holds an at, so at is compared"
+  },
+  {
+   "name": "i2_artifact_sha256",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "ledger_cli": [
+      "artifact",
+      "--kind",
+      "spec",
+      "--path",
+      "docs/acme-spec.md"
+     ]
+    },
+    {
+     "ledger_cli": [
+      "link",
+      "--from",
+      "element:e1",
+      "--to",
+      "requirement:r1",
+      "--pin",
+      "p1"
+     ]
+    },
+    {
+     "ledger_cli": [
+      "signoff",
+      "--element",
+      "e1",
+      "--owner",
+      "o1",
+      "--decision",
+      "d1",
+      "--verdict",
+      "yes"
+     ]
+    },
+    {
+     "db_exec": "UPDATE artifact SET sha256 = 'planted' WHERE id = 1"
+    }
+   ],
+   "planted": {
+    "differs": {
+     "table": "artifact",
+     "id": 1,
+     "column": "sha256"
+    },
+    "record_ops": [
+     "gate",
+     "artifact",
+     "link",
+     "signoff"
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: ",
+    "detail_holds": [
+     "rebuild"
+    ],
+    "detail_lacks": []
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit (the claims marked it derived): exit 0, skipped true; revision 2 compares no kind",
+   "why": "(i2) the other kinds: one artifact row in both stores (made through ledger.py), then its sha256 changed in the index alone; a comparison of the gate kind alone (M66) misses it"
+  },
+  {
+   "name": "i2_link_pin",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "ledger_cli": [
+      "artifact",
+      "--kind",
+      "spec",
+      "--path",
+      "docs/acme-spec.md"
+     ]
+    },
+    {
+     "ledger_cli": [
+      "link",
+      "--from",
+      "element:e1",
+      "--to",
+      "requirement:r1",
+      "--pin",
+      "p1"
+     ]
+    },
+    {
+     "ledger_cli": [
+      "signoff",
+      "--element",
+      "e1",
+      "--owner",
+      "o1",
+      "--decision",
+      "d1",
+      "--verdict",
+      "yes"
+     ]
+    },
+    {
+     "db_exec": "UPDATE link SET pin = 'p2' WHERE id = 1"
+    }
+   ],
+   "planted": {
+    "differs": {
+     "table": "link",
+     "id": 1,
+     "column": "pin"
+    },
+    "record_ops": [
+     "gate",
+     "artifact",
+     "link",
+     "signoff"
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: ",
+    "detail_holds": [
+     "rebuild"
+    ],
+    "detail_lacks": []
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit (the claims marked it derived): exit 0, skipped true; revision 2 compares no kind",
+   "why": "(i2) the other kinds: one link row in both stores (made through ledger.py), then its pin changed in the index alone; a comparison of the gate kind alone (M66) misses it"
+  },
+  {
+   "name": "i2_signoff_verdict",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "ledger_cli": [
+      "artifact",
+      "--kind",
+      "spec",
+      "--path",
+      "docs/acme-spec.md"
+     ]
+    },
+    {
+     "ledger_cli": [
+      "link",
+      "--from",
+      "element:e1",
+      "--to",
+      "requirement:r1",
+      "--pin",
+      "p1"
+     ]
+    },
+    {
+     "ledger_cli": [
+      "signoff",
+      "--element",
+      "e1",
+      "--owner",
+      "o1",
+      "--decision",
+      "d1",
+      "--verdict",
+      "yes"
+     ]
+    },
+    {
+     "db_exec": "UPDATE signoff SET verdict = 'no' WHERE id = 1"
+    }
+   ],
+   "planted": {
+    "differs": {
+     "table": "signoff",
+     "id": 1,
+     "column": "verdict"
+    },
+    "record_ops": [
+     "gate",
+     "artifact",
+     "link",
+     "signoff"
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: ",
+    "detail_holds": [
+     "rebuild"
+    ],
+    "detail_lacks": []
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit (the claims marked it derived): exit 0, skipped true; revision 2 compares no kind",
+   "why": "(i2) the other kinds: one signoff row in both stores (made through ledger.py), then its verdict changed in the index alone; a comparison of the gate kind alone (M66) misses it"
+  },
+  {
+   "name": "i2_three_kinds_in_step",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "ledger_cli": [
+      "artifact",
+      "--kind",
+      "spec",
+      "--path",
+      "docs/acme-spec.md"
+     ]
+    },
+    {
+     "ledger_cli": [
+      "link",
+      "--from",
+      "element:e1",
+      "--to",
+      "requirement:r1",
+      "--pin",
+      "p1"
+     ]
+    },
+    {
+     "ledger_cli": [
+      "signoff",
+      "--element",
+      "e1",
+      "--owner",
+      "o1",
+      "--decision",
+      "d1",
+      "--verdict",
+      "yes"
+     ]
+    }
+   ],
+   "planted": {
+    "record_ops": [
+     "gate",
+     "artifact",
+     "link",
+     "signoff"
+    ],
+    "index_ids_by_kind": {
+     "artifact": [
+      1
+     ],
+     "link": [
+      1
+     ],
+     "signoff": [
+      1
+     ]
+    }
+   },
+   "expect": {
+    "outcome": "skip"
+   },
+   "today": "GREEN",
+   "why": "known-good beside (i2): the same three kinds in step in both stores; keeps a driver that refuses any ledger holding a kind other than gate from passing"
+  },
+  {
+   "name": "j_item_close_in_the_record_alone",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "ledger_cli": [
+      "item",
+      "--gate",
+      "1",
+      "--text",
+      "finding"
+     ]
+    },
+    {
+     "append_bytes": [
+      ".truth/ledger.jsonl",
+      "{\"at\": \"2001-01-01T00:00:00\", \"closed_by\": \"x\", \"id\": 1, \"op\": \"item_close\"}\n"
+     ]
+    }
+   ],
+   "planted": {
+    "record_ops": [
+     "gate",
+     "item",
+     "item_close"
+    ],
+    "index_value": {
+     "table": "item",
+     "id": 1,
+     "column": "status",
+     "equals": "open"
+    }
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: ",
+    "detail_holds": [
+     "rebuild"
+    ],
+    "detail_lacks": []
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, row_id 2, sentinel written; the index still holds item 1 open, resume answers `1 open finding(s) on gate 1` and the checker runs",
+   "why": "(j) an item_close line that only the record holds: the replay closes item 1, the index still holds it open"
+  },
+  {
+   "name": "j_item_closed_in_the_index_alone",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "ledger_cli": [
+      "item",
+      "--gate",
+      "1",
+      "--text",
+      "finding"
+     ]
+    },
+    {
+     "db_exec": "UPDATE item SET status = 'closed', closed_by = 'x' WHERE id = 1"
+    }
+   ],
+   "planted": {
+    "record_ops": [
+     "gate",
+     "item"
+    ],
+    "index_value": {
+     "table": "item",
+     "id": 1,
+     "column": "status",
+     "equals": "closed"
+    }
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: ",
+    "detail_holds": [
+     "rebuild"
+    ],
+    "detail_lacks": []
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, skipped true; the item closed in the index alone lets resume skip",
+   "why": "(j) the index's item row closed by the test alone: an index kept from another branch would hide an open finding and let resume skip"
+  },
+  {
+   "name": "j_item_closed_in_both",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "ledger_cli": [
+      "item",
+      "--gate",
+      "1",
+      "--text",
+      "finding"
+     ]
+    },
+    {
+     "ledger_cli": [
+      "item",
+      "--close",
+      "1",
+      "--by",
+      "x"
+     ]
+    }
+   ],
+   "planted": {
+    "record_ops": [
+     "gate",
+     "item",
+     "item_close"
+    ],
+    "index_value": {
+     "table": "item",
+     "id": 1,
+     "column": "status",
+     "equals": "closed"
+    }
+   },
+   "expect": {
+    "outcome": "skip"
+   },
+   "today": "GREEN",
+   "why": "known-good beside (j): the item closed through ledger.py, so both stores hold the close; in step, and resume skips (no open finding)"
+  },
+  {
+   "name": "k_unreplayable_line_beats_db_text",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "append_bytes": [
+      ".truth/ledger.jsonl",
+      "not json\n"
+     ]
+    },
+    {
+     "db_text": "not a database"
+    }
+   ],
+   "planted": {
+    "record_ends_with": "not json\n",
+    "db_bytes": "not a database"
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: unreplayable line 2",
+    "detail_holds": [],
+    "detail_lacks": [
+     "rebuild"
+    ]
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: error `ledger_unwritable: file is not a database`; want `ledger_stale: unreplayable line 2`",
+   "why": "(k) order of the three cases: an unreplayable line 2 beside an index that holds text gives the unreplayable detail (case 1 before case 2)"
+  },
+  {
+   "name": "k_db_text_beats_a_record_line_ahead",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "record_copy_line": {
+      "line": 1,
+      "set": {
+       "id": 2
+      }
+     }
+    },
+    {
+     "db_text": "not a database"
+    }
+   ],
+   "planted": {
+    "record_gate_ids": [
+     1,
+     2
+    ],
+    "db_bytes": "not a database"
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: ",
+    "detail_holds": [
+     "ledger.db",
+     "rebuild"
+    ],
+    "detail_lacks": [
+     "unreplayable"
+    ]
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: error `ledger_unwritable: file is not a database`; want `ledger_stale` naming ledger.db",
+   "why": "(k) order of the three cases: an index that holds text beside a record one valid line ahead gives the detail that names ledger.db (case 2 before case 3)"
+  },
+  {
+   "name": "l_final_newline_removed",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "truncate_last_newline": ".truth/ledger.jsonl"
+    }
+   ],
+   "planted": {
+    "record_lines": 0,
+    "record_gate_ids": [
+     1
+    ],
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: no final newline after line 1",
+    "detail_holds": [
+     "append"
+    ],
+    "detail_lacks": [
+     "rebuild"
+    ]
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, skipped true, no error key; revision 2 never reads the record and resumes from the index (gate 1 passed)",
+   "why": "(l) J-8 default: a non-empty record whose last byte is no newline (a write cut before its newline; the next append would glue two objects into one line); the detail names appending one newline, not rebuild"
+  },
+  {
+   "name": "m_two_blank_lines_in_step",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "append_bytes": [
+      ".truth/ledger.jsonl",
+      "\n\n"
+     ]
+    }
+   ],
+   "planted": {
+    "record_ends_with": "}\n\n\n",
+    "record_gate_ids": [
+     1
+    ],
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "skip"
+   },
+   "today": "GREEN",
+   "why": "known-good (m): the replay skips blank lines, so two blank lines after the record's line leave the stores in step and the run skips"
+  },
+  {
+   "name": "m_blank_line_counts",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "append_bytes": [
+      ".truth/ledger.jsonl",
+      "\n"
+     ]
+    },
+    {
+     "append_bytes": [
+      ".truth/ledger.jsonl",
+      "not json\n"
+     ]
+    }
+   ],
+   "planted": {
+    "record_ends_with": "}\n\nnot json\n",
+    "index_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: unreplayable line 3",
+    "detail_holds": [],
+    "detail_lacks": [
+     "rebuild"
+    ]
+   },
+   "today": "RED",
+   "red_reason": "measured at the claims commit: exit 0, skipped true, no error key; revision 2 never reads the record and resumes from the index (gate 1 passed)",
+   "why": "(m) blank lines count: a blank line 2 ahead of an appended `not json` makes it line 3 (M67 counts without blank lines and says line 2)"
+  },
+  {
+   "name": "n_line_without_at",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "record_copy_line": {
+      "line": 1,
+      "set": {
+       "id": 2
+      },
+      "drop": [
+       "at"
+      ]
+     }
+    },
+    {
+     "ledger_rebuild": true
+    }
+   ],
+   "planted": {
+    "record_gate_ids": [
+     1,
+     2
+    ],
+    "index_gate_ids": [
+     1,
+     2
+    ]
+   },
+   "expect": {
+    "outcome": "skip"
+   },
+   "today": "GREEN",
+   "why": "known-good (n): a hand-written gate line with no at, then ledger.py rebuild (which stamps its own clock): in step, since at is not compared for a line whose at is missing (M65b compares it and refuses)"
+  },
+  {
+   "name": "n_line_with_at_null",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "record_copy_line": {
+      "line": 1,
+      "set": {
+       "id": 2,
+       "at": null
+      }
+     }
+    },
+    {
+     "ledger_rebuild": true
+    }
+   ],
+   "planted": {
+    "record_gate_ids": [
+     1,
+     2
+    ],
+    "index_gate_ids": [
+     1,
+     2
+    ]
+   },
+   "expect": {
+    "outcome": "skip"
+   },
+   "today": "GREEN",
+   "why": "known-good (n): the same with \"at\": null (falsy under Python's truth test, so rebuild stamps its clock)"
+  },
+  {
+   "name": "n_line_with_at_empty_string",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "record_copy_line": {
+      "line": 1,
+      "set": {
+       "id": 2,
+       "at": ""
+      }
+     }
+    },
+    {
+     "ledger_rebuild": true
+    }
+   ],
+   "planted": {
+    "record_gate_ids": [
+     1,
+     2
+    ],
+    "record_holds": [
+     "\"at\": \"\","
+    ],
+    "index_gate_ids": [
+     1,
+     2
+    ],
+    "differs": {
+     "table": "gate",
+     "id": 2,
+     "column": "at"
+    }
+   },
+   "expect": {
+    "outcome": "skip"
+   },
+   "today": "GREEN",
+   "why": "known-good (n): the same with \"at\": \"\" (falsy under Python's truth test, so rebuild stamps its clock; the spec names null, \"\" and 0): in step, since at is not compared for that line (a driver that skips only a missing or null at refuses here: review fault at_none_only)"
+  },
+  {
+   "name": "n_line_with_at_zero",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "record_copy_line": {
+      "line": 1,
+      "set": {
+       "id": 2,
+       "at": 0
+      }
+     }
+    },
+    {
+     "ledger_rebuild": true
+    }
+   ],
+   "planted": {
+    "record_gate_ids": [
+     1,
+     2
+    ],
+    "record_holds": [
+     "\"at\": 0,"
+    ],
+    "index_gate_ids": [
+     1,
+     2
+    ],
+    "differs": {
+     "table": "gate",
+     "id": 2,
+     "column": "at"
+    }
+   },
+   "expect": {
+    "outcome": "skip"
+   },
+   "today": "GREEN",
+   "why": "known-good (n): the same with \"at\": 0 (falsy, so rebuild stamps its clock): in step (review fault at_none_only refuses it)"
+  },
+  {
+   "name": "o_number_under_a_text_column",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "record_copy_line": {
+      "line": 1,
+      "set": {
+       "id": 2,
+       "model": 5
+      }
+     }
+    },
+    {
+     "ledger_rebuild": true
+    }
+   ],
+   "planted": {
+    "record_gate_ids": [
+     1,
+     2
+    ],
+    "index_gate_ids": [
+     1,
+     2
+    ]
+   },
+   "expect": {
+    "outcome": "skip"
+   },
+   "today": "GREEN",
+   "why": "known-good (o): a gate line whose model holds the number 5; rebuild stores it as the text '5', and the comparison reads a number under a text column as its text"
+  },
+  {
+   "name": "p_resume_only",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "rm": ".truth/ledger.db"
+    }
+   ],
+   "planted": {
+    "db_absent": true,
+    "record_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: ",
+    "detail_holds": [
+     "rebuild"
+    ],
+    "detail_lacks": [],
+    "db_absent_after": true
+   },
+   "today": "RED",
+   "mode": "resume-only",
+   "red_reason": "measured at the claims commit: exit 0, an answer with skipped false (resume `no gate yet`) read from a fresh empty index the run itself created",
+   "why": "(p) case (a) as --resume-only: the comparison runs in every mode, so a resume answer never comes from an index the record does not back"
+  },
+  {
+   "name": "p_inspection",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "probe": true
+    },
+    {
+     "rm": ".truth/ledger.db"
+    }
+   ],
+   "planted": {
+    "db_absent": true,
+    "record_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: ",
+    "detail_holds": [
+     "rebuild"
+    ],
+    "detail_lacks": [],
+    "db_absent_after": true
+   },
+   "today": "RED",
+   "mode": "inspection",
+   "red_reason": "measured at the claims commit: the PROBE fails first: the resume-only object of revision 2 holds no input_stamp (and the driver knows neither --expect-* flag)",
+   "why": "(p) case (a) as INSPECT, with the two --expect-* values of a fresh probe taken before the delete: token 6 comes before token 7, so no inspection row lands beside a stale index"
+  },
+  {
+   "name": "p_checker_force",
+   "setup": [
+    {
+     "passrow": true
+    },
+    {
+     "rm": ".truth/ledger.db"
+    }
+   ],
+   "planted": {
+    "db_absent": true,
+    "record_gate_ids": [
+     1
+    ]
+   },
+   "expect": {
+    "outcome": "stale",
+    "error_prefix": "ledger_stale: ",
+    "detail_holds": [
+     "rebuild"
+    ],
+    "detail_lacks": [],
+    "db_absent_after": true
+   },
+   "today": "RED",
+   "force": true,
+   "red_reason": "measured at the claims commit: exit 0, row_id 1, sentinel written; --force runs the checker on a fresh empty index and appends a second id 1",
+   "why": "(p) case (a) in checker mode with --force: --force does not pass the comparison (M62 skips it)"
+  },
+  {
+   "name": "q_no_truth_folder",
+   "setup": [],
+   "planted": {
+    "truth_absent": true
+   },
+   "expect": {
+    "outcome": "row",
+    "row_id": 1
+   },
+   "today": "GREEN",
+   "why": "known-good (q): no .truth/ at all is in step (no lines, no rows): the checker runs and row 1 lands"
+  },
+  {
+   "name": "q_empty_truth_folder",
+   "setup": [
+    {
+     "mkdir": ".truth"
+    }
+   ],
+   "planted": {
+    "record_absent": true,
+    "db_absent": true
+   },
+   "expect": {
+    "outcome": "row",
+    "row_id": 1
+   },
+   "today": "GREEN",
+   "why": "known-good (q): an empty .truth/ is in step: the checker runs and row 1 lands"
+  },
+  {
+   "name": "q_empty_record_no_index",
+   "setup": [
+    {
+     "mkdir": ".truth"
+    },
+    {
+     "touch": ".truth/ledger.jsonl"
+    }
+   ],
+   "planted": {
+    "record_lines": 0,
+    "db_absent": true
+   },
+   "expect": {
+    "outcome": "row",
+    "row_id": 1
+   },
+   "today": "GREEN",
+   "why": "known-good (q): an empty record beside no index is in step (no lines, no rows; an empty record needs no final newline): the checker runs and row 1 lands"
+  },
+  {
+   "name": "q_index_without_rows_no_record",
+   "setup": [
+    {
+     "ledger_cli": [
+      "init"
+     ]
+    }
+   ],
+   "planted": {
+    "record_absent": true,
+    "index_gate_ids": []
+   },
+   "expect": {
+    "outcome": "row",
+    "row_id": 1
+   },
+   "today": "GREEN",
+   "why": "known-good beside (q): an index with its tables and no rows beside no record is in step (a missing record counts as no lines): the checker runs and row 1 lands"
+  }
+ ]
+}

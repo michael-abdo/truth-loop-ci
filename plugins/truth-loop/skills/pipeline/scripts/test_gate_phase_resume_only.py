@@ -65,8 +65,12 @@ __all__ = ["plugin_ledger_untouched", "site"]  # pytest fixtures used by name
 CLAIM = "C-GATE-27"
 MODE = "resume-only"
 K13 = K12 | {"mode"}  # claims 0.3: revision 2 adds `mode` to the twelve
+# Retire commit (round 5), claims round-4 rows `assert_k13` and `ERROR_TOKENS`: a resume-only object carries KS =
+# K13 + `input_stamp` (R-GATE-05, claims 0.7 KS), and the error tokens are the eight of R-GATE-05 in probe order (T8).
+KS = K13 | {"input_stamp"}
 MODES = {"checker", "inspection", "resume-only"}
-ERROR_TOKENS = ("input_missing: ", "ledger_unwritable: ")  # the only two, in that order (the predicate)
+ERROR_TOKENS = tuple(t + ": " for t in ("input_missing", "input_unreadable", "same_model", "report_unreadable",
+                                        "ledger_unwritable", "ledger_stale", "inputs_changed", "internal_error"))
 RED_REASON = "usage refusal: the parser knows no `--resume-only`; stdout 0 bytes, exit 2"  # the claim's B_f text
 PASSED = "latest gate passed on these inputs"
 
@@ -168,7 +172,9 @@ ANSWER_CASES = [c for c in CASES if case_kind(c["expect"]) == "answer"]
 
 # ---- K13 (claims 0.3) -------------------------------------------------------------------------------------------
 def assert_k13(obj, with_error):
-    expected = K13 | ({"error"} if with_error else set())
+    """Re-pinned by the round-5 retire commit (claims round-4 row `assert_k13`): KS of claims 0.7 on a resume-only
+    object, `input_stamp` a digest exactly when `input_hash` is one, null exactly when it is null."""
+    expected = KS | ({"error"} if with_error else set())
     assert set(obj) == expected, ("extra", sorted(set(obj) - expected), "missing", sorted(expected - set(obj)))
     assert obj["mode"] in MODES, obj["mode"]
     assert isinstance(obj["skipped"], bool) and isinstance(obj["ok"], bool), obj
@@ -181,6 +187,9 @@ def assert_k13(obj, with_error):
         assert isinstance(r, dict) and set(r) == {"path", "sha256"} and HEX64.match(str(r["sha256"])), r
     assert [r["path"] for r in obj["inputs"]] == sorted({r["path"] for r in obj["inputs"]}), obj["inputs"]
     assert obj["input_hash"] is None or (isinstance(obj["input_hash"], str) and HEX64.match(obj["input_hash"])), obj
+    assert (obj["input_stamp"] is None) is (obj["input_hash"] is None), ("KS: input_stamp null exactly when "
+                                                                         "input_hash is", obj)
+    assert obj["input_stamp"] is None or (isinstance(obj["input_stamp"], str) and HEX64.match(obj["input_stamp"])), obj
     assert obj["resume"] is None or isinstance(obj["resume"], dict), obj["resume"]
     assert obj["row_id"] is None or type(obj["row_id"]) is int, obj["row_id"]
     assert obj["report_bytes"] is None or type(obj["report_bytes"]) is int, obj["report_bytes"]

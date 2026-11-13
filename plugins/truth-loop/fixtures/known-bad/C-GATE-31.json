@@ -1,0 +1,1244 @@
+{
+  "claim": "C-GATE-31",
+  "why": "new in round 4 (spec revision 7, R-GATE-05 token 8): a fault between the end of argument parsing and the row's append that tokens 1 to 7 do not name ends as one `internal_error: <type>` object, exit 2, status/row_id/report_bytes null, key set KS, never as a traceback with an empty stdout; after the checker child started, `checker`, `inputs`, `input_hash` and `resume` are filled and the checker's verdict never becomes the exit code. Faults are planted through RAISING_LEDGER (claims 0.7): a SCRIPTS_COPY whose ledger.py holds `statement` as the first statement of `Ledger.gate`, inserted after the test asserts the anchor line occurs exactly once.",
+  "anchor": "    def gate(self, slug, stage, checker, status, inputs, report=None, model=None):",
+  "mutation_note": "Sweep on scratch copies only (never committed), round-4 review. A scratch stand-in of a revision-7 driver (KS with `input_stamp`, the eight tokens in order, the six inspection flags, the read-only store comparison, the catch-all) reads all eighteen cases GREEN. Each fault of `mutants` and `lane_faults`, planted alone in a copy of that stand-in, turns these cases red: M58 a, b, c, d1, d2, f1, f2, f5, f6, g1, h1, h2; M59 f3, f4, f7; M60 f2; M71 a, b, c, d1, d2; M71b a, b, c, d1, d2, e, h1, h2, h3; JT-1 f1 to f7; JT-2 e, f3, f4, f7, g1, g2, h3; JT-4 f2, f5, h1, h2; JT-5 f5; JT-8 e, f3, f4, f7, g2; JT-11 h1, h2, h3; JT-12 h1, h2; JT-13 h2; JT-14 h3. No case turns red on JT-3, JT-6, JT-7, JT-9, JT-10 or JT-15 to JT-17 (faults of other claims). A fault planted before the row's append is a case of its own (h1 to h3): a catch-all that wraps only the append (JT-11) passed (a) to (g), which all plant at the append. The three GREEN-today cases (f1, f2, g1) are pins and name `today_teeth`. Today's revision-2 driver is the known-bad of every RED case.",
+  "lane": "json-tokens",
+  "placeholders": "$PY = the test's sys.executable; $HIT = a sentinel file outside the repo (its folder exists, the file does not)",
+  "mutants": {
+    "M58": "`input_stamp` printed in every mode (claims §2)",
+    "M59": "`input_stamp` left out of error objects (claims §2)",
+    "M60": "the store comparison (token 6) made ahead of the file-system probe (token 5) (claims §2)",
+    "M71": "the catch-all keeps the checker's status and exit code (claims §2)",
+    "M71b": "a constant type name in the catch-all's detail, `internal_error: Exception` (claims §2)"
+  },
+  "lane_faults": {
+    "JT-1": "every refusal answered as `internal_error` (the token of fail_out replaced): the catch-all chosen while a named token applies",
+    "JT-2": "`internal_error` printed in place of every answer, skip and row (a passing run included); refusals keep their token",
+    "JT-3": "token 5 asks for write permission alone (no read test on `.truth`, `ledger.jsonl`, `ledger.db`)",
+    "JT-4": "the checker runs before the token-5 probe and before resume (the write then fails after the child ran)",
+    "JT-5": "an index that holds no database answered as `ledger_unwritable` (token 5 judging what a file holds)",
+    "JT-6": "the token-5 probe made before the report read (token 4)",
+    "JT-7": "`inputs_changed` (token 7) probed before the store comparison (token 6)",
+    "JT-8": "`input_stamp` left out of answers and rows (error objects keep it)",
+    "JT-9": "a constant slug (`acme`) printed in every object",
+    "JT-10": "token 5 asks for read permission alone (no write test on `.truth`, `ledger.jsonl`, `ledger.db`)",
+    "JT-11": "the catch-all wraps only the row's append (a fault anywhere before it keeps its traceback)",
+    "JT-12": "every exception raised while the ledger opens answered as `ledger_unwritable` (token 5 filing what is no file-system fault)",
+    "JT-13": "only `OSError` and `sqlite3.Error` raised while the ledger opens answered as `ledger_unwritable` (a locked database filed under token 5)",
+    "JT-14": "the catch-all misses a `--resume-only` run (a fault in the resume question keeps its traceback)",
+    "JT-15": "the token-5 probe skipped in inspection mode",
+    "JT-16": "the token-5 probe skipped under `--force`",
+    "JT-17": "the token-6 probe skipped under `--force`"
+  },
+  "round4_cases": [
+    {
+      "name": "a_raising_ledger_after_a_passing_child",
+      "mode": "checker",
+      "setup": [
+        {
+          "scripts_copy": "raising",
+          "statement": "raise RuntimeError(\"planted\")"
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$HIT', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "internal_error: ",
+        "type_name": "RuntimeError",
+        "checker": "object",
+        "checker_exit": 0,
+        "resume": "oracle",
+        "resume_skip": false,
+        "inputs": "oracle",
+        "sentinel": true
+      },
+      "why": "(a) RAISING_LEDGER (`Ledger.gate` raises RuntimeError first thing), checker mode, a checker that writes the sentinel and exits 0: one object, `internal_error: ` holding `RuntimeError`, exit 2, the child ran (sentinel), `checker.exit` 0 and `checker.name` set, `resume.skip` false and equal to ledger.py's answer, inputs and hash the 0.1 oracle, `status`, `row_id`, `report_bytes` null, no gate line and no gate row",
+      "today": "RED",
+      "red_reason": "traceback on stderr, exit 1, stdout empty: revision 2 catches OSError and sqlite3.Error alone around the append, so the fault escapes",
+      "teeth": [
+        "M58",
+        "M71",
+        "M71b"
+      ]
+    },
+    {
+      "name": "b_raising_ledger_after_a_failing_child",
+      "mode": "checker",
+      "setup": [
+        {
+          "scripts_copy": "raising",
+          "statement": "raise RuntimeError(\"planted\")"
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "import sys; open('$HIT', 'w').write('x'); sys.exit(1)"
+      ],
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "internal_error: ",
+        "type_name": "RuntimeError",
+        "checker": "object",
+        "checker_exit": 1,
+        "resume": "oracle",
+        "resume_skip": false,
+        "inputs": "oracle",
+        "sentinel": true
+      },
+      "why": "(b) the same with a checker that writes the sentinel and exits 1: exit 2 and `status: null`, never exit 1 and never a `fail` verdict; `checker.exit` keeps the child's 1",
+      "today": "RED",
+      "red_reason": "traceback on stderr, exit 1, stdout empty: revision 2 catches OSError and sqlite3.Error alone around the append, so the fault escapes",
+      "teeth": [
+        "M58",
+        "M71",
+        "M71b"
+      ]
+    },
+    {
+      "name": "c_key_error_names_its_type",
+      "mode": "checker",
+      "setup": [
+        {
+          "scripts_copy": "raising",
+          "statement": "raise KeyError(\"x\")"
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$HIT', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "internal_error: ",
+        "type_name": "KeyError",
+        "checker": "object",
+        "checker_exit": 0,
+        "resume": "oracle",
+        "resume_skip": false,
+        "inputs": "oracle",
+        "sentinel": true
+      },
+      "why": "(c) the planted line raises KeyError(\"x\"): the detail holds `KeyError`, so the type is read from the fault, never a constant",
+      "today": "RED",
+      "red_reason": "traceback on stderr, exit 1, stdout empty: revision 2 catches OSError and sqlite3.Error alone around the append, so the fault escapes",
+      "teeth": [
+        "M58",
+        "M71",
+        "M71b"
+      ]
+    },
+    {
+      "name": "d1_operational_error_is_internal_not_unwritable",
+      "mode": "checker",
+      "setup": [
+        {
+          "scripts_copy": "raising",
+          "statement": "raise sqlite3.OperationalError(\"database is locked\")"
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$HIT', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "internal_error: ",
+        "type_name": "OperationalError",
+        "checker": "object",
+        "checker_exit": 0,
+        "resume": "oracle",
+        "resume_skip": false,
+        "inputs": "oracle",
+        "sentinel": true
+      },
+      "why": "(d) the planted line raises sqlite3.OperationalError(\"database is locked\"): `internal_error` holding `OperationalError`, never `ledger_unwritable` (the reader would check permissions that are fine)",
+      "today": "RED",
+      "red_reason": "one object, but `error` reads `ledger_unwritable: database is locked` with `checker: null` and `resume: null`: revision 2 maps every sqlite3.Error of the append to token 5",
+      "teeth": [
+        "M58",
+        "M71",
+        "M71b"
+      ]
+    },
+    {
+      "name": "d2_no_space_is_internal_not_unwritable",
+      "mode": "checker",
+      "setup": [
+        {
+          "scripts_copy": "raising",
+          "statement": "raise OSError(28, \"No space left on device\")"
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$HIT', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "internal_error: ",
+        "type_name": "OSError",
+        "checker": "object",
+        "checker_exit": 0,
+        "resume": "oracle",
+        "resume_skip": false,
+        "inputs": "oracle",
+        "sentinel": true
+      },
+      "why": "(d) the planted line raises OSError(28, \"No space left on device\"): `internal_error` holding `OSError`, never `ledger_unwritable`",
+      "today": "RED",
+      "red_reason": "one object, but `error` reads `ledger_unwritable: [Errno 28] No space left on device` with `checker: null`: revision 2 maps every OSError of the append to token 5",
+      "teeth": [
+        "M58",
+        "M71",
+        "M71b"
+      ]
+    },
+    {
+      "name": "e_inspection_on_raising_ledger",
+      "mode": "inspection",
+      "setup": [
+        {
+          "scripts_copy": "raising",
+          "statement": "raise RuntimeError(\"planted\")"
+        },
+        {
+          "probe": true
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report": {
+          "verdict": "pass",
+          "body": "fine\n"
+        },
+        "expect_input_hash": "probe",
+        "expect_input_stamp": "probe"
+      },
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "internal_error: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "type_name": "RuntimeError",
+        "stamp_oracle": true,
+        "stamp_equals_probe": true
+      },
+      "why": "(e) inspection mode through INSPECT on RAISING_LEDGER: `internal_error` holding `RuntimeError`, key set K13 + `error` + `input_stamp`, `checker` and `resume` null, the stamp filled (the PROBE's), no row",
+      "today": "RED",
+      "red_reason": "PROBE: the resume-only answer on spec-inspection holds no `input_stamp` (revision 2 prints K13), so no INSPECT line can carry `--expect-input-stamp`; that line is also a usage refusal on the revision-2 parser (`--expect-input-hash` unknown, empty stdout)",
+      "teeth": [
+        "M71b",
+        "JT-2",
+        "JT-8"
+      ]
+    },
+    {
+      "name": "f1_input_missing_over_internal_error",
+      "mode": "checker",
+      "setup": [
+        {
+          "scripts_copy": "raising",
+          "statement": "raise RuntimeError(\"planted\")"
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/missing.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$HIT', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "input_missing: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "empty",
+        "sentinel": false
+      },
+      "why": "(f) never chosen over a named token: RAISING_LEDGER with a missing input gives `input_missing` (token 1), `inputs: []`, `input_hash: null`, no checker",
+      "today": "GREEN",
+      "teeth": [
+        "M58",
+        "JT-1"
+      ],
+      "today_teeth": [
+        "`input_stamp` printed in every object, checker objects too (M58)",
+        "a refusal path that first records a gate row"
+      ]
+    },
+    {
+      "name": "f2_ledger_unwritable_over_internal_error",
+      "mode": "checker",
+      "setup": [
+        {
+          "scripts_copy": "raising",
+          "statement": "raise RuntimeError(\"planted\")"
+        },
+        {
+          "mkdir": ".truth/ledger.jsonl"
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$HIT', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "ledger_unwritable: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "sentinel": false
+      },
+      "why": "(f) RAISING_LEDGER with `.truth/ledger.jsonl` planted as a folder gives `ledger_unwritable` (token 5), no checker",
+      "today": "GREEN",
+      "teeth": [
+        "M58",
+        "M60",
+        "JT-1",
+        "JT-4"
+      ],
+      "today_teeth": [
+        "`input_stamp` printed in every object, checker objects too (M58)",
+        "no token-5 probe: the driver learns of an unwritable ledger at the append, after the checker ran (the JT-4 shape)",
+        "a refusal path that first records a gate row",
+        "`input_stamp` printed on a `ledger_unwritable` object alone",
+        "a folder where `ledger.jsonl` belongs passes the probe"
+      ]
+    },
+    {
+      "name": "f3_same_model_over_internal_error",
+      "mode": "inspection",
+      "setup": [
+        {
+          "scripts_copy": "raising",
+          "statement": "raise RuntimeError(\"planted\")"
+        },
+        {
+          "probe": true
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "opus",
+        "status": "pass",
+        "report": {
+          "verdict": "pass",
+          "body": "fine\n"
+        },
+        "expect_input_hash": "probe",
+        "expect_input_stamp": "probe"
+      },
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "same_model: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "stamp_oracle": true,
+        "stamp_equals_probe": true
+      },
+      "why": "(f) RAISING_LEDGER with equal model names through INSPECT gives `same_model` (token 3), K13 + `error` + `input_stamp`",
+      "today": "RED",
+      "red_reason": "PROBE: the resume-only answer on spec-inspection holds no `input_stamp` (revision 2 prints K13), so no INSPECT line can carry `--expect-input-stamp`; that line is also a usage refusal on the revision-2 parser (`--expect-input-hash` unknown, empty stdout)",
+      "teeth": [
+        "M59",
+        "JT-1",
+        "JT-2",
+        "JT-8"
+      ],
+      "colour_note": "the claims doc gives (f) GREEN; measured RED for this third pin only: the round-4 inspection line carries the two --expect-* flags, which the revision-2 parser refuses"
+    },
+    {
+      "name": "f4_inputs_changed_over_internal_error",
+      "mode": "inspection",
+      "setup": [
+        {
+          "scripts_copy": "raising",
+          "statement": "raise RuntimeError(\"planted\")"
+        },
+        {
+          "probe": true
+        }
+      ],
+      "planted": [
+        {
+          "hash_differs": true
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report": {
+          "verdict": "pass",
+          "body": "fine\n"
+        },
+        "expect_input_hash": "HASH0",
+        "expect_input_stamp": "probe"
+      },
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "inputs_changed: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "stamp_oracle": true,
+        "stamp_equals_probe": true
+      },
+      "why": "(f) beyond the three pins the claim names, the rule 'never chosen while a token above applies' for token 7: RAISING_LEDGER with INSPECT carrying `--expect-input-hash` = HASH0 gives `inputs_changed`, the hash and stamp found (the PROBE's), no row",
+      "today": "RED",
+      "red_reason": "PROBE: the resume-only answer on spec-inspection holds no `input_stamp` (revision 2 prints K13), so no INSPECT line can carry `--expect-input-stamp`; that line is also a usage refusal on the revision-2 parser (`--expect-input-hash` unknown, empty stdout)",
+      "teeth": [
+        "M59",
+        "JT-1",
+        "JT-2",
+        "JT-8"
+      ]
+    },
+    {
+      "name": "f5_ledger_stale_over_internal_error",
+      "mode": "checker",
+      "setup": [
+        {
+          "scripts_copy": "raising",
+          "statement": "raise RuntimeError(\"planted\")"
+        },
+        {
+          "db_text": "not a database"
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$HIT', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "ledger_stale: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "sentinel": false
+      },
+      "why": "(f) token 6: RAISING_LEDGER with `ledger.db` holding text gives `ledger_stale`, no checker",
+      "today": "RED",
+      "red_reason": "the error reads `ledger_unwritable: file is not a database` (revision 2 has no token 6)",
+      "teeth": [
+        "M58",
+        "JT-1",
+        "JT-4",
+        "JT-5"
+      ]
+    },
+    {
+      "name": "f6_input_unreadable_over_internal_error",
+      "mode": "checker",
+      "setup": [
+        {
+          "scripts_copy": "raising",
+          "statement": "raise RuntimeError(\"planted\")"
+        },
+        {
+          "chmod": [
+            "docs/acme-spec.md",
+            "0000"
+          ]
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$HIT', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "input_unreadable: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "empty",
+        "sentinel": false
+      },
+      "why": "(f) token 2: RAISING_LEDGER with an input at mode 0000 gives `input_unreadable`, `inputs: []`, `input_hash: null`, no checker",
+      "today": "RED",
+      "red_reason": "traceback on stderr, exit 1, stdout empty: revision 2 hashes the input unguarded and has no token 2",
+      "teeth": [
+        "M58",
+        "JT-1"
+      ],
+      "skip_if_root": true
+    },
+    {
+      "name": "f7_report_unreadable_over_internal_error",
+      "mode": "inspection",
+      "setup": [
+        {
+          "scripts_copy": "raising",
+          "statement": "raise RuntimeError(\"planted\")"
+        },
+        {
+          "probe": true
+        }
+      ],
+      "planted": [
+        {
+          "report_absent": true
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec-inspection",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": null,
+      "inspection": {
+        "model": "opus",
+        "independent_of": "fable",
+        "status": "pass",
+        "report": "missing",
+        "expect_input_hash": "probe",
+        "expect_input_stamp": "probe"
+      },
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "report_unreadable: ",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "stamp_oracle": true,
+        "stamp_equals_probe": true
+      },
+      "why": "(f) token 4: RAISING_LEDGER with INSPECT naming a report file that does not exist gives `report_unreadable`, both hash and stamp filled",
+      "today": "RED",
+      "red_reason": "PROBE: the resume-only answer on spec-inspection holds no `input_stamp` (revision 2 prints K13), so no INSPECT line can carry `--expect-input-stamp`; that line is also a usage refusal on the revision-2 parser (`--expect-input-hash` unknown, empty stdout)",
+      "teeth": [
+        "M59",
+        "JT-1",
+        "JT-2",
+        "JT-8"
+      ]
+    },
+    {
+      "name": "g1_plain_scripts_copy_records_the_row",
+      "mode": "checker",
+      "setup": [
+        {
+          "scripts_copy": "plain"
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "print('{\"ok\": true}')"
+      ],
+      "inspection": null,
+      "expect": {
+        "exit": 0,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "status": "pass",
+        "skipped": false,
+        "ok": true,
+        "rows_added": 1,
+        "checker": "object",
+        "checker_exit": 0,
+        "resume": "oracle",
+        "resume_skip": false,
+        "inputs": "oracle"
+      },
+      "why": "(g) known-good: an unchanged SCRIPTS_COPY runs OK and records the pass row (exit 0, K13, one row in both stores): the copy itself is sound, so a red in (a) to (e) comes from the planted line alone",
+      "today": "GREEN",
+      "teeth": [
+        "M58",
+        "JT-2"
+      ],
+      "today_teeth": [
+        "`input_stamp` printed in every object, checker objects too (M58)",
+        "`internal_error` printed in place of the answer of a run (the JT-2 shape)"
+      ]
+    },
+    {
+      "name": "g2_raising_ledger_resume_only_answers",
+      "mode": "resume-only",
+      "setup": [
+        {
+          "scripts_copy": "raising",
+          "statement": "raise RuntimeError(\"planted\")"
+        }
+      ],
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "expect": {
+        "exit": 0,
+        "key_set": [
+          "checker",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "checker": "null",
+        "resume": "oracle",
+        "resume_skip": false,
+        "inputs": "oracle",
+        "stamp_oracle": true
+      },
+      "why": "(g) known-good: RAISING_LEDGER in resume-only mode answers as usual (no append happens there): exit 0, no `error`, the resume answer, K13 + `input_stamp`",
+      "today": "RED",
+      "red_reason": "the answer holds no `input_stamp` (key set only: the answer itself already comes, no internal_error)",
+      "teeth": [
+        "JT-2",
+        "JT-8"
+      ]
+    },
+    {
+      "mode": "checker",
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$HIT', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "internal_error: ",
+        "checker": "by_child",
+        "checker_exit": 0,
+        "resume": "by_child",
+        "inputs": "oracle",
+        "type_name": "RuntimeError"
+      },
+      "name": "h1_ledger_construction_raises_before_the_child",
+      "setup": [
+        {
+          "scripts_copy": "plain"
+        },
+        {
+          "plant": "init",
+          "statement": "raise RuntimeError(\"planted\")"
+        }
+      ],
+      "why": "(h) a fault at the Ledger's construction, before any child can start: one `internal_error` object holding `RuntimeError` (exit 2, `status`, `row_id`, `report_bytes` null, no row), `inputs` and `input_hash` the 0.1 oracle (the hash comes first); `checker` an object and `resume` ledger.py's answer exactly when the child ran (the sentinel), else `checker` null and `resume` null or the answer: a driver may build the Ledger before resume or only at the append",
+      "today": "RED",
+      "red_reason": "a traceback on stderr, exit 1, an empty stdout: revision 2 maps only OSError and sqlite3.Error from the Ledger's construction (to `ledger_unwritable`) and has no catch-all for the rest",
+      "teeth": [
+        "M58",
+        "M71b",
+        "JT-4",
+        "JT-11",
+        "JT-12"
+      ]
+    },
+    {
+      "mode": "checker",
+      "planted": [],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md"
+      ],
+      "checker": [
+        "$PY",
+        "-c",
+        "open('$HIT', 'w').write('x')"
+      ],
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "internal_error: ",
+        "checker": "by_child",
+        "checker_exit": 0,
+        "resume": "by_child",
+        "inputs": "oracle",
+        "type_name": "OperationalError"
+      },
+      "name": "h2_locked_database_at_the_open_is_internal_not_unwritable",
+      "setup": [
+        {
+          "scripts_copy": "plain"
+        },
+        {
+          "plant": "init",
+          "statement": "raise sqlite3.OperationalError(\"database is locked\")"
+        }
+      ],
+      "why": "(h) the same fault as (d1) but at the open: a locked database is no file-system fault on the ledger's own paths, so token 5 (G-10: file-system faults and nothing else) does not apply and the object reads `internal_error` holding `OperationalError`, never `ledger_unwritable` (the reader would check permissions that are fine); the same `checker` / `resume` rule as h1",
+      "today": "RED",
+      "red_reason": "one object, but `error` reads `ledger_unwritable: database is locked` with `checker: null` and `resume: null`: revision 2 maps every sqlite3.Error from the Ledger's construction to token 5",
+      "teeth": [
+        "M58",
+        "M71b",
+        "JT-4",
+        "JT-11",
+        "JT-12",
+        "JT-13"
+      ]
+    },
+    {
+      "name": "h3_resume_question_raises_in_resume_only_mode",
+      "mode": "resume-only",
+      "setup": [
+        {
+          "scripts_copy": "plain"
+        },
+        {
+          "passrow": true
+        },
+        {
+          "plant": "resume",
+          "statement": "raise RuntimeError(\"planted\")"
+        }
+      ],
+      "planted": [
+        {
+          "gate_lines": 1
+        }
+      ],
+      "flags": [
+        "--stage",
+        "spec",
+        "--input",
+        "docs/acme-spec.md",
+        "--input",
+        "docs/acme-design.md",
+        "--resume-only"
+      ],
+      "checker": null,
+      "inspection": null,
+      "expect": {
+        "status": null,
+        "skipped": false,
+        "ok": false,
+        "rows_added": 0,
+        "exit": 2,
+        "key_set": [
+          "checker",
+          "error",
+          "exit",
+          "input_hash",
+          "input_stamp",
+          "inputs",
+          "mode",
+          "ok",
+          "report_bytes",
+          "resume",
+          "row_id",
+          "skipped",
+          "slug",
+          "stage",
+          "status"
+        ],
+        "error_prefix": "internal_error: ",
+        "type_name": "RuntimeError",
+        "checker": "null",
+        "resume": "null",
+        "inputs": "oracle",
+        "stamp_oracle": true
+      },
+      "why": "(h) the resume question raises in a --resume-only run (PASSROW first, so the record holds a row): the catch-all covers every mode, not the append alone: one `internal_error` object holding `RuntimeError`, K13 + `error` + `input_stamp`, the stamp filled (the hash was read), `checker` and `resume` null (no answer came), no row",
+      "today": "RED",
+      "red_reason": "a traceback on stderr, exit 1, an empty stdout: revision 2 has no catch-all",
+      "teeth": [
+        "M71b",
+        "JT-2",
+        "JT-11",
+        "JT-14"
+      ]
+    }
+  ]
+}

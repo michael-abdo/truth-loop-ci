@@ -42,60 +42,6 @@
           ]
         }
       ]
-    },
-    {
-      "name": "b_jsonl_only_pass_line_is_ignored",
-      "setup": [
-        {
-          "ledger_gate": {
-            "stage": "spec",
-            "status": "fail",
-            "checker": "x",
-            "inputs": [
-              "docs/acme-spec.md",
-              "docs/acme-design.md"
-            ],
-            "report": "{}",
-            "model": null,
-            "slug": "acme"
-          }
-        },
-        {
-          "append_fake_gate_line": {
-            "status": "pass",
-            "id": 2
-          }
-        }
-      ],
-      "flags": [
-        "--stage",
-        "spec",
-        "--input",
-        "docs/acme-spec.md",
-        "--input",
-        "docs/acme-design.md"
-      ],
-      "checker": [
-        "$PY",
-        "-c",
-        "open('$SENTINEL', 'a').write('x\\n')"
-      ],
-      "inspection": null,
-      "env": {},
-      "cwd": "cwd",
-      "expect": {
-        "exit": 0,
-        "ok": true,
-        "status": "pass",
-        "skipped": false,
-        "rows_added": 1,
-        "sentinel": true,
-        "resume_reason": "latest gate 1 failed",
-        "stores_agree": false,
-        "jsonl_gate_lines": 3,
-        "sqlite_rows": 2
-      },
-      "why": "a pass line that only the jsonl holds (the test's direct append) never makes the driver skip: resume reads sqlite, and the driver reads what ledger.py reads"
     }
   ],
   "walk_cases": [
