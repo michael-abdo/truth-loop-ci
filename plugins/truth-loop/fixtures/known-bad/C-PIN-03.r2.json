@@ -1,0 +1,39 @@
+{
+  "claim": "C-PIN-03",
+  "round": 2,
+  "doc": "docs/specs/claims-check-claims.md",
+  "why": "round 2: row o raised from 60 to 2,500 entries (defect 2: `no cap` must name a size a cap of 100 or 1,000 cannot pass)",
+  "format": "Round-2 rows only (claims doc, each claim's Round 2 paragraph); the round-1 rows stay in the claim's round-1 descriptor. Format as in doc section 6, plus: `repeat` = {template, count} expands the placeholder {REPEAT} in a claims text to count lines (k = 1..count, `{k}` filled); `expect_malformed_pins_repeat` = {claims_file, first_line} adds one entry per expanded line, at first_line + k - 1 with that line as text; `expect_map_sources` = the map's sources list must hold the sha256 of the bytes the case wrote. Texts escape every invisible character.",
+  "cases": [
+    {
+      "row": "o",
+      "name": "no_cap_2500",
+      "why": "2,500 malformed candidates (lines 2 to 2,501, `> source: f1.html` ... `> source: f2500.html`) give 2,500 entries in line order, each with its own text: no cap at 50, 100 or 1,000 in all, nor 20 per file (round 2 raised this row from sixty)",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n{REPEAT}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "repeat": {
+        "template": "> source: f{k}.html",
+        "count": 2500
+      },
+      "expect_malformed_pins_repeat": {
+        "claims_file": "docs/x-claims.md",
+        "first_line": 2
+      },
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    }
+  ]
+}

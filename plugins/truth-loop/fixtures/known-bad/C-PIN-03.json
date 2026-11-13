@@ -1,0 +1,942 @@
+{
+  "claim": "C-PIN-03",
+  "why": "every malformed candidate is one entry: never dropped, never repaired, never a pin, never drift-checked",
+  "doc": "docs/specs/claims-check-claims.md",
+  "cases": [
+    {
+      "row": "a",
+      "name": "headline_wrap",
+      "why": "the headline defect W: a pin wrapped before `sha256:`; the right hash on the next line and the page in place, so a repair would read green; today exit 0, source_pins 0",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html\n> sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: page.html"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "b",
+      "name": "wrap_trailing_blanks",
+      "why": "the same wrap with three trailing blanks and an indented continuation",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html   \n>   sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: page.html"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "c",
+      "name": "wrap_after_keyword",
+      "why": "wrapped after the keyword",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html sha256:\n> {PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: page.html sha256:"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "d",
+      "name": "hex_split",
+      "why": "the hex split 32 + 32 across lines",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html sha256:{PIN[:32]}\n> {PIN[32:]}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: page.html sha256:{PIN[:32]}"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "e63",
+      "name": "hex_63",
+      "why": "a hex one character short",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html sha256:{PIN[:63]}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: page.html sha256:{PIN[:63]}"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "e12",
+      "name": "hex_12",
+      "why": "a 12-character hex",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html sha256:{PIN[:12]}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: page.html sha256:{PIN[:12]}"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "e0",
+      "name": "hex_0",
+      "why": "no hex after the keyword",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html sha256:\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: page.html sha256:"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "f_u1",
+      "name": "upper_case_hex",
+      "why": "an upper-case hex (C-PIN-02 u1)",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html sha256:{PIN_UPPER}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: page.html sha256:{PIN_UPPER}"
+        ]
+      ],
+      "today": {
+        "exit": 1,
+        "source_pins": 1,
+        "source_drift": [
+          {
+            "path": "page.html",
+            "problem": "changed",
+            "now": "d781a37f6369",
+            "pinned": "D781A37F6369"
+          }
+        ],
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "f_u2",
+      "name": "mixed_case_hex",
+      "why": "a mixed-case hex (C-PIN-02 u2)",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html sha256:{PIN_UPPER[:10]}{PIN[10:]}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: page.html sha256:{PIN_UPPER[:10]}{PIN[10:]}"
+        ]
+      ],
+      "today": {
+        "exit": 1,
+        "source_pins": 1,
+        "source_drift": [
+          {
+            "path": "page.html",
+            "problem": "changed",
+            "now": "d781a37f6369",
+            "pinned": "D781A37F6369"
+          }
+        ],
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "g",
+      "name": "missing_path",
+      "why": "no path: an empty path group would read a pin with `missing` drift",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: sha256:{PIN}"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "h",
+      "name": "empty",
+      "why": "nothing after the colon",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source:\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source:"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "h_blanks",
+      "name": "empty_trailing_blanks",
+      "why": "nothing but three blanks after the colon",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source:   \n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source:"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "i",
+      "name": "blank_in_path",
+      "why": "a blank inside the path",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page .html sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: page .html sha256:{PIN}"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "j_eq",
+      "name": "keyword_equals",
+      "why": "`sha256=` in place of `sha256:`",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html sha256={PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: page.html sha256={PIN}"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "j_dash",
+      "name": "keyword_dash",
+      "why": "`sha-256:` in place of `sha256:`",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html sha-256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: page.html sha-256:{PIN}"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "j_sha512",
+      "name": "keyword_sha512",
+      "why": "`sha512:` in place of `sha256:`",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html sha512:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: page.html sha512:{PIN}"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "j_md5",
+      "name": "keyword_md5",
+      "why": "`md5:` in place of `sha256:`",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html md5:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: page.html md5:{PIN}"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "k",
+      "name": "non_hex_letter",
+      "why": "the 10th hex character replaced by `g`",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html sha256:{PIN[:9]}g{PIN[10:]}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: page.html sha256:{PIN[:9]}g{PIN[10:]}"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "l",
+      "name": "mixed_lines",
+      "why": "lines 2-5: a wrap, its continuation, a good pin, a short hex: one pin, entries at 2 and 5 in line order (a scan that stops at the first, or reverses, reads red)",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html\n> sha256:{PIN}\n> source: page.html sha256:{PIN}\n> source: page.html sha256:{PIN[:12]}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 1,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: page.html"
+        ],
+        [
+          "docs/x-claims.md",
+          5,
+          "> source: page.html sha256:d781a37f6369"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 1,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "m",
+      "name": "wrap_page_deleted",
+      "why": "W with the page deleted: still one entry and no drift, so the empty drift list proves the malformed path was never resolved",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html\n> sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "files": {
+        "docs/page.html": null
+      },
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: page.html"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "n",
+      "name": "undecodable_byte_in_entry",
+      "why": "an undecodable byte inside the path reads as U+FFFD in the entry's text",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: pa\udcffge.html sha256:{PIN[:12]}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: pa\ufffdge.html sha256:{PIN[:12]}"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "o",
+      "name": "sixty_candidates_no_cap",
+      "why": "sixty malformed candidates in one file give sixty entries, lines 2 to 61, in file order: no cap, no sampling, no 'and N more'",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: f1.html\n> source: f2.html\n> source: f3.html\n> source: f4.html\n> source: f5.html\n> source: f6.html\n> source: f7.html\n> source: f8.html\n> source: f9.html\n> source: f10.html\n> source: f11.html\n> source: f12.html\n> source: f13.html\n> source: f14.html\n> source: f15.html\n> source: f16.html\n> source: f17.html\n> source: f18.html\n> source: f19.html\n> source: f20.html\n> source: f21.html\n> source: f22.html\n> source: f23.html\n> source: f24.html\n> source: f25.html\n> source: f26.html\n> source: f27.html\n> source: f28.html\n> source: f29.html\n> source: f30.html\n> source: f31.html\n> source: f32.html\n> source: f33.html\n> source: f34.html\n> source: f35.html\n> source: f36.html\n> source: f37.html\n> source: f38.html\n> source: f39.html\n> source: f40.html\n> source: f41.html\n> source: f42.html\n> source: f43.html\n> source: f44.html\n> source: f45.html\n> source: f46.html\n> source: f47.html\n> source: f48.html\n> source: f49.html\n> source: f50.html\n> source: f51.html\n> source: f52.html\n> source: f53.html\n> source: f54.html\n> source: f55.html\n> source: f56.html\n> source: f57.html\n> source: f58.html\n> source: f59.html\n> source: f60.html\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: f1.html"
+        ],
+        [
+          "docs/x-claims.md",
+          3,
+          "> source: f2.html"
+        ],
+        [
+          "docs/x-claims.md",
+          4,
+          "> source: f3.html"
+        ],
+        [
+          "docs/x-claims.md",
+          5,
+          "> source: f4.html"
+        ],
+        [
+          "docs/x-claims.md",
+          6,
+          "> source: f5.html"
+        ],
+        [
+          "docs/x-claims.md",
+          7,
+          "> source: f6.html"
+        ],
+        [
+          "docs/x-claims.md",
+          8,
+          "> source: f7.html"
+        ],
+        [
+          "docs/x-claims.md",
+          9,
+          "> source: f8.html"
+        ],
+        [
+          "docs/x-claims.md",
+          10,
+          "> source: f9.html"
+        ],
+        [
+          "docs/x-claims.md",
+          11,
+          "> source: f10.html"
+        ],
+        [
+          "docs/x-claims.md",
+          12,
+          "> source: f11.html"
+        ],
+        [
+          "docs/x-claims.md",
+          13,
+          "> source: f12.html"
+        ],
+        [
+          "docs/x-claims.md",
+          14,
+          "> source: f13.html"
+        ],
+        [
+          "docs/x-claims.md",
+          15,
+          "> source: f14.html"
+        ],
+        [
+          "docs/x-claims.md",
+          16,
+          "> source: f15.html"
+        ],
+        [
+          "docs/x-claims.md",
+          17,
+          "> source: f16.html"
+        ],
+        [
+          "docs/x-claims.md",
+          18,
+          "> source: f17.html"
+        ],
+        [
+          "docs/x-claims.md",
+          19,
+          "> source: f18.html"
+        ],
+        [
+          "docs/x-claims.md",
+          20,
+          "> source: f19.html"
+        ],
+        [
+          "docs/x-claims.md",
+          21,
+          "> source: f20.html"
+        ],
+        [
+          "docs/x-claims.md",
+          22,
+          "> source: f21.html"
+        ],
+        [
+          "docs/x-claims.md",
+          23,
+          "> source: f22.html"
+        ],
+        [
+          "docs/x-claims.md",
+          24,
+          "> source: f23.html"
+        ],
+        [
+          "docs/x-claims.md",
+          25,
+          "> source: f24.html"
+        ],
+        [
+          "docs/x-claims.md",
+          26,
+          "> source: f25.html"
+        ],
+        [
+          "docs/x-claims.md",
+          27,
+          "> source: f26.html"
+        ],
+        [
+          "docs/x-claims.md",
+          28,
+          "> source: f27.html"
+        ],
+        [
+          "docs/x-claims.md",
+          29,
+          "> source: f28.html"
+        ],
+        [
+          "docs/x-claims.md",
+          30,
+          "> source: f29.html"
+        ],
+        [
+          "docs/x-claims.md",
+          31,
+          "> source: f30.html"
+        ],
+        [
+          "docs/x-claims.md",
+          32,
+          "> source: f31.html"
+        ],
+        [
+          "docs/x-claims.md",
+          33,
+          "> source: f32.html"
+        ],
+        [
+          "docs/x-claims.md",
+          34,
+          "> source: f33.html"
+        ],
+        [
+          "docs/x-claims.md",
+          35,
+          "> source: f34.html"
+        ],
+        [
+          "docs/x-claims.md",
+          36,
+          "> source: f35.html"
+        ],
+        [
+          "docs/x-claims.md",
+          37,
+          "> source: f36.html"
+        ],
+        [
+          "docs/x-claims.md",
+          38,
+          "> source: f37.html"
+        ],
+        [
+          "docs/x-claims.md",
+          39,
+          "> source: f38.html"
+        ],
+        [
+          "docs/x-claims.md",
+          40,
+          "> source: f39.html"
+        ],
+        [
+          "docs/x-claims.md",
+          41,
+          "> source: f40.html"
+        ],
+        [
+          "docs/x-claims.md",
+          42,
+          "> source: f41.html"
+        ],
+        [
+          "docs/x-claims.md",
+          43,
+          "> source: f42.html"
+        ],
+        [
+          "docs/x-claims.md",
+          44,
+          "> source: f43.html"
+        ],
+        [
+          "docs/x-claims.md",
+          45,
+          "> source: f44.html"
+        ],
+        [
+          "docs/x-claims.md",
+          46,
+          "> source: f45.html"
+        ],
+        [
+          "docs/x-claims.md",
+          47,
+          "> source: f46.html"
+        ],
+        [
+          "docs/x-claims.md",
+          48,
+          "> source: f47.html"
+        ],
+        [
+          "docs/x-claims.md",
+          49,
+          "> source: f48.html"
+        ],
+        [
+          "docs/x-claims.md",
+          50,
+          "> source: f49.html"
+        ],
+        [
+          "docs/x-claims.md",
+          51,
+          "> source: f50.html"
+        ],
+        [
+          "docs/x-claims.md",
+          52,
+          "> source: f51.html"
+        ],
+        [
+          "docs/x-claims.md",
+          53,
+          "> source: f52.html"
+        ],
+        [
+          "docs/x-claims.md",
+          54,
+          "> source: f53.html"
+        ],
+        [
+          "docs/x-claims.md",
+          55,
+          "> source: f54.html"
+        ],
+        [
+          "docs/x-claims.md",
+          56,
+          "> source: f55.html"
+        ],
+        [
+          "docs/x-claims.md",
+          57,
+          "> source: f56.html"
+        ],
+        [
+          "docs/x-claims.md",
+          58,
+          "> source: f57.html"
+        ],
+        [
+          "docs/x-claims.md",
+          59,
+          "> source: f58.html"
+        ],
+        [
+          "docs/x-claims.md",
+          60,
+          "> source: f59.html"
+        ],
+        [
+          "docs/x-claims.md",
+          61,
+          "> source: f60.html"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    }
+  ]
+}

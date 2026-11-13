@@ -12,8 +12,12 @@ Definitions
   test file     a file under --tests matching the test globs (test_*.py, *.test.ts/js, *.spec.ts/js).
   test cites    any occurrence of a claim id in a test file (string, comment, `@claim C-PII-01`).
   known-bad     a file `<fixtures>/<id>.*` (the B_f record the test must turn RED on).
-  source pin    an optional line in a claims file: `source: <path> sha256:<hex>` — the spec/page the
-                claims were written against; drift = the file changed under the claims.
+  source pin    an optional line in a claims file: `source: <path> sha256:<64 lower-case hex>` — the
+                spec/page the claims were written against; drift = the file changed under the claims.
+  pin candidate a line that starts like a pin (START below) AND shows a pin sign: a `>` in front of the
+                word, or `sha256` (any letter case) on that line or on the next one. A candidate is
+                either a well-formed pin or a malformed pin (a finding, never a silent drop).
+  byte-order mark  the one U+FEFF that opens a claims file reads as absent; any other U+FEFF stays.
 
 Findings (any non-empty → exit 1)
   orphan_claims     defined, cited by no test
@@ -23,6 +27,8 @@ Findings (any non-empty → exit 1)
   duplicate_ids     an id defined more than once
   malformed_ids     near-miss ids in tests (C-CONN-XX, c-pii-01) that the strict pattern would silently skip
   source_drift      a pinned source file missing or hashed differently
+  malformed_pins    pin candidates that are not well-formed pins: [{claims_file, line, text}], in
+                    --claims order then line order, no cap and no cut of a long line
 Exit 2 = bad inputs. Prints one JSON object. --map-out writes the GENERATED map (header + hash).
 """
 from __future__ import annotations
@@ -51,11 +57,20 @@ def sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode()).hexdigest()
 
 
-def claim_definitions(path: str, id_re: re.Pattern) -> tuple[dict[str, str], list[str], list[dict]]:
-    """({id: title}, duplicate ids, source pins) from one claims file."""
+# A line STARTS like a pin when this matches; it is a pin CANDIDATE when it also shows a pin sign
+# (a `>` in front of the word, or HASH on the line or on the next line).
+START_RE = re.compile(r"^\s*(?:>\s*)?(?:\*\*)?source(?:\*\*)?:", re.I)
+GT_RE = re.compile(r"^\s*>")
+HASH_RE = re.compile(r"sha256", re.I)
+LOWER_HEX = re.compile(r"[0-9a-f]{64}")
+
+
+def claim_definitions(path: str, id_re: re.Pattern):
+    """({id: title}, duplicate ids, source pins, weak table-row ids, malformed pin lines [(line no, text)])."""
     defs: dict[str, str] = {}
     dups: list[str] = []
     pins: list[dict] = []
+    malformed_pins: list[tuple[int, str]] = []
     # STRONG definition = a header or a bold lead (`#### C-PII-01 · …`, `**C-PII-01**`); duplicates flag.
     # WEAK definition = the plain first cell of a table row (`| T-VAULT-1 | asserts … |`, the style some
     # projects' design specs use). Weak counts only for an id no strong line defines (a review-log table that lists
@@ -66,29 +81,37 @@ def claim_definitions(path: str, id_re: re.Pattern) -> tuple[dict[str, str], lis
     pin_re = re.compile(r"^\s*(?:>\s*)?(?:\*\*)?source(?:\*\*)?:\s*(\S+)\s+sha256:([0-9a-f]{64})", re.I)
     weak: dict[str, str] = {}
     with open(path, encoding="utf-8", errors="replace") as f:
-        for line in f:
-            m = pin_re.match(line)
-            if m:
-                pins.append({"path": m.group(1), "sha256": m.group(2), "claims_file": path})
+        lines = list(f)  # universal newlines: a line ends at \n, \r\n or a lone \r, nothing else
+    if lines and lines[0].startswith("\ufeff"):
+        lines[0] = lines[0][1:]  # the one leading byte-order mark reads as absent
+    for idx, line in enumerate(lines):
+        m = pin_re.match(line)
+        if m and LOWER_HEX.fullmatch(m.group(2)):
+            pins.append({"path": m.group(1), "sha256": m.group(2), "claims_file": path})
+            continue
+        if START_RE.match(line):
+            nxt = lines[idx + 1] if idx + 1 < len(lines) else ""
+            if GT_RE.match(line) or HASH_RE.search(line) or HASH_RE.search(nxt):
+                malformed_pins.append((idx + 1, line.strip()))
                 continue
-            m = strong_re.match(line)
-            if m:
-                cid, title = m.group(1), m.group(2).strip(" ·*:|-").strip()
-                if cid in defs:
-                    dups.append(cid)
-                else:
-                    defs[cid] = title
-                continue
-            m = weak_re.match(line)
-            if m:
-                first, end, rest = m.group(1), m.group(2), m.group(3).split("|")[0].strip()
-                head = re.match(r"^(.*?)(\d+)$", first)
-                if end and head and int(end) > int(head.group(2)) and int(end) - int(head.group(2)) <= 200:
-                    for n in range(int(head.group(2)), int(end) + 1):
-                        weak.setdefault(f"{head.group(1)}{n}", rest)
-                else:
-                    weak.setdefault(first, rest)
-    return defs, dups, pins, weak
+        m = strong_re.match(line)
+        if m:
+            cid, title = m.group(1), m.group(2).strip(" ·*:|-").strip()
+            if cid in defs:
+                dups.append(cid)
+            else:
+                defs[cid] = title
+            continue
+        m = weak_re.match(line)
+        if m:
+            first, end, rest = m.group(1), m.group(2), m.group(3).split("|")[0].strip()
+            head = re.match(r"^(.*?)(\d+)$", first)
+            if end and head and int(end) > int(head.group(2)) and int(end) - int(head.group(2)) <= 200:
+                for n in range(int(head.group(2)), int(end) + 1):
+                    weak.setdefault(f"{head.group(1)}{n}", rest)
+            else:
+                weak.setdefault(first, rest)
+    return defs, dups, pins, weak, malformed_pins
 
 
 def test_files(roots: list[str], globs: list[str]) -> list[str]:
@@ -136,11 +159,12 @@ def run(claims: list[str], tests: list[str], fixtures: str | None, id_pattern: s
     dups: list[str] = []
     pins: list[dict] = []
     weak_all: dict[str, str] = {}
+    malformed_pins: list[dict] = []
     sources = []
     for c in claims:
         if not os.path.isfile(c):
             return {"ok": False, "error": f"claims file missing: {c}", "exit": 2}
-        d, du, p, w = claim_definitions(c, id_re)
+        d, du, p, w, mp = claim_definitions(c, id_re)
         for k in d:
             if k in defs:
                 dups.append(k)
@@ -149,6 +173,7 @@ def run(claims: list[str], tests: list[str], fixtures: str | None, id_pattern: s
         for k, v in w.items():
             weak_all.setdefault(k, v)
         pins += p
+        malformed_pins += [{"claims_file": os.path.relpath(c, root), "line": n, "text": t} for n, t in mp]
         sources.append({"path": os.path.relpath(c, root), "sha256": sha256_file(c)})
     weak_used = sorted(k for k in weak_all if k not in defs)
     defs.update({k: weak_all[k] for k in weak_used})
@@ -199,6 +224,7 @@ def run(claims: list[str], tests: list[str], fixtures: str | None, id_pattern: s
         "duplicate_ids": sorted(set(dups)),
         "malformed_ids": {k: sorted(set(v)) for k, v in sorted(malformed.items())},
         "source_drift": drift,
+        "malformed_pins": malformed_pins,
     }
     ok = not any(findings.values())
     report = {
