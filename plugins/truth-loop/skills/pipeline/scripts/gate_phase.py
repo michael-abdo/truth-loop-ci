@@ -393,12 +393,10 @@ def ledger_fault(repo):
             return "cannot read or write in .truth"
     elif not os.access(repo, os.W_OK | os.X_OK):
         return "cannot create .truth"
-    try:
-        names = sorted(n for n in os.listdir(folder) if n.startswith("ledger"))
-    except OSError:
-        names = []
-    for name in names:
+    for name in ("ledger.jsonl", "ledger.db"):
         path = os.path.join(folder, name)
+        if not os.path.lexists(path):
+            continue
         target = os.path.realpath(path)
         if os.path.isdir(target):
             return f"cannot use .truth/{name}: a folder"
@@ -729,8 +727,7 @@ def run(a, tail, repo, real_repo, st):
     report = None
     if a.mode == "inspection":
         reader, author = a.model.casefold(), a.independent_of.casefold()
-        spaced = any(len(n.split()) > 1 for n in (reader, author))
-        if reader == author or (not spaced and (reader in author or author in reader)):
+        if reader == author or reader in author or author in reader:
             fail_out(a, "same_model", f"the reader and the author share one name: {a.model} and {a.independent_of}", **st)
         try:
             if not stat.S_ISREG(os.stat(a.report_file).st_mode):
