@@ -374,13 +374,13 @@ def control_alone_gives_its_token(csite, case, model, indep):
 def test_C_GATE_16_r5_first_line_states_the_status_or_no_row(site, tmp_path, case):
     """@claim C-GATE-16 — round 5 (K-7, L-4, M-8, D19), each case of C-GATE-16.r5.json and of the review additions
     C-GATE-16.report.json (5q)-(5t) through INSPECT after a fresh PROBE (or, for the fresh world, the test's own digest
-    and STAMP replaced by HASH0). Refusals (5a)-(5f), (5i), (5j), (5k), (5r), (5s), (5t): `error` starts `report_unreadable`, exit 2, no row, status / row_id / report_bytes null, inputs /
-    input_hash / input_stamp the probe's (= the disk's), KS with error, TRUTHSNAP and TREE(G) equal, the report file
-    untouched; case two's detail holds `verdict` (paths taken out first), case one's detail is the path as passed.
-    Rows (5g), (5h), (5i), (5j), (5q), (5t): one row, its status, exit 0 / 1, and (5m) the stored report computed here from the
-    fixture's bytes, line 2 the file's line 1 as written. (5n): each planted fault alone gives its own token on a
-    stating report (control); then same_model before token 4, and token 4 before 5, 6 and 7, with no .truth/ made
-    on a fresh repo."""
+    and STAMP replaced by HASH0). Refusals (5a)-(5f), (5i), (5j), (5k), (5r), (5s), (5t): `error` starts
+    `report_unreadable`, exit 2, no row, status / row_id / report_bytes null, inputs / input_hash / input_stamp the
+    probe's (= the disk's), KS with error, TRUTHSNAP and TREE(G) equal, the report file untouched; case two's detail
+    holds `verdict` (paths taken out first), case one's detail is the path as passed. Rows (5g), (5h), (5i), (5j),
+    (5q), (5t): one row, its status, exit 0 / 1, and (5m) the stored report computed here from the fixture's bytes,
+    line 2 the file's line 1 as written. (5n): each planted fault alone gives its own token on a stating report
+    (control); then same_model before token 4, and token 4 before 5, 6 and 7, with no .truth/ made on a fresh repo."""
     exp, status = case["expect"], case["status"]
     model, indep = case.get("model", "opus"), case.get("independent_of", "fable")
     raw = case_bytes(case)
