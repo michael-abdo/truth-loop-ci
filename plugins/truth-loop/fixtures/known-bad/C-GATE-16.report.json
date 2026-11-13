@@ -2,7 +2,7 @@
  "claim": "C-GATE-16",
  "why": "Round 5 review additions (loopholes the claims left open, found by planting hand-made drivers that all passed the 73 tests of the report lane): the verdict line rule of R-GATE-07 with R-GATE-12's blanks. (5q) blanks at the edge of str.isspace() that a hand-made list misses; (5r) the controls next to them that are no blank; (5s) look-alikes that Unicode folding would join; (5t) a first line longer than any read buffer. Same case shape as C-GATE-16.r5.json, one more key: report_parts, a list of [escaped byte string, times] pairs joined into the report, so a long line needs no long fixture.",
  "counts_by_letter": {
-  "5q": 3,
+  "5q": 4,
   "5r": 2,
   "5s": 2,
   "5t": 2
@@ -53,6 +53,22 @@
     "stored_first_line": "independent_of: fable"
    },
    "why": "U+1680, U+202F, U+2028, U+2029 and U+205F are blanks (str.isspace); the line still ends at the line feed alone; a hand-made blank list refuses it (M85b)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5q_every_blank_both_ends",
+   "letter": "5q",
+   "status": "fail",
+   "report_escaped": "\\x09\\x0b\\x0c\\x0d\\x1c\\x1d\\x1e\\x1f\\x20\\xc2\\x85\\xc2\\xa0\\xe1\\x9a\\x80\\xe2\\x80\\x80\\xe2\\x80\\x81\\xe2\\x80\\x82\\xe2\\x80\\x83\\xe2\\x80\\x84\\xe2\\x80\\x85\\xe2\\x80\\x86\\xe2\\x80\\x87\\xe2\\x80\\x88\\xe2\\x80\\x89\\xe2\\x80\\x8a\\xe2\\x80\\xa8\\xe2\\x80\\xa9\\xe2\\x80\\xaf\\xe2\\x81\\x9f\\xe3\\x80\\x80verdict: fail\\xe3\\x80\\x80\\xe2\\x81\\x9f\\xe2\\x80\\xaf\\xe2\\x80\\xa9\\xe2\\x80\\xa8\\xe2\\x80\\x8a\\xe2\\x80\\x89\\xe2\\x80\\x88\\xe2\\x80\\x87\\xe2\\x80\\x86\\xe2\\x80\\x85\\xe2\\x80\\x84\\xe2\\x80\\x83\\xe2\\x80\\x82\\xe2\\x80\\x81\\xe2\\x80\\x80\\xe1\\x9a\\x80\\xc2\\xa0\\xc2\\x85\\x20\\x1f\\x1e\\x1d\\x1c\\x0d\\x0c\\x0b\\x09\\nreasons: all 28 blanks of str.isspace but the line feed, ahead in order and behind in reverse\\n",
+   "expect": {
+    "outcome": "row",
+    "exit": 1,
+    "states": true,
+    "stored_report_oracle": true,
+    "stored_first_line": "independent_of: fable"
+   },
+   "why": "every character str.isspace() holds but the line feed (28 of 29: U+0009 to U+000D, U+001C to U+001F, U+0020, U+0085, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000) stands ahead of the verdict word and, in reverse order, behind it; the line still ends at the line feed alone and the whole line trims to `verdict: fail`; a hand-made blank list that misses one of them refuses a report the rule accepts (M85d)",
    "today": "RED",
    "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
   },

@@ -8,9 +8,9 @@ replacement, FIRSTLINE = the text up to its first `\n`); every other readable re
 untouched); a report that cannot be read is case one, its detail the path as passed (D19); a row stores
 `independent_of: <author, trimmed>`, one `\n`, then the file's text whole, the verdict line as written (L-4, M-8).
 C-GATE-17 round 5: carry only, each case that reaches the report re-runs with a stating report.
-Review additions to the same rule, cases (5q) to (5t), mutants M85b, M85c, M84b and M90c: blanks at the edge of
-`str.isspace()` that a hand-made list misses, the controls next to them that are no blank, look-alikes that Unicode
-folding would join, and a first line longer than any read buffer.
+Review additions to the same rule, cases (5q) to (5t), mutants M85b, M85c, M85d, M84b and M90c: blanks at the edge of
+`str.isspace()` that a hand-made list misses (one case holds all 28 that are no line feed), the controls next to
+them that are no blank, look-alikes that Unicode folding would join, and a first line longer than any read buffer.
 
 Known-bad fixtures: fixtures/known-bad/C-GATE-16.r5.json (`round5_cases`, counted by letter; `round5_carry`, the
 (5p) carry list), fixtures/known-bad/C-GATE-16.report.json (`report_cases`, the review additions, counted by letter)
@@ -168,7 +168,7 @@ CASE_KEYS = {"name", "letter", "status", "report_escaped", "report_parts", "repo
 EXPECT_KEYS = {"outcome", "exit", "error_prefix", "detail_has", "detail_is_report_path", "detail_names_model", "states",
                "stored_report_oracle", "stored_first_line", "stored_line2", "stored_contains", "no_truth_after"}
 DETAIL_RULES = ("detail_has", "detail_is_report_path", "detail_names_model")
-REPORT_LETTER_COUNTS = {"5q": 3, "5r": 2, "5s": 2, "5t": 2}  # C-GATE-16.report.json, the review additions, by letter
+REPORT_LETTER_COUNTS = {"5q": 4, "5r": 2, "5s": 2, "5t": 2}  # C-GATE-16.report.json, the review additions, by letter
 BETWEEN_VERBS = {"mkdir", "passrow", "rm"}
 CONTROL_KEYS = {"report_escaped", "error_prefix"}
 MAX_REPEAT = 2_000_000  # one part of a long report repeats at most this often: a broken fixture never makes a huge file
@@ -283,7 +283,8 @@ def test_C_GATE_16_r5_descriptor_reports_state_what_each_case_expects():
     `verdict` as its detail rule), a control states the case's status. Rows and refusals sit under each status, and
     (5i) and (5j) hold their recording neighbours, so a driver that refuses every report and one that accepts every
     report both read red on the driver cases. The review additions (5q) to (5t) sit beside them: (5q) rows, (5r) and
-    (5s) refusals, (5t) one of each, its reports longer than every read buffer the claim names. The counts by letter
+    (5s) refusals, (5t) one of each, its reports longer than every read buffer the claim names, and one (5q) case
+    holds every blank of str.isspace but the line feed at both ends (the set computed here). The counts by letter
     are pinned at collection (r5_cases, report_cases)."""
     cases = r5_cases() + report_cases()
     rows = [c for c in cases if c["expect"]["outcome"] == "row"]
@@ -309,6 +310,15 @@ def test_C_GATE_16_r5_descriptor_reports_state_what_each_case_expects():
     for c in cases:
         if c["letter"] == "5t":
             assert len(case_bytes(c)) > LONG_LINE, (c["name"], "a long line is longer than every read buffer named")
+    # (5q) one case holds every blank of str.isspace but the line feed at both ends, the set computed here over the
+    # whole code point range, so a hand-made list that misses one (M85d) reads red on the driver cases
+    every = [c for c in cases if c["name"] == "5q_every_blank_both_ends"]
+    assert len(every) == 1 and every[0]["expect"]["outcome"] == "row", "(5q): the every-blank case sits in the file"
+    line = firstline(decoded(case_bytes(every[0])))
+    blanks = [chr(cp) for cp in range(0x110000) if chr(cp).isspace() and chr(cp) != "\n"]
+    lead, trail = line[:len(line) - len(line.lstrip())], line[len(line.rstrip()):]
+    assert blanks and sorted(lead) == sorted(blanks) == sorted(trail), (
+        "(5q): the every-blank case holds each blank once at each end", len(blanks), len(lead), len(trail))
 
 
 # ==== C-GATE-16 round 5: (5a) to (5n) ====================================================================================
