@@ -864,10 +864,11 @@ def check_mutant_r5(tmp_path, mutant, scenarios, build):
 # whose scenarios it must turn red and the checks those scenarios carry (the oracle comes from the claims' text, R17)
 CLAIMED_KILLS = {
     ("M112", FIX_25): {"5d", "5e"}, ("M112", FIX_26): {"5a"}, ("M112", FIX_32): {"5b"},
-    ("M113", FIX_25): {"5d"}, ("M114", FIX_25): {"5c"}, ("M115", FIX_25): {"5c"}, ("M116", FIX_25): {"5c"},
-    ("M117", FIX_25): {"5c"}, ("M118", FIX_25): {"5c"}, ("M119", FIX_25): {"5f"}, ("M120", FIX_25): {"5f", "5g"},
-    ("M121", FIX_25): {"5a"}, ("M122", FIX_25): {"5a"}, ("M123", FIX_25): {"5a"}, ("M124", FIX_25): {"5b"},
-    ("M125", FIX_32): {"5a"}, ("M126", FIX_32): {"5c"}, ("M127", FIX_26): {"5b"},
+    ("M113", FIX_25): {"5d"}, ("M113", FIX_26): {"5a"}, ("M114", FIX_25): {"5c"}, ("M115", FIX_25): {"5c"},
+    ("M116", FIX_25): {"5c"}, ("M117", FIX_25): {"5c"}, ("M118", FIX_25): {"5c"}, ("M119", FIX_25): {"5f"},
+    ("M120", FIX_25): {"5f", "5g"}, ("M120", FIX_32): {"5b"}, ("M121", FIX_25): {"5a"}, ("M122", FIX_25): {"5a"},
+    ("M123", FIX_25): {"5a"}, ("M124", FIX_25): {"5b"}, ("M125", FIX_32): {"5a"}, ("M126", FIX_32): {"5c"},
+    ("M127", FIX_26): {"5b"},
 }
 
 

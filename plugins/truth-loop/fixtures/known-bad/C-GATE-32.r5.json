@@ -1,6 +1,6 @@
 {
   "claim": "C-GATE-32",
-  "why": "round 5 (spec revision 9, R-GATE-09 stop rules; L-1, L-3): harness_scenarios_r5 run under the round-5 stub runtime of claims 0.8, each on the real file (today = its colour there, measured) and on WF_SAMPLE_R9 (GREEN): (5a) no_verdict after the inspector stored a report; (5b) the two-hands step with a flipping relay, and the plain-relay twins that land the row the verdict names; (5c) an internal_error answer at the spec and the inspection row call, with and without the row stored. harness_mutants_r5 are faults planted in WF_SAMPLE_R9 (M112, M125, M126, and M120 as the twins' known-bad).",
+  "why": "round 5 (spec revision 9, R-GATE-09 stop rules; L-1, L-3): harness_scenarios_r5 run under the round-5 stub runtime of claims 0.8, each on the real file (today = its colour there, measured) and on WF_SAMPLE_R9 (GREEN): (5a) no_verdict after the inspector stored a report (an answer of nothing, maybe, Pass, or pass followed by a blank; the last two are a reading); (5b) the two-hands step with a flipping relay, and the plain-relay twins that land the row the verdict names; (5c) an internal_error answer at the spec and the inspection row call, with and without the row stored, and at the dashboard-match row call. harness_mutants_r5 are faults planted in WF_SAMPLE_R9 (M112, M125, M126, M120 as the twins' known-bad, and the lane additions `x32_*`: two on (5a), one on (5b), one on (5c)).",
   "harness_base_args_r5": {
     "repo": "$REPO",
     "slug": "acme",
