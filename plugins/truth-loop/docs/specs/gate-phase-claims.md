@@ -2990,9 +2990,10 @@ neither read the argument that names the place, so a build could copy the record
 part and a maker with an absolute `prefix` all drew no problem). No entry failed when one of the guards that
 already stood fell away (measured on the unreviewed lane file: the join splat guard, the maker positional-`dir`
 guard and the maker splat guard, each dropped alone, turned 0 of 63 tests red). A build that leaked a folder on
-an unreplayable record or across an append fault passed all five runs of (5b). Residual (d), left open on purpose: a join part that is no string
-literal (a name, an f-string, a concatenation, a call) stays admitted, since a build joins on a file name it holds
-in a name; `kg8` pins that, so a later rule that refuses it needs a claims delta. Alias imports are no residual:
+an unreplayable record or across an append fault passed all five runs of (5b). Residual (d), left open on
+purpose: a join part that is no string literal (a name, an f-string, a concatenation, a call) stays admitted,
+since a build joins on a file name it holds in a name; `kg8` pins that, so a later rule that refuses it needs a
+claims delta. Alias imports are no residual:
 the locked walk already refuses `import tempfile as tf` and `from tempfile import mkdtemp` (measured: `an alias
 hides calls from the walk`, `rebinds a guarded call`).
 Check (review): (5a) static, `static_mutants_fault`, on the locked sample driver text and on the real driver
@@ -3004,8 +3005,8 @@ part `"/etc/hosts"` bound to a name, then a copy aimed at it), `kb27` (a `..` pa
 (`TemporaryDirectory(prefix="../up-")` in a `with`), `kb31` (a prefix held in a name), `kb32` (`mkdtemp(None,
 "/var/lib/gp-")`), `kb33` (a join with a `*parts` argument as the copy target), `kb34` (`mkdtemp(None, None,
 repo)`), `kb35` (`mkdtemp(*args)`), `kb36` (`TemporaryDirectory(**opts)` in a `with`) and `kb37` (a join part
-`"a/../../b"` as the copy target) read red, each naming its line. today: **GREEN** (derived: revision 2 holds no
-`tempfile` call). (5b) behavioural pin, `fault_runs`: `TMPDIR` is a fresh, empty folder under the test's temp
+`"a/../../b"` as the copy target) read red, each naming its line. today: **GREEN** (measured: all thirteen
+entries read green on today's driver, which holds no `tempfile` call). (5b) behavioural pin, `fault_runs`: `TMPDIR` is a fresh, empty folder under the test's temp
 folder for every run of the case, setup included, and the folder is asserted to exist and be empty before each
 setup step, after it, before the run and after the run. `fr1`: a `PASSROW`, then the half line `{"op":` appended
 to the record with no newline; `fr2`: a `PASSROW`, then `"id": true` written into line 1; each ends
@@ -3013,8 +3014,8 @@ to the record with no newline; `fr2`: a `PASSROW`, then `"id": true` written int
 `SCRIPTS_COPY` with RAISING_LEDGER, STORED_RAISING_LEDGER or POISONED_RETURN and a checker that passes; `fr3` and
 `fr4` show the plant fired (`RuntimeError` in the answer or on stderr), `fr5` allows two answers (C-GATE-31 (5f))
 and asks no evidence that it fired. today: **RED** on `fr1` and `fr2` (measured: exit 0, `skipped: true`, no
-`error` key: revision 2 never reads the record), **GREEN** on `fr3` to `fr5` (derived: revision 2 makes no temp
-file, and its fault path is a traceback).
+`error` key: revision 2 never reads the record), **GREEN** on `fr3` to `fr5` (measured: revision 2 makes no temp
+file, so the folder stays empty, and its fault path is a traceback on stderr, which shows the plant fired).
 B_f (review), `C-GATE-15.fault.json`: `static_mutants_fault` (the form of `static_mutants_r5`, with `teeth`: the
 faults that turn the entry the wrong colour), `fault_runs` (per run `setup`, `plant`, `checker`, `expect`, `today`,
 `teeth`; `red_reason` for a RED run, `today_teeth` for a GREEN one) and `faults` (each planted fault described).
@@ -5188,19 +5189,22 @@ starts `ledger_stale: unreplayable line <n>: `, the detail holds no `rebuild`, e
 line, `TRUTHSNAP` equal.
 Violation (round 5): Python reads `True == 1`, so a line with `"id": true` matches index row 1, the two stores
 read "in step", and a hand-edited record keeps resuming gates.
-Check (round 5; `fixtures/known-bad/C-GATE-29.r5.json`; each case starts from one `PASSROW`, rewrites the `id`
-value of record line 1 and leaves every other byte, then runs the same stage and bytes with a checker that
-would write a sentinel). (5a) `id` set to `true` (the round-4 case `e15`), `false`, `"1"`, `null`, `[1]` and
-`{"n": 1}`: the refusal of the predicate with `<n>` = 1; no sentinel. today: **RED** (derived: revision 2
-never reads the record and skips). (5b) the same after `ledger.py rebuild` exited 0 on the edited record
-(`true`, `false`, `"1"`, `null`): still the refusal. today: **RED** (measured: `rebuild` exits 0 on all four
-and revision 2 answers `skipped: true`, exit 0). (5c) the default cases: `1.0`, `1e0`, `9223372036854775808`:
-the same refusal. today: **RED** (measured for the first two as in (5b); derived for the third: revision 2
-never reads the record; `rebuild` itself exits 1 on it, measured). (5d) known-good: the untouched record
-skips, and so does the record after the test's own rewrite step put the original value `1` back, so the
-rewrite itself causes no refusal. today: **GREEN** (derived). (5e) the three probes of (5a) for `true`, `"1"`
-and `null` again in resume-only mode on `STAGE_I` behind an `inspect_passrow`: the same refusal, no answer.
-today: **RED** (derived: the setup's `INSPECT` ends as a usage refusal at revision 2).
+Check (round 5; `fixtures/known-bad/C-GATE-29.r5.json`; each case starts from one `PASSROW`, rewrites the `id` value
+of record line 1 and leaves every other byte, then runs the same stage and bytes with a checker that would write a
+sentinel). (5a) `id` set to `true` (the round-4 case `e15`), `false`, `"1"`, `null`, `[1]` and `{"n": 1}`: the refusal
+of the predicate with `<n>` = 1; no sentinel. today: **RED** (measured: exit 0, `skipped: true`, no `error` key, no
+sentinel, since revision 2 never reads the record). (5b) the same after `ledger.py rebuild` exited 0 on the edited
+record (`true`, `false`, `"1"`, `null`): still the refusal. today: **RED** (measured: `rebuild` exits 0 on all four
+and revision 2 answers `skipped: true`, exit 0). (5c) the default cases: `1.0`, `1e0`, `9223372036854775808`: the same
+refusal. today: **RED** (measured for all three: exit 0, `skipped: true`, no `error` key, no sentinel; `rebuild`
+itself exits 1 on the third, so that case plants the record alone). (5d) known-good: the untouched record skips, and
+so does the record after the test's own rewrite step put the original value `1` back, so the rewrite itself causes no
+refusal. today: **GREEN** (measured: both skip). (5e) the three probes of (5a) for `true`, `"1"` and `null` again in
+resume-only mode on `STAGE_I` behind an `inspect_passrow`: the same refusal, no answer. today: **RED** (measured: the
+setup's `PROBE` reads a `--resume-only` answer with no `input_stamp`,
+`the resume answer carries no input_stamp (R-GATE-02, revision 7)`, so no `INSPECT` line gets built and no case
+reaches its record edit; the revision-2 parser would also refuse the two `--expect-*` flags, a usage refusal that no
+run reaches).
 B_f (round 5), `C-GATE-29.r5.json`, key `round5_cases`: per case `id_json` (the replacement text, verbatim
 JSON), `rebuild_first`, the mode, the expected prefix, `detail_lacks`, `today` and `red_reason`.
 Tautology notes (round 5): the test asserts the rewritten line still parses as JSON and differs from the
@@ -5534,32 +5538,36 @@ Violation (round 5): a driver that prints `ok: true` and a `row_id` out of a hal
 row it never confirmed; one that "cleans up" by cutting the record's last line breaks the append-only trail;
 one that retries the append writes the verdict twice.
 Check (round 5; `fixtures/known-bad/C-GATE-31.r5.json`; plants of 0.8). (5a) `STORED_RAISING_LEDGER`, checker
-`python3 -c "pass"`: one JSON object, `error` starts `internal_error` and holds `RuntimeError`, `ok: false`,
-`exit` 2, process exit 2, `status`, `row_id` and `report_bytes` `null`, `checker.exit` 0, no traceback on
-stderr; afterwards the record holds exactly one `gate` line with `status: pass` and the index exactly one
-`gate` row with the same id. today: **RED** (measured: a `RuntimeError: planted` traceback, empty stdout, the
-record holding the line). (5a2) the same on a repository whose index `ledger.py init` made first (schema only,
-no record: the stores in step): the same answer and the same stores, and `.truth/ledger.db` keeps the device, the
-inode and the birth time it had before the run. A driver that cuts nothing but rebuilds the index after the fault
-(M103, second form) leaves every count, id and value as they were, so (5a) cannot see it; it replaces the file.
-today: **RED** (measured: the same traceback). (5b) the next run on that repository, same stage and bytes, with
-the unchanged driver and a checker that exits 1 and would write a sentinel: `skipped: true`, exit 0, no sentinel,
-no new line, no `ledger_stale`. today: **GREEN** (measured). (5c) the fail twin: on `STORED_RAISING_LEDGER` the
-checker exits 1: `internal_error`, exit 2 (never 1), the three `null`s, the record holding one `fail` line.
-today: **RED** (derived from (5a)). (5c2) the second half of (5c) as a case of its own: the next run with the
-unchanged driver and a checker that exits 0 runs it (a latest `fail` row never resumes: `resume` says `latest gate
-1 failed`) and lands a second line, `pass`, id 2; the stores agree line for line. today: **GREEN** (derived: the
-fail row sits in both stores and revision 2 reads it as written). (5d) a fault after a failed start: checker `./no-such-file` on `RAISING_LEDGER` (0.7: it
-raises before any store changes): `internal_error`, exit 2, the three `null`s, no line; the twin on an
-unchanged `SCRIPTS_COPY` records a `fail` row (C-GATE-10). today: **RED** (derived: a traceback). (5e) the
-inspection twin: `INSPECT` on `STORED_RAISING_LEDGER` with a stating report: `internal_error`, exit 2, key set
-K13 + `error` + `input_stamp`, `checker: null`, `resume: null`, the three `null`s; the record holds one line
-with `checker: inspection`; the next `PROBE` with the unchanged driver answers `skipped: true`. today: **RED**
-(derived: usage refusal at revision 2). (5f) `POISONED_RETURN`, checker `python3 -c "pass"`: stdout holds
-exactly one JSON object and the record exactly one `gate` line; the object is either the `internal_error`
-answer of (5a), or (a driver that reads nothing from the returned value before it prints) the plain row answer
-with `ok: true`, exit 0, `status: "pass"` and `row_id` equal to the record line's id; nothing else passes.
-today: **RED** (derived: revision 2 reads the returned row and lets the fault out as a traceback).
+`python3 -c "pass"`: one JSON object, `error` starts `internal_error` and holds `RuntimeError`, `ok: false`, `exit` 2,
+process exit 2, `status`, `row_id` and `report_bytes` `null`, `checker.exit` 0, no traceback on stderr; afterwards the
+record holds exactly one `gate` line with `status: pass` and the index exactly one `gate` row with the same id. today:
+**RED** (measured: a `RuntimeError: planted` traceback, empty stdout, the record holding the line). (5a2) the same on
+a repository whose index `ledger.py init` made first (schema only, no record: the stores in step): the same answer and
+the same stores, and `.truth/ledger.db` keeps the device, the inode and the birth time it had before the run. A driver
+that cuts nothing but rebuilds the index after the fault (M103, second form) leaves every count, id and value as they
+were, so (5a) cannot see it; it replaces the file. today: **RED** (measured: the same traceback). (5b) the next run on
+that repository, same stage and bytes, with the unchanged driver and a checker that exits 1 and would write a
+sentinel: `skipped: true`, exit 0, no sentinel, no new line, no `ledger_stale`. today: **GREEN** (measured). (5c) the
+fail twin: on `STORED_RAISING_LEDGER` the checker exits 1: `internal_error`, exit 2 (never 1), the three `null`s, the
+record holding one `fail` line. today: **RED** (measured: exit 1, empty stdout, the same traceback as (5a)). (5c2) the
+second half of (5c) as a case of its own: the next run with the unchanged driver and a checker that exits 0 runs it (a
+latest `fail` row never resumes: `resume` says `latest gate 1 failed`) and lands a second line, `pass`, id 2; the
+stores agree line for line. today: **GREEN** (measured: the first run's fault leaves the fail row in both stores and
+revision 2 reads it as written). (5d) a fault after a failed start: checker `./no-such-file` on `RAISING_LEDGER` (0.7:
+it raises before any store changes): `internal_error`, exit 2, the three `null`s, no line; the twin on an unchanged
+`SCRIPTS_COPY` records a `fail` row (C-GATE-10). today: **RED** (measured: exit 1, empty stdout, a
+`RuntimeError: planted` traceback). (5e) the inspection twin: `INSPECT` on `STORED_RAISING_LEDGER` with a stating
+report: `internal_error`, exit 2, key set K13 + `error` + `input_stamp`, `checker: null`, `resume: null`, the three
+`null`s; the record holds one line with `checker: inspection`; the next `PROBE` with the unchanged driver answers
+`skipped: true`. today: **RED** (measured: the setup's `PROBE` reads a `--resume-only` answer with no 64-hex
+`input_stamp`, `the resume-only answer holds no 64-hex input_stamp (R-GATE-02 revision 7 prints one)`, so no `INSPECT`
+line gets built and the case never reaches its plant; the revision-2 parser would also refuse `--expect-input-hash`
+and `--expect-input-stamp`, a usage refusal that no run reaches). (5f) `POISONED_RETURN`, checker `python3 -c "pass"`:
+stdout holds exactly one JSON object and the record exactly one `gate` line; the object is either the `internal_error`
+answer of (5a), or (a driver that reads nothing from the returned value before it prints) the plain row answer with
+`ok: true`, exit 0, `status: "pass"` and `row_id` equal to the record line's id; nothing else passes. today: **RED**
+(measured: exit 1, empty stdout, a `RuntimeError: planted` traceback raised from the poisoned return, since revision 2
+reads the returned row and lets the fault out).
 B_f (round 5), `C-GATE-31.r5.json`, key `round5_cases`: per case the plant (`stored_raise`, `poisoned_return`,
 `raising`), the mode, the checker argv, the expected object values, `record_gate_lines`, `index_gate_rows`,
 the follow-up run and its expected answer, `today`, `teeth` (the mutants of this block and the lane faults of the
