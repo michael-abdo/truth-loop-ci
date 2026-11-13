@@ -194,7 +194,9 @@ Return the structured result; test_files = only files you wrote or edited; run_c
   if (lost.length) throw new Error(`tests lanes failed: ${lost.join(', ')} — resume after fixing`)
   const m = await agent(mergePrompt(claims.r.branch, 'tests', UNITS.map((u) => BR('tests-' + u.key))), { label: 'tests-merge', phase: 'Tests', model: 'sonnet', effort: 'low', schema: MERGE_SCHEMA })
   if (!m) throw new Error('tests-merge: agent failed')
-  if (m.conflicts.length) throw new Error(`tests-merge conflicts: ${m.conflicts.join('; ')} — fix by hand, then resume`)
+  // Fix 2026-11-13: a merge agent may put a 'NOTE: …' line in conflicts (gate-phase-r5: "none of the four merges conflicted"); notes never block.
+  const testsConflicts = (m.conflicts || []).filter((c) => !/^\s*(NOTE:\s*)?(none of the \w+ merges conflicted|no conflicts?|0 conflicts)\b/i.test(c))
+  if (testsConflicts.length) throw new Error(`tests-merge conflicts: ${testsConflicts.join('; ')} — fix by hand, then resume`)
   return {
     model: lanes.some((l) => l.model === 'opus') ? 'opus' : 'fable',
     r: {
@@ -295,7 +297,9 @@ Return the structured result: every problem (area, problem, fix, fixed?), final_
   if (lost.length) throw new Error(`review lanes failed: ${lost.join(', ')} — resume after fixing`)
   const m = await agent(mergePrompt(tests.r.branch, 'review', UNITS.map((u) => BR('review-' + u.key))), { label: 'review-merge', phase: 'Review', model: 'sonnet', effort: 'low', schema: MERGE_SCHEMA })
   if (!m) throw new Error('review-merge: agent failed')
-  if (m.conflicts.length) throw new Error(`review-merge conflicts: ${m.conflicts.join('; ')} — fix by hand, then resume`)
+  // Fix 2026-11-13: a merge agent may put a 'NOTE: …' line in conflicts (gate-phase-r5: "none of the four merges conflicted"); notes never block.
+  const reviewConflicts = (m.conflicts || []).filter((c) => !/^\s*(NOTE:\s*)?(none of the \w+ merges conflicted|no conflicts?|0 conflicts)\b/i.test(c))
+  if (reviewConflicts.length) throw new Error(`review-merge conflicts: ${reviewConflicts.join('; ')} — fix by hand, then resume`)
   const used = uniq(lanes.map((l) => l.model))
   reviewModelUsed = used.length === 1 ? used[0] : used.join('+')
   review = {
@@ -403,9 +407,12 @@ for i in failing:
 cmd += ["--authored-by", json.dumps(cfg["authored_by"]), "--claims-map", cfg["map"], "--expect-count", str(len(ids)), "--out", cfg["out"]]
 w = subprocess.run(cmd, cwd=root)
 review_red = cfg.get("review_red") or []
+def _k(i):
+    f, _, fn = i.partition("::")
+    return os.path.basename(f) + "::" + fn.split("[", 1)[0]
+rk, fk = {_k(i) for i in review_red}, {_k(i) for i in failing}
 print(json.dumps({"collected": len(ids), "failing": len(failing), "write_handoff_exit": w.returncode,
-                  "review_red_not_failing": [i for i in review_red if i not in failing],
-                  "failing_not_in_review_red": [i for i in failing if i not in review_red]}))
+                  "review_red_not_failing": sorted(rk - fk), "failing_not_in_review_red": sorted(fk - rk)}))
 sys.exit(w.returncode)`
 const handoffCfg = {
   script: `${scriptDir}/write_handoff.py`, slug: A.slug, claims_path: CLAIMS_REL, claims_commit: review.sha || claims.r.sha,
