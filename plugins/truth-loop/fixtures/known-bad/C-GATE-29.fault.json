@@ -1,0 +1,675 @@
+{
+  "claim": "C-GATE-29",
+  "lane": "fault",
+  "why": "review of round 5 (spec revision 9, R-GATE-13, D17, Q45): the loopholes the round-5 cases leave, closed by (5f) the range edges, (5g) every op, (5h) the line number and the fault order. The id rule is a total test on a line: an integer in the signed 64-bit range passes, and nothing else does, whatever the line's op, wherever the line sits and whatever other faults the record holds. The round-5 cases hold the upper edge (2**63) and the non-number shapes on gate line 1; a build with no lower bound, an off-by-one edge, a refusal of negative ids or zero, an id test on gate lines alone, a `<n>` that skips blank lines for this fault, or a fault order that is not file order read green on them. These cases are the round-4 case shape (stores.run_case): a refusal is the round-4 one (`ledger_stale: unreplayable line <n>: `, no `rebuild` in the detail, exit 2, KS, no checker run, TRUTHSNAP equal) and a pin is a skip equal to ledger.py's own resume answer on a copy.",
+  "teeth": {
+    "fl1_id_one_below_the_signed_64bit_floor": [
+      "X-nolow"
+    ],
+    "fb1_largest_signed_64bit_id_replays": [
+      "X-highoff"
+    ],
+    "fb2_smallest_signed_64bit_id_replays": [
+      "X-lowoff",
+      "X-negzero",
+      "X-posonly"
+    ],
+    "fb3_minus_one_replays": [
+      "X-negzero",
+      "X-posonly"
+    ],
+    "fb4_zero_replays": [
+      "X-posonly"
+    ],
+    "fk1_artifact_line_id_true": [
+      "X-skip-artifact",
+      "X-gateonly"
+    ],
+    "fk2_link_line_id_text": [
+      "X-skip-link",
+      "X-gateonly"
+    ],
+    "fk3_signoff_line_id_null": [
+      "X-skip-signoff",
+      "X-gateonly"
+    ],
+    "fk4_item_line_id_false": [
+      "X-skip-item",
+      "X-gateonly"
+    ],
+    "fk5_item_close_line_id_text": [
+      "X-skip-item_close",
+      "X-gateonly"
+    ],
+    "fn1_blank_line_before_the_id_fault": [
+      "X-n0id"
+    ],
+    "fn2_id_fault_before_a_json_fault": [
+      "X-twopass",
+      "X-lastfault"
+    ],
+    "fn3_json_fault_before_an_id_fault": [
+      "X-idfirst",
+      "X-lastfault"
+    ]
+  },
+  "today_teeth": {
+    "fb1_largest_signed_64bit_id_replays": [
+      "LF-29b"
+    ],
+    "fb2_smallest_signed_64bit_id_replays": [
+      "LF-29b"
+    ],
+    "fb3_minus_one_replays": [
+      "LF-29b"
+    ],
+    "fb4_zero_replays": [
+      "LF-29b"
+    ]
+  },
+  "faults": {
+    "X-nolow": "the id test has no lower bound (`v < 2**63` alone): -2**63 - 1 passes as an integer",
+    "X-highoff": "the upper bound is off by one (`v < 2**63 - 1`): the largest id is refused",
+    "X-lowoff": "the lower bound is off by one (`-2**63 < v`): the smallest id is refused",
+    "X-negzero": "negative ids refused (`0 <= v < 2**63`): -2**63 and -1 read as unreplayable",
+    "X-posonly": "zero and negative ids refused (`0 < v < 2**63`)",
+    "X-gateonly": "the id test runs on `gate` lines alone",
+    "X-skip-artifact": "the id test skips the lines whose op is `artifact`",
+    "X-skip-link": "the id test skips the lines whose op is `link`",
+    "X-skip-signoff": "the id test skips the lines whose op is `signoff`",
+    "X-skip-item": "the id test skips the lines whose op is `item`",
+    "X-skip-item_close": "the id test skips the lines whose op is `item_close`",
+    "X-n0id": "the id fault counts the record's non-blank lines for `<n>` (blank lines left out)",
+    "X-twopass": "a line that is no JSON, or no JSON object, anywhere in the file wins over an id fault on an earlier line (two passes: the line shape first, the ids after)",
+    "X-idfirst": "an id fault anywhere in the file wins over a line that is no JSON on an earlier line (two passes: the ids first, the line shape after)",
+    "X-lastfault": "the last fault in file order is reported, not the first",
+    "LF-29b": "a copy of today's driver that answers `ledger_stale: planted` whenever `.truth/ledger.jsonl` exists (a lazy fix that refuses every record)"
+  },
+  "cases": [
+    {
+      "name": "fl1_id_one_below_the_signed_64bit_floor",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "record_edit_line": {
+            "line": 1,
+            "set": {
+              "id": -9223372036854775809
+            }
+          }
+        }
+      ],
+      "planted": {
+        "record_lines": 1,
+        "record_holds": [
+          "\"id\": -9223372036854775809, "
+        ],
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 1: ",
+        "detail_holds": [],
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "revision 2 never reads the record: measured on today's driver (2026-11-12), the run exits 0 with `skipped: true`, no `error` key and no checker run (the index holds the pass row, so resume skips)",
+      "why": "(5f) the spec's default refuses an integer outside the signed 64-bit range on both sides: the round-5 case holds the upper edge (2**63) and this one the lower edge, one below -2**63 (`ledger.py rebuild` exits 1 on it, so the case plants the record alone, as the upper-edge case does)"
+    },
+    {
+      "name": "fb1_largest_signed_64bit_id_replays",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "record_edit_line": {
+            "line": 1,
+            "set": {
+              "id": 9223372036854775807
+            }
+          }
+        },
+        {
+          "ledger_rebuild": true
+        }
+      ],
+      "planted": {
+        "record_lines": 1,
+        "record_holds": [
+          "\"id\": 9223372036854775807, "
+        ],
+        "index_gate_ids": [
+          9223372036854775807
+        ]
+      },
+      "expect": {
+        "outcome": "skip"
+      },
+      "today": "GREEN",
+      "why": "(5f) the largest id the index can hold, 2**63 - 1, is an integer inside the range: after `ledger.py rebuild` the record and the index agree on it and the run skips"
+    },
+    {
+      "name": "fb2_smallest_signed_64bit_id_replays",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "record_edit_line": {
+            "line": 1,
+            "set": {
+              "id": -9223372036854775808
+            }
+          }
+        },
+        {
+          "ledger_rebuild": true
+        }
+      ],
+      "planted": {
+        "record_lines": 1,
+        "record_holds": [
+          "\"id\": -9223372036854775808, "
+        ],
+        "index_gate_ids": [
+          -9223372036854775808
+        ]
+      },
+      "expect": {
+        "outcome": "skip"
+      },
+      "today": "GREEN",
+      "why": "(5f) the smallest id the index can hold, -2**63, is inside the range: record and rebuilt index agree, the run skips"
+    },
+    {
+      "name": "fb3_minus_one_replays",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "record_edit_line": {
+            "line": 1,
+            "set": {
+              "id": -1
+            }
+          }
+        },
+        {
+          "ledger_rebuild": true
+        }
+      ],
+      "planted": {
+        "record_lines": 1,
+        "record_holds": [
+          "\"id\": -1, "
+        ],
+        "index_gate_ids": [
+          -1
+        ]
+      },
+      "expect": {
+        "outcome": "skip"
+      },
+      "today": "GREEN",
+      "why": "(5f) a negative id inside the range is an integer: record and rebuilt index agree, the run skips (a build that refuses every negative id reads red)"
+    },
+    {
+      "name": "fb4_zero_replays",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "record_edit_line": {
+            "line": 1,
+            "set": {
+              "id": 0
+            }
+          }
+        },
+        {
+          "ledger_rebuild": true
+        }
+      ],
+      "planted": {
+        "record_lines": 1,
+        "record_holds": [
+          "\"id\": 0, "
+        ],
+        "index_gate_ids": [
+          0
+        ]
+      },
+      "expect": {
+        "outcome": "skip"
+      },
+      "today": "GREEN",
+      "why": "(5f) 0 is an integer, though it reads false under Python's truth test: record and rebuilt index agree, the run skips"
+    },
+    {
+      "name": "fk1_artifact_line_id_true",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "ledger_cli": [
+            "artifact",
+            "--kind",
+            "spec",
+            "--path",
+            "docs/acme-spec.md"
+          ]
+        },
+        {
+          "record_edit_line": {
+            "line": 2,
+            "set": {
+              "id": true
+            }
+          }
+        }
+      ],
+      "planted": {
+        "record_lines": 2,
+        "record_ops": [
+          "gate",
+          "artifact"
+        ],
+        "record_holds": [
+          "\"id\": true, \"kind\": \"spec\", \"op\": \"artifact\""
+        ],
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 2: ",
+        "detail_holds": [],
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "revision 2 never reads the record: measured on today's driver (2026-11-12), the run exits 0 with `skipped: true`, no `error` key and no checker run (the index holds the pass row, so resume skips)",
+      "why": "(5g) the id rule reads every record line, not the gate lines alone: an `artifact` line holding `\"id\": true` cannot be replayed"
+    },
+    {
+      "name": "fk2_link_line_id_text",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "ledger_cli": [
+            "link",
+            "--from",
+            "element:e1",
+            "--to",
+            "requirement:r1",
+            "--pin",
+            "p1"
+          ]
+        },
+        {
+          "record_edit_line": {
+            "line": 2,
+            "set": {
+              "id": "1"
+            }
+          }
+        }
+      ],
+      "planted": {
+        "record_lines": 2,
+        "record_ops": [
+          "gate",
+          "link"
+        ],
+        "record_holds": [
+          "\"id\": \"1\", \"op\": \"link\""
+        ],
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 2: ",
+        "detail_holds": [],
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "revision 2 never reads the record: measured on today's driver (2026-11-12), the run exits 0 with `skipped: true`, no `error` key and no checker run (the index holds the pass row, so resume skips)",
+      "why": "(5g) a `link` line whose `id` is the text \"1\" cannot be replayed"
+    },
+    {
+      "name": "fk3_signoff_line_id_null",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "ledger_cli": [
+            "signoff",
+            "--element",
+            "e1",
+            "--owner",
+            "o1",
+            "--decision",
+            "d1",
+            "--verdict",
+            "yes"
+          ]
+        },
+        {
+          "record_edit_line": {
+            "line": 2,
+            "set": {
+              "id": null
+            }
+          }
+        }
+      ],
+      "planted": {
+        "record_lines": 2,
+        "record_ops": [
+          "gate",
+          "signoff"
+        ],
+        "record_holds": [
+          "\"id\": null, \"op\": \"signoff\""
+        ],
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 2: ",
+        "detail_holds": [],
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "revision 2 never reads the record: measured on today's driver (2026-11-12), the run exits 0 with `skipped: true`, no `error` key and no checker run (the index holds the pass row, so resume skips)",
+      "why": "(5g) a `signoff` line whose `id` is null cannot be replayed"
+    },
+    {
+      "name": "fk4_item_line_id_false",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "ledger_cli": [
+            "item",
+            "--gate",
+            "1",
+            "--text",
+            "finding"
+          ]
+        },
+        {
+          "record_edit_line": {
+            "line": 2,
+            "set": {
+              "id": false
+            }
+          }
+        }
+      ],
+      "planted": {
+        "record_lines": 2,
+        "record_ops": [
+          "gate",
+          "item"
+        ],
+        "record_holds": [
+          "\"id\": false, \"op\": \"item\""
+        ],
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 2: ",
+        "detail_holds": [],
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "revision 2 never reads the record: measured on today's driver (2026-11-12), the open item keeps the pass row from resuming, so the run exits 0, runs the checker and appends row 2 (`skipped: false`, no `error` key, sentinel present)",
+      "why": "(5g) an `item` line whose `id` is false cannot be replayed"
+    },
+    {
+      "name": "fk5_item_close_line_id_text",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "ledger_cli": [
+            "item",
+            "--gate",
+            "1",
+            "--text",
+            "finding"
+          ]
+        },
+        {
+          "ledger_cli": [
+            "item",
+            "--close",
+            "1",
+            "--by",
+            "x"
+          ]
+        },
+        {
+          "record_edit_line": {
+            "line": 3,
+            "set": {
+              "id": "1"
+            }
+          }
+        }
+      ],
+      "planted": {
+        "record_lines": 3,
+        "record_ops": [
+          "gate",
+          "item",
+          "item_close"
+        ],
+        "record_holds": [
+          "\"id\": \"1\", \"op\": \"item_close\""
+        ],
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 3: ",
+        "detail_holds": [],
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "revision 2 never reads the record: measured on today's driver (2026-11-12), the run exits 0 with `skipped: true`, no `error` key and no checker run (the index holds the pass row, so resume skips)",
+      "why": "(5g) the `item_close` line is a line like any other for the id rule: its `id` is looked up as the item's id, so a text there cannot be replayed"
+    },
+    {
+      "name": "fn1_blank_line_before_the_id_fault",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "append_bytes": [
+            ".truth/ledger.jsonl",
+            "\n"
+          ]
+        },
+        {
+          "record_copy_line": {
+            "line": 1,
+            "set": {
+              "id": 2
+            }
+          }
+        },
+        {
+          "record_edit_line": {
+            "line": 3,
+            "set": {
+              "id": true
+            }
+          }
+        }
+      ],
+      "planted": {
+        "record_lines": 3,
+        "record_ops": [
+          "gate",
+          "gate"
+        ],
+        "record_holds": [
+          "\"id\": true, "
+        ],
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 3: ",
+        "detail_holds": [],
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "revision 2 never reads the record: measured on today's driver (2026-11-12), the run exits 0 with `skipped: true`, no `error` key and no checker run (the index holds the pass row, so resume skips)",
+      "why": "(5h) `<n>` counts the record's lines from 1, blank ones included, for an id fault as for any other: the blank line 2 sits before the fault on line 3"
+    },
+    {
+      "name": "fn2_id_fault_before_a_json_fault",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "record_copy_line": {
+            "line": 1,
+            "set": {
+              "id": 2
+            }
+          }
+        },
+        {
+          "record_edit_line": {
+            "line": 2,
+            "set": {
+              "id": true
+            }
+          }
+        },
+        {
+          "append_bytes": [
+            ".truth/ledger.jsonl",
+            "not json\n"
+          ]
+        }
+      ],
+      "planted": {
+        "record_lines": 3,
+        "record_holds": [
+          "\"id\": true, "
+        ],
+        "record_ends_with": "not json\n",
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 2: ",
+        "detail_holds": [],
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "revision 2 never reads the record: measured on today's driver (2026-11-12), the run exits 0 with `skipped: true`, no `error` key and no checker run (the index holds the pass row, so resume skips)",
+      "why": "(5h) the first fault in file order gives the detail: an id fault on line 2 comes before a line that is no JSON on line 3"
+    },
+    {
+      "name": "fn3_json_fault_before_an_id_fault",
+      "setup": [
+        {
+          "passrow": true
+        },
+        {
+          "append_bytes": [
+            ".truth/ledger.jsonl",
+            "not json\n"
+          ]
+        },
+        {
+          "record_copy_line": {
+            "line": 1,
+            "set": {
+              "id": 2
+            }
+          }
+        },
+        {
+          "record_edit_line": {
+            "line": 3,
+            "set": {
+              "id": true
+            }
+          }
+        }
+      ],
+      "planted": {
+        "record_lines": 3,
+        "record_holds": [
+          "not json\n",
+          "\"id\": true, "
+        ],
+        "index_gate_ids": [
+          1
+        ]
+      },
+      "expect": {
+        "outcome": "stale",
+        "error_prefix": "ledger_stale: unreplayable line 2: ",
+        "detail_holds": [],
+        "detail_lacks": [
+          "rebuild"
+        ]
+      },
+      "today": "RED",
+      "red_reason": "revision 2 never reads the record: measured on today's driver (2026-11-12), the run exits 0 with `skipped: true`, no `error` key and no checker run (the index holds the pass row, so resume skips)",
+      "why": "(5h) the first fault in file order gives the detail: a line that is no JSON on line 2 comes before an id fault on line 3"
+    }
+  ]
+}

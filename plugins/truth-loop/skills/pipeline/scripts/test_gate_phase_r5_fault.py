@@ -576,6 +576,75 @@ def test_C_GATE_29_r5_the_id_rewrite_moves_the_id_value_alone(tmp_path):
 
 
 # =====================================================================================================================
+# C-GATE-29 · review of round 5: the id rule at its edges, on every op, at any line (fixtures/known-bad/C-GATE-29.fault.json)
+# =====================================================================================================================
+def fault29_fixture():
+    """`C-GATE-29.fault.json`: the loophole cases of the review, in the round-4 case shape (stores.run_case reads them).
+    Every case names its faults in `teeth`, a GREEN-today pin also its `today_teeth`, and every fault named is described
+    in `faults` (a case that names no fault has never been shown to say no)."""
+    fx = base.fixture("C-GATE-29.fault")
+    assert fx.get("claim") == "C-GATE-29" and fx.get("why"), fx.get("claim")
+    names = [c["name"] for c in fx["cases"]]
+    assert names and len(names) == len(set(names)), "case names are unique"
+    assert set(fx["teeth"]) == set(names), ("every case names its teeth", sorted(set(names) ^ set(fx["teeth"])))
+    for name, named in fx["teeth"].items():
+        assert named and set(named) <= set(fx["faults"]), (name, named, "every fault named is described")
+    greens = {c["name"] for c in fx["cases"] if c["today"] == "GREEN"}
+    assert set(fx["today_teeth"]) == greens, ("a GREEN-today pin names its today_teeth", sorted(greens ^ set(fx["today_teeth"])))
+    return fx
+
+
+@pytest.mark.parametrize("case", [pytest.param(c, id=c["name"]) for c in fault29_fixture()["cases"]])
+def test_C_GATE_29_r5_review_the_id_rule_holds_at_its_edges_on_every_op_at_any_line(site, case):
+    """@claim C-GATE-29 (round 5 review, (5f)-(5h); R-GATE-13, D17, Q45) — one PASSROW (plus the rows a case names), one
+    record line edited so its `id` is the value the case plants, every other byte kept (the planted bytes read back by
+    the test: `record_holds`, `record_lines`, `record_ops`, the index ids), then a checker run that would write the
+    sentinel. (5f) the range edges: -2**63 - 1 refuses (`ledger_stale: unreplayable line 1: `, no `rebuild`, exit 2, KS,
+    no checker, no new line, TRUTHSNAP equal); 2**63 - 1, -2**63, -1 and 0, each rebuilt into the index first, are
+    integers inside the range and skip with ledger.py's own resume answer. (5g) the rule reads every line whatever its
+    op: an `artifact`, `link`, `signoff`, `item` line and an `item_close` line whose `id` is `true`, "1", `null`,
+    `false` and "1" refuse at that line. (5h) `<n>` counts blank lines for an id fault, and the first fault in file
+    order gives the detail whichever kind of fault it is. Today: RED on every refusal (revision 2 never reads the record
+    and skips on the intact index); GREEN on the four pins (revision 2 skips; teeth: a copy of today's driver that
+    refuses every record). Teeth: the fixture's `teeth` map names, per case, the faults of a revision-9 stand-in that
+    turn it red."""
+    stores.run_case(site, case, base.fixture("C-GATE-29"))
+
+
+def test_C_GATE_29_r5_review_the_record_edit_moves_the_id_value_alone(site):
+    """@claim C-GATE-29 (round 5 review, tautology note) — GREEN-TODAY, reads no driver: the loophole cases plant their
+    ids with the round-4 verb `record_edit_line`, which rewrites a line through `json.dumps(..., sort_keys=True)`. On the
+    six lines ledger.py itself writes (a gate, an artifact, a link, a signoff, an item and an item_close line, each with
+    id 1), the edit to each value the cases plant yields the original bytes with the JSON text of `id` replaced and
+    nothing else, and no other line moves: the premise 'the case changed the id and nothing else' holds in bytes."""
+    repo = site.repo
+    base.ledger_gate_row(repo, "spec", "pass", "x", base.DEFAULT_INPUTS, "{}")
+    for args in (["artifact", "--kind", "spec", "--path", "docs/acme-spec.md"],
+                 ["link", "--from", "element:e1", "--to", "requirement:r1", "--pin", "p1"],
+                 ["signoff", "--element", "e1", "--owner", "o1", "--decision", "d1", "--verdict", "yes"],
+                 ["item", "--gate", "1", "--text", "finding"], ["item", "--close", "1", "--by", "x"]):
+        p = base.ledger_cli(repo, args)
+        assert p.returncode == 0, (args, base.stderr_text(p)[-200:])
+    original = base.jsonl_bytes(repo)
+    lines = original.split(b"\n")[:-1]
+    assert [json.loads(line)["op"] for line in lines] == ["gate", "artifact", "link", "signoff", "item", "item_close"]
+    planted = {json.dumps(s["record_edit_line"]["set"]["id"]): s["record_edit_line"]["set"]["id"]
+               for c in fault29_fixture()["cases"] for s in c["setup"] if "record_edit_line" in s}  # keyed by JSON text: False and 0 stay two
+    values = [planted[k] for k in sorted(planted)]
+    assert len(values) == 9 and "false" in planted and "0" in planted, sorted(planted)
+    for at in range(1, len(lines) + 1):
+        assert lines[at - 1].count(b'"id": 1') == 1, (at, lines[at - 1])
+        for value in values:
+            stores.apply_setup(site, {"record_edit_line": {"line": at, "set": {"id": value}}}, {})
+            after = base.jsonl_bytes(repo).split(b"\n")[:-1]
+            want = list(lines)
+            want[at - 1] = lines[at - 1].replace(b'"id": 1', b'"id": ' + json.dumps(value).encode("utf-8"), 1)
+            assert after == want, (at, value, "the edit moved more than the id value")
+            with open(base.jsonl_path(repo), "wb") as f:
+                f.write(original)
+
+
+# =====================================================================================================================
 # C-GATE-15 · round 5 (5a): the static default admits a memory database and a scratch copy, and nothing more
 # =====================================================================================================================
 MEMORY = ":memory:"
