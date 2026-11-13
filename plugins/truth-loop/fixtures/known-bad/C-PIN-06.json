@@ -1,0 +1,154 @@
+{
+  "claim": "C-PIN-06",
+  "why": "everything else unchanged: G and S whole reports, key sets, map recipe, H1/H2 digests, exit 2",
+  "doc": "docs/specs/claims-check-claims.md",
+  "cases": [
+    {
+      "row": "b_G",
+      "name": "G_whole_report",
+      "why": "G's whole report: the old keys and values plus malformed_pins []; with the new key removed its map digest is H1",
+      "base": "G",
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 1,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 1,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "busy_S",
+      "name": "S_busy",
+      "why": "S: all seven old findings non-empty at once plus one wrapped pin at line 4; with the new key removed its map digest is H2",
+      "base": "S",
+      "expect_findings": {
+        "orphan_claims": [
+          "C-V-03"
+        ],
+        "orphan_tests": [
+          "tests/test_other.py"
+        ],
+        "unknown_ids": {
+          "C-V-99": [
+            "tests/test_vault.py"
+          ],
+          "C-Z-01": [
+            "fixtures/known-bad/C-Z-01.json"
+          ]
+        },
+        "missing_known_bad": [
+          "C-V-03"
+        ],
+        "duplicate_ids": [
+          "C-V-01"
+        ],
+        "malformed_ids": {
+          "C-V-XX": [
+            "tests/test_vault.py"
+          ]
+        }
+      },
+      "expect_counts": {
+        "claims": 3,
+        "test_files": 3,
+        "claims_with_tests": 2,
+        "known_bad": 2,
+        "table_row_definitions": 0
+      },
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 2,
+      "expect_source_drift": [
+        {
+          "path": "page.html",
+          "problem": "changed",
+          "now": "0e5a9d583c1d",
+          "pinned": "d781a37f6369"
+        },
+        {
+          "path": "gone.md",
+          "problem": "missing"
+        }
+      ],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          4,
+          "> source: page.html"
+        ]
+      ],
+      "today": {
+        "exit": 1,
+        "source_pins": 2,
+        "source_drift": [
+          {
+            "path": "page.html",
+            "problem": "changed",
+            "now": "0e5a9d583c1d",
+            "pinned": "d781a37f6369"
+          },
+          {
+            "path": "gone.md",
+            "problem": "missing"
+          }
+        ],
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "e1",
+      "name": "missing_claims_file",
+      "why": "a missing claims file alone: exit 2 and exactly the three-key error object",
+      "base": "G",
+      "claims": [
+        {
+          "path": "nope.md",
+          "missing": true
+        }
+      ],
+      "expect_exit": 2,
+      "today": {
+        "exit": 2
+      }
+    },
+    {
+      "row": "e2",
+      "name": "missing_after_malformed",
+      "why": "a malformed pin in the first file must not turn a missing second file into exit 1 with findings",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html\n> sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        },
+        {
+          "path": "nope.md",
+          "missing": true
+        }
+      ],
+      "expect_exit": 2,
+      "today": {
+        "exit": 2
+      }
+    },
+    {
+      "row": "e3",
+      "name": "claims_arg_is_a_folder",
+      "why": "a folder given as --claims reads as a missing claims file, exit 2",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs",
+          "missing": true
+        }
+      ],
+      "expect_exit": 2,
+      "today": {
+        "exit": 2
+      }
+    }
+  ]
+}

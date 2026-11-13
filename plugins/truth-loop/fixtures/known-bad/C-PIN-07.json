@@ -1,0 +1,178 @@
+{
+  "claim": "C-PIN-07",
+  "why": "live known-bad (B_o) drawn from the real docs on every run; the test finds docs/specs/*-claims.md under the plugin root at test time, never from a list",
+  "doc": "docs/specs/claims-check-claims.md",
+  "floor": {
+    "min_docs": 7,
+    "must_include": "claims-check-claims.md",
+    "min_total_canonical_pins": 1,
+    "absolute_pin_paths": 0
+  },
+  "canonical_pin_pattern": "^> source: (\\S+) sha256:[0-9a-f]{64}$",
+  "recorded_at_t_fix": {
+    "agnostic-claims.md": [],
+    "claims-check-claims.md": [
+      3
+    ],
+    "dashboard-match-claims.md": [
+      3,
+      4
+    ],
+    "gate-phase-claims.md": [
+      3,
+      4,
+      5
+    ],
+    "ledger-claims.md": [],
+    "pipeline-config-claims.md": [
+      3,
+      4,
+      5,
+      6
+    ],
+    "spec-check-claims.md": [
+      3
+    ]
+  },
+  "cases": [
+    {
+      "row": "a",
+      "name": "clean_copy",
+      "transform": "none",
+      "why": "each doc copied alone into a fresh root (nested one folder deeper than its deepest `..`): malformed_pins [], source_pins n, every canonical pin a `missing` drift entry in order",
+      "today": {
+        "agnostic-claims.md": {
+          "source_pins": 0,
+          "drift": 0,
+          "malformed_pins": "absent"
+        },
+        "claims-check-claims.md": {
+          "source_pins": 1,
+          "drift": 1,
+          "malformed_pins": "absent"
+        },
+        "dashboard-match-claims.md": {
+          "source_pins": 2,
+          "drift": 2,
+          "malformed_pins": "absent"
+        },
+        "gate-phase-claims.md": {
+          "source_pins": 3,
+          "drift": 3,
+          "malformed_pins": "absent"
+        },
+        "ledger-claims.md": {
+          "source_pins": 0,
+          "drift": 0,
+          "malformed_pins": "absent"
+        },
+        "pipeline-config-claims.md": {
+          "source_pins": 4,
+          "drift": 4,
+          "malformed_pins": "absent"
+        },
+        "spec-check-claims.md": {
+          "source_pins": 1,
+          "drift": 1,
+          "malformed_pins": "absent"
+        }
+      }
+    },
+    {
+      "row": "b",
+      "name": "wrap_each_pin",
+      "transform": "wrap_before_sha256",
+      "why": "for each canonical pin line i: the blank before `sha256:` replaced by a newline plus `> `: one entry at line i with text `> source: <path>`, source_pins n-1, the other pins missing in order",
+      "today": {
+        "claims-check-claims.md:3": {
+          "source_pins": 0,
+          "drift": 0,
+          "malformed_pins": "absent"
+        },
+        "dashboard-match-claims.md:3": {
+          "source_pins": 1,
+          "drift": 1,
+          "malformed_pins": "absent"
+        },
+        "dashboard-match-claims.md:4": {
+          "source_pins": 1,
+          "drift": 1,
+          "malformed_pins": "absent"
+        },
+        "gate-phase-claims.md:3": {
+          "source_pins": 2,
+          "drift": 2,
+          "malformed_pins": "absent"
+        },
+        "gate-phase-claims.md:4": {
+          "source_pins": 2,
+          "drift": 2,
+          "malformed_pins": "absent"
+        },
+        "gate-phase-claims.md:5": {
+          "source_pins": 2,
+          "drift": 2,
+          "malformed_pins": "absent"
+        },
+        "pipeline-config-claims.md:3": {
+          "source_pins": 3,
+          "drift": 3,
+          "malformed_pins": "absent"
+        },
+        "pipeline-config-claims.md:4": {
+          "source_pins": 3,
+          "drift": 3,
+          "malformed_pins": "absent"
+        },
+        "pipeline-config-claims.md:5": {
+          "source_pins": 3,
+          "drift": 3,
+          "malformed_pins": "absent"
+        },
+        "pipeline-config-claims.md:6": {
+          "source_pins": 3,
+          "drift": 3,
+          "malformed_pins": "absent"
+        },
+        "spec-check-claims.md:3": {
+          "source_pins": 0,
+          "drift": 0,
+          "malformed_pins": "absent"
+        }
+      }
+    },
+    {
+      "row": "c",
+      "name": "upper_first_pin_hex",
+      "transform": "upper_first_hex",
+      "why": "for each doc with n >= 1: the first canonical pin's hex upper-cased: one entry at that line, source_pins n-1, no drift entry for it",
+      "today": {
+        "claims-check-claims.md:3": {
+          "source_pins": 1,
+          "drift": 1,
+          "malformed_pins": "absent"
+        },
+        "dashboard-match-claims.md:3": {
+          "source_pins": 2,
+          "drift": 2,
+          "malformed_pins": "absent"
+        },
+        "gate-phase-claims.md:3": {
+          "source_pins": 3,
+          "drift": 3,
+          "malformed_pins": "absent"
+        },
+        "pipeline-config-claims.md:3": {
+          "source_pins": 4,
+          "drift": 4,
+          "malformed_pins": "absent"
+        },
+        "spec-check-claims.md:3": {
+          "source_pins": 1,
+          "drift": 1,
+          "malformed_pins": "absent"
+        }
+      }
+    }
+  ]
+}

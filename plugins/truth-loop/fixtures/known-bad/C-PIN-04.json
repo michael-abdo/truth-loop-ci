@@ -1,0 +1,316 @@
+{
+  "claim": "C-PIN-04",
+  "why": "entry shape: claims_file relative to --root, per-file line numbers, the stripped text, argument order, no dedupe",
+  "doc": "docs/specs/claims-check-claims.md",
+  "cases": [
+    {
+      "row": "a_abs",
+      "name": "absolute_claims_arg",
+      "why": "claims_file is relative to --root when --claims is absolute (the check() form); it equals the map's sources[0].path",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html\n> sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "map_out": true,
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: page.html"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "a_cwd",
+      "name": "relative_claims_arg",
+      "why": "cwd = the fixture root, --root ., --claims docs/x-claims.md: the same claims_file",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html\n> sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n",
+          "relative_arg": true
+        }
+      ],
+      "cwd": "root",
+      "root": ".",
+      "map_out": true,
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: page.html"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "a_docs",
+      "name": "root_is_docs",
+      "why": "--root <root>/docs: claims_file x-claims.md (relative to --root, never to the cwd)",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html\n> sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n",
+          "expect_claims_file": "x-claims.md"
+        }
+      ],
+      "root": "docs",
+      "map_out": true,
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "x-claims.md",
+          2,
+          "> source: page.html"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "b",
+      "name": "entry_shape",
+      "why": "exactly the keys claims_file, line, text; line a JSON integer (a bool or a string reads red)",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html\n> sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: page.html"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "c",
+      "name": "stripping",
+      "why": "the text is the line after str.strip(): leading tab and blanks and the trailing blank and tab go, inner blanks stay",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n\t  >   source:   page.html \t\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          ">   source:   page.html"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "d",
+      "name": "crlf",
+      "why": "W written with CRLF: line 2, the text without the CR",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\r\n> source: page.html\r\n> sha256:{PIN}\r\n\r\n#### C-V-01 · no email leaves the gate\r\nbody\r\n\r\n**C-V-02** every vault read logs\r\nsee C-V-01 again (a mention, not a definition)\r\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: page.html"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "e",
+      "name": "lone_cr",
+      "why": "W with a lone CR after line 1: the malformed line is line 2",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\r> source: page.html\n> sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: page.html"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "f",
+      "name": "argument_order_two_files",
+      "why": "two files given b then a (against both alphabetical orders); line numbers restart per file, so a shared counter or any sort reads red",
+      "base": "G",
+      "claims": [
+        {
+          "path": "b/z-claims.md",
+          "text": "# z\n> source: z.md\n#### C-V-01 · z\n> source: z.md sha256:{PIN[:12]}\n"
+        },
+        {
+          "path": "a/y-claims.md",
+          "text": "> source: y.md\n**C-V-02** y\n"
+        }
+      ],
+      "map_out": true,
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "b/z-claims.md",
+          2,
+          "> source: z.md"
+        ],
+        [
+          "b/z-claims.md",
+          4,
+          "> source: z.md sha256:d781a37f6369"
+        ],
+        [
+          "a/y-claims.md",
+          1,
+          "> source: y.md"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "g",
+      "name": "no_dedupe",
+      "why": "the same malformed text on lines 3 and 4 gives two entries",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html sha256:{PIN}\n> source: page.html\n> source: page.html\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 1,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          3,
+          "> source: page.html"
+        ],
+        [
+          "docs/x-claims.md",
+          4,
+          "> source: page.html"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 1,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "h",
+      "name": "map_copy",
+      "why": "with --map-out, the map's report.findings.malformed_pins equals stdout's list",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html\n> sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "map_out": true,
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: page.html"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    }
+  ]
+}

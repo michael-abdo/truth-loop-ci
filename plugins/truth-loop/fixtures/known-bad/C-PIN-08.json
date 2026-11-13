@@ -1,0 +1,177 @@
+{
+  "claim": "C-PIN-08",
+  "why": "read-only and deterministic for W and S (plus M8 for the order check)",
+  "doc": "docs/specs/claims-check-claims.md",
+  "cases": [
+    {
+      "row": "W",
+      "name": "headline_wrap",
+      "why": "W: the run that reports the entry leaves every file and folder under the root as it was (no repair, sidecar or log), repeats byte for byte and prints no machine path",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html\n> sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: page.html"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "S",
+      "name": "S_busy",
+      "why": "S: the same for a busy report (every old finding non-empty plus the wrapped pin at line 4)",
+      "base": "S",
+      "expect_findings": {
+        "orphan_claims": [
+          "C-V-03"
+        ],
+        "orphan_tests": [
+          "tests/test_other.py"
+        ],
+        "unknown_ids": {
+          "C-V-99": [
+            "tests/test_vault.py"
+          ],
+          "C-Z-01": [
+            "fixtures/known-bad/C-Z-01.json"
+          ]
+        },
+        "missing_known_bad": [
+          "C-V-03"
+        ],
+        "duplicate_ids": [
+          "C-V-01"
+        ],
+        "malformed_ids": {
+          "C-V-XX": [
+            "tests/test_vault.py"
+          ]
+        }
+      },
+      "expect_counts": {
+        "claims": 3,
+        "test_files": 3,
+        "claims_with_tests": 2,
+        "known_bad": 2,
+        "table_row_definitions": 0
+      },
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 2,
+      "expect_source_drift": [
+        {
+          "path": "page.html",
+          "problem": "changed",
+          "now": "0e5a9d583c1d",
+          "pinned": "d781a37f6369"
+        },
+        {
+          "path": "gone.md",
+          "problem": "missing"
+        }
+      ],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          4,
+          "> source: page.html"
+        ]
+      ],
+      "today": {
+        "exit": 1,
+        "source_pins": 2,
+        "source_drift": [
+          {
+            "path": "page.html",
+            "problem": "changed",
+            "now": "0e5a9d583c1d",
+            "pinned": "d781a37f6369"
+          },
+          {
+            "path": "gone.md",
+            "problem": "missing"
+          }
+        ],
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "M8",
+      "name": "eight_entries",
+      "why": "added beyond W and S for (c): eight malformed lines in non-sorted text order, so an unordered collection would print a varying order (W and S hold one entry each and cannot show it)",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html sha256:{PIN}\n> source: h.md\n> source: c.md\n> source: f.md\n> source: a.md\n> source: g.md\n> source: b.md\n> source: e.md\n> source: d.md\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 1,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          3,
+          "> source: h.md"
+        ],
+        [
+          "docs/x-claims.md",
+          4,
+          "> source: c.md"
+        ],
+        [
+          "docs/x-claims.md",
+          5,
+          "> source: f.md"
+        ],
+        [
+          "docs/x-claims.md",
+          6,
+          "> source: a.md"
+        ],
+        [
+          "docs/x-claims.md",
+          7,
+          "> source: g.md"
+        ],
+        [
+          "docs/x-claims.md",
+          8,
+          "> source: b.md"
+        ],
+        [
+          "docs/x-claims.md",
+          9,
+          "> source: e.md"
+        ],
+        [
+          "docs/x-claims.md",
+          10,
+          "> source: d.md"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 1,
+        "malformed_pins": "absent"
+      }
+    }
+  ]
+}
