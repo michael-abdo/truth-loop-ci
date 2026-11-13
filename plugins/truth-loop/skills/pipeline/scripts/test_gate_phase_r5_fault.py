@@ -378,6 +378,18 @@ def check_ks_of(exp, mode):
         "the fixture's key_set is not KS", sorted(exp["key_set"]), mode, exp["exit"])
 
 
+def answers31(case):
+    """The answers the first run may give: the single `expect`, or `one_of` (5f). A case with neither (5b, 5c2) leaves
+    the first run's answer to 5a and 5c and exists for its `then`: with no follow-up run either it asserts nothing about
+    any answer, and a driver that lies there reads green (round-5 review: the guard used to skip a falsy `expect`)."""
+    one_of, expect = case.get("one_of"), case.get("expect")
+    assert not (one_of and expect is not None), (case["name"], "a case names `one_of` or `expect`, not both")
+    alternatives = list(one_of) if one_of else ([] if expect is None else [expect])
+    assert alternatives or case.get("then"), (
+        case["name"], "no expected answer and no follow-up run: the case asserts no answer at all")
+    return alternatives
+
+
 @pytest.mark.parametrize("case", r5_params("C-GATE-31"))
 def test_C_GATE_31_r5_a_fault_behind_a_stored_row_is_one_internal_error_object(site, case):
     """@claim C-GATE-31 (round 5, R-GATE-05 token 8, L-3) — through a SCRIPTS_COPY with STORED_RAISING_LEDGER (the
@@ -398,11 +410,11 @@ def test_C_GATE_31_r5_a_fault_behind_a_stored_row_is_one_internal_error_object(s
     input_stamp); GREEN on (5b) and (5c2) (the plant stores the row before it raises, and the revision-2 driver reads
     it as written; teeth: M103 planted in a copy of today's driver)."""
     case = site.expand(case)
+    alternatives = answers31(case)  # before any run: a fixture that asserts no answer is refused outright
     script = make_copy(site, case["plant"], "planted")
     state = {}
     setup31(site, case["setup"], script, state)
     ran = run31(site, script, case["mode"], case["checker"], case["inspection"], state)
-    alternatives = case.get("one_of") or ([case["expect"]] if case["expect"] else [])
     for exp in alternatives:
         check_ks_of(exp, case["mode"])
     if alternatives:
@@ -474,6 +486,38 @@ def test_C_GATE_31_r5_stored_plants_store_the_row_then_fault(tmp_path):
         for kind in ("stored_raise", "poisoned_return"):
             with pytest.raises(AssertionError, match="anchor line must"):
                 plant_stored(path, kind)
+
+
+def test_C_GATE_31_r5_review_a_case_that_asserts_no_answer_is_refused(site):
+    """@claim C-GATE-31 (round 5 review, L-3) — GREEN-today, reads no driver: the guard of the answer check says no.
+    The shipped cases each name an answer (`expect`, or `one_of` for 5f) or a follow-up run (`then`: 5b and 5c2 leave
+    the first run's answer to 5a and 5c). A copy of 5a with its answer removed and no follow-up (a null `expect`, an
+    empty `one_of`), and a copy that names both `expect` and `one_of`, are refused before any run, by the claim's own
+    test body. Teeth: a body that skips a falsy `expect` (the round-5 guard) reads the nulled 5a green against a
+    driver that lies in its answer but stores the right row (M102 with the stores intact)."""
+    cases = r5_fixture("C-GATE-31")["round5_cases"]
+    for c in cases:
+        answers31(c)  # every shipped case passes the shape rule
+    only_then = [c["name"] for c in cases if not answers31(c)]
+    assert only_then == ["5b_next_run_skips_on_the_stored_pass_row", "5c2_next_run_after_the_stored_fail_row_runs_again"], only_then
+    a5 = next(c for c in cases if c["name"].startswith("5a_"))
+    f5 = next(c for c in cases if c["name"].startswith("5f_"))
+    bad = {
+        "a null expect, no follow-up": dict(a5, expect=None),
+        "an empty one_of, no follow-up": dict(a5, expect=None, one_of=[]),
+        "expect and one_of both": dict(a5, one_of=f5["one_of"]),
+    }
+    for label, c in bad.items():
+        c.pop("then", None)
+        with pytest.raises(AssertionError, match="asserts no answer|not both"):
+            answers31(c)
+        # the claim's own test body refuses it before it starts the driver (no plant copy, no run)
+        with pytest.raises(AssertionError, match="asserts no answer|not both"):
+            test_C_GATE_31_r5_a_fault_behind_a_stored_row_is_one_internal_error_object(site, c)
+        assert not os.path.exists(site.sentinel), (label, "the body started a run")
+    assert answers31(dict(a5, expect={})) == [{}]  # an empty `expect` stays an answer, so it reaches the key-set check
+    with pytest.raises(KeyError):  # ... and fails there (no `key_set`), where the old falsy test skipped it
+        check_ks_of({}, "checker")
 
 
 # =====================================================================================================================

@@ -5338,13 +5338,18 @@ Check (round 5; `fixtures/known-bad/C-GATE-31.r5.json`; plants of 0.8). (5a) `ST
 `exit` 2, process exit 2, `status`, `row_id` and `report_bytes` `null`, `checker.exit` 0, no traceback on
 stderr; afterwards the record holds exactly one `gate` line with `status: pass` and the index exactly one
 `gate` row with the same id. today: **RED** (measured: a `RuntimeError: planted` traceback, empty stdout, the
-record holding the line). (5b) the next run on that repository, same stage and bytes, with the unchanged
-driver and a checker that exits 1 and would write a sentinel: `skipped: true`, exit 0, no sentinel, no new
-line, no `ledger_stale`. today: **GREEN** (measured). (5c) the fail twin: on `STORED_RAISING_LEDGER` the
-checker exits 1: `internal_error`, exit 2 (never 1), the three `null`s, the record holding one `fail` line;
-the next run with the unchanged driver and a checker that exits 0 runs it and lands a second line, `pass`.
-today: **RED** for the first half (derived from (5a)), **GREEN** for the second (derived: a latest `fail` row
-never resumes). (5d) a fault after a failed start: checker `./no-such-file` on `RAISING_LEDGER` (0.7: it
+record holding the line). (5a2) the same on a repository whose index `ledger.py init` made first (schema only,
+no record: the stores in step): the same answer and the same stores, and `.truth/ledger.db` keeps the device, the
+inode and the birth time it had before the run. A driver that cuts nothing but rebuilds the index after the fault
+(M103, second form) leaves every count, id and value as they were, so (5a) cannot see it; it replaces the file.
+today: **RED** (measured: the same traceback). (5b) the next run on that repository, same stage and bytes, with
+the unchanged driver and a checker that exits 1 and would write a sentinel: `skipped: true`, exit 0, no sentinel,
+no new line, no `ledger_stale`. today: **GREEN** (measured). (5c) the fail twin: on `STORED_RAISING_LEDGER` the
+checker exits 1: `internal_error`, exit 2 (never 1), the three `null`s, the record holding one `fail` line.
+today: **RED** (derived from (5a)). (5c2) the second half of (5c) as a case of its own: the next run with the
+unchanged driver and a checker that exits 0 runs it (a latest `fail` row never resumes: `resume` says `latest gate
+1 failed`) and lands a second line, `pass`, id 2; the stores agree line for line. today: **GREEN** (derived: the
+fail row sits in both stores and revision 2 reads it as written). (5d) a fault after a failed start: checker `./no-such-file` on `RAISING_LEDGER` (0.7: it
 raises before any store changes): `internal_error`, exit 2, the three `null`s, no line; the twin on an
 unchanged `SCRIPTS_COPY` records a `fail` row (C-GATE-10). today: **RED** (derived: a traceback). (5e) the
 inspection twin: `INSPECT` on `STORED_RAISING_LEDGER` with a stating report: `internal_error`, exit 2, key set
@@ -5357,17 +5362,42 @@ with `ok: true`, exit 0, `status: "pass"` and `row_id` equal to the record line'
 today: **RED** (derived: revision 2 reads the returned row and lets the fault out as a traceback).
 B_f (round 5), `C-GATE-31.r5.json`, key `round5_cases`: per case the plant (`stored_raise`, `poisoned_return`,
 `raising`), the mode, the checker argv, the expected object values, `record_gate_lines`, `index_gate_rows`,
-the follow-up run and its expected answer, `today` and `red_reason`.
+the follow-up run and its expected answer, `today`, `teeth` (the mutants of this block and the lane faults of the
+fixture, key `lane_faults`, that turn the case red on a stand-in for the revision-9 driver), `today_teeth` for a
+case that reads GREEN today (faults planted in a copy of today's driver) and `red_reason` for a case that reads RED.
+A case names an answer (`expect`, or `one_of` for (5f)) or a follow-up run (`then`): (5b) and (5c2) hold the
+follow-up alone and leave the first run's answer to (5a) and (5c); (5a2) adds `setup: ledger_init` and
+`index_kept`. The fixture's case names are (5a), (5a2), (5b), (5c), (5c2), (5d), (5e), (5f).
 Tautology notes (round 5): the self-check of 0.8 proves each plant stores the row before it raises, through
 `ledger.py`'s own CLI; (5a) counts lines and rows after the run, so a driver that removed the row reads red;
 (5b) and (5c) run their second half with the unchanged driver beside the unchanged `ledger.py`, so the plant
 cannot answer for it; (5f) accepts two outcomes and names both, so it pins "one object, one row, no lie" and
-not a build choice.
-Mutation proof (round 5): M102 (a caught append fault answered from the record: `status` and `row_id` filled,
-or `ok: true`) → (5a), (5c), (5e). M103 (the record's last line removed, or a rebuild run, after a caught
-append fault) → (5a), (5b). M104 (the append tried once more after a fault) → (5a) (two lines). M105 (the
-catch-all closed at the append call's return, so a later fault escapes) → (5f). M106 (the exit taken from the
-checker once the record holds the line) → (5a), (5c).
+not a build choice. Round-5 review (2026-11-12, fault lane): the test refuses, before any run, a case that names
+no answer and no follow-up run, and one that names `expect` and `one_of` both (`answers31`; before it a falsy
+`expect` skipped the answer check, so a nulled (5a) read green against a driver that lied in its answer and stored
+the right row, shown on a scratch copy with M102); the shipped fixture passes it and a self-check
+(`test_C_GATE_31_r5_review_a_case_that_asserts_no_answer_is_refused`, GREEN today, it reads no driver) refuses four
+broken copies, through the claim's own test body. (5a2) is the one case that can see a rebuild alone (M103, second
+form), because only there does the index file exist before the run. Accepted: (5b) and (5c2) cannot tell by
+themselves that their first run faulted, a run that recorded the row without a fault gives the same follow-up;
+(5a) and (5c) hold that run on the same plant, checker and bytes, and the pairs together do. The stored plants raise
+`RuntimeError` alone: the type is read, not constant, is pinned at the pre-store anchor by round-4 (c) and (d),
+and a stored raise reaches the driver through the same `except` clauses as a pre-store one.
+Mutation proof (round 5; measured 2026-11-12 on a scratch stand-in for the revision-9 driver, one fault per copy,
+the real script untouched; the stand-in reads the eight cases and both self-checks green, today's driver reads
+(5a), (5a2), (5c), (5d), (5e), (5f) red): M102 (a caught append fault answered from the record) in form (a), `status`
+and `row_id` filled from the line the record gained → (5a), (5a2), (5c), (5d), (5e), (5f); in form (b), the plain
+row answer with `ok: true` → (5a), (5a2), (5c), (5d), (5e) ((5f) accepts that answer). M103 (the record's last line
+cut and the index rebuilt after a caught append fault) → (5a), (5a2), (5b), (5c), (5c2), (5d), (5e), (5f); M103b,
+the rebuild alone, the lane fault of the fixture → (5a2) only. M104 (the append tried once more) → (5a), (5a2),
+(5b), (5c), (5c2), (5e), (5f). M105 (the catch-all closed at the append call's return, so a later fault escapes)
+→ (5f) only. M106 (the exit taken from the checker once the record holds the line) in both forms → (5a), (5a2),
+(5c), (5d), (5e), (5f). LF-31a (the catch-all lets the fault out when the child never started) → (5d) only.
+Against today's driver the two GREEN cases die as follows: (5b), (5c2) to M103 planted in a copy of today's
+driver (a fault cuts the record's last line and rebuilds the index before it goes out; the follow-up then finds
+no row, runs the checker and lands a fail row, or row 1 in place of id 2). Guard (round-5 review): a copy of the
+test with the old falsy `expect` test and the fixture's (5a) nulled reads green against M102 (a), M102 (b) and the
+stand-in; the committed test reads red on the same fixture.
 Covers: R-GATE-05 (token 8, exit 2), R-GATE-03 (the checker's exit never decides after a fault).
 
 #### C-GATE-32 · The workflow trusts a driver answer only when the relay's copy checks out; a void call ends the run and records nothing
