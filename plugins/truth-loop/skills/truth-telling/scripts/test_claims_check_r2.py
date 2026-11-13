@@ -1,4 +1,4 @@
-"""claims_check source pins, round 2: the round-2 delta of claims docs/specs/claims-check-claims.md (C-PIN-01 … C-PIN-08).
+"""claims_check source pins, round 2: the round-2 delta of claims docs/specs/claims-check-claims.md (the eight pin claims).
 
 Round 2 amended the claims in place (owner decisions D20-D23, defects 1-3 of the recheck audit). This file holds the new
 tests beside the locked round-1 ones in test_claims_check.py, which stay as they are; the superseded table near the
@@ -12,14 +12,16 @@ What runs here (each row is a case of the claims doc, transcribed into fixtures/
   C-PIN-03  (o) raised to 2,500 entries; C-PIN-04 (k) raised to a 5,000-character line, new (c3) (U+FEFF inside a line)
   C-PIN-06  round-2 note (1) on the (be) and (bg) files: the mark moves no key name, header or hash recipe
   C-PIN-07  new live rows (d) and (e) on every real claims doc
-C-PIN-05 and C-PIN-08 gained no round-2 case; their round-1 tests stay in test_claims_check.py.
+The fifth and the eighth pin claim (a malformed pin turns the run red; read-only and deterministic) gained no round-2
+case, so this file cites neither: their round-1 tests stay in test_claims_check.py and cover them.
 
 Evidence floor (claims 0.7), shared with the round-1 file through its helpers (imported, never copied): every run is a
 separate `python3 -I` subprocess of the script; stdout parses as one JSON object tied to the exit code; the whole report
 is compared (exit, ok, counts, every finding); `malformed_pins` is read only after asserting the key is present (no
 defaulted read, T2); each case builds its own fixture root on top of the `repo` fixture (G, claims 0.6) and runs once,
-no retry (R13). Variants (T12): every G-based single-file case of C-PIN-01 … C-PIN-05 runs again with 1-3 `filler <k>`
-lines after line 1 and `page.html` renamed (seed from CLAIMS_CHECK_TEST_SEED, printed); an expected line 1 stays 1.
+no retry (R13). Variants (T12): every G-based single-file case of the first five pin claims runs again with 1-3
+`filler <k>` lines after line 1 and `page.html` renamed (seed from CLAIMS_CHECK_TEST_SEED, printed); an expected line 1
+stays 1.
 
 Oracle (R17): the expected exit, counts, drift and entries come from the descriptor rows, transcribed from the doc; a
 guard re-derives the pins and entries from the bytes the case wrote with the doc's own definitions as round 2 amended
