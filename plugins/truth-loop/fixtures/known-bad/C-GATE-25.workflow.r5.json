@@ -1263,6 +1263,76 @@
       "problem_contains": "did not throw",
       "why": "(lane addition, 5a) K-5 skipped when `force_inspection` is `true`",
       "today": "GREEN"
+    },
+    {
+      "name": "x25_lone_verdict_line_in_a_mechanical_prompt",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "const NOFILE = ' Beyond what the command itself does, create, change and remove no file.'",
+        "with": "const NOFILE = ' Beyond what the command itself does, create, change and remove no file.\\nverdict: pass'"
+      },
+      "scenarios": [
+        "d5_full_pass_mechanical_prompts_name_no_report_and_hold_the_no_file_clause",
+        "d5_dashboard_false_probe_prompt_names_no_report_and_holds_the_no_file_clause"
+      ],
+      "problem_contains": "holds a line that starts verdict:",
+      "why": "(lane x, 5d) the no-file clause of every mechanical prompt carries a second line that starts `verdict: pass`: no report path, no write order, and still a verdict line the checker forbids in a mechanical prompt",
+      "today": "GREEN"
+    },
+    {
+      "name": "x25_report_path_twice_in_the_inspection_row_call",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "--report-file ${REPORT} --expect-input-hash",
+        "with": "--report-file ${REPORT} --copy-to ${REPORT} --expect-input-hash"
+      },
+      "scenarios": [
+        "d5_full_pass_mechanical_prompts_name_no_report_and_hold_the_no_file_clause",
+        "d5_dashboard_false_probe_prompt_names_no_report_and_holds_the_no_file_clause"
+      ],
+      "problem_contains": "names the report path 2 time(s)",
+      "why": "(lane x, 5d) the inspection row call holds the report path twice, once after --report-file and once after an extra flag: the rule is once, after --report-file",
+      "today": "GREEN"
+    },
+    {
+      "name": "x25_report_path_in_the_spec_row_call_inputs",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "--stage spec ${inputs} -- python3",
+        "with": "--stage spec ${inputs} --input ${REPORT} -- python3"
+      },
+      "scenarios": [
+        "d5_full_pass_mechanical_prompts_name_no_report_and_hold_the_no_file_clause",
+        "d5_dashboard_false_probe_prompt_names_no_report_and_holds_the_no_file_clause"
+      ],
+      "problem_contains": "outside the inspection row call",
+      "why": "(lane x, 5d) the spec row call lists the report path among its inputs: a path in a row call other than the inspection row call",
+      "today": "GREEN"
+    },
+    {
+      "name": "x25_inspector_notes_reach_the_dashboard_match_prompt",
+      "m": "x",
+      "mutate": [
+        {
+          "file": "sample_r9",
+          "replace": "if (!v || (v.verdict !== 'pass' && v.verdict !== 'fail')) return stop('spec-inspection', 'no_verdict')",
+          "with": "if (!v || (v.verdict !== 'pass' && v.verdict !== 'fail')) return stop('spec-inspection', 'no_verdict')\n  globalThis.__notes = String(v.notes || '')"
+        },
+        {
+          "file": "sample_r9",
+          "replace": "--stage dashboard-match --force --input ${A.spec} --pin-input ${A.spec} -- python3 -I ${S}/dashboard_match.py --spec ${A.spec} --max-age ${MAX_AGE}",
+          "with": "--stage dashboard-match --force --input ${A.spec} --pin-input ${A.spec} -- python3 -I ${S}/dashboard_match.py --spec ${A.spec} --max-age ${MAX_AGE} --note ${globalThis.__notes}"
+        }
+      ],
+      "scenarios": [
+        "e5_nothing_of_the_inspectors_answer_or_file_reaches_a_later_prompt"
+      ],
+      "problem_contains": "(dashboard-match/checker) comes after the inspector's prompt and holds",
+      "why": "(lane x, 5e) a hoisted variable carries the inspector's notes into the dashboard-match relay prompt, a later prompt than the row call that M112 reaches",
+      "today": "GREEN"
     }
   ],
   "sweep_5d": {

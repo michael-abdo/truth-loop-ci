@@ -944,8 +944,11 @@ def test_C_GATE_25_r5_harness_mutants_turn_their_scenarios_red(tmp_path, mutant)
     for the (5b) neighbours M124 cannot reach: a throw on every design entry and a throw on the report's folder alone;
     lane additions (x) for the (5a) paths no M121 to M123 reaches: `spec` not joined to repo, the report path left
     uncollapsed (an unclean `repo`), the compare case-folded (a throw on the case variant, (5b)), the test moved below
-    the formula probe, and the test skipped when `dashboard` is false or `force_inspection` is true. Each still parses and
-    turns the scenarios it names red for its reason."""
+    the formula probe, and the test skipped when `dashboard` is false or `force_inspection` is true; lane additions (x)
+    for the (5d) and (5e) sub-checks M112 and M113 do not reach: a lone `verdict:` line in the no-file clause, the report
+    path twice in the inspection row call, the path among the spec row call's inputs, and the inspector's notes carried
+    by a hoisted variable into the dashboard-match prompt (a later prompt than the row call M112 reaches). Each still
+    parses and turns the scenarios it names red for its reason."""
     scenarios = scenarios_r5(FIX_25)
     base = fixture(FIX_25)["harness_base_args_r5"]
     check_mutant_r5(tmp_path, mutant, scenarios, lambda name: (base, scenarios[name]))
