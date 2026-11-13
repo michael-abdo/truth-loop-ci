@@ -36,7 +36,8 @@ import time
 
 import pytest
 
-from test_gate_phase import (FIX, HEX64, PROBE_TEXT, PY, ROW_KEYS, SAMPLE_DRIVER, SCRIPT, TIMEOUT, TOKEN, Outcome,
+from test_gate_phase import (FIX, HEX64, PROBE_TEXT, PY, ROW_KEYS, SAMPLE_DRIVER, SCRIPT, STORE_LITERAL_PROBLEM, TIMEOUT,
+                             TOKEN, Outcome,
                              Site, _plugin_ledger_sha, _pycache_entries, assert_named_problem, assert_stores_agree,
                              case_ids, case_stage, flag_inputs, gate_records, latest_pair, mkdir, mutate_text,
                              oracle_inputs, parse_one_object, read_text, resume_on, sqlite_gate_count, stderr_text,
@@ -264,7 +265,10 @@ def test_C_GATE_08_r3_revision_2_shapes_against_the_sandbox_walk(tmp_path, case)
     text = read_text(SCRIPT)
     mutant = tmp_path / f"gate_phase_{case['name']}.py"
     mutant.write_text(mutate_text(text, case["mutate"]), encoding="utf-8")
-    problems = walk_driver(mutant.read_text(encoding="utf-8"))
+    # Re-pinned by the round-5 retire commit (claims C-GATE-08 round 4: "rule (d) of this predicate retired", R-GATE-13,
+    # revision 7: the driver compares both stores, so its text names ledger.jsonl and ledger.db): the walk's rule (d)
+    # problems leave this predicate; every other rule stands, and every case keeps its expectation.
+    problems = [p for p in walk_driver(mutant.read_text(encoding="utf-8")) if not STORE_LITERAL_PROBLEM.match(p)]
     assert not any(p.startswith("syntax error") for p in problems), problems
     if case["expect"]["walk_ok"]:
         assert problems == [], problems

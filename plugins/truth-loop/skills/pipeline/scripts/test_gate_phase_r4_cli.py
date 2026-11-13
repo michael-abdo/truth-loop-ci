@@ -328,7 +328,8 @@ def test_C_GATE_01_r4_known_good_line_ends_in_one_object_and_records(site, case)
     (the checker's arguments, run as given); checker mode on `inspection`, `inspection-x` and `spec-inspection:b`
     (Q30: they do not end in -inspection); the six-flag line on spec-inspection, code-inspection and tool:x-inspection;
     the names 'opus\\n' and ' opal ' trimmed into the row's model or the report's independent_of: line, and 'opus 4'
-    and 'fable 5' with a blank inside, kept whole (N-7); --repo typed as a link with a relative input and with an
+    with a blank inside, kept whole, as --model and as --independent-of beside --model fable (N-7; the second re-pinned
+    from 'fable 5' by the round-5 retire commit, J-6); --repo typed as a link with a relative input and with an
     absolute input spelled through the link, recorded under its repo-relative name (R-GATE-10). Each ends in one JSON
     object of its mode and records one pass row (E2).
     today: GREEN on 18 lines (the revision-2 parser takes them); RED on 12: the nine six-flag lines ((4f) 3, (4j) 6)
@@ -402,7 +403,9 @@ CLAIM_LIST = {
                       | {f"inspection {f}" for f in ("--timeout", "--force", "--pin-input")}),
     ("4j", "usage"): {f"{flag} {v}" for flag in ("--model", "--independent-of") for v in NAMES},
     ("4j", "object"): ({f"{flag} {v}" for flag in ("--model", "--independent-of") for v in ("opus\n", " opal ")}
-                       | {"--model opus 4", "--independent-of fable 5"}),
+                       # `--independent-of opus 4`: re-pinned by the round-5 retire commit from 'fable 5' beside
+                       # --model fable, which J-6 (C-GATE-17 (4a)) reads as one name inside the other
+                       | {"--model opus 4", "--independent-of opus 4"}),
     ("4k", "usage"): {"through the real path"},
     ("4k", "object"): {"relative", "through the link"},
     ("4l", "usage"): {"4a", "4b", "4c", "4d", "4e", "4f", "4g", "4h", "4i", "4j", "4m"},

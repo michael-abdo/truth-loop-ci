@@ -252,6 +252,17 @@ detail and stay valid under K-7. The same descriptor cases, as the ten older fil
 read red already through the first round-4 row. A refusal of token 1, 2 or 3, a usage refusal and a missing
 report keep their locked cases: each stops before the verdict test.
 
+**Retire commit (round 5).** Beside the rows above, a second retire commit (owner approved 2026-11-13) re-pins three locked cases the tables do not name; each
+keeps its assertions. (a) C-GATE-01 case `4j_kg_independent_of_inner_blank` (`C-GATE-01.cli.json`): under J-6
+(R-GATE-07 token 3: containment either way on trimmed, case-folded names, no blank carve-out; C-GATE-17 (4a)) its
+pair `fable` / `fable 5` holds one name in the other, so the known-good different-models line now pairs `--model
+fable` with `--independent-of 'opus 4'`. (b) `test_gate_phase_checker_run.py::test_C_GATE_08_r3_revision_2_shapes_against_the_sandbox_walk`,
+case `w_known_good_read_only_pin_reader`: it read rule (d) of the round-4 row on
+`test_C_GATE_08_driver_source_holds_the_sandbox_shape`, and C-GATE-08 round 4 reads "rule (d) of this predicate
+retired" (R-GATE-13), so the walk's rule (d) problems leave it as they leave that row. (c) `C-GATE-26.workflow.json`:
+`harness_base_args` gain `scripts_dir`, as this document's round-4 list reads "C-GATE-25, C-GATE-26: `scripts_dir`
+required" and as `C-GATE-25.workflow.r4` holds it; the six `j_*` scenarios keep every expectation.
+
 CLI (the only accepted shapes):
 
 ```
