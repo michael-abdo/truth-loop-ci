@@ -2952,8 +2952,10 @@ R-GATE-02/05: the inspection never asks resume, so there is no answer to print),
 `report_bytes` = the stored report's UTF-8 length, `ok == (s == "pass")`; the driver exits 0 for `pass`
 and 1 for `fail`. No subprocess runs (no checker argv exists). An unreadable or missing `F` is an error
 object `report_unreadable: <path>`, exit 2, no row (fail closed: a verdict without its reasons is not
-recorded). An empty `F` is allowed and gives `report == "independent_of: A\n"` (the empty text is the
-inspector's problem, recorded as such). The text lands whole: no size cap (R-GATE-07 calls it "the file's
+recorded). Revisions 2 to 8 let an empty `F` record, giving `report == "independent_of: A\n"` (the empty text was the
+inspector's problem, recorded as such); revision 9 retires that reading: an empty `F` states no verdict and
+ends as `report_unreadable`, no row (round 5, (5e); K-7).
+The text lands whole: no size cap (R-GATE-07 calls it "the file's
 text"; the 65 536 bytes of R-GATE-03 and the spec's "Report size cap?" question name a checker's stdout and
 stderr), no BOM removal, no newline change, so a 70 000-byte `F` and the name `fable` give
 `report_bytes == 70 022`. The driver reads `F` and never touches it (R-GATE-08 names "the report file"):
@@ -2976,7 +2978,8 @@ B_f (fixture `C-GATE-16`): (a) the spec's own line: `--model opus --independent-
 "opus"`, `status: fail`, `report == "independent_of: fable\nreasons: …\n"`, exit 1, `ok: false`. (b)
 `--status pass` → exit 0, `ok: true`, `status: pass`. (c) `F` missing → error object
 `report_unreadable`, exit 2, no row. (d) `F` empty → row with `report == "independent_of: fable\n"`,
-`report_bytes == 22`. (e) `--model " opus "` → `model == "opus"`. (f) `F` containing `status: pass` while
+`report_bytes == 22` (retired at revision 9: an empty `F` refuses, round 5 (5e)).
+(e) `--model " opus "` → `model == "opus"`. (f) `F` containing `status: pass` while
 `--status fail` → row `fail` (text never decides). Known-good rows double as (a)/(b).
 Round 2 (as given, trimmed, never read from the text): `status` is `--status` and nothing else, in both
 directions, and the `independent_of:` line carries `A.strip()` with its case kept, as `model` carries
@@ -3062,7 +3065,8 @@ came first: J-4 over places 5 to 7); and a first line `verdict: fail` followed b
 line-end characters come off before the compare, Q31's exact form) (today: **RED**: the six-flag line;
 with four flags both locked cases `g_status_fail_text_says_pass` and `h_status_pass_text_says_fail`
 assert the row these refuse). (4e) known-good beside (4d): the other verdict on line 2 with a matching
-first line records (each status); an empty `F` records (round 3); a link to a regular `F` records. (4f)
+first line records (each status); an empty `F` records (round 3; retired at
+revision 9, round 5 (5e): it refuses); a link to a regular `F` records. (4f)
 H-8: with the working folder set to the parent of the repo, `--repo` given as a relative name and
 `--report-file` given relative to that working folder, the row lands (a `fail` row, exit 1, with
 `--independent-of` given with blanks on both sides of `fable`, so the stored first line reads
@@ -3101,7 +3105,12 @@ the report file's decoded text, blanks at both ends removed, reads exactly `verd
 two: `error` starts `report_unreadable`, the detail after the token holds the word `verdict`, exit 2, no row,
 `status`, `row_id` and `report_bytes` `null`, `inputs`, `input_hash` and `input_stamp` filled, key set K13 +
 `error` + `input_stamp`, `TRUTHSNAP` equal, the report file untouched. Case one (the file cannot be read)
-keeps its detail, the path as passed (D19). Both cases sit at token 4: after tokens 1 to 3, before tokens 5 to
+keeps its detail, the path as passed (D19). A blank is what `str.isspace()` accepts (R-GATE-12): 29
+characters on Python 3.14.7 with Unicode 16, U+0009 to U+000D, U+001C to U+001F, U+0020, U+0085, U+00A0,
+U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F and U+3000; U+0000, U+001B, U+007F, U+180E, U+200B and
+U+FEFF are no blanks. The test reads the decoded characters of the whole first line, however long (D5: no size
+cap), never folded, so a no-break space inside the line or a full-width colon refuses.
+Both cases sit at token 4: after tokens 1 to 3, before tokens 5 to
 7 (C-GATE-13). The row's `report` = `independent_of: <author, trimmed>`, one `\n`, then the file's decoded
 text whole: the verdict line stays as written, blanks included, never rebuilt. So in every inspection row the
 report's second line, trimmed, reads `verdict: ` plus the row's `status` (the observable core of L-4, M-8).
@@ -3123,7 +3132,7 @@ resemble: `Verdict: pass`, `VERDICT: PASS`, `verdict:pass`, `verdict:  pass` (tw
 `verdict:\tpass`, `verdict : pass`, `> verdict: pass`, `verdict: pas`, and `verdict: Fail` under `fail`. (5i,
 refusing half) no blank at the line's ends: a byte-order mark ahead of `verdict: pass`; U+200B behind it; an
 invalid byte `\xff` inside line 1. (5j) the line ends at `\n` alone: `verdict: pass\rmore\n`,
-`verdict: pass more\n` and `verdict: pass\x0bmore\n` refuse under `pass`. (5k) D19: `verdict: fail\r\n` under
+`verdict: pass\u2028more\n` and `verdict: pass\x0bmore\n` refuse under `pass`. (5k) D19: `verdict: fail\r\n` under
 `--status pass` refuses (the carriage return is a blank, the verdict still differs); a `--report-file` that
 names no file refuses as case one, and the detail holds the path exactly as passed.
 Rows (known-good), each asserting the row, its `status`, the exit code and (5m): (5g) the spec's own step:
@@ -3144,26 +3153,77 @@ with `HASH0` for both expect values it gives `report_unreadable` and no `.truth/
 planted after the case's `PROBE`. (5p) carry: the round-4 and locked cases of this claim that expect a row
 re-run under the round-5 carry rule (0.8); `d_report_file_empty` and `4e_empty_report_records` have no carried
 form and sit in the superseded table.
-today: **RED** for every case (derived: the six-flag `INSPECT` line ends as a usage refusal at revision 2, so
-no case reaches a row or the token).
+today (measured on the revision-2 driver): **RED** for every driver case, 81 of the lane's 83 tests. In 80 of
+them the `PROBE` (one `--resume-only` run on a `spec-inspection` stage) answers exit 0 with no `input_stamp` key,
+and the probe helper stops with `PROBE: the resume answer carries no input_stamp (R-GATE-02, revision 7)` before
+the inspection call. The one case without a probe, `5n_fresh_repo_first_line_rule_opens_no_ledger`, sends the
+six-flag `INSPECT` line straight in, and revision 2 answers `unrecognized arguments: --expect-input-hash ...
+--expect-input-stamp ...`, exit 2, empty stdout. No case reaches a row or token 4. The lane's two self-checks run
+no driver and read GREEN.
 B_f (round 5), `fixtures/known-bad/C-GATE-16.r5.json`, key `round5_cases`: per case `report_escaped`,
 `status`, the `expect` block (`row` or `refusal`, the exit code, `detail_has`), the setup verbs for (5n),
-`today` and `red_reason`. The fixture counts its cases by letter, and the test pins the counts.
+`today` and `red_reason`. The fixture counts its cases by letter, and the test pins the counts. The review
+additions (5q) to (5t) sit in `fixtures/known-bad/C-GATE-16.report.json`, key `report_cases`, in the same shape
+(plus `report_parts`, a report built from repeated pieces), counted by letter the same way.
 Tautology notes (round 5): each refusal case has a recording neighbour that differs in one feature (a blank
 against a non-blank mark, `\n` against `\r`, line 1 against line 2), so a driver that refuses every report and
 one that accepts every report both read red; (5m) computes the expected report from the fixture's bytes in the
 test's own process; (5n) asserts each planted fault alone gives its own token on a stating report before it
 trusts the order.
-Mutation proof (round 5), planted in a revision-9 driver: M80 (only the other verdict refuses; any other line
-1 records) → (5b), (5e). M81 (the verdict line searched on any line) → (5d). M82 (`startswith` in place of
-equality) → (5c). M83 (the line case-folded before the test) → (5f). M84 (inner blanks collapsed before the
-test) → (5f). M85 (line ends stripped, other blanks kept: `rstrip("\r\n")`) → (5g), (5h). M86 (the stored
-report rebuilt from the trimmed line) → (5g), (5m). M87 (decoded as `utf-8-sig`) → (5i). M88 (the case-two
-detail without `verdict`) → (5a) to (5e). M89 (the verdict test run after the ledger probes or after token 7)
-→ (5n). M90 (`splitlines()[0]` for the first line) → (5j), (5e). M91 (the row's status read from the report) →
-(5a).
+Mutation proof (round 5), one mutant at a time in a scratch revision-9 driver (the revision-2 driver plus the
+round-4 stamp, stale-store and token rules and the round-5 verdict-line rule; it passes all 83 tests of the lane
+file), the whole lane run against each, case counts measured: M80 (only the other verdict refuses; any other
+first line records) → 36 of the 39 case-two refusals, (5b) to (5f), (5i), (5j), (5n) and (5r) to (5t); (5a) and
+(5k) name the other verdict, so that driver refuses them too. M81 (the verdict line searched on any line) →
+(5d) (2). M82 (`startswith` in place of equality) → (5c) and the refusals with a mark or a break behind the
+verdict: one of (5i), the three of (5j), one of (5r) and the refusing case of (5t) (11 cases). M83 (the line
+case-folded before the test) → (5f) (3). M84 (inner blanks collapsed before the test) → (5f) (2) and (5s) (1).
+M85 (line ends stripped, other blanks kept: `rstrip("\r\n")`) → (5g), six of (5h), four of (5q) and the recording
+case of (5t) (12). M86 (the stored report rebuilt from the trimmed line) → the same 12 cases, through (5m). M87
+(decoded as `utf-8-sig`) → (5i), the byte-order mark. M88 (the case-two detail without `verdict`) → all 39
+case-two refusals. M89 (the verdict test run after token 6, after token 7 or after the ledger opens) → (5n) (2, 4
+and 2 of its cases). M90 (`splitlines()[0]` for the first line) → (5j) (3), (5q) (3) and (5e) (2), where it
+raises on an empty file; M90b (the same, guarded against an empty file) → (5j) and (5q) only. M91 (the row's
+status read from the report, so a mismatch records in place of refusing) → (5a) (2) and (5k).
+Round 5 review (report lane): four wrong readings of the blank rule stayed green against the 48 cases of
+`C-GATE-16.r5.json`: a blank list typed by hand (M85b), a strip of every control character (M85c), a
+compatibility fold of the line before the test (M84b) and a test of the head of a long line only (M90c). Ten
+more cases close them (`fixtures/known-bad/C-GATE-16.report.json`, key `report_cases`). (5q) blanks at the edge
+of `str.isspace()` on both ends of line 1, each recording: U+001C to U+001F under `pass`; U+0085 under `fail`;
+U+1680 and U+202F ahead, U+2028, U+2029 and U+205F behind, the line still ending at `\n` alone; and one case
+that holds all 28 blanks but the line feed, ahead in order and behind in reverse. A fifth reading, a hand-made
+list that misses U+2000 to U+2002 and U+2004 to U+200A (M85d), outlived the first nine cases, so the tenth
+holds every blank. (5r) the controls beside them that are no blank refuse: U+0000 behind the verdict, U+001B
+ahead of it. (5s) look-alikes that a Unicode fold would join refuse: U+00A0 after the colon (blanks count at the
+ends only) and U+FF1A for the colon. (5t) a first line longer than every read buffer (4 096, 8 192, 65 536 and
+1 048 576): `verdict: pass`, then 1 100 000 blanks, then a letter, refuses (a reader of a head only sees the
+verdict); 1 100 000 blanks ahead of `verdict: fail` strip away and record, the whole text stored. Neighbours:
+(5r) stands beside (5q) (a control that is no blank against ones that are), (5s) beside (5f) (the same marks
+inside the line against at its ends), and the two (5t) cases differ in where the blank run sits.
+Mutation proof (review additions), the same way: M84b (compatibility folding, NFKC, before the test) → (5s) (2).
+M85b (a blank list typed by hand: space, tab, `\r`, `\x0b`, `\x0c`, U+00A0, U+2003, U+3000) → (5q) (4). M85c
+(every control character up to U+0020 counts as a blank, plus U+0085, U+00A0, U+2003 and U+3000) → (5r) (2) and
+two of (5q). M85d (every blank but U+2000 to U+2002 and U+2004 to U+200A) → the every-blank case of (5q) alone; no
+smaller case reaches it. M90c (a head only is tested: the first 4 096 characters of the line, the first 4 096
+bytes of the file, a 1 MiB head, or a cut after 1 000 leading blanks) → (5t): both cases for the three heads, the
+refusing case alone for the cut. Planted in the review and red on cases that stood already: M87b (decoded with
+`errors="ignore"`) → (5i) (2) and the carried case `l_report_bytes_verbatim_crlf_and_invalid_utf8` of (5p).
+Stored-text mutants, each red on (5m) or on a carry case: the report stored without its first line, without the
+`independent_of:` line, or with that line after the verdict line (38 tests each, every test that expects a row);
+`report_bytes` counting characters (9); `A` stored untrimmed (5); `M` stored untrimmed (2); invalid bytes dropped
+from the stored text (2); CRLF turned to LF (2); the text cut at 4 096 characters (2); trailing blanks cut (34);
+leading blanks cut (10). A driver with no verdict test (the revision-8 world) reads red on the 39 refusals; one
+that refuses every report, on 42 tests. An equivalent mutant (`or False` appended to the test) stays green, as it
+must.
+The lane's two self-checks run no driver and read GREEN today. One feeds the lane's own oracle (`unescape`,
+`firstline`, `states`) texts that must state a status and texts that must not, near misses of the claim among
+them, and refuses a broken fixture escape. The other reads each fixture report with that oracle and checks it
+against its case (a recording case states its status, a refusal does not), that rows and refusals sit under each
+status, that (5i), (5j) and (5t) hold both outcomes, that the every-blank case holds each of the 28 blanks once at
+each end (the set comes from `str.isspace()` over the whole code point range, so a Python with another table
+fails this check, never a driver case), and the counts by letter.
 Covers: R-GATE-07, R-GATE-02 (never resumes), R-GATE-05 (`mode`, `resume: null`), R-GATE-08 (the report
-file stays untouched).
+file stays untouched), R-GATE-12 (what a blank is).
 
 #### C-GATE-17 · The same model may not inspect its own work
 Predicate: when `strip().casefold()` of `--model` equals that of `--independent-of` (revision 7, J-6: or
@@ -3271,11 +3331,17 @@ opposite (a row for `opus` against `opus-4`); it stays (header table), reads red
 the pair lives on as `4a_opus_against_opus_4`. The carry re-runs the other 12 locked inspection cases
 and the two locked `--force` refusals with their twins; the test pins the counts (14 cases, 12 and 2
 carried).
-Round 5 (revision 9, R-GATE-07; K-7): carry only. The cases that expect a row (`known_good_different_models`,
-`kg2_inner_space_is_another_name`, and the twins of `d2_force_with_inspection_refused` and
-`d3_force_with_inspection_refused_over_history`) re-run with a stating report (0.8); the `same_model` refusals
-keep their locked report, since token 3 fires before token 4 (C-GATE-16 (5n)). today: **RED** (derived: the
-`INSPECT` line ends as a usage refusal at revision 2).
+Round 5 (revision 9, R-GATE-07; K-7): carry only (0.8). The locked cases that expect a row
+(`known_good_different_models`, `kg2_inner_space_is_another_name`) re-run with a stating report and keep every
+assertion; the report literal and `report_bytes` move by the verdict line, and C-GATE-16 (5m) holds on the row.
+The twins of `d2_force_with_inspection_refused` and `d3_force_with_inspection_refused_over_history` (the same
+line without `--force`) answer `same_model`, so they expect no row and keep their locked report, since token 3
+fires before token 4 (C-GATE-16 (5n)); the lane runs each twin a second time with a stating report, so the
+refusal belongs to the equal names whatever the report says. The `--force` lines themselves stay usage
+refusals, and the other `same_model` refusals keep their locked report. A driver that drops inner blanks before
+it compares the names reads red on the `kg2` carry; one that accepts `--force` beside `--inspection`, on both
+twins; one that refuses every inspection at token 4, on both row carries. today (measured on the revision-2
+driver): **RED**, the `PROBE` answers with no `input_stamp` key, as for C-GATE-16 round 5.
 Covers: R-GATE-07, R-GATE-05 (token order), R-GATE-01 (`--force` beside `--inspection`).
 
 #### C-GATE-18 · Inspection never resumes and never takes `--force`; every relayed verdict becomes a row
