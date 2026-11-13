@@ -1,0 +1,53 @@
+{
+  "claim": "C-PIN-02",
+  "round": 2,
+  "doc": "docs/specs/claims-check-claims.md",
+  "why": "round 2: the well-formed pins with no `>` in front keep parsing (their one pin sign is the keyword on the line): new kept rows z4, z5",
+  "format": "Round-2 rows only (claims doc, each claim's Round 2 paragraph); the round-1 rows stay in the claim's round-1 descriptor. Format as in doc section 6, plus: `repeat` = {template, count} expands the placeholder {REPEAT} in a claims text to count lines (k = 1..count, `{k}` filled); `expect_malformed_pins_repeat` = {claims_file, first_line} adds one entry per expanded line, at first_line + k - 1 with that line as text; `expect_map_sources` = the map's sources list must hold the sha256 of the bytes the case wrote. Texts escape every invisible character.",
+  "cases": [
+    {
+      "row": "z4",
+      "name": "long_s_both_keywords_no_marker",
+      "why": "kept: no `>`; the long s (U+017F) in both keywords; re.IGNORECASE folds it to `s` in START, in the hash keyword and in the pin pattern, so a pin today and after (0.2, 0.3)",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n\u017fource: page.html \u017fha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 1,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 1,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "z5",
+      "name": "upper_keywords_no_marker",
+      "why": "kept: no `>`; both keywords in upper case: the keyword on the line is its one pin sign, so a pin today and after",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\nSOURCE: page.html SHA256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 1,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 1,
+        "malformed_pins": "absent"
+      }
+    }
+  ]
+}

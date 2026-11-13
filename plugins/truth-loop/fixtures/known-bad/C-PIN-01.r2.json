@@ -1,0 +1,943 @@
+{
+  "claim": "C-PIN-01",
+  "round": 2,
+  "doc": "docs/specs/claims-check-claims.md",
+  "why": "round 2: a candidate starts like a pin AND shows a pin sign (D20: a `>` in front, or `sha256` in any case on the line or the next); the one leading U+FEFF reads as absent (D21). Flipped rows a, b, c, f, z; new rows aa-az, ba-bg",
+  "format": "Round-2 rows only (claims doc, each claim's Round 2 paragraph); the round-1 rows stay in the claim's round-1 descriptor. Format as in doc section 6, plus: `repeat` = {template, count} expands the placeholder {REPEAT} in a claims text to count lines (k = 1..count, `{k}` filled); `expect_malformed_pins_repeat` = {claims_file, first_line} adds one entry per expanded line, at first_line + k - 1 with that line as text; `expect_map_sources` = the map's sources list must hold the sha256 of the bytes the case wrote. Texts escape every invisible character.",
+  "cases": [
+    {
+      "row": "a",
+      "name": "prose_after_colon_no_sign",
+      "why": "round 2 flips this row (D20): it starts like a pin but shows no pin sign (no `>` in front, no `sha256` on it or on the next line), so it is no candidate: exit 0, nothing reported. Round 1 asserted one entry at line 2 (the superseded table near the doc header keeps that locked test until its retire commit); the doc's prose example",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\nSource: the design review notes\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "b",
+      "name": "upper_keyword_no_sign",
+      "why": "round 2 flips this row (D20): it starts like a pin but shows no pin sign (no `>` in front, no `sha256` on it or on the next line), so it is no candidate: exit 0, nothing reported. Round 1 asserted one entry at line 2 (the superseded table near the doc header keeps that locked test until its retire commit); the keyword in upper case",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\nSOURCE: page.html\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "c",
+      "name": "no_marker_no_sign",
+      "why": "round 2 flips this row (D20): it starts like a pin but shows no pin sign (no `>` in front, no `sha256` on it or on the next line), so it is no candidate: exit 0, nothing reported. Round 1 asserted one entry at line 2 (the superseded table near the doc header keeps that locked test until its retire commit); a path with no hash and no `>`",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\nsource: page.html\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "f",
+      "name": "bold_keyword_no_sign",
+      "why": "round 2 flips this row (D20): it starts like a pin but shows no pin sign (no `>` in front, no `sha256` on it or on the next line), so it is no candidate: exit 0, nothing reported. Round 1 asserted one entry at line 2 (the superseded table near the doc header keeps that locked test until its retire commit); the bold keyword",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n**source**: page.html\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "aa",
+      "name": "prose_no_keyword_near",
+      "why": "prose that starts like a pin with no keyword on it or on the next line: no candidate; partner of (ab), which differs only in the next line's words",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\nSource: the triage notes\nkept with the release files\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "ab",
+      "name": "prose_keyword_on_next_line",
+      "why": "prose right above a line that holds `sha256` (in prose): pin sign (iii), so a candidate and, holding no pin, one entry at line 2 (Q8 fail-closed); the second line yields nothing",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\nSource: the triage notes\ntheir sha256 sits in the ledger\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "Source: the triage notes"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "ac",
+      "name": "prose_behind_marker",
+      "why": "prose behind a `>`: pin sign (i), so one entry at line 2; partner of (ar), where the `>` stands behind the word",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> Source: notes\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> Source: notes"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "ad",
+      "name": "wrap_no_marker",
+      "why": "the wrapped pin with no `>` in front (the bug this fix exists for): `sha256` on the next line makes line 2 a candidate; today it drops silently",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\nsource: page.html\nsha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "source: page.html"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "ae",
+      "name": "upper_keyword_on_line_short_hex",
+      "why": "no `>`; the keyword in upper case on the line itself (sign ii, any letter case) with a 12-hex hash: one entry",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\nsource: page.html SHA256:{PIN[:12]}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "source: page.html SHA256:{PIN[:12]}"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "af",
+      "name": "mixed_case_keyword_next_line",
+      "why": "no `>`; the keyword in mixed case on the next line (sign iii in any letter case): one entry at line 2",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\nsource: page.html\nSha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "source: page.html"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "ag",
+      "name": "next_line_is_a_pin",
+      "why": "the next line counts as a sign even when it is a full pin of its own, and that pin still counts (Q8): one entry at line 2, source_pins 1",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\nSource: the triage notes\n> source: page.html sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 1,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "Source: the triage notes"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 1,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "ah",
+      "name": "keyword_inside_file_name",
+      "why": "no `>`; the six characters inside a file name, with no colon and no word boundary: plain substring search, so a candidate and one entry",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\nsource: sha256sums.txt\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "source: sha256sums.txt"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "ai",
+      "name": "long_s_in_word",
+      "why": "defect 3: the long s (U+017F), which re.IGNORECASE folds to `s`, starts a candidate behind a `>`; the text keeps the long s (a build that lower-cases the line, then matches case-sensitively, finds nothing)",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> \u017fource: page.html\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> \u017fource: page.html"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "aj",
+      "name": "long_s_in_keyword",
+      "why": "no `>`; the long s inside the hash keyword (re.IGNORECASE folds it): a sign, so one entry whose text keeps the long s; partner of (au)",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\nSource: page.html \u017fha256:{PIN[:12]}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "Source: page.html \u017fha256:{PIN[:12]}"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "ak",
+      "name": "pin_above_is_no_sign",
+      "why": "G plus prose as line 3, right below G's pin: the look goes ahead only, and the line after it is empty, so no candidate; source_pins 1",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html sha256:{PIN}\nSource: the triage notes\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 1,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 1,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "al",
+      "name": "keyword_two_lines_below_empty_between",
+      "why": "the keyword two lines below, behind an empty line: the second line after L never counts, so no candidate; partner of (ad)",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\nsource: page.html\n\nsha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "am",
+      "name": "keyword_two_lines_below_text_between",
+      "why": "the keyword two lines below, behind a text line: no candidate; partner of (ad)",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\nsource: page.html\nthe page of rule 5\nsha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "an",
+      "name": "fenced_code_line_no_sign",
+      "why": "a code line in a fence that starts like a pin and shows no sign: no candidate, fences get no rule of their own (Q3); source_pins 1",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html sha256:{PIN}\n```\nsource: string | null\n```\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 1,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 1,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "ao",
+      "name": "last_line_reads_empty_next",
+      "why": "the last line (no terminator) reads an empty next line, never line 1 of its file, which holds `sha256` here: no candidate; source_pins 1",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims, each page pinned by sha256\n> source: page.html sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\nSource: the closing notes"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 1,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 1,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "ap",
+      "name": "look_never_crosses_files",
+      "why": "two claims files, no variant (0.7, D23): the last line of the first file never reads the first line of the next --claims file, which holds `sha256`: no candidate anywhere",
+      "base": "G",
+      "claims": [
+        {
+          "path": "a/y-claims.md",
+          "text": "#### C-V-01 · a\nSource: the closing notes\n"
+        },
+        {
+          "path": "b/z-claims.md",
+          "text": "sha256:{PIN} is the page hash\n**C-V-02** b\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "aq",
+      "name": "last_line_keyword_no_terminator",
+      "why": "G plus a last line 9 with no terminator and the keyword on it: sign (ii) needs no next line; one entry at line 9, G's pin still counts",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\nsource: page.html sha256:{PIN[:12]}"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 1,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          9,
+          "source: page.html sha256:{PIN[:12]}"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 1,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "ar",
+      "name": "marker_behind_the_word",
+      "why": "a `>` behind the word is no sign: no candidate; partner of (ac)",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\nSource: triage notes -> release notes\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "as",
+      "name": "fenced_wrap_no_marker",
+      "why": "G plus a fence holding a wrapped pin with no `>`: the look ahead works inside a fence as outside (Q3); one entry at line 4, G's pin counts",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html sha256:{PIN}\n```\nsource: page.html\nsha256:{PIN}\n```\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 1,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          4,
+          "source: page.html"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 1,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "at",
+      "name": "other_digest_names",
+      "why": "another digest name is no sign (`sha-256`, `sha512`, `md5`; Q10): three lines that start like a pin, none a candidate",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\nsource: page.html sha-256:{PIN}\nSource: page.html sha512:{PIN}\n**source**: page.html md5:{PIN[:32]}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "au",
+      "name": "sharp_s_keyword",
+      "why": "U+00DF before `ha256`: str.casefold() would make it `ssha256`, re.IGNORECASE does not (Q7): no sign; partner of (aj)",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\nSource: page.html \u00dfha256:{PIN[:12]}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "av",
+      "name": "keyword_split_across_lines",
+      "why": "`sha` at the end of the line and `256` at the start of the next: the six characters stand on one line or not at all, so no sign",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\nSource: digests use sha\n256 bits each\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "aw",
+      "name": "table_row_with_keyword",
+      "why": "(t) with the keyword: a table row does not start like a pin, whatever sign it shows; source_pins 1",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html sha256:{PIN}\n| source: page.html sha256:{PIN} | x |\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 1,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 1,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "ax",
+      "name": "mid_line_mention_with_keyword",
+      "why": "(k) with the keyword: `source` not at the start, so no candidate; source_pins 1",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html sha256:{PIN}\nRead the source: its sha256 pins the spec.\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 1,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 1,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "ay",
+      "name": "header_with_keyword",
+      "why": "(u) with the keyword: a header does not start like a pin; source_pins 1",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html sha256:{PIN}\n#### source: page.html sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 1,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 1,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "az",
+      "name": "longer_word_with_keyword",
+      "why": "(v1) with the keyword: `resource` is another word; source_pins 1",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html sha256:{PIN}\nresource: page.html sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 1,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 1,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "z",
+      "name": "bom_then_pin_on_line_1",
+      "why": "D21 flips this row: the one U+FEFF that opens the file reads as absent, so line 1 is a pin and its drift gets checked: exit 0, source_pins 1. Round 1 asserted source_pins 0 (the superseded table keeps that locked test until its retire commit)",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "\ufeff> source: page.html sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 1,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "ba",
+      "name": "bom_pin_drift_checked",
+      "why": "the (z) file with docs/page.html deleted: a pin behind the mark is drift-checked like any other, one `missing` entry",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "\ufeff> source: page.html sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "files": {
+        "docs/page.html": null
+      },
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 1,
+      "expect_source_drift": [
+        {
+          "path": "page.html",
+          "problem": "missing"
+        }
+      ],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "bb",
+      "name": "bom_then_malformed_line_1",
+      "why": "the mark followed by a malformed pin on line 1: one entry at line 1 whose text holds no U+FEFF (partner of C-PIN-04 (c3))",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "\ufeff> source: page.html\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          1,
+          "> source: page.html"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "bc",
+      "name": "bom_on_later_line",
+      "why": "G plus the mark and a full pin as line 3: a mark at the start of a later line stays an ordinary character, no blank, so that line starts no pin and no candidate; source_pins 1 (G's own)",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: page.html sha256:{PIN}\n\ufeff> source: page.html sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 1,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 1,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "bd",
+      "name": "two_marks",
+      "why": "two marks before a full pin on line 1: exactly one drops, the second stays and is no blank, so no pin and no candidate",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "\ufeff\ufeff> source: page.html sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "be",
+      "name": "bom_then_claim_definition",
+      "why": "the mark before a claim definition on line 1: the mark drops for every line scan of the file, the claim-definition scan included (Q9), so C-V-03 counts (claims 3) and has no test and no known-bad",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "\ufeff#### C-V-03 · nobody tests me\n> source: page.html sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_counts": {
+        "claims": 3
+      },
+      "expect_findings": {
+        "orphan_claims": [
+          "C-V-03"
+        ],
+        "missing_known_bad": [
+          "C-V-03"
+        ]
+      },
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 1,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 1,
+        "malformed_pins": "absent",
+        "claims": 2
+      }
+    },
+    {
+      "row": "bf",
+      "name": "bom_on_first_non_empty_line",
+      "why": "line 1 empty, line 2 the mark and a full pin: the mark drops only as the first character of the file, never from the first non-empty line, so no pin and no candidate",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "\n\ufeff> source: page.html sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "bg",
+      "name": "bom_map_digest_covers_stored_bytes",
+      "why": "the (z) file with --map-out outside the root: the map's sources digest covers the bytes as stored (the three mark bytes included), never the decoded text; the map's report equals stdout's",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "\ufeff> source: page.html sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "map_out": true,
+      "expect_map_sources": "sha256 of the written bytes",
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 1,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    }
+  ]
+}
