@@ -78,7 +78,19 @@ SPEC, DESIGN = "docs/acme-spec.md", "docs/acme-design.md"
 STAGE_I, HASH0, RO, INSP, CHK = r4s.STAGE_I, r4s.HASH0, r4s.RO, r4s.INSP, "checker"
 COLOURS = ("RED", "GREEN")
 MUTANT_ID = re.compile(r"M[0-9]+[a-z]?")  # a planted fault of claims section 2
-MISSING = "<key absent>"
+
+
+class Absent:
+    """The value `dict.get(key, MISSING)` gives for a key the answer does not hold. It is no text, no number and no
+    boolean, and equal to nothing a driver can print, so no check that reads a value (`isinstance(.., str)`, `==`) lets
+    a missing key pass for a value (round-5 review: the old text "<key absent>" was a non-empty string, and a miss
+    with no `reason` key passed the "non-empty text" check)."""
+
+    def __repr__(self):
+        return "<key absent>"
+
+
+MISSING = Absent()
 PLANT_TRIES, PLANT_PAUSE = 5, 0.05  # C-GATE-30 (5a): a stamp that did not move is planted again, then fails
 R4_LOCKED_CASE = r4c.locked_case  # bound at import, before any test swaps it for its stating form
 
@@ -400,7 +412,9 @@ def test_C_GATE_27_r5_miss_check_says_no_to_planted_fakes(tmp_path):
     copy: skip true, gate_id 1), the miss object the round-5 predicate names passes `l2_miss_problems`, and each fake
     reads as a problem: the ledger's hit relayed (revision 2), M97 (resume.skip kept true, ok true, exit 2), M98
     (gate_id dropped, a null resume.input_hash), no input_stamp, the stamp of other bytes, an error key, a row id, an
-    empty or non-text reason, a 0 for false, a gate_id as text, and a process exit that differs from the object."""
+    empty, absent or non-text reason, a key missing from the answer or from its resume object (the sentinel MISSING
+    equals no value, so an absent key never passes for a value), a 0 for false, a gate_id as text, and a process exit
+    that differs from the object."""
     site = r4s.StampSite(tmp_path)
     ledger_gate_r5(site, {"stage": STAGE_I, "checker": "inspection", "status": "pass", "inputs": [SPEC]})
     oracle = base.resume_on(base.take_copy(site), "acme", STAGE_I, [SPEC], site.repo)
@@ -441,6 +455,12 @@ def test_C_GATE_27_r5_miss_check_says_no_to_planted_fakes(tmp_path):
         "a row id": fake(row_id=2),
         "an empty reason": fake(resume_reason=""),
         "a reason that is no text": fake(resume_reason=None),
+        "no reason key": fake(resume_reason=MISSING),
+        "no skip key": fake(resume_skip=MISSING),
+        "no input_hash key": fake(resume_input_hash=MISSING),
+        "no resume object": fake(resume=MISSING),
+        "no status key": fake(status=MISSING),
+        "no checker key": fake(checker=MISSING),
         "a 0 for false": fake(skipped=0),
         "a gate_id as text": fake(resume_gate_id="1"),
         "a process exit that differs": fake(1),
