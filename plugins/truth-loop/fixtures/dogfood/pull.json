@@ -1,7 +1,7 @@
 {
   "schema": "truth-dashboard-pull/1",
   "note": "Invented fixture for the plugin's own pipeline run: no real system was read. pulled_at = when this file was written.",
-  "pulled_at": "2026-11-12T15:35:13+00:00",
+  "pulled_at": "2026-11-13T19:11:11+00:00",
   "sources": [
     {
       "name": "invented mail tool, per-edition screen (opens_tue, opens_fri)",

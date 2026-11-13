@@ -1,5 +1,5 @@
 # Weekly numbers page — spec (dogfood fixture)
-> pull: ../../fixtures/dogfood/pull.json sha256:c15dc8f7f1e2d2d74bb2dacaf7f2c8c7a7a3acb300b5221bda5044a3abc8242f
+> pull: ../../fixtures/dogfood/pull.json sha256:18c3559adecdc4a51212402980be831e89636f2ba649fc6fe28e58ab753a3dc4
 
 Design: `docs/design/dogfood-formula-design.md` (E-NEWS-01, E-NEWS-02). A fixture: an invented weekly
 numbers page for an invented newsletter that mails a Tuesday and a Friday edition. It exists so the
