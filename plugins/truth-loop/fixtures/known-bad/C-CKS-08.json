@@ -1,0 +1,261 @@
+{
+ "claim": "C-CKS-08",
+ "why": "Every claim with no edge is reported, with its reason",
+ "doc": "docs/specs/claims-check-spec-claims.md",
+ "cases": [
+  {
+   "row": "08b",
+   "name": "line 6 deleted",
+   "why": "B_f: no Covers line at all -> no_covers_line",
+   "base": "P",
+   "claims": [
+    {
+     "path": "docs/x-claims.md",
+     "text": "# claims\n> source: page.html sha256:{PIN}\n> source: x-spec.md sha256:{SPEC_PIN}\n\n#### C-V-01 \u00b7 no email leaves the gate\n\nbody\n\n**C-V-02** every vault read logs\nCovers: R-V-02 (the read log)\n\nsee C-V-01 again (a mention, not a definition)\n"
+    }
+   ],
+   "variants": true,
+   "expect_exit": 1,
+   "expect": {
+    "exit": 1,
+    "ok": false,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [
+      "R-V-01"
+     ],
+     "unknown_covers": {},
+     "claims_without_covers": {
+      "C-V-01": "no_covers_line"
+     },
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [],
+      "R-V-02": [
+       "C-V-02"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "08c",
+   "name": "line 6 -> Covers: R-V-09",
+   "why": "B_f: a Covers line naming only an id outside Q -> no_spec_id",
+   "base": "P",
+   "claims": [
+    {
+     "path": "docs/x-claims.md",
+     "text": "# claims\n> source: page.html sha256:{PIN}\n> source: x-spec.md sha256:{SPEC_PIN}\n\n#### C-V-01 \u00b7 no email leaves the gate\nCovers: R-V-09\n\nbody\n\n**C-V-02** every vault read logs\nCovers: R-V-02 (the read log)\n\nsee C-V-01 again (a mention, not a definition)\n"
+    }
+   ],
+   "variants": true,
+   "expect_exit": 1,
+   "expect": {
+    "exit": 1,
+    "ok": false,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [
+      "R-V-01"
+     ],
+     "unknown_covers": {
+      "R-V-09": [
+       "C-V-01"
+      ]
+     },
+     "claims_without_covers": {
+      "C-V-01": "no_spec_id"
+     },
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [],
+      "R-V-02": [
+       "C-V-02"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "08d",
+   "name": "line 6 -> Covers: R-V-1",
+   "why": "B_f: a Covers line naming only a near miss -> no_spec_id",
+   "base": "P",
+   "claims": [
+    {
+     "path": "docs/x-claims.md",
+     "text": "# claims\n> source: page.html sha256:{PIN}\n> source: x-spec.md sha256:{SPEC_PIN}\n\n#### C-V-01 \u00b7 no email leaves the gate\nCovers: R-V-1\n\nbody\n\n**C-V-02** every vault read logs\nCovers: R-V-02 (the read log)\n\nsee C-V-01 again (a mention, not a definition)\n"
+    }
+   ],
+   "variants": true,
+   "expect_exit": 1,
+   "expect": {
+    "exit": 1,
+    "ok": false,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [
+      "R-V-01"
+     ],
+     "unknown_covers": {
+      "R-V-1": [
+       "C-V-01"
+      ]
+     },
+     "claims_without_covers": {
+      "C-V-01": "no_spec_id"
+     },
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [],
+      "R-V-02": [
+       "C-V-02"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "W",
+   "name": "fixture W",
+   "why": "B_f: C-V-02's only Covers line names no id",
+   "base": "W",
+   "variants": true,
+   "expect_exit": 1,
+   "expect": {
+    "exit": 1,
+    "ok": false,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {},
+     "claims_without_covers": {
+      "C-V-02": "no_spec_id"
+     },
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-01"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  }
+ ]
+}

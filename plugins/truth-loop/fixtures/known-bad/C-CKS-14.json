@@ -1,0 +1,39 @@
+{
+ "claim": "C-CKS-14",
+ "why": "A run changes nothing, reads no output of its own, and repeats byte for byte",
+ "doc": "docs/specs/claims-check-spec-claims.md",
+ "cases": [
+  {
+   "row": "b_MANY",
+   "name": "MANY three times and once from another folder",
+   "why": "B_f: twelve claims and twelve unknown tokens make a set-order leak likely to show",
+   "base": "MANY",
+   "runs": 3,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "c_corrupt_map",
+   "name": "P, map overwritten, P again",
+   "why": "B_f: the map is never read back",
+   "base": "P",
+   "corrupt": "{not json",
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "d_T_orders",
+   "name": "T in both --claims orders",
+   "why": "merge-safety: the order of claims files moves no edge",
+   "base": "T",
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  }
+ ]
+}

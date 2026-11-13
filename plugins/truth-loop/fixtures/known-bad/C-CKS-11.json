@@ -1,0 +1,189 @@
+{
+ "claim": "C-CKS-11",
+ "why": "The report and the map carry the edges in one fixed shape, and the map hash covers them",
+ "doc": "docs/specs/claims-check-spec-claims.md",
+ "cases": [
+  {
+   "row": "11c",
+   "name": "spec with CRLF endings",
+   "why": "B_f: spec.sha256 is the digest of the bytes read, never of decoded text",
+   "base": "P",
+   "files": {
+    "docs/x-spec.md": "# x spec\r\n## R-V-01 \u00b7 no email leaves the gate\r\nElement: E-V-01.\r\nPass/fail: the outbox holds 0 messages after a run.\r\n## R-V-02 \u00b7 every vault read logs\r\nElement: E-V-02.\r\nPass/fail: one log row per vault read.\r\n## Non-goals\r\n- the dashboard\r\n## Open questions\r\n- Q1: how long to keep logs? default: 30 days\r\n"
+   },
+   "map_out": true,
+   "spec_sha256_t_fix": "7afa9b9467a41bceeda448248b0c1963b73918ede544810453d55c2485757af0",
+   "variants": true,
+   "expect_exit": 0,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {},
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-02"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "11d",
+   "name": "spec opening with a UTF-8 byte-order mark",
+   "why": "B_f: spec.sha256 is the digest of the bytes read, never of decoded text",
+   "base": "P",
+   "files": {
+    "docs/x-spec.md": "\ufeff# x spec\n## R-V-01 \u00b7 no email leaves the gate\nElement: E-V-01.\nPass/fail: the outbox holds 0 messages after a run.\n## R-V-02 \u00b7 every vault read logs\nElement: E-V-02.\nPass/fail: one log row per vault read.\n## Non-goals\n- the dashboard\n## Open questions\n- Q1: how long to keep logs? default: 30 days\n"
+   },
+   "map_out": true,
+   "spec_sha256_t_fix": "666b590f5265b88df80c3c1ec94185a86055b0df7df470ff20a57cbe054dcbe2",
+   "variants": true,
+   "expect_exit": 0,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {},
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-02"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "e_link",
+   "name": "P run once through the spec and once through a symlink to it",
+   "why": "B_f (e): the two runs differ only in spec.path, and the map hash must move with it",
+   "base": "P",
+   "files": {
+    "docs/link-spec.md": {
+     "symlink": "x-spec.md"
+    }
+   },
+   "map_out": true,
+   "link_arg": "{ROOT}/docs/link-spec.md",
+   "variants": true,
+   "expect_exit": 0,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {},
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-02"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  }
+ ]
+}

@@ -1,0 +1,126 @@
+{
+ "claim": "C-CKS-01",
+ "why": "Without --spec every output byte stays as today; each kept half pairs with a --spec run of the same root (0.10)",
+ "doc": "docs/specs/claims-check-spec-claims.md",
+ "cases": [
+  {
+   "row": "G",
+   "name": "healthy G",
+   "why": "known-good kept form: exit 0, today's bytes (claims-check-claims.md 0.6)",
+   "base": "G",
+   "claims_sha256": "d5ff9b8c07d03c1bd4d9b68c4a50bb43e50e7430195a18ed2a2393c82ebc4d0b",
+   "frozen": {
+    "exit": 0,
+    "stdout_sha256": "1b4c2481cfc49414509dc2909f10acec6cbb36bd017dc42c1f15c96c3b29573a",
+    "map_sha256": "6a4d535f1ad32945b8184c71e3cb8299159eda93ccced7590de2d3947a957106",
+    "map_hash": "478059b9501599e49c83b88456b7b6474d4aa6f09645975970e744a45b9f2c50"
+   },
+   "variants": false,
+   "today": {
+    "exit": 0,
+    "stdout_sha256": "1b4c2481cfc49414509dc2909f10acec6cbb36bd017dc42c1f15c96c3b29573a"
+   }
+  },
+  {
+   "row": "S",
+   "name": "busy S",
+   "why": "B_f: all eight old findings non-empty at once, so a change to any one of them moves the digest",
+   "base": "S",
+   "claims_sha256": "41ce56776db4566dae26c4e27414614fbe443c4341049c39781fd893ecb7441f",
+   "frozen": {
+    "exit": 1,
+    "stdout_sha256": "0f74d23ab1171003a80ce94a0e625ec45e2a9bc98fd600304b915b85b969ce83",
+    "map_sha256": "d95de1830f158e240086b37c3f7443ab1c6dacc725a49373d0853d512cc105e1",
+    "map_hash": "6d3ef3ba255d364224adfba8ee39b2456af6f46869b412d4d3d0f564085b3c01"
+   },
+   "variants": false,
+   "today": {
+    "exit": 1,
+    "stdout_sha256": "0f74d23ab1171003a80ce94a0e625ec45e2a9bc98fd600304b915b85b969ce83"
+   }
+  },
+  {
+   "row": "P",
+   "name": "P without the flag",
+   "why": "known-good: P reads exit 0 and its own bytes without --spec",
+   "base": "P",
+   "claims_sha256": "f50ab4e9dcf754ecaa56f43fc3721040e0031e7098e800a2d3c2089fd793ec8e",
+   "frozen": {
+    "exit": 0,
+    "stdout_sha256": "3f3324c8727a2808a5e1481a5c31c6bc079bfee2abe677c74cf5f90ceddbc67c",
+    "map_sha256": "0ea6aa739d4441bc5891285775fc751778fa92a13fdc6039ff7c13560b8c12d6",
+    "map_hash": "595898667377eefd081446f5a1d050254dd4a4e0afe7697bf319c696b4828280"
+   },
+   "variants": false,
+   "today": {
+    "exit": 0,
+    "stdout_sha256": "3f3324c8727a2808a5e1481a5c31c6bc079bfee2abe677c74cf5f90ceddbc67c"
+   }
+  },
+  {
+   "row": "B",
+   "name": "the gap fixture without the flag",
+   "why": "B_f: freezes 'exit 0 without the flag', so the build cannot switch the new checks on by default",
+   "base": "B",
+   "claims_sha256": "1a7dca2bcd79152e864c2d6be75a4784a0cb624c87c056f4e183c81ae197a586",
+   "frozen": {
+    "exit": 0,
+    "stdout_sha256": "4190953e0770cd3fb1c250ad91371d197e04723636da039b8d647e938cfef5f0",
+    "map_sha256": "e7fe08efe251d66bdc410429f863c3e84e01b2954be1c4ba809e95c8ecb5df2a",
+    "map_hash": "3cea1d23ba0441309cda45d7ef3bbfd25e9d77a1ebfba58dd6260fcd02012709"
+   },
+   "variants": false,
+   "today": {
+    "exit": 0,
+    "stdout_sha256": "4190953e0770cd3fb1c250ad91371d197e04723636da039b8d647e938cfef5f0"
+   }
+  },
+  {
+   "row": "d_missing_claims",
+   "name": "missing claims file without --spec",
+   "why": "(d) kept refusal: exactly today's three-key object",
+   "base": "P",
+   "missing_claims": "docs/missing-claims.md",
+   "variants": false,
+   "expect_exit": 2,
+   "expect": {
+    "error": "claims file missing: {ROOT}/docs/missing-claims.md"
+   },
+   "today": {
+    "exit": 2
+   }
+  },
+  {
+   "row": "d_no_claims",
+   "name": "no --claims at all",
+   "why": "(d) kept argparse refusal: exit 2, empty stdout",
+   "base": "P",
+   "no_claims_arg": true,
+   "variants": false,
+   "expect_exit": 2,
+   "expect": {
+    "stdout": ""
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "e_old_tests",
+   "name": "old test files byte-identical",
+   "why": "(e) the two locked test files, sha256 at t_fix",
+   "base": "P",
+   "files_sha256": {
+    "skills/truth-telling/scripts/test_claims_check.py": "a2b4b4ec71a4697348e253bc67618973e0f335a8f45b46c919bfd41cf317d87a",
+    "skills/truth-telling/scripts/test_claims_check_r2.py": "25fc54443965d8450ab28e06ab0230a2590fcac383585cbd28be5c2e0bedf32c"
+   },
+   "variants": false,
+   "expect_exit": 0,
+   "expect": {},
+   "today": {
+    "exit": "n/a"
+   }
+  }
+ ]
+}
