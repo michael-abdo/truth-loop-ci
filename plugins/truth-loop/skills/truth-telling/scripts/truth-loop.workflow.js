@@ -99,7 +99,7 @@ Repo: ${A.repo} (base branch ${A.base}). Binding constraints: ${CONSTRAINTS}
 
 WRITE ${A.claims_path}. Header: one line per source document the claims were written against, exactly
 \`> source: <path relative to the claims file> sha256:<hex>\` (a frozen spec, page snapshot or design doc; never a live URL) — claims_check.py verifies the pin on every run, so the words can't drift under the claims.
-For EACH claim (id C-<AREA>-NN, defined ONCE, as a markdown header \`#### C-<AREA>-NN · <title>\`):
+For EACH claim (id C-<AREA>-NN${A.id_pattern ? ` that matches the regex ${A.id_pattern} exactly: claims_check counts only ids of that shape` : ''}, defined ONCE, as a markdown header \`#### C-<AREA>-NN · <title>\`):
 - predicate in precise English (formal sketch if it helps) · scope rule · minimum evidence class
 - observable violation · the check that detects it
 - B_f: concrete known-bad fixture data that MUST turn the check red · B_o (live known-bad) where possible
@@ -236,6 +236,10 @@ log(`claims-check after tests: ${check1.ok ? 'ok' : 'FINDINGS'} — ${check1.rep
 // never ran (usage error, missing file): the review would start blind, so stop here (fix 2026-11-10: a run
 // once went on to Review after "unrecognized arguments").
 if (!check1.ok && check1.exit !== 1) throw new Error(`claims-check did not run (exit ${check1.exit}) — fix the command, no review. Report: ${check1.report.slice(0, 1200)}`)
+// Fix 2026-11-12 (claims-check-pins): the claims author named its ids C-PIN-nn while id_pattern said C-CCK-nn, so
+// claims_check counted 0 claims and the round only died after review, hours later. Zero claims = stop here.
+const check1Claims = (() => { try { return JSON.parse(check1.report).counts.claims } catch (e) { return null } })()
+if (check1Claims === 0) throw new Error(`claims-check counted 0 claims${A.id_pattern ? ` matching id_pattern ${A.id_pattern}` : ''} — the claims ids and the pattern disagree; fix the args or the ids, no review`)
 
 // ---- 3. Review + fix on a DIFFERENT model -----------------------------------------------------
 phase('Review')
@@ -310,7 +314,7 @@ Return the structured result: every problem (area, problem, fix, fixed?), final_
 // was (cached), check2 and the handoff use repo-relative paths, a test-file filter, and the slug's id pattern so
 // other claim families' fixtures never read as unknown ids.
 const relTestFiles = ((review.final_test_files && review.final_test_files.length ? review.final_test_files : tests.r.test_files) || []).map(rel).filter(isTestFile)
-const runCmd = String(tests.r.run_command || '').replace(/^cd\s+\S+\s*&&\s*/, '')
+const runCmd = String(tests.r.run_command || '').replace(/^cd\s+\S+\s*&&\s*/, '').replace(/\s+#[^\n]*$/, '')
 const claimsCheckPromptFixed = (wt, branch) => `Mechanical task, no judgment. In the worktree ${wt} (branch ${branch}), run EXACTLY:
 python3 ${scriptDirEarly}/claims_check.py --root ${wt} --claims ${wt}/${CLAIMS_REL} ${relTestFiles.map((f) => `--tests ${wt}/${f}`).join(' ')} --fixtures ${wt}/${FIXTURES}${idPattern} --map-out ${wt}/${MAP}
 Return ok (true only when the exit code is 0), exit, and the printed JSON verbatim in report. Do not edit any file.
@@ -366,17 +370,20 @@ const authoredBy = { claims: claims.model, tests: tests.model, review: reviewMod
 const handoffTestFiles = (review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).map(rel)
 const PY = String.raw`import json, os, re, shlex, subprocess, sys
 root = sys.argv[1]; run_cmd = sys.argv[2]; cfg = json.loads(sys.argv[3])
-argv = shlex.split(run_cmd)
+import tempfile
+# Fix 2026-11-12: a trailing "# ..." note and --basetemp="$(mktemp -d)" reached pytest as literal words (no shell
+# here); drop comments, drop any --basetemp word and pass a real temp folder to each pytest call instead.
+argv = [a for a in shlex.split(run_cmd, comments=True) if not a.startswith("--basetemp")]
 # one -q exactly: a second -q (-qq) makes collect-only print per-file counts instead of ids
 argv = [a for a in argv if not re.fullmatch(r"-q+|--quiet", a)]
-col = subprocess.run(argv + ["--collect-only", "-q", "-p", "no:cacheprovider"], cwd=root, capture_output=True, text=True)
+col = subprocess.run(argv + ["--collect-only", "-q", "-p", "no:cacheprovider", "--basetemp=" + tempfile.mkdtemp(prefix="ho-col-")], cwd=root, capture_output=True, text=True)
 ids = []
 for line in col.stdout.splitlines():
     if re.match(r"^\S+::\S", line) and line not in ids:
         ids.append(line)
 if not ids:
     sys.exit("collect-only found no test ids\n" + col.stdout[-2000:] + col.stderr[-2000:])
-run = subprocess.run(argv + ["--tb=no", "-rfE", "-q", "-p", "no:cacheprovider"], cwd=root, capture_output=True, text=True)
+run = subprocess.run(argv + ["--tb=no", "-rfE", "-q", "-p", "no:cacheprovider", "--basetemp=" + tempfile.mkdtemp(prefix="ho-run-")], cwd=root, capture_output=True, text=True)
 by_len = sorted(ids, key=len, reverse=True)
 failing = []
 for line in run.stdout.splitlines():
