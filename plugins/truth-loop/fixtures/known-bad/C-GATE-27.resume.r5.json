@@ -6,7 +6,23 @@
     "RS1": "every resume-only answer on a stage that ends in -inspection is the driver's own miss, whatever row the ledger names: an inspection-made hit turns into a miss and the ledger's own misses lose their reason and keys (the claims' (5d) tautology note)",
     "RS2": "the L-2 test applied to every answer of an inspection stage that names a gate row, skip-false answers included, so a no-model row rewrites the ledger's own miss (a failed row, changed inputs) into the driver's miss text",
     "RS3": "the L-2 test keyed to the one stage name spec-inspection, not to every stage that ends in -inspection",
-    "RS4": "the L-2 test read on the latest pass row whose checker is inspection, not on the row gate_id names, so a later no-model row under another checker's name hides behind an older INSPECT row"
+    "RS4": "the L-2 test read on the latest pass row whose checker is inspection, not on the row gate_id names, so a later no-model row under another checker's name hides behind an older INSPECT row",
+    "RS11": "the checker test reads a substring: a checker name that holds the text inspection (spec-inspection, an inspection script) passes it",
+    "RS12": "the checker test folds case: Inspection reads as inspection",
+    "RS13": "the checker is trimmed before the test: the text inspection plus a blank reads as inspection",
+    "RS14": "the blank set is narrower than str.isspace() (space, tab and U+00A0 only): a model of an em space, or of other Unicode blanks, reads as a model",
+    "RS15": "the blank set is wider than str.isspace(): a model of a zero width space (U+200B) alone reads as blank",
+    "RS16": "the model test accepts the empty text as a model (blank taken as isspace() alone, and the empty text is no such text)",
+    "RS17": "the model test wants two or more characters: a model of one letter reads as none",
+    "RS18": "the model test wants a name from a fixed list (opus, sonnet, haiku, fable): any other model name reads as none",
+    "RS19": "the row read is the latest gate row of the stage in any slug, not the row gate_id names",
+    "RS20": "the row read is the latest gate row of the slug in any stage, not the row gate_id names",
+    "RS21": "the row read is the latest gate row in the whole ledger, not the row gate_id names",
+    "RS22": "the stage test reads a substring: any stage whose name holds the text inspection counts as an inspection stage",
+    "RS23": "the stage test drops the hyphen: a stage name that ends in the text inspection counts (the bare stage inspection)",
+    "RS24": "the stage test reads -inspection anywhere in the stage name, not at its end",
+    "RS25": "the stage test reads the part of the stage name before its colon, not the whole stage name",
+    "RS26": "the L-2 test passes when any inspection row that names a model exists among the rows of the slug and stage, not only the row gate_id names: an older INSPECT row hides a later no-model row"
   },
   "round5_cases": [
     {
@@ -95,6 +111,135 @@
       "today": "RED",
       "red_reason": "measured: skipped: true, ok: true, resume.skip: true (the ledger's hit relayed), no input_stamp key",
       "why": "the spec's second L-2 step: a pass row under another checker's name, model opus; the model test alone would read it as a hit"
+    },
+    {
+      "name": "5b_checker_spec_inspection_with_a_model_is_a_miss",
+      "kind": "answer",
+      "check": "5b",
+      "stage": "spec-inspection",
+      "inputs": [
+        "docs/acme-spec.md"
+      ],
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec-inspection",
+            "checker": "spec-inspection",
+            "model": "opus",
+            "status": "pass",
+            "inputs": [
+              "docs/acme-spec.md"
+            ]
+          }
+        }
+      ],
+      "planted_rows": [
+        [
+          1,
+          "spec-inspection",
+          "opus"
+        ]
+      ],
+      "expect": {
+        "resume": "l2_miss",
+        "skipped": false,
+        "ok": false,
+        "ledger_skip": true,
+        "ledger_reason": "latest gate passed on these inputs",
+        "gate_id": 1
+      },
+      "teeth": [
+        "RS11"
+      ],
+      "today": "RED",
+      "red_reason": "measured: skipped: true, ok: true, resume.skip: true (the ledger's hit relayed), no input_stamp key",
+      "why": "the checker must read exactly inspection: a pass row under the checker name spec-inspection holds the text inspection and a model, and still names no inspection"
+    },
+    {
+      "name": "5b_checker_in_capitals_with_a_model_is_a_miss",
+      "kind": "answer",
+      "check": "5b",
+      "stage": "spec-inspection",
+      "inputs": [
+        "docs/acme-spec.md"
+      ],
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec-inspection",
+            "checker": "Inspection",
+            "model": "opus",
+            "status": "pass",
+            "inputs": [
+              "docs/acme-spec.md"
+            ]
+          }
+        }
+      ],
+      "planted_rows": [
+        [
+          1,
+          "Inspection",
+          "opus"
+        ]
+      ],
+      "expect": {
+        "resume": "l2_miss",
+        "skipped": false,
+        "ok": false,
+        "ledger_skip": true,
+        "ledger_reason": "latest gate passed on these inputs",
+        "gate_id": 1
+      },
+      "teeth": [
+        "RS12"
+      ],
+      "today": "RED",
+      "red_reason": "measured: skipped: true, ok: true, resume.skip: true (the ledger's hit relayed), no input_stamp key",
+      "why": "the checker compares as typed, with no case folding: Inspection is another checker's name"
+    },
+    {
+      "name": "5b_checker_with_a_trailing_blank_and_a_model_is_a_miss",
+      "kind": "answer",
+      "check": "5b",
+      "stage": "spec-inspection",
+      "inputs": [
+        "docs/acme-spec.md"
+      ],
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec-inspection",
+            "checker": "inspection ",
+            "model": "opus",
+            "status": "pass",
+            "inputs": [
+              "docs/acme-spec.md"
+            ]
+          }
+        }
+      ],
+      "planted_rows": [
+        [
+          1,
+          "inspection ",
+          "opus"
+        ]
+      ],
+      "expect": {
+        "resume": "l2_miss",
+        "skipped": false,
+        "ok": false,
+        "ledger_skip": true,
+        "ledger_reason": "latest gate passed on these inputs",
+        "gate_id": 1
+      },
+      "teeth": [
+        "RS13"
+      ],
+      "today": "RED",
+      "red_reason": "measured: skipped: true, ok: true, resume.skip: true (the ledger's hit relayed), no input_stamp key",
+      "why": "the checker compares as typed, with no trimming: the text inspection plus a blank is another checker's name (the model, unlike the checker, reads trimmed by M-6b)"
     },
     {
       "name": "5c_model_of_one_space_is_a_miss",
@@ -262,11 +407,98 @@
         "gate_id": 1
       },
       "teeth": [
-        "M92"
+        "M92",
+        "RS16"
       ],
       "today": "RED",
       "red_reason": "measured: skipped: true, ok: true, resume.skip: true, no input_stamp key",
       "why": "M-6b: --model \"\" stores the empty text, which is no null and holds no non-blank character"
+    },
+    {
+      "name": "5c_model_of_an_em_space_alone_is_a_miss",
+      "kind": "answer",
+      "check": "5c",
+      "stage": "spec-inspection",
+      "inputs": [
+        "docs/acme-spec.md"
+      ],
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec-inspection",
+            "checker": "inspection",
+            "model": "\u2003",
+            "status": "pass",
+            "inputs": [
+              "docs/acme-spec.md"
+            ]
+          }
+        }
+      ],
+      "planted_rows": [
+        [
+          1,
+          "inspection",
+          "\u2003"
+        ]
+      ],
+      "expect": {
+        "resume": "l2_miss",
+        "skipped": false,
+        "ok": false,
+        "ledger_skip": true,
+        "ledger_reason": "latest gate passed on these inputs",
+        "gate_id": 1
+      },
+      "teeth": [
+        "RS14"
+      ],
+      "today": "RED",
+      "red_reason": "measured: skipped: true, ok: true, resume.skip: true (the ledger's hit relayed), no input_stamp key",
+      "why": "M-6b: str.isspace() accepts U+2003 (an em space); a blank set of space, tab and U+00A0 reads it as a model"
+    },
+    {
+      "name": "5c_model_of_every_blank_character_is_a_miss",
+      "kind": "answer",
+      "check": "5c",
+      "stage": "spec-inspection",
+      "inputs": [
+        "docs/acme-spec.md"
+      ],
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec-inspection",
+            "checker": "inspection",
+            "model": "\t\n\u000b\f\r\u001c\u001d\u001e\u001f \u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000",
+            "status": "pass",
+            "inputs": [
+              "docs/acme-spec.md"
+            ]
+          }
+        }
+      ],
+      "planted_rows": [
+        [
+          1,
+          "inspection",
+          "\t\n\u000b\f\r\u001c\u001d\u001e\u001f \u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000"
+        ]
+      ],
+      "expect": {
+        "resume": "l2_miss",
+        "skipped": false,
+        "ok": false,
+        "ledger_skip": true,
+        "ledger_reason": "latest gate passed on these inputs",
+        "gate_id": 1
+      },
+      "teeth": [
+        "RS14"
+      ],
+      "today": "RED",
+      "red_reason": "measured: skipped: true, ok: true, resume.skip: true (the ledger's hit relayed), no input_stamp key",
+      "why": "M-6b: one model made of all 29 characters str.isspace() accepts (line breaks, the separators U+001C to U+001F, U+0085, U+00A0, U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000): no narrower blank set reads it as blank"
     },
     {
       "name": "5d_inspect_row_with_a_stating_report_is_a_hit",
@@ -394,6 +626,93 @@
       "why": "a model holding at least one non-blank character is a model, blanks around it or not; a test that demands an exact or trimmed-equal name would miss here"
     },
     {
+      "name": "5d_model_of_one_letter_is_a_hit",
+      "kind": "answer",
+      "check": "5d",
+      "stage": "spec-inspection",
+      "inputs": [
+        "docs/acme-spec.md"
+      ],
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec-inspection",
+            "checker": "inspection",
+            "model": "x",
+            "status": "pass",
+            "inputs": [
+              "docs/acme-spec.md"
+            ]
+          }
+        }
+      ],
+      "planted_rows": [
+        [
+          1,
+          "inspection",
+          "x"
+        ]
+      ],
+      "expect": {
+        "resume": "whole_ledger_answer",
+        "skipped": true,
+        "ok": true,
+        "ledger_skip": true,
+        "ledger_reason": "latest gate passed on these inputs",
+        "gate_id": 1
+      },
+      "teeth": [
+        "RS17",
+        "RS18"
+      ],
+      "today": "RED",
+      "red_reason": "measured: the answer holds (skipped: true) but the object has no input_stamp key (KS)",
+      "why": "M-6b asks for one non-blank character and no known name: the model x is a model (a length floor or a list of model names reads it as none)"
+    },
+    {
+      "name": "5d_model_of_a_zero_width_space_alone_is_a_hit",
+      "kind": "answer",
+      "check": "5d",
+      "stage": "spec-inspection",
+      "inputs": [
+        "docs/acme-spec.md"
+      ],
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec-inspection",
+            "checker": "inspection",
+            "model": "\u200b",
+            "status": "pass",
+            "inputs": [
+              "docs/acme-spec.md"
+            ]
+          }
+        }
+      ],
+      "planted_rows": [
+        [
+          1,
+          "inspection",
+          "\u200b"
+        ]
+      ],
+      "expect": {
+        "resume": "whole_ledger_answer",
+        "skipped": true,
+        "ok": true,
+        "ledger_skip": true,
+        "ledger_reason": "latest gate passed on these inputs",
+        "gate_id": 1
+      },
+      "teeth": [
+        "RS15"
+      ],
+      "today": "RED",
+      "red_reason": "measured: the answer holds (skipped: true) but the object has no input_stamp key (KS)",
+      "why": "R-GATE-12 names str.isspace() and U+200B (zero width space) is no such character, so it counts as a non-blank character: a blank set wider than isspace() reads it as blank"
+    },
+    {
       "name": "5e_later_no_model_row_is_the_row_named_and_misses",
       "kind": "answer",
       "check": "5e",
@@ -441,7 +760,7 @@
         "gate_id": 2
       },
       "teeth": [
-        "M95"
+        "RS26"
       ],
       "today": "RED",
       "red_reason": "measured: the setup's PROBE prints no input_stamp, so the INSPECT row cannot land; with it the revision-2 driver would relay the ledger's hit",
@@ -496,7 +815,8 @@
       },
       "teeth": [
         "M95",
-        "RS4"
+        "RS4",
+        "RS26"
       ],
       "today": "RED",
       "red_reason": "measured: the setup's PROBE prints no input_stamp, so the INSPECT row cannot land; with it the revision-2 driver would relay the ledger's hit",
@@ -555,6 +875,155 @@
       "today": "RED",
       "red_reason": "measured: the setup's PROBE prints no input_stamp, so the INSPECT row cannot land",
       "why": "the mirror of the case above: an older no-model row never spoils a later inspection-made row; a test read on any no-model row of the stage would miss here"
+    },
+    {
+      "name": "5e_inspect_row_among_decoy_no_model_rows_of_other_slug_and_stage_is_a_hit",
+      "kind": "answer",
+      "check": "5e",
+      "stage": "spec-inspection",
+      "inputs": [
+        "docs/acme-spec.md"
+      ],
+      "setup": [
+        {
+          "inspect_passrow": {
+            "model": "opus",
+            "independent_of": "fable",
+            "body": "reasons: every claim has a known-bad fixture\n"
+          }
+        },
+        {
+          "ledger_gate": {
+            "stage": "spec-inspection",
+            "checker": "inspection",
+            "status": "pass",
+            "inputs": [
+              "docs/acme-spec.md"
+            ],
+            "slug": "other"
+          }
+        },
+        {
+          "ledger_gate": {
+            "stage": "design-inspection",
+            "checker": "inspection",
+            "status": "pass",
+            "inputs": [
+              "docs/acme-spec.md"
+            ]
+          }
+        }
+      ],
+      "planted_rows": [
+        [
+          1,
+          "inspection",
+          "opus"
+        ],
+        [
+          2,
+          "inspection",
+          null
+        ],
+        [
+          3,
+          "inspection",
+          null
+        ]
+      ],
+      "expect": {
+        "resume": "whole_ledger_answer",
+        "skipped": true,
+        "ok": true,
+        "ledger_skip": true,
+        "ledger_reason": "latest gate passed on these inputs",
+        "gate_id": 1
+      },
+      "teeth": [
+        "RS19",
+        "RS20",
+        "RS21"
+      ],
+      "today": "RED",
+      "red_reason": "measured: the setup's PROBE (a resume-only run) prints no input_stamp, so the INSPECT row cannot be built (the revision-2 parser also refuses the two --expect-* flags)",
+      "why": "the row read is the one gate_id names (the latest of this slug and this stage): later no-model rows under slug other (same stage) and under design-inspection (same slug) must not turn the hit into a miss"
+    },
+    {
+      "name": "5e_no_model_row_among_decoy_model_rows_of_other_slug_and_stage_is_a_miss",
+      "kind": "answer",
+      "check": "5e",
+      "stage": "spec-inspection",
+      "inputs": [
+        "docs/acme-spec.md"
+      ],
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec-inspection",
+            "checker": "inspection",
+            "status": "pass",
+            "inputs": [
+              "docs/acme-spec.md"
+            ]
+          }
+        },
+        {
+          "ledger_gate": {
+            "stage": "spec-inspection",
+            "checker": "inspection",
+            "model": "opus",
+            "status": "pass",
+            "inputs": [
+              "docs/acme-spec.md"
+            ],
+            "slug": "other"
+          }
+        },
+        {
+          "ledger_gate": {
+            "stage": "design-inspection",
+            "checker": "inspection",
+            "model": "opus",
+            "status": "pass",
+            "inputs": [
+              "docs/acme-spec.md"
+            ]
+          }
+        }
+      ],
+      "planted_rows": [
+        [
+          1,
+          "inspection",
+          null
+        ],
+        [
+          2,
+          "inspection",
+          "opus"
+        ],
+        [
+          3,
+          "inspection",
+          "opus"
+        ]
+      ],
+      "expect": {
+        "resume": "l2_miss",
+        "skipped": false,
+        "ok": false,
+        "ledger_skip": true,
+        "ledger_reason": "latest gate passed on these inputs",
+        "gate_id": 1
+      },
+      "teeth": [
+        "RS19",
+        "RS20",
+        "RS21"
+      ],
+      "today": "RED",
+      "red_reason": "measured: skipped: true, ok: true, resume.skip: true (the ledger's hit relayed), no input_stamp key",
+      "why": "the row read is the one gate_id names: later rows with a model under slug other (same stage) and under design-inspection (same slug) must not turn the miss into a hit"
     },
     {
       "name": "5f_stage_spec_no_model_inspection_row_is_a_hit",
@@ -640,6 +1109,176 @@
       "today": "RED",
       "red_reason": "measured: skipped: true, ok: true, resume.skip: true, no input_stamp key",
       "why": "scope: every stage that ends in -inspection, not spec-inspection alone; a test keyed to one stage name would relay this hit"
+    },
+    {
+      "name": "5f_stage_inspection_alone_no_model_row_is_a_hit",
+      "kind": "answer",
+      "check": "5f",
+      "stage": "inspection",
+      "inputs": [
+        "docs/acme-spec.md"
+      ],
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "inspection",
+            "checker": "inspection",
+            "status": "pass",
+            "inputs": [
+              "docs/acme-spec.md"
+            ]
+          }
+        }
+      ],
+      "planted_rows": [
+        [
+          1,
+          "inspection",
+          null
+        ]
+      ],
+      "expect": {
+        "resume": "whole_ledger_answer",
+        "skipped": true,
+        "ok": true,
+        "ledger_skip": true,
+        "ledger_reason": "latest gate passed on these inputs",
+        "gate_id": 1
+      },
+      "teeth": [
+        "RS22",
+        "RS23"
+      ],
+      "today": "RED",
+      "red_reason": "measured: the answer holds (skipped: true) but the object has no input_stamp key (KS)",
+      "why": "scope: the stage text inspection does not end in -inspection (no hyphen before it), so the same row stays the ledger's hit"
+    },
+    {
+      "name": "5f_stage_spec_inspection_notes_no_model_row_is_a_hit",
+      "kind": "answer",
+      "check": "5f",
+      "stage": "spec-inspection-notes",
+      "inputs": [
+        "docs/acme-spec.md"
+      ],
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec-inspection-notes",
+            "checker": "inspection",
+            "status": "pass",
+            "inputs": [
+              "docs/acme-spec.md"
+            ]
+          }
+        }
+      ],
+      "planted_rows": [
+        [
+          1,
+          "inspection",
+          null
+        ]
+      ],
+      "expect": {
+        "resume": "whole_ledger_answer",
+        "skipped": true,
+        "ok": true,
+        "ledger_skip": true,
+        "ledger_reason": "latest gate passed on these inputs",
+        "gate_id": 1
+      },
+      "teeth": [
+        "RS22",
+        "RS24"
+      ],
+      "today": "RED",
+      "red_reason": "measured: the answer holds (skipped: true) but the object has no input_stamp key (KS)",
+      "why": "scope: -inspection inside the stage name, with more text after it, does not end the name: the same row stays the ledger's hit"
+    },
+    {
+      "name": "5f_stage_infra_colon_runner_inspection_no_model_row_is_a_miss",
+      "kind": "answer",
+      "check": "5f",
+      "stage": "infra:runner-inspection",
+      "inputs": [
+        "docs/acme-spec.md"
+      ],
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "infra:runner-inspection",
+            "checker": "inspection",
+            "status": "pass",
+            "inputs": [
+              "docs/acme-spec.md"
+            ]
+          }
+        }
+      ],
+      "planted_rows": [
+        [
+          1,
+          "inspection",
+          null
+        ]
+      ],
+      "expect": {
+        "resume": "l2_miss",
+        "skipped": false,
+        "ok": false,
+        "ledger_skip": true,
+        "ledger_reason": "latest gate passed on these inputs",
+        "gate_id": 1
+      },
+      "teeth": [
+        "RS25"
+      ],
+      "today": "RED",
+      "red_reason": "measured: skipped: true, ok: true, resume.skip: true (the ledger's hit relayed), no input_stamp key",
+      "why": "scope: the whole stage text decides (R-GATE-01's pattern allows a colon): infra:runner-inspection ends in -inspection, so the no-model row reads as the miss"
+    },
+    {
+      "name": "5f_stage_spec_inspection_colon_v2_no_model_row_is_a_hit",
+      "kind": "answer",
+      "check": "5f",
+      "stage": "spec-inspection:v2",
+      "inputs": [
+        "docs/acme-spec.md"
+      ],
+      "setup": [
+        {
+          "ledger_gate": {
+            "stage": "spec-inspection:v2",
+            "checker": "inspection",
+            "status": "pass",
+            "inputs": [
+              "docs/acme-spec.md"
+            ]
+          }
+        }
+      ],
+      "planted_rows": [
+        [
+          1,
+          "inspection",
+          null
+        ]
+      ],
+      "expect": {
+        "resume": "whole_ledger_answer",
+        "skipped": true,
+        "ok": true,
+        "ledger_skip": true,
+        "ledger_reason": "latest gate passed on these inputs",
+        "gate_id": 1
+      },
+      "teeth": [
+        "RS25"
+      ],
+      "today": "RED",
+      "red_reason": "measured: the answer holds (skipped: true) but the object has no input_stamp key (KS)",
+      "why": "scope: the whole stage text decides: spec-inspection:v2 ends in v2, so the same row stays the ledger's hit (a test on the part before the colon reads it as an inspection stage)"
     },
     {
       "name": "5g_no_gate_yet_stays_the_ledger_answer",

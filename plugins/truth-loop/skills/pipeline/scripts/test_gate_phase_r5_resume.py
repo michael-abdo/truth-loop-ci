@@ -6,7 +6,9 @@ this lane holds (claims section 5, round-5 lane table, key `resume`):
                        gate_id names to read `checker: inspection` with a model holding a non-blank character; any other
                        row turns the ledger's hit into the driver's miss (skipped false, ok false, resume.skip false with
                        the ledger's own input_hash and gate_id and a non-empty reason, exit 0, no row, TRUTHSNAP equal).
-                       Every other stage, and every answer the ledger gives as skip false, stays the ledger's, whole.
+                       Every other stage, and every answer the ledger gives as skip false, stays the ledger's, whole. The checker reads as typed
+                       (no substring, case folding or trimming), a blank is what str.isspace() accepts, and the whole stage
+                       text must end in -inspection.
   C-GATE-30 (5a)-(5d)  K-1: the spec's own steps, `cp -p` out of the repository and back, and a link removed and made again
                        through another file, each as real subprocesses: inputs_changed with input_hash equal to the
                        probe's, exit 2, no new line; then a fresh PROBE and INSPECT land a row.
@@ -116,7 +118,7 @@ STEP_KEYS_27 = {"plant", "inspect_on_last_answer", "planted_rows", "expect"}
 CALL_KEYS_18 = {"status", "states", "body", "expect"}
 # How many cases each descriptor holds and which Check letters of the claim they cover. An empty `parametrize` list
 # SKIPS a test without a word, so a descriptor that lost a case (or a letter) must read red here, never skip.
-R5_COUNT = {"C-GATE-27": 18, "C-GATE-30": 3, "C-GATE-02": 10, "C-GATE-18": 1}
+R5_COUNT = {"C-GATE-27": 31, "C-GATE-30": 3, "C-GATE-02": 10, "C-GATE-18": 1}
 R5_CHECKS = {"C-GATE-27": {"5a", "5b", "5c", "5d", "5e", "5f", "5g", "5h"}, "C-GATE-30": {"5a", "5b", "5c"},
              "C-GATE-02": {"5a", "5b", "5c", "5d", "5e"}, "C-GATE-18": {"5b"}}
 CARRY18_COUNT = {"case": 7, "refusal": 2, "sequence": 1}  # C-GATE-18 (5a): the ten round-4 carry entries it names
@@ -167,6 +169,8 @@ def r5_cases(cid, kind=None):
     assert {c["check"] for c in cases} == R5_CHECKS[cid], (cid, sorted({c["check"] for c in cases}))
     for c in cases:
         well_formed(cid, doc, c)
+    unused = set(doc["lane_faults"]) - {t for c in cases for t in c["teeth"]}
+    assert not unused, (cid, sorted(unused), "a lane fault no case names proves nothing: name it in a case's teeth or drop it")
     if cid == "C-GATE-27":
         assert {c.get("kind") for c in cases} == {"answer", "sequence"}, "every C-GATE-27 case names its kind"
     return [c for c in cases if kind is None or c.get("kind") == kind]
@@ -227,11 +231,17 @@ def report_file_stating(site, st, body):
 # =====================================================================================================================
 # C-GATE-27 round 5 · L-2: a resume-only hit on an inspection stage needs an inspection row with a model
 # =====================================================================================================================
+LEDGER_GATE_KEYS = {"stage", "checker", "model", "status", "inputs", "report", "slug"}
+
+
 def ledger_gate_r5(site, g):
-    """Setup verb `ledger_gate` with its checker and model values (claims 5, round-5 notes): one `ledger.py gate` call as
-    its own `python3 -I` process on the bytes now on disk; `--model` only when the verb names one (an absent key or a
-    JSON null is the spec's step with no --model), `--report` only when it names one. The printed row must carry the
-    checker, model and status given."""
+    """Setup verb `ledger_gate` with its checker, model and slug values (claims 5, round-5 notes): one `ledger.py gate`
+    call as its own `python3 -I` process on the bytes now on disk; `--model` only when the verb names one (an absent key
+    or a JSON null is the spec's step with no --model), `--report` only when it names one, the slug the verb names (the
+    case's own slug `acme` when it names none: a decoy row of another slug names it). The verb holds no other key (a key
+    nobody reads would pass for nothing). The printed row must carry the slug, checker, model, status and stage given."""
+    assert set(g) <= LEDGER_GATE_KEYS, ("ledger_gate holds a key nobody reads", sorted(set(g) - LEDGER_GATE_KEYS))
+    slug = g.get("slug", "acme")
     args = ["gate", "--stage", g["stage"], "--checker", g["checker"], "--status", g["status"]]
     for p in g["inputs"]:
         args += ["--input", p]
@@ -239,9 +249,9 @@ def ledger_gate_r5(site, g):
         args += ["--report", g["report"]]
     if g.get("model") is not None:
         args += ["--model", g["model"]]
-    rec = base.ledger_json(site.repo, args, ok=(0,) if g["status"] == "pass" else (1,))
-    assert (rec["checker"], rec["model"], rec["status"], rec["stage"]) == (
-        g["checker"], g.get("model"), g["status"], g["stage"]), ("ledger.py gate stored another row", rec)
+    rec = base.ledger_json(site.repo, args, slug=slug, ok=(0,) if g["status"] == "pass" else (1,))
+    assert (rec["slug"], rec["checker"], rec["model"], rec["status"], rec["stage"]) == (
+        slug, g["checker"], g.get("model"), g["status"], g["stage"]), ("ledger.py gate stored another row", rec)
     return rec
 
 
@@ -281,12 +291,29 @@ def assert_planted_rows(site, want, inputs):
     assert all(r["input_hash"] == digest for r in recs), ("a planted row on other bytes", [r["input_hash"] for r in recs])
 
 
-def check_ledger_answer(oracle, exp):
+def l2_shape(stage, oracle, recs):
+    """The shape R-GATE-02's L-2 gives a resume-only answer, derived here from the rows the setup planted and the ledger's
+    own answer, never read from the descriptor (R17): `l2_miss` exactly when the stage text ends in -inspection, the ledger
+    answered `skip: true`, and the gate row that answer's gate_id names reads a checker other than the text `inspection`
+    (compared as typed) or a model that is no text or holds no non-blank character (blank = what str.isspace() accepts,
+    judged per character, so U+200B counts as a character and the empty text as no model); `whole_ledger_answer` in every
+    other case. `recs` = the parsed jsonl gate records, in order."""
+    if not stage.endswith("-inspection") or oracle["skip"] is not True:
+        return "whole_ledger_answer"
+    named = [r for r in recs if r["id"] == oracle["gate_id"]]
+    assert len(named) == 1, ("the ledger's gate_id names no single gate row", oracle["gate_id"], recs)
+    model = named[0]["model"]
+    names_a_model = isinstance(model, str) and any(not ch.isspace() for ch in model)
+    return "l2_miss" if named[0]["checker"] != "inspection" or not names_a_model else "whole_ledger_answer"
+
+
+def check_ledger_answer(site, stage, oracle, exp):
     """Before the run: `ledger.py resume` on a copy of G answers what the case plants (setup sanity; the driver's `resume`
     is compared to this object itself, never to the descriptor's words, R17). Every miss case first asserts the ledger
     says `skip: true`, so the miss is the driver's own test and no setup slip (claims' round-5 tautology note). The
     case's expected `skipped` and `ok` must follow its `resume` shape: both false for the L-2 miss, both the ledger's
-    skip for its whole answer."""
+    skip for its whole answer. The shape itself must equal `l2_shape` of the planted rows, so a descriptor that calls a
+    hit a miss (or the reverse) reads red on every driver."""
     assert oracle is not None, "ledger.py resume gave no answer on the copy"
     assert (oracle["skip"], oracle["reason"], oracle.get("gate_id")) == (
         exp["ledger_skip"], exp["ledger_reason"], exp["gate_id"]), ("ledger.py's own answer is not the planted one", oracle)
@@ -295,6 +322,10 @@ def check_ledger_answer(oracle, exp):
     assert exp["skipped"] is want and exp["ok"] is want, ("the case's skipped and ok disagree with its resume shape", exp)
     if exp["resume"] == "l2_miss":
         assert oracle["skip"] is True, ("a miss case plants a ledger hit first", oracle)
+    recs = [r for _, r in base.gate_records(site.repo)]
+    derived = l2_shape(stage, oracle, recs)
+    assert derived == exp["resume"], ("the case's resume shape is not the one R-GATE-02's L-2 gives its planted rows",
+                                      derived, exp["resume"], recs)
 
 
 def l2_miss_problems(obj, returncode, oracle, stage, digest, rows, stamp, slug="acme"):
@@ -356,14 +387,18 @@ def check_answer(site, run, stage, inputs, oracle, exp):
 def test_C_GATE_27_r5_inspection_stage_hit_needs_an_inspection_row_with_a_model(r5site, case):
     """@claim C-GATE-27 — round 5 (R-GATE-02 with E-GATE-03; L-2, M-6b, M-1), cases (5a) to (5g). The planted rows come
     from ledger.py gate (or a PROBE plus INSPECT with a stating report) on the bytes the run reads, read back from both
-    stores with their ids; ledger.py resume on a copy then says what the case plants (skip true before every miss).
-    On a stage that ends in -inspection a hit stays a hit only when the row gate_id names reads checker inspection
-    with a model holding a non-blank character: a no-model row (5a), another checker with a model (5b), a model of a
-    space, a tab, U+00A0 or nothing (5c), and a later no-model row behind an INSPECT row (5e) each answer the L-2 miss,
-    every value asserted, nothing written; an INSPECT row, a hand-written inspection row with model opus, a model
-    with blanks around it (5d), the reverse order of (5e) and the same no-model row on stage spec (5f) answer the
-    ledger's hit whole; design-inspection is an inspection stage too (5f); the ledger's own misses, no gate yet, a
-    failed latest row and changed inputs, stay whole (5g). Today: RED (each case's red_reason)."""
+    stores with their ids; ledger.py resume on a copy then says what the case plants (skip true before every miss), and
+    the case's expected shape must equal what l2_shape derives from the planted rows. On a stage whose whole text ends in
+    -inspection a hit stays a hit only when the row gate_id names reads checker inspection (as typed) with a model
+    holding a non-blank character (blank = isspace()). The misses, every value asserted and nothing written: a no-model
+    row (5a); another checker with a model, among them spec-inspection, Inspection and inspection plus a blank (5b); a
+    model of blanks only, among them an em space and one model of all 29 blanks (5c); a later no-model row behind an
+    INSPECT row, and a no-model row among later decoy rows with a model of another slug or another stage (5e);
+    design-inspection and infra:runner-inspection (5f). The hits, the ledger's answer whole: an INSPECT row, a
+    hand-written inspection row with model opus, " opus ", x, and U+200B alone (5d); the reverse order of (5e) and an
+    INSPECT row among later no-model decoys of another slug or stage (5e); the same no-model row on stage spec,
+    inspection, spec-inspection-notes or spec-inspection:v2 (5f); the ledger's own misses, no gate yet, a failed latest
+    row and changed inputs (5g). Today: RED (each case's red_reason)."""
     site, stage, inputs, exp = r5site, case["stage"], case["inputs"], case["expect"]
     for step in case["setup"]:
         plant27(site, step, stage, inputs)
@@ -371,7 +406,7 @@ def test_C_GATE_27_r5_inspection_stage_hit_needs_an_inspection_row_with_a_model(
     for step in case.get("between", []):
         site.apply_setup(step)  # the shared verbs (append_bytes)
     oracle = base.resume_on(base.take_copy(site), "acme", stage, inputs, site.repo)
-    check_ledger_answer(oracle, exp)
+    check_ledger_answer(site, stage, oracle, exp)
     run = r4s.observed(site, r4s.common(stage, inputs) + ["--resume-only"])
     check_answer(site, run, stage, inputs, oracle, exp)
 
@@ -400,7 +435,7 @@ def test_C_GATE_27_r5_h_spec_last_step_two_misses_then_an_inspect_row_answers_a_
                                       inputs, h, s)
         assert_planted_rows(site, step["planted_rows"], inputs)
         oracle = base.resume_on(base.take_copy(site), "acme", stage, inputs, site.repo)
-        check_ledger_answer(oracle, step["expect"])
+        check_ledger_answer(site, stage, oracle, step["expect"])
         run = r4s.observed(site, r4s.common(stage, inputs) + ["--resume-only"])
         check_answer(site, run, stage, inputs, oracle, step["expect"])
         last = run
@@ -414,7 +449,9 @@ def test_C_GATE_27_r5_miss_check_says_no_to_planted_fakes(tmp_path):
     (gate_id dropped, a null resume.input_hash), no input_stamp, the stamp of other bytes, an error key, a row id, an
     empty, absent or non-text reason, a key missing from the answer or from its resume object (the sentinel MISSING
     equals no value, so an absent key never passes for a value), a 0 for false, a gate_id as text, and a process exit
-    that differs from the object."""
+    that differs from the object. The same test holds `l2_shape`, the oracle that derives each case's expected `resume`
+    shape from the planted rows, to R-GATE-02's L-2 on hand-built rows (the checker as typed, the model by isspace(),
+    the whole stage text, and the row gate_id names)."""
     site = r4s.StampSite(tmp_path)
     ledger_gate_r5(site, {"stage": STAGE_I, "checker": "inspection", "status": "pass", "inputs": [SPEC]})
     oracle = base.resume_on(base.take_copy(site), "acme", STAGE_I, [SPEC], site.repo)
@@ -467,6 +504,32 @@ def test_C_GATE_27_r5_miss_check_says_no_to_planted_fakes(tmp_path):
     }
     for name, (obj, code) in fakes.items():
         assert l2_miss_problems(obj, code, oracle, STAGE_I, digest, rows, stamp) != [], name
+
+    # l2_shape, the oracle behind every case's expected `resume` shape, on hand-built rows: R-GATE-02's L-2 line by line
+    def shape(stage, skip, rows, gate_id):
+        return l2_shape(stage, {"skip": skip, "gate_id": gate_id if skip else None}, rows)
+
+    def one(checker, model):
+        return [{"id": 7, "checker": checker, "model": model}]
+
+    whole, l2 = "whole_ledger_answer", "l2_miss"
+    rule = [  # (stage, ledger skip, checker, model, shape)
+        (STAGE_I, True, "inspection", "opus", whole), (STAGE_I, True, "inspection", " opus ", whole),
+        (STAGE_I, True, "inspection", "x", whole), (STAGE_I, True, "inspection", "\u200b", whole),
+        (STAGE_I, True, "inspection", None, l2), (STAGE_I, True, "inspection", "", l2),
+        (STAGE_I, True, "inspection", " \t\u00a0\u2003\n", l2),
+        (STAGE_I, True, "Inspection", "opus", l2), (STAGE_I, True, "inspection ", "opus", l2),
+        (STAGE_I, True, "spec-inspection", "opus", l2), (STAGE_I, True, "spec_check.py", "opus", l2),
+        (STAGE_I, False, "inspection", None, whole),
+        ("spec", True, "inspection", None, whole), ("inspection", True, "inspection", None, whole),
+        ("spec-inspection-notes", True, "inspection", None, whole), ("spec-inspection:v2", True, "inspection", None, whole),
+        ("design-inspection", True, "inspection", None, l2), ("infra:runner-inspection", True, "inspection", None, l2),
+    ]
+    for stage, skip, checker, model, want in rule:
+        got = shape(stage, skip, one(checker, model), 7)
+        assert got == want, ("l2_shape disagrees with R-GATE-02's L-2", stage, skip, checker, model, got, want)
+    two = [{"id": 1, "checker": "inspection", "model": "opus"}, {"id": 2, "checker": "inspection", "model": None}]
+    assert shape(STAGE_I, True, two, 1) == whole and shape(STAGE_I, True, two, 2) == l2, "the row gate_id names decides"
 
 
 # =====================================================================================================================
