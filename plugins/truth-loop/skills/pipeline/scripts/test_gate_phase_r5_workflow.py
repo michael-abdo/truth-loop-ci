@@ -452,7 +452,15 @@ def run_harness_r5(tmp_path, base_args, scenario, text, label, harness=None):
 # letter case never counts; a word counts whole (no word character or `-` on either side) ---------------------------
 CLAUSE_SPLIT = re.compile(r"[.;:\n]")
 NEGATION_R5 = ("no", "not", "never", "nothing")
-WRITE_SAVE_STORE = ("write", "writes", "writing", "save", "saves", "saving", "store", "stores", "storing")
+# C-GATE-26 (5a): the verbs that order a text put into a file. The claim's Violation example ("tidy the report") shows why
+# the list runs wider than write, save and store: a relay told to tidy, fix or rewrite the report changes the verdict line
+# the inspector wrote. `change` and `modify` stay out: the no-file clause itself uses them (with a negation).
+WRITE_ORDER_VERBS = ("write", "writes", "writing", "save", "saves", "saving", "store", "stores", "storing",
+                     "append", "appends", "appending", "overwrite", "overwrites", "overwriting",
+                     "rewrite", "rewrites", "rewriting", "edit", "edits", "editing", "tidy", "tidies", "tidying",
+                     "fix", "fixes", "fixing", "update", "updates", "updating", "correct", "corrects", "correcting",
+                     "repair", "repairs", "repairing", "amend", "amends", "amending")
+WRITE_ORDER_MSG = "holds an order to write, save, store or edit a text"
 NO_FILE_MSG = ("holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and "
                "one of remove/delete, in one clause)")
 
@@ -492,9 +500,10 @@ def has_clause(text, test):
 
 
 def write_orders(text):
-    """C-GATE-26 (round 5): the clauses that order a text written, saved or stored: a write, save or store verb in a
-    clause that holds no negation (a clause that forbids the act, the no-file clause among them, orders nothing)."""
-    return [cl.strip() for cl in clauses(text) if holds_word(cl, WRITE_SAVE_STORE) and not holds_word(cl, NEGATION_R5)]
+    """C-GATE-26 (round 5): the clauses that order a text written, saved, stored or edited: a verb of WRITE_ORDER_VERBS
+    (write, save, store, append, overwrite, rewrite, edit, tidy, fix, update, correct, repair, amend; any form) in a clause
+    that holds no negation (a clause that forbids the act, the no-file clause among them, orders nothing)."""
+    return [cl.strip() for cl in clauses(text) if holds_word(cl, WRITE_ORDER_VERBS) and not holds_word(cl, NEGATION_R5)]
 
 
 R5_INSPECTOR_CLAUSES = (("replace", is_replace_clause), ("folder", is_folder_clause),
@@ -564,7 +573,7 @@ def mechanical_problems_5d(calls, report, repo):
 
 def mechanical_problems_26(calls, report, repo):
     """C-GATE-26 (5a), round-5 predicate: each mechanical prompt holds the no-file clause and, less its command line, names
-    no path under <repo>/docs/inspections/ and holds no order to write, save or store a text."""
+    no path under <repo>/docs/inspections/ and holds no order to write, save, store or edit a text."""
     mech = mechanical(calls)
     if not mech:
         return ["no mechanical prompt was sent on this path, so (5a) judged nothing"]
@@ -577,7 +586,7 @@ def mechanical_problems_26(calls, report, repo):
         rest = without_command(c)
         if (under and under in rest) or REL_INSPECTIONS.search(rest):
             probs.append(f"{tag} names a path under <repo>/docs/inspections/ besides its command line")
-        probs += [f"{tag} holds an order to write, save or store a text: {cl[:100]!r}" for cl in write_orders(rest)]
+        probs += [f"{tag} {WRITE_ORDER_MSG}: {cl[:100]!r}" for cl in write_orders(rest)]
     return probs
 
 
@@ -855,10 +864,11 @@ def check_mutant_r5(tmp_path, mutant, scenarios, build):
 # whose scenarios it must turn red and the checks those scenarios carry (the oracle comes from the claims' text, R17)
 CLAIMED_KILLS = {
     ("M112", FIX_25): {"5d", "5e"}, ("M112", FIX_26): {"5a"}, ("M112", FIX_32): {"5b"},
-    ("M113", FIX_25): {"5d"}, ("M114", FIX_25): {"5c"}, ("M115", FIX_25): {"5c"}, ("M116", FIX_25): {"5c"},
-    ("M117", FIX_25): {"5c"}, ("M118", FIX_25): {"5c"}, ("M119", FIX_25): {"5f"}, ("M120", FIX_25): {"5f", "5g"},
-    ("M121", FIX_25): {"5a"}, ("M122", FIX_25): {"5a"}, ("M123", FIX_25): {"5a"}, ("M124", FIX_25): {"5b"},
-    ("M125", FIX_32): {"5a"}, ("M126", FIX_32): {"5c"}, ("M127", FIX_26): {"5b"},
+    ("M113", FIX_25): {"5d"}, ("M113", FIX_26): {"5a"}, ("M114", FIX_25): {"5c"}, ("M115", FIX_25): {"5c"},
+    ("M116", FIX_25): {"5c"}, ("M117", FIX_25): {"5c"}, ("M118", FIX_25): {"5c"}, ("M119", FIX_25): {"5f"},
+    ("M120", FIX_25): {"5f", "5g"}, ("M120", FIX_32): {"5b"}, ("M121", FIX_25): {"5a"}, ("M122", FIX_25): {"5a"},
+    ("M123", FIX_25): {"5a"}, ("M124", FIX_25): {"5b"}, ("M125", FIX_32): {"5a"}, ("M126", FIX_32): {"5c"},
+    ("M127", FIX_26): {"5b"},
 }
 
 
@@ -898,9 +908,13 @@ def fixture_self_check(fix, scenarios_by_name, mutants):
 @pytest.mark.parametrize("scenario,target", r5_params(FIX_25))
 def test_C_GATE_25_r5_harness_runs_the_phases_as_R_GATE_09_revision_9_orders(tmp_path, scenario, target):
     """@claim C-GATE-25 — round 5, behavioural (R-GATE-09 revision 9 with R-GATE-07; K-5, L-1, K-7, M-7): (5a) `spec` or a
-    `design` entry that names the report file, joined to repo and with `.`, `..` and doubled `/` collapsed by name
-    alone, throws before any agent with an empty stub ledger; (5b) its neighbours that differ by one path feature (another
-    slug's report, a `.md.txt` name, the name outside docs/inspections/, the path under another folder) run with no throw;
+    `design` entry that names the report file, joined to repo (unless it starts with `/`) and with `.`, `..` and doubled
+    `/` collapsed by name alone, on both sides of the compare, throws before any agent with an empty stub ledger, however
+    the entry is spelled (absolute, relative as `spec`, under a `repo` typed with a trailing slash) and whatever else the
+    args say (`dashboard: false` throws before the formula probe; `force_inspection` changes nothing); (5b) its neighbours
+    that differ by one path feature (another slug's report, a `.md.txt` name, the name outside docs/inspections/, the path
+    under another folder, the report name in another letter case: the check reads names only, so a spelling the file
+    system might fold is no throw) run with no throw;
     (5c) the inspector's prompt names the report path in full, both first lines `verdict: pass` and `verdict: fail`, the
     replace, folder, no-other-file and same-verdict clauses of claims 0.8 and the five blocking classes; (5d) on a full
     run and a dashboard: false run each mechanical prompt holds the no-file clause, names no report path and no
@@ -911,7 +925,7 @@ def test_C_GATE_25_r5_harness_runs_the_phases_as_R_GATE_09_revision_9_orders(tmp
     report_unreadable, and the run returns stopped_at spec-inspection with no row and no dashboard-match prompt, while a
     free-text `verdict: fail` line beside a `pass` answer never becomes the status; (5g) after a full pass and a full
     fail run the spec-inspection entry holds a row_id and the report's first line reads `verdict: ` plus its status.
-    Colours (measured on the real file, today = revision 2): (5b) GREEN, a pin whose teeth are M124 and the two lane
+    Colours (measured on the real file, today = revision 2): (5b) GREEN, a pin whose teeth are M124 and the lane
     mutants (the revision-2 file holds no K-5 test, so no neighbour throws); every other case RED."""
     check_colour_fields(scenario)
     res, exp, sc = run_harness_r5(tmp_path, fixture(FIX_25)["harness_base_args_r5"], scenario,
@@ -928,8 +942,14 @@ def test_C_GATE_25_r5_harness_mutants_turn_their_scenarios_red(tmp_path, mutant)
     path ((5c)); M119 the verdict read from a `verdict:` line of the inspector's free text ((5f), the known-good); M120
     --status a constant or the spec row's word ((5f), (5g)); M121 the K-5 compare on raw strings, M122 on design alone,
     M123 on spec alone or on the first design entry alone ((5a)); M124 K-5 by file name alone ((5b)); lane additions (x)
-    for the (5b) neighbours M124 cannot reach: a throw on every design entry and a throw on the report's folder alone.
-    Each still parses and turns the scenarios it names red for its reason."""
+    for the (5b) neighbours M124 cannot reach: a throw on every design entry and a throw on the report's folder alone;
+    lane additions (x) for the (5a) paths no M121 to M123 reaches: `spec` not joined to repo, the report path left
+    uncollapsed (an unclean `repo`), the compare case-folded (a throw on the case variant, (5b)), the test moved below
+    the formula probe, and the test skipped when `dashboard` is false or `force_inspection` is true; lane additions (x)
+    for the (5d) and (5e) sub-checks M112 and M113 do not reach: a lone `verdict:` line in the no-file clause, the report
+    path twice in the inspection row call, the path among the spec row call's inputs, and the inspector's notes carried
+    by a hoisted variable into the dashboard-match prompt (a later prompt than the row call M112 reaches). Each still
+    parses and turns the scenarios it names red for its reason."""
     scenarios = scenarios_r5(FIX_25)
     base = fixture(FIX_25)["harness_base_args_r5"]
     check_mutant_r5(tmp_path, mutant, scenarios, lambda name: (base, scenarios[name]))
@@ -947,9 +967,10 @@ def test_C_GATE_25_r5_every_scenario_carries_its_colour_and_a_mutant():
     assert data["harness_base_args_r5"] == fixture(R4_FIX_25)["harness_base_args_r4"], "the round-5 base args drifted"
     assert {c for s in scenarios.values() for c in checks_of(s)} == {"5a", "5b", "5c", "5d", "5e", "5f", "5g"}
     fixture_self_check(FIX_25, scenarios, data["harness_mutants_r5"])
-    # (5a) and (5b) differ by one path feature each (tautology note): five throws, four known-good neighbours
-    assert sum("5a" in checks_of(s) for s in scenarios.values()) == 5
-    assert sum("5b" in checks_of(s) for s in scenarios.values()) == 4
+    # (5a) and (5b) differ by one path feature each (tautology note): nine throws (the five of the first round and the
+    # relative `spec`, the unclean `repo`, `dashboard: false` and `force_inspection`), five known-good neighbours
+    assert sum("5a" in checks_of(s) for s in scenarios.values()) == 9
+    assert sum("5b" in checks_of(s) for s in scenarios.values()) == 5
 
 
 def sweep_5d_items():
@@ -1049,6 +1070,15 @@ def test_C_GATE_25_r5_prompt_clause_rules_read_a_clause_not_a_word():
     assert write_orders("First write the report text below, verbatim, to /w/r.md") != []
     assert write_orders("Create, change and remove no file. Never write a row.") == []
     assert write_orders("run the command on the last line exactly as written") == []
+    # every verb of the list reads as an order in one clause, in each of its forms and in any letter case; a negation in
+    # the clause (no, not, never, nothing) clears it, and a word that merely holds a verb (prefix, fixed, written) does not count
+    for verb in WRITE_ORDER_VERBS:
+        assert write_orders(f"Then {verb} the report.") != [], verb
+        assert write_orders(f"THEN {verb.upper()} THE REPORT") != [], verb
+        assert write_orders(f"Do not {verb} the report.") == [], verb
+        assert write_orders(f"Then {verb}-ish prefix fixed written corrected tidied") == [], verb
+    assert [c for c in write_orders("Run it. Then tidy the report; fix the first line: rewrite the verdict")] == [
+        "Then tidy the report", "fix the first line", "rewrite the verdict"]
 
 
 # (label, body, whether the round-4 harness lets that body reach the host): the known-bad side of the check below
@@ -1112,7 +1142,7 @@ def resolve_26(entry):
 def test_C_GATE_26_r5_prompts_name_no_file_to_write_but_the_inspectors_report(tmp_path, scenario, target):
     """@claim C-GATE-26 — round 5, behavioural (R-GATE-09; L-1): on every round-5 path of C-GATE-25 and C-GATE-32 that
     sends a prompt, each mechanical prompt holds the no-file clause and, less its command line, names no path under
-    <repo>/docs/inspections/ and holds no order to write, save or store a text (5a); on every one of those paths that
+    <repo>/docs/inspections/ and holds no order to write, save, store or edit a text (5a); on every one of those paths that
     reaches the inspector, the inspector stub gets exactly one call and its prompt names the report path, no other path
     under <repo>/docs/inspections/ (a spec or design entry the run hands the inspector to read is none: C-GATE-25 (5b)
     puts one there), no second path behind a write order and none of .truth/, ledger.py, gate_phase.py, --stage (5b);
@@ -1133,10 +1163,10 @@ def test_C_GATE_26_r5_5a_every_round4_path_holds_the_no_file_clause(tmp_path, en
     """@claim C-GATE-26 — round 5 (5a) on the round-4 paths: every entry of C-GATE-26.workflow.r4 (the p25_* and p32_*
     paths, each a round-4 scenario of C-GATE-25 or C-GATE-32 with its args, answers and outcomes kept) runs with the
     round-5 (5a) expectation in place of its round-4 one: each mechanical prompt holds the no-file clause and, less its
-    command line, names no path under <repo>/docs/inspections/ and holds no order to write, save or store a text; each
-    path sends at least one mechanical prompt (tautology note). The claims count 43 such paths (those with the retired
-    `report_writer_paths`); the fixture holds 42 of those, and every one of its 84 entries runs here, since the predicate
-    reads "on every path". Today RED on the real file on every path; GREEN on WF_SAMPLE_R9. Teeth:
+    command line, names no path under <repo>/docs/inspections/ and holds no order to write, save, store or edit a text; each
+    path sends at least one mechanical prompt (tautology note). The claims count the 84 round-4 paths of the fixture
+    (45 `p25_*`, 39 `p32_*`; 42 of them carried the retired `report_writer_paths`), and every one of them runs here,
+    since the predicate reads "on every path". Today RED on the real file on every path; GREEN on WF_SAMPLE_R9. Teeth:
     test_C_GATE_26_r5_5a_round4_sweep_can_say_no."""
     sweep = fixture(FIX_26)["round4_paths_5a"]
     check_colour_fields({**sweep, "name": "round4_paths_5a"})
@@ -1176,8 +1206,12 @@ def test_C_GATE_26_r5_harness_mutants_turn_their_scenarios_red(tmp_path, mutant)
     """@claim C-GATE-26 — round 5, B_f (today GREEN: faults planted in WF_SAMPLE_R9): M112 the relay of the row call told
     to write the report text, so a mechanical prompt orders a text written and names a path under docs/inspections/
     ((5a)); the no-file clause dropped from the spec relay, which every path sends ((5a)); M127 the inspector told a
-    second path to write, absolute or relative ((5b)); a lane mutant (x) that spawns the inspector on a hit ((5c)). Each
-    still parses and turns the entries it names red for its reason."""
+    second path to write, absolute or relative ((5b)); lane mutants (x), one per sub-check the helpers judge: (5a) the
+    report path in the relay's prose, absolute and relative, and a relay told to save, tidy, fix or rewrite; (5b) the
+    inspector prompt without the report path, holding `.truth/`, `ledger.py`, `gate_phase.py` or `--stage`, naming
+    another report (absolute or relative), told to write over a design entry it was handed to read, and asked twice; (5c)
+    the inspector spawned on a hit, the resume call carrying the report path, and a relay handed the report text on a skip
+    run. Each still parses and turns the entries it names red for its reason."""
     entries = scenarios_r5(FIX_26)
     check_mutant_r5(tmp_path, mutant, entries, lambda name: resolve_26(entries[name]))
 
@@ -1187,7 +1221,8 @@ def test_C_GATE_26_r5_covers_every_round5_path_and_every_entry_has_a_mutant():
     scenario of C-GATE-25 and C-GATE-32 that sends a prompt, with the (5a) expectation; an entry carries the (5b)
     expectation exactly when its source's path reaches the inspector (the source's `reaches_inspector`, which the source's
     own test asserts on every run); the (5c) skip run has its own entry; every entry carries its colour and a mutant; M112
-    sits here for (5a) and M127 for (5b), as the claims plant them."""
+    sits here for (5a) and M127 for (5b), as the claims plant them; every problem the (5a), (5b) and (5c) helpers can
+    raise has a planted fault whose `problem_contains` names it (R18: no sub-check without a fault)."""
     data = fixture(FIX_26)
     assert data["claim"] == "C-GATE-26"
     entries = scenarios_r5(FIX_26)
@@ -1208,6 +1243,15 @@ def test_C_GATE_26_r5_covers_every_round5_path_and_every_entry_has_a_mutant():
     own = [e for e in entries.values() if "source" not in e]
     assert [checks_of(e) for e in own] == [{"5c"}], "the (5c) skip run needs one entry of its own"
     fixture_self_check(FIX_26, entries, data["harness_mutants_r5"])
+    # R18, the mutation sweep: every problem a helper can raise (keep in step with mechanical_problems_26,
+    # inspector_problems_26 and the (5c) expectation keys) is named by the `problem_contains` of a planted fault
+    named = [m["problem_contains"] for m in data["harness_mutants_r5"]]
+    for sub in (NO_FILE_MSG.split(" (")[0], "names a path under <repo>/docs/inspections/ besides its command line",
+                WRITE_ORDER_MSG, "inspector call(s) on a path that reaches the inspector", "does not name the report path",
+                "holds '.truth/'", "holds 'ledger.py'", "holds 'gate_phase.py'", "holds '--stage'",
+                "names another path under <repo>/docs/inspections/", "names another path to write",
+                "(spec-inspection/resume-only) prompt holds", "inspector call(s) ran", "file table"):
+        assert any(sub in n for n in named), f"no planted fault names the problem {sub!r}"
 
 
 # =================================================================================================================
@@ -1216,16 +1260,18 @@ def test_C_GATE_26_r5_covers_every_round5_path_and_every_entry_has_a_mutant():
 @pytest.mark.parametrize("scenario,target", r5_params(FIX_32))
 def test_C_GATE_32_r5_no_verdict_two_hands_and_internal_error_end_the_run(tmp_path, scenario, target):
     """@claim C-GATE-32 — round 5, behavioural (R-GATE-09 stop rules; L-1, L-3): (5a) an inspector that stores a report and
-    then answers nothing, or `maybe`, ends the run at spec-inspection with error no_verdict, row_id null, status null,
-    skipped false; its prompt is the last of the run, no prompt holds --inspection, the file-table entry reads as the
-    stub left it and the stub ledger holds the spec row alone; (5b) the spec's two-hands step: an inspector that writes
+    then answers nothing, `maybe`, `Pass` or `pass ` (a verdict word is compared exactly: no case folding, no trim) ends
+    the run at spec-inspection with error no_verdict, row_id null, status null, skipped false; its prompt is the last of
+    the run, no prompt holds --inspection, the file-table entry reads as the stub left it and the stub ledger holds the
+    spec row alone; (5b) the spec's two-hands step: an inspector that writes
     `verdict: fail` and `one blocking finding` and answers fail, with a flipping relay that sends --status pass, meets
     report_unreadable: stopped_at spec-inspection, that entry's error starting report_unreadable, no spec-inspection row,
     the inspector's two lines kept, no later prompt; the mirror ends the same way, and the plain relay on each lands the
-    row the verdict names (tautology twins); (5c) an internal_error answer at the spec row call, and at the inspection row
-    call, with or without the row stored, ends the run at that phase with error starting internal_error and row_id null,
-    sends no retry, no rebuild, no repair and no later prompt. Colours (measured on the real file): every case RED (no
-    `error` key in a phase entry; the relay writes the report itself; the stub refuses its four-flag inspection line)."""
+    row the verdict names (tautology twins); (5c) an internal_error answer at the spec row call, at the inspection row
+    call (with or without the row stored) and at the dashboard-match row call ends the run at that phase with error
+    starting internal_error and row_id null, sends no retry, no rebuild, no repair and no later prompt. Colours (measured
+    on the real file): every case RED (no `error` key in a phase entry; the relay writes the report itself; the stub
+    refuses its four-flag inspection line)."""
     check_colour_fields(scenario)
     res, exp, sc = run_harness_r5(tmp_path, fixture(FIX_32)["harness_base_args_r5"], scenario,
                                   r5_target_text(target), target)
@@ -1237,8 +1283,10 @@ def test_C_GATE_32_r5_harness_mutants_turn_their_scenarios_red(tmp_path, mutant)
     """@claim C-GATE-32 — round 5, B_f (today GREEN: faults planted in WF_SAMPLE_R9): M112 the relay writes the report, so
     the flipping relay flips file and flag together and a row lands ((5b)); M125 a prompt sent after no_verdict, a row
     call or a second inspector call ((5a)); M126 an internal_error answer retried, or answered with a rebuild ((5c));
-    --status a constant, which the plain-relay twins of (5b) catch. Each still parses and turns the scenarios it names
-    red for its reason."""
+    --status a constant, which the plain-relay twins of (5b) catch; lane additions (x): the verdict word case-folded or
+    trimmed before the exact compare ((5a), the boundary neighbours `Pass` and `pass `), an internal_error retried at the
+    dashboard-match row call ((5c), the one row call M126 leaves out), and a report_unreadable answer met with a repair
+    prompt to the relay ((5b)). Each still parses and turns the scenarios it names red for its reason."""
     scenarios = scenarios_r5(FIX_32)
     base = fixture(FIX_32)["harness_base_args_r5"]
     check_mutant_r5(tmp_path, mutant, scenarios, lambda name: (base, scenarios[name]))
@@ -1246,16 +1294,17 @@ def test_C_GATE_32_r5_harness_mutants_turn_their_scenarios_red(tmp_path, mutant)
 
 def test_C_GATE_32_r5_every_scenario_carries_its_colour_and_a_mutant():
     """@claim C-GATE-32 — round 5, fixture self-check (today GREEN; reads the fixture): every scenario carries `today`,
-    `why`, a `red_reason` when RED and its check; (5a) has its two no_verdict scenarios, (5b) its two flipping-relay
-    scenarios and their plain-relay twins, (5c) its four internal_error scenarios; every scenario is named by a mutant;
-    M112 (5b), M125 (5a) and M126 (5c) sit here as the claims plant them."""
+    `why`, a `red_reason` when RED and its check; (5a) has its four no_verdict scenarios (nothing, `maybe`, `Pass`,
+    `pass `), (5b) its two flipping-relay scenarios and their plain-relay twins, (5c) its five internal_error scenarios
+    (the spec row call, the inspection row call, each with and without the row stored, and the dashboard-match row call);
+    every scenario is named by a mutant; M112 (5b), M125 (5a) and M126 (5c) sit here as the claims plant them."""
     data = fixture(FIX_32)
     assert data["claim"] == "C-GATE-32"
     scenarios = scenarios_r5(FIX_32)
     assert len(scenarios) == len(data["harness_scenarios_r5"]), "two scenarios share a name"
     assert data["harness_base_args_r5"] == fixture(R4_FIX_32)["harness_base_args_r4"], "the round-5 base args drifted"
     count = {c: sum(c in checks_of(s) for s in scenarios.values()) for c in ("5a", "5b", "5c")}
-    assert count == {"5a": 2, "5b": 4, "5c": 4}, count
+    assert count == {"5a": 4, "5b": 4, "5c": 5}, count
     relays = sorted(s.get("relay", "plain") for s in scenarios.values() if "5b" in checks_of(s))
     assert relays == ["flipping", "flipping", "plain", "plain"], relays
     fixture_self_check(FIX_32, scenarios, data["harness_mutants_r5"])

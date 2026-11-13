@@ -4304,68 +4304,135 @@ Round 5 (revision 9, R-GATE-09 with R-GATE-07; K-5, L-1, K-7, M-7, D19): the rep
 and case (4e) leave: no mechanical agent is told to write the report or its first line. Rule (r4-10) and case
 (4j) read "less its command line", since no prompt holds report text now. Every other round-4 rule stands, the
 D19 throw on `inspector_model: ""` included.
-Predicate (round 5): (r5-1) K-5: the workflow throws before any agent runs when `spec` or a `design` entry
-names the report file: the entry, joined to `repo` unless it starts with `/`, with `.`, `..` and doubled
-separators collapsed by name alone (as R-GATE-10 does it), equals
-`<repo>/docs/inspections/<slug>-spec-inspection.md` collapsed the same way. The test reads names only; an
-entry that reaches the file through a link is no throw. (r5-2) the inspector's prompt names the report path in
-full, holds both `verdict: pass` and `verdict: fail` as the first line to write, and holds the replace clause,
-the folder clause, the no-other-file clause and the same-verdict clause (0.8; the last four by the ninth
-inspection's default for M-7); it keeps the five blocking classes of (r4-9). (r5-3) every mechanical prompt
-(each driver command, the formula probe) holds the no-file clause (0.8); less its command line it holds no
-report text, no line that starts `verdict:` and no report path; the report path stands once in the whole
-prompt, as the `--report-file` value of the `spec-inspection` row call, and in no other mechanical prompt at
-all. (r5-4) the `--status` value of the inspection row call is the verdict word of the inspector's answer and
-nothing else; the workflow reads no file, and nothing else of the inspector's answer reaches a later prompt.
+Predicate (round 5): (r5-1) K-5: the workflow throws before any agent runs (before the formula probe of a
+`dashboard: false` run too, and whatever `force_inspection` holds) when `spec` or a `design` entry names the
+report file: the entry, joined to `repo` unless it starts with `/`, with `.`, `..` and doubled separators
+collapsed by name alone (as R-GATE-10 does it), equals `<repo>/docs/inspections/<slug>-spec-inspection.md`
+collapsed the same way. `<repo>` is the `repo` arg as typed, and both sides collapse alike, so a closing `/`
+on `repo` changes nothing. The test reads names only, letter for letter. An input that reaches the file
+through a link, or through a spelling the file system folds (another letter case), is no throw: the
+inspector's report then rewrites that input between the probe and the row call, and that call still ends in
+`inputs_changed` with no row (the driver's half is C-GATE-30, the run's stop C-GATE-32). (r5-2) the
+inspector's prompt names the report path in full, holds both `verdict: pass` and `verdict: fail` as the first
+line to write, and holds the replace clause, the folder clause, the no-other-file clause and the same-verdict
+clause (0.8; the last four by the ninth inspection's default for M-7); it keeps the five blocking classes of
+(r4-9). (r5-3) every mechanical prompt (each driver command, the formula probe) holds the no-file clause
+(0.8); less its command line it holds no report text, no line that starts `verdict:` and no report path; the
+report path stands once in the whole prompt, as the `--report-file` value of the `spec-inspection` row call,
+and in no other mechanical prompt at all. (r5-4) the `--status` value of the inspection row call is the
+verdict word of the inspector's answer and nothing else; the workflow reads no file, and nothing else of the
+inspector's answer reaches a later prompt.
 Violation (round 5): one agent that writes the verdict line and types the same word as `--status` can flip
 both at once, and R-GATE-07's test then agrees with a lie; a design entry that names the report file makes the
 inspector overwrite its own input; an inspector not told to replace an old report leaves yesterday's
-`verdict: pass` in place.
+`verdict: pass` in place; a K-5 test that skips a `dashboard: false` or `force_inspection` run, reads `spec`
+as typed instead of joined to `repo`, or compares before it collapses the report path, lets the inspector
+overwrite its input on that run; one that runs after the formula probe sends an agent first; one that folds
+letter case (a reading, see (5b)), or tests only the file name, only the start or the end of the path, or only
+the report folder, throws on an input that names another file; a mechanical prompt that carries report text, a
+lone `verdict:` line or the report path a second time hands its relay a verdict to type or a file to write.
 Check (round 5; `fixtures/known-bad/C-GATE-25.workflow.r5.json`, keys `harness_base_args_r5`,
-`harness_scenarios_r5`, `harness_mutants_r5`; the stubs of 0.8; the scenarios run against the real
-`pipeline.workflow.js`, the mutants against `WF_SAMPLE_R9`). (5a) K-5 throws, each with zero agent calls and
-an empty stub ledger: `./docs//inspections/<slug>-spec-inspection.md` added to `design` (the spec's step);
-`spec` set to the absolute report path (the spec's step); `docs/x/../inspections/<slug>-spec-inspection.md` in
-`design`; the absolute `<repo>/docs/./inspections//<slug>-spec-inspection.md` in `design`; the report path as
-the second of three `design` entries. (5b) known-good neighbours, each a full run with no throw: another
-slug's report file as a design entry; `docs/inspections/<slug>-spec-inspection.md.txt`;
-`docs/<slug>-spec-inspection.md`; `notes/docs/inspections/<slug>-spec-inspection.md`. (5c) the inspector
-prompt of a full run holds the path, both first lines and the four clauses of (r5-2), and the five classes.
-(5d) on every scenario of this fixture and on the round-4 scenarios that reach a mechanical agent: each
-mechanical prompt holds the no-file clause; less its command line it holds no report path and no line starting
-`verdict:`; the report path occurs exactly once, after `--report-file `, in the inspection row call alone.
-(5e) the inspector stub adds a free text holding `SENTINEL-REPORT-TEXT` to its answer and stores a report
-holding `SENTINEL-FILE-TEXT`: neither string stands in any later prompt, and the file-table entry reads
-byte-equal after the run. (5f) two hands: the inspector stores `verdict: fail` and answers `pass`: the row
-call carries `--status pass`, the relay stub answers `report_unreadable`, and the run returns
+`harness_scenarios_r5`, `harness_mutants_r5` and `sweep_5d`; the stubs of 0.8). The 24 scenarios run twice,
+against the real `pipeline.workflow.js` (target `-workflow`; `GATE_PHASE_WORKFLOW` points it at a scratch copy
+in a red run) and against `WF_SAMPLE_R9` (target `-sample_r9`); the 36 mutants run against `WF_SAMPLE_R9`
+alone. (5a) nine K-5 throws, each with zero agent calls and an empty stub ledger:
+`./docs//inspections/<slug>-spec-inspection.md` added to `design` (the spec's step); `spec` set to the
+absolute report path (the spec's step); `docs/x/../inspections/<slug>-spec-inspection.md` in `design`; the
+absolute `<repo>/docs/./inspections//<slug>-spec-inspection.md` in `design`; the report path as the second of
+three `design` entries; `spec` set to the relative report path `docs/inspections/<slug>-spec-inspection.md`;
+`repo` typed with a closing `/` and the report named under it; the report named on a `dashboard: false` run
+(the throw comes before the formula probe); the report named with `force_inspection` set. (5b) five
+neighbours, each with no throw and its first agent call (the `spec` checker) going out: another slug's report
+file (`docs/inspections/other-spec-inspection.md`) as a design entry;
+`docs/inspections/<slug>-spec-inspection.md.txt`; `docs/<slug>-spec-inspection.md`;
+`notes/docs/inspections/<slug>-spec-inspection.md`; the slug in capitals
+(`docs/inspections/ACME-spec-inspection.md` for the slug `acme`), the last one a reading ("names only", letter
+for letter; on a case-folding file system the inspector's report then rewrites that input, which ends in the
+`inputs_changed` of (r5-1)). (5c) the inspector prompt of a full run holds the path, both first lines, the
+words "first line", the four clauses of (r5-2), the five classes and the rule to answer `pass` when no finding
+blocks. (5d) a sweep of 99 entries: the 15 scenarios here that send a prompt, 45 of the 76 round-4 scenarios
+of `C-GATE-25.workflow.r4.json` (those that reach a mechanical agent) and all 39 of `C-GATE-32.json`, each
+with its own args, answers and outcomes. In each, every mechanical prompt holds the no-file clause; less its
+command line it holds no report path and no line starting `verdict:`; the report path occurs exactly once,
+after `--report-file `, in the inspection row call alone (a run that stops before that call sends no such
+prompt). The two `d5_*` scenarios pin the prompts one by one and assert the row call went out. (5e) the
+inspector stub adds a free text holding `SENTINEL-REPORT-TEXT` to its answer and stores a report holding
+`SENTINEL-FILE-TEXT`: neither string stands in any later prompt, and the file-table entry reads byte-equal
+after the run. (5f) two hands: the inspector stores `verdict: fail` and answers `pass`: the row call carries
+`--status pass`, the relay stub answers `report_unreadable`, and the run returns
 `stopped_at: "spec-inspection"`, that entry's `error` starting `report_unreadable`, `row_id: null`; the mirror
 (stores `pass`, answers `fail`) ends the same way; a planted old entry `verdict: pass` with an inspector that
 stores nothing and answers `fail` ends the same way. In all three no `dashboard-match` prompt follows.
 Known-good beside them: the inspector stores `verdict: pass`, answers `pass`, and its free text starts with
-the line `verdict: fail`: the row call carries `--status pass` and the row lands. (5g) the spec's step: after
-a full `pass` run and a full `fail` run (the inspector stores a stating report and answers that verdict) the
-`spec-inspection` entry holds a `row_id`, and the first line of the file-table entry reads `verdict: ` plus
-that entry's `status`.
-today: **RED** for (5a), (5c), (5d), (5e), (5f) and (5g) (derived: the revision-2 file holds no K-5 test, its
-inspector prompt says "Edit no file" and names no path, and its relay prompt carries the report text and a
-write order, so no stating report reaches the file table); (5b) asserts "no throw" alone and reads **GREEN**
-(derived: the revision-2 file holds no such throw; teeth M124).
-B_f (round 5), `C-GATE-25.workflow.r5.json`: per scenario the args, the inspector stub's verdict, stored text
-and free text, any planted file-table entry, the relay kind (plain or flipping) and the `expect` block
-(`throws`, `agent_calls`, `stopped_at`, `error_starts`, `prompt_has`, `prompt_lacks`, `file_table`); per
-mutant the edit to `WF_SAMPLE_R9` and the scenario it must turn red.
-Tautology notes (round 5): (5a) and (5b) differ by one path feature each, so a throw on every design entry and
-a throw on none both read red; (5d) first asserts that the run did send the inspection row call and that its
-command holds the report path; (5e) asserts both sentinels reached the stub; (5f) asserts the stub ledger
-holds the `spec` row, so the run did start.
+the line `verdict: fail`: the row call carries `--status pass`, the row lands, and the run goes on to the
+`dashboard-match` row (three rows, `stopped_at: null`). (5g) the spec's step: after a full `pass` run and a
+full `fail` run (the inspector stores a stating report and answers that verdict) the `spec-inspection` entry
+holds a `row_id`, and the first line of the file-table entry reads `verdict: ` plus that entry's `status`; the
+`fail` run ends at `spec-inspection` with its row (`row_id` 2).
+today: **RED** for (5a), (5c), (5d), (5e), (5f) and (5g); (5b) reads **GREEN**. Measured (scratch runs of
+2026-11-12 on the real file, still revision 2): 19 of the 24 scenarios and all 99 sweep entries read RED,
+and the five (5b) pins read GREEN. (5a): the file holds no K-5 test, so each run goes on (four agent
+calls, `stopped_at: "spec-inspection"`, the `spec` row in the stub ledger). (5c), (5e), (5g): the
+inspector prompt says "Edit no file" and names no path, so the stub stores no report. (5d): the relay
+prompt ("Edit no file except where this prompt says to write one") holds no remove word, so no no-file
+clause, and the inspection relay is told to write the report and handed the inspector's report text. (5f),
+(5g): the inspection line lacks the two `--expect-*` flags, so the stub driver refuses it as a usage error
+("inspection mode needs --expect-input-hash", `process_exit` 2): no `report_unreadable` answer reaches the
+workflow, no row lands, and the run ends at `spec-inspection` with the `spec` row alone. That makes the
+(5f) known-good and both (5g) runs read RED today, and all three GREEN on `WF_SAMPLE_R9`. (5b) asserts "no
+throw" alone, which revision 2 meets; its teeth are M124 and the three lane mutants
+`x25_k5_throws_on_every_design_entry`, `x25_k5_on_the_report_folder_alone` and
+`x25_k5_compare_case_folded`.
+B_f (round 5), `C-GATE-25.workflow.r5.json`: per scenario `name`, `check`, `args_patch` (the args changed from
+`harness_base_args_r5`: `spec`, `design`, `repo`, `dashboard`, `force_inspection`), `inspector` (`verdict`,
+`stores`, `free_text`), `file_table` (a planted entry), `reaches_inspector`, `today`, `red_reason`, `why` and
+the `expect` block (18 keys: `agent_calls`, `answer_error_starts`, `answer_holds`, `call_kinds`,
+`call_kinds_prefix`, `commands`, `file_table`, `inspector_calls`, `inspector_rules_r5`,
+`inspector_stored_holds`, `later_prompts_lack`, `ledger`, `mechanical_5d`, `reaches_row_call`,
+`report_first_line_states_status`, `returns_match`, `rows_match_entries`, `throws`); per mutant `name`, `m`,
+`mutate`, `scenarios`, `problem_contains`, `why`, `today`; `sweep_5d` is one object (`round4_sources`,
+`expect` `{"mechanical_5d": true}`, `mutant_check`, `today`, `red_reason`, `why`). An empty `expect`, or one
+with a key the test does not read, reads red. The fixture holds no `relay` key (the flipping relay belongs to
+C-GATE-32).
+Tautology notes (round 5): (5a) and (5b) differ by one path feature each, so a throw on every design entry, a
+throw on none and a throw on the report folder alone all read red; each (5b) run asserts that its first agent
+call went out (`call_kinds_prefix: ["spec/checker"]`); in the (5d) sweep the "exactly once" half binds only
+where the run sent the inspection row call (the two `d5_*` scenarios and the (5e) scenario also assert it
+through `reaches_row_call`), and a run with no mechanical prompt reads red; (5e) asserts both sentinels
+reached the stub (`answer_holds`, `inspector_stored_holds`) and that the row call went out after the inspector
+(`reaches_row_call`); (5f) asserts the stub ledger holds the `spec` row, so the run did start.
 Mutation proof (round 5), planted in `WF_SAMPLE_R9`: M112 (the relay prompt carries the report text and a
-write order) → (5d), (5e). M113 (the no-file clause dropped from one mechanical prompt) → (5d). M114, M115,
-M116, M117 (the inspector prompt without the replace, the folder, the no-other-file, the same-verdict clause)
-→ (5c). M118 (the inspector prompt without the first-line order, or without the path) → (5c). M119 (the
-verdict taken from a `verdict:` line of the inspector's free text in place of its verdict word) → (5f), the
-known-good. M120 (`--status` a constant, or the word of an earlier run) → (5f), (5g). M121 (the K-5 compare on
-raw strings) → (5a). M122 (K-5 on `design` alone) → (5a). M123 (K-5 on `spec` alone, or on the first design
-entry alone) → (5a). M124 (K-5 by file name alone) → (5b).
+write order) → (5d), (5e). M113 (the no-file clause dropped), spelled out as five mutants, one per mechanical
+prompt (the spec relay, the resume probe, the inspection row call, the dashboard-match relay, the formula
+probe) → (5d). M114, M115, M116, M117 (the inspector prompt without the replace, the folder, the
+no-other-file, the same-verdict clause) → (5c). M118 (without the first-line order, or without the path) →
+(5c). M119 (the verdict taken from a `verdict:` line of the inspector's free text in place of its verdict
+word) → (5f), the known-good. M120 (`--status` a constant, or the word of an earlier answer of the run, the
+spec row's status) → (5f), (5g). M121 (the K-5 compare on raw strings) → (5a). M122 (K-5 on `design` alone) →
+(5a). M123 (K-5 on `spec` alone, or on the first design entry alone) → (5a). M124 (K-5 by file name alone) →
+(5b). Twelve lane mutants `x25_*`, one fault per sub-check: (5a) five (`spec` not joined to `repo`, the report
+path left uncollapsed, K-5 after the formula probe, skipped when `dashboard` is false, skipped when
+`force_inspection` is set); (5b) three (a throw on every design entry, K-5 on the report folder alone, the
+compare case-folded); (5d) three (a lone `verdict:` line in a mechanical prompt, the report path twice in the
+inspection row call, the report path among the `spec` row call's inputs); (5e) one (the inspector's notes
+reach the dashboard-match prompt). Every mutant names the scenarios that must turn it red, and each scenario
+above is named by at least one (24 of 24).
+Not tested (accepted, round-5 review): (5d) reads `verdict:` lines, the report path and the no-file clause,
+not report text in general: a report body that the workflow composes itself and puts in a prompt, with no line
+starting `verdict:` and no report path, passes (5d) (C-GATE-26 (5a) still reads its write orders); (5e)
+catches only report text that comes from the inspector. The guard is the Pass/fail line of R-GATE-09, which
+has a person read each mechanical prompt. No scenario makes the inspector's report rewrite an input (through a
+link, or on a file system that folds case); that ending belongs to C-GATE-30 (the driver's `inputs_changed`
+refusal) and C-GATE-32 (the run's stop).
+Mutation sweep (round-5 review, 2026-11-12, scratch copies only, the real script untouched): 118 of 123 RED on
+the real file (the five (5b) pins GREEN), 123 of 123 GREEN on `WF_SAMPLE_R9`; an emptied workflow file, a file
+that returns `{}` and every `expect` blanked turn all 123 red; the `WF_SAMPLE_R9` text written out as the
+workflow file passes all 333 non-sample tests of the lane. 13 one-fault copies (counts = lane tests that turn
+red, all three claims counted). Six survived the first draft and now die: `spec` not joined 1, path left
+uncollapsed 1, compare case-folded 3, K-5 after the formula probe 1, skipped when `dashboard` is false 1,
+skipped when `force_inspection` is set 1. Seven died on arrival: K-5 on the end of the path 3, on its start 3,
+on the report folder alone 9; the inspector's notes in the dashboard-match prompt 1; a lone `verdict:` line
+101; the path among the `spec` row call's inputs 94; the path twice in the row call 72.
 Covers: R-GATE-09, R-GATE-02 (the resume question before the inspector), R-GATE-12 (the dashboard line's
 `--pin-input`).
 
@@ -4515,27 +4582,85 @@ Round 5 (revision 9, R-GATE-09; L-1): the last sentence of the round-4 predicate
 report writes one file") and the expectation `report_writer_paths` leave with the agent they described. No
 mechanical agent writes a file now.
 Predicate (round 5): on every path through the workflow, each mechanical prompt holds the no-file clause (0.8)
-and, less its command line, names no path under `<repo>/docs/inspections/` and holds no order to write, save
-or store a text. The inspector's prompt names exactly one path to write, the report path, and holds none of
-`.truth/`, `ledger.py`, `gate_phase.py` and `--stage`: the inspector gets no row to write and no driver to
-call. On a run whose inspection skips, no prompt names the report path and the file table stays as it was. The
-rest of the claim stands: every row comes from a driver call.
+and, less its command line, names no path under `<repo>/docs/inspections/` and holds no order to write. An
+order to write is a clause (the text between two of `.` `;` `:` or a line break) that holds none of `no`,
+`not`, `never`, `nothing` and one of 13 verbs: write, save, store, append, overwrite, rewrite, edit, tidy,
+fix, update, correct, repair, amend, in its plain, third-person and `-ing` forms (`change` and `modify` stay
+out: the no-file clause uses them). On every path that reaches the inspector the stub gets exactly one call,
+and its prompt names the report path in full, no other path under `<repo>/docs/inspections/` and no other path
+to write (the report's folder aside), and holds none of `.truth/`, `ledger.py`, `gate_phase.py` and `--stage`:
+the inspector gets no row to write and no driver to call. The `spec` and `design` entries of the run are no
+"other path", even under `<repo>/docs/inspections/` (C-GATE-25 (5b) puts another slug's report there as a
+design entry, and R-GATE-09 has the inspector read the design docs); an order to write one still counts. On a
+run whose inspection skips, no inspector is spawned, no prompt names the report path and the file table stays
+as it was. The rest of the claim stands: every row comes from a driver call.
 Violation (round 5): a relay told to "tidy the report" rewrites the verdict line after the inspector wrote it;
-an inspector handed the driver's name records its own verdict.
-Check (round 5; `fixtures/known-bad/C-GATE-26.workflow.r5.json`): (5a) on the 43 round-4 paths (`p25_*`,
-`p32_*`) and on every round-5 scenario of C-GATE-25 and C-GATE-32, each mechanical prompt passes the two tests
-of the predicate. (5b) on every path that reaches the inspector, its prompt names the report path, no other
-path under `<repo>/docs/inspections/`, no second path behind a write order, and none of the four strings. (5c)
-a skip run (the probe answers a hit, `force_inspection` absent): no prompt holds the report path, the
-inspector stub gets no call, and a planted file-table entry reads byte-equal afterwards. today: **RED** for
-(5a) and (5b) (derived: the revision-2 relay prompt holds the report path and a write order, and the inspector
-prompt names no path); (5c) reads **GREEN** (derived: on a hit the revision-2 file returns before the
-inspector; a pin).
+an inspector handed the driver's name records its own verdict; a relay told to save its output, or handed the
+report path in prose, writes where the report stands; an inspector told to write over a design entry rewrites
+an input; an inspector asked twice, or spawned on a resume hit, rewrites a report that an earlier row stands
+on.
+Check (round 5; `fixtures/known-bad/C-GATE-26.workflow.r5.json`, keys `harness_base_args_r5`,
+`harness_scenarios_r5`, `harness_mutants_r5` and `round4_paths_5a`; stubs of 0.8). The 29 scenarios run twice
+(the real file, target `-workflow`; `WF_SAMPLE_R9`, target `-sample_r9`); the 22 mutants run on
+`WF_SAMPLE_R9`. (5a) on 84 round-4 paths (every scenario of `C-GATE-26.workflow.r4.json`: 45 `p25_*` and 39
+`p32_*`; 42 of the 84 carry the retired `report_writer_paths`, where the round-4 text counted 43) and on 28
+round-5 paths (the 15 C-GATE-25 scenarios that send a prompt as `q25_*`, the 13 of C-GATE-32 as `q32_*`), each
+mechanical prompt passes the two tests of the predicate. (5b) on the 26 of those 28 that reach the inspector
+(the two `q32_c5_internal_error_at_the_spec_row_call*` runs stop before it), the inspector tests of the
+predicate and exactly one stub call. (5c) the skip-run pin: the probe answers a hit, `force_inspection`
+absent; the stub primed to store `SHOULD-NEVER-BE-STORED` over a planted entry (`verdict: pass` and the line
+"an earlier inspection's report"); call kinds `spec/checker`, `spec-inspection/resume-only`,
+`dashboard-match/checker`; no prompt holds the report path; 0 inspector calls; the file table byte-equal.
+today: **RED** for (5a) and (5b); (5c) **GREEN**. Measured on the real file (scratch runs of 2026-11-12, still
+revision 2): 28 of 28 round-5 paths and all 84 round-4 paths read RED (112 of 113), and the pin reads GREEN.
+Reasons: the relay prompt holds no no-file clause; the inspection relay is told to write the inspector's
+report text, verbatim, to the report path under `docs/inspections/`; the inspector prompt ("Edit no file.")
+names no path. The pin holds because on a hit the revision-2 file skips the inspector and goes on to the
+`dashboard-match` row call. Its teeth are three mutants: `x26_skip_run_resume_call_names_the_report_path`,
+`x26_skip_run_relay_handed_report_text` and `x26_inspector_spawned_on_a_resume_hit`.
+B_f (round 5), `C-GATE-26.workflow.r5.json`: per scenario `name`, `check`, `source` and `scenario` (the
+round-5 path of C-GATE-25 or C-GATE-32 it reruns, with the C-GATE-26 expectation in place of its own; the pin
+has none), `expect` (`call_kinds`, `file_table`, `inspector_calls`, `inspector_paths_26`, `mechanical_26`,
+`prompt_lacks`), `today`, `red_reason`, `why`; the pin alone carries `outcomes`, `inspector`, `file_table`,
+`reaches_inspector`. Per mutant `name`, `m`, `mutate`, `scenarios`, `problem_contains`, `why`, `today`.
+`round4_paths_5a` is one object (`why`, `today`, `expect`, `mutant_check`, `red_reason`) that derives the 84
+round-4 entries from `C-GATE-26.workflow.r4.json` (their args, answers and outcomes kept) and gives them the
+(5a) expectation. An empty `expect`, or one with a key the test does not read, reads red.
 Tautology notes (round 5): (5a) asserts each path sent at least one mechanical prompt; (5b) asserts the
-inspector stub got exactly one call on those paths.
-Mutation proof (round 5), planted in `WF_SAMPLE_R9`: M112 → (5a). M127 (the inspector told a second path to
-write, absolute or relative) → (5b). The round-4 mutants `k4_*` and `k5_*` on the report writer retire with
-the rule (superseded table).
+inspector stub got exactly one call; (5c) primes the stub to store `SHOULD-NEVER-BE-STORED`, so a byte-equal
+file table and 0 inspector calls prove the skip, and the pin reads the call kinds too; the inputs carve-out of
+(5b) stays honest through `x26_inspector_prompt_names_another_report_absolute` and `_relative` (another report
+named as a path to write still turns it red) and `x26_inspector_told_to_write_over_a_design_entry` (a write
+order to an input still counts).
+Mutation proof (round 5), planted in `WF_SAMPLE_R9`: M112 (the relay of the row call told to write the report;
+22 scenarios) → (5a). M113 (the no-file clause dropped from the spec relay; 28 scenarios), the every-path
+known-bad → (5a). M127 (the inspector told a second path to write, absolute or relative; 26 scenarios each) →
+(5b). Eighteen lane mutants `x26_*`, one fault each: (5a) six (the report path in the spec relay's prose,
+absolute and relative; the relay told to save its output; to tidy the report; to fix the first line; to
+rewrite the verdict); (5b) nine (the inspector prompt without the report path, with `.truth/`, with
+`ledger.py`, with `gate_phase.py`, with `--stage`, naming another report absolute or relative, told to write
+over a design entry, asked twice); (5c) three (the inspector spawned on a resume hit, the resume call naming
+the report path, a hit's relay handed report text). Each scenario is named by at least one mutant (29 of 29).
+The round-4 mutants `k4_*` and `k5_*` on the report writer retire with the rule (superseded table).
+Not tested (accepted, round-5 review): the clause test reads words, so it has limits. A clause ends at `.`,
+`;`, `:` or a line break, so a comma never splits a negated list; a negation clears its whole clause ("Do not
+hesitate, tidy the report." reads clean); a verb outside the list reads clean ("Then persist the report.",
+"Then dump the report to disk.", "Then put the text in the file."), as do the passive and past forms ("Then
+the report was written.", "Then you saved the report."). The relay stub runs the command line alone, so a stub
+run cannot show such a prompt doing harm; the guard is the Pass/fail line of R-GATE-09, which has a person
+read each mechanical prompt. Caught: "Then tidy the report.", "Then fix the first line of the report.", "Then
+save the command output as a text note.", and "then rewrite the verdict line" in "Never write the report; then
+rewrite the verdict line."
+Mutation sweep (round-5 review, 2026-11-12, scratch copies only, the real script untouched): 29 scenarios and
+84 round-4 paths make 113 runs; 112 read RED on the real file (the pin reads GREEN) and 113 of 113 read GREEN
+on `WF_SAMPLE_R9`; an emptied workflow file, a file that returns `{}` and every `expect` blanked turn all 113
+red. 20 one-fault copies (counts = lane tests that turn red, all three claims counted). Three survived the
+first draft and now die at 112 each (the relay told to tidy the report, to fix the first line, to rewrite the
+verdict). Seventeen died on arrival: the resume call names the report path 135; a hit's relay handed report
+text 23; the inspector asked twice 42; `gate_phase.py` 26; `ledger.py` 29; `--stage` 26; `.truth/` 26; another
+report absolute 26, relative 26; a second path to write absolute 26, relative 26; no report path in the
+inspector prompt 44; the relay told to save its output 112; the report path in prose absolute 214, relative
+112; the inspector told to write over a design entry 26; the inspector spawned on a resume hit 1.
 Covers: R-GATE-09, R-GATE-12 (the pin is the driver's and the checker's to read).
 
 #### C-GATE-27 · `--resume-only` answers the resume question and touches nothing
@@ -5873,40 +5998,80 @@ Round 5 (revision 9, R-GATE-09; L-1, L-3): the void rules and the stop rules sta
 Predicate (round 5): (i) `no_verdict`: an inspector that answers nothing, or a verdict other than `pass` or
 `fail`, ends the run at `spec-inspection` with `error: "no_verdict"`, `row_id: null`, `status: null`,
 `skipped: false`; no prompt follows the inspector's, so no row call and no `--inspection` command is sent, and
-the workflow writes and removes nothing. The round-4 words "no report written" now bind the workflow and its
-mechanical agents alone: the inspector's own prompt names the report path, and a file the inspector wrote
-before it failed to answer stays as it left it. (ii) two hands: when the relay of the inspection row call
-sends another status than the inspector's file states, or the inspector's answer and file disagree, the
-driver's `report_unreadable` answer is a refusal like any other: the run ends at `spec-inspection` with that
-`error`, `row_id: null`, `status: null`, `skipped: false`, no later phase starts, and no row lands. (iii) an
-`internal_error` answer at a row call (exit 2, `process_exit` 2, `ok: false`) ends the run at that phase with
-`error` starting `internal_error` and `row_id: null`; the workflow sends no retry, no rebuild and no repair,
-although the record may hold the row (C-GATE-31). The row-count rule reads: a run with no void call and no
-`internal_error` refusal adds exactly as many rows as it returns phase entries with a `row_id`.
+the workflow writes and removes nothing. The verdict counts word for word, in lower case, with nothing around
+it: `Pass`, and `pass` followed by a blank, end the run like `maybe`. That is a reading: the spec says "a
+verdict other than pass or fail" and trims blanks only where it reads the first line of the report file (K-7),
+so a workflow that trims or case-folds the answer could be defended; the claim fixes the strict one. The
+round-4 words "no report written" now bind the workflow and its mechanical agents alone: the inspector's own
+prompt names the report path, and a file the inspector wrote before it failed to answer stays as it left it.
+(ii) two hands: when the relay of the inspection row call sends another status than the inspector's file
+states, or the inspector's answer and file disagree, the driver's `report_unreadable` answer is a refusal like
+any other: the run ends at `spec-inspection` with that `error`, `row_id: null`, `status: null`,
+`skipped: false`, no later phase starts, and no row lands. (iii) an `internal_error` answer at a row call
+(exit 2, `process_exit` 2, `ok: false`) ends the run at that phase with `error` starting `internal_error` and
+`row_id: null`; the workflow sends no retry, no rebuild and no repair, although the record may hold the row
+(C-GATE-31). The row-count rule reads: a run with no void call and no `internal_error` refusal adds exactly as
+many rows as it returns phase entries with a `row_id`.
 Violation (round 5): a workflow that answers `report_unreadable` by asking the inspector's relay to "fix the
-first line" records the relay's verdict; one that retries after `internal_error` lands a second row for one
-verdict.
-Check (round 5; `fixtures/known-bad/C-GATE-32.r5.json`, key `harness_scenarios_r5`; stubs of 0.8). (5a)
-`no_verdict`, two scenarios (the inspector answers nothing; it answers `maybe`), in each the inspector stub
-first stores a report: the return shape of (i); the inspector's prompt is the last prompt of the run; no
-prompt holds `--inspection`; the file-table entry reads as the stub left it; the stub ledger holds the `spec`
-row alone. (5b) the spec's step: the inspector stores the two lines `verdict: fail` and `one blocking finding`
-and answers `fail`; a flipping relay: `stopped_at: "spec-inspection"`, that entry's `error` starts
-`report_unreadable`, `row_id: null`, `status: null`, `skipped: false`; the stub ledger holds a `spec` row and
-no `spec-inspection` row; the file-table entry still holds the inspector's two lines; no later prompt. The
-mirror (stores and answers `pass`, the relay flips to `fail`) ends the same way. (5c) `internal_error`: the
-relay stub of the `spec` row call answers an `internal_error` object (exit 2, `process_exit` 2) and, in a
-second scenario, the stub ledger gains the row all the same: `stopped_at: "spec"`, `error` starts
-`internal_error`, `row_id: null`, one prompt sent in all (`dashboard` left at its default), no prompt holds
-`rebuild` or `ledger.py`; the same at the `spec-inspection` row call (no `dashboard-match` prompt follows).
-today: **RED** for all (derived: at revision 2 the phase entries hold no `error` key, the relay writes the
-report itself, so a flipping relay flips file and flag together and a `pass` row lands in (5b)).
-Tautology notes (round 5): (5b) asserts the flipping relay did send `--status pass` and that the plain relay
-on the same scenario lands a `fail` row; (5c) asserts the answer reached the workflow (`process_exit` equals
-the JSON `exit`, so the call is no void call).
+first line" records the relay's verdict; a repair prompt, or a second inspector call, after
+`report_unreadable` is a later prompt that lets the relay or a second answer settle the verdict; one that
+retries after `internal_error`, at any of the three row calls (a second `dashboard-match` row included), lands
+a second row for one verdict; one that trims or case-folds the answer lands a row on `Pass`, or on `pass`
+followed by a blank.
+Check (round 5; `fixtures/known-bad/C-GATE-32.r5.json`, keys `harness_base_args_r5`, `harness_scenarios_r5`
+and `harness_mutants_r5`; stubs of 0.8). The 13 scenarios run twice (the real file, target `-workflow`;
+`WF_SAMPLE_R9`, target `-sample_r9`); the 11 mutants run on `WF_SAMPLE_R9`. (5a) `no_verdict`, four scenarios
+(the inspector answers nothing; `maybe`; `Pass`; `pass` followed by a blank), in each the inspector stub first
+stores a report: the return shape of (i); the inspector's prompt is the last prompt of the run; no prompt
+holds `--inspection`; the file-table entry reads as the stub left it; the stub ledger holds the `spec` row
+alone; `Pass` and `pass` with a blank are a reading (see (i)). (5b) the spec's step, four scenarios: the
+inspector stores the two lines `verdict: fail` and `one blocking finding` and answers `fail`; a flipping
+relay: `stopped_at: "spec-inspection"`, that entry's `error` starts `report_unreadable`, `row_id: null`,
+`status: null`, `skipped: false`; the stub ledger holds a `spec` row and no `spec-inspection` row; the
+file-table entry still holds the inspector's two lines; no later prompt. The mirror (stores and answers
+`pass`, the relay flips to `fail`) ends the same way. Two plain-relay twins sit beside them (the `fail` twin
+lands row 2 and ends at `spec-inspection`; the `pass` twin runs to three rows, `stopped_at: null`). (5c)
+`internal_error`, five scenarios: the relay stub of the `spec` row call answers an `internal_error` object
+(exit 2, `process_exit` 2) and, in a second scenario, the stub ledger gains the row all the same:
+`stopped_at: "spec"`, `error` starts `internal_error`, `row_id: null`, one prompt sent in all (`dashboard`
+left at its default); the same at the `spec-inspection` row call, with and without the row stored (four
+prompts; no `dashboard-match` prompt follows); and at the `dashboard-match` row call
+(`stopped_at: "dashboard-match"`, five prompts, the ledger holding the `spec` and `spec-inspection` rows); in
+all five no prompt holds `rebuild` or `ledger.py`.
+today: **RED** for all 13. Measured (scratch runs of 2026-11-12 on the real file, still revision 2): 13 of 13
+read RED. Reasons: the phase entries hold no `error` key; the inspector prompt names no path, so the stub
+stores no report (the file table stays empty); the file sends a row call on `maybe`, `Pass` or `pass` followed
+by a blank, and returns without `error: "no_verdict"` on an empty answer; the relay writes the report itself;
+the inspection line lacks the two `--expect-*` flags, so the stub driver refuses it as a usage error: no row
+lands, no `report_unreadable` or `internal_error` answer reaches the workflow, and the run ends at
+`spec-inspection` with the bare entry `{"phase":"spec-inspection"}` and the `spec` row alone, so even the
+plain `pass` twin and the `dashboard-match` scenario never reach the call they test.
+B_f (round 5), `C-GATE-32.r5.json`: per scenario `name`, `check`, `inspector` (`verdict`, `stores`), `relay`
+(`plain` or `flipping`, on the four (5b) scenarios), `outcomes` (`error:internal_error` or
+`stored_error:internal_error`, on the (5c) scenarios), `reaches_inspector`, `today`, `red_reason`, `why` and
+the `expect` block (14 keys: `agent_calls`, `answer_error_starts`, `answer_reached`, `call_kinds`, `commands`,
+`file_table`, `inspector_calls`, `last_call_is_the_inspector`, `ledger`, `prompt_lacks`, `ran_status`,
+`returns`, `returns_match`, `rows_match_entries`); per mutant `name`, `m`, `mutate`, `scenarios`,
+`problem_contains`, `why`, `today`. An empty `expect`, or one with a key the test does not read, reads red.
+Tautology notes (round 5): the `Pass` scenario and the `pass`-with-a-blank scenario differ from the plain
+`pass` twin of (5b) by one character, and that twin runs to three rows, so a workflow that ends every run with
+`no_verdict` reads red; (5b) asserts the flipping relay did send the other status than the verdict names
+(`ran_status`: `pass` for the `fail` verdict, `fail` for the `pass` verdict) and that the plain relay on the
+same scenario lands the row the verdict names; (5c) asserts the answer reached the workflow (`process_exit`
+equals the JSON `exit`, so the call is no void call), at the `dashboard-match` call too.
 Mutation proof (round 5), planted in `WF_SAMPLE_R9`: M112 (the relay writes the report) → (5b): the flip lands
-a `pass` row. M125 (a prompt sent after `no_verdict`) → (5a). M126 (an `internal_error` answer retried, or
-answered with a rebuild) → (5c).
+a `pass` row. M120 (`--status` a constant `pass` or `fail`), the known-bad of the twins → (5b). M125 (a prompt
+sent after `no_verdict`: the row call sent anyway, or the inspector asked again) → (5a). M126 (an
+`internal_error` answer retried, or answered with a rebuild) → (5c). Four lane mutants `x32_*`: the verdict
+case-folded and the verdict trimmed → (5a); `internal_error` retried at the `dashboard-match` call → (5c);
+`report_unreadable` answered with a repair prompt → (5b). Each scenario is named by at least one mutant (13 of
+13).
+Mutation sweep (round-5 review, 2026-11-12, scratch copies only, the real script untouched): 13 of 13 read RED
+on the real file, 13 of 13 GREEN on `WF_SAMPLE_R9`; an emptied workflow file, a file that returns `{}` and
+every `expect` blanked turn all 13 red. 5 one-fault copies (counts = lane tests that turn red, all three
+claims counted). Three survived the first draft and now die at 1 each (the verdict case-folded, the verdict
+trimmed, `internal_error` retried at the `dashboard-match` call). Two died on arrival at 10 each (a repair
+prompt after `report_unreadable`; the inspector asked again after `report_unreadable`).
 Covers: R-GATE-09 (void calls, stop rules, `no_driver_answer`, `no_verdict`), R-GATE-05 (the `exit` the
 cross-check reads).
 

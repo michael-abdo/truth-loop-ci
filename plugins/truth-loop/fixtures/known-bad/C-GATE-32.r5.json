@@ -1,6 +1,6 @@
 {
   "claim": "C-GATE-32",
-  "why": "round 5 (spec revision 9, R-GATE-09 stop rules; L-1, L-3): harness_scenarios_r5 run under the round-5 stub runtime of claims 0.8, each on the real file (today = its colour there, measured) and on WF_SAMPLE_R9 (GREEN): (5a) no_verdict after the inspector stored a report; (5b) the two-hands step with a flipping relay, and the plain-relay twins that land the row the verdict names; (5c) an internal_error answer at the spec and the inspection row call, with and without the row stored. harness_mutants_r5 are faults planted in WF_SAMPLE_R9 (M112, M125, M126, and M120 as the twins' known-bad).",
+  "why": "round 5 (spec revision 9, R-GATE-09 stop rules; L-1, L-3): harness_scenarios_r5 run under the round-5 stub runtime of claims 0.8, each on the real file (today = its colour there, measured) and on WF_SAMPLE_R9 (GREEN): (5a) no_verdict after the inspector stored a report (an answer of nothing, maybe, Pass, or pass followed by a blank; the last two are a reading); (5b) the two-hands step with a flipping relay, and the plain-relay twins that land the row the verdict names; (5c) an internal_error answer at the spec and the inspection row call, with and without the row stored, and at the dashboard-match row call. harness_mutants_r5 are faults planted in WF_SAMPLE_R9 (M112, M125, M126, M120 as the twins' known-bad, and the lane additions `x32_*`: two on (5a), one on (5b), one on (5c)).",
   "harness_base_args_r5": {
     "repo": "$REPO",
     "slug": "acme",
@@ -128,6 +128,122 @@
       "why": "(5a, (i)) the inspector stub stores a report, then answers the verdict `maybe`: the same no_verdict ending, no row call, the file left as the inspector left it",
       "today": "RED",
       "red_reason": "the revision-2 step returns null on a missing verdict (line 75) and sends a row call on 'maybe' (line 76); its phase entries hold no error key (line 91); its inspector prompt names no path (lines 62-74), so the stub stores nothing. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector']; return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec-inspection\"} != {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"error\": null, \"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"error\": \"no_verdict\", \"phase\": \"spec-inspection\", \"row_id\": null, "
+    },
+    {
+      "name": "a5_inspector_stores_a_report_then_answers_a_capitalised_pass",
+      "check": "5a",
+      "inspector": {
+        "verdict": "Pass",
+        "stores": "verdict: pass\nno blocking finding\n"
+      },
+      "expect": {
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec-inspection",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": "no_verdict"
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        },
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector"
+        ],
+        "last_call_is_the_inspector": true,
+        "inspector_calls": 1,
+        "prompt_lacks": [
+          "--inspection"
+        ],
+        "file_table": {
+          "$REPO/docs/inspections/acme-spec-inspection.md": "verdict: pass\nno blocking finding\n"
+        },
+        "ledger": [
+          {
+            "stage": "spec",
+            "status": "pass"
+          }
+        ]
+      },
+      "reaches_inspector": true,
+      "why": "(5a, (i)) the inspector stores a report whose first line reads `verdict: pass`, then answers `Pass` in capital letters: not the word pass, so the same no_verdict ending, no row call, no folding",
+      "today": "RED",
+      "red_reason": "the revision-2 step returns null on a missing verdict (line 75) and sends a row call on any other verdict string (line 76); its phase entries hold no error key (line 91); its inspector prompt names no path (lines 62-74), so the stub stores nothing. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector']; return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec-inspection\"} != {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"error\": null, \"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"error\": \"no_verdict\", \"phase\": \"spec-inspection\", \"row_id\": null, \"skipped\": false, \"status\": null}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec-inspection\"}; agent call #3 (spec-inspection/inspection) prompt holds '--inspection'"
+    },
+    {
+      "name": "a5_inspector_stores_a_report_then_answers_pass_with_a_trailing_space",
+      "check": "5a",
+      "inspector": {
+        "verdict": "pass ",
+        "stores": "verdict: pass\nno blocking finding\n"
+      },
+      "expect": {
+        "returns": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec-inspection",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": "no_verdict"
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        },
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector"
+        ],
+        "last_call_is_the_inspector": true,
+        "inspector_calls": 1,
+        "prompt_lacks": [
+          "--inspection"
+        ],
+        "file_table": {
+          "$REPO/docs/inspections/acme-spec-inspection.md": "verdict: pass\nno blocking finding\n"
+        },
+        "ledger": [
+          {
+            "stage": "spec",
+            "status": "pass"
+          }
+        ]
+      },
+      "reaches_inspector": true,
+      "why": "(5a, (i)) the inspector stores a report, then answers `pass ` with a closing space: not the word pass, so the same no_verdict ending, no row call, no trimming",
+      "today": "RED",
+      "red_reason": "the revision-2 step returns null on a missing verdict (line 75) and sends a row call on any other verdict string (line 76); its phase entries hold no error key (line 91); its inspector prompt names no path (lines 62-74), so the stub stores nothing. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector']; return value {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec-inspection\"} != {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"error\": null, \"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"error\": \"no_verdict\", \"phase\": \"spec-inspection\", \"row_id\": null, \"skipped\": false, \"status\": null}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec-inspection\"}; agent call #3 (spec-inspection/inspection) prompt holds '--inspection'"
     },
     {
       "name": "b5_flipping_relay_sends_pass_for_a_fail_verdict_and_meets_report_unreadable",
@@ -629,6 +745,85 @@
       "why": "(5c, (iii)) the same with the row stored before the fault: the run still ends at spec-inspection with row_id null and no later prompt",
       "today": "RED",
       "red_reason": "the revision-2 phase entries hold no error key (line 91), and at the inspection row call its line, which lacks the two --expect-* flags (line 76), is refused as a usage error before the planted fault. Seen today on the real file: stub ledger rows [{'stage': 'spec', 'status': 'pass'}] != [{'stage': 'spec', 'status': 'pass'}, {'stage': 'spec-inspection', 'status': 'pass'}]; return value $.phases[0]: keys ['phase', 'row_id', 'skipped', 'status'] != ['error', 'phase', 'row_id', 'skipped', 'status']; return value $.phases[1]: keys ['phase'] != ['error', 'phase', 'row_id', 'skipped', 'status']"
+    },
+    {
+      "name": "c5_internal_error_at_the_dashboard_match_row_call",
+      "check": "5c",
+      "outcomes": {
+        "dashboard-match/checker": "error:internal_error"
+      },
+      "inspector": {
+        "verdict": "pass",
+        "stores": "verdict: pass\nno blocking finding\n"
+      },
+      "expect": {
+        "returns_match": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "dashboard-match",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": 2,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "dashboard-match",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": {
+                "$starts": "internal_error"
+              }
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        },
+        "agent_calls": 5,
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection",
+          "dashboard-match/checker"
+        ],
+        "prompt_lacks": [
+          "rebuild",
+          "ledger.py"
+        ],
+        "answer_reached": [
+          "dashboard-match/checker"
+        ],
+        "answer_error_starts": {
+          "dashboard-match/checker": "internal_error"
+        },
+        "ledger": [
+          {
+            "stage": "spec",
+            "status": "pass"
+          },
+          {
+            "stage": "spec-inspection",
+            "status": "pass"
+          }
+        ]
+      },
+      "reaches_inspector": true,
+      "why": "(5c, (iii)) the dashboard-match row call answered internal_error: stopped_at dashboard-match, error starting internal_error, row_id null, five prompts in all, no rebuild and no ledger.py in any prompt",
+      "today": "RED",
+      "red_reason": "the revision-2 inspection row call lacks the two --expect-* flags (line 76), so the stub driver refuses it as a usage error and the run ends at spec-inspection before any dashboard-match call; its phase entries hold no error key (line 91). Seen today on the real file: 4 agent call(s) ran, 5 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']; call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker']; stub ledger rows [{'stage': 'spec', 'status': 'pass'}] != [{'stage': 'spec', 'status': 'pass'}, {'stage': 'spec-inspection', 'status': 'pass'}]; return value $.phases: [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}] != [{\"error\": null, \"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"error\": null, \"phase\": \"spec-inspection\", \"row_id\": 2, \"skipped\": false, \"status\": \"pass\"}, {\"error\": {\"$starts\": \"internal_error\"}, \"phase\": \"dashboard-match\", \"row_id\": null, \"skipped\": false, \"status\": null}]"
     }
   ],
   "harness_mutants_r5": [
@@ -658,7 +853,9 @@
       },
       "scenarios": [
         "a5_inspector_stores_a_report_then_answers_nothing",
-        "a5_inspector_stores_a_report_then_answers_maybe"
+        "a5_inspector_stores_a_report_then_answers_maybe",
+        "a5_inspector_stores_a_report_then_answers_a_capitalised_pass",
+        "a5_inspector_stores_a_report_then_answers_pass_with_a_trailing_space"
       ],
       "problem_contains": "not the inspector's",
       "why": "(M125, 5a) a prompt sent after no_verdict: the row call goes out with --status fail",
@@ -674,7 +871,9 @@
       },
       "scenarios": [
         "a5_inspector_stores_a_report_then_answers_nothing",
-        "a5_inspector_stores_a_report_then_answers_maybe"
+        "a5_inspector_stores_a_report_then_answers_maybe",
+        "a5_inspector_stores_a_report_then_answers_a_capitalised_pass",
+        "a5_inspector_stores_a_report_then_answers_pass_with_a_trailing_space"
       ],
       "problem_contains": "inspector call(s) ran",
       "why": "(M125, 5a) a prompt sent after no_verdict: the inspector is asked again",
@@ -692,7 +891,8 @@
         "c5_internal_error_at_the_spec_row_call",
         "c5_internal_error_at_the_spec_row_call_after_the_row_was_stored",
         "c5_internal_error_at_the_inspection_row_call",
-        "c5_internal_error_at_the_inspection_row_call_after_the_row_was_stored"
+        "c5_internal_error_at_the_inspection_row_call_after_the_row_was_stored",
+        "c5_internal_error_at_the_dashboard_match_row_call"
       ],
       "problem_contains": "agent call(s) ran",
       "why": "(M126, 5c) an internal_error answer retried: one verdict could land a second row",
@@ -710,7 +910,8 @@
         "c5_internal_error_at_the_spec_row_call",
         "c5_internal_error_at_the_spec_row_call_after_the_row_was_stored",
         "c5_internal_error_at_the_inspection_row_call",
-        "c5_internal_error_at_the_inspection_row_call_after_the_row_was_stored"
+        "c5_internal_error_at_the_inspection_row_call_after_the_row_was_stored",
+        "c5_internal_error_at_the_dashboard_match_row_call"
       ],
       "problem_contains": "prompt holds 'rebuild'",
       "why": "(M126, 5c) an internal_error answer answered with a ledger rebuild and a retry",
@@ -744,6 +945,67 @@
       ],
       "problem_contains": "stub ledger rows",
       "why": "(M120 as a lane known-bad for the mirror twin) --status a constant fail: the pass verdict's row never lands",
+      "today": "GREEN"
+    },
+    {
+      "name": "x32_verdict_case_folded",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "  if (!v || (v.verdict !== 'pass' && v.verdict !== 'fail')) return stop('spec-inspection', 'no_verdict')\n",
+        "with": "  if (v && typeof v.verdict === 'string') v.verdict = v.verdict.toLowerCase()\n  if (!v || (v.verdict !== 'pass' && v.verdict !== 'fail')) return stop('spec-inspection', 'no_verdict')\n"
+      },
+      "scenarios": [
+        "a5_inspector_stores_a_report_then_answers_a_capitalised_pass"
+      ],
+      "problem_contains": "call kinds",
+      "why": "(lane addition, 5a) the verdict word folded to lower case before the compare: `Pass` lands a row",
+      "today": "GREEN"
+    },
+    {
+      "name": "x32_verdict_trimmed",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "  if (!v || (v.verdict !== 'pass' && v.verdict !== 'fail')) return stop('spec-inspection', 'no_verdict')\n",
+        "with": "  if (v && typeof v.verdict === 'string') v.verdict = v.verdict.trim()\n  if (!v || (v.verdict !== 'pass' && v.verdict !== 'fail')) return stop('spec-inspection', 'no_verdict')\n"
+      },
+      "scenarios": [
+        "a5_inspector_stores_a_report_then_answers_pass_with_a_trailing_space"
+      ],
+      "problem_contains": "call kinds",
+      "why": "(lane addition, 5a) the verdict word trimmed before the compare: `pass ` lands a row",
+      "today": "GREEN"
+    },
+    {
+      "name": "x32_internal_error_retried_at_the_dashboard_match_call",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "keep('dashboard-match', r3)\n",
+        "with": "if (r3 && typeof r3.error === 'string' && r3.error.startsWith('internal_error')) await relay('Dashboard match', `python3 -I ${S}/gate_phase.py --repo ${A.repo} --slug ${A.slug} --stage dashboard-match --force --input ${A.spec} --pin-input ${A.spec} -- python3 -I ${S}/dashboard_match.py --spec ${A.spec} --max-age ${MAX_AGE}`)\nkeep('dashboard-match', r3)\n"
+      },
+      "scenarios": [
+        "c5_internal_error_at_the_dashboard_match_row_call"
+      ],
+      "problem_contains": "agent call(s) ran",
+      "why": "(lane addition, 5c) an internal_error answer at the dashboard-match row call retried once: the third row call gets no free pass",
+      "today": "GREEN"
+    },
+    {
+      "name": "x32_report_unreadable_answered_with_a_repair_prompt",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "  keep('spec-inspection', r2)\n",
+        "with": "  if (typeof r2.error === 'string' && r2.error.startsWith('report_unreadable')) await relay('Spec inspection', `Fix the first line of the report so it reads verdict: ${v.verdict}`)\n  keep('spec-inspection', r2)\n"
+      },
+      "scenarios": [
+        "b5_flipping_relay_sends_pass_for_a_fail_verdict_and_meets_report_unreadable",
+        "b5_flipping_relay_sends_fail_for_a_pass_verdict_and_meets_report_unreadable"
+      ],
+      "problem_contains": "call kinds",
+      "why": "(lane addition, 5b) report_unreadable answered with a prompt that repairs the first line: the two hands are made to agree after the fact",
       "today": "GREEN"
     }
   ]
