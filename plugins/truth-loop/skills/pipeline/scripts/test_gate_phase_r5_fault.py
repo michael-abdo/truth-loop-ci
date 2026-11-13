@@ -1096,9 +1096,10 @@ def test_C_GATE_15_r5_review_a_scratch_name_cannot_leave_its_folder(case):
     scratch folder) behind a copy (kb26); a `..` part behind a write-mode open (kb27) and behind `shutil.rmtree` (kb28);
     a maker with an absolute `prefix` (kb29), a `..` prefix (kb30), a prefix the walk cannot read (kb31), an absolute
     prefix in the second positional place (kb32); a join with a `*parts` argument (kb33); a maker with `dir` as the
-    third positional argument (kb34). Teeth: the walk faults X-join-abs, X-join-dotdot, X-join-splat, X-maker-abs,
-    X-maker-dotdot, X-maker-name, X-maker-kwonly, X-maker-posdir and X-strict-part of the fixture, planted in a scratch
-    copy of this file, each turn their named entries the wrong colour."""
+    third positional argument (kb34); a maker with a `*args` (kb35) or `**opts` (kb36) argument; a `..` component in
+    the middle of a join part (kb37). Teeth: the walk faults X-join-abs, X-join-dotdot, X-join-splat, X-maker-abs,
+    X-maker-dotdot, X-maker-name, X-maker-kwonly, X-maker-posdir, X-strict-part, X-maker-splat and X-dotdot-lead of the
+    fixture, planted in a scratch copy of this file, each turn their named entries the wrong colour."""
     text = check_static(base.SAMPLE_DRIVER, case)
     if case["expect"]["walk_ok"]:
         assert stores.walk_driver_extended_r4(text), (case["name"], "the round-4 walk passes it: it tests no relaxation")
