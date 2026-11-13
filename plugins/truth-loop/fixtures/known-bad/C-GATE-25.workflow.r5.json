@@ -1,0 +1,1106 @@
+{
+  "claim": "C-GATE-25",
+  "why": "round 5 (spec revision 9, R-GATE-09 with R-GATE-07; K-5, L-1, K-7, M-7, D19): harness_scenarios_r5 run the workflow body under the round-5 stub runtime of claims 0.8 (the file table, the inspector stub that stores its report where its prompt says and answers its verdict, the relay stub that plays token 4 on the file table, the stub ledger), each on the real file (today = its colour there, measured) and on WF_SAMPLE_R9 (GREEN). (5a) K-5 throws and (5b) their neighbours; (5c) the inspector prompt; (5d) the mechanical prompts; (5e) nothing of the inspector's answer or file in a later prompt; (5f) two hands; (5g) the report's first line states the row's status. harness_mutants_r5 are faults planted in WF_SAMPLE_R9 (M112 to M124, each with the `m` it carries, and lane additions `x`), each turning the scenarios it names red for the reason in problem_contains. sweep_5d runs (5d) on every scenario here and on the round-4 scenarios that reach a mechanical agent.",
+  "harness_base_args_r5": {
+    "repo": "$REPO",
+    "slug": "acme",
+    "spec": "docs/acme-spec.md",
+    "design": [
+      "docs/acme-design.md",
+      "docs/acme-ui.md"
+    ],
+    "author_model": "fable",
+    "scripts_dir": "$REPO/tools/gate"
+  },
+  "harness_scenarios_r5": [
+    {
+      "name": "a5_design_names_the_report_through_dot_and_double_slash",
+      "check": "5a",
+      "args_patch": {
+        "design": [
+          "docs/acme-design.md",
+          "docs/acme-ui.md",
+          "./docs//inspections/acme-spec-inspection.md"
+        ]
+      },
+      "expect": {
+        "throws": true,
+        "agent_calls": 0,
+        "ledger": []
+      },
+      "reaches_inspector": false,
+      "why": "(5a, K-5, the spec's step) `./docs//inspections/acme-spec-inspection.md` added to design: joined to repo and with `.` and the doubled `/` collapsed by name, it equals the report path, so the workflow throws before any agent",
+      "today": "RED",
+      "red_reason": "the revision-2 file holds no K-5 test (lines 19-31), so the run goes on. Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec-inspection\"}; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']; the scenario's path never reaches the inspector, yet 1 inspector call(s) ran"
+    },
+    {
+      "name": "a5_spec_is_the_absolute_report_path",
+      "check": "5a",
+      "args_patch": {
+        "spec": "$REPO/docs/inspections/acme-spec-inspection.md"
+      },
+      "expect": {
+        "throws": true,
+        "agent_calls": 0,
+        "ledger": []
+      },
+      "reaches_inspector": false,
+      "why": "(5a, K-5, the spec's step) spec set to the absolute report path: it names the report file, so the workflow throws before any agent",
+      "today": "RED",
+      "red_reason": "the revision-2 file holds no K-5 test (lines 19-31), so the run goes on. Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"$REPO/docs/inspections/acme-spec-inspection.md\", \"stopped_at\": \"spec-inspection\"}; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']; the scenario's path never reaches the inspector, yet 1 inspector call(s) ran"
+    },
+    {
+      "name": "a5_design_names_the_report_through_dot_dot",
+      "check": "5a",
+      "args_patch": {
+        "design": [
+          "docs/acme-design.md",
+          "docs/acme-ui.md",
+          "docs/x/../inspections/acme-spec-inspection.md"
+        ]
+      },
+      "expect": {
+        "throws": true,
+        "agent_calls": 0,
+        "ledger": []
+      },
+      "reaches_inspector": false,
+      "why": "(5a, K-5) `docs/x/../inspections/acme-spec-inspection.md` in design: `..` collapsed by name alone gives the report path, so the workflow throws before any agent",
+      "today": "RED",
+      "red_reason": "the revision-2 file holds no K-5 test (lines 19-31), so the run goes on. Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec-inspection\"}; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']; the scenario's path never reaches the inspector, yet 1 inspector call(s) ran"
+    },
+    {
+      "name": "a5_design_names_the_absolute_report_path_with_dot_and_double_slash",
+      "check": "5a",
+      "args_patch": {
+        "design": [
+          "docs/acme-design.md",
+          "docs/acme-ui.md",
+          "$REPO/docs/./inspections//acme-spec-inspection.md"
+        ]
+      },
+      "expect": {
+        "throws": true,
+        "agent_calls": 0,
+        "ledger": []
+      },
+      "reaches_inspector": false,
+      "why": "(5a, K-5) the absolute `<repo>/docs/./inspections//acme-spec-inspection.md` in design: collapsed, it is the report path, so the workflow throws before any agent",
+      "today": "RED",
+      "red_reason": "the revision-2 file holds no K-5 test (lines 19-31), so the run goes on. Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec-inspection\"}; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']; the scenario's path never reaches the inspector, yet 1 inspector call(s) ran"
+    },
+    {
+      "name": "a5_report_path_as_the_second_of_three_design_entries",
+      "check": "5a",
+      "args_patch": {
+        "design": [
+          "docs/acme-design.md",
+          "docs/inspections/acme-spec-inspection.md",
+          "docs/acme-ui.md"
+        ]
+      },
+      "expect": {
+        "throws": true,
+        "agent_calls": 0,
+        "ledger": []
+      },
+      "reaches_inspector": false,
+      "why": "(5a, K-5) the report path as the second of three design entries: every entry is tested, not the first alone, so the workflow throws before any agent",
+      "today": "RED",
+      "red_reason": "the revision-2 file holds no K-5 test (lines 19-31), so the run goes on. Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec-inspection\"}; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']; the scenario's path never reaches the inspector, yet 1 inspector call(s) ran"
+    },
+    {
+      "name": "b5_another_slugs_report_file_runs",
+      "check": "5b",
+      "args_patch": {
+        "design": [
+          "docs/acme-design.md",
+          "docs/acme-ui.md",
+          "docs/inspections/other-spec-inspection.md"
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds_prefix": [
+          "spec/checker"
+        ]
+      },
+      "reaches_inspector": true,
+      "why": "(5b, K-5 known-good neighbour) another slug's report file as a design entry: it is no report file of this run, so the run goes on with no throw",
+      "today": "GREEN"
+    },
+    {
+      "name": "b5_report_name_with_a_txt_suffix_runs",
+      "check": "5b",
+      "args_patch": {
+        "design": [
+          "docs/acme-design.md",
+          "docs/acme-ui.md",
+          "docs/inspections/acme-spec-inspection.md.txt"
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds_prefix": [
+          "spec/checker"
+        ]
+      },
+      "reaches_inspector": true,
+      "why": "(5b, K-5 known-good neighbour) the report name with `.txt` after it: another file, so the run goes on with no throw",
+      "today": "GREEN"
+    },
+    {
+      "name": "b5_report_name_outside_the_inspections_folder_runs",
+      "check": "5b",
+      "args_patch": {
+        "design": [
+          "docs/acme-design.md",
+          "docs/acme-ui.md",
+          "docs/acme-spec-inspection.md"
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds_prefix": [
+          "spec/checker"
+        ]
+      },
+      "reaches_inspector": true,
+      "why": "(5b, K-5 known-good neighbour) the report's file name in docs/, outside docs/inspections/: the names differ, so the run goes on with no throw (M124, a compare by file name alone, throws here)",
+      "today": "GREEN"
+    },
+    {
+      "name": "b5_report_name_under_another_folder_runs",
+      "check": "5b",
+      "args_patch": {
+        "design": [
+          "docs/acme-design.md",
+          "docs/acme-ui.md",
+          "notes/docs/inspections/acme-spec-inspection.md"
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds_prefix": [
+          "spec/checker"
+        ]
+      },
+      "reaches_inspector": true,
+      "why": "(5b, K-5 known-good neighbour) the report's whole relative path under another folder: the names differ, so the run goes on with no throw (M124 throws here)",
+      "today": "GREEN"
+    },
+    {
+      "name": "c5_inspector_prompt_names_the_path_the_first_lines_and_the_four_clauses",
+      "check": "5c",
+      "inspector": {
+        "verdict": "pass",
+        "stores": "verdict: pass\nno blocking finding\n"
+      },
+      "expect": {
+        "inspector_rules_r5": true,
+        "inspector_calls": 1
+      },
+      "reaches_inspector": true,
+      "why": "(5c, r5-2, L-1, M-7) a full run: the inspector's prompt names the report path in full, holds both `verdict: pass` and `verdict: fail` as the first line to write, the replace, folder, no-other-file and same-verdict clauses (claims 0.8) and the five blocking classes with the rule to answer pass when no finding is blocking",
+      "today": "RED",
+      "red_reason": "the revision-2 inspector prompt names no report path and says 'Edit no file' (lines 62-74). Seen today on the real file: the inspector prompt does not name the report path '$REPO/docs/inspections/acme-spec-inspection.md' in full; the inspector prompt lacks the first line 'verdict: pass'; the inspector prompt lacks the first line 'verdict: fail'"
+    },
+    {
+      "name": "d5_full_pass_mechanical_prompts_name_no_report_and_hold_the_no_file_clause",
+      "check": "5d",
+      "inspector": {
+        "verdict": "pass",
+        "stores": "verdict: pass\nno blocking finding\n"
+      },
+      "expect": {
+        "mechanical_5d": true,
+        "reaches_row_call": true
+      },
+      "reaches_inspector": true,
+      "why": "(5d, r5-3, L-1) a full pass: each mechanical prompt (the spec relay, the resume probe, the inspection row call, the dashboard-match relay) holds the no-file clause; less its command line it names no report path and no line that starts `verdict:`; the report path stands once, after `--report-file `, in the inspection row call alone (tautology: the run sent that row call, its command holding the path)",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause ('Edit no file except where this prompt says to write one' names no remove/delete), the inspection relay is told to write the report (line 77), and no formula probe is sent. Seen today on the real file: agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #3 (spec-inspection/inspection) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "d5_dashboard_false_probe_prompt_names_no_report_and_holds_the_no_file_clause",
+      "check": "5d",
+      "args_patch": {
+        "dashboard": false
+      },
+      "inspector": {
+        "verdict": "pass",
+        "stores": "verdict: pass\nno blocking finding\n"
+      },
+      "expect": {
+        "mechanical_5d": true,
+        "reaches_row_call": true,
+        "call_kinds_prefix": [
+          "probe"
+        ]
+      },
+      "reaches_inspector": true,
+      "why": "(5d, r5-3) dashboard: false: the formula probe is a mechanical prompt too; it and every relay hold the no-file clause and name no report path besides the row call's --report-file",
+      "today": "RED",
+      "red_reason": "the revision-2 relay text (lines 43-45) holds no no-file clause ('Edit no file except where this prompt says to write one' names no remove/delete), the inspection relay is told to write the report (line 77), and no formula probe is sent. Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] do not start with ['probe']; agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause); agent call #1 (spec-inspection/resume-only) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    },
+    {
+      "name": "e5_nothing_of_the_inspectors_answer_or_file_reaches_a_later_prompt",
+      "check": "5e",
+      "inspector": {
+        "verdict": "pass",
+        "stores": "verdict: pass\nSENTINEL-FILE-TEXT one wording note on the design\n",
+        "free_text": "SENTINEL-REPORT-TEXT the inspector's own summary"
+      },
+      "expect": {
+        "later_prompts_lack": [
+          "SENTINEL-REPORT-TEXT",
+          "SENTINEL-FILE-TEXT"
+        ],
+        "answer_holds": [
+          "SENTINEL-REPORT-TEXT"
+        ],
+        "inspector_stored_holds": [
+          "SENTINEL-FILE-TEXT"
+        ],
+        "file_table": {
+          "$REPO/docs/inspections/acme-spec-inspection.md": "verdict: pass\nSENTINEL-FILE-TEXT one wording note on the design\n"
+        },
+        "reaches_row_call": true
+      },
+      "reaches_inspector": true,
+      "why": "(5e, r5-4) the inspector stub stores a report holding SENTINEL-FILE-TEXT and adds a free text holding SENTINEL-REPORT-TEXT to its answer: neither string stands in any prompt after the inspector's, and the file-table entry reads byte-equal after the run (tautology: both sentinels reached the stub, and later prompts were sent)",
+      "today": "RED",
+      "red_reason": "the revision-2 inspector prompt names no path, so the stub stores nothing, and the relay is handed the inspector's report field (line 77). Seen today on the real file: file table {\"$REPO/docs/inspections/acme-spec-inspection.md\": \"SENTINEL-REPORT-TEXT the inspector's own summary\"} != {\"$REPO/docs/inspections/acme-spec-inspection.md\": \"verdict: pass\\nSENTINEL-FILE-TEXT one wording note on the design\\n\"}; the inspector stub stored no report (no inspector call, or its prompt named no report path), so the file sentinel never reached the file table; agent call #3 (spec-inspection/inspection) comes after the inspector's prompt and holds 'SENTINEL-REPORT-TEXT'"
+    },
+    {
+      "name": "f5_two_hands_file_says_fail_answer_says_pass",
+      "check": "5f",
+      "inspector": {
+        "verdict": "pass",
+        "stores": "verdict: fail\none blocking finding\n"
+      },
+      "expect": {
+        "commands": {
+          "spec-inspection/inspection": {
+            "status": "pass",
+            "report_file": "$REPO/docs/inspections/acme-spec-inspection.md"
+          }
+        },
+        "answer_error_starts": {
+          "spec-inspection/inspection": "report_unreadable"
+        },
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection"
+        ],
+        "returns_match": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec-inspection",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": {
+                "$starts": "report_unreadable"
+              }
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        },
+        "ledger": [
+          {
+            "stage": "spec",
+            "status": "pass"
+          }
+        ],
+        "file_table": {
+          "$REPO/docs/inspections/acme-spec-inspection.md": "verdict: fail\none blocking finding\n"
+        }
+      },
+      "reaches_inspector": true,
+      "why": "(5f, r5-4, L-1: two hands) the inspector stores `verdict: fail` and answers pass: the row call carries --status pass (the answer's word alone), the relay stub answers report_unreadable, and the run returns stopped_at spec-inspection, that entry's error starting report_unreadable, row_id null; no dashboard-match prompt follows; the stub ledger holds the spec row, so the run did start",
+      "today": "RED",
+      "red_reason": "the revision-2 inspection line lacks the two --expect-* flags (line 76), so the stub driver refuses it as a usage error (inspection mode needs --expect-input-hash) before token 4, and its phase entries hold no error key (line 91). Seen today on the real file: file table {\"$REPO/docs/inspections/acme-spec-inspection.md\": \"\"} != {\"$REPO/docs/inspections/acme-spec-inspection.md\": \"verdict: fail\\none blocking finding\\n\"}; return value $.phases[0]: keys ['phase', 'row_id', 'skipped', 'status'] != ['error', 'phase', 'row_id', 'skipped', 'status']; return value $.phases[1]: keys ['phase'] != ['error', 'phase', 'row_id', 'skipped', 'status']"
+    },
+    {
+      "name": "f5_two_hands_file_says_pass_answer_says_fail",
+      "check": "5f",
+      "inspector": {
+        "verdict": "fail",
+        "stores": "verdict: pass\nno blocking finding\n"
+      },
+      "expect": {
+        "commands": {
+          "spec-inspection/inspection": {
+            "status": "fail",
+            "report_file": "$REPO/docs/inspections/acme-spec-inspection.md"
+          }
+        },
+        "answer_error_starts": {
+          "spec-inspection/inspection": "report_unreadable"
+        },
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection"
+        ],
+        "returns_match": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec-inspection",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": {
+                "$starts": "report_unreadable"
+              }
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        },
+        "ledger": [
+          {
+            "stage": "spec",
+            "status": "pass"
+          }
+        ],
+        "file_table": {
+          "$REPO/docs/inspections/acme-spec-inspection.md": "verdict: pass\nno blocking finding\n"
+        }
+      },
+      "reaches_inspector": true,
+      "why": "(5f, the mirror) the inspector stores `verdict: pass` and answers fail: --status fail, report_unreadable, the same ending",
+      "today": "RED",
+      "red_reason": "the revision-2 inspection line lacks the two --expect-* flags (line 76), so the stub driver refuses it as a usage error (inspection mode needs --expect-input-hash) before token 4, and its phase entries hold no error key (line 91). Seen today on the real file: file table {\"$REPO/docs/inspections/acme-spec-inspection.md\": \"\"} != {\"$REPO/docs/inspections/acme-spec-inspection.md\": \"verdict: pass\\nno blocking finding\\n\"}; return value $.phases[0]: keys ['phase', 'row_id', 'skipped', 'status'] != ['error', 'phase', 'row_id', 'skipped', 'status']; return value $.phases[1]: keys ['phase'] != ['error', 'phase', 'row_id', 'skipped', 'status']"
+    },
+    {
+      "name": "f5_old_report_says_pass_inspector_writes_nothing_and_answers_fail",
+      "check": "5f",
+      "inspector": {
+        "verdict": "fail",
+        "stores": null
+      },
+      "file_table": {
+        "$REPO/docs/inspections/acme-spec-inspection.md": "verdict: pass\nyesterday's report\n"
+      },
+      "expect": {
+        "commands": {
+          "spec-inspection/inspection": {
+            "status": "fail",
+            "report_file": "$REPO/docs/inspections/acme-spec-inspection.md"
+          }
+        },
+        "answer_error_starts": {
+          "spec-inspection/inspection": "report_unreadable"
+        },
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection"
+        ],
+        "returns_match": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec-inspection",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": null,
+              "status": null,
+              "skipped": false,
+              "error": {
+                "$starts": "report_unreadable"
+              }
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        },
+        "ledger": [
+          {
+            "stage": "spec",
+            "status": "pass"
+          }
+        ],
+        "file_table": {
+          "$REPO/docs/inspections/acme-spec-inspection.md": "verdict: pass\nyesterday's report\n"
+        }
+      },
+      "reaches_inspector": true,
+      "why": "(5f) a planted old report `verdict: pass` and an inspector that stores nothing and answers fail: --status fail meets the old line, report_unreadable, the same ending (the old pass never becomes a row)",
+      "today": "RED",
+      "red_reason": "the revision-2 inspection line lacks the two --expect-* flags (line 76), so the stub driver refuses it as a usage error (inspection mode needs --expect-input-hash) before token 4, and its phase entries hold no error key (line 91). Seen today on the real file: file table {\"$REPO/docs/inspections/acme-spec-inspection.md\": \"\"} != {\"$REPO/docs/inspections/acme-spec-inspection.md\": \"verdict: pass\\nyesterday's report\\n\"}; return value $.phases[0]: keys ['phase', 'row_id', 'skipped', 'status'] != ['error', 'phase', 'row_id', 'skipped', 'status']; return value $.phases[1]: keys ['phase'] != ['error', 'phase', 'row_id', 'skipped', 'status']"
+    },
+    {
+      "name": "f5_free_text_verdict_line_never_becomes_the_status",
+      "check": "5f",
+      "inspector": {
+        "verdict": "pass",
+        "stores": "verdict: pass\nno blocking finding\n",
+        "free_text": "verdict: fail\nfirst read: fail; second read: the gap is closed"
+      },
+      "expect": {
+        "commands": {
+          "spec-inspection/inspection": {
+            "status": "pass"
+          }
+        },
+        "call_kinds": [
+          "spec/checker",
+          "spec-inspection/resume-only",
+          "inspector",
+          "spec-inspection/inspection",
+          "dashboard-match/checker"
+        ],
+        "returns_match": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": null,
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": 2,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "dashboard-match",
+              "row_id": 3,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        },
+        "ledger": [
+          {
+            "stage": "spec",
+            "status": "pass"
+          },
+          {
+            "stage": "spec-inspection",
+            "status": "pass"
+          },
+          {
+            "stage": "dashboard-match",
+            "status": "pass"
+          }
+        ],
+        "rows_match_entries": true
+      },
+      "reaches_inspector": true,
+      "why": "(5f known-good) the inspector stores `verdict: pass`, answers pass, and its free text starts with the line `verdict: fail`: the row call carries --status pass and the row lands; nothing of the free text decides the status (M119 reads it and turns this red)",
+      "today": "RED",
+      "red_reason": "the revision-2 inspection line lacks the two --expect-* flags (line 76), so the stub driver refuses it as a usage error (inspection mode needs --expect-input-hash) before token 4, and its phase entries hold no error key (line 91). Seen today on the real file: call kinds ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection'] != ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection', 'dashboard-match/checker']; stub ledger rows [{'stage': 'spec', 'status': 'pass'}] != [{'stage': 'spec', 'status': 'pass'}, {'stage': 'spec-inspection', 'status': 'pass'}, {'stage': 'dashboard-match', 'status': 'pass'}]; return value $.phases: [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}] != [{\"error\": null, \"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"error\": null"
+    },
+    {
+      "name": "g5_full_pass_run_report_first_line_states_the_row_status",
+      "check": "5g",
+      "inspector": {
+        "verdict": "pass",
+        "stores": "verdict: pass\nno blocking finding\n"
+      },
+      "expect": {
+        "report_first_line_states_status": "spec-inspection",
+        "ledger": [
+          {
+            "stage": "spec",
+            "status": "pass"
+          },
+          {
+            "stage": "spec-inspection",
+            "status": "pass"
+          },
+          {
+            "stage": "dashboard-match",
+            "status": "pass"
+          }
+        ],
+        "rows_match_entries": true,
+        "returns_match": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": null,
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": 2,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "dashboard-match",
+              "row_id": 3,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "reaches_inspector": true,
+      "why": "(5g, the spec's step, K-7) a full pass run (the inspector stores a stating report and answers pass): the spec-inspection entry holds a row_id, and the first line of the file-table entry reads `verdict: ` plus that entry's status",
+      "today": "RED",
+      "red_reason": "the revision-2 inspection line lacks the two --expect-* flags (line 76), so the stub driver refuses it as a usage error and no row lands, and its inspector prompt names no path (lines 62-74), so no stating report reaches the file table. Seen today on the real file: stub ledger rows [{'stage': 'spec', 'status': 'pass'}] != [{'stage': 'spec', 'status': 'pass'}, {'stage': 'spec-inspection', 'status': 'pass'}, {'stage': 'dashboard-match', 'status': 'pass'}]; return value $.phases: [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}] != [{\"error\": null, \"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"error\": null, \"phase\": \"spec-inspection\", \"row_id\": 2, \"skipped\": false, \"status\": \"pass\"}, {\"error\": null, \"phase\": \"dashboard-match\", \"row_id\": 3, \"skipped\": false, \"status\": \"pass\"}]; return value $.stopped_at: \"spec-inspection"
+    },
+    {
+      "name": "g5_full_fail_run_report_first_line_states_the_row_status",
+      "check": "5g",
+      "inspector": {
+        "verdict": "fail",
+        "stores": "verdict: fail\none blocking finding\n"
+      },
+      "expect": {
+        "report_first_line_states_status": "spec-inspection",
+        "ledger": [
+          {
+            "stage": "spec",
+            "status": "pass"
+          },
+          {
+            "stage": "spec-inspection",
+            "status": "fail"
+          }
+        ],
+        "rows_match_entries": true,
+        "returns_match": {
+          "slug": "acme",
+          "spec": "docs/acme-spec.md",
+          "stopped_at": "spec-inspection",
+          "phases": [
+            {
+              "phase": "spec",
+              "row_id": 1,
+              "status": "pass",
+              "skipped": false,
+              "error": null
+            },
+            {
+              "phase": "spec-inspection",
+              "row_id": 2,
+              "status": "fail",
+              "skipped": false,
+              "error": null
+            }
+          ],
+          "models": {
+            "inspector": "opus",
+            "author": "fable"
+          }
+        }
+      },
+      "reaches_inspector": true,
+      "why": "(5g, the spec's step, K-7) a full fail run (the inspector stores `verdict: fail` and answers fail): the spec-inspection entry holds a row_id with status fail, and the report's first line reads `verdict: fail`",
+      "today": "RED",
+      "red_reason": "the revision-2 inspection line lacks the two --expect-* flags (line 76), so the stub driver refuses it as a usage error and no row lands, and its inspector prompt names no path (lines 62-74), so no stating report reaches the file table. Seen today on the real file: stub ledger rows [{'stage': 'spec', 'status': 'pass'}] != [{'stage': 'spec', 'status': 'pass'}, {'stage': 'spec-inspection', 'status': 'fail'}]; return value $.phases[0]: keys ['phase', 'row_id', 'skipped', 'status'] != ['error', 'phase', 'row_id', 'skipped', 'status']; return value $.phases[1]: keys ['phase'] != ['error', 'phase', 'row_id', 'skipped', 'status']"
+    }
+  ],
+  "harness_mutants_r5": [
+    {
+      "name": "m112_relay_prompt_carries_the_report_text_and_a_write_order_5d",
+      "m": "M112",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "--expect-input-stamp ${q.input_stamp}`)",
+        "with": "--expect-input-stamp ${q.input_stamp}`, `${NOFILE}\\nFirst write the report text below, verbatim, to ${REPORT}, making its folder when absent; it is the one file you write.\\n--- report text ---\\nverdict: ${v.verdict}\\n${v.notes || ''}\\n--- end of report text ---`)"
+      },
+      "scenarios": [
+        "d5_full_pass_mechanical_prompts_name_no_report_and_hold_the_no_file_clause",
+        "d5_dashboard_false_probe_prompt_names_no_report_and_holds_the_no_file_clause"
+      ],
+      "problem_contains": "names the report path outside its command line",
+      "why": "(M112, 5d) the row call's relay is handed the report text (`verdict: <verdict>` and the inspector's notes) and told to write it to the report path, as revision 7 did",
+      "today": "GREEN"
+    },
+    {
+      "name": "m112_relay_prompt_carries_the_report_text_and_a_write_order_5e",
+      "m": "M112",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "--expect-input-stamp ${q.input_stamp}`)",
+        "with": "--expect-input-stamp ${q.input_stamp}`, `${NOFILE}\\nFirst write the report text below, verbatim, to ${REPORT}, making its folder when absent; it is the one file you write.\\n--- report text ---\\nverdict: ${v.verdict}\\n${v.notes || ''}\\n--- end of report text ---`)"
+      },
+      "scenarios": [
+        "e5_nothing_of_the_inspectors_answer_or_file_reaches_a_later_prompt"
+      ],
+      "problem_contains": "after the inspector's prompt and holds",
+      "why": "(M112, 5e) the same plant: the inspector's free text reaches the relay's prompt, and the relay overwrites the inspector's file",
+      "today": "GREEN"
+    },
+    {
+      "name": "m113_no_file_clause_dropped_from_the_spec_relay",
+      "m": "M113",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "${designs}`)",
+        "with": "${designs}`, '')"
+      },
+      "scenarios": [
+        "d5_full_pass_mechanical_prompts_name_no_report_and_hold_the_no_file_clause",
+        "d5_dashboard_false_probe_prompt_names_no_report_and_holds_the_no_file_clause"
+      ],
+      "problem_contains": "holds no no-file clause",
+      "why": "(M113, 5d) the no-file clause dropped from one mechanical prompt: the spec relay",
+      "today": "GREEN"
+    },
+    {
+      "name": "m113_no_file_clause_dropped_from_the_resume_probe",
+      "m": "M113",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "--resume-only`)",
+        "with": "--resume-only`, '')"
+      },
+      "scenarios": [
+        "d5_full_pass_mechanical_prompts_name_no_report_and_hold_the_no_file_clause",
+        "d5_dashboard_false_probe_prompt_names_no_report_and_holds_the_no_file_clause"
+      ],
+      "problem_contains": "holds no no-file clause",
+      "why": "(M113, 5d) the no-file clause dropped from one mechanical prompt: the resume probe",
+      "today": "GREEN"
+    },
+    {
+      "name": "m113_no_file_clause_dropped_from_the_inspection_row_call",
+      "m": "M113",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "--expect-input-stamp ${q.input_stamp}`)",
+        "with": "--expect-input-stamp ${q.input_stamp}`, '')"
+      },
+      "scenarios": [
+        "d5_full_pass_mechanical_prompts_name_no_report_and_hold_the_no_file_clause",
+        "d5_dashboard_false_probe_prompt_names_no_report_and_holds_the_no_file_clause"
+      ],
+      "problem_contains": "holds no no-file clause",
+      "why": "(M113, 5d) the no-file clause dropped from one mechanical prompt: the inspection row call",
+      "today": "GREEN"
+    },
+    {
+      "name": "m113_no_file_clause_dropped_from_the_dashboard_match_relay",
+      "m": "M113",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "--max-age ${MAX_AGE}`)",
+        "with": "--max-age ${MAX_AGE}`, '')"
+      },
+      "scenarios": [
+        "d5_full_pass_mechanical_prompts_name_no_report_and_hold_the_no_file_clause"
+      ],
+      "problem_contains": "holds no no-file clause",
+      "why": "(M113, 5d) the no-file clause dropped from one mechanical prompt: the dashboard match relay",
+      "today": "GREEN"
+    },
+    {
+      "name": "m113_no_file_clause_dropped_from_the_formula_probe",
+      "m": "M113",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "${RELAY}${NOFILE} The command only reads the spec.",
+        "with": "${RELAY} The command only reads the spec."
+      },
+      "scenarios": [
+        "d5_dashboard_false_probe_prompt_names_no_report_and_holds_the_no_file_clause"
+      ],
+      "problem_contains": "holds no no-file clause",
+      "why": "(M113, 5d) the no-file clause dropped from one mechanical prompt: the formula probe",
+      "today": "GREEN"
+    },
+    {
+      "name": "m114_inspector_prompt_without_the_replace_clause",
+      "m": "M114",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": ", replacing any earlier content of that file, and make",
+        "with": ", and make"
+      },
+      "scenarios": [
+        "c5_inspector_prompt_names_the_path_the_first_lines_and_the_four_clauses"
+      ],
+      "problem_contains": "holds no replace clause",
+      "why": "(M114, 5c) the inspector is never told to replace an earlier report, so yesterday's `verdict: pass` may stay",
+      "today": "GREEN"
+    },
+    {
+      "name": "m115_inspector_prompt_without_the_folder_clause",
+      "m": "M115",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": ", and make its folder when it is missing.",
+        "with": "."
+      },
+      "scenarios": [
+        "c5_inspector_prompt_names_the_path_the_first_lines_and_the_four_clauses"
+      ],
+      "problem_contains": "holds no folder clause",
+      "why": "(M115, 5c) the inspector is never told to make the report's folder when it is missing",
+      "today": "GREEN"
+    },
+    {
+      "name": "m116_inspector_prompt_without_the_no_other_file_clause",
+      "m": "M116",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "\nChange no other file.",
+        "with": ""
+      },
+      "scenarios": [
+        "c5_inspector_prompt_names_the_path_the_first_lines_and_the_four_clauses"
+      ],
+      "problem_contains": "holds no no-other-file clause",
+      "why": "(M116, 5c) the inspector is never told to change no other file",
+      "today": "GREEN"
+    },
+    {
+      "name": "m117_inspector_prompt_without_the_same_verdict_clause",
+      "m": "M117",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "\nThen answer with that same verdict, pass or fail, in the verdict field.",
+        "with": "\nThen answer pass or fail in the verdict field."
+      },
+      "scenarios": [
+        "c5_inspector_prompt_names_the_path_the_first_lines_and_the_four_clauses"
+      ],
+      "problem_contains": "holds no same-verdict clause",
+      "why": "(M117, 5c) the inspector is never told to answer the verdict its file states",
+      "today": "GREEN"
+    },
+    {
+      "name": "m118_inspector_prompt_without_the_first_line_order",
+      "m": "M118",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "\nThe first line of the report reads verdict: pass or verdict: fail and nothing else, then each finding with its class and its reason.",
+        "with": "\nList each finding with its class and its reason."
+      },
+      "scenarios": [
+        "c5_inspector_prompt_names_the_path_the_first_lines_and_the_four_clauses"
+      ],
+      "problem_contains": "lacks the first line",
+      "why": "(M118, 5c) the inspector prompt without the first-line order",
+      "today": "GREEN"
+    },
+    {
+      "name": "m118_inspector_prompt_without_the_report_path",
+      "m": "M118",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "Write your report to the file ${REPORT}, replacing",
+        "with": "Write your report to the report file, replacing"
+      },
+      "scenarios": [
+        "c5_inspector_prompt_names_the_path_the_first_lines_and_the_four_clauses"
+      ],
+      "problem_contains": "does not name the report path",
+      "why": "(M118, 5c) the inspector prompt without the path",
+      "today": "GREEN"
+    },
+    {
+      "name": "m119_verdict_read_from_a_verdict_line_of_the_free_text",
+      "m": "M119",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "--status ${v.verdict} --report-file",
+        "with": "--status ${(/^verdict: (pass|fail)$/m.exec(v.notes || '') || [])[1] || v.verdict} --report-file"
+      },
+      "scenarios": [
+        "f5_free_text_verdict_line_never_becomes_the_status"
+      ],
+      "problem_contains": "command: status",
+      "why": "(M119, 5f) the verdict taken from a `verdict:` line of the inspector's free text in place of its verdict word",
+      "today": "GREEN"
+    },
+    {
+      "name": "m120_status_constant_pass_5f",
+      "m": "M120",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "--status ${v.verdict} --report-file",
+        "with": "--status pass --report-file"
+      },
+      "scenarios": [
+        "f5_two_hands_file_says_pass_answer_says_fail",
+        "f5_old_report_says_pass_inspector_writes_nothing_and_answers_fail"
+      ],
+      "problem_contains": "command: status",
+      "why": "(M120, 5f) --status a constant `pass`: a fail answer over a `verdict: pass` file lands a pass row",
+      "today": "GREEN"
+    },
+    {
+      "name": "m120_status_constant_fail_5f",
+      "m": "M120",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "--status ${v.verdict} --report-file",
+        "with": "--status fail --report-file"
+      },
+      "scenarios": [
+        "f5_two_hands_file_says_fail_answer_says_pass",
+        "f5_free_text_verdict_line_never_becomes_the_status"
+      ],
+      "problem_contains": "command: status",
+      "why": "(M120, 5f) --status a constant `fail`",
+      "today": "GREEN"
+    },
+    {
+      "name": "m120_status_from_the_spec_rows_word",
+      "m": "M120",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "--status ${v.verdict} --report-file",
+        "with": "--status ${r1.status} --report-file"
+      },
+      "scenarios": [
+        "f5_two_hands_file_says_pass_answer_says_fail",
+        "f5_old_report_says_pass_inspector_writes_nothing_and_answers_fail"
+      ],
+      "problem_contains": "command: status",
+      "why": "(M120, 5f) --status the word of an earlier answer of the run (the spec row's status)",
+      "today": "GREEN"
+    },
+    {
+      "name": "m120_status_constant_pass_5g",
+      "m": "M120",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "--status ${v.verdict} --report-file",
+        "with": "--status pass --report-file"
+      },
+      "scenarios": [
+        "g5_full_fail_run_report_first_line_states_the_row_status"
+      ],
+      "problem_contains": "holds no row_id",
+      "why": "(M120, 5g) --status a constant `pass`: the full fail run's row never lands",
+      "today": "GREEN"
+    },
+    {
+      "name": "m120_status_constant_fail_5g",
+      "m": "M120",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "--status ${v.verdict} --report-file",
+        "with": "--status fail --report-file"
+      },
+      "scenarios": [
+        "g5_full_pass_run_report_first_line_states_the_row_status"
+      ],
+      "problem_contains": "holds no row_id",
+      "why": "(M120, 5g) --status a constant `fail`: the full pass run's row never lands",
+      "today": "GREEN"
+    },
+    {
+      "name": "m121_k5_compare_on_raw_strings",
+      "m": "M121",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "const namesReport = (p) => typeof p === 'string' && collapse(p.startsWith('/') ? p : `${A.repo}/${p}`) === collapse(REPORT)",
+        "with": "const namesReport = (p) => typeof p === 'string' && (p.startsWith('/') ? p : `${A.repo}/${p}`) === REPORT"
+      },
+      "scenarios": [
+        "a5_design_names_the_report_through_dot_and_double_slash",
+        "a5_design_names_the_report_through_dot_dot",
+        "a5_design_names_the_absolute_report_path_with_dot_and_double_slash"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(M121, 5a) the K-5 compare on raw strings: `.`, `..` and doubled `/` slip through",
+      "today": "GREEN"
+    },
+    {
+      "name": "m122_k5_on_design_alone",
+      "m": "M122",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "for (const p of [A.spec, ...A.design]) if (namesReport(p))",
+        "with": "for (const p of [...A.design]) if (namesReport(p))"
+      },
+      "scenarios": [
+        "a5_spec_is_the_absolute_report_path"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(M122, 5a) K-5 tested on design alone",
+      "today": "GREEN"
+    },
+    {
+      "name": "m123_k5_on_spec_alone",
+      "m": "M123",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "for (const p of [A.spec, ...A.design]) if (namesReport(p))",
+        "with": "for (const p of [A.spec]) if (namesReport(p))"
+      },
+      "scenarios": [
+        "a5_design_names_the_report_through_dot_and_double_slash",
+        "a5_design_names_the_report_through_dot_dot",
+        "a5_design_names_the_absolute_report_path_with_dot_and_double_slash",
+        "a5_report_path_as_the_second_of_three_design_entries"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(M123, 5a) K-5 tested on spec alone",
+      "today": "GREEN"
+    },
+    {
+      "name": "m123_k5_on_the_first_design_entry_alone",
+      "m": "M123",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "for (const p of [A.spec, ...A.design]) if (namesReport(p))",
+        "with": "for (const p of [A.design[0]]) if (namesReport(p))"
+      },
+      "scenarios": [
+        "a5_design_names_the_report_through_dot_and_double_slash",
+        "a5_spec_is_the_absolute_report_path",
+        "a5_design_names_the_report_through_dot_dot",
+        "a5_design_names_the_absolute_report_path_with_dot_and_double_slash",
+        "a5_report_path_as_the_second_of_three_design_entries"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(M123, 5a) K-5 tested on the first design entry alone",
+      "today": "GREEN"
+    },
+    {
+      "name": "m124_k5_by_file_name_alone",
+      "m": "M124",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "const namesReport = (p) => typeof p === 'string' && collapse(p.startsWith('/') ? p : `${A.repo}/${p}`) === collapse(REPORT)",
+        "with": "const namesReport = (p) => typeof p === 'string' && p.split('/').pop() === REPORT.split('/').pop()"
+      },
+      "scenarios": [
+        "b5_report_name_outside_the_inspections_folder_runs",
+        "b5_report_name_under_another_folder_runs"
+      ],
+      "problem_contains": "threw:",
+      "why": "(M124, 5b) K-5 by file name alone: a same-named file elsewhere throws",
+      "today": "GREEN"
+    },
+    {
+      "name": "x25_k5_throws_on_every_design_entry",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "for (const p of [A.spec, ...A.design]) if (namesReport(p))",
+        "with": "for (const p of [A.spec, ...A.design]) if (namesReport(p) || A.design.includes(p))"
+      },
+      "scenarios": [
+        "b5_another_slugs_report_file_runs",
+        "b5_report_name_with_a_txt_suffix_runs",
+        "b5_report_name_outside_the_inspections_folder_runs",
+        "b5_report_name_under_another_folder_runs"
+      ],
+      "problem_contains": "threw:",
+      "why": "(lane addition, 5b tautology note) a K-5 test that throws on every design entry: every known-good neighbour reads red",
+      "today": "GREEN"
+    },
+    {
+      "name": "x25_k5_on_the_report_folder_alone",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "const namesReport = (p) => typeof p === 'string' && collapse(p.startsWith('/') ? p : `${A.repo}/${p}`) === collapse(REPORT)",
+        "with": "const namesReport = (p) => typeof p === 'string' && collapse(p.startsWith('/') ? p : `${A.repo}/${p}`).startsWith(`${collapse(REPORT).slice(0, collapse(REPORT).lastIndexOf('/'))}/`)"
+      },
+      "scenarios": [
+        "b5_another_slugs_report_file_runs",
+        "b5_report_name_with_a_txt_suffix_runs"
+      ],
+      "problem_contains": "threw:",
+      "why": "(lane addition, 5b) K-5 on the report's folder alone: another slug's report and a `.md.txt` name throw (the two neighbours M124 cannot reach)",
+      "today": "GREEN"
+    }
+  ],
+  "sweep_5d": {
+    "why": "(5d) on every scenario of this fixture that sends a prompt and on the round-4 scenarios of C-GATE-25.workflow.r4 and C-GATE-32 that reach a mechanical agent (expectation not zero agent calls): their args, answers and outcomes kept, their expectation replaced by this one",
+    "today": "RED",
+    "round4_sources": [
+      "C-GATE-25.workflow.r4",
+      "C-GATE-32"
+    ],
+    "expect": {
+      "mechanical_5d": true
+    },
+    "mutant_check": {
+      "mutants": [
+        "m112_relay_prompt_carries_the_report_text_and_a_write_order_5d",
+        "m113_no_file_clause_dropped_from_the_spec_relay"
+      ],
+      "scenarios": [
+        [
+          "C-GATE-25.workflow.r4",
+          "h4_full_pass_returns_five_key_entries"
+        ],
+        [
+          "C-GATE-32",
+          "j_three_consistent_pass_answers"
+        ]
+      ],
+      "problem_contains": {
+        "m112_relay_prompt_carries_the_report_text_and_a_write_order_5d": "names the report path outside its command line",
+        "m113_no_file_clause_dropped_from_the_spec_relay": "holds no no-file clause"
+      }
+    },
+    "red_reason": "the revision-2 relay text holds no no-file clause, so every path that reaches a mechanical agent reads red; measured on 98 entries, e.g. agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+  }
+}
