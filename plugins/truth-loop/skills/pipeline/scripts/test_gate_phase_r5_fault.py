@@ -41,6 +41,25 @@ driver); C-GATE-29 (5d) (revision 2 skips on an untouched record; teeth: a copy 
 record newer than its index) and the rewrite self-check; C-GATE-15 (5a) (revision 2 holds no sqlite3 call and no
 tempfile call; the text fixtures read no driver; teeth: the walk faults W1-W8) and (5b) pass row, skip and resume-only
 (revision 2 makes no temp file; teeth: M111 in a copy of today's driver); the 0.8 helper self-check.
+
+Review (2026-11-12), what the independent review added, each with the colour it reads today:
+  C-GATE-29  (5f) range edges, (5g) every op, (5h) line number and fault order (fixtures/known-bad/C-GATE-29.fault.json,
+             thirteen cases, sixteen lane-local X-* faults): RED fl1, fk1-fk5, fn1-fn3 (revision 2 skips); GREEN fb1-fb4
+             (a record that backs the index skips; teeth: LF-29b) and the edit self-check (reads no driver).
+  C-GATE-31  a case must assert an answer or a follow-up run (the `answers31` guard) and the guard's self-check
+             (GREEN, reads no driver).
+  C-GATE-15  (5a) a scratch name cannot leave its folder: a join part that is absolute or holds `..`, a splat part, a
+             `prefix` that escapes or that a name computes, a positional `dir`, a maker call with a star argument
+             (kg8, kb26-kb37, faults X-*; GREEN today, the walk reads text); (5b) a refusal or a fault of the append
+             leaves the temp folder empty too (fr1-fr5): RED fr1, fr2 (revision 2 never reads the record and skips),
+             GREEN fr3-fr5 (revision 2 makes no temp file; teeth: T-leak-end in a copy of today's driver, X-leak-* in
+             a stand-in).
+  C-GATE-14, 19, 20  every carry asserts from the report file's own bytes that it states the run's verdict (or, for
+             C-GATE-19 `m1u` and `m2u`, that it states nothing or the other verdict and the run ends in a
+             `report_unreadable` refusal with the file equal); `test_C_GATE_19_r5_stating_report_helpers_say_no`
+             (GREEN, reads no driver) pins the 0.8 reading of a first line (it ends at a newline byte alone; the blanks
+             are everything `str.isspace()` accepts) against seventeen planted helper faults.
+Measured: today's driver 48 red and 90 green of 138; a revision-9 stand-in 138 green.
 """
 import ast
 import copy
@@ -378,6 +397,18 @@ def check_ks_of(exp, mode):
         "the fixture's key_set is not KS", sorted(exp["key_set"]), mode, exp["exit"])
 
 
+def answers31(case):
+    """The answers the first run may give: the single `expect`, or `one_of` (5f). A case with neither (5b, 5c2) leaves
+    the first run's answer to 5a and 5c and exists for its `then`: with no follow-up run either it asserts nothing about
+    any answer, and a driver that lies there reads green (round-5 review: the guard used to skip a falsy `expect`)."""
+    one_of, expect = case.get("one_of"), case.get("expect")
+    assert not (one_of and expect is not None), (case["name"], "a case names `one_of` or `expect`, not both")
+    alternatives = list(one_of) if one_of else ([] if expect is None else [expect])
+    assert alternatives or case.get("then"), (
+        case["name"], "no expected answer and no follow-up run: the case asserts no answer at all")
+    return alternatives
+
+
 @pytest.mark.parametrize("case", r5_params("C-GATE-31"))
 def test_C_GATE_31_r5_a_fault_behind_a_stored_row_is_one_internal_error_object(site, case):
     """@claim C-GATE-31 (round 5, R-GATE-05 token 8, L-3) — through a SCRIPTS_COPY with STORED_RAISING_LEDGER (the
@@ -398,11 +429,11 @@ def test_C_GATE_31_r5_a_fault_behind_a_stored_row_is_one_internal_error_object(s
     input_stamp); GREEN on (5b) and (5c2) (the plant stores the row before it raises, and the revision-2 driver reads
     it as written; teeth: M103 planted in a copy of today's driver)."""
     case = site.expand(case)
+    alternatives = answers31(case)  # before any run: a fixture that asserts no answer is refused outright
     script = make_copy(site, case["plant"], "planted")
     state = {}
     setup31(site, case["setup"], script, state)
     ran = run31(site, script, case["mode"], case["checker"], case["inspection"], state)
-    alternatives = case.get("one_of") or ([case["expect"]] if case["expect"] else [])
     for exp in alternatives:
         check_ks_of(exp, case["mode"])
     if alternatives:
@@ -474,6 +505,38 @@ def test_C_GATE_31_r5_stored_plants_store_the_row_then_fault(tmp_path):
         for kind in ("stored_raise", "poisoned_return"):
             with pytest.raises(AssertionError, match="anchor line must"):
                 plant_stored(path, kind)
+
+
+def test_C_GATE_31_r5_review_a_case_that_asserts_no_answer_is_refused(site):
+    """@claim C-GATE-31 (round 5 review, L-3) — GREEN-today, reads no driver: the guard of the answer check says no.
+    The shipped cases each name an answer (`expect`, or `one_of` for 5f) or a follow-up run (`then`: 5b and 5c2 leave
+    the first run's answer to 5a and 5c). A copy of 5a with its answer removed and no follow-up (a null `expect`, an
+    empty `one_of`), and a copy that names both `expect` and `one_of`, are refused before any run, by the claim's own
+    test body. Teeth: a body that skips a falsy `expect` (the round-5 guard) reads the nulled 5a green against a
+    driver that lies in its answer but stores the right row (M102 with the stores intact)."""
+    cases = r5_fixture("C-GATE-31")["round5_cases"]
+    for c in cases:
+        answers31(c)  # every shipped case passes the shape rule
+    only_then = [c["name"] for c in cases if not answers31(c)]
+    assert only_then == ["5b_next_run_skips_on_the_stored_pass_row", "5c2_next_run_after_the_stored_fail_row_runs_again"], only_then
+    a5 = next(c for c in cases if c["name"].startswith("5a_"))
+    f5 = next(c for c in cases if c["name"].startswith("5f_"))
+    bad = {
+        "a null expect, no follow-up": dict(a5, expect=None),
+        "an empty one_of, no follow-up": dict(a5, expect=None, one_of=[]),
+        "expect and one_of both": dict(a5, one_of=f5["one_of"]),
+    }
+    for label, c in bad.items():
+        c.pop("then", None)
+        with pytest.raises(AssertionError, match="asserts no answer|not both"):
+            answers31(c)
+        # the claim's own test body refuses it before it starts the driver (no plant copy, no run)
+        with pytest.raises(AssertionError, match="asserts no answer|not both"):
+            test_C_GATE_31_r5_a_fault_behind_a_stored_row_is_one_internal_error_object(site, c)
+        assert not os.path.exists(site.sentinel), (label, "the body started a run")
+    assert answers31(dict(a5, expect={})) == [{}]  # an empty `expect` stays an answer, so it reaches the key-set check
+    with pytest.raises(KeyError):  # ... and fails there (no `key_set`), where the old falsy test skipped it
+        check_ks_of({}, "checker")
 
 
 # =====================================================================================================================
@@ -576,6 +639,75 @@ def test_C_GATE_29_r5_the_id_rewrite_moves_the_id_value_alone(tmp_path):
 
 
 # =====================================================================================================================
+# C-GATE-29 · review of round 5: the id rule at its edges, on every op, at any line (fixtures/known-bad/C-GATE-29.fault.json)
+# =====================================================================================================================
+def fault29_fixture():
+    """`C-GATE-29.fault.json`: the loophole cases of the review, in the round-4 case shape (stores.run_case reads them).
+    Every case names its faults in `teeth`, a GREEN-today pin also its `today_teeth`, and every fault named is described
+    in `faults` (a case that names no fault has never been shown to say no)."""
+    fx = base.fixture("C-GATE-29.fault")
+    assert fx.get("claim") == "C-GATE-29" and fx.get("why"), fx.get("claim")
+    names = [c["name"] for c in fx["cases"]]
+    assert names and len(names) == len(set(names)), "case names are unique"
+    assert set(fx["teeth"]) == set(names), ("every case names its teeth", sorted(set(names) ^ set(fx["teeth"])))
+    for name, named in fx["teeth"].items():
+        assert named and set(named) <= set(fx["faults"]), (name, named, "every fault named is described")
+    greens = {c["name"] for c in fx["cases"] if c["today"] == "GREEN"}
+    assert set(fx["today_teeth"]) == greens, ("a GREEN-today pin names its today_teeth", sorted(greens ^ set(fx["today_teeth"])))
+    return fx
+
+
+@pytest.mark.parametrize("case", [pytest.param(c, id=c["name"]) for c in fault29_fixture()["cases"]])
+def test_C_GATE_29_r5_review_the_id_rule_holds_at_its_edges_on_every_op_at_any_line(site, case):
+    """@claim C-GATE-29 (round 5 review, (5f)-(5h); R-GATE-13, D17, Q45) — one PASSROW (plus the rows a case names), one
+    record line edited so its `id` is the value the case plants, every other byte kept (the planted bytes read back by
+    the test: `record_holds`, `record_lines`, `record_ops`, the index ids), then a checker run that would write the
+    sentinel. (5f) the range edges: -2**63 - 1 refuses (`ledger_stale: unreplayable line 1: `, no `rebuild`, exit 2, KS,
+    no checker, no new line, TRUTHSNAP equal); 2**63 - 1, -2**63, -1 and 0, each rebuilt into the index first, are
+    integers inside the range and skip with ledger.py's own resume answer. (5g) the rule reads every line whatever its
+    op: an `artifact`, `link`, `signoff`, `item` line and an `item_close` line whose `id` is `true`, "1", `null`,
+    `false` and "1" refuse at that line. (5h) `<n>` counts blank lines for an id fault, and the first fault in file
+    order gives the detail whichever kind of fault it is. Today: RED on every refusal (revision 2 never reads the record
+    and skips on the intact index); GREEN on the four pins (revision 2 skips; teeth: a copy of today's driver that
+    refuses every record). Teeth: the fixture's `teeth` map names, per case, the faults of a revision-9 stand-in that
+    turn it red."""
+    stores.run_case(site, case, base.fixture("C-GATE-29"))
+
+
+def test_C_GATE_29_r5_review_the_record_edit_moves_the_id_value_alone(site):
+    """@claim C-GATE-29 (round 5 review, tautology note) — GREEN-TODAY, reads no driver: the loophole cases plant their
+    ids with the round-4 verb `record_edit_line`, which rewrites a line through `json.dumps(..., sort_keys=True)`. On the
+    six lines ledger.py itself writes (a gate, an artifact, a link, a signoff, an item and an item_close line, each with
+    id 1), the edit to each value the cases plant yields the original bytes with the JSON text of `id` replaced and
+    nothing else, and no other line moves: the premise 'the case changed the id and nothing else' holds in bytes."""
+    repo = site.repo
+    base.ledger_gate_row(repo, "spec", "pass", "x", base.DEFAULT_INPUTS, "{}")
+    for args in (["artifact", "--kind", "spec", "--path", "docs/acme-spec.md"],
+                 ["link", "--from", "element:e1", "--to", "requirement:r1", "--pin", "p1"],
+                 ["signoff", "--element", "e1", "--owner", "o1", "--decision", "d1", "--verdict", "yes"],
+                 ["item", "--gate", "1", "--text", "finding"], ["item", "--close", "1", "--by", "x"]):
+        p = base.ledger_cli(repo, args)
+        assert p.returncode == 0, (args, base.stderr_text(p)[-200:])
+    original = base.jsonl_bytes(repo)
+    lines = original.split(b"\n")[:-1]
+    assert [json.loads(line)["op"] for line in lines] == ["gate", "artifact", "link", "signoff", "item", "item_close"]
+    planted = {json.dumps(s["record_edit_line"]["set"]["id"]): s["record_edit_line"]["set"]["id"]
+               for c in fault29_fixture()["cases"] for s in c["setup"] if "record_edit_line" in s}  # keyed by JSON text: False and 0 stay two
+    values = [planted[k] for k in sorted(planted)]
+    assert len(values) == 9 and "false" in planted and "0" in planted, sorted(planted)
+    for at in range(1, len(lines) + 1):
+        assert lines[at - 1].count(b'"id": 1') == 1, (at, lines[at - 1])
+        for value in values:
+            stores.apply_setup(site, {"record_edit_line": {"line": at, "set": {"id": value}}}, {})
+            after = base.jsonl_bytes(repo).split(b"\n")[:-1]
+            want = list(lines)
+            want[at - 1] = lines[at - 1].replace(b'"id": 1', b'"id": ' + json.dumps(value).encode("utf-8"), 1)
+            assert after == want, (at, value, "the edit moved more than the id value")
+            with open(base.jsonl_path(repo), "wb") as f:
+                f.write(original)
+
+
+# =====================================================================================================================
 # C-GATE-15 · round 5 (5a): the static default admits a memory database and a scratch copy, and nothing more
 # =====================================================================================================================
 MEMORY = ":memory:"
@@ -664,10 +796,31 @@ def memory_opener(node):
     return isinstance(db[0], ast.Constant) and isinstance(db[0].value, str) and db[0].value == MEMORY
 
 
+def escapes(part):
+    """A path text that leaves the folder it lands in: it starts with `/` (os.path.join drops everything before an
+    absolute part) or holds a `..` component."""
+    return part.startswith("/") or ".." in part.split("/")
+
+
+def inside_literal(node):
+    """False for a string literal that escapes; True for anything else (a join part that is no literal stays
+    admitted: residual (d))."""
+    return not (isinstance(node, ast.Constant) and isinstance(node.value, str) and escapes(node.value))
+
+
+def literal_prefix(node):
+    """A `prefix` argument that keeps the folder inside the temp folder: absent, `None`, or a string literal that does
+    not escape. Fail-closed (Q46): a prefix built from a name, a join or a call reads red, as `dir=` does."""
+    return node is None or (isinstance(node, ast.Constant)
+                            and (node.value is None or (isinstance(node.value, str) and not escapes(node.value))))
+
+
 def maker(node, which=MAKERS):
-    """`tempfile.mkdtemp()` or `tempfile.TemporaryDirectory()` with no `dir` (keyword or third positional)."""
+    """`tempfile.mkdtemp()` or `tempfile.TemporaryDirectory()` with no `dir` (keyword or third positional) and a
+    `prefix` (second positional or keyword) that is absent or a literal that stays inside: an absolute prefix names
+    its own place and `../x-` climbs out, the same door `dir=` opens."""
     return (isinstance(node, ast.Call) and base.dotted(node.func) in which and not splat(node)
-            and len(node.args) < 3 and base.kw(node, "dir") is None)
+            and len(node.args) < 3 and base.kw(node, "dir") is None and literal_prefix(arg(node, 1, "prefix")))
 
 
 def memory_names(binds):
@@ -677,9 +830,10 @@ def memory_names(binds):
 
 
 def joined_on(node, names):
-    """`os.path.join(<one of names>, ...)`."""
+    """`os.path.join(<one of names>, ...)`, no later part a literal that escapes (`/etc`, `..`)."""
     return (isinstance(node, ast.Call) and base.dotted(node.func) == "os.path.join" and not splat(node)
-            and bool(node.args) and isinstance(node.args[0], ast.Name) and node.args[0].id in names)
+            and bool(node.args) and isinstance(node.args[0], ast.Name) and node.args[0].id in names
+            and all(inside_literal(a) for a in node.args[1:]))
 
 
 def scratch_names(binds):
@@ -924,6 +1078,105 @@ def test_C_GATE_15_r5_b_every_run_leaves_the_temp_folder_empty(site, case):
 
 
 # =====================================================================================================================
+# C-GATE-15 · review of round 5: a scratch name cannot leave its folder, and a refusal or a fault leaves the temp folder
+# empty (fixtures/known-bad/C-GATE-15.fault.json)
+# =====================================================================================================================
+def fault15_fixture():
+    """`C-GATE-15.fault.json`: the review's static entries (the form of `static_mutants_r5`) and its fault runs. Every
+    entry names its colour (a RED entry its red_reason) and the faults (`teeth`) that turn it the wrong colour, each
+    described in `faults`; a GREEN-today run also names its `today_teeth`, faults planted in a copy of today's driver."""
+    fx = base.fixture("C-GATE-15.fault")
+    assert fx.get("claim") == "C-GATE-15" and fx.get("why") and fx.get("faults"), fx.get("claim")
+    seen = set()
+    for key in ("static_mutants_fault", "fault_runs"):
+        assert fx.get(key), key
+        for c in fx[key]:
+            assert c.get("name") and c["name"] not in seen, (key, c.get("name"), "names are unique")
+            seen.add(c["name"])
+            assert c.get("why") and c.get("today") in COLOURS, c["name"]
+            assert (c["today"] == "RED") is bool(c.get("red_reason")), (c["name"], "RED needs a red_reason")
+            assert c.get("teeth") and set(c["teeth"]) <= set(fx["faults"]), (c["name"], "every tooth is a described fault")
+            if key == "fault_runs" and c["today"] == "GREEN":
+                assert c.get("today_teeth"), (c["name"], "a GREEN-today run names its today_teeth")
+    return fx
+
+
+def fault15_params(key):
+    return [pytest.param(c, id=c["name"]) for c in fault15_fixture()[key]]
+
+
+@pytest.mark.parametrize("case", fault15_params("static_mutants_fault"))
+def test_C_GATE_15_r5_review_a_scratch_name_cannot_leave_its_folder(case):
+    """@claim C-GATE-15 (round 5 review, (5a), D16, Q46) — GREEN-TODAY, reads no driver for the sample head and the real
+    driver's text for the second (revision 2 holds no tempfile call): the amended default on each entry appended to the
+    locked sample driver text and to the driver under test. Known-good (kg8): a scratch folder with a literal `prefix`,
+    a join on a name bound to a join, and a copy into a join whose last part is a name; no problem, while the round-4
+    walk refuses it. Known-bad, each naming its line: `os.path.join(<scratch>, \"/etc/hosts\")` (the join drops the
+    scratch folder) behind a copy (kb26); a `..` part behind a write-mode open (kb27) and behind `shutil.rmtree` (kb28);
+    a maker with an absolute `prefix` (kb29), a `..` prefix (kb30), a prefix the walk cannot read (kb31), an absolute
+    prefix in the second positional place (kb32); a join with a `*parts` argument (kb33); a maker with `dir` as the
+    third positional argument (kb34); a maker with a `*args` (kb35) or `**opts` (kb36) argument; a `..` component in
+    the middle of a join part (kb37). Teeth: the walk faults X-join-abs, X-join-dotdot, X-join-splat, X-maker-abs,
+    X-maker-dotdot, X-maker-name, X-maker-kwonly, X-maker-posdir, X-strict-part, X-maker-splat and X-dotdot-lead of the
+    fixture, planted in a scratch copy of this file, each turn their named entries the wrong colour."""
+    text = check_static(base.SAMPLE_DRIVER, case)
+    if case["expect"]["walk_ok"]:
+        assert stores.walk_driver_extended_r4(text), (case["name"], "the round-4 walk passes it: it tests no relaxation")
+    real = base.read_text(base.SCRIPT)
+    assert walk_driver_extended_r5(real) == [], ("the unmutated driver", walk_driver_extended_r5(real))
+    check_static(real, case)
+
+
+@pytest.mark.parametrize("case", fault15_params("fault_runs"))
+def test_C_GATE_15_r5_b_review_a_refusal_or_a_fault_leaves_the_temp_folder_empty(site, case):
+    """@claim C-GATE-15 (round 5 review, (5b), R-GATE-08) — the temp-folder pin on the paths the five runs of (5b) do not
+    take, with TMPDIR set to a fresh, empty folder under tmp_path in the driver's environment (every run of the case,
+    setup included): after a PASSROW whose record then ends in a half line `{\"op\":` (fr1) or holds `\"id\": true` on
+    line 1 (fr2) the run refuses `ledger_stale: unreplayable line <n>: `, exit 2, no checker; through a SCRIPTS_COPY with
+    RAISING_LEDGER (fr3), STORED_RAISING_LEDGER (fr4) or POISONED_RETURN (fr5) and a checker that passes the run ends in
+    its fault path (fr3, fr4: the plant fired, `RuntimeError` in stdout or on stderr; fr5 allows two answers and asks no
+    evidence). The folder is asserted to exist and be empty before the setup, after each setup step, before the run and
+    after it. Today: RED on fr1 and fr2 (revision 2 never reads the record and skips); GREEN on fr3-fr5 (revision 2
+    makes no temp file and its fault path is a traceback; teeth: T-leak-end, a `tempfile.mkdtemp()` made before the gate
+    write and removed after the answer printed, planted in a copy of today's driver). Teeth of a revision-9 stand-in:
+    X-leak-notjson (fr1), X-leak-id (fr2), X-leak-append (fr3, fr4), X-leak-catchall (fr5); the five runs of (5b) stay
+    green under each of them."""
+    case = site.expand(case)
+    tmpdir = os.path.join(site.base, "tmpdir")
+    os.makedirs(tmpdir)
+    env = {"TMPDIR": tmpdir}
+
+    def empty(when):
+        assert os.path.isdir(tmpdir) and os.listdir(tmpdir) == [], (when, "the temp folder holds", os.listdir(tmpdir))
+
+    for step in case["setup"]:
+        empty("before setup")
+        if step.get("passrow"):
+            p = run_with_env(site, base.DEFAULT_FLAGS, base.OK, env)
+            obj = base.parse_one_object(p.stdout)
+            assert (p.returncode, obj.get("status"), obj.get("row_id")) == (0, "pass", 1), ("PASSROW", p.returncode, obj)
+        else:
+            stores.apply_setup(site, step, {})  # an edit of the record: no driver run
+        empty(f"after setup step {step}")
+    empty("before the run")
+    script = make_copy(site, case["plant"], "planted") if case["plant"] else None
+    p, _ = site.run_driver(site.driver_cmd(list(base.DEFAULT_FLAGS), checker=case["checker"], script=script), env=env,
+                           script=script)
+    exp = case["expect"]
+    if exp["outcome"] == "stale":
+        error = base.parse_one_object(p.stdout).get("error")
+        assert p.returncode == 2 and isinstance(error, str) and error.startswith(exp["error_prefix"]), (
+            case["name"], p.returncode, error)
+        assert not os.path.exists(site.sentinel), "a checker started"
+    else:
+        assert exp["outcome"] == "fault", exp
+        if exp["fired"]:
+            assert b"RuntimeError" in p.stdout + p.stderr, (
+                case["name"], "the planted fault never fired", p.returncode, p.stdout[-200:], p.stderr[-200:])
+    empty("after the run")
+
+
+# =====================================================================================================================
 # C-GATE-14, C-GATE-19, C-GATE-20 · round 5: the carries re-run with a stating report
 # =====================================================================================================================
 def round4_test(case, name):
@@ -1101,12 +1354,17 @@ def test_C_GATE_19_r5_stating_report_helpers_say_no():
     report says no where 0.8 does. `verdict: pass` + a body states pass and not fail; so do the line with blanks round
     it, a CRLF line end and a lone line with no newline; the other verdict, a capital, a trailing word or full stop, a
     leading byte-order mark, a later line, an empty file and REPORT_RAW state nothing; stating_text puts the body after
-    one newline byte for byte, and stored_report is `independent_of: <author trimmed>` + the whole text."""
+    one newline byte for byte, and stored_report is `independent_of: <author trimmed>` + the whole text.
+    Review (2026-11-12): the first line ends at `\\n` alone and the blanks are everything `str.isspace()` accepts
+    (claims 0.8), so a first line cut at any other line boundary (`str.splitlines`: `\\r`, `\\x0b`, `\\x85`, U+2028)
+    or stripped of ASCII blanks only reads wrong here; seventeen planted faults of the helpers turn this test red."""
     assert states(b"verdict: pass\nfine\n", "pass") and not states(b"verdict: pass\nfine\n", "fail")
-    for good in (b" verdict: pass \r\nx", b"verdict: pass\r\n", b"verdict: pass", b"\tverdict: pass\x0b\n"):
+    for good in (b" verdict: pass \r\nx", b"verdict: pass\r\n", b"verdict: pass", b"\tverdict: pass\x0b\n",
+                 "\u00a0verdict: pass\u2003\n".encode(), b"\x1cverdict: pass\x1f\nx", "\x85verdict: pass\n".encode()):
         assert states(good, "pass"), good
     for bad in (b"verdict: fail\n", b"Verdict: pass\n", b"verdict: pass, with notes\n", b"verdict: pass.\n",
-                b"\xef\xbb\xbfverdict: pass\n", b"# Report\nverdict: pass\n", b"", b"verdict:  pass\n", iso.REPORT_RAW):
+                b"\xef\xbb\xbfverdict: pass\n", b"# Report\nverdict: pass\n", b"", b"verdict:  pass\n", iso.REPORT_RAW,
+                b"verdict: pass\x0bmore\n", b"verdict: pass\rmore\n", "verdict: pass\u2028more\n".encode()):
         assert not states(bad, "pass"), bad
     assert stating_text("fail", "reasons\n") == "verdict: fail\nreasons\n"
     raw = stating_text("pass", "a\r\nb\t").encode("utf-8") + b"\xff"
