@@ -727,10 +727,7 @@ def run(a, tail, repo, real_repo, st):
     report = None
     if a.mode == "inspection":
         reader, author = a.model.casefold(), a.independent_of.casefold()
-        # J-6 containment test; a name with a blank inside stays whole (N-7, C-GATE-01 4j),
-        # so containment applies only when neither name holds one.
-        spaced = any(len(n.split()) > 1 for n in (reader, author))
-        if reader == author or (not spaced and (reader in author or author in reader)):
+        if reader == author or reader in author or author in reader:
             fail_out(a, "same_model", f"the reader and the author share one name: {a.model} and {a.independent_of}", **st)
         try:
             if not stat.S_ISREG(os.stat(a.report_file).st_mode):
