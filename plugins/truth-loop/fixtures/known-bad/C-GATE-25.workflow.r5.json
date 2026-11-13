@@ -110,6 +110,82 @@
       "red_reason": "the revision-2 file holds no K-5 test (lines 19-31), so the run goes on. Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec-inspection\"}; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']; the scenario's path never reaches the inspector, yet 1 inspector call(s) ran"
     },
     {
+      "name": "a5_spec_is_the_relative_report_path",
+      "check": "5a",
+      "args_patch": {
+        "spec": "docs/inspections/acme-spec-inspection.md"
+      },
+      "expect": {
+        "throws": true,
+        "agent_calls": 0,
+        "ledger": []
+      },
+      "reaches_inspector": false,
+      "why": "(5a, K-5, the spec's step) spec set to the report path relative to the repo: the entry is joined to `repo` as R-GATE-10 does, it then names the report file, and the workflow throws before any agent",
+      "today": "RED",
+      "red_reason": "the revision-2 file holds no K-5 test (lines 19-31), so the run goes on. Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/inspections/acme-spec-inspection.md\", \"stopped_at\": \"spec-inspection\"}; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']; the scenario's path never reaches the inspector, yet 1 inspector call(s) ran"
+    },
+    {
+      "name": "a5_report_path_under_a_repo_typed_with_a_trailing_slash",
+      "check": "5a",
+      "args_patch": {
+        "repo": "$REPO/",
+        "design": [
+          "docs/acme-design.md",
+          "docs/inspections/acme-spec-inspection.md"
+        ]
+      },
+      "expect": {
+        "throws": true,
+        "agent_calls": 0,
+        "ledger": []
+      },
+      "reaches_inspector": false,
+      "why": "(5a, K-5) `repo` typed with a closing `/`: `<repo>` is `--repo` as typed, so the report path reads `<repo>//docs/inspections/...` and is collapsed the same way as the entry; the design entry that names it throws before any agent",
+      "today": "RED",
+      "red_reason": "the revision-2 file holds no K-5 test (lines 19-31), so the run goes on. Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec-inspection\"}; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']; the scenario's path never reaches the inspector, yet 1 inspector call(s) ran"
+    },
+    {
+      "name": "a5_report_named_with_dashboard_false_throws_before_the_formula_probe",
+      "check": "5a",
+      "args_patch": {
+        "dashboard": false,
+        "design": [
+          "docs/acme-design.md",
+          "docs/inspections/acme-spec-inspection.md"
+        ]
+      },
+      "expect": {
+        "throws": true,
+        "agent_calls": 0,
+        "ledger": []
+      },
+      "reaches_inspector": false,
+      "why": "(5a, K-5) `dashboard: false` sends the formula probe before the `spec` phase; K-5 throws before that probe too, so no agent runs (G-6, K-5)",
+      "today": "RED",
+      "red_reason": "the revision-2 file holds no K-5 test (lines 19-31), so the run goes on. Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec-inspection\"}; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']; the scenario's path never reaches the inspector, yet 1 inspector call(s) ran"
+    },
+    {
+      "name": "a5_report_named_with_force_inspection_still_throws",
+      "check": "5a",
+      "args_patch": {
+        "force_inspection": true,
+        "design": [
+          "docs/acme-design.md",
+          "docs/inspections/acme-spec-inspection.md"
+        ]
+      },
+      "expect": {
+        "throws": true,
+        "agent_calls": 0,
+        "ledger": []
+      },
+      "reaches_inspector": false,
+      "why": "(5a, K-5) `force_inspection: true` changes nothing in the name test: the entry that names the report file throws before any agent",
+      "today": "RED",
+      "red_reason": "the revision-2 file holds no K-5 test (lines 19-31), so the run goes on. Seen today on the real file: did not throw: returned {\"models\": {\"author\": \"fable\", \"inspector\": \"opus\"}, \"phases\": [{\"phase\": \"spec\", \"row_id\": 1, \"skipped\": false, \"status\": \"pass\"}, {\"phase\": \"spec-inspection\"}], \"slug\": \"acme\", \"spec\": \"docs/acme-spec.md\", \"stopped_at\": \"spec-inspection\"}; 4 agent call(s) ran, 0 expected: ['spec/checker', 'spec-inspection/resume-only', 'inspector', 'spec-inspection/inspection']; the scenario's path never reaches the inspector, yet 1 inspector call(s) ran"
+    },
+    {
       "name": "b5_another_slugs_report_file_runs",
       "check": "5b",
       "args_patch": {
@@ -187,6 +263,26 @@
       },
       "reaches_inspector": true,
       "why": "(5b, K-5 known-good neighbour) the report's whole relative path under another folder: the names differ, so the run goes on with no throw (M124 throws here)",
+      "today": "GREEN"
+    },
+    {
+      "name": "b5_report_path_in_other_letter_case_runs",
+      "check": "5b",
+      "args_patch": {
+        "design": [
+          "docs/acme-design.md",
+          "docs/acme-ui.md",
+          "docs/inspections/ACME-spec-inspection.md"
+        ]
+      },
+      "expect": {
+        "throws": false,
+        "call_kinds_prefix": [
+          "spec/checker"
+        ]
+      },
+      "reaches_inspector": true,
+      "why": "(5b, K-5 known-good neighbour) the report name in other letter case: K-5 reads names only, so this spelling does not throw (a file system that folds case rewrites it between the probe and the row call, and that call ends in `inputs_changed`, with no row)",
       "today": "GREEN"
     },
     {
@@ -977,7 +1073,8 @@
         "with": "for (const p of [...A.design]) if (namesReport(p))"
       },
       "scenarios": [
-        "a5_spec_is_the_absolute_report_path"
+        "a5_spec_is_the_absolute_report_path",
+        "a5_spec_is_the_relative_report_path"
       ],
       "problem_contains": "did not throw",
       "why": "(M122, 5a) K-5 tested on design alone",
@@ -1069,6 +1166,103 @@
       "problem_contains": "threw:",
       "why": "(lane addition, 5b) K-5 on the report's folder alone: another slug's report and a `.md.txt` name throw (the two neighbours M124 cannot reach)",
       "today": "GREEN"
+    },
+    {
+      "name": "x25_k5_spec_not_joined_to_the_repo",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "const namesReport = (p) => typeof p === 'string' && collapse(p.startsWith('/') ? p : `${A.repo}/${p}`) === collapse(REPORT)",
+        "with": "const namesReport = (p) => typeof p === 'string' && collapse(p.startsWith('/') || p === A.spec ? p : `${A.repo}/${p}`) === collapse(REPORT)"
+      },
+      "scenarios": [
+        "a5_spec_is_the_relative_report_path"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(lane addition, 5a) K-5 joins the design entries to `repo` and leaves the spec as typed: a relative spec that names the report file passes",
+      "today": "GREEN"
+    },
+    {
+      "name": "x25_k5_report_path_left_uncollapsed",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "const namesReport = (p) => typeof p === 'string' && collapse(p.startsWith('/') ? p : `${A.repo}/${p}`) === collapse(REPORT)",
+        "with": "const namesReport = (p) => typeof p === 'string' && collapse(p.startsWith('/') ? p : `${A.repo}/${p}`) === REPORT"
+      },
+      "scenarios": [
+        "a5_report_path_under_a_repo_typed_with_a_trailing_slash"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(lane addition, 5a) K-5 collapses the entry but not the report path: a `repo` typed with a closing `/` hides the match",
+      "today": "GREEN"
+    },
+    {
+      "name": "x25_k5_compare_case_folded",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "const namesReport = (p) => typeof p === 'string' && collapse(p.startsWith('/') ? p : `${A.repo}/${p}`) === collapse(REPORT)",
+        "with": "const namesReport = (p) => typeof p === 'string' && collapse(p.startsWith('/') ? p : `${A.repo}/${p}`).toLowerCase() === collapse(REPORT).toLowerCase()"
+      },
+      "scenarios": [
+        "b5_report_path_in_other_letter_case_runs"
+      ],
+      "problem_contains": "threw:",
+      "why": "(lane addition, 5b) K-5 folds letter case: the other-case spelling the spec leaves to the row call's `inputs_changed` throws",
+      "today": "GREEN"
+    },
+    {
+      "name": "x25_k5_runs_after_the_formula_probe",
+      "m": "x",
+      "mutate": [
+        {
+          "file": "sample_r9",
+          "replace": "for (const p of [A.spec, ...A.design]) if (namesReport(p)) throw new Error(`sample: ${p} names the report file the inspector writes (K-5)`)\n",
+          "with": ""
+        },
+        {
+          "file": "sample_r9",
+          "replace": "\nphase('Spec')\n",
+          "with": "\nfor (const p of [A.spec, ...A.design]) if (namesReport(p)) throw new Error(`sample: ${p} names the report file the inspector writes (K-5)`)\nphase('Spec')\n"
+        }
+      ],
+      "scenarios": [
+        "a5_report_named_with_dashboard_false_throws_before_the_formula_probe"
+      ],
+      "problem_contains": "agent call(s) ran, 0 expected: ['probe']",
+      "why": "(lane addition, 5a) K-5 moved below the formula probe: with `dashboard: false` one agent has run before the throw",
+      "today": "GREEN"
+    },
+    {
+      "name": "x25_k5_skipped_when_dashboard_false",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "for (const p of [A.spec, ...A.design]) if (namesReport(p)) throw new Error(`sample: ${p} names the report file the inspector writes (K-5)`)\n",
+        "with": "if (DASHBOARD !== false) for (const p of [A.spec, ...A.design]) if (namesReport(p)) throw new Error(`sample: ${p} names the report file the inspector writes (K-5)`)\n"
+      },
+      "scenarios": [
+        "a5_report_named_with_dashboard_false_throws_before_the_formula_probe"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(lane addition, 5a) K-5 skipped when `dashboard` is `false`",
+      "today": "GREEN"
+    },
+    {
+      "name": "x25_k5_skipped_when_force_inspection",
+      "m": "x",
+      "mutate": {
+        "file": "sample_r9",
+        "replace": "for (const p of [A.spec, ...A.design]) if (namesReport(p)) throw new Error(`sample: ${p} names the report file the inspector writes (K-5)`)\n",
+        "with": "if (!FORCE_INSPECTION) for (const p of [A.spec, ...A.design]) if (namesReport(p)) throw new Error(`sample: ${p} names the report file the inspector writes (K-5)`)\n"
+      },
+      "scenarios": [
+        "a5_report_named_with_force_inspection_still_throws"
+      ],
+      "problem_contains": "did not throw",
+      "why": "(lane addition, 5a) K-5 skipped when `force_inspection` is `true`",
+      "today": "GREEN"
     }
   ],
   "sweep_5d": {
@@ -1101,6 +1295,6 @@
         "m113_no_file_clause_dropped_from_the_spec_relay": "holds no no-file clause"
       }
     },
-    "red_reason": "the revision-2 relay text holds no no-file clause, so every path that reaches a mechanical agent reads red; measured on 98 entries, e.g. agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
+    "red_reason": "the revision-2 relay text holds no no-file clause, so every path that reaches a mechanical agent reads red; measured on 99 entries, e.g. agent call #0 (spec/checker) holds no no-file clause (a negation, 'file', and one of create/write/add, one of change/modify/edit and one of remove/delete, in one clause)"
   }
 }
