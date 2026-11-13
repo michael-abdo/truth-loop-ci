@@ -2901,10 +2901,13 @@ Predicate (round 5): the predicate and (4c) stand, except that the static defaul
 used to read red (Q46). A **memory name** = a name whose every binding in the driver is
 `sqlite3.connect(":memory:")`, the argument that one string literal (an assignment or a `with … as`). A
 **scratch name** = a name whose every binding is `tempfile.mkdtemp()` or `tempfile.TemporaryDirectory()` with
-no `dir` argument (or the name a `with` binds from the second), or `os.path.join(<scratch name>, …)`. These
-now pass: the `:memory:` opener; `.execute`, `.executemany`, `.executescript` and `.commit` on a memory name,
+no `dir` argument (keyword or third positional), no `*` or `**` argument and a `prefix` (second positional or
+keyword) that is absent, `None` or a string literal that stays inside the temp folder (review: it does not start
+with `/` and holds no `..` component) (or the name a `with` binds from the second), or `os.path.join(<scratch
+name>, …)` with no `*` argument and no later part that is a string literal leaving the folder (review: one that
+starts with `/`, which `os.path.join` takes as the new root, or holds a `..` component). These now pass: the `:memory:` opener; `.execute`, `.executemany`, `.executescript` and `.commit` on a memory name,
 when the SQL text (the first argument) is a string constant that names neither `ATTACH` nor `VACUUM INTO`; the
-two `tempfile` makers with no `dir`; `shutil.copyfile`, `shutil.copy` and `shutil.copy2` whose target is a
+two `tempfile` makers as a scratch name binds them; `shutil.copyfile`, `shutil.copy` and `shutil.copy2` whose target is a
 scratch name or an `os.path.join` on one; `shutil.rmtree` of a scratch name; a write-mode `open(` on a path
 joined on a scratch name; `Ledger(<scratch name>)`. Every other rule stands: no `open(` on a `.jsonl` name
 under the repository, no SQL write through any other connection, no opener but the read-only form or
@@ -2915,27 +2918,116 @@ Violation (round 5): a claim that bans a route the spec allows turns a correct b
 wide lets a build write the real index through a connection it once opened on `:memory:`.
 Check (round 5): (5a) static, on planted sources and on the real driver.
 `fixtures/known-bad/C-GATE-15.r5.json`, key `static_mutants_r5`: known-good `kg4` (the two stores replayed
-into a `:memory:` connection with `CREATE TABLE` and `INSERT`, constants only) and `kg5` (a scratch folder
+into a `:memory:` connection with `CREATE TABLE` and `INSERT`, constants only), `kg5` (a scratch folder
 from `tempfile.mkdtemp()`, the record copied into it, `Ledger(<that folder>)` and `rebuild` run there, the
-folder removed) read green; known-bad `kb17` (a memory name also bound to a file opener, then an `INSERT`
-through it), `kb18` (`sqlite3.connect(":memory:" + x)`), `kb19` (`ATTACH DATABASE` through a memory
-connection), `kb20` (`VACUUM INTO` through one), `kb21` (a copy whose target is the repository's record),
-`kb22` (`tempfile.mkdtemp(dir=repo)`) and `kb23` (`Ledger(<scratch name>)` beside an `open(` in write mode on
-the repository's own `.truth/` path) read red, each naming its line. The real driver read under the amended
-rules: today: **GREEN** (derived: revision 2 holds no `sqlite3` call and no `tempfile` call). (5b) behavioural
-pin: with `TMPDIR` set to a fresh, empty folder, that folder is empty after each of five runs: a pass row, a
-skip, a `ledger_stale` refusal, a resume-only run and an inspection run. today: **GREEN** for the first two
-and the fourth (measured: 0 names left), **RED** for the other two (derived: revision 2 knows no
-`ledger_stale` and refuses the six-flag line).
+folder removed), `kg6` (writes and copies inside a `with tempfile.TemporaryDirectory() as` folder) and `kg7` (a
+memory connection from a `with`, with `.executescript`, `.executemany` and `.commit` on it) read green, and the
+round-4 walk reads each of them red (so the relaxation is what lets it pass); known-bad `kb17` (a memory name also
+bound to a file opener, then an `INSERT` through it), `kb18` (`sqlite3.connect(":memory:" + x)`), `kb19`
+(`ATTACH DATABASE` through a memory connection), `kb20` (`VACUUM INTO` through one), `kb21` (a copy whose target
+is the repository's record), `kb22` (`tempfile.mkdtemp(dir=repo)`), `kb23` (`Ledger(<scratch name>)` beside an
+`open(` in write mode on the repository's own `.truth/` path), `kb24` (SQL text held in a name, run on a memory
+name) and `kb25` (a name bound to a maker and to the repository, then removed) read red, each naming its line. The
+real driver read under the amended rules: unmutated it draws no problem, each shape appended to it reads as on the
+sample text, and the round-4 shapes and the locked walk cases keep their colour. today: **GREEN** (derived: revision
+2 holds no `sqlite3` call and no `tempfile` call). (5b) behavioural pin: with `TMPDIR` set to a fresh, empty folder,
+that folder is empty after each of five runs: a pass row, a skip, a `ledger_stale` refusal, a resume-only run and an
+inspection run. today: **GREEN** on the pass row, the skip and the resume-only run (measured: 0 names left), **RED**
+on the `ledger_stale` refusal and the inspection run (derived: revision 2 knows no `ledger_stale` and refuses the
+six-flag line).
 B_f (round 5), `fixtures/known-bad/C-GATE-15.r5.json`: `static_mutants_r5` (per entry the source text,
 `expect` green or red, and for red the rule it breaks) and `round5_cases` (the five runs of (5b)).
-Tautology notes (round 5): `kg4` and `kg5` keep the amended walk from reading every source red; `kb17` to
-`kb23` keep the two exemptions from swallowing a write to the real stores; (5b) asserts the folder exists and
+Tautology notes (round 5): `kg4` to `kg7` keep the amended walk from reading every source red; `kb17` to
+`kb25` keep the exemptions from swallowing a write to the real stores; (5b) asserts the folder exists and
 is empty before each run, and that the driver's environment holds the `TMPDIR` value.
-Mutation proof (round 5), faults planted in the walk itself, each of which must turn a named fixture the wrong
-colour: the SQL-write exemption widened to every connection once any `:memory:` opener exists (`kb17` reads
-green: caught); the copy exemption widened to every target once any temp maker exists (`kb21` reads green:
-caught). M111 (the driver leaves its scratch folder behind) reads red on (5b).
+Mutation proof (round 5), faults planted in the walk itself (`walk_faults` of `C-GATE-15.r5.json`, each planted
+alone in a scratch copy of the lane file), each of which must turn a named fixture the wrong colour (measured,
+2026-11-12): W0 (the relaxation left out) turns `kg4` to `kg7` red (on the revision-9 stand-in, which replays into
+`:memory:` and a scratch copy itself, the real-driver check of every entry reads red too); W1 (the SQL-write
+exemption widened to every connection once any `:memory:` opener exists) and W6 (a name with one `:memory:` binding
+read as a memory name) turn `kb17` green; W2 (the copy exemption widened to every target once any temp maker
+exists) turns `kb21` green; W3 (a connect whose first argument only starts with `:memory:`) turns `kb18` green; W4
+(a maker admitted with a `dir`) turns `kb22` green; W5 (a write-mode `open(` admitted on any path once a scratch
+name exists) turns `kb23` green; W7 (a name with one maker binding read as a scratch name) turns `kb25` green; W8
+(the SQL text test dropped) turns `kb24` green. W2, W4 and W5 turn further entries too (round-4, locked and review
+ones), which only adds teeth. M111 (the driver leaves a `tempfile.mkdtemp()` folder behind on every run), planted
+in a scratch revision-9 stand-in, turns all five runs of (5b) red; planted in a copy of today's driver it turns
+the three GREEN-today runs red (the pass row, the skip, the resume-only run) and leaves the two RED-today runs red.
+Round 5 review (2026-11-12, fault lane; `fixtures/known-bad/C-GATE-15.fault.json`). Predicate (review): a scratch
+name names a place inside the temp folder, so the rules read every argument that decides the place. (1)
+`os.path.join` takes a later part that starts with `/` as the new root and a `..` part climbs out: a join on a
+scratch name stays a scratch name only while no later part is a string literal that starts with `/` or holds a
+`..` component (anywhere in the part: `a/../../b` leaves the folder), and no argument is a `*` splat. (2)
+`tempfile.mkdtemp(prefix="/abs/x-")` creates its folder at that absolute path and ignores `TMPDIR`;
+`prefix="../x-"` climbs out of it. A maker stays a scratch maker only with a `prefix` that is absent, `None` or a
+string literal that stays inside; a prefix the walk cannot read (a name, a join, a call) reads red, as a `dir`
+argument does (fail-closed, Q46). (3) `dir` is also the third positional argument of `mkdtemp(suffix, prefix,
+dir)`: a maker with a third positional argument reads red (the base walk already read it; `kb34` pins it). (4) A
+maker call with a `*` or `**` argument holds arguments nobody can read (one can be `dir` or `prefix`) and reads
+red (the base walk already read it; `kb35` and `kb36` pin it). Behaviour (review, R-GATE-08): the temp
+folder stays empty on every way a run ends, so on the refusal that comes before the compare's scratch copy
+(`unreplayable line <n>`) and on every fault path as well as on the five runs of (5b).
+Violation (review): an exemption that passes a copy, a write-mode `open(`, an `rmtree` or a made folder outside
+the temp folder, or a rule so strict that it refuses a join whose last part is a name (`kg8`); a build that leaks
+its scratch folder on a refusal or across a fault of the append. Before the review the maker test already read
+`dir` (the keyword and the third positional argument) and a splat, and the join test already read a splat, but
+neither read the argument that names the place, so a build could copy the record to `/etc/…` through
+`os.path.join(<scratch>, "/etc/…")` and read green (measured: a join with an absolute part, a join with a `..`
+part and a maker with an absolute `prefix` all drew no problem). No entry failed when one of the guards that
+already stood fell away (measured on the unreviewed lane file: the join splat guard, the maker positional-`dir`
+guard and the maker splat guard, each dropped alone, turned 0 of 63 tests red). A build that leaked a folder on
+an unreplayable record or across an append fault passed all five runs of (5b). Residual (d), left open on purpose: a join part that is no string
+literal (a name, an f-string, a concatenation, a call) stays admitted, since a build joins on a file name it holds
+in a name; `kg8` pins that, so a later rule that refuses it needs a claims delta. Alias imports are no residual:
+the locked walk already refuses `import tempfile as tf` and `from tempfile import mkdtemp` (measured: `an alias
+hides calls from the walk`, `rebinds a guarded call`).
+Check (review): (5a) static, `static_mutants_fault`, on the locked sample driver text and on the real driver
+(unmutated it draws no problem; each entry appended to it reads as on the sample text): known-good `kg8` (a
+`tempfile.mkdtemp(prefix="gp-fault-")` folder, a join on it bound to a name, a copy into a join on that name whose
+last part is a name) reads green and the round-4 walk reads it red; known-bad `kb26` (a join with the absolute
+part `"/etc/hosts"` bound to a name, then a copy aimed at it), `kb27` (a `..` part behind a write-mode `open(`),
+`kb28` (a `..` part behind `shutil.rmtree`), `kb29` (`mkdtemp(prefix="/var/lib/gp-")`), `kb30`
+(`TemporaryDirectory(prefix="../up-")` in a `with`), `kb31` (a prefix held in a name), `kb32` (`mkdtemp(None,
+"/var/lib/gp-")`), `kb33` (a join with a `*parts` argument as the copy target), `kb34` (`mkdtemp(None, None,
+repo)`), `kb35` (`mkdtemp(*args)`), `kb36` (`TemporaryDirectory(**opts)` in a `with`) and `kb37` (a join part
+`"a/../../b"` as the copy target) read red, each naming its line. today: **GREEN** (derived: revision 2 holds no
+`tempfile` call). (5b) behavioural pin, `fault_runs`: `TMPDIR` is a fresh, empty folder under the test's temp
+folder for every run of the case, setup included, and the folder is asserted to exist and be empty before each
+setup step, after it, before the run and after the run. `fr1`: a `PASSROW`, then the half line `{"op":` appended
+to the record with no newline; `fr2`: a `PASSROW`, then `"id": true` written into line 1; each ends
+`ledger_stale: unreplayable line <n>: ` (2 and 1), exit 2, no checker started. `fr3`, `fr4`, `fr5`: a
+`SCRIPTS_COPY` with RAISING_LEDGER, STORED_RAISING_LEDGER or POISONED_RETURN and a checker that passes; `fr3` and
+`fr4` show the plant fired (`RuntimeError` in the answer or on stderr), `fr5` allows two answers (C-GATE-31 (5f))
+and asks no evidence that it fired. today: **RED** on `fr1` and `fr2` (measured: exit 0, `skipped: true`, no
+`error` key: revision 2 never reads the record), **GREEN** on `fr3` to `fr5` (derived: revision 2 makes no temp
+file, and its fault path is a traceback).
+B_f (review), `C-GATE-15.fault.json`: `static_mutants_fault` (the form of `static_mutants_r5`, with `teeth`: the
+faults that turn the entry the wrong colour), `fault_runs` (per run `setup`, `plant`, `checker`, `expect`, `today`,
+`teeth`; `red_reason` for a RED run, `today_teeth` for a GREEN one) and `faults` (each planted fault described).
+Tautology notes (review): `kg8` keeps a stricter rule from refusing a legal join; each `kb` names the line its
+problem must sit on, so a problem on another line does not count; `fr3` and `fr4` assert the plant fired, so a
+run that never reached the fault path cannot pass for one that did; every run asserts the folder exists and is
+empty before it runs, so a missing `TMPDIR` cannot read as an empty one; `fr1` and `fr2` assert the error prefix
+and that no checker started, so a run that skips or re-checks cannot pass for a refusal.
+Mutation proof (review; measured 2026-11-12). Walk faults planted alone in a scratch copy of the lane file, each
+turning exactly the entries named (the other entries keep their colour): X-join-abs (a later part that starts
+with `/` read as inside) → `kb26` green; X-join-dotdot (a `..` part read as inside) → `kb27`, `kb28` green;
+X-join-splat (a `*` argument in a join admitted) → `kb33` green; X-maker-abs (an absolute `prefix` admitted) →
+`kb29`, `kb32` green; X-maker-dotdot (a `..` `prefix` admitted) → `kb30` green; X-maker-name (a computed `prefix`
+admitted) → `kb31` green; X-maker-kwonly (the second positional argument never read as a prefix) → `kb32` green;
+X-maker-posdir (the third positional argument never read) → `kb34` green; X-maker-splat (a maker call with a `*`
+or `**` argument admitted) → `kb35`, `kb36` green; X-dotdot-lead (a `..` component seen only at the start of a
+part) → `kb37` green; X-strict-part (only literal parts admitted) → `kg8` red. The `dir` keyword clause of the
+maker test dropped alone (not kept in the fixture; W4 drops it with the positional clause) → `kb22` green. Leak
+faults planted alone in a scratch revision-9 stand-in: X-leak-notjson (a scratch folder made when the record holds
+a line that is not JSON, never removed) → `fr1` red; X-leak-id (the same for an `id` that is no 64-bit integer) →
+`fr2` red; X-leak-append (a folder made before the write and removed once the write returned, so a write that
+raises leaves it) → `fr3`, `fr4` red; X-leak-catchall (a folder removed when the write raises, when it returns an
+error and once the answer is built, but not when the read of the stored row faults) → `fr5` red. The five runs
+of (5b) stay green under each of them. M111 turns `fr1` to `fr5` red as it does the five (planted in a copy of
+today's driver, `fr3` to `fr5` flip and `fr1`, `fr2` stay red). T-leak-end (a `tempfile.mkdtemp()` made before the
+gate write in a copy of today's driver and removed once the answer printed) turns `fr3` to `fr5` red there; `fr1`,
+`fr2`, `5b_ledger_stale` and `5b_inspection_row` stay red as they are.
 Covers: R-GATE-06, R-GATE-08.
 
 #### C-GATE-16 · An inspection row names the inspector, the author and the verdict as given
