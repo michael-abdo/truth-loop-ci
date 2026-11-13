@@ -6,7 +6,7 @@
     {
       "row": "a",
       "name": "prose_after_colon",
-      "why": "a line that starts like a pin but holds prose is a candidate, and with no pin a finding; today it drops silently (exit 0)",
+      "why": "round 2 (D20) re-pins this row: it starts like a pin but shows no pin sign (no `>` in front, no `sha256` on it or on the next line), so it is no candidate: exit 0, source_pins 0, nothing reported. Round 1 read one entry at line 2 (retired, Q18); prose after the colon",
       "base": "G",
       "claims": [
         {
@@ -14,17 +14,11 @@
           "text": "# claims\nSource: the design review notes\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
         }
       ],
-      "expect_exit": 1,
-      "expect_ok": false,
+      "expect_exit": 0,
+      "expect_ok": true,
       "expect_source_pins": 0,
       "expect_source_drift": [],
-      "expect_malformed_pins": [
-        [
-          "docs/x-claims.md",
-          2,
-          "Source: the design review notes"
-        ]
-      ],
+      "expect_malformed_pins": [],
       "today": {
         "exit": 0,
         "source_pins": 0,
@@ -34,7 +28,7 @@
     {
       "row": "b",
       "name": "upper_keyword_no_hash",
-      "why": "the keyword in upper case still starts a candidate; no hash on the line",
+      "why": "round 2 (D20) re-pins this row: it starts like a pin but shows no pin sign (no `>` in front, no `sha256` on it or on the next line), so it is no candidate: exit 0, source_pins 0, nothing reported. Round 1 read one entry at line 2 (retired, Q18); the keyword in upper case",
       "base": "G",
       "claims": [
         {
@@ -42,17 +36,11 @@
           "text": "# claims\nSOURCE: page.html\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
         }
       ],
-      "expect_exit": 1,
-      "expect_ok": false,
+      "expect_exit": 0,
+      "expect_ok": true,
       "expect_source_pins": 0,
       "expect_source_drift": [],
-      "expect_malformed_pins": [
-        [
-          "docs/x-claims.md",
-          2,
-          "SOURCE: page.html"
-        ]
-      ],
+      "expect_malformed_pins": [],
       "today": {
         "exit": 0,
         "source_pins": 0,
@@ -62,7 +50,7 @@
     {
       "row": "c",
       "name": "no_quote_marker_no_hash",
-      "why": "the `>` is optional; a path without a hash is malformed",
+      "why": "round 2 (D20) re-pins this row: it starts like a pin but shows no pin sign (no `>` in front, no `sha256` on it or on the next line), so it is no candidate: exit 0, source_pins 0, nothing reported. Round 1 read one entry at line 2 (retired, Q18); a path with no hash and no `>`",
       "base": "G",
       "claims": [
         {
@@ -70,17 +58,11 @@
           "text": "# claims\nsource: page.html\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
         }
       ],
-      "expect_exit": 1,
-      "expect_ok": false,
+      "expect_exit": 0,
+      "expect_ok": true,
       "expect_source_pins": 0,
       "expect_source_drift": [],
-      "expect_malformed_pins": [
-        [
-          "docs/x-claims.md",
-          2,
-          "source: page.html"
-        ]
-      ],
+      "expect_malformed_pins": [],
       "today": {
         "exit": 0,
         "source_pins": 0,
@@ -146,7 +128,7 @@
     {
       "row": "f",
       "name": "bold_keyword_no_hash",
-      "why": "an optional `**` on both sides of the word keeps it a candidate",
+      "why": "round 2 (D20) re-pins this row: it starts like a pin but shows no pin sign (no `>` in front, no `sha256` on it or on the next line), so it is no candidate: exit 0, source_pins 0, nothing reported. Round 1 read one entry at line 2 (retired, Q18); the bold keyword",
       "base": "G",
       "claims": [
         {
@@ -154,17 +136,11 @@
           "text": "# claims\n**source**: page.html\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
         }
       ],
-      "expect_exit": 1,
-      "expect_ok": false,
+      "expect_exit": 0,
+      "expect_ok": true,
       "expect_source_pins": 0,
       "expect_source_drift": [],
-      "expect_malformed_pins": [
-        [
-          "docs/x-claims.md",
-          2,
-          "**source**: page.html"
-        ]
-      ],
+      "expect_malformed_pins": [],
       "today": {
         "exit": 0,
         "source_pins": 0,
@@ -688,7 +664,7 @@
     {
       "row": "z",
       "name": "bom_before_the_marker",
-      "why": "kept: U+FEFF is no blank (`\\s` and str.strip() skip it), so a first line led by a byte-order mark starts no candidate, today and after the fix; a reader that strips the mark (`utf-8-sig`) would read a pin here (Q4)",
+      "why": "round 2 (D21) re-pins this row: the one U+FEFF that opens the file reads as absent, so line 1 is a pin and its drift gets checked: exit 0, source_pins 1, no drift, nothing reported. Round 1 read source_pins 0 (U+FEFF kept as an ordinary character; retired, Q18)",
       "base": "G",
       "claims": [
         {
@@ -698,7 +674,7 @@
       ],
       "expect_exit": 0,
       "expect_ok": true,
-      "expect_source_pins": 0,
+      "expect_source_pins": 1,
       "expect_source_drift": [],
       "expect_malformed_pins": [],
       "today": {

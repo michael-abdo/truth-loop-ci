@@ -242,8 +242,12 @@ EMPTY_OLD = {"orphan_claims": [], "orphan_tests": [], "unknown_ids": {}, "missin
              "malformed_ids": {}, "source_drift": []}
 G_COUNTS = {"claims": 2, "test_files": 2, "claims_with_tests": 2, "known_bad": 2, "source_pins": 1, "table_row_definitions": 0}
 HEX64 = re.compile(r"[0-9a-f]{64}")
-# claims 0.2 and 0.3, used ONLY by the oracle guard on the fixture text a case wrote, never as the verdict
+# claims 0.1-0.3 as round 2 amended them, used ONLY by the oracle guard on the fixture text a case wrote, never as the
+# verdict. CAND is part 1 of 0.2 (START): starts like a pin; a candidate also needs a pin sign (0.2 part 2, D20)
 CAND = re.compile(r"^\s*(?:>\s*)?(?:\*\*)?source(?:\*\*)?:", re.IGNORECASE)
+CAND_MARK = re.compile(r"^\s*>")  # pin sign (i): the first non-blank character is `>`
+CAND_HASH = re.compile(r"sha256", re.IGNORECASE)  # pin signs (ii) and (iii): the hash keyword on the line or the next
+CAND_BOM = "﻿"  # 0.1 (D21): the one U+FEFF that opens a claims file reads as absent
 WELL = re.compile(r"^\s*(?:>\s*)?(?:\*\*)?source(?:\*\*)?:\s*(\S+)\s+sha256:([0-9a-f]{64})", re.IGNORECASE)
 # C-PIN-07: the canonical house-style pin line, narrower than WELL on purpose (R17)
 CANON = re.compile(r"^> source: (\S+) sha256:[0-9a-f]{64}$")
@@ -454,12 +458,17 @@ def pin_build(root, cid, case, var, mktemp, map_out=None):
     want = {"exit": case["expect_exit"], "ok": case["expect_ok"], "counts": counts,
             "fixtures_checked": "--no-fixtures" not in argv, "findings": findings}
     assert want["ok"] is (want["exit"] == 0), f"fixture error: {label} expects ok {want['ok']} with exit {want['exit']}"
-    # oracle guard: the descriptor's pins and entries must be what claims 0.2-0.4 make of the text this case wrote
+    # oracle guard: the descriptor's pins and entries must be what claims 0.1-0.4 (as round 2 amended them) make of the
+    # text this case wrote: the one leading U+FEFF read as absent (0.1), START plus a pin sign (0.2)
     pins, bad = 0, []
     for w in written:
         seen = w["text"].encode("utf-8", "surrogateescape").decode("utf-8", "replace")  # what the script reads from the bytes
-        for n, line in enumerate(io.StringIO(seen, newline=None), 1):
-            if CAND.match(line):
+        if seen.startswith(CAND_BOM):  # exactly one character, only at the very start of the file
+            seen = seen[1:]
+        lines = list(io.StringIO(seen, newline=None))
+        for n, line in enumerate(lines, 1):
+            nxt = lines[n] if n < len(lines) else ""  # the line right after it in the same file, else empty (0.2 (iii))
+            if CAND.match(line) and (CAND_MARK.match(line) or CAND_HASH.search(line) or CAND_HASH.search(nxt)):
                 m = WELL.match(line)
                 if m and HEX64.fullmatch(m.group(2)):
                     pins += 1
@@ -549,8 +558,9 @@ def pin_case(cid, row, variant, repo, factory, strict=True):
 @pytest.mark.parametrize("row,variant", pin_params("C-PIN-01"))
 def test_C_PIN_01_candidate_is_decided_by_the_line_start(row, variant, repo, tmp_path_factory):
     """@claim C-PIN-01 · every candidate line yields exactly one pin or one `malformed_pins` entry, and a line that
-    only mentions "source" yields nothing: B_f rows a-j and x (today: exit 0, nothing reported), known-good rows
-    k-w and y (y: an undecodable byte inside the keyword)."""
+    only mentions "source" yields nothing: B_f rows d, e, g-j and x (today: exit 0, nothing reported), known-good rows
+    k-w and y (y: an undecodable byte inside the keyword). Round 2 re-pinned rows a, b, c, f (D20: no pin sign, so no
+    candidate: exit 0, nothing reported) and z (D21: the leading U+FEFF reads as absent, so line 1 is a pin)."""
     pin_case("C-PIN-01", row, variant, repo, tmp_path_factory)
 
 
