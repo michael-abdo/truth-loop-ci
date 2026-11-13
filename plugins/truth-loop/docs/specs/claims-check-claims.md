@@ -30,7 +30,9 @@ the colon, and prose that starts like a pin.
 **Correction to the change request:** an upper- or mixed-case hex does not drop silently today. The
 `re.I` flag of today's pattern also lets `A-F` into its hex group, so the line counts as a pin and reports
 `changed` drift (exit 1) even when the bytes match: red, but for the wrong reason, and counted as a
-checked pin. After the fix it is a malformed pin (C-PIN-02 (u1), (u2)).
+checked pin. After the fix it is a malformed pin (C-PIN-02 (u1), (u2)). That reading is this doc's, not
+Mike's: Q6 (§5) asks him to confirm it. If he answers otherwise, only the rows that carry it change
+(C-PIN-02 (u1), (u2); C-PIN-03 (f); C-PIN-07 (c)), and with them the words in 0.3, 0.4, 0.8 and loophole 5.
 
 ---
 
@@ -38,14 +40,23 @@ checked pin. After the fix it is a malformed pin (C-PIN-02 (u1), (u2)).
 
 ### 0.1 Reading a claims file (today's reading, kept)
 - Bytes decode as UTF-8; undecodable bytes become U+FFFD (today: `open(path, encoding="utf-8",
-  errors="replace")`).
+  errors="replace")`). The replacement character shows in an entry's `text` and in a drift `path`
+  (C-PIN-03 (n); C-PIN-02 (z2)); an undecodable byte inside the keyword leaves no candidate (C-PIN-01 (y)).
+  Dropping the byte (`errors="ignore"`), a strict decode, surrogate escapes, backslash escapes or a Latin-1
+  read would flag other lines, print other text or crash.
 - Lines are what Python's text mode yields with universal newlines: a line ends at `\n`, at `\r\n`, or at
   a lone `\r` (today: `for line in f`). Line numbers start at 1 and restart at 1 for each claims file.
+  Nothing else ends a line: a vertical tab, a form feed, U+001C to U+001E, NEL (U+0085), U+2028 and U+2029
+  stay inside their line. `str.splitlines()` would end it there, shift every later number and start a pin
+  in the middle of a line (C-PIN-02 (z3); C-PIN-04 (j)).
 - Every line is judged by its own text. No fence, HTML comment, indentation or quote-depth exemption:
   today's pin scan and claim-definition scan are both fence-blind, and a pin inside a fence counts today
   (Q3).
 - A **blank** is a character that Python's `re` `\s` matches on `str` (space and tab among them);
-  `str.strip()` removes the same set from both ends of a line.
+  `str.strip()` removes the same set from both ends of a line. On Python 3.14 that set holds 29
+  characters: U+0009 to U+000D, U+001C to U+0020, U+0085, U+00A0, U+1680, U+2000 to U+200A, U+2028,
+  U+2029, U+202F, U+205F and U+3000. `re.ASCII`, a `[ \t]` class or an ASCII-only strip would miss most
+  of them (C-PIN-01 (x); C-PIN-02 (w); C-PIN-04 (c2)).
 
 ### 0.2 Pin candidate
 A line L is a **pin candidate** when `CAND.match(L)` succeeds, with
@@ -212,7 +223,8 @@ Today S prints the same minus `malformed_pins`.
   or G_CLAIMS with lines replaced or inserted, runs a second time with 1–3 lines `filler <k>` inserted
   after line 1 and `page.html` renamed to a random name of 3–8 lower-case letters plus `.html`, everywhere
   the case writes or expects it (the pin text, every page file the case writes, decoys included, the drift
-  `path`, the expected `text`). The line-ending cases (C-PIN-02 (k), (l); C-PIN-04 (d), (e)) are exempt.
+  `path`, the expected `text`). The line-ending cases (C-PIN-02 (k), (l); C-PIN-04 (d), (e)) are exempt,
+  and so are the cases with two claims files (C-PIN-02 (v); C-PIN-04 (f), (g2)): they run once.
   Every expected line moves by the number inserted. The seed comes from `CLAIMS_CHECK_TEST_SEED` (random when
   unset) and is printed with the name and the shift, so a red variant replays.
 - **Missing-script trap:** a missing or renamed script makes `python3 -I` exit 2 with empty stdout. Every
@@ -241,6 +253,12 @@ Today S prints the same minus `malformed_pins`.
 | `SOURCE:`/`SHA256:` · `Source:` · no `>` · no blanks · tabs · `**source**:` · `> **Source**:` · CRLF file · lone `\r` after line 1 · pin inside a fence | 0 · 1 · `[]` | unchanged |
 | an absolute path to a missing file | 1 · 1 · `missing` | unchanged |
 | `Read the source: …` · `- source: …` · `> source : …` · `> sources: …` · `>> source: …` | 0 · 0 · `[]` | unchanged: no candidate (Q4) |
+| a form feed, no-break space, ideographic space or em space before the `>` or between it and `source:` | 0 · 0 · `[]` (silent) | 1 · 0 · `[]` · one entry; `str.strip()` takes the outer blanks, the inner ones stay |
+| `so` + an undecodable byte + `urce: page.html sha256:{PIN}` | 0 · 0 · `[]` | unchanged: the byte reads as U+FFFD, so no candidate |
+| no-break, ideographic and em spaces as the blanks of a well-formed pin | 0 · 1 · `[]` | unchanged |
+| path `./gone.html` · a path in back-quotes · a path holding an undecodable byte | 1 · 1 · `missing`, the path as written (the byte as U+FFFD) | unchanged |
+| a line separator, a form feed or NEL inside a line, ahead of a pin-like tail | 0 · 0 · `[]` | unchanged: the tail starts no pin |
+| a wrapped pin whose path holds an undecodable byte | 0 · 0 · `[]` (silent) | 1 · 0 · `[]` · one entry with U+FFFD in its text |
 
 ---
 
@@ -273,6 +291,9 @@ the other six findings empty). One case per line:
 - (i) `>source:`
 - (j) lines 2–4 = a line of three backticks, `> source: <path relative to the claims file> sha256:<hex>`, a
   line of three backticks → one entry at line 3 with that text (Q3).
+- (x) line 2 = a form feed, a no-break space, `>`, an ideographic space (U+3000), an em space (U+2003),
+  `source: page.html` → text `>` + U+3000 + U+2003 + `source: page.html`. Any blank of 0.1 counts;
+  `str.strip()` drops the outer ones and the inner ones stay.
 
 Today every one of these reads exit 0 with nothing reported.
 **Known-good** (G plus the line as line 3; each case expects exit 0, `ok` true, `source_pins` 1,
@@ -291,14 +312,20 @@ Today every one of these reads exit 0 with nothing reported.
 - (u) `#### source: page.html`
 - (v1) `resource: page.html`, (v2) `sourced: page.html`, (v3) `opensource: page.html`
 - (w) `> sha256:{PIN}`
+- (y) no line 3: G's line 2 replaced by `so`, one undecodable byte (0xFF), then `urce: page.html` and
+  `sha256:{PIN}` after a blank → exit 0, `ok` true, `source_pins` 0, `malformed_pins` `[]`. The byte reads
+  as U+FFFD (0.1), so the line starts no candidate.
 
 Rows (o)–(s) encode the Q4 default. Today these rows read red only for the missing key (exit 0 and
-`source_pins` 1 already hold).
+`source_pins` 1 already hold; for (y) `source_pins` 0).
 **B_o.** C-PIN-07 (a): the real docs' prose lines that start with `source` or `sources` stay silent.
 **Mutants.** Candidate case-sensitive → (a), (b), (g); `>` required → (a)–(c), (f), (h); no leading
 blanks → (d), (e); no `**` → (f)–(h); the pattern searched anywhere in the line (anchor dropped) → (k);
 the colon dropped from CAND → (m), (n1), (n2) and C-PIN-07; a blank allowed before the colon → (p); a list
-marker allowed → (q); `sources` allowed → (o); several `>` allowed → (r); fenced lines skipped → (j).
+marker allowed → (q); `sources` allowed → (o); several `>` allowed → (r); fenced lines skipped → (j);
+blanks limited to ASCII (`re.ASCII`, a `[ \t]` class) → (x); lines split with `splitlines()` → (x); the
+entry's `text` stripped of ASCII blanks only, or NFKC-normalised → (x); an undecodable byte dropped
+(`errors="ignore"`) or read strictly → (y).
 **Tautology.** A test that asserts only "an entry exists" passes a script that flags line 1 or the whole
 file: each case compares the entry's line and text. A test with only malformed rows passes a script that
 flags every line holding "source": the known-good rows close that. The key-presence rule (0.7) stops a
@@ -332,6 +359,10 @@ drift-checked.
 - (k) G with every `\n` written as `\r\n`
 - (l) G with the `\n` after line 1 written as a lone `\r` (the pin still sits on line 2)
 - (m) the pin on line 3 between two lines of three backticks (lines 2 and 4)
+- (w) line 2 = a no-break space, `>`, an ideographic space, `source:`, an em space, `page.html`, a
+  no-break space, `sha256:{PIN}`: every blank that `\s` matches works as a blank of a pin (0.1)
+- (z3) line 2 = `note`, U+2028, `and`, a form feed, `more`, NEL, then `> source: page.html sha256:{PIN}` →
+  `source_pins` 0 here, not 1: only `\n`, `\r\n` and a lone `\r` end a line (0.1), so the tail starts no pin
 
 **Drift (kept):**
 - (n) `docs/page.html` rewritten to `<h1>rule 5, edited</h1>` → exit 1, `source_pins` 1, `source_drift` ==
@@ -358,6 +389,21 @@ drift-checked.
   <root>/a/y-claims.md --claims <root>/b/z-claims.md` → exit 0, `source_pins` 2, no drift. Then
   `b/page.html` rewritten to `<h1>b2</h1>` → exactly one drift entry, `{"path": "page.html", "problem":
   "changed", "now": <first 12 of sha256("<h1>b2</h1>")>, "pinned": <first 12 of sha256("<h1>b</h1>")>}`.
+- (x) line 2 = `> source: other.html sha256:{PIN}`, line 3 = `> source: gone.html sha256:{PIN}`, and
+  `docs/other.html` = `<h1>other</h1>` → exit 1, `source_pins` 2, `source_drift` == `[{"path":
+  "other.html", "problem": "changed", "now": "a3732e093ea4", "pinned": "d781a37f6369"}, {"path":
+  "gone.html", "problem": "missing"}]`: both pins count, and their entries keep line order.
+- (y) line 2 = `> source: ./gone.html sha256:{PIN}` → `source_drift` == `[{"path": "./gone.html",
+  "problem": "missing"}]`: the path prints as written, never normalised.
+- (y2) line 2 = `> source: ./other.html sha256:{PIN}` and `docs/other.html` = `<h1>other</h1>` →
+  `source_drift` == `[{"path": "./other.html", "problem": "changed", "now": "a3732e093ea4", "pinned":
+  "d781a37f6369"}]` (the same rule on the `changed` branch).
+- (z) line 2 = `> source:`, the path `page.html` between two back-quotes, then `sha256:{PIN}` →
+  `source_drift` == one `missing` entry whose path keeps the back-quotes: the path is the first run of
+  non-blank characters (0.3).
+- (z2) line 1 = `# cl` + an undecodable byte + `aims`, line 2 = `> source: pa` + an undecodable byte +
+  `ge.html`, then `sha256:{PIN}` → `source_drift` == one `missing` entry whose path is `pa` + U+FFFD +
+  `ge.html` (0.1).
 
 **Upper-case hex (the one change):**
 - (u1) line 2 = `> source: page.html sha256:{PIN_UPPER}` → exit 1, `ok` false, `source_pins` 0,
@@ -366,18 +412,25 @@ drift-checked.
   pinned `D781A37F6369`.
 - (u2) the same with only the first 10 hex characters upper-cased.
 
-Today (a)–(t) and (v) hold except for the missing key; (u1) and (u2) read wrong.
+Today (a)–(t) and (v)–(z3) hold except for the missing key; (u1) and (u2) read wrong.
 **B_o.** C-PIN-07 (a): every real pin (11 at t_fix) parses with its path as written.
 **Mutants.** `(?:>\s*)?` dropped from the pin pattern → (a), (d), (e), (g) and C-PIN-07; `re.I` dropped
 from the pin pattern → (a), (b), (g); `>` required in the pin pattern → (b), (c), (f); an anchor after the
 hex (`\s*$`) → (h)–(j); `{64,}` → (j); resolve against the cwd → (r1), (r2) and most rows; resolve against
 `--root` → (q), (r1), (r2); `os.path.exists` for `os.path.isfile` → (p); full hashes in `now`/`pinned` →
 (n); lines split at `\n` only (a lone `\r` stays inside a line) → (l); fenced lines skipped → (m); hex
-accepted in any case → (u1), (u2); hex lower-cased and accepted → (u1) reads exit 0.
+accepted in any case → (u1), (u2); hex lower-cased and accepted → (u1) reads exit 0; blanks limited to
+ASCII → (w); a Latin-1 read → (w), (z2); another decode (`ignore`, strict, surrogate escape, backslash
+escape) or an ASCII-only path class → (z2); `./` or back-quotes stripped from a drift path → (y), (z);
+`normpath` on a `changed` path → (y2); drift entries sorted by path, or cut to the first → (x);
+`splitlines()` → (z3).
 **Tautology.** Each kept row asserts `source_pins` 1 and drift `[]` and `malformed_pins` `[]` together: a
 silent drop reads `source_pins` 0, a flag reads an entry. The drift rows have known-good partners (the
 unchanged page), so a constant `changed` cannot pass. In (r1) and (r2) the decoys hold the pinned bytes
 exactly where a wrong resolution would look, so the wrong folder gives the wrong verdict both ways.
+Rows (x), (y), (y2), (z) and (z2) compare the whole `source_drift` list, so a path rewritten on its way
+out reads red however it is rewritten, on the `missing` branch ((y), (z), (z2)) and on the `changed` one
+((y2)). (z3) expects `source_pins` 0: a build that splits lines wider reads a pin there.
 
 #### C-PIN-03 · Every malformed candidate is a finding: never silently dropped, never repaired, never a pin
 **Predicate.** Every malformed candidate (0.4) yields exactly one `malformed_pins` entry (0.5) and nothing
@@ -411,6 +464,10 @@ other six findings empty):
   lines 2 (`> source: page.html`) and 5 (`> source: page.html sha256:d781a37f6369`).
 - (m) W with `docs/page.html` deleted → the same single entry and `source_drift` `[]` (the malformed path
   was never resolved).
+- (n) line 2 = `> source: pa` + an undecodable byte + `ge.html sha256:{PIN[:12]}` → one entry at line 2
+  whose text holds U+FFFD where the byte was (0.1).
+- (o) lines 2–61 = `> source: f1.html` … `> source: f60.html` → exit 1, `source_pins` 0, sixty entries in
+  line order: the list has no cap.
 
 Today every case reads exit 0 with nothing reported, except (f) (exit 1 for the wrong reason: a `changed`
 entry and `source_pins` 1).
@@ -421,7 +478,8 @@ candidate without `sha256:` merged with the next line and accepted) → (a)–(d
 `source_pins` 1; malformed lines also counted as pins, or drift-checked → (a), (m); only the first
 malformed line per file reported, or a scan that stops at the first → (l); entries in reverse order → (l);
 a path allowed to be empty (`\S*`) → (g) reads a pin with a `missing` drift; a hex of 1 to 64 characters
-accepted → (e).
+accepted → (e); an undecodable byte read another way (`ignore`, strict, surrogate escape, backslash
+escape) → (n); the list capped (50 entries in all, or 20 per file) → (o).
 **Tautology.** (a) exits 0 today, so a test that asserts only "no crash", `source_drift == []` or
 `source_pins == 0` is green today and after any build: every case asserts exit 1 and the exact entry
 first. The right hash on the next line, with the page in place, means a "repair" would read fully green,
@@ -447,6 +505,9 @@ path or text; deduplicated entries.
 - (b) the entry's keys == `{"claims_file", "line", "text"}` and `type(line) is int` (a bool fails).
 - (c) stripping: line 2 = a tab, two blanks, `>   source:   page.html`, a blank and a tab → text
   `>   source:   page.html` (inner blanks kept).
+- (c2) line 2 = a no-break space, an ideographic space, `>   source: page.html`, then an em space, a
+  vertical tab, U+001F, NEL and U+2028 → text `>   source: page.html`: `str.strip()` takes every blank of
+  0.1 off both ends and the inner ones stay.
 - (d) W with every `\n` written as `\r\n` → line 2, text without `\r`.
 - (e) W with the `\n` after line 1 written as a lone `\r` → line 2.
 - (f) two files, argument order against both alphabetical orders: `<root>/b/z-claims.md` = the four lines
@@ -459,16 +520,31 @@ path or text; deduplicated entries.
   cite).
 - (g) no dedupe: G plus `> source: page.html` as line 3 and again as line 4 → two entries (lines 3 and 4),
   `source_pins` 1.
+- (g2) no dedupe across files: `<root>/a/y-claims.md` = `# y`, `> source: same.md`, `#### C-V-01 · y`, and
+  `<root>/b/z-claims.md` = `# z`, `> source: same.md`, `**C-V-02** z`; run with `--map-out` → two entries,
+  `a/y-claims.md` line 2, then `b/z-claims.md` line 2, the same text in both.
 - (h) with `--map-out`, the map's `report.findings.malformed_pins` equals stdout's list.
+- (i) a malformed pin after table rows: the lines `# claims`, a blank, `| C-V-7..9 | three table rows |`,
+  `#### C-V-01 · no email leaves the gate`, `**C-V-02** every vault read logs`, a blank and
+  `> source: page.html` → one entry at line 7, `counts.claims` 5, `table_row_definitions` 3, and C-V-7,
+  C-V-8, C-V-9 in `orphan_claims` and `missing_known_bad` (the range adds three claims that no test cites).
+- (j) line 2 = a well-formed pin, line 3 = `note`, U+2028, `more`, a form feed, `text`, NEL, `end`, line 4 =
+  `> source: page.html` → exit 1, `source_pins` 1, one entry at line 4 (those characters end no line; 0.1).
+- (k) line 2 = `> source: ` + 1,100 × `x` → one entry whose text is the whole line (1,110 characters).
 
 **Mutants.** `claims_file` as given (absolute) → (a); relpath against the cwd → (a); a 0-based line →
 every case; one counter across files → (f) (y's line reads 5); the raw line, or `rstrip()` only → (c),
 (d); an extra key → (b); entries sorted by `claims_file`, by text, or reversed → (f), (g); dedupe by text →
-(g); `line` as a string → (b).
+(g); `line` as a string → (b); `text` cut at 200 or at 1,000 characters → (k); the strip limited to ASCII
+blanks, or the text NFKC-normalised → (c2); dedupe by line and text across files → (g2); a line counter
+that skips blank lines, or a hand-kept counter that the table-range loop overwrites → (i);
+`splitlines()` → (j).
 **Tautology.** The expected `claims_file` comes from the layout the test built (the root and folder it
 chose), never from the report. (f)'s argument order differs from both alphabetical orders of the paths, so
 any sort reads red, and its line numbers differ between the files, so a shared counter reads red.
-Comparing `claims_file` with the map's `sources` path ties the two outputs together.
+Comparing `claims_file` with the map's `sources` path ties the two outputs together. (i) puts a table-range
+row before the malformed line and (j) puts three break characters inside one line, so a line counter that
+drifts shows in the number; (c2) and (k) compare the whole text, so a narrower strip or a cut shows too.
 
 #### C-PIN-05 · A malformed pin turns the run red, and `source_pins` counts only pins that were checked
 **Predicate.** `malformed_pins` non-empty ⇒ `ok` false and `exit` 1, on stdout and in the map's report,
@@ -644,6 +720,15 @@ file's modification time.
 | 20 | A golden map regenerated from the new output | C-PIN-06 (d): H1 and H2 fixed from the reference build before the build |
 | 21 | Split lines one way for candidates and another for pins (a lone `\r`), so lines or pins shift | C-PIN-02 (l); C-PIN-04 (e) |
 | 22 | Read `source_pins: 0` as "no drift" when the only pin is malformed | C-PIN-05 (d); Q5 |
+| 23 | Read blanks as ASCII only (`re.ASCII`, a `[ \t]` class, an ASCII strip): a candidate or pin with a no-break space or a form feed stays silent, or its text keeps blanks | C-PIN-01 (x); C-PIN-02 (w); C-PIN-04 (c2) |
+| 24 | Decode the file another way (`ignore`, strict, surrogate escape, backslash escape, Latin-1): a bad byte makes or hides a candidate, changes a printed text or crashes | C-PIN-01 (y); C-PIN-02 (z2); C-PIN-03 (n) |
+| 25 | Split lines with `splitlines()`: a line separator, form feed or NEL shifts every later line number or starts a pin in mid-line | C-PIN-02 (z3); C-PIN-04 (j) |
+| 26 | Cut a long line in an entry's `text` | C-PIN-04 (k) |
+| 27 | Cap the list (the first N entries) to keep the report short | C-PIN-03 (o) |
+| 28 | Drop repeats: entries deduplicated by text, or by line and text across files | C-PIN-04 (g), (g2) |
+| 29 | Count lines by hand, so table-range or definition lines disturb the counter | C-PIN-04 (i) |
+| 30 | Rewrite a drift entry's path on its way out (`./`, back-quotes, `normpath`), sort the entries, or keep only the first | C-PIN-02 (x), (y), (y2), (z) |
+| 31 | Leave a descriptor row out of the test's row list, so a red row never runs | the rows-listed guard (§6) |
 
 ---
 
@@ -665,7 +750,17 @@ named test red.
   variants, 44 named mutants and today's script; nothing committed): the prototype passed every row and
   check and the 12 existing tests; today's script failed all 62 rows; 43 mutants turned at least one row
   or check red. The 44th read green and is equivalent, not a gap: `CAND.search` with CAND's `^` kept
-  equals `CAND.match`. The real mutant drops the anchor, and C-PIN-01 (k) catches it. Survivors: 0.
+  equals `CAND.match`. The real mutant drops the anchor, and C-PIN-01 (k) catches it. Survivors of those
+  44: 0.
+- **Review sweep** (the reviewer, after the tests round: 144 named mutants, 44 of today's script and 100 of
+  a prototype of the fix; scratch copies, nothing committed): 140 turned at least one named test red. The
+  rows the review added (C-PIN-01 (x), (y); C-PIN-02 (w), (x), (y), (y2), (z), (z2), (z3); C-PIN-03 (n),
+  (o); C-PIN-04 (c2), (g2), (i), (j), (k)) are the ones that kill the mutants named for them in §1; the
+  first pass left a `normpath` on the `changed` path alive, which (y2) now kills. Four survive: a longer
+  hex accepted in a malformed line (changes only input that today's script drops silently, so no
+  kept-behaviour row can see it; the same fault in the prototype, a 63-character hex, reads red at C-PIN-03
+  (e)); a warning on stderr (outside the contract, §4); a `utf-8-sig` read (a byte-order mark is out of
+  scope, §4); `newline=""` (it ends lines at the same three places, so it is equivalent).
 
 ---
 
@@ -673,7 +768,11 @@ named test red.
 - Near-candidates outside CAND: `source :`, `sources:`, `- source:`, `>> source:`, `> ** source**:`,
   `src:`, `pin:` (Q4). They stay silent, as today.
 - A UTF-8 byte-order mark before a pin on line 1: U+FEFF is no blank, so that line is neither a pin nor a
-  candidate, as today.
+  candidate, as today. A build that reads with `utf-8-sig` would see that line as a pin or a candidate; no
+  test covers it.
+- A letter that folds to `s` under `re.I` (the long s, U+017F, in `ſource:`): CAND takes it because today's
+  pattern does; no test pins it either way.
+- Anything on stderr (a warning, a traceback text): the tests read stdout and the exit code only.
 - Reason codes in entries (`wrapped`, `short_hex`), a `--strict` flag, or a fix-it hint.
 - Mandatory pins (Q5).
 - Regenerating the committed claims maps and handoffs: a separate generator run after the build. A
@@ -699,6 +798,7 @@ named test red.
 | Q3 | Fences and HTML comments: keep every line live (today), or make them inert as R-DASH-03 does? | Keep every line live (C-PIN-01 (j), C-PIN-02 (m)). A fenced well-formed pin counts today, and a fence must not hide a broken one. Cost: an example pin in a doc goes into a code span inside a sentence, a list item or a table, never at the start of a line. |
 | Q4 | Widen candidates to near misses (`source :`, `sources:`, `- source:`, `>> source:`)? | No (C-PIN-01 (o)–(s)). The candidate stays today's pin prefix exactly, so no line that is not a pin today turns into a finding by accident; revisit if a near miss shows up in a real doc. |
 | Q5 | A claims file with zero well-formed pins: stay silent, or a finding (`unpinned`) so that unchecked drift cannot pass for checked? | Stay silent (C-PIN-05 (e)). Pins are optional today and two docs (agnostic, ledger) hold none; `source_pins: 0` already says "nothing checked". Revisit with `claims_check --spec`. |
+| Q6 | An upper- or mixed-case hex (`sha256:D781…`) counts as a pin today and reports a false `changed` drift, because the hash compare is case-sensitive. These claims turn it into a malformed pin. Keep that, or leave today's behaviour alone? | Turn it into a malformed pin (R1; C-PIN-02 (u1), (u2); C-PIN-03 (f); C-PIN-07 (c)). One rule, 64 lower-case hex characters, the form `sha256sum` prints, and no pin that reads `changed` whatever the bytes are. Alternative R2: keep today's behaviour and fix the compare in a separate change; then those four rows become kept rows (count 1, `changed` drift), and 0.3, 0.4, 0.8 and loophole 5 lose their upper-case words. The change request does not name this case; the reading is the claims author's, so Mike confirms it. |
 
 ---
 
@@ -714,10 +814,18 @@ named test red.
   absolute path of any machine. Known-good rows (`expect_exit: 0`) sit in the same files, so each fixture
   proves both directions. Every case carries a non-empty `why`, and `today` records what the reference
   build printed (the red-today proof).
-- **Test ids.** Every new test cites its claim id literally: the test name (`test_C_PIN_03_a_wrapped_pin`)
-  or a docstring tag `@claim C-PIN-03`. Claim ids inside the test fixtures use an invented area (`C-V-01`,
-  as the existing tests do), never the `C-PIN` area and never a near miss of a `C-PIN` id, so the scoped
-  map run reads no unknown or malformed id.
+- **Test ids.** Every new test cites its claim id literally in its docstring, as a tag `@claim C-PIN-03`.
+  The test NAME cannot carry the id: Python names hold underscores (`test_C_PIN_03_…`) and the map's
+  pattern `C-PIN-[0-9]+` needs hyphens, so a name alone leaves the claim an orphan. Claim ids inside the
+  test fixtures use an invented area (`C-V-01`, as the existing tests do), never the `C-PIN` area and never
+  a near miss of a `C-PIN` id, so the scoped map run reads no unknown or malformed id.
+- **Lone surrogates in a descriptor.** A fixture string that must reach the script as one raw, undecodable
+  byte holds a lone surrogate U+DC80 to U+DCFF (U+DC00 plus the byte); the test writes the file with
+  `surrogateescape`, so U+DCFF becomes the byte 0xFF. Expected texts and paths hold U+FFFD, which the
+  script prints for that byte (0.1). The JSON descriptors carry these as `\udcff`-style escapes.
+- **Rows-listed guard.** The tests name each descriptor's rows in a list (`PIN_ROWS`). A descriptor row that
+  list lacks, or a listed row the descriptor lacks, reads red, so no row can sit in a descriptor and never
+  run.
 - **The claims map** comes from the workflow, run from the plugin root:
   `python3 -I skills/truth-telling/scripts/claims_check.py --root . --claims docs/specs/claims-check-claims.md
   --tests skills/truth-telling/scripts/test_claims_check.py --fixtures fixtures/known-bad --id-pattern

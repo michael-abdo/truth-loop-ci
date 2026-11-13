@@ -251,10 +251,10 @@ CANON = re.compile(r"^> source: (\S+) sha256:[0-9a-f]{64}$")
 _PIN_SEED_ENV = os.environ.get("CLAIMS_CHECK_TEST_SEED", "").strip()
 PIN_SEED = int(_PIN_SEED_ENV) if _PIN_SEED_ENV else random.SystemRandom().randrange(1, 2 ** 31)
 
-PIN_ROWS = {  # the claims doc's case rows; a row its descriptor loses still runs, and reads red
+PIN_ROWS = {  # the claims doc's case rows; a row its descriptor loses still runs, and reads red; a descriptor row listed nowhere here trips the rows-listed guard in pin_case_row
     "C-PIN-01": "a b c d e f g h i j k l m n1 n2 o p q r s t u v1 v2 v3 w x y".split(),
-    "C-PIN-02": "a b c d e f g h i j k l m n o p q r1 r2 s t v_clean v_drift w x y z z2 z3 u1 u2".split(),
-    "C-PIN-03": "a b c d e63 e12 e0 f_u1 f_u2 g h h_blanks i j_eq j_dash j_sha512 j_md5 k l m n".split(),
+    "C-PIN-02": "a b c d e f g h i j k l m n o p q r1 r2 s t v_clean v_drift w x y y2 z z2 z3 u1 u2".split(),
+    "C-PIN-03": "a b c d e63 e12 e0 f_u1 f_u2 g h h_blanks i j_eq j_dash j_sha512 j_md5 k l m n o".split(),
     "C-PIN-04": "a_abs a_cwd a_docs b c c2 d e f g g2 h i j k".split(),
     "C-PIN-05": "a b c d e f".split(),
     "C-PIN-06": "b_G busy_S e1 e2 e3".split(),
@@ -549,15 +549,17 @@ def pin_case(cid, row, variant, repo, factory, strict=True):
 @pytest.mark.parametrize("row,variant", pin_params("C-PIN-01"))
 def test_C_PIN_01_candidate_is_decided_by_the_line_start(row, variant, repo, tmp_path_factory):
     """@claim C-PIN-01 · every candidate line yields exactly one pin or one `malformed_pins` entry, and a line that
-    only mentions "source" yields nothing: B_f rows a-j (today: exit 0, nothing reported), known-good rows k-w."""
+    only mentions "source" yields nothing: B_f rows a-j and x (today: exit 0, nothing reported), known-good rows
+    k-w and y (y: an undecodable byte inside the keyword)."""
     pin_case("C-PIN-01", row, variant, repo, tmp_path_factory)
 
 
 @pytest.mark.parametrize("row,variant", pin_params("C-PIN-02", PIN_KEPT_ROWS))
 def test_C_PIN_02_kept_pin_parses_resolves_and_drifts_as_today(row, variant, repo, tmp_path_factory):
-    """@claim C-PIN-02 · kept rows a-t and v, the whole report minus the new key: green today by design, red under
-    the kept-behaviour mutants of section 3 (drop the optional `>`, drop `re.I`, anchor after the hex, resolve
-    against the cwd or --root, exists for isfile, full-length now/pinned, split at newline only)."""
+    """@claim C-PIN-02 · kept rows a-t, v and w-z3, the whole report minus the new key: green today by design, red
+    under the kept-behaviour mutants of section 3 (drop the optional `>`, drop `re.I`, ASCII-only blanks, anchor after
+    the hex, resolve against the cwd or --root, exists for isfile, full-length now/pinned, first pin only, normalised
+    or back-quote-stripped drift path, decode errors dropped or raised, split at more than newline/CR/CRLF)."""
     pin_case("C-PIN-02", row, variant, repo, tmp_path_factory, strict=False)
 
 
@@ -571,14 +573,16 @@ def test_C_PIN_02_well_formed_pin_and_upper_case_hex(row, variant, repo, tmp_pat
 @pytest.mark.parametrize("row,variant", pin_params("C-PIN-03"))
 def test_C_PIN_03_malformed_candidate_is_one_entry_never_a_pin(row, variant, repo, tmp_path_factory):
     """@claim C-PIN-03 · every malformed candidate yields exactly one entry and nothing else: never dropped (today),
-    never joined with the next line, never counted, never resolved (rows a-m; a is the headline wrap W)."""
+    never joined with the next line, never counted, never resolved (rows a-o; a is the headline wrap W; n holds an
+    undecodable byte; o holds sixty entries, so a cap reads red)."""
     pin_case("C-PIN-03", row, variant, repo, tmp_path_factory)
 
 
 @pytest.mark.parametrize("row,variant", pin_params("C-PIN-04"))
 def test_C_PIN_04_entry_names_file_line_and_stripped_text(row, variant, repo, tmp_path_factory):
     """@claim C-PIN-04 · entry keys exactly claims_file, line, text; claims_file relative to --root and equal to the
-    map's sources path; per-file line numbers; str.strip() text; --claims order; no dedupe (rows a-h)."""
+    map's sources path; per-file line numbers; str.strip() text of any length, Unicode blanks included; --claims
+    order; no dedupe by text or by line across files (rows a_abs-k)."""
     pin_case("C-PIN-04", row, variant, repo, tmp_path_factory)
 
 

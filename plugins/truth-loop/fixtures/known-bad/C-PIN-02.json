@@ -707,6 +707,46 @@
       }
     },
     {
+      "row": "y2",
+      "name": "dot_slash_path_changed_as_written",
+      "why": "kept: a `changed` drift entry prints the path as written (`./other.html`), never normalised; row y covers the `missing` entry",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: ./other.html sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "files": {
+        "docs/other.html": "<h1>other</h1>"
+      },
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 1,
+      "expect_source_drift": [
+        {
+          "path": "./other.html",
+          "problem": "changed",
+          "now": "a3732e093ea4",
+          "pinned": "d781a37f6369"
+        }
+      ],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 1,
+        "source_pins": 1,
+        "source_drift": [
+          {
+            "path": "./other.html",
+            "problem": "changed",
+            "now": "a3732e093ea4",
+            "pinned": "d781a37f6369"
+          }
+        ],
+        "malformed_pins": "absent"
+      }
+    },
+    {
       "row": "z",
       "name": "backtick_path_as_written",
       "why": "kept: the path is the first run of non-blank characters, backticks included, so a back-quoted path reads `missing` as written",
