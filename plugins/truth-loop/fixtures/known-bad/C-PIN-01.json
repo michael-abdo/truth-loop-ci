@@ -634,6 +634,56 @@
         "source_pins": 1,
         "malformed_pins": "absent"
       }
+    },
+    {
+      "row": "x",
+      "name": "unicode_blanks_around_marker",
+      "why": "the blanks before the quote marker and between it and the keyword may be any blank that `\\s` matches on text (form feed, no-break space, ideographic space, em space); the entry keeps the inner ones, str.strip() drops the outer ones",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n\f\u00a0>\u3000\u2003source: page.html\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          ">\u3000\u2003source: page.html"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "y",
+      "name": "undecodable_byte_inside_keyword",
+      "why": "known-good partner: an undecodable byte reads as U+FFFD, so `so\\ufffdurce:` starts no candidate (a reader that drops or keeps the byte another way would see a pin)",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\nso\udcffurce: page.html sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
     }
   ]
 }

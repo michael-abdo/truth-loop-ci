@@ -252,10 +252,10 @@ _PIN_SEED_ENV = os.environ.get("CLAIMS_CHECK_TEST_SEED", "").strip()
 PIN_SEED = int(_PIN_SEED_ENV) if _PIN_SEED_ENV else random.SystemRandom().randrange(1, 2 ** 31)
 
 PIN_ROWS = {  # the claims doc's case rows; a row its descriptor loses still runs, and reads red
-    "C-PIN-01": "a b c d e f g h i j k l m n1 n2 o p q r s t u v1 v2 v3 w".split(),
-    "C-PIN-02": "a b c d e f g h i j k l m n o p q r1 r2 s t v_clean v_drift u1 u2".split(),
-    "C-PIN-03": "a b c d e63 e12 e0 f_u1 f_u2 g h h_blanks i j_eq j_dash j_sha512 j_md5 k l m".split(),
-    "C-PIN-04": "a_abs a_cwd a_docs b c d e f g h".split(),
+    "C-PIN-01": "a b c d e f g h i j k l m n1 n2 o p q r s t u v1 v2 v3 w x y".split(),
+    "C-PIN-02": "a b c d e f g h i j k l m n o p q r1 r2 s t v_clean v_drift w x y z z2 z3 u1 u2".split(),
+    "C-PIN-03": "a b c d e63 e12 e0 f_u1 f_u2 g h h_blanks i j_eq j_dash j_sha512 j_md5 k l m n".split(),
+    "C-PIN-04": "a_abs a_cwd a_docs b c c2 d e f g g2 h i j k".split(),
     "C-PIN-05": "a b c d e f".split(),
     "C-PIN-06": "b_G busy_S e1 e2 e3".split(),
     "C-PIN-07": "a b c".split(),
@@ -293,7 +293,11 @@ def pin_descriptor(cid):
 
 def pin_case_row(cid, row):
     """The descriptor's case for one doc row; a lost row, a doubled row or an empty `why` reads red (R14)."""
-    hits = [c for c in pin_descriptor(cid)["cases"] if c.get("row") == row]
+    cases = pin_descriptor(cid)["cases"]
+    assert sorted(str(c.get("row")) for c in cases) == sorted(PIN_ROWS[cid]), (
+        f"{cid}: the descriptor's rows differ from PIN_ROWS (a row that is not listed never runs): "
+        f"{sorted(set(str(c.get('row')) for c in cases) ^ set(PIN_ROWS[cid]))}")
+    hits = [c for c in cases if c.get("row") == row]
     assert len(hits) == 1, f"{cid}: row {row!r} appears {len(hits)} times in its descriptor"
     assert str(hits[0].get("why", "")).strip(), f"{cid} row {row}: the case gives no why"
     return hits[0]
@@ -348,9 +352,10 @@ def pin_fill(text, values):
 
 # ---- fixture roots --------------------------------------------------------------------------------------------------
 def pin_write(path, text):
+    """Write text as UTF-8; a lone surrogate U+DC80..U+DCFF in it (claims section 6) becomes the one raw byte 0x80..0xFF."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "wb") as f:
-        f.write(text.encode("utf-8"))
+        f.write(text.encode("utf-8", "surrogateescape"))
 
 
 def pin_tree(root):
@@ -452,7 +457,8 @@ def pin_build(root, cid, case, var, mktemp, map_out=None):
     # oracle guard: the descriptor's pins and entries must be what claims 0.2-0.4 make of the text this case wrote
     pins, bad = 0, []
     for w in written:
-        for n, line in enumerate(io.StringIO(w["text"], newline=None), 1):
+        seen = w["text"].encode("utf-8", "surrogateescape").decode("utf-8", "replace")  # what the script reads from the bytes
+        for n, line in enumerate(io.StringIO(seen, newline=None), 1):
             if CAND.match(line):
                 m = WELL.match(line)
                 if m and HEX64.fullmatch(m.group(2)):

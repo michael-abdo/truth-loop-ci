@@ -604,6 +604,197 @@
       }
     },
     {
+      "row": "w",
+      "name": "unicode_blanks_pin",
+      "why": "kept: no-break space, ideographic space and em space as the blanks of a pin; `\\s` matches them on text",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n\u00a0>\u3000source:\u2003page.html\u00a0sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 1,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 1,
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "x",
+      "name": "two_pins_one_file",
+      "why": "kept: two pins in one claims file both count, and their drift entries come in line order (changed, then missing)",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: other.html sha256:{PIN}\n> source: gone.html sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "files": {
+        "docs/other.html": "<h1>other</h1>"
+      },
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 2,
+      "expect_source_drift": [
+        {
+          "path": "other.html",
+          "problem": "changed",
+          "now": "a3732e093ea4",
+          "pinned": "d781a37f6369"
+        },
+        {
+          "path": "gone.html",
+          "problem": "missing"
+        }
+      ],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 1,
+        "source_pins": 2,
+        "source_drift": [
+          {
+            "path": "other.html",
+            "problem": "changed",
+            "now": "a3732e093ea4",
+            "pinned": "d781a37f6369"
+          },
+          {
+            "path": "gone.html",
+            "problem": "missing"
+          }
+        ],
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "y",
+      "name": "dot_slash_path_as_written",
+      "why": "kept: the drift entry prints the path as written (`./gone.html`), never normalised",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: ./gone.html sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 1,
+      "expect_source_drift": [
+        {
+          "path": "./gone.html",
+          "problem": "missing"
+        }
+      ],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 1,
+        "source_pins": 1,
+        "source_drift": [
+          {
+            "path": "./gone.html",
+            "problem": "missing"
+          }
+        ],
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "z",
+      "name": "backtick_path_as_written",
+      "why": "kept: the path is the first run of non-blank characters, backticks included, so a back-quoted path reads `missing` as written",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: `page.html` sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 1,
+      "expect_source_drift": [
+        {
+          "path": "`page.html`",
+          "problem": "missing"
+        }
+      ],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 1,
+        "source_pins": 1,
+        "source_drift": [
+          {
+            "path": "`page.html`",
+            "problem": "missing"
+          }
+        ],
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "z2",
+      "name": "undecodable_byte_in_path",
+      "why": "kept: an undecodable byte reads as U+FFFD; in a title line it changes nothing, in the pin's path it shows in the drift path",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# cl\udcffaims\n> source: pa\udcffge.html sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 1,
+      "expect_source_drift": [
+        {
+          "path": "pa\ufffdge.html",
+          "problem": "missing"
+        }
+      ],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 1,
+        "source_pins": 1,
+        "source_drift": [
+          {
+            "path": "pa\ufffdge.html",
+            "problem": "missing"
+          }
+        ],
+        "malformed_pins": "absent"
+      }
+    },
+    {
+      "row": "z3",
+      "name": "break_characters_inside_a_line",
+      "why": "kept: only newline, CR and CRLF end a line; a line separator, a form feed and NEL inside a line do not, so the text after them starts no pin",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\nnote\u2028and\fmore\u0085> source: page.html sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
+    },
+    {
       "row": "u1",
       "name": "upper_case_hex",
       "why": "the one change: an upper-case hex is malformed (today it counts as a pin and reads `changed` with pinned D781A37F6369 although the bytes match)",

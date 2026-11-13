@@ -586,6 +586,34 @@
         "source_pins": 0,
         "malformed_pins": "absent"
       }
+    },
+    {
+      "row": "n",
+      "name": "undecodable_byte_in_entry",
+      "why": "an undecodable byte inside the path reads as U+FFFD in the entry's text",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "# claims\n> source: pa\udcffge.html sha256:{PIN[:12]}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 1,
+      "expect_ok": false,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [
+        [
+          "docs/x-claims.md",
+          2,
+          "> source: pa\ufffdge.html sha256:{PIN[:12]}"
+        ]
+      ],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
     }
   ]
 }
