@@ -1,0 +1,142 @@
+{
+  "claim": "C-PIN-07",
+  "round": 2,
+  "doc": "docs/specs/claims-check-claims.md",
+  "why": "round 2: live rows d (each real pin wrapped with no `>` in front) and e (each real pin with only the `>` cut), drawn from the real docs on every run",
+  "format": "Round-2 rows only (claims doc, each claim's Round 2 paragraph); the round-1 rows stay in the claim's round-1 descriptor. Format as in doc section 6, plus: `repeat` = {template, count} expands the placeholder {REPEAT} in a claims text to count lines (k = 1..count, `{k}` filled); `expect_malformed_pins_repeat` = {claims_file, first_line} adds one entry per expanded line, at first_line + k - 1 with that line as text; `expect_map_sources` = the map's sources list must hold the sha256 of the bytes the case wrote. Texts escape every invisible character.",
+  "floor": {
+    "min_docs": 7,
+    "must_include": "claims-check-claims.md",
+    "min_total_canonical_pins": 1,
+    "absolute_pin_paths": 0
+  },
+  "canonical_pin_pattern": "^> source: (\\S+) sha256:[0-9a-f]{64}$",
+  "cases": [
+    {
+      "row": "d",
+      "name": "wrap_each_pin_no_marker",
+      "transform": "cut_marker_and_wrap_before_sha256",
+      "why": "for each doc and each canonical pin line i: the `> ` in front cut and the blank before `sha256:` replaced by a newline (line i reads `source: <path>`, the next line `sha256:<hex>`): one entry at line i with text `source: <path>`, source_pins n - 1, the other pins `missing` in order (sign iii of 0.2)",
+      "today": {
+        "claims-check-claims.md:3": {
+          "source_pins": 0,
+          "drift": 0,
+          "malformed_pins": "absent"
+        },
+        "dashboard-match-claims.md:3": {
+          "source_pins": 1,
+          "drift": 1,
+          "malformed_pins": "absent"
+        },
+        "dashboard-match-claims.md:4": {
+          "source_pins": 1,
+          "drift": 1,
+          "malformed_pins": "absent"
+        },
+        "gate-phase-claims.md:3": {
+          "source_pins": 2,
+          "drift": 2,
+          "malformed_pins": "absent"
+        },
+        "gate-phase-claims.md:4": {
+          "source_pins": 2,
+          "drift": 2,
+          "malformed_pins": "absent"
+        },
+        "gate-phase-claims.md:5": {
+          "source_pins": 2,
+          "drift": 2,
+          "malformed_pins": "absent"
+        },
+        "pipeline-config-claims.md:3": {
+          "source_pins": 3,
+          "drift": 3,
+          "malformed_pins": "absent"
+        },
+        "pipeline-config-claims.md:4": {
+          "source_pins": 3,
+          "drift": 3,
+          "malformed_pins": "absent"
+        },
+        "pipeline-config-claims.md:5": {
+          "source_pins": 3,
+          "drift": 3,
+          "malformed_pins": "absent"
+        },
+        "pipeline-config-claims.md:6": {
+          "source_pins": 3,
+          "drift": 3,
+          "malformed_pins": "absent"
+        },
+        "spec-check-claims.md:3": {
+          "source_pins": 0,
+          "drift": 0,
+          "malformed_pins": "absent"
+        }
+      }
+    },
+    {
+      "row": "e",
+      "name": "cut_marker_each_pin",
+      "transform": "cut_marker",
+      "why": "known-good partner of (d): for each doc and each canonical pin line i, only the `> ` in front cut (a full pin with no `>`): malformed_pins [], source_pins n, every pin `missing` in order; (d) and (e) differ by one line break",
+      "today": {
+        "claims-check-claims.md:3": {
+          "source_pins": 1,
+          "drift": 1,
+          "malformed_pins": "absent"
+        },
+        "dashboard-match-claims.md:3": {
+          "source_pins": 2,
+          "drift": 2,
+          "malformed_pins": "absent"
+        },
+        "dashboard-match-claims.md:4": {
+          "source_pins": 2,
+          "drift": 2,
+          "malformed_pins": "absent"
+        },
+        "gate-phase-claims.md:3": {
+          "source_pins": 3,
+          "drift": 3,
+          "malformed_pins": "absent"
+        },
+        "gate-phase-claims.md:4": {
+          "source_pins": 3,
+          "drift": 3,
+          "malformed_pins": "absent"
+        },
+        "gate-phase-claims.md:5": {
+          "source_pins": 3,
+          "drift": 3,
+          "malformed_pins": "absent"
+        },
+        "pipeline-config-claims.md:3": {
+          "source_pins": 4,
+          "drift": 4,
+          "malformed_pins": "absent"
+        },
+        "pipeline-config-claims.md:4": {
+          "source_pins": 4,
+          "drift": 4,
+          "malformed_pins": "absent"
+        },
+        "pipeline-config-claims.md:5": {
+          "source_pins": 4,
+          "drift": 4,
+          "malformed_pins": "absent"
+        },
+        "pipeline-config-claims.md:6": {
+          "source_pins": 4,
+          "drift": 4,
+          "malformed_pins": "absent"
+        },
+        "spec-check-claims.md:3": {
+          "source_pins": 1,
+          "drift": 1,
+          "malformed_pins": "absent"
+        }
+      }
+    }
+  ]
+}
