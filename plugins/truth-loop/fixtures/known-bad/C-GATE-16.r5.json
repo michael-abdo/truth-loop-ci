@@ -1,0 +1,1031 @@
+{
+ "claim": "C-GATE-16",
+ "why": "Round 5 (spec revision 9; K-7, L-4, M-8, D19): an inspection row lands only when the report states --status: the first line of the file's text (decoded UTF-8 with replacement, up to the first line feed), str.strip() at both ends, reads exactly 'verdict: pass' under --status pass or 'verdict: fail' under --status fail. Every other readable report ends as token 4 case two: report_unreadable, a detail that holds the word verdict, exit 2, no row, the stores and the report file untouched. A report that cannot be read is case one, its detail the path as passed. A row stores the file's text whole, the line as written. report_escaped holds the report as an escaped byte string: printable ASCII stands for itself, and a backslash starts one escape: n (line feed), r (carriage return), t (tab), a second backslash, or x and two hex digits (one byte).",
+ "counts_by_letter": {
+  "5a": 2,
+  "5b": 2,
+  "5c": 5,
+  "5d": 2,
+  "5e": 3,
+  "5f": 9,
+  "5g": 1,
+  "5h": 9,
+  "5i": 4,
+  "5j": 4,
+  "5k": 2,
+  "5n": 5
+ },
+ "round5_cases": [
+  {
+   "name": "5a_pass_status_line1_names_fail",
+   "letter": "5a",
+   "status": "pass",
+   "report_escaped": "verdict: fail\\nreasons: the spec misses a line\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "the relay typed pass beside a report whose first line says fail: no pass row over a failing report",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5a_fail_status_line1_names_pass",
+   "letter": "5a",
+   "status": "fail",
+   "report_escaped": "verdict: pass\\nreasons: none found\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "the other direction: --status fail beside a first line that says pass refuses too",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5b_no_line_under_pass",
+   "letter": "5b",
+   "status": "pass",
+   "report_escaped": "# Report\\nfinding: the spec names no owner\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "a report with no verdict line lands no row nobody can check against its text (M80 records it)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5b_no_line_under_fail",
+   "letter": "5b",
+   "status": "fail",
+   "report_escaped": "# Report\\nfinding: the spec names no owner\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "the same report under --status fail: the rule reads the line, never the status alone",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5c_pass_with_notes",
+   "letter": "5c",
+   "status": "pass",
+   "report_escaped": "verdict: pass, with notes\\nnotes: two\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "the spec's own Pass/fail step: text after the verdict refuses (M82, startswith, records it)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5c_pass_with_a_full_stop",
+   "letter": "5c",
+   "status": "pass",
+   "report_escaped": "verdict: pass.\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "one trailing full stop is text after the verdict, no blank",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5c_pass_then_the_other_word",
+   "letter": "5c",
+   "status": "pass",
+   "report_escaped": "verdict: pass verdict: fail\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "a line that names both words states neither",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5c_passed",
+   "letter": "5c",
+   "status": "pass",
+   "report_escaped": "verdict: passed\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "a longer word that starts with the status word is another word",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5c_failed_under_fail",
+   "letter": "5c",
+   "status": "fail",
+   "report_escaped": "verdict: failed\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "the same under --status fail",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5d_header_line_then_the_line",
+   "letter": "5d",
+   "status": "pass",
+   "report_escaped": "# Report\\nverdict: pass",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "the spec's own step: the verdict on line 2 refuses (M81, any line, records it)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5d_empty_first_line_then_the_line",
+   "letter": "5d",
+   "status": "pass",
+   "report_escaped": "\\nverdict: pass\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "an empty first line is line 1: the verdict on line 2 refuses",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5e_empty_file_under_pass",
+   "letter": "5e",
+   "status": "pass",
+   "report_escaped": "",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "an empty report states nothing (revision 9 drops round 3's empty-report row; M80 and M90 record or crash)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5e_empty_file_under_fail",
+   "letter": "5e",
+   "status": "fail",
+   "report_escaped": "",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "the empty report under --status fail",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5e_blanks_and_line_breaks_only",
+   "letter": "5e",
+   "status": "pass",
+   "report_escaped": "  \\n\\t\\n \\r\\n\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "line 1 holds blanks only: trimmed it is empty, no verdict",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5f_capital_v",
+   "letter": "5f",
+   "status": "pass",
+   "report_escaped": "Verdict: pass\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "letter case counts (M83, casefold, records it)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5f_all_capitals",
+   "letter": "5f",
+   "status": "pass",
+   "report_escaped": "VERDICT: PASS\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "letter case counts, both words",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5f_no_space_after_the_colon",
+   "letter": "5f",
+   "status": "pass",
+   "report_escaped": "verdict:pass\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "exactly one space after the colon",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5f_two_spaces_after_the_colon",
+   "letter": "5f",
+   "status": "pass",
+   "report_escaped": "verdict:  pass\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "two spaces inside the line are no blanks at its ends (M84, collapsed blanks, records it)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5f_tab_after_the_colon",
+   "letter": "5f",
+   "status": "pass",
+   "report_escaped": "verdict:\\tpass\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "a tab inside the line is no space (M84 records it)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5f_space_before_the_colon",
+   "letter": "5f",
+   "status": "pass",
+   "report_escaped": "verdict : pass\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "nothing else on the line",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5f_quote_mark_ahead",
+   "letter": "5f",
+   "status": "pass",
+   "report_escaped": "> verdict: pass\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "a mark ahead is no blank",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5f_short_word",
+   "letter": "5f",
+   "status": "pass",
+   "report_escaped": "verdict: pas\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "a misspelt status word states no status",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5f_capital_fail_under_fail",
+   "letter": "5f",
+   "status": "fail",
+   "report_escaped": "verdict: Fail\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "letter case counts under fail too",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5g_spec_step_two_spaces_from_the_parent_folder",
+   "letter": "5g",
+   "status": "fail",
+   "report_escaped": "verdict: fail  \\nfindings: the pass/fail line names no time limit\\n",
+   "expect": {
+    "outcome": "row",
+    "exit": 1,
+    "states": true,
+    "stored_report_oracle": true,
+    "stored_first_line": "independent_of: fable",
+    "stored_line2": "verdict: fail  "
+   },
+   "why": "the spec's R-GATE-07 step: two trailing spaces are blanks, the row lands, and the stored line 2 keeps both spaces (M85 refuses it, M86 stores the trimmed line)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)",
+   "independent_of": "  fable  ",
+   "relative": "reports/r5g-report.md"
+  },
+  {
+   "name": "5h_leading_spaces",
+   "letter": "5h",
+   "status": "pass",
+   "report_escaped": "   verdict: pass\\nreasons: indented by three spaces\\n",
+   "expect": {
+    "outcome": "row",
+    "exit": 0,
+    "states": true,
+    "stored_report_oracle": true,
+    "stored_first_line": "independent_of: fable",
+    "stored_line2": "   verdict: pass"
+   },
+   "why": "leading spaces are blanks (M85, rstrip of line ends only, refuses it)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5h_tab_ahead_crlf_behind",
+   "letter": "5h",
+   "status": "pass",
+   "report_escaped": "\\tverdict: pass\\r\\nreasons: written with CRLF line ends\\r\\n",
+   "expect": {
+    "outcome": "row",
+    "exit": 0,
+    "states": true,
+    "stored_report_oracle": true,
+    "stored_first_line": "independent_of: fable",
+    "stored_line2": "\tverdict: pass\r"
+   },
+   "why": "a tab ahead and a carriage return behind are blanks; the CRLF stays in the stored text",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5h_no_break_space_around",
+   "letter": "5h",
+   "status": "pass",
+   "report_escaped": "\\xc2\\xa0verdict: pass\\xc2\\xa0\\nreasons: U+00A0 on both sides\\n",
+   "expect": {
+    "outcome": "row",
+    "exit": 0,
+    "states": true,
+    "stored_report_oracle": true,
+    "stored_first_line": "independent_of: fable"
+   },
+   "why": "U+00A0 is a blank (str.isspace), on both ends",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5h_em_space_around",
+   "letter": "5h",
+   "status": "fail",
+   "report_escaped": "\\xe2\\x80\\x83verdict: fail\\xe2\\x80\\x83\\nreasons: U+2003 on both sides\\n",
+   "expect": {
+    "outcome": "row",
+    "exit": 1,
+    "states": true,
+    "stored_report_oracle": true,
+    "stored_first_line": "independent_of: fable"
+   },
+   "why": "U+2003 is a blank, under --status fail",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5h_ideographic_space_around",
+   "letter": "5h",
+   "status": "pass",
+   "report_escaped": "\\xe3\\x80\\x80verdict: pass\\xe3\\x80\\x80\\nreasons: U+3000 on both sides\\n",
+   "expect": {
+    "outcome": "row",
+    "exit": 0,
+    "states": true,
+    "stored_report_oracle": true,
+    "stored_first_line": "independent_of: fable"
+   },
+   "why": "U+3000 is a blank: the neighbour of the BOM and U+200B refusals",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5h_form_feed_behind",
+   "letter": "5h",
+   "status": "fail",
+   "report_escaped": "verdict: fail\\x0c\\nreasons: a form feed behind the line\\n",
+   "expect": {
+    "outcome": "row",
+    "exit": 1,
+    "states": true,
+    "stored_report_oracle": true,
+    "stored_first_line": "independent_of: fable"
+   },
+   "why": "a form feed is a blank (str.isspace), under --status fail",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5h_no_line_break_at_all",
+   "letter": "5h",
+   "status": "pass",
+   "report_escaped": "verdict: pass",
+   "expect": {
+    "outcome": "row",
+    "exit": 0,
+    "states": true,
+    "stored_report_oracle": true,
+    "stored_first_line": "independent_of: fable"
+   },
+   "why": "a file that holds the line and no line break: the first line is all of the text",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5h_other_word_on_line2_under_pass",
+   "letter": "5h",
+   "status": "pass",
+   "report_escaped": "verdict: pass\\nverdict: fail\\nreasons: line 2 quotes the author\\n",
+   "expect": {
+    "outcome": "row",
+    "exit": 0,
+    "states": true,
+    "stored_report_oracle": true,
+    "stored_first_line": "independent_of: fable"
+   },
+   "why": "line 1 decides; the other verdict on line 2 is text (the neighbour of the line-2 refusals)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5h_other_word_on_line2_under_fail",
+   "letter": "5h",
+   "status": "fail",
+   "report_escaped": "verdict: fail\\nverdict: pass\\n",
+   "expect": {
+    "outcome": "row",
+    "exit": 1,
+    "states": true,
+    "stored_report_oracle": true,
+    "stored_first_line": "independent_of: fable"
+   },
+   "why": "the same under --status fail",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5i_byte_order_mark_ahead",
+   "letter": "5i",
+   "status": "pass",
+   "report_escaped": "\\xef\\xbb\\xbfverdict: pass\\nreasons: a mark ahead\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "U+FEFF is no blank: a byte-order mark ahead refuses (M87, utf-8-sig, records it)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5i_zero_width_space_behind",
+   "letter": "5i",
+   "status": "pass",
+   "report_escaped": "verdict: pass\\xe2\\x80\\x8b\\nreasons: U+200B behind\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "U+200B is no blank (str.isspace says no): it refuses",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5i_invalid_byte_inside_line1",
+   "letter": "5i",
+   "status": "pass",
+   "report_escaped": "verdict: pa\\xffss\\nreasons: one bad byte\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "an invalid byte decodes to U+FFFD, no blank: the line states nothing",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5i_invalid_byte_on_line2_records",
+   "letter": "5i",
+   "status": "pass",
+   "report_escaped": "verdict: pass\\nbad \\xff byte\\n",
+   "expect": {
+    "outcome": "row",
+    "exit": 0,
+    "states": true,
+    "stored_report_oracle": true,
+    "stored_first_line": "independent_of: fable",
+    "stored_contains": "bad \ufffd byte"
+   },
+   "why": "an invalid byte behind a stating line 1 records, and the stored text holds U+FFFD there",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5j_carriage_return_inside",
+   "letter": "5j",
+   "status": "pass",
+   "report_escaped": "verdict: pass\\rmore\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "a bare carriage return does not end the line (M90, splitlines, records it)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5j_line_separator_inside",
+   "letter": "5j",
+   "status": "pass",
+   "report_escaped": "verdict: pass\\xe2\\x80\\xa8more\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "U+2028 does not end the line either (str.splitlines would split there)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5j_vertical_tab_inside",
+   "letter": "5j",
+   "status": "pass",
+   "report_escaped": "verdict: pass\\x0bmore\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "\\x0b does not end the line (str.splitlines would split there)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5j_line_feed_ends_the_line_records",
+   "letter": "5j",
+   "status": "pass",
+   "report_escaped": "verdict: pass\\nmore\\n",
+   "expect": {
+    "outcome": "row",
+    "exit": 0,
+    "states": true,
+    "stored_report_oracle": true,
+    "stored_first_line": "independent_of: fable"
+   },
+   "why": "the recording neighbour of the three: the same bytes with \\n where they hold another break",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5k_crlf_line_other_status",
+   "letter": "5k",
+   "status": "pass",
+   "report_escaped": "verdict: fail\\r\\nreasons: written with CRLF\\r\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "the carriage return is a blank and comes off, the verdict still differs: case two, detail holds verdict",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5k_missing_report_detail_is_the_path_as_passed",
+   "letter": "5k",
+   "status": "pass",
+   "report_missing": true,
+   "report_spelling": "dot_segment",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_is_report_path": true
+   },
+   "why": "case one keeps its detail: the path exactly as passed, a ./ segment included (D19); no normalized form",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5n_equal_names_before_the_first_line_rule",
+   "letter": "5n",
+   "status": "pass",
+   "model": "opus",
+   "independent_of": "opus",
+   "report_escaped": "# Report\\nfinding: none\\n",
+   "control": {
+    "report_escaped": "verdict: pass\\n# Report\\n",
+    "error_prefix": "same_model: "
+   },
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "same_model: ",
+    "detail_names_model": "opus",
+    "states": false
+   },
+   "why": "token 3 before token 4: a report that states nothing beside equal names gives same_model",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5n_first_line_rule_before_a_record_that_is_a_folder",
+   "letter": "5n",
+   "status": "pass",
+   "report_escaped": "# Report\\nfinding: none\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "token 4 before token 5: the record made a folder after the PROBE (ledger_unwritable on a stating report)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)",
+   "between": [
+    {
+     "mkdir": ".truth/ledger.jsonl"
+    }
+   ],
+   "control": {
+    "report_escaped": "verdict: pass\\n# Report\\n",
+    "error_prefix": "ledger_unwritable"
+   }
+  },
+  {
+   "name": "5n_first_line_rule_before_a_stale_store",
+   "letter": "5n",
+   "status": "pass",
+   "report_escaped": "# Report\\nfinding: none\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "token 4 before token 6: PASSROW, then ledger.db deleted after the PROBE (ledger_stale on a stating report)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)",
+   "between": [
+    {
+     "passrow": true
+    },
+    {
+     "rm": ".truth/ledger.db"
+    }
+   ],
+   "control": {
+    "report_escaped": "verdict: pass\\n# Report\\n",
+    "error_prefix": "ledger_stale"
+   }
+  },
+  {
+   "name": "5n_first_line_rule_before_inputs_changed",
+   "letter": "5n",
+   "status": "pass",
+   "report_escaped": "# Report\\nfinding: none\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false
+   },
+   "why": "token 4 before token 7: --expect-input-hash HASH0 (inputs_changed on a stating report)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)",
+   "expect_hash": "HASH0",
+   "control": {
+    "report_escaped": "verdict: pass\\n# Report\\n",
+    "error_prefix": "inputs_changed"
+   }
+  },
+  {
+   "name": "5n_fresh_repo_first_line_rule_opens_no_ledger",
+   "letter": "5n",
+   "status": "pass",
+   "report_escaped": "# Report\\nfinding: none\\n",
+   "expect": {
+    "outcome": "refusal",
+    "exit": 2,
+    "error_prefix": "report_unreadable: ",
+    "detail_has": "verdict",
+    "states": false,
+    "no_truth_after": true
+   },
+   "why": "a fresh repository, HASH0 for both expect values: report_unreadable and no .truth/ appears (inputs_changed on a stating report)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the six-flag INSPECT line (--expect-input-hash, --expect-input-stamp) is a usage refusal, exit 2 with an empty stdout, so parse_one_object finds no JSON object (control run first)",
+   "fresh": true,
+   "expect_hash": "HASH0",
+   "expect_stamp": "HASH0",
+   "control": {
+    "report_escaped": "verdict: pass\\n# Report\\n",
+    "error_prefix": "inputs_changed"
+   }
+  }
+ ],
+ "carry_counts": {
+  "C-GATE-16": 6,
+  "C-GATE-16.inspection": 7,
+  "C-GATE-16.stamp": 6
+ },
+ "round5_carry": [
+  {
+   "name": "5p_a_fail_verdict_recorded_as_given",
+   "letter": "5p",
+   "source": "C-GATE-16",
+   "key": "cases",
+   "case": "a_fail_verdict_recorded_as_given",
+   "why": "the locked case expects a row (its pre-run's row, for c4); revision 9 refuses its report, which states nothing, so it re-runs with the case's report text behind 'verdict: <status>' and one newline and keeps every assertion, the stored-report literals moved by that line",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5p_b_pass_verdict",
+   "letter": "5p",
+   "source": "C-GATE-16",
+   "key": "cases",
+   "case": "b_pass_verdict",
+   "why": "the locked case expects a row (its pre-run's row, for c4); revision 9 refuses its report, which states nothing, so it re-runs with the case's report text behind 'verdict: <status>' and one newline and keeps every assertion, the stored-report literals moved by that line",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5p_e_model_stripped",
+   "letter": "5p",
+   "source": "C-GATE-16",
+   "key": "cases",
+   "case": "e_model_stripped",
+   "why": "the locked case expects a row (its pre-run's row, for c4); revision 9 refuses its report, which states nothing, so it re-runs with the case's report text behind 'verdict: <status>' and one newline and keeps every assertion, the stored-report literals moved by that line",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5p_f_text_never_decides",
+   "letter": "5p",
+   "source": "C-GATE-16",
+   "key": "cases",
+   "case": "f_text_never_decides",
+   "why": "the locked case expects a row (its pre-run's row, for c4); revision 9 refuses its report, which states nothing, so it re-runs with the case's report text behind 'verdict: <status>' and one newline and keeps every assertion, the stored-report literals moved by that line",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5p_i_independent_of_trimmed",
+   "letter": "5p",
+   "source": "C-GATE-16",
+   "key": "cases",
+   "case": "i_independent_of_trimmed",
+   "why": "the locked case expects a row (its pre-run's row, for c4); revision 9 refuses its report, which states nothing, so it re-runs with the case's report text behind 'verdict: <status>' and one newline and keeps every assertion, the stored-report literals moved by that line",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5p_j_case_kept_independent_of_trimmed",
+   "letter": "5p",
+   "source": "C-GATE-16",
+   "key": "cases",
+   "case": "j_case_kept_independent_of_trimmed",
+   "why": "the locked case expects a row (its pre-run's row, for c4); revision 9 refuses its report, which states nothing, so it re-runs with the case's report text behind 'verdict: <status>' and one newline and keeps every assertion, the stored-report literals moved by that line",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5p_k_spec_r_gate_07_line_on_spec_inspection",
+   "letter": "5p",
+   "source": "C-GATE-16.inspection",
+   "key": "cases",
+   "case": "k_spec_r_gate_07_line_on_spec_inspection",
+   "why": "the locked case expects a row (its pre-run's row, for c4); revision 9 refuses its report, which states nothing, so it re-runs with the case's report text behind 'verdict: <status>' and one newline and keeps every assertion, the stored-report literals moved by that line",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5p_c4_missing_report_behind_a_passing_inspection",
+   "letter": "5p",
+   "source": "C-GATE-16.inspection",
+   "key": "cases",
+   "case": "c4_missing_report_behind_a_passing_inspection",
+   "why": "the locked case expects a row (its pre-run's row, for c4); revision 9 refuses its report, which states nothing, so it re-runs with the case's report text behind 'verdict: <status>' and one newline and keeps every assertion, the stored-report literals moved by that line",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5p_l_report_bytes_verbatim_crlf_and_invalid_utf8",
+   "letter": "5p",
+   "source": "C-GATE-16.inspection",
+   "key": "cases",
+   "case": "l_report_bytes_verbatim_crlf_and_invalid_utf8",
+   "why": "the locked case expects a row (its pre-run's row, for c4); revision 9 refuses its report, which states nothing, so it re-runs with the case's report text behind 'verdict: <status>' and one newline and keeps every assertion, the stored-report literals moved by that line",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5p_m_report_over_64k_is_kept_whole",
+   "letter": "5p",
+   "source": "C-GATE-16.inspection",
+   "key": "cases",
+   "case": "m_report_over_64k_is_kept_whole",
+   "why": "the locked case expects a row (its pre-run's row, for c4); revision 9 refuses its report, which states nothing, so it re-runs with the case's report text behind 'verdict: <status>' and one newline and keeps every assertion, the stored-report literals moved by that line",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5p_n_leading_bom_is_kept",
+   "letter": "5p",
+   "source": "C-GATE-16.inspection",
+   "key": "cases",
+   "case": "n_leading_bom_is_kept",
+   "why": "the locked case expects a row (its pre-run's row, for c4); revision 9 refuses its report, which states nothing, so it re-runs with the case's report text behind 'verdict: <status>' and one newline and keeps every assertion, the stored-report literals moved by that line",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5p_o_report_file_inside_the_repo",
+   "letter": "5p",
+   "source": "C-GATE-16.inspection",
+   "key": "cases",
+   "case": "o_report_file_inside_the_repo",
+   "why": "the locked case expects a row (its pre-run's row, for c4); revision 9 refuses its report, which states nothing, so it re-runs with the case's report text behind 'verdict: <status>' and one newline and keeps every assertion, the stored-report literals moved by that line",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5p_p_tab_and_newline_names_are_trimmed_in_the_row",
+   "letter": "5p",
+   "source": "C-GATE-16.inspection",
+   "key": "cases",
+   "case": "p_tab_and_newline_names_are_trimmed_in_the_row",
+   "why": "the locked case expects a row (its pre-run's row, for c4); revision 9 refuses its report, which states nothing, so it re-runs with the case's report text behind 'verdict: <status>' and one newline and keeps every assertion, the stored-report literals moved by that line",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5p_4a_pass_verdict_on_the_probe_values",
+   "letter": "5p",
+   "source": "C-GATE-16.stamp",
+   "key": "round4_cases",
+   "case": "4a_pass_verdict_on_the_probe_values",
+   "why": "the round-4 row case re-runs under the round-5 carry rule: its report text, byte for byte, behind 'verdict: <status>' and one newline; every assertion kept, plus (5m)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5p_4b_fail_verdict_on_the_probe_values",
+   "letter": "5p",
+   "source": "C-GATE-16.stamp",
+   "key": "round4_cases",
+   "case": "4b_fail_verdict_on_the_probe_values",
+   "why": "the round-4 row case re-runs under the round-5 carry rule: its report text, byte for byte, behind 'verdict: <status>' and one newline; every assertion kept, plus (5m)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5p_4e_other_verdict_on_line_two_pass",
+   "letter": "5p",
+   "source": "C-GATE-16.stamp",
+   "key": "round4_cases",
+   "case": "4e_other_verdict_on_line_two_pass",
+   "why": "the round-4 row case re-runs under the round-5 carry rule: its report text, byte for byte, behind 'verdict: <status>' and one newline; every assertion kept, plus (5m)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5p_4e_other_verdict_on_line_two_fail",
+   "letter": "5p",
+   "source": "C-GATE-16.stamp",
+   "key": "round4_cases",
+   "case": "4e_other_verdict_on_line_two_fail",
+   "why": "the round-4 row case re-runs under the round-5 carry rule: its report text, byte for byte, behind 'verdict: <status>' and one newline; every assertion kept, plus (5m)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5p_4e_link_to_a_regular_report_records",
+   "letter": "5p",
+   "source": "C-GATE-16.stamp",
+   "key": "round4_cases",
+   "case": "4e_link_to_a_regular_report_records",
+   "why": "the round-4 row case re-runs under the round-5 carry rule: its report text, byte for byte, behind 'verdict: <status>' and one newline; every assertion kept, plus (5m)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  },
+  {
+   "name": "5p_4f_relative_report_reads_from_the_driver_working_folder",
+   "letter": "5p",
+   "source": "C-GATE-16.stamp",
+   "key": "round4_cases",
+   "case": "4f_relative_report_reads_from_the_driver_working_folder",
+   "why": "the round-4 row case re-runs under the round-5 carry rule: its report text, byte for byte, behind 'verdict: <status>' and one newline; every assertion kept, plus (5m)",
+   "today": "RED",
+   "red_reason": "measured at revision 2: the PROBE (one --resume-only run on spec-inspection) answers exit 0 with no input_stamp key, so the probe helper stops with 'PROBE: the resume answer carries no input_stamp' before the row call; the six-flag INSPECT line would end as a usage refusal anyway (exit 2, empty stdout)"
+  }
+ ]
+}
