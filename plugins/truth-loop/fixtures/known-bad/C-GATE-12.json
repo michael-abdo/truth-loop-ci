@@ -210,7 +210,7 @@
       "setup": [],
       "flags": [
         "--stage",
-        "spec",
+        "spec-inspection",
         "--input",
         "docs/acme-spec.md",
         "--input",
@@ -221,7 +221,7 @@
         "model": "opus",
         "independent_of": "fable",
         "status": "pass",
-        "report_text": "fine\n"
+        "report_text": "verdict: pass\nfine\n"
       },
       "env": {},
       "cwd": "cwd",
@@ -234,14 +234,14 @@
         "k12": true,
         "checker_null": true
       },
-      "why": "inspection pass: K12 with checker null, ok true"
+      "why": "inspection pass: K12 with checker null, ok true Re-pinned by the round-5 retire commit (claims round-4 rows `inspection_flags` and the stage carry row, R-GATE-01 (j), J-2; claims 0.8 round-5 carry rule, K-7): the inspection runs on spec-inspection with the six flags and a report that states its status."
     },
     {
       "name": "g2_inspection_fail",
       "setup": [],
       "flags": [
         "--stage",
-        "spec",
+        "spec-inspection",
         "--input",
         "docs/acme-spec.md",
         "--input",
@@ -252,7 +252,7 @@
         "model": "opus",
         "independent_of": "fable",
         "status": "fail",
-        "report_text": "no\n"
+        "report_text": "verdict: fail\nno\n"
       },
       "env": {},
       "cwd": "cwd",
@@ -265,7 +265,7 @@
         "k12": true,
         "checker_null": true
       },
-      "why": "inspection fail: K12 with checker null, ok false, exit 1"
+      "why": "inspection fail: K12 with checker null, ok false, exit 1 Re-pinned by the round-5 retire commit (claims round-4 rows `inspection_flags` and the stage carry row, R-GATE-01 (j), J-2; claims 0.8 round-5 carry rule, K-7): the inspection runs on spec-inspection with the six flags and a report that states its status."
     }
   ]
 }

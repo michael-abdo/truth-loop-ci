@@ -38,7 +38,8 @@ LANE = "json-ledger"
 K13 = K12 | {"mode"}
 MODES = ("checker", "inspection", "resume-only")
 PIN_KEYS = frozenset({"spec", "path", "added", "reason"})
-PIN_REASONS = (None, "unpinned", "multiple", "malformed", "missing", "outside")
+# re-pinned by the round-5 retire commit (claims round-4 row `PIN_REASONS`; R-GATE-12, revision 7: `unreadable` joins)
+PIN_REASONS = (None, "unpinned", "multiple", "malformed", "missing", "outside", "unreadable")
 PULL_FILE = "docs/specs/pulls/a.json"
 CASE_KEYS = frozenset({"name", "setup", "pre_runs", "flags", "checker", "inspection", "env", "cwd", "expect", "why",
                        "today", "red_reason", "skip_if_root"})
@@ -101,9 +102,16 @@ def expand_case(site, case):
 def assert_k13(obj, mode, with_error=False, with_pin=False):
     """The exact K13 key set (+ `error` on an error object only, + `pin` only under --pin-input), `mode` as the
     command line selected it, and the 0.3 value rules every object obeys. Never edits the locked assert_k12."""
+    # re-pinned by the round-5 retire commit (claims round-4 row `assert_k13`): KS of claims 0.7, K13 + `input_stamp`
+    # on a resume-only or inspection object (R-GATE-05, revision 7)
     expected = K13 | ({"error"} if with_error else set()) | ({"pin"} if with_pin else set())
+    expected |= {"input_stamp"} if mode in ("inspection", "resume-only") else set()
     assert set(obj) == expected, ("key set", "extra:", sorted(set(obj) - expected),
                                   "missing:", sorted(expected - set(obj)))
+    if "input_stamp" in expected:
+        st = obj["input_stamp"]
+        assert (st is None) is (obj["input_hash"] is None) and (st is None or (type(st) is str and HEX64.match(st))), (
+            "input_stamp null exactly when input_hash is, else hex", st, obj["input_hash"])
     assert mode in MODES and obj["mode"] == mode, ("mode", obj["mode"], "want", mode)
     assert type(obj["ok"]) is bool and type(obj["skipped"]) is bool, obj
     assert type(obj["exit"]) is int and obj["exit"] in (0, 1, 2), ("exit", obj["exit"])
@@ -522,10 +530,12 @@ _SKIP = dict(skipped=True, status=None, row_id=None, checker=None, report_bytes=
 _FAIL = dict(ok=False, exit=1, status="fail")
 _ERROR = dict(ok=False, exit=2, status=None, row_id=None, checker=None, report_bytes=None, resume=None,
               error="ledger_unwritable: cannot append to .truth/ledger.jsonl")
-_RO_MISS = dict(mode="resume-only", ok=False, status=None, row_id=None, checker=None, report_bytes=None)
+_STAMP = "e" * 64  # KS (claims 0.7): the round-5 retire commit gives each resume-only and inspection sample its stamp
+_RO_MISS = dict(mode="resume-only", ok=False, status=None, row_id=None, checker=None, report_bytes=None,
+                input_stamp=_STAMP)
 _RO_HIT = dict(mode="resume-only", ok=True, skipped=True, status=None, row_id=None, checker=None, report_bytes=None,
-               resume=_HIT)
-_INSP = dict(mode="inspection", checker=None, resume=None)
+               resume=_HIT, input_stamp=_STAMP)
+_INSP = dict(mode="inspection", checker=None, resume=None, input_stamp=_STAMP)
 _PIN = {"spec": "docs/specs/a.md", "path": "docs/specs/pulls/a.json", "added": True, "reason": None}
 
 
@@ -547,13 +557,24 @@ def test_C_GATE_12_assert_k13_self_check_says_no_to_each_violation():
          False),
         ("resume-only miss", _sample(**_RO_MISS), "resume-only", False, False),
         ("resume-only hit", _sample(**_RO_HIT), "resume-only", False, False),
-        ("resume-only error", _sample(**{**_ERROR, "mode": "resume-only"}), "resume-only", True, False),
+        ("resume-only error", _sample(**{**_ERROR, "mode": "resume-only", "input_stamp": _STAMP}), "resume-only", True,
+         False),
+        ("resume-only input_missing error", _sample(**{**_ERROR, "mode": "resume-only", "input_hash": None,
+                                                       "inputs": [], "input_stamp": None}), "resume-only", True, False),
         ("inspection pass", _sample(**_INSP), "inspection", False, False),
         ("inspection fail", _sample(**{**_INSP, **_FAIL}), "inspection", False, False),
         ("pin run", _sample(pin=_PIN), "checker", False, True),
         ("pin error object, stop before the spec was read", _sample(**_ERROR, pin=None), "checker", True, True),
     ]
     bad = [
+        ("KS: input_stamp missing on a resume-only object", _sample(**{k: v for k, v in _RO_MISS.items() if k != "input_stamp"}),
+         "resume-only", False, False),
+        ("KS: input_stamp missing on an inspection object", _sample(**{k: v for k, v in _INSP.items() if k != "input_stamp"}), "inspection",
+         False, False),
+        ("KS: input_stamp on a checker object", _sample(input_stamp=_STAMP), "checker", False, False),
+        ("KS: input_stamp null beside a digest", _sample(**{**_RO_MISS, "input_stamp": None}), "resume-only", False,
+         False),
+        ("KS: input_stamp no hex digest", _sample(**{**_INSP, "input_stamp": "E" * 64}), "inspection", False, False),
         ("K12: mode missing", _sample(mode=_DROP), "checker", False, False),
         ("mode spelled check", _sample(mode="check"), "checker", False, False),
         ("the skip object on a resume-only run", _sample(**_SKIP), "resume-only", False, False),
@@ -713,6 +734,13 @@ def test_C_GATE_14_c_mixed_ledger_rebuild_log_orphans_k13(site):
     assert out3.obj["checker"] is None and out3.obj["resume"] is None, ("inspection object", out3.obj["resume"])
     for out, mode in steps:
         assert_k13(out.obj, mode)
+
+
+# Retire commit (round 5), claims round-4 row `inspection_flags` (drive_r3: a four-flag inspection line on stage spec
+# with a report that states nothing): no longer collected as a test. Its body stays, since the round-4 carry re-runs it
+# by name (C-GATE-14.carry.json `c_mixed_json_ledger_lane`), which the round-5 carry re-runs with a stating report:
+# test_gate_phase_r5_fault.py::test_C_GATE_14_r5_carry_mixed_ledger_with_a_stating_report.
+test_C_GATE_14_c_mixed_ledger_rebuild_log_orphans_k13.__test__ = False
 
 
 # =================================================================================================================

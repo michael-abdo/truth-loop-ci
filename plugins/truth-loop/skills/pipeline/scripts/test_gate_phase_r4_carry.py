@@ -107,6 +107,23 @@ def entries(cid, key, kind=None):
             if kind is None or e.get("kind") == kind]
 
 
+# Retire commit (round 5), claims round-5 row `test_gate_phase_r4_carry.py::test_C_GATE_19_r4_scripts_folder_...`
+# (R-GATE-07 K-7: a row lands, or token 7 fires, only on a report that states its status): these entries leave the
+# round-4 run of their test. Each stays in its fixture and runs on, the report stated, in test_gate_phase_r5_fault.py
+# (test_C_GATE_19_r5_carry_scripts_copy_endings_with_a_stating_report, test_C_GATE_19_r5_carry_m_report_file_reads_
+# equal_after_each_run), which re-runs the round-4 tests by name.
+R5_RETIRED = {("C-GATE-19", "round4_cases"): ("4d_inspection_row", "4r_inspection_fail", "4j_inputs_changed"),
+              ("C-GATE-19", "carry"): ("m1_inspection_pass_report_file", "m2_inspection_fail_report_file")}
+
+
+def kept_entries(cid, key, kind=None):
+    """entries() less the round-5 retired names of (cid, key), each of which must exist, so a rename shows."""
+    retired = R5_RETIRED[(cid, key)]
+    found = entries(cid, key, kind)
+    assert set(retired) <= {e.values[0]["name"] for e in entries(cid, key)}, ("a retired entry was renamed", retired)
+    return [e for e in found if e.values[0]["name"] not in retired]
+
+
 def locked_case(ref):
     """The locked descriptor case a carry entry names: {"file": <descriptor stem>, "key": <list>, "case": <name>}, or
     {"file", "key"} for a value that is no list (C-GATE-24's `resume_only_launch`)."""
@@ -204,26 +221,27 @@ def strip_stamp(obj):
 def base_assert_k13_as_ks(obj, with_error, mode, with_pin=False):
     """base.assert_k13 under the carry rule: KS on the whole object, then the locked rules on the K13 part."""
     assert_ks(obj, mode, with_pin)
-    BASE_ASSERT_K13(strip_stamp(obj), with_error, mode, with_pin)
+    BASE_ASSERT_K13(obj, with_error, mode, with_pin)  # KS since the round-5 retire commit: the whole object
 
 
 def iso_assert_k13_as_ks(obj, mode, extra=()):
     assert_ks(obj, mode, "pin" in extra)
-    ISO_ASSERT_K13(strip_stamp(obj), mode, extra)
+    ISO_ASSERT_K13(obj, mode, extra)  # KS since the round-5 retire commit: the whole object
 
 
 def iso_resume_answer_problems_as_ks(obj, returncode, *args, **kw):
-    return ks_problems(obj, "resume-only") + ISO_RESUME_ANSWER_PROBLEMS(strip_stamp(obj), returncode, *args, **kw)
+    return ks_problems(obj, "resume-only") + ISO_RESUME_ANSWER_PROBLEMS(obj, returncode, *args, **kw)  # KS since the
+    # round-5 retire commit: the locked reader takes the whole object
 
 
 def ri_assert_k13_as_ks(obj, with_error, mode):
     assert_ks(obj, mode)
-    RI_ASSERT_K13(strip_stamp(obj), with_error, mode)
+    RI_ASSERT_K13(obj, with_error, mode)  # KS since the round-5 retire commit: the whole object
 
 
 def jl_assert_k13_as_ks(obj, mode, with_error=False, with_pin=False):
     assert_ks(obj, mode, with_pin)
-    JL_ASSERT_K13(strip_stamp(obj), mode, with_error=with_error, with_pin=with_pin)
+    JL_ASSERT_K13(obj, mode, with_error=with_error, with_pin=with_pin)  # KS since the round-5 retire commit
 
 
 def age_new_files(site):
@@ -283,6 +301,8 @@ class CarrySite(insp_lane.LaneSite):
     whose inspection lines are INSPECT lines (0.7): the locked four flags, then the two --expect-* flags from a PROBE
     made when the command is built, right before the row call. `probe_now=False` builds the line without them, for a
     caller that ages files first and probes after."""
+
+    INSPECT_EXPECT = False  # this site appends a PROBE's two values itself (the round-5 retire commit's base re-pin)
 
     def __init__(self, base_dir):
         super().__init__(base_dir)
@@ -376,7 +396,7 @@ def check_object_ks(obj, case, pre):
     """The inspection lane's object aspect under the carry rule: KS on the whole object, then the lane's K13 shape
     rules (key set, `mode`, an inspection's `resume` None, the 0.3 value rules) on the object minus `input_stamp`."""
     assert_ks(obj, insp_lane.expected_mode(case))
-    insp_lane.check_shape(strip_stamp(obj), case, pre, "object")
+    insp_lane.check_shape(obj, case, pre, "object")  # KS since the round-5 retire commit: the whole object
 
 
 # =====================================================================================================================
@@ -506,7 +526,7 @@ def apply_r4_step(site, step, script, state):
         apply_step(site, step)
 
 
-@pytest.mark.parametrize("case", entries("C-GATE-19", "round4_cases"))
+@pytest.mark.parametrize("case", kept_entries("C-GATE-19", "round4_cases"))
 def test_C_GATE_19_r4_scripts_folder_unchanged_and_truth_holds_three_names(site, monkeypatch, case):
     """@claim C-GATE-19 (round 4, R-GATE-08) — through SCRIPTS_COPY (the driver, ledger.py and every sibling module
     they import, copied to a fresh folder under tmp_path, run as `python3 -I <copy>/gate_phase.py`, without -B, with
@@ -588,6 +608,12 @@ def test_C_GATE_19_r4_carry_h_inspection_leaves_tree_cwd_and_home_alone(site, mo
     assert len(site.probes) == 1, site.probes
 
 
+# Retire commit (round 5), claims round-5 row `test_gate_phase_r4_carry.py::test_C_GATE_19_r4_scripts_folder_...` (R-GATE-07 K-7: its report states no verdict, so revision 9 lands no row on
+# it): no longer collected as a test. The body stays, since its round-5 carry re-runs it by name with a stating report:
+# test_gate_phase_r5_fault.py::test_C_GATE_19_r5_carry_h_inspection_with_a_stating_report.
+test_C_GATE_19_r4_carry_h_inspection_leaves_tree_cwd_and_home_alone.__test__ = False
+
+
 @pytest.mark.parametrize("entry", entries("C-GATE-19", "carry", "rerun"))
 def test_C_GATE_19_r4_carry_k_resume_only_touches_nothing_outside_truth(site, monkeypatch, entry):
     """@claim C-GATE-19 (k), carried — the locked isolation-lane test re-runs as it stands with KS in place of K13:
@@ -597,7 +623,7 @@ def test_C_GATE_19_r4_carry_k_resume_only_touches_nothing_outside_truth(site, mo
     locked_test(entry)(site, carried_iso_case(entry))
 
 
-@pytest.mark.parametrize("entry", entries("C-GATE-19", "carry", "report_file"))
+@pytest.mark.parametrize("entry", kept_entries("C-GATE-19", "carry", "report_file"))
 def test_C_GATE_19_r4_carry_m_inspection_leaves_the_report_file_alone(site, monkeypatch, entry):
     """@claim C-GATE-19 (m), carried — an inspection pass, a fail and two same_model refusals, each reading a report
     file of damageable bytes (CRLF, trailing blanks, a tab, no UTF-8, no final newline; mode 0640, aged mtime), now as
@@ -655,6 +681,12 @@ def test_C_GATE_18_r4_carry_every_relayed_verdict_lands_a_row(site, entry):
     check_object_ks(out.obj, case, pre)
 
 
+# Retire commit (round 5), claims round-5 row `test_gate_phase_r4_carry.py::test_C_GATE_18_r4_carry_...` (R-GATE-07 K-7: its report states no verdict, so revision 9 lands no row on
+# it): no longer collected as a test. The body stays, since its round-5 carry re-runs it by name with a stating report:
+# test_gate_phase_r5_resume.py::test_C_GATE_18_r5_carry_every_stated_verdict_lands_a_row.
+test_C_GATE_18_r4_carry_every_relayed_verdict_lands_a_row.__test__ = False
+
+
 @pytest.mark.parametrize("entry", entries("C-GATE-18", "carry", "refusal"))
 def test_C_GATE_18_r4_carry_force_beside_inspection_refused_and_its_twin_lands(site, entry):
     """@claim C-GATE-18 (b2, b3), carried with the twin rule of 0.7 — an INSPECT line plus --force (after a pass, and
@@ -691,6 +723,12 @@ def test_C_GATE_18_r4_carry_force_beside_inspection_refused_and_its_twin_lands(s
     check_object_ks(out.obj, control, pre)
 
 
+# Retire commit (round 5), claims round-5 row `test_gate_phase_r4_carry.py::test_C_GATE_18_r4_carry_...` (R-GATE-07 K-7: its report states no verdict, so revision 9 lands no row on
+# it): no longer collected as a test. The body stays, since its round-5 carry re-runs it by name with a stating report:
+# test_gate_phase_r5_resume.py::test_C_GATE_18_r5_carry_force_beside_inspect_refused_and_its_stated_twin_lands.
+test_C_GATE_18_r4_carry_force_beside_inspection_refused_and_its_twin_lands.__test__ = False
+
+
 @pytest.mark.parametrize("entry", entries("C-GATE-18", "carry", "sequence"))
 def test_C_GATE_18_r4_carry_f_three_inspections_land_three_rows_in_order(site, entry):
     """@claim C-GATE-18 (f), carried — three INSPECT lines in a row on the same bytes (pass, pass, fail), a PROBE
@@ -714,6 +752,12 @@ def test_C_GATE_18_r4_carry_f_three_inspections_land_three_rows_in_order(site, e
     assert [{k: g[k] for k in keys} for g in log["gate"]] == seq["log_gates"], log["gate"]
     for out, case, pre in runs:
         check_object_ks(out.obj, case, pre)
+
+
+# Retire commit (round 5), claims round-5 row `test_gate_phase_r4_carry.py::test_C_GATE_18_r4_carry_...` (R-GATE-07 K-7: its report states no verdict, so revision 9 lands no row on
+# it): no longer collected as a test. The body stays, since its round-5 carry re-runs it by name with a stating report:
+# test_gate_phase_r5_resume.py::test_C_GATE_18_r5_carry_f_three_stated_inspections_land_three_rows_in_order.
+test_C_GATE_18_r4_carry_f_three_inspections_land_three_rows_in_order.__test__ = False
 
 
 # =====================================================================================================================
@@ -751,6 +795,12 @@ def test_C_GATE_20_r4_carry_c2_inspection_twice_gives_equal_rows_and_objects(sit
     assert objs[0]["resume"] is None and objs[1]["resume"] is None, (objs[0]["resume"], objs[1]["resume"])
     for o in objs:
         iso.assert_k13(o, case["expect"]["mode"])  # KS under carry_world
+
+
+# Retire commit (round 5), claims round-5 row `test_gate_phase_r4_carry.py::test_C_GATE_20_r4_carry_c2_...` (R-GATE-07 K-7: its report states no verdict, so revision 9 lands no row on
+# it): no longer collected as a test. The body stays, since its round-5 carry re-runs it by name with a stating report:
+# test_gate_phase_r5_fault.py::test_C_GATE_20_r5_carry_c2_inspection_twice_with_a_stating_report.
+test_C_GATE_20_r4_carry_c2_inspection_twice_gives_equal_rows_and_objects.__test__ = False
 
 
 @pytest.mark.parametrize("entry", entries("C-GATE-20", "carry", "rerun"))
@@ -815,6 +865,12 @@ def test_C_GATE_14_r4_carry_c_mixed_ledger_with_an_inspect_row(site, monkeypatch
     + input_stamp). Today: RED at the PROBE."""
     rerun(site, monkeypatch, entry)
     assert len(site.probes) == 1, ("the inspection row call was not probed exactly once", site.probes)
+
+
+# Retire commit (round 5), claims round-5 row `test_C_GATE_20_r4_carry_c2_...` and `test_C_GATE_14_r4_carry_c_mixed_...` (R-GATE-07 K-7: its report states no verdict, so revision 9 lands no row on
+# it): no longer collected as a test. The body stays, since its round-5 carry re-runs it by name with a stating report:
+# test_gate_phase_r5_fault.py::test_C_GATE_14_r5_carry_mixed_ledger_with_a_stating_report.
+test_C_GATE_14_r4_carry_c_mixed_ledger_with_an_inspect_row.__test__ = False
 
 
 # =====================================================================================================================

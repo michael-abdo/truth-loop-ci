@@ -1341,7 +1341,6 @@
           }
         },
         "prompt_lacks": [
-          "$REPO/docs/inspections/acme-spec-inspection.md",
           "--inspection"
         ]
       },
@@ -1480,7 +1479,6 @@
           }
         },
         "prompt_lacks": [
-          "$REPO/docs/inspections/acme-spec-inspection.md",
           "--inspection"
         ]
       },

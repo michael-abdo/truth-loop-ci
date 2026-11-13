@@ -2647,35 +2647,6 @@
       "today": "GREEN"
     },
     {
-      "name": "m4_report_without_its_first_line",
-      "mutate": {
-        "file": "sample_r7",
-        "replace": "const text = `verdict: ${v.verdict}\\n${v.report}`",
-        "with": "const text = v.report"
-      },
-      "scenarios": [
-        "e4_report_text_starts_with_verdict_pass",
-        "e4_report_text_starts_with_verdict_fail"
-      ],
-      "problem_contains": "does not start with the line",
-      "why": "(4e, r4-5) the report written without its first line",
-      "today": "GREEN"
-    },
-    {
-      "name": "m4_report_first_line_always_pass",
-      "mutate": {
-        "file": "sample_r7",
-        "replace": "const text = `verdict: ${v.verdict}\\n",
-        "with": "const text = `verdict: pass\\n"
-      },
-      "scenarios": [
-        "e4_report_text_starts_with_verdict_fail"
-      ],
-      "problem_contains": "does not start with the line 'verdict: fail'",
-      "why": "(4e, J-4) the first line written as a constant: a fail verdict's report reads verdict: pass",
-      "today": "GREEN"
-    },
-    {
       "name": "m4_dashboard_without_force",
       "mutate": {
         "file": "sample_r7",
@@ -3061,34 +3032,6 @@
       ],
       "problem_contains": "spec-inspection/inspection command: independent_of",
       "why": "the inspection row call loses --independent-of, so the driver cannot hold the two models apart (I2)",
-      "today": "GREEN"
-    },
-    {
-      "name": "m4_carry_relay_prompt_drops_the_report_path",
-      "mutate": {
-        "file": "sample_r7",
-        "replace": "verbatim, to ${REPORT}, making",
-        "with": "verbatim, to the --report-file path of the command, making"
-      },
-      "scenarios": [
-        "carry_c_inspection_relay_carries_the_report_text_and_path"
-      ],
-      "problem_contains": "prompt, less its command line, lacks",
-      "why": "the relay is never told the report path outside the command line",
-      "today": "GREEN"
-    },
-    {
-      "name": "m4_carry_relay_prompt_drops_the_report_body",
-      "mutate": {
-        "file": "sample_r7",
-        "replace": "const text = `verdict: ${v.verdict}\\n${v.report}`",
-        "with": "const text = `verdict: ${v.verdict}\\n`"
-      },
-      "scenarios": [
-        "carry_c_inspection_relay_carries_the_report_text_and_path"
-      ],
-      "problem_contains": "lacks 'FINDING-7f3a",
-      "why": "the relay is handed the verdict line alone: the inspector's findings never reach the report",
       "today": "GREEN"
     },
     {

@@ -225,7 +225,7 @@
       "setup": [],
       "flags": [
         "--stage",
-        "spec",
+        "spec-inspection",
         "--input",
         "docs/acme-spec.md",
         "--input",
@@ -236,7 +236,7 @@
         "model": "opus",
         "independent_of": "fable",
         "status": "pass",
-        "report_text": "fine\n"
+        "report_text": "verdict: pass\nfine\n"
       },
       "env": {},
       "cwd": "cwd",
@@ -249,9 +249,9 @@
         "rows_added": 1,
         "row_checker": "inspection",
         "row_model": "opus",
-        "report_equals": "independent_of: fable\nfine\n"
+        "report_equals": "independent_of: fable\nverdict: pass\nfine\n"
       },
-      "why": "(g) inspection pass (C-GATE-16): K13, checker null, resume null, mode inspection, ok follows status",
+      "why": "(g) inspection pass (C-GATE-16): K13, checker null, resume null, mode inspection, ok follows status Re-pinned by the round-5 retire commit (claims round-4 rows `inspection_flags` and the stage carry row, R-GATE-01 (j), J-2; claims 0.8 round-5 carry rule, K-7): the inspection runs on spec-inspection with the six flags and a report that states its status.",
       "today": "RED",
       "red_reason": "resume: the driver puts the resume answer ({'skip': false, 'reason': 'no gate yet', ...}) on the inspection object (revision 1 consults resume before an inspection); revision 2 wants null; then K12"
     },
@@ -260,7 +260,7 @@
       "setup": [],
       "flags": [
         "--stage",
-        "spec",
+        "spec-inspection",
         "--input",
         "docs/acme-spec.md",
         "--input",
@@ -271,7 +271,7 @@
         "model": "opus",
         "independent_of": "fable",
         "status": "fail",
-        "report_text": "no\n"
+        "report_text": "verdict: fail\nno\n"
       },
       "env": {},
       "cwd": "cwd",
@@ -284,9 +284,9 @@
         "rows_added": 1,
         "row_checker": "inspection",
         "row_model": "opus",
-        "report_equals": "independent_of: fable\nno\n"
+        "report_equals": "independent_of: fable\nverdict: fail\nno\n"
       },
-      "why": "(g) inspection fail: K13, checker null, resume null, ok false, exit 1",
+      "why": "(g) inspection fail: K13, checker null, resume null, ok false, exit 1 Re-pinned by the round-5 retire commit (claims round-4 rows `inspection_flags` and the stage carry row, R-GATE-01 (j), J-2; claims 0.8 round-5 carry rule, K-7): the inspection runs on spec-inspection with the six flags and a report that states its status.",
       "today": "RED",
       "red_reason": "resume: the resume answer on the inspection object (revision 1), want null; then K12"
     },
@@ -515,7 +515,7 @@
       "setup": [],
       "flags": [
         "--stage",
-        "spec",
+        "spec-inspection",
         "--input",
         "docs/acme-spec.md",
         "--input",
@@ -539,7 +539,7 @@
         "rows_added": 0,
         "error_prefix": "same_model: "
       },
-      "why": "(m) an inspection-mode error object (same_model): K13 + error, mode inspection (the predicate's `mode` rule on every outcome; (d) and (l) hold it for the other two modes)",
+      "why": "(m) an inspection-mode error object (same_model): K13 + error, mode inspection (the predicate's `mode` rule on every outcome; (d) and (l) hold it for the other two modes) Re-pinned by the round-5 retire commit (claims round-4 rows `inspection_flags` and the stage carry row, R-GATE-01 (j), J-2; claims 0.8 round-5 carry rule, K-7): the inspection runs on spec-inspection with the six flags; same_model stops before the report is read.",
       "today": "RED",
       "red_reason": "key set only: the driver prints K12 (no `mode`); every behaviour beyond the key set already holds"
     }

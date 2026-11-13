@@ -69,7 +69,9 @@ DEFAULT_INPUTS = ["docs/acme-spec.md", "docs/acme-design.md"]
 DEFAULT_FLAGS = ["--stage", "spec", "--input", "docs/acme-spec.md", "--input", "docs/acme-design.md"]
 OK = [PY, "-c", "print('{\"ok\": true}')"]
 BAD1 = [PY, "-c", "import sys; print('{}'); sys.exit(1)"]
-INSPECTION_PASS = {"model": "opus", "independent_of": "fable", "status": "pass", "report_text": "fine\n"}
+# re-pinned by the round-5 retire commit (claims 0.8 round-5 carry rule, R-GATE-07 K-7): a stating report, the locked
+# text `fine\n` behind the line `verdict: pass` and one newline
+INSPECTION_PASS = {"model": "opus", "independent_of": "fable", "status": "pass", "report_text": "verdict: pass\nfine\n"}
 SENTINEL_TOP = {"hit", "late"}  # the two sentinel files a stub may create under G; TREE(G) leaves them out
 PLACEHOLDER = re.compile(r"\$(REALREPO|REPO|PYBASE|PY|SENTINEL|LATE|OUTSIDE)")
 
@@ -130,6 +132,33 @@ def oracle_inputs(repo, inputs):
         rows.append({"path": rel, "sha256": sha256_path(full)})
     digest = sha256_bytes("\n".join(f"{r['path']} {r['sha256']}" for r in rows).encode("utf-8"))
     return digest, rows
+
+
+HASH0 = "0" * 64  # claims 0.7: sixty-four `0` characters
+
+
+def stamp_of(repo, names):
+    """STAMP(R, names) of claims 0.7: sha256 hex of, per name in order, the decimal st_ctime_ns of the name itself
+    (os.lstat) and of the file it reaches (os.stat), each followed by a newline."""
+    root = os.path.abspath(repo)
+    text = ""
+    for n in names:
+        full = os.path.join(root, n)
+        text += f"{os.lstat(full).st_ctime_ns}\n{os.stat(full).st_ctime_ns}\n"
+    return hashlib.sha256(text.encode("ascii")).hexdigest()
+
+
+def expect_values(repo, inputs):
+    """The two values an inspection line carries under R-GATE-01 (j) (revision 7): the 0.1 digest and STAMP of the
+    inputs as they sit on disk when the line is built, computed here; HASH0 for both when an input is no readable
+    regular file (tokens 1 and 2 stop such a run before the values are compared)."""
+    try:
+        digest, rows = oracle_inputs(repo, inputs)
+    except OSError:
+        return HASH0, HASH0
+    if digest is None:
+        return HASH0, HASH0
+    return digest, stamp_of(repo, [r["path"] for r in rows])
 
 
 def flag_inputs(flags):
@@ -365,6 +394,12 @@ class Site:
             raise AssertionError(f"unknown setup verb: {step}")
 
     # -- the driver command line --
+    # Retire commit (round 5), claims round-4 row `inspection_flags`: an inspection line holds the six flags of
+    # R-GATE-01 (j) (revision 7), so driver_cmd adds `--expect-input-hash` and `--expect-input-stamp` behind the four
+    # flags below, with the values of the inputs on disk when the line is built (expect_values). A site that hands in
+    # a PROBE's values itself (the round-4 CarrySite) sets INSPECT_EXPECT to False.
+    INSPECT_EXPECT = True
+
     def inspection_flags(self, insp):
         out = ["--inspection"]
         if insp.get("model") is not None:
@@ -392,6 +427,9 @@ class Site:
         cmd += list(flags)
         if inspection is not None:
             cmd += self.inspection_flags(inspection)
+            if self.INSPECT_EXPECT:
+                h, s = expect_values(repo or self.repo, flag_inputs(flags))
+                cmd += ["--expect-input-hash", h, "--expect-input-stamp", s]
         if checker is not None:
             if not no_dashdash:
                 cmd.append("--")
@@ -541,18 +579,35 @@ def object_mode(flags, inspection):
     return "resume-only" if "--resume-only" in flags else "checker"
 
 
+STAMP_MODES = ("inspection", "resume-only")  # claims 0.7 KS: `input_stamp` in these two modes, error objects included
+
+
+def input_stamp_problems(obj, mode):
+    """Claims 0.7 KS and the stamp oracle's shape: in a STAMP_MODES object `input_stamp` is null exactly when
+    `input_hash` is, and 64 lower-case hex digits otherwise (its value belongs to C-GATE-30's own tests)."""
+    if mode not in STAMP_MODES or "input_stamp" not in obj:
+        return []
+    s, h = obj["input_stamp"], obj.get("input_hash")
+    if (s is None) is not (h is None) or not (s is None or (isinstance(s, str) and HEX64.match(s))):
+        return [f"input_stamp: {s!r} beside input_hash {h!r} (null exactly when input_hash is, else hex)"]
+    return []
+
+
 def assert_k13(obj, with_error, mode, with_pin=False):
     """R-GATE-05 (revision 2, claims 0.3 and the §5 helper): exactly K13, plus `error` on an error object only and
     `pin` only under --pin-input; `mode` = the mode the command line selected; `error` on exit 2 only, exit 1 for a
     fail row, 0 otherwise; then the round-1 value rules of the other twelve keys (assert_k12 on the object minus
-    `mode` and `pin`)."""
+    `mode` and `pin`). Re-pinned by the round-5 retire commit (claims round-4 row `assert_k13`): a resume-only or
+    inspection object carries KS, K13 + `input_stamp` (R-GATE-05, revision 7; claims 0.7)."""
     assert mode in MODES, mode
     expected = K13 | ({"error"} if with_error else set()) | ({"pin"} if with_pin else set())
+    expected |= {"input_stamp"} if mode in STAMP_MODES else set()
+    assert input_stamp_problems(obj, mode) == [], input_stamp_problems(obj, mode)
     assert set(obj) == expected, (sorted(set(obj) - expected), sorted(expected - set(obj)))
     assert obj["mode"] == mode, (obj["mode"], mode)
     want_exit = 2 if with_error else (1 if obj["status"] == "fail" else 0)
     assert obj["exit"] == want_exit, (obj["exit"], want_exit, obj)
-    _K12_VALUE_RULES({k: v for k, v in obj.items() if k not in ("mode", "pin")}, with_error)
+    _K12_VALUE_RULES({k: v for k, v in obj.items() if k not in ("mode", "pin", "input_stamp")}, with_error)
 
 
 def r2_checker_name(tail):
@@ -874,10 +929,13 @@ def check_outcome(site, out, case, oracle_resume=None):
         assert out.after["tree"] == out.before["tree"] and out.after["mtimes"] == out.before["mtimes"]
     if exp.get("cwd_home_empty"):
         assert os.listdir(site.cwd) == [] and os.listdir(site.home) == [] and os.listdir(site.xdg) == []
+    # the fixture key keeps its round-1 name; revision 2 reads K13 (R-GATE-05), and the round-5 retire commit reads KS
+    # (claims 0.7: K13 + `input_stamp` on a resume-only or inspection object, revision 7)
+    ks_extra = {"input_stamp"} if object_mode(flags, insp) in STAMP_MODES else set()
     if exp.get("k12"):
-        assert set(obj) == K13  # the fixture key keeps its round-1 name; revision 2 reads K13 (R-GATE-05)
+        assert set(obj) == K13 | ks_extra
     if exp.get("k12_error"):
-        assert set(obj) == K13 | {"error"}
+        assert set(obj) == K13 | {"error"} | ks_extra
     return obj
 
 
@@ -1597,6 +1655,9 @@ def test_C_GATE_07_report_is_stdout_verbatim_capped_and_annotated(site, case):
     run_and_check(site, case)
 
 
+STORE_LITERAL_PROBLEM = re.compile(r"^line \d+: string literal '(?:ledger\.jsonl|ledger\.db)'$")  # rule (d)
+
+
 @pytest.mark.parametrize("case", cases("C-GATE-08"), ids=case_ids)
 def test_C_GATE_08_driver_source_holds_the_sandbox_shape(tmp_path, case):
     """@claim C-GATE-08 — the AST walk over gate_phase.py: exactly one subprocess call site, a subprocess.run whose
@@ -1611,7 +1672,11 @@ def test_C_GATE_08_driver_source_holds_the_sandbox_shape(tmp_path, case):
         mutant = tmp_path / f"gate_phase_{case['name']}.py"
         mutant.write_text(mutate_text(text, case["mutate"]), encoding="utf-8")
         text = mutant.read_text(encoding="utf-8")
-    problems = walk_driver(text)
+    # Re-pinned by the round-5 retire commit (claims round-4 row `test_C_GATE_08_driver_source_holds_the_sandbox_shape`,
+    # rule (d); R-GATE-13, revision 7: the driver compares both stores, so its text names them): the walk's rule (d)
+    # problems leave this predicate; every other rule stands, and test_C_GATE_08_r4_rule_d_retired_sandbox_rules_stand
+    # runs the same cases on the walk with that rule retired.
+    problems = [p for p in walk_driver(text) if not STORE_LITERAL_PROBLEM.match(p)]
     if case["expect"]["walk_ok"]:
         assert problems == [], problems
     else:
@@ -1719,6 +1784,13 @@ def test_C_GATE_14_c_mixed_rows_survive_ledger_py_rebuild_and_log(site):
     assert jsonl_bytes(copy) == jsonl_bytes(site.repo) and jsonl_bytes(copy).count(b"\n") == 3
 
 
+# Retire commit (round 5), claims round-4 row `inspection_flags` (the inspection row is a four-flag line on stage spec
+# with a report that states nothing): no longer collected as a test. Its body stays, since the round-4 carry re-runs it
+# by name (C-GATE-14.carry.json `c_mixed_locked_file`), which the round-5 carry re-runs with a stating report:
+# test_gate_phase_r5_fault.py::test_C_GATE_14_r5_carry_mixed_ledger_with_a_stating_report.
+test_C_GATE_14_c_mixed_rows_survive_ledger_py_rebuild_and_log.__test__ = False
+
+
 @pytest.mark.parametrize("case", cases("C-GATE-15"), ids=case_ids)
 def test_C_GATE_15_sqlite_and_jsonl_agree_and_the_driver_reads_what_ledger_py_reads(site, case):
     """@claim C-GATE-15 — after every run count(db) == count(jsonl gate lines) and the latest rows are equal dicts;
@@ -1726,24 +1798,12 @@ def test_C_GATE_15_sqlite_and_jsonl_agree_and_the_driver_reads_what_ledger_py_re
     run_and_check(site, case)
 
 
-@pytest.mark.parametrize("case", fixture("C-GATE-15")["walk_cases"], ids=case_ids)
-def test_C_GATE_15_c_driver_source_names_no_store_writer(tmp_path, case):
-    """@claim C-GATE-15 (c) — the extended walk over gate_phase.py: the C-GATE-08 walk plus no file opened for
-    writing (any w/a/x/+ mode, or a mode the text does not fix), no open() on a .jsonl path, no file-system writer
-    (os.open/remove/rename…, shutil copies and moves, tempfile makers, Path.write_text/touch/unlink…), no sqlite3
-    opener, no SQL write (in a literal or through .execute/.executemany/.executescript/.commit), none of them
-    rebound; directory makers stay allowed (ledger.py makes .truth/). Each fixture mutant written to tmp_path fails
-    for the rule it names (`expect.problem_contains`); the real file passes."""
-    text = read_text(SCRIPT)
-    if case["mutate"] is not None:
-        mutant = tmp_path / f"gate_phase_{case['name']}.py"
-        mutant.write_text(mutate_text(text, case["mutate"]), encoding="utf-8")
-        text = mutant.read_text(encoding="utf-8")
-    problems = walk_driver_extended(text)
-    if case["expect"]["walk_ok"]:
-        assert problems == [], problems
-    else:
-        assert_named_problem(case, problems)
+# test_C_GATE_15_c_driver_source_names_no_store_writer (the extended walk over the real driver: no sqlite3 opener, no
+# ledger.db literal, no SQL write) left in the round-5 retire commit (claims round-4 row of that name; R-GATE-13: a
+# read-only opener is allowed, a writer is not, C-GATE-15 (4c); round-5 row `test_C_GATE_15_r4_c_...`, D16: an
+# in-memory database and a scratch rebuild are no store writes). Its cases run on in
+# test_gate_phase_r5_fault.py::test_C_GATE_15_r5_a_real_driver_under_the_amended_default; the fixture mutants stay,
+# read by that test and by test_C_GATE_15_c_walk_self_check_on_a_sample_text below.
 
 
 def test_C_GATE_15_c_walk_self_check_on_a_sample_text():
@@ -1766,7 +1826,15 @@ def test_C_GATE_15_c_walk_self_check_on_a_sample_text():
 # revision 2: an inspection object carries `mode` and resume null, and --force beside --inspection is refused).
 
 
-@pytest.mark.parametrize("case", cases("C-GATE-19"), ids=case_ids)
+# Retire commit (round 5), claims round-4 row `inspection_flags` (and the stage carry row, J-2), round-5 row
+# `test_C_GATE_19_r4_carry_h_inspection_...` (K-7): `h_inspection` runs a four-flag inspection on stage spec with a
+# report that states nothing. The case stays in C-GATE-19.json, where its carriers read it:
+# test_gate_phase_r5_fault.py::test_C_GATE_19_r5_carry_h_inspection_with_a_stating_report.
+RETIRED_19 = ("h_inspection",)
+assert set(RETIRED_19) <= {c["name"] for c in cases("C-GATE-19")}, "a retired C-GATE-19 case was renamed"
+
+
+@pytest.mark.parametrize("case", [c for c in cases("C-GATE-19") if c["name"] not in RETIRED_19], ids=case_ids)
 def test_C_GATE_19_every_outcome_leaves_the_repo_cwd_and_home_untouched(site, case):
     """@claim C-GATE-19 — pass, fail, timeout, cannot-start, skip, usage refusal, ledger error and inspection: TREE(G)
     (everything but .truth/), the input mtimes, the launch cwd, HOME and XDG_CACHE_HOME equal before and after."""
@@ -1859,7 +1927,9 @@ def test_C_GATE_21_c_refusals_leave_the_ledger_bytes_equal(site):
             assert p.returncode == 2 and p.stdout == b"", (p.returncode, p.stdout[:200], err[-400:])
             assert "usage" in err.lower() and "gate_phase.py" in err, err[-600:]
         else:
-            out = drive(site, DEFAULT_FLAGS, inspection=ref["inspection"])
+            # re-pinned by the round-5 retire commit (claims round-4 rows `inspection_flags` and the stage carry row:
+            # R-GATE-01 (j), J-2): six flags on a stage that ends in -inspection; same_model stops before the report
+            out = drive(site, ["--stage", "spec-inspection"] + DEFAULT_FLAGS[2:], inspection=ref["inspection"])
             assert out.proc.returncode == 2 == out.obj["exit"], (out.proc.returncode, stderr_text(out.proc)[-400:])
             assert out.obj["error"].startswith("same_model: "), out.obj
             assert out.obj["row_id"] is None and out.obj["ok"] is False and out.obj["status"] is None, out.obj

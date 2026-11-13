@@ -800,19 +800,11 @@ def test_C_GATE_15_r4_c_static_rules_on_text_fixtures(case):
         assert all(D_RULE.match(p) or LOCKED_OPENER.match(p) or LOCKED_RECORD_OPEN.match(p) for p in locked), locked
 
 
-@pytest.mark.parametrize("case", lane_fixture("C-GATE-15")["static_mutants_r4"]
-                         + [dict(c, name="locked_" + c["name"]) for c in fixture("C-GATE-15")["walk_cases"]],
-                         ids=case_ids)
-def test_C_GATE_15_r4_c_real_driver_reads_but_never_writes_a_store(tmp_path, case):
-    """@claim C-GATE-15 — round 4 (4c) on the real file: the unmutated driver passes the round-4 store walk, each
-    known-bad shape appended to it reads red for its rule and each known-good one draws no problem; the locked walk
-    cases (c1) to (c12) re-run under the round-4 walk keep their kill, except (c3), the `ledger.db` literal, which the
-    round-4 walk must accept (rule (d) retired). GREEN today (derived: the driver holds no sqlite3 opener and no store
-    literal, and opens nothing for writing); teeth: a driver copy that opens the index with a plain
-    `sqlite3.connect(...)` or appends to the record turns `locked_real_driver` red."""
-    if case["name"] == "locked_c3_ledger_db_literal":
-        case = dict(case, expect={"walk_ok": True})
-    _check_walk_case(walk_driver_extended_r4(_real_with(tmp_path, case)), case)
+# test_C_GATE_15_r4_c_real_driver_reads_but_never_writes_a_store left in the round-5 retire commit (claims round-5 row
+# of that name; D16: R-GATE-13 and R-GATE-08 ban neither an in-memory database nor a scratch rebuild, and the build of
+# this round replays the record into `sqlite3.connect(":memory:")`). Every one of its cases, the round-4 shapes and the
+# locked walk cases, runs on the real driver under the amended default in
+# test_gate_phase_r5_fault.py::test_C_GATE_15_r5_a_real_driver_under_the_amended_default.
 
 
 # ---- C-GATE-21 round 4 · no row behind a broken line; the new refusals leave the record untouched ----------------------

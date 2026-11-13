@@ -714,9 +714,31 @@ def harness_problems(res, exp):
     return probs
 
 
+# Retire commit (round 5), claims round-4 row "fixture `C-GATE-25.workflow`" (R-GATE-09 revision 7: `scripts_dir`
+# required, five-key phase entries, a relay answer that carries `process_exit`, the two --expect-* flags on the row
+# call) and round-5 row 5 (`c_inspection_relay_carries_the_report_text_and_path`, R-GATE-09 L-1): on the real workflow
+# these scenarios assert the revision-2 shape, which revision 9 replaces. Their run on the real file is retired; each
+# runs on in the round-4 shape (C-GATE-25.workflow.r4: the `carry_<name>` scenario, or h4_full_pass_returns_five_key_
+# entries, c4_defaults_on_a_probe_miss, f4_dashboard_line_parts_in_order, h4_failed_spec_check_returns_five_keys,
+# h4_refusal_at_phase_1_copies_the_error, g4_probe_no_formulas_goes_on) and, for the relay's report text, in the
+# round-5 scenarios of C-GATE-25.workflow.r5. Their WF_SAMPLE_R2 run stays: it proves the stub harness itself.
+RETIRED_ON_THE_WORKFLOW_25 = frozenset({
+    "c_spec_command", "c_inspection_command", "c_dashboard_command",
+    "c_inspector_prompt_names_the_spec_and_every_design_doc", "c_inspection_relay_carries_the_report_text_and_path",
+    "d_resume_question_before_the_inspector", "e_full_pass_returns_the_r2_shape", "f_stop_at_spec",
+    "f_stop_at_spec_inspection_on_a_fail_verdict", "f_stop_at_dashboard_match", "f_stop_on_a_driver_error_at_spec",
+    "f_stop_on_a_driver_error_at_the_resume_question", "f_stop_on_a_driver_error_at_dashboard_match",
+    "g_resume_hit_spawns_no_inspector", "g_force_inspection_spawns_the_inspector_anyway",
+    "h_dashboard_false_is_not_run", "i_defaults_when_omitted", "i_overrides_reach_the_command_lines"})
+
+
 def scenario_params(fix):
+    names = {s["name"] for s in fixture(fix)["harness_scenarios"]}
+    retired = RETIRED_ON_THE_WORKFLOW_25 if fix == FIX_25 else frozenset()
+    assert retired <= names, sorted(retired - names)
     return [pytest.param(s, t, id=f"{s['name']}-{t}")
-            for s in fixture(fix)["harness_scenarios"] for t in HARNESS_TARGETS]
+            for s in fixture(fix)["harness_scenarios"] for t in HARNESS_TARGETS
+            if not (t == "workflow" and s["name"] in retired)]
 
 
 def harness_target_text(target):

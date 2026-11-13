@@ -841,7 +841,32 @@ def build_report16(site, recipe):
     return path, text, [path]
 
 
-@pytest.mark.parametrize("case", r4_cases("C-GATE-16"), ids=case_ids)
+# Retire commit (round 5), claims round-5 rows `test_C_GATE_16_r4_inspect_report_rules` (case 4e_empty_report_records,
+# R-GATE-07 K-7: an empty report refuses as report_unreadable, C-GATE-16 (5e)), `test_C_GATE_16_r4_carry_locked_...` and
+# `test_C_GATE_17_r4_carry_locked_...` (K-7: a report that states no verdict lands no row; the round-5 carry re-runs
+# each with a stating report, C-GATE-16 (5p), test_gate_phase_r5_report.py). The cases stay in their fixtures, where the
+# round-5 lane reads them.
+R5_RETIRED = {
+    ("C-GATE-16", "round4_cases"): ("4e_empty_report_records",),
+    ("C-GATE-16", "cases"): ("a_fail_verdict_recorded_as_given", "b_pass_verdict", "d_report_file_empty",
+                             "e_model_stripped", "f_text_never_decides", "i_independent_of_trimmed",
+                             "j_case_kept_independent_of_trimmed", "k_spec_r_gate_07_line_on_spec_inspection",
+                             "c4_missing_report_behind_a_passing_inspection",
+                             "l_report_bytes_verbatim_crlf_and_invalid_utf8", "m_report_over_64k_is_kept_whole",
+                             "n_leading_bom_is_kept", "o_report_file_inside_the_repo",
+                             "p_tab_and_newline_names_are_trimmed_in_the_row"),
+    ("C-GATE-17", "cases"): ("known_good_different_models", "kg2_inner_space_is_another_name"),
+}
+
+
+def kept(cid, key, found):
+    """`found` less the round-5 retired names of (cid, key), each of which must be there, so a rename shows."""
+    names = {c["name"] for c in found}
+    assert set(R5_RETIRED[(cid, key)]) <= names, sorted(set(R5_RETIRED[(cid, key)]) - names)
+    return [c for c in found if c["name"] not in R5_RETIRED[(cid, key)]]
+
+
+@pytest.mark.parametrize("case", kept("C-GATE-16", "round4_cases", r4_cases("C-GATE-16")), ids=case_ids)
 def test_C_GATE_16_r4_inspect_report_rules(site, case):
     """@claim C-GATE-16 — round 4: INSPECT(M, A, st, F, h, s) (six flags, spec-inspection, h and s from a PROBE) with
     names that pass token 3 lands one row (checker inspection, model M.strip(), report `independent_of: ` + A.strip()
@@ -1163,7 +1188,7 @@ def run_carried(site, case):
     check_carried(site, run, case, inputs, h, s, pre_resume, report, text)
 
 
-@pytest.mark.parametrize("case", carry_cases("C-GATE-16"), ids=case_ids)
+@pytest.mark.parametrize("case", kept("C-GATE-16", "cases", carry_cases("C-GATE-16")), ids=case_ids)
 def test_C_GATE_16_r4_carry_locked_inspection_case(site, case):
     """@claim C-GATE-16 — the carry (claims 0.7): each locked C-GATE-16 inspection case (rounds 1 to 3, read from its
     descriptor as it is) re-runs as INSPECT on spec-inspection with a PROBE's two values and keeps its assertions:
@@ -1173,7 +1198,7 @@ def test_C_GATE_16_r4_carry_locked_inspection_case(site, case):
     run_carried(site, case)
 
 
-@pytest.mark.parametrize("case", carry_cases("C-GATE-17"), ids=case_ids)
+@pytest.mark.parametrize("case", kept("C-GATE-17", "cases", carry_cases("C-GATE-17")), ids=case_ids)
 def test_C_GATE_17_r4_carry_locked_inspection_case(site, case):
     """@claim C-GATE-17 — the carry (claims 0.7): each locked C-GATE-17 case (equal names after strip and casefold on
     either side, before the report read and the ledger probe, over a passing history; the near misses that record)

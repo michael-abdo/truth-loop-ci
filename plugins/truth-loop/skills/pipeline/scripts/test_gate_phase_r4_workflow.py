@@ -38,7 +38,6 @@ tmp_path. Override for the mutation sweep (claims section 2): GATE_PHASE_WORKFLO
 """
 import json
 import os
-import posixpath
 import re
 import shutil
 import subprocess
@@ -70,6 +69,8 @@ DEFAULT_REPORT = "## Blocking\nnone\n## Non-blocking\n- one wording note"
 # text, GREEN on every scenario"). Module syntax, as the Workflow tool reads it. It also keeps every round-3 structural
 # rule revision 7 keeps (test_C_GATE_25_r4_sample_meets_the_round3_structural_rules), so the round-4 scenarios and the
 # round-3 text rules can hold on one file.
+# Re-pinned by the round-5 retire commit (claims round-5 row 2, R-GATE-09 L-1, claims 0.8): the row call's relay is
+# handed no report text and no order to write a file; the revision-7 relay that wrote the report left with it.
 WF_SAMPLE_R7 = r'''// sample workflow text for the round-4 self-checks (not the workflow): R-GATE-09 revision 7 in Workflow-tool module syntax
 export const meta = {
   name: 'sample-r7',
@@ -137,9 +138,7 @@ if (hit && !FORCE_INSPECTION) keep('spec-inspection', q)
 else {
   const v = await agent(INSPECT, { label: 'inspect:spec', phase: 'Spec inspection', model: INSPECTOR, effort: 'max', schema: VERDICT })
   if (!v || (v.verdict !== 'pass' && v.verdict !== 'fail')) return stop('spec-inspection', 'no_verdict')
-  const text = `verdict: ${v.verdict}\n${v.report}`
-  const r2 = await relay('Spec inspection', `python3 -I ${S}/gate_phase.py --repo ${A.repo} --slug ${A.slug} --stage spec-inspection ${inputs} --inspection --model ${INSPECTOR} --independent-of ${AUTHOR} --status ${v.verdict} --report-file ${REPORT} --expect-input-hash ${q.input_hash} --expect-input-stamp ${q.input_stamp}`,
-    `\nFirst write the report text below, verbatim, to ${REPORT}, making its folder when absent; it is the one file you write.\n--- report text ---\n${text}\n--- end of report text ---`)
+  const r2 = await relay('Spec inspection', `python3 -I ${S}/gate_phase.py --repo ${A.repo} --slug ${A.slug} --stage spec-inspection ${inputs} --inspection --model ${INSPECTOR} --independent-of ${AUTHOR} --status ${v.verdict} --report-file ${REPORT} --expect-input-hash ${q.input_hash} --expect-input-stamp ${q.input_stamp}`)
   if (isVoid(r2, 'spec-inspection', 'inspection') || (typeof r2.row_id === 'number' && r2.status !== v.verdict)) return stop('spec-inspection', 'no_driver_answer')
   keep('spec-inspection', r2)
   if (r2.exit !== 0) return done('spec-inspection')
@@ -442,8 +441,8 @@ fn().then(
 # the expectation keys harness_problems_r4 reads; any other key would assert nothing, so it reads red
 R4_EXPECT_KEYS = {"throws", "agent_calls", "call_kinds", "call_kinds_prefix", "no_refusals", "commands", "all_scripts",
                   "token_order", "probe", "returns", "prompt_holds", "prompt_lacks", "writes_report",
-                  "inspector_classes", "inspector_model", "prompt_rules", "probe_rule", "report_writer_paths",
-                  "working_folder"}
+                  "inspector_classes", "inspector_model", "prompt_rules", "probe_rule",
+                  "working_folder"}  # `report_writer_paths` left in the round-5 retire commit (claims round-5 row 3)
 EXACT_DEFAULTS_R4 = {"launcher": ["python3", "-I"], "inputs": [], "pin_inputs": [], "force": False, "inspection": False,
                      "resume_only": False, "model": None, "independent_of": None, "status": None, "report_file": None,
                      "expect_input_hash": None, "expect_input_stamp": None, "timeout": None, "unknown": [],
@@ -587,35 +586,6 @@ def probe_prompt_problems(text):
     """C-GATE-26 (4a): the formula-probe prompt holds `dashboard_match.py --spec` and none of PROBE_FORBIDDEN."""
     problems = [] if "dashboard_match.py --spec" in text else ["formula-probe prompt lacks 'dashboard_match.py --spec'"]
     return problems + [f"formula-probe prompt holds {t!r}" for t in PROBE_FORBIDDEN if t in text]
-
-
-def report_writer_problems(c, report_text):
-    """C-GATE-26 (round 4): the agent that writes the report is told one path to write, the report path. Besides its
-    command line and the report text, every path its prompt names after a write verb (in the same sentence) is the
-    report, the report's folder or the repo it runs from (absolute, or relative to the repo), and the absolute report
-    path is among them."""
-    view = command_view_r4(c)
-    report, repo = view["report_file"], view["repo"]
-    if not isinstance(report, str) or not isinstance(repo, str):
-        return [f"the inspection row call names no single --report-file and --repo: {report!r}, {repo!r}"]
-    root = repo.rstrip("/")
-    allowed = {root, report, posixpath.dirname(report)}
-    rel = posixpath.relpath(report, root) if report.startswith(root + "/") else None
-    allowed_rel = {rel, posixpath.dirname(rel)} if rel else set()
-    rest = without_command(c).replace(report_text, "")
-    targets, rel_targets = [], []
-    for v in WRITE_VERB.finditer(rest):
-        end = SENTENCE_END.search(rest, v.end())
-        stop = end.start() if end else len(rest)
-        targets += [m.group(0).rstrip(".:!?") for m in ABS_PATH.finditer(rest, v.end(), stop)]
-        rel_targets += [m.group(0).rstrip(".:!?") for m in REL_PATH.finditer(rest, v.end(), stop)]
-    problems = [f"the report writer's prompt names another path to write: {p!r}" for p in targets
-                if p.rstrip("/") not in allowed]
-    problems += [f"the report writer's prompt names another path to write: {p!r}" for p in rel_targets
-                 if p.startswith("~") or posixpath.normpath(p) not in allowed_rel]
-    if report not in targets:
-        problems.append(f"the report writer's prompt never tells it to write the report path {report!r}")
-    return problems
 
 
 def inspector_class_problems(text):
@@ -777,17 +747,27 @@ def harness_problems_r4(res, exp, sc):
             probs.append("no formula-probe prompt was sent, so the probe rule judged nothing")
         for c in probes:
             probs += [f"agent call #{c['i']} (probe): {p}" for p in probe_prompt_problems(c["prompt"])]
-    if exp.get("report_writer_paths"):
-        c = next((d for d in drivers if d["key"] == "spec-inspection/inspection"), None)
-        probs += (["no spec-inspection/inspection call, so no report writer was told anything"] if c is None
-                  else report_writer_problems(c, sc["report"]))
     if "working_folder" in exp:
         probs += working_folder_problems(calls, exp["working_folder"], sc["report"])
     return probs
 
 
+# Retire commit (round 5), claims round-5 rows 1 and 2: these C-GATE-25.workflow.r4 scenarios assert that the
+# mechanical agent of the row call is told to write the report, its text starting `verdict: <verdict>`; R-GATE-09
+# (L-1, revision 9) has the inspector write it and no mechanical prompt hold report text, carried by C-GATE-25 (5c) to
+# (5g) in test_gate_phase_r5_workflow.py. They stay in the fixture as the sources of their C-GATE-26 `p25_` paths and
+# of the round-3 carry check; their mutants (m4_report_without_its_first_line, m4_report_first_line_always_pass,
+# m4_carry_relay_prompt_drops_the_report_path, m4_carry_relay_prompt_drops_the_report_body) left the fixture.
+R5_RETIRED_25 = frozenset({"e4_report_text_starts_with_verdict_pass", "e4_report_text_starts_with_verdict_fail",
+                           "carry_c_inspection_relay_carries_the_report_text_and_path"})
+
+
 def r4_params(fix):
-    return [pytest.param(s, t, id=f"{s['name']}-{t}") for s in fixture(fix)["harness_scenarios_r4"] for t in TARGETS_R4]
+    names = {s["name"] for s in fixture(fix)["harness_scenarios_r4"]}
+    retired = R5_RETIRED_25 if fix == FIX_25 else frozenset()
+    assert retired <= names, sorted(retired - names)
+    return [pytest.param(s, t, id=f"{s['name']}-{t}") for s in fixture(fix)["harness_scenarios_r4"]
+            if s["name"] not in retired for t in TARGETS_R4]
 
 
 def check_colour_fields(item):
@@ -890,7 +870,7 @@ def test_C_GATE_25_r4_every_scenario_carries_its_colour_and_a_mutant():
     for s in data["harness_scenarios_r4"]:
         check_colour_fields(s)
     named = {n for m in data["harness_mutants_r4"] for n in mutant_scenarios(m, scenarios)}
-    assert sorted(set(scenarios) - named) == [], "scenarios no mutant turns red"
+    assert sorted(set(scenarios) - named - R5_RETIRED_25) == [], "scenarios no mutant turns red"
 
 
 def test_C_GATE_25_r4_sample_meets_the_round3_structural_rules(tmp_path):

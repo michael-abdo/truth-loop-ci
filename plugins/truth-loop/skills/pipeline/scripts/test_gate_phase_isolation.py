@@ -45,8 +45,8 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 from test_gate_phase import (  # noqa: E402  explicit names only; `site` and the plugin-ledger guard are fixtures
-    DEFAULT_INPUTS, FIX, HEX64, SCRIPT, assert_stores_agree, core, flag_inputs, flag_value, gate_records, jsonl_bytes,
-    oracle_inputs, parse_one_object, plugin_ledger_untouched, resume_on, sha256_bytes, sha256_path, site,
+    DEFAULT_INPUTS, FIX, HEX64, SCRIPT, assert_stores_agree, core, expect_values, flag_inputs, flag_value, gate_records,
+    jsonl_bytes, oracle_inputs, parse_one_object, plugin_ledger_untouched, resume_on, sha256_bytes, sha256_path, site,
     sqlite_gate_count, sqlite_gate_rows, stderr_text, strip_row, take_copy, write_file)
 
 __all__ = ["site", "plugin_ledger_untouched"]  # re-exported pytest fixtures
@@ -210,16 +210,20 @@ def age_files(site):
     """Set atime and mtime of every regular file under tmp_path outside G/.truth/, and of an existing regular
     `.truth/ledger.jsonl`, to PAST_NS (C-GATE-19 Check), so a driver that touches a file, or writes the same bytes back,
     shows as a moved `mtime_ns` on any filesystem, a coarse clock included. A run that appends legitimately moves the
-    jsonl's mtime and no check reads it there. `measure` calls it before its first walk."""
+    jsonl's mtime and no check reads it there. `measure` calls it before its first walk.
+    Re-pinned by the round-5 retire commit (claims round-4 row `assert_k13`): a file whose mtime already reads PAST_NS
+    is left alone, since os.utime moves the change time and the KS `input_stamp` of a resume-only or inspection answer
+    reads the inputs' change times (claims 0.7 STAMP); every other file is aged as before, so a file the driver
+    touched since the last aging is aged again and the next walk still shows any touch."""
     skip = os.path.join(site.repo, ".truth")
     for d, subdirs, names in os.walk(site.base):
         subdirs[:] = [x for x in subdirs if os.path.join(d, x) != skip]
         for n in names:
             full = os.path.join(d, n)
-            if not os.path.islink(full):
+            if not os.path.islink(full) and os.stat(full).st_mtime_ns != PAST_NS:
                 os.utime(full, ns=(PAST_NS, PAST_NS))
     jsonl = os.path.join(skip, "ledger.jsonl")
-    if os.path.isfile(jsonl) and not os.path.islink(jsonl):
+    if os.path.isfile(jsonl) and not os.path.islink(jsonl) and os.stat(jsonl).st_mtime_ns != PAST_NS:
         os.utime(jsonl, ns=(PAST_NS, PAST_NS))
 
 
@@ -281,9 +285,16 @@ def is_int(v):
 def k13_problems(obj, mode, extra=()):
     """'<field>: <detail>' problems (empty = holds): the key set K13 (+ `error` or `pin` when the run asks for them),
     `mode` = the mode the command line selected, and the value rules of 0.3 every object obeys."""
-    want = K13 | set(extra)
+    # Retire commit (round 5), claims round-4 row `assert_k13`: KS of claims 0.7 adds `input_stamp` to every
+    # resume-only and inspection object (R-GATE-05), a digest exactly when `input_hash` is one, null exactly when not.
+    want = K13 | set(extra) | ({"input_stamp"} if mode in ("inspection", "resume-only") else set())
     g = obj.get
     problems = []
+    if "input_stamp" in want and "input_stamp" in obj:
+        st = g("input_stamp")
+        if (st is None) is not (g("input_hash") is None) or not (st is None or (isinstance(st, str) and
+                                                                                 HEX64.match(st))):
+            problems.append(f"input_stamp: not a digest beside a digest or null beside null: {st!r}")
     if set(obj) != want:
         problems.append(f"key set: extra {sorted(set(obj) - want)}, missing {sorted(want - set(obj))}")
     if g("mode") != mode or g("mode") not in MODES:
@@ -504,9 +515,12 @@ def assert_outcome(m, exp, why):
         assert_no_ledger_change(m, why)
 
 
-@pytest.mark.parametrize("case", iso_params("C-GATE-19", "m1_inspection_pass_report_file",
-                                            "m2_inspection_fail_report_file", "m3_same_model_report_file",
-                                            "m4_same_model_after_pass"))
+# Retire commit (round 5): m1_inspection_pass_report_file and m2_inspection_fail_report_file leave this list (claims
+# round-4 row `inspection_flags`, round-5 row `test_C_GATE_19_r4_carry_m_...`, R-GATE-07 K-7: their report states no
+# verdict, so revision 9 lands no row on it); both run on, the report stated, in
+# test_gate_phase_r5_fault.py::test_C_GATE_19_r5_carry_m_report_file_reads_equal_after_each_run. m3 and m4 stay:
+# same_model stops each before the report is read.
+@pytest.mark.parametrize("case", iso_params("C-GATE-19", "m3_same_model_report_file", "m4_same_model_after_pass"))
 def test_C_GATE_19_m_inspection_leaves_the_report_file_alone(site, case):
     """@claim C-GATE-19 (m) — R-GATE-08 "never touches ... the report file": an inspection pass, an inspection fail and
     a same_model refusal, each reading a report file of damageable bytes (CRLF, trailing blanks, bytes that are no UTF-8,
@@ -519,8 +533,13 @@ def test_C_GATE_19_m_inspection_leaves_the_report_file_alone(site, case):
     data = bytes.fromhex(case["report_hex"])
     assert data == REPORT_RAW, "the descriptor's report bytes drifted from REPORT_RAW"
     report = write_report(site, case["report_name"], data)
+    # re-pinned by the round-5 retire commit (claims round-4 row `inspection_flags`, R-GATE-01 (j)): the six flags, the
+    # two --expect-* values those of the inputs on disk once aged (measure's own aging leaves an aged file alone)
+    age_files(site)
     flags = list(run["flags"]) + ["--inspection", "--model", insp["model"], "--independent-of", insp["independent_of"],
                                   "--status", insp["status"], "--report-file", report]
+    h, s = expect_values(site.repo, flag_inputs(run["flags"]))
+    flags += ["--expect-input-hash", h, "--expect-input-stamp", s]
     m = measure(site, site.driver_cmd(flags))
     rel = os.path.relpath(report, site.base)
     assert m.before.get(rel) == ("file", sha256_bytes(data), REPORT_MODE, PAST_NS), ("report file not in place",
@@ -578,34 +597,10 @@ def test_C_GATE_19_o_every_outcome_leaves_truth_holding_the_ledger_files_only(si
 
 
 # ---- C-GATE-20 (c2), (f), (g): equal runs differ only in id/at ---------------------------------------------------------
-def test_C_GATE_20_c2_inspection_twice_records_two_equal_rows(site):
-    """@claim C-GATE-20 (c) — the same inspection pass twice, one command line run twice with no --force (revision 2:
-    an inspection never resumes and refuses --force): two rows, ids 1 and 2, equal minus id/at in the jsonl and in
-    sqlite; two objects equal minus row_id; resume null in both; mode inspection. Supersedes the locked pair
-    c_inspection_then_force (removed from C-GATE-20.json this round). Today: RED, the second run skips (status null,
-    skipped true, no row 2)."""
-    case = prepare(site, iso_case("C-GATE-20", "c2_inspection_twice"))
-    run = case["run"]
-    cmd = site.driver_cmd(run["flags"], inspection=run["inspection"])  # writes the report file once, before run 1
-    objs = []
-    for i in range(1, case["expect"]["times"] + 1):
-        m = measure(site, cmd)
-        obj = answer(m)
-        seen = (obj.get("status"), obj.get("skipped"), obj.get("row_id"), m.proc.returncode)
-        assert seen == (run["status"], False, i, 0), ("run", i, "status/skipped/row_id/exit", seen, obj)
-        assert_one_more_row(m, i)
-        objs.append(obj)
-    assert case["expect"]["times"] == 2 == len(objs)
-    recs = [rec for _, rec in gate_records(site.repo)]
-    assert [r["id"] for r in recs] == [1, 2] and strip_row(recs[0]) == strip_row(recs[1]), recs
-    rows = sqlite_gate_rows(site.repo)
-    assert [r["id"] for r in rows] == [1, 2] and equal_minus_id_at(rows[0], rows[1]), rows
-    assert_stores_agree(site.repo)
-    bare = [{k: v for k, v in o.items() if k != "row_id"} for o in objs]
-    assert bare[0] == bare[1], objs
-    assert objs[0]["resume"] is None and objs[1]["resume"] is None, (objs[0]["resume"], objs[1]["resume"])
-    for o in objs:
-        assert_k13(o, case["expect"]["mode"])
+# test_C_GATE_20_c2_inspection_twice_records_two_equal_rows left in the round-5 retire commit (claims round-4 row
+# `inspection_flags`: a four-flag line; round-5 row `test_C_GATE_20_r4_carry_c2_...`, R-GATE-07 K-7: its report states no
+# verdict). `c2_inspection_twice` of C-GATE-20.isolation.json runs on in
+# test_gate_phase_r5_fault.py::test_C_GATE_20_r5_carry_c2_inspection_twice_with_a_stating_report.
 
 
 @pytest.mark.parametrize("case", iso_params("C-GATE-20", "f_resume_only_twice_after_pass",
@@ -833,12 +828,12 @@ def test_C_GATE_23_f_self_check_resume_answer_predicate_refuses_fakes(site):
     assert oracle == {"skip": False, "reason": "no gate yet", "input_hash": digest}, oracle
     good = {"ok": False, "exit": 0, "slug": "acme", "stage": "spec", "mode": "resume-only", "skipped": False,
             "status": None, "row_id": None, "input_hash": digest, "inputs": rows, "checker": None,
-            "resume": dict(oracle), "report_bytes": None}
+            "resume": dict(oracle), "report_bytes": None, "input_stamp": "e" * 64}  # KS (round-5 retire commit)
     none, db0, db1 = (b"", 0, 0, None, None), (b"", 0, 0, "0" * 64, None), (b"", 0, 0, "1" * 64, None)
     line = b'{"op": "gate"}\n'
     kept = (line, 1, 1, None, (7, PAST_NS))
     touched, replaced = (line, 1, 1, None, (7, PAST_NS + 1)), (line, 1, 1, None, (8, PAST_NS))
-    assert set(good) == K13
+    assert set(good) == K13 | {"input_stamp"}
     assert resume_answer_problems(good, 0, oracle, digest, rows, none, none) == []
     # claims 0.2 / 0.4: an absent ledger.db may appear on a fresh G; one that existed stays byte-identical
     assert resume_answer_problems(good, 0, oracle, digest, rows, none, db1) == []

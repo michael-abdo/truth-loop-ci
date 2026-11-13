@@ -50,7 +50,8 @@ DESCRIPTOR = os.path.join(tg.FIX, "C-GATE-28.pin-input.json")
 K13 = tg.K12 | {"mode"}
 MODES = ("checker", "inspection", "resume-only")
 PIN_KEYS = frozenset({"spec", "path", "added", "reason"})
-PIN_REASONS = (None, "unpinned", "multiple", "malformed", "missing", "outside")
+# re-pinned by the round-5 retire commit (claims round-4 row `PIN_REASONS`; R-GATE-12, revision 7: `unreadable` joins)
+PIN_REASONS = (None, "unpinned", "multiple", "malformed", "missing", "outside", "unreadable")
 
 # ---- claims 0.5: the pin bodies, the pull records and their digests (computed here from the text constants) ----------
 SPEC_A, SPEC_B = "docs/specs/a.md", "docs/specs/b.md"
