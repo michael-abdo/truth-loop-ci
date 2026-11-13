@@ -684,6 +684,28 @@
         "source_pins": 0,
         "malformed_pins": "absent"
       }
+    },
+    {
+      "row": "z",
+      "name": "bom_before_the_marker",
+      "why": "kept: U+FEFF is no blank (`\\s` and str.strip() skip it), so a first line led by a byte-order mark starts no candidate, today and after the fix; a reader that strips the mark (`utf-8-sig`) would read a pin here (Q4)",
+      "base": "G",
+      "claims": [
+        {
+          "path": "docs/x-claims.md",
+          "text": "\ufeff> source: page.html sha256:{PIN}\n\n#### C-V-01 · no email leaves the gate\nbody\n\n**C-V-02** every vault read logs\nsee C-V-01 again (a mention, not a definition)\n"
+        }
+      ],
+      "expect_exit": 0,
+      "expect_ok": true,
+      "expect_source_pins": 0,
+      "expect_source_drift": [],
+      "expect_malformed_pins": [],
+      "today": {
+        "exit": 0,
+        "source_pins": 0,
+        "malformed_pins": "absent"
+      }
     }
   ]
 }

@@ -43,7 +43,8 @@ Mike's: Q6 (§5) asks him to confirm it. If he answers otherwise, only the rows 
   errors="replace")`). The replacement character shows in an entry's `text` and in a drift `path`
   (C-PIN-03 (n); C-PIN-02 (z2)); an undecodable byte inside the keyword leaves no candidate (C-PIN-01 (y)).
   Dropping the byte (`errors="ignore"`), a strict decode, surrogate escapes, backslash escapes or a Latin-1
-  read would flag other lines, print other text or crash.
+  read would flag other lines, print other text or crash. A byte-order mark stays what it reads as, U+FEFF
+  (no `utf-8-sig`): it is no blank, so a first line it leads starts no candidate (C-PIN-01 (z); Q4).
 - Lines are what Python's text mode yields with universal newlines: a line ends at `\n`, at `\r\n`, or at
   a lone `\r` (today: `for line in f`). Line numbers start at 1 and restart at 1 for each claims file.
   Nothing else ends a line: a vertical tab, a form feed, U+001C to U+001E, NEL (U+0085), U+2028 and U+2029
@@ -255,6 +256,7 @@ Today S prints the same minus `malformed_pins`.
 | `Read the source: …` · `- source: …` · `> source : …` · `> sources: …` · `>> source: …` | 0 · 0 · `[]` | unchanged: no candidate (Q4) |
 | a form feed, no-break space, ideographic space or em space before the `>` or between it and `source:` | 0 · 0 · `[]` (silent) | 1 · 0 · `[]` · one entry; `str.strip()` takes the outer blanks, the inner ones stay |
 | `so` + an undecodable byte + `urce: page.html sha256:{PIN}` | 0 · 0 · `[]` | unchanged: the byte reads as U+FFFD, so no candidate |
+| the first two lines of G become one line: U+FEFF (a byte-order mark) + `> source: page.html sha256:{PIN}` | 0 · 0 · `[]` | unchanged: U+FEFF is no blank, so no candidate (Q4) |
 | no-break, ideographic and em spaces as the blanks of a well-formed pin | 0 · 1 · `[]` | unchanged |
 | path `./gone.html` · a path in back-quotes · a path holding an undecodable byte | 1 · 1 · `missing`, the path as written (the byte as U+FFFD) | unchanged |
 | a line separator, a form feed or NEL inside a line, ahead of a pin-like tail | 0 · 0 · `[]` | unchanged: the tail starts no pin |
@@ -315,9 +317,13 @@ Today every one of these reads exit 0 with nothing reported.
 - (y) no line 3: G's line 2 replaced by `so`, one undecodable byte (0xFF), then `urce: page.html` and
   `sha256:{PIN}` after a blank → exit 0, `ok` true, `source_pins` 0, `malformed_pins` `[]`. The byte reads
   as U+FFFD (0.1), so the line starts no candidate.
+- (z) no line 3: G's first two lines replaced by one first line, U+FEFF (a byte-order mark, bytes EF BB BF)
+  followed by `> source: page.html sha256:{PIN}` → exit 0, `ok` true, `source_pins` 0, `malformed_pins`
+  `[]`. U+FEFF is no blank (0.1), so the line starts no candidate; a `utf-8-sig` read would count a pin
+  here (Q4).
 
-Rows (o)–(s) encode the Q4 default. Today these rows read red only for the missing key (exit 0 and
-`source_pins` 1 already hold; for (y) `source_pins` 0).
+Rows (o)–(s) and (z) encode the Q4 default. Today these rows read red only for the missing key (exit 0 and
+`source_pins` 1 already hold; for (y) and (z) `source_pins` 0).
 **B_o.** C-PIN-07 (a): the real docs' prose lines that start with `source` or `sources` stay silent.
 **Mutants.** Candidate case-sensitive → (a), (b), (g); `>` required → (a)–(c), (f), (h); no leading
 blanks → (d), (e); no `**` → (f)–(h); the pattern searched anywhere in the line (anchor dropped) → (k);
@@ -325,7 +331,8 @@ the colon dropped from CAND → (m), (n1), (n2) and C-PIN-07; a blank allowed be
 marker allowed → (q); `sources` allowed → (o); several `>` allowed → (r); fenced lines skipped → (j);
 blanks limited to ASCII (`re.ASCII`, a `[ \t]` class) → (x); lines split with `splitlines()` → (x); the
 entry's `text` stripped of ASCII blanks only, or NFKC-normalised → (x); an undecodable byte dropped
-(`errors="ignore"`) or read strictly → (y).
+(`errors="ignore"`) or read strictly → (y); a byte-order mark taken for a blank (in the candidate pattern
+alone, or in both patterns), cut off every line, or stripped by a `utf-8-sig` read → (z).
 **Tautology.** A test that asserts only "an entry exists" passes a script that flags line 1 or the whole
 file: each case compares the entry's line and text. A test with only malformed rows passes a script that
 flags every line holding "source": the known-good rows close that. The key-presence rule (0.7) stops a
@@ -729,6 +736,7 @@ file's modification time.
 | 29 | Count lines by hand, so table-range or definition lines disturb the counter | C-PIN-04 (i) |
 | 30 | Rewrite a drift entry's path on its way out (`./`, back-quotes, `normpath`), sort the entries, or keep only the first | C-PIN-02 (x), (y), (y2), (z) |
 | 31 | Leave a descriptor row out of the test's row list, so a red row never runs | the rows-listed guard (§6) |
+| 32 | Strip the byte-order mark on read (`utf-8-sig`) or count U+FEFF as a blank: a pin on line 1 of a file saved with a mark turns into a pin or a finding that today's script never reported | C-PIN-01 (z) |
 
 ---
 
@@ -752,24 +760,25 @@ named test red.
   or check red. The 44th read green and is equivalent, not a gap: `CAND.search` with CAND's `^` kept
   equals `CAND.match`. The real mutant drops the anchor, and C-PIN-01 (k) catches it. Survivors of those
   44: 0.
-- **Review sweep** (the reviewer, after the tests round: 144 named mutants, 44 of today's script and 100 of
-  a prototype of the fix; scratch copies, nothing committed): 140 turned at least one named test red. The
-  rows the review added (C-PIN-01 (x), (y); C-PIN-02 (w), (x), (y), (y2), (z), (z2), (z3); C-PIN-03 (n),
-  (o); C-PIN-04 (c2), (g2), (i), (j), (k)) are the ones that kill the mutants named for them in §1; the
-  first pass left a `normpath` on the `changed` path alive, which (y2) now kills. Four survive: a longer
-  hex accepted in a malformed line (changes only input that today's script drops silently, so no
-  kept-behaviour row can see it; the same fault in the prototype, a 63-character hex, reads red at C-PIN-03
-  (e)); a warning on stderr (outside the contract, §4); a `utf-8-sig` read (a byte-order mark is out of
-  scope, §4); `newline=""` (it ends lines at the same three places, so it is equivalent).
+- **Review sweep** (the reviewer, after the tests round: 147 named mutants, 44 of today's script and 103 of
+  a prototype of the fix; scratch copies, nothing committed): 144 turned at least one named test red. The
+  rows the review added (C-PIN-01 (x), (y), (z); C-PIN-02 (w), (x), (y), (y2), (z), (z2), (z3); C-PIN-03
+  (n), (o); C-PIN-04 (c2), (g2), (i), (j), (k)) are the ones that kill the mutants named for them in §1;
+  the first pass left a `normpath` on the `changed` path alive, which (y2) now kills, and a `utf-8-sig`
+  read alive, which (z) now kills together with three mutants that count U+FEFF as a blank or cut it off.
+  Three survive: a longer hex accepted in a malformed line (changes only input that today's script drops
+  silently, so no kept-behaviour row can see it; the same fault in the prototype, a 63-character hex,
+  reads red at C-PIN-03 (e)); a warning on stderr (outside the contract, §4); `newline=""` (it ends lines
+  at the same three places, so it is equivalent).
 
 ---
 
 ## 4 · Out of scope
 - Near-candidates outside CAND: `source :`, `sources:`, `- source:`, `>> source:`, `> ** source**:`,
   `src:`, `pin:` (Q4). They stay silent, as today.
-- A UTF-8 byte-order mark before a pin on line 1: U+FEFF is no blank, so that line is neither a pin nor a
-  candidate, as today. A build that reads with `utf-8-sig` would see that line as a pin or a candidate; no
-  test covers it.
+- Making a pin that follows a UTF-8 byte-order mark on line 1 count: the claims keep today's reading and
+  C-PIN-01 (z) pins it (U+FEFF is no blank, so that line is neither a pin nor a candidate). A change
+  that counts it needs its own request (Q4).
 - A letter that folds to `s` under `re.I` (the long s, U+017F, in `ſource:`): CAND takes it because today's
   pattern does; no test pins it either way.
 - Anything on stderr (a warning, a traceback text): the tests read stdout and the exit code only.
@@ -796,7 +805,7 @@ named test red.
 | Q1 | `**source:** <path> sha256:<hex>` (the bold closed after the colon) drops silently today. Accept it as a well-formed pin, or report it? | Report it as a malformed pin (C-PIN-01 (h)). The well-formed grammar stays today's and the fix only adds findings; accepting it later is a one-line grammar change. |
 | Q2 | After the 64th hex digit today's grammar ignores everything: `(frozen)`, a period, even a 65th hex digit. Keep that, or adopt R-DASH-03's whole-line rule (only blanks after the hex)? | Keep (C-PIN-02 (h)–(j)). Those pins still verify the right bytes, so none fails open, and docs in other projects that annotate a pin keep working. |
 | Q3 | Fences and HTML comments: keep every line live (today), or make them inert as R-DASH-03 does? | Keep every line live (C-PIN-01 (j), C-PIN-02 (m)). A fenced well-formed pin counts today, and a fence must not hide a broken one. Cost: an example pin in a doc goes into a code span inside a sentence, a list item or a table, never at the start of a line. |
-| Q4 | Widen candidates to near misses (`source :`, `sources:`, `- source:`, `>> source:`)? | No (C-PIN-01 (o)–(s)). The candidate stays today's pin prefix exactly, so no line that is not a pin today turns into a finding by accident; revisit if a near miss shows up in a real doc. |
+| Q4 | Widen candidates to near misses (`source :`, `sources:`, `- source:`, `>> source:`)? | No (C-PIN-01 (o)–(s)). The candidate stays today's pin prefix exactly, so no line that is not a pin today turns into a finding by accident; revisit if a near miss shows up in a real doc. A pin on line 1 behind a byte-order mark stays unseen too (C-PIN-01 (z)): counting it means a `utf-8-sig` read, which changes the pin count of runs that read today, so it takes its own request. |
 | Q5 | A claims file with zero well-formed pins: stay silent, or a finding (`unpinned`) so that unchecked drift cannot pass for checked? | Stay silent (C-PIN-05 (e)). Pins are optional today and two docs (agnostic, ledger) hold none; `source_pins: 0` already says "nothing checked". Revisit with `claims_check --spec`. |
 | Q6 | An upper- or mixed-case hex (`sha256:D781…`) counts as a pin today and reports a false `changed` drift, because the hash compare is case-sensitive. These claims turn it into a malformed pin. Keep that, or leave today's behaviour alone? | Turn it into a malformed pin (R1; C-PIN-02 (u1), (u2); C-PIN-03 (f); C-PIN-07 (c)). One rule, 64 lower-case hex characters, the form `sha256sum` prints, and no pin that reads `changed` whatever the bytes are. Alternative R2: keep today's behaviour and fix the compare in a separate change; then those four rows become kept rows (count 1, `changed` drift), and 0.3, 0.4, 0.8 and loophole 5 lose their upper-case words. The change request does not name this case; the reading is the claims author's, so Mike confirms it. |
 

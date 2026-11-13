@@ -252,7 +252,7 @@ _PIN_SEED_ENV = os.environ.get("CLAIMS_CHECK_TEST_SEED", "").strip()
 PIN_SEED = int(_PIN_SEED_ENV) if _PIN_SEED_ENV else random.SystemRandom().randrange(1, 2 ** 31)
 
 PIN_ROWS = {  # the claims doc's case rows; a row its descriptor loses still runs, and reads red; a descriptor row listed nowhere here trips the rows-listed guard in pin_case_row
-    "C-PIN-01": "a b c d e f g h i j k l m n1 n2 o p q r s t u v1 v2 v3 w x y".split(),
+    "C-PIN-01": "a b c d e f g h i j k l m n1 n2 o p q r s t u v1 v2 v3 w x y z".split(),
     "C-PIN-02": "a b c d e f g h i j k l m n o p q r1 r2 s t v_clean v_drift w x y y2 z z2 z3 u1 u2".split(),
     "C-PIN-03": "a b c d e63 e12 e0 f_u1 f_u2 g h h_blanks i j_eq j_dash j_sha512 j_md5 k l m n o".split(),
     "C-PIN-04": "a_abs a_cwd a_docs b c c2 d e f g g2 h i j k".split(),
