@@ -921,8 +921,8 @@ splits at): for `--model` and then for `--independent-of`, refuse the empty stri
 a newline, and `op<X>us` with `<X>` each of U+000A, U+000D, U+000B, U+000C, U+001C, U+001D, U+001E,
 U+0085, U+2028 and U+2029; known-good `opus` followed by a newline (the trimmed name `opus` holds no
 break; the row's `model` reads `opus`, and for `--independent-of` the report's first line reads
-`independent_of: opus`), ` opal `, and with a blank inside `opus 4` for `--model` and `fable 5` for
-`--independent-of` (N-7 trims the ends and never the inside, so the name stays whole; today: **RED**: with
+`independent_of: opus`), ` opal `, and with a blank inside `opus 4` for `--model` and for
+`--independent-of` beside `--model fable` (re-pinned from `fable 5` by the round-5 retire commit 2, J-6) (N-7 trims the ends and never the inside, so the name stays whole; today: **RED**: with
 four flags the driver records every refused name here; twin rule for the six-flag lines). (4k) `--repo`
 given through a symlink `L` that points at the real folder `G` (R-GATE-10: the root is `--repo` as typed,
 made absolute, no link resolved): a relative `--input` records; an absolute `--input` spelled through `L`
@@ -1008,7 +1008,7 @@ repo itself); the three added lines break no other rule. Two known-good lines se
 the checker's `--` to the checker. (4e): known-good `spec-inspection:b` in checker mode (Q30: the whole
 text must end in `-inspection`). (4f): `spec-inspection:b` refused in inspection mode and
 `tool:x-inspection` known-good there. (4g): the statuses `pass` plus a newline and a blank plus `fail`
-(the status compares as typed). (4j): known-good names with a blank inside, `opus 4` and `fable 5` (N-7
+(the status compares as typed). (4j): known-good names with a blank inside, `opus 4` as `--model` and as `--independent-of` (re-pinned from `fable 5`, J-6) (N-7
 trims the ends and refuses a line break, never a blank inside). (4l): two lines of (4m). (4m): the 28
 lines of the check list. R-GATE-01 (h) and R-GATE-10 bind every mode, and the lane held no outside-input
 line in inspection or resume-only mode; the locked cases cover checker mode and one resume-only line,
