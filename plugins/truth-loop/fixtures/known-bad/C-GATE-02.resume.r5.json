@@ -45,7 +45,8 @@
       "teeth": [
         "M100",
         "M101",
-        "RS6"
+        "RS6",
+        "M78"
       ],
       "today": "RED",
       "red_reason": "measured: the revision-2 driver hashes before any read probe; the PermissionError of the first unreadable input escapes as a traceback, exit 1, stdout empty",
@@ -89,7 +90,10 @@
       "teeth": [
         "M100",
         "M101",
-        "RS6"
+        "RS6",
+        "M59",
+        "M78",
+        "RS5"
       ],
       "today": "RED",
       "red_reason": "measured: the same PermissionError traceback, exit 1, stdout empty",
@@ -133,7 +137,10 @@
       "teeth": [
         "M100",
         "M101",
-        "RS6"
+        "RS6",
+        "M59",
+        "M78",
+        "RS5"
       ],
       "today": "RED",
       "red_reason": "measured: the revision-2 parser refuses --expect-input-hash and --expect-input-stamp: a usage refusal, exit 2, stdout empty",
@@ -174,7 +181,8 @@
       "skip_if_root": true,
       "teeth": [
         "RS10",
-        "RS6"
+        "RS6",
+        "M78"
       ],
       "today": "RED",
       "red_reason": "measured: the revision-2 driver hashes before any read probe; the PermissionError of the first unreadable input escapes as a traceback, exit 1, stdout empty",
@@ -216,7 +224,10 @@
       "skip_if_root": true,
       "teeth": [
         "RS10",
-        "RS6"
+        "RS6",
+        "M59",
+        "M78",
+        "RS5"
       ],
       "today": "RED",
       "red_reason": "measured: the same PermissionError traceback, exit 1, stdout empty",
@@ -258,7 +269,10 @@
       "skip_if_root": true,
       "teeth": [
         "RS10",
-        "RS6"
+        "RS6",
+        "M59",
+        "M78",
+        "RS5"
       ],
       "today": "RED",
       "red_reason": "measured: the revision-2 parser refuses --expect-input-hash and --expect-input-stamp: a usage refusal, exit 2, stdout empty",

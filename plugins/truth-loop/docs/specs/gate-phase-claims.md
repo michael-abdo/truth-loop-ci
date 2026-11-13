@@ -1311,8 +1311,8 @@ first, binds nothing, and no case here tells the orders apart (L-6, Q39).
 Violation (round 5): a driver that names the input given first on the command line answers two spellings of
 one command with two different files; a refusal that prints a hash beside a `null` stamp hands the row call
 half a pair.
-Check (round 5; the cases of `fixtures/known-bad/C-GATE-02.r5.json`; each `chmod` case follows the Permissions
-rule of 0.7): (5a) `docs/a.md` and `docs/b.md` both at mode 000 beside a readable spec, given as `--input
+Check (round 5; the 10 cases of `fixtures/known-bad/C-GATE-02.resume.r5.json`; each `chmod` case follows the
+Permissions rule of 0.7): (5a) `docs/a.md` and `docs/b.md` both at mode 000 beside a readable spec, given as `--input
 docs/b.md --input docs/a.md --input <spec>`: `error` starts `input_unreadable`, exit 2, the detail holds
 `docs/a.md` and does not hold `docs/b.md`. The case runs three times: in checker mode (the checker would write
 a sentinel; none appears), in resume-only mode, and in inspection mode (`INSPECT` with `HASH0` for both expect
@@ -1324,14 +1324,28 @@ spec's step: a resume-only run with `--input docs/missing.md`: `error` starts `i
 2. (5e) the inspection twins of (5c) and (5d) through `INSPECT`: the same answers, no row. today: **RED** for
 all (derived: the revision-2 hash lets a `PermissionError` out as a traceback, its `input_missing` object
 holds no `input_stamp` key, and the six-flag line ends as a usage refusal).
-B_f (round 5), `fixtures/known-bad/C-GATE-02.r5.json`, key `round5_cases`: per case the files and modes, the
-argv order of the `--input` flags, the mode (`checker`, `resume_only`, `inspect`), `detail_has`,
-`detail_lacks`, the expected values, `skip_if_root`, `today` and `red_reason`.
+B_f (round 5), `fixtures/known-bad/C-GATE-02.resume.r5.json`, key `round5_cases` (10 cases: (5a) 3, (5b) 3,
+(5c) 1, (5d) 1, (5e) 2): per case the files and modes, the argv order of the `--input` flags, the mode
+(`checker`, `resume_only`, `inspect`), `detail_has`, `detail_lacks`, the expected values, `skip_if_root`,
+`teeth` (the mutants of section 2 and the lane faults of the fixture, key `lane_faults`, that turn it red),
+`today` and `red_reason`.
 Tautology notes (round 5): (5a) gives the inputs in an argv order that differs from the sorted order, so
-sorted order and argv order name different files; (5b) keeps a constant answer from passing; the test asserts
-both modes took hold before the run.
+sorted order and argv order name different files; (5b) keeps a constant answer from passing, and a driver that
+names the first input of the sorted set whether it reads or not; (5c) to (5e) assert the key `input_stamp`
+itself, so a missing key reads red and equals no `null`; the test asserts both modes took hold before the
+run. The detail check works by substring (`detail_has`, `detail_lacks`), as the spec fixes no spelling of the
+detail beyond "names"; a detail that spells the input by its absolute path holds the relative name too and
+reads green (accepted).
 Mutation proof (round 5): M100 (the detail names the first unreadable input in argv order) reads red on (5a);
-M101 (the detail lists every unreadable input) reads red on (5a).
+M101 (the detail lists every unreadable input) reads red on (5a). M59 (round 4, `input_stamp` left out of error
+objects) extends to (5c), (5d) and (5e), and to the resume-only and inspection runs of (5a) and (5b), whose
+refusals carry the pair of nulls; M78 (round 4, an unreadable input reported as `input_missing`) extends to
+(5d), (5e) and every run of (5a) and (5b), since all of them hold unreadable inputs. Lane faults, each killed by
+the cases its `teeth` name: RS5 (a token 1 or token 2 refusal in resume-only or inspection mode prints the
+stamp of no entry, the sha256 of empty text, beside `input_hash: null`) → (5c), (5d), (5e), and the resume-only
+and inspection runs of (5a) and (5b); RS6 (a token 2 refusal prints the digest of the inputs it could read
+beside `input_stamp: null`) → (5a), (5b); RS10 (the detail names the first input of the sorted set, readable
+or not) → (5b).
 Covers: R-GATE-01, R-GATE-05 (token order, token 2), R-GATE-06, R-GATE-10, R-GATE-12 (the unreadable spec).
 
 #### C-GATE-03 · The checker argv runs as given: no shell, cwd = repo, output captured
@@ -3406,7 +3420,8 @@ Round 5 (revision 9, R-GATE-07 and R-GATE-02; K-7, L-2): "every relayed verdict 
 revision 9 on, "every relayed verdict that the report's first line states becomes a row"; a verdict the report
 does not state ends as `report_unreadable` with no row (C-GATE-16 round 5). Inspection mode itself still never
 resumes. Whether a later resume-only probe may skip on a row is C-GATE-27's (L-2).
-Check (round 5): (5a) carry: the cases that expect a row (`c_after_fail_runs_again`,
+Check (round 5; the carried entries and the new case sit in `fixtures/known-bad/C-GATE-18.resume.r5.json`):
+(5a) carry: the cases that expect a row (`c_after_fail_runs_again`,
 `d_inspection_stage_never_greens_spec`, `a2_second_inspection_records`, `e_fail_after_pass_records`,
 `e2_fail_after_a_ledger_py_pass_row_records`, `c2_pass_after_fail_records`,
 `d2_spec_pass_never_skips_spec_inspection`, the twins of `b2` and `b3`, and `f_three_inspections`) re-run with
@@ -3414,7 +3429,12 @@ a stating report for each call's own status (0.8): the same rows in the same ord
 `f_three_inspections`: three calls, `pass`, `fail`, `pass`, where the second report states `pass` under
 `--status fail`: two rows land (the first and the third), the second call answers `report_unreadable`, exit 2.
 today: **RED** (derived: usage refusal at revision 2).
+B_f (round 5), `C-GATE-18.resume.r5.json`: key `round5_carry` (10 entries; per entry its kind, name, `teeth`,
+`today` and `red_reason`) and key `round5_cases` (1 case, (5b); per call its `status`, the status the report
+states, its body and the expected outcome), `lane_faults` for the faults of the lane.
 Mutation proof (round 5): M91 (the row's status read from the report) reads red on (5b): a third row lands.
+Lane fault RS9 (token 4 refuses every report, stating ones included, so no inspection row lands) turns all ten
+carried entries red, and the first and the third call of (5b).
 Covers: R-GATE-02, R-GATE-07, R-GATE-01 (`--force` beside `--inspection`).
 
 #### C-GATE-19 · The driver touches nothing under the repo except `.truth/`
@@ -4562,48 +4582,100 @@ counts (10 cases, 17 carried).
 Round 5 (revision 9, R-GATE-02 with E-GATE-03; L-2, M-6b, M-1): on a stage that ends in `-inspection` the
 resume-only answer no longer equals the ledger's in every case.
 Predicate (round 5): resume-only mode prints the ledger's own resume answer (R17, round 4) with one exception.
-On a stage whose name ends in `-inspection`, when the ledger answers `skip: true`, the driver reads the gate
-row that the answer's `gate_id` names (the latest `gate` row of that slug and stage). The answer stays a hit
-only when that row's `checker` reads `inspection` and its `model` holds at least one non-blank character (a
-blank = what `str.isspace()` accepts, R-GATE-12). Otherwise the driver answers a miss: `skipped: false`,
+On a stage whose whole text ends in `-inspection` (`spec-inspection` and `infra:runner-inspection` end so;
+`spec`, `inspection`, `spec-inspection-notes` and `spec-inspection:v2` do not), when the ledger answers
+`skip: true`, the driver reads the gate row that the answer's `gate_id` names (the latest `gate` row of that
+slug and stage). The answer stays a hit only when that row's `checker` equals the text `inspection` exactly as
+typed (no substring, no case folding, no trimming) and its `model` holds at least one non-blank character (a
+blank = what `str.isspace()` accepts, R-GATE-12, judged character by character: a zero width space, U+200B,
+counts as a character, and the empty text holds none). Otherwise the driver answers a miss: `skipped: false`,
 `ok: false`, `resume.skip: false`, `resume.input_hash` and `resume.gate_id` the ledger's own, `resume.reason`
 a non-empty string, `status`, `row_id`, `checker` and `report_bytes` `null`, `input_hash` and `input_stamp`
 filled, key set K13 + `input_stamp`, no `error`, exit 0, no row, `TRUTHSNAP` equal. A row with
 `checker: inspection` and a model, written by hand through `ledger.py gate`, still reads as a hit (the spec's
 open question N-9, and the ninth inspection's default for M-1, Q36). On every other stage, and on every answer
 the ledger gives as `skip: false`, the answer stays the ledger's, whole.
+Scope (round 5): resume-only mode. Checker mode refuses a stage that ends in `-inspection` as a usage refusal
+(N-9's default, C-GATE-01 (4e)), so no line of L-2 can run there; a build that applies the test in checker
+mode too answers every reachable line the same way, and no case can tell the two builds apart (an equivalent
+mutant, not a claim).
 Violation (round 5): one `ledger.py gate --status pass` call with no model lets the workflow skip the
-inspector for good; a test that reads "`model` is not null" lets a model of one space do the same.
-Check (round 5; `fixtures/known-bad/C-GATE-27.r5.json`; stage `STAGE_I`, the spec alone as the input unless a
-case says otherwise; each planted row comes from `ledger.py gate` on the same bytes, so `ledger.py resume`
-itself answers `skip: true`, which the test asserts first). (5a) the spec's step: a pass row with
-`--checker inspection` and no `--model`: the miss object of the predicate, every value asserted. today:
-**RED** (measured: revision 2 answers `skipped: true`, `ok: true`). (5b) the spec's step: a pass row with
-`--checker spec_check.py --model opus`: the miss. (5c) blank models beside `--checker inspection` (M-6b):
-`--model " "`, a tab alone, U+00A0 alone and `--model ""`: each the miss. (5d) hits: a pass row recorded
-through `INSPECT` with a stating report; a hand-written `--checker inspection --model opus` row;
-`--model " opus "`: each `skipped: true`, `ok: true`, `resume` equal to the ledger's answer whole. (5e) the
-row the answer names: an `INSPECT` pass row, then a later no-model pass row on the same bytes: the miss, and
-`resume.gate_id` names the later row; the reverse order: a hit. (5f) scope: on stage `spec` a no-model
-`--checker inspection` pass row reads as a hit (the test applies to no other stage); on stage
-`design-inspection` the same row reads as the miss. (5g) the ledger's own misses stay whole on `STAGE_I`: no
-gate yet, a latest row that failed, changed inputs: `resume` equals `ledger.py resume`'s answer key for key.
-(5h) the spec's last step: after the miss of (5b), `INSPECT … pass` with that probe's `input_hash` and
-`input_stamp` and a stating report lands a row, and the next probe answers `skipped: true`, `ok: true`. today:
-**RED** for (5b), (5c), (5e) first half and (5f) second half (derived from the measured (5a): revision 2 reads
-no row); **RED** for (5d), (5e) second half, (5f) first half, (5g) and (5h) (derived: the answers hold but
-lack `input_stamp`, and `INSPECT` ends as a usage refusal).
-B_f (round 5), `C-GATE-27.r5.json`, key `round5_cases`: per case the setup verbs in order (`ledger_gate` with
-its `checker` and `model` values, `inspect_passrow`), the stage, the expected `skipped`, `ok` and `resume`
-shape (`whole_ledger_answer` or `l2_miss`), `today` and `red_reason`.
+inspector for good; a test that reads "`model` is not null" lets a model of one space do the same; a checker
+test by substring, case fold or trim lets a script named `spec-inspection`, `Inspection` or `inspection ` do
+the same; a row read by stage, by slug or by the ledger as a whole, or an older inspection row that names a
+model, lets a later row with no model ride behind it.
+Check (round 5; the 31 cases of `fixtures/known-bad/C-GATE-27.resume.r5.json`; stage `STAGE_I`, the spec alone
+as the input unless a case says otherwise; each planted row comes from `ledger.py gate` on the same bytes, so
+`ledger.py resume` itself answers `skip: true`, which the test asserts first). (5a) the spec's step: a pass
+row with `--checker inspection` and no `--model`: the miss object of the predicate, every value asserted.
+today: **RED** (measured: revision 2 answers `skipped: true`, `ok: true`). (5b) the spec's step: a pass row
+with `--checker spec_check.py --model opus`: the miss; three more checkers with `--model opus`, each close to
+the right name: `spec-inspection`, `Inspection` and `inspection ` (a trailing blank): each the miss. (5c)
+blank models beside `--checker inspection` (M-6b): `--model " "`, a tab alone, U+00A0 alone, `--model ""`,
+U+2003 alone, and one model built from all 29 characters that `str.isspace()` accepts: each the miss. (5d)
+hits: a pass row recorded through `INSPECT` with a stating report; a hand-written `--checker inspection
+--model opus` row; `--model " opus "`; a model of one letter, `x`; a model of U+200B alone: each `skipped:
+true`, `ok: true`, `resume` equal to the ledger's answer whole. (5e) the row the answer names: an `INSPECT`
+pass row, then a later no-model `inspection` pass row on the same bytes: the miss, and `resume.gate_id` names
+the later row; the same with a later no-model pass row of another checker; the reverse order, the no-model row
+first: a hit; an `INSPECT` row beside no-model `inspection` pass rows of another slug and of another stage: a
+hit; a no-model `inspection` row beside model-holding `inspection` rows of another slug and of another stage:
+the miss. (5f) scope: on stage `spec` a no-model `--checker inspection` pass row reads as a hit (the test
+applies to no other stage); the same row reads as a hit on `inspection` alone, `spec-inspection-notes` and
+`spec-inspection:v2`, and as the miss on `design-inspection` and `infra:runner-inspection`. (5g) the ledger's
+own misses stay whole on `STAGE_I`: no gate yet, a latest row that failed, changed inputs: `resume` equals
+`ledger.py resume`'s answer key for key. (5h) the spec's last step: after the miss of a no-model `inspection`
+row (the row of (5a)) and then the miss of a row with another checker and a model (the row of (5b)), in that
+order, `INSPECT … pass` with that probe's `input_hash` and `input_stamp` and a stating report lands a row, and
+the next probe answers `skipped: true`, `ok: true`, `resume.gate_id` the new row's. today: **RED** for all 31
+(measured on the revision-2 driver, 55 of the lane's 59 tests read red and its four self-checks read green):
+14 miss cases relay the ledger's hit (`skipped: true`, `ok: true`, `resume.skip: true`) and print no
+`input_stamp`; 11 cases (eight hits and the three ledger misses of (5g)) hold the ledger's answer but print
+no `input_stamp` (KS); the five cases that plant an `INSPECT` row stop at the setup's `PROBE`, which prints
+no `input_stamp` (the revision-2 parser also refuses the two `--expect-*` flags); (5h) fails at its first
+answer.
+B_f (round 5), `C-GATE-27.resume.r5.json`, key `round5_cases` (31 cases: (5a) 1, (5b) 4, (5c) 6, (5d) 5, (5e)
+5, (5f) 6, (5g) 3, (5h) 1): per case the setup verbs in order (`ledger_gate` with its `checker`, `model` and
+`slug` values, `inspect_passrow`), the stage, the rows the setup plants (`planted_rows`: id, checker, model,
+asserted against both stores before the run), the expected `skipped`, `ok` and `resume` shape
+(`whole_ledger_answer` or `l2_miss`), `teeth` (the mutants of section 2 and the lane faults of the fixture,
+key `lane_faults`, that turn it red), `today` and `red_reason`; (5h) holds `steps` in place of one setup.
 Tautology notes (round 5): every miss case asserts first that `ledger.py resume` on a copy of the repository
-says `skip: true`, so the miss is the driver's own test and no setup slip; (5d) keeps a driver that misses on
-every inspection stage from passing; (5e) plants both rows on the same bytes and asserts their ids.
+says `skip: true`, so the miss comes from the driver's own test, never from a setup slip; (5d) keeps a driver that misses on
+every inspection stage from passing; (5e) plants both rows on the same bytes and asserts their ids. The
+expected shape of each case also comes from the planted rows: the test derives it (`l2_shape`: the stage text
+ends in `-inspection`, the ledger said `skip: true`, and the row `gate_id` names has another checker than the
+text `inspection` or a model with no non-blank character) and a descriptor whose `resume` differs from that
+shape reads red before any driver runs. The decoy rows of (5e) put a model where the right row has none, and
+the reverse, so a driver that reads the wrong row (the latest of the stage, of the slug, of the ledger, or any
+older inspection row that names a model) answers the other shape. The lane test asserts that each lane fault
+of the fixture sits in some case's `teeth`, and its self-check runs the miss check on twenty-one fake
+answers, among them a miss with no `reason` key (a missing key equals no value) and the ledger's hit relayed.
 Mutation proof (round 5): M92 (the model test reads "is not null") → (5c). M93 (the checker test alone) →
-(5a), (5c). M94 (the model test alone) → (5b). M95 (the test read on the latest pass row made by an
-inspection, not on the row `gate_id` names) → (5e). M96 (the test applied on every stage) → (5f). M97 (the
-miss keeps `resume.skip: true` or `ok: true`, or exits 2) → (5a). M98 (the miss drops `gate_id` or prints a
-`null` `resume.input_hash`) → (5a).
+(5a), (5c), (5e), (5f), (5h). M94 (the model test alone) → (5b), (5h). M95 (the test read on the latest pass
+row made by an inspection, not on the row `gate_id` names) → (5e). M96 (the test applied on every stage) →
+(5f). M97 (the miss keeps `resume.skip: true` or `ok: true`, or exits 2) → (5a), (5b), (5c), (5e), (5f), (5h).
+M98 (the miss drops `gate_id` or prints a `null` `resume.input_hash`) → (5a), (5b), (5c), (5e), (5f), (5h). Lane
+faults, each killed by the cases its `teeth` name: RS1 (every answer on a stage that ends in `-inspection`
+becomes the driver's miss) → (5d), (5e), (5g), (5h); RS2 (the test also rewrites the ledger's own misses) →
+(5g); RS3 (the test keyed to the stage `spec-inspection` alone) → (5f); RS4 (the row read by checker, not by
+`gate_id`) → (5e); RS11 (the checker read as a substring) and RS12 (case folded) and RS13 (trimmed) → (5b);
+RS14 (the blank set narrower than `str.isspace()`) and RS16 (the empty text counts as a model) → (5c); RS15
+(the blank set wider: U+200B blank), RS17 (a model needs two characters) and RS18 (a model needs a name from a
+list) → (5d); RS19, RS20, RS21 (the row read = the latest of the stage, of the slug, of the ledger) and RS26
+(any older inspection row with a model covers a later row without one) → (5e); RS22 (the stage read as a
+substring), RS23 (the hyphen dropped), RS24 (`-inspection` anywhere in the name) and RS25 (the part before the
+colon) → (5f).
+Accepted equivalents (round 5): the L-2 test applied in checker mode as well (Scope); a stage test on the
+part after the colon (it ends in `-inspection` exactly when the whole name does); and a stage test that folds
+case or trims blanks (the stage pattern of D9, `[a-z][a-z0-9-]*(:[a-z0-9][a-z0-9._-]*)?`, admits no capital
+letter and no blank, and a stage such as `Spec` meets a usage refusal in every mode before L-2 runs, as the
+locked case `p17_stage_upper_beside_resume_only` shows). None of the three changes any reachable answer.
+Round 5 review (resume lane, 2026-11-12): the first 18 cases left these loopholes open, each now a case and a
+lane fault: the checker read as a substring, case folded or trimmed; a blank set narrower or wider than
+`str.isspace()`; the empty text, a one-letter model and U+200B; the row read by stage, slug or ledger in place
+of `gate_id`, and an older model-holding row covering a later one; the stage read as a substring or by its
+part before the colon. The test pins the count (31) and the letters, so a case cannot drop out unseen.
 Covers: R-GATE-01 (the third shape and its refusals), R-GATE-02 (the resume answer; the inspection
 pass/fail line), R-GATE-05 (K13, `mode`, exit 0, the two tokens in order), R-GATE-06 (the same answer as
 `ledger.py resume`), R-GATE-08 (nothing written).
@@ -5230,7 +5302,8 @@ inside the pass binds nothing: the claim stays "an inspection row lands only whe
 the probe's", and no case depends on which the driver reads first (L-6; the ninth inspection's default for
 M-4, Q39). Each `INSPECT` below carries a stating report, since token 4 would fire ahead of token 7 (C-GATE-16
 (5n)).
-Check (round 5; `fixtures/known-bad/C-GATE-30.r5.json`; every `cp` and `ln` step runs as a real subprocess).
+Check (round 5; `fixtures/known-bad/C-GATE-30.resume.r5.json`; every `cp` and `ln` step runs as a real
+subprocess).
 (5a) K-1, the copy: `PROBE`; `cp -p` the spec to a file outside the repository, then `cp -p` that file back
 over the spec; `INSPECT … pass` with the probe's two values: `error` starts `inputs_changed`, `input_hash`
 equals the probe's, exit 2, no new line. Before the driver runs the test asserts the spec's bytes and
@@ -5244,11 +5317,21 @@ the link untouched; `INSPECT … pass` with this probe's two values: `inputs_cha
 probe's, exit 2, no new line. (5d) known-good: after each of the three refusals a fresh `PROBE` and `INSPECT`
 with its values land a row, so the refusal came from the stamp and not from the setup. today: **RED** for all
 (derived: revision 2 prints no `input_stamp` and refuses the six-flag line).
+B_f (round 5), `C-GATE-30.resume.r5.json`, key `round5_cases` (3 cases, (5a) to (5c); the step (5d) closes each
+of them): per case the inputs, the steps before and between (`pre`, `between`), what the test asserts to hold
+and to move before the run (`bytes_and_mtime_hold`, `link_text_holds`, `halves_hold`, `halves_move`), the
+expected refusal, the closing step (`then`), `teeth` (the mutants of section 2 that turn it red), `today` and
+`red_reason`.
 Tautology notes (round 5): (5a) to (5c) assert `input_hash` unchanged, so the hash alone could not have
 refused; the lstat half moves in (5b) alone and the stat half in (5c) alone, which the test asserts on the two
 halves of `STAMP` before the run.
-Mutation proof (round 5): M68 (round 4) extends to (5a) and M69 to (5b); M99 (`os.lstat` for both halves of
-the stamp) → (5c).
+Mutation proof (round 5): M68 (round 4, the stamp built from `st_mtime_ns`) turns (5a) and (5c) red, since
+`cp -p` keeps the modification time. M69 (round 4, `os.stat` for both halves) and M99 (`os.lstat` for both
+halves of the stamp) turn (5b) and (5c) red: both cases hold a link among the inputs, so the probe's
+`input_stamp` already differs from the test's own `STAMP`. M70c (round 4, the hash compared alone) turns (5a)
+to (5c) red, since the row lands. A driver that compares the stamp alone reads green on these three cases by
+design, since the hash holds in each; the locked round-4 case (f), `f_hash0_beside_the_right_stamp`, keeps it
+from passing.
 Covers: R-GATE-02 (the stamp rule, B-1, J-1), R-GATE-01 (the two `--expect-*` flags), R-GATE-05 (token 7,
 `input_stamp`).
 
@@ -5722,14 +5805,15 @@ E-GATE-05 (R-GATE-07), E-GATE-06 (R-GATE-09, 12).
 | 103 | (Round 5) Land a row on a report with no verdict line, or with the verdict somewhere below line 1 | C-GATE-16 (5b), (5d), (5e), M80, M81 |
 | 104 | (Round 5) Accept a near miss as the verdict line (`Verdict: PASS`, `verdict: pass.`, a byte-order mark ahead) | C-GATE-16 (5c), (5f), (5i), M82 to M84, M87 |
 | 105 | (Round 5) Test a trimmed copy of the line and store that copy as the report | C-GATE-16 (5g), (5m), M86 |
-| 106 | (Round 5) Let a hand-written `pass` row with no model, a blank model or another checker's name skip the inspector | C-GATE-27 (5a) to (5c), (5e), M92 to M95 |
+| 106 | (Round 5) Let a hand-written `pass` row with no model, a blank model (one space, U+00A0, the empty text), another checker's name (also read as a substring, case folded or trimmed), or an older row that names a model skip the inspector | C-GATE-27 (5a) to (5f), M92 to M96 and the lane faults of its fixture |
 | 107 | (Round 5) Answer a fault behind a stored row as a row (`ok: true`), or tidy the stores after it | C-GATE-31 (5a), (5c), (5e), M102 to M104, M106 |
 | 108 | (Round 5) Catch faults up to the append call and let a later one out as a traceback | C-GATE-31 (5f), M105 |
 | 109 | (Round 5) Replay `"id": true` as row 1, or coerce `"1"` and `1.0` to 1 | C-GATE-29 (5a) to (5c), M107 to M110 |
 | 110 | (Round 5, workflow) Take `spec` or a `design` entry that names the report file, so the inspector rewrites its own input | C-GATE-25 (5a), M121 to M123 |
 | 111 | (Round 5, workflow) Leave the replace or the same-verdict order out of the inspector prompt, so an old `verdict: pass` file stays | C-GATE-25 (5c), M114, M117 |
-| 112 | (Round 5) Name the unreadable input by argv order, so the detail changes with the spelling of one command | C-GATE-02 (5a), M100 |
+| 112 | (Round 5) Name the unreadable input by argv order, so the detail changes with the spelling of one command | C-GATE-02 (5a), (5b), M100, RS10 |
 | 113 | (Round 5, workflow) Retry a row call after `internal_error`, or go on after `no_verdict` | C-GATE-32 (5a), (5c), M125, M126 |
+| 114 | (Round 5) Print half a pair in a refusal that read no inputs (a hash beside a `null` stamp, or the stamp of no entry beside a `null` hash) | C-GATE-02 (5a) to (5e), M59, RS5, RS6 |
 
 **Residual (no claim here catches these; each is named so nobody reads the suite as covering it):**
 - C-GATE-25 reads text order, not run order: a workflow that writes the three invocations in phase order
@@ -5974,11 +6058,11 @@ the stored report rebuilt from the trimmed line → C-GATE-16 (5g), (5m); (M87) 
 verdict test run after the ledger probes or after token 7 → C-GATE-16 (5n); (M90) `splitlines()[0]` for the
 first line → C-GATE-16 (5j), (5e); (M91) the row's status read from the report → C-GATE-16 (5a), C-GATE-18
 (5b); (M92) the model test reads "is not null" → C-GATE-27 (5c); (M93) the checker test alone → C-GATE-27
-(5a), (5c); (M94) the model test alone → C-GATE-27 (5b); (M95) the test read on the latest inspection-made
+(5a), (5c), (5e), (5f), (5h); (M94) the model test alone → C-GATE-27 (5b), (5h); (M95) the test read on the latest inspection-made
 pass row, not the row `gate_id` names → C-GATE-27 (5e); (M96) the test applied on every stage → C-GATE-27
-(5f); (M97) the miss keeps `resume.skip: true` or `ok: true`, or exits 2 → C-GATE-27 (5a); (M98) the miss
-drops `gate_id` or prints a `null` `resume.input_hash` → C-GATE-27 (5a); (M99) `os.lstat` for both halves of
-the stamp → C-GATE-30 (5c); (M100) the `input_unreadable` detail names the first unreadable input in argv
+(5f); (M97) the miss keeps `resume.skip: true` or `ok: true`, or exits 2 → C-GATE-27 (5a), (5b), (5c), (5e),
+(5f), (5h); (M98) the miss drops `gate_id` or prints a `null` `resume.input_hash` → C-GATE-27 (5a), (5b), (5c),
+(5e), (5f), (5h); (M99) `os.lstat` for both halves of the stamp → C-GATE-30 (5b), (5c); (M100) the `input_unreadable` detail names the first unreadable input in argv
 order → C-GATE-02 (5a); (M101) the detail lists every unreadable input → C-GATE-02 (5a); (M102) a caught
 append fault answered from the record → C-GATE-31 (5a), (5c), (5e); (M103) the record's last line removed, or
 a rebuild run, after a caught append fault → C-GATE-31 (5a), (5b); (M104) the append tried once more →
@@ -5997,7 +6081,14 @@ workflow) K-5 on `design` alone → C-GATE-25 (5a); (M123, workflow) K-5 on `spe
 entry alone → C-GATE-25 (5a); (M124, workflow) K-5 by file name alone → C-GATE-25 (5b); (M125, workflow) a
 prompt sent after `no_verdict` → C-GATE-32 (5a); (M126, workflow) an `internal_error` answer retried or
 answered with a rebuild → C-GATE-32 (5c); (M127, workflow) the inspector told a second path to write →
-C-GATE-26 (5b). A mutant that survives means a missing test, never a passing driver.
+C-GATE-26 (5b). Round-4 mutants that the `resume` lane extends: M59 (`input_stamp` left out of error objects)
+→ C-GATE-02 (5c) to (5e) and the resume-only and inspection runs of (5a) and (5b); M78 (an unreadable input
+reported as `input_missing`) → C-GATE-02 (5d), (5e) and every run of (5a) and (5b); M68
+(the stamp from modification times) → C-GATE-30 (5a), (5c); M69 (`os.stat` for both halves) → C-GATE-30 (5b),
+(5c); M70c (the hash compared alone) → C-GATE-30 (5a) to (5c). The faults that the section-2 list does not
+name (the lane's own loopholes, RS1 to RS26) sit in the `lane_faults` key of each `resume` fixture, and each
+names the cases that kill it in their `teeth`. A mutant that survives means a missing test, never a passing
+driver.
 
 ---
 
@@ -6246,7 +6337,15 @@ fresh folder exported as `TMPDIR`), and `ledger_gate` with `checker` and `model`
 `file_table`, `inspector` (`verdict`, `stores`, `free_text`), `relay: "plain" | "flipping"`. The round-5
 helpers (`VL`, `FIRSTLINE`, the stating-report writer, the two stored-fault plants, the file table) are new
 names beside the locked and round-4 ones. Every new test keeps the `@claim C-GATE-NN` docstring tag and the
-claim id in its name.
+claim id in its name. The `resume` lane (reviewed 2026-11-12) adds to its four descriptors a top-level key
+`lane_faults`, a map from a lane fault id (`RS1` to `RS26`: a fault of the driver that no mutant of section 2
+plants) to its text, and the lane's test asserts that each lane fault sits in some case's `teeth`; every case
+carries `teeth`, the mutants of section 2 and the lane faults that turn it red, and a scratch copy of the
+driver with that fault planted proves each name. C-GATE-27 cases add `kind`, `planted_rows` (id, checker and
+model of each row the setup plants, asserted against both stores before the run), `between` and, for (5h),
+`steps` (per step `plant`, `planted_rows`, `inspect_on_last_answer` and `expect`); its setup verbs:
+`ledger_gate` (with `checker`, `model`, `slug`, `stage`, `status` and `inputs`) and `inspect_passrow`; its
+expect block holds `skipped`, `ok`, `resume`, `ledger_skip`, `ledger_reason` and `gate_id`.
 
 Lanes for the round-5 tests round, over the changed and new cases alone; each claim sits in one lane, and each
 lane writes one new file `skills/pipeline/scripts/test_gate_phase_r5_<key>.py`:
@@ -6254,7 +6353,7 @@ lane writes one new file `skills/pipeline/scripts/test_gate_phase_r5_<key>.py`:
 | Lane key | Claims | Cases |
 |---|---|---|
 | `report` | C-GATE-16, C-GATE-17 | the verdict-line rule: C-GATE-16 (5a) to (5p) with M80 to M91; the C-GATE-17 carry with a stating report |
-| `resume` | C-GATE-27, C-GATE-30, C-GATE-02, C-GATE-18 | the inspection-row test: C-GATE-27 (5a) to (5h) with M92 to M98; the `cp -p` and link steps: C-GATE-30 (5a) to (5d) with M99; the unreadable-input detail and the paired `null`s: C-GATE-02 (5a) to (5e) with M100, M101; C-GATE-18 (5a), (5b) |
+| `resume` | C-GATE-27, C-GATE-30, C-GATE-02, C-GATE-18 | the inspection-row test: C-GATE-27 (5a) to (5h), 31 cases, with M92 to M98 and the lane faults RS1 to RS4 and RS11 to RS26; the `cp -p` and link steps: C-GATE-30 (5a) to (5d), 3 cases, with M99 and the round-4 M68, M69 and M70c; the unreadable-input detail and the paired `null`s: C-GATE-02 (5a) to (5e), 10 cases, with M100, M101, the round-4 M59 and M78, and the lane faults RS5, RS6 and RS10; C-GATE-18 (5a), (5b), 11 entries, with M91 and the lane fault RS9 |
 | `fault` | C-GATE-31, C-GATE-29, C-GATE-15, C-GATE-14, C-GATE-19, C-GATE-20 | faults behind a stored row: C-GATE-31 (5a) to (5f) with M102 to M106; an `id` that is no number: C-GATE-29 (5a) to (5e) with M107 to M110; the amended static default and the temp-folder pin: C-GATE-15 (5a), (5b) with M111; the carries of C-GATE-14, 19 and 20 |
 | `workflow` | C-GATE-25, C-GATE-26, C-GATE-32 | K-5 and the inspector-written report: C-GATE-25 (5a) to (5g); C-GATE-26 (5a) to (5c); C-GATE-32 (5a) to (5c); mutants M112 to M127 on `WF_SAMPLE_R9` |
 

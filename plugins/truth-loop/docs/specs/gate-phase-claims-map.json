@@ -16,6 +16,7 @@
       "tests": [
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py",
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_unreadable.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_resume.py",
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py",
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_resume_only.py"
       ],
@@ -88,7 +89,8 @@
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-10.checker-run.json",
       "tests": [
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py",
-        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_checker_run.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_checker_run.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_fault.py"
       ],
       "title": "A checker that cannot start still yields a fail row, and the default timeout is 600"
     },
@@ -125,7 +127,8 @@
       "tests": [
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py",
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_json_ledger.py",
-        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_carry.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_carry.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_fault.py"
       ],
       "title": "A driver row is the row `ledger.py gate` would write"
     },
@@ -134,7 +137,8 @@
       "tests": [
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py",
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_json_ledger.py",
-        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_stores.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_stores.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_fault.py"
       ],
       "title": "Rows go through `ledger.py`'s code, so the database and the jsonl always agree"
     },
@@ -143,6 +147,8 @@
       "tests": [
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_inspection.py",
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_stamp.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_report.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_resume.py",
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py"
       ],
       "title": "An inspection row names the inspector, the author and the verdict as given"
@@ -151,7 +157,8 @@
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-17.inspection.json",
       "tests": [
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_inspection.py",
-        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_stamp.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_stamp.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_report.py"
       ],
       "title": "The same model may not inspect its own work"
     },
@@ -159,7 +166,8 @@
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-18.carry.json",
       "tests": [
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_inspection.py",
-        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_carry.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_carry.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_resume.py"
       ],
       "title": "Inspection never resumes and never takes `--force`; every relayed verdict becomes a row"
     },
@@ -169,7 +177,8 @@
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py",
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_inspection.py",
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_isolation.py",
-        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_carry.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_carry.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_fault.py"
       ],
       "title": "The driver touches nothing under the repo except `.truth/`"
     },
@@ -178,7 +187,8 @@
       "tests": [
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py",
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_isolation.py",
-        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_carry.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_carry.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_fault.py"
       ],
       "title": "Idempotent: two equal runs differ only in `id` and `at`"
     },
@@ -224,6 +234,7 @@
       "tests": [
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py",
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_workflow.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_workflow.py",
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_workflow.py"
       ],
       "title": "`pipeline.workflow.js` exists, parses, and runs every Spec-box phase through the driver as R-GATE-09 orders it"
@@ -233,6 +244,7 @@
       "tests": [
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py",
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_workflow.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_workflow.py",
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_workflow.py"
       ],
       "title": "The workflow writes no ledger row except through the driver"
@@ -241,6 +253,7 @@
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-27.resume-only.json",
       "tests": [
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_stamp.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_resume.py",
         "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_resume_only.py"
       ],
       "title": "`--resume-only` answers the resume question and touches nothing"
@@ -257,33 +270,38 @@
     "C-GATE-29": {
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-29.json",
       "tests": [
-        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_stores.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_stores.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_fault.py"
       ],
       "title": "The record and the index must be in step, or the run refuses with `ledger_stale` and changes nothing"
     },
     "C-GATE-30": {
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-30.json",
       "tests": [
-        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_stamp.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_stamp.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_resume.py"
       ],
       "title": "`input_stamp` names the inputs' change times, and an inspection row lands only on the probe's bytes and stamp"
     },
     "C-GATE-31": {
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-31.json",
       "tests": [
-        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_json_tokens.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_json_tokens.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_fault.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_workflow.py"
       ],
       "title": "A fault no token names ends as an `internal_error` object, never as a traceback"
     },
     "C-GATE-32": {
       "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GATE-32.json",
       "tests": [
-        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_workflow.py"
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_workflow.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_workflow.py"
       ],
       "title": "The workflow trusts a driver answer only when the relay's copy checks out; a void call ends the run and records nothing"
     }
   },
-  "hash": "f11c65c570d250b76ca423db8beaa35a524bb2298b45a510cb642e5e466dea7d",
+  "hash": "c6d426139f8ab46d7cca9132776d181f51a16bd30bc0ec88a540fbb53bcc726f",
   "header": "GENERATED by claims_check.py \u2014 do not edit; a wrong map gets a generator fix",
   "id_pattern": "C-GATE-[0-9]+",
   "report": {
@@ -293,7 +311,7 @@
       "known_bad": 32,
       "source_pins": 3,
       "table_row_definitions": 0,
-      "test_files": 18
+      "test_files": 22
     },
     "exit": 0,
     "findings": {
@@ -306,13 +324,13 @@
       "unknown_ids": {}
     },
     "fixtures_checked": true,
-    "map_hash": "f11c65c570d250b76ca423db8beaa35a524bb2298b45a510cb642e5e466dea7d",
+    "map_hash": "c6d426139f8ab46d7cca9132776d181f51a16bd30bc0ec88a540fbb53bcc726f",
     "ok": true
   },
   "sources": [
     {
       "path": "plugins/truth-loop/docs/specs/gate-phase-claims.md",
-      "sha256": "ec0acbf66dd13dc06ae576d16dc0e83506f6b2d2ffb8a25902ce17be8048cf4b"
+      "sha256": "496e823b6b3c6f9f6c415c123408e8748a28b9a5a4a16a8f3696810fa8402cbb"
     }
   ],
   "tests": {
@@ -418,6 +436,32 @@
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_workflow.py": [
       "C-GATE-25",
       "C-GATE-26",
+      "C-GATE-32"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_fault.py": [
+      "C-GATE-10",
+      "C-GATE-14",
+      "C-GATE-15",
+      "C-GATE-19",
+      "C-GATE-20",
+      "C-GATE-29",
+      "C-GATE-31"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_report.py": [
+      "C-GATE-16",
+      "C-GATE-17"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_resume.py": [
+      "C-GATE-02",
+      "C-GATE-16",
+      "C-GATE-18",
+      "C-GATE-27",
+      "C-GATE-30"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_workflow.py": [
+      "C-GATE-25",
+      "C-GATE-26",
+      "C-GATE-31",
       "C-GATE-32"
     ],
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py": [
