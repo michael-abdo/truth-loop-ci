@@ -172,7 +172,7 @@ const mergePrompt = (base, step, branches) => `Mechanical task, no judgment. Run
 git -C ${A.repo} worktree add -b ${BR(step)} ${WT(step)} ${base}
 Then in ${WT(step)}, for each branch in this order: ${branches.join(' ')}
   git merge --no-ff --no-edit <branch>
-Each lane wrote its own files, so merges should be clean. On a conflict: when every conflict hunk only ADDS lines on both sides (no side deletes or changes a line), keep both sides (ours first), git add, git commit --no-edit; otherwise git merge --abort, record "<branch>: <files>" in conflicts, and go on with the next branch.
+Each lane wrote its own files, so merges should be clean. The claims map (${A.map_path || 'the *-claims-map.json file'}) is GENERATED: lanes that ran claims_check with --map-out each rewrote it, so when the only conflicting file is that map, run git checkout --ours -- <map>, git add <map>, git commit --no-edit (claims_check rewrites it after the merge; fix 2026-11-12, gate-phase-r4b). On any other conflict: when every conflict hunk only ADDS lines on both sides (no side deletes or changes a line), keep both sides (ours first), git add, git commit --no-edit; otherwise git merge --abort, record "<branch>: <files>" in conflicts, and go on with the next branch.
 Then from ${WT(step)} run: ${UNIT_RUN} --tb=no -rfE -p no:cacheprovider
 red_today = every id after "FAILED " or "ERROR " (up to " - "), exactly as printed; passed = the passed count; sha = HEAD.
 Merges happen ONLY in ${WT(step)}. Never edit a file; never touch another worktree, the main checkout, or a remote; no pushes; no attribution lines.`
