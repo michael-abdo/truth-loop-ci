@@ -29,12 +29,17 @@
       "orders_differ": true,
       "expect": {
         "error_prefix": "input_unreadable",
-        "detail_holds": [
+        "detail_has": [
           "docs/a.md"
         ],
         "detail_lacks": [
           "docs/b.md"
-        ]
+        ],
+        "exit": 2,
+        "values": {
+          "inputs": [],
+          "input_hash": null
+        }
       },
       "skip_if_root": true,
       "teeth": [
@@ -67,12 +72,18 @@
       "orders_differ": true,
       "expect": {
         "error_prefix": "input_unreadable",
-        "detail_holds": [
+        "detail_has": [
           "docs/a.md"
         ],
         "detail_lacks": [
           "docs/b.md"
-        ]
+        ],
+        "exit": 2,
+        "values": {
+          "inputs": [],
+          "input_hash": null,
+          "input_stamp": null
+        }
       },
       "skip_if_root": true,
       "teeth": [
@@ -105,12 +116,18 @@
       "orders_differ": true,
       "expect": {
         "error_prefix": "input_unreadable",
-        "detail_holds": [
+        "detail_has": [
           "docs/a.md"
         ],
         "detail_lacks": [
           "docs/b.md"
-        ]
+        ],
+        "exit": 2,
+        "values": {
+          "inputs": [],
+          "input_hash": null,
+          "input_stamp": null
+        }
       },
       "skip_if_root": true,
       "teeth": [
@@ -142,12 +159,17 @@
       "orders_differ": false,
       "expect": {
         "error_prefix": "input_unreadable",
-        "detail_holds": [
+        "detail_has": [
           "docs/b.md"
         ],
         "detail_lacks": [
           "docs/a.md"
-        ]
+        ],
+        "exit": 2,
+        "values": {
+          "inputs": [],
+          "input_hash": null
+        }
       },
       "skip_if_root": true,
       "teeth": [
@@ -178,12 +200,18 @@
       "orders_differ": false,
       "expect": {
         "error_prefix": "input_unreadable",
-        "detail_holds": [
+        "detail_has": [
           "docs/b.md"
         ],
         "detail_lacks": [
           "docs/a.md"
-        ]
+        ],
+        "exit": 2,
+        "values": {
+          "inputs": [],
+          "input_hash": null,
+          "input_stamp": null
+        }
       },
       "skip_if_root": true,
       "teeth": [
@@ -214,12 +242,18 @@
       "orders_differ": false,
       "expect": {
         "error_prefix": "input_unreadable",
-        "detail_holds": [
+        "detail_has": [
           "docs/b.md"
         ],
         "detail_lacks": [
           "docs/a.md"
-        ]
+        ],
+        "exit": 2,
+        "values": {
+          "inputs": [],
+          "input_hash": null,
+          "input_stamp": null
+        }
       },
       "skip_if_root": true,
       "teeth": [
@@ -246,10 +280,16 @@
       "orders_differ": false,
       "expect": {
         "error_prefix": "input_missing",
-        "detail_holds": [
+        "detail_has": [
           "docs/missing.md"
         ],
-        "detail_lacks": []
+        "detail_lacks": [],
+        "exit": 2,
+        "values": {
+          "inputs": [],
+          "input_hash": null,
+          "input_stamp": null
+        }
       },
       "skip_if_root": false,
       "teeth": [
@@ -275,10 +315,16 @@
       "orders_differ": false,
       "expect": {
         "error_prefix": "input_unreadable",
-        "detail_holds": [
+        "detail_has": [
           "docs/acme-spec.md"
         ],
-        "detail_lacks": []
+        "detail_lacks": [],
+        "exit": 2,
+        "values": {
+          "inputs": [],
+          "input_hash": null,
+          "input_stamp": null
+        }
       },
       "skip_if_root": true,
       "teeth": [
@@ -306,10 +352,16 @@
       "orders_differ": false,
       "expect": {
         "error_prefix": "input_missing",
-        "detail_holds": [
+        "detail_has": [
           "docs/missing.md"
         ],
-        "detail_lacks": []
+        "detail_lacks": [],
+        "exit": 2,
+        "values": {
+          "inputs": [],
+          "input_hash": null,
+          "input_stamp": null
+        }
       },
       "skip_if_root": false,
       "teeth": [
@@ -335,10 +387,16 @@
       "orders_differ": false,
       "expect": {
         "error_prefix": "input_unreadable",
-        "detail_holds": [
+        "detail_has": [
           "docs/acme-spec.md"
         ],
-        "detail_lacks": []
+        "detail_lacks": [],
+        "exit": 2,
+        "values": {
+          "inputs": [],
+          "input_hash": null,
+          "input_stamp": null
+        }
       },
       "skip_if_root": true,
       "teeth": [

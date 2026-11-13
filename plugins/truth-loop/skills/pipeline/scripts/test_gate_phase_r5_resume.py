@@ -93,10 +93,12 @@ CASE_KEYS = {
     "C-GATE-18": {"name", "check", "model", "independent_of", "calls", "log_gates", "teeth", "today", "red_reason",
                   "why"},
 }
+# The expect keys follow the B_f lines of the claims (round 5): C-GATE-27 the expected `skipped`, `ok` and `resume`
+# shape (`whole_ledger_answer` or `l2_miss`); C-GATE-02 `detail_has`, `detail_lacks` and the expected values.
 EXPECT_KEYS = {
-    "C-GATE-27": {"answer", "ledger_skip", "ledger_reason", "gate_id"},
+    "C-GATE-27": {"resume", "skipped", "ok", "ledger_skip", "ledger_reason", "gate_id"},
     "C-GATE-30": {"error_prefix", "exit", "hash_vs_probe", "stamp_vs_probe"},
-    "C-GATE-02": {"error_prefix", "detail_holds", "detail_lacks"},
+    "C-GATE-02": {"error_prefix", "detail_has", "detail_lacks", "exit", "values"},
 }
 STEP_KEYS_27 = {"plant", "inspect_on_last_answer", "planted_rows", "expect"}
 CALL_KEYS_18 = {"status", "states", "body", "expect"}
@@ -270,11 +272,16 @@ def assert_planted_rows(site, want, inputs):
 def check_ledger_answer(oracle, exp):
     """Before the run: `ledger.py resume` on a copy of G answers what the case plants (setup sanity; the driver's `resume`
     is compared to this object itself, never to the descriptor's words, R17). Every miss case first asserts the ledger
-    says `skip: true`, so the miss is the driver's own test and no setup slip (claims' round-5 tautology note)."""
+    says `skip: true`, so the miss is the driver's own test and no setup slip (claims' round-5 tautology note). The
+    case's expected `skipped` and `ok` must follow its `resume` shape: both false for the L-2 miss, both the ledger's
+    skip for its whole answer."""
     assert oracle is not None, "ledger.py resume gave no answer on the copy"
     assert (oracle["skip"], oracle["reason"], oracle.get("gate_id")) == (
         exp["ledger_skip"], exp["ledger_reason"], exp["gate_id"]), ("ledger.py's own answer is not the planted one", oracle)
-    if exp["answer"] == "l2_miss":
+    assert exp["resume"] in ("l2_miss", "whole_ledger_answer"), exp
+    want = False if exp["resume"] == "l2_miss" else exp["ledger_skip"]
+    assert exp["skipped"] is want and exp["ok"] is want, ("the case's skipped and ok disagree with its resume shape", exp)
+    if exp["resume"] == "l2_miss":
         assert oracle["skip"] is True, ("a miss case plants a ledger hit first", oracle)
 
 
@@ -317,17 +324,20 @@ def check_answer(site, run, stage, inputs, oracle, exp):
     """A resume-only answer: the L-2 miss (every value, then nothing written: TRUTHSNAP, the record, the index, TREE(G)
     and the empty folders all equal), or the ledger's own answer whole (the round-4 check: KS with input_stamp ==
     STAMP, exit 0, `resume` equal key for key to ledger.py's answer on the copy, skipped = its skip, ok = skipped,
-    nothing written) with TRUTHSNAP equal wherever .truth/ existed before."""
-    if exp["answer"] == "l2_miss":
+    nothing written) with TRUTHSNAP equal wherever .truth/ existed before; then `skipped` and `ok` as the case expects."""
+    if exp["resume"] == "l2_miss":
         digest, rows, stamp = r4s.disk_values(site.repo, inputs)
         problems = l2_miss_problems(run.obj, run.proc.returncode, oracle, stage, digest, rows, stamp)
         assert problems == [], (problems, run.obj, base.stderr_text(run.proc)[-300:])
         r4s.nothing_written(site, run)
-        return
-    assert exp["answer"] == "whole_ledger_answer", exp
-    r4s.expect_answer(site, run, stage, oracle, inputs)
-    if run.before.truth["exists"]:
-        assert run.after.truth == run.before.truth, ("TRUTHSNAP changed on an answer", run.before.truth, run.after.truth)
+    else:
+        assert exp["resume"] == "whole_ledger_answer", exp
+        r4s.expect_answer(site, run, stage, oracle, inputs)
+        if run.before.truth["exists"]:
+            assert run.after.truth == run.before.truth, ("TRUTHSNAP changed on an answer", run.before.truth,
+                                                         run.after.truth)
+    assert run.obj["skipped"] is exp["skipped"] and run.obj["ok"] is exp["ok"], (
+        "skipped and ok are not the case's", run.obj.get("skipped"), run.obj.get("ok"), exp)
 
 
 @pytest.mark.parametrize("case", r5_cases("C-GATE-27", "answer"), ids=base.case_ids)
@@ -651,6 +661,15 @@ def rule_detail_name(case):
     return bad[0]
 
 
+def k6_values(mode):
+    """K-6: a token-1 or token-2 refusal prints inputs [] and input_hash null, with input_stamp null beside it in
+    resume-only and inspection mode (checker mode prints no input_stamp key, KS)."""
+    values = {"inputs": [], "input_hash": None}
+    if mode != CHK:
+        values["input_stamp"] = None
+    return values
+
+
 def token12_problems(obj, returncode, mode, exp):
     """A token-1 or token-2 refusal (claims 0.2, 0.7 T8, K-6): exit 2 (process and object), KS with error for the mode,
     the token and the detail rules of the case, ok and skipped false, status, row_id, checker, resume and report_bytes
@@ -668,12 +687,10 @@ def token12_problems(obj, returncode, mode, exp):
         problems.append(f"error: {err!r}, want it to start {prefix!r}")
     else:
         detail = err[len(prefix):]
-        problems += [f"detail {detail!r} lacks {w!r}" for w in exp["detail_holds"] if w not in detail]
+        problems += [f"detail {detail!r} lacks {w!r}" for w in exp["detail_has"] if w not in detail]
         problems += [f"detail {detail!r} holds {w!r}" for w in exp["detail_lacks"] if w in detail]
     exact = {"mode": mode, "ok": False, "skipped": False, "status": None, "row_id": None, "checker": None,
-             "resume": None, "report_bytes": None, "input_hash": None, "inputs": []}
-    if mode != CHK:
-        exact["input_stamp"] = None
+             "resume": None, "report_bytes": None, **k6_values(mode)}
     for key, value in exact.items():
         got = obj.get(key, MISSING)
         if got != value or type(got) is not type(value):
@@ -702,7 +719,7 @@ def test_C_GATE_02_r5_unreadable_detail_follows_the_inputs_order_and_the_nulls_c
         site.plant_mode(site.path(rel), m)
     guard02(site, case)
     named = rule_detail_name(case)
-    assert exp["detail_holds"] == [named], ("the descriptor's detail_holds disagrees with the D18 rule", named, exp)
+    assert exp["detail_has"] == [named], ("the descriptor's detail_has disagrees with the D18 rule", named, exp)
     if case["orders_differ"]:
         argv_first = next(n for n in case["argv_inputs"] if n in case["modes"])
         assert argv_first != named and len(case["modes"]) > 1, ("argv order and sorted order must name different files",
@@ -717,6 +734,7 @@ def test_C_GATE_02_r5_unreadable_detail_follows_the_inputs_order_and_the_nulls_c
         path, _ = report_file_stating(site, "pass", "reasons: the inputs were read in full\n")
         flags, obj_mode, watch = r4s.inspect_line("opus", "fable", "pass", path, HASH0, HASH0, argv, stage=stage), INSP, [
             path]
+    assert exp["exit"] == 2 and exp["values"] == k6_values(obj_mode), ("the case's exit and values are not K-6's", exp)
     run = r4s.observed(site, flags, watch=watch)
     problems = token12_problems(run.obj, run.proc.returncode, obj_mode, exp)
     assert problems == [], (problems, run.obj, base.stderr_text(run.proc)[-300:])
@@ -736,7 +754,7 @@ def test_C_GATE_02_r5_detail_rule_tells_sorted_order_from_argv_order_and_from_a_
 
     def passes(detail, c):
         e = c["expect"]
-        return all(w in detail for w in e["detail_holds"]) and not any(w in detail for w in e["detail_lacks"])
+        return all(w in detail for w in e["detail_has"]) and not any(w in detail for w in e["detail_lacks"])
 
     faults = {
         "M100": lambda c: next(n for n in c["argv_inputs"] if n in c["modes"]),

@@ -37,7 +37,9 @@
         ]
       ],
       "expect": {
-        "answer": "l2_miss",
+        "resume": "l2_miss",
+        "skipped": false,
+        "ok": false,
         "ledger_skip": true,
         "ledger_reason": "latest gate passed on these inputs",
         "gate_id": 1
@@ -80,7 +82,9 @@
         ]
       ],
       "expect": {
-        "answer": "l2_miss",
+        "resume": "l2_miss",
+        "skipped": false,
+        "ok": false,
         "ledger_skip": true,
         "ledger_reason": "latest gate passed on these inputs",
         "gate_id": 1
@@ -121,7 +125,9 @@
         ]
       ],
       "expect": {
-        "answer": "l2_miss",
+        "resume": "l2_miss",
+        "skipped": false,
+        "ok": false,
         "ledger_skip": true,
         "ledger_reason": "latest gate passed on these inputs",
         "gate_id": 1
@@ -162,7 +168,9 @@
         ]
       ],
       "expect": {
-        "answer": "l2_miss",
+        "resume": "l2_miss",
+        "skipped": false,
+        "ok": false,
         "ledger_skip": true,
         "ledger_reason": "latest gate passed on these inputs",
         "gate_id": 1
@@ -203,7 +211,9 @@
         ]
       ],
       "expect": {
-        "answer": "l2_miss",
+        "resume": "l2_miss",
+        "skipped": false,
+        "ok": false,
         "ledger_skip": true,
         "ledger_reason": "latest gate passed on these inputs",
         "gate_id": 1
@@ -244,7 +254,9 @@
         ]
       ],
       "expect": {
-        "answer": "l2_miss",
+        "resume": "l2_miss",
+        "skipped": false,
+        "ok": false,
         "ledger_skip": true,
         "ledger_reason": "latest gate passed on these inputs",
         "gate_id": 1
@@ -281,7 +293,9 @@
         ]
       ],
       "expect": {
-        "answer": "whole_ledger_answer",
+        "resume": "whole_ledger_answer",
+        "skipped": true,
+        "ok": true,
         "ledger_skip": true,
         "ledger_reason": "latest gate passed on these inputs",
         "gate_id": 1
@@ -322,7 +336,9 @@
         ]
       ],
       "expect": {
-        "answer": "whole_ledger_answer",
+        "resume": "whole_ledger_answer",
+        "skipped": true,
+        "ok": true,
         "ledger_skip": true,
         "ledger_reason": "latest gate passed on these inputs",
         "gate_id": 1
@@ -363,7 +379,9 @@
         ]
       ],
       "expect": {
-        "answer": "whole_ledger_answer",
+        "resume": "whole_ledger_answer",
+        "skipped": true,
+        "ok": true,
         "ledger_skip": true,
         "ledger_reason": "latest gate passed on these inputs",
         "gate_id": 1
@@ -415,7 +433,9 @@
         ]
       ],
       "expect": {
-        "answer": "l2_miss",
+        "resume": "l2_miss",
+        "skipped": false,
+        "ok": false,
         "ledger_skip": true,
         "ledger_reason": "latest gate passed on these inputs",
         "gate_id": 2
@@ -467,7 +487,9 @@
         ]
       ],
       "expect": {
-        "answer": "l2_miss",
+        "resume": "l2_miss",
+        "skipped": false,
+        "ok": false,
         "ledger_skip": true,
         "ledger_reason": "latest gate passed on these inputs",
         "gate_id": 2
@@ -520,7 +542,9 @@
         ]
       ],
       "expect": {
-        "answer": "whole_ledger_answer",
+        "resume": "whole_ledger_answer",
+        "skipped": true,
+        "ok": true,
         "ledger_skip": true,
         "ledger_reason": "latest gate passed on these inputs",
         "gate_id": 2
@@ -560,7 +584,9 @@
         ]
       ],
       "expect": {
-        "answer": "whole_ledger_answer",
+        "resume": "whole_ledger_answer",
+        "skipped": true,
+        "ok": true,
         "ledger_skip": true,
         "ledger_reason": "latest gate passed on these inputs",
         "gate_id": 1
@@ -600,7 +626,9 @@
         ]
       ],
       "expect": {
-        "answer": "l2_miss",
+        "resume": "l2_miss",
+        "skipped": false,
+        "ok": false,
         "ledger_skip": true,
         "ledger_reason": "latest gate passed on these inputs",
         "gate_id": 1
@@ -624,7 +652,9 @@
       "setup": [],
       "planted_rows": [],
       "expect": {
-        "answer": "whole_ledger_answer",
+        "resume": "whole_ledger_answer",
+        "skipped": false,
+        "ok": false,
         "ledger_skip": false,
         "ledger_reason": "no gate yet",
         "gate_id": null
@@ -664,7 +694,9 @@
         ]
       ],
       "expect": {
-        "answer": "whole_ledger_answer",
+        "resume": "whole_ledger_answer",
+        "skipped": false,
+        "ok": false,
         "ledger_skip": false,
         "ledger_reason": "latest gate 1 failed",
         "gate_id": 1
@@ -711,7 +743,9 @@
         }
       ],
       "expect": {
-        "answer": "whole_ledger_answer",
+        "resume": "whole_ledger_answer",
+        "skipped": false,
+        "ok": false,
         "ledger_skip": false,
         "ledger_reason": "inputs changed",
         "gate_id": 1
@@ -754,7 +788,9 @@
             ]
           ],
           "expect": {
-            "answer": "l2_miss",
+            "resume": "l2_miss",
+            "skipped": false,
+            "ok": false,
             "ledger_skip": true,
             "ledger_reason": "latest gate passed on these inputs",
             "gate_id": 1
@@ -787,7 +823,9 @@
             ]
           ],
           "expect": {
-            "answer": "l2_miss",
+            "resume": "l2_miss",
+            "skipped": false,
+            "ok": false,
             "ledger_skip": true,
             "ledger_reason": "latest gate passed on these inputs",
             "gate_id": 2
@@ -818,7 +856,9 @@
             ]
           ],
           "expect": {
-            "answer": "whole_ledger_answer",
+            "resume": "whole_ledger_answer",
+            "skipped": true,
+            "ok": true,
             "ledger_skip": true,
             "ledger_reason": "latest gate passed on these inputs",
             "gate_id": 3
