@@ -1338,10 +1338,12 @@ detail beyond "names"; a detail that spells the input by its absolute path holds
 reads green (accepted).
 Mutation proof (round 5): M100 (the detail names the first unreadable input in argv order) reads red on (5a);
 M101 (the detail lists every unreadable input) reads red on (5a). M59 (round 4, `input_stamp` left out of error
-objects) extends to (5c), (5d) and (5e); M78 (round 4, an unreadable input reported as `input_missing`) extends
-to (5d) and (5e). Lane faults, each killed by the cases its `teeth` name: RS5 (a token 1 or token 2 refusal
-in resume-only or inspection mode prints the stamp of no entry, the sha256 of empty text, beside
-`input_hash: null`) → (5c), (5d), (5e); RS6 (a token 2 refusal prints the digest of the inputs it could read
+objects) extends to (5c), (5d) and (5e), and to the resume-only and inspection runs of (5a) and (5b), whose
+refusals carry the pair of nulls; M78 (round 4, an unreadable input reported as `input_missing`) extends to
+(5d), (5e) and every run of (5a) and (5b), since all of them hold unreadable inputs. Lane faults, each killed by
+the cases its `teeth` name: RS5 (a token 1 or token 2 refusal in resume-only or inspection mode prints the
+stamp of no entry, the sha256 of empty text, beside `input_hash: null`) → (5c), (5d), (5e), and the resume-only
+and inspection runs of (5a) and (5b); RS6 (a token 2 refusal prints the digest of the inputs it could read
 beside `input_stamp: null`) → (5a), (5b); RS10 (the detail names the first input of the sorted set, readable
 or not) → (5b).
 Covers: R-GATE-01, R-GATE-05 (token order, token 2), R-GATE-06, R-GATE-10, R-GATE-12 (the unreadable spec).
@@ -4598,9 +4600,11 @@ list) → (5d); RS19, RS20, RS21 (the row read = the latest of the stage, of the
 (any older inspection row with a model covers a later row without one) → (5e); RS22 (the stage read as a
 substring), RS23 (the hyphen dropped), RS24 (`-inspection` anywhere in the name) and RS25 (the part before the
 colon) → (5f).
-Accepted equivalents (round 5): the L-2 test applied in checker mode as well (Scope), and a stage test on the
-part after the colon (it ends in `-inspection` exactly when the whole name does); neither changes any
-reachable answer.
+Accepted equivalents (round 5): the L-2 test applied in checker mode as well (Scope); a stage test on the
+part after the colon (it ends in `-inspection` exactly when the whole name does); and a stage test that folds
+case or trims blanks (the stage pattern of D9, `[a-z][a-z0-9-]*(:[a-z0-9][a-z0-9._-]*)?`, admits no capital
+letter and no blank, and a stage such as `Spec` meets a usage refusal in every mode before L-2 runs, as the
+locked case `p17_stage_upper_beside_resume_only` shows). None of the three changes any reachable answer.
 Round 5 review (resume lane, 2026-11-12): the first 18 cases left these loopholes open, each now a case and a
 lane fault: the checker read as a substring, case folded or trimmed; a blank set narrower or wider than
 `str.isspace()`; the empty text, a one-letter model and U+200B; the row read by stage, slug or ledger in place
@@ -6012,7 +6016,8 @@ entry alone → C-GATE-25 (5a); (M124, workflow) K-5 by file name alone → C-GA
 prompt sent after `no_verdict` → C-GATE-32 (5a); (M126, workflow) an `internal_error` answer retried or
 answered with a rebuild → C-GATE-32 (5c); (M127, workflow) the inspector told a second path to write →
 C-GATE-26 (5b). Round-4 mutants that the `resume` lane extends: M59 (`input_stamp` left out of error objects)
-→ C-GATE-02 (5c) to (5e); M78 (an unreadable input reported as `input_missing`) → C-GATE-02 (5d), (5e); M68
+→ C-GATE-02 (5c) to (5e) and the resume-only and inspection runs of (5a) and (5b); M78 (an unreadable input
+reported as `input_missing`) → C-GATE-02 (5d), (5e) and every run of (5a) and (5b); M68
 (the stamp from modification times) → C-GATE-30 (5a), (5c); M69 (`os.stat` for both halves) → C-GATE-30 (5b),
 (5c); M70c (the hash compared alone) → C-GATE-30 (5a) to (5c). The faults that the section-2 list does not
 name (the lane's own loopholes, RS1 to RS26) sit in the `lane_faults` key of each `resume` fixture, and each
