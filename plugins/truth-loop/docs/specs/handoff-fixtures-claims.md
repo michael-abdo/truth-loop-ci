@@ -679,6 +679,32 @@ must turn at least the rows named red): the Mutants line of every claim in §1, 
 descriptor replaced by a wrong one: its row red). A mutant that survives means a missing case: add a row, never drop
 the mutant.
 
+**Recorded at the review** (a prototype of the new behaviour, written from this doc alone, kept in scratch and never
+committed; every figure comes from a run):
+
+- **Control.** The prototype turns all 181 tests green, with the variant seed unset (a random draw) and with
+  `HANDOFF_FIXTURES_TEST_SEED` set to 7, 12345 and 424242. Today's scripts turn the same 181 red: `181 failed`, none
+  passed, every failure an `AssertionError`. That run is the null-target mutant (the build's fixture code absent).
+- **Planted faults.** 193 faults, one at a time, each in a scratch copy: 98 in write_handoff (one of them a no-op
+  control), 89 in check_handoff, 5 in the workflow stage, and today's check_handoff standing in for a checker that
+  ignores the block. They hold the Mutants line of every claim in §1 and 24 digest shapes (12 in the writer, 12 in the
+  checker): first 64 KiB or 1 MiB only, universal newlines, trailing or edge whitespace stripped, decode with
+  replacement, BOM or NUL dropped, line by line, text when it decodes and bytes otherwise. 189 of the 193 turn at
+  least one test red.
+- **The four that stay green**, each on purpose: the no-op control; `isfile` swapped for `exists` in the checker (the
+  `try` that 04e forces reads a folder as missing either way); the locked test matched by its base name (under E5
+  every locked path sits directly in `dir`, so no input tells the two apart); an empty `claim_ids` accepted by the
+  checker (the `files` rule refuses the same block with the same text).
+- **The same kind of sweep on the first tests** left 7 faults green. Two are the equivalents above. Five were real
+  gaps and got rows: validation skipped when a test file changed (06f now edits one), a checker that rewrites
+  the handoff in another layout (10c compact), F2 dropping a bare `..` (03c dotdot), F7 comparing the map's raw string
+  (01j, 03h raw string), and F8 ids left unsorted (03h wrong folder reversed, 03i two ids, 03i absent).
+- **Null-oracle.** 45 passes over 28 keys. Each pass sets one expected-value key to a wrong value in one row at a
+  time (for a list: its first item, its last item, one extra item, or one missing item), 656 rows in all, and
+  each perturbed row turned its own test red. The one count that reads otherwise belongs to the harness: a blank `why`
+  in a C-HFX-10 row stops the roundtrip file at collection (the descriptor guard, exit 2), which the harness did
+  not count as red; run by hand, each of those 7 rows stops the file that way.
+
 ---
 
 ## 4 · Out of scope
