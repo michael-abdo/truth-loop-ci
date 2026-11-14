@@ -350,6 +350,20 @@ const check2 = await agent(claimsCheckPromptFixed(WT('review'), review.branch), 
 if (!check2) throw new Error('claims-check: agent failed to run claims_check.py after review')
 log(`claims-check after review: ${check2.ok ? 'ok' : 'FINDINGS'} — ${check2.report.slice(0, 400)}`)
 if (!check2.ok) throw new Error(`claims-check still reports findings after review — no handoff. Report: ${check2.report.slice(0, 1500)}`)
+// Fix 2026-11-14 (PIPELINE build step 3 "built, not wired"): a round that names its spec (`spec_path`, repo-relative,
+// e.g. a *-spec.md) gets the M1 gate: claims_check --spec on the reviewed tree, no map written, every requirement
+// covered by a claim and every Covers id defined, or no handoff. A round without spec_path runs as before.
+let specCheck = null
+if (A.spec_path) {
+  const specCmd = `python3 ${scriptDirEarly}/claims_check.py --root ${WT('review')} --claims ${WT('review')}/${CLAIMS_REL} ${relTestFiles.map((f) => `--tests ${WT('review')}/${f}`).join(' ')} --fixtures ${WT('review')}/${FIXTURES}${idPattern} --spec ${WT('review')}/${rel(A.spec_path)}`
+  specCheck = await agent(`Mechanical task, no judgment. In the worktree ${WT('review')} (branch ${review.branch}), run EXACTLY:
+${specCmd}
+Return ok (true only when the exit code is 0), exit, and the printed JSON verbatim in report. Do not edit any file.
+${SAFETY}`, { label: 'claims-check-spec', phase: 'Review', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })
+  if (!specCheck) throw new Error('claims-check --spec: agent failed to run it after review')
+  log(`claims-check --spec (M1): ${specCheck.ok ? 'ok' : 'FINDINGS'} — ${specCheck.report.slice(0, 400)}`)
+  if (!specCheck.ok) throw new Error(`claims-check --spec reports findings (M1: a requirement with no claim, a Covers id the spec lacks, a claim with no Covers line, or no pin to the spec) — no handoff. Report: ${specCheck.report.slice(0, 1500)}`)
+}
 
 // ---- 3c. Reviewer-written claims get a second model (fix 2026-11-11) ------------------------------
 // A reviewer that adds or changes claim entries and then writes their tests in the same pass is the sole author of
@@ -483,5 +497,5 @@ return {
   claims: claims.r,
   tests: tests.r,
   review,
-  claims_check: { after_tests: check1.ok, after_review: check2.ok, final_report: check2.report },
+  claims_check: { after_tests: check1.ok, after_review: check2.ok, final_report: check2.report, spec: specCheck ? { ok: specCheck.ok, report: specCheck.report } : 'no spec_path: M1 not checked' },
 }
