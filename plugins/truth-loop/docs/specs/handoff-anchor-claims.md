@@ -36,7 +36,8 @@ process or hash call) and kept only in the workflow's memory. Why both (seen on 
 
 ### 0.1 Words
 - **repo**, **H**, **check script**: the args `repo`, `handoff` (relative to repo, or absolute), `check_script`. `repo`
-  holds an absolute path (SKILL.md and every caller pass one); a relative `repo` has no row. **P**: the one NUL-ended
+  holds an absolute path (a default these claims pick: the orchestrator passes one; a relative `repo` fails closed, since
+  git reads null after `cd <repo>` and the start refuses); a relative `repo` has no row. **P**: the one NUL-ended
   entry that `git --no-replace-objects --literal-pathspecs -C <repo> ls-files --sparse -z --full-name --error-unmatch
   -- <H>` prints (H's path from the top level). `--sparse` keeps a sparse index as it stands: plain `ls-files` expands
   it and may write a tree object under `.git`, which 0.2 forbids. A handoff folded into a sparse-index directory entry
@@ -86,11 +87,12 @@ process or hash call) and kept only in the workflow's memory. Why both (seen on 
 | `worktree`, `index`, `head` | each copy's digest at `path` (index and head null when `path` is null) |
 | `descends` | C = `-`: null (also when a ref is named `-`, 11i); else `merge-base --is-ancestor <C> HEAD` exit 0 → true, 1 → false, any other → null |
 | `version` | the version of the worktree bytes (null when `worktree` is null) |
-| `check_exit` | the exit code of the check script run isolated by the program's own interpreter, `sys.executable -I <check script> <H> --root <repo>` (never `python` or `python3` looked up on PATH: a planted one would stand in for the checker, 04r), cwd = repo (11f); null when the run cannot finish (a 300 s timeout: 11g; an OSError such as a missing repo folder: 11h, 02x) |
+| `check_exit` | the exit code of the check script run isolated by the program's own interpreter, `sys.executable -I <check script> <H> --root <repo>` (never `python` or `python3` looked up on PATH: a planted one would stand in for the checker, 04r), cwd = repo (11f); null when the run cannot finish (a 300 s timeout: 11g; an OSError, such as cwd = a missing repo folder: 11h) |
 | `check` | that run's stdout when it decodes as UTF-8, ends in `\n`, holds no other `\n` and parses as a JSON object: the object; else null |
 
 - A git or check call that cannot start or finish (an OSError, a timeout) leaves null in each key it feeds; the line still
-  prints, exit 0 (11h).
+  prints, exit 0. A git binary missing from PATH raises the OSError on every git call (02x); `git -C <missing folder>`
+  starts and exits 128, read null as any failed git call; the check run raises the OSError there (cwd, 11h).
 
 - **Relay answer** = every key the command printed, as printed, plus `process_exit` (the exit code the relay saw):
   ten keys; a key beyond the ten is ignored. Each relay call's `schema` lists the ten under `properties` and
@@ -274,8 +276,8 @@ uncaught (02x); `HEAD` read in place of `HEAD^{commit}` (02y); a path decoded wi
 **Tautology.** One exact code per row, so a refusal for the wrong reason reads red (T1); 02o's twin faults pin the
 order of 0.3; the call list proves no builder ran, so a missing anchor fails closed and never skips; the snapshot
 proves the refusal changed nothing.
-**Today.** No refusal; 02a–02j, 02n, 02q, 02s, 02x–02z and two 02o cases `verified`; 02k, 02k2, 02l, 02m, 02p, 02r and three
-02o cases `failed_test_tamper` with no reason: red.
+**Today.** No refusal; 02a–02j, 02n, 02q, 02x, 02y and two 02o cases `verified`; 02k, 02k2, 02l, 02m, 02p, 02r, 02s, 02z and
+three 02o cases `failed_test_tamper` with no reason: red.
 
 #### C-HAN-03 · Every guard run compares the three copies and HEAD's line with the anchor
 **Predicate.** On G2, and on G1 with `legacy_handoff: true` for rows marked †, each op below, run inside the named
@@ -529,10 +531,10 @@ visible, so a write anywhere reads red; (g) shortens the timeout in the test onl
 | 19 | A relay prompt that lets the relay repair, retry or run another command | 01a (f) |
 | 20 | Residual: a rewrite committed in a failed run becomes the next run's anchor | open (Q2); C-HAN-10 (d) |
 | 21 | Residual: a locked test or fixture changed at HEAD, its working copy restored and hidden by skip-worktree | open: a merge gate on a fresh checkout; the anchor closes it for the handoff |
-| 22 | Residual: a relay that never runs the command, or a program the builder plants where it finds `python3`, makes up the answer; a forged line with START's bytes passes, and its `path` becomes shell text in every later command | in part: C-HAN-01 (d), 04o, 04r; doctrine §10; open: a fixed interpreter path, Q6 |
+| 22 | Residual: a relay that never runs the command, or a program the builder plants where it finds `python3`, makes up the answer; a forged line with START's bytes passes, and its `path` becomes shell text in every later command | in part: C-HAN-01 (d), 04o, 04r; doctrine §10; open: a fixed interpreter path (a later step; Q6 covers only path characters) |
 | 23 | Residual: a builder edits an in-repo check script to lie in step | open (doctrine §4 row 25; Q3): keep the check script outside the repo |
 | 24 | Residual: a background process, or a `verify:` lens call, rewrites files after the last guard run | open: SKILL.md step 3 (C-HAN-10 (c)) |
-| 25 | Residual (reasoned, not run): the relay starts the anchor program with `python3` taken from PATH, so a PATH that puts a repo-controlled folder first could fake the whole nine-key line; 04r closes only the checker's interpreter inside the program | open: the orchestrator passes an absolute interpreter path (later fix; Q6) |
+| 25 | Residual (reasoned, not run): the relay starts the anchor program with `python3` taken from PATH, so a PATH that puts a repo-controlled folder first could fake the whole nine-key line; 04r closes only the checker's interpreter inside the program | open: the orchestrator passes an absolute interpreter path (a later step) |
 
 ---
 
