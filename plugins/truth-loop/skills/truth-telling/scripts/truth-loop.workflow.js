@@ -334,7 +334,13 @@ const repoRunCmd = (raw) => {
   if (/^[\/~]/.test(dir)) throw new Error(`run command cds outside every worktree (${m[1]}); give a repo-relative command`)
   return s.split(' ').map((w) => (/^[A-Za-z0-9_.][\w.\/-]*(\.(py|ts|js)(::\S*)?)?$/.test(w) && (w.includes('/') || /\.(py|ts|js)(::|$)/.test(w)) && !w.startsWith(dir + '/') ? `${dir}/${w}` : w)).join(' ')
 }
-const runCmd = repoRunCmd(tests.r.run_command)
+// Fix 2026-11-14 (run wf_6502ef7f-1e8): the tests author ended its run command with a bracketed note
+// "(run from the repo root, …)", which no comment rule strips, and every word of it would reach pytest. When every
+// test file is a pytest file, the handoff command now comes from the file list alone (the shape every committed
+// handoff carries); an agent's own string stays the fallback for other runners.
+const runCmd = relTestFiles.length && relTestFiles.every((f) => /\.py$/.test(f))
+  ? `python3 -m pytest -q ${relTestFiles.join(' ')}`
+  : repoRunCmd(tests.r.run_command)
 log(`run command (repo root): ${runCmd}`)
 const claimsCheckPromptFixed = (wt, branch) => `Mechanical task, no judgment. In the worktree ${wt} (branch ${branch}), run EXACTLY:
 python3 ${scriptDirEarly}/claims_check.py --root ${wt} --claims ${wt}/${CLAIMS_REL} ${relTestFiles.map((f) => `--tests ${wt}/${f}`).join(' ')} --fixtures ${wt}/${FIXTURES}${idPattern} --map-out ${wt}/${MAP}
