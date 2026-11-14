@@ -529,11 +529,11 @@ def test_C_HFX_06_a_malformed_v2_handoff_gets_its_exact_refusal(row, tmp_path_fa
 
 
 def test_C_HFX_06_f_refusal_comes_before_any_hash(tmp_path_factory):
-    """@claim C-HFX-06 · 06f: the 06a, 06c and 06e handoffs on a tree where f1, f2 and f3 all got edited still exit
-    2 with the same text (validation before the hash pass, never exit 1)."""
+    """@claim C-HFX-06 · 06f: the 06a, 06c and 06e handoffs on a tree where f1, f2, f3 and the test file all got
+    edited still exit 2 with the same text (validation before any hash pass, never exit 1)."""
     (row,) = row_cases("C-HFX-06", "06f")
     cases = [c for r in row["of"] for c in row_cases("C-HFX-06", r)]
-    assert len(cases) == 47, "06f runs every case of 06a (4), 06c (11) and 06e (32)"
+    assert len(cases) == 50, "06f runs every case of 06a (4), 06c (11) and 06e (35)"
     assert {c["expect_exit"] for c in cases} == {row["expect_exit"]}, "06f: every nested case exits as the 06f row says"
     expect_rows(cases, tmp_path_factory, extra_tree=row["tree"], label="06f over ")
 

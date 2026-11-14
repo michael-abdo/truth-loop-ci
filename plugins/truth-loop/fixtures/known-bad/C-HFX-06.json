@@ -1878,7 +1878,7 @@
   {
    "row": "06e",
    "name": "06e_ids_str",
-   "why": "B_f: claim_ids a string; the rest of H2 kept: E5, never skipped or hashed",
+   "why": "B_f: claim_ids a string that holds every id of the three entries as a substring (a substring test would take it); the rest of H2 kept: E5, never skipped or hashed",
    "base": "R",
    "handoff": {
     "from": "H2",
@@ -1889,7 +1889,126 @@
        "fixtures",
        "claim_ids"
       ],
-      "value": "C-V-01"
+      "value": "C-V-01,C-V-02"
+     }
+    ]
+   },
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": {
+    "ok": false,
+    "error": "bad handoff: fixtures malformed"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "06e",
+   "name": "06e_ids_obj",
+   "why": "B_f: claim_ids an object whose keys are every id of the three entries (an `in` test reads keys); the rest of H2 kept: E5, never skipped or hashed",
+   "base": "R",
+   "handoff": {
+    "from": "H2",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "claim_ids"
+      ],
+      "value": {
+       "C-V-01": 1,
+       "C-V-02": 1
+      }
+     }
+    ]
+   },
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": {
+    "ok": false,
+    "error": "bad handoff: fixtures malformed"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "06e",
+   "name": "06e_ids_mixed_first",
+   "why": "B_f: claim_ids with a number first and every real id after it, so only the element rule can fire; the rest of H2 kept: E5, never skipped or hashed",
+   "base": "R",
+   "handoff": {
+    "from": "H2",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "claim_ids"
+      ],
+      "value": [
+       1,
+       "C-V-01",
+       "C-V-02"
+      ]
+     }
+    ]
+   },
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": {
+    "ok": false,
+    "error": "bad handoff: fixtures malformed"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "06e",
+   "name": "06e_ids_mixed_last",
+   "why": "B_f: claim_ids with every real id first and a number last, so only the element rule can fire; the rest of H2 kept: E5, never skipped or hashed",
+   "base": "R",
+   "handoff": {
+    "from": "H2",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "claim_ids"
+      ],
+      "value": [
+       "C-V-01",
+       "C-V-02",
+       1
+      ]
      }
     ]
    },
@@ -1987,7 +2106,7 @@
   {
    "row": "06f",
    "name": "06f",
-   "why": "B_f: 06a, 06c and 06e again on a tree where f1, f2 and f3 all got edited: still exit 2 with the same text (validation before the hash pass)",
+   "why": "B_f: 06a, 06c and 06e again on a tree where f1, f2, f3 and the test file all got edited: still exit 2 with the same text (validation before any hash pass, the test files' too; an edited test file never lets a malformed block through to exit 1)",
    "base": "R",
    "handoff": null,
    "tree": [
@@ -2004,6 +2123,11 @@
     {
      "op": "append",
      "path": "fixtures/known-bad/C-V-02.json",
+     "b64": "eA=="
+    },
+    {
+     "op": "append",
+     "path": "tests/test_x.py",
      "b64": "eA=="
     }
    ],
@@ -2022,7 +2146,7 @@
     "06e"
    ],
    "today": {
-    "note": "each case of 06a, 06c, 06e on the edited tree: exit 0, today's five-key line (the block is never read)"
+    "note": "each case of 06a, 06c, 06e on the edited tree: exit 1, today's edited test file (the block is never read)"
    }
   },
   {

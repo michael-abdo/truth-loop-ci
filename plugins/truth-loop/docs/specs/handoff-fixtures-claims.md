@@ -284,16 +284,18 @@ the same content but the `C-V-02` key before `C-V-01` in `claims` → `claim_ids
 `files` sorted. 02f the variant run → every path carries `plugins/<c>/`, none absolute. 02g `--fixtures .` (the root
 as the folder), the root holding its own `C-V-01.json` and `C-V-02.json` and the map's two `known_bad` strings
 repointed at them → `dir` `.`, `files` = those two paths with no `./` prefix; the nested `fixtures/known-bad/` files
-stay out. 02h a link `C-V-02.link.json` beside f3 pointing at the regular file `C-V-02.json` → it joins `files`
-after f3 with the digest of the bytes it reads (0.1: links followed), f3's digest.
+stay out. Also 02g `--fixtures ..fx`, a folder whose name merely starts with two dots (it names no parent), holding
+its own `C-V-01.json` and `C-V-02.json` and the same repointed map → `dir` `..fx`, F2 stays silent. 02h a link
+`C-V-02.link.json` beside f3 pointing at the regular file `C-V-02.json` → it joins `files` after f3 with the digest of
+the bytes it reads (0.1: links followed), f3's digest.
 **Scope.** Rows 02a–02h. **Evidence.** E1 + E3. **Check.** Byte compare for (a); parse for (b)-(d).
 **Violation.** Any byte off the recipe: a v1 field changed, the block misplaced, re-keyed or extended, a path absolute
 or as typed, `files` unsorted, a hash of anything but the raw bytes.
 **B_f.** 02a–02h. **B_o.** 01h's files on the real folder: every `sha256` equals the test's own hash of the real file.
 **Mutants.** version stays 1; `fixtures` inserted before `claims_map`; `sort_keys=True`; `dir` as given (02b);
 listdir order (02e); hash of `read_text()` with universal newlines (02c); `os.path.join(root, …)` recorded (02f);
-`--fixtures .` refused, or a joined path left as `./C-V-01.json` (02g); a link to a regular file refused, skipped, or
-hashed by its target text (02h).
+`--fixtures .` refused, or a joined path left as `./C-V-01.json` (02g); F2 read as `startswith("..")` or `".." in D`
+(02g `..fx`); a link to a regular file refused, skipped, or hashed by its target text (02h).
 **Tautology.** H2's digest comes from the recipe at t_fix, never from a build (R17). (a) compares against the
 build's own v1 output too, so a build that changes a v1 field in both modes still fails C-HFX-08 (a).
 **Today.** exit 2, no file → red.
@@ -377,7 +379,8 @@ below lists only what differs from K0; each such row also has `"ok": false` and 
 - 04n the root as the folder: a hand-built v2 handoff with `dir` `.` locking the root's own `C-V-01.json` and
   `C-V-02.json`; `C-V-01.json` plus one byte, a new root file `C-V-02.extra.json`, the nested `fixtures/known-bad/`
   files untouched → `edited` [`C-V-01.json`], `added` [`C-V-02.extra.json`] (normal form, no `./`), `checked` 1,
-  `fixtures_locked` 2.
+  `fixtures_locked` 2. Also 04n on a folder named `..fx` (`dir` `..fx`, the same edits under it): E5 takes the dir,
+  `edited` [`..fx/C-V-01.json`], `added` [`..fx/C-V-02.extra.json`].
 - 04o f1 replaced by a link to a regular file holding f1's exact bytes (links are followed, 0.1) → K0: exit 0, f1
   unchanged.
 
@@ -388,8 +391,8 @@ reads); a traceback; a path listed twice; any other byte.
 **Mutants.** today's code (block ignored); compare size; fixture faults in a separate key only; `ok` computed before
 the fixture pass; no try around the hash (04e); no de-duplication (04k); cwd-relative folder (04l); sorted
 `edited` and `missing` (04f); `fixtures_locked` = files found (04c); listing failure ignored (04h); `dir` `.` refused,
-an `added` or locked-set path joined without its normal form, or a recursive listing (04n); a locked link read as
-missing (04o). Not a mutant (it
+an `added` or locked-set path joined without its normal form, or a recursive listing (04n); `dir` read as malformed
+when it starts with, or holds, two dots without being `..` or `../…` (04n `..fx`); a locked link read as missing (04o). Not a mutant (it
 behaves the same): `isfile` read as `exists` in the fixture pass, because the try that 04e forces already reads a
 folder as missing.
 **Tautology.** Whole-line comparison: a missing, extra or re-ordered key fails (T3). `fixtures_locked` stays exact
@@ -452,8 +455,13 @@ that ignores additions fails 05a–05f: the predicate pins both directions (T3).
   `docs/C-V-01.json`; `path` = `fixtures/known-bad/sub/C-V-01.json`; `path` naming `C-W-01.json`, `README.md` or
   `C-V-01x.json` in the folder; one entry twice; an extra key in an entry; an extra key in `fixtures`; `dir`,
   `id_pattern` or `claim_ids` removed; `dir` = `/x`, `../x` or `..` (every path moved under it, so only the `dir`
-  rule can fire), `fixtures/known-bad/`, or 7; `id_pattern` = `C-V-[` or 7; `claim_ids` = `[]`, `[1]` or `"C-V-01"`.
-- 06f 06a, 06c and 06e on a tree where f1, f2 and f3 all got edited → still exit 2 with the same text.
+  rule can fire), `fixtures/known-bad/`, or 7; `id_pattern` = `C-V-[` or 7; `claim_ids` = `[]`, `[1]`, the string
+  `"C-V-01,C-V-02"` (every id of the three entries sits in it as a substring, so only the list rule can fire), the
+  object `{"C-V-01": 1, "C-V-02": 1}` (an `in` test reads its keys), or a list that holds both real ids plus a `1` first
+  or last (only the string rule can fire). `claim_ids` = `[]` has no observable effect of its own: E4 lets at least one
+  entry through, and that entry's `assigned(basename) ∈ claim_ids` fails on an empty list, so the same E5 follows
+  either way; the row stays as the plain B_f and a mutant that drops only the emptiness rule counts as equivalent.
+- 06f 06a, 06c and 06e on a tree where f1, f2, f3 and the test file all got edited → still exit 2 with the same text.
 - 06g order: H2 with `test_files` removed and `version` = 3 → today's `{"ok": false, "error": "bad handoff: 'test_files'"}`.
 - 06h order of E1, E3, E4, E5, two faults at once: version 1 with a block whose `files` are `[]`, or that holds an extra
   key → E3; version 3 with those two blocks → E1; version 2 with `files` `[]` and an extra key, or `[]` and `id_pattern`
@@ -467,13 +475,13 @@ matches `[0-9a-f]{64}` in full, `path` is a string equal to `normpath(dir + "/" 
 `assigned(basename(path)) ∈ claim_ids`; no two entries share a path.
 **Scope.** Rows 06a–06h. **Evidence.** E1 + E3. **Check.** Whole-line compare.
 **Violation.** A malformed v2 handoff read as legacy or as locked; an entry skipped; a bool or float version taken
-(`True == 1` in Python); hashing before validation (06f then prints exit 1).
+(`True == 1` in Python); hashing before validation, of a fixture or of a test file (06f then prints exit 1).
 **B_f.** 06a–06h. **B_o.** none: no v2 handoff exists at t_fix.
 **Mutants.** unknown version read as legacy (06c); missing block read as legacy (06a); block ignored under version 1
 (06b); `isinstance(v, int)` (06c `true`); empty `files` accepted (06d); entries outside the rule accepted (06e);
-duplicates accepted (06e); validation after the hash pass (06f); a `$`-anchored or unbounded digest rule (06e);
-`dir` = `..` taken (06e); E4 and E5 swapped, E4 moved behind the `dir`, `id_pattern` or `claim_ids` check, or the block
-validated before the version (06h).
+duplicates accepted (06e); validation after the hash pass, or skipped when a test file changed (06f); a `$`-anchored or unbounded digest rule (06e);
+`dir` = `..` taken (06e); a `claim_ids` string, object or list with a stray non-string taken (06e); E4 and E5 swapped,
+E4 moved behind the `dir`, `id_pattern` or `claim_ids` check, or the block validated before the version (06h).
 **Tautology.** Each row asserts the exact text, so one generic refusal fails the rows of the other texts, and a crash
 (no JSON) fails all of them (T1).
 **Today.** exit 0, `ok: true` on every row but 06g → red; 06g holds today's bytes and pairs with 06c in one test.
@@ -639,7 +647,7 @@ absolute path into any file it commits.
 | 22 | Residual: edit the handoff file itself (rewrite a hash, or rewrite version 2 as version 1) | open (Q5); a version-2 file with the block cut reads E2 (06a); a full rewrite to version 1 prints `"unlocked"`, never `"ok"` |
 | 23 | Residual: legacy handoffs stay unlocked and the guard drops the marker on a pass | open (Q4); new rounds write version 2 once C-HFX-11 lands |
 | 24 | Residual for this build: the guard runs the check_handoff.py the builder edits (doctrine §4 row 25) | §6: the orchestrator passes `check_script` = a copy of the base check_handoff.py kept outside the repo |
-| 25 | Handle only the usual folder and the usual file: refuse or mangle `.` as the folder (`./C-V-01.json` in `files` or `added`), or treat a link as no entry (refuse a link to a regular file, skip it, hash its text, read it as missing, leave a new link out of `added`) | C-HFX-02 02g, 02h; C-HFX-04 04n, 04o; C-HFX-05 05j |
+| 25 | Handle only the usual folder and the usual file: refuse or mangle `.` or `..fx` as the folder (`./C-V-01.json` in `files` or `added`), or treat a link as no entry (refuse a link to a regular file, skip it, hash its text, read it as missing, leave a new link out of `added`) | C-HFX-02 02g, 02h; C-HFX-04 04n, 04o; C-HFX-05 05j |
 
 ---
 
@@ -702,6 +710,19 @@ the mutant.
   "variants", "expect_exit", "expect_stdout", "expect_stderr", "expect_paths", "expect_sha256", "today"}]}`. Every
   case carries a non-empty `why`; `today` records what the reference build printed (the red-today proof). No
   descriptor holds an absolute path of any machine.
+- **Extra keys some rows carry** (each is read by a test; the review's null-oracle pass perturbs every one and needs
+  the row red): `row` (the label the rows-listed guard compares), `map` (edits to R's claims map before the run),
+  `argv_set` (flag values replaced), `live` (a committed slug and a real folder instead of R), `sentinel` (an existing
+  `--out` file holding `OLD\n`), `expect_stderr_last` (only the last stderr line compared), `expect_block` (the v2
+  block: dir, id_pattern, claim_ids), `expect_entry_sha256` (one digest per path, links followed), `expect_locked`
+  (the count of locked files, roundtrip), `of`, `rows`, `forms` and `pairs` (the meta rules of C-HFX-09 and the
+  roundtrip), `paired` (kept half against new half), `reformat` (`compact`: the handoff layout rewritten before the
+  check, 10c), `cfg_fixtures` and `workflow` (C-HFX-11), `files_sha256` (frozen digests of fixed files).
+- **What each test compares.** The write-side rows assert the exit code, stdout and stderr the descriptor names, the
+  file bytes, the v2 block and every digest (a row cannot pass on the files alone). The check-side rows compare the
+  exit code and the whole stdout line, never a substring. C-HFX-09 runs the relative, absolute and bare argv forms
+  over every row of C-HFX-04..07, one test per row and form. The null-oracle pass: each of these keys, set to a wrong
+  value in one row at a time, turns that row's own test red.
 - **Rows-listed guard.** Each test file names its descriptors' rows in a list; a row the list lacks, or a listed row a
   descriptor lacks, reads red (R10: no silent skip). A row on R marked `variants: true` that loses the flag reads red.
 - **Test files.** `skills/truth-telling/scripts/test_write_handoff_fixtures.py` (C-HFX-01, -02, -03, -08, -11),

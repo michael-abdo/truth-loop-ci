@@ -733,8 +733,10 @@ def test_C_HFX_08_a_without_the_flag_writes_todays_bytes(variant, tmp_path_facto
     bytes (sha256 frozen at t_fix from the reference build; a variant: the H1 recipe over its names and hashes);
     paired with (b)."""
     (case,) = row_cases("C-HFX-08", "08a")
+    assert case["expect_sha256"] == H1_SHA256, "descriptor: 08a freezes the digest of H1's bytes (0.6)"
     r = run_write(case, tmp_path_factory, variant)
-    want_ok = (r.file == dump_doc(h1_recipe(r))) if variant else (r.file is not None and sha_bytes(r.file) == H1_SHA256)
+    want_ok = (r.file == dump_doc(h1_recipe(r))) if variant else (
+        r.file is not None and sha_bytes(r.file) == case["expect_sha256"])
     assert (r.code, r.stdout, r.stderr) == (case["expect_exit"], case["expect_stdout"].encode(),
                                             case["expect_stderr"].encode()) and want_ok, (
         f"kept half (a): {show(r)}; file sha256 {r.file and sha_bytes(r.file)}")

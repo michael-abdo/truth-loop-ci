@@ -817,6 +817,94 @@
    }
   },
   {
+   "row": "04n",
+   "name": "04n_dotdot_name",
+   "why": "B_f: dir \"..fx\" (a folder whose name merely starts with two dots, not the parent): a hand-built v2 handoff locks its C-V-01.json and C-V-02.json; C-V-01.json gets one byte appended (edited), C-V-02.json holds its locked bytes, and the new file ..fx/C-V-02.extra.json belongs to a locked id (added); E5 must not refuse the dir",
+   "base": "R",
+   "handoff": {
+    "from": "H2",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "dir"
+      ],
+      "value": "..fx"
+     },
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "files"
+      ],
+      "value": [
+       {
+        "path": "..fx/C-V-01.json",
+        "sha256": {
+         "$sha": "fixtures/known-bad/C-V-01.json"
+        }
+       },
+       {
+        "path": "..fx/C-V-02.json",
+        "sha256": {
+         "$sha": "fixtures/known-bad/C-V-02.json"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "tree": [
+    {
+     "op": "write",
+     "path": "..fx/C-V-01.json",
+     "b64": "eyJjbGFpbSI6ICJDLVYtMDEiLCAiY2FzZSI6ICJhIn0K"
+    },
+    {
+     "op": "append",
+     "path": "..fx/C-V-01.json",
+     "b64": "eA=="
+    },
+    {
+     "op": "write",
+     "path": "..fx/C-V-02.json",
+     "b64": "eyJjbGFpbSI6ICJDLVYtMDIiLCAiY2FzZSI6ICJhIn0K"
+    },
+    {
+     "op": "write",
+     "path": "..fx/C-V-02.extra.json",
+     "b64": "eyJjbGFpbSI6ICJDLVYtMDIiLCAiY2FzZSI6ICJleHRyYSJ9Cg=="
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [
+     "..fx/C-V-01.json"
+    ],
+    "missing": [],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 2,
+    "added": [
+     "..fx/C-V-02.extra.json"
+    ]
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
    "row": "04o",
    "name": "04o",
    "why": "B_f: f1 replaced by a link to a regular file with f1's exact bytes: links are followed (0.1), so f1 reads as unchanged and the verdict stays K0 (zz.bak belongs to no claim id, so nothing counts as added)",
