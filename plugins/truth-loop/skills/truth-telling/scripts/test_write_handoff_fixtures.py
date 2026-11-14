@@ -55,7 +55,7 @@ SEED = int(_SEED_TEXT) if _SEED_TEXT else random.SystemRandom().randrange(1, 2 *
 
 ROWS = {  # each descriptor's rows (section 6, rows-listed guard)
     "C-HFX-01": "01a 01b 01c 01d 01e 01f 01g 01h 01i 01j 01k".split(),
-    "C-HFX-02": "02a 02b 02c 02d 02e 02f".split(),
+    "C-HFX-02": "02a 02b 02c 02d 02e 02f 02g 02h".split(),
     "C-HFX-03": "03a 03b 03c 03d 03e 03f 03g 03h 03i 03j 03k 03l".split(),
     "C-HFX-08": "08a 08c 08d 08e".split(),
     "C-HFX-11": "11a 11b 11c 11d".split(),
@@ -376,12 +376,13 @@ def names(top):
 
 
 def hashes(top):
-    """sha256 of every regular file under top, read by the test before the run (the oracle for 0.3's sha256)."""
+    """sha256 of every path under top that reads as a regular file (links followed, as 0.1 reads a path), read by the
+    test before the run (the oracle for 0.3's sha256)."""
     out = {}
     for dirpath, _, filenames in os.walk(top):
         for n in filenames:
             full = os.path.join(dirpath, n)
-            if stat.S_ISREG(os.lstat(full).st_mode):
+            if os.path.isfile(full):
                 with open(full, "rb") as f:
                     out[os.path.relpath(full, top)] = sha_bytes(f.read())
     return out

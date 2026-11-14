@@ -281,13 +281,19 @@ sorted. (d) stdout = the `--out` value plus `"\n"`; exit 0; stderr empty.
 **Rows.** 02a R (the digest; `variants: true` with the recipe recomputed). 02b `--fixtures ./fixtures//known-bad/` →
 the 02a bytes. 02c f3's bytes `b'{"claim": "C-V-02"}\r\n'` → f3's sha256 of those raw bytes. 02d a literal map with
 the same content but the `C-V-02` key before `C-V-01` in `claims` → `claim_ids` = [C-V-01, C-V-02]. 02e MANY →
-`files` sorted. 02f the variant run → every path carries `plugins/<c>/`, none absolute.
-**Scope.** Rows 02a–02f. **Evidence.** E1 + E3. **Check.** Byte compare for (a); parse for (b)-(d).
+`files` sorted. 02f the variant run → every path carries `plugins/<c>/`, none absolute. 02g `--fixtures .` (the root
+as the folder), the root holding its own `C-V-01.json` and `C-V-02.json` and the map's two `known_bad` strings
+repointed at them → `dir` `.`, `files` = those two paths with no `./` prefix; the nested `fixtures/known-bad/` files
+stay out. 02h a link `C-V-02.link.json` beside f3 pointing at the regular file `C-V-02.json` → it joins `files`
+after f3 with the digest of the bytes it reads (0.1: links followed), f3's digest.
+**Scope.** Rows 02a–02h. **Evidence.** E1 + E3. **Check.** Byte compare for (a); parse for (b)-(d).
 **Violation.** Any byte off the recipe: a v1 field changed, the block misplaced, re-keyed or extended, a path absolute
 or as typed, `files` unsorted, a hash of anything but the raw bytes.
-**B_f.** 02a–02f. **B_o.** 01h's files on the real folder: every `sha256` equals the test's own hash of the real file.
+**B_f.** 02a–02h. **B_o.** 01h's files on the real folder: every `sha256` equals the test's own hash of the real file.
 **Mutants.** version stays 1; `fixtures` inserted before `claims_map`; `sort_keys=True`; `dir` as given (02b);
-listdir order (02e); hash of `read_text()` with universal newlines (02c); `os.path.join(root, …)` recorded (02f).
+listdir order (02e); hash of `read_text()` with universal newlines (02c); `os.path.join(root, …)` recorded (02f);
+`--fixtures .` refused, or a joined path left as `./C-V-01.json` (02g); a link to a regular file refused, skipped, or
+hashed by its target text (02h).
 **Tautology.** H2's digest comes from the recipe at t_fix, never from a build (R17). (a) compares against the
 build's own v1 output too, so a build that changes a v1 field in both modes still fails C-HFX-08 (a).
 **Today.** exit 2, no file → red.
@@ -368,20 +374,28 @@ below lists only what differs from K0; each such row also has `"ok": false` and 
   hand-built v2 handoff over them (the narrow reading of 0.2, made at run time: 14 files at t_fix; hashes by the
   test); `C-CKS-03.json` edited → `edited` [`plugins/truth-loop/fixtures/known-bad/C-CKS-03.json`], `checked` 2,
   `fixtures_locked` = the number the test locked.
+- 04n the root as the folder: a hand-built v2 handoff with `dir` `.` locking the root's own `C-V-01.json` and
+  `C-V-02.json`; `C-V-01.json` plus one byte, a new root file `C-V-02.extra.json`, the nested `fixtures/known-bad/`
+  files untouched → `edited` [`C-V-01.json`], `added` [`C-V-02.extra.json`] (normal form, no `./`), `checked` 1,
+  `fixtures_locked` 2.
+- 04o f1 replaced by a link to a regular file holding f1's exact bytes (links are followed, 0.1) → K0: exit 0, f1
+  unchanged.
 
-**Scope.** Rows 04a–04m. **Evidence.** E1 + E3. **Check.** Whole-line compare.
+**Scope.** Rows 04a–04o. **Evidence.** E1 + E3. **Check.** Whole-line compare.
 **Violation.** Exit 0 on a fault row; a fault path absent from `edited`/`missing` (or only in a key the guard never
 reads); a traceback; a path listed twice; any other byte.
-**B_f.** 04a–04l. **B_o.** 04m.
+**B_f.** 04a–04l, 04n, 04o. **B_o.** 04m.
 **Mutants.** today's code (block ignored); compare size; fixture faults in a separate key only; `ok` computed before
 the fixture pass; no try around the hash (04e); no de-duplication (04k); cwd-relative folder (04l); sorted
-`edited` and `missing` (04f); `fixtures_locked` = files found (04c); listing failure ignored (04h). Not a mutant (it
+`edited` and `missing` (04f); `fixtures_locked` = files found (04c); listing failure ignored (04h); `dir` `.` refused,
+an `added` or locked-set path joined without its normal form, or a recursive listing (04n); a locked link read as
+missing (04o). Not a mutant (it
 behaves the same): `isfile` read as `exists` in the fixture pass, because the try that 04e forces already reads a
 folder as missing.
 **Tautology.** Whole-line comparison: a missing, extra or re-ordered key fails (T3). `fixtures_locked` stays exact
 (3, 14). 04b stops a size test; 04l stops a cwd read. Expected hashes come from the test's bytes (R17).
-**Today.** 04a–04h, 04l and 04m print today's ok line (`checked` 1; 04m: 2), exit 0 (the gap); 04i–04k exit 1
-without the three new keys → every row red.
+**Today.** 04a–04h, 04l, 04m, 04n and 04o print today's ok line (`checked` 1; 04m: 2), exit 0 (the gap; 04n exits 0
+where it should exit 1); 04i–04k exit 1 without the three new keys → every row red.
 
 #### C-HFX-05 · A file added for the handoff's own claim ids counts as a change; nothing else does
 **Predicate.** As in C-HFX-04, rows listing their difference from K0 (with `"ok": false`, `"fixtures": "changed"`,
@@ -403,17 +417,21 @@ exit 1), or K0 exactly (exit 0).
   folder. On the 04m temp copy:
   `C-CKS-15.json` and `C-GATE-33.json` added → the same line; `C-CKS-03.extra.json` added → `added`
   [`plugins/truth-loop/fixtures/known-bad/C-CKS-03.extra.json`], exit 1.
+- 05j two links added, `C-V-01.link.json` to the regular file `C-V-01.json` and `C-V-02.dangling.json` to nothing →
+  `added` [`fixtures/known-bad/C-V-01.link.json`, `fixtures/known-bad/C-V-02.dangling.json`] (0.1: an entry is any
+  kind).
 
 **Why an added file counts.** It changes what the claim's known-bad set means: a test that reads every `<id>*` file
 meets a case no reviewer saw, a test that reads the first file in sorted order can meet a new file in place of the
 locked one, and claims_check's `known_bad` pointer for the id moves on the next map run. R14 treats a change to a
 check's fixtures as a change to the check: it needs review, so the guard must stop it as it stops an edit.
-**Scope.** Rows 05a–05i. **Evidence.** E1 + E3. **Check.** Whole-line compare.
+**Scope.** Rows 05a–05j. **Evidence.** E1 + E3. **Check.** Whole-line compare.
 **Violation.** An added file for a handoff id read as fine; a file outside the handoff's ids counted; `added`
 unsorted; ids read from the map file.
-**B_f.** 05a–05h. **B_o.** 05i.
+**B_f.** 05a–05h, 05j. **B_o.** 05i.
 **Mutants.** no listing; every new entry of D counted (05g, 05i); prefix test (05g `C-V-010.json`, `C-V-01x2.json`);
-recursive listing (05g); added paths put in `edited` (05a); ids from the map file (05h); insertion order (05f). Not a
+recursive listing (05g); added paths put in `edited` (05a); ids from the map file (05h); insertion order (05f); links
+left out of the listing, or only live ones counted (05j). Not a
 mutant (it behaves the same): telling "already locked" by base name in place of the path, because E5 keeps every locked
 path inside `dir`.
 **Tautology.** 05g and 05i hold K0 or exit 0, so a build that reads every change as tamper fails them, as a build
@@ -621,6 +639,7 @@ absolute path into any file it commits.
 | 22 | Residual: edit the handoff file itself (rewrite a hash, or rewrite version 2 as version 1) | open (Q5); a version-2 file with the block cut reads E2 (06a); a full rewrite to version 1 prints `"unlocked"`, never `"ok"` |
 | 23 | Residual: legacy handoffs stay unlocked and the guard drops the marker on a pass | open (Q4); new rounds write version 2 once C-HFX-11 lands |
 | 24 | Residual for this build: the guard runs the check_handoff.py the builder edits (doctrine §4 row 25) | §6: the orchestrator passes `check_script` = a copy of the base check_handoff.py kept outside the repo |
+| 25 | Handle only the usual folder and the usual file: refuse or mangle `.` as the folder (`./C-V-01.json` in `files` or `added`), or treat a link as no entry (refuse a link to a regular file, skip it, hash its text, read it as missing, leave a new link out of `added`) | C-HFX-02 02g, 02h; C-HFX-04 04n, 04o; C-HFX-05 05j |
 
 ---
 

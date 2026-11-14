@@ -593,6 +593,50 @@
     "exit": 0,
     "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 2, \"claims_map\": \"ok\"}"
    }
+  },
+  {
+   "row": "05j",
+   "name": "05j",
+   "why": "B_f: two links named for the handoff's ids count as added, whatever they point at: C-V-01.link.json to the regular file C-V-01.json, and C-V-02.dangling.json to nothing (0.1: an entry is any kind)",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [
+    {
+     "op": "symlink",
+     "path": "fixtures/known-bad/C-V-01.link.json",
+     "target": "C-V-01.json"
+    },
+    {
+     "op": "symlink",
+     "path": "fixtures/known-bad/C-V-02.dangling.json",
+     "target": "no-such-file"
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [],
+    "missing": [],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": [
+     "fixtures/known-bad/C-V-01.link.json",
+     "fixtures/known-bad/C-V-02.dangling.json"
+    ]
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
   }
  ]
 }

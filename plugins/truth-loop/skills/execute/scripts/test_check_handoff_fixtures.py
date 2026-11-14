@@ -55,8 +55,8 @@ _SEED_TEXT = os.environ.get("HANDOFF_FIXTURES_TEST_SEED", "").strip()
 SEED = int(_SEED_TEXT) if _SEED_TEXT else random.SystemRandom().randrange(1, 2 ** 31)
 
 ROWS = {  # each descriptor's rows, as the claims doc names them (section 6, rows-listed guard)
-    "C-HFX-04": "04a 04b 04c 04d 04e 04f 04g 04h 04i 04j 04k 04l 04m".split(),
-    "C-HFX-05": "05a 05b 05c 05d 05e 05f 05g 05h 05i".split(),
+    "C-HFX-04": "04a 04b 04c 04d 04e 04f 04g 04h 04i 04j 04k 04l 04m 04n 04o".split(),
+    "C-HFX-05": "05a 05b 05c 05d 05e 05f 05g 05h 05i 05j".split(),
     "C-HFX-06": "06a 06b 06c 06d 06e 06f 06g 06h".split(),
     "C-HFX-07": "07a 07b 07c 07d 07e 07f".split(),
     "C-HFX-09": ["09"],
@@ -511,7 +511,7 @@ def test_C_HFX_04_v2_names_each_locked_fixture_that_changed_or_vanished(row, var
 @pytest.mark.parametrize("row,variant", params("C-HFX-05"))
 def test_C_HFX_05_a_file_added_for_the_own_ids_counts_and_nothing_else(row, variant, tmp_path_factory):
     """@claim C-HFX-05 · an entry added to the folder for one of the handoff's own claim ids (any kind: file, bare
-    name, folder, FIFO, renamed file) joins `added`, sorted, exit 1; a later id, a near miss, another family, a hidden
+    name, folder, FIFO, link, renamed file) joins `added`, sorted, exit 1; a later id, a near miss, another family, a hidden
     name, a non-fixture or a nested file reads K0, exit 0 (05g); ids come from the handoff, not the map (05h); on the
     live folder no other family's file counts (05i)."""
     expect_rows(row_cases("C-HFX-05", row), tmp_path_factory, variant)
@@ -668,6 +668,7 @@ def test_C_HFX_09_guard_contract_holds_on_every_row(cid, row, variant, tmp_path_
     new-behaviour row, as the descriptor's `pairs` say)."""
     (rule,) = descriptor("C-HFX-09")
     assert rule["of"] == ["C-HFX-04", "C-HFX-05", "C-HFX-06", "C-HFX-07"]
+    assert rule["forms"] == ["rel", "abs", "bare"], "descriptor: the three argv forms guard_check runs"
     cases, extra = guard_cases(cid, row, rule)
     bad = []
     for case in cases:
