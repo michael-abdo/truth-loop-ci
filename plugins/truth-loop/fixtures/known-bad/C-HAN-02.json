@@ -311,6 +311,46 @@
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
   },
   {
+   "name": "02k2",
+   "why": "a JSON array [2], committed in place of the handoff: no JSON object, so the version reads null",
+   "base": "G2",
+   "pre": [
+    "printf '[2]\\n' > docs/x-handoff.json",
+    "git commit -qam version"
+   ],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "bad_version"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02k2",
+   "why": "bytes that are not JSON, committed in place of the handoff: no JSON object, so the version reads null",
+   "base": "G2",
+   "pre": [
+    "printf 'not json\\n' > docs/x-handoff.json",
+    "git commit -qam version"
+   ],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "bad_version"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
    "name": "02l",
    "why": "tests/test_x.py edited and committed: the checker exits 1",
    "base": "G2",
