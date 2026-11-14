@@ -711,9 +711,10 @@ def stub_problems(case, c, res, where):
 
 
 def relay_problems(c, res, where):
-    """C-HAN-01 (a), (d), (e): the start relay's command and every guard command are 0.2's form with the literal's
-    text byte for byte, C = Q = `-` at start and A.commit, A.path at each guard run; no prompt after anchor:start
-    holds A.sha256; every relay's schema lists the ten keys and requires process_exit."""
+    """C-HAN-01 (a), (d), (e), (f): the start relay's command and every guard command are 0.2's form with the
+    literal's text byte for byte, C = Q = `-` at start and A.commit, A.path at each guard run; no prompt after
+    anchor:start holds A.sha256; every relay's schema lists the ten keys and requires process_exit; every relay prompt
+    holds `Do not fix anything` and ends with the command's closing PY line."""
     try:
         prog = anchor_program()
     except AssertionError as err:
@@ -735,6 +736,10 @@ def relay_problems(c, res, where):
             if set((sch.get("properties") or {})) != set(TEN) or sch.get("required") != ["process_exit"]:
                 p.append(f"{where}: {lab}: schema properties {sorted(sch.get('properties') or {})}, required "
                          f"{sch.get('required')!r}; want the ten keys and ['process_exit'] (0.2)")
+            text = k["prompt"] or ""
+            if "do not fix anything" not in text.lower() or not text.rstrip().endswith("\nPY"):
+                p.append(f"{where}: {lab}: the prompt must hold `Do not fix anything` and end with the command's closing "
+                         f"PY line (C-HAN-01 (f)); it ends {text.rstrip()[-60:]!r}")
     for k in res["calls"][1:]:
         if a["sha256"] in k["prompt"] or a["sha256"] in (k["label"] or ""):
             p.append(f"{where}: {k['label']}: its prompt or label holds A.sha256 (T16)")
@@ -859,8 +864,9 @@ def test_C_HAN_01_the_run_anchors_the_committed_handoff_once(row, tmp_path_facto
     """@claim C-HAN-01 · the first call is `anchor:start`, its command 0.2's form with C = Q = `-` and ANCHOR_PY byte
     for byte; every row holds `anchor` = {START, P, sha256 of the committed bytes, version} and `fixtures`; one start
     relay however many units (01e moves HEAD before u2); no prompt after the start holds A.sha256; each guard command
-    carries A.commit and A.path; every relay schema lists the ten keys and requires process_exit; GIT_* in the relay
-    env changes nothing (01f); the 0.5 log line names A.path and A.commit."""
+    carries A.commit and A.path; every relay schema lists the ten keys and requires process_exit; every relay prompt
+    holds `Do not fix anything` and ends with the command's closing PY line (f); GIT_* in the relay env changes
+    nothing (01f); the 0.5 log line names A.path and A.commit."""
     bad = run_rows("C-HAN-01", row, tmp_path_factory)
     assert not bad, "\n".join(bad)
 
