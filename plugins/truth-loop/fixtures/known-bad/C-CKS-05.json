@@ -3232,6 +3232,808 @@
     "exit": 2,
     "stdout": ""
    }
+  },
+  {
+   "row": "05az",
+   "name": "line 6 -> two lines: Covers: R-V-01 / - R-V-02 (a list item)",
+   "why": "known-good: a list item glued under a Covers line joins its block, so its id counts (line 6 -> Covers: R-V-01 and - R-V-02 (a list item))",
+   "base": "P",
+   "claims": [
+    {
+     "path": "docs/x-claims.md",
+     "text": "# claims\n> source: page.html sha256:{PIN}\n> source: x-spec.md sha256:{SPEC_PIN}\n\n#### C-V-01 \u00b7 no email leaves the gate\nCovers: R-V-01\n- R-V-02 (a list item)\n\nbody\n\n**C-V-02** every vault read logs\nCovers: R-V-02 (the read log)\n\nsee C-V-01 again (a mention, not a definition)\n"
+    }
+   ],
+   "variants": true,
+   "expect_exit": 0,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {},
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-01",
+       "C-V-02"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "05ba",
+   "name": "line 6 -> two lines: Covers: R-V-01 / * R-V-02 (a star item)",
+   "why": "known-good: a star item glued under a Covers line joins its block, so its id counts (line 6 -> Covers: R-V-01 and * R-V-02 (a star item))",
+   "base": "P",
+   "claims": [
+    {
+     "path": "docs/x-claims.md",
+     "text": "# claims\n> source: page.html sha256:{PIN}\n> source: x-spec.md sha256:{SPEC_PIN}\n\n#### C-V-01 \u00b7 no email leaves the gate\nCovers: R-V-01\n* R-V-02 (a star item)\n\nbody\n\n**C-V-02** every vault read logs\nCovers: R-V-02 (the read log)\n\nsee C-V-01 again (a mention, not a definition)\n"
+    }
+   ],
+   "variants": true,
+   "expect_exit": 0,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {},
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-01",
+       "C-V-02"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "05bb",
+   "name": "line 6 -> two lines: Covers: R-V-01 / | R-V-02 | a table cell |",
+   "why": "known-good: a table row glued under a Covers line joins its block, so its id counts (line 6 -> Covers: R-V-01 and | R-V-02 | a table cell |)",
+   "base": "P",
+   "claims": [
+    {
+     "path": "docs/x-claims.md",
+     "text": "# claims\n> source: page.html sha256:{PIN}\n> source: x-spec.md sha256:{SPEC_PIN}\n\n#### C-V-01 \u00b7 no email leaves the gate\nCovers: R-V-01\n| R-V-02 | a table cell |\n\nbody\n\n**C-V-02** every vault read logs\nCovers: R-V-02 (the read log)\n\nsee C-V-01 again (a mention, not a definition)\n"
+    }
+   ],
+   "variants": true,
+   "expect_exit": 0,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {},
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-01",
+       "C-V-02"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "05bc",
+   "name": "line 6 -> two lines: Covers: R-V-01 / > R-V-02 (a quote line)",
+   "why": "known-good: a quote line glued under a Covers line joins its block, so its id counts (line 6 -> Covers: R-V-01 and > R-V-02 (a quote line))",
+   "base": "P",
+   "claims": [
+    {
+     "path": "docs/x-claims.md",
+     "text": "# claims\n> source: page.html sha256:{PIN}\n> source: x-spec.md sha256:{SPEC_PIN}\n\n#### C-V-01 \u00b7 no email leaves the gate\nCovers: R-V-01\n> R-V-02 (a quote line)\n\nbody\n\n**C-V-02** every vault read logs\nCovers: R-V-02 (the read log)\n\nsee C-V-01 again (a mention, not a definition)\n"
+    }
+   ],
+   "variants": true,
+   "expect_exit": 0,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {},
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-01",
+       "C-V-02"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "05bd",
+   "name": "line 1 -> U+FEFF, then the definition of C-V-01; the pins follow its Covers block",
+   "why": "known-good: one leading U+FEFF of a claims file reads as absent, so a definition on line 1 still opens its section (0.3)",
+   "base": "P",
+   "claims": [
+    {
+     "path": "docs/x-claims.md",
+     "text": "\ufeff#### C-V-01 \u00b7 no email leaves the gate\nCovers: R-V-01\n\n> source: page.html sha256:{PIN}\n> source: x-spec.md sha256:{SPEC_PIN}\n\nbody\n\n**C-V-02** every vault read logs\nCovers: R-V-02 (the read log)\n\nsee C-V-01 again (a mention, not a definition)\n"
+    }
+   ],
+   "variants": true,
+   "expect_exit": 0,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {},
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-02"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "05be",
+   "name": "line 6 -> two lines: Covers: R-V-01 / four spaces, then R-V-02",
+   "why": "known-good: an indented line glued under a Covers line joins its block (line 6 -> Covers: R-V-01 and an indented R-V-02 line)",
+   "base": "P",
+   "claims": [
+    {
+     "path": "docs/x-claims.md",
+     "text": "# claims\n> source: page.html sha256:{PIN}\n> source: x-spec.md sha256:{SPEC_PIN}\n\n#### C-V-01 \u00b7 no email leaves the gate\nCovers: R-V-01\n    R-V-02 (an indented continuation)\n\nbody\n\n**C-V-02** every vault read logs\nCovers: R-V-02 (the read log)\n\nsee C-V-01 again (a mention, not a definition)\n"
+    }
+   ],
+   "variants": true,
+   "expect_exit": 0,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {},
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-01",
+       "C-V-02"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "05bf",
+   "name": "line 8 -> an indented ### line, then Covers: R-V-02",
+   "why": "known-good: an indented ### line is no header (0.2: from the first character on), so C-V-01's section runs on (line 8 -> three spaces, ### aside, then Covers: R-V-02)",
+   "base": "P",
+   "claims": [
+    {
+     "path": "docs/x-claims.md",
+     "text": "# claims\n> source: page.html sha256:{PIN}\n> source: x-spec.md sha256:{SPEC_PIN}\n\n#### C-V-01 \u00b7 no email leaves the gate\nCovers: R-V-01\n\n   ### aside (indented, so no header)\nCovers: R-V-02\n\n**C-V-02** every vault read logs\nCovers: R-V-02 (the read log)\n\nsee C-V-01 again (a mention, not a definition)\n"
+    }
+   ],
+   "variants": true,
+   "expect_exit": 0,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {},
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-01",
+       "C-V-02"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "05bg",
+   "name": "line 6 -> two lines: Covers: R-V-01 / three spaces, ### R-V-02",
+   "why": "known-good: an indented ### line is no header, so it does not end a Covers block (line 6 -> Covers: R-V-01 and an indented ### line holding R-V-02)",
+   "base": "P",
+   "claims": [
+    {
+     "path": "docs/x-claims.md",
+     "text": "# claims\n> source: page.html sha256:{PIN}\n> source: x-spec.md sha256:{SPEC_PIN}\n\n#### C-V-01 \u00b7 no email leaves the gate\nCovers: R-V-01\n   ### R-V-02 (an indented line)\n\nbody\n\n**C-V-02** every vault read logs\nCovers: R-V-02 (the read log)\n\nsee C-V-01 again (a mention, not a definition)\n"
+    }
+   ],
+   "variants": true,
+   "expect_exit": 0,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {},
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-01",
+       "C-V-02"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "05bh",
+   "name": "line 7 -> ~~~; line 8 -> R-V-02 inside a tilde fence; line 9 -> ~~~",
+   "why": "B_f: a ~~~ line opens a fence like three back-quotes do, so the text inside it joins no block (line 7 -> ~~~; line 8 -> R-V-02 inside a tilde fence; line 9 -> ~~~)",
+   "base": "P",
+   "claims": [
+    {
+     "path": "docs/x-claims.md",
+     "text": "# claims\n> source: page.html sha256:{PIN}\n> source: x-spec.md sha256:{SPEC_PIN}\n\n#### C-V-01 \u00b7 no email leaves the gate\nCovers: R-V-01\n~~~\nR-V-02 inside a tilde fence\n~~~\n**C-V-02** every vault read logs\nCovers: R-V-02 (the read log)\n\nsee C-V-01 again (a mention, not a definition)\n"
+    }
+   ],
+   "variants": true,
+   "expect_exit": 0,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {},
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-02"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "05bi",
+   "name": "line 7 -> an indented fence; line 8 -> R-V-02 inside an indented fence; line 9 -> an indented fence",
+   "why": "B_f: a fence marker may stand indented (str.lstrip), so the text inside it joins no block (line 7 -> three spaces and a back-quote fence; line 8 -> R-V-02 inside an indented fence; line 9 -> the same fence line)",
+   "base": "P",
+   "claims": [
+    {
+     "path": "docs/x-claims.md",
+     "text": "# claims\n> source: page.html sha256:{PIN}\n> source: x-spec.md sha256:{SPEC_PIN}\n\n#### C-V-01 \u00b7 no email leaves the gate\nCovers: R-V-01\n   ```\nR-V-02 inside an indented fence\n   ```\n**C-V-02** every vault read logs\nCovers: R-V-02 (the read log)\n\nsee C-V-01 again (a mention, not a definition)\n"
+    }
+   ],
+   "variants": true,
+   "expect_exit": 0,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {},
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-02"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "05bj",
+   "name": "line 7 -> a fence line with R-V-02 after the back-quotes; line 8 -> text; line 9 -> a fence",
+   "why": "B_f: a fence marker line is itself inert (0.1 step 6), so an id on it joins no block (line 7 -> three back-quotes then R-V-02 (an info string); line 8 -> text inside the fence; line 9 -> a fence)",
+   "base": "P",
+   "claims": [
+    {
+     "path": "docs/x-claims.md",
+     "text": "# claims\n> source: page.html sha256:{PIN}\n> source: x-spec.md sha256:{SPEC_PIN}\n\n#### C-V-01 \u00b7 no email leaves the gate\nCovers: R-V-01\n```R-V-02 (an info string)\ntext inside the fence\n```\n**C-V-02** every vault read logs\nCovers: R-V-02 (the read log)\n\nsee C-V-01 again (a mention, not a definition)\n"
+    }
+   ],
+   "variants": true,
+   "expect_exit": 0,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {},
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-02"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "05al2",
+   "name": "line 8 -> fence / #### C-V-02 \u00b7 an example inside a fence / fence / Covers: R-V-02",
+   "why": "B_f: a fenced definition (a different claim) ends the section above it, so the Covers line after the fence belongs to the fenced claim, not to C-V-01 (line 8 -> fence, #### C-V-02 \u00b7 an example inside a fence, fence, Covers: R-V-02)",
+   "base": "P",
+   "claims": [
+    {
+     "path": "docs/x-claims.md",
+     "text": "# claims\n> source: page.html sha256:{PIN}\n> source: x-spec.md sha256:{SPEC_PIN}\n\n#### C-V-01 \u00b7 no email leaves the gate\nCovers: R-V-01\n\n```\n#### C-V-02 \u00b7 an example inside a fence\n```\nCovers: R-V-02\n\n**C-V-02** every vault read logs\nCovers: R-V-02 (the read log)\n\nsee C-V-01 again (a mention, not a definition)\n"
+    }
+   ],
+   "variants": true,
+   "expect_exit": 1,
+   "expect": {
+    "exit": 1,
+    "ok": false,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [
+      "C-V-02"
+     ],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {},
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-02"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "05g2",
+   "name": "line 6 -> Covers: R-V-01..02",
+   "why": "B_f: a shorthand range names its first id only; nothing is parsed (0.5: R-V-01..05 names R-V-01 only), so R-V-02 stays with C-V-02 (line 6 -> Covers: R-V-01..02)",
+   "base": "P",
+   "claims": [
+    {
+     "path": "docs/x-claims.md",
+     "text": "# claims\n> source: page.html sha256:{PIN}\n> source: x-spec.md sha256:{SPEC_PIN}\n\n#### C-V-01 \u00b7 no email leaves the gate\nCovers: R-V-01..02\n\nbody\n\n**C-V-02** every vault read logs\nCovers: R-V-02 (the read log)\n\nsee C-V-01 again (a mention, not a definition)\n"
+    }
+   ],
+   "variants": true,
+   "expect_exit": 0,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {},
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-02"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
   }
  ]
 }

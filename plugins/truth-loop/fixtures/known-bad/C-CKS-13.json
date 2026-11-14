@@ -119,6 +119,45 @@
    "today": {
     "exit": "n/a"
    }
+  },
+  {
+   "row": "d_audit",
+   "name": "P and B with --spec, the isolated copy under an audit hook",
+   "why": "(d) at run time the isolated copy starts no process and opens or imports nothing named spec_check",
+   "bases": [
+    "P",
+    "B"
+   ],
+   "planted": [
+    {
+     "name": "os_system",
+     "event": "os.system",
+     "why": "B_f: a shell started through os.system (the name of the script built apart)",
+     "text": "import os\nos.system(\"true\")\n"
+    },
+    {
+     "name": "popen_getattr",
+     "event": "subprocess.Popen",
+     "why": "B_f: os.popen reached through getattr with a built name",
+     "text": "import os\ngetattr(os, \"po\" + \"pen\")(\"true\").read()\n"
+    },
+    {
+     "name": "open_built_name",
+     "event": "open ",
+     "why": "B_f: an open of a file whose name is built from two strings, inside a try",
+     "text": "try:\n    open(\"/nonexistent/spec_\" + \"check.py\").read()\nexcept OSError:\n    pass\n"
+    },
+    {
+     "name": "import_built_name",
+     "event": "import ",
+     "why": "B_f: an import of a module whose name is built from two strings, inside a try",
+     "text": "try:\n    __import__(\"spec_\" + \"check\")\nexcept ImportError:\n    pass\n"
+    }
+   ],
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
   }
  ]
 }

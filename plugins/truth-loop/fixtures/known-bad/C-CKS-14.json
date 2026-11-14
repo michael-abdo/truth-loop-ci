@@ -34,6 +34,25 @@
     "exit": 2,
     "stdout": ""
    }
+  },
+  {
+   "row": "c_stale_map",
+   "name": "P, map replaced by a valid map with other values, P again",
+   "why": "B_f: a valid old map is never merged in or kept; a self-consistent one (its hash recomputed) neither",
+   "base": "P",
+   "tamper": {
+    "claim": "C-V-01",
+    "covers": [
+     "R-V-01",
+     "R-V-02"
+    ],
+    "other": "C-V-02",
+    "title": "a stale title"
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
   }
  ]
 }

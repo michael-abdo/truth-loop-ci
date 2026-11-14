@@ -907,6 +907,164 @@
     "exit": 2,
     "stdout": ""
    }
+  },
+  {
+   "row": "07s",
+   "name": "line 6 -> Covers: R-V-01, R-V-9, R-V-09",
+   "why": "B_f: two unknown tokens met in descending string order (R-V-9 before R-V-09); the object lists its keys in string order (line 6 -> Covers: R-V-01, R-V-9, R-V-09)",
+   "base": "P",
+   "claims": [
+    {
+     "path": "docs/x-claims.md",
+     "text": "# claims\n> source: page.html sha256:{PIN}\n> source: x-spec.md sha256:{SPEC_PIN}\n\n#### C-V-01 \u00b7 no email leaves the gate\nCovers: R-V-01, R-V-9, R-V-09\n\nbody\n\n**C-V-02** every vault read logs\nCovers: R-V-02 (the read log)\n\nsee C-V-01 again (a mention, not a definition)\n"
+    }
+   ],
+   "variants": true,
+   "expect_exit": 1,
+   "expect": {
+    "exit": 1,
+    "ok": false,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {
+      "R-V-09": [
+       "C-V-01"
+      ],
+      "R-V-9": [
+       "C-V-01"
+      ]
+     },
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-02"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "07t",
+   "name": "nine claims in scrambled order, every one naming R-V-99",
+   "why": "B_f: one unknown token named by nine claims; its list reads in string order whatever the hash seed or the order of definition (claims defined 01, 02, 07, 04, 09, 03, 08, 05, 06; C-V-01 names R-V-02, the other eight R-V-01)",
+   "base": "P",
+   "claims": [
+    {
+     "path": "docs/x-claims.md",
+     "text": "# claims\n> source: page.html sha256:{PIN}\n> source: x-spec.md sha256:{SPEC_PIN}\n\n#### C-V-01 \u00b7 claim one\nCovers: R-V-02, R-V-99\n\n#### C-V-02 \u00b7 claim two\nCovers: R-V-01, R-V-99\n\n#### C-V-07 \u00b7 claim seven\nCovers: R-V-01, R-V-99\n\n#### C-V-04 \u00b7 claim four\nCovers: R-V-01, R-V-99\n\n#### C-V-09 \u00b7 claim nine\nCovers: R-V-01, R-V-99\n\n#### C-V-03 \u00b7 claim three\nCovers: R-V-01, R-V-99\n\n#### C-V-08 \u00b7 claim eight\nCovers: R-V-01, R-V-99\n\n#### C-V-05 \u00b7 claim five\nCovers: R-V-01, R-V-99\n\n#### C-V-06 \u00b7 claim six\nCovers: R-V-01, R-V-99\n\n"
+    }
+   ],
+   "files": {
+    "tests/test_extra.py": "def test_c_v_extra():\n    \"\"\"@claim C-V-03 @claim C-V-04 @claim C-V-05 @claim C-V-06 @claim C-V-07 @claim C-V-08 @claim C-V-09\"\"\"\n    assert True\n",
+    "fixtures/known-bad/C-V-03.json": "{}",
+    "fixtures/known-bad/C-V-04.json": "{}",
+    "fixtures/known-bad/C-V-05.json": "{}",
+    "fixtures/known-bad/C-V-06.json": "{}",
+    "fixtures/known-bad/C-V-07.json": "{}",
+    "fixtures/known-bad/C-V-08.json": "{}",
+    "fixtures/known-bad/C-V-09.json": "{}"
+   },
+   "variants": true,
+   "expect_exit": 1,
+   "expect": {
+    "exit": 1,
+    "ok": false,
+    "counts": {
+     "claims": 9,
+     "test_files": 3,
+     "claims_with_tests": 9,
+     "known_bad": 9,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {
+      "R-V-99": [
+       "C-V-01",
+       "C-V-02",
+       "C-V-03",
+       "C-V-04",
+       "C-V-05",
+       "C-V-06",
+       "C-V-07",
+       "C-V-08",
+       "C-V-09"
+      ]
+     },
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-02",
+       "C-V-03",
+       "C-V-04",
+       "C-V-05",
+       "C-V-06",
+       "C-V-07",
+       "C-V-08",
+       "C-V-09"
+      ],
+      "R-V-02": [
+       "C-V-01"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
   }
  ]
 }

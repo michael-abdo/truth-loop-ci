@@ -273,7 +273,7 @@ C-V-02 any header ends it, a `######` one included.
 - Every token of the block counts wherever it stands: after a note in parentheses, inside parentheses, in
   back-quotes or bold, next to `.`, `,`, `/` or `..`. Nothing is parsed: no parentheses, no ranges
   (`R-V-01..05` names R-V-01 only), no negation. A Covers block names exactly what its claim covers (house rule;
-  §2 row 37).
+  §2 row 35).
 - No token starts right after an ASCII letter, digit, `_` or `-` (`xR-V-01` holds none), and shapes NEAR does
   not take (`R-V01`, `RV-01`, `R-Vé-01`) count for nothing.
 - A Covers line outside every section (above the first definition line, after a section's end, in a
@@ -485,7 +485,9 @@ has one edge there.
   transform, and expected drift values are recomputed from the transformed bytes. The line-ending and byte
   cases (C-CKS-05 rows 05av, 05aw, 05ax, 05ay) skip the fillers and keep the rename and the area. Table 0.2
   rows and the MANY and Z fixtures run once, byte for byte. Checked at t_fix on the prototype: six seeds over
-  every P-based row of C-CKS-05 to C-CKS-09, no difference (§3).
+  every P-based row of C-CKS-05 to C-CKS-09, no difference (§3). A descriptor row of C-CKS-05 to C-CKS-11 on
+  one of those bases must say `"variants": true`; the base run asserts it, so a dropped flag reads red and never
+  drops the variant run in silence (§2 row 46).
 - **Missing-script trap:** a missing script makes `python3 -I` exit 2 with an empty stdout; every test parses
   stdout as JSON, so a missing script reads red, never "exit 2 as expected". Refusal tests also assert the
   exact `error` text. A crash or a refusal never passes a case that expects exit 0 or 1 (T1, R1).
@@ -762,6 +764,7 @@ read by the rules of 0.4 and 0.5. The rows (letters and counts as set out at the
 | 05af | line 13 → `Covers: R-V-01` | `{"R-V-01": ["C-V-01", "C-V-02"], "R-V-02": ["C-V-02"]}` |
 | 05ag | line 9 → `Covers: R-V-02` | E |
 | 05ah | lines 7 to 9 deleted; line 10 → `**C-V-02** every vault read logs (R-V-02)` | A |
+| 05ah2 | line 10 → `**C-V-02** every vault read logs (R-V-02)`; line 11 → `body` | `{"R-V-01": ["C-V-01"], "R-V-02": []}`, `uncovered_requirements` `["R-V-02"]`, `claims_without_covers` `{"C-V-02": "no_covers_line"}` |
 | 05ai | line 6 → three lines: a back-quote fence, `Covers: R-V-01`, a back-quote fence | I, u1 |
 | 05aj | line 8 → a fence, `# a comment line`, a fence, `Covers: R-V-02` | E |
 | 05ak | line 7 → a fence; line 8 → `R-V-02 inside a fence`; line 9 → a fence | A |
@@ -776,8 +779,20 @@ read by the rules of 0.4 and 0.5. The rows (letters and counts as set out at the
 | 05aw | every `\n` of P_CLAIMS → `\r\n` | A |
 | 05ax | line 6 → `Covers: R-V-01` and the raw byte 0xFF | A |
 | 05ay | line 6 → `Covers: R-V-01`, U+2028, `R-V-02` | E |
+| 05az | line 6 → two lines, `Covers: R-V-01` and `- R-V-02 (a list item)` | E |
+| 05ba | line 6 → two lines, `Covers: R-V-01` and `* R-V-02 (a star item)` | E |
+| 05bc | line 6 → two lines, `Covers: R-V-01` and `> R-V-02 (a quote line)` | E |
+| 05bd | lines 1 to 6 → five lines: U+FEFF and the definition line of C-V-01, `Covers: R-V-01`, a blank, the two pin lines | A |
+| 05be | line 6 → two lines, `Covers: R-V-01` and four spaces, `R-V-02 (an indented continuation)` | E |
+| 05bf | line 8 → two lines, three spaces and `### aside (indented, so no header)`, then `Covers: R-V-02` | E |
+| 05bg | line 6 → two lines, `Covers: R-V-01` and three spaces, `### R-V-02 (an indented line)` | E |
+| 05bh | line 7 → `~~~`; line 8 → `R-V-02 inside a tilde fence`; line 9 → `~~~` | A |
+| 05bi | line 7 → three spaces and a back-quote fence; line 8 → `R-V-02 inside an indented fence`; line 9 → the same indented fence | A |
+| 05bj | line 7 → a fence with `R-V-02 (an info string)` after the back-quotes; line 8 → `text inside the fence`; line 9 → a fence | A |
+| 05al2 | line 8 → a fence, `#### C-V-02 · an example inside a fence`, a fence, `Covers: R-V-02` | A; `duplicate_ids` `["C-V-02"]` |
+| 05g2 | line 6 → `Covers: R-V-01..02` | A |
 
-Two rows hold table pipes or flags, so they stand outside the table:
+Three rows hold table pipes or flags, so they stand outside the table:
 - **05at.** P with two lines appended: a table row whose first cell is `C-V-05` and whose second is
   `a weak row claim`, then `Covers: R-V-01`; plus `tests/test_five.py` (citing `@claim C-V-05` as test_vault.py
   cites C-V-01) and `fixtures/known-bad/C-V-05.json` = `{}`. The table row defines C-V-05 and opens no section,
@@ -788,6 +803,9 @@ Two rows hold table pipes or flags, so they stand outside the table:
   C-V-01's section runs to the end of the file → `{"R-V-01": ["C-V-01"], "R-V-02": ["C-V-01"]}`; old findings
   `orphan_tests` `["tests/test_audit.py"]` and `malformed_ids` `{"C-V-02": ["tests/test_audit.py"]}`; counts
   claims 1, test_files 2, claims_with_tests 1, known_bad 0, source_pins 2, table_row_definitions 0 (§2 row 36).
+- **05bb.** P with line 6 → two lines, `Covers: R-V-01` and the table row `| R-V-02 | a table cell |` glued under
+  it → E. A block ends only at a blank, inert or header line (0.5), so the glued row joins it and its id counts
+  (05az, 05ba and 05bc are the same case for a list item, a star item and a quote line).
 
 **Scope.** Every run with `--spec`. The rows run with the variants of 0.10.
 **Evidence.** E1 + E3.
@@ -798,9 +816,19 @@ line outside its claim's section (above the first definition, after a header of 
 in another claim's section, in another file); a lost edge from a wrapped Covers block, a second id on the line,
 an id in parentheses or back-quotes; a block that runs on past a blank line, a header or a definition; a
 section that ends at a deeper header (`#####` inside a `####` claim) or runs past a header of its own level.
+Review additions: an id in a claim's own title counted as an edge; a block cut short at a list item, a star item,
+a quote line, a table row or an indented line;
+an indented `###` line read as a header; text inside a tilde fence, an indented fence or on a fence marker line
+read as live; a range shorthand (`R-V-01..02`) read as two ids; a fenced definition line that ends no section
+or whose claim is ignored; U+FEFF at the start of a file kept in front of line 1's definition.
 **B_f.** 05i–05r2 and 05ai (a Covers line in a form that must not count); 05am, 05an, 05ac, 05ad, 05ae
-(a Covers line outside the section); 05w, 05x, 05y, 05aa, 05ah, 05ak (text that must not join a block).
-**Known-good.** 05a–05h, 05u, 05v, 05z, 05ab, 05ag, 05ap, 05av–05ay.
+(a Covers line outside the section); 05w, 05x, 05y, 05aa, 05ah, 05ak (text that must not join a block);
+05ah2 (an id in a claim's own title, with no Covers line naming it); 05bh, 05bi, 05bj (fenced text that must
+not join a block: a tilde fence, an indented fence, a fence marker line's own text); 05al2 (the fenced definition of another claim ends the section above it); 05g2 (a range
+shorthand that must not expand).
+**Known-good.** 05a–05h, 05u, 05v, 05z, 05ab, 05ag, 05ap, 05av–05ay; 05az–05bc (a list item, a star item, a table
+row and a quote line glued under a Covers line join its block); 05bd (U+FEFF before line 1's definition reads as
+absent); 05be–05bg (an indented line joins a block; an indented `###` line is no header).
 **B_o.** C-CKS-12 (b5): a blank line planted after each wrapped Covers line of a real doc drops exactly the
 continuation edges.
 **Mutants** (§3, recorded red): `covers:` matched in any case → 05i, 05j; leading blanks allowed → 05k; bold
@@ -808,7 +836,13 @@ allowed → 05l; one-line blocks → 05u, 05v, 05z; no stop at a blank line → 
 → 05y; no stop at a header → 05aa; any header ends a section → 05ab; only definitions end a section → 05ac,
 05ad, 05ae, 05an; fenced Covers lines count → 05ai, 05ak; a fenced header ends a section → 05aj; fence-blind
 reading → 05ai, 05aj, 05ak; first token only → 05e, 05f, 05g, 05ay; tokens before a parenthesis only → 05d,
-05f; no section for bold definitions → 05ae, 05an; levels off by one → 05ad.
+05f; no section for bold definitions → 05ae, 05an; levels off by one → 05ad. Added at review (§3.1): a list
+item, star item, table row or quote line ends a block → 05az, 05ba, 05bb, 05bc; an indented line ends a block →
+05be, 05bg; an indented `###` line read as a header, in blocks and in sections → 05bf, 05bg (in blocks only →
+05bg; in sections only → 05bf, 05bg); tilde fences not read → 05bh; fence markers read at column 0 only → 05bi; a
+fence marker line itself live → 05bj; a fenced definition ending no section above it, or ignored → 05al2; a range
+expanded to the ids between its ends → 05g2; U+FEFF kept in front of line 1 → 05bd; an id in a claim's own title
+counted as coverage → 05ah2 (row 05ah cannot say it: the same claim's Covers line names the id anyway).
 **Tautology.** The expected edges were written by hand from 0.4–0.6 before the prototype ran; the prototype
 then agreed on every row of C-CKS-04 to C-CKS-11 (§3). Each form that counts sits beside a near form that does
 not, so a reader that takes every `R-` token in a section, or only the first line, reads red. The variants of
@@ -831,6 +865,8 @@ numbers reads red (T12).
   `{"R-V-01": ["C-V-01"], "R-V-02": []}`, `uncovered_requirements` `["R-V-02"]`, `claims_without_covers`
   `{"C-V-02": "no_covers_line"}`.
 - **06f.** P with line 4 → `Covers: R-V-02` and line 11 → `body` → the same as 06e.
+- **05ah2** (C-CKS-05): R-V-02 stands in C-V-02's own title and no Covers line names it → `{"R-V-01": ["C-V-01"],
+  "R-V-02": []}`, `uncovered_requirements` `["R-V-02"]`.
 - The list rows of C-CKS-02: string order, not spec order (row k → `["R-1-01", "R-A1B2-99", "R-ACME-001",
   "R-ACME-0123456789"]`; row b → `["R-ACME-02"]`).
 
@@ -839,8 +875,9 @@ numbers reads red (T12).
 **Check.** As C-CKS-05: one root per row, the whole report compared.
 **Violation.** A requirement with no edge missing from the list (M1 green with a gap); a covered one listed;
 a requirement counted as covered by a Covers line outside every section (06e, 06f) or by an id in a claim's
-title or prose (05ah); spec order instead of string order.
-**B_f.** B (two at once), U (the one gap is the last requirement), 06d (no claim at all), 06e, 06f.
+title or prose (05ah2); spec order instead of string order.
+**B_f.** B (two at once), U (the one gap is the last requirement), 06d (no claim at all), 06e, 06f, 05ah2 (an id in
+a claim's title only).
 **Known-good.** P, MANY, and R-V-01 in 06c.
 **B_o.** C-CKS-12 (b4): a requirement header planted in a copy of a real spec, re-pinned, reads as the one
 uncovered requirement.
@@ -866,6 +903,16 @@ named):
   "C-V-02"]}`.
 - **07o.** `Covers: R-V-01, R-V-09, R-V-09` → `{"R-V-09": ["C-V-01"]}`.
 - **07r.** `Covers: R-V-01 (not R-V-1)` → `{"R-V-1": ["C-V-01"]}` (nothing is parsed; §2 row 35).
+- **07s.** `Covers: R-V-01, R-V-9, R-V-09` → `{"R-V-09": ["C-V-01"], "R-V-9": ["C-V-01"]}`: two unknown tokens met
+  in descending string order, so the keys of the object must come out sorted (0.6), `R-V-9` met first and
+  listed last.
+- **07t.** Nine claims, `C-V-01` to `C-V-09`, defined in the order 01, 02, 07, 04, 09, 03, 08, 05, 06. C-V-01's
+  Covers line reads `Covers: R-V-02, R-V-99`, the other eight read `Covers: R-V-01, R-V-99`. Plus
+  `tests/test_extra.py` citing `@claim C-V-03` to `@claim C-V-09`, and `fixtures/known-bad/C-V-03.json` to
+  `C-V-09.json` = `{}` (as 05at does for C-V-05) → exit 1, `{"R-V-99": ["C-V-01", "C-V-02", …, "C-V-09"]}` with
+  all nine in string order, `covered_by` `{"R-V-01": ["C-V-02", …, "C-V-09"], "R-V-02": ["C-V-01"]}`; counts
+  claims 9, test_files 3, claims_with_tests 9, known_bad 9, source_pins 2, table_row_definitions 0. The two
+  claims of 07n let a list in set order pass in half of the runs, by luck; nine let it pass once in 9! runs.
 - B → `{"R-V-09": ["C-V-01"], "R-V-1": ["C-V-01"]}`; MANY → twelve keys `R-Z-01` … `R-Z-12`, key `R-Z-k` →
   `["C-M-k"]`.
 - 05am, 05an, 06e, 06f and line 1 of T's y-claims.md: a token on a Covers line outside every section is no
@@ -877,15 +924,19 @@ named):
 **Violation.** A token that names nothing in the spec dropped in silence: a typo (`R-V-1`), a requirement the
 spec has renamed or removed (`R-V-09`), an id of another spec (`R-OTHER-01`); a token listed under a claim
 whose block does not hold it; one claim listed twice for one token.
-**B_f.** B, K, MANY, 07b–07r.
+**B_f.** B, K, MANY, 07b–07t.
 **Known-good.** P, 05f (two strict tokens of Q, nothing unknown).
 **B_o.** C-CKS-12 (b2): `, R-<AREA>-99` appended to a Covers line in a copy of a real doc.
 **Mutants** (§3, recorded red): strict tokens only, near misses dropped → 07c–07h, 07k, 07r, 08d; strict ids
 outside Q dropped → 07b, 07i, 07j, 07n, 07o, 08c; first token only → 07b–07j, 07n, 07o, 07r; tokens before a
-parenthesis only → 07r.
-**Tautology.** Each 07 row holds exactly one unknown token in an otherwise clean report, so its exit 1 has
-one possible cause. 07i (`R-V-001`: strict, but not in Q) and 07c (`R-V-1`: a near miss) pull apart the two
-kinds the finding holds.
+parenthesis only → 07r. Added at review (§3.1): the keys of `unknown_covers` in the order met → 07s; the claims
+under one key in set order → 07t (07n holds two claims, so it read red in half of the runs only); a claim listed
+twice for one token → 07o.
+**Tautology.** Each 07 row but 07s holds exactly one unknown token in an otherwise clean report, so its exit 1
+has one possible cause; 07s holds two on purpose, met in descending string order, so the order of the keys
+shows, and 07t holds nine claims defined out of order under one token, so the order of the list under a key
+shows in every run, not in half of them. 07i (`R-V-001`: strict, but not in Q) and 07c (`R-V-1`: a near miss)
+pull apart the two kinds the finding holds.
 **Today.** exit 2, empty stdout.
 
 #### C-CKS-08 · Every claim with no edge is reported, with its reason
@@ -895,6 +946,14 @@ claim of C with no edge, `"no_covers_line"` when none of its sections holds a Co
 - **08b.** P with line 6 deleted → I, u1.
 - **08c.** P with line 6 → `Covers: R-V-09` → I, s1, `unknown_covers` `{"R-V-09": ["C-V-01"]}`.
 - **08d.** P with line 6 → `Covers: R-V-1` → I, s1, `unknown_covers` `{"R-V-1": ["C-V-01"]}`.
+- **08e.** P_CLAIMS with both Covers lines deleted and the definition of C-V-02 placed before the definition of
+  C-V-01 → exit 1, `covered_by` `{"R-V-01": [], "R-V-02": []}`, `uncovered_requirements` `["R-V-01",
+  "R-V-02"]`, `claims_without_covers` `{"C-V-01": "no_covers_line", "C-V-02": "no_covers_line"}`: the keys in
+  string order though C-V-02 is met first.
+- **08f.** The nine claims of 07t (same order of definition, same extra test file and known-bad files), with
+  C-V-01's line `Covers: R-V-01`, C-V-02's line `Covers: R-V-02` and no Covers line in the other seven → exit 1,
+  `covered_by` A, `claims_without_covers` `{"C-V-03": "no_covers_line", …, "C-V-09": "no_covers_line"}` with the
+  seven keys in string order though C-V-07 is met first; counts as 07t.
 - B → `{"C-V-02": "no_spec_id", "C-V-03": "no_covers_line"}`; W → `{"C-V-02": "no_spec_id"}`.
 - 05i–05r2 and 05ai (no live Covers line in the section) → `no_covers_line`; 05s, 05t, 07k, 07l →
   `no_spec_id`.
@@ -907,12 +966,13 @@ claim of C with no edge, `"no_covers_line"` when none of its sections holds a Co
 **Violation.** A claim that traces to no requirement left out (M1 reads both ways: "every requirement ↔ ≥1
 claim"); the wrong reason, which sends the author to add a line that exists, or to fix ids on a line that is
 missing; a table-row claim exempted.
-**B_f.** B (both reasons in one run), W, 08b–08d.
+**B_f.** B (both reasons in one run), W, 08b–08f.
 **Known-good.** P.
 **B_o.** C-CKS-12 (b1): the last claim's Covers block deleted in a copy of a real doc → that claim, with
 `no_covers_line`.
 **Mutants** (§3, recorded red): the two reasons swapped → 05i–05r2, 05ai, 05at, 08b; table-row claims exempt
-→ 05at.
+→ 05at. Added at review (§3.1): the keys of `claims_without_covers` in definition order → 08e, 08f; the claims
+walked in set order → 08f (08e holds two claims, so it read red in half of the runs only).
 **Tautology.** B holds both reasons in one run, so a build that prints one fixed reason reads red.
 **Today.** exit 2, empty stdout.
 
@@ -1011,7 +1071,10 @@ the partner, so a script that always exits 1 reads red.
   files only, as today.
 - (d) Order: every list of claim ids and every `covers` list is sorted by Python's string order, whatever the
   file order or the Covers line order. 09r (`--claims` y then x) still gives `"R-V-01": ["C-V-01", "C-V-04"]`;
-  in MANY, C-M-02's Covers line names R-M-11 before R-M-03 and its `covers` is `["R-M-03", "R-M-11"]`.
+  in MANY, C-M-02's Covers line names R-M-11 before R-M-03 and its `covers` is `["R-M-03", "R-M-11"]`. The keys
+  of `unknown_covers` and `claims_without_covers` come out in string order too (0.6); the tests read the key
+  order of both objects on every run, rows 07s and 08e meet their keys in the opposite order, and rows 07t and 08f
+  hold nine and seven entries defined out of order, so an order that leaks from a set reads red in every run.
 - (e) Hash: `map.hash` = `report.map_hash` = the sha256 hex of `json.dumps(B, sort_keys=True).encode()`, with B
   = the map without `hash` and with `report.map_hash` removed (today's recipe, claims-check-claims.md C-PIN-06
   (c)), so `spec` and every `covers` sit inside it. P run through the link of 09k differs from P only in
@@ -1116,36 +1179,68 @@ vacuous pass on an emptied doc (T2).
   string constant outside docstrings holds `spec_check`.
 - (c) The file holds no absolute path of the machine (the plugin's agnostic gate, `agnostic_check.py`, fails on
   one already).
+- (d) At run time the isolated copy of (a) reaches for nothing outside itself. P and B, each run with `--spec`
+  and `--map-out` under a Python audit hook (a wrapper started with `python3 -I` that calls
+  `sys.addaudithook` and then loads the script with `runpy`), record no audit event that starts a process (a
+  name that begins `subprocess.`, `os.system`, `os.exec`, `os.spawn`, `os.posix_spawn`, `os.fork`,
+  `os.forkpty`, `os.startfile`, `ctypes.`, `pty.` or `_posixsubprocess`), no `open` of a path whose base name
+  holds `spec_check`, and no `import` of a module whose name holds it; the watched copy's stdout, exit code and
+  map equal the in-tree script's, byte for byte. (b) reads the source and (a) compares bytes, so a build that
+  builds the name apart (`"spec_" + "check.py"`) and starts the script with `os.system`, `os.popen` or
+  `getattr(os, "po" + "pen")`, or opens or imports it under a built name inside a `try`, passes both; the hook
+  sees the start, the open and the import whatever the spelling, and whether the call fails or not.
 
 **Scope.** The built claims_check.py.
-**Evidence.** E1 + E3 for (a); E3 from the file's syntax tree for (b).
+**Evidence.** E1 + E3 for (a); E3 from the file's syntax tree for (b); E1 + E3 from a separate process and the
+audit events it wrote, for (d).
 **Check.** Copy the built file alone into a fresh folder; run both on the same roots and compare the bytes.
-Parse the built file with `ast` and walk every node.
+Parse the built file with `ast` and walk every node. Run the isolated copy on P and B under the audit hook and
+read the events file the wrapper writes at the end; run the four planted scripts of B_f under the same wrapper.
 **Violation.** claims_check.py reaching spec_check.py at run time, by an import through a `sys.path` edit, a
-subprocess call or a runpy load: the truth-telling skill would stop working alone (PIPELINE.md step 8:
-"`truth-telling` and `execute` keep working alone"), and C-CKS-03 would compare spec_check.py with itself.
+subprocess call or a runpy load, or by `os.system`, `os.popen` or a name built at run time: the truth-telling
+skill would stop working alone (PIPELINE.md step 8: "`truth-telling` and `execute` keep working alone"), and
+C-CKS-03 would compare spec_check.py with itself.
 **B_f.** Planted in scratch copies of the built file: a `sys.path` insert of the pipeline scripts folder plus
 `import spec_check` → (a) (the isolated copy finds no module) and (b); a `subprocess.run` of spec_check.py →
-(a) and (b); `importlib.import_module("spec_check")` inside a `try` with a fall-back to its own reading → (b).
+(a) and (b); `importlib.import_module("spec_check")` inside a `try` with a fall-back to its own reading → (b);
+`os.system(<interpreter> <path ending "spec_" + "check.py">)` inside a `try`, and `getattr(os, "po" +
+"pen")(<the same command>).read()` inside a `try` → (d) only (both pass (a) and (b)). The descriptor row
+`d_audit` holds four small scripts that the wrapper must catch, each with the event its name starts with:
+`os.system("true")` (`os.system`); `getattr(os, "po" + "pen")("true").read()` (`subprocess.Popen`); an `open` of
+`/nonexistent/spec_` + `check.py` inside a `try` (`open `); `__import__("spec_" + "check")` inside a `try`
+(`import `). A watch that sees none of them cannot say no.
 **Known-good.** The reference build passes (b) today: it imports `__future__`, argparse, fnmatch, hashlib, json,
 os, re and sys, calls none of the four, and holds no constant with `spec_check`.
-**Mutants.** As B_f.
+**Mutants.** As B_f. Recorded red at review (§3.1): the `sys.path` insert plus `import spec_check`, and an
+`importlib` load of the script, both bare → (a) on B, G and P, (b) and (d) (the isolated copy finds no module);
+each of those two and a `subprocess.run` of the script, inside a `try` that falls back to the build's own reading
+→ (b) and (d), never (a) (the isolated copy falls back and prints the same bytes); the `os.system` start and the
+`getattr(os, "po" + "pen")` start under a built name → (d) on P and on B, and nowhere else: both passed every
+test before `d_audit` existed.
 **Tautology.** (a) compares the build with itself on purpose: this claim is about independence from the tree,
 and C-CKS-02 to C-CKS-11 hold correctness. A build that tries spec_check.py and falls back to its own reading
-passes (a) and fails (b).
-**Today.** (b) holds; (a) reads red (the runs with `--spec` exit 2 on both sides).
+passes (a) and fails (b) when it spells the name out, and fails (d) whatever the spelling. (d) reads the
+process, not the text, and the four planted scripts prove that the hook sees each route.
+**Today.** (b) holds; (a) and (d) read red (the runs with `--spec` exit 2 on both sides).
 
 #### C-CKS-14 · A run changes nothing, reads no output of its own, and repeats byte for byte
 **Predicate.**
-- (a) Read-only: for every run with `--spec`, a snapshot of R, of the working directory and of the spec's
-  folder (every path with its type, size, mode, mtime_ns and sha256) taken before equals the one taken after,
-  except the `--map-out` file, which the tests place outside R. A refused run leaves `--map-out` as it was
-  (C-CKS-04 (c)).
+- (a) Read-only: for every run with `--spec`, a snapshot of R, of the working directory, of the spec's
+  folder and of an empty sandbox folder (every path with its type, size, mode, mtime_ns and sha256) taken
+  before equals the one taken after, except the `--map-out` file, which the tests place outside R. The run
+  starts with `TMPDIR`, `TMP`, `TEMP`, `HOME`, `XDG_CACHE_HOME`, `XDG_CONFIG_HOME` and `XDG_DATA_HOME` all
+  aimed at the sandbox, so a cache, lock or trace dropped in a temp, home or cache folder reads as a change.
+  A refused run leaves `--map-out` as it was (C-CKS-04 (c)).
 - (b) Deterministic: MANY run three times (three processes, so three string-hash seeds) prints the same stdout
   and map, byte for byte; a run from another working directory with the same absolute arguments prints the
   same bytes.
 - (c) The map is never read: P run with `--map-out M`, then M overwritten with `{not json`, then P run again →
-  the second run's stdout, exit code and M equal the first's.
+  the second run's stdout, exit code and M equal the first's. A well-formed old map is no input either (row
+  `c_stale_map`): M overwritten with the first run's map, now with C-V-01's `covers` widened to both
+  requirements and C-V-02's title changed, once with its `hash` and `report.map_hash` left as they were (the
+  old hash equals the new one) and once with both recomputed so that the stale map verifies, then P run again →
+  the second run's stdout, exit code and M equal the first's: nothing of the old map is merged in or kept, and
+  no write is skipped because the old hash matches.
 - (d) Merge-safety: claims split over several files count together, and their order moves no edge: T, and T
   with `--claims` y then x, give the same `covered_by`, `uncovered_requirements`, `unknown_covers` and
   `claims_without_covers`; only `sources` and `unpinned_spec` follow `--claims` order. Output depends on the
@@ -1156,18 +1251,22 @@ passes (a) and fails (b).
 
 **Scope.** Every run with `--spec`.
 **Evidence.** E1 + E3, and file-system snapshots taken by the test.
-**Check.** Snapshots of R, of the working directory and of the spec's folder around each run. MANY runs three
-times and once more from another folder; P runs twice around a corrupted map; T runs in both `--claims` orders;
-stdout and map are searched, as bytes, for R and for the working directory.
-**Violation.** A cache, lock or temporary file left under R or beside the spec; a map read back to "keep"
-edges; set or dict order leaking into the output; absolute paths making two checkouts disagree.
+**Check.** Snapshots of R, of the working directory, of the spec's folder and of the sandbox around each run.
+MANY runs three times and once more from another folder; P runs twice around a corrupted map and twice more
+around a stale valid one (hash kept, hash recomputed); T runs in both `--claims` orders; stdout and map are
+searched, as bytes, for R and for the working directory.
+**Violation.** A cache, lock or temporary file left under R, beside the spec, or in a temp, home or cache
+folder; a map read back to "keep" edges, to merge them or to skip a write; set or dict order leaking into the
+output; absolute paths making two checkouts disagree.
 **B_f.** MANY: twelve claims and twelve unknown tokens make a set-order leak show in three runs with high odds;
-(c)'s corrupt map.
+(c)'s corrupt map and its stale valid map (`c_stale_map`).
 **Known-good.** P.
 **B_o.** C-CKS-12 (a) runs in place on the plugin tree: a snapshot of the plugin's `docs/specs/` and `skills/`
 taken before and after those runs must be equal.
 **Mutants.** `unknown_covers` lists in set order → (b); a `.claims-cache.json` written beside the claims file →
-(a); the old map read and merged → (c); an absolute `spec.path` → (e).
+(a); the old map read and merged → (c); an absolute `spec.path` → (e). Added at review (§3.1): a cache file
+written into the temp folder → (a) on every base it runs (the sandbox); a well-formed old map merged in → (c)
+`c_stale_map`; the write skipped when the old map's hash equals the new one → (c) `c_stale_map`.
 **Tautology.** (b) can make an order leak likely to show, never prove its absence; the sorted-order rows of
 C-CKS-11 (d) check the order itself.
 **Today.** exit 2 for every `--spec` run: (a)–(e) read red, since each needs a run that exits 0 or 1.
@@ -1194,7 +1293,7 @@ C-CKS-11 (d) check the order itself.
 | 14 | Let a block run past a blank line, a header or a definition | C-CKS-05 05w–05y, 05aa, 05ah |
 | 15 | Read only the first line of a wrapped Covers block | C-CKS-05 05u, 05v, 05z; C-CKS-12 (a), (b5) |
 | 16 | Read only the first id on a line, or stop at a parenthesis | C-CKS-05 05d–05g, 05ay; C-CKS-07 07b–07j |
-| 17 | Count an id in a claim's title or prose as coverage | C-CKS-05 05ah; C-CKS-06 06e |
+| 17 | Count an id in a claim's title or prose as coverage | C-CKS-05 05ah2; C-CKS-06 05ah2, 06e |
 | 18 | Drop near-miss tokens in silence | C-CKS-07 07c–07h, 07k, 07r |
 | 19 | Drop strict ids the spec does not define | C-CKS-07 07b, 07i, 07j, 07n |
 | 20 | Leave uncovered requirements out of `covered_by`, hiding the gap by omission | C-CKS-11 (a) on U |
@@ -1214,6 +1313,16 @@ C-CKS-11 (d) check the order itself.
 | 34 | Pass by crashing: exit 2 or a traceback read as "refused as expected" | 0.10 missing-script trap; exact `error` texts in C-CKS-02 and C-CKS-04 |
 | 35 | Residual: a negated mention in a Covers block (`not R-V-01`) still counts as an edge | open by design: a Covers block names exactly what its claim covers (0.5); 07r shows a negated near miss surfacing as unknown |
 | 36 | Residual: a narrow `--id-pattern` turns another area's definition lines into prose, so their Covers lines join the claim above (05au) | open by design: each doc's map run passes its own area; spec runs should use the area of the doc's claims |
+| 37 | Cut a Covers block short at a list item, a star item, a quote line or a table row glued under it, or at an indented line | C-CKS-05 05az, 05ba, 05bb, 05bc, 05be |
+| 38 | Read an indented `###` line as a header, so it ends a block or a section | C-CKS-05 05bf, 05bg |
+| 39 | Let text inside a tilde fence, inside an indented fence, or on a fence marker line itself join a block | C-CKS-05 05bh, 05bi, 05bj |
+| 40 | Ignore a fenced definition line, so it ends no section and the Covers line below it goes to the claim above | C-CKS-05 05al, 05al2 |
+| 41 | Expand a range (`R-V-01..02`) into the ids between its ends | C-CKS-05 05g, 05g2 |
+| 42 | Keep U+FEFF in front of line 1 of a claims file, so a definition on line 1 reads as prose | C-CKS-05 05bd |
+| 43 | List the keys of `unknown_covers` or `claims_without_covers`, or the claims under one key, in the order met (set order or insertion order) | C-CKS-07 07s, 07t; C-CKS-08 08e, 08f; C-CKS-11 (d) |
+| 44 | Reach spec_check.py with a name built at run time, through `os.system`, `os.popen` or `getattr(os, "po" + "pen")`, inside a `try`: no forbidden import, no string with the full name, same bytes | C-CKS-13 (d) |
+| 45 | Merge a well-formed old map into the new one, or skip the write because the old hash equals the new one | C-CKS-14 (c), row `c_stale_map` |
+| 46 | Drop a file in the temp, home or cache folder (a cache, a lock, a trace); drop a descriptor row's `variants` flag so the variant run vanishes | C-CKS-14 (a) sandbox; the `variants` guard (0.10) |
 
 ---
 
@@ -1222,7 +1331,8 @@ C-CKS-11 (d) check the order itself.
 Recorded at t_fix with a scratch prototype of these claims (`--spec` added to a copy of the reference build;
 never committed). Without `--spec` the prototype was byte-identical to the reference build on G, S, P, B, U,
 K, W, N, T and MANY. Each mutant below was planted in a scratch copy of the prototype or of spec_check.py, and
-every one turned at least the rows named red; 0 survived.
+every one turned at least the rows named red; 0 of these survived (§3.1 records the review's own sweep, where
+some did).
 
 **Spec reading** (parity harness over Table 0.2, the filesystem rows and the real specs; C-CKS-02, C-CKS-03):
 
@@ -1293,6 +1403,62 @@ reference build), C-CKS-04 (argument handling), C-CKS-11, C-CKS-13 and C-CKS-14;
 09m; one pin for all files on 09q; a section run on across files on T. A mutant that survives is a missing
 case: add one, never drop the mutant.
 
+### 3.1 Review sweep (a second model, run on the tests of `truth/claims-check-spec-tests` at 327fde1)
+
+The review planted faults again, this time to test the tests: 153 faults, one per run, each in a scratch copy of
+the prototype or of spec_check.py (never committed), each run against the whole suite (432 tests when the sweep
+began). 130 turned at least one test red. 23 passed every test: 20 real, 2 equivalent, 1 bad. §3's "0 survived"
+and "82 rows" describe the claims author's own sweep and stay true for it; those mutants never met the faults below.
+
+**The 20 real survivors, and the rows that turn each one red now:**
+
+| Planted fault (its name in the sweep) | Rows red now |
+|---|---|
+| a block ends at a list item, a star item, a table row or a quote line (`blk_stop_at_list_item`) | 05az, 05ba, 05bb, 05bc |
+| a block ends at a second `Covers:` line or at a `-` item (`blk_stop_at_covers`) | 05az (the `-` half; see below) |
+| a block ends at an indented line (`blk_stop_at_indented`) | 05be, 05bg |
+| an indented `###` line read as a header, for blocks and sections (`hdr_indent_all`), for sections only (`hdr_indent_section_only`), for blocks only (`hdr_indent_block_only`) | 05bf, 05bg; 05bf, 05bg; 05bg |
+| tilde fences not inert (`inert_tilde_off_cs`) | 05bh |
+| a fence marker read at column 0 only (`inert_lstrip_off_cs`) | 05bi |
+| the fence marker line itself live (`fence_line_live_cs`) | 05bj |
+| a fenced definition ending no section above it (`sec_inert_def_not_end`), or counting as nothing (`def_inert_ignored`) | 05al2 |
+| `R-V-01..02` expanded to the ids between its ends (`tok_range_expand`) | 05g2 |
+| U+FEFF kept in front of line 1 of a claims file (`cc_bom_kept`) | 05bd |
+| the keys of `unknown_covers` in the order met (`unk_set_order`) | 07s |
+| the keys of `claims_without_covers` in definition order (`cwc_unsorted`) | 08e, 08f |
+| a cache file in the temp folder (`cache_in_tmp`) | C-CKS-14 (a) on 05a, 09k, 09q, B and MANY |
+| a well-formed old map merged into the new one (`map_merge_valid`); the write skipped when the old map's hash equals the new one (`map_skip_if_same_hash`) | C-CKS-14 (c), `c_stale_map` |
+| `os.system`, or `getattr(os, "po" + "pen")`, starting spec_check.py under a built name (`m13_ossystem_concat`, `m13_popen_getattr`) | C-CKS-13 (d) on P and B, `d_audit` |
+
+**The 3 that need no row.** `pin_samefile_no_isfile` (the same-file test without the regular-file test before it:
+a path that is no file cannot be the same file as a regular spec) and `sc_cr_kept` (a trailing carriage return
+kept: no header and no id pattern reads it differently) change no output. `tok_one_digit_strict` changed code the
+build never reads, a bad mutant; `cc_strict_one_digit` plants the same fault where the build reads it, and the 432
+tests already killed it (rows j and bf of Table 0.2, as for "one digit allowed" in the first table). The first half
+of `blk_stop_at_covers` (a block ending at a second `Covers:` line) changes no output either, since the next block
+adds to the same claim's edges; its second half, the `-` item, sits in the table above.
+
+**Second pass: kills by luck.** The tests run the build under `python3 -I`, which keeps string-hash randomization
+on, so a list built from a set comes out sorted by luck: in half of the runs for two elements. `unk_value_unsorted`
+(the claims under one `unknown_covers` key in set order) turned red in the 432 tests through one two-claim row,
+07n-variant, so it passed in about half of the runs; `cwc_unsorted` would have done the same under row 08e, which
+holds two claims. Rows 07t and 08f hold nine and seven entries defined out of order, so a leak passes them by a
+chance near 1 in 9! or 1 in 7!. Four more leaks, planted to look for gaps of the same kind, read red too:
+`unc_set_order` (`uncovered_requirements`; 16 tests), `cwc_set_order` (10), `unk_keys_set_order` (18) and
+`covby_keys_set_order` (the keys of `covered_by`, whose order 0.8 leaves open: only the byte-for-byte repeat of
+C-CKS-14 (b) on MANY reads it). The kill counts of these set-order faults vary with the hash seed, but three
+do not: planted and run 12 times each, `unk_value_unsorted` read red on 07t, `cwc_unsorted` on 08f and
+`covby_keys_set_order` on the MANY repeat in 12 of 12 runs. The bare forms of C-CKS-13's reach (a
+`sys.path` insert plus `import spec_check`, and an `importlib` load: `m13_syspath_import_bare`,
+`m13_importlib_bare`) read red in (a) on B, G and P, in (b) and (d), and in five C-CKS-03 checks.
+
+**Variants flag.** Rows of C-CKS-05 to C-CKS-11 that sit on a variant base must say `variants: true` (0.10); a row
+that lost the flag ran once and said nothing. `cks_case` now refuses such a row: with the flag dropped from 05az the
+run stops on an AssertionError that says the row "must say `variants: true` (0.10)".
+
+**Tally.** 159 faults in all (153 above and 6 of the second pass); 156 turned a test red and 3 did not, the three
+of "The 3 that need no row". The suite now holds 470 tests.
+
 ---
 
 ## 4 · Out of scope
@@ -1352,6 +1518,9 @@ case: add one, never drop the mutant.
   05ax's byte 0xFF is `\udcff`, written with `surrogateescape`).
 - **Rows-listed guard.** The tests name each descriptor's rows in a list (`CKS_ROWS`); a descriptor row the
   list lacks, or a listed row the descriptor lacks, reads red, so no row can sit unread (R10: no silent skip).
+- **Variants-flag guard.** A row of C-CKS-05 to C-CKS-11 on a base of 0.10 (P, B, U, K, W, N or T) must say
+  `"variants": true`; the base run asserts it. Without the guard a descriptor edit that drops the flag would
+  keep the base run green and silently remove the variant run (T12) that catches a build keyed to the fixture.
 - **Test ids.** Every new test cites its claim in its docstring as `@claim C-CKS-NN`. Claim ids inside the
   fixtures use the invented areas of 0.9 (`C-V-NN`, `C-M-NN`), never `C-CKS` and never a near miss of it.
 - **Shared helpers.** `test_claims_check_spec.py` imports the `repo` fixture and the helpers of

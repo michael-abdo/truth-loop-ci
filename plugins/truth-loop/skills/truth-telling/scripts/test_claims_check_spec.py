@@ -182,17 +182,19 @@ CKS_ROWS = {  # each descriptor's rows; a row its descriptor lacks, or one liste
     "C-CKS-05": (["05" + r for r in "a b c d e f g h i j k l m n o p q r r2 s t u v w x y z".split()]
                  + ["05a" + r for r in "a b c d e f g h i j k l m n".split()]
                  + ["05ap", "05aq", "05ar", "05as", "05ax", "05ay", "05av", "05aw", "05at", "05au"]
-                 + ["05ah2"]),  # added by the tests author: the title-id mutant survived 05ah (section 3, last line)
+                 + ["05ah2"]  # added by the tests author: the title-id mutant survived 05ah (the rule at the end of doc section 3); doc row 05ah2 added by the review
+                 # added by the review (doc section 3.1): each row below turns a mutant red that every row above let pass
+                 + ["05al2", "05g2", "05az", "05ba", "05bb", "05bc", "05bd", "05be", "05bf", "05bg", "05bh", "05bi", "05bj"]),
     "C-CKS-06": ["B", "U", "MANY", "06c", "06d", "06e", "06f", "z_k", "z_b"],
-    "C-CKS-07": ["07b", "07c", "07d", "07e", "07f", "07g", "07h", "07i", "07j", "07k", "07l", "07n", "07o", "07r"],
-    "C-CKS-08": ["08b", "08c", "08d", "W"],
+    "C-CKS-07": ["07b", "07c", "07d", "07e", "07f", "07g", "07h", "07i", "07j", "07k", "07l", "07n", "07o", "07r", "07s", "07t"],
+    "C-CKS-08": ["08b", "08c", "08d", "08e", "08f", "W"],
     "C-CKS-09": ["09b", "09c", "09d", "09e", "09f", "09g", "09h", "09i", "09j", "09k", "09l", "09m", "09n", "09o", "09p",
                  "09v", "09q", "09q_pinned", "09r"],
     "C-CKS-10": ["a_U_nofix", "a_K_nofix", "a_W_nofix", "a_N_nofix", "b_P_nofix", "d_U_map", "d_P_map"],
     "C-CKS-11": ["11c", "11d", "e_link"],
     "C-CKS-12": ["a", "b1", "b2", "b3", "b4", "b5"],
-    "C-CKS-13": ["a_G", "a_P", "a_B", "b_static", "c_paths"],
-    "C-CKS-14": ["b_MANY", "c_corrupt_map", "d_T_orders"],
+    "C-CKS-13": ["a_G", "a_P", "a_B", "b_static", "c_paths", "d_audit"],
+    "C-CKS-14": ["b_MANY", "c_corrupt_map", "c_stale_map", "d_T_orders"],
 }
 CKS_ALSO = {  # rows a claim names that another claim's descriptor holds (one source per expected report)
     "C-CKS-06": [("C-CKS-05", "05a"), ("C-CKS-05", "05ah2")],
@@ -232,8 +234,13 @@ def cks_descriptor(cid):
     return d
 
 
+CKS_VARIANT_CLAIMS = {f"C-CKS-{n:02d}" for n in range(5, 12)}  # the claims whose rows ride the generic variant run (0.10)
+
+
 def cks_case(cid, row):
-    """The descriptor's case for one doc row; a lost, doubled or unlisted row, or an empty `why`, reads red (R10)."""
+    """The descriptor's case for one doc row; a lost, doubled or unlisted row, an empty `why`, or (C-CKS-05 to C-CKS-11)
+    a row on a variant base that lacks `variants: true` reads red (R10). Without the last check a dropped flag would drop
+    the variant run silently: `cks_params` falls back to the base run, so every other test stays green."""
     cases = cks_descriptor(cid)["cases"]
     rows = [str(c.get("row")) for c in cases]
     assert sorted(rows) == sorted(CKS_ROWS[cid]), (
@@ -241,6 +248,9 @@ def cks_case(cid, row):
     hits = [c for c in cases if c.get("row") == row]
     assert len(hits) == 1, f"{cid}: row {row!r} appears {len(hits)} times in its descriptor"
     assert str(hits[0].get("why", "")).strip(), f"{cid} row {row}: the case gives no why"
+    if cid in CKS_VARIANT_CLAIMS and hits[0].get("base", "P") in CKS_VARIANT_BASES:
+        assert hits[0].get("variants") is True, (
+            f"{cid} row {row}: a row on base {hits[0].get('base', 'P')} must say `variants: true` (0.10), else its variant run is dropped")
     return hits[0]
 
 
@@ -1038,7 +1048,12 @@ def test_C_CKS_05_a_claim_covers_exactly_what_a_covers_block_in_its_section_name
     section's end; every token of the block counts. B_f: 05i-05r2, 05ai (forms that must not count), 05am, 05an, 05ac,
     05ad, 05ae (outside the section), 05w, 05x, 05y, 05aa, 05ah, 05ak (text that must not join a block), 05ah2 (an id
     in the claim's own title, with no Covers line naming it: no edge; added because a title-counts mutant passed 05ah,
-    where the same claim's Covers line names the id anyway)."""
+    where the same claim's Covers line names the id anyway). Rows added by the review, each killing a planted mutant
+    that every row above let pass (§3.1): 05az-05bc (a list item, a star item, a table row and a quote line glued under a
+    Covers line join its block), 05bd (U+FEFF before a definition on line 1), 05be (an indented line joins the block),
+    05bf and 05bg (an indented ### line is no header, as a section end or a block end), 05bh-05bj (a tilde fence, an
+    indented fence and an id on the fence line itself are all inert), 05al2 (a fenced definition ends the section above
+    it), 05g2 (a range names its first id only)."""
     cks_run_case(cid, row, variant, repo, tmp_path_factory)
 
 
@@ -1058,7 +1073,12 @@ def test_C_CKS_06_every_uncovered_requirement_is_reported(cid, row, variant, rep
 def test_C_CKS_07_every_unknown_covers_token_is_reported(cid, row, variant, repo, tmp_path_factory):
     """@claim C-CKS-07 · unknown_covers = each token of a Covers block in a claim's section that names no requirement
     (a strict id outside Q, or a near miss), as it stands, with the sorted claims holding it: 07b-07r one unknown token
-    each, B, MANY; known-good P and 05f; a Covers line outside every section is no entry (05am, 05an, 06e, 06f, T)."""
+    each, B, MANY; known-good P and 05f; a Covers line outside every section is no entry (05am, 05an, 06e, 06f, T). 07s
+    (added by the review): two unknown tokens met in descending string order (R-V-9, then R-V-09) must list in string
+    order, so a mutant that keeps the order of meeting reads red (the object's key order is checked on every run). 07t
+    (added by the review): one unknown token named by nine claims, defined in scrambled order, must list all nine in
+    string order, so a mutant that leaves a set in the process's hash order reads red on every run (1 chance in 9! to
+    pass by luck; the two-claim rows above pass half of the runs by luck)."""
     cks_run_case(cid, row, variant, repo, tmp_path_factory)
 
 
@@ -1066,7 +1086,11 @@ def test_C_CKS_07_every_unknown_covers_token_is_reported(cid, row, variant, repo
 def test_C_CKS_08_every_claim_without_an_edge_is_reported_with_its_reason(cid, row, variant, repo, tmp_path_factory):
     """@claim C-CKS-08 · claims_without_covers = each claim of C with no edge: no_covers_line when none of its sections
     holds a Covers line (08b, 05i-05r2, 05ai, a table-row claim 05at, 06e, 06f), else no_spec_id (08c, 08d, W, 05s, 05t,
-    07k, 07l); B holds both reasons in one run."""
+    07k, 07l); B holds both reasons in one run. 08e (added by the review): two claims with no Covers line, defined in
+    descending string order (C-V-02, then C-V-01), must list in string order, so a mutant that keeps the order of
+    definition reads red. 08f (added by the review): seven such claims, defined in scrambled order after two claims
+    with a Covers line, must list in string order, so a mutant that walks a set of claims in the process's hash order
+    reads red on every run (1 chance in 7! to pass by luck; 08e and B pass many runs by luck)."""
     cks_run_case(cid, row, variant, repo, tmp_path_factory)
 
 
@@ -1530,6 +1554,86 @@ def test_C_CKS_13_b_c_the_built_file_reaches_no_other_script_and_names_no_machin
     cks_report(p, "C-CKS-13 (b) pair: the isolated copy with --spec on P")
 
 
+# (d) is a run-time check. (a) compares bytes and (b) reads the source, so a script that builds the name of spec_check.py
+# apart ("spec_" + "check.py"), or reaches it through os.system, os.popen or getattr(os, "po" + "pen"), passes both: the AST
+# check sees no forbidden import and no string with the full name, and the in-tree script and the copy print the same
+# bytes. An audit hook sees the process start, the open and the import whatever their spelling.
+CKS13_D_BASES = ["P", "B"]
+CKS13_WRAPPER = r'''import json, os, runpy, sys
+events_path, script = sys.argv[1], sys.argv[2]
+PROCESS = ("subprocess.", "os.system", "os.exec", "os.spawn", "os.posix_spawn", "os.fork", "os.forkpty", "os.startfile",
+           "ctypes.", "pty.", "_posixsubprocess")
+seen, live = [], [True]
+def hook(name, args):
+    if not live[0]:
+        return
+    if name.startswith(PROCESS):
+        seen.append(name)
+    elif name == "open" and args:
+        try:
+            target = os.fsdecode(args[0])
+        except Exception:
+            return
+        if "spec_check" in os.path.basename(target):
+            seen.append("open " + target[-120:])
+    elif name == "import" and args and "spec_check" in str(args[0]):
+        seen.append("import " + str(args[0]))
+sys.addaudithook(hook)
+sys.argv = [script] + sys.argv[3:]
+try:
+    runpy.run_path(script, run_name="__main__")
+finally:
+    live[0] = False
+    with open(events_path, "w") as handle:
+        json.dump(seen, handle)
+'''
+
+
+def cks13_watch(script, argv, cwd, events):
+    """`script argv` as a separate `python3 -I` under CKS13_WRAPPER: (the finished process, the audit events it matched)."""
+    p = subprocess.run([sys.executable, "-I", "-c", CKS13_WRAPPER, events, script, *argv], cwd=cwd, capture_output=True,
+                       timeout=PIN_TIMEOUT)
+    assert os.path.exists(events), f"the watch wrote no events file: exit {p.returncode}, stderr {p.stderr.decode('utf-8', 'replace')[-400:]!r}"
+    with open(events, encoding="utf-8") as f:
+        return p, json.load(f)
+
+
+@pytest.mark.parametrize("base", CKS13_D_BASES)
+def test_C_CKS_13_d_the_isolated_copy_starts_no_process_and_opens_no_sibling_script(base, repo, tmp_path_factory):
+    """@claim C-CKS-13 (d) · while the isolated copy runs P and B with --spec under an audit hook (a wrapper run with
+    python3 -I that loads the script through runpy), the hook sees no process start (subprocess, os.system, os.exec*,
+    os.spawn*, fork, ctypes, pty), no open of a file whose name holds spec_check and no import of a module whose name
+    holds it; its stdout, exit code and map equal the in-tree script's, byte for byte. B_f every run: each planted
+    script of the descriptor (a shell through os.system, os.popen reached by getattr, an open and an import of a name
+    built from two strings) run under the same wrapper must show its event, so the watch can say no. Red today through
+    the paired --spec run."""
+    case = cks_case("C-CKS-13", "d_audit")
+    assert case["bases"] == CKS13_D_BASES, case["bases"]
+    mk = _mk(tmp_path_factory)
+    alone = cks13_alone(mk)
+    root = cks_kept_root(base, repo)
+    argv = cks_kept_argv(root) + ["--spec", cks_kept_spec(base, root, mk)]
+    outs = []
+    for script in (SCRIPT, alone):
+        who = "alone" if script == alone else "in tree"
+        mo = os.path.join(mk("map"), "claims-map.json")
+        if script == alone:
+            p, seen = cks13_watch(script, argv + ["--map-out", mo], mk("cwd"), os.path.join(mk("events"), "events.json"))
+        else:
+            p, seen = cks13_run(script, argv + ["--map-out", mo], mk("cwd")), []
+        cks_report(p, f"{base} {who} with --spec")
+        with open(mo, "rb") as f:
+            outs.append((p.returncode, p.stdout, f.read()))
+        assert seen == [], f"{base}: the isolated copy reached for something outside itself: {seen[:6]}"
+    assert outs[0] == outs[1], f"{base}: the watched copy differs from the in-tree script"
+    for planted in case["planted"]:
+        script = os.path.join(mk("planted"), planted["name"] + ".py")
+        pin_write(script, planted["text"])
+        _, seen = cks13_watch(script, [], mk("cwd"), os.path.join(mk("events"), "events.json"))
+        assert any(e.startswith(planted["event"]) for e in seen), (
+            f"B_f {planted['name']}: the watch did not say no (wanted an event starting {planted['event']!r}, saw {seen})")
+
+
 # =====================================================================================================================
 # C-CKS-14 · A run changes nothing, reads no output of its own, and repeats byte for byte
 # =====================================================================================================================
@@ -1539,11 +1643,25 @@ CKS14_NO_ABS = [("C-CKS-05", "05a"), ("C-CKS-06", "B"), ("C-CKS-09", "09q"), ("C
                 ("C-CKS-09", "09e"), ("C-CKS-04", "b2")]
 
 
+CKS14_SANDBOX_VARS = ("TMPDIR", "TMP", "TEMP", "HOME", "XDG_CACHE_HOME", "XDG_CONFIG_HOME", "XDG_DATA_HOME")
+
+
+def cks14_run(argv, cwd, sandbox):
+    """pin_run with every temp, home and cache variable aimed at one empty folder that the test snapshots too, so a file
+    the script drops there (a cache, a lock, a trace) reads as a change (C-CKS-14 (a))."""
+    env = dict(os.environ)
+    for k in CKS14_SANDBOX_VARS:
+        env[k] = sandbox
+    return subprocess.run([sys.executable, "-I", SCRIPT, *argv], cwd=cwd, capture_output=True, timeout=PIN_TIMEOUT, env=env)
+
+
 @pytest.mark.parametrize("cid,row,variant", cks_params("C-CKS-14", rows=[], also=CKS14_SNAPSHOT))
 def test_C_CKS_14_a_a_run_changes_nothing(cid, row, variant, repo, tmp_path_factory):
-    """@claim C-CKS-14 (a) · around each run with --spec: snapshots of R, of the working directory and of the spec's
-    folder (every path with type, size, mode, mtime_ns and sha256) are equal before and after; --map-out sits outside
-    R; a refused run (c_ba, c_nope) leaves its --map-out sentinel as it was. Each report is also compared whole."""
+    """@claim C-CKS-14 (a) · around each run with --spec: snapshots of R, of the working directory, of the spec's folder
+    and of an empty sandbox folder that TMPDIR, TMP, TEMP, HOME and the XDG variables name (every path with type, size,
+    mode, mtime_ns and sha256) are equal before and after, so a cache or trace dropped in a temp or home folder reads
+    red; --map-out sits outside R; a refused run (c_ba, c_nope) leaves its --map-out sentinel as it was. Each report is
+    also compared whole."""
     case = cks_case(cid, row)
     var = cks_variant(cid, row) if variant else None
     mk = _mk(tmp_path_factory)
@@ -1556,9 +1674,10 @@ def test_C_CKS_14_a_a_run_changes_nothing(cid, row, variant, repo, tmp_path_fact
             with open(mo, "wb") as f:
                 f.write(sentinel)
         spec_dir = os.path.dirname(os.path.abspath(os.path.join(run["cwd"], run["spec_vals"][0])))
-        tops = sorted({run["root"], run["cwd"], spec_dir})
+        sandbox = mk("sandbox")
+        tops = sorted({run["root"], run["cwd"], spec_dir, sandbox})
         before = [cks_snapshot(t) for t in tops]
-        p = pin_run(run["argv"], run["cwd"])
+        p = cks14_run(run["argv"], run["cwd"], sandbox)
         after = [cks_snapshot(t) for t in tops]
         if refused:
             err = cks_fill(case["expect"]["error"], run["values"])
@@ -1628,6 +1747,44 @@ def test_C_CKS_14_c_the_map_is_never_read(variant, repo, tmp_path_factory):
     with open(mo, "rb") as f:
         m2 = f.read()
     assert (p2.returncode, p2.stdout, m2) == (p1.returncode, p1.stdout, m1), "the second run read the corrupt map"
+
+
+@pytest.mark.parametrize("variant", [False, True], ids=["base", "variant"])
+def test_C_CKS_14_c_a_well_formed_old_map_is_never_merged_in_or_kept(variant, repo, tmp_path_factory):
+    """@claim C-CKS-14 (c) · P run with --map-out M, then M replaced by a well-formed map with other values (one claim's
+    covers and another claim's title changed), once with its old hash kept and once with the hash recomputed over the
+    changed body, then P run again: each second run's stdout, exit code and M equal the first's. B_f: a run that merges
+    the old map into the new one, and a run that skips the write when the old hash looks current. The corrupt map of the
+    test above stops only a reader that fails on bad JSON; this one stops a reader that accepts a valid map. The first
+    report is compared whole."""
+    case = cks_case("C-CKS-14", "c_stale_map")
+    var = cks_variant("C-CKS-14", "c_stale_map") if variant else None
+    mk = _mk(tmp_path_factory)
+    mo = os.path.join(mk("map"), "claims-map.json")
+    run = cks_build("C-CKS-05", cks_case("C-CKS-05", "05a"), var, repo, mk, mo)
+    p1 = pin_run(run["argv"], run["cwd"])
+    cks_check(cks_report(p1, run["label"]), run)
+    with open(mo, "rb") as f:
+        m1 = f.read()
+    good = json.loads(m1)
+    t = case["tamper"]
+    for self_consistent in (False, True):
+        stale = copy.deepcopy(good)
+        stale["claims"][t["claim"]]["covers"] = [run["tx"](r) for r in t["covers"]]
+        stale["claims"][t["other"]]["title"] = t["title"]
+        assert stale != good, "fixture error: the stale map equals the good one"
+        if self_consistent:
+            stale["hash"] = stale["report"]["map_hash"] = cks_map_hash(stale)
+            assert stale["hash"] != good["hash"], "fixture error: the recomputed hash equals the good one"
+        else:
+            assert stale["hash"] == good["hash"], "fixture error: the kept hash changed"
+        with open(mo, "w", encoding="utf-8") as f:
+            f.write(json.dumps(stale, indent=2, sort_keys=True) + "\n")
+        p2 = pin_run(run["argv"], run["cwd"])
+        with open(mo, "rb") as f:
+            m2 = f.read()
+        which = "recomputed" if self_consistent else "kept"
+        assert (p2.returncode, p2.stdout, m2) == (p1.returncode, p1.stdout, m1), f"the second run used the old map (hash {which})"
 
 
 @pytest.mark.parametrize("variant", [False, True], ids=["base", "variant"])
