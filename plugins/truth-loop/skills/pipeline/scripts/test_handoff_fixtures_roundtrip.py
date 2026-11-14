@@ -623,6 +623,11 @@ def test_C_HFX_10_e_every_refusal_leaves_the_tree_unchanged(cid, row, tmp_path_f
     """@claim C-HFX-10 · (e) each refusal row of the writer's and the checker's refusal claims, run as that row says,
     refuses exactly as it says (exit 2 and its text) and leaves the snapshot (paths, types, modes, bytes; for the
     live writer row the plugin folder and the out folder) unchanged; paired with (a) on R."""
+    (rule,) = own_cases("10e")
+    assert rule["of"] == ["C-HFX-03", "C-HFX-06"] and len(rule["rows"]) == 2, "descriptor: the claims (e) covers"
+    for c_id, listed in zip(rule["of"], rule["rows"]):  # no refusal row goes unlisted, none runs unnamed (R10)
+        have = list(dict.fromkeys(c["row"] for c in descriptor(c_id)))
+        assert listed == have, f"{c_id}: 10e lists rows {listed}; its descriptor holds {have} (R10)"
     cases = [c for c in descriptor(cid) if c["row"] == row]
     assert cases, f"{cid}: no case for row {row}"
     bad = []

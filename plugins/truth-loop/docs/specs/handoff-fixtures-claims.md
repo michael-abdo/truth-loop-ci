@@ -409,7 +409,8 @@ dropped or cut at a first block (04p); hashed as text only when it decodes, so a
 behaves the same): `isfile` read as `exists` in the fixture pass, because the try that 04e forces already reads a
 folder as missing.
 **Tautology.** Whole-line comparison: a missing, extra or re-ordered key fails (T3). `fixtures_locked` stays exact
-(3, 14). 04b stops a size test; 04l stops a cwd read. Expected hashes come from the test's bytes (R17).
+(3, 14). 04b stops a size test; 04l stops a cwd read. Expected hashes come from the test's bytes (R17): in 04p and
+04q the test hashes the very base64 bytes (and `times`) it writes, never a number from this doc or a script.
 **Today.** 04a–04h, 04l, 04m, 04n, 04o, 04p and 04q print today's ok line (`checked` 1; 04m: 2), exit 0 (the gap; 04n exits 0
 where it should exit 1); 04i–04k exit 1 without the three new keys → every row red.
 
@@ -724,8 +725,8 @@ the mutant.
   "variants", "expect_exit", "expect_stdout", "expect_stderr", "expect_paths", "expect_sha256", "today"}]}`. Every
   case carries a non-empty `why`; `today` records what the reference build printed (the red-today proof). No
   descriptor holds an absolute path of any machine.
-- **Extra keys some rows carry** (each is read by a test; the review's null-oracle pass perturbs every one and needs
-  the row red): `row` (the label the rows-listed guard compares), `map` (edits to R's claims map before the run),
+- **Extra keys some rows carry** (each is read by a test; the review's null-oracle pass perturbs every expected-value
+  key and needs the row red, see below): `row` (the label the rows-listed guard compares), `map` (edits to R's claims map before the run),
   `argv_set` (flag values replaced), `$sha_b64` (a value inside a handoff edit: the digest of the bytes a tree op writes
   later, with the same `times`), `live` (a committed slug and a real folder instead of R), `sentinel` (an existing
   `--out` file holding `OLD\n`), `expect_stderr_last` (only the last stderr line compared), `expect_block` (the v2
@@ -736,10 +737,16 @@ the mutant.
 - **What each test compares.** The write-side rows assert the exit code, stdout and stderr the descriptor names, the
   file bytes, the v2 block and every digest (a row cannot pass on the files alone). The check-side rows compare the
   exit code and the whole stdout line, never a substring. C-HFX-09 runs the relative, absolute and bare argv forms
-  over every row of C-HFX-04..07, one test per row and form. The null-oracle pass: each of these keys, set to a wrong
-  value in one row at a time, turns that row's own test red.
+  over every row of C-HFX-04..07, one test per row and form. The null-oracle pass: every expected-value key (`why`, the
+  `expect_*` keys, `files_sha256`, `workflow`, `cfg_fixtures`, `paired`, `of`, `rows`, `forms`, `pairs`, `reformat`,
+  `expect_locked`), set to a wrong value in one row at a time (the first or the last item of a list, an extra item, a
+  missing item), turns that row's own test red; so does a wrong `times` or `$sha_b64` inside an input. The other input
+  keys (`base`, `tree`, `handoff` edits, `argv_*`, `cwd`, `map`, `live`, `sentinel`, `variants`) hold no expected
+  value: the Mutants line of each claim in §1 pins them.
 - **Rows-listed guard.** Each test file names its descriptors' rows in a list; a row the list lacks, or a listed row a
-  descriptor lacks, reads red (R10: no silent skip). A row on R marked `variants: true` that loses the flag reads red.
+  descriptor lacks, reads red (R10: no silent skip). A row on R marked `variants: true` that loses the flag reads red. The roundtrip test compares C-HFX-10 (e)'s `rows`
+  with the rows C-HFX-03 and C-HFX-06 hold, so a refusal row that joins either descriptor runs in (e) or reads red;
+  C-HFX-09 asserts its `pairs` exactly (the hold-today row and the new-behaviour row each pairs with, rule 0.7).
 - **Test files.** `skills/truth-telling/scripts/test_write_handoff_fixtures.py` (C-HFX-01, -02, -03, -08, -11),
   `skills/execute/scripts/test_check_handoff_fixtures.py` (C-HFX-04, -05, -06, -07, -09; it writes H1 and H2 itself and
   never runs write_handoff.py), `skills/pipeline/scripts/test_handoff_fixtures_roundtrip.py` (C-HFX-10; it needs both

@@ -671,6 +671,8 @@ def test_C_HFX_09_guard_contract_holds_on_every_row(cid, row, variant, tmp_path_
     (rule,) = descriptor("C-HFX-09")
     assert rule["of"] == ["C-HFX-04", "C-HFX-05", "C-HFX-06", "C-HFX-07"]
     assert rule["forms"] == ["rel", "abs", "bare"], "descriptor: the three argv forms guard_check runs"
+    assert rule["pairs"] == {"06g": ["C-HFX-06", "06c"], "07f": ["C-HFX-07", "07b"]}, (
+        "descriptor: the rows that hold today's bytes and the new-behaviour row each pairs with (0.7)")
     cases, extra = guard_cases(cid, row, rule)
     bad = []
     for case in cases:

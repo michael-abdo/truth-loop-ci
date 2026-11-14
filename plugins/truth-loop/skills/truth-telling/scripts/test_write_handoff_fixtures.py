@@ -848,6 +848,7 @@ def test_C_HFX_11_a_handoff_cfg_holds_fixtures_FIXTURES_once():
     --fixtures ${wt}/${FIXTURES}."""
     (case,) = row_cases("C-HFX-11", "11a")
     want = case["workflow"]
+    assert WORKFLOW.replace(os.sep, "/").endswith("/" + want["file"]), "descriptor: the file this test reads"
     text = workflow_text()
     assert text.count(want["const"]) == 1 and len(re.findall(r"\bconst\s+FIXTURES\b", text)) == 1, "kept: FIXTURES"
     assert text.count(want["template"]) == want["template_count"], "kept: both claims_check templates"
