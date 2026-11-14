@@ -347,6 +347,76 @@
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
   },
   {
+   "name": "02q",
+   "why": "the real start answer with check_exit 1 and a top-level ok true",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {
+    "anchor:start": [
+     {
+      "op": "set",
+      "at": [
+       "check_exit"
+      ],
+      "value": 1
+     },
+     {
+      "op": "set",
+      "at": [
+       "ok"
+      ],
+      "value": true
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "refusal": "check_failed",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02q",
+   "why": "the real start answer with check null and a top-level ok true",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {
+    "anchor:start": [
+     {
+      "op": "set",
+      "at": [
+       "check"
+      ],
+      "value": null
+     },
+     {
+      "op": "set",
+      "at": [
+       "ok"
+      ],
+      "value": true
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "refusal": "check_failed",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
    "name": "02m",
    "why": "the check script is a path that does not exist",
    "base": "G2",
@@ -451,6 +521,174 @@
       "at": [
        "worktree"
       ]
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "refusal": "no_answer",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02n",
+   "why": "the real start answer with commit \"abc1234\" (a short form of a commit id)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {
+    "anchor:start": [
+     {
+      "op": "set",
+      "at": [
+       "commit"
+      ],
+      "value": "abc1234"
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "refusal": "no_answer",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02n",
+   "why": "the real start answer with commit \"HEAD\" (not hex)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {
+    "anchor:start": [
+     {
+      "op": "set",
+      "at": [
+       "commit"
+      ],
+      "value": "HEAD"
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "refusal": "no_answer",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02n",
+   "why": "the real start answer with path \"\" (empty)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {
+    "anchor:start": [
+     {
+      "op": "set",
+      "at": [
+       "path"
+      ],
+      "value": ""
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "refusal": "no_answer",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02n",
+   "why": "the real start answer with index 63 hex digits",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {
+    "anchor:start": [
+     {
+      "op": "set",
+      "at": [
+       "index"
+      ],
+      "value": "000000000000000000000000000000000000000000000000000000000000000"
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "refusal": "no_answer",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02n",
+   "why": "the real start answer with version 3",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {
+    "anchor:start": [
+     {
+      "op": "set",
+      "at": [
+       "version"
+      ],
+      "value": 3
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "refusal": "no_answer",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02n",
+   "why": "the real start answer with check [] (an array)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {
+    "anchor:start": [
+     {
+      "op": "set",
+      "at": [
+       "check"
+      ],
+      "value": []
      }
     ]
    },

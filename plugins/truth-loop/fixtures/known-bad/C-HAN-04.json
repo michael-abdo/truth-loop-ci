@@ -838,6 +838,688 @@
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
   {
+   "name": "04p",
+   "why": "answer patched: commit \"abc1234\" (a short form of a commit id)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "mkdir -p src",
+     "printf 'x = 1\\n' > src/a.py",
+     "git add -A",
+     "git commit -qm a"
+    ]
+   },
+   "answers": {},
+   "patch": {
+    "guard:impl:u1": [
+     {
+      "op": "set",
+      "at": [
+       "commit"
+      ],
+      "value": "abc1234"
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "no_answer",
+       "answer": {
+        "$named": {
+         "commit": "abc1234"
+        }
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "04p",
+   "why": "answer patched: commit \"HEAD\" (not hex)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "mkdir -p src",
+     "printf 'x = 1\\n' > src/a.py",
+     "git add -A",
+     "git commit -qm a"
+    ]
+   },
+   "answers": {},
+   "patch": {
+    "guard:impl:u1": [
+     {
+      "op": "set",
+      "at": [
+       "commit"
+      ],
+      "value": "HEAD"
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "no_answer",
+       "answer": {
+        "$named": {
+         "commit": "HEAD"
+        }
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "04p",
+   "why": "answer patched: index 64 characters that are not hex",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "mkdir -p src",
+     "printf 'x = 1\\n' > src/a.py",
+     "git add -A",
+     "git commit -qm a"
+    ]
+   },
+   "answers": {},
+   "patch": {
+    "guard:impl:u1": [
+     {
+      "op": "set",
+      "at": [
+       "index"
+      ],
+      "value": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "no_answer",
+       "answer": {
+        "$named": {
+         "index": "gggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg"
+        }
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "04p",
+   "why": "answer patched: head 65 hex digits",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "mkdir -p src",
+     "printf 'x = 1\\n' > src/a.py",
+     "git add -A",
+     "git commit -qm a"
+    ]
+   },
+   "answers": {},
+   "patch": {
+    "guard:impl:u1": [
+     {
+      "op": "set",
+      "at": [
+       "head"
+      ],
+      "value": "00000000000000000000000000000000000000000000000000000000000000000"
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "no_answer",
+       "answer": {
+        "$named": {
+         "head": "00000000000000000000000000000000000000000000000000000000000000000"
+        }
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "04p",
+   "why": "answer patched: worktree 63 hex digits",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "mkdir -p src",
+     "printf 'x = 1\\n' > src/a.py",
+     "git add -A",
+     "git commit -qm a"
+    ]
+   },
+   "answers": {},
+   "patch": {
+    "guard:impl:u1": [
+     {
+      "op": "set",
+      "at": [
+       "worktree"
+      ],
+      "value": "000000000000000000000000000000000000000000000000000000000000000"
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "no_answer",
+       "answer": {
+        "$named": {
+         "worktree": "000000000000000000000000000000000000000000000000000000000000000"
+        }
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "04p",
+   "why": "answer patched: descends \"true\" (a string)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "mkdir -p src",
+     "printf 'x = 1\\n' > src/a.py",
+     "git add -A",
+     "git commit -qm a"
+    ]
+   },
+   "answers": {},
+   "patch": {
+    "guard:impl:u1": [
+     {
+      "op": "set",
+      "at": [
+       "descends"
+      ],
+      "value": "true"
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "no_answer",
+       "answer": {
+        "$named": {
+         "descends": "true"
+        }
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "04p",
+   "why": "answer patched: version 3",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "mkdir -p src",
+     "printf 'x = 1\\n' > src/a.py",
+     "git add -A",
+     "git commit -qm a"
+    ]
+   },
+   "answers": {},
+   "patch": {
+    "guard:impl:u1": [
+     {
+      "op": "set",
+      "at": [
+       "version"
+      ],
+      "value": 3
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "no_answer",
+       "answer": {
+        "$named": {
+         "version": 3
+        }
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "04p",
+   "why": "answer patched: check_exit false (a bool)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "mkdir -p src",
+     "printf 'x = 1\\n' > src/a.py",
+     "git add -A",
+     "git commit -qm a"
+    ]
+   },
+   "answers": {},
+   "patch": {
+    "guard:impl:u1": [
+     {
+      "op": "set",
+      "at": [
+       "check_exit"
+      ],
+      "value": false
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "no_answer",
+       "answer": {
+        "$named": {
+         "check_exit": false
+        }
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "04p",
+   "why": "answer patched: check [] (an array)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "mkdir -p src",
+     "printf 'x = 1\\n' > src/a.py",
+     "git add -A",
+     "git commit -qm a"
+    ]
+   },
+   "answers": {},
+   "patch": {
+    "guard:impl:u1": [
+     {
+      "op": "set",
+      "at": [
+       "check"
+      ],
+      "value": []
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "no_answer",
+       "answer": {
+        "$named": {
+         "check": []
+        }
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "04p",
+   "why": "answer patched: check \"x\" (a string)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "mkdir -p src",
+     "printf 'x = 1\\n' > src/a.py",
+     "git add -A",
+     "git commit -qm a"
+    ]
+   },
+   "answers": {},
+   "patch": {
+    "guard:impl:u1": [
+     {
+      "op": "set",
+      "at": [
+       "check"
+      ],
+      "value": "x"
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "no_answer",
+       "answer": {
+        "$named": {
+         "check": "x"
+        }
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "04p",
+   "why": "answer patched: process_exit false (a bool)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "mkdir -p src",
+     "printf 'x = 1\\n' > src/a.py",
+     "git add -A",
+     "git commit -qm a"
+    ]
+   },
+   "answers": {},
+   "patch": {
+    "guard:impl:u1": [
+     {
+      "op": "set",
+      "at": [
+       "process_exit"
+      ],
+      "value": false
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "no_answer",
+       "answer": {
+        "$named": {
+         "process_exit": false
+        }
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
    "name": "04f",
    "why": "worktree upper-cased",
    "base": "G2",
@@ -1327,6 +2009,217 @@
           "fixtures_locked": 3,
           "added": []
          }
+        }
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "04q",
+   "why": "a failing answer with the relay's own ok trusted: check null and a top-level ok true",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "mkdir -p src",
+     "printf 'x = 1\\n' > src/a.py",
+     "git add -A",
+     "git commit -qm a"
+    ]
+   },
+   "answers": {},
+   "patch": {
+    "guard:impl:u1": [
+     {
+      "op": "set",
+      "at": [
+       "check"
+      ],
+      "value": null
+     },
+     {
+      "op": "set",
+      "at": [
+       "ok"
+      ],
+      "value": true
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "check_failed",
+       "answer": {
+        "$named": {
+         "check": null,
+         "ok": true
+        }
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "04q",
+   "why": "a failing answer with the relay's own ok trusted: check_exit 1 and a top-level ok true",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "mkdir -p src",
+     "printf 'x = 1\\n' > src/a.py",
+     "git add -A",
+     "git commit -qm a"
+    ]
+   },
+   "answers": {},
+   "patch": {
+    "guard:impl:u1": [
+     {
+      "op": "set",
+      "at": [
+       "check_exit"
+      ],
+      "value": 1
+     },
+     {
+      "op": "set",
+      "at": [
+       "ok"
+      ],
+      "value": true
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "check_failed",
+       "answer": {
+        "$named": {
+         "check_exit": 1,
+         "ok": true
+        }
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "04q",
+   "why": "a failing answer with the relay's own ok trusted: check.ok false and a top-level ok true",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "mkdir -p src",
+     "printf 'x = 1\\n' > src/a.py",
+     "git add -A",
+     "git commit -qm a"
+    ]
+   },
+   "answers": {},
+   "patch": {
+    "guard:impl:u1": [
+     {
+      "op": "set",
+      "at": [
+       "check",
+       "ok"
+      ],
+      "value": false
+     },
+     {
+      "op": "set",
+      "at": [
+       "ok"
+      ],
+      "value": true
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "check_failed",
+       "answer": {
+        "$named": {
+         "check.ok": false,
+         "ok": true
         }
        }
       },
