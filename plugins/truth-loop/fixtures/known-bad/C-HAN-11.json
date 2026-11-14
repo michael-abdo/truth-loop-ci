@@ -236,8 +236,7 @@
       "fixtures_locked": 3,
       "added": []
      }
-    },
-    "same_as_plain": true
+    }
    },
    "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
   },
@@ -287,8 +286,7 @@
       "fixtures_locked": 3,
       "added": []
      }
-    },
-    "same_as_plain": true
+    }
    },
    "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
   },

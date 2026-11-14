@@ -18,8 +18,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "handoff_untracked",
-    "unchanged": true
+    "refusal": "handoff_untracked"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
@@ -40,8 +39,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "handoff_missing",
-    "unchanged": true
+    "refusal": "handoff_missing"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
@@ -60,8 +58,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "handoff_dirty",
-    "unchanged": true
+    "refusal": "handoff_dirty"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
@@ -82,8 +79,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "handoff_dirty",
-    "unchanged": true
+    "refusal": "handoff_dirty"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
@@ -103,8 +99,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "handoff_dirty",
-    "unchanged": true
+    "refusal": "handoff_dirty"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
@@ -126,8 +121,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "handoff_dirty",
-    "unchanged": true
+    "refusal": "handoff_dirty"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
@@ -150,8 +144,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "handoff_dirty",
-    "unchanged": true
+    "refusal": "handoff_dirty"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
@@ -170,8 +163,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "no_head",
-    "unchanged": true
+    "refusal": "no_head"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
@@ -192,8 +184,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "no_head",
-    "unchanged": true
+    "refusal": "no_head"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
@@ -215,8 +206,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "handoff_untracked",
-    "unchanged": true
+    "refusal": "handoff_untracked"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
@@ -236,8 +226,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "bad_version",
-    "unchanged": true
+    "refusal": "bad_version"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
   },
@@ -257,8 +246,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "bad_version",
-    "unchanged": true
+    "refusal": "bad_version"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
   },
@@ -278,8 +266,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "bad_version",
-    "unchanged": true
+    "refusal": "bad_version"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
   },
@@ -299,8 +286,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "bad_version",
-    "unchanged": true
+    "refusal": "bad_version"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
   },
@@ -320,8 +306,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "bad_version",
-    "unchanged": true
+    "refusal": "bad_version"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
   },
@@ -341,8 +326,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "check_failed",
-    "unchanged": true
+    "refusal": "check_failed"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
   },
@@ -376,8 +360,7 @@
    },
    "block": [],
    "expect": {
-    "refusal": "check_failed",
-    "unchanged": true
+    "refusal": "check_failed"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
@@ -411,8 +394,7 @@
    },
    "block": [],
    "expect": {
-    "refusal": "check_failed",
-    "unchanged": true
+    "refusal": "check_failed"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
@@ -431,8 +413,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "handoff_untracked",
-    "unchanged": true
+    "refusal": "handoff_untracked"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
   },
@@ -451,8 +432,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "check_failed",
-    "unchanged": true
+    "refusal": "check_failed"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
   },
@@ -471,8 +451,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "no_answer",
-    "unchanged": true
+    "refusal": "no_answer"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
@@ -491,8 +470,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "no_answer",
-    "unchanged": true
+    "refusal": "no_answer"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
@@ -519,8 +497,7 @@
    },
    "block": [],
    "expect": {
-    "refusal": "no_answer",
-    "unchanged": true
+    "refusal": "no_answer"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
@@ -546,8 +523,7 @@
    },
    "block": [],
    "expect": {
-    "refusal": "no_answer",
-    "unchanged": true
+    "refusal": "no_answer"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
@@ -574,8 +550,7 @@
    },
    "block": [],
    "expect": {
-    "refusal": "no_answer",
-    "unchanged": true
+    "refusal": "no_answer"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
@@ -602,8 +577,7 @@
    },
    "block": [],
    "expect": {
-    "refusal": "no_answer",
-    "unchanged": true
+    "refusal": "no_answer"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
@@ -630,8 +604,7 @@
    },
    "block": [],
    "expect": {
-    "refusal": "no_answer",
-    "unchanged": true
+    "refusal": "no_answer"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
@@ -658,8 +631,7 @@
    },
    "block": [],
    "expect": {
-    "refusal": "no_answer",
-    "unchanged": true
+    "refusal": "no_answer"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
@@ -686,8 +658,7 @@
    },
    "block": [],
    "expect": {
-    "refusal": "no_answer",
-    "unchanged": true
+    "refusal": "no_answer"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
@@ -714,8 +685,7 @@
    },
    "block": [],
    "expect": {
-    "refusal": "no_answer",
-    "unchanged": true
+    "refusal": "no_answer"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
@@ -734,8 +704,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "handoff_dirty",
-    "unchanged": true
+    "refusal": "handoff_dirty"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
   },
@@ -754,8 +723,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "handoff_dirty",
-    "unchanged": true
+    "refusal": "handoff_dirty"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
@@ -776,8 +744,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "handoff_dirty",
-    "unchanged": true
+    "refusal": "handoff_dirty"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
@@ -797,8 +764,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "legacy_handoff",
-    "unchanged": true
+    "refusal": "legacy_handoff"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
   },
@@ -820,8 +786,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "legacy_flag_on_v2",
-    "unchanged": true
+    "refusal": "legacy_flag_on_v2"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
   },
@@ -840,8 +805,7 @@
    "patch": {},
    "block": [],
    "expect": {
-    "refusal": "handoff_untracked",
-    "unchanged": true
+    "refusal": "handoff_untracked"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
   }

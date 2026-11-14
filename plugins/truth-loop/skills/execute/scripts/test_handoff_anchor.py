@@ -594,7 +594,7 @@ def stub_case(case, tmpf, text=None):
     c.args = stub_args(case, c)
     scenario = {"args": c.args, "args_absent": False, "cwd": c.repo, "env": c.env, "ops": c.ops,
                 "answers": case["answers"], "patch": case["patch"], "block": case["block"]}
-    before = snapshot(c.top) if c.expect.get("unchanged") else None
+    before = snapshot(c.top) if "refusal" in c.expect and not c.live else None  # 0.3: a refusal leaves the repo as it was
     live = live_state() if c.live else None
     res = run_stub(workflow_text() if text is None else text, scenario, os.path.join(c.work, "stub"))
     c.snap = snap_diff(before, snapshot(c.top)) if before is not None else []
@@ -814,8 +814,12 @@ def program_problems(e, code, out, err, where):
             p.append(f"{where}: the line is not json.dumps's default form")
     if "named" in e:
         p += named_problems(obj, e["named"], where)
-    if "refuted" in e and not named_problems(obj, e["refuted"], where):
-        p.append(f"{where}: B_f: the comparison with {e['refuted']!r} found no difference, so it cannot say no")
+    if "refuted" in e:
+        k0 = next(c for _, c in cases("C-HAN-07", "07b") if c["base"] == "program" and "named" in c["expect"])
+        assert e["refuted"] == {"check": k0["expect"]["named"]["check"]}, \
+            f"{where}: descriptor: the refuted target must be K0, the check of the G2 07b case"
+        if not named_problems(obj, e["refuted"], where):
+            p.append(f"{where}: B_f: the comparison with {e['refuted']!r} found no difference, so it cannot say no")
     return p
 
 
@@ -824,10 +828,10 @@ def program_case(case, tmpf, prog, where):
     before = snapshot(c.top)
     code, out, err = run_program(prog, expand(case["args"]["argv"], c.map), c.cwd, c.env)
     p = program_problems(c.expect, code, out, err, where)
-    if c.expect.get("same_as_plain"):
+    if c.env:  # an env that must change nothing: GIT_* naming a decoy (11c), PYTHONPATH naming a poison (11f)
         code2, out2, _ = run_program(prog, expand(case["args"]["argv"], c.map), c.cwd)
         if (code2, out2) != (code, out):
-            p.append(f"{where}: with GIT_* set it printed {out!r}; without, {out2!r} (want the same line)")
+            p.append(f"{where}: with the env {sorted(c.env)} set it printed {out!r}; without, {out2!r} (want the same line)")
     moved = snap_diff(before, snapshot(c.top))
     if moved:
         p.append(f"{where}: the program changed the repo at {moved}")
@@ -1184,6 +1188,7 @@ def test_C_HAN_11_the_program_only_reads_and_repeats_itself(tmp_path_factory):
         if code != 0 or parse_line(out, "11e")[1]:
             bad.append(f"11e: {run['argv'][3:]} exit {code}, stdout {out[:300]!r}, stderr {err[-300:]!r}")
     first, second = c.expect["same_bytes"]
+    assert first != second and runs[first] == runs[second], "11e: same_bytes names two runs of (a), one argv and env"
     if outs[first] != outs[second]:
         bad.append(f"11e: two runs of (a) printed {outs[first]!r} and {outs[second]!r}")
     moved = snap_diff(before, snapshot(c.top))
