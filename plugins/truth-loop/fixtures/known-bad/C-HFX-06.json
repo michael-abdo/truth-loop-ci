@@ -567,6 +567,47 @@
    }
   },
   {
+   "row": "06c",
+   "name": "06c_3_no_block",
+   "why": "B_f: version 3 and the block gone: E1 (neither integer 1 nor integer 2), never E2",
+   "base": "R",
+   "handoff": {
+    "from": "H2",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "version"
+      ],
+      "value": 3
+     },
+     {
+      "op": "del",
+      "at": [
+       "fixtures"
+      ]
+     }
+    ]
+   },
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": {
+    "ok": false,
+    "error": "bad handoff: version must be 1 or 2"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
    "row": "06d",
    "name": "06d_empty",
    "why": "B_f: an empty lock never reads as fine (T2)",
@@ -763,6 +804,120 @@
        0,
        "sha256"
       ]
+     }
+    ]
+   },
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": {
+    "ok": false,
+    "error": "bad handoff: fixtures malformed"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "06e",
+   "name": "06e_sha65",
+   "why": "B_f: a 65-character sha256 (64 hex digits and one more); the rest of H2 kept: E5, never skipped or hashed",
+   "base": "R",
+   "handoff": {
+    "from": "H2",
+    "edits": [
+     {
+      "op": "suffix",
+      "at": [
+       "fixtures",
+       "files",
+       0,
+       "sha256"
+      ],
+      "value": "0"
+     }
+    ]
+   },
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": {
+    "ok": false,
+    "error": "bad handoff: fixtures malformed"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "06e",
+   "name": "06e_sha_nl",
+   "why": "B_f: a 64-hex sha256 and a newline (a $ anchor would let it pass); the rest of H2 kept: E5, never skipped or hashed",
+   "base": "R",
+   "handoff": {
+    "from": "H2",
+    "edits": [
+     {
+      "op": "suffix",
+      "at": [
+       "fixtures",
+       "files",
+       0,
+       "sha256"
+      ],
+      "value": "\n"
+     }
+    ]
+   },
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": {
+    "ok": false,
+    "error": "bad handoff: fixtures malformed"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "06e",
+   "name": "06e_sha_int",
+   "why": "B_f: sha256 = 7; the rest of H2 kept: E5, never skipped or hashed",
+   "base": "R",
+   "handoff": {
+    "from": "H2",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "files",
+       0,
+       "sha256"
+      ],
+      "value": 7
      }
     ]
    },
@@ -1343,7 +1498,7 @@
   {
    "row": "06e",
    "name": "06e_dir_abs",
-   "why": "B_f: dir absolute; the rest of H2 kept: E5, never skipped or hashed",
+   "why": "B_f: dir absolute, every path under it; the rest of H2 kept: E5, never skipped or hashed",
    "base": "R",
    "handoff": {
     "from": "H2",
@@ -1355,6 +1510,36 @@
        "dir"
       ],
       "value": "/x"
+     },
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "files",
+       0,
+       "path"
+      ],
+      "value": "/x/C-V-01.extra.json"
+     },
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "files",
+       1,
+       "path"
+      ],
+      "value": "/x/C-V-01.json"
+     },
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "files",
+       2,
+       "path"
+      ],
+      "value": "/x/C-V-02.json"
      }
     ]
    },
@@ -1379,7 +1564,7 @@
   {
    "row": "06e",
    "name": "06e_dir_up",
-   "why": "B_f: dir outside the root; the rest of H2 kept: E5, never skipped or hashed",
+   "why": "B_f: dir outside the root, every path under it; the rest of H2 kept: E5, never skipped or hashed",
    "base": "R",
    "handoff": {
     "from": "H2",
@@ -1391,6 +1576,102 @@
        "dir"
       ],
       "value": "../x"
+     },
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "files",
+       0,
+       "path"
+      ],
+      "value": "../x/C-V-01.extra.json"
+     },
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "files",
+       1,
+       "path"
+      ],
+      "value": "../x/C-V-01.json"
+     },
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "files",
+       2,
+       "path"
+      ],
+      "value": "../x/C-V-02.json"
+     }
+    ]
+   },
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": {
+    "ok": false,
+    "error": "bad handoff: fixtures malformed"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "06e",
+   "name": "06e_dir_dotdot",
+   "why": "B_f: dir = .. (the parent itself), every path under it; the rest of H2 kept: E5, never skipped or hashed",
+   "base": "R",
+   "handoff": {
+    "from": "H2",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "dir"
+      ],
+      "value": ".."
+     },
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "files",
+       0,
+       "path"
+      ],
+      "value": "../C-V-01.extra.json"
+     },
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "files",
+       1,
+       "path"
+      ],
+      "value": "../C-V-01.json"
+     },
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "files",
+       2,
+       "path"
+      ],
+      "value": "../C-V-02.json"
      }
     ]
    },
@@ -1631,6 +1912,79 @@
    }
   },
   {
+   "row": "06e",
+   "name": "06e_entry_str",
+   "why": "B_f: a files entry that is a string, not an object; the rest of H2 kept: E5, never skipped or hashed",
+   "base": "R",
+   "handoff": {
+    "from": "H2",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "files",
+       0
+      ],
+      "value": "x"
+     }
+    ]
+   },
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": {
+    "ok": false,
+    "error": "bad handoff: fixtures malformed"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "06e",
+   "name": "06e_dir_int",
+   "why": "B_f: dir = 7; the rest of H2 kept: E5, never skipped or hashed",
+   "base": "R",
+   "handoff": {
+    "from": "H2",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "dir"
+      ],
+      "value": 7
+     }
+    ]
+   },
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": {
+    "ok": false,
+    "error": "bad handoff: fixtures malformed"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
    "row": "06f",
    "name": "06f",
    "why": "B_f: 06a, 06c and 06e again on a tree where f1, f2 and f3 all got edited: still exit 2 with the same text (validation before the hash pass)",
@@ -1711,6 +2065,264 @@
    "today": {
     "exit": 2,
     "stdout": "{\"ok\": false, \"error\": \"bad handoff: 'test_files'\"}"
+   }
+  },
+  {
+   "row": "06h",
+   "name": "06h_legacy_empty_files",
+   "why": "B_f: version 1 carrying a block whose files are []: E3, never E4",
+   "base": "R",
+   "handoff": {
+    "from": "H1",
+    "edits": [
+     {
+      "op": "copy_h2",
+      "at": [
+       "fixtures"
+      ]
+     },
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "files"
+      ],
+      "value": []
+     }
+    ]
+   },
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": {
+    "ok": false,
+    "error": "bad handoff: fixtures needs version 2"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "06h",
+   "name": "06h_legacy_malformed",
+   "why": "B_f: version 1 carrying a block with an extra key: E3, never E5",
+   "base": "R",
+   "handoff": {
+    "from": "H1",
+    "edits": [
+     {
+      "op": "copy_h2",
+      "at": [
+       "fixtures"
+      ]
+     },
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "note"
+      ],
+      "value": "x"
+     }
+    ]
+   },
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": {
+    "ok": false,
+    "error": "bad handoff: fixtures needs version 2"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "06h",
+   "name": "06h_v3_empty_files",
+   "why": "B_f: version 3 and files []: E1, never E4",
+   "base": "R",
+   "handoff": {
+    "from": "H2",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "version"
+      ],
+      "value": 3
+     },
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "files"
+      ],
+      "value": []
+     }
+    ]
+   },
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": {
+    "ok": false,
+    "error": "bad handoff: version must be 1 or 2"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "06h",
+   "name": "06h_v3_malformed",
+   "why": "B_f: version 3 and an extra key in the block: E1, never E5",
+   "base": "R",
+   "handoff": {
+    "from": "H2",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "version"
+      ],
+      "value": 3
+     },
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "note"
+      ],
+      "value": "x"
+     }
+    ]
+   },
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": {
+    "ok": false,
+    "error": "bad handoff: version must be 1 or 2"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "06h",
+   "name": "06h_empty_files_extra_key",
+   "why": "B_f: files [] and an extra key in the block: E4, never E5",
+   "base": "R",
+   "handoff": {
+    "from": "H2",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "files"
+      ],
+      "value": []
+     },
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "note"
+      ],
+      "value": "x"
+     }
+    ]
+   },
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": {
+    "ok": false,
+    "error": "bad handoff: fixtures.files empty"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "06h",
+   "name": "06h_empty_files_bad_pattern",
+   "why": "B_f: files [] and id_pattern = 7: E4, never E5",
+   "base": "R",
+   "handoff": {
+    "from": "H2",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "files"
+      ],
+      "value": []
+     },
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "id_pattern"
+      ],
+      "value": 7
+     }
+    ]
+   },
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": {
+    "ok": false,
+    "error": "bad handoff: fixtures.files empty"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
    }
   }
  ]

@@ -57,7 +57,7 @@ SEED = int(_SEED_TEXT) if _SEED_TEXT else random.SystemRandom().randrange(1, 2 *
 ROWS = {  # each descriptor's rows, as the claims doc names them (section 6, rows-listed guard)
     "C-HFX-04": "04a 04b 04c 04d 04e 04f 04g 04h 04i 04j 04k 04l 04m".split(),
     "C-HFX-05": "05a 05b 05c 05d 05e 05f 05g 05h 05i".split(),
-    "C-HFX-06": "06a 06b 06c 06d 06e 06f 06g".split(),
+    "C-HFX-06": "06a 06b 06c 06d 06e 06f 06g 06h".split(),
     "C-HFX-07": "07a 07b 07c 07d 07e 07f".split(),
     "C-HFX-09": ["09"],
 }
@@ -345,6 +345,8 @@ def edit_doc(doc, edits, root, tx, h2):
             node[last] = node[last][:-1]
         elif op == "upper":
             node[last] = node[last].upper()
+        elif op == "suffix":  # the string, then the value (06e: a 65th hex digit, a trailing newline)
+            node[last] = node[last] + e["value"]
         else:
             raise AssertionError(f"descriptor: unknown handoff edit {op!r}")
 
@@ -499,8 +501,9 @@ def expect_rows(cases, tmpf, variant=False, extra_tree=(), label=""):
 def test_C_HFX_04_v2_names_each_locked_fixture_that_changed_or_vanished(row, variant, tmp_path_factory):
     """@claim C-HFX-04 · R with H2, the tree changed after the handoff: an edited fixture lands in `edited`, a gone,
     folder-replaced or unreadable one in `missing` (no traceback), the folder itself in `missing` when it cannot be
-    listed; the whole line is K0 plus the row's difference, exit 1. 04l (cwd holds its own fixtures folder, absolute
-    paths) reads K0, exit 0; 04m locks the real shared folder's claims-check-spec files in a temp copy."""
+    listed; the whole line is K0 plus the row's difference, exit 1; the lists follow the handoff's file order, sorted
+    or not (04f). 04l (cwd holds its own fixtures folder, absolute paths) reads K0, exit 0; 04m locks the real shared
+    folder's claims-check-spec files in a temp copy."""
     expect_rows(row_cases("C-HFX-04", row), tmp_path_factory, variant)
 
 
@@ -515,11 +518,13 @@ def test_C_HFX_05_a_file_added_for_the_own_ids_counts_and_nothing_else(row, vari
 
 
 # ---- C-HFX-06 ------------------------------------------------------------------------------------------------------
-@pytest.mark.parametrize("row", ["06a", "06b", "06c", "06d", "06e"])
+@pytest.mark.parametrize("row", ["06a", "06b", "06c", "06d", "06e", "06h"])
 def test_C_HFX_06_a_malformed_v2_handoff_gets_its_exact_refusal(row, tmp_path_factory):
     """@claim C-HFX-06 · each malformed handoff built from H2 (or H1) exits 2 with exactly
     {"ok": false, "error": "<E1..E5 text>"}: a missing or non-object block (E2), a block under a legacy version (E3),
-    a version neither integer 1 nor 2 (E1, bools and floats included), empty files (E4), any other fault (E5)."""
+    a version neither integer 1 nor 2 (E1, bools and floats included), empty files (E4), any other fault (E5; the
+    dir rule alone, the sha256 length and anchor, and an entry or value of the wrong type included); two faults at
+    once (06h) read the earlier text of 0.5: E1 over E4 and E5, E3 over E4 and E5, E4 over E5."""
     expect_rows(row_cases("C-HFX-06", row), tmp_path_factory)
 
 
@@ -528,7 +533,7 @@ def test_C_HFX_06_f_refusal_comes_before_any_hash(tmp_path_factory):
     2 with the same text (validation before the hash pass, never exit 1)."""
     (row,) = row_cases("C-HFX-06", "06f")
     cases = [c for r in row["of"] for c in row_cases("C-HFX-06", r)]
-    assert len(cases) == 40, "06f runs every case of 06a, 06c and 06e"
+    assert len(cases) == 47, "06f runs every case of 06a (4), 06c (11) and 06e (32)"
     expect_rows(cases, tmp_path_factory, extra_tree=row["tree"], label="06f over ")
 
 

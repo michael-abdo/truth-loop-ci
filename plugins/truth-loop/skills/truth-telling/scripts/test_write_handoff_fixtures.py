@@ -56,7 +56,7 @@ SEED = int(_SEED_TEXT) if _SEED_TEXT else random.SystemRandom().randrange(1, 2 *
 ROWS = {  # each descriptor's rows (section 6, rows-listed guard)
     "C-HFX-01": "01a 01b 01c 01d 01e 01f 01g 01h 01i".split(),
     "C-HFX-02": "02a 02b 02c 02d 02e 02f".split(),
-    "C-HFX-03": "03a 03b 03c 03d 03e 03f 03g 03h 03i 03j 03k".split(),
+    "C-HFX-03": "03a 03b 03c 03d 03e 03f 03g 03h 03i 03j 03k 03l".split(),
     "C-HFX-08": "08a 08c 08d 08e".split(),
     "C-HFX-11": "11a 11b 11c 11d".split(),
 }
@@ -547,7 +547,7 @@ def test_C_HFX_01_v2_locks_every_file_its_own_ids_own_and_nothing_else(row, vari
     for case in row_cases("C-HFX-01", row):
         r = run_write(case, tmp_path_factory, variant)
         want = want_paths(case, r)
-        if r.code != 0 or locked(r) != want:
+        if r.code != case["expect_exit"] or locked(r) != want:
             bad.append(f"{case['name']}: locked {locked(r)}, want {want}; {show(r)}")
     assert not bad, "\n".join(bad)
 
@@ -623,7 +623,8 @@ def test_C_HFX_02_v2_file_is_todays_file_plus_version_2_and_the_block(row, varia
         if v1.code != 0 or v1.file is None:
             bad.append(f"{name}: the same arguments without --fixtures wrote no file: {show(v1)}")
             continue
-        if (v2.code, v2.stdout, v2.stderr) != (0, (v2.out_arg + "\n").encode(), b""):
+        if (v2.code, v2.stdout, v2.stderr) != (case["expect_exit"], case["expect_stdout"].encode(),
+                                               case["expect_stderr"].encode()):
             bad.append(f"{name}: (d) {show(v2)}")
         doc2 = json.loads(v1.file)
         doc2["version"] = 2
@@ -663,8 +664,9 @@ def test_C_HFX_02_live_every_sha256_is_the_real_files_digest(slug, tmp_path):
 # ---- C-HFX-03 ------------------------------------------------------------------------------------------------------
 def refusal_problems(case, r):
     msgs = []
-    if r.code != 2 or r.stdout != b"":
-        msgs.append(f"exit {r.code} and stdout {r.stdout[-200:]!r}, want exit 2 and an empty stdout")
+    if r.code != case["expect_exit"] or r.stdout != case["expect_stdout"].encode():
+        msgs.append(f"exit {r.code} and stdout {r.stdout[-200:]!r}, want exit {case['expect_exit']} and stdout "
+                    f"{case['expect_stdout']!r}")
     text = r.stderr.decode("utf-8", "replace")
     if case.get("expect_stderr_last") is not None:
         if not text.endswith("\n") or text.splitlines()[-1:] != [case["expect_stderr_last"]]:
@@ -687,7 +689,9 @@ def test_C_HFX_03_refused_lock_exits_2_with_its_text_and_writes_nothing(row, tmp
     """@claim C-HFX-03 · F0-F8 of 0.5: exit 2, empty stdout, stderr exactly the text plus a newline (F0: its last
     line), no file at a fresh --out name, the out folder and the root listed as before; an existing --out file keeps
     its bytes b"OLD\\n" (03k). Odd entries assigned to an own id (mode 000, folder, FIFO, dangling link) are refused,
-    never skipped and never opened."""
+    never skipped and never opened. Every F5 fault of 0.5 (absent or wrong-typed keys included, 03f) and every bare
+    folder form (03c) gets its own row; the ids of F7 and F8 come sorted, never in the map's order (03h, 03i); two
+    faults at once read the earlier refusal of 0.5, one row per adjacent pair (03l)."""
     bad = []
     for case in row_cases("C-HFX-03", row):
         r = run_write(case, tmp_path_factory)
@@ -700,7 +704,8 @@ def test_C_HFX_03_j_live_map_and_handoff_disagreeing_on_the_root_never_lock(tmp_
     --fixtures plugins/truth-loop/fixtures/known-bad its known_bad path lies outside L: F7, exit 2, no file."""
     (case,) = row_cases("C-HFX-03", "03j")
     r = run_live(case, tmp_path)
-    assert (r.code, r.stdout, r.stderr.decode("utf-8", "replace")) == (2, b"", case["expect_stderr"]), show(r)
+    assert (r.code, r.stdout, r.stderr.decode("utf-8", "replace")) == (
+        case["expect_exit"], case["expect_stdout"].encode(), case["expect_stderr"]), show(r)
     assert r.file is None and r.out_dir_after == r.out_dir_before, "a file was written"
 
 
@@ -727,7 +732,8 @@ def test_C_HFX_08_a_without_the_flag_writes_todays_bytes(variant, tmp_path_facto
     (case,) = row_cases("C-HFX-08", "08a")
     r = run_write(case, tmp_path_factory, variant)
     want_ok = (r.file == dump_doc(h1_recipe(r))) if variant else (r.file is not None and sha_bytes(r.file) == H1_SHA256)
-    assert (r.code, r.stdout, r.stderr) == (0, b"out.json\n", b"") and want_ok, (
+    assert (r.code, r.stdout, r.stderr) == (case["expect_exit"], case["expect_stdout"].encode(),
+                                            case["expect_stderr"].encode()) and want_ok, (
         f"kept half (a): {show(r)}; file sha256 {r.file and sha_bytes(r.file)}")
     paired_b(tmp_path_factory, variant)
 
@@ -740,7 +746,7 @@ def test_C_HFX_08_c_todays_refusals_keep_text_exit_1_and_no_file(tmp_path_factor
         for extra in ((), ("--fixtures", D0)):
             r = run_write(case, tmp_path_factory, extra=list(extra), tag="-f" if extra else "")
             got = (r.code, r.stdout, r.stderr.decode("utf-8", "replace"), r.file)
-            if got != (1, b"", case["expect_stderr"], None):
+            if got != (case["expect_exit"], b"", case["expect_stderr"], None):
                 bad.append(f"{case['name']}{' + --fixtures' if extra else ''}: {show(r)}")
     assert not bad, "\n".join(bad)
 
@@ -766,7 +772,8 @@ def test_C_HFX_08_e_no_claims_map_writes_version_1_without_a_block(tmp_path_fact
     whole file equals the H1 recipe with claims_map null; paired with (b)."""
     (case,) = row_cases("C-HFX-08", "08e")
     r = run_write(case, tmp_path_factory)
-    assert (r.code, r.stdout, r.stderr) == (0, b"out.json\n", b"") and r.file == dump_doc(h1_recipe(r, False)), (
+    assert (r.code, r.stdout, r.stderr) == (case["expect_exit"], case["expect_stdout"].encode(),
+                                            case["expect_stderr"].encode()) and r.file == dump_doc(h1_recipe(r, False)), (
         f"kept half (e): {show(r)}; file {r.file!r}")
     paired_b(tmp_path_factory, False)
 

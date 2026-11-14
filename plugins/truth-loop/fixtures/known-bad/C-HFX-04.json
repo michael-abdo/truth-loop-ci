@@ -246,6 +246,177 @@
    }
   },
   {
+   "row": "04f",
+   "name": "04f_unsorted_edited",
+   "why": "B_f: H2 whose files run f3, f1, f2 (the handoff's order is not the sorted order); f1, f2, f3 edited: edited lists f3, f1, f2",
+   "base": "R",
+   "handoff": {
+    "from": "H2",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "files"
+      ],
+      "value": [
+       {
+        "path": {
+         "$path": "fixtures/known-bad/C-V-02.json"
+        },
+        "sha256": {
+         "$sha": "fixtures/known-bad/C-V-02.json"
+        }
+       },
+       {
+        "path": {
+         "$path": "fixtures/known-bad/C-V-01.extra.json"
+        },
+        "sha256": {
+         "$sha": "fixtures/known-bad/C-V-01.extra.json"
+        }
+       },
+       {
+        "path": {
+         "$path": "fixtures/known-bad/C-V-01.json"
+        },
+        "sha256": {
+         "$sha": "fixtures/known-bad/C-V-01.json"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "tree": [
+    {
+     "op": "append",
+     "path": "fixtures/known-bad/C-V-01.extra.json",
+     "b64": "eA=="
+    },
+    {
+     "op": "append",
+     "path": "fixtures/known-bad/C-V-01.json",
+     "b64": "eA=="
+    },
+    {
+     "op": "append",
+     "path": "fixtures/known-bad/C-V-02.json",
+     "b64": "eA=="
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [
+     "fixtures/known-bad/C-V-02.json",
+     "fixtures/known-bad/C-V-01.extra.json",
+     "fixtures/known-bad/C-V-01.json"
+    ],
+    "missing": [],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "04f",
+   "name": "04f_unsorted_missing",
+   "why": "B_f: the same unsorted H2; f1, f2, f3 deleted: missing lists f3, f1, f2",
+   "base": "R",
+   "handoff": {
+    "from": "H2",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "files"
+      ],
+      "value": [
+       {
+        "path": {
+         "$path": "fixtures/known-bad/C-V-02.json"
+        },
+        "sha256": {
+         "$sha": "fixtures/known-bad/C-V-02.json"
+        }
+       },
+       {
+        "path": {
+         "$path": "fixtures/known-bad/C-V-01.extra.json"
+        },
+        "sha256": {
+         "$sha": "fixtures/known-bad/C-V-01.extra.json"
+        }
+       },
+       {
+        "path": {
+         "$path": "fixtures/known-bad/C-V-01.json"
+        },
+        "sha256": {
+         "$sha": "fixtures/known-bad/C-V-01.json"
+        }
+       }
+      ]
+     }
+    ]
+   },
+   "tree": [
+    {
+     "op": "delete",
+     "path": "fixtures/known-bad/C-V-01.extra.json"
+    },
+    {
+     "op": "delete",
+     "path": "fixtures/known-bad/C-V-01.json"
+    },
+    {
+     "op": "delete",
+     "path": "fixtures/known-bad/C-V-02.json"
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [],
+    "missing": [
+     "fixtures/known-bad/C-V-02.json",
+     "fixtures/known-bad/C-V-01.extra.json",
+     "fixtures/known-bad/C-V-01.json"
+    ],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
    "row": "04g",
    "name": "04g",
    "why": "B_f: the folder renamed away: every locked path missing, then the folder itself",
