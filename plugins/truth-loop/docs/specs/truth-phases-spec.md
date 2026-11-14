@@ -11,6 +11,15 @@ argument parsing, free text on stderr, exit 0 / 1 / 2, nothing written into the 
 by the two writers named below (`facts`, `adopt`). Example ids below are invented (`R-ACME-01`,
 `C-ACME-01`, `model-a`); the plugin names no project, company, account or person.
 
+Revision 3 (2026-11-14) folds in the second spec inspection (`docs/inspections/truth-phases-spec-inspection.md`
+at commit 88ee471; the first report sits at commit 17c2837): verdict fail, 2 blocking findings and 17
+non-blocking, tagged `(P-n)`. P-1 (a second locked case pins the `--model` refusal) → R-TRUTH-14 (the class and
+both cases), R-TRUTH-09. P-2 (carry-forward matched free-text names) → R-TRUTH-06, R-TRUTH-12 change 4,
+R-TRUTH-13 Pass/fail. P-3, P-4, P-16, P-18 → R-TRUTH-11 (`plan`, `adopt`). P-5 → R-TRUTH-04, R-TRUTH-05.
+P-6 → R-TRUTH-02, R-TRUTH-10. P-7 → R-TRUTH-13. P-8, P-17 → open question and Non-goals. P-9, P-11 →
+Non-goals. P-10 → R-TRUTH-11 step 4. P-12 → R-TRUTH-11, open question 12. P-13 → R-TRUTH-02. P-14 →
+R-TRUTH-03. P-15 → R-TRUTH-07, R-TRUTH-08. P-19 → Terms, R-TRUTH-05, R-TRUTH-12.
+
 Revision 2 (2026-11-14) folds in the first spec inspection (`docs/inspections/truth-phases-spec-inspection.md`):
 verdict fail, 4 blocking findings and 16 non-blocking, tagged `(B-n)` / `(N-n)` as that report numbers them,
 each with that report's default. B-1 (red counted per file) → R-TRUTH-05 step 5 and the `unattributed_claims`
@@ -24,7 +33,8 @@ R-TRUTH-12. N-16 → wording in R-TRUTH-01, 05, 06, 12.
 
 ## Terms
 - **Root**: the adopting repo's absolute path (`--root`, the driver's `--repo`). Every other path is
-  repo-relative, POSIX-spelled, with no `..` segment and no leading `/`.
+  repo-relative, POSIX-spelled, with no `..` segment and no leading `/`, except `--scripts-dir` and `--protect`
+  (R-TRUTH-11), which may be absolute and are skipped when they lie outside the root.
 - **Map**: the generated claims map `claims_check.py --map-out` writes (`claims` object keyed by claim
   id, each with `tests` and `known_bad`; plus `hash`).
 - **Facts file**: the one JSON file R-TRUTH-06 defines; it carries what the review gate needs and no
@@ -42,7 +52,7 @@ and the helpers `drive`, `inputs`, `facts`, `plan`, `adopt`. Flags all take one 
 `--root R` (absolute directory, required everywhere), `--slug S` (R-GATE-01's slug pattern),
 `--spec P`, `--claims P`, `--map P`, `--facts P`, `--handoff P`, `--fixtures P` (default
 `fixtures/known-bad`), `--id-pattern RX` (optional), `--test-command CMD`, `--facts-json J`, `--branch B`,
-`--scripts-dir D` (repeatable), `--timeout N`, the switches `--allow-missing`, `--resume-only`, `--force`,
+`--scripts-dir D` and `--protect P` (both repeatable), `--timeout N`, the switches `--allow-missing`, `--resume-only`, `--force`,
 and `--input P` (repeatable, checkers only, R-TRUTH-02). A subcommand takes every flag its own requirement
 names, and each checker takes every flag its phase's input list needs (R-TRUTH-02's table), so it can
 re-expand that list. A missing or unknown flag, or `--input` without one of those flags, is exit 2 with
@@ -70,9 +80,10 @@ files inside the root:
 | `review` | the test inputs; `--facts` |
 | `handoff` | the review inputs; `--handoff` |
 
-A file that is named and absent is exit 2 `inputs_missing: <path>`. A map that is not a JSON object with
-a `claims` object, or that names a path outside the root or not a regular file, is exit 2
-`map_invalid: <detail>`. Each checker called with one or more `--input P` flags re-expands its own list
+A file that is named and absent (a map-named file too) is exit 2 `inputs_missing: <path>`. A map that is not
+a JSON object with a `claims` object, or that names a path outside the root, or a present path that is not a
+regular file, is exit 2 `map_invalid: <detail>`. A listed name that is a link whose target lies outside the
+root is exit 2 `inputs_outside: <path>` (the driver would refuse it with no stdout). Each checker called with one or more `--input P` flags re-expands its own list
 and compares it with the flags as sets; any difference is exit 2 `inputs_differ: <first differing
 path>`, with no other check run. Without `--input` the comparison is skipped (a person running the
 checker alone). The re-expansion runs before any other read, so an absent facts file given with `--input`
@@ -86,17 +97,17 @@ Elements: E-TRUTH-02
 `truth_gate.py claim --root R --spec S --claims C [--id-pattern RX] [--input P ...]` makes an empty scratch
 folder and runs `claims_check.py --root R --claims <abs C> --tests <empty folder> --no-fixtures --spec <abs S>
 [--id-pattern RX]`, so no
-finding about tests or fixtures can arise. It parses the JSON. Exit 2 from `claims_check`, output that
+finding about fixtures can arise (`orphan_claims` lists every claim and is ignored). It parses the JSON. Exit 2 from `claims_check`, output that
 is not one JSON object, or a `findings` object lacking any of the four keys below is exit 2
 `claims_check_failed: <detail>`. Otherwise exit 0 exactly when `uncovered_requirements` (list),
 `unknown_covers` (object), `claims_without_covers` (object) and `unpinned_spec` (list) are all empty
-and no `source_drift` entry names a path that resolves to `--spec`; such entries form the fifth finding,
+and no `source_drift` entry names a path that resolves to `--spec` (a pin resolves against the claims doc's folder); such entries form the fifth finding,
 `spec_drift` (as printed), since a claims doc pinned to an older spec has no claim for what changed. Else
 exit 1. Stdout holds `ok`, `exit`, `phase` and `findings` with the four keys above (each as `claims_check`
 printed it, so a failed row names the requirement ids) plus `spec_drift` when non-empty. No other
 `claims_check` finding (orphans, duplicate ids, drift of other pins) fails this row; the test gate sees them
 (R-TRUTH-04).
-Pass/fail: delete one `Covers:` line from the claims doc of a scratch repo whose spec holds `R-ACME-01`; the claim checker exits 1 and `findings.uncovered_requirements` lists `R-ACME-01`; edit that spec after the claims doc pinned it, and the checker exits 1 with `findings.spec_drift`.
+Pass/fail: delete one `Covers:` line from the claims doc of a scratch repo whose spec holds `R-ACME-01`; the claim checker exits 1 and `findings.uncovered_requirements` lists `R-ACME-01`; edit that spec after the claims doc, kept in a subfolder, pinned it, and the checker exits 1 with `findings.spec_drift`.
 
 #### R-TRUTH-04 · Test gate, part one: the claim ↔ test map
 Elements: E-TRUTH-03
@@ -107,7 +118,7 @@ Elements: E-TRUTH-03
 passes through as `claims_check_failed`. The row carries a finding for each non-empty one of:
 `orphan_claims`, `orphan_tests`, `unknown_ids`, `missing_known_bad`, `duplicate_ids`, `malformed_ids`,
 `source_drift`, `malformed_pins` (copied as printed); `map_stale` when the regenerated map's `hash`
-differs from the committed map's `hash`; and `unmapped_test_files` (R-TRUTH-05). The `known_bad` of a
+differs from the committed map's `hash`; and `unmapped_test_files` and `unattributed_claims` (R-TRUTH-05). The `known_bad` of a
 claim is the fixture file `claims_check` assigns to that claim id (name starts with the id, then end of
 name or one of `. _ -`), the same rule `check_handoff.py` applies. Part two (R-TRUTH-05) runs even when
 part one has findings, so one report holds both; the exit is 0 only when both parts are clean.
@@ -117,7 +128,7 @@ Pass/fail: remove the citation of `C-ACME-01` from its only test file in a scrat
 Elements: E-TRUTH-03
 The proof never takes an id from an agent. Steps, in this order:
 1. **Runner.** Split `--test-command` with shell word rules (comments dropped); drop words starting
-   `--basetemp` and every `-q`/`-qq`/`--quiet` word. The first words must be `pytest`, `py.test`, or
+   `--basetemp` and every `--quiet` word and every word of `-` then only `q`s. The first words must be `pytest`, `py.test`, or
    `python`/`python3` followed by `-m pytest`; anything else is exit 2 `unsupported_runner: <word>`.
 2. **Scratch copy.** Copy every tracked file and every untracked file git does not ignore in the root
    (regular files, and links only when they resolve inside the root; never `.git` or `.truth`) into a new
@@ -133,11 +144,11 @@ The proof never takes an id from an agent. Steps, in this order:
    longest id that equals the rest of the line or prefixes it before ` - `). A run exit other than 0 or 1
    is the finding `run_failed`.
 5. **Compare, per claim.** A failing id *cites* a claim when the claim id appears in the id after its file
-   part (any letter case, with `-` or `_` between the parts of the id), or when the docstring of the test
-   function the id names, found by parsing the file in the copy, holds the tag `@claim <id>`. A claim is
+   part (any letter case, `-` or `_` between its parts), or when the docstring of the test
+   function the id names, found by parsing the file in the copy, holds the tag `@claim <id>`. The match is of the whole id: no letter or digit may stand on either side of it (`C-ACME-1` does not cite inside `C_ACME_10`). A claim is
    *red* when at least one failing id cites it and has one of the claim's mapped test files as its file
    part. A file shared by two claims therefore makes only the claim whose test failed red. A claim that no
-   collected id cites is listed in `unattributed_claims` (never red through its file); every other claim
+   collected id cites is listed in `unattributed_claims`, a finding that fails the row (never red through its file); every other claim
    that is not red is listed in `no_red_test`. Each collected id whose file part is not in the map's file
    set adds its file to `unmapped_test_files`.
 
@@ -145,9 +156,9 @@ The proof never takes an id from an agent. Steps, in this order:
 read. The failing ids in the handoff come from the child's own run (R-TRUTH-12); the handoff gate runs steps
 1 to 4 again and compares (R-TRUTH-08). Stdout keeps `findings` and `counts` (`collected`, `failing`) before the
 two id lists, each list cut at its first 50 ids with a `…[+N]` marker, so the 65,536-byte report cap
-(R-GATE-05) cannot hide the findings. A claim whose tests already pass has no red test, so the row
-fails: such a test cannot say no (I3).
-Pass/fail: replace a known-bad fixture in a scratch repo with a file its test accepts, so the test passes; the test checker exits 1 and `findings.no_red_test` lists that claim id, while `git status --porcelain` in the repo reads the same before and after. In a scratch repo whose one test file holds a failing test named for `C-ACME-01` and a passing test named for `C-ACME-02`, `no_red_test` lists `C-ACME-02` alone, and a claim no test id cites is listed in `unattributed_claims`.
+(R-GATE-03) cannot hide the findings. A claim whose tests already pass has no red test, so the row
+fails: such a test cannot say no (I3). In this slice red today stands for the fixture proof (Non-goals).
+Pass/fail: replace a known-bad fixture in a scratch repo with a file its test accepts, so the test passes; the test checker exits 1 and `findings.no_red_test` lists that claim id, while `git status --porcelain` in the repo reads the same before and after. In a scratch repo whose one test file holds a failing test named for `C-ACME-01` and a passing test named for `C-ACME-02`, `no_red_test` lists `C-ACME-02` alone, and a repo whose only fault is one claim no test id cites exits 1 with that claim in `findings.unattributed_claims`.
 
 #### R-TRUTH-06 · The review-facts file and its writer
 Elements: E-TRUTH-04, E-TRUTH-07
@@ -173,22 +184,26 @@ the raw `survivors`, each with a `mutant` name, or `null`); the script derives t
 counts, so no agent chooses a list. **Carry-forward:** the writer first reads the facts file already at
 `--facts` (the one an earlier run left on the branch; absent means nothing to carry). From it, each
 `recheck.contradicts` and `recheck.toothless` name, each `equivalents.survivors` name, and its own earlier
-`carried` names go into `carried`, with two exceptions: the claims doc `--claims` no longer defines the
-claim, or the new `J` judged it again (`recheck.entries` holds an entry for that claim; for survivors,
-`equivalents` is not `null`). A later run that leaves the claims doc alone therefore cannot lose a finding
+`carried` names go into `carried`, with two exceptions: (1) the name equals a claim id that `--map` no longer lists; (2) the new `J` judged it
+again, i.e. `recheck.entries` holds an entry whose `claim` string equals the name (for survivors:
+`equivalents` is not `null`). A name is an entry's `claim` string, compared exactly, with no case fold; one
+like `C-ACME-09 e15` or `claims §0.4` equals no claim id, so only (2) drops it. R-TRUTH-12 change 4 hands
+every carried name to the re-check, so a finding the reviewer never touches is judged again, not kept for
+ever. A later run that leaves the claims doc alone therefore cannot lose a finding
 it did not judge again. The writer validates `J` (a bad shape is exit 2 `facts_invalid: <key>`), writes the
 canonical form (sorted keys, two-space indent, one trailing newline), leaves no reader a partial file, and
 prints `{"ok": true, "exit": 0, "phase": "facts", "path": P, "contradicts": [...], "invented": [...],
 "toothless": [...], "survivors": [...]}`, the derived lists echoed so the child can compare them with its
 own. The child runs it (R-TRUTH-12); the review checker re-validates the same shape and never trusts a
 derived list it could recompute.
-Pass/fail: run `facts` with a `J` whose entry has `"verdict": "MAYBE"`; the exit is 2 with `facts_invalid`, and no file exists at `--facts`. With a facts file on disk whose `recheck.contradicts` lists `C-ACME-09`, run `facts` with a `J` whose `entries` is empty: the new file's `carried.contradicts` lists `C-ACME-09`; run it again with an entry `SUPPORTED` for `C-ACME-09` and `carried.contradicts` is empty.
+Pass/fail: run `facts` with a `J` whose entry has `"verdict": "MAYBE"`; the exit is 2 with `facts_invalid`, and no file exists at `--facts`. With a facts file on disk whose `recheck.contradicts` lists `C-ACME-09 e15` and `claims §0.4`, run `facts` with a `J` whose only entry is `SUPPORTED` for `C-ACME-09 e16`: the new `carried.contradicts` lists both names; with a `SUPPORTED` entry named `C-ACME-09 e15` instead, only `claims §0.4` stays.
 
 #### R-TRUTH-07 · Review gate: three models, a second judge, no survivors
 Elements: E-TRUTH-04, E-TRUTH-07
 `truth_gate.py review --root R --facts P --claims C --map M [--input ...]` reads the facts file (absent or
 unreadable: exit 1 with finding `facts_missing`; invalid shape: exit 1 with `facts_invalid`). The claims doc
-or a map-named test file whose sha256 differs from `bound` is the finding `facts_stale` (the paths are listed). The reviewer name splits
+or a map-named test file whose sha256 differs from `bound`, or is missing from it (a `bound` file the map no
+longer names counts too), is the finding `facts_stale` (the paths are listed). The reviewer name splits
 at `+` into parts (a two-lane review names both). Findings, each a token with the names that caused it:
 - `review_equals_claims`, `review_equals_tests`: a reviewer part equals the claims or tests author (Fold);
 - `recheck_equals_review`, `recheck_equals_tests`: the re-check model equals a reviewer part or the
@@ -221,7 +236,7 @@ collected, none stops the others except exit 2 from `check_handoff`, which is ex
 - the scratch measurement of R-TRUTH-05 (steps 1 to 4, fresh) gives a collected set equal to
   `test_ids` and a failing set equal to `baseline.failing` (else `ids_differ`, with `only_in_handoff` and
   `only_in_run` lists, each cut at 50). The measurement's own exit 2 tokens (`unsupported_runner`,
-  `not_a_repo`) are this checker's exit 2 with that token.
+  `not_a_repo`) are this checker's exit 2 with that token; `collect_failed`, `no_tests_collected` and `run_failed` are findings of the handoff row.
 Exit 0 only with no finding. The ids and hashes in the file stay the script's: the checker only
 compares them.
 Pass/fail: change one byte of a locked known-bad fixture after the handoff was written; the handoff checker exits 1 with `findings.handoff_changed` naming that fixture path.
@@ -236,14 +251,15 @@ alone (R-GATE-03). In checker mode `--independent-of`, `--status`, `--report-fil
 stays on `--inspection` rows. `--inspection` still requires `--model`; `--resume-only` still refuses it. A
 checker run without `--model` writes a row with a blank `model`, as today. The driver's JSON gains no key.
 This amends R-GATE-01's refusal (i), "a flag of another mode", only for `--model` in checker mode;
-R-TRUTH-14 names the one locked case that pins the old refusal.
+R-TRUTH-14 names the locked cases that pin the old refusal.
 Pass/fail: run `gate_phase.py ... --stage review --model acme-m1 -- python3 -c pass`, then `ledger.py --repo R log`; the review row shows `acme-m1` in its model column, a second run on the same inputs with `--force` and without `--model` writes a row whose model column reads blank, and `--resume-only --model x` exits 2 with no row.
 
 #### R-TRUTH-10 · `drive`: one command per phase, the list never in an agent's hands
 Elements: E-TRUTH-06, E-TRUTH-07, E-TRUTH-01
-`truth_gate.py drive <phase> [--resume-only] [--force] [--timeout N] --root R --slug S <phase flags>`
-expands the phase's inputs (R-TRUTH-02) and runs the driver with exactly them, `--repo R`, `--stage
-<phase>`, and in checker mode `-- python3 -I truth_gate.py <phase> <phase flags> --input ...` (the same
+`truth_gate.py drive <phase> [--resume-only] [--force] [--timeout N] --root R --slug S --facts P --map M
+<phase flags>` (it takes `--facts` and `--map` for every phase as its own, for the model and the staleness
+check, and forwards to the checker only the flags that checker's requirement and input list name) expands the phase's inputs (R-TRUTH-02) and runs the driver with exactly them, `--repo R`, `--stage
+<phase>`, and in checker mode `-- python3 -I <absolute path of truth_gate.py> <phase flags> --input ...` (the same
 list again, for R-TRUTH-02's comparison). `--timeout` defaults to 1200 seconds for `test` and `handoff`,
 600 for the others, and is not passed with `--resume-only`. In checker mode it adds `--model M` for the
 phases whose facts name an author: `claim` takes `models.claims`, `test` takes `models.tests`, `review`
@@ -265,7 +281,8 @@ New optional arg `truth`, an object. Absent, the workflow is byte-for-byte today
 result keys, no new agent. Present, its keys are `target`, `claims_path`, `test_command`, `scripts_dir`
 (the truth-telling scripts folder, the child's `scripts_dir`) and `review_model`, all required non-empty
 strings (the child's own model menu could pick a re-check model that equals a reviewer or the tests author,
-so the review model is named), and the optional `map_path`, `handoff_path`, `facts_path` (defaults
+so the review model is named, and the workflow throws before any agent runs when it folds equal to a model of
+the child's author menu: its `author_models` arg when given, else its built-in menu), and the optional `map_path`, `handoff_path`, `facts_path` (defaults
 `docs/specs/<slug>-claims-map.json`, `...-handoff.json`, `...-review-facts.json`), `fixtures_dir` (default
 `fixtures/known-bad`), `id_pattern`, `context_paths` (list), `constraints`. Before any agent runs the
 workflow throws when `truth` is not a plain object; a required key is missing or blank; `spec` or any of
@@ -287,33 +304,40 @@ and `mode` as in R-GATE-09, or, when its `phase` is `"drive"` (its own refusal, 
    `truth/<slug>-<n>-{claims,tests,review}` and no folder `<root>/.claude/worktrees/truth-<slug>-<n>-{claims,tests,review}`
    exists; a detached HEAD, or a modified tracked file outside `.truth/` (the ledger changes on every row), is exit 2
    (`detached_head`, `tree_not_clean`), which ends the run with `stopped_at: 'claim'`: the name of the first
-   phase, even when step 1 found `claim` a hit, since no phase was gated.
+   phase, even when step 1 found `claim` a hit, since no phase was gated; the kept `claim` entry then
+   carries `plan_failed: <token>`. `.truth/` and the spec-inspection report (`docs/inspections/<slug>-spec-inspection.md`,
+   rewritten by the phase just before) are ignored. A root that is not the work tree's top level is exit 2
+   `not_top_level`, since the child joins repo-relative paths to worktrees of the whole repo.
 4. One child call with `workflow('truth-telling-loop', childArgs)`; `childArgs` holds `target`, `repo`,
    `slug` (= `child_slug`), `base` (= `head`), `claims_path`, `spec_path`, `scripts_dir`, `map_path`,
    `handoff_path`, `facts_path`, `fixtures_dir`, `id_pattern`, `review_model`, `context_paths`,
-   `constraints`, `gate_scripts_dir` (this folder), `test_command` and `test_hint` naming it. When the
+   `constraints`, `gate_scripts_dir` (this folder), `test_command` and `test_hint` naming it and saying the tests must collect without error on today's code. When the
    first miss was `claim`, or `claims_model` is null, the child starts at claims. When `claim` hit and a
    later phase missed, the child resumes at tests with `claims_branch` = `branch`, `claims_sha` = `head`
    and `claims_model` = the plan's. The child's facts writer carries earlier findings forward
    (R-TRUTH-06), so a resumed run cannot drop a finding it did not judge again.
-5. `adopt --root R --branch truth/<child_slug>-review` (R-TRUTH-13 states the failure and throw cases).
+5. `adopt --root R --branch truth/<child_slug>-review --scripts-dir <truth.scripts_dir> --scripts-dir <gate_scripts_dir> --protect <spec> ...`
+   (`--protect` once for the spec and once for each design doc the Spec-box phase read; R-TRUTH-13 states the failure and throw cases).
 6. All four phases through `drive` in checker mode, in order, no `--force`; the driver's own resume
    skips a phase whose bytes did not move. Each answer becomes a phase entry; the first non-zero exit
    ends the run (R-TRUTH-13).
-`adopt --root R --branch B [--scripts-dir D ...] [--allow-missing]` fast-forwards the checked-out feature
+`adopt --root R --branch B [--scripts-dir D ...] [--protect P ...] [--allow-missing]` fast-forwards the checked-out feature
 branch to the named branch (`git merge --ff-only`) and nothing else: no merge commit, no other branch, no
-push. It ignores changes under `.truth/` and exits 2 `tree_not_clean` for any other modified tracked file,
+push. It ignores changes under `.truth/` and the spec-inspection report, and exits 2 `tree_not_clean` for any other modified tracked file,
 `not_fast_forward`, `branch_missing`, or `scripts_changed` when the fast-forward would change a file under
-one of the `--scripts-dir` folders (the workflow passes `truth.scripts_dir` and `gate_scripts_dir`; a folder
-outside the root is skipped), since the gates run the scripts in that tree. With `--allow-missing`, a
+a `--scripts-dir` folder or under the folder of any tool a checker runs (`../../truth-telling/scripts` and
+`../../execute/scripts` beside the script's real path, and its own folder), since the gates run those scripts
+in that tree, and `spec_changed` when it would change a `--protect` file: a child edit to the spec would
+reach the truth gates after the Spec-box gates read other bytes. With `--allow-missing`, a
 missing branch is exit 0 with `"adopted": false`.
 The result gains `child_slug`, `child_ran` (bool) and `child_error` (string or `null`).
 Pass/fail: run the workflow under the stub harness of `test_gate_phase_workflow.py` with `truth` present and every `--resume-only` answer a hit; the run makes no `workflow` call, its result has `stopped_at: null`, and the prompts hold no `plan` command; with `truth.review_model` absent the run throws before any agent runs. In a scratch repo, `adopt` of a branch that edits a file under the given `--scripts-dir` exits 2 `scripts_changed`, and a run whose only modified tracked file lies under `.truth/` passes `plan`.
 
 #### R-TRUTH-12 · The child writes the facts before it throws, and names who answered
 Elements: E-TRUTH-04, E-TRUTH-08
-Three additive changes to `truth-loop.workflow.js`; with no `gate_scripts_dir` arg the child behaves as
-today and every result key it prints stays, with the values below corrected.
+Four additive changes to `truth-loop.workflow.js`; with no `gate_scripts_dir` arg changes 1 and 4 do not
+apply (change 2 always applies, change 3 only with `test_command`), and every result key it prints stays,
+with the values below corrected.
 1. **Facts before the throws.** With `gate_scripts_dir` set, `facts_path` is required, and the child runs the
    facts writer (R-TRUTH-06) in the review worktree (its own slug goes into the file), then commits the file on the review
    branch ("docs: review facts for <slug>"), at two points: right after the re-check answers and before
@@ -330,6 +354,10 @@ today and every result key it prints stays, with the values below corrected.
 3. **The test command.** With the arg `test_command` given, the child collects, runs and writes the
    handoff with that exact command, so `test_command_mismatch` (R-TRUTH-08) cannot arise from the child's
    own choice; without it the child behaves as today.
+4. **Carried names judged again.** With `gate_scripts_dir` set, the child reads the facts file already at
+   `facts_path` and hands every name in its `recheck.contradicts`, `recheck.toothless` and `carried.*` lists
+   to the re-check as an entry to judge again, also when the diff prints nothing (the re-check then runs on
+   those names alone).
 Pass/fail: run the child under a stub in which the first re-check model returns nothing and the alternate answers with a `CONTRADICTS` entry; the run throws, and the facts file on the review branch lists the alternate's name in `models.recheck` and the entry in `recheck.contradicts`; a child run given `test_command` writes a handoff whose `test_command` equals it byte for byte.
 
 #### R-TRUTH-13 · The first failing phase ends the run
@@ -348,20 +376,26 @@ as a ledger row. A finding the child's throw hid is not lost: the facts writer c
 (R-TRUTH-06), so the review row fails on `carried_findings` (R-TRUTH-07). If all four pass after a throw, `stopped_at` is `null` and `child_error` stays set: the
 checkers decide, not the child. Only a bad argument throws out of the workflow, before any agent runs.
 The next run resumes at the failed phase: the ledger holds the earlier passes on the bytes now on disk.
-Pass/fail: run the workflow under the stub harness with a driver stub that answers `fail` for `test`; the result has `stopped_at: 'test'`, the prompts hold a `drive claim` command and a `drive test` command and no `drive review` command, and a child stub that throws leaves `child_error` set while the same probe order holds. Five-step case: (1) run N's stub reviewer adds `C-ACME-09` and the re-check rules it CONTRADICTS; the child writes the facts and throws; (2) the probe's `adopt --allow-missing` fast-forwards, and the probe stops at `test`; (3) run N+1 resumes at tests, its reviewer leaves the claims doc alone, and the diff prints nothing; (4) its facts read `recheck.contradicts: []` and `carried.contradicts: ["C-ACME-09"]`; (5) `claim`, `test` and `handoff` pass, and the `review` row is `fail` with `carried_findings`, so the result has `stopped_at: 'review'`.
+Pass/fail: run the workflow under the stub harness with a driver stub that answers `fail` for `test`; the result has `stopped_at: 'test'`, the prompts hold a `drive claim` command and a `drive test` command and no `drive review` command, and a child stub that throws leaves `child_error` set while the same probe order holds. Five-step case: (1) run N's stub re-check rules `C-ACME-09 e15` and `claims §0.4` CONTRADICTS; the child writes the facts and throws; (2) the probe's `adopt --allow-missing` fast-forwards and stops at `test`; (3) run N+1 resumes at tests, its reviewer leaves the claims doc alone, the diff prints nothing, and its re-check prompt still holds both names; (4) the stub answers with no entry for them, so the new facts read `recheck.contradicts: []` and `carried.contradicts` lists both; (5) `claim` (a skip) and `test` pass, `review` fails with `carried_findings`, the prompts hold no `drive handoff` command, and `stopped_at` is `'review'`.
 
 #### R-TRUTH-14 · The existing tools keep their bytes, and the plugin stays agnostic
 Elements: E-TRUTH-01
 `claims_check.py`, `write_handoff.py` and `check_handoff.py` are not edited by this slice: the checkers
 call them and read their output. The built files add no company, repo, account, person, cloud account or
 absolute machine path to the plugin tree, and `agnostic_check.py` over the plugin root exits 0 with the
-repo's deny list. Every test file that exists before the build still passes, with one exception:
-`4i_checker_with_model` in `skills/pipeline/scripts/test_gate_phase_r4_cli.py` (the case behind
-`fixtures/known-bad/C-GATE-01.cli.json`) pins the refusal R-TRUTH-09 removes. The gate-phase test author
-re-pins it in a retire commit before the build, to "checker mode with `--model x` writes a row whose
-`model` reads `x`"; `4i_resume_only_with_model` stays a refusal. R-GATE-01 (i) takes the same amendment in
-that commit; this spec does not edit the gate-phase spec.
-Pass/fail: `sha256sum` of the three tools before and after the build lists the same hashes, and `nice -n 19 python3 -I skills/pipeline/scripts/agnostic_check.py --root . --deny <deny list>` exits 0; after the build and the retire commit every test file passes, and `4i_checker_with_model` asserts `model` reads `x` while `4i_resume_only_with_model` still asserts exit 2.
+repo's deny list. Every test file that exists before the build still passes, with one class of exception: every locked case
+that expects a usage refusal for `--model` in checker mode, which R-TRUTH-09 removes. A search of `skills/`
+and `fixtures/` (every JSON fixture case with `--model` before `--` and neither `--inspection` nor
+`--resume-only`; every `--model` in the test files, all other uses being inspection or resume-only runs or
+`ledger.py gate` rows) finds two: `4i_checker_with_model` in `skills/pipeline/scripts/test_gate_phase_r4_cli.py`
+(`fixtures/known-bad/C-GATE-01.cli.json`) and `s_checker_mode_with_model` in
+`skills/pipeline/scripts/test_gate_phase_refuse_input.py` (`fixtures/known-bad/C-GATE-01.refuse-input.json`).
+The gate-phase test author re-pins both in a retire commit before the build, to "checker mode with
+`--model x` writes a row whose `model` reads `x`", with every list that copies them: the `checker --model`
+element of the `("4i", "usage")` entry of `CLAIM_LIST` in the r4 test, and the (s) and (4i) text of C-GATE-01
+(`docs/specs/gate-phase-claims.md`). `4i_resume_only_with_model`, C-GATE-01 (r5) and C-GATE-27's resume-only
+case stay refusals. This spec does not edit the gate-phase spec or claims.
+Pass/fail: `sha256sum` of the three tools before and after the build lists the same hashes, and `nice -n 19 python3 -I skills/pipeline/scripts/agnostic_check.py --root . --deny <deny list>` exits 0; after the build and the retire commit every test file passes, both named cases assert that `model` reads `x`, and `4i_resume_only_with_model` still asserts exit 2.
 
 ## Non-goals
 - Everything after the handoff: build, infra-proof, codebase, staging, owner test, demo, trail.
@@ -373,8 +407,14 @@ Pass/fail: `sha256sum` of the three tools before and after the build lists the s
   child alone.
 - Changing the output of `claims_check`, `write_handoff` or `check_handoff`.
 - Running tests other than a pytest-shaped runner (R-TRUTH-05 step 1): any other runner is exit 2.
-- A slug whose tests already pass: once a build turns the tests green, `test` gives `no_red_test` for every
-  claim, so such a slug stops at `test`; the build slice decides which commit "red today" reads.
+- A slug whose tests already pass: the code under test is no input, so after a build the four rows resume
+  as hits until a test input changes, and then `test` fails with `no_red_test` for every claim; the build
+  slice decides which commit "red today" reads.
+- Proving that a known-bad fixture turns its test red: before a build every test of a missing module reads
+  red whatever its fixture holds, so red today stands for that proof here; a fixture-swap run (each red
+  claim's ids rerun with its fixture replaced by a sample the test accepts) joins with the build slice.
+- Which checker wrote a resumable pass row: resume on a truth stage takes a `pass` row on the same bytes from
+  any checker (R-GATE-02 compares bytes alone, outside `--inspection`); slice 1's resume-identity non-goal.
 - Tests that read the repo's own git state or an ignored file: the scratch copy has no `.git` and no
   ignored file (R-TRUTH-05), so such a test is outside the proof.
 - Judging whether a test asserts its claim. That stays with the reviewer and the second judge.
@@ -407,8 +447,13 @@ marked **gap**.
   (R-TRUTH-13).
 - **gap** Are `recheck_toothless` and a re-check or judge model that equals the tests author failed
   rows? **Default:** yes; the design's re-check record names a model that is neither reviewer nor test
-  author, and `truth.review_model` is required so the child's own menu cannot break that. The child's
-  `independence_ok` flag covers only `toothless`.
+  author, and `truth.review_model` is required and must fold unequal to the child's author menu, so the re-check
+  fallback cannot land on the tests author. The child's `independence_ok` flag covers only `toothless`.
 - **gap** Which timeout do the test and handoff phases get? **Default:** 1200 seconds, overridable with
   `drive --timeout`.
 - **gap** Does a lane run (`test_units`) join the pipeline? **Default:** no; see Non-goals.
+- **gap** Where does the spec differ from the design? **Default:** the next design revision amends E-TRUTH-06
+  and E-TRUTH-08, as the gate-phase slice did. The spec starts the child at claims when `claim` hit but the
+  claims model is unknown (a guessed author would hide `review_equals_claims`); step 1 of R-TRUTH-11 stops at
+  the first miss, not all four; the test inputs add `--map`; `stopped_at` reads `null` when all four checkers
+  pass after a throw.
