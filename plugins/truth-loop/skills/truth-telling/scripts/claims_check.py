@@ -339,11 +339,11 @@ def spec_edges(claims: list[str], pins: list[dict], defs: dict[str, str], id_re:
 def run(claims: list[str], tests: list[str], fixtures: str | None, id_pattern: str, globs: list[str],
         no_fixtures: bool, root: str, spec: str | None = None) -> dict:
     id_re = re.compile(id_pattern)
-    for c in claims:
-        if not os.path.isfile(c):
-            return {"ok": False, "error": f"claims file missing: {c}", "exit": 2}
     spec_data = spec_ids = None
     if spec is not None:
+        for c in claims:
+            if not os.path.isfile(c):
+                return {"ok": False, "error": f"claims file missing: {c}", "exit": 2}
         try:
             spec_data, spec_ids = read_spec(spec)
         except SpecRefusal as refusal:
@@ -355,6 +355,8 @@ def run(claims: list[str], tests: list[str], fixtures: str | None, id_pattern: s
     malformed_pins: list[dict] = []
     sources = []
     for c in claims:
+        if not os.path.isfile(c):
+            return {"ok": False, "error": f"claims file missing: {c}", "exit": 2}
         d, du, p, w, mp = claim_definitions(c, id_re)
         for k in d:
             if k in defs:
