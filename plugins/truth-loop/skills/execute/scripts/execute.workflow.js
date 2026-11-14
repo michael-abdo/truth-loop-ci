@@ -182,6 +182,7 @@ log(`handoff anchored: ${ANCHOR.path} at ${ANCHOR.commit}${ANCHOR.version === 1 
 async function guard(u, tag) {
   const a = await agent(relayPrompt(ANCHOR.commit, ANCHOR.path), { label: `guard:${tag}:${u.key}`, phase: u.key, schema: RELAY, model: 'sonnet', effort: 'low' })
   const fail = (reason, where) => ({ ok: false, detail: where ? { reason, where, answer: a === undefined ? null : a } : { reason, answer: a === undefined ? null : a } })
+  if (!ANCHOR) return fail('no_anchor')
   if (!wellFormed(a) || a.path !== ANCHOR.path) return fail('no_answer')
   const where = ['worktree', 'index', 'head'].filter((k) => a[k] !== ANCHOR.sha256)
   if (where.length) return fail(where.some((k) => a[k] === null) ? 'handoff_missing' : 'handoff_changed', where)

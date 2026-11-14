@@ -29,8 +29,10 @@ Exit 0 = tests untouched. Anything else: stop and tell Mike. Do not build on tes
 
 The handoff must sit **committed** in the repo, and its three copies (working file, index, HEAD) must hold the same
 bytes. At start the workflow anchors it: before any builder call it records HEAD, the handoff's path, its sha256 and its
-version, read through git. A start that cannot anchor throws `execute: handoff anchor refused: <code>` (untracked,
-missing, dirty, no HEAD, bad version, check failed, marker wrong) and runs nothing. A legacy version-1 handoff locks no
+version; the index and HEAD copies and the commit come through git, the working copy by a plain file read. A start
+that cannot anchor throws `execute: handoff anchor refused: <code>` (`no_answer`, `no_head`, `handoff_untracked`,
+`handoff_missing`, `handoff_dirty`, `bad_version`, `legacy_handoff`, `legacy_flag_on_v2`, `check_failed`,
+`fixtures_marker`) and runs nothing. A legacy version-1 handoff locks no
 fixtures: the workflow refuses it unless the orchestrator passes `legacy_handoff: true`, and every row then says
 `fixtures: "unlocked"`. A version-2 handoff with `legacy_handoff: true` is refused too.
 
