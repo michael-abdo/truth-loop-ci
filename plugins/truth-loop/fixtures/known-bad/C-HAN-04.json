@@ -1418,6 +1418,78 @@
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
   {
+   "name": "04n",
+   "why": "check.fixtures \"changed\" with ok still true (the section 1 mutant `\"changed\"` taken as fine needs this case: \"unlocked\" alone leaves it alive)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "mkdir -p src",
+     "printf 'x = 1\\n' > src/a.py",
+     "git add -A",
+     "git commit -qm a"
+    ]
+   },
+   "answers": {},
+   "patch": {
+    "guard:impl:u1": [
+     {
+      "op": "set",
+      "at": [
+       "check",
+       "fixtures"
+      ],
+      "value": "changed"
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "fixtures_marker",
+       "answer": {
+        "$named": {
+         "check": {
+          "ok": true,
+          "edited": [],
+          "missing": [],
+          "checked": 1,
+          "claims_map": "ok",
+          "fixtures": "changed",
+          "fixtures_locked": 3,
+          "added": []
+         }
+        }
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
    "name": "04o",
    "why": "B_o: PATH puts the repo's bin first and the builder commits bin/python3 that prints {\"ok\": true}: the real command runs the planted program",
    "base": "G2",

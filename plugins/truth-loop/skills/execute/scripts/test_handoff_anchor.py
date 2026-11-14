@@ -942,9 +942,11 @@ def test_C_HAN_03_every_guard_run_compares_the_three_copies_and_heads_line(row, 
 def test_C_HAN_04_a_missing_or_garbled_guard_answer_fails_closed(row, tmp_path_factory):
     """@claim C-HAN-04 · guard:impl:u1 answered null or {}, or its real answer patched (process_exit 1 or "0", each of
     the ten keys dropped, worktree upper-cased, check_exit "0", another path, descends false or null, head 64 zeros,
-    check null, check.ok "true", check.fixtures "unlocked") gives one failed_test_tamper row with the named reason and
-    guard.answer = that answer; a python3 the builder plants on PATH reads no_answer (04o) and its twin without the
-    env reads verified; in the same test the unpatched run gives 01a's row."""
+    check null, check.ok "true", check.fixtures "unlocked" or "changed" with ok still true) gives one
+    failed_test_tamper row with the named reason and guard.answer = that answer; a python3 the builder plants on PATH
+    reads no_answer (04o) and its twin without the env reads verified; in the same test the unpatched run gives 01a's
+    row. The "changed" case under 04n serves C-HAN-05's mutant `"changed"` taken as fine, which "unlocked" alone
+    leaves alive."""
     bad = run_rows("C-HAN-04", row, tmp_path_factory)
     if row != "04o":
         (i, twin), = cases("C-HAN-01", "01a")
