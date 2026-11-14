@@ -691,46 +691,6 @@
   },
   {
    "row": "03f",
-   "name": "03f_report_absent",
-   "why": "B_f: report absent: fixtures_checked is not true",
-   "base": "R",
-   "handoff": null,
-   "tree": [],
-   "argv_extra": [
-    "--fixtures",
-    {
-     "$path": "fixtures/known-bad"
-    }
-   ],
-   "argv_drop": [],
-   "cwd": null,
-   "variants": false,
-   "expect_exit": 2,
-   "expect_stdout": "",
-   "expect_stderr": "claims map gives no fixture rule: docs/x-claims-map.json\n",
-   "expect_paths": null,
-   "expect_sha256": null,
-   "expect_stderr_last": null,
-   "map": {
-    "from": "R",
-    "edits": [
-     {
-      "op": "del",
-      "at": [
-       "report"
-      ]
-     }
-    ]
-   },
-   "today": {
-    "exit": 2,
-    "stdout": "",
-    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
-    "file": null
-   }
-  },
-  {
-   "row": "03f",
    "name": "03f_checked_absent",
    "why": "B_f: report.fixtures_checked absent: not true",
    "base": "R",
@@ -1670,13 +1630,13 @@
    "handoff": null,
    "tree": [
     {
+     "op": "delete",
+     "path": "fixtures/known-bad/C-V-02.json"
+    },
+    {
      "op": "chmod",
      "path": "fixtures/known-bad/C-V-01.json",
      "mode": "000"
-    },
-    {
-     "op": "delete",
-     "path": "fixtures/known-bad/C-V-02.json"
     }
    ],
    "argv_extra": [

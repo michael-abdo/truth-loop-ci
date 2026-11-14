@@ -739,7 +739,7 @@ def test_C_HFX_08_a_without_the_flag_writes_todays_bytes(variant, tmp_path_facto
 
 
 def test_C_HFX_08_c_todays_refusals_keep_text_exit_1_and_no_file(tmp_path_factory):
-    """@claim C-HFX-08 · (c) today's five refusals keep their text, exit 1 and "no file", also with
+    """@claim C-HFX-08 · (c) today's six refusals keep their text, exit 1 and "no file", also with
     --fixtures fixtures/known-bad added (today's checks run first)."""
     bad = []
     for case in row_cases("C-HFX-08", "08c"):

@@ -191,6 +191,102 @@
    }
   },
   {
+   "row": "08c",
+   "name": "08c_report_findings",
+   "why": "kept (c): the map's report holds findings and gives no fixture rule; today's check runs before F5, exit 1",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": null,
+   "expect_stderr": "claims map reports findings; fix them before the handoff: [\"x\"]\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "map": {
+    "from": "R",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "report",
+       "ok"
+      ],
+      "value": false
+     },
+     {
+      "op": "set",
+      "at": [
+       "report",
+       "findings"
+      ],
+      "value": [
+       "x"
+      ]
+     },
+     {
+      "op": "set",
+      "at": [
+       "report",
+       "fixtures_checked"
+      ],
+      "value": false
+     }
+    ]
+   },
+   "today": {
+    "exit": 1,
+    "stderr": "claims map reports findings; fix them before the handoff: [\"x\"]\n",
+    "file": null,
+    "with_flag": {
+     "exit": 2,
+     "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+     "file": null
+    }
+   }
+  },
+  {
+   "row": "08c",
+   "name": "08c_report_absent",
+   "why": "kept (c): a map with no report at all reads as findings null, today's text, exit 1, before F5",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": null,
+   "expect_stderr": "claims map reports findings; fix them before the handoff: null\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "map": {
+    "from": "R",
+    "edits": [
+     {
+      "op": "del",
+      "at": [
+       "report"
+      ]
+     }
+    ]
+   },
+   "today": {
+    "exit": 1,
+    "stderr": "claims map reports findings; fix them before the handoff: null\n",
+    "file": null,
+    "with_flag": {
+     "exit": 2,
+     "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+     "file": null
+    }
+   }
+  },
+  {
    "row": "08d",
    "name": "08d",
    "why": "kept (d): test_write_handoff.py, unedited (the doc's pin), passes its 5 tests; paired with (b)",

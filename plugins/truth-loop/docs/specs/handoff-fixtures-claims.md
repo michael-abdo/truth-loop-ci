@@ -7,7 +7,7 @@
 Written against the doctrine pinned above (★ The Loop; §2.2; §2.7 T1, T2, T3, T4, T10, T12, T13, T15; R1, R2,
 R4, R6, R7, R9, R10, R12, R13, R14, R17, R18; §4 rows 5, 6, 10, 11, 13, 25, 28), against `claims_check.py`, pinned
 because its `known_bad()` rule decides which fixture file belongs to which claim id and 0.2 restates that rule, and
-against `execute.workflow.js`, pinned because its tamper guard (lines 11 and 37-41) is the consumer C-HFX-09 keeps
+against `execute.workflow.js`, pinned because its tamper guard (lines 12, 35 and 37-41) is the consumer C-HFX-09 keeps
 working. The change request, quoted so the words stay frozen:
 - PIPELINE.md, build order, step 4: "`write_handoff` hashes `fixtures/known-bad/**`; `check_handoff` re-checks them".
 - PIPELINE.md, I4 Gate: "Before merge, a fresh run re-hashes the locked tests and fixtures and turns every handoff
@@ -293,32 +293,43 @@ no file at a fresh `--out` name, the out folder's listing unchanged; with `--out
 **Rows** (R, A_R + `--fixtures fixtures/known-bad` unless said):
 - 03a `--fixtures` twice → F0.
 - 03b A_R without `--claims-map`, with `--fixtures` → F1.
-- 03c values `/x`, `../x`, `fixtures/../../x` and the empty string → F2 with the value (for the empty value the
+- 03c values `/x`, `../x`, `..`, `fixtures/../../x` and the empty string → F2 with the value (for the empty value the
   text ends `--root: `, a blank and nothing after it).
 - 03d values `fixtures/nope` and `docs/x-claims.md` → F3 with the value.
 - 03e the folder at mode 0311 → `fixtures folder unreadable: fixtures/known-bad`.
-- 03f a map claims_check writes over R with `--no-fixtures` (`fixtures_checked` false); a literal R map with
-  `"claims": {}`; one with `"id_pattern": 7`; one with `"id_pattern": "C-V-["` → `claims map gives no fixture rule: docs/x-claims-map.json`.
+- 03f each of these maps → `claims map gives no fixture rule: docs/x-claims-map.json`: a map claims_check writes
+  over R with `--no-fixtures` (`fixtures_checked` false); literal R maps with `"claims": {}`, `claims` removed,
+  `claims` a list, one claim's value `"x"`, one `known_bad` = 7, `id_pattern` = 7, `"C-V-["` or removed,
+  `report.fixtures_checked` removed or = 1 (`1 == True` in Python). A map with `report.ok` false or no `report` never
+  reaches F5: today's check fires first (C-HFX-08 (c)).
 - 03g f2 at mode 000 → `known-bad fixture not a readable file: fixtures/known-bad/C-V-01.json`; f2 replaced by a
   folder → the same text; a FIFO `C-V-02.fifo` added → the text with `fixtures/known-bad/C-V-02.fifo` (no hang); a
   dangling link `C-V-02.link.json` → the text with its path; a folder `C-V-01.d/` holding one file → the text with
   `fixtures/known-bad/C-V-01.d`.
 - 03h f3 deleted → `known-bad fixture missing: fixtures/known-bad/C-V-02.json`; `--fixtures other` where `other/`
-  holds copies of f1, f2, f3 (the wrong folder) → `known-bad fixture missing: fixtures/known-bad/C-V-01.extra.json`.
-- 03i a literal R map whose `C-V-02` `known_bad` reads `null`, with f3 deleted → `claims without a known-bad fixture: ["C-V-02"]`.
+  holds copies of f1, f2, f3 (the wrong folder) → `known-bad fixture missing: fixtures/known-bad/C-V-01.extra.json`,
+  also when the map lists its claims as C-V-02, C-V-01 (sorted ids, the first one).
+- 03i a literal R map whose `C-V-02` `known_bad` reads `null` or has no such key, with f3 deleted → `claims without
+  a known-bad fixture: ["C-V-02"]`; both claims' `known_bad` null, listed C-V-02 first, f1, f2, f3 deleted → `["C-V-01", "C-V-02"]`.
 - 03j (B_o) the live agnostic map (plugin-folder paths) with root = the repo root and `--fixtures
   plugins/truth-loop/fixtures/known-bad` → `known-bad fixture missing: fixtures/known-bad/C-AGN-01.json`: a map and a
   handoff that disagree on the root never lock.
 - 03k the `b"OLD\n"` sentinel at `--out` for 03b, 03g (mode 000) and 03h.
+- 03l two faults at once, so the order of 0.5 shows: F0 over F1 (`--fixtures` twice, no `--claims-map`); F1 over F2
+  (`/x`) and over F3 (`fixtures/nope`), both without `--claims-map`; F2 over F5 (`/x`), F3 over F5 (`fixtures/nope`)
+  and F4 over F5 (mode 0311), each with a `--no-fixtures` map; F5 over F6 (f2 at mode 000, `--no-fixtures` map); F6 over
+  F7 (f2 at mode 000, f3 deleted).
 
-**Scope.** Rows 03a–03k. **Evidence.** E1 + E3 (stderr, the out folder listing, the sentinel bytes).
+**Scope.** Rows 03a–03l. **Evidence.** E1 + E3 (stderr, the out folder listing, the sentinel bytes).
 **Check.** One run per row; compare exit, stdout, stderr; list the out folder.
 **Violation.** Exit 0 or 1; a file written (or written, then removed), a temp file left, the sentinel cut; an odd
 entry skipped so the write succeeds; a FIFO opened; any other text.
-**B_f.** 03a–03i, 03k. **B_o.** 03j.
+**B_f.** 03a–03i, 03k, 03l. **B_o.** 03j.
 **Mutants.** `sys.exit(text)` (exit 1); write before the checks; skip entries that fail to read; `open()` on every
 entry (FIFO hang); drop F7; drop F8; accept F1 by locking every entry; last `--fixtures` wins; accept an absolute
-folder; accept `fixtures_checked: false`; open `--out` for writing before the checks (03k).
+folder; accept the bare `..` (03c); accept `fixtures_checked: false`, or test it with `== True` (03f); read the
+map's other fields without a check, so a bad one raises or passes (03f); open `--out` for writing before the checks
+(03k); list the F7 or F8 ids in map order (03h, 03i); swap two checks of 0.5 (03l).
 **Tautology.** The exact stderr text makes these rows red today and against a missing script (0.7). A fresh `--out`
 name proves "no file" by absence of a name never created; the sentinel proves an existing file survives. The FIFO
 row's timeout turns a hang red.
@@ -333,7 +344,9 @@ below lists only what differs from K0; each such row also has `"ok": false` and 
 - 04c f3 deleted → `missing` [f3]. `variants: true`.
 - 04d f1 replaced by a folder → `missing` [f1].
 - 04e f2 at mode 000 → `missing` [f2], printed as the JSON line (no traceback).
-- 04f f3, f2, f1 edited in that order → `edited` [f1, f2, f3] (the handoff's order).
+- 04f the lists follow the handoff's `files` order, never a sort: f3, f2, f1 edited in that order → `edited` [f1, f2, f3]
+  (H2 lists them that way); a hand-built v2 handoff listing f3, f1, f2 with all three edited → `edited` [f3, f1, f2],
+  with all three deleted → `missing` [f3, f1, f2] (`variants` false for that last one).
 - 04g the folder renamed away → `missing` [f1, f2, f3, `fixtures/known-bad`].
 - 04h the folder at mode 0311, files intact → `missing` [`fixtures/known-bad`].
 - 04i `tests/test_x.py` and f2 edited → `edited` [`tests/test_x.py`, f2].
@@ -351,7 +364,8 @@ below lists only what differs from K0; each such row also has `"ok": false` and 
 reads); a traceback; a path listed twice; any other byte.
 **B_f.** 04a–04l. **B_o.** 04m.
 **Mutants.** today's code (block ignored); compare size; fixture faults in a separate key only; `ok` computed before
-the fixture pass; no try around the hash (04e); no de-duplication (04k); cwd-relative folder (04l);
+the fixture pass; no try around the hash (04e); no de-duplication (04k); cwd-relative folder (04l); sorted
+`edited` and `missing` (04f);
 `fixtures_locked` = files found (04c); listing failure ignored (04h).
 **Tautology.** Whole-line comparison: a missing, extra or re-ordered key fails (T3). `fixtures_locked` stays exact
 (3, 14). 04b stops a size test; 04l stops a cwd read. Expected hashes come from the test's bytes (R17).
@@ -398,29 +412,35 @@ that ignores additions fails 05a–05f: the predicate pins both directions (T3).
 **Rows** (built from H2 on R unless said):
 - 06a `fixtures` removed (the downgrade a hand edit makes); `fixtures` = `null`, `"garbage"`, `[]` → E2.
 - 06b H1 plus H2's `fixtures` block; an unversioned copy of H1 plus the block → E3.
-- 06c `version` = `3`, `0`, `"2"`, `"1"`, `2.0`, `1.0`, `true`, `false`, `null`, `[]` → E1.
+- 06c `version` = `3`, `0`, `"2"`, `"1"`, `2.0`, `1.0`, `true`, `false`, `null`, `[]` → E1; `3` with the block
+  removed too → E1, never E2.
 - 06d `fixtures.files` = `[]`, removed, `"x"` → E4.
-- 06e one fault each, the rest of H2 kept → E5: an entry without `sha256`; a 63-character `sha256`; upper-case hex; an
-  entry without `path`; `path` = 7; `path` = `/x/C-V-01.json`; `path` = `fixtures/known-bad/../known-bad/C-V-01.json`;
-  `path` = `docs/C-V-01.json`; `path` = `fixtures/known-bad/sub/C-V-01.json`; `path` naming `C-W-01.json`,
-  `README.md` or `C-V-01x.json` in the folder; one entry twice; an extra key in an entry; an extra key in `fixtures`;
-  `dir`, `id_pattern` or `claim_ids` removed; `dir` = `/x`, `../x` or `fixtures/known-bad/`; `id_pattern` = `C-V-[`
-  or 7; `claim_ids` = `[]`, `[1]` or `"C-V-01"`.
+- 06e one fault each, the rest of H2 kept → E5: an entry without `sha256`; a `sha256` of 63 characters, of 65, of 64
+  hex digits and a newline, in upper case, or = 7; an entry without `path`; an entry that is the string `"x"`; `path`
+  = 7; `path` = `/x/C-V-01.json`; `path` = `fixtures/known-bad/../known-bad/C-V-01.json`; `path` =
+  `docs/C-V-01.json`; `path` = `fixtures/known-bad/sub/C-V-01.json`; `path` naming `C-W-01.json`, `README.md` or
+  `C-V-01x.json` in the folder; one entry twice; an extra key in an entry; an extra key in `fixtures`; `dir`,
+  `id_pattern` or `claim_ids` removed; `dir` = `/x`, `../x` or `..` (every path moved under it, so only the `dir`
+  rule can fire), `fixtures/known-bad/`, or 7; `id_pattern` = `C-V-[` or 7; `claim_ids` = `[]`, `[1]` or `"C-V-01"`.
 - 06f 06a, 06c and 06e on a tree where f1, f2 and f3 all got edited → still exit 2 with the same text.
 - 06g order: H2 with `test_files` removed and `version` = 3 → today's `{"ok": false, "error": "bad handoff: 'test_files'"}`.
+- 06h order of E1, E3, E4, E5, two faults at once: version 1 with a block whose `files` are `[]`, or that holds an extra
+  key → E3; version 3 with those two blocks → E1; version 2 with `files` `[]` and an extra key, or `[]` and `id_pattern`
+  = 7 → E4.
 
 E5 in full: the block holds exactly `dir`, `id_pattern`, `claim_ids`, `files`; `dir` is a non-empty string, not
 absolute, equal to its normal form, whose normal form is neither `..` nor starts with `../`; `id_pattern` is a string
 that compiles; `claim_ids` is a non-empty list of strings; each entry holds exactly `path` and `sha256`, `sha256`
 matches `[0-9a-f]{64}` in full, `path` is a string equal to `normpath(dir + "/" + basename(path))` with
 `assigned(basename(path)) ∈ claim_ids`; no two entries share a path.
-**Scope.** Rows 06a–06g. **Evidence.** E1 + E3. **Check.** Whole-line compare.
+**Scope.** Rows 06a–06h. **Evidence.** E1 + E3. **Check.** Whole-line compare.
 **Violation.** A malformed v2 handoff read as legacy or as locked; an entry skipped; a bool or float version taken
 (`True == 1` in Python); hashing before validation (06f then prints exit 1).
-**B_f.** 06a–06g. **B_o.** none: no v2 handoff exists at t_fix.
+**B_f.** 06a–06h. **B_o.** none: no v2 handoff exists at t_fix.
 **Mutants.** unknown version read as legacy (06c); missing block read as legacy (06a); block ignored under version 1
 (06b); `isinstance(v, int)` (06c `true`); empty `files` accepted (06d); entries outside the rule accepted (06e);
-duplicates accepted (06e); validation after the hash pass (06f).
+duplicates accepted (06e); validation after the hash pass (06f); a `$`-anchored or unbounded digest rule (06e);
+`dir` = `..` taken (06e); E4 and E5 swapped, or the block validated before the version (06h).
 **Tautology.** Each row asserts the exact text, so one generic refusal fails the rows of the other texts, and a crash
 (no JSON) fails all of them (T1).
 **Today.** exit 0, `ok: true` on every row but 06g → red; 06g holds today's bytes and pairs with 06c in one test.
@@ -482,8 +502,9 @@ file", also with `--fixtures fixtures/known-bad` added (today's checks run first
 `test file missing: tests/nope.py`; `--claims-map docs/nope.json` → `claims map missing: docs/nope.json`; `--failing
 tests/test_x.py::zzz` → `failing ids not in test_ids: ['tests/test_x.py::zzz']`; `--test-id tests/test_x.py::` →
 `malformed test ids (blank name, whitespace, or unbalanced []): ['tests/test_x.py::']`; `--expect-count 3` →
-`expected 3 distinct test ids, got 2; the shell dropped or split ids (zsh globs unquoted [...])` (each stderr = text
-plus `"\n"`). (d) test_write_handoff.py, unedited, passes its 5 tests (it imports `well_formed_id` from the
+`expected 3 distinct test ids, got 2; the shell dropped or split ids (zsh globs unquoted [...])`; a map whose `report`
+holds `ok` false, findings `["x"]` and `fixtures_checked` false → `claims map reports findings; fix them before the
+handoff: ["x"]`, the same text ending `: null` for a map with no `report` (each stderr = text plus `"\n"`). (d) test_write_handoff.py, unedited, passes its 5 tests (it imports `well_formed_id` from the
 script). (e) A_R without `--claims-map` → version 1, `"claims_map": null`, no `fixtures` key.
 **Scope.** A_R and its variants for (a), (b); every row of (c); the build commit for (d).
 **Evidence.** E1 + E3; build review for (d) (`git diff`).

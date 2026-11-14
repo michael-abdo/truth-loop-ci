@@ -195,8 +195,15 @@ def write_map(root, spec, tx):
         if "claims_order" in spec:
             doc["claims"] = {k: doc["claims"][k] for k in spec["claims_order"]}
         for e in spec.get("edits", []):
-            assert e["op"] == "set"
-            set_at(doc, e["at"], e["value"])
+            if e["op"] == "set":
+                set_at(doc, e["at"], e["value"])
+            else:
+                assert e["op"] == "del", f"descriptor: unknown map edit {e['op']!r}"
+                *up, last = e["at"]
+                node = doc
+                for k in up:
+                    node = node[k]
+                del node[last]
         put(root, MAP_REL, (json.dumps(doc, indent=2, sort_keys="claims_order" not in spec) + "\n").encode())
 
 
@@ -532,6 +539,8 @@ def hand_edit(doc, edits, root, h2):
             node[last] = node[last][:-1]
         elif op == "upper":
             node[last] = node[last].upper()
+        elif op == "suffix":
+            node[last] = node[last] + e["value"]
         else:
             raise AssertionError(f"descriptor: unknown handoff edit {op!r}")
 
