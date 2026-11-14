@@ -153,6 +153,178 @@
    }
   },
   {
+   "row": "02c",
+   "name": "02c_odd",
+   "why": "B_f: f3 holds a BOM, CRLF, a lone CR, a NUL and bytes that are not UTF-8: its entry is the raw bytes' digest (a text reading crashes on the bytes or changes them)",
+   "base": "R",
+   "handoff": null,
+   "tree": [
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-02.json",
+     "b64": "77u/eyJjbGFpbSI6ICJDLVYtMDIifQ0KDQD//oAADQo="
+    }
+   ],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": "out.json\n",
+   "expect_stderr": "",
+   "expect_paths": [
+    "fixtures/known-bad/C-V-01.extra.json",
+    "fixtures/known-bad/C-V-01.json",
+    "fixtures/known-bad/C-V-02.json"
+   ],
+   "expect_sha256": null,
+   "expect_block": {
+    "dir": {
+     "$path": "fixtures/known-bad"
+    },
+    "id_pattern": {
+     "$text": "C-V-[0-9]+"
+    },
+    "claim_ids": [
+     {
+      "$text": "C-V-01"
+     },
+     {
+      "$text": "C-V-02"
+     }
+    ]
+   },
+   "expect_entry_sha256": {
+    "fixtures/known-bad/C-V-02.json": "8fa2c474eb624b5e6f2c9e4a1d8c3e2d4d5b6b16a58a3e7d63123e8f539a50de"
+   },
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
+  },
+  {
+   "row": "02c",
+   "name": "02c_bom",
+   "why": "B_f: f3 starts with a BOM before valid UTF-8 text: its entry is the raw bytes' digest, never the text without the BOM",
+   "base": "R",
+   "handoff": null,
+   "tree": [
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-02.json",
+     "b64": "77u/eyJjbGFpbSI6ICJDLVYtMDIiLCAiY2FzZSI6ICJhIn0K"
+    }
+   ],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": "out.json\n",
+   "expect_stderr": "",
+   "expect_paths": [
+    "fixtures/known-bad/C-V-01.extra.json",
+    "fixtures/known-bad/C-V-01.json",
+    "fixtures/known-bad/C-V-02.json"
+   ],
+   "expect_sha256": null,
+   "expect_block": {
+    "dir": {
+     "$path": "fixtures/known-bad"
+    },
+    "id_pattern": {
+     "$text": "C-V-[0-9]+"
+    },
+    "claim_ids": [
+     {
+      "$text": "C-V-01"
+     },
+     {
+      "$text": "C-V-02"
+     }
+    ]
+   },
+   "expect_entry_sha256": {
+    "fixtures/known-bad/C-V-02.json": "b2f53e6f818510509b99719cbc3b04fb31e35e651a1bb4db52a03baf0c760cd4"
+   },
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
+  },
+  {
+   "row": "02c",
+   "name": "02c_big",
+   "why": "B_f: f1 holds 3 MiB (every byte value, 12288 times): its entry is the digest of the whole file, never of a first block",
+   "base": "R",
+   "handoff": null,
+   "tree": [
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-01.extra.json",
+     "b64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==",
+     "times": 12288
+    }
+   ],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": "out.json\n",
+   "expect_stderr": "",
+   "expect_paths": [
+    "fixtures/known-bad/C-V-01.extra.json",
+    "fixtures/known-bad/C-V-01.json",
+    "fixtures/known-bad/C-V-02.json"
+   ],
+   "expect_sha256": null,
+   "expect_block": {
+    "dir": {
+     "$path": "fixtures/known-bad"
+    },
+    "id_pattern": {
+     "$text": "C-V-[0-9]+"
+    },
+    "claim_ids": [
+     {
+      "$text": "C-V-01"
+     },
+     {
+      "$text": "C-V-02"
+     }
+    ]
+   },
+   "expect_entry_sha256": {
+    "fixtures/known-bad/C-V-01.extra.json": "f6dd7fec8584ad00219a447071c1fa368a1caee4d9c146083d233713ddccd2c0"
+   },
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
+  },
+  {
    "row": "02d",
    "name": "02d",
    "why": "B_f: a literal map with C-V-02 before C-V-01 in claims: claim_ids sorted",

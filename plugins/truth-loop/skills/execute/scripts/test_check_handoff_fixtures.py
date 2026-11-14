@@ -55,7 +55,7 @@ _SEED_TEXT = os.environ.get("HANDOFF_FIXTURES_TEST_SEED", "").strip()
 SEED = int(_SEED_TEXT) if _SEED_TEXT else random.SystemRandom().randrange(1, 2 ** 31)
 
 ROWS = {  # each descriptor's rows, as the claims doc names them (section 6, rows-listed guard)
-    "C-HFX-04": "04a 04b 04c 04d 04e 04f 04g 04h 04i 04j 04k 04l 04m 04n 04o".split(),
+    "C-HFX-04": "04a 04b 04c 04d 04e 04f 04g 04h 04i 04j 04k 04l 04m 04n 04o 04p 04q".split(),
     "C-HFX-05": "05a 05b 05c 05d 05e 05f 05g 05h 05i 05j".split(),
     "C-HFX-06": "06a 06b 06c 06d 06e 06f 06g 06h".split(),
     "C-HFX-07": "07a 07b 07c 07d 07e 07f".split(),
@@ -263,7 +263,7 @@ def apply_tree(root, ops, tx):
         if kind in ("write", "append"):
             os.makedirs(os.path.dirname(full), exist_ok=True)
             with open(full, "wb" if kind == "write" else "ab") as f:
-                f.write(tx.data(base64.b64decode(op["b64"])))
+                f.write(tx.data(base64.b64decode(op["b64"])) * op.get("times", 1))  # `times`: a big file from a small block
         elif kind == "delete":
             if os.path.isdir(full) and not os.path.islink(full):
                 shutil.rmtree(full)
@@ -315,6 +315,8 @@ def resolve(value, root, tx):
             return tx.text(value["$text"])
         if set(value) == {"$sha"}:
             return file_sha(root, tx.path(value["$sha"]))
+        if set(value) <= {"$sha_b64", "times"} and "$sha_b64" in value:  # the digest of bytes a tree op writes later
+            return sha_bytes(tx.data(base64.b64decode(value["$sha_b64"])) * value.get("times", 1))
         return {k: resolve(v, root, tx) for k, v in value.items()}
     if isinstance(value, list):
         return [resolve(v, root, tx) for v in value]

@@ -329,7 +329,7 @@ def apply_tree(root, ops, tx):
         if kind in ("write", "append"):
             os.makedirs(os.path.dirname(full), exist_ok=True)
             with open(full, "wb" if kind == "write" else "ab") as f:
-                f.write(tx.data(base64.b64decode(op["b64"])))
+                f.write(tx.data(base64.b64decode(op["b64"])) * op.get("times", 1))  # `times`: a big file from a small block
         elif kind == "delete":
             if os.path.isdir(full) and not os.path.islink(full):
                 shutil.rmtree(full)

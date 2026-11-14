@@ -948,6 +948,240 @@
     "exit": 0,
     "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
    }
+  },
+  {
+   "row": "04p",
+   "name": "04p_odd",
+   "why": "B_f: f3 held a BOM, CRLF, a lone CR, a NUL and bytes that are not UTF-8 when the handoff locked it, and still does: its digest is the raw bytes' digest, so the verdict stays K0 (a text reading crashes on the bytes or changes them)",
+   "base": "R",
+   "handoff": {
+    "from": "H2",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "files",
+       2,
+       "sha256"
+      ],
+      "value": {
+       "$sha_b64": "77u/eyJjbGFpbSI6ICJDLVYtMDIifQ0KDQD//oAADQo="
+      }
+     }
+    ]
+   },
+   "tree": [
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-02.json",
+     "b64": "77u/eyJjbGFpbSI6ICJDLVYtMDIifQ0KDQD//oAADQo="
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": {
+    "ok": true,
+    "edited": [],
+    "missing": [],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "ok",
+    "fixtures_locked": 3,
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "04p",
+   "name": "04p_bom",
+   "why": "B_f: f3 held a BOM before its text when the handoff locked it, and still does (valid UTF-8): K0, never the digest of the text without the BOM",
+   "base": "R",
+   "handoff": {
+    "from": "H2",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "files",
+       2,
+       "sha256"
+      ],
+      "value": {
+       "$sha_b64": "77u/eyJjbGFpbSI6ICJDLVYtMDIiLCAiY2FzZSI6ICJhIn0K"
+      }
+     }
+    ]
+   },
+   "tree": [
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-02.json",
+     "b64": "77u/eyJjbGFpbSI6ICJDLVYtMDIiLCAiY2FzZSI6ICJhIn0K"
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": {
+    "ok": true,
+    "edited": [],
+    "missing": [],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "ok",
+    "fixtures_locked": 3,
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "04p",
+   "name": "04p_big",
+   "why": "B_f: f1 held 3 MiB (every byte value, 12288 times) when the handoff locked it, and still does: K0, so the digest covers the whole file, never a first block",
+   "base": "R",
+   "handoff": {
+    "from": "H2",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "files",
+       0,
+       "sha256"
+      ],
+      "value": {
+       "$sha_b64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==",
+       "times": 12288
+      }
+     }
+    ]
+   },
+   "tree": [
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-01.extra.json",
+     "b64": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w==",
+     "times": 12288
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": {
+    "ok": true,
+    "edited": [],
+    "missing": [],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "ok",
+    "fixtures_locked": 3,
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "04q",
+   "name": "04q_crlf",
+   "why": "B_f: f3 changed only in its line end (LF to CRLF, valid UTF-8 both ways): the bytes differ, so f3 reads as edited (a text reading with universal newlines sees no change)",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-02.json",
+     "b64": "eyJjbGFpbSI6ICJDLVYtMDIiLCAiY2FzZSI6ICJhIn0NCg=="
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [
+     "fixtures/known-bad/C-V-02.json"
+    ],
+    "missing": [],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "04q",
+   "name": "04q_bom",
+   "why": "B_f: f3 changed only by a BOM before its text (valid UTF-8 both ways): f3 reads as edited (a utf-8-sig reading sees no change)",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-02.json",
+     "b64": "77u/eyJjbGFpbSI6ICJDLVYtMDIiLCAiY2FzZSI6ICJhIn0K"
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [
+     "fixtures/known-bad/C-V-02.json"
+    ],
+    "missing": [],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
   }
  ]
 }

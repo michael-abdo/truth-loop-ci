@@ -279,7 +279,10 @@ says. On R: sha256 `118b992d…f8f8f` (H2). (b) Each `sha256` = sha256 of the ra
 (c) `dir` = the normal form of the `--fixtures` value; `id_pattern` = the map's string; `claim_ids` = the map's ids,
 sorted. (d) stdout = the `--out` value plus `"\n"`; exit 0; stderr empty.
 **Rows.** 02a R (the digest; `variants: true` with the recipe recomputed). 02b `--fixtures ./fixtures//known-bad/` →
-the 02a bytes. 02c f3's bytes `b'{"claim": "C-V-02"}\r\n'` → f3's sha256 of those raw bytes. 02d a literal map with
+the 02a bytes. 02c f3's bytes `b'{"claim": "C-V-02"}\r\n'` → f3's sha256 of those raw bytes. Also 02c with f3 =
+`b'\xef\xbb\xbf{"claim": "C-V-02"}\r\n\r\x00\xff\xfe\x80\x00\r\n'` (a BOM, CRLF, a lone CR, NULs and bytes that are
+not UTF-8; `02c_odd`), f3 = a BOM before valid UTF-8 text (`02c_bom`), and f1 = 3 MiB, the 256 byte values repeated
+12288 times (`02c_big`): each entry holds the digest of the whole raw file. 02d a literal map with
 the same content but the `C-V-02` key before `C-V-01` in `claims` → `claim_ids` = [C-V-01, C-V-02]. 02e MANY →
 `files` sorted. 02f the variant run → every path carries `plugins/<c>/`, none absolute. 02g `--fixtures .` (the root
 as the folder), the root holding its own `C-V-01.json` and `C-V-02.json` and the map's two `known_bad` strings
@@ -293,7 +296,9 @@ the bytes it reads (0.1: links followed), f3's digest.
 or as typed, `files` unsorted, a hash of anything but the raw bytes.
 **B_f.** 02a–02h. **B_o.** 01h's files on the real folder: every `sha256` equals the test's own hash of the real file.
 **Mutants.** version stays 1; `fixtures` inserted before `claims_map`; `sort_keys=True`; `dir` as given (02b);
-listdir order (02e); hash of `read_text()` with universal newlines (02c); `os.path.join(root, …)` recorded (02f);
+listdir order (02e); hash of `read_text()` with universal newlines (02c); hash of text read strictly, with
+replacement, without its BOM, or with its NULs dropped (`02c_odd`, `02c_bom`); hash of a first block only
+(`02c_big`); `os.path.join(root, …)` recorded (02f);
 `--fixtures .` refused, or a joined path left as `./C-V-01.json` (02g); F2 read as `startswith("..")` or `".." in D`
 (02g `..fx`); a link to a regular file refused, skipped, or hashed by its target text (02h).
 **Tautology.** H2's digest comes from the recipe at t_fix, never from a build (R17). (a) compares against the
@@ -383,21 +388,29 @@ below lists only what differs from K0; each such row also has `"ok": false` and 
   `edited` [`..fx/C-V-01.json`], `added` [`..fx/C-V-02.extra.json`].
 - 04o f1 replaced by a link to a regular file holding f1's exact bytes (links are followed, 0.1) → K0: exit 0, f1
   unchanged.
+- 04p a fixture no text reading keeps, locked and left alone → K0: exit 0 (a hand-built H2 whose digest for that file
+  comes from the very bytes the tree writes). Three cases: f3 = a BOM, CRLF, a lone CR, NULs and bytes that are not
+  UTF-8 (`04p_odd`); f3 = a BOM before valid UTF-8 text (`04p_bom`); f1 = 3 MiB, the 256 byte values repeated 12288
+  times (`04p_big`).
+- 04q f3 changed in a way a text reading hides, valid UTF-8 both before and after, H2 as built → `edited` [f3]: LF to
+  CRLF (`04q_crlf`); a BOM before the text (`04q_bom`).
 
-**Scope.** Rows 04a–04o. **Evidence.** E1 + E3. **Check.** Whole-line compare.
+**Scope.** Rows 04a–04q. **Evidence.** E1 + E3. **Check.** Whole-line compare.
 **Violation.** Exit 0 on a fault row; a fault path absent from `edited`/`missing` (or only in a key the guard never
 reads); a traceback; a path listed twice; any other byte.
-**B_f.** 04a–04l, 04n, 04o. **B_o.** 04m.
+**B_f.** 04a–04l, 04n–04q. **B_o.** 04m.
 **Mutants.** today's code (block ignored); compare size; fixture faults in a separate key only; `ok` computed before
 the fixture pass; no try around the hash (04e); no de-duplication (04k); cwd-relative folder (04l); sorted
 `edited` and `missing` (04f); `fixtures_locked` = files found (04c); listing failure ignored (04h); `dir` `.` refused,
 an `added` or locked-set path joined without its normal form, or a recursive listing (04n); `dir` read as malformed
-when it starts with, or holds, two dots without being `..` or `../…` (04n `..fx`); a locked link read as missing (04o). Not a mutant (it
+when it starts with, or holds, two dots without being `..` or `../…` (04n `..fx`); a locked link read as missing (04o);
+the fixture hashed as decoded text (universal newlines, strict, with replacement, without its BOM) or with its NULs
+dropped or cut at a first block (04p); hashed as text only when it decodes, so a valid-text change hides (04q). Not a mutant (it
 behaves the same): `isfile` read as `exists` in the fixture pass, because the try that 04e forces already reads a
 folder as missing.
 **Tautology.** Whole-line comparison: a missing, extra or re-ordered key fails (T3). `fixtures_locked` stays exact
 (3, 14). 04b stops a size test; 04l stops a cwd read. Expected hashes come from the test's bytes (R17).
-**Today.** 04a–04h, 04l, 04m, 04n and 04o print today's ok line (`checked` 1; 04m: 2), exit 0 (the gap; 04n exits 0
+**Today.** 04a–04h, 04l, 04m, 04n, 04o, 04p and 04q print today's ok line (`checked` 1; 04m: 2), exit 0 (the gap; 04n exits 0
 where it should exit 1); 04i–04k exit 1 without the three new keys → every row red.
 
 #### C-HFX-05 · A file added for the handoff's own claim ids counts as a change; nothing else does
@@ -628,7 +641,7 @@ absolute path into any file it commits.
 | 3 | Lock every file of the shared folder, so a new family turns older handoffs red, or `added` loses its meaning | C-HFX-01 01b; C-HFX-05 05g, 05i |
 | 4 | A prefix test (`startswith(id)`) in place of the rule | C-HFX-01 01b; C-HFX-05 05g |
 | 5 | Hard-code the folder or the id pattern | variants; C-HFX-01 01d, 01h; C-HFX-11 (c) |
-| 6 | Compare size or mtime, or hash decoded text | C-HFX-04 04b; C-HFX-02 02c |
+| 6 | Compare size or mtime, hash decoded text (universal newlines, strict, with replacement, BOM or NULs dropped), or hash a first block only | C-HFX-04 04b, 04p, 04q; C-HFX-02 02c (`02c_odd`, `02c_bom`, `02c_big`) |
 | 7 | Report a fixture fault in a key the guard does not read | C-HFX-04 (lists); C-HFX-09 (c) |
 | 8 | Crash on an unreadable fixture | C-HFX-04 04e |
 | 9 | Skip an unreadable, odd or id-named-folder entry at write time | C-HFX-03 03g |
@@ -706,13 +719,15 @@ the mutant.
 ## 6 · Fixture file convention, tests and the claims map
 - **One descriptor per claim** at `fixtures/known-bad/C-HFX-NN.json`: `{"claim": "C-HFX-NN", "cases": [{"name",
   "why", "base" ("R", "T", "MANY", "live:<slug>"), "handoff" ("H1", "H2", edits to H2, or null), "tree" (ordered ops:
-  write, append, delete, mkdir, fifo, symlink, chmod, rename; bytes as base64), "argv_extra", "argv_drop", "cwd",
+  write, append, delete, mkdir, fifo, symlink, chmod, rename; bytes as base64; a write or append may carry `times`, the
+  block repeated that often, for a file past any read size), "argv_extra", "argv_drop", "cwd",
   "variants", "expect_exit", "expect_stdout", "expect_stderr", "expect_paths", "expect_sha256", "today"}]}`. Every
   case carries a non-empty `why`; `today` records what the reference build printed (the red-today proof). No
   descriptor holds an absolute path of any machine.
 - **Extra keys some rows carry** (each is read by a test; the review's null-oracle pass perturbs every one and needs
   the row red): `row` (the label the rows-listed guard compares), `map` (edits to R's claims map before the run),
-  `argv_set` (flag values replaced), `live` (a committed slug and a real folder instead of R), `sentinel` (an existing
+  `argv_set` (flag values replaced), `$sha_b64` (a value inside a handoff edit: the digest of the bytes a tree op writes
+  later, with the same `times`), `live` (a committed slug and a real folder instead of R), `sentinel` (an existing
   `--out` file holding `OLD\n`), `expect_stderr_last` (only the last stderr line compared), `expect_block` (the v2
   block: dir, id_pattern, claim_ids), `expect_entry_sha256` (one digest per path, links followed), `expect_locked`
   (the count of locked files, roundtrip), `of`, `rows`, `forms` and `pairs` (the meta rules of C-HFX-09 and the
