@@ -457,6 +457,139 @@
     "planted_write": ".anchor-cache"
    },
    "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "11h",
+   "why": "the repo argument names no folder: every git call and the check run fail to start (an OSError), and the line still prints with nine nulls",
+   "base": "program",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@STASH@/nowhere",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "line": {
+     "commit": null,
+     "path": null,
+     "worktree": null,
+     "index": null,
+     "head": null,
+     "descends": null,
+     "version": null,
+     "check_exit": null,
+     "check": null
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "11i",
+   "why": "a tag named - points at HEAD: with C = - the program still never asks git, descends null",
+   "base": "program",
+   "pre": [
+    "git update-ref refs/tags/- HEAD"
+   ],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "named": {
+     "commit": "@START@",
+     "descends": null
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "11j",
+   "why": "Q empty differs from -: path echoes Q, so no index or HEAD copy reads",
+   "base": "program",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     ""
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "named": {
+     "path": "",
+     "index": null,
+     "head": null
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "11k",
+   "why": "a sparse index with the handoff's folder folded (off disk): start arguments give path null and null copies, and the snapshot, .git included, stays as it was",
+   "base": "program",
+   "pre": [
+    "git sparse-checkout init --cone --sparse-index",
+    "git sparse-checkout set tests"
+   ],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "named": {
+     "commit": "@START@",
+     "path": null,
+     "worktree": null,
+     "index": null,
+     "head": null,
+     "version": null
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
   }
  ]
 }

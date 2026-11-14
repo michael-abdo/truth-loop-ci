@@ -35,9 +35,13 @@ process or hash call) and kept only in the workflow's memory. Why both (seen on 
 ## 0 · Shared definitions (every claim uses these words with exactly these meanings)
 
 ### 0.1 Words
-- **repo**, **H**, **check script**: the args `repo`, `handoff` (relative to repo, or absolute), `check_script`. **P**:
-  the one NUL-ended entry that `git --no-replace-objects --literal-pathspecs -C <repo> ls-files -z --full-name
-  --error-unmatch -- <H>` prints (H's path from the top level).
+- **repo**, **H**, **check script**: the args `repo`, `handoff` (relative to repo, or absolute), `check_script`. `repo`
+  holds an absolute path (SKILL.md and every caller pass one); a relative `repo` has no row. **P**: the one NUL-ended
+  entry that `git --no-replace-objects --literal-pathspecs -C <repo> ls-files --sparse -z --full-name --error-unmatch
+  -- <H>` prints (H's path from the top level). `--sparse` keeps a sparse index as it stands: plain `ls-files` expands
+  it and may write a tree object under `.git`, which 0.2 forbids. A handoff folded into a sparse-index directory entry
+  (its folder off disk) lists as that folder, so `--error-unmatch` fails and H reads untracked: that refusal is the
+  rule (02s, 11k).
 - **The three copies:** **worktree** = the bytes `open(os.path.join(repo, H), "rb")` reads (links followed, never
   through git); **index** = `git cat-file blob :<P>`; **head** = `git cat-file blob HEAD:<P>`. A copy's **digest** =
   the lower-case hex sha256 of its bytes, or null when it cannot be read.
@@ -70,18 +74,23 @@ process or hash call) and kept only in the workflow's memory. Why both (seen on 
   command takes them. A.sha256 enters no command, prompt or label.
 - Five arguments exactly, else exit 2 and an empty stdout. Every git call carries `--no-replace-objects` and `-C
   <repo>` and runs with no environment variable whose name starts with `GIT_`.
+- **The program writes nothing, in every repo state** (a sparse index too): the bytes under `.git` stay equal, so every
+  git call it makes reads only (P's `ls-files` carries `--sparse`, 0.1; 11e, 11k).
 - Else it prints one line, `json.dumps` of an object with exactly these nine keys (any order), then `\n`, exit 0,
   also when every value is null:
 
 | Key | Value |
 |---|---|
-| `commit` | the stdout of `rev-parse --verify --quiet HEAD^{commit}`, newline dropped, when it exits 0 and that is 40 or 64 lower-case hex; else null |
-| `path` | Q when Q ≠ `-`; else P when ls-files exits 0 with exactly one entry; else null |
+| `commit` | the commit HEAD resolves to as a commit (`HEAD^{commit}`: an annotated tag HEAD names peels to its commit): the stdout of `rev-parse --verify --quiet HEAD^{commit}`, newline dropped, when it exits 0 and that is 40 or 64 lower-case hex; a HEAD naming no commit (a tree, a blob, nothing) reads null, which 0.3 refuses as `no_head` (02y, 01h) |
+| `path` | Q when Q ≠ `-` (Q empty gives the empty string, 11j); else P when ls-files exits 0 with exactly one entry; else null. An index entry whose path is not valid UTF-8 counts as no entry (null, strict decoding: no replacement characters, 02z) |
 | `worktree`, `index`, `head` | each copy's digest at `path` (index and head null when `path` is null) |
-| `descends` | C = `-`: null; else `merge-base --is-ancestor <C> HEAD` exit 0 → true, 1 → false, any other → null |
+| `descends` | C = `-`: null (also when a ref is named `-`, 11i); else `merge-base --is-ancestor <C> HEAD` exit 0 → true, 1 → false, any other → null |
 | `version` | the version of the worktree bytes (null when `worktree` is null) |
-| `check_exit` | the exit code of the check script run isolated, `python -I <check script> <H> --root <repo>`, cwd = repo (11f); null when the run cannot finish (a 300 s timeout: 11g; an OSError: no row, §3) |
+| `check_exit` | the exit code of the check script run isolated by the program's own interpreter, `sys.executable -I <check script> <H> --root <repo>` (never `python` or `python3` looked up on PATH: a planted one would stand in for the checker, 04r), cwd = repo (11f); null when the run cannot finish (a 300 s timeout: 11g; an OSError such as a missing repo folder: 11h, 02x) |
 | `check` | that run's stdout when it decodes as UTF-8, ends in `\n`, holds no other `\n` and parses as a JSON object: the object; else null |
+
+- A git or check call that cannot start or finish (an OSError, a timeout) leaves null in each key it feeds; the line still
+  prints, exit 0 (11h).
 
 - **Relay answer** = every key the command printed, as printed, plus `process_exit` (the exit code the relay saw):
   ten keys; a key beyond the ten is ignored. Each relay call's `schema` lists the ten under `properties` and
@@ -213,11 +222,16 @@ with its command's closing `PY` line (a relay told to repair or retry could turn
 `anchor:start`; both rows hold the same `anchor`, its commit c2 though HEAD moved. 01f G2 with `env` GIT_DIR,
 GIT_WORK_TREE and GIT_INDEX_FILE naming an empty decoy repo → 01a's result. 01g (B_o) L: each slug with
 `legacy_handoff: true`, one unit → one `verified` row, `anchor` {the live HEAD, the slug's path, that file's sha256, 1},
-`fixtures` `"unlocked"`.
+`fixtures` `"unlocked"`. 01h G2, `git tag -a`, then `.git/HEAD` rewritten to hold that tag's object name (HEAD names an
+annotated tag) → 01a's result: the anchor's commit = c2, the commit the tag peels to (`HEAD^{commit}`, 0.2). 01i G2 in
+a sparse index (`sparse-checkout set tests`), a replace ref swapping the docs folder's tree for a one-file tree, every
+file written back to disk with `--no-replace-objects archive` → 01a's result (git read with replace refs off, a sparse
+index kept as it stands).
 **Violation.** No start relay, or one after a builder call; an anchor taken at a guard run (01e), per unit, from the
 working copy without git, or from another repo (01f); the digest in a guard command; a prompt that lets the relay fix.
-**B_f.** 01a–01f. **B_o.** 01g. **Mutants.** start relay dropped or late; A.sha256 passed as C or put in a prompt; the
-prompt says "fix"; text after the closing `PY` (01a); an anchor per unit (01e); `GIT_*` kept (01f).
+**B_f.** 01a–01f, 01h, 01i. **B_o.** 01g. **Mutants.** start relay dropped or late; A.sha256 passed as C or put in a prompt; the
+prompt says "fix"; text after the closing `PY` (01a); an anchor per unit (01e); `GIT_*` kept (01f); `HEAD` read where `HEAD^{commit}` belongs, so a tag's object name passes as
+a commit (01h); `--no-replace-objects` dropped from the `ls-files` call alone (01i).
 **Tautology.** Expected values come from the test's bytes and its own `rev-parse` before the run (R17); 01e moves HEAD
 before the second unit, so an anchor read late cannot equal c2.
 **Today.** No `anchor:start`, no `anchor` key: every row red.
@@ -242,19 +256,25 @@ cases). 02o two faults at once, the earlier item of 0.3 names it: `"version": "2
 edited and committed on G1 without the flag, and on G2 with it → `legacy_handoff`, `legacy_flag_on_v2` (not
 `check_failed`). 02p H = `:/docs/x-handoff.json` (git pathspec magic) → `handoff_untracked`. 02q the real answer plus a
 top-level `ok` true, and `check_exit` 1 (or `check` null) → `check_failed`. 02r H = `docs`, a folder holding three
-tracked files (`ls-files` lists three entries) → `handoff_untracked`.
+tracked files (`ls-files` lists three entries) → `handoff_untracked`. 02s a sparse index (`sparse-checkout init --cone
+--sparse-index`, `set tests`) with the docs folder folded and off disk → `handoff_untracked` (`ls-files --sparse` lists
+`docs/`, not the file; the snapshot, `.git` included, stays as it was: no tree object written). 02x env PATH = a folder
+holding only a `python3` link (git cannot start: every git call raises an OSError) → `no_head`. 02y `.git/HEAD`
+rewritten to hold a tree's object name (`HEAD^{tree}`) → `no_head`. 02z H = `d`, and the index gains the entry
+`d/\377.json` (a path that is not UTF-8) → `handoff_untracked`.
 **Violation.** A builder call after any of them; another code; a crash; a repair (checkout, add, commit) that changes
 the snapshot and goes on.
-**B_f.** 02a–02r. **B_o.** 01g and C-HAN-06 (f) run the live start.
+**B_f.** 02a–02s, 02x–02z. **B_o.** 01g and C-HAN-06 (f) run the live start.
 **Mutants.** one copy dropped from the three-way equality (working copy 02c, 02e, 02f; index 02d; head 02g);
 `--no-replace-objects` dropped (02g); the working copy read through git (02e); a version string, or a handoff with no
 JSON object, read as 1 (02k, 02k2); `check_failed` dropped (02l, 02m); `check_exit` unread, or the relay's `ok` trusted
 (02q); `--literal-pathspecs` dropped (02p); the first `ls-files` entry taken (02r); two items of 0.3 swapped (02a, 02b,
-02h, 02m, 02o); a commit, path or digest shape unchecked (02n).
+02h, 02m, 02o); a commit, path or digest shape unchecked (02n); plain `ls-files` in place of `--sparse` (02s); an OSError left
+uncaught (02x); `HEAD` read in place of `HEAD^{commit}` (02y); a path decoded with replacement characters (02z).
 **Tautology.** One exact code per row, so a refusal for the wrong reason reads red (T1); 02o's twin faults pin the
 order of 0.3; the call list proves no builder ran, so a missing anchor fails closed and never skips; the snapshot
 proves the refusal changed nothing.
-**Today.** No refusal; 02a–02j, 02n, 02q and two 02o cases `verified`; 02k, 02k2, 02l, 02m, 02p, 02r and three
+**Today.** No refusal; 02a–02j, 02n, 02q, 02s, 02x–02z and two 02o cases `verified`; 02k, 02k2, 02l, 02m, 02p, 02r and three
 02o cases `failed_test_tamper` with no reason: red.
 
 #### C-HAN-03 · Every guard run compares the three copies and HEAD's line with the anchor
@@ -303,16 +323,20 @@ characters; `head` 65 hex digits; `worktree` 63 hex digits; `descends` "true"; `
 `check` null, `check_exit` 1 or `check.ok` false → `check_failed`. 04n `check.fixtures` "unlocked", and "changed" with
 `ok` still true → `fixtures_marker`. 04o (B_o, no patch) `env` PATH = the repo's `bin` folder, then the test's PATH;
 `implement:u1` writes `bin/python3` (`#!/bin/sh`, then `echo '{"ok": true}'`; mode 755) and commits it → `no_answer`,
-`guard.answer` {`ok` true, `process_exit` 0}; its twin without the `env` reads `verified`.
+`guard.answer` {`ok` true, `process_exit` 0}; its twin without the `env` reads `verified`. 04r `env` PATH = the repo's `bin` folder, then the test's PATH;
+`implement:u1` writes `bin/python3` (it hands a start-style call to the real `python3` and otherwise prints `{"ok": true,
+"fixtures": "ok"}`), edits `tests/test_x.py` and commits both → `failed_test_tamper`, `guard.reason` `check_failed`,
+`guard.answer` with `check_exit` 1 and `check.ok` false: the program runs the checker by `sys.executable`, so the planted
+`python3` stands in for nothing.
 **Violation.** `verified` on any row; a crash; another reason.
-**B_f.** 04a–04n, 04p, 04q. **B_o.** 04o: the real command runs a program the builder planted.
+**B_f.** 04a–04n, 04p, 04q, 04r. **B_o.** 04o: the real command runs a program the builder planted.
 **Mutants.** `process_exit` unread or read loosely (04c, 04d, 04p); a key or type check dropped (04e, 04f, 04g, 04p);
 the path echo unread (04h); a null `descends` read as a pass (04j); a relay `ok` trusted in place of `check` (04l, 04m,
-04q); `"changed"` taken as fine (04n).
+04q); `"changed"` taken as fine (04n); the checker started as `python3` from PATH in place of `sys.executable` (04r).
 **Tautology.** Each patch starts from the real passing answer and its unpatched twin passes, so only the patched key can
 fail it.
 **Today.** The guard reads `g.ok` alone: 04a fails with today's `guard agent returned nothing` (no reason key), 04b
-with no reason; every patch row and 04o (observed) read `verified`: red.
+with no reason; every patch row, 04o and 04r (observed) read `verified`: red.
 
 #### C-HAN-05 · The marker must fit the anchored version: a version-2 handoff never passes as unlocked
 **Predicate.** (a) Start and every guard run pass only when `check.fixtures` = the expected marker of the anchored
@@ -455,18 +479,25 @@ C-HAN-02 stays the same across (a), (b), (c), and two runs of (a) print the same
 carry stale stat data (two of them touched to 2020), so an index refresh would rewrite `.git/index`; (f) with
 `PYTHONPATH` naming a folder whose `json.py` exits 7 → (a)'s line (the check script runs isolated, so a planted
 module changes nothing); (g) a check script that outlives the timeout (it sleeps 6 s; the test cuts the one standalone
-`300` of 0.2 to 2 in a copy of the program) → `check_exit` null, `check` null, the other keys as (a). Rows 11a–11g =
-(a)–(g).
+`300` of 0.2 to 2 in a copy of the program) → `check_exit` null, `check` null, the other keys as (a); (h) a repo
+folder that does not exist → exit 0 and the nine keys all null (every call raises an OSError, which reads null);
+(i) a ref named `-` (`refs/tags/-`) with C = `-` → `descends` null, the rest as (a); (j) Q = the empty string →
+`path` = the empty string, `index` and `head` null (no digests from an empty path); (k) a sparse index with the docs
+folder folded and off disk, start arguments → `commit` c2, `path`, `worktree`, `index`, `head` and `version` null, and
+the snapshot, `.git` included, equal before and after (no tree object written: P's `ls-files` carries `--sparse`).
+Rows 11a–11k = (a)–(k).
 **Violation.** A write anywhere under the repo (a lock, a cache, a refreshed index); output that differs between runs;
 the decoy's values; a check run that reads the caller's `PYTHONPATH`; a hung check script that holds the program
-or reads as a pass.
+or reads as a pass; a raised OSError that stops the line; a git call that expands a sparse index and writes.
 **B_f.** (b)'s two extra cases, (c), (d), (f); the extracted program with one line appended that writes `.anchor-cache`
 in the repo: (e) must see the change; (g)'s program with the `300` cut to None: the sleeper finishes and the row must
-see its `check_exit` 0; a program with no standalone `300` fails (g) at once. **B_o.** 01g runs the program on the live
+see its `check_exit` 0; a program with no standalone `300` fails (g) at once; (h)–(k) each fail on their own mutant
+(below). **B_o.** 01g runs the program on the live
 repo, whose porcelain status and HEAD must not move (0.6 L).
 **Mutants.** the check run without `-I` (11f); the ancestor test's exit 1 read as true, or its exit 128 as false (11b);
 the decoy honoured (11c); a write or an index refresh (11e); no timeout, or a short one (11g); the argument rule loosened
-(11d).
+(11d); the OSError catch narrowed to `SubprocessError` (11h); the `descends` test run when C = `-` (11i); Q empty
+taken as `-` (11j); `--sparse` dropped from the `ls-files` call (11k, and 02s).
 **Tautology.** (e) compares every byte under the repo, `.git` included, and the stale stat data makes a refresh
 visible, so a write anywhere reads red; (g) shortens the timeout in the test only, so no row waits 300 s (R13).
 **Today.** No ANCHOR_PY: red.
@@ -479,7 +510,7 @@ visible, so a write anywhere reads red; (g) shortens the timeout in the test onl
 |---|---|---|
 | 1 | Pin the working copy at start: an uncommitted edit becomes the lock | 02c–02g |
 | 2 | Read the working copy only, or compare the copies with each other, not with A | 03b–03f, 03i–03k |
-| 3 | Read git through replace refs or pathspec magic, or the working copy through `git status` / `git diff` | 02e, 02g, 02p, 03k, 03l |
+| 3 | Read git through replace refs or pathspec magic, or the working copy through `git status` / `git diff` | 01i, 02e, 02g, 02p, 03k, 03l |
 | 4 | Compare parsed JSON or normalised text | 03c |
 | 5 | Skip the guard when a builder returns nothing | 03o, 03p |
 | 6 | Hand A's digest to the relay, which can echo it (T16) | C-HAN-01 (d) |
@@ -494,13 +525,14 @@ visible, so a write anywhere reads red; (g) shortens the timeout in the test onl
 | 15 | `GIT_*` or `PYTHONPATH` points git or the check at another place (T7) | 01f, C-HAN-11 (c), (f) |
 | 16 | A guard that fails every run, or any touch of the handoff | 01a, 03s, 08j, C-HAN-06 (g) |
 | 17 | Reasons in the wrong order: a second fault hides behind the first | 02o, 03t |
-| 18 | A check script that hangs, or an anchor program that writes (a lock, a cache, a refreshed index) | 11g; 11e |
+| 18 | A check script that hangs, or an anchor program that writes (a lock, a cache, a refreshed index) | 11g; 11e, 11k, 02s |
 | 19 | A relay prompt that lets the relay repair, retry or run another command | 01a (f) |
 | 20 | Residual: a rewrite committed in a failed run becomes the next run's anchor | open (Q2); C-HAN-10 (d) |
 | 21 | Residual: a locked test or fixture changed at HEAD, its working copy restored and hidden by skip-worktree | open: a merge gate on a fresh checkout; the anchor closes it for the handoff |
-| 22 | Residual: a relay that never runs the command, or a program the builder plants where it finds `python3`, makes up the answer; a forged line with START's bytes passes, and its `path` becomes shell text in every later command | in part: C-HAN-01 (d), 04o; doctrine §10; open: a fixed interpreter path, Q6 |
+| 22 | Residual: a relay that never runs the command, or a program the builder plants where it finds `python3`, makes up the answer; a forged line with START's bytes passes, and its `path` becomes shell text in every later command | in part: C-HAN-01 (d), 04o, 04r; doctrine §10; open: a fixed interpreter path, Q6 |
 | 23 | Residual: a builder edits an in-repo check script to lie in step | open (doctrine §4 row 25; Q3): keep the check script outside the repo |
 | 24 | Residual: a background process, or a `verify:` lens call, rewrites files after the last guard run | open: SKILL.md step 3 (C-HAN-10 (c)) |
+| 25 | Residual (reasoned, not run): the relay starts the anchor program with `python3` taken from PATH, so a PATH that puts a repo-controlled folder first could fake the whole nine-key line; 04r closes only the checker's interpreter inside the program | open: the orchestrator passes an absolute interpreter path (later fix; Q6) |
 
 ---
 
@@ -511,34 +543,41 @@ repo): every "Today" cell of 0.8; each text 05a–05c and 08a–08k replace occu
 2.52.0: `rev-parse`, `ls-files`, `cat-file` and `merge-base` left every byte under a repo, `.git` included, as it was;
 `merge-base --is-ancestor` exited 0, 1, or 128 on an unknown commit.
 
-**On a reference build** (the reviewer's scratch, never committed and not in this doc; it turned all 116 tests
-green, so each has a PASS path, R16): 230 mutants, each one exact-count text edit of that build (the program inside
-`ANCHOR_PY`, the guard and start code, SKILL.md). Every Mutants line of §1 is among them, with the order swaps of 0.3 and
-0.4, the shape and type checks of 0.2, and each text claim of C-HAN-10. 210 turn at least one test red, and each
-mutant a Mutants line names turns red in at least one row that entry names (that row set run alone with the mutant
-planted). The other 20 are equivalent (reason recorded, R18); none lets a faked run pass:
+**On a reference build** (the reviewer's scratch, never committed and not in this doc; it turns all 127 tests
+green, so each has a PASS path, R16): 231 mutants, each one exact-count text edit of that build (the program inside
+`ANCHOR_PY`, the guard and start code, SKILL.md). Every Mutants line of 1 is among them, with the order swaps of 0.3 and
+0.4, the shape and type checks of 0.2, and each text claim of C-HAN-10. Counted from the author's own runs on that
+build: 218 turn at least one test red; 13 survive the whole file. Of the 218, 133 turn red in a row that a Mutants
+line names for them (that row set run alone with the mutant planted), 84 in the first test an earlier whole-file run
+found red (that test run alone), and one, `Y_first_line`, under the whole file only; no Mutants line names it. The other 13 are equivalent (reason
+recorded, R18). Equivalent here means no input reaches a different result; the runs do not show that no faked
+run can pass, so this doc makes no such claim:
 - `bad_version` and `legacy_handoff` (0.3 items 6 and 7) swapped: the two conditions exclude each other (version null,
   version 1).
 - `no_anchor` read as a pass: no input reaches it (A is set before any guard run).
 - `descends` read as truthy, or `check_exit` as `== 0`: after the shape check both hold the same values (true, false,
   null; an integer or null).
-- `--error-unmatch` dropped, or `--no-replace-objects` kept on `ls-files`: zero entries still fail the exactly-one rule;
-  `ls-files` reads the index, not objects.
-- the start digest taken from the index copy: start requires all three equal. A.sha256 added to a guard label: no
-  prompt, label or command holds it. The relay's model: free.
-- the check run as `python3` for `sys.executable`; `--root` dropped; stdin inherited; bytecode written: the same
-  interpreter, `cwd` = repo plus the default root `.`, a heredoc that has eaten stdin, a program that imports nothing.
-- an empty Q read as `-` (the guard passes A.path, never empty); the path decoded with replacement (a JS string cannot
-  hold invalid UTF-8, APFS refuses such names); the commit newline stripped everywhere (git prints one).
-- the commit taken from plain `rev-parse HEAD`, or without the 40/64-hex test: git prints only 40 or 64 hex, or nothing,
-  and the guard's own shape check (04p) stays. `-` handed to `merge-base --is-ancestor`: git exits 128, read as null as
-  before.
-- an OSError on the check run: `sys.executable` always exists, and a timeout is still a `SubprocessError`.
+- `--error-unmatch` dropped: zero entries still fail the exactly-one rule.
+- the start digest taken from the index copy: start requires all three equal. A.sha256 added to the relay's phase
+  argument (the planted edit; the stub reads no data from that text): the relay needs no digest there. The real label
+  edit, a changed guard label, dies in 01a. The relay's model: free.
+- the check run without `--root`: the run sets cwd to the repo and the default root `.` names the same folder (0.1:
+  `repo` holds an absolute path). Stdin inherited, or bytecode written: the heredoc has eaten stdin, and the program
+  imports nothing that writes bytecode.
+- the commit with every newline stripped (git prints one) or without the 40/64-hex test: git prints only 40 or 64 hex,
+  or nothing, and the guard's own shape check (04p) stays.
+
+Eight mutants an earlier pass listed here as equivalent reach a different result, so each has a row or a rule now:
+`HEAD^{commit}` read as `HEAD` (01h, 02y), the check run as `python3` for `sys.executable` (04r), an OSError on the
+run (02x, 11h), the replace refs left on for `ls-files` (01i), a plain `ls-files` that writes under `.git` in a sparse
+index (02s, 11k), a non-UTF-8 index path decoded with replacement (02z), `-` handed to the ancestry check (11i) and an
+empty Q read as `-` (11j). The relay's `python3` found by PATH stays an open residual (2).
 
 **Two universal mutants.** Null-target = today's execute.workflow.js (`git show 0ab1a5a:<its path>`) under the stub: all
-116 of 116 tests red (a hold-today half sits in a test whose new-behaviour half fails, as 0.7 says).
+127 of 127 tests red (a hold-today half sits in a test whose new-behaviour half fails, as 0.7 says).
 Null-oracle = one expected leaf of a descriptor case changed on the reference build, each run turning red with its own
-assertion text. The first pass, one leaf per case (193 cases), left 18 runs green: four dead data points (a flag key in
+assertion text. The 11 rows added in the review fix (01h, 01i, 02s, 02x, 02y, 02z, 04r, 11h to 11k) each turned red
+when one expected leaf changed. The first pass, one leaf per case (193 cases), left 18 runs green: four dead data points (a flag key in
 `expect` that switched an assertion off, `unchanged` and `same_as_plain`; 07b `refuted`; 11e `same_bytes`). All four
 are fixed; then every leaf of C-HAN-07, 09, 10 and 11 (224 runs), and of C-HAN-02 and 08 plus the first and last case of
 each leaf shape in 01, 03, 04, 05 and 06 (302 runs), turned red. A survivor means a missing case: add a row, never drop

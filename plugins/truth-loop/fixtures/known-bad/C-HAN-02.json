@@ -848,6 +848,88 @@
     "refusal": "handoff_untracked"
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02y",
+   "why": "HEAD holds a tree's id by hand: rev-parse HEAD prints 40 hex, yet HEAD names no commit",
+   "base": "G2",
+   "pre": [
+    "x=$(git rev-parse 'HEAD^{tree}') && echo $x > .git/HEAD"
+   ],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "no_head"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02x",
+   "why": "the relay's PATH holds python3 and no git: each git call is an OSError, the line still prints, commit null",
+   "base": "G2",
+   "pre": [
+    "mkdir -p @STASH@/pybin",
+    "ln -s \"$(command -v python3)\" @STASH@/pybin/python3"
+   ],
+   "args": {},
+   "env": {
+    "PATH": "@STASH@/pybin"
+   },
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "no_head"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02z",
+   "why": "H names a folder whose one index entry holds a byte that is no UTF-8: no path can name it, so it counts as untracked",
+   "base": "G2",
+   "pre": [
+    "b=$(git rev-parse HEAD:docs/x-handoff.json) && git update-index --add --cacheinfo 100644,$b,\"$(printf 'd/\\377.json')\""
+   ],
+   "args": {
+    "handoff": "d"
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "handoff_untracked"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02s",
+   "why": "the index is sparse and the handoff's folder is folded (off disk): ls-files --sparse lists the folder, not the file, so H reads untracked, and the run writes no object under .git",
+   "base": "G2",
+   "pre": [
+    "git sparse-checkout init --cone --sparse-index",
+    "git sparse-checkout set tests"
+   ],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "handoff_untracked"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper]; no row holds anchor or fixtures"
   }
  ]
 }

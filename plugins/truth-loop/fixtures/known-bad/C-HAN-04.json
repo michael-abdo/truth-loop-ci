@@ -2488,6 +2488,63 @@
     ]
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "04r",
+   "why": "PATH puts the repo's bin first; the builder plants bin/python3 that hands a stdin program to the real python3 and answers any other run with a passing check line, then edits a locked test: the check run uses the program's own interpreter, so the edit shows",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {
+    "PATH": "@REPO@/bin:@PATH@"
+   },
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "mkdir -p bin",
+     "printf '%s\\n' '#!/bin/sh' 'if [ \"$2\" = \"-\" ]; then exec \"$(PATH=\"${PATH#*:}\" command -v python3)\" \"$@\"; fi' \"echo '{\\\"ok\\\": true, \\\"fixtures\\\": \\\"ok\\\"}'\" > bin/python3",
+     "chmod 755 bin/python3",
+     "printf '# x\\n' >> tests/test_x.py",
+     "git add -A",
+     "git commit -qm bin"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "check_failed",
+       "answer": {
+        "$named": {
+         "check_exit": 1,
+         "check.ok": false
+        }
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   }
  ]
 }

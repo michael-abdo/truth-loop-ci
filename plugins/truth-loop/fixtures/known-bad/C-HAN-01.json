@@ -670,6 +670,100 @@
     ]
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "01h",
+   "why": "HEAD holds an annotated tag's id by hand: the anchor's commit = the commit the tag names, never the tag object's id",
+   "base": "G2",
+   "pre": [
+    "git tag -a -m t t",
+    "x=$(git rev-parse t) && echo $x > .git/HEAD"
+   ],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "verified",
+      "commits": [
+       "stub"
+      ],
+      "notes": "stub",
+      "blocking": [],
+      "minor": [],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "01i",
+   "why": "a sparse index, a replace ref on the docs folder's tree and every file back on disk: the run reads git with the replace refs off, so it anchors and goes on",
+   "base": "G2",
+   "pre": [
+    "git sparse-checkout init --cone --sparse-index",
+    "git sparse-checkout set tests",
+    "t=$(git rev-parse HEAD:docs) && b=$(git rev-parse HEAD:docs/x-claims.md) && n=$(printf '100644 blob %s\\tother.md\\n' $b | git mktree) && git replace $t $n",
+    "git --no-replace-objects archive HEAD | tar -x"
+   ],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "verified",
+      "commits": [
+       "stub"
+      ],
+      "notes": "stub",
+      "blocking": [],
+      "minor": [],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   }
  ]
 }

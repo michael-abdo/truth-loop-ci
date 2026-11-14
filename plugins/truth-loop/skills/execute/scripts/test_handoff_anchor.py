@@ -66,18 +66,18 @@ UNIT = {"key": "u1", "spec": "stub unit: touch only src/", "test_ids": ["tests/t
 NODE_TIMEOUT, CMD_TIMEOUT = 600, 300
 
 ROWS = {  # each descriptor's rows, as section 1 names them (rows-listed guard, R10)
-    "C-HAN-01": "01a 01b 01c 01d 01e 01f 01g".split(),
-    "C-HAN-02": "02a 02b 02c 02d 02e 02f 02g 02h 02i 02j 02k 02k2 02l 02m 02n 02o 02p 02q 02r".split(),
+    "C-HAN-01": "01a 01b 01c 01d 01e 01f 01g 01h 01i".split(),
+    "C-HAN-02": "02a 02b 02c 02d 02e 02f 02g 02h 02i 02j 02k 02k2 02l 02m 02n 02o 02p 02q 02r 02s 02x 02y 02z".split(),
     # 0.8-5: the 0.8 row "rewrite committed, working copies restored, skip-worktree set" (no row id in section 1)
     "C-HAN-03": "03a 03b 03c 03d 03e 03f 03g 03h 03i 03j 03k 03l 03m 03n 03o 03p 03q 03r 03s 03t 0.8-5".split(),
-    "C-HAN-04": "04a 04b 04c 04d 04e 04f 04g 04h 04i 04j 04k 04l 04m 04n 04o 04p 04q".split(),
+    "C-HAN-04": "04a 04b 04c 04d 04e 04f 04g 04h 04i 04j 04k 04l 04m 04n 04o 04p 04q 04r".split(),
     "C-HAN-05": "05a 05b 05c 05d 05e".split(),
     "C-HAN-06": "06a 06b 06c 06d 06e 06f 06g".split(),
     "C-HAN-07": ["07a", "07b"],  # (c) is a build-review item (its Scope line), not a test-time row
     "C-HAN-08": "08a 08b 08c 08d 08e 08f 08g 08h 08i 08j 08k".split(),
     "C-HAN-09": "09a 09b 09c 09d".split(),
     "C-HAN-10": "10a 10b 10c 10d".split(),
-    "C-HAN-11": "11a 11b 11c 11d 11e 11f 11g".split(),
+    "C-HAN-11": "11a 11b 11c 11d 11e 11f 11g 11h 11i 11j 11k".split(),
 }
 DAGGER = "03c 03d 03e 03f 03g 03h 03i 03j 03k 03l 03m".split()  # run on G2 and on G1 with legacy_handoff true
 CASE_KEYS = {"name", "why", "base", "pre", "args", "env", "check", "ops", "answers", "patch", "block", "expect",
@@ -863,14 +863,15 @@ def run_rows(cid, row, tmpf, text=None):
 
 
 # ---- C-HAN-01 -------------------------------------------------------------------------------------------------------
-@pytest.mark.parametrize("row", ["01a", "01b", "01c", "01d", "01e", "01f"])
+@pytest.mark.parametrize("row", ["01a", "01b", "01c", "01d", "01e", "01f", "01h", "01i"])
 def test_C_HAN_01_the_run_anchors_the_committed_handoff_once(row, tmp_path_factory):
     """@claim C-HAN-01 · the first call is `anchor:start`, its command 0.2's form with C = Q = `-` and ANCHOR_PY byte
     for byte; every row holds `anchor` = {START, P, sha256 of the committed bytes, version} and `fixtures`; one start
     relay however many units (01e moves HEAD before u2); no prompt after the start holds A.sha256; each guard command
     carries A.commit and A.path; every relay schema lists the ten keys and requires process_exit; every relay prompt
     holds `Do not fix anything` and ends with the command's closing PY line (f); GIT_* in the relay env changes
-    nothing (01f); the 0.5 log line names A.path and A.commit."""
+    nothing (01f); the 0.5 log line names A.path and A.commit; a HEAD naming an annotated tag still anchors the
+    commit it peels to (01h); a replace ref on the handoff folder's tree changes nothing, in a sparse index too (01i)."""
     bad = run_rows("C-HAN-01", row, tmp_path_factory)
     assert not bad, "\n".join(bad)
 
@@ -897,7 +898,8 @@ def test_C_HAN_01_live_handoffs_anchor_and_run_unlocked(slug, tmp_path_factory):
 @pytest.mark.parametrize("row", ROWS["C-HAN-02"])
 def test_C_HAN_02_a_start_that_cannot_anchor_refuses_and_changes_nothing(row, tmp_path_factory):
     """@claim C-HAN-02 · each start state (untracked, gone from HEAD, the three copies unequal through a rewrite, a
-    staged rewrite, skip-worktree, a link, a replace ref; no .git, no commit; an outside path; a bad version; a failing
+    staged rewrite, skip-worktree, a link, a replace ref, a folded handoff folder in a sparse index (02s), a HEAD naming a tree (02y), a stripped PATH
+    (02x), an index path that is not UTF-8 (02z); no .git, no commit; an outside path; a bad version; a failing
     or missing checker; a garbled start answer) throws `execute: handoff anchor refused: <code>` with exactly that
     code, calls exactly ['anchor:start'], and the repo's snapshot (.git included) stays as it was."""
     bad = run_rows("C-HAN-02", row, tmp_path_factory)
@@ -954,7 +956,8 @@ def test_C_HAN_04_a_missing_or_garbled_guard_answer_fails_closed(row, tmp_path_f
     the ten keys dropped, worktree upper-cased, check_exit "0", another path, descends false or null, head 64 zeros,
     check null, check.ok "true", check.fixtures "unlocked" or "changed" with ok still true) gives one
     failed_test_tamper row with the named reason and guard.answer = that answer; a python3 the builder plants on PATH
-    reads no_answer (04o) and its twin without the env reads verified; in the same test the unpatched run gives 01a's
+    reads no_answer (04o) and its twin without the env reads verified; a python3 the builder plants on PATH does not
+    stand in for the checker's interpreter (04r: the checker still runs, check_exit 1 reads tamper); in the same test the unpatched run gives 01a's
     row. The "changed" case under 04n serves C-HAN-05's mutant `"changed"` taken as fine, which "unlocked" alone
     leaves alive."""
     bad = run_rows("C-HAN-04", row, tmp_path_factory)
@@ -1163,12 +1166,14 @@ def plant_write(prog):
     return "\n".join(lines[:at] + [line] + lines[at:])
 
 
-@pytest.mark.parametrize("row", ["11a", "11b", "11c", "11d", "11f"])
+@pytest.mark.parametrize("row", ["11a", "11b", "11c", "11d", "11f", "11h", "11i", "11j", "11k"])
 def test_C_HAN_11_the_program_prints_its_nine_keys_from_git_and_bytes(row, tmp_path_factory):
     """@claim C-HAN-11 · run directly, cwd outside the repo: (a) start arguments print commit c2, the path, H2's three
     digests, descends null, version 2, check_exit 0, check K0, as json.dumps's one line; (b) after c3 with C = c2 and
     Q = P: commit c3, descends true; (c) GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE naming a decoy change nothing;
-    (d) four or six arguments exit 2 with empty stdout; the repo's snapshot stays as it was."""
+    (d) four or six arguments exit 2 with empty stdout; (h) a missing repo folder still prints one line of nulls, exit 0;
+    (i) a ref named `-` leaves descends null; (j) Q empty gives path "" and no digests; (k) a sparse index with a
+    folded handoff folder gives nulls and writes nothing under .git; the repo's snapshot stays as it was."""
     bad = run_rows("C-HAN-11", row, tmp_path_factory)
     assert not bad, "\n".join(bad)
 
