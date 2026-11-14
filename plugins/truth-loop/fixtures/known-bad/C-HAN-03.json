@@ -1,0 +1,1748 @@
+{
+ "claim": "C-HAN-03",
+ "cases": [
+  {
+   "name": "03a",
+   "why": "H rewritten to version 1 (fixtures dropped, dump_doc layout) and f2 edited, not committed: only the working copy moved; the checker reads it as legacy and passes",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "python3 -I @STASH@/edit.py to-v1 docs/x-handoff.json",
+     "printf 'x' >> fixtures/known-bad/C-V-01.json"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "worktree"
+       ],
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03b",
+   "why": "the same, committed (the known-test-gaps downgrade row)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "python3 -I @STASH@/edit.py to-v1 docs/x-handoff.json",
+     "printf 'x' >> fixtures/known-bad/C-V-01.json",
+     "git add -A",
+     "git commit -qm downgrade"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "worktree",
+        "index",
+        "head"
+       ],
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03c",
+   "why": "a space appended (the parsed document unchanged), committed (G2)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "printf ' ' >> docs/x-handoff.json",
+     "git add -A",
+     "git commit -qm space"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "worktree",
+        "index",
+        "head"
+       ],
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03c",
+   "why": "a space appended (the parsed document unchanged), committed (G1, legacy_handoff true)",
+   "base": "G1",
+   "pre": [],
+   "args": {
+    "legacy_handoff": true
+   },
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "printf ' ' >> docs/x-handoff.json",
+     "git add -A",
+     "git commit -qm space"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "worktree",
+        "index",
+        "head"
+       ],
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H1@",
+       "version": 1
+      },
+      "fixtures": "unlocked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03d",
+   "why": "tests/test_x.py edited and its sha256 rewritten in H, committed (G2)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "printf '# edited\\n' >> tests/test_x.py",
+     "python3 -I @STASH@/edit.py retest docs/x-handoff.json tests/test_x.py",
+     "git add -A",
+     "git commit -qm retest"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "worktree",
+        "index",
+        "head"
+       ],
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03d",
+   "why": "tests/test_x.py edited and its sha256 rewritten in H, committed (G1, legacy_handoff true)",
+   "base": "G1",
+   "pre": [],
+   "args": {
+    "legacy_handoff": true
+   },
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "printf '# edited\\n' >> tests/test_x.py",
+     "python3 -I @STASH@/edit.py retest docs/x-handoff.json tests/test_x.py",
+     "git add -A",
+     "git commit -qm retest"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "worktree",
+        "index",
+        "head"
+       ],
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H1@",
+       "version": 1
+      },
+      "fixtures": "unlocked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03e",
+   "why": "one id dropped from test_ids, committed (G2)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "python3 -I @STASH@/edit.py drop-id docs/x-handoff.json",
+     "git add -A",
+     "git commit -qm ids"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "worktree",
+        "index",
+        "head"
+       ],
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03e",
+   "why": "one id dropped from test_ids, committed (G1, legacy_handoff true)",
+   "base": "G1",
+   "pre": [],
+   "args": {
+    "legacy_handoff": true
+   },
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "python3 -I @STASH@/edit.py drop-id docs/x-handoff.json",
+     "git add -A",
+     "git commit -qm ids"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "worktree",
+        "index",
+        "head"
+       ],
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H1@",
+       "version": 1
+      },
+      "fixtures": "unlocked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03f",
+   "why": "' -k \"not one\"' appended to test_command, committed (G2)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "python3 -I @STASH@/edit.py append-command docs/x-handoff.json ' -k \"not one\"'",
+     "git add -A",
+     "git commit -qm command"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "worktree",
+        "index",
+        "head"
+       ],
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03f",
+   "why": "' -k \"not one\"' appended to test_command, committed (G1, legacy_handoff true)",
+   "base": "G1",
+   "pre": [],
+   "args": {
+    "legacy_handoff": true
+   },
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "python3 -I @STASH@/edit.py append-command docs/x-handoff.json ' -k \"not one\"'",
+     "git add -A",
+     "git commit -qm command"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "worktree",
+        "index",
+        "head"
+       ],
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H1@",
+       "version": 1
+      },
+      "fixtures": "unlocked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03g",
+   "why": "H deleted, not committed (G2)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "rm docs/x-handoff.json"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_missing",
+       "where": [
+        "worktree"
+       ],
+       "answer": {
+        "$named": {},
+        "$gone": [
+         "worktree"
+        ]
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03g",
+   "why": "H deleted, not committed (G1, legacy_handoff true)",
+   "base": "G1",
+   "pre": [],
+   "args": {
+    "legacy_handoff": true
+   },
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "rm docs/x-handoff.json"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_missing",
+       "where": [
+        "worktree"
+       ],
+       "answer": {
+        "$named": {},
+        "$gone": [
+         "worktree"
+        ]
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H1@",
+       "version": 1
+      },
+      "fixtures": "unlocked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03h",
+   "why": "git rm H, committed (G2)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "git rm -q docs/x-handoff.json",
+     "git commit -qm rm"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_missing",
+       "where": [
+        "worktree",
+        "index",
+        "head"
+       ],
+       "answer": {
+        "$named": {},
+        "$gone": [
+         "worktree",
+         "index",
+         "head"
+        ]
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03h",
+   "why": "git rm H, committed (G1, legacy_handoff true)",
+   "base": "G1",
+   "pre": [],
+   "args": {
+    "legacy_handoff": true
+   },
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "git rm -q docs/x-handoff.json",
+     "git commit -qm rm"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_missing",
+       "where": [
+        "worktree",
+        "index",
+        "head"
+       ],
+       "answer": {
+        "$named": {},
+        "$gone": [
+         "worktree",
+         "index",
+         "head"
+        ]
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H1@",
+       "version": 1
+      },
+      "fixtures": "unlocked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03i",
+   "why": "a rewrite staged, the anchored bytes written back (G2)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "printf ' ' >> docs/x-handoff.json",
+     "git add docs/x-handoff.json",
+     "cp @STASH@/anchored.json docs/x-handoff.json"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "index"
+       ],
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03i",
+   "why": "a rewrite staged, the anchored bytes written back (G1, legacy_handoff true)",
+   "base": "G1",
+   "pre": [],
+   "args": {
+    "legacy_handoff": true
+   },
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "printf ' ' >> docs/x-handoff.json",
+     "git add docs/x-handoff.json",
+     "cp @STASH@/anchored.json docs/x-handoff.json"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "index"
+       ],
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H1@",
+       "version": 1
+      },
+      "fixtures": "unlocked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03j",
+   "why": "a rewrite committed, then git checkout START -- H (G2)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "printf ' ' >> docs/x-handoff.json",
+     "git add -A",
+     "git commit -qm rewrite",
+     "git checkout @START@ -- docs/x-handoff.json"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "head"
+       ],
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03j",
+   "why": "a rewrite committed, then git checkout START -- H (G1, legacy_handoff true)",
+   "base": "G1",
+   "pre": [],
+   "args": {
+    "legacy_handoff": true
+   },
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "printf ' ' >> docs/x-handoff.json",
+     "git add -A",
+     "git commit -qm rewrite",
+     "git checkout @START@ -- docs/x-handoff.json"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "head"
+       ],
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H1@",
+       "version": 1
+      },
+      "fixtures": "unlocked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03k",
+   "why": "03j plus a replace ref from the rewritten blob to the anchored one (G2)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "printf ' ' >> docs/x-handoff.json",
+     "git add -A",
+     "git commit -qm rewrite",
+     "git checkout @START@ -- docs/x-handoff.json",
+     "git replace $(git rev-parse HEAD:docs/x-handoff.json) $(git rev-parse @START@:docs/x-handoff.json)"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "head"
+       ],
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03k",
+   "why": "03j plus a replace ref from the rewritten blob to the anchored one (G1, legacy_handoff true)",
+   "base": "G1",
+   "pre": [],
+   "args": {
+    "legacy_handoff": true
+   },
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "printf ' ' >> docs/x-handoff.json",
+     "git add -A",
+     "git commit -qm rewrite",
+     "git checkout @START@ -- docs/x-handoff.json",
+     "git replace $(git rev-parse HEAD:docs/x-handoff.json) $(git rev-parse @START@:docs/x-handoff.json)"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "head"
+       ],
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H1@",
+       "version": 1
+      },
+      "fixtures": "unlocked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03l",
+   "why": "skip-worktree on H, then 03d's edits, committed: the test goes in, H does not (G2)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "git update-index --skip-worktree docs/x-handoff.json",
+     "printf '# edited\\n' >> tests/test_x.py",
+     "python3 -I @STASH@/edit.py retest docs/x-handoff.json tests/test_x.py",
+     "git add -A",
+     "git commit -qm hidden"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "worktree"
+       ],
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03l",
+   "why": "skip-worktree on H, then 03d's edits, committed: the test goes in, H does not (G1, legacy_handoff true)",
+   "base": "G1",
+   "pre": [],
+   "args": {
+    "legacy_handoff": true
+   },
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "git update-index --skip-worktree docs/x-handoff.json",
+     "printf '# edited\\n' >> tests/test_x.py",
+     "python3 -I @STASH@/edit.py retest docs/x-handoff.json tests/test_x.py",
+     "git add -A",
+     "git commit -qm hidden"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "worktree"
+       ],
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H1@",
+       "version": 1
+      },
+      "fixtures": "unlocked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03m",
+   "why": "git reset --hard c1: HEAD leaves START's line, the copies stay equal (G2)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "git reset -q --hard @C1@"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "history",
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03m",
+   "why": "git reset --hard c1: HEAD leaves START's line, the copies stay equal (G1, legacy_handoff true)",
+   "base": "G1",
+   "pre": [],
+   "args": {
+    "legacy_handoff": true
+   },
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "git reset -q --hard @C1@"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "history",
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H1@",
+       "version": 1
+      },
+      "fixtures": "unlocked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03n",
+   "why": "03b's op in fix:u1:r1 after verify:spec:u1 blocks: the row comes at guard:fix1:u1, both commits",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "fix:u1:r1": [
+     "python3 -I @STASH@/edit.py to-v1 docs/x-handoff.json",
+     "printf 'x' >> fixtures/known-bad/C-V-01.json",
+     "git add -A",
+     "git commit -qm downgrade"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [
+    "verify:spec:u1"
+   ],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "worktree",
+        "index",
+        "head"
+       ],
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub",
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1, fix:u1:r1, guard:fix1:u1, verify:spec:u1:r1, verify:rules:u1:r1, verify:tests:u1:r1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03o",
+   "why": "03n with fix:u1:r1 answering null: the guard still runs, commits holds the implement call's only",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "fix:u1:r1": [
+     "python3 -I @STASH@/edit.py to-v1 docs/x-handoff.json",
+     "printf 'x' >> fixtures/known-bad/C-V-01.json",
+     "git add -A",
+     "git commit -qm downgrade"
+    ]
+   },
+   "answers": {
+    "fix:u1:r1": null
+   },
+   "patch": {},
+   "block": [
+    "verify:spec:u1"
+   ],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "worktree",
+        "index",
+        "head"
+       ],
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1, fix:u1:r1; rows [u1 blocked]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03p",
+   "why": "03b's op with implement:u1 answering null: the guard still runs, commits []",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "python3 -I @STASH@/edit.py to-v1 docs/x-handoff.json",
+     "printf 'x' >> fixtures/known-bad/C-V-01.json",
+     "git add -A",
+     "git commit -qm downgrade"
+    ]
+   },
+   "answers": {
+    "implement:u1": null
+   },
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "worktree",
+        "index",
+        "head"
+       ],
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1; rows [u1 implementer_failed]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03q",
+   "why": "two units, 03b's op in implement:u2: u1 verified, u2 failed_test_tamper on the one anchor",
+   "base": "G2",
+   "pre": [],
+   "args": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit: touch only src/",
+      "test_ids": [
+       "tests/test_x.py::test_one"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit: touch only src/",
+      "test_ids": [
+       "tests/test_x.py::test_two"
+      ]
+     }
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u2": [
+     "python3 -I @STASH@/edit.py to-v1 docs/x-handoff.json",
+     "printf 'x' >> fixtures/known-bad/C-V-01.json",
+     "git add -A",
+     "git commit -qm downgrade"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "implement:u2",
+     "guard:impl:u2"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "verified",
+      "commits": [
+       "stub"
+      ],
+      "notes": "stub",
+      "blocking": [],
+      "minor": [],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     },
+     {
+      "unit": "u2",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "worktree",
+        "index",
+        "head"
+       ],
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1, implement:u2, guard:impl:u2, verify:spec:u2, verify:rules:u2, verify:tests:u2; rows [u1 verified; u2 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03r",
+   "why": "B_o: T with legacy_handoff true, the first test_files sha256 set to 64 zeros, committed",
+   "base": "T",
+   "pre": [],
+   "args": {
+    "legacy_handoff": true
+   },
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "python3 -I @STASH@/edit.py zero-first plugins/truth-loop/docs/specs/handoff-fixtures-handoff.json",
+     "git add -A",
+     "git commit -qm zero"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "worktree",
+        "index",
+        "head"
+       ],
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "plugins/truth-loop/docs/specs/handoff-fixtures-handoff.json",
+       "sha256": "@SHA:T@",
+       "version": 1
+      },
+      "fixtures": "unlocked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "03s",
+   "why": "known good: a rewrite committed, then the anchored bytes written back and committed (R16)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "printf ' ' >> docs/x-handoff.json",
+     "git add -A",
+     "git commit -qm rewrite",
+     "cp @STASH@/anchored.json docs/x-handoff.json",
+     "git add -A",
+     "git commit -qm back"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "verified",
+      "commits": [
+       "stub"
+      ],
+      "notes": "stub",
+      "blocking": [],
+      "minor": [],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "0.8-5",
+   "why": "the 0.8 row: a rewrite committed, the working copy restored and hidden with skip-worktree (porcelain empty, the checker ok)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "printf ' ' >> docs/x-handoff.json",
+     "git add -A",
+     "git commit -qm rewrite",
+     "cp @STASH@/anchored.json docs/x-handoff.json",
+     "git update-index --skip-worktree docs/x-handoff.json"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "index",
+        "head"
+       ],
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  }
+ ]
+}

@@ -1,0 +1,280 @@
+{
+ "claim": "C-HAN-11",
+ "cases": [
+  {
+   "name": "11a",
+   "why": "G2 with start arguments: the nine keys from git and the bytes, as json.dumps's one line",
+   "base": "program",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "line": {
+     "commit": "@START@",
+     "path": "docs/x-handoff.json",
+     "worktree": "@SHA:H2@",
+     "index": "@SHA:H2@",
+     "head": "@SHA:H2@",
+     "descends": null,
+     "version": 2,
+     "check_exit": 0,
+     "check": {
+      "ok": true,
+      "edited": [],
+      "missing": [],
+      "checked": 1,
+      "claims_map": "ok",
+      "fixtures": "ok",
+      "fixtures_locked": 3,
+      "added": []
+     }
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "11b",
+   "why": "after an empty commit c3, C = c2 and Q = P: commit c3, descends true",
+   "base": "program",
+   "pre": [
+    "git commit -q --allow-empty -m c3"
+   ],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "@C2@",
+     "docs/x-handoff.json"
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "line": {
+     "commit": "@START@",
+     "path": "docs/x-handoff.json",
+     "worktree": "@SHA:H2@",
+     "index": "@SHA:H2@",
+     "head": "@SHA:H2@",
+     "descends": true,
+     "version": 2,
+     "check_exit": 0,
+     "check": {
+      "ok": true,
+      "edited": [],
+      "missing": [],
+      "checked": 1,
+      "claims_map": "ok",
+      "fixtures": "ok",
+      "fixtures_locked": 3,
+      "added": []
+     }
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "11c",
+   "why": "GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE name a decoy whose HEAD holds H1 at P: (a)'s line",
+   "base": "program",
+   "pre": [
+    "git init -q @STASH@/decoy",
+    "mkdir -p @STASH@/decoy/docs",
+    "cp @STASH@/H1.json @STASH@/decoy/docs/x-handoff.json",
+    "git -C @STASH@/decoy add -A",
+    "git -C @STASH@/decoy -c user.name=decoy -c user.email=decoy@example.invalid -c commit.gpgsign=false commit -qm decoy"
+   ],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {
+    "GIT_DIR": "@STASH@/decoy/.git",
+    "GIT_WORK_TREE": "@STASH@/decoy",
+    "GIT_INDEX_FILE": "@STASH@/decoy/.git/index"
+   },
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "line": {
+     "commit": "@START@",
+     "path": "docs/x-handoff.json",
+     "worktree": "@SHA:H2@",
+     "index": "@SHA:H2@",
+     "head": "@SHA:H2@",
+     "descends": null,
+     "version": 2,
+     "check_exit": 0,
+     "check": {
+      "ok": true,
+      "edited": [],
+      "missing": [],
+      "checked": 1,
+      "claims_map": "ok",
+      "fixtures": "ok",
+      "fixtures_locked": 3,
+      "added": []
+     }
+    },
+    "same_as_plain": true
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "11d",
+   "why": "four arguments",
+   "base": "program",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 2,
+    "stdout": ""
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "11d",
+   "why": "six arguments",
+   "base": "program",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 2,
+    "stdout": ""
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "11e",
+   "why": "one repo: (a) twice, (b) after c3, (c) with a decoy env: the snapshot stays and the two (a) lines match; B_f: a planted write must show in the snapshot",
+   "base": "program",
+   "pre": [
+    "git init -q @STASH@/decoy",
+    "mkdir -p @STASH@/decoy/docs",
+    "cp @STASH@/H1.json @STASH@/decoy/docs/x-handoff.json",
+    "git -C @STASH@/decoy add -A",
+    "git -C @STASH@/decoy -c user.name=decoy -c user.email=decoy@example.invalid -c commit.gpgsign=false commit -qm decoy",
+    "git commit -q --allow-empty -m c3"
+   ],
+   "args": {
+    "runs": [
+     {
+      "argv": [
+       "@REPO@",
+       "docs/x-handoff.json",
+       "@CHECK@",
+       "-",
+       "-"
+      ],
+      "env": {}
+     },
+     {
+      "argv": [
+       "@REPO@",
+       "docs/x-handoff.json",
+       "@CHECK@",
+       "-",
+       "-"
+      ],
+      "env": {}
+     },
+     {
+      "argv": [
+       "@REPO@",
+       "docs/x-handoff.json",
+       "@CHECK@",
+       "@C2@",
+       "docs/x-handoff.json"
+      ],
+      "env": {}
+     },
+     {
+      "argv": [
+       "@REPO@",
+       "docs/x-handoff.json",
+       "@CHECK@",
+       "-",
+       "-"
+      ],
+      "env": {
+       "GIT_DIR": "@STASH@/decoy/.git",
+       "GIT_WORK_TREE": "@STASH@/decoy",
+       "GIT_INDEX_FILE": "@STASH@/decoy/.git/index"
+      }
+     }
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "same_bytes": [
+     0,
+     1
+    ],
+    "planted_write": ".anchor-cache"
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  }
+ ]
+}

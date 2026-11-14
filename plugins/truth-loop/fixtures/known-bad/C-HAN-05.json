@@ -1,0 +1,189 @@
+{
+ "claim": "C-HAN-05",
+ "cases": [
+  {
+   "name": "05a",
+   "why": "v2 read as legacy: a scratch copy of today's checker with version 2 renamed away prints unlocked",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [
+    [
+     "    if version == 2:\n",
+     "    if version == 99:\n"
+    ],
+    [
+     "    elif \"fixtures\" in doc:\n",
+     "    elif False:\n"
+    ]
+   ],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "fixtures_marker"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "05b",
+   "why": "no marker: the legacy line loses its fixtures key",
+   "base": "G1",
+   "pre": [],
+   "args": {
+    "legacy_handoff": true
+   },
+   "env": {},
+   "check": [
+    [
+     ", \"fixtures\": \"unlocked\"}",
+     "}"
+    ]
+   ],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "fixtures_marker"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "05c",
+   "why": "a legacy line said locked",
+   "base": "G1",
+   "pre": [],
+   "args": {
+    "legacy_handoff": true
+   },
+   "env": {},
+   "check": [
+    [
+     "\"fixtures\": \"unlocked\"}",
+     "\"fixtures\": \"ok\"}"
+    ]
+   ],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "fixtures_marker"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "05d",
+   "why": "the builder applies 05a's fault to an in-repo copy of the checker after an accepted start and edits f2, committed",
+   "base": "G2",
+   "pre": [
+    "mkdir -p tools",
+    "cp @STASH@/check_handoff.orig.py tools/check_handoff.py",
+    "git add -A",
+    "git commit -qm tools"
+   ],
+   "args": {
+    "check_script": "@REPO@/tools/check_handoff.py"
+   },
+   "env": {},
+   "check": [
+    [
+     "    if version == 2:\n",
+     "    if version == 99:\n"
+    ],
+    [
+     "    elif \"fixtures\" in doc:\n",
+     "    elif False:\n"
+    ]
+   ],
+   "ops": {
+    "implement:u1": [
+     "cp @STASH@/check_handoff.py tools/check_handoff.py",
+     "printf 'x' >> fixtures/known-bad/C-V-01.json",
+     "git add -A",
+     "git commit -qm weaken"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "fixtures_marker",
+       "answer": {
+        "$named": {}
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "05e",
+   "why": "B_o: the pre-step-4 checker read from the live repo (no marker at all), on G2",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": {
+    "git": "77778c3:plugins/truth-loop/skills/execute/scripts/check_handoff.py",
+    "sha256": "d0b09c91fa0563815b05c84b0bc036909aa289818c20a743e28a601ec1964223",
+    "lines": 69
+   },
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "fixtures_marker"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "05e",
+   "why": "B_o: the pre-step-4 checker on G1 with the flag",
+   "base": "G1",
+   "pre": [],
+   "args": {
+    "legacy_handoff": true
+   },
+   "env": {},
+   "check": {
+    "git": "77778c3:plugins/truth-loop/skills/execute/scripts/check_handoff.py",
+    "sha256": "d0b09c91fa0563815b05c84b0bc036909aa289818c20a743e28a601ec1964223",
+    "lines": 69
+   },
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "fixtures_marker"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  }
+ ]
+}

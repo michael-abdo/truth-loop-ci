@@ -1,0 +1,95 @@
+{
+ "claim": "C-HAN-10",
+ "cases": [
+  {
+   "name": "10a",
+   "why": "## Input names the anchor, the committed handoff and legacy_handoff",
+   "base": "skill",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "heading": "## Input",
+    "section_any_case": [
+     "anchor"
+    ],
+    "section_words": [
+     "committed",
+     "legacy_handoff"
+    ]
+   },
+   "today": "observed: today's SKILL.md ## Input: no 'anchor' (any case); ## Input: no 'committed'; ## Input: no 'legacy_handoff'"
+  },
+  {
+   "name": "10b",
+   "why": "## Step 2: legacy_handoff in the Workflow call block and a rules-table row with anchor and failed_test_tamper",
+   "base": "skill",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "heading": "## Step 2",
+    "workflow_block": [
+     "legacy_handoff"
+    ],
+    "table_row": [
+     "anchor",
+     "failed_test_tamper"
+    ]
+   },
+   "today": "observed: today's SKILL.md ## Step 2: no Workflow call block holding ['legacy_handoff']; ## Step 2: no table row holding ['anchor', 'failed_test_tamper']"
+  },
+  {
+   "name": "10c",
+   "why": "## Step 3: one line with anchor and sha256 (the orchestrator compares the handoff's sha256 with the rows' anchor)",
+   "base": "skill",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "heading": "## Step 3",
+    "one_line": [
+     "anchor",
+     "sha256"
+    ]
+   },
+   "today": "observed: today's SKILL.md ## Step 3: no line holding ['anchor', 'sha256']"
+  },
+  {
+   "name": "10d",
+   "why": "## Blocked: the `failed_test_tamper` line names anchor.commit (restore the handoff from it before a relaunch)",
+   "base": "skill",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "heading": "## Blocked",
+    "line_prefix": "- `failed_test_tamper`",
+    "line_words": [
+     "anchor.commit"
+    ]
+   },
+   "today": "observed: today's SKILL.md ## Blocked: no line starting '- `failed_test_tamper`' holds ['anchor.commit']"
+  }
+ ]
+}

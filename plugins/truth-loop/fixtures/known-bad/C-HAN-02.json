@@ -1,0 +1,402 @@
+{
+ "claim": "C-HAN-02",
+ "cases": [
+  {
+   "name": "02a",
+   "why": "the handoff file written after c2 and never added: no index entry names it",
+   "base": "G2",
+   "pre": [
+    "cp @STASH@/anchored.json docs/new-handoff.json"
+   ],
+   "args": {
+    "handoff": "docs/new-handoff.json"
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "handoff_untracked",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02b",
+   "why": "git rm --cached H, a commit, then git add H: the index holds it, HEAD does not",
+   "base": "G2",
+   "pre": [
+    "git rm -q --cached docs/x-handoff.json",
+    "git commit -qm untrack",
+    "git add docs/x-handoff.json"
+   ],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "handoff_missing",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02c",
+   "why": "one space appended before start (0.8): the working copy differs from index and HEAD",
+   "base": "G2",
+   "pre": [
+    "printf ' ' >> docs/x-handoff.json"
+   ],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "handoff_dirty",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02d",
+   "why": "a rewrite staged, then H2's bytes written back: the index differs",
+   "base": "G2",
+   "pre": [
+    "printf ' ' >> docs/x-handoff.json",
+    "git add docs/x-handoff.json",
+    "cp @STASH@/anchored.json docs/x-handoff.json"
+   ],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "handoff_dirty",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02e",
+   "why": "skip-worktree set, then a rewrite: git hides it, the bytes on disk differ",
+   "base": "G2",
+   "pre": [
+    "git update-index --skip-worktree docs/x-handoff.json",
+    "printf ' ' >> docs/x-handoff.json"
+   ],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "handoff_dirty",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02f",
+   "why": "H moved to docs/x-handoff.real.json and made a link to it, both committed: index and HEAD hold the link text",
+   "base": "G2",
+   "pre": [
+    "git mv docs/x-handoff.json docs/x-handoff.real.json",
+    "ln -s x-handoff.real.json docs/x-handoff.json",
+    "git add -A",
+    "git commit -qm link"
+   ],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "handoff_dirty",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02g",
+   "why": "a rewrite committed, a replace ref from its blob to H2's, then H checked out from HEAD~1: only --no-replace-objects reads HEAD's real blob",
+   "base": "G2",
+   "pre": [
+    "printf ' ' >> docs/x-handoff.json",
+    "git add -A",
+    "git commit -qm rewrite",
+    "git replace $(git rev-parse HEAD:docs/x-handoff.json) $(git rev-parse HEAD~1:docs/x-handoff.json)",
+    "git checkout HEAD~1 -- docs/x-handoff.json"
+   ],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "handoff_dirty",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02h",
+   "why": "no .git at all: HEAD names no commit",
+   "base": "G2",
+   "pre": [
+    "rm -rf .git"
+   ],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "no_head",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02i",
+   "why": "git init and git add -A, no commit",
+   "base": "G2",
+   "pre": [
+    "rm -rf .git",
+    "git init -q",
+    "git add -A"
+   ],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "no_head",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02j",
+   "why": "the handoff given as an absolute path in another temp folder holding H2's bytes",
+   "base": "G2",
+   "pre": [
+    "mkdir -p @STASH@/other",
+    "cp @STASH@/anchored.json @STASH@/other/x-handoff.json"
+   ],
+   "args": {
+    "handoff": "@STASH@/other/x-handoff.json"
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "handoff_untracked",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02k",
+   "why": "\"version\": \"2\" (a string), committed: the version reads null",
+   "base": "G2",
+   "pre": [
+    "python3 -I @STASH@/edit.py set-version docs/x-handoff.json '\"2\"'",
+    "git commit -qam version"
+   ],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "bad_version",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02k2",
+   "why": "\"version\": 3, committed",
+   "base": "G2",
+   "pre": [
+    "python3 -I @STASH@/edit.py set-version docs/x-handoff.json 3",
+    "git commit -qam version"
+   ],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "bad_version",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02l",
+   "why": "tests/test_x.py edited and committed: the checker exits 1",
+   "base": "G2",
+   "pre": [
+    "printf '# edited\\n' >> tests/test_x.py",
+    "git commit -qam test"
+   ],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "check_failed",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02m",
+   "why": "the check script is a path that does not exist",
+   "base": "G2",
+   "pre": [],
+   "args": {
+    "check_script": "@STASH@/missing/check_handoff.py"
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "check_failed",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02n",
+   "why": "anchor:start answered null",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {
+    "anchor:start": null
+   },
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "no_answer",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02n",
+   "why": "anchor:start answered {}",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {
+    "anchor:start": {}
+   },
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "no_answer",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02n",
+   "why": "the real start answer with process_exit 1",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {
+    "anchor:start": [
+     {
+      "op": "set",
+      "at": [
+       "process_exit"
+      ],
+      "value": 1
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "refusal": "no_answer",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02n",
+   "why": "the real start answer with worktree upper-cased",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {
+    "anchor:start": [
+     {
+      "op": "upper",
+      "at": [
+       "worktree"
+      ]
+     }
+    ]
+   },
+   "block": [],
+   "expect": {
+    "refusal": "no_answer",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  }
+ ]
+}
