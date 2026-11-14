@@ -77,7 +77,7 @@ ROWS = {  # each descriptor's rows, as section 1 names them (rows-listed guard, 
     "C-HAN-08": "08a 08b 08c 08d 08e 08f 08g".split(),
     "C-HAN-09": "09a 09b 09c 09d".split(),
     "C-HAN-10": "10a 10b 10c 10d".split(),
-    "C-HAN-11": "11a 11b 11c 11d 11e".split(),
+    "C-HAN-11": "11a 11b 11c 11d 11e 11f".split(),
 }
 DAGGER = "03c 03d 03e 03f 03g 03h 03i 03j 03k 03l 03m".split()  # run on G2 and on G1 with legacy_handoff true
 CASE_KEYS = {"name", "why", "base", "pre", "args", "env", "check", "ops", "answers", "patch", "block", "expect",
@@ -1159,7 +1159,7 @@ def plant_write(prog):
     return "\n".join(lines[:at] + [line] + lines[at:])
 
 
-@pytest.mark.parametrize("row", ["11a", "11b", "11c", "11d"])
+@pytest.mark.parametrize("row", ["11a", "11b", "11c", "11d", "11f"])
 def test_C_HAN_11_the_program_prints_its_nine_keys_from_git_and_bytes(row, tmp_path_factory):
     """@claim C-HAN-11 · run directly, cwd outside the repo: (a) start arguments print commit c2, the path, H2's three
     digests, descends null, version 2, check_exit 0, check K0, as json.dumps's one line; (b) after c3 with C = c2 and
