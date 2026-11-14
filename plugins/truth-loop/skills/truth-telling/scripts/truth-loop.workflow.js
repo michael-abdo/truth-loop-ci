@@ -318,7 +318,24 @@ Return the structured result: every problem (area, problem, fix, fixed?), final_
 // was (cached), check2 and the handoff use repo-relative paths, a test-file filter, and the slug's id pattern so
 // other claim families' fixtures never read as unknown ids.
 const relTestFiles = ((review.final_test_files && review.final_test_files.length ? review.final_test_files : tests.r.test_files) || []).map(rel).filter(isTestFile)
-const runCmd = String(tests.r.run_command || '').replace(/^cd\s+\S+\s*&&\s*/, '').replace(/\s+#[^\n]*$/, '')
+// Fix 2026-11-13 (run wf_5d9f0ee6-0fa): the tests author returned `cd plugins/truth-loop && … pytest -q skills/…`;
+// dropping the `cd` left paths that only hold inside that folder, collect-only found no ids from the repo root and
+// the round died at the handoff. The run command now runs from the repo root: a relative (or in-worktree absolute)
+// `cd <dir>` moves into each test-path word (one holding `/` or ending .py/.ts/.js, optional `::id`) as a prefix.
+const repoRunCmd = (raw) => {
+  let s = String(raw || '').replace(/\s+#[^\n]*$/, '')
+  const m = /^cd\s+(\S+)\s*&&\s*/.exec(s)
+  if (!m) return s
+  s = s.slice(m[0].length)
+  let dir = m[1].replace(/^['"]|['"]$/g, '').replace(/\/+$/, '')
+  if ([WT('review'), WT('tests'), WT('claims'), A.repo].includes(dir)) dir = ''
+  else dir = rel(dir).replace(/^\.\//, '')
+  if (dir === '.' || !dir) return s
+  if (/^[\/~]/.test(dir)) throw new Error(`run command cds outside every worktree (${m[1]}); give a repo-relative command`)
+  return s.split(' ').map((w) => (/^[A-Za-z0-9_.][\w.\/-]*(\.(py|ts|js)(::\S*)?)?$/.test(w) && (w.includes('/') || /\.(py|ts|js)(::|$)/.test(w)) && !w.startsWith(dir + '/') ? `${dir}/${w}` : w)).join(' ')
+}
+const runCmd = repoRunCmd(tests.r.run_command)
+log(`run command (repo root): ${runCmd}`)
 const claimsCheckPromptFixed = (wt, branch) => `Mechanical task, no judgment. In the worktree ${wt} (branch ${branch}), run EXACTLY:
 python3 ${scriptDirEarly}/claims_check.py --root ${wt} --claims ${wt}/${CLAIMS_REL} ${relTestFiles.map((f) => `--tests ${wt}/${f}`).join(' ')} --fixtures ${wt}/${FIXTURES}${idPattern} --map-out ${wt}/${MAP}
 Return ok (true only when the exit code is 0), exit, and the printed JSON verbatim in report. Do not edit any file.
