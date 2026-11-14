@@ -1,0 +1,308 @@
+{
+ "claim": "C-HFX-02",
+ "why": "The v2 file has one fixed shape and keeps every other byte of today's file",
+ "doc": "docs/specs/handoff-fixtures-claims.md",
+ "cases": [
+  {
+   "row": "02a",
+   "name": "02a",
+   "why": "B_f: the whole v2 file against the 0.3 recipe over the same build's v1 file; on R the frozen H2 digest (computed from the recipe at t_fix, by no build)",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": true,
+   "expect_exit": 0,
+   "expect_stdout": "out.json\n",
+   "expect_stderr": "",
+   "expect_paths": [
+    "fixtures/known-bad/C-V-01.extra.json",
+    "fixtures/known-bad/C-V-01.json",
+    "fixtures/known-bad/C-V-02.json"
+   ],
+   "expect_sha256": "118b992d3c6c37a4cea3f5f36d109d065a875dd55aa424dd3619eea108df8f8f",
+   "expect_block": {
+    "dir": {
+     "$path": "fixtures/known-bad"
+    },
+    "id_pattern": {
+     "$text": "C-V-[0-9]+"
+    },
+    "claim_ids": [
+     {
+      "$text": "C-V-01"
+     },
+     {
+      "$text": "C-V-02"
+     }
+    ]
+   },
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
+  },
+  {
+   "row": "02b",
+   "name": "02b",
+   "why": "B_f: --fixtures ./fixtures//known-bad/ writes the 02a bytes: dir in normal form",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [
+    "--fixtures",
+    "./fixtures//known-bad/"
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": "out.json\n",
+   "expect_stderr": "",
+   "expect_paths": [
+    "fixtures/known-bad/C-V-01.extra.json",
+    "fixtures/known-bad/C-V-01.json",
+    "fixtures/known-bad/C-V-02.json"
+   ],
+   "expect_sha256": "118b992d3c6c37a4cea3f5f36d109d065a875dd55aa424dd3619eea108df8f8f",
+   "expect_block": {
+    "dir": "fixtures/known-bad",
+    "id_pattern": {
+     "$text": "C-V-[0-9]+"
+    },
+    "claim_ids": [
+     {
+      "$text": "C-V-01"
+     },
+     {
+      "$text": "C-V-02"
+     }
+    ]
+   },
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures ./fixtures//known-bad/",
+    "file": null
+   }
+  },
+  {
+   "row": "02c",
+   "name": "02c",
+   "why": "B_f: f3 holds CRLF bytes: its sha256 is the raw bytes' digest, never decoded text",
+   "base": "R",
+   "handoff": null,
+   "tree": [
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-02.json",
+     "b64": "eyJjbGFpbSI6ICJDLVYtMDIifQ0K"
+    }
+   ],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": "out.json\n",
+   "expect_stderr": "",
+   "expect_paths": [
+    "fixtures/known-bad/C-V-01.extra.json",
+    "fixtures/known-bad/C-V-01.json",
+    "fixtures/known-bad/C-V-02.json"
+   ],
+   "expect_sha256": null,
+   "expect_block": {
+    "dir": {
+     "$path": "fixtures/known-bad"
+    },
+    "id_pattern": {
+     "$text": "C-V-[0-9]+"
+    },
+    "claim_ids": [
+     {
+      "$text": "C-V-01"
+     },
+     {
+      "$text": "C-V-02"
+     }
+    ]
+   },
+   "expect_entry_sha256": {
+    "fixtures/known-bad/C-V-02.json": "ce07147283a92beb75121ba28ae50e4b860ec8f2dbcac101ada963d0cf7b24e1"
+   },
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
+  },
+  {
+   "row": "02d",
+   "name": "02d",
+   "why": "B_f: a literal map with C-V-02 before C-V-01 in claims: claim_ids sorted",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": "out.json\n",
+   "expect_stderr": "",
+   "expect_paths": [
+    "fixtures/known-bad/C-V-01.extra.json",
+    "fixtures/known-bad/C-V-01.json",
+    "fixtures/known-bad/C-V-02.json"
+   ],
+   "expect_sha256": null,
+   "map": {
+    "from": "R",
+    "claims_order": [
+     "C-V-02",
+     "C-V-01"
+    ]
+   },
+   "expect_block": {
+    "dir": {
+     "$path": "fixtures/known-bad"
+    },
+    "id_pattern": {
+     "$text": "C-V-[0-9]+"
+    },
+    "claim_ids": [
+     {
+      "$text": "C-V-01"
+     },
+     {
+      "$text": "C-V-02"
+     }
+    ]
+   },
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
+  },
+  {
+   "row": "02e",
+   "name": "02e",
+   "why": "B_f: MANY: files sorted, never in listdir or creation order",
+   "base": "MANY",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": "out.json\n",
+   "expect_stderr": "",
+   "expect_paths": [
+    "fixtures/known-bad/C-V-01.extra.json",
+    "fixtures/known-bad/C-V-01.json",
+    "fixtures/known-bad/C-V-02.json",
+    "{MANY}"
+   ],
+   "expect_sha256": null,
+   "expect_block": {
+    "dir": {
+     "$path": "fixtures/known-bad"
+    },
+    "id_pattern": {
+     "$text": "C-V-[0-9]+"
+    },
+    "claim_ids": [
+     {
+      "$text": "C-V-01"
+     },
+     {
+      "$text": "C-V-02"
+     }
+    ]
+   },
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
+  },
+  {
+   "row": "02f",
+   "name": "02f",
+   "why": "B_f: the variant run records every path under plugins/<c>/, root-relative, none absolute",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": true,
+   "expect_exit": 0,
+   "expect_stdout": "out.json\n",
+   "expect_stderr": "",
+   "expect_paths": [
+    "fixtures/known-bad/C-V-01.extra.json",
+    "fixtures/known-bad/C-V-01.json",
+    "fixtures/known-bad/C-V-02.json"
+   ],
+   "expect_sha256": null,
+   "expect_block": {
+    "dir": {
+     "$path": "fixtures/known-bad"
+    },
+    "id_pattern": {
+     "$text": "C-V-[0-9]+"
+    },
+    "claim_ids": [
+     {
+      "$text": "C-V-01"
+     },
+     {
+      "$text": "C-V-02"
+     }
+    ]
+   },
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
+  }
+ ]
+}

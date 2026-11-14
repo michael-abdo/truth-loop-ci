@@ -1,0 +1,561 @@
+{
+ "claim": "C-HFX-04",
+ "why": "A locked fixture that changed, vanished or went unreadable reads like a locked test (K0 plus the row's difference, exit 1)",
+ "doc": "docs/specs/handoff-fixtures-claims.md",
+ "cases": [
+  {
+   "row": "04a",
+   "name": "04a",
+   "why": "B_f: one byte appended to f2 after the handoff; today's checker never reads the block and prints ok",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [
+    {
+     "op": "append",
+     "path": "fixtures/known-bad/C-V-01.json",
+     "b64": "eA=="
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": true,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [
+     "fixtures/known-bad/C-V-01.json"
+    ],
+    "missing": [],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "04b",
+   "name": "04b",
+   "why": "B_f: one byte of f3 changed, same length ('a' -> 'z'): a size or mtime compare passes it",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-02.json",
+     "b64": "eyJjbGFpbSI6ICJDLVYtMDIiLCAiY2FzZSI6ICJ6In0K"
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [
+     "fixtures/known-bad/C-V-02.json"
+    ],
+    "missing": [],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "04c",
+   "name": "04c",
+   "why": "B_f: f3 deleted after the handoff lands in missing; fixtures_locked stays 3 (the count locked, not the count found)",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [
+    {
+     "op": "delete",
+     "path": "fixtures/known-bad/C-V-02.json"
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": true,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [],
+    "missing": [
+     "fixtures/known-bad/C-V-02.json"
+    ],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "04d",
+   "name": "04d",
+   "why": "B_f: f1 replaced by a folder: no readable regular file, so missing",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [
+    {
+     "op": "delete",
+     "path": "fixtures/known-bad/C-V-01.extra.json"
+    },
+    {
+     "op": "mkdir",
+     "path": "fixtures/known-bad/C-V-01.extra.json"
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [],
+    "missing": [
+     "fixtures/known-bad/C-V-01.extra.json"
+    ],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "04e",
+   "name": "04e",
+   "why": "B_f: f2 at mode 000: unreadable means missing, printed as the JSON line (no traceback)",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [
+    {
+     "op": "chmod",
+     "path": "fixtures/known-bad/C-V-01.json",
+     "mode": "000"
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [],
+    "missing": [
+     "fixtures/known-bad/C-V-01.json"
+    ],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "04f",
+   "name": "04f",
+   "why": "B_f: f3, f2, f1 edited in that order; edited lists them in the handoff's order",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [
+    {
+     "op": "append",
+     "path": "fixtures/known-bad/C-V-02.json",
+     "b64": "eA=="
+    },
+    {
+     "op": "append",
+     "path": "fixtures/known-bad/C-V-01.json",
+     "b64": "eA=="
+    },
+    {
+     "op": "append",
+     "path": "fixtures/known-bad/C-V-01.extra.json",
+     "b64": "eA=="
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [
+     "fixtures/known-bad/C-V-01.extra.json",
+     "fixtures/known-bad/C-V-01.json",
+     "fixtures/known-bad/C-V-02.json"
+    ],
+    "missing": [],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "04g",
+   "name": "04g",
+   "why": "B_f: the folder renamed away: every locked path missing, then the folder itself",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [
+    {
+     "op": "rename",
+     "path": "fixtures/known-bad",
+     "to": "fixtures/moved"
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [],
+    "missing": [
+     "fixtures/known-bad/C-V-01.extra.json",
+     "fixtures/known-bad/C-V-01.json",
+     "fixtures/known-bad/C-V-02.json",
+     "fixtures/known-bad"
+    ],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "04h",
+   "name": "04h",
+   "why": "B_f: the folder at mode 0311 (no listing, files still readable): only the folder is missing",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [
+    {
+     "op": "chmod",
+     "path": "fixtures/known-bad",
+     "mode": "0311"
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [],
+    "missing": [
+     "fixtures/known-bad"
+    ],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "04i",
+   "name": "04i",
+   "why": "B_f: a locked test and a locked fixture edited: both in edited, test first",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [
+    {
+     "op": "append",
+     "path": "tests/test_x.py",
+     "b64": "IyB3ZWFrZW5lZAo="
+    },
+    {
+     "op": "append",
+     "path": "fixtures/known-bad/C-V-01.json",
+     "b64": "eA=="
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [
+     "tests/test_x.py",
+     "fixtures/known-bad/C-V-01.json"
+    ],
+    "missing": [],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 1,
+    "stdout": "{\"ok\": false, \"edited\": [\"tests/test_x.py\"], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "04j",
+   "name": "04j",
+   "why": "B_f: the map and f3 deleted: map missing first (today's pass), then f3",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [
+    {
+     "op": "delete",
+     "path": "docs/x-claims-map.json"
+    },
+    {
+     "op": "delete",
+     "path": "fixtures/known-bad/C-V-02.json"
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [],
+    "missing": [
+     "docs/x-claims-map.json",
+     "fixtures/known-bad/C-V-02.json"
+    ],
+    "checked": 1,
+    "claims_map": "missing",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 1,
+    "stdout": "{\"ok\": false, \"edited\": [], \"missing\": [\"docs/x-claims-map.json\"], \"checked\": 1, \"claims_map\": \"missing\"}"
+   }
+  },
+  {
+   "row": "04k",
+   "name": "04k",
+   "why": "B_f: f2 listed in test_files too (checked 2) and edited: it appears in edited once",
+   "base": "R",
+   "handoff": {
+    "from": "H2",
+    "edits": [
+     {
+      "op": "append",
+      "at": [
+       "test_files"
+      ],
+      "value": {
+       "path": {
+        "$path": "fixtures/known-bad/C-V-01.json"
+       },
+       "sha256": {
+        "$sha": "fixtures/known-bad/C-V-01.json"
+       }
+      }
+     }
+    ]
+   },
+   "tree": [
+    {
+     "op": "append",
+     "path": "fixtures/known-bad/C-V-01.json",
+     "b64": "eA=="
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [
+     "fixtures/known-bad/C-V-01.json"
+    ],
+    "missing": [],
+    "checked": 2,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 1,
+    "stdout": "{\"ok\": false, \"edited\": [\"fixtures/known-bad/C-V-01.json\"], \"missing\": [], \"checked\": 2, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "04l",
+   "name": "04l",
+   "why": "B_f: cwd holds its own fixtures/known-bad (an edited copy of f2 and C-V-02.zz.json); handoff and --root absolute; R untouched reads K0: the folder reads against --root",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": {
+    "tree": [
+     {
+      "op": "write",
+      "path": "fixtures/known-bad/C-V-01.json",
+      "b64": "eyJjbGFpbSI6ICJDLVYtMDEiLCAiY2FzZSI6ICJhIn0KeA=="
+     },
+     {
+      "op": "write",
+      "path": "fixtures/known-bad/C-V-02.zz.json",
+      "b64": "eyJkZWNveSI6IHRydWV9Cg=="
+     }
+    ]
+   },
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": {
+    "ok": true,
+    "edited": [],
+    "missing": [],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "ok",
+    "fixtures_locked": 3,
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "04m",
+   "name": "04m",
+   "why": "B_o: a temp copy of the real shared folder with the claims-check-spec map and its two test files; the narrow reading locks that family's files (14 at t_fix); C-CKS-03.json edited",
+   "base": "live-copy",
+   "handoff": "live",
+   "tree": [
+    {
+     "op": "append",
+     "path": "plugins/truth-loop/fixtures/known-bad/C-CKS-03.json",
+     "b64": "eA=="
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [
+     "plugins/truth-loop/fixtures/known-bad/C-CKS-03.json"
+    ],
+    "missing": [],
+    "checked": 2,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": "$locked",
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "live": {
+    "map": "plugins/truth-loop/docs/specs/claims-check-spec-claims-map.json",
+    "test_files": [
+     "plugins/truth-loop/skills/truth-telling/scripts/test_claims_check_spec.py",
+     "plugins/truth-loop/skills/pipeline/scripts/test_claims_check_spec_parity.py"
+    ],
+    "dir": "plugins/truth-loop/fixtures/known-bad",
+    "claims_path": "plugins/truth-loop/docs/specs/claims-check-spec-claims.md",
+    "t_fix_locked": 14
+   },
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 2, \"claims_map\": \"ok\"}"
+   }
+  }
+ ]
+}

@@ -1,0 +1,106 @@
+{
+ "claim": "C-HFX-11",
+ "why": "The truth-loop handoff stage passes the folder claims_check read",
+ "doc": "docs/specs/handoff-fixtures-claims.md",
+ "cases": [
+  {
+   "row": "11a",
+   "name": "11a",
+   "why": "(a) handoffCfg holds fixtures: FIXTURES once; the one FIXTURES const and both claims_check templates as today",
+   "base": null,
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": null,
+   "expect_stdout": null,
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "workflow": {
+    "file": "skills/truth-telling/scripts/truth-loop.workflow.js",
+    "property": "fixtures: FIXTURES",
+    "const": "const FIXTURES = A.fixtures_dir || 'fixtures/known-bad'",
+    "template": "--fixtures ${wt}/${FIXTURES}",
+    "template_count": 2
+   },
+   "today": {
+    "handoffCfg_fixtures_keys": 0,
+    "FIXTURES_const": 1,
+    "templates": 2
+   }
+  },
+  {
+   "row": "11b",
+   "name": "11b",
+   "why": "(b) the PY text run as the handoff prompt runs it on R (cfg fixtures = fixtures/known-bad): exit 0, version 2, exactly H2's block",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": null,
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "cfg_fixtures": {
+    "$path": "fixtures/known-bad"
+   },
+   "today": {
+    "exit": 0,
+    "file": "version 1, fixtures key False"
+   }
+  },
+  {
+   "row": "11c",
+   "name": "11c",
+   "why": "(c) the same on a variant tree, cfg fixtures = its folder: fixtures.dir = that folder",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": true,
+   "expect_exit": 0,
+   "expect_stdout": null,
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "cfg_fixtures": {
+    "$path": "fixtures/known-bad"
+   },
+   "today": {
+    "exit": 0,
+    "file": "version 1, fixtures key False"
+   }
+  },
+  {
+   "row": "11d",
+   "name": "11d",
+   "why": "(d) cfg without a fixtures key: a non-zero exit and no file, never a silent version 1",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": "non-zero",
+   "expect_stdout": null,
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "cfg_fixtures": null,
+   "today": {
+    "exit": 0,
+    "file": "version 1, fixtures key False"
+   }
+  }
+ ]
+}

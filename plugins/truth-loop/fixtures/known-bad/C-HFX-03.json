@@ -1,0 +1,899 @@
+{
+ "claim": "C-HFX-03",
+ "why": "write_handoff refuses a fixture lock it cannot make: exit 2, no file",
+ "doc": "docs/specs/handoff-fixtures-claims.md",
+ "cases": [
+  {
+   "row": "03a",
+   "name": "03a_same_twice",
+   "why": "B_f: --fixtures given twice (same value): the parser refuses, never 'last wins'",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    },
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": "write_handoff.py: error: --fixtures given more than once",
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad --fixtures fixtures/known-bad",
+    "file": null
+   }
+  },
+  {
+   "row": "03a",
+   "name": "03a_two_values",
+   "why": "B_f: --fixtures given twice (two values)",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    },
+    "--fixtures",
+    "fixtures/nope"
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": "write_handoff.py: error: --fixtures given more than once",
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad --fixtures fixtures/nope",
+    "file": null
+   }
+  },
+  {
+   "row": "03b",
+   "name": "03b",
+   "why": "B_f: --fixtures without --claims-map (no ids to lock): F1",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [
+    "--claims-map"
+   ],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "--fixtures needs --claims-map\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
+  },
+  {
+   "row": "03c",
+   "name": "03c_absolute",
+   "why": "B_f: an absolute folder: F2",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [
+    "--fixtures",
+    "/x"
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "fixtures folder must be relative and inside --root: /x\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures /x",
+    "file": null
+   }
+  },
+  {
+   "row": "03c",
+   "name": "03c_up",
+   "why": "B_f: a folder above the root: F2",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [
+    "--fixtures",
+    "../x"
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "fixtures folder must be relative and inside --root: ../x\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures ../x",
+    "file": null
+   }
+  },
+  {
+   "row": "03c",
+   "name": "03c_up_after_normpath",
+   "why": "B_f: a folder whose normal form leaves the root: F2",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [
+    "--fixtures",
+    "fixtures/../../x"
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "fixtures folder must be relative and inside --root: fixtures/../../x\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/../../x",
+    "file": null
+   }
+  },
+  {
+   "row": "03c",
+   "name": "03c_empty",
+   "why": "B_f: the empty value: F2, the text ends in a blank",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [
+    "--fixtures",
+    ""
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "fixtures folder must be relative and inside --root: \n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures ",
+    "file": null
+   }
+  },
+  {
+   "row": "03d",
+   "name": "03d_absent",
+   "why": "B_f: no such folder: F3",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [
+    "--fixtures",
+    "fixtures/nope"
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "fixtures folder missing: fixtures/nope\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/nope",
+    "file": null
+   }
+  },
+  {
+   "row": "03d",
+   "name": "03d_a_file",
+   "why": "B_f: the value names a file: F3",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [
+    "--fixtures",
+    "docs/x-claims.md"
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "fixtures folder missing: docs/x-claims.md\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures docs/x-claims.md",
+    "file": null
+   }
+  },
+  {
+   "row": "03e",
+   "name": "03e",
+   "why": "B_f: the folder at mode 0311 cannot be listed: F4",
+   "base": "R",
+   "handoff": null,
+   "tree": [
+    {
+     "op": "chmod",
+     "path": "fixtures/known-bad",
+     "mode": "0311"
+    }
+   ],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "fixtures folder unreadable: fixtures/known-bad\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
+  },
+  {
+   "row": "03f",
+   "name": "03f_no_fixtures_map",
+   "why": "B_f: a map claims_check wrote with --no-fixtures (fixtures_checked false)",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "claims map gives no fixture rule: docs/x-claims-map.json\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "map": {
+    "from": "claims_check",
+    "extra": [
+     "--no-fixtures"
+    ]
+   },
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
+  },
+  {
+   "row": "03f",
+   "name": "03f_empty_claims",
+   "why": "B_f: a map with no claims: an empty lock never reads as fine",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "claims map gives no fixture rule: docs/x-claims-map.json\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "map": {
+    "from": "R",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "claims"
+      ],
+      "value": {}
+     }
+    ]
+   },
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
+  },
+  {
+   "row": "03f",
+   "name": "03f_pattern_number",
+   "why": "B_f: id_pattern a number",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "claims map gives no fixture rule: docs/x-claims-map.json\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "map": {
+    "from": "R",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "id_pattern"
+      ],
+      "value": 7
+     }
+    ]
+   },
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
+  },
+  {
+   "row": "03f",
+   "name": "03f_pattern_broken",
+   "why": "B_f: id_pattern that does not compile",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "claims map gives no fixture rule: docs/x-claims-map.json\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "map": {
+    "from": "R",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "id_pattern"
+      ],
+      "value": "C-V-["
+     }
+    ]
+   },
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
+  },
+  {
+   "row": "03g",
+   "name": "03g_mode_000",
+   "why": "B_f: f2 at mode 000: refused, never skipped",
+   "base": "R",
+   "handoff": null,
+   "tree": [
+    {
+     "op": "chmod",
+     "path": "fixtures/known-bad/C-V-01.json",
+     "mode": "000"
+    }
+   ],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "known-bad fixture not a readable file: fixtures/known-bad/C-V-01.json\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
+  },
+  {
+   "row": "03g",
+   "name": "03g_folder",
+   "why": "B_f: f2 replaced by a folder",
+   "base": "R",
+   "handoff": null,
+   "tree": [
+    {
+     "op": "delete",
+     "path": "fixtures/known-bad/C-V-01.json"
+    },
+    {
+     "op": "mkdir",
+     "path": "fixtures/known-bad/C-V-01.json"
+    }
+   ],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "known-bad fixture not a readable file: fixtures/known-bad/C-V-01.json\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
+  },
+  {
+   "row": "03g",
+   "name": "03g_fifo",
+   "why": "B_f: a FIFO C-V-02.fifo: refused and never opened (a hang reads red)",
+   "base": "R",
+   "handoff": null,
+   "tree": [
+    {
+     "op": "fifo",
+     "path": "fixtures/known-bad/C-V-02.fifo"
+    }
+   ],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "known-bad fixture not a readable file: fixtures/known-bad/C-V-02.fifo\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
+  },
+  {
+   "row": "03g",
+   "name": "03g_dangling_link",
+   "why": "B_f: a dangling link C-V-02.link.json",
+   "base": "R",
+   "handoff": null,
+   "tree": [
+    {
+     "op": "symlink",
+     "path": "fixtures/known-bad/C-V-02.link.json",
+     "target": "nowhere.json"
+    }
+   ],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "known-bad fixture not a readable file: fixtures/known-bad/C-V-02.link.json\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
+  },
+  {
+   "row": "03g",
+   "name": "03g_id_folder",
+   "why": "B_f: a folder C-V-01.d/ holding one file: refused as an entry, never walked",
+   "base": "R",
+   "handoff": null,
+   "tree": [
+    {
+     "op": "mkdir",
+     "path": "fixtures/known-bad/C-V-01.d"
+    },
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-01.d/inner.json",
+     "b64": "aQo="
+    }
+   ],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "known-bad fixture not a readable file: fixtures/known-bad/C-V-01.d\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
+  },
+  {
+   "row": "03h",
+   "name": "03h_f3_deleted",
+   "why": "B_f: f3 deleted: the map's known_bad for C-V-02 lies outside L (F7 before F8)",
+   "base": "R",
+   "handoff": null,
+   "tree": [
+    {
+     "op": "delete",
+     "path": "fixtures/known-bad/C-V-02.json"
+    }
+   ],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "known-bad fixture missing: fixtures/known-bad/C-V-02.json\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
+  },
+  {
+   "row": "03h",
+   "name": "03h_wrong_folder",
+   "why": "B_f: --fixtures other, a copy of f1, f2, f3 in the wrong folder: F7 for C-V-01",
+   "base": "R",
+   "handoff": null,
+   "tree": [
+    {
+     "op": "write",
+     "path": "other/C-V-01.extra.json",
+     "b64": "eyJjbGFpbSI6ICJDLVYtMDEiLCAiY2FzZSI6ICJiIn0K"
+    },
+    {
+     "op": "write",
+     "path": "other/C-V-01.json",
+     "b64": "eyJjbGFpbSI6ICJDLVYtMDEiLCAiY2FzZSI6ICJhIn0K"
+    },
+    {
+     "op": "write",
+     "path": "other/C-V-02.json",
+     "b64": "eyJjbGFpbSI6ICJDLVYtMDIiLCAiY2FzZSI6ICJhIn0K"
+    }
+   ],
+   "argv_extra": [
+    "--fixtures",
+    "other"
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "known-bad fixture missing: fixtures/known-bad/C-V-01.extra.json\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures other",
+    "file": null
+   }
+  },
+  {
+   "row": "03i",
+   "name": "03i",
+   "why": "B_f: a literal map whose C-V-02 known_bad reads null, f3 deleted: F8",
+   "base": "R",
+   "handoff": null,
+   "tree": [
+    {
+     "op": "delete",
+     "path": "fixtures/known-bad/C-V-02.json"
+    }
+   ],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "claims without a known-bad fixture: [\"C-V-02\"]\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "map": {
+    "from": "R",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "claims",
+       "C-V-02",
+       "known_bad"
+      ],
+      "value": null
+     }
+    ]
+   },
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
+  },
+  {
+   "row": "03j",
+   "name": "03j",
+   "why": "B_o: the live agnostic map (plugin-folder paths) with root = the repository and the folder given from there: F7, a map and a handoff that disagree on the root never lock",
+   "base": "live",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "known-bad fixture missing: fixtures/known-bad/C-AGN-01.json\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "live": {
+    "root": "repo",
+    "map": "plugins/truth-loop/docs/specs/agnostic-claims-map.json",
+    "test_files": [
+     "plugins/truth-loop/skills/pipeline/scripts/test_agnostic_check.py"
+    ],
+    "claims_path": "plugins/truth-loop/docs/specs/agnostic-claims.md",
+    "fixtures": "plugins/truth-loop/fixtures/known-bad"
+   },
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures plugins/truth-loop/fixtures/known-bad",
+    "file": null
+   }
+  },
+  {
+   "row": "03k",
+   "name": "03k_no_map",
+   "why": "B_f: 03b with an existing --out file b'OLD\\n': its bytes survive",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [
+    "--claims-map"
+   ],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "--fixtures needs --claims-map\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "sentinel": true,
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": "the sentinel OLD kept"
+   }
+  },
+  {
+   "row": "03k",
+   "name": "03k_mode_000",
+   "why": "B_f: 03g (mode 000) with the sentinel at --out",
+   "base": "R",
+   "handoff": null,
+   "tree": [
+    {
+     "op": "chmod",
+     "path": "fixtures/known-bad/C-V-01.json",
+     "mode": "000"
+    }
+   ],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "known-bad fixture not a readable file: fixtures/known-bad/C-V-01.json\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "sentinel": true,
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": "the sentinel OLD kept"
+   }
+  },
+  {
+   "row": "03k",
+   "name": "03k_f3_deleted",
+   "why": "B_f: 03h (f3 deleted) with the sentinel at --out",
+   "base": "R",
+   "handoff": null,
+   "tree": [
+    {
+     "op": "delete",
+     "path": "fixtures/known-bad/C-V-02.json"
+    }
+   ],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "known-bad fixture missing: fixtures/known-bad/C-V-02.json\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "sentinel": true,
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": "the sentinel OLD kept"
+   }
+  }
+ ]
+}

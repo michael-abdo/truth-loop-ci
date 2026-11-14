@@ -1,0 +1,495 @@
+{
+ "claim": "C-HFX-07",
+ "why": "A legacy handoff keeps today's verdict and bytes, and says its fixtures are unlocked",
+ "doc": "docs/specs/handoff-fixtures-claims.md",
+ "cases": [
+  {
+   "row": "07a",
+   "name": "07a_claims-check",
+   "why": "B_o: the committed claims-check handoff over the real tree, run from the repository root with --root .; precondition first (its test files and map unchanged)",
+   "base": "committed",
+   "handoff": "committed",
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": {
+    "ok": true,
+    "edited": [],
+    "missing": [],
+    "checked": 2,
+    "claims_map": "ok",
+    "fixtures": "unlocked"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "live": {
+    "handoff": "docs/specs/claims-check-handoff.json"
+   },
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 2, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "07a",
+   "name": "07a_claims-check-spec",
+   "why": "B_o: the committed claims-check-spec handoff over the real tree, run from the repository root with --root .; precondition first (its test files and map unchanged)",
+   "base": "committed",
+   "handoff": "committed",
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": {
+    "ok": true,
+    "edited": [],
+    "missing": [],
+    "checked": 2,
+    "claims_map": "ok",
+    "fixtures": "unlocked"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "live": {
+    "handoff": "docs/specs/claims-check-spec-handoff.json"
+   },
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 2, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "07a",
+   "name": "07a_dashboard-match",
+   "why": "B_o: the committed dashboard-match handoff over the real tree, run from the repository root with --root .; precondition first (its test files and map unchanged)",
+   "base": "committed",
+   "handoff": "committed",
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": {
+    "ok": true,
+    "edited": [],
+    "missing": [],
+    "checked": 7,
+    "claims_map": "ok",
+    "fixtures": "unlocked"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "live": {
+    "handoff": "docs/specs/dashboard-match-handoff.json"
+   },
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 7, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "07a",
+   "name": "07a_gate-phase",
+   "why": "B_o: the committed gate-phase handoff over the real tree, run from the repository root with --root .; precondition first (its test files and map unchanged)",
+   "base": "committed",
+   "handoff": "committed",
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": {
+    "ok": true,
+    "edited": [],
+    "missing": [],
+    "checked": 22,
+    "claims_map": "ok",
+    "fixtures": "unlocked"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "live": {
+    "handoff": "docs/specs/gate-phase-handoff.json"
+   },
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 22, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "07a",
+   "name": "07a_pipeline-config",
+   "why": "B_o: the committed pipeline-config handoff over the real tree, run from the repository root with --root .; precondition first (its test files and map unchanged)",
+   "base": "committed",
+   "handoff": "committed",
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": {
+    "ok": true,
+    "edited": [],
+    "missing": [],
+    "checked": 11,
+    "claims_map": "ok",
+    "fixtures": "unlocked"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "live": {
+    "handoff": "docs/specs/pipeline-config-handoff.json"
+   },
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 11, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "07a",
+   "name": "07a_spec-check",
+   "why": "B_o: the committed spec-check handoff over the real tree, run from the repository root with --root .; precondition first (its test files and map unchanged)",
+   "base": "committed",
+   "handoff": "committed",
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": {
+    "ok": true,
+    "edited": [],
+    "missing": [],
+    "checked": 18,
+    "claims_map": "ok",
+    "fixtures": "unlocked"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "live": {
+    "handoff": "docs/specs/spec-check-handoff.json"
+   },
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 18, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "07b",
+   "name": "07b",
+   "why": "kept verdict: H1 on R reads today's line plus the marker, exit 0",
+   "base": "R",
+   "handoff": "H1",
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": {
+    "ok": true,
+    "edited": [],
+    "missing": [],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "unlocked"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "07c",
+   "name": "07c",
+   "why": "kept verdict: H1 with test_x.py edited and the map deleted: today's exit-1 line plus the marker",
+   "base": "R",
+   "handoff": "H1",
+   "tree": [
+    {
+     "op": "append",
+     "path": "tests/test_x.py",
+     "b64": "IyB3ZWFrZW5lZAo="
+    },
+    {
+     "op": "delete",
+     "path": "docs/x-claims-map.json"
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [
+     "tests/test_x.py"
+    ],
+    "missing": [
+     "docs/x-claims-map.json"
+    ],
+    "checked": 1,
+    "claims_map": "missing",
+    "fixtures": "unlocked"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 1,
+    "stdout": "{\"ok\": false, \"edited\": [\"tests/test_x.py\"], \"missing\": [\"docs/x-claims-map.json\"], \"checked\": 1, \"claims_map\": \"missing\"}"
+   }
+  },
+  {
+   "row": "07d",
+   "name": "07d",
+   "why": "B_f: H1 with f2 edited, f3 deleted, C-V-02.new.json added: no lock, so 07b's line; the marker keeps that from reading as locked",
+   "base": "R",
+   "handoff": "H1",
+   "tree": [
+    {
+     "op": "append",
+     "path": "fixtures/known-bad/C-V-01.json",
+     "b64": "eA=="
+    },
+    {
+     "op": "delete",
+     "path": "fixtures/known-bad/C-V-02.json"
+    },
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-02.new.json",
+     "b64": "bgo="
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": {
+    "ok": true,
+    "edited": [],
+    "missing": [],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "unlocked"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "07e",
+   "name": "07e",
+   "why": "the shape test_check_handoff.py writes (only test_files, no version): claims_map null plus the marker; that test file, unedited, passes its 4 tests",
+   "base": "R",
+   "handoff": {
+    "from": "TF"
+   },
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": {
+    "ok": true,
+    "edited": [],
+    "missing": [],
+    "checked": 1,
+    "claims_map": null,
+    "fixtures": "unlocked"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "files_sha256": {
+    "skills/execute/scripts/test_check_handoff.py": "ea511ca1154079e2891c8ff70df5d6717bc7396a9af500bb0446c6d12aab208e"
+   },
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": null}"
+   }
+  },
+  {
+   "row": "07f",
+   "name": "07f_empty_object",
+   "why": "kept exit-2 bytes: {} has no test_files",
+   "base": "R",
+   "handoff": {
+    "text": "{}"
+   },
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": {
+    "ok": false,
+    "error": "bad handoff: 'test_files'"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 2,
+    "stdout": "{\"ok\": false, \"error\": \"bad handoff: 'test_files'\"}"
+   }
+  },
+  {
+   "row": "07f",
+   "name": "07f_not_json",
+   "why": "kept exit-2 bytes: no JSON at all",
+   "base": "R",
+   "handoff": {
+    "text": "nope"
+   },
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": {
+    "ok": false,
+    "error": "bad handoff: Expecting value: line 1 column 1 (char 0)"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 2,
+    "stdout": "{\"ok\": false, \"error\": \"bad handoff: Expecting value: line 1 column 1 (char 0)\"}"
+   }
+  },
+  {
+   "row": "07f",
+   "name": "07f_test_files_empty",
+   "why": "kept exit-2 bytes: an empty test_files",
+   "base": "R",
+   "handoff": {
+    "text": "{\"test_files\": []}"
+   },
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": {
+    "ok": false,
+    "error": "bad handoff: test_files empty"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 2,
+    "stdout": "{\"ok\": false, \"error\": \"bad handoff: test_files empty\"}"
+   }
+  },
+  {
+   "row": "07f",
+   "name": "07f_test_files_string",
+   "why": "kept exit-2 bytes: test_files a string",
+   "base": "R",
+   "handoff": {
+    "text": "{\"test_files\": \"abc\"}"
+   },
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": {
+    "ok": false,
+    "error": "bad handoff: test_files empty"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 2,
+    "stdout": "{\"ok\": false, \"error\": \"bad handoff: test_files empty\"}"
+   }
+  },
+  {
+   "row": "07f",
+   "name": "07f_entry_without_sha",
+   "why": "kept exit-2 bytes: an entry without sha256",
+   "base": "R",
+   "handoff": {
+    "text": "{\"test_files\": [{\"path\": \"x\"}]}"
+   },
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": {
+    "ok": false,
+    "error": "bad handoff: 'sha256'"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 2,
+    "stdout": "{\"ok\": false, \"error\": \"bad handoff: 'sha256'\"}"
+   }
+  },
+  {
+   "row": "07f",
+   "name": "07f_absent",
+   "why": "kept exit-2 bytes: a handoff that does not exist, named relative to cwd",
+   "base": "R",
+   "handoff": {
+    "absent": "nope.json"
+   },
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": {
+    "ok": false,
+    "error": "bad handoff: [Errno 2] No such file or directory: 'nope.json'"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 2,
+    "stdout": "{\"ok\": false, \"error\": \"bad handoff: [Errno 2] No such file or directory: 'nope.json'\"}"
+   }
+  }
+ ]
+}

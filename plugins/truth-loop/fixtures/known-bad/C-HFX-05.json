@@ -1,0 +1,598 @@
+{
+ "claim": "C-HFX-05",
+ "why": "A file added for the handoff's own claim ids counts as a change; nothing else does",
+ "doc": "docs/specs/handoff-fixtures-claims.md",
+ "cases": [
+  {
+   "row": "05a",
+   "name": "05a",
+   "why": "B_f: C-V-02.new.json added for an own id: added, exit 1 (never in edited)",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-02.new.json",
+     "b64": "eyJjbGFpbSI6ICJDLVYtMDIiLCAiY2FzZSI6ICJuZXcifQo="
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": true,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [],
+    "missing": [],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": [
+     "fixtures/known-bad/C-V-02.new.json"
+    ]
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "05b",
+   "name": "05b",
+   "why": "B_f: a bare id name (no suffix) belongs to C-V-01",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-01",
+     "b64": "YmFyZQo="
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [],
+    "missing": [],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": [
+     "fixtures/known-bad/C-V-01"
+    ]
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "05c",
+   "name": "05c",
+   "why": "B_f: an empty id-named folder counts as an added entry",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [
+    {
+     "op": "mkdir",
+     "path": "fixtures/known-bad/C-V-01.d"
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [],
+    "missing": [],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": [
+     "fixtures/known-bad/C-V-01.d"
+    ]
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "05d",
+   "name": "05d",
+   "why": "B_f: a FIFO named for C-V-02 counts and is never opened (a hang reads red)",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [
+    {
+     "op": "fifo",
+     "path": "fixtures/known-bad/C-V-02.fifo"
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [],
+    "missing": [],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": [
+     "fixtures/known-bad/C-V-02.fifo"
+    ]
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "05e",
+   "name": "05e",
+   "why": "B_f: f2 renamed within the family: missing f2 and added the new name",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [
+    {
+     "op": "rename",
+     "path": "fixtures/known-bad/C-V-01.json",
+     "to": "fixtures/known-bad/C-V-01.renamed.json"
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [],
+    "missing": [
+     "fixtures/known-bad/C-V-01.json"
+    ],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": [
+     "fixtures/known-bad/C-V-01.renamed.json"
+    ]
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "05f",
+   "name": "05f",
+   "why": "B_f: _ and - separators count; added sorted, not in creation order",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-02_b.json",
+     "b64": "Ygo="
+    },
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-01-b.json",
+     "b64": "Ygo="
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [],
+    "missing": [],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": [
+     "fixtures/known-bad/C-V-01-b.json",
+     "fixtures/known-bad/C-V-02_b.json"
+    ]
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "05f",
+   "name": "05f_many",
+   "why": "B_f: twelve own-id names written in a fixed unsorted order: added is sorted, never the creation order nor the folder's listing order (two names can list sorted by chance)",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-02_k.json",
+     "b64": "bQo="
+    },
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-01.m.json",
+     "b64": "bQo="
+    },
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-02-c.json",
+     "b64": "bQo="
+    },
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-01_a.json",
+     "b64": "bQo="
+    },
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-02.x.json",
+     "b64": "bQo="
+    },
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-01-q.json",
+     "b64": "bQo="
+    },
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-02.b.json",
+     "b64": "bQo="
+    },
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-01.z.json",
+     "b64": "bQo="
+    },
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-02_e.json",
+     "b64": "bQo="
+    },
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-01-d.json",
+     "b64": "bQo="
+    },
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-02.j.json",
+     "b64": "bQo="
+    },
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-01_y.json",
+     "b64": "bQo="
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [],
+    "missing": [],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": [
+     "fixtures/known-bad/C-V-01-d.json",
+     "fixtures/known-bad/C-V-01-q.json",
+     "fixtures/known-bad/C-V-01.m.json",
+     "fixtures/known-bad/C-V-01.z.json",
+     "fixtures/known-bad/C-V-01_a.json",
+     "fixtures/known-bad/C-V-01_y.json",
+     "fixtures/known-bad/C-V-02-c.json",
+     "fixtures/known-bad/C-V-02.b.json",
+     "fixtures/known-bad/C-V-02.j.json",
+     "fixtures/known-bad/C-V-02.x.json",
+     "fixtures/known-bad/C-V-02_e.json",
+     "fixtures/known-bad/C-V-02_k.json"
+    ]
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "05g",
+   "name": "05g",
+   "why": "B_f: a later id, a longer id, a near miss, another family, a non-fixture, a hidden name and a nested file all stay out: K0, exit 0",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-03.json",
+     "b64": "Mwo="
+    },
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-010.json",
+     "b64": "MTAK"
+    },
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-01x2.json",
+     "b64": "eAo="
+    },
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-W-02.json",
+     "b64": "dwo="
+    },
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/README2.md",
+     "b64": "cgo="
+    },
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/.C-V-01.json",
+     "b64": "aAo="
+    },
+    {
+     "op": "mkdir",
+     "path": "fixtures/known-bad/sub"
+    },
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/sub/C-V-01.json",
+     "b64": "cwo="
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": true,
+   "expect_exit": 0,
+   "expect_stdout": {
+    "ok": true,
+    "edited": [],
+    "missing": [],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "ok",
+    "fixtures_locked": 3,
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "05h",
+   "name": "05h",
+   "why": "B_f: the map deleted and C-V-02.new.json added: the ids come from the handoff, not the map",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [
+    {
+     "op": "delete",
+     "path": "docs/x-claims-map.json"
+    },
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-02.new.json",
+     "b64": "bgo="
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [],
+    "missing": [
+     "docs/x-claims-map.json"
+    ],
+    "checked": 1,
+    "claims_map": "missing",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": [
+     "fixtures/known-bad/C-V-02.new.json"
+    ]
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 1,
+    "stdout": "{\"ok\": false, \"edited\": [], \"missing\": [\"docs/x-claims-map.json\"], \"checked\": 1, \"claims_map\": \"missing\"}"
+   }
+  },
+  {
+   "row": "05i",
+   "name": "05i_live",
+   "why": "B_o: a hand-built v2 handoff over the live folder (claims-check-spec map), checked against the live repository root: every other family's file shares the folder and none counts",
+   "base": "live",
+   "handoff": "live",
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": {
+    "ok": true,
+    "edited": [],
+    "missing": [],
+    "checked": 2,
+    "claims_map": "ok",
+    "fixtures": "ok",
+    "fixtures_locked": "$locked",
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "live": {
+    "map": "plugins/truth-loop/docs/specs/claims-check-spec-claims-map.json",
+    "test_files": [
+     "plugins/truth-loop/skills/truth-telling/scripts/test_claims_check_spec.py",
+     "plugins/truth-loop/skills/pipeline/scripts/test_claims_check_spec_parity.py"
+    ],
+    "dir": "plugins/truth-loop/fixtures/known-bad",
+    "claims_path": "plugins/truth-loop/docs/specs/claims-check-spec-claims.md",
+    "t_fix_locked": 14
+   },
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 2, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "05i",
+   "name": "05i_copy_other",
+   "why": "B_o: on the temp copy, a later id of the family (C-CKS-15) and another family's id (C-GATE-33) added: the same ok line",
+   "base": "live-copy",
+   "handoff": "live",
+   "tree": [
+    {
+     "op": "write",
+     "path": "plugins/truth-loop/fixtures/known-bad/C-CKS-15.json",
+     "b64": "eyJsYXRlciI6IHRydWV9Cg=="
+    },
+    {
+     "op": "write",
+     "path": "plugins/truth-loop/fixtures/known-bad/C-GATE-33.json",
+     "b64": "eyJvIjogMX0K"
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": {
+    "ok": true,
+    "edited": [],
+    "missing": [],
+    "checked": 2,
+    "claims_map": "ok",
+    "fixtures": "ok",
+    "fixtures_locked": "$locked",
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "live": {
+    "map": "plugins/truth-loop/docs/specs/claims-check-spec-claims-map.json",
+    "test_files": [
+     "plugins/truth-loop/skills/truth-telling/scripts/test_claims_check_spec.py",
+     "plugins/truth-loop/skills/pipeline/scripts/test_claims_check_spec_parity.py"
+    ],
+    "dir": "plugins/truth-loop/fixtures/known-bad",
+    "claims_path": "plugins/truth-loop/docs/specs/claims-check-spec-claims.md",
+    "t_fix_locked": 14
+   },
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 2, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "05i",
+   "name": "05i_copy_own",
+   "why": "B_o: on the temp copy, C-CKS-03.extra.json added for an own id: added, exit 1",
+   "base": "live-copy",
+   "handoff": "live",
+   "tree": [
+    {
+     "op": "write",
+     "path": "plugins/truth-loop/fixtures/known-bad/C-CKS-03.extra.json",
+     "b64": "eyJleHRyYSI6IHRydWV9Cg=="
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [],
+    "missing": [],
+    "checked": 2,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": "$locked",
+    "added": [
+     "plugins/truth-loop/fixtures/known-bad/C-CKS-03.extra.json"
+    ]
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "live": {
+    "map": "plugins/truth-loop/docs/specs/claims-check-spec-claims-map.json",
+    "test_files": [
+     "plugins/truth-loop/skills/truth-telling/scripts/test_claims_check_spec.py",
+     "plugins/truth-loop/skills/pipeline/scripts/test_claims_check_spec_parity.py"
+    ],
+    "dir": "plugins/truth-loop/fixtures/known-bad",
+    "claims_path": "plugins/truth-loop/docs/specs/claims-check-spec-claims.md",
+    "t_fix_locked": 14
+   },
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 2, \"claims_map\": \"ok\"}"
+   }
+  }
+ ]
+}
