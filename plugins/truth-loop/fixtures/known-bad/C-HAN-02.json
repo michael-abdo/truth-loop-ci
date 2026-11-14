@@ -263,6 +263,69 @@
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
   },
   {
+   "name": "02k2",
+   "why": "\"version\": true, committed (Python reads true as the integer 1)",
+   "base": "G2",
+   "pre": [
+    "python3 -I @STASH@/edit.py set-version docs/x-handoff.json true",
+    "git commit -qam version"
+   ],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "bad_version",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02k2",
+   "why": "\"version\": 2.0, committed (a float, not the integer 2)",
+   "base": "G2",
+   "pre": [
+    "python3 -I @STASH@/edit.py set-version docs/x-handoff.json 2.0",
+    "git commit -qam version"
+   ],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "bad_version",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02k2",
+   "why": "\"version\": null, committed (the key is there, so no default)",
+   "base": "G2",
+   "pre": [
+    "python3 -I @STASH@/edit.py set-version docs/x-handoff.json null",
+    "git commit -qam version"
+   ],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "bad_version",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
    "name": "02l",
    "why": "tests/test_x.py edited and committed: the checker exits 1",
    "base": "G2",
@@ -397,6 +460,112 @@
     "unchanged": true
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02o",
+   "why": "two faults, the earlier item names it: \"version\": \"2\" written to H and not committed (dirty and bad version)",
+   "base": "G2",
+   "pre": [
+    "python3 -I @STASH@/edit.py set-version docs/x-handoff.json '\"2\"'"
+   ],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "handoff_dirty",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02o",
+   "why": "two faults: G1 without the flag, a space appended to H and not committed (dirty and legacy)",
+   "base": "G1",
+   "pre": [
+    "printf ' ' >> docs/x-handoff.json"
+   ],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "handoff_dirty",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02o",
+   "why": "two faults: G2 with the flag, a space appended to H and not committed (dirty and flag on v2)",
+   "base": "G2",
+   "pre": [
+    "printf ' ' >> docs/x-handoff.json"
+   ],
+   "args": {
+    "legacy_handoff": true
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "handoff_dirty",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02o",
+   "why": "two faults: G1 without the flag, tests/test_x.py edited and committed (legacy and a failing check)",
+   "base": "G1",
+   "pre": [
+    "printf '# edited\\n' >> tests/test_x.py",
+    "git commit -qam test"
+   ],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "legacy_handoff",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02o",
+   "why": "two faults: G2 with the flag, tests/test_x.py edited and committed (flag on v2 and a failing check)",
+   "base": "G2",
+   "pre": [
+    "printf '# edited\\n' >> tests/test_x.py",
+    "git commit -qam test"
+   ],
+   "args": {
+    "legacy_handoff": true
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "legacy_flag_on_v2",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
   }
  ]
 }

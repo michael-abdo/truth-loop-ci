@@ -94,6 +94,98 @@
    "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
   },
   {
+   "name": "11b",
+   "why": "C = 40 zeros, a commit the repo does not hold: merge-base exits 128, descends null",
+   "base": "program",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "0000000000000000000000000000000000000000",
+     "docs/x-handoff.json"
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "line": {
+     "commit": "@START@",
+     "path": "docs/x-handoff.json",
+     "worktree": "@SHA:H2@",
+     "index": "@SHA:H2@",
+     "head": "@SHA:H2@",
+     "descends": null,
+     "version": 2,
+     "check_exit": 0,
+     "check": {
+      "ok": true,
+      "edited": [],
+      "missing": [],
+      "checked": 1,
+      "claims_map": "ok",
+      "fixtures": "ok",
+      "fixtures_locked": 3,
+      "added": []
+     }
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "11b",
+   "why": "after git reset --hard c1, C = c2 is no ancestor of HEAD: descends false",
+   "base": "program",
+   "pre": [
+    "git reset -q --hard @C1@"
+   ],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "@C2@",
+     "docs/x-handoff.json"
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "line": {
+     "commit": "@START@",
+     "path": "docs/x-handoff.json",
+     "worktree": "@SHA:H2@",
+     "index": "@SHA:H2@",
+     "head": "@SHA:H2@",
+     "descends": false,
+     "version": 2,
+     "check_exit": 0,
+     "check": {
+      "ok": true,
+      "edited": [],
+      "missing": [],
+      "checked": 1,
+      "claims_map": "ok",
+      "fixtures": "ok",
+      "fixtures_locked": 3,
+      "added": []
+     }
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
    "name": "11c",
    "why": "GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE name a decoy whose HEAD holds H1 at P: (a)'s line",
    "base": "program",
