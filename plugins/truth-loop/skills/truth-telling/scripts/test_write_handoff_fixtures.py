@@ -602,8 +602,9 @@ def test_C_HFX_01_live_lock_set_is_the_narrow_reading_of_the_real_folder(name, t
     case = case_named("C-HFX-01", name)
     r = run_live(case, tmp_path)
     want = narrow(r.listing, sorted(r.map["claims"]), r.folder)
+    assert want, f"precondition: the real folder holds no file for the ids {sorted(r.map['claims'])} (an empty set proves nothing)"
     got = locked(r)
-    assert r.code == 0 and got == want, f"locked {got}\nwant {want}\n{show(r)}"
+    assert r.code == case["expect_exit"] and got == want, f"locked {got}\nwant {want}\n{show(r)}"
     ids = sorted(r.map["claims"])
     stray = [p for p in got if not any(posixpath.basename(p).startswith(i) for i in ids)]
     assert not stray, f"files of another family locked: {stray}"
@@ -810,8 +811,10 @@ def run_stage(tmp_path_factory, variant, with_fixtures):
     """The handoff prompt's own run of the PY text: python3 - <root> <run_cmd> <cfg json>, cwd = root."""
     text = workflow_text()
     keys = re.findall(r"(?<![\w$.'`])([A-Za-z_]\w*)\s*:", handoff_cfg(text))
-    case = case_named("C-HFX-11", "11b")
+    case = case_named("C-HFX-11", "11c" if variant else ("11b" if with_fixtures else "11d"))
+    assert (case["cfg_fixtures"] is not None) == with_fixtures and case["variants"] == variant
     r = Run()
+    r.case = case
     label = "11c-variant" if variant else ("11b" if with_fixtures else "11d")
     r.tx = tx = Variant(label) if variant else IDENT
     r.root = root = str(tmp_path_factory.mktemp(label))
@@ -822,7 +825,7 @@ def run_stage(tmp_path_factory, variant, with_fixtures):
            "map": tx.path(MAP_REL), "out": os.path.join(root, "out.json"), "review_red": []}
     assert sorted(set(keys) - {"fixtures"}) == sorted(cfg), f"cfg must carry every key handoffCfg sets: {keys}"
     if with_fixtures:
-        cfg["fixtures"] = tx.path(D0)
+        cfg["fixtures"] = resolve(case["cfg_fixtures"], tx)
     run_cmd = shlex.quote(sys.executable) + " -m pytest -q " + tx.path(TEST_REL)
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", GIT_CEILING_DIRECTORIES=os.path.dirname(root))
     p = subprocess.run([sys.executable, "-", root, run_cmd, json.dumps(cfg)], input=py_text(text).encode(), cwd=root,
@@ -846,8 +849,12 @@ def test_C_HFX_11_a_handoff_cfg_holds_fixtures_FIXTURES_once():
     assert text.count(want["const"]) == 1 and len(re.findall(r"\bconst\s+FIXTURES\b", text)) == 1, "kept: FIXTURES"
     assert text.count(want["template"]) == want["template_count"], "kept: both claims_check templates"
     lit = handoff_cfg(text)
-    assert len(re.findall(r"(?<![\w$.])fixtures\s*:", lit)) == 1, f"handoffCfg holds no single fixtures key:\n{lit}"
-    assert len(re.findall(r"(?<![\w$.])fixtures\s*:\s*FIXTURES(?![\w$])", lit)) == 1, f"fixtures: FIXTURES missing:\n{lit}"
+    key, val = [x.strip() for x in want["property"].split(":")]  # "fixtures: FIXTURES"
+    assert key == "fixtures" and val == "FIXTURES", f"descriptor: unexpected property {want['property']!r}"
+    assert len(re.findall(r"(?<![\w$.])" + re.escape(key) + r"\s*:", lit)) == 1, (
+        f"handoffCfg holds no single {key} key:\n{lit}")
+    assert len(re.findall(r"(?<![\w$.])" + re.escape(key) + r"\s*:\s*" + re.escape(val) + r"(?![\w$])", lit)) == 1, (
+        f"{want['property']} missing:\n{lit}")
 
 
 def test_C_HFX_11_b_the_stage_writes_version_2_with_h2s_block(tmp_path_factory):
@@ -855,7 +862,8 @@ def test_C_HFX_11_b_the_stage_writes_version_2_with_h2s_block(tmp_path_factory):
     exits 0 and writes version 2 holding exactly H2's fixtures block."""
     r = run_stage(tmp_path_factory, False, True)
     doc = json.loads(r.file) if r.file else {}
-    assert r.code == 0 and doc.get("version") == 2, f"exit {r.code}, version {doc.get('version')}\n{r.stderr[-1500:]!r}"
+    assert r.code == r.case["expect_exit"] and doc.get("version") == 2, (
+        f"exit {r.code}, version {doc.get('version')}\n{r.stderr[-1500:]!r}")
     assert json.dumps(doc.get("fixtures")) == json.dumps(r_block(r)), f"block {doc.get('fixtures')}"
 
 
@@ -866,13 +874,15 @@ def test_C_HFX_11_c_the_stage_passes_the_folder_it_was_given(tmp_path_factory):
     assert case["variants"] is True
     r = run_stage(tmp_path_factory, True, True)
     doc = json.loads(r.file) if r.file else {}
-    assert r.code == 0 and doc.get("version") == 2, f"exit {r.code}, version {doc.get('version')}\n{r.stderr[-1500:]!r}"
+    assert r.code == r.case["expect_exit"] and doc.get("version") == 2, (
+        f"exit {r.code}, version {doc.get('version')}\n{r.stderr[-1500:]!r}")
     assert json.dumps(doc.get("fixtures")) == json.dumps(r_block(r)), f"block {doc.get('fixtures')}"
-    assert doc["fixtures"]["dir"] == r.tx.path(D0)
+    assert doc["fixtures"]["dir"] == resolve(r.case["cfg_fixtures"], r.tx)
 
 
 def test_C_HFX_11_d_no_fixtures_key_fails_and_writes_no_file(tmp_path_factory):
     """@claim C-HFX-11 · (d) the same with no fixtures key in cfg: a non-zero exit and no file at cfg["out"], never
     a silent version 1."""
     r = run_stage(tmp_path_factory, False, False)
+    assert r.case["expect_exit"] == "non-zero", "descriptor: 11d expects a non-zero exit"
     assert r.code != 0 and r.file is None, f"exit {r.code}, file {r.file and r.file[:200]!r}"

@@ -534,6 +534,7 @@ def test_C_HFX_06_f_refusal_comes_before_any_hash(tmp_path_factory):
     (row,) = row_cases("C-HFX-06", "06f")
     cases = [c for r in row["of"] for c in row_cases("C-HFX-06", r)]
     assert len(cases) == 47, "06f runs every case of 06a (4), 06c (11) and 06e (32)"
+    assert {c["expect_exit"] for c in cases} == {row["expect_exit"]}, "06f: every nested case exits as the 06f row says"
     expect_rows(cases, tmp_path_factory, extra_tree=row["tree"], label="06f over ")
 
 

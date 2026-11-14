@@ -382,7 +382,8 @@ def write_then_check(case, tmp_path_factory, variant=False, label=""):
     root, tx = write_v2(case, tmp_path_factory, variant, label)
     want = k0(case["expect_locked"])
     code, out, err = run_script(CHECK, ["out.json", "--root", "."], root, root)
-    assert (code, out) == (0, want), f"(a) check: exit {code}, stdout {out!r}, want {want!r}; stderr {err[-400:]!r}"
+    assert (code, out) == (case["expect_exit"], want), (
+        f"(a) check: exit {code}, stdout {out!r}, want {want!r}; stderr {err[-400:]!r}")
     return root, tx
 
 
@@ -421,7 +422,7 @@ def test_C_HFX_10_b_live_write_then_check_reads_the_05i_line(tmp_path):
     code, so, se = run_script(WRITE, argv, REPO, REPO)
     assert code == 0 and os.path.isfile(out), f"write: exit {code}, stdout {so!r}, stderr {se[-600:]!r}"
     code, so, se = run_script(CHECK, [out, "--root", "."], REPO, REPO)
-    assert (code, so) == (0, k0(n, checked=2)), f"check: exit {code}, stdout {so!r}, want {k0(n, 2)!r}"
+    assert (code, so) == (case["expect_exit"], k0(n, checked=2)), f"check: exit {code}, stdout {so!r}, want {k0(n, 2)!r}"
 
 
 @pytest.mark.parametrize("name", ["10c_r", "10c_edited", "10c_odd", "10c_compact"])
@@ -443,6 +444,9 @@ def test_C_HFX_10_c_check_twice_same_stdout_tree_and_handoff(name, tmp_path_fact
             f.write(json.dumps(doc, sort_keys=True, separators=(",", ":")).encode())
     with open(os.path.join(root, "out.json"), "rb") as f:
         handoff = f.read()
+    block = json.loads(handoff).get("fixtures")
+    n_locked = len(block["files"]) if isinstance(block, dict) and isinstance(block.get("files"), list) else None
+    assert n_locked == case["expect_locked"], f"(c) the writer locked {n_locked} files, want {case['expect_locked']}"
     before = snapshot(root)
     first = run_script(CHECK, ["out.json", "--root", "."], root, root)
     second = run_script(CHECK, ["out.json", "--root", "."], root, root)
