@@ -91,8 +91,8 @@ Each row's inputs hold the rows above, as D-PIPE-LEDGER asks, so one edit re-run
 one below it: a spec edit re-runs the spec-box phases of slice 1, then all four; a test edit re-runs
 test, review and handoff and leaves claim alone; a fixture edit the same. The parent asks
 `--resume-only` for all four first; four hits end the run with no child call. A miss at claim runs the
-whole child; a miss below claim runs the child resumed at tests when the claim row names the claims author (E-TRUTH-07), else the whole child (its `claims_branch` and `claims_sha`
-arguments). A review that edited claims or tests means the claim and test rows hold the reviewed
+whole child; a miss below claim runs the child resumed at tests (its `claims_branch` and `claims_sha`
+arguments) when the claim row names the claims author (E-TRUTH-07), else the whole child. A review that edited claims or tests means the claim and test rows hold the reviewed
 bytes: a reader cannot see the pre-review state, and does not need to, since the bytes shipped are the
 bytes gated.
 
