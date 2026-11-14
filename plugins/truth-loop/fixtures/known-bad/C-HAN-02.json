@@ -566,6 +566,26 @@
     "unchanged": true
    },
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "02p",
+   "why": "the handoff given with git pathspec magic (:/docs/x-handoff.json, which git would resolve from the top): the pathspec stays literal, so no tracked path of that name exists",
+   "base": "G2",
+   "pre": [],
+   "args": {
+    "handoff": ":/docs/x-handoff.json"
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "handoff_untracked",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
   }
  ]
 }

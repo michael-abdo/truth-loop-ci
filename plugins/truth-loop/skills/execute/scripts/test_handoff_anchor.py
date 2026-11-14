@@ -67,7 +67,7 @@ NODE_TIMEOUT, CMD_TIMEOUT = 600, 300
 
 ROWS = {  # each descriptor's rows, as section 1 names them (rows-listed guard, R10)
     "C-HAN-01": "01a 01b 01c 01d 01e 01f 01g".split(),
-    "C-HAN-02": "02a 02b 02c 02d 02e 02f 02g 02h 02i 02j 02k 02k2 02l 02m 02n 02o".split(),
+    "C-HAN-02": "02a 02b 02c 02d 02e 02f 02g 02h 02i 02j 02k 02k2 02l 02m 02n 02o 02p".split(),
     # 0.8-5: the 0.8 row "rewrite committed, working copies restored, skip-worktree set" (no row id in section 1)
     "C-HAN-03": "03a 03b 03c 03d 03e 03f 03g 03h 03i 03j 03k 03l 03m 03n 03o 03p 03q 03r 03s 03t 0.8-5".split(),
     "C-HAN-04": "04a 04b 04c 04d 04e 04f 04g 04h 04i 04j 04k 04l 04m 04n 04o".split(),
