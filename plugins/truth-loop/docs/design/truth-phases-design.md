@@ -8,8 +8,8 @@ Each phase leaves one ledger `gate` row whose status comes from its checker's ex
 decisions cited: D-PIPE-STAGES = the stage table (rows "Agents · Claim" and "Agents · Test": gate and
 checker), D-PIPE-LEDGER = the ledger section (`resume` skips a box only when its latest gate passed on
 the bytes now on disk), D-PIPE-BUILD = build order step 7, D-PIPE-INVARIANTS = I2, I3, I4, M1,
-D-PIPE-AGNOSTIC = CLAUDE.md §1. Closes the gaps CONFORMANCE.md names in BOX-05, BOX-06, INV-I3 and
-(for claims, tests and review) INV-I2. Draft for sign-off; nothing here builds yet.
+D-PIPE-AGNOSTIC = CLAUDE.md §1. Closes the gaps CONFORMANCE.md names in BOX-05, BOX-06 and
+(for claims, tests and review) INV-I2; INV-I3's fixture proof waits for the build slice (E-TRUTH-03). Draft for sign-off; nothing here builds yet.
 
 #### E-TRUTH-01 · One child run, four driver rows, a thin checker script per phase
 Cites decision D-PIPE-BUILD (step 7: phases "each behind `resume`") and D-PIPE-STAGES. Decision:
@@ -39,12 +39,15 @@ about a test or a fixture does not fail this row: it belongs to the next phase. 
 delete one `Covers` line from the claims doc and the claim row reads `fail` naming the requirement.
 
 #### E-TRUTH-03 · Test gate: claim ↔ test, and red today
+Amended 2026-11-14 (spec revision 4, finding W-4): the test row cannot see the handoff and, before a build, cannot tell a fixture from missing code, so it checks that each claim has a failing test and the handoff row compares the ids; the fixture-swap proof waits for the build slice. Re-sign-off pending.
 Cites decision D-PIPE-STAGES (row "Agents · Test": claim ↔ test, known-bad present) and
 D-PIPE-INVARIANTS (I3, M1). Checker: `truth_gate.py test` runs `claims_check` without `--spec` (so
 its output keeps today's bytes) and then the red-today proof. The proof runs in a scratch copy: the
-locked tests must fail today on the code as it stands, for exactly the ids the handoff will list as
-failing, and each claim's known-bad fixture must turn its own test red. Exit 0 only when both parts
-pass. This is the generic runner INV-I3 lacks; today a fixture counts when its file exists. The ids
+locked tests must fail today on the code as it stands, and each claim must have at least one failing
+test that cites it; the handoff gate compares the failing ids with the ids the handoff lists. Exit 0
+only when both parts pass. A fixture-swap run (each red claim's tests rerun with its known-bad fixture
+replaced by a sample the test accepts) joins with the build slice; until then a fixture counts when
+its file exists. The ids
 come from `pytest --collect-only` and one real run, never from an agent's list (the loop's 2026-11-10
 lesson). Pass/fail: replace one known-bad fixture with a file that passes its test and the test row
 reads `fail` naming that claim id.
@@ -70,6 +73,7 @@ unlocked", fails this row. The ids and hashes in the file come from the script, 
 Pass/fail: edit one byte in a locked fixture after the handoff and the handoff row reads `fail`.
 
 #### E-TRUTH-06 · Resume on agent-made bytes
+Amended 2026-11-14 (spec revision 4, finding W-4): the claims map is not a pure function of the claims doc and the test files (an id pattern and the files a `source:` pin names also feed it, and a hand edit can keep its `hash`), so a resume must see its bytes. Re-sign-off pending.
 Cites decision D-PIPE-LEDGER. A phase skips only when its latest gate passed on exactly these input
 files, as slice 1 does (E-GATE-03). The input lists, all repo-relative and all expanded by a script
 (sorted, never an agent's list):
@@ -77,7 +81,7 @@ files, as slice 1 does (E-GATE-03). The input lists, all repo-relative and all e
 | Phase | Input bytes |
 |---|---|
 | claim | the spec, the claims doc |
-| test | the claim inputs, every test file the claims map names, every fixture file |
+| test | the claim inputs, the claims map, every test file the claims map names, every fixture file |
 | review | the test inputs, the review-facts file |
 | handoff | the review inputs, the handoff file |
 
