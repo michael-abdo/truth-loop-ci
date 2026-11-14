@@ -67,17 +67,17 @@ NODE_TIMEOUT, CMD_TIMEOUT = 600, 300
 
 ROWS = {  # each descriptor's rows, as section 1 names them (rows-listed guard, R10)
     "C-HAN-01": "01a 01b 01c 01d 01e 01f 01g".split(),
-    "C-HAN-02": "02a 02b 02c 02d 02e 02f 02g 02h 02i 02j 02k 02k2 02l 02m 02n 02o 02p 02q".split(),
+    "C-HAN-02": "02a 02b 02c 02d 02e 02f 02g 02h 02i 02j 02k 02k2 02l 02m 02n 02o 02p 02q 02r".split(),
     # 0.8-5: the 0.8 row "rewrite committed, working copies restored, skip-worktree set" (no row id in section 1)
     "C-HAN-03": "03a 03b 03c 03d 03e 03f 03g 03h 03i 03j 03k 03l 03m 03n 03o 03p 03q 03r 03s 03t 0.8-5".split(),
     "C-HAN-04": "04a 04b 04c 04d 04e 04f 04g 04h 04i 04j 04k 04l 04m 04n 04o 04p 04q".split(),
     "C-HAN-05": "05a 05b 05c 05d 05e".split(),
     "C-HAN-06": "06a 06b 06c 06d 06e 06f 06g".split(),
     "C-HAN-07": ["07a", "07b"],  # (c) is a build-review item (its Scope line), not a test-time row
-    "C-HAN-08": "08a 08b 08c 08d 08e 08f 08g".split(),
+    "C-HAN-08": "08a 08b 08c 08d 08e 08f 08g 08h 08i 08j 08k".split(),
     "C-HAN-09": "09a 09b 09c 09d".split(),
     "C-HAN-10": "10a 10b 10c 10d".split(),
-    "C-HAN-11": "11a 11b 11c 11d 11e 11f".split(),
+    "C-HAN-11": "11a 11b 11c 11d 11e 11f 11g".split(),
 }
 DAGGER = "03c 03d 03e 03f 03g 03h 03i 03j 03k 03l 03m".split()  # run on G2 and on G1 with legacy_handoff true
 CASE_KEYS = {"name", "why", "base", "pre", "args", "env", "check", "ops", "answers", "patch", "block", "expect",
@@ -1193,4 +1193,25 @@ def test_C_HAN_11_the_program_only_reads_and_repeats_itself(tmp_path_factory):
     seen = snap_diff(before, snapshot(c.top))
     if c.expect["planted_write"] not in seen:
         bad.append(f"11e B_f: the planted write left the snapshot comparison silent ({seen})")
+    assert not bad, "\n".join(bad)
+
+
+TIMEOUT_TOKEN = re.compile(r"(?<![\w.])300(?![\w.])")
+
+
+def test_C_HAN_11_a_hung_check_script_ends_at_the_timeout(tmp_path_factory):
+    """@claim C-HAN-11 · (g) a check script that outlives the program's timeout, the one standalone 300 of 0.2 cut to
+    2 here (the script sleeps 6): check_exit null, check null, the other keys as (a). B_f: the same cut to None lets
+    the sleeper finish and the comparison sees it; a program with no standalone 300 fails the row at once."""
+    (i, case), = cases("C-HAN-11", "11g")
+    prog = anchor_program()
+    assert TIMEOUT_TOKEN.search(prog), "0.2 names a 300 s timeout and the program holds no standalone 300"
+    c = build(case, tmp_path_factory)
+    argv = expand(case["args"]["argv"], c.map)
+    code, out, err = run_program(TIMEOUT_TOKEN.sub("2", prog), argv, c.cwd)
+    bad = program_problems(c.expect, code, out, err, "11g")
+    code, out, err = run_program(TIMEOUT_TOKEN.sub("None", prog), argv, c.cwd)
+    obj, parse_bad = parse_line(out, "11g B_f")
+    if parse_bad or not named_problems(obj, c.expect["named"], "11g B_f"):
+        bad.append(f"11g B_f: with no timeout the sleeper still read as a timeout ({parse_bad or obj!r})")
     assert not bad, "\n".join(bad)

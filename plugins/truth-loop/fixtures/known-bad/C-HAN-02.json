@@ -417,6 +417,26 @@
    "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
   },
   {
+   "name": "02r",
+   "why": "the handoff given as a folder with three tracked files (ls-files lists three entries)",
+   "base": "G2",
+   "pre": [],
+   "args": {
+    "handoff": "docs"
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "handoff_untracked",
+    "unchanged": true
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
    "name": "02m",
    "why": "the check script is a path that does not exist",
    "base": "G2",

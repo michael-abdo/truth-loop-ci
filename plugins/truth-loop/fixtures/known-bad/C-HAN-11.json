@@ -293,6 +293,46 @@
    "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
   },
   {
+   "name": "11g",
+   "why": "a check script that sleeps 6 s while the program's one standalone 300 is cut to 2 (the B_f cuts it to None): check_exit null, check null, the other keys as 11a",
+   "base": "program",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [
+    [
+     "print(json.dumps(out))",
+     "import time; time.sleep(6); print(json.dumps(out))"
+    ]
+   ],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "named": {
+     "commit": "@START@",
+     "path": "docs/x-handoff.json",
+     "worktree": "@SHA:H2@",
+     "index": "@SHA:H2@",
+     "head": "@SHA:H2@",
+     "version": 2,
+     "check_exit": null,
+     "check": null
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
    "name": "11d",
    "why": "four arguments",
    "base": "program",
@@ -346,7 +386,7 @@
   },
   {
    "name": "11e",
-   "why": "one repo: (a) twice, (b) after c3, (c) with a decoy env: the snapshot stays and the two (a) lines match; B_f: a planted write must show in the snapshot",
+   "why": "one repo whose tracked files carry stale stat data: (a) twice, (b) after c3, (c) with a decoy env: the snapshot stays and the two (a) lines match; B_f: a planted write must show in the snapshot",
    "base": "program",
    "pre": [
     "git init -q @STASH@/decoy",
@@ -354,7 +394,8 @@
     "cp @STASH@/H1.json @STASH@/decoy/docs/x-handoff.json",
     "git -C @STASH@/decoy add -A",
     "git -C @STASH@/decoy -c user.name=decoy -c user.email=decoy@example.invalid -c commit.gpgsign=false commit -qm decoy",
-    "git commit -q --allow-empty -m c3"
+    "git commit -q --allow-empty -m c3",
+    "touch -t 202001010000 docs/x-handoff.json tests/test_x.py"
    ],
    "args": {
     "runs": [
