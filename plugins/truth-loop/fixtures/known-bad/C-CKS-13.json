@@ -1,0 +1,163 @@
+{
+ "claim": "C-CKS-13",
+ "why": "claims_check.py keeps working alone",
+ "doc": "docs/specs/claims-check-spec-claims.md",
+ "cases": [
+  {
+   "row": "a_G",
+   "name": "G without --spec",
+   "why": "(a) the isolated copy prints the same bytes as the in-tree script",
+   "base": "G",
+   "with_spec": false,
+   "today": {
+    "exit": 0
+   }
+  },
+  {
+   "row": "a_P",
+   "name": "P with and without --spec",
+   "why": "(a) same bytes both ways; the --spec run exits 0 or 1 with a spec key",
+   "base": "P",
+   "with_spec": true,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "a_B",
+   "name": "B with and without --spec",
+   "why": "(a) same bytes both ways; the --spec run exits 0 or 1 with a spec key",
+   "base": "B",
+   "with_spec": true,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "b_static",
+   "name": "static check of the built file",
+   "why": "(b) stdlib imports only, minus the seven that can reach another script; no exec/eval/compile/__import__; no spec_check string",
+   "planted": [
+    {
+     "name": "sys_path_import",
+     "why": "B_f: a sys.path insert of the pipeline scripts folder plus import spec_check",
+     "text": "import sys as _cks_sys\n_cks_sys.path.insert(0, \"../../pipeline/scripts\")\nimport spec_check\n"
+    },
+    {
+     "name": "subprocess_run",
+     "why": "B_f: a subprocess run of spec_check.py",
+     "text": "import subprocess\nsubprocess.run([sys.executable, \"spec_check.py\"])\n"
+    },
+    {
+     "name": "importlib_fallback",
+     "why": "B_f: importlib.import_module inside a try with a fall-back",
+     "text": "try:\n    import importlib\n    importlib.import_module(\"spec_check\")\nexcept Exception:\n    pass\n"
+    },
+    {
+     "name": "from_importlib",
+     "why": "B_f: the same through from-import",
+     "text": "from importlib import import_module\n"
+    },
+    {
+     "name": "runpy_load",
+     "why": "B_f: a runpy load",
+     "text": "import runpy\n"
+    },
+    {
+     "name": "dunder_import",
+     "why": "B_f: __import__ by name",
+     "text": "_m = __import__(\"json\")\n"
+    },
+    {
+     "name": "exec_call",
+     "why": "B_f: exec of a string",
+     "text": "exec(\"_x = 1\")\n"
+    },
+    {
+     "name": "eval_call",
+     "why": "B_f: eval of a string",
+     "text": "_y = eval(\"1\")\n"
+    },
+    {
+     "name": "compile_call",
+     "why": "B_f: the builtin compile",
+     "text": "_z = compile(\"1\", \"<s>\", \"eval\")\n"
+    },
+    {
+     "name": "relative_import",
+     "why": "B_f: a relative import",
+     "text": "from . import helpers\n"
+    },
+    {
+     "name": "non_stdlib",
+     "why": "B_f: a module outside the standard library",
+     "text": "import yaml\n"
+    },
+    {
+     "name": "spec_check_string",
+     "why": "B_f: a string constant naming spec_check",
+     "text": "_NAME = \"spec_check\"\n"
+    }
+   ],
+   "today": {
+    "exit": "n/a"
+   }
+  },
+  {
+   "row": "c_paths",
+   "name": "no absolute machine path in the built file",
+   "why": "(c) the file holds no home, plugin or temp path of this machine",
+   "planted": [
+    {
+     "name": "home_path",
+     "why": "B_f: the home folder planted as a string constant (filled at run time, never stored)",
+     "text": "_HOME = \"{HOME}\"\n"
+    }
+   ],
+   "today": {
+    "exit": "n/a"
+   }
+  },
+  {
+   "row": "d_audit",
+   "name": "P and B with --spec, the isolated copy under an audit hook",
+   "why": "(d) at run time the isolated copy starts no process and opens or imports nothing named spec_check",
+   "bases": [
+    "P",
+    "B"
+   ],
+   "planted": [
+    {
+     "name": "os_system",
+     "event": "os.system",
+     "why": "B_f: a shell started through os.system (the name of the script built apart)",
+     "text": "import os\nos.system(\"true\")\n"
+    },
+    {
+     "name": "popen_getattr",
+     "event": "subprocess.Popen",
+     "why": "B_f: os.popen reached through getattr with a built name",
+     "text": "import os\ngetattr(os, \"po\" + \"pen\")(\"true\").read()\n"
+    },
+    {
+     "name": "open_built_name",
+     "event": "open ",
+     "why": "B_f: an open of a file whose name is built from two strings, inside a try",
+     "text": "try:\n    open(\"/nonexistent/spec_\" + \"check.py\").read()\nexcept OSError:\n    pass\n"
+    },
+    {
+     "name": "import_built_name",
+     "event": "import ",
+     "why": "B_f: an import of a module whose name is built from two strings, inside a try",
+     "text": "try:\n    __import__(\"spec_\" + \"check\")\nexcept ImportError:\n    pass\n"
+    }
+   ],
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  }
+ ]
+}

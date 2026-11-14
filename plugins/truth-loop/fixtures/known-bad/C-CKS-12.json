@@ -1,0 +1,91 @@
+{
+ "claim": "C-CKS-12",
+ "why": "The two real claims docs that have a spec read zero spec findings, and a planted fault reads red",
+ "doc": "docs/specs/claims-check-spec-claims.md",
+ "floors": {
+  "D_prime": {
+   "dashboard-match-claims.md": "dashboard-match-spec.md",
+   "gate-phase-claims.md": "gate-phase-spec.md"
+  },
+  "requirements_min": {
+   "gate-phase-claims.md": 13,
+   "dashboard-match-claims.md": 9
+  },
+  "claims_min": {
+   "gate-phase-claims.md": 32,
+   "dashboard-match-claims.md": 12
+  },
+  "multi_line_blocks_min": 1
+ },
+ "t_fix": {
+  "edges": {
+   "gate-phase-claims.md": 91,
+   "dashboard-match-claims.md": 15
+  },
+  "b5_blank_lines": {
+   "gate-phase-claims.md": 9
+  },
+  "b5_edges": {
+   "gate-phase-claims.md": 80
+  }
+ },
+ "cases": [
+  {
+   "row": "a",
+   "name": "in place",
+   "why": "known-good: each real doc with a spec reads zero new findings; covered_by equals the oracle's edges",
+   "argv": "--root <plugin root> --claims F --tests <empty temp folder> --no-fixtures --spec S",
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "b1",
+   "name": "last claim's Covers block deleted",
+   "why": "B_f: that claim reads no_covers_line; uncovered = the oracle's for the copy",
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "b2",
+   "name": ", R-<AREA>-99 appended to the first Covers line",
+   "why": "B_f: unknown_covers names the planted id under the first claim",
+   "append": ", R-{AREA}-99",
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "b3",
+   "name": "spec pin line deleted",
+   "why": "B_f: unpinned_spec names the copy",
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "b4",
+   "name": "#### R-<AREA>-99 \u00b7 planted appended to the spec, pin re-hashed",
+   "why": "B_f: the planted requirement reads uncovered",
+   "line": "#### R-{AREA}-99 \u00b7 planted",
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "b5",
+   "name": "a blank line after every wrapped Covers line",
+   "why": "B_o: the continuation edges drop, and the build must read the copy as the oracle does",
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  }
+ ]
+}

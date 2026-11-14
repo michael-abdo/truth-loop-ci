@@ -1,0 +1,425 @@
+{
+ "claim": "C-CKS-10",
+ "why": "Any new finding turns the run red, and no empty set reads green",
+ "doc": "docs/specs/claims-check-spec-claims.md",
+ "cases": [
+  {
+   "row": "a_U_nofix",
+   "name": "U with --no-fixtures",
+   "why": "B_f (a): the one new finding is never muted by --no-fixtures",
+   "base": "U",
+   "argv_extra": [
+    "--no-fixtures"
+   ],
+   "variants": true,
+   "expect_exit": 1,
+   "expect": {
+    "exit": 1,
+    "ok": false,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": false,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [
+      "R-V-03"
+     ],
+     "unknown_covers": {},
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02",
+      "R-V-03"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-02"
+      ],
+      "R-V-03": []
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "a_K_nofix",
+   "name": "K with --no-fixtures",
+   "why": "B_f (a): the one new finding is never muted by --no-fixtures",
+   "base": "K",
+   "argv_extra": [
+    "--no-fixtures"
+   ],
+   "variants": true,
+   "expect_exit": 1,
+   "expect": {
+    "exit": 1,
+    "ok": false,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": false,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {
+      "R-V-09": [
+       "C-V-01"
+      ]
+     },
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-02"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "a_W_nofix",
+   "name": "W with --no-fixtures",
+   "why": "B_f (a): the one new finding is never muted by --no-fixtures",
+   "base": "W",
+   "argv_extra": [
+    "--no-fixtures"
+   ],
+   "variants": true,
+   "expect_exit": 1,
+   "expect": {
+    "exit": 1,
+    "ok": false,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": false,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {},
+     "claims_without_covers": {
+      "C-V-02": "no_spec_id"
+     },
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-01"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "a_N_nofix",
+   "name": "N with --no-fixtures",
+   "why": "B_f (a): the one new finding is never muted by --no-fixtures",
+   "base": "N",
+   "argv_extra": [
+    "--no-fixtures"
+   ],
+   "variants": true,
+   "expect_exit": 1,
+   "expect": {
+    "exit": 1,
+    "ok": false,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 1,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": false,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {},
+     "claims_without_covers": {},
+     "unpinned_spec": [
+      "docs/x-claims.md"
+     ]
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-02"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "b_P_nofix",
+   "name": "P with --no-fixtures",
+   "why": "known-good (b): exit 0 with fixtures_checked false",
+   "base": "P",
+   "argv_extra": [
+    "--no-fixtures"
+   ],
+   "variants": true,
+   "expect_exit": 0,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": false,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {},
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-02"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "d_U_map",
+   "name": "U with --map-out",
+   "why": "B_f (d): the map's report reads exit 1 as stdout does",
+   "base": "U",
+   "map_out": true,
+   "variants": true,
+   "expect_exit": 1,
+   "expect": {
+    "exit": 1,
+    "ok": false,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [
+      "R-V-03"
+     ],
+     "unknown_covers": {},
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02",
+      "R-V-03"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-02"
+      ],
+      "R-V-03": []
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "d_P_map",
+   "name": "P with --map-out",
+   "why": "known-good (d): the map's report reads exit 0 as stdout does",
+   "base": "P",
+   "map_out": true,
+   "variants": true,
+   "expect_exit": 0,
+   "expect": {
+    "exit": 0,
+    "ok": true,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {},
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-02"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  }
+ ]
+}

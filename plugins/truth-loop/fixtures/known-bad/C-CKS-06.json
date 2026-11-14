@@ -1,0 +1,580 @@
+{
+ "claim": "C-CKS-06",
+ "why": "Every requirement that no claim covers is reported, in Python's string order",
+ "doc": "docs/specs/claims-check-spec-claims.md",
+ "cases": [
+  {
+   "row": "B",
+   "name": "the gap fixture",
+   "why": "B_f: two uncovered requirements at once (0.9 row B, all four new findings)",
+   "base": "B",
+   "variants": true,
+   "expect_exit": 1,
+   "expect": {
+    "exit": 1,
+    "ok": false,
+    "counts": {
+     "claims": 3,
+     "test_files": 3,
+     "claims_with_tests": 3,
+     "known_bad": 3,
+     "source_pins": 1,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [
+      "R-V-02",
+      "R-V-03"
+     ],
+     "unknown_covers": {
+      "R-V-09": [
+       "C-V-01"
+      ],
+      "R-V-1": [
+       "C-V-01"
+      ]
+     },
+     "claims_without_covers": {
+      "C-V-02": "no_spec_id",
+      "C-V-03": "no_covers_line"
+     },
+     "unpinned_spec": [
+      "docs/x-claims.md"
+     ]
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02",
+      "R-V-03"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [],
+      "R-V-03": []
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "U",
+   "name": "the one gap is the last requirement",
+   "why": "B_f: R-V-03 uncovered, nothing else",
+   "base": "U",
+   "variants": true,
+   "expect_exit": 1,
+   "expect": {
+    "exit": 1,
+    "ok": false,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [
+      "R-V-03"
+     ],
+     "unknown_covers": {},
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02",
+      "R-V-03"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": [
+       "C-V-02"
+      ],
+      "R-V-03": []
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "MANY",
+   "name": "twelve claims, twelve requirements",
+   "why": "known-good for uncovered (none); B_f for set order (C-CKS-14)",
+   "base": "MANY",
+   "variants": false,
+   "expect_exit": 1,
+   "expect": {
+    "exit": 1,
+    "ok": false,
+    "counts": {
+     "claims": 12,
+     "test_files": 1,
+     "claims_with_tests": 12,
+     "known_bad": 0,
+     "source_pins": 1,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": false,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [],
+     "unknown_covers": {
+      "R-Z-01": [
+       "C-M-01"
+      ],
+      "R-Z-02": [
+       "C-M-02"
+      ],
+      "R-Z-03": [
+       "C-M-03"
+      ],
+      "R-Z-04": [
+       "C-M-04"
+      ],
+      "R-Z-05": [
+       "C-M-05"
+      ],
+      "R-Z-06": [
+       "C-M-06"
+      ],
+      "R-Z-07": [
+       "C-M-07"
+      ],
+      "R-Z-08": [
+       "C-M-08"
+      ],
+      "R-Z-09": [
+       "C-M-09"
+      ],
+      "R-Z-10": [
+       "C-M-10"
+      ],
+      "R-Z-11": [
+       "C-M-11"
+      ],
+      "R-Z-12": [
+       "C-M-12"
+      ]
+     },
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/m-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-M-01",
+      "R-M-02",
+      "R-M-03",
+      "R-M-04",
+      "R-M-05",
+      "R-M-06",
+      "R-M-07",
+      "R-M-08",
+      "R-M-09",
+      "R-M-10",
+      "R-M-11",
+      "R-M-12"
+     ],
+     "covered_by": {
+      "R-M-01": [
+       "C-M-12"
+      ],
+      "R-M-02": [
+       "C-M-05",
+       "C-M-07"
+      ],
+      "R-M-03": [
+       "C-M-02",
+       "C-M-10"
+      ],
+      "R-M-04": [
+       "C-M-03",
+       "C-M-09"
+      ],
+      "R-M-05": [
+       "C-M-04",
+       "C-M-08"
+      ],
+      "R-M-06": [
+       "C-M-01",
+       "C-M-11"
+      ],
+      "R-M-07": [
+       "C-M-06"
+      ],
+      "R-M-08": [
+       "C-M-01",
+       "C-M-11"
+      ],
+      "R-M-09": [
+       "C-M-04",
+       "C-M-08"
+      ],
+      "R-M-10": [
+       "C-M-03",
+       "C-M-09"
+      ],
+      "R-M-11": [
+       "C-M-02",
+       "C-M-10"
+      ],
+      "R-M-12": [
+       "C-M-05",
+       "C-M-07"
+      ]
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "06c",
+   "name": "line 11 -> Covers: R-V-01",
+   "why": "B_f: R-V-02 loses its only edge",
+   "base": "P",
+   "claims": [
+    {
+     "path": "docs/x-claims.md",
+     "text": "# claims\n> source: page.html sha256:{PIN}\n> source: x-spec.md sha256:{SPEC_PIN}\n\n#### C-V-01 \u00b7 no email leaves the gate\nCovers: R-V-01\n\nbody\n\n**C-V-02** every vault read logs\nCovers: R-V-01\n\nsee C-V-01 again (a mention, not a definition)\n"
+    }
+   ],
+   "variants": true,
+   "expect_exit": 1,
+   "expect": {
+    "exit": 1,
+    "ok": false,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [
+      "R-V-02"
+     ],
+     "unknown_covers": {},
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01",
+       "C-V-02"
+      ],
+      "R-V-02": []
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "06d",
+   "name": "P_CLAIMS cut to its first three lines",
+   "why": "B_f: no claim at all reads every requirement uncovered",
+   "base": "P",
+   "claims": [
+    {
+     "path": "docs/x-claims.md",
+     "text": "# claims\n> source: page.html sha256:{PIN}\n> source: x-spec.md sha256:{SPEC_PIN}\n"
+    }
+   ],
+   "variants": true,
+   "expect_exit": 1,
+   "expect": {
+    "exit": 1,
+    "ok": false,
+    "counts": {
+     "claims": 0,
+     "test_files": 2,
+     "claims_with_tests": 0,
+     "known_bad": 0,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {
+      "C-V-01": [
+       "fixtures/known-bad/C-V-01.json",
+       "tests/test_vault.py"
+      ],
+      "C-V-02": [
+       "fixtures/known-bad/C-V-02.sql",
+       "tests/test_audit.py"
+      ]
+     },
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "unknown_covers": {},
+     "claims_without_covers": {},
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [],
+      "R-V-02": []
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "06e",
+   "name": "line 11 -> body; appended ## 2 \u00b7 Loophole register / Covers: R-V-02",
+   "why": "B_f: a Covers line outside every section covers nothing",
+   "base": "P",
+   "claims": [
+    {
+     "path": "docs/x-claims.md",
+     "text": "# claims\n> source: page.html sha256:{PIN}\n> source: x-spec.md sha256:{SPEC_PIN}\n\n#### C-V-01 \u00b7 no email leaves the gate\nCovers: R-V-01\n\nbody\n\n**C-V-02** every vault read logs\nbody\n\nsee C-V-01 again (a mention, not a definition)\n## 2 \u00b7 Loophole register\nCovers: R-V-02\n"
+    }
+   ],
+   "variants": true,
+   "expect_exit": 1,
+   "expect": {
+    "exit": 1,
+    "ok": false,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [
+      "R-V-02"
+     ],
+     "unknown_covers": {},
+     "claims_without_covers": {
+      "C-V-02": "no_covers_line"
+     },
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": []
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "06f",
+   "name": "line 4 -> Covers: R-V-02; line 11 -> body",
+   "why": "B_f: a Covers line above the first definition covers nothing",
+   "base": "P",
+   "claims": [
+    {
+     "path": "docs/x-claims.md",
+     "text": "# claims\n> source: page.html sha256:{PIN}\n> source: x-spec.md sha256:{SPEC_PIN}\nCovers: R-V-02\n#### C-V-01 \u00b7 no email leaves the gate\nCovers: R-V-01\n\nbody\n\n**C-V-02** every vault read logs\nbody\n\nsee C-V-01 again (a mention, not a definition)\n"
+    }
+   ],
+   "variants": true,
+   "expect_exit": 1,
+   "expect": {
+    "exit": 1,
+    "ok": false,
+    "counts": {
+     "claims": 2,
+     "test_files": 2,
+     "claims_with_tests": 2,
+     "known_bad": 2,
+     "source_pins": 2,
+     "table_row_definitions": 0
+    },
+    "fixtures_checked": true,
+    "findings": {
+     "orphan_claims": [],
+     "orphan_tests": [],
+     "unknown_ids": {},
+     "missing_known_bad": [],
+     "duplicate_ids": [],
+     "malformed_ids": {},
+     "source_drift": [],
+     "malformed_pins": [],
+     "uncovered_requirements": [
+      "R-V-02"
+     ],
+     "unknown_covers": {},
+     "claims_without_covers": {
+      "C-V-02": "no_covers_line"
+     },
+     "unpinned_spec": []
+    },
+    "spec": {
+     "path": "docs/x-spec.md",
+     "sha256": "{SPEC_SHA}",
+     "requirement_ids": [
+      "R-V-01",
+      "R-V-02"
+     ],
+     "covered_by": {
+      "R-V-01": [
+       "C-V-01"
+      ],
+      "R-V-02": []
+     }
+    }
+   },
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "z_k",
+   "name": "Table 0.2 row k",
+   "why": "string order, not spec order",
+   "base": "Z",
+   "spec_b64": "IyMgUi1BQ01FLTAwMSBhCiMjIFItMS0wMSBiCiMjIFItQTFCMi05OSBjCiMjIFItQUNNRS0wMTIzNDU2Nzg5IGQK",
+   "expect_ids": [
+    "R-ACME-001",
+    "R-1-01",
+    "R-A1B2-99",
+    "R-ACME-0123456789"
+   ],
+   "expect_uncovered": [
+    "R-1-01",
+    "R-A1B2-99",
+    "R-ACME-001",
+    "R-ACME-0123456789"
+   ],
+   "variants": false,
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "z_b",
+   "name": "Table 0.2 row b",
+   "why": "string order, not spec order",
+   "base": "Z",
+   "spec_b64": "IyMgUi1BQ01FLTAyIMK3IHR3bwojIyBSLUFDTUUtMDEgwrcgb25lCg==",
+   "expect_ids": [
+    "R-ACME-02",
+    "R-ACME-01"
+   ],
+   "expect_uncovered": [
+    "R-ACME-02"
+   ],
+   "variants": false,
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  }
+ ]
+}

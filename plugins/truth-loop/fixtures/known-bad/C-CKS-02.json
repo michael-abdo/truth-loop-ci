@@ -1,0 +1,635 @@
+{
+ "claim": "C-CKS-02",
+ "why": "Requirement ids are read exactly as spec_check.py reads them: Table 0.2, fixture Z, one run per row",
+ "doc": "docs/specs/claims-check-spec-claims.md",
+ "cases": [
+  {
+   "row": "a",
+   "name": "baseline",
+   "why": "Table 0.2 row a: baseline (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "IyBzcGVjCiMjIFItQUNNRS0wMSDCtyBvbmUKIyMgUi1BQ01FLTAyIMK3IHR3bwo=",
+   "spec_sha256": "859a66a3ed23b959056cef434658f3c7685164c5efb3c641dc2fe22a7b6b9074",
+   "variants": false,
+   "expect_ids": [
+    "R-ACME-01",
+    "R-ACME-02"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "b",
+   "name": "spec order, not sorted",
+   "why": "Table 0.2 row b: spec order, not sorted (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "IyMgUi1BQ01FLTAyIMK3IHR3bwojIyBSLUFDTUUtMDEgwrcgb25lCg==",
+   "spec_sha256": "d0049dee695849c7174d8d7e1fe18a8ad07ae0ea0d55f8acc62817e326860a7e",
+   "variants": false,
+   "expect_ids": [
+    "R-ACME-02",
+    "R-ACME-01"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "c",
+   "name": "a second definition counts once, first place",
+   "why": "Table 0.2 row c: a second definition counts once, first place (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "IyMgUi1BQ01FLTAxIMK3IGEKIyMgUi1BQ01FLTAyIMK3IGIKIyMjIFItQUNNRS0wMSDCtyBhZ2Fpbgo=",
+   "spec_sha256": "a10116e2697a5cb8e40792c257b9e10360893802547d326d90a297b74b093901",
+   "variants": false,
+   "expect_ids": [
+    "R-ACME-01",
+    "R-ACME-02"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "d",
+   "name": "levels 1 and 6 count, 7 hashes do not",
+   "why": "Table 0.2 row d: levels 1 and 6 count, 7 hashes do not (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "IyBSLUFDTUUtMDEgYQojIyMjIyMgUi1BQ01FLTA2IGYKIyMjIyMjIyBSLUFDTUUtMDcgZwo=",
+   "spec_sha256": "e08081650adf26d4000424c929299f02a80acd8edcd35bd615d73a0c4d62ce2c",
+   "variants": false,
+   "expect_ids": [
+    "R-ACME-01",
+    "R-ACME-06"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "e",
+   "name": "a blank must follow the hashes",
+   "why": "Table 0.2 row e: a blank must follow the hashes (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "I1ItQUNNRS0wMSBhCiMjUi1BQ01FLTAzIGMKIyMgUi1BQ01FLTAyIGIK",
+   "spec_sha256": "32f655cfefde6f70015d2cac6efe3c3d9fb20f1118008086eb13fbdcf15c1c9a",
+   "variants": false,
+   "expect_ids": [
+    "R-ACME-02"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "f",
+   "name": "nothing may stand before the hashes",
+   "why": "Table 0.2 row f: nothing may stand before the hashes (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "ICMjIFItQUNNRS0wMSBhCgkjIyBSLUFDTUUtMDMgYwrvu78jIyBSLUFDTUUtMDQgZAojIyBSLUFDTUUtMDIgYgo=",
+   "spec_sha256": "26f877c4f3448d18c2d1a799f96016709569bb8de0d1173661c9a9faf07a03ae",
+   "variants": false,
+   "expect_ids": [
+    "R-ACME-02"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "g",
+   "name": "any \\s blank after the hashes; U+200B is none",
+   "why": "B_f Table 0.2 row g: any \\s blank after the hashes; U+200B is none (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "IyMJUi1BQ01FLTAxIGEKIyPCoFItQUNNRS0wMiBiCiMj4oCDUi1BQ01FLTAzIGMKIyMcUi1BQ01FLTA0IGQKIyPigItSLUFDTUUtMDUgZQojI+OAgFItQUNNRS0wNiBmCg==",
+   "spec_sha256": "8918328f999823687b3191a086258ae8bb155217f15118ba40ba4358fe40abcf",
+   "variants": false,
+   "expect_ids": [
+    "R-ACME-01",
+    "R-ACME-02",
+    "R-ACME-03",
+    "R-ACME-04",
+    "R-ACME-06"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "h",
+   "name": "what may follow the id",
+   "why": "B_f Table 0.2 row h: what may follow the id (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "IyMgUi1BQ01FLTAxCiMjIFItQUNNRS0wMi4KIyMgUi1BQ01FLTAzOiBjCiMjIFItQUNNRS0wNMK3ZAojIyBSLUFDTUUtMDUgIyMKIyMgUi1BQ01FLTA2ICAgCiMjIFItQUNNRS0wNy8wOAo=",
+   "spec_sha256": "85e44806e11b120162a3af1c1ca8f6c569454453e64422733c117c0eb7897b5e",
+   "variants": false,
+   "expect_ids": [
+    "R-ACME-01",
+    "R-ACME-02",
+    "R-ACME-03",
+    "R-ACME-04",
+    "R-ACME-05",
+    "R-ACME-06",
+    "R-ACME-07"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "i",
+   "name": "leading * _ ` are stripped from the header text",
+   "why": "Table 0.2 row i: leading * _ ` are stripped from the header text (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "IyMgKipSLUFDTUUtMDEqKiDCtyBhCiMjIGBSLUFDTUUtMDJgIGIKIyMgX1ItQUNNRS0wM18gYwojIyAqX2BSLUFDTUUtMDQgZAojIyBgYGBSLUFDTUUtMDUgZQojIyBfXyoqUi1BQ01FLTA2KiogZgo=",
+   "spec_sha256": "a7ebac8a72f50eac423ad391538a30fc07b305187aa8073231700bde8a12b6e7",
+   "variants": false,
+   "expect_ids": [
+    "R-ACME-01",
+    "R-ACME-02",
+    "R-ACME-04",
+    "R-ACME-05",
+    "R-ACME-06"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "j",
+   "name": "id shapes that are no id",
+   "why": "B_f Table 0.2 row j: id shapes that are no id (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "IyMgUi1BQ01FLTEgYQojIyBSLUFDTUUtMDFhIGIKIyMgUi1BQ01FLTAxLWIgYwojIyBSLUFDTUUtMDFfYiBkCiMjIFItYWNtZS0wMSBlCiMjIHItQUNNRS0wMSBmCiMjIFItw4RDTUUtMDEgZwojIyBSLUFDTUUt2aDZoSBoCiMjIFItQUNNRS3vvJDvvJEgaQojIyBSLS0wMSBqCiMjIFJFUS1BQ01FLTAxIGsKIyMgUi1BQ01FLTAxUi1BQ01FLTAyIGwKIyMgUl9BQ01FXzAxIG0KIyMg4oScLUFDTUUtMDEgbgojIyBSLUJBU0UtMDEgwrcgYmFzZQo=",
+   "spec_sha256": "b35840c3add0100ff2a54f285b6a6f80cb691bb9e2ae4e5a2b99dfb83a3b43e9",
+   "variants": false,
+   "expect_ids": [
+    "R-BASE-01"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "k",
+   "name": "id shapes that are ids",
+   "why": "Table 0.2 row k: id shapes that are ids (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "IyMgUi1BQ01FLTAwMSBhCiMjIFItMS0wMSBiCiMjIFItQTFCMi05OSBjCiMjIFItQUNNRS0wMTIzNDU2Nzg5IGQK",
+   "spec_sha256": "65e160accad4be76ba29460be0b2da02b2583b984e4c768b9f4bebdf5ab7e1ec",
+   "variants": false,
+   "expect_ids": [
+    "R-ACME-001",
+    "R-1-01",
+    "R-A1B2-99",
+    "R-ACME-0123456789"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "l",
+   "name": "an id inside the header text, or after a section word, is no id",
+   "why": "B_f Table 0.2 row l: an id inside the header text, or after a section word, is no id (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "IyMgMS4gUi1BQ01FLTAxIGEKIyMgUmVxdWlyZW1lbnQgUi1BQ01FLTAyIGIKIyMgTm9uLWdvYWxzIFItQUNNRS0wMwojIyBPcGVuIHF1ZXN0aW9ucyBSLUFDTUUtMDQKIyMgKFItQUNNRS0wNSkgZQojIyBSLUJBU0UtMDEgwrcgYmFzZQo=",
+   "spec_sha256": "2985ce87a92a4f505fb3e775967faea50ef8a631040bf21c474a097f7f9408b3",
+   "variants": false,
+   "expect_ids": [
+    "R-BASE-01"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "m",
+   "name": "lines that are no header",
+   "why": "B_f Table 0.2 row m: lines that are no header (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "PiAjIyBSLUFDTUUtMDEgYQotICMjIFItQUNNRS0wMiBiClItQUNNRS0wMyBjCj09PT09CjxoMj5SLUFDTUUtMDQ8L2gyPgpSLUFDTUUtMDUgbmFtZWQgaW4gcHJvc2UKICAgICMjIFItQUNNRS0wNiBpbmRlbnRlZCBmb3VyCiMjIAojIwojIyBSLUJBU0UtMDEgwrcgYmFzZQo=",
+   "spec_sha256": "799266edd29342f9c2970888d8328fd5ad46e322288ee8d5b66bb74a50d32cc7",
+   "variants": false,
+   "expect_ids": [
+    "R-BASE-01"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "n",
+   "name": "an HTML comment is no fence: its header counts",
+   "why": "B_f Table 0.2 row n: an HTML comment is no fence: its header counts (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "PCEtLQojIyBSLUFDTUUtMDEgwrcgaW5zaWRlIGEgY29tbWVudAotLT4KIyMgUi1CQVNFLTAxIMK3IGJhc2UK",
+   "spec_sha256": "3fc3e1d718eb465db6bef7f45e67d48f193ae109d522a9a804bcc8898b31514c",
+   "variants": false,
+   "expect_ids": [
+    "R-ACME-01",
+    "R-BASE-01"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "o",
+   "name": "fenced headers do not count",
+   "why": "B_f Table 0.2 row o: fenced headers do not count (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "YGBgCiMjIFItQUNNRS0wMSBhCmBgYAp+fn4KIyMgUi1BQ01FLTAyIGIKfn5+CiAgIGBgYHB5dGhvbgojIyBSLUFDTUUtMDMgYwogICBgYGAKYGBgYG1kCiMjIFItQUNNRS0wNCBkCmBgYGAKCWBgYAojIyBSLUFDTUUtMDUgZQoJYGBgCiMjIFItQkFTRS0wMSDCtyBiYXNlCg==",
+   "spec_sha256": "999b94c4da207ccfe4436ea8c58f0ca61b830a6fb324f5c54b09c8c9cbe9166d",
+   "variants": false,
+   "expect_ids": [
+    "R-BASE-01"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "p",
+   "name": "a fence line toggles, whatever kind opened it",
+   "why": "B_f Table 0.2 row p: a fence line toggles, whatever kind opened it (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "YGBgCiMjIFItQUNNRS0wMSBhCn5+fgojIyBSLUFDTUUtMDIgYgo=",
+   "spec_sha256": "7c8eef29466edbc9734e16216ef56c7b3ebb86cc0b2e228f863287067bafe65f",
+   "variants": false,
+   "expect_ids": [
+    "R-ACME-02"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "q",
+   "name": "an unclosed fence runs to the end",
+   "why": "B_f Table 0.2 row q: an unclosed fence runs to the end (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "IyMgUi1CQVNFLTAxIMK3IGJhc2UKYGBgCiMjIFItQUNNRS0wMSBhCiMjIFItQUNNRS0wMiBiCg==",
+   "spec_sha256": "eb1736c25353bb93356a0ae99b1d43ca4a0135bda24f6a46b9ba7195e8dff172",
+   "variants": false,
+   "expect_ids": [
+    "R-BASE-01"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "r",
+   "name": "text after a fence marker still toggles",
+   "why": "B_f Table 0.2 row r: text after a fence marker still toggles (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "YGBgIG5vdCBjbG9zZWQgYnkgdGhpcyB0ZXh0CiMjIFItQUNNRS0wMSBhCmBgYAojIyBSLUJBU0UtMDEgwrcgYmFzZQo=",
+   "spec_sha256": "47f77a3199bc63b18c129cdb5b077e75061fb8cbf25042c7dd5c70d457f23cb0",
+   "variants": false,
+   "expect_ids": [
+    "R-BASE-01"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "s",
+   "name": "a byte-order mark stays: line 1 behind it is no header",
+   "why": "B_f Table 0.2 row s: a byte-order mark stays: line 1 behind it is no header (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "77u/IyMgUi1BQ01FLTAxIGEKIyMgUi1CQVNFLTAxIMK3IGJhc2UK",
+   "spec_sha256": "6bb0bc7b3860f6088e1bbeeffbb061de5e8fc082a21db344db7f51b18fa2a896",
+   "variants": false,
+   "expect_ids": [
+    "R-BASE-01"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "t",
+   "name": "a byte-order mark on a line of its own",
+   "why": "Table 0.2 row t: a byte-order mark on a line of its own (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "77u/CiMjIFItQUNNRS0wMSBhCg==",
+   "spec_sha256": "50c942f4ddf4f196f621de0a8505cf79f55094d6046179d2eed1b138e5bf7180",
+   "variants": false,
+   "expect_ids": [
+    "R-ACME-01"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "u",
+   "name": "CRLF endings",
+   "why": "B_f Table 0.2 row u: CRLF endings (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "IyMgUi1BQ01FLTAxIGENCiMjIFItQUNNRS0wMiBiDQo=",
+   "spec_sha256": "6a04a0b2fca1ad0d1f3ca295fd8eb245dcd064ad77f3c41f5545892162ca07b2",
+   "variants": false,
+   "expect_ids": [
+    "R-ACME-01",
+    "R-ACME-02"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "v",
+   "name": "lone CR endings make one line",
+   "why": "Table 0.2 row v: lone CR endings make one line (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "IyMgUi1BQ01FLTAxIGENIyMgUi1BQ01FLTAyIGIN",
+   "spec_sha256": "73993180e6785c4feec0d153713a5a8304f85cc28cf3b0bf2a63db3327b83cfc",
+   "variants": false,
+   "expect_ids": [
+    "R-ACME-01"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "w",
+   "name": "only \\n ends a line: U+2028, NEL, form feed stay inside",
+   "why": "B_f Table 0.2 row w: only \\n ends a line: U+2028, NEL, form feed stay inside (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "IyMgUi1BQ01FLTAxIGHigKgjIyBSLUFDTUUtMDIgYgojIyBSLUFDTUUtMDMgY8KFIyMgUi1BQ01FLTA0IGQKIyMgUi1BQ01FLTA1IGUMIyMgUi1BQ01FLTA2IGYKIyPigKhSLUFDTUUtMDcgZwojIwtSLUFDTUUtMDggaAo=",
+   "spec_sha256": "36e549cd8218dcf9dbc6dbb69f89d1cee23432794b78f7b910c498e5643d43eb",
+   "variants": false,
+   "expect_ids": [
+    "R-ACME-01",
+    "R-ACME-03",
+    "R-ACME-05",
+    "R-ACME-07",
+    "R-ACME-08"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "x",
+   "name": "one trailing CR is dropped per line, a second stays",
+   "why": "B_f Table 0.2 row x: one trailing CR is dropped per line, a second stays (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "IyMgUi1BQ01FLTAxIGENDQojIw1SLUFDTUUtMDIgYgo=",
+   "spec_sha256": "c63815f3e5df6433680d583d88647869f5f8310fc528228fc2e22b31ba071e7a",
+   "variants": false,
+   "expect_ids": [
+    "R-ACME-01",
+    "R-ACME-02"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "y",
+   "name": "undecodable bytes read as U+FFFD",
+   "why": "B_f Table 0.2 row y: undecodable bytes read as U+FFFD (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "IyMgUi1BQ01FLTAxIP8KIyMg/1ItQUNNRS0wMiBiCiMjIFItQUNNRS0wM8MgYwojI8KgUi1BQ01FLTA0IGQKIyMgUi1BQ01FLTA14oAgZQo=",
+   "spec_sha256": "68cf4ef984d6e185382d24ba88059fff15b46ffcc29c078ae24d6e77a777b866",
+   "variants": false,
+   "expect_ids": [
+    "R-ACME-01",
+    "R-ACME-03",
+    "R-ACME-04",
+    "R-ACME-05"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "z",
+   "name": "no final newline",
+   "why": "Table 0.2 row z: no final newline (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "IyMgUi1BQ01FLTAxIGE=",
+   "spec_sha256": "7b5db5000b3975ce33305372085adeb2bdc82e93be089bfd3b4234cb0ae00d09",
+   "variants": false,
+   "expect_ids": [
+    "R-ACME-01"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "aa",
+   "name": "a NUL past the first 8192 bytes is text",
+   "why": "Table 0.2 row aa: a NUL past the first 8192 bytes is text (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "IyMgUi1BQ01FLTAxIGEKeHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eAoACiMjIFItQUNNRS0wMiBiCg==",
+   "spec_sha256": "b82ee25b0c49a49bb690a7adea749f4df3ef22215df4baca562acadd1170e78c",
+   "variants": false,
+   "expect_ids": [
+    "R-ACME-01",
+    "R-ACME-02"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "ab",
+   "name": "header text that is only markup",
+   "why": "Table 0.2 row ab: header text that is only markup (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "IyMgKioKIyMgYAojIyBfX18KIyMgUi1CQVNFLTAxIMK3IGJhc2UK",
+   "spec_sha256": "b570a061f5e4b06e377f4bfc07f2908127aad65a91c70a8ae120a8b0a7eafad1",
+   "variants": false,
+   "expect_ids": [
+    "R-BASE-01"
+   ],
+   "expect_exit": 1,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "ba",
+   "name": "binary: a NUL inside the first 8192 bytes",
+   "why": "B_f Table 0.2 row ba: binary: a NUL inside the first 8192 bytes (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "IyMgUi1BQ01FLTAxIGEKeHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eAAK",
+   "spec_sha256": "510189f3c2f1135b39c69f4d2eb94b7946c73ec45596cfa87576661675cc220f",
+   "variants": false,
+   "expect_refusal": "spec_binary",
+   "expect_exit": 2,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "bb",
+   "name": "binary: UTF-16 with its mark",
+   "why": "B_f Table 0.2 row bb: binary: UTF-16 with its mark (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "//4jACMAIABSAC0AQQBDAE0ARQAtADAAMQAgAGEACgA=",
+   "spec_sha256": "a27c21f0c0cad550ad1f59b00ffc73268387a243643af54e508e6e2fa2e6ac45",
+   "variants": false,
+   "expect_refusal": "spec_binary",
+   "expect_exit": 2,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "bc",
+   "name": "binary: a NUL at byte 0",
+   "why": "B_f Table 0.2 row bc: binary: a NUL at byte 0 (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "ACMjIFItQUNNRS0wMSBhCg==",
+   "spec_sha256": "5e76f9ba1dddd608e654eb1d41030338e7a10c09ea6f56d883cd4a9d463d3b95",
+   "variants": false,
+   "expect_refusal": "spec_binary",
+   "expect_exit": 2,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "bd",
+   "name": "zero ids: empty file",
+   "why": "B_f Table 0.2 row bd: zero ids: empty file (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "",
+   "spec_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+   "variants": false,
+   "expect_refusal": "zero_requirements",
+   "expect_exit": 2,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "be",
+   "name": "zero ids: prose and mentions only",
+   "why": "B_f Table 0.2 row be: zero ids: prose and mentions only (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "IyBzcGVjClRoZSBzcGVjIG5hbWVzIFItQUNNRS0wMSBpbiBwcm9zZS4KLSBSLUFDTUUtMDIgaW4gYSBsaXN0CnwgUi1BQ01FLTAzIHwgYSB0YWJsZSB8Cg==",
+   "spec_sha256": "ba564c585528027f940b7023f4b7760978f4f1ca4a8b9860001e895081885441",
+   "variants": false,
+   "expect_refusal": "zero_requirements",
+   "expect_exit": 2,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "bf",
+   "name": "zero ids: only fenced and near-miss headers",
+   "why": "B_f Table 0.2 row bf: zero ids: only fenced and near-miss headers (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "YGBgCiMjIFItQUNNRS0wMSBhCmBgYAojIyBSLUFDTUUtMSBiCiMjIHItYWNtZS0wMiBjCiMjIDEuIFItQUNNRS0wMyBkCg==",
+   "spec_sha256": "d26123a477336a7a74c3cfa6fd6be24d94f11b1fabe35bb2541295905c0b79ac",
+   "variants": false,
+   "expect_refusal": "zero_requirements",
+   "expect_exit": 2,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "bg",
+   "name": "zero ids: a byte-order mark hides the one header",
+   "why": "B_f Table 0.2 row bg: zero ids: a byte-order mark hides the one header (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "77u/IyMgUi1BQ01FLTAxIGEK",
+   "spec_sha256": "aaa664e7b8a4c423329fc07c63a50165bade2bd7e6d3f1b88bd20f7dbc9933bb",
+   "variants": false,
+   "expect_refusal": "zero_requirements",
+   "expect_exit": 2,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  },
+  {
+   "row": "bh",
+   "name": "zero ids: lone CR ahead of the first header",
+   "why": "B_f Table 0.2 row bh: zero ids: lone CR ahead of the first header (spec_check.py's answer at t_fix)",
+   "base": "Z",
+   "spec_b64": "aW50cm8NIyMgUi1BQ01FLTAxIGEN",
+   "spec_sha256": "b151a1236257c2b49b3f5dfa8e1c4ce3a0803f17b8af5afca11d0ac29718fd59",
+   "variants": false,
+   "expect_refusal": "zero_requirements",
+   "expect_exit": 2,
+   "today": {
+    "exit": 2,
+    "stdout": ""
+   }
+  }
+ ]
+}
