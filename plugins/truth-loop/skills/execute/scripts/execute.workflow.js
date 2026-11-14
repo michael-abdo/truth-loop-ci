@@ -4,18 +4,19 @@ export const meta = {
   phases: [],
 }
 
-// args: { repo, handoff, check_script, units:[{key, spec, files?, test_ids}], model?, reviewModel?, trailer?, build_commands? }
+// args: { repo, handoff, check_script, units:[{key, spec, files?, test_ids}], legacy_handoff?, model?, reviewModel?, trailer?, build_commands? }
 if (!args || !args.repo || !args.handoff || !args.check_script || !Array.isArray(args.units) || !args.units.length)
   throw new Error("execute needs args {repo, handoff (path relative to repo or absolute), check_script (abs path to check_handoff.py), units:[{key,spec,test_ids}]}")
 const REPO = args.repo
 const HANDOFF = args.handoff
-const CHECK = `python3 ${args.check_script} ${HANDOFF} --root ${REPO}`
 const MODEL = args.model || "sonnet" // builders and fixers
 const REVIEW_MODEL = args.reviewModel || "opus" // spec + tests lenses
 const TRAILER = args.trailer || ""
 const GATES = args.build_commands || "the repo's typecheck, test and build commands (find them in CLAUDE.md / package.json / Makefile / pyproject)"
 const MAX_FIX_ROUNDS = 2
 for (const u of args.units) if (!u.key || !u.spec || !Array.isArray(u.test_ids) || !u.test_ids.length) throw new Error(`unit ${u.key}: needs key, spec and a non-empty test_ids list`)
+if (args.legacy_handoff !== undefined && args.legacy_handoff !== true && args.legacy_handoff !== false) throw new Error("execute: legacy_handoff must be true or false")
+const LEGACY = args.legacy_handoff === true
 
 const COMMON = `
 You are implementing one unit in ${REPO} (git repo). Run \`git log --oneline | head -20\` and read what exists first. Read the repo's CLAUDE.md files; they bind.
@@ -32,12 +33,163 @@ Return a JSON summary only.`
 
 const SUMMARY = { type: 'object', properties: { commits: { type: 'array', items: { type: 'string' } }, files: { type: 'array', items: { type: 'string' } }, unit_tests_green: { type: 'boolean' }, gates_passed: { type: 'boolean' }, notes: { type: 'string' } }, required: ['commits', 'files', 'unit_tests_green', 'gates_passed', 'notes'] }
 const VERDICT = { type: 'object', properties: { passed: { type: 'boolean' }, blocking: { type: 'array', items: { type: 'object', properties: { file: { type: 'string' }, problem: { type: 'string' }, required_fix: { type: 'string' } }, required: ['file', 'problem', 'required_fix'] } }, minor: { type: 'array', items: { type: 'string' } }, evidence: { type: 'string' } }, required: ['passed', 'blocking', 'minor', 'evidence'] }
-const GUARD = { type: 'object', properties: { ok: { type: 'boolean' }, edited: { type: 'array', items: { type: 'string' } }, missing: { type: 'array', items: { type: 'string' } }, raw: { type: 'string' } }, required: ['ok', 'edited', 'missing', 'raw'] }
+const RELAY = { type: 'object', properties: { commit: { type: ['string', 'null'] }, path: { type: ['string', 'null'] }, worktree: { type: ['string', 'null'] }, index: { type: ['string', 'null'] }, head: { type: ['string', 'null'] }, descends: { type: ['boolean', 'null'] }, version: { type: ['integer', 'null'] }, check_exit: { type: ['integer', 'null'] }, check: { type: ['object', 'null'] }, process_exit: { type: 'integer' } }, required: ['process_exit'] }
 
-// The tamper guard: a mechanical script run, not a judgment. Fails closed (no answer = not ok).
+// The anchor program: it only reads (git with replace refs off, the three copies of the handoff, the check script run
+// isolated) and prints one JSON line. A workflow script has no file, process or hash call, so a mechanical relay runs it.
+const ANCHOR_PY = String.raw`import hashlib, json, os, re, subprocess, sys
+
+if len(sys.argv) != 6:
+    sys.exit(2)
+REPO, H, CHECK, C, Q = sys.argv[1:]
+ENV = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+
+
+def run(argv, limit, cwd=None):
+    try:
+        return subprocess.run(argv, cwd=cwd, env=ENV, stdin=subprocess.DEVNULL, capture_output=True, timeout=limit)
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def git(*argv, opts=()):
+    return run(["git", "--no-replace-objects", *opts, "-C", REPO, *argv], 120)
+
+
+def digest(data):
+    return None if data is None else hashlib.sha256(data).hexdigest()
+
+
+def blob(spec):
+    p = git("cat-file", "blob", spec)
+    return p.stdout if p is not None and p.returncode == 0 else None
+
+
+def version_of(data):
+    try:
+        doc = json.loads(data.decode("utf-8"))
+    except (ValueError, RecursionError):
+        return None
+    if not isinstance(doc, dict):
+        return None
+    v = doc.get("version", 1)
+    return v if type(v) is int and v in (1, 2) else None
+
+
+commit = None
+p = git("rev-parse", "--verify", "--quiet", "HEAD^{commit}")
+if p is not None and p.returncode == 0:
+    text = p.stdout.decode("ascii", "replace")
+    text = text[:-1] if text.endswith("\n") else text
+    commit = text if re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", text) else None
+
+path = None
+if Q != "-":
+    path = Q
+else:
+    p = git("ls-files", "--sparse", "-z", "--full-name", "--error-unmatch", "--", H, opts=("--literal-pathspecs",))
+    if p is not None and p.returncode == 0 and p.stdout.endswith(b"\0"):
+        entries = p.stdout[:-1].split(b"\0")
+        if len(entries) == 1 and entries[0]:
+            try:
+                path = entries[0].decode("utf-8")
+            except UnicodeDecodeError:
+                path = None
+
+try:
+    with open(os.path.join(REPO, H), "rb") as f:
+        wt = f.read()
+except OSError:
+    wt = None
+idx = blob(":0:" + path) if path else None
+hd = blob("HEAD:" + path) if path else None
+
+descends = None
+if C != "-":
+    p = git("merge-base", "--is-ancestor", C, "HEAD")
+    if p is not None:
+        descends = True if p.returncode == 0 else (False if p.returncode == 1 else None)
+
+check_exit = check = None
+p = run([sys.executable, "-I", CHECK, H, "--root", REPO], 300, cwd=REPO)
+if p is not None:
+    check_exit = p.returncode
+    try:
+        out = p.stdout.decode("utf-8")
+        if out.endswith("\n") and out.count("\n") == 1:
+            obj = json.loads(out)
+            check = obj if isinstance(obj, dict) else None
+    except (ValueError, RecursionError):
+        check = None
+
+print(json.dumps({
+    "commit": commit,
+    "path": path,
+    "worktree": digest(wt),
+    "index": digest(idx),
+    "head": digest(hd),
+    "descends": descends,
+    "version": None if wt is None else version_of(wt),
+    "check_exit": check_exit,
+    "check": check,
+}))`
+
+// One relay: a mechanical command whose answer the script judges itself. The relay is told to repair nothing.
+const relayPrompt = (c, q) => `Mechanical task. Run exactly the command below in one shell call and nothing else. Do not fix anything, do not retry, do not edit any file, do not run git checkout. Your answer is the JSON object the command printed, key by key as printed, plus process_exit = the exit code you saw. If it printed no JSON object, answer with process_exit alone.\n\ncd ${REPO} && python3 -I - ${REPO} ${HANDOFF} ${args.check_script} ${c} ${q} <<'PY'\n${ANCHOR_PY}\nPY`
+
+const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v)
+const hasKey = (o, k) => Object.prototype.hasOwnProperty.call(o, k)
+const hexOrNull = (v, re) => v === null || (typeof v === 'string' && re.test(v))
+const SHA_RE = /^[0-9a-f]{64}$/
+const COMMIT_RE = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/
+const RELAY_KEYS = ['commit', 'path', 'worktree', 'index', 'head', 'descends', 'version', 'check_exit', 'check']
+// 0.3 item 1: an answer that is no object, did not exit 0, or carries a key of the wrong shape counts as no answer.
+function wellFormed(a) {
+  if (!isObj(a) || a.process_exit !== 0) return false
+  for (const k of RELAY_KEYS) if (!hasKey(a, k)) return false
+  return hexOrNull(a.commit, COMMIT_RE) && (a.path === null || (typeof a.path === 'string' && a.path.length > 0)) &&
+    hexOrNull(a.worktree, SHA_RE) && hexOrNull(a.index, SHA_RE) && hexOrNull(a.head, SHA_RE) &&
+    (a.descends === null || typeof a.descends === 'boolean') && (a.version === null || a.version === 1 || a.version === 2) &&
+    (a.check_exit === null || (typeof a.check_exit === 'number' && Number.isInteger(a.check_exit))) && (a.check === null || isObj(a.check))
+}
+const checkFailed = (a) => a.check_exit !== 0 || a.check === null || a.check.ok !== true
+const markerFor = (version) => (version === 2 ? 'ok' : 'unlocked')
+
+// 0.3: the anchor or a refusal code (the first item that holds), checked on the start relay's answer.
+function startRefusal(a) {
+  if (!wellFormed(a)) return 'no_answer'
+  if (a.commit === null) return 'no_head'
+  if (a.path === null) return 'handoff_untracked'
+  if (a.worktree === null || a.index === null || a.head === null) return 'handoff_missing'
+  if (a.worktree !== a.index || a.index !== a.head) return 'handoff_dirty'
+  if (a.version === null) return 'bad_version'
+  if (a.version === 1 && !LEGACY) return 'legacy_handoff'
+  if (a.version === 2 && LEGACY) return 'legacy_flag_on_v2'
+  if (checkFailed(a)) return 'check_failed'
+  if (a.check.fixtures !== markerFor(a.version)) return 'fixtures_marker'
+  return null
+}
+
+const startAnswer = await agent(relayPrompt('-', '-'), { label: 'anchor:start', schema: RELAY, model: 'sonnet', effort: 'low' })
+const refusal = startRefusal(startAnswer)
+if (refusal) throw new Error(`execute: handoff anchor refused: ${refusal}`)
+const ANCHOR = { commit: startAnswer.commit, path: startAnswer.path, sha256: startAnswer.worktree, version: startAnswer.version }
+const FIXTURES = ANCHOR.version === 2 ? 'locked' : 'unlocked'
+const anchored = () => ({ anchor: { ...ANCHOR }, fixtures: FIXTURES })
+log(`handoff anchored: ${ANCHOR.path} at ${ANCHOR.commit}${ANCHOR.version === 1 ? ' (legacy handoff, fixtures unlocked)' : ''}`)
+
+// The tamper guard (0.4): a mechanical run of the anchor program, judged here. Fails closed, first item that holds names the reason.
 async function guard(u, tag) {
-  const g = await agent(`Mechanical task. In ${REPO} run exactly: ${CHECK}\nReport ok/edited/missing from its JSON output (exit 0 = ok) and the raw output. Do not fix anything, do not run git checkout. If the script cannot run, ok=false.`, { label: `guard:${tag}:${u.key}`, phase: u.key, schema: GUARD, model: 'sonnet', effort: 'low' })
-  return g && g.ok ? { ok: true } : { ok: false, detail: g || 'guard agent returned nothing' }
+  if (!ANCHOR) return { ok: false, detail: { reason: 'no_anchor', answer: null } }
+  const a = await agent(relayPrompt(ANCHOR.commit, ANCHOR.path), { label: `guard:${tag}:${u.key}`, phase: u.key, schema: RELAY, model: 'sonnet', effort: 'low' })
+  const fail = (reason, where) => ({ ok: false, detail: where ? { reason, where, answer: a === undefined ? null : a } : { reason, answer: a === undefined ? null : a } })
+  if (!wellFormed(a) || a.path !== ANCHOR.path) return fail('no_answer')
+  const where = ['worktree', 'index', 'head'].filter((k) => a[k] !== ANCHOR.sha256)
+  if (where.length) return fail(where.some((k) => a[k] === null) ? 'handoff_missing' : 'handoff_changed', where)
+  if (a.descends !== true) return fail('history')
+  if (checkFailed(a)) return fail('check_failed')
+  if (a.check.fixtures !== markerFor(ANCHOR.version)) return fail('fixtures_marker')
+  return { ok: true }
 }
 
 const LENSES = [
@@ -53,9 +205,9 @@ for (const u of args.units) {
   phase(u.key)
   log(`${u.key}: implementing on ${MODEL}`)
   let summary = await agent(`${COMMON}\n\nUNIT ${u.key}\n${u.spec}\nTest ids that must be green: ${JSON.stringify(u.test_ids)}`, { label: `implement:${u.key}`, phase: u.key, schema: SUMMARY, model: MODEL, effort: 'high' })
-  if (!summary) { results.push({ unit: u.key, status: 'implementer_failed' }); break }
   let g = await guard(u, 'impl')
-  if (!g.ok) { results.push({ unit: u.key, status: 'failed_test_tamper', guard: g.detail, commits: summary.commits }); log(`${u.key}: TEST FILES CHANGED — unit failed`); break }
+  if (!g.ok) { results.push({ unit: u.key, status: 'failed_test_tamper', guard: g.detail, commits: summary ? summary.commits : [], ...anchored() }); log(`${u.key}: TEST FILES CHANGED — unit failed`); break }
+  if (!summary) { results.push({ unit: u.key, status: 'implementer_failed', ...anchored() }); break }
 
   let round = 0, verdicts, fixCommits = [], tamper = null
   const prior = {}
@@ -72,15 +224,17 @@ for (const u of args.units) {
     if (blocking.length === 0 || round >= MAX_FIX_ROUNDS) break
     round++
     const fix = await agent(`${COMMON}\n\nUNIT ${u.key}\n${u.spec}\nTest ids that must be green: ${JSON.stringify(u.test_ids)}\n\nYour predecessor implemented this unit (summary: ${JSON.stringify(summary)}). Adversarial reviewers found these BLOCKING problems:\n${JSON.stringify(blocking, null, 2)}\nMinor notes (fix if cheap): ${JSON.stringify(verdicts.flatMap(v => v.minor || []))}\nVerify each claim against the code first; if a finding is wrong or asks you to touch a locked test, say so in notes with evidence instead. Fix real problems in CODE ONLY, run the test command and gates, commit as a new commit.`, { label: `fix:${u.key}:r${round}`, phase: u.key, schema: SUMMARY, model: MODEL, effort: 'high' })
-    if (!fix) break
-    fixCommits = fix.commits || []
-    summary = { ...fix, commits: [...(summary.commits || []), ...(fix.commits || [])], notes: `${summary.notes}\n--- fix round ${round}: ${fix.notes}` }
+    if (fix) {
+      fixCommits = fix.commits || []
+      summary = { ...fix, commits: [...(summary.commits || []), ...(fix.commits || [])], notes: `${summary.notes}\n--- fix round ${round}: ${fix.notes}` }
+    }
     g = await guard(u, `fix${round}`)
     if (!g.ok) { tamper = g.detail; break }
+    if (!fix) break
   }
-  if (tamper) { results.push({ unit: u.key, status: 'failed_test_tamper', guard: tamper, commits: summary.commits }); log(`${u.key}: TEST FILES CHANGED by fixer — unit failed`); break }
+  if (tamper) { results.push({ unit: u.key, status: 'failed_test_tamper', guard: tamper, commits: summary.commits, ...anchored() }); log(`${u.key}: TEST FILES CHANGED by fixer — unit failed`); break }
   const blocking = verdicts.flatMap(v => v.blocking || [])
-  results.push({ unit: u.key, status: blocking.length ? 'blocked' : 'verified', commits: summary.commits, notes: summary.notes, blocking, minor: verdicts.flatMap(v => v.minor || []) })
+  results.push({ unit: u.key, status: blocking.length ? 'blocked' : 'verified', commits: summary.commits, notes: summary.notes, blocking, minor: verdicts.flatMap(v => v.minor || []), ...anchored() })
   if (blocking.length) { log(`${u.key}: still blocked after ${MAX_FIX_ROUNDS} fix rounds — stopping for the orchestrator`); break }
 }
 return results

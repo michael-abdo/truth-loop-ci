@@ -27,6 +27,15 @@ python3 <this skill dir>/scripts/check_handoff.py <handoff.json> --root <repo>
 
 Exit 0 = tests untouched. Anything else: stop and tell Mike. Do not build on tests that already drifted.
 
+The handoff must sit **committed** in the repo, and its three copies (working file, index, HEAD) must hold the same
+bytes. At start the workflow anchors it: before any builder call it records HEAD, the handoff's path, its sha256 and its
+version; the index and HEAD copies and the commit come through git, the working copy by a plain file read. A start
+that cannot anchor throws `execute: handoff anchor refused: <code>` (`no_answer`, `no_head`, `handoff_untracked`,
+`handoff_missing`, `handoff_dirty`, `bad_version`, `legacy_handoff`, `legacy_flag_on_v2`, `check_failed`,
+`fixtures_marker`) and runs nothing. A legacy version-1 handoff locks no
+fixtures: the workflow refuses it unless the orchestrator passes `legacy_handoff: true`, and every row then says
+`fixtures: "unlocked"`. A version-2 handoff with `legacy_handoff: true` is refused too.
+
 ## Step 1 — Split into units (you)
 
 Each unit: `key`, `spec` (files it may touch, claim ids it cites), `test_ids` (a non-empty subset of
@@ -38,7 +47,7 @@ the handoff's `test_ids`). Together the units cover every id in `baseline.failin
 Workflow({
   scriptPath: "<this skill dir>/scripts/execute.workflow.js",
   args: { repo, handoff, check_script: "<this skill dir>/scripts/check_handoff.py",
-          units: [{ key, spec, test_ids }], model?, reviewModel?, trailer?, build_commands? }
+          units: [{ key, spec, test_ids }], legacy_handoff?, model?, reviewModel?, trailer?, build_commands? }
 })
 ```
 
@@ -46,7 +55,7 @@ Rules the script enforces:
 
 | Rule | How |
 |---|---|
-| Test files READ-ONLY | builder and fixer prompts forbid edits; `check_handoff.py` re-hashes after every implement and every fix; any change (or missing file) fails the unit as `failed_test_tamper` and stops the run |
+| Test files READ-ONLY | builder and fixer prompts forbid edits; after every implement and every fix the guard compares the handoff's three copies and HEAD's line with the anchor and runs `check_handoff.py` isolated; any change, a missing or garbled answer, or a marker that does not fit the anchored version fails the unit as `failed_test_tamper` (the row names `guard.reason`, plus `anchor` and `fixtures`) and stops the run |
 | Done = every id green | builder must run `test_command` and show it; the tests lens re-runs it and checks each id appears green (absent = not green) |
 | Three adversarial lenses | spec (Opus), rules (Sonnet), tests (Opus); default `passed=false`; a lens that returns nothing counts as a block |
 | Max 2 fix rounds | then the unit is `blocked` and the run stops |
@@ -60,7 +69,7 @@ deliberately, not by default. Do not fan out units in parallel; they share a rep
 
 A subagent's "done" is a claim. Before reporting green:
 1. `git log` / `git show --stat`: commits exist and touch what they say.
-2. Re-run `check_handoff.py` yourself (exit 0; when the handoff carries a `claims_map`, its status must read `ok`), then run typecheck + `test_command` + build once. Every id in `test_ids` must be green. The claims map is a T0 static scan: a builder who adds a test with no claim id, or deletes a known-bad fixture, fails here before any unit ships.
+2. Compare the handoff file's sha256 with the `anchor.sha256` the rows carry, then re-run `check_handoff.py` yourself (exit 0; when the handoff carries a `claims_map`, its status must read `ok`), then run typecheck + `test_command` + build once. Every id in `test_ids` must be green. The claims map is a T0 static scan: a builder who adds a test with no claim id, or deletes a known-bad fixture, fails here before any unit ships.
 3. `git status --porcelain` is empty.
 4. One mutation probe: in a separate worktree, break a guarded behavior and confirm its test goes red.
 5. Secret scan on the diff, without printing values.
@@ -69,7 +78,7 @@ Only then report. Push only if Mike has authorized pushes for this repo.
 
 ## Blocked or failed units
 
-- `failed_test_tamper`: the agent changed a locked test. Revert that change from git, relaunch the unit. Never re-hash the handoff to match edited tests. If a test truly looks wrong, that returns to `truth-telling` review and Mike confirms.
+- `failed_test_tamper`: the agent changed a locked test or the handoff itself. `guard.reason` names why. Restore the handoff from `anchor.commit` (`git checkout <anchor.commit> -- <anchor.path>`) and revert the test change from git, then relaunch the unit. Never re-hash the handoff to match edited tests. If a test truly looks wrong, that returns to `truth-telling` review and Mike confirms.
 - `blocked` after 2 rounds: judge it yourself. A design call goes to Mike as one question with a reply word. A real defect: fix inline if small, relaunch if large.
 
 ## Report to Mike

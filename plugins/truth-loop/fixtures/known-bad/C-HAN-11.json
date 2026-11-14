@@ -1,0 +1,595 @@
+{
+ "claim": "C-HAN-11",
+ "cases": [
+  {
+   "name": "11a",
+   "why": "G2 with start arguments: the nine keys from git and the bytes, as json.dumps's one line",
+   "base": "program",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "line": {
+     "commit": "@START@",
+     "path": "docs/x-handoff.json",
+     "worktree": "@SHA:H2@",
+     "index": "@SHA:H2@",
+     "head": "@SHA:H2@",
+     "descends": null,
+     "version": 2,
+     "check_exit": 0,
+     "check": {
+      "ok": true,
+      "edited": [],
+      "missing": [],
+      "checked": 1,
+      "claims_map": "ok",
+      "fixtures": "ok",
+      "fixtures_locked": 3,
+      "added": []
+     }
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "11b",
+   "why": "after an empty commit c3, C = c2 and Q = P: commit c3, descends true",
+   "base": "program",
+   "pre": [
+    "git commit -q --allow-empty -m c3"
+   ],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "@C2@",
+     "docs/x-handoff.json"
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "line": {
+     "commit": "@START@",
+     "path": "docs/x-handoff.json",
+     "worktree": "@SHA:H2@",
+     "index": "@SHA:H2@",
+     "head": "@SHA:H2@",
+     "descends": true,
+     "version": 2,
+     "check_exit": 0,
+     "check": {
+      "ok": true,
+      "edited": [],
+      "missing": [],
+      "checked": 1,
+      "claims_map": "ok",
+      "fixtures": "ok",
+      "fixtures_locked": 3,
+      "added": []
+     }
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "11b",
+   "why": "C = 40 zeros, a commit the repo does not hold: merge-base exits 128, descends null",
+   "base": "program",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "0000000000000000000000000000000000000000",
+     "docs/x-handoff.json"
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "line": {
+     "commit": "@START@",
+     "path": "docs/x-handoff.json",
+     "worktree": "@SHA:H2@",
+     "index": "@SHA:H2@",
+     "head": "@SHA:H2@",
+     "descends": null,
+     "version": 2,
+     "check_exit": 0,
+     "check": {
+      "ok": true,
+      "edited": [],
+      "missing": [],
+      "checked": 1,
+      "claims_map": "ok",
+      "fixtures": "ok",
+      "fixtures_locked": 3,
+      "added": []
+     }
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "11b",
+   "why": "after git reset --hard c1, C = c2 is no ancestor of HEAD: descends false",
+   "base": "program",
+   "pre": [
+    "git reset -q --hard @C1@"
+   ],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "@C2@",
+     "docs/x-handoff.json"
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "line": {
+     "commit": "@START@",
+     "path": "docs/x-handoff.json",
+     "worktree": "@SHA:H2@",
+     "index": "@SHA:H2@",
+     "head": "@SHA:H2@",
+     "descends": false,
+     "version": 2,
+     "check_exit": 0,
+     "check": {
+      "ok": true,
+      "edited": [],
+      "missing": [],
+      "checked": 1,
+      "claims_map": "ok",
+      "fixtures": "ok",
+      "fixtures_locked": 3,
+      "added": []
+     }
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "11c",
+   "why": "GIT_DIR, GIT_WORK_TREE and GIT_INDEX_FILE name a decoy whose HEAD holds H1 at P: (a)'s line",
+   "base": "program",
+   "pre": [
+    "git init -q @STASH@/decoy",
+    "mkdir -p @STASH@/decoy/docs",
+    "cp @STASH@/H1.json @STASH@/decoy/docs/x-handoff.json",
+    "git -C @STASH@/decoy add -A",
+    "git -C @STASH@/decoy -c user.name=decoy -c user.email=decoy@example.invalid -c commit.gpgsign=false commit -qm decoy"
+   ],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {
+    "GIT_DIR": "@STASH@/decoy/.git",
+    "GIT_WORK_TREE": "@STASH@/decoy",
+    "GIT_INDEX_FILE": "@STASH@/decoy/.git/index"
+   },
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "line": {
+     "commit": "@START@",
+     "path": "docs/x-handoff.json",
+     "worktree": "@SHA:H2@",
+     "index": "@SHA:H2@",
+     "head": "@SHA:H2@",
+     "descends": null,
+     "version": 2,
+     "check_exit": 0,
+     "check": {
+      "ok": true,
+      "edited": [],
+      "missing": [],
+      "checked": 1,
+      "claims_map": "ok",
+      "fixtures": "ok",
+      "fixtures_locked": 3,
+      "added": []
+     }
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "11f",
+   "why": "PYTHONPATH names a folder whose json.py exits 7: the check script runs isolated (python -I), so (a)'s line stands",
+   "base": "program",
+   "pre": [
+    "mkdir -p @STASH@/poison",
+    "printf 'raise SystemExit(7)\\n' > @STASH@/poison/json.py"
+   ],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {
+    "PYTHONPATH": "@STASH@/poison"
+   },
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "line": {
+     "commit": "@START@",
+     "path": "docs/x-handoff.json",
+     "worktree": "@SHA:H2@",
+     "index": "@SHA:H2@",
+     "head": "@SHA:H2@",
+     "descends": null,
+     "version": 2,
+     "check_exit": 0,
+     "check": {
+      "ok": true,
+      "edited": [],
+      "missing": [],
+      "checked": 1,
+      "claims_map": "ok",
+      "fixtures": "ok",
+      "fixtures_locked": 3,
+      "added": []
+     }
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "11g",
+   "why": "a check script that sleeps 6 s while the program's one standalone 300 is cut to 2 (the B_f cuts it to None): check_exit null, check null, the other keys as 11a",
+   "base": "program",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [
+    [
+     "print(json.dumps(out))",
+     "import time; time.sleep(6); print(json.dumps(out))"
+    ]
+   ],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "named": {
+     "commit": "@START@",
+     "path": "docs/x-handoff.json",
+     "worktree": "@SHA:H2@",
+     "index": "@SHA:H2@",
+     "head": "@SHA:H2@",
+     "version": 2,
+     "check_exit": null,
+     "check": null
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "11d",
+   "why": "four arguments",
+   "base": "program",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 2,
+    "stdout": ""
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "11d",
+   "why": "six arguments",
+   "base": "program",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 2,
+    "stdout": ""
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "11e",
+   "why": "one repo whose tracked files carry stale stat data: (a) twice, (b) after c3, (c) with a decoy env: the snapshot stays and the two (a) lines match; B_f: a planted write must show in the snapshot",
+   "base": "program",
+   "pre": [
+    "git init -q @STASH@/decoy",
+    "mkdir -p @STASH@/decoy/docs",
+    "cp @STASH@/H1.json @STASH@/decoy/docs/x-handoff.json",
+    "git -C @STASH@/decoy add -A",
+    "git -C @STASH@/decoy -c user.name=decoy -c user.email=decoy@example.invalid -c commit.gpgsign=false commit -qm decoy",
+    "git commit -q --allow-empty -m c3",
+    "touch -t 202001010000 docs/x-handoff.json tests/test_x.py"
+   ],
+   "args": {
+    "runs": [
+     {
+      "argv": [
+       "@REPO@",
+       "docs/x-handoff.json",
+       "@CHECK@",
+       "-",
+       "-"
+      ],
+      "env": {}
+     },
+     {
+      "argv": [
+       "@REPO@",
+       "docs/x-handoff.json",
+       "@CHECK@",
+       "-",
+       "-"
+      ],
+      "env": {}
+     },
+     {
+      "argv": [
+       "@REPO@",
+       "docs/x-handoff.json",
+       "@CHECK@",
+       "@C2@",
+       "docs/x-handoff.json"
+      ],
+      "env": {}
+     },
+     {
+      "argv": [
+       "@REPO@",
+       "docs/x-handoff.json",
+       "@CHECK@",
+       "-",
+       "-"
+      ],
+      "env": {
+       "GIT_DIR": "@STASH@/decoy/.git",
+       "GIT_WORK_TREE": "@STASH@/decoy",
+       "GIT_INDEX_FILE": "@STASH@/decoy/.git/index"
+      }
+     }
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "same_bytes": [
+     0,
+     1
+    ],
+    "planted_write": ".anchor-cache"
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "11h",
+   "why": "the repo argument names no folder: every git call and the check run fail to start (an OSError), and the line still prints with nine nulls",
+   "base": "program",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@STASH@/nowhere",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "line": {
+     "commit": null,
+     "path": null,
+     "worktree": null,
+     "index": null,
+     "head": null,
+     "descends": null,
+     "version": null,
+     "check_exit": null,
+     "check": null
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "11i",
+   "why": "a tag named - points at HEAD: with C = - the program still never asks git, descends null",
+   "base": "program",
+   "pre": [
+    "git update-ref refs/tags/- HEAD"
+   ],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "named": {
+     "commit": "@START@",
+     "descends": null
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "11j",
+   "why": "Q empty differs from -: path echoes Q, so no index or HEAD copy reads",
+   "base": "program",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     ""
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "named": {
+     "path": "",
+     "index": null,
+     "head": null
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "11k",
+   "why": "a sparse index with the handoff's folder folded (off disk): start arguments give path null and null copies, and the snapshot, .git included, stays as it was",
+   "base": "program",
+   "pre": [
+    "git sparse-checkout init --cone --sparse-index",
+    "git sparse-checkout set tests"
+   ],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "named": {
+     "commit": "@START@",
+     "path": null,
+     "worktree": null,
+     "index": null,
+     "head": null,
+     "version": null
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  }
+ ]
+}

@@ -1,0 +1,679 @@
+{
+ "claim": "C-HAN-08",
+ "cases": [
+  {
+   "name": "08a",
+   "why": "a pretty-printed line: refused at start on G2",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [
+    [
+     "print(json.dumps(out))",
+     "print(json.dumps(out, indent=2))"
+    ]
+   ],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "check_failed"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "08a",
+   "why": "a pretty-printed line: the program run directly with start arguments",
+   "base": "program",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [
+    [
+     "print(json.dumps(out))",
+     "print(json.dumps(out, indent=2))"
+    ]
+   ],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "named": {
+     "check": null
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "08b",
+   "why": "an extra line after the JSON: refused at start on G2",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [
+    [
+     "print(json.dumps(out))",
+     "print(json.dumps(out)); print(\"done\")"
+    ]
+   ],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "check_failed"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "08b",
+   "why": "an extra line after the JSON: the program run directly with start arguments",
+   "base": "program",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [
+    [
+     "print(json.dumps(out))",
+     "print(json.dumps(out)); print(\"done\")"
+    ]
+   ],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "named": {
+     "check": null
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "08c",
+   "why": "an extra line before the JSON: refused at start on G2",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [
+    [
+     "print(json.dumps(out))",
+     "print(\"checking\"); print(json.dumps(out))"
+    ]
+   ],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "check_failed"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "08c",
+   "why": "an extra line before the JSON: the program run directly with start arguments",
+   "base": "program",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [
+    [
+     "print(json.dumps(out))",
+     "print(\"checking\"); print(json.dumps(out))"
+    ]
+   ],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "named": {
+     "check": null
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "08d",
+   "why": "exit 0 while ok is false (a test edited and committed): refused at start on G2",
+   "base": "G2",
+   "pre": [
+    "printf '# edited\\n' >> tests/test_x.py",
+    "git commit -qam test"
+   ],
+   "args": {},
+   "env": {},
+   "check": [
+    [
+     "    sys.exit(main())",
+     "    main(); sys.exit(0)"
+    ]
+   ],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "check_failed"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "08d",
+   "why": "exit 0 while ok is false (a test edited and committed): the program run directly with start arguments",
+   "base": "program",
+   "pre": [
+    "printf '# edited\\n' >> tests/test_x.py",
+    "git commit -qam test"
+   ],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [
+    [
+     "    sys.exit(main())",
+     "    main(); sys.exit(0)"
+    ]
+   ],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "named": {
+     "check_exit": 0,
+     "check.ok": false
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "08e",
+   "why": "exit 1 while ok is true: refused at start on G2",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [
+    [
+     "    sys.exit(main())",
+     "    main(); sys.exit(1)"
+    ]
+   ],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "check_failed"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "08e",
+   "why": "exit 1 while ok is true: the program run directly with start arguments",
+   "base": "program",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [
+    [
+     "    sys.exit(main())",
+     "    main(); sys.exit(1)"
+    ]
+   ],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "named": {
+     "check_exit": 1,
+     "check.ok": true
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "08f",
+   "why": "B_o, the real checker: the builder edits f2 and commits, H untouched",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "printf 'x' >> fixtures/known-bad/C-V-01.json",
+     "git add -A",
+     "git commit -qm fixture"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "check_failed",
+       "answer": {
+        "$named": {
+         "check_exit": 1,
+         "check": {
+          "ok": false,
+          "edited": [
+           "fixtures/known-bad/C-V-01.json"
+          ],
+          "missing": [],
+          "checked": 1,
+          "claims_map": "ok",
+          "fixtures": "changed",
+          "fixtures_locked": 3,
+          "added": []
+         }
+        }
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "08g",
+   "why": "B_o, the real checker: the builder edits tests/test_x.py and commits",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "printf '# edited\\n' >> tests/test_x.py",
+     "git add -A",
+     "git commit -qm test"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "check_failed",
+       "answer": {
+        "$named": {
+         "check": {
+          "ok": false,
+          "edited": [
+           "tests/test_x.py"
+          ],
+          "missing": [],
+          "checked": 1,
+          "claims_map": "ok",
+          "fixtures": "ok",
+          "fixtures_locked": 3,
+          "added": []
+         }
+        }
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "08h",
+   "why": "the JSON line without its newline: refused at start on G2",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [
+    [
+     "print(json.dumps(out))",
+     "sys.stdout.write(json.dumps(out))"
+    ]
+   ],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "check_failed"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "08h",
+   "why": "the JSON line without its newline: the program run directly with start arguments",
+   "base": "program",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [
+    [
+     "print(json.dumps(out))",
+     "sys.stdout.write(json.dumps(out))"
+    ]
+   ],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "named": {
+     "check": null,
+     "check_exit": 0
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "08i",
+   "why": "a JSON array on one line: refused at start on G2",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [
+    [
+     "print(json.dumps(out))",
+     "print(json.dumps([out]))"
+    ]
+   ],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "check_failed"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1; rows [u1 failed_test_tamper (guard = the relay answer, no reason)]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "08i",
+   "why": "a JSON array on one line: the program run directly with start arguments",
+   "base": "program",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [
+    [
+     "print(json.dumps(out))",
+     "print(json.dumps([out]))"
+    ]
+   ],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "named": {
+     "check": null,
+     "check_exit": 0
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "08j",
+   "why": "stderr noise after the JSON line: the run goes on (the guard reads stdout only)",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [
+    [
+     "print(json.dumps(out))",
+     "print(json.dumps(out)); print(\"note\", file=sys.stderr)"
+    ]
+   ],
+   "ops": {
+    "implement:u1": [
+     "mkdir -p src",
+     "printf 'x = 1\\n' > src/a.py",
+     "git add -A",
+     "git commit -qm a"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "verified",
+      "commits": [
+       "stub"
+      ],
+      "notes": "stub",
+      "blocking": [],
+      "minor": [],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H2@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "08j",
+   "why": "stderr noise after the JSON line: the program run directly with start arguments",
+   "base": "program",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [
+    [
+     "print(json.dumps(out))",
+     "print(json.dumps(out)); print(\"note\", file=sys.stderr)"
+    ]
+   ],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "named": {
+     "check": {
+      "ok": true,
+      "edited": [],
+      "missing": [],
+      "checked": 1,
+      "claims_map": "ok",
+      "fixtures": "ok",
+      "fixtures_locked": 3,
+      "added": []
+     },
+     "check_exit": 0
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "08k",
+   "why": "a byte that is not UTF-8 inside a JSON string: refused at start on G2",
+   "base": "G2",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [
+    [
+     "print(json.dumps(out))",
+     "sys.stdout.buffer.write(json.dumps(out).replace('\"ok\": true', '\"ok\": true, \"n\": \"ZZ\"').encode().replace(b'ZZ', b'\\xff') + b'\\n')"
+    ]
+   ],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "check_failed"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "08k",
+   "why": "a byte that is not UTF-8 inside a JSON string: the program run directly with start arguments",
+   "base": "program",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [
+    [
+     "print(json.dumps(out))",
+     "sys.stdout.buffer.write(json.dumps(out).replace('\"ok\": true', '\"ok\": true, \"n\": \"ZZ\"').encode().replace(b'ZZ', b'\\xff') + b'\\n')"
+    ]
+   ],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "named": {
+     "check": null,
+     "check_exit": 0
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  }
+ ]
+}

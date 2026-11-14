@@ -1,0 +1,527 @@
+{
+ "claim": "C-HAN-06",
+ "cases": [
+  {
+   "name": "06a",
+   "why": "G1 without legacy_handoff (0.8)",
+   "base": "G1",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "legacy_handoff"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "06a",
+   "why": "G1 with legacy_handoff false",
+   "base": "G1",
+   "pre": [],
+   "args": {
+    "legacy_handoff": false
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "legacy_handoff"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "06b",
+   "why": "G1 with true, two units each committing a file: every row and the 0.5 log line say unlocked",
+   "base": "G1",
+   "pre": [],
+   "args": {
+    "legacy_handoff": true,
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit: touch only src/",
+      "test_ids": [
+       "tests/test_x.py::test_one"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit: touch only src/",
+      "test_ids": [
+       "tests/test_x.py::test_two"
+      ]
+     }
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "mkdir -p src",
+     "printf 'x = 1\\n' > src/a.py",
+     "git add -A",
+     "git commit -qm a"
+    ],
+    "implement:u2": [
+     "mkdir -p src",
+     "printf 'y = 2\\n' > src/b.py",
+     "git add -A",
+     "git commit -qm b"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "implement:u2",
+     "guard:impl:u2",
+     "verify:spec:u2",
+     "verify:rules:u2",
+     "verify:tests:u2"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "verified",
+      "commits": [
+       "stub"
+      ],
+      "notes": "stub",
+      "blocking": [],
+      "minor": [],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H1@",
+       "version": 1
+      },
+      "fixtures": "unlocked"
+     },
+     {
+      "unit": "u2",
+      "status": "verified",
+      "commits": [
+       "stub"
+      ],
+      "notes": "stub",
+      "blocking": [],
+      "minor": [],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H1@",
+       "version": 1
+      },
+      "fixtures": "unlocked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1, implement:u2, guard:impl:u2, verify:spec:u2, verify:rules:u2, verify:tests:u2; rows [u1 verified; u2 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "06c",
+   "why": "G2 with legacy_handoff true",
+   "base": "G2",
+   "pre": [],
+   "args": {
+    "legacy_handoff": true
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "legacy_flag_on_v2"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "06d",
+   "why": "legacy_handoff = \"true\"",
+   "base": "G2",
+   "pre": [],
+   "args": {
+    "legacy_handoff": "true"
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "throws": "execute: legacy_handoff must be true or false"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "06d",
+   "why": "legacy_handoff = 1",
+   "base": "G2",
+   "pre": [],
+   "args": {
+    "legacy_handoff": 1
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "throws": "execute: legacy_handoff must be true or false"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "06d",
+   "why": "legacy_handoff = null",
+   "base": "G2",
+   "pre": [],
+   "args": {
+    "legacy_handoff": null
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "throws": "execute: legacy_handoff must be true or false"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "06d",
+   "why": "legacy_handoff = []",
+   "base": "G2",
+   "pre": [],
+   "args": {
+    "legacy_handoff": []
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "throws": "execute: legacy_handoff must be true or false"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "06d",
+   "why": "legacy_handoff \"true\" with repo absent: today's text first",
+   "base": "G2",
+   "pre": [],
+   "args": {
+    "$drop": [
+     "repo"
+    ],
+    "legacy_handoff": "true"
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "throws": "execute needs args {repo, handoff (path relative to repo or absolute), check_script (abs path to check_handoff.py), units:[{key,spec,test_ids}]}"
+   },
+   "today": "observed: throws 'execute needs args {repo, handoff (path relative to repo or absolute), check_script (abs path to check_handoff.py), units:[{key,spec,test_ids}]}' after calls []"
+  },
+  {
+   "name": "06d",
+   "why": "legacy_handoff \"true\" with an invalid unit (test_ids []): today's unit text first",
+   "base": "G2",
+   "pre": [],
+   "args": {
+    "legacy_handoff": "true",
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit: touch only src/",
+      "test_ids": []
+     }
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "throws": "unit u1: needs key, spec and a non-empty test_ids list"
+   },
+   "today": "observed: throws 'unit u1: needs key, spec and a non-empty test_ids list' after calls []"
+  },
+  {
+   "name": "06e",
+   "why": "the version-less shape test_check_handoff.py writes (test_files only, H1's entry) committed as H, no flag",
+   "base": "G1",
+   "pre": [
+    "cp @STASH@/tf.json docs/x-handoff.json",
+    "git add -A",
+    "git commit -qm shape"
+   ],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "legacy_handoff"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "06e",
+   "why": "the same shape with the flag",
+   "base": "G1",
+   "pre": [
+    "cp @STASH@/tf.json docs/x-handoff.json",
+    "git add -A",
+    "git commit -qm shape"
+   ],
+   "args": {
+    "legacy_handoff": true
+   },
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "mkdir -p src",
+     "printf 'x = 1\\n' > src/a.py",
+     "git add -A",
+     "git commit -qm a"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "verified",
+      "commits": [
+       "stub"
+      ],
+      "notes": "stub",
+      "blocking": [],
+      "minor": [],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:tf@",
+       "version": 1
+      },
+      "fixtures": "unlocked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "06f",
+   "why": "B_o: the committed claims-check handoff without the flag",
+   "base": "L:claims-check",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "legacy_handoff"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "06f",
+   "why": "B_o: the committed claims-check-spec handoff without the flag",
+   "base": "L:claims-check-spec",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "legacy_handoff"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "06f",
+   "why": "B_o: the committed dashboard-match handoff without the flag",
+   "base": "L:dashboard-match",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "legacy_handoff"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "06f",
+   "why": "B_o: the committed gate-phase handoff without the flag",
+   "base": "L:gate-phase",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "legacy_handoff"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "06f",
+   "why": "B_o: the committed handoff-fixtures handoff without the flag",
+   "base": "L:handoff-fixtures",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "legacy_handoff"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "06f",
+   "why": "B_o: the committed pipeline-config handoff without the flag",
+   "base": "L:pipeline-config",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "legacy_handoff"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "06f",
+   "why": "B_o: the committed spec-check handoff without the flag",
+   "base": "L:spec-check",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "refusal": "legacy_handoff"
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  },
+  {
+   "name": "06g",
+   "why": "G1 with the flag, f2 edited and committed by the builder: a legacy lock covers tests and map only, so verified, and the row says unlocked",
+   "base": "G1",
+   "pre": [],
+   "args": {
+    "legacy_handoff": true
+   },
+   "env": {},
+   "check": [],
+   "ops": {
+    "implement:u1": [
+     "printf 'x' >> fixtures/known-bad/C-V-01.json",
+     "git add -A",
+     "git commit -qm fixture"
+    ]
+   },
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "calls": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1"
+    ],
+    "rows": [
+     {
+      "unit": "u1",
+      "status": "verified",
+      "commits": [
+       "stub"
+      ],
+      "notes": "stub",
+      "blocking": [],
+      "minor": [],
+      "anchor": {
+       "commit": "@START@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@SHA:H1@",
+       "version": 1
+      },
+      "fixtures": "unlocked"
+     }
+    ]
+   },
+   "today": "observed: runs on, no anchor:start; calls implement:u1, guard:impl:u1, verify:spec:u1, verify:rules:u1, verify:tests:u1; rows [u1 verified]; no row holds anchor or fixtures"
+  }
+ ]
+}

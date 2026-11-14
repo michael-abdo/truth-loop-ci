@@ -1,0 +1,147 @@
+{
+ "claim": "C-HAN-07",
+ "cases": [
+  {
+   "name": "07a",
+   "why": "the five files this build leaves byte for byte, pinned at t_fix",
+   "base": "files",
+   "pre": [],
+   "args": {},
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "sha256": {
+     "skills/execute/scripts/check_handoff.py": "b25d071fed81bbf29fb3f151201ebe65579f5672262d131d2548ff22e1ff74fe",
+     "skills/execute/scripts/test_check_handoff.py": "ea511ca1154079e2891c8ff70df5d6717bc7396a9af500bb0446c6d12aab208e",
+     "skills/execute/scripts/test_check_handoff_fixtures.py": "d7feaf63520801b95048d200c3f1379c29b1527f076792d1eaba5bef71ea6aee",
+     "skills/truth-telling/scripts/test_write_handoff_fixtures.py": "5e89c2d92421eaedf2c0f8bbdae30543bb8926e581aed2ecca9a3b47592a4ddc",
+     "skills/pipeline/scripts/test_handoff_fixtures_roundtrip.py": "4cc5f6b611a2fb053dd27adbfb2accfffb8773809d5890f43f37ca564db810c8"
+    }
+   },
+   "today": "holds today: all five digests match the pins"
+  },
+  {
+   "name": "07b",
+   "why": "the program on G2 with start arguments: check = K0, check_exit 0",
+   "base": "program",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "named": {
+     "check": {
+      "ok": true,
+      "edited": [],
+      "missing": [],
+      "checked": 1,
+      "claims_map": "ok",
+      "fixtures": "ok",
+      "fixtures_locked": 3,
+      "added": []
+     },
+     "check_exit": 0
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "07b",
+   "why": "the program on G1 with start arguments: check = L07b",
+   "base": "program:G1",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "named": {
+     "check": {
+      "ok": true,
+      "edited": [],
+      "missing": [],
+      "checked": 1,
+      "claims_map": "ok",
+      "fixtures": "unlocked"
+     }
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  },
+  {
+   "name": "07b",
+   "why": "B_f: 05a's planted copy as the check script: its check differs from K0 and the comparison says so",
+   "base": "program",
+   "pre": [],
+   "args": {
+    "argv": [
+     "@REPO@",
+     "docs/x-handoff.json",
+     "@CHECK@",
+     "-",
+     "-"
+    ]
+   },
+   "env": {},
+   "check": [
+    [
+     "    if version == 2:\n",
+     "    if version == 99:\n"
+    ],
+    [
+     "    elif \"fixtures\" in doc:\n",
+     "    elif False:\n"
+    ]
+   ],
+   "ops": {},
+   "answers": {},
+   "patch": {},
+   "block": [],
+   "expect": {
+    "exit": 0,
+    "refuted": {
+     "check": {
+      "ok": true,
+      "edited": [],
+      "missing": [],
+      "checked": 1,
+      "claims_map": "ok",
+      "fixtures": "ok",
+      "fixtures_locked": 3,
+      "added": []
+     }
+    }
+   },
+   "today": "observed: today's workflow holds no ANCHOR_PY, so the program cannot run (red)"
+  }
+ ]
+}
