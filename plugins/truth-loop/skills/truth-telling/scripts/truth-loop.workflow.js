@@ -385,6 +385,27 @@ const toothless = recheck.entries.filter((e) => !e.test_can_say_no)
 log(`claims-recheck (${recheckModel}): ${recheck.changed ? `${recheck.entries.length} entries, ${contradicts.length} contradict, ${toothless.length} toothless` : 'claims doc unchanged by review'}`)
 if (contradicts.length) throw new Error(`claims-recheck: reviewer-written claims contradict the spec — no handoff: ${contradicts.map((e) => `${e.claim}: ${e.note}`).join(' | ').slice(0, 1500)}`)
 
+// ---- 3d. A second judge for the mutants the reviewer kept green (fix 2026-11-14, run wf_5ad5a095-dd0) ----------
+// R18 asks for a second judge on every planted fault called equivalent. The reviewer judged its own 20; a second model
+// found 8 that were not, two of them safety holes (a HEAD naming no commit let a builder run; a PATH python3 faked a
+// pass). So the recheck model re-judges every mutant the claims doc or the review leaves green, before any handoff.
+const EQUIV_SCHEMA = { type: 'object', properties: {
+  checked: { type: 'number' },
+  survivors: { type: 'array', items: { type: 'object', properties: {
+    mutant: { type: 'string' }, input: { type: 'string' }, breaks: { type: 'string' }, kill_row: { type: 'string' } },
+    required: ['mutant', 'input', 'breaks', 'kill_row'] } },
+  equivalent: { type: 'array', items: { type: 'object', properties: { mutant: { type: 'string' }, reason: { type: 'string' } }, required: ['mutant', 'reason'] } },
+  summary: { type: 'string' } }, required: ['checked', 'survivors', 'equivalent', 'summary'] }
+const equivPrompt = `READ-ONLY second judge (R18). Write no file in any repo; no git command that changes state; scratch work only in a fresh temp folder.
+In the review worktree ${WT('review')} (branch ${review.branch}), read the mutation-sweep section of ${CLAIMS_REL} (grep -n 'Mutation sweep\\|equivalent\\|stay green\\|survivor' first; read by line range) and the review's own record: ${String(review.verdict || '').slice(0, 1500)}
+List EVERY planted fault the doc or the review leaves green (called equivalent, kept on purpose, a no-op control, a survivor left as is). For each, judge on your own: EQUIVALENT (no input the claims allow tells the two builds apart; give the reason in your own words) or SURVIVOR (name the input, what each build does, which claim or definition it breaks, and the smallest test row that would kill it, in the descriptor shape the doc uses). Where a cheap run settles it, plant the fault in a scratch COPY of whatever reference build the review left (the doc or the review names it) and run the rows that matter with nice -n 19. A no-op control counts as EQUIVALENT by design. Never take the reviewer's reason as given: today's run found 8 of 20 such calls wrong.
+${SAFETY}`
+let equiv = await agent(equivPrompt, { label: 'equivalents-judge', phase: 'Review', model: recheckModel, effort: 'high', schema: EQUIV_SCHEMA })
+if (!equiv && recheckAlt) equiv = await agent(equivPrompt, { label: 'equivalents-judge', phase: 'Review', model: recheckAlt, effort: 'high', schema: EQUIV_SCHEMA })
+if (!equiv) throw new Error('equivalents-judge: no model answered — the mutants the review kept green stay unjudged; stop and tell Mike')
+log(`equivalents-judge (${recheckModel}): ${equiv.checked} checked, ${equiv.survivors.length} survivors`)
+if (equiv.survivors.length) throw new Error(`equivalents-judge: ${equiv.survivors.length} mutant(s) the review called equivalent tell the builds apart — no handoff; add the kill rows, then resume: ${equiv.survivors.map((s) => `${s.mutant}: ${s.breaks} (row: ${s.kill_row})`).join(' | ').slice(0, 2500)}`)
+
 // ---- 4. Handoff file (the contract the `execute` skill runs against) ---------------------------
 phase('Handoff')
 const HANDOFF = A.handoff_path || `docs/specs/${A.slug}-handoff.json`
@@ -458,6 +479,7 @@ return {
   // role-level: no reviewer model wrote claims or tests; line-level: reviewer-written claims passed a second model
   independence_ok: !reviewModels.includes(claims.model) && !reviewModels.includes(tests.model) && toothless.length === 0,
   claims_recheck: { model: recheckModel, ...recheck, owner_decisions: recheck.entries.filter((e) => e.verdict === 'INVENTED') },
+  equivalents_judge: equiv,
   claims: claims.r,
   tests: tests.r,
   review,
