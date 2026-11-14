@@ -1,0 +1,324 @@
+{
+ "claim": "C-HFX-10",
+ "why": "Write then check agree, change nothing, and repeat byte for byte",
+ "doc": "docs/specs/handoff-fixtures-claims.md",
+ "cases": [
+  {
+   "row": "10a_r",
+   "name": "10a_r",
+   "why": "(a) write then check over R (and a variant): K0, fixtures_locked 3",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": true,
+   "expect_exit": 0,
+   "expect_stdout": null,
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_locked": 3,
+   "today": {
+    "note": "write exits 2 (argparse rejects --fixtures), nothing to check"
+   }
+  },
+  {
+   "row": "10a_many",
+   "name": "10a_many",
+   "why": "(a) write then check over MANY: K0 with fixtures_locked 15",
+   "base": "MANY",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": null,
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_locked": 15,
+   "today": {
+    "note": "write exits 2 (argparse)"
+   }
+  },
+  {
+   "row": "10a_t",
+   "name": "10a_t",
+   "why": "(a) write then check over T (pattern T-[A-Z]+-[0-9]+): K0 with fixtures_locked 2",
+   "base": "T",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": null,
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_locked": 2,
+   "today": {
+    "note": "write exits 2 (argparse)"
+   }
+  },
+  {
+   "row": "10b",
+   "name": "10b",
+   "why": "(b) B_o: a v2 handoff written for the claims-check-spec map over the live repository and checked there: 05i's line (fixtures_locked = the narrow reading, 14 at t_fix)",
+   "base": "live",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": null,
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "live": {
+    "map": "plugins/truth-loop/docs/specs/claims-check-spec-claims-map.json",
+    "test_files": [
+     "plugins/truth-loop/skills/truth-telling/scripts/test_claims_check_spec.py",
+     "plugins/truth-loop/skills/pipeline/scripts/test_claims_check_spec_parity.py"
+    ],
+    "dir": "plugins/truth-loop/fixtures/known-bad",
+    "claims_path": "plugins/truth-loop/docs/specs/claims-check-spec-claims.md",
+    "t_fix_locked": 14
+   },
+   "today": {
+    "note": "write exits 2 (argparse)"
+   }
+  },
+  {
+   "row": "10c",
+   "name": "10c_r",
+   "why": "(c) check twice on R as written: same stdout, tree and handoff unchanged",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": null,
+   "expect_stdout": null,
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_locked": 3,
+   "today": {
+    "note": "the (c) write exits 2 (argparse) before any check; so does the paired (a) write"
+   }
+  },
+  {
+   "row": "10c",
+   "name": "10c_edited",
+   "why": "(c) check twice after f2 got edited (exit 1 twice): same bytes, nothing re-hashed into the handoff",
+   "base": "R",
+   "handoff": null,
+   "tree": [
+    {
+     "op": "append",
+     "path": "fixtures/known-bad/C-V-01.json",
+     "b64": "eA=="
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": null,
+   "expect_stdout": null,
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_locked": 3,
+   "today": {
+    "note": "the (c) write exits 2 (argparse) before any check; so does the paired (a) write"
+   }
+  },
+  {
+   "row": "10c",
+   "name": "10c_odd",
+   "why": "(c) check twice after a FIFO, a dangling link and an id-named folder arrived: nothing opened, nothing written",
+   "base": "R",
+   "handoff": null,
+   "tree": [
+    {
+     "op": "fifo",
+     "path": "fixtures/known-bad/C-V-02.fifo"
+    },
+    {
+     "op": "symlink",
+     "path": "fixtures/known-bad/C-V-02.link.json",
+     "target": "nowhere.json"
+    },
+    {
+     "op": "mkdir",
+     "path": "fixtures/known-bad/C-V-01.d"
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": null,
+   "expect_stdout": null,
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_locked": 3,
+   "today": {
+    "note": "the (c) write exits 2 (argparse) before any check; so does the paired (a) write"
+   }
+  },
+  {
+   "row": "10c",
+   "name": "10c_compact",
+   "why": "(c) the handoff reached the tree in another layout (same document, sorted keys, compact, no final newline): check twice leaves its bytes as they were, so a rewrite in write_handoff's own layout shows",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": null,
+   "expect_stdout": null,
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_locked": 3,
+   "reformat": "compact",
+   "today": {
+    "note": "the (c) write exits 2 (argparse) before any check; so does the paired (a) write"
+   }
+  },
+  {
+   "row": "10d",
+   "name": "10d_r",
+   "why": "(d) write twice on R: same bytes, every other path unchanged",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": null,
+   "expect_stdout": null,
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_locked": 3,
+   "today": {
+    "note": "both writes exit 2 (argparse), no file"
+   }
+  },
+  {
+   "row": "10d",
+   "name": "10d_many",
+   "why": "(d) write twice on MANY: same bytes (never set order)",
+   "base": "MANY",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": null,
+   "expect_stdout": null,
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_locked": 15,
+   "today": {
+    "note": "both writes exit 2 (argparse), no file"
+   }
+  },
+  {
+   "row": "10d",
+   "name": "10d_crlf",
+   "why": "(d) write twice with f3 holding CRLF bytes: the fixture keeps its bytes (never normalised in place)",
+   "base": "R",
+   "handoff": null,
+   "tree": [
+    {
+     "op": "write",
+     "path": "fixtures/known-bad/C-V-02.json",
+     "b64": "eyJjbGFpbSI6ICJDLVYtMDIifQ0K"
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": null,
+   "expect_stdout": null,
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_locked": 3,
+   "today": {
+    "note": "both writes exit 2 (argparse), no file"
+   }
+  },
+  {
+   "row": "10e",
+   "name": "10e",
+   "why": "(e) every refusal row of the writer's and the checker's refusal claims leaves the snapshot unchanged; each run also asserts its exact refusal",
+   "base": null,
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": null,
+   "expect_stdout": null,
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "of": [
+    "C-HFX-03",
+    "C-HFX-06"
+   ],
+   "rows": [
+    [
+     "03a",
+     "03b",
+     "03c",
+     "03d",
+     "03e",
+     "03f",
+     "03g",
+     "03h",
+     "03i",
+     "03j",
+     "03k",
+     "03l"
+    ],
+    [
+     "06a",
+     "06b",
+     "06c",
+     "06d",
+     "06e",
+     "06f",
+     "06g",
+     "06h"
+    ]
+   ],
+   "today": {
+    "note": "writer rows exit 2 with argparse's usage text (not the row's text); checker rows exit 0 with ok true; 06g holds today's bytes; the paired (a) write exits 2"
+   }
+  }
+ ]
+}

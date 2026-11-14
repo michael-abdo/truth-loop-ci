@@ -1,0 +1,48 @@
+{
+ "claim": "C-HFX-09",
+ "why": "The execute guard's contract holds on both versions",
+ "doc": "docs/specs/handoff-fixtures-claims.md",
+ "cases": [
+  {
+   "row": "09",
+   "name": "09",
+   "why": "every row of C-HFX-04..07 run as the guard runs it (relative, absolute, bare); rows that hold today's bytes pair with a new-behaviour row",
+   "base": null,
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": null,
+   "expect_stdout": null,
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "of": [
+    "C-HFX-04",
+    "C-HFX-05",
+    "C-HFX-06",
+    "C-HFX-07"
+   ],
+   "forms": [
+    "rel",
+    "abs",
+    "bare"
+   ],
+   "pairs": {
+    "06g": [
+     "C-HFX-06",
+     "06c"
+    ],
+    "07f": [
+     "C-HFX-07",
+     "07b"
+    ]
+   },
+   "today": {
+    "note": "v2 fault rows exit 0 with ok true (the block is never read), so (b) and (c) fail; malformed rows exit 0; legacy lines lack the marker; the bare form prints the same bytes"
+   }
+  }
+ ]
+}

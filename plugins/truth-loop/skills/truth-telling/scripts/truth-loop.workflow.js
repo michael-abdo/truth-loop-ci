@@ -427,7 +427,7 @@ for i in ids:
     cmd += ["--test-id", i]
 for i in failing:
     cmd += ["--failing", i]
-cmd += ["--authored-by", json.dumps(cfg["authored_by"]), "--claims-map", cfg["map"], "--expect-count", str(len(ids)), "--out", cfg["out"]]
+cmd += ["--authored-by", json.dumps(cfg["authored_by"]), "--claims-map", cfg["map"], "--fixtures", cfg["fixtures"], "--expect-count", str(len(ids)), "--out", cfg["out"]]
 w = subprocess.run(cmd, cwd=root)
 review_red = cfg.get("review_red") or []
 def _k(i):
@@ -439,7 +439,7 @@ print(json.dumps({"collected": len(ids), "failing": len(failing), "write_handoff
 sys.exit(w.returncode)`
 const handoffCfg = {
   script: `${scriptDir}/write_handoff.py`, slug: A.slug, claims_path: CLAIMS_REL, claims_commit: review.sha || claims.r.sha,
-  test_files: handoffTestFiles, authored_by: authoredBy, map: MAP, out: `${WT('review')}/${HANDOFF}`, review_red: review.final_red_today || [],
+  test_files: handoffTestFiles, authored_by: authoredBy, map: MAP, fixtures: FIXTURES, out: `${WT('review')}/${HANDOFF}`, review_red: review.final_red_today || [],
 }
 const handoffPrompt = `Mechanical task, no judgment. In the review worktree ${WT('review')} (branch ${review.branch}), run EXACTLY the command below, copied byte for byte into ONE Bash call: the heredoc included, the quoted PY delimiters included. Never retype or shorten it, never move the ids into shell words: zsh expands unquoted [...] and drops parametrized ids (observed: 115 ids became 12). The script collects the test ids itself, runs the tests once, and refuses the file unless every collected id is well formed.
 cd ${WT('review')} && python3 - ${shq(WT('review'))} ${shq(runCmd)} ${shq(JSON.stringify(handoffCfg))} <<'PY'

@@ -1,0 +1,337 @@
+{
+ "claim": "C-HFX-08",
+ "why": "Without --fixtures, write_handoff writes today's bytes",
+ "doc": "docs/specs/handoff-fixtures-claims.md",
+ "cases": [
+  {
+   "row": "08a",
+   "name": "08a",
+   "why": "kept (a): today's command form writes today's bytes (H1, sha256 from the reference build at t_fix); paired in every C-HFX-08 test with (b), the same command plus --fixtures -> H2's bytes",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": true,
+   "expect_exit": 0,
+   "expect_stdout": "out.json\n",
+   "expect_stderr": "",
+   "expect_paths": null,
+   "expect_sha256": "679579da271ae4048573b10ac86df78ba6430abf79fc863a6ca658353e11f459",
+   "paired": {
+    "argv_extra": [
+     "--fixtures",
+     {
+      "$path": "fixtures/known-bad"
+     }
+    ],
+    "expect_sha256": "118b992d3c6c37a4cea3f5f36d109d065a875dd55aa424dd3619eea108df8f8f"
+   },
+   "today": {
+    "exit": 0,
+    "stdout": "out.json",
+    "stderr": "",
+    "file_sha256": "679579da271ae4048573b10ac86df78ba6430abf79fc863a6ca658353e11f459",
+    "paired_b": {
+     "exit": 2,
+     "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+     "file": null
+    }
+   }
+  },
+  {
+   "row": "08c",
+   "name": "08c_test_file_missing",
+   "why": "kept (c): today's refusal text and exit 1, with and without the flag",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": null,
+   "expect_stderr": "test file missing: tests/nope.py\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "argv_set": {
+    "--test-file": "tests/nope.py"
+   },
+   "today": {
+    "exit": 1,
+    "stderr": "test file missing: tests/nope.py\n",
+    "file": null,
+    "with_flag": {
+     "exit": 2,
+     "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+     "file": null
+    }
+   }
+  },
+  {
+   "row": "08c",
+   "name": "08c_map_missing",
+   "why": "kept (c)",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": null,
+   "expect_stderr": "claims map missing: docs/nope.json\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "argv_set": {
+    "--claims-map": "docs/nope.json"
+   },
+   "today": {
+    "exit": 1,
+    "stderr": "claims map missing: docs/nope.json\n",
+    "file": null,
+    "with_flag": {
+     "exit": 2,
+     "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+     "file": null
+    }
+   }
+  },
+  {
+   "row": "08c",
+   "name": "08c_failing_not_an_id",
+   "why": "kept (c)",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [
+    "--failing",
+    "tests/test_x.py::zzz"
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": null,
+   "expect_stderr": "failing ids not in test_ids: ['tests/test_x.py::zzz']\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 1,
+    "stderr": "failing ids not in test_ids: ['tests/test_x.py::zzz']\n",
+    "file": null,
+    "with_flag": {
+     "exit": 2,
+     "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+     "file": null
+    }
+   }
+  },
+  {
+   "row": "08c",
+   "name": "08c_blank_test_id",
+   "why": "kept (c)",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [
+    "--test-id",
+    "tests/test_x.py::"
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": null,
+   "expect_stderr": "malformed test ids (blank name, whitespace, or unbalanced []): ['tests/test_x.py::']\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 1,
+    "stderr": "malformed test ids (blank name, whitespace, or unbalanced []): ['tests/test_x.py::']\n",
+    "file": null,
+    "with_flag": {
+     "exit": 2,
+     "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+     "file": null
+    }
+   }
+  },
+  {
+   "row": "08c",
+   "name": "08c_count",
+   "why": "kept (c)",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": null,
+   "expect_stderr": "expected 3 distinct test ids, got 2; the shell dropped or split ids (zsh globs unquoted [...])\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "argv_set": {
+    "--expect-count": "3"
+   },
+   "today": {
+    "exit": 1,
+    "stderr": "expected 3 distinct test ids, got 2; the shell dropped or split ids (zsh globs unquoted [...])\n",
+    "file": null,
+    "with_flag": {
+     "exit": 2,
+     "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+     "file": null
+    }
+   }
+  },
+  {
+   "row": "08c",
+   "name": "08c_report_findings",
+   "why": "kept (c): the map's report holds findings and gives no fixture rule; today's check runs before F5, exit 1",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": null,
+   "expect_stderr": "claims map reports findings; fix them before the handoff: [\"x\"]\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "map": {
+    "from": "R",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "report",
+       "ok"
+      ],
+      "value": false
+     },
+     {
+      "op": "set",
+      "at": [
+       "report",
+       "findings"
+      ],
+      "value": [
+       "x"
+      ]
+     },
+     {
+      "op": "set",
+      "at": [
+       "report",
+       "fixtures_checked"
+      ],
+      "value": false
+     }
+    ]
+   },
+   "today": {
+    "exit": 1,
+    "stderr": "claims map reports findings; fix them before the handoff: [\"x\"]\n",
+    "file": null,
+    "with_flag": {
+     "exit": 2,
+     "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+     "file": null
+    }
+   }
+  },
+  {
+   "row": "08c",
+   "name": "08c_report_absent",
+   "why": "kept (c): a map with no report at all reads as findings null, today's text, exit 1, before F5",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": null,
+   "expect_stderr": "claims map reports findings; fix them before the handoff: null\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "map": {
+    "from": "R",
+    "edits": [
+     {
+      "op": "del",
+      "at": [
+       "report"
+      ]
+     }
+    ]
+   },
+   "today": {
+    "exit": 1,
+    "stderr": "claims map reports findings; fix them before the handoff: null\n",
+    "file": null,
+    "with_flag": {
+     "exit": 2,
+     "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+     "file": null
+    }
+   }
+  },
+  {
+   "row": "08d",
+   "name": "08d",
+   "why": "kept (d): test_write_handoff.py, unedited (the doc's pin), passes its 5 tests; paired with (b)",
+   "base": null,
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": null,
+   "expect_stdout": null,
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "files_sha256": {
+    "skills/truth-telling/scripts/test_write_handoff.py": "b3ce1071f4bd6981441f8d4578a89554e1bedd44039cfa3055b1c5d0f2629092"
+   },
+   "today": {
+    "note": "the pinned file passes its 5 tests; paired (b) exits 2 (argparse)"
+   }
+  },
+  {
+   "row": "08e",
+   "name": "08e",
+   "why": "kept (e): no --claims-map writes version 1 with claims_map null and no fixtures key (the H1 recipe with claims_map null); paired with (b)",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [
+    "--claims-map"
+   ],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": "out.json\n",
+   "expect_stderr": "",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "out.json",
+    "file": "version 1, claims_map None, fixtures key False"
+   }
+  }
+ ]
+}
