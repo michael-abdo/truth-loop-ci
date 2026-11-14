@@ -180,6 +180,28 @@
    }
   },
   {
+   "row": "10c",
+   "name": "10c_compact",
+   "why": "(c) the handoff reached the tree in another layout (same document, sorted keys, compact, no final newline): check twice leaves its bytes as they were, so a rewrite in write_handoff's own layout shows",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": null,
+   "expect_stdout": null,
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_locked": 3,
+   "reformat": "compact",
+   "today": {
+    "note": "the (c) write exits 2 (argparse) before any check; so does the paired (a) write"
+   }
+  },
+  {
    "row": "10d",
    "name": "10d_r",
    "why": "(d) write twice on R: same bytes, every other path unchanged",

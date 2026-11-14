@@ -54,7 +54,7 @@ _SEED_TEXT = os.environ.get("HANDOFF_FIXTURES_TEST_SEED", "").strip()
 SEED = int(_SEED_TEXT) if _SEED_TEXT else random.SystemRandom().randrange(1, 2 ** 31)
 
 ROWS = {  # each descriptor's rows (section 6, rows-listed guard)
-    "C-HFX-01": "01a 01b 01c 01d 01e 01f 01g 01h 01i".split(),
+    "C-HFX-01": "01a 01b 01c 01d 01e 01f 01g 01h 01i 01j 01k".split(),
     "C-HFX-02": "02a 02b 02c 02d 02e 02f".split(),
     "C-HFX-03": "03a 03b 03c 03d 03e 03f 03g 03h 03i 03j 03k 03l".split(),
     "C-HFX-08": "08a 08c 08d 08e".split(),
@@ -542,7 +542,8 @@ def test_C_HFX_01_v2_locks_every_file_its_own_ids_own_and_nothing_else(row, vari
     """@claim C-HFX-01 · with --fixtures D, [e.path for e in fixtures.files] equals L of 0.2 (same members, same
     order): every top-level entry assigned to the map's own ids (both files of C-V-01 though the map names one),
     never a later id, a near miss, another family, a hidden name, a non-fixture or a nested file; the map's own
-    pattern decides (T); D reads against --root in normal form, never against cwd."""
+    pattern decides (T); D reads against --root in normal form, never against cwd; L reads the folder, never the
+    map's known_bad strings (01j: not in normal form, 01k: null)."""
     bad = []
     for case in row_cases("C-HFX-01", row):
         r = run_write(case, tmp_path_factory, variant)

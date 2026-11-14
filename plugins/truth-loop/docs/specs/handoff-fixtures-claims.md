@@ -252,15 +252,21 @@ row adds or edits holds any bytes the row does not name; "edited" means at least
 - 01i (B_o) the agnostic map, root = the plugin folder, `--fixtures fixtures/known-bad`, `--claims-map
   docs/specs/agnostic-claims-map.json`, `--test-file skills/pipeline/scripts/test_agnostic_check.py` → the 3
   `fixtures/known-bad/C-AGN-0N.json`.
+- 01j R with the map holding `./fixtures/known-bad/C-V-01.extra.json` for C-V-01 and `fixtures//known-bad/C-V-02.json`
+  for C-V-02 (two spellings that are not normal form; F7 reads normal forms) → [f1, f2, f3], exit 0.
+- 01k R with the map holding `null` for C-V-02 while f3 sits in the folder (L reads the folder, never the map's
+  `known_bad`; F8 stays quiet) → [f1, f2, f3], exit 0.
 
-**Scope.** Rows 01a–01i and their variants. **Evidence.** E1 + E3 (the file). **Check.** Run, parse the file, compare
+**Scope.** Rows 01a–01k and their variants. **Evidence.** E1 + E3 (the file). **Check.** Run, parse the file, compare
 the path list with the row's literal list (live rows: the narrow reading).
 **Violation.** A path of L left out, or a path outside L kept; D read against cwd or hard-coded; the default
 pattern used in place of the map's; ids taken from file names in place of the map.
-**B_f.** 01a–01g and the variant runs. **B_o.** 01h, 01i (real maps, the real shared folder: 184 files at t_fix).
+**B_f.** 01a–01g, 01j, 01k and the variant runs. **B_o.** 01h, 01i (real maps, the real shared folder: 184 files at
+t_fix).
 **Mutants.** lock only the map-named file per id (01a, 01c, 01h); lock every entry of D (01a, 01b); prefix test
 `n.startswith(id)` (01a for `C-V-01x.json`, 01b); hard-coded `fixtures/known-bad` (the variant runs, 01h); default id
-pattern (01d); recursive walk (01b); ids from the names (01b `C-V-03.json`).
+pattern (01d); recursive walk (01b); ids from the names (01b `C-V-03.json`); F7 compares the map's raw string with L
+(01j); F8 reads the map's `null` in place of L (01k).
 **Tautology.** Each expected list is literal or comes from the narrow reading, never from the script's own listing
 (R17, T10). Every row locks 2 or more files, so an empty `files` fails every row. 01b and 01c share a base: a rule too
 loose fails 01b, too strict fails 01c. The variants stop a build keyed to `fixtures/known-bad` or `C-V` (T12).
@@ -308,7 +314,9 @@ no file at a fresh `--out` name, the out folder's listing unchanged; with `--out
   `fixtures/known-bad/C-V-01.d`.
 - 03h f3 deleted → `known-bad fixture missing: fixtures/known-bad/C-V-02.json`; `--fixtures other` where `other/`
   holds copies of f1, f2, f3 (the wrong folder) → `known-bad fixture missing: fixtures/known-bad/C-V-01.extra.json`,
-  also when the map lists its claims as C-V-02, C-V-01 (sorted ids, the first one).
+  also when the map lists its claims as C-V-02, C-V-01 (sorted ids, the first one); a map whose `C-V-02` `known_bad`
+  reads `./fixtures/known-bad/C-V-09.json` (not normal form, no such file) → `known-bad fixture missing:
+  ./fixtures/known-bad/C-V-09.json`, the string as the map holds it.
 - 03i a literal R map whose `C-V-02` `known_bad` reads `null` or has no such key, with f3 deleted → `claims without
   a known-bad fixture: ["C-V-02"]`; both claims' `known_bad` null, listed C-V-02 first, f1, f2, f3 deleted → `["C-V-01", "C-V-02"]`.
 - 03j (B_o) the live agnostic map (plugin-folder paths) with root = the repo root and `--fixtures
@@ -318,7 +326,8 @@ no file at a fresh `--out` name, the out folder's listing unchanged; with `--out
 - 03l two faults at once, so the order of 0.5 shows: F0 over F1 (`--fixtures` twice, no `--claims-map`); F1 over F2
   (`/x`) and over F3 (`fixtures/nope`), both without `--claims-map`; F2 over F5 (`/x`), F3 over F5 (`fixtures/nope`)
   and F4 over F5 (mode 0311), each with a `--no-fixtures` map; F5 over F6 (f2 at mode 000, `--no-fixtures` map); F6 over
-  F7 (f2 at mode 000, f3 deleted).
+  F7 (f2 at mode 000, f3 deleted); F7 over F8 (f3 deleted, `C-V-02` `known_bad` null, `C-V-01` `known_bad`
+  `fixtures/known-bad/C-V-09.json`: both fire, F7's text shows).
 
 **Scope.** Rows 03a–03l. **Evidence.** E1 + E3 (stderr, the out folder listing, the sentinel bytes).
 **Check.** One run per row; compare exit, stdout, stderr; list the out folder.
@@ -329,7 +338,8 @@ entry skipped so the write succeeds; a FIFO opened; any other text.
 entry (FIFO hang); drop F7; drop F8; accept F1 by locking every entry; last `--fixtures` wins; accept an absolute
 folder; accept the bare `..` (03c); accept `fixtures_checked: false`, or test it with `== True` (03f); read the
 map's other fields without a check, so a bad one raises or passes (03f); open `--out` for writing before the checks
-(03k); list the F7 or F8 ids in map order (03h, 03i); swap two checks of 0.5 (03l).
+(03k); list the F7 or F8 ids in map order (03h, 03i); swap two checks of 0.5, F7 and F8 included (03l); print the
+normal form in place of the map's string in F7 (03h).
 **Tautology.** The exact stderr text makes these rows red today and against a missing script (0.7). A fresh `--out`
 name proves "no file" by absence of a name never created; the sentinel proves an existing file survives. The FIFO
 row's timeout turns a hang red.
@@ -365,8 +375,9 @@ reads); a traceback; a path listed twice; any other byte.
 **B_f.** 04a–04l. **B_o.** 04m.
 **Mutants.** today's code (block ignored); compare size; fixture faults in a separate key only; `ok` computed before
 the fixture pass; no try around the hash (04e); no de-duplication (04k); cwd-relative folder (04l); sorted
-`edited` and `missing` (04f);
-`fixtures_locked` = files found (04c); listing failure ignored (04h).
+`edited` and `missing` (04f); `fixtures_locked` = files found (04c); listing failure ignored (04h). Not a mutant (it
+behaves the same): `isfile` read as `exists` in the fixture pass, because the try that 04e forces already reads a
+folder as missing.
 **Tautology.** Whole-line comparison: a missing, extra or re-ordered key fails (T3). `fixtures_locked` stays exact
 (3, 14). 04b stops a size test; 04l stops a cwd read. Expected hashes come from the test's bytes (R17).
 **Today.** 04a–04h, 04l and 04m print today's ok line (`checked` 1; 04m: 2), exit 0 (the gap); 04i–04k exit 1
@@ -402,7 +413,9 @@ check's fixtures as a change to the check: it needs review, so the guard must st
 unsorted; ids read from the map file.
 **B_f.** 05a–05h. **B_o.** 05i.
 **Mutants.** no listing; every new entry of D counted (05g, 05i); prefix test (05g `C-V-010.json`, `C-V-01x2.json`);
-recursive listing (05g); added paths put in `edited` (05a); ids from the map file (05h); insertion order (05f).
+recursive listing (05g); added paths put in `edited` (05a); ids from the map file (05h); insertion order (05f). Not a
+mutant (it behaves the same): telling "already locked" by base name in place of the path, because E5 keeps every locked
+path inside `dir`.
 **Tautology.** 05g and 05i hold K0 or exit 0, so a build that reads every change as tamper fails them, as a build
 that ignores additions fails 05a–05f: the predicate pins both directions (T3). 05d's timeout turns a hang red.
 **Today.** exit 0 without the new keys on every row → red.
@@ -426,7 +439,8 @@ that ignores additions fails 05a–05f: the predicate pins both directions (T3).
 - 06g order: H2 with `test_files` removed and `version` = 3 → today's `{"ok": false, "error": "bad handoff: 'test_files'"}`.
 - 06h order of E1, E3, E4, E5, two faults at once: version 1 with a block whose `files` are `[]`, or that holds an extra
   key → E3; version 3 with those two blocks → E1; version 2 with `files` `[]` and an extra key, or `[]` and `id_pattern`
-  = 7 → E4.
+  = 7 → E4; version 2 with `files` `[]` and, all at once, an extra key, `dir` = `""`, `id_pattern` = 7 and `claim_ids`
+  = `[]` → E4 (E4 comes before every block fault of E5).
 
 E5 in full: the block holds exactly `dir`, `id_pattern`, `claim_ids`, `files`; `dir` is a non-empty string, not
 absolute, equal to its normal form, whose normal form is neither `..` nor starts with `../`; `id_pattern` is a string
@@ -440,7 +454,8 @@ matches `[0-9a-f]{64}` in full, `path` is a string equal to `normpath(dir + "/" 
 **Mutants.** unknown version read as legacy (06c); missing block read as legacy (06a); block ignored under version 1
 (06b); `isinstance(v, int)` (06c `true`); empty `files` accepted (06d); entries outside the rule accepted (06e);
 duplicates accepted (06e); validation after the hash pass (06f); a `$`-anchored or unbounded digest rule (06e);
-`dir` = `..` taken (06e); E4 and E5 swapped, or the block validated before the version (06h).
+`dir` = `..` taken (06e); E4 and E5 swapped, E4 moved behind the `dir`, `id_pattern` or `claim_ids` check, or the block
+validated before the version (06h).
 **Tautology.** Each row asserts the exact text, so one generic refusal fails the rows of the other texts, and a crash
 (no JSON) fails all of them (T1).
 **Today.** exit 0, `ok: true` on every row but 06g → red; 06g holds today's bytes and pairs with 06c in one test.
@@ -538,13 +553,15 @@ no list; a new required flag.
 tree → K0 (MANY: `fixtures_locked` 15; T: 2), exit 0. (b) (B_o) a v2 handoff written for the claims-check-spec map
 over the live repo root (`--out` in a temp folder) and checked there → 05i's line, exit 0. (c) check_handoff twice →
 the same stdout, and the tree's snapshot (every relative path under root with its mode, and its bytes for a regular
-file; a folder, FIFO or link by type alone, never opened) and the handoff's bytes stay unchanged. (d) write_handoff twice with the same arguments → the same file bytes; the snapshot of root
+file; a folder, FIFO or link by type alone, never opened) and the handoff's bytes stay unchanged, also when the file
+lies in another layout than write_handoff's (the same document, sorted keys, compact, no final newline). (d) write_handoff twice with the same arguments → the same file bytes; the snapshot of root
 minus `--out` unchanged. (e) every refusal of C-HFX-03 and C-HFX-06 leaves the snapshot unchanged.
 **Scope.** As listed. **Evidence.** E1 + E3, snapshots taken by the test.
 **Violation.** check rewriting the handoff (re-hashing into it), writing a cache, a lock or a log under root;
 write touching a fixture (bytes or mode); two runs that differ (set order).
 **B_f.** (a), (c)–(e) on R. **B_o.** (b).
-**Mutants.** check writes `fixtures` hashes back into the handoff (c); a cache file under root (c); write normalises
+**Mutants.** check writes `fixtures` hashes back into the handoff (c); check rewrites the handoff in write_handoff's
+own layout (c, the compact-layout case); a cache file under root (c); write normalises
 newlines in a fixture in place (d); `files` from a set (d on MANY).
 **Tautology.** The round trip proves the two scripts agree, not that either holds the truth: C-HFX-01 to -07 pin each
 side against this doc's oracles, so a shared mistake in both still fails those claims (T10, T15).
@@ -596,7 +613,7 @@ absolute path into any file it commits.
 | 14 | Switch the lock on by default so today's argv writes version 2 | C-HFX-08 (a) |
 | 15 | Resolve paths against cwd | C-HFX-01 01g; C-HFX-04 04l |
 | 16 | Write first and check after, or truncate an old `--out` | C-HFX-03 (no file), 03k |
-| 17 | Re-hash into the handoff, or cache state | C-HFX-10 (c) |
+| 17 | Re-hash into the handoff, rewrite it (in write_handoff's layout, which keeps the bytes on a file it wrote), or cache state | C-HFX-10 (c), the compact-layout case |
 | 18 | Pass the flag only sometimes, or another folder | C-HFX-11 (a), (d) |
 | 19 | Pass a refusal row by crashing or by argparse's exit 2 | exact stderr texts (0.7) |
 | 20 | Count additions only for ids the map file still lists | C-HFX-05 05h |

@@ -1660,6 +1660,106 @@
     "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
     "file": null
    }
+  },
+  {
+   "row": "03h",
+   "name": "03h_raw_string",
+   "why": "B_f: the map names ./fixtures/known-bad/C-V-09.json (not normal form, no such file): F7 prints the string as the map holds it",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "known-bad fixture missing: ./fixtures/known-bad/C-V-09.json\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "map": {
+    "from": "R",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "claims",
+       "C-V-02",
+       "known_bad"
+      ],
+      "value": "./fixtures/known-bad/C-V-09.json"
+     }
+    ]
+   },
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
+  },
+  {
+   "row": "03l",
+   "name": "03l_f7_over_f8",
+   "why": "B_f: f3 deleted and C-V-02's known_bad null (F8 would name C-V-02), C-V-01's known_bad names a missing file (F7): F7 before F8",
+   "base": "R",
+   "handoff": null,
+   "tree": [
+    {
+     "op": "delete",
+     "path": "fixtures/known-bad/C-V-02.json"
+    }
+   ],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": "",
+   "expect_stderr": "known-bad fixture missing: fixtures/known-bad/C-V-09.json\n",
+   "expect_paths": null,
+   "expect_sha256": null,
+   "expect_stderr_last": null,
+   "map": {
+    "from": "R",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "claims",
+       "C-V-01",
+       "known_bad"
+      ],
+      "value": "fixtures/known-bad/C-V-09.json"
+     },
+     {
+      "op": "set",
+      "at": [
+       "claims",
+       "C-V-02",
+       "known_bad"
+      ],
+      "value": null
+     }
+    ]
+   },
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
   }
  ]
 }

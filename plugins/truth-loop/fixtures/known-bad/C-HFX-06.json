@@ -2324,6 +2324,74 @@
     "exit": 0,
     "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
    }
+  },
+  {
+   "row": "06h",
+   "name": "06h_empty_files_all_malformed",
+   "why": "B_f: files [] together with an extra key, dir \"\", id_pattern 7 and claim_ids []: E4 beats every E5 fault, wherever E5 would look first",
+   "base": "R",
+   "handoff": {
+    "from": "H2",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "files"
+      ],
+      "value": []
+     },
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "note"
+      ],
+      "value": "x"
+     },
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "dir"
+      ],
+      "value": ""
+     },
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "id_pattern"
+      ],
+      "value": 7
+     },
+     {
+      "op": "set",
+      "at": [
+       "fixtures",
+       "claim_ids"
+      ],
+      "value": []
+     }
+    ]
+   },
+   "tree": [],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 2,
+   "expect_stdout": {
+    "ok": false,
+    "error": "bad handoff: fixtures.files empty"
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
   }
  ]
 }

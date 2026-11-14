@@ -424,15 +424,23 @@ def test_C_HFX_10_b_live_write_then_check_reads_the_05i_line(tmp_path):
     assert (code, so) == (0, k0(n, checked=2)), f"check: exit {code}, stdout {so!r}, want {k0(n, 2)!r}"
 
 
-@pytest.mark.parametrize("name", ["10c_r", "10c_edited", "10c_odd"])
+@pytest.mark.parametrize("name", ["10c_r", "10c_edited", "10c_odd", "10c_compact"])
 def test_C_HFX_10_c_check_twice_same_stdout_tree_and_handoff(name, tmp_path_factory):
-    """@claim C-HFX-10 · (c) on a tree no check has touched: the writer's v2 handoff, then the tree changes the row
-    names, then check_handoff run twice prints the same bytes, and the tree's snapshot (paths, types, modes, regular
-    files' bytes) and the handoff's bytes stay as they were before the first check: no re-hash into the handoff, no
-    cache, lock or log under the root. Paired with (a) on a fresh R tree in the same test."""
+    """@claim C-HFX-10 · (c) on a tree no check has touched: the writer's v2 handoff (10c_compact: the same document
+    laid out another way, sorted keys, compact, no final newline), then the tree changes the row names, then
+    check_handoff run twice prints the same bytes, and the tree's snapshot (paths, types, modes, regular files'
+    bytes) and the handoff's bytes stay as they were before the first check: no re-hash into the handoff, no
+    rewrite of it in any layout, no cache, lock or log under the root. Paired with (a) on a fresh R tree in the
+    same test."""
     (case,) = [c for c in own_cases("10c") if c["name"] == name]
     root, tx = write_v2(case, tmp_path_factory, part="(c)")
     assert not apply_tree(root, case["tree"], tx)
+    if case.get("reformat"):  # the file came from another tool: the same document, not write_handoff's bytes
+        assert case["reformat"] == "compact", f"descriptor: unknown reformat {case['reformat']!r}"
+        with open(os.path.join(root, "out.json"), "rb") as f:
+            doc = json.loads(f.read())
+        with open(os.path.join(root, "out.json"), "wb") as f:
+            f.write(json.dumps(doc, sort_keys=True, separators=(",", ":")).encode())
     with open(os.path.join(root, "out.json"), "rb") as f:
         handoff = f.read()
     before = snapshot(root)

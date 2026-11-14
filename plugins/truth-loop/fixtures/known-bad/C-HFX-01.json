@@ -494,6 +494,107 @@
     "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
     "file": null
    }
+  },
+  {
+   "row": "01j",
+   "name": "01j",
+   "why": "B_f: the map names f1 as ./fixtures/known-bad/C-V-01.extra.json and f3 as fixtures//known-bad/C-V-02.json (not normal form): F7 reads normal forms, so both name files of L and the lock stays f1, f2, f3",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": null,
+   "expect_stderr": null,
+   "expect_paths": [
+    "fixtures/known-bad/C-V-01.extra.json",
+    "fixtures/known-bad/C-V-01.json",
+    "fixtures/known-bad/C-V-02.json"
+   ],
+   "expect_sha256": null,
+   "map": {
+    "from": "R",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "claims",
+       "C-V-01",
+       "known_bad"
+      ],
+      "value": "./fixtures/known-bad/C-V-01.extra.json"
+     },
+     {
+      "op": "set",
+      "at": [
+       "claims",
+       "C-V-02",
+       "known_bad"
+      ],
+      "value": "fixtures//known-bad/C-V-02.json"
+     }
+    ]
+   },
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
+  },
+  {
+   "row": "01k",
+   "name": "01k",
+   "why": "B_f: the map holds null for C-V-02 though f3 sits in the folder: L reads the folder, so f3 still locks and F8 stays quiet",
+   "base": "R",
+   "handoff": null,
+   "tree": [],
+   "argv_extra": [
+    "--fixtures",
+    {
+     "$path": "fixtures/known-bad"
+    }
+   ],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 0,
+   "expect_stdout": null,
+   "expect_stderr": null,
+   "expect_paths": [
+    "fixtures/known-bad/C-V-01.extra.json",
+    "fixtures/known-bad/C-V-01.json",
+    "fixtures/known-bad/C-V-02.json"
+   ],
+   "expect_sha256": null,
+   "map": {
+    "from": "R",
+    "edits": [
+     {
+      "op": "set",
+      "at": [
+       "claims",
+       "C-V-02",
+       "known_bad"
+      ],
+      "value": null
+     }
+    ]
+   },
+   "today": {
+    "exit": 2,
+    "stdout": "",
+    "stderr_last": "write_handoff.py: error: unrecognized arguments: --fixtures fixtures/known-bad",
+    "file": null
+   }
   }
  ]
 }
