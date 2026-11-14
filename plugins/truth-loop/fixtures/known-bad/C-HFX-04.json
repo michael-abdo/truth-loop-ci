@@ -1182,6 +1182,89 @@
     "exit": 0,
     "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
    }
+  },
+  {
+   "row": "04r",
+   "name": "04r",
+   "why": "B_f: f1 replaced by a FIFO: no readable regular file, so missing at once and never opened (an exists reading opens the pipe and hangs: red by the timeout)",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [
+    {
+     "op": "delete",
+     "path": "fixtures/known-bad/C-V-01.extra.json"
+    },
+    {
+     "op": "fifo",
+     "path": "fixtures/known-bad/C-V-01.extra.json"
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [],
+    "missing": [
+     "fixtures/known-bad/C-V-01.extra.json"
+    ],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
+  },
+  {
+   "row": "04s",
+   "name": "04s",
+   "why": "B_f: f1 replaced by a link to /dev/null: the link is followed but the target is no regular file, so missing (an exists reading opens it, reads it empty and reports edited)",
+   "base": "R",
+   "handoff": "H2",
+   "tree": [
+    {
+     "op": "delete",
+     "path": "fixtures/known-bad/C-V-01.extra.json"
+    },
+    {
+     "op": "symlink",
+     "path": "fixtures/known-bad/C-V-01.extra.json",
+     "target": "/dev/null"
+    }
+   ],
+   "argv_extra": [],
+   "argv_drop": [],
+   "cwd": null,
+   "variants": false,
+   "expect_exit": 1,
+   "expect_stdout": {
+    "ok": false,
+    "edited": [],
+    "missing": [
+     "fixtures/known-bad/C-V-01.extra.json"
+    ],
+    "checked": 1,
+    "claims_map": "ok",
+    "fixtures": "changed",
+    "fixtures_locked": 3,
+    "added": []
+   },
+   "expect_stderr": null,
+   "expect_paths": null,
+   "expect_sha256": null,
+   "today": {
+    "exit": 0,
+    "stdout": "{\"ok\": true, \"edited\": [], \"missing\": [], \"checked\": 1, \"claims_map\": \"ok\"}"
+   }
   }
  ]
 }

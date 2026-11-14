@@ -394,24 +394,29 @@ below lists only what differs from K0; each such row also has `"ok": false` and 
   times (`04p_big`).
 - 04q f3 changed in a way a text reading hides, valid UTF-8 both before and after, H2 as built → `edited` [f3]: LF to
   CRLF (`04q_crlf`); a BOM before the text (`04q_bom`).
+- 04r f1 replaced by a FIFO (a named pipe) → `missing` [f1]: no readable regular file, and nothing opens it (an `exists`
+  reading opens the pipe and blocks; the 120 s timeout reads that red). Skipped only where the platform cannot make a FIFO.
+- 04s f1 replaced by a link to `/dev/null` → `missing` [f1]: the link is followed, but the target is no regular file (an
+  `exists` reading opens it, reads it empty and reports `edited`).
 
-**Scope.** Rows 04a–04q. **Evidence.** E1 + E3. **Check.** Whole-line compare.
+**Scope.** Rows 04a–04s. **Evidence.** E1 + E3. **Check.** Whole-line compare.
 **Violation.** Exit 0 on a fault row; a fault path absent from `edited`/`missing` (or only in a key the guard never
 reads); a traceback; a path listed twice; any other byte.
-**B_f.** 04a–04l, 04n–04q. **B_o.** 04m.
+**B_f.** 04a–04l, 04n–04s. **B_o.** 04m.
 **Mutants.** today's code (block ignored); compare size; fixture faults in a separate key only; `ok` computed before
 the fixture pass; no try around the hash (04e); no de-duplication (04k); cwd-relative folder (04l); sorted
 `edited` and `missing` (04f); `fixtures_locked` = files found (04c); listing failure ignored (04h); `dir` `.` refused,
 an `added` or locked-set path joined without its normal form, or a recursive listing (04n); `dir` read as malformed
 when it starts with, or holds, two dots without being `..` or `../…` (04n `..fx`); a locked link read as missing (04o);
 the fixture hashed as decoded text (universal newlines, strict, with replacement, without its BOM) or with its NULs
-dropped or cut at a first block (04p); hashed as text only when it decodes, so a valid-text change hides (04q). Not a mutant (it
-behaves the same): `isfile` read as `exists` in the fixture pass, because the try that 04e forces already reads a
-folder as missing.
+dropped or cut at a first block (04p); hashed as text only when it decodes, so a valid-text change hides (04q); `isfile` read as
+`exists` in the fixture pass (04r: a FIFO in place of a locked fixture blocks the open; 04s: a link to `/dev/null` reads
+empty and gives `edited`, where `isfile` gives `missing` for both). The try that 04e forces covers a folder alone, which
+is why 04d does not tell the two apart.
 **Tautology.** Whole-line comparison: a missing, extra or re-ordered key fails (T3). `fixtures_locked` stays exact
 (3, 14). 04b stops a size test; 04l stops a cwd read. Expected hashes come from the test's bytes (R17): in 04p and
 04q the test hashes the very base64 bytes (and `times`) it writes, never a number from this doc or a script.
-**Today.** 04a–04h, 04l, 04m, 04n, 04o, 04p and 04q print today's ok line (`checked` 1; 04m: 2), exit 0 (the gap; 04n exits 0
+**Today.** 04a–04h, 04l, 04m, 04n, 04o, 04p, 04q, 04r and 04s print today's ok line (`checked` 1; 04m: 2), exit 0 (the gap; 04n exits 0
 where it should exit 1); 04i–04k exit 1 without the three new keys → every row red.
 
 #### C-HFX-05 · A file added for the handoff's own claim ids counts as a change; nothing else does
@@ -682,21 +687,26 @@ the mutant.
 **Recorded at the review** (a prototype of the new behaviour, written from this doc alone, kept in scratch and never
 committed; every figure comes from a run):
 
-- **Control.** The prototype turns all 181 tests green, with the variant seed unset (a random draw) and with
-  `HANDOFF_FIXTURES_TEST_SEED` set to 7, 12345 and 424242. Today's scripts turn the same 181 red: `181 failed`, none
-  passed, every failure an `AssertionError`. That run is the null-target mutant (the build's fixture code absent).
+- **Control.** The prototype turns all 185 tests green (181 at the first review run, plus the four of rows 04r and 04s),
+  with the variant seed unset (a random draw) and with `HANDOFF_FIXTURES_TEST_SEED` set to 7, 12345 and 424242.
+  Today's scripts turn the same 185 red (181 at the first run, every failure an `AssertionError`). That run is the null-target mutant (the build's fixture code absent).
 - **Planted faults.** 193 faults, one at a time, each in a scratch copy: 98 in write_handoff (one of them a no-op
   control), 89 in check_handoff, 5 in the workflow stage, and today's check_handoff standing in for a checker that
   ignores the block. They hold the Mutants line of every claim in §1 and 24 digest shapes (12 in the writer, 12 in the
   checker): first 64 KiB or 1 MiB only, universal newlines, trailing or edge whitespace stripped, decode with
-  replacement, BOM or NUL dropped, line by line, text when it decodes and bytes otherwise. 189 of the 193 turn at
-  least one test red.
-- **The four that stay green**, each on purpose: the no-op control; `isfile` swapped for `exists` in the checker (the
-  `try` that 04e forces reads a folder as missing either way); the locked test matched by its base name (under E5
+  replacement, BOM or NUL dropped, line by line, text when it decodes and bytes otherwise. 190 of the 193 turn at
+  least one test red (189 at the first run; `isfile` → `exists` joined them once rows 04r and 04s existed).
+- **The three that stay green**, each on purpose: the no-op control; the locked test matched by its base name (under E5
   every locked path sits directly in `dir`, so no input tells the two apart); an empty `claim_ids` accepted by the
   checker (the `files` rule refuses the same block with the same text).
-- **The same kind of sweep on the first tests** left 7 faults green. Two are the equivalents above. Five were real
-  gaps and got rows: validation skipped when a test file changed (06f now edits one), a checker that rewrites
+- **`isfile` → `exists` is a real mutant** (the first run took it for an equivalent, on the ground that the `try` 04e
+  forces reads a folder as missing either way; that holds for a folder only). The two builds differ when a locked
+  fixture path becomes a FIFO (`isfile`: `missing` at once; `exists`: the open blocks) or a link to `/dev/null`
+  (`isfile`: `missing`; `exists`: read empty, `edited`). Rows 04r and 04s kill it: planted in a scratch copy of the
+  prototype checker, 04r goes red through the 120 s timeout and 04s through `edited` (each with its C-HFX-09 row),
+  while 04d and 04o stay green; the unplanted prototype turns both green under the four seeds above.
+- **The same kind of sweep on the first tests** left 7 faults green. Two were read as the equivalents above (`isfile` → `exists` was not
+  an equivalent, see the bullet above). Five were real gaps and got rows: validation skipped when a test file changed (06f now edits one), a checker that rewrites
   the handoff in another layout (10c compact), F2 dropping a bare `..` (03c dotdot), F7 comparing the map's raw string
   (01j, 03h raw string), and F8 ids left unsorted (03h wrong folder reversed, 03i two ids, 03i absent).
 - **Null-oracle.** 45 passes over 28 keys. Each pass sets one expected-value key to a wrong value in one row at a
