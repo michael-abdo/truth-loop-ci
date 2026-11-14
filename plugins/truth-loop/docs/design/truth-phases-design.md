@@ -30,12 +30,13 @@ handoff on a spec finding, so the loss stays bounded to one round); and a child 
 stage (E-TRUTH-08 recovers it from the checkers).
 
 #### E-TRUTH-02 · Claim gate: every requirement has a claim
+Amended 2026-11-14 (spec revision 5, finding X-2): through the driver a missing or unreadable spec never reaches `claims_check` (`drive` refuses first, so the run stops at `claim` with no row), so the sentence reads "a fail row or a refusal, never a pass or a skip". Re-sign-off pending.
 Cites decision D-PIPE-STAGES (row "Agents · Claim": M1, every requirement ↔ ≥1 claim; checker
 `claims_check --spec`) and D-PIPE-INVARIANTS (M1). Checker: `truth_gate.py claim` runs
 `claims_check --spec <spec>` and exits 0 only when the four spec findings are all empty
 (`uncovered_requirements`, `unknown_covers`, `claims_without_covers`, `unpinned_spec`). A finding
 about a test or a fixture does not fail this row: it belongs to the next phase. Exit 2 from
-`claims_check` (spec missing, unreadable, binary or id-less) is a fail row, never a skip. Pass/fail:
+`claims_check` (spec missing, unreadable, binary or id-less) is a fail row or a refusal, never a pass or a skip. Pass/fail:
 delete one `Covers` line from the claims doc and the claim row reads `fail` naming the requirement.
 
 #### E-TRUTH-03 · Test gate: claim ↔ test, and red today
@@ -73,6 +74,7 @@ unlocked", fails this row. The ids and hashes in the file come from the script, 
 Pass/fail: edit one byte in a locked fixture after the handoff and the handoff row reads `fail`.
 
 #### E-TRUTH-06 · Resume on agent-made bytes
+Amended 2026-11-14 (spec revision 5, finding X-2): a `claim` pass row with a blank `model` makes `claim` a hit while no claims author can be named (E-TRUTH-07), so a miss below claim resumes the child at tests only when the claim row names the claims author, else the whole child. Re-sign-off pending.
 Amended 2026-11-14 (spec revision 4, finding W-4): the claims map is not a pure function of the claims doc and the test files (an id pattern and the files a `source:` pin names also feed it, and a hand edit can keep its `hash`), so a resume must see its bytes. Re-sign-off pending.
 Cites decision D-PIPE-LEDGER. A phase skips only when its latest gate passed on exactly these input
 files, as slice 1 does (E-GATE-03). The input lists, all repo-relative and all expanded by a script
@@ -89,7 +91,7 @@ Each row's inputs hold the rows above, as D-PIPE-LEDGER asks, so one edit re-run
 one below it: a spec edit re-runs the spec-box phases of slice 1, then all four; a test edit re-runs
 test, review and handoff and leaves claim alone; a fixture edit the same. The parent asks
 `--resume-only` for all four first; four hits end the run with no child call. A miss at claim runs the
-whole child; a miss below claim runs the child resumed at tests (its `claims_branch` and `claims_sha`
+whole child; a miss below claim runs the child resumed at tests when the claim row names the claims author (E-TRUTH-07), else the whole child (its `claims_branch` and `claims_sha`
 arguments). A review that edited claims or tests means the claim and test rows hold the reviewed
 bytes: a reader cannot see the pre-review state, and does not need to, since the bytes shipped are the
 bytes gated.
