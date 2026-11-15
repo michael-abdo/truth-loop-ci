@@ -1,0 +1,1130 @@
+{
+ "claim": "C-TRUTH-02",
+ "lane": "cli",
+ "doc": "docs/specs/truth-phases-claims.md",
+ "title": "`inputs` prints the script's list, or one of three refusals (Covers: R-TRUTH-02)",
+ "why": "B_f records of C-TRUTH-02: each case is a row of the claims doc (or the row swept over the subcommands it scopes, or its twin), with the world it runs in (G of claims 0.2 plus changes), the TG it calls, its argv and its required result; any other result is the violation. known_bad lists answers the row's judge must refuse before any run (R6); test_truth_gate_cli.py adds generic ones built from the required result.",
+ "cases": {
+  "02a.claim": {
+   "row": "02a",
+   "why": "G, inputs claim -> IL(claim) in code-point order (2 names)",
+   "runs": [
+    {
+     "why": "inputs claim on G",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "inputs",
+      "answer": {
+       "ok": true,
+       "exit": 0,
+       "phase": "inputs",
+       "for": "claim",
+       "inputs": [
+        "docs/specs/acme-claims.md",
+        "docs/specs/acme-spec.md"
+       ]
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the map listed for claim",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"claim\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-spec.md\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02a.test": {
+   "row": "02a",
+   "why": "G, inputs test -> IL(test) in code-point order (6 names)",
+   "runs": [
+    {
+     "why": "inputs test on G",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "inputs",
+      "answer": {
+       "ok": true,
+       "exit": 0,
+       "phase": "inputs",
+       "for": "test",
+       "inputs": [
+        "docs/specs/acme-claims-map.json",
+        "docs/specs/acme-claims.md",
+        "docs/specs/acme-spec.md",
+        "fixtures/known-bad/C-ACME-01.json",
+        "fixtures/known-bad/C-ACME-02.json",
+        "tests/test_acme.py"
+       ]
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the fixtures folder named instead of its files",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"test\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02a.review": {
+   "row": "02a",
+   "why": "G, inputs review -> IL(review) in code-point order (7 names)",
+   "runs": [
+    {
+     "why": "inputs review on G",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "inputs",
+      "answer": {
+       "ok": true,
+       "exit": 0,
+       "phase": "inputs",
+       "for": "review",
+       "inputs": [
+        "docs/specs/acme-claims-map.json",
+        "docs/specs/acme-claims.md",
+        "docs/specs/acme-review-facts.json",
+        "docs/specs/acme-spec.md",
+        "fixtures/known-bad/C-ACME-01.json",
+        "fixtures/known-bad/C-ACME-02.json",
+        "tests/test_acme.py"
+       ]
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the fixtures folder named instead of its files",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"review\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-review-facts.json\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02a.handoff": {
+   "row": "02a",
+   "why": "G, inputs handoff -> IL(handoff) in code-point order (8 names)",
+   "runs": [
+    {
+     "why": "inputs handoff on G",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "inputs",
+      "answer": {
+       "ok": true,
+       "exit": 0,
+       "phase": "inputs",
+       "for": "handoff",
+       "inputs": [
+        "docs/specs/acme-claims-map.json",
+        "docs/specs/acme-claims.md",
+        "docs/specs/acme-handoff.json",
+        "docs/specs/acme-review-facts.json",
+        "docs/specs/acme-spec.md",
+        "fixtures/known-bad/C-ACME-01.json",
+        "fixtures/known-bad/C-ACME-02.json",
+        "tests/test_acme.py"
+       ]
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the fixtures folder named instead of its files",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"handoff\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-handoff.json\", \"docs/specs/acme-review-facts.json\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02b": {
+   "row": "02b",
+   "why": "G + fixtures/known-bad/.keep and fixtures/known-bad/sub/C-ACME-01.extra.json -> both in IL(test)",
+   "runs": [
+    {
+     "why": "inputs test with a dotfile and a nested fixture",
+     "world": [
+      {
+       "op": "write",
+       "path": "fixtures/known-bad/.keep",
+       "text": ""
+      },
+      {
+       "op": "write",
+       "path": "fixtures/known-bad/sub/C-ACME-01.extra.json",
+       "text": "{\"verdict\": \"fail\"}\n"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "inputs",
+      "answer": {
+       "ok": true,
+       "exit": 0,
+       "phase": "inputs",
+       "for": "test",
+       "inputs": [
+        "docs/specs/acme-claims-map.json",
+        "docs/specs/acme-claims.md",
+        "docs/specs/acme-spec.md",
+        "fixtures/known-bad/.keep",
+        "fixtures/known-bad/C-ACME-01.json",
+        "fixtures/known-bad/C-ACME-02.json",
+        "fixtures/known-bad/sub/C-ACME-01.extra.json",
+        "tests/test_acme.py"
+       ]
+      }
+     },
+     "known_bad": [
+      {
+       "why": "a dotfile skipped",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"test\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\", \"fixtures/known-bad/sub/C-ACME-01.extra.json\", \"tests/test_acme.py\"]}"
+      },
+      {
+       "why": "not recursive",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"test\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad/.keep\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02c": {
+   "row": "02c",
+   "why": "G + fixtures Zed.json and apple.json -> Zed before apple (code-point order)",
+   "runs": [
+    {
+     "why": "inputs test with Zed.json and apple.json",
+     "world": [
+      {
+       "op": "write",
+       "path": "fixtures/known-bad/Zed.json",
+       "text": "{\"verdict\": \"fail\"}\n"
+      },
+      {
+       "op": "write",
+       "path": "fixtures/known-bad/apple.json",
+       "text": "{\"verdict\": \"fail\"}\n"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "inputs",
+      "answer": {
+       "ok": true,
+       "exit": 0,
+       "phase": "inputs",
+       "for": "test",
+       "inputs": [
+        "docs/specs/acme-claims-map.json",
+        "docs/specs/acme-claims.md",
+        "docs/specs/acme-spec.md",
+        "fixtures/known-bad/C-ACME-01.json",
+        "fixtures/known-bad/C-ACME-02.json",
+        "fixtures/known-bad/Zed.json",
+        "fixtures/known-bad/apple.json",
+        "tests/test_acme.py"
+       ]
+      }
+     },
+     "known_bad": [
+      {
+       "why": "a case-folded sort: apple before Zed",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"test\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad/apple.json\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\", \"fixtures/known-bad/Zed.json\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02d.test": {
+   "row": "02d",
+   "why": "--fixtures docs/specs: the fixture walk meets the spec, claims, map, facts and handoff again; inputs test lists each name once",
+   "runs": [
+    {
+     "why": "inputs test with --fixtures docs/specs",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "docs/specs"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "inputs",
+      "answer": {
+       "ok": true,
+       "exit": 0,
+       "phase": "inputs",
+       "for": "test",
+       "inputs": [
+        "docs/specs/acme-claims-map.json",
+        "docs/specs/acme-claims.md",
+        "docs/specs/acme-handoff.json",
+        "docs/specs/acme-review-facts.json",
+        "docs/specs/acme-spec.md",
+        "tests/test_acme.py"
+       ]
+      }
+     },
+     "known_bad": [
+      {
+       "why": "no dedupe",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"test\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-handoff.json\", \"docs/specs/acme-review-facts.json\", \"docs/specs/acme-spec.md\", \"docs/specs/acme-spec.md\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02d.review": {
+   "row": "02d",
+   "why": "--fixtures docs/specs: the fixture walk meets the spec, claims, map, facts and handoff again; inputs review lists each name once",
+   "runs": [
+    {
+     "why": "inputs review with --fixtures docs/specs",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "docs/specs",
+      "--facts",
+      "docs/specs/acme-review-facts.json"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "inputs",
+      "answer": {
+       "ok": true,
+       "exit": 0,
+       "phase": "inputs",
+       "for": "review",
+       "inputs": [
+        "docs/specs/acme-claims-map.json",
+        "docs/specs/acme-claims.md",
+        "docs/specs/acme-handoff.json",
+        "docs/specs/acme-review-facts.json",
+        "docs/specs/acme-spec.md",
+        "tests/test_acme.py"
+       ]
+      }
+     },
+     "known_bad": [
+      {
+       "why": "no dedupe",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"review\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-handoff.json\", \"docs/specs/acme-review-facts.json\", \"docs/specs/acme-spec.md\", \"docs/specs/acme-spec.md\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02d.handoff": {
+   "row": "02d",
+   "why": "--fixtures docs/specs: the fixture walk meets the spec, claims, map, facts and handoff again; inputs handoff lists each name once",
+   "runs": [
+    {
+     "why": "inputs handoff with --fixtures docs/specs",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "docs/specs",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "inputs",
+      "answer": {
+       "ok": true,
+       "exit": 0,
+       "phase": "inputs",
+       "for": "handoff",
+       "inputs": [
+        "docs/specs/acme-claims-map.json",
+        "docs/specs/acme-claims.md",
+        "docs/specs/acme-handoff.json",
+        "docs/specs/acme-review-facts.json",
+        "docs/specs/acme-spec.md",
+        "tests/test_acme.py"
+       ]
+      }
+     },
+     "known_bad": [
+      {
+       "why": "no dedupe",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"handoff\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-handoff.json\", \"docs/specs/acme-review-facts.json\", \"docs/specs/acme-spec.md\", \"docs/specs/acme-spec.md\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02e.test": {
+   "row": "02e",
+   "why": "G minus tests/test_acme.py -> inputs test: inputs_missing naming it (a map-named test file)",
+   "runs": [
+    {
+     "why": "inputs test with the test file gone",
+     "world": [
+      {
+       "op": "delete",
+       "path": "tests/test_acme.py"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "inputs_missing",
+       "paths": [
+        "tests/test_acme.py"
+       ]
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the missing name dropped",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"test\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02e.review": {
+   "row": "02e",
+   "why": "G minus tests/test_acme.py -> inputs review: inputs_missing naming it (a map-named test file)",
+   "runs": [
+    {
+     "why": "inputs review with the test file gone",
+     "world": [
+      {
+       "op": "delete",
+       "path": "tests/test_acme.py"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "inputs_missing",
+       "paths": [
+        "tests/test_acme.py"
+       ]
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the missing name dropped",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"review\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-review-facts.json\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02e.handoff": {
+   "row": "02e",
+   "why": "G minus tests/test_acme.py -> inputs handoff: inputs_missing naming it (a map-named test file)",
+   "runs": [
+    {
+     "why": "inputs handoff with the test file gone",
+     "world": [
+      {
+       "op": "delete",
+       "path": "tests/test_acme.py"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "inputs_missing",
+       "paths": [
+        "tests/test_acme.py"
+       ]
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the missing name dropped",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"handoff\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-handoff.json\", \"docs/specs/acme-review-facts.json\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02e.claim": {
+   "row": "02e",
+   "why": "G minus tests/test_acme.py -> inputs claim exits 0 (its list never names the test file)",
+   "runs": [
+    {
+     "why": "inputs claim with the test file gone",
+     "world": [
+      {
+       "op": "delete",
+       "path": "tests/test_acme.py"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "inputs",
+      "answer": {
+       "ok": true,
+       "exit": 0,
+       "phase": "inputs",
+       "for": "claim",
+       "inputs": [
+        "docs/specs/acme-claims.md",
+        "docs/specs/acme-spec.md"
+       ]
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the missing map-named file refused for claim too",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"inputs\", \"error\": \"inputs_missing: tests/test_acme.py\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "02f.list": {
+   "row": "02f",
+   "why": "a map that is no JSON object: [] -> inputs test: map_invalid",
+   "runs": [
+    {
+     "why": "inputs test, a map that is no JSON object: []",
+     "world": [
+      {
+       "op": "write",
+       "path": "docs/specs/acme-claims-map.json",
+       "text": "[]\n"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "map_invalid",
+       "paths": null
+      }
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "02f.claims-list": {
+   "row": "02f",
+   "why": "a map with no claims object: {\"claims\": []} -> inputs test: map_invalid",
+   "runs": [
+    {
+     "why": "inputs test, a map with no claims object: {\"claims\": []}",
+     "world": [
+      {
+       "op": "write",
+       "path": "docs/specs/acme-claims-map.json",
+       "text": "{\"claims\": []}\n"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "map_invalid",
+       "paths": null
+      }
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "02f.dotdot": {
+   "row": "02f",
+   "why": "a tests entry ../x/test_a.py (a path outside R; the file exists beside R) -> inputs test: map_invalid",
+   "runs": [
+    {
+     "why": "inputs test, a tests entry ../x/test_a.py (a path outside R; the file exists beside R)",
+     "world": [
+      {
+       "op": "map_tests",
+       "claim": "C-ACME-01",
+       "tests": [
+        "../x/test_a.py"
+       ]
+      },
+      {
+       "op": "outside_write",
+       "path": "x/test_a.py",
+       "text": "def test_a():\n    pass\n"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "map_invalid",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the outside name listed",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"test\", \"inputs\": [\"../x/test_a.py\", \"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\", \"tests/test_acme.py\"]}"
+      },
+      {
+       "why": "inputs_outside instead of map_invalid",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"inputs\", \"error\": \"inputs_outside: ../x/test_a.py\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "02f.abs": {
+   "row": "02f",
+   "why": "a tests entry /abs/test_a.py (an absolute path) -> inputs test: map_invalid",
+   "runs": [
+    {
+     "why": "inputs test, a tests entry /abs/test_a.py (an absolute path)",
+     "world": [
+      {
+       "op": "map_tests",
+       "claim": "C-ACME-01",
+       "tests": [
+        "/abs/test_a.py"
+       ]
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "map_invalid",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "inputs_missing instead of map_invalid",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"inputs\", \"error\": \"inputs_missing: /abs/test_a.py\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "02f.folder": {
+   "row": "02f",
+   "why": "a tests entry naming a folder (tests: a present non-regular file) -> inputs test: map_invalid",
+   "runs": [
+    {
+     "why": "inputs test, a tests entry naming a folder (tests: a present non-regular file)",
+     "world": [
+      {
+       "op": "map_tests",
+       "claim": "C-ACME-01",
+       "tests": [
+        "tests"
+       ]
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "map_invalid",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the folder's files listed",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"test\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02g": {
+   "row": "02g",
+   "why": "tests/test_acme.py a link to a file outside R -> inputs test: inputs_outside naming it",
+   "runs": [
+    {
+     "why": "inputs test with the test file linked outside R",
+     "world": [
+      {
+       "op": "link_outside",
+       "path": "tests/test_acme.py"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "inputs_outside",
+       "paths": [
+        "tests/test_acme.py"
+       ]
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the link listed as a name inside R",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"test\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02h.review": {
+   "row": "02h",
+   "why": "facts absent -> inputs review: inputs_missing naming the facts file",
+   "runs": [
+    {
+     "why": "inputs review with the facts file gone",
+     "world": [
+      {
+       "op": "delete",
+       "path": "docs/specs/acme-review-facts.json"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "inputs_missing",
+       "paths": [
+        "docs/specs/acme-review-facts.json"
+       ]
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the facts file dropped",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"review\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02h.handoff": {
+   "row": "02h",
+   "why": "facts absent -> inputs handoff: inputs_missing naming the facts file",
+   "runs": [
+    {
+     "why": "inputs handoff with the facts file gone",
+     "world": [
+      {
+       "op": "delete",
+       "path": "docs/specs/acme-review-facts.json"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "inputs_missing",
+       "paths": [
+        "docs/specs/acme-review-facts.json"
+       ]
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the facts file dropped",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"handoff\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-handoff.json\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02h.test": {
+   "row": "02h",
+   "why": "facts absent -> inputs test exits 0 (its list never names the facts file)",
+   "runs": [
+    {
+     "why": "inputs test with the facts file gone",
+     "world": [
+      {
+       "op": "delete",
+       "path": "docs/specs/acme-review-facts.json"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "inputs",
+      "answer": {
+       "ok": true,
+       "exit": 0,
+       "phase": "inputs",
+       "for": "test",
+       "inputs": [
+        "docs/specs/acme-claims-map.json",
+        "docs/specs/acme-claims.md",
+        "docs/specs/acme-spec.md",
+        "fixtures/known-bad/C-ACME-01.json",
+        "fixtures/known-bad/C-ACME-02.json",
+        "tests/test_acme.py"
+       ]
+      }
+     },
+     "known_bad": []
+    }
+   ]
+  }
+ },
+ "special": {
+  "B_o": {
+   "why": "the live plugin repo, read-only: inputs for this slug",
+   "spec": "docs/specs/truth-phases-spec.md",
+   "claims": "docs/specs/truth-phases-claims.md",
+   "map": "docs/specs/truth-phases-claims-map.json",
+   "fixtures": "fixtures/known-bad"
+  }
+ }
+}
