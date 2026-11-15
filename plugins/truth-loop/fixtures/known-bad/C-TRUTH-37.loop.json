@@ -1,7 +1,7 @@
 {
   "claim": "C-TRUTH-37",
   "lane": "loop",
-  "note": "The loop across runs (truth-phases claims section 1, rows 37a to 37c; spec R-TRUTH-13's five-step and survivor cases). A scratch repo holds the Spec-box inputs on branch feature with a fresh ledger. Each run is one pipeline.workflow.js run under the loop harness: every TG line (drive, plan, adopt, facts) runs for real, the child's mechanical claims_check and handoff commands run for real, a commit prompt is a real commit, a base read a real `git show`; the judgment agents answer from `agents`, `recheck` and `judge` after doing their branch work with git; the Spec-box GP lines and the formula probe are answered as today's harness answers them. Run N's tests author leaves C-ACME-02 with no red test (a test row can only fail there), run N+1's tests author fixes it. Texts: $SPEC_SHA = sha256 of the spec bytes the test wrote.",
+  "note": "The loop across runs (truth-phases claims section 1, rows 37a to 37d; spec R-TRUTH-13's five-step and survivor cases). A scratch repo holds the Spec-box inputs on branch feature with a fresh ledger. Each run is one pipeline.workflow.js run under the loop harness: every TG line (drive, plan, adopt, facts) runs for real, the child's mechanical claims_check and handoff commands run for real, a commit prompt is a real commit, a base read a real `git show`; the judgment agents answer from `agents`, `recheck` and `judge` after doing their branch work with git; the Spec-box GP lines and the formula probe are answered as today's harness answers them. Run N's tests author leaves C-ACME-02 with no red test (a test row can only fail there), run N+1's tests author fixes it. Row 37d: run N+1's re-check answers six SUPPORTED entries that only resemble the two carried names (another case, a longer name, a shorter one), run N+2's answers one entry named exactly C-ACME-09 e15; `carried_after` of a run is the carried.contradicts list its facts must hold. Texts: $SPEC_SHA = sha256 of the spec bytes the test wrote.",
   "repo": {
     "branch": "feature",
     "files": {
@@ -57,7 +57,18 @@
     "one_supported": {"changed": true, "diff_stat": " docs/specs/acme-claims.md | 2 ++", "entries": [
       {"claim": "C-ACME-02 e3", "verdict": "SUPPORTED", "spec_quote": "R-ACME-02: The acme tool reads b.", "test_can_say_no": true, "note": "follows from R-ACME-02"}],
       "wording_only_hunks": 0, "summary": "one entry, supported"},
-    "names_neither": {"changed": false, "diff_stat": "", "entries": [], "wording_only_hunks": 0, "summary": "no entry to judge"}
+    "names_neither": {"changed": false, "diff_stat": "", "entries": [], "wording_only_hunks": 0, "summary": "no entry to judge"},
+    "near_miss": {"changed": false, "diff_stat": "", "entries": [
+      {"claim": "C-ACME-09 e16", "verdict": "SUPPORTED", "spec_quote": "R-ACME-02: The acme tool reads b.", "test_can_say_no": true, "note": "the next case: it reads b"},
+      {"claim": "C-ACME-09 e150", "verdict": "SUPPORTED", "spec_quote": "R-ACME-02: The acme tool reads b.", "test_can_say_no": true, "note": "a longer name that starts with e15"},
+      {"claim": "C-ACME-09", "verdict": "SUPPORTED", "spec_quote": "R-ACME-01: The acme tool reads a.", "test_can_say_no": true, "note": "a shorter name that sits inside e15"},
+      {"claim": "c-acme-09 E15", "verdict": "SUPPORTED", "spec_quote": "R-ACME-02: The acme tool reads b.", "test_can_say_no": true, "note": "the same letters in another case"},
+      {"claim": "claims \u00a70.40", "verdict": "SUPPORTED", "spec_quote": "R-ACME-01: The acme tool reads a.", "test_can_say_no": true, "note": "a longer name that starts with the definition's"},
+      {"claim": "Claims \u00a70.4", "verdict": "SUPPORTED", "spec_quote": "R-ACME-01: The acme tool reads a.", "test_can_say_no": true, "note": "the same letters in another case"}],
+      "wording_only_hunks": 0, "summary": "six entries, all supported, none named as a carried name"},
+    "exact_e15": {"changed": false, "diff_stat": "", "entries": [
+      {"claim": "C-ACME-09 e15", "verdict": "SUPPORTED", "spec_quote": "R-ACME-02: The acme tool reads b.", "test_can_say_no": true, "note": "the case reads b now"}],
+      "wording_only_hunks": 0, "summary": "e15 judged again, supported"}
   },
   "judge": {
     "none": {"checked": 0, "survivors": [], "equivalent": [], "summary": "nothing kept green"},
@@ -71,7 +82,7 @@
      "names": ["C-ACME-09 e15", "claims \u00a70.4"],
      "runs": [
        {"claims": "claims_author", "tests": "tests_n", "review": "review_edit", "recheck": "contradicts_two", "judge": "none"},
-       {"claims": null, "tests": "tests_fixed", "review": "review_none", "recheck": "names_neither", "judge": "none"}]},
+       {"claims": null, "tests": "tests_fixed", "review": "review_none", "recheck": "names_neither", "judge": "none", "carried_after": ["C-ACME-09 e15", "claims \u00a70.4"]}]},
     {"name": "b_survivor_m7_fails_the_next_review", "row": "37b", "kind": "survivor",
      "mutant": "M7", "survivor_judge": "m7_survivor", "judged_next": ["M2"],
      "runs": [
@@ -81,14 +92,21 @@
      "names": ["C-ACME-09 e15", "claims \u00a70.4"],
      "runs": [
        {"claims": "claims_author", "tests": "tests_n", "review": "review_edit", "recheck": "contradicts_two", "judge": "none"},
-       {"claims": null, "tests": "tests_fixed", "review": "review_none", "recheck": "names_neither", "judge": "none"},
-       {"claims": null, "tests": "tests_fixed", "review": "review_none", "recheck": "names_neither", "judge": "none"}]}
+       {"claims": null, "tests": "tests_fixed", "review": "review_none", "recheck": "names_neither", "judge": "none", "carried_after": ["C-ACME-09 e15", "claims \u00a70.4"]},
+       {"claims": null, "tests": "tests_fixed", "review": "review_none", "recheck": "names_neither", "judge": "none", "carried_after": ["C-ACME-09 e15", "claims \u00a70.4"]}]},
+    {"name": "d_near_miss_names_keep_a_carried_finding_until_one_is_judged_exactly", "row": "37d", "kind": "contradicts",
+     "names": ["C-ACME-09 e15", "claims \u00a70.4"],
+     "runs": [
+       {"claims": "claims_author", "tests": "tests_n", "review": "review_edit", "recheck": "contradicts_two", "judge": "none"},
+       {"claims": null, "tests": "tests_fixed", "review": "review_none", "recheck": "near_miss", "judge": "none", "carried_after": ["C-ACME-09 e15", "claims \u00a70.4"]},
+       {"claims": null, "tests": "tests_fixed", "review": "review_none", "recheck": "exact_e15", "judge": "none", "carried_after": ["claims \u00a70.4"]}]}
   ],
   "after_the_build": [
-    {"mutant": "the child drops its base read (no names handed on)", "file": "skills/truth-telling/scripts/truth-loop.workflow.js", "rows": ["37a", "37b", "37c"], "turns_red": "step 3: the re-check or judge prompt of run N+1 lacks the names"},
-    {"mutant": "the facts writer reads no earlier file (carry-forward dropped)", "file": "skills/pipeline/scripts/truth_gate.py", "rows": ["37a", "37b", "37c"], "turns_red": "step 4: carried is empty; step 5: the review row passes"},
-    {"mutant": "carry-forward folds case or matches a substring (the exact-string rule dropped)", "file": "skills/pipeline/scripts/truth_gate.py", "rows": ["37a"], "turns_red": "step 4: a carried name is dropped as judged again"},
-    {"mutant": "the review gate ignores carried", "file": "skills/pipeline/scripts/truth_gate.py", "rows": ["37a", "37b", "37c"], "turns_red": "step 5: the review row passes, stopped_at is not review"},
-    {"mutant": "the child commits no facts before its throw", "file": "skills/truth-telling/scripts/truth-loop.workflow.js", "rows": ["37a", "37b"], "turns_red": "step 1: no facts file on the review branch, no tail"}
+    {"mutant": "the child drops its base read (no names handed on)", "file": "skills/truth-telling/scripts/truth-loop.workflow.js", "rows": ["37a", "37b", "37c", "37d"], "turns_red": "step 3: the re-check or judge prompt of run N+1 lacks the names"},
+    {"mutant": "the facts writer reads no earlier file (carry-forward dropped)", "file": "skills/pipeline/scripts/truth_gate.py", "rows": ["37a", "37b", "37c", "37d"], "turns_red": "step 4: carried is empty; step 5: the review row passes"},
+    {"mutant": "carry-forward folds case or matches a substring (the exact-string rule dropped)", "file": "skills/pipeline/scripts/truth_gate.py", "rows": ["37d"], "turns_red": "step 4 of run N+1: e15 leaves carried because an entry named e150, C-ACME-09 or c-acme-09 E15 stands for it"},
+    {"mutant": "carry-forward never drops a name (a finding judged again stays for ever)", "file": "skills/pipeline/scripts/truth_gate.py", "rows": ["37d"], "turns_red": "step 4 of run N+2: carried still lists C-ACME-09 e15 after an entry named exactly that"},
+    {"mutant": "the review gate ignores carried", "file": "skills/pipeline/scripts/truth_gate.py", "rows": ["37a", "37b", "37c", "37d"], "turns_red": "step 5: the review row passes, stopped_at is not review"},
+    {"mutant": "the child commits no facts before its throw", "file": "skills/truth-telling/scripts/truth-loop.workflow.js", "rows": ["37a", "37b", "37c", "37d"], "turns_red": "step 1: no facts file on the review branch, no tail"}
   ]
 }

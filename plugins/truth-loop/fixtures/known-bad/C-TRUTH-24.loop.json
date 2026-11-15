@@ -1,7 +1,7 @@
 {
   "claim": "C-TRUTH-24",
   "lane": "loop",
-  "note": "Rows of the plan claim (truth-phases claims section 1, rows 24a to 24g). Each case builds G (claims 0.2), applies its setup ops in order, then runs `plan --root R --slug acme --spec docs/specs/acme-spec.md --claims docs/specs/acme-claims.md` once (twice for `twice`). Expected values come from the claims doc; `branch` and `head` are read from git before the run (R17). `faults` holds answers a named fault would give: the row's check must reject each one (the self-check runs them through the same check). Setup ops: drive_claim (a real `drive claim` on G: one passing claim row, model model-c, from G's fresh facts), drive_claim_other_slug (the same for slug other), gp_claim_row (the real driver in checker mode on {spec, claims} with --force and a checker that exits `exit`: a row with a blank model), append_commit, add_commit, write, branch, mkdir, detach, commit_truth (track .truth/ledger.jsonl), ledger_row (one consistent ledger.py write for slug other). `sub`: G one folder below its work tree's top.",
+  "note": "Rows of the plan claim (truth-phases claims section 1, rows 24a to 24g). Each case builds G (claims 0.2), applies its setup ops in order, then runs `plan --root R --slug acme --spec docs/specs/acme-spec.md --claims docs/specs/acme-claims.md` once (twice for `twice`). Expected values come from the claims doc; `branch` and `head` are read from git before the run (R17). `faults` holds answers a named fault would give: the row's check must reject each one (the self-check runs them through the same check). Setup ops: drive_claim (a real `drive claim` on G: one passing claim row, model model-c, from G's fresh facts), claim_row_of_slug (the same row for another slug, written by ledger.py itself: `drive claim` takes G's facts, which name acme only), gp_claim_row and gp_test_row (the real driver in checker mode on {spec, claims} with --force and a checker that exits `exit`: a claim or test row with a blank model), facts_model (G's facts name another claims model, committed), strip_commit (write back the bytes an append_commit added, so the claim inputs return to an older row's bytes; never `git revert`, which would also delete the committed ledger record), append_commit, add_commit, write, stage, branch, checkout_new_branch, mkdir, detach, commit_truth (track .truth/ledger.jsonl and .truth/.gitignore), ledger_row (one consistent ledger.py write for slug other). `sub`: G one folder below its work tree's top. The no-write check also compares every folder, since git hides an empty one.",
   "cases": [
     {
       "name": "a_no_claim_row_while_the_facts_name_model_c",
@@ -11,6 +11,13 @@
       "faults": {"the facts say so": {"claims_model": "model-c"}, "an empty name for unknown": {"claims_model": ""}}
     },
     {
+      "name": "a_branch_name_with_slashes",
+      "row": "24a",
+      "setup": [{"op": "checkout_new_branch", "name": "work/deep/x"}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
+      "faults": {"the last name part only": {"branch": "x"}}
+    },
+    {
       "name": "b_passing_claim_row_by_drive_claim",
       "row": "24b",
       "setup": [{"op": "drive_claim"}],
@@ -18,11 +25,25 @@
       "faults": {"a proven author dropped": {"claims_model": null}, "another model": {"claims_model": "model-t"}}
     },
     {
+      "name": "b_row_model_differs_from_the_facts_model",
+      "row": "24b",
+      "setup": [{"op": "drive_claim"}, {"op": "facts_model", "model": "model-z"}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": "model-c"},
+      "faults": {"the facts' model read": {"claims_model": "model-z"}, "a proven author dropped": {"claims_model": null}}
+    },
+    {
       "name": "b_passing_claim_row_of_another_slug",
       "row": "24b",
-      "setup": [{"op": "drive_claim_other_slug"}],
+      "setup": [{"op": "claim_row_of_slug", "slug": "other"}],
       "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
       "faults": {"rows of any slug": {"claims_model": "model-c"}}
+    },
+    {
+      "name": "b_passing_claim_row_of_slug_acme_1",
+      "row": "24b",
+      "setup": [{"op": "claim_row_of_slug", "slug": "acme-1"}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
+      "faults": {"a slug prefix match": {"claims_model": "model-c"}}
     },
     {
       "name": "c_claims_doc_edited_and_committed_after_the_pass",
@@ -32,6 +53,20 @@
       "faults": {"an older pass": {"claims_model": "model-c"}}
     },
     {
+      "name": "c_spec_edited_and_committed_after_the_pass",
+      "row": "24c",
+      "setup": [{"op": "drive_claim"}, {"op": "append_commit", "path": "docs/specs/acme-spec.md", "text": "\nOne line added after the claim row.\n"}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
+      "faults": {"a hash over the claims doc alone": {"claims_model": "model-c"}}
+    },
+    {
+      "name": "c_claims_doc_edited_then_reverted_to_the_same_bytes",
+      "row": "24c",
+      "setup": [{"op": "drive_claim"}, {"op": "append_commit", "path": "docs/specs/acme-claims.md", "text": "\nOne line added after the claim row.\n"}, {"op": "strip_commit", "path": "docs/specs/acme-claims.md", "text": "\nOne line added after the claim row.\n"}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": "model-c"},
+      "faults": {"a change in the history read as stale": {"claims_model": null}}
+    },
+    {
       "name": "d_later_failing_claim_row_on_the_same_bytes",
       "row": "24d",
       "setup": [{"op": "drive_claim"}, {"op": "gp_claim_row", "exit": 1}],
@@ -39,11 +74,39 @@
       "faults": {"any past pass": {"claims_model": "model-c"}}
     },
     {
+      "name": "d_failing_row_then_a_passing_row",
+      "row": "24d",
+      "setup": [{"op": "gp_claim_row", "exit": 1}, {"op": "drive_claim"}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": "model-c"},
+      "faults": {"a failure anywhere blocks": {"claims_model": null}}
+    },
+    {
       "name": "d_passing_claim_row_with_a_blank_model",
       "row": "24d",
       "setup": [{"op": "gp_claim_row", "exit": 0}],
       "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
       "faults": {"the facts fill a blank": {"claims_model": "model-c"}, "a blank as text": {"claims_model": ""}}
+    },
+    {
+      "name": "d_passing_blank_model_row_after_a_model_pass",
+      "row": "24d",
+      "setup": [{"op": "drive_claim"}, {"op": "gp_claim_row", "exit": 0}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
+      "faults": {"the older model fills a blank": {"claims_model": "model-c"}}
+    },
+    {
+      "name": "d_latest_row_on_other_bytes_older_row_matches",
+      "row": "24d",
+      "setup": [{"op": "drive_claim"}, {"op": "append_commit", "path": "docs/specs/acme-claims.md", "text": "\nOne line added after the claim row.\n"}, {"op": "gp_claim_row", "exit": 0}, {"op": "strip_commit", "path": "docs/specs/acme-claims.md", "text": "\nOne line added after the claim row.\n"}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
+      "faults": {"any pass on these bytes": {"claims_model": "model-c"}}
+    },
+    {
+      "name": "d_later_failing_test_row_keeps_the_claim_pass",
+      "row": "24d",
+      "setup": [{"op": "drive_claim"}, {"op": "gp_test_row", "exit": 1}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": "model-c"},
+      "faults": {"the latest row of any stage": {"claims_model": null}}
     },
     {
       "name": "e_branch_truth_acme_1_tests",
@@ -132,6 +195,27 @@
       "faults": {"a dirty tree read clean": {"exit": 0}, "another token": {"error": "detached_head: planted"}}
     },
     {
+      "name": "g_src_file_modified_beside_a_modified_ledger",
+      "row": "24g",
+      "setup": [{"op": "add_commit", "path": "src/x.py", "text": "X = 1\n"}, {"op": "commit_truth"}, {"op": "ledger_row"}, {"op": "write", "path": "src/x.py", "text": "X = 2\n"}],
+      "expect": {"exit": 2, "error": "tree_not_clean"},
+      "faults": {"a ledger exemption for the whole tree": {"exit": 0}}
+    },
+    {
+      "name": "g_src_file_modified_beside_a_modified_report",
+      "row": "24g",
+      "setup": [{"op": "add_commit", "path": "docs/inspections/acme-spec-inspection.md", "text": "verdict: pass\n"}, {"op": "add_commit", "path": "src/x.py", "text": "X = 1\n"}, {"op": "write", "path": "docs/inspections/acme-spec-inspection.md", "text": "verdict: fail\n"}, {"op": "write", "path": "src/x.py", "text": "X = 2\n"}],
+      "expect": {"exit": 2, "error": "tree_not_clean"},
+      "faults": {"a report exemption for the whole tree": {"exit": 0}}
+    },
+    {
+      "name": "g_staged_only_change",
+      "row": "24g",
+      "setup": [{"op": "add_commit", "path": "src/x.py", "text": "X = 1\n"}, {"op": "write", "path": "src/x.py", "text": "X = 2\n"}, {"op": "stage", "paths": ["src/x.py"]}],
+      "expect": {"exit": 2, "error": "tree_not_clean"},
+      "faults": {"a staged change read clean": {"exit": 0}}
+    },
+    {
       "name": "g_only_a_committed_ledger_record_modified",
       "row": "24g",
       "setup": [{"op": "commit_truth"}, {"op": "ledger_row"}],
@@ -146,6 +230,20 @@
       "faults": {"the report read as a dirty file": {"exit": 2, "error": "tree_not_clean: planted"}}
     },
     {
+      "name": "g_untracked_file",
+      "row": "24g",
+      "setup": [{"op": "write", "path": "notes/scratch.txt", "text": "a note\n"}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
+      "faults": {"an untracked file read as a modified one": {"exit": 2, "error": "tree_not_clean: planted"}}
+    },
+    {
+      "name": "g_only_truth_gitignore_modified",
+      "row": "24g",
+      "setup": [{"op": "commit_truth"}, {"op": "write", "path": ".truth/.gitignore", "text": "ledger.db\n# edited\n"}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
+      "faults": {"only the ledger record exempt": {"exit": 2, "error": "tree_not_clean: planted"}}
+    },
+    {
       "name": "g_root_one_folder_below_the_top",
       "row": "24g",
       "sub": "sub",
@@ -158,6 +256,11 @@
     {"name": "plan writes a ledger row", "rows": ["f_twice_in_a_row_on_g"], "cmds": [["$PY", "-I", "$LEDGER", "--repo", "$ROOT", "--slug", "other", "artifact", "--kind", "spec", "--path", "docs/specs/acme-spec.md"]], "answer": "expected", "must_report": "ledger"},
     {"name": "plan makes a branch", "rows": ["a_no_claim_row_while_the_facts_name_model_c"], "cmds": [["git", "-C", "$ROOT", "branch", "truth/acme-1-claims"]], "answer": "expected", "must_report": "refs"},
     {"name": "plan answers the facts' author", "rows": ["a_no_claim_row_while_the_facts_name_model_c"], "cmds": [], "answer": {"ok": true, "exit": 0, "phase": "plan", "branch": "$BRANCH", "head": "$HEAD", "child_slug": "acme-1", "claims_model": "model-c"}, "must_report": "claims_model"},
-    {"name": "null target", "rows": ["*"], "cmds": [], "answer": {"ok": true, "exit": 0, "phase": "plan"}, "must_report": ""}
+    {"name": "null target", "rows": ["*"], "cmds": [], "answer": {"ok": true, "exit": 0, "phase": "plan"}, "must_report": ""},
+    {"name": "plan answers the facts' author after the pass", "rows": ["b_row_model_differs_from_the_facts_model"], "cmds": [], "answer": {"ok": true, "exit": 0, "phase": "plan", "branch": "$BRANCH", "head": "$HEAD", "child_slug": "acme-1", "claims_model": "model-z"}, "must_report": "claims_model"},
+    {"name": "plan makes a commit", "rows": ["a_no_claim_row_while_the_facts_name_model_c"], "cmds": [["git", "-C", "$ROOT", "commit", "--allow-empty", "-q", "-m", "planted"]], "answer": "expected", "must_report": "moved head"},
+    {"name": "plan stages a file", "rows": ["a_no_claim_row_while_the_facts_name_model_c"], "cmds": [["git", "-C", "$ROOT", "add", ".truth/.gitignore"]], "answer": "expected", "must_report": "files git sees"},
+    {"name": "plan writes a file", "rows": ["a_no_claim_row_while_the_facts_name_model_c"], "cmds": [["sh", "-c", "echo x > $ROOT/stray.txt"]], "answer": "expected", "must_report": "changed files"},
+    {"name": "plan makes the child's worktree folder", "rows": ["a_no_claim_row_while_the_facts_name_model_c"], "cmds": [["mkdir", "-p", "$ROOT/.claude/worktrees/truth-acme-1-claims"]], "answer": "expected", "must_report": "folders"}
   ]
 }

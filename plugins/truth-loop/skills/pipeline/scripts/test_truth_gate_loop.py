@@ -169,14 +169,19 @@ def commits_of(repo, env):
 
 
 def porcelain(repo, env):
-    return git(repo, env, "status", "--porcelain=v1", "--untracked-files=all")
+    """`git status` as text. Bytecode caches (`__pycache__/`) a checker may write when it imports a sibling script do not
+    count as a change of the tree: they hold no tracked file and no claim speaks of them."""
+    out = git(repo, env, "status", "--porcelain=v1", "--untracked-files=all")
+    return "".join(ln for ln in out.splitlines(True) if "__pycache__/" not in ln)
 
 
 def files_of(repo, skip_git=True):
-    """{rel: (kind, digest or target, mode)} of every file under repo outside .git (the test's own reads)."""
+    """{rel: (kind, digest or target, mode)} of every file under repo outside .git and outside `__pycache__` folders
+    (the test's own reads)."""
     out = {}
     for d, subdirs, names in os.walk(repo):
         rel_d = os.path.relpath(d, repo)
+        subdirs[:] = [s for s in subdirs if s != "__pycache__"]
         if skip_git and rel_d == ".":
             subdirs[:] = [s for s in subdirs if s != ".git"]
         for n in names:
@@ -191,6 +196,17 @@ def files_of(repo, skip_git=True):
                 out[rel] = ("file", sha256_path(full), stat.S_IMODE(st.st_mode) & 0o111)
             else:
                 out[rel] = ("other", "", st.st_mode)
+    return out
+
+
+def dirs_of(repo):
+    """Every folder under repo outside .git and `__pycache__` (git status hides an empty folder; this does not)."""
+    out = set()
+    for d, subdirs, _names in os.walk(repo):
+        rel_d = os.path.relpath(d, repo)
+        subdirs[:] = [s for s in subdirs if s != "__pycache__" and not (rel_d == "." and s == ".git")]
+        for s_ in subdirs:
+            out.add(os.path.normpath(os.path.join(rel_d, s_)))
     return out
 
 
@@ -326,7 +342,9 @@ def build_g(base, env, sub=None):
 def run_tg(tg, argv, cwd, env, extra_env=None):
     e = dict(env)
     e.update(extra_env or {})
-    return subprocess.run([PY, "-I", tg] + list(argv), cwd=cwd, env=e, capture_output=True, text=True,
+    # -I ignores PYTHONDONTWRITEBYTECODE, so -B keeps a checker that imports a sibling script from writing a __pycache__
+    # inside the layout copy (a write the status, file and folder comparisons would call a change)
+    return subprocess.run([PY, "-I", "-B", tg] + list(argv), cwd=cwd, env=e, capture_output=True, text=True,
                           timeout=TG_TIMEOUT)
 
 
@@ -498,15 +516,33 @@ def drive_claim_argv(root, slug):
             "--claims", CLAIMS]
 
 
+def gp_row(g, stage, code):
+    """One gate row of `stage` for slug acme written by the real driver (GP --force over a command that exits `code`,
+    on the claim inputs now on disk). GP rows carry no model. Returns problems."""
+    R, env = g.root, g.env
+    before = log_rows(R, env)
+    p = run([PY, "-I", GP, "--repo", R, "--slug", SLUG, "--stage", stage, "--input", CLAIMS, "--input", SPEC,
+             "--force", "--", PY, "-c", f"import sys; sys.exit({code})"], R, env, timeout=TG_TIMEOUT)
+    new = log_rows(R, env)[len(before):]
+    rows = [r for r in new if r["stage"] == stage and r["slug"] == SLUG]
+    want = "pass" if code == 0 else "fail"
+    if not (p.returncode == (0 if code == 0 else 1) and len(rows) == 1 and rows[0]["status"] == want
+            and rows[0]["model"] is None and rows[0]["input_hash"] == claim_input_hash(R)):
+        return [f"setup gp_{stage}_row: the driver must write one {want} {stage} row with a blank model on the claim "
+                f"inputs now on disk; GP exit {p.returncode}, new rows {short(new)}, stderr {p.stderr[-300:]!r}"]
+    return []
+
+
 def setup_24(g, op, mode):
     """One setup op of a C-TRUTH-24 case. Returns problems: a setup that did not land reads red, never skipped."""
     R, env, kind = g.root, g.env, op["op"]
-    if kind in ("drive_claim", "drive_claim_other_slug"):
-        slug = SLUG if kind == "drive_claim" else "other"
+    if kind in ("drive_claim", "claim_row_of_slug"):
+        slug = SLUG if kind == "drive_claim" else op["slug"]
         before = log_rows(R, env)
-        if mode == "real":  # the claims doc: "a passing claim row by `drive claim`", rows by the real GP
+        if mode == "real" and kind == "drive_claim":  # the claims doc: "a passing claim row by `drive claim`"
             p = run_tg(TG, drive_claim_argv(R, slug), R, env)
-        else:  # self-checks: the same ledger state, written by ledger.py itself
+        else:  # self-checks, and a row of another slug (`drive claim` takes G's facts, which name slug acme only):
+            # the same ledger state, written by ledger.py itself
             p = run([PY, "-I", LEDGER, "--repo", R, "--slug", slug, "gate", "--stage", "claim", "--checker",
                      "truth_gate.py", "--status", "pass", "--input", CLAIMS, "--input", SPEC, "--model", "model-c"],
                     R, env)
@@ -514,22 +550,38 @@ def setup_24(g, op, mode):
         rows = claim_rows(new, slug)
         if not (len(rows) == 1 and rows[0]["status"] == "pass" and rows[0]["model"] == "model-c"
                 and rows[0]["input_hash"] == claim_input_hash(R)):
-            return [f"setup {kind}: `drive claim` on G must leave one passing claim row of slug {slug}, model model-c "
-                    f"(G's fresh facts), on the claim inputs now on disk; new rows {short(new)}; drive exit "
-                    f"{p.returncode}, stdout {p.stdout[:300]!r}, stderr {p.stderr[-300:]!r}"]
+            return [f"setup {kind}: a passing claim row of slug {slug}, model model-c (G's fresh facts), on the claim "
+                    f"inputs now on disk, must be the one new row; new rows {short(new)}; exit {p.returncode}, "
+                    f"stdout {p.stdout[:300]!r}, stderr {p.stderr[-300:]!r}"]
         return []
-    if kind == "gp_claim_row":
-        code = op["exit"]
-        before = log_rows(R, env)
-        p = run([PY, "-I", GP, "--repo", R, "--slug", SLUG, "--stage", "claim", "--input", CLAIMS, "--input", SPEC,
-                 "--force", "--", PY, "-c", f"import sys; sys.exit({code})"], R, env, timeout=TG_TIMEOUT)
-        new = log_rows(R, env)[len(before):]
-        rows = claim_rows(new)
-        want = "pass" if code == 0 else "fail"
-        if not (p.returncode == (0 if code == 0 else 1) and len(rows) == 1 and rows[0]["status"] == want
-                and rows[0]["model"] is None and rows[0]["input_hash"] == claim_input_hash(R)):
-            return [f"setup gp_claim_row: the driver must write one {want} claim row with a blank model on the claim "
-                    f"inputs now on disk; GP exit {p.returncode}, new rows {short(new)}, stderr {p.stderr[-300:]!r}"]
+    if kind in ("gp_claim_row", "gp_test_row"):
+        return gp_row(g, "claim" if kind == "gp_claim_row" else "test", op["exit"])
+    if kind == "facts_model":  # G's facts file, with the model it names for claims changed and committed
+        path = os.path.join(R, FACTS)
+        with open(path, encoding="utf-8") as f:
+            obj = json.load(f)
+        obj["models"]["claims"] = op["model"]
+        with open(path, "wb") as f:
+            f.write(canonical(obj))
+        commit_all(g.top, env, f"setup: the facts name {op['model']} for claims")
+        return []
+    if kind == "strip_commit":  # undo an append_commit by writing the old bytes back (never `git revert`: the revert
+        path = os.path.join(R, op["path"])  # would also delete the ledger record the append committed)
+        with open(path, encoding="utf-8", newline="") as f:
+            text = f.read()
+        if not text.endswith(op["text"]):
+            return [f"setup strip_commit: {op['path']} must end with the appended text {op['text']!r}"]
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            f.write(text[:len(text) - len(op["text"])])
+        commit_all(g.top, env, f"setup: undo the edit of {op['path']}")
+        if claim_input_hash(R) not in {r["input_hash"] for r in log_rows(R, env) if r["stage"] == "claim"}:
+            return ["setup strip_commit: the claim inputs must hold the bytes a recorded claim row was written on"]
+        return []
+    if kind == "stage":
+        git(R, env, "add", "--", *op["paths"])
+        return []
+    if kind == "checkout_new_branch":
+        git(R, env, "checkout", "-q", "-b", op["name"])
         return []
     if kind in ("append_commit", "add_commit", "write"):
         path = os.path.join(R, op["path"])
@@ -579,7 +631,7 @@ def commit_truth(R, env):
 
 def state_of(R, env, remote=None):
     st = {"head": head_of(R, env), "refs": refs_of(R, env), "commits": commits_of(R, env), "status": porcelain(R, env),
-          "files": files_of(R), "ledger": truth_bytes(R)}
+          "files": files_of(R), "dirs": dirs_of(R), "ledger": truth_bytes(R)}
     if remote:
         st["remote"] = refs_of(remote, env)
     return st
@@ -606,6 +658,8 @@ def unchanged_problems(before, after, who):
     changed = sorted(dict_diff(before["files"], after["files"]))
     if changed:
         probs.append(f"{who} changed files: {changed}")
+    if after["dirs"] != before["dirs"]:
+        probs.append(f"{who} changed the folders: {sorted(after['dirs'] ^ before['dirs'])}")
     return probs
 
 
@@ -754,6 +808,8 @@ def op_26(g, op):
     elif kind == "rm_commit":
         git(R, env, "rm", "-q", "--", *op["paths"])
         git(R, env, "commit", "-q", "-m", "setup: remove " + ", ".join(op["paths"]))
+    elif kind == "stage":  # a change in the index only: `git add` of the paths, no commit
+        git(R, env, "add", "--", *op["paths"])
     elif kind == "commit_truth":
         commit_truth(R, env)
     elif kind == "ledger_row":
@@ -785,7 +841,9 @@ def make_b(g, b, scratch, subs):
 def files_as_moved(before_files, R, env, old, new):
     """Every file as before, except each path the move from old to new changes, which reads as it stands at new."""
     want = {k: v for k, v in before_files.items()}
-    out = git(R, env, "diff", "--name-only", "-z", old, new)
+    # --no-renames: git's default rename detection lists only the NEW path of a pure rename, which would leave the
+    # old path in the oracle although the move removes it
+    out = git(R, env, "diff", "--name-only", "--no-renames", "-z", old, new)
     for path in [x for x in out.split("\0") if x]:
         data = git_bytes(R, env, f"{new}:{path}")
         if data is None:
@@ -850,6 +908,11 @@ def adopt_case(case, base, tg=None, extra_env=None):
         tg_in = layout_copy(ROOT, os.path.join(R, case["layout"]))
         commit_all(g.top, env, "setup: a layout copy of the plugin inside R")
         tg_path = tg or tg_in
+        if case.get("via_link"):  # run it through a symlink to its FOLDER: "beside the script's real path" (R-TRUTH-11)
+            link_dir = os.path.join(base, "links")
+            os.makedirs(link_dir)
+            os.symlink(os.path.dirname(tg_in), os.path.join(link_dir, "scripts"))
+            tg_path = tg or os.path.join(link_dir, "scripts", "truth_gate.py")
     for op in case.get("pre", []):
         op_26(g, op)
     branch = case.get("branch") or case["b"]["name"]
@@ -1568,36 +1631,44 @@ def run_n_problems(case, fx, R, env, rec, child_slug):
     return probs + stopped_problems(rec, "test", 2)
 
 
-def run_n1_problems(case, fx, R, env, rec, child_slug, before_rows, after_rows, prev_tip):
-    """Steps 3 to 5 of R-TRUTH-13's case, on run N+1."""
+RUN_LABELS = ["N", "N+1", "N+2"]
+
+
+def run_n1_problems(case, fx, R, env, rec, child_slug, before_rows, after_rows, prev_tip, i=1):
+    """Steps 3 to 5 of R-TRUTH-13's case, on run N+1 (i=1) or on run N+2 (i=2, a contradicts case: the stall of 37c, the
+    near misses of 37d). Run i's re-check holds the names the base facts list: run N's `recheck.contradicts` for i=1, the
+    `carried_after` of the run before for i=2; its new facts carry exactly its own `carried_after`."""
+    who = "run " + RUN_LABELS[i]
     probs = harness_problems(rec)
     runs = rec["child_runs"]
     if len(runs) != 1:
-        return probs + [f"run N+1 made {len(runs)} workflow() calls, not one"]
+        return probs + [f"{who} made {len(runs)} workflow() calls, not one"]
     run = runs[0]
     A = run["args"] if isinstance(run["args"], dict) else {}
     rows = claim_rows(before_rows)
     author = fx["agents"][case["runs"][0]["claims"]]["model"]
     if not rows:
-        probs.append("step 3: no claim row before run N+1")
+        probs.append(f"step 3: no claim row before {who}")
     else:
         latest = rows[-1]
         if latest["status"] != "pass" or latest["model"] != author:
-            probs.append(f"step 3: the latest claim row before run N+1 is {latest['status']!r} with model "
+            probs.append(f"step 3: the latest claim row before {who} is {latest['status']!r} with model "
                          f"{latest['model']!r}, not a pass by the claims author {author!r}")
         for key, want in (("claims_branch", FEATURE), ("claims_sha", prev_tip), ("claims_model", latest["model"])):
             if key not in A:
-                probs.append(f"step 3: the child args of run N+1 lack {key}: it does not resume at tests")
+                probs.append(f"step 3: the child args of {who} lack {key}: it does not resume at tests")
             elif A[key] != want:
                 probs.append(f"step 3: the child args hold {key} {A[key]!r}, not {want!r}")
     if any(c["label"] == "claims" for c in run["calls"]):
-        probs.append("step 3: the child of run N+1 called the claims author: it did not resume at tests")
+        probs.append(f"step 3: the child of {who} called the claims author: it did not resume at tests")
     if case["kind"] == "contradicts":
+        handed = case["names"] if i == 1 else case["runs"][i - 1]["carried_after"]
         prompts = [c["prompt"] for c in run["calls"] if c["label"] == "claims-recheck"]
-        for name in case["names"]:
+        for name in handed:
             if not any(holds_name(p, name) for p in prompts):
-                probs.append(f"step 3: no re-check prompt of run N+1 holds {name!r} ({len(prompts)} re-check prompts)")
+                probs.append(f"step 3: no re-check prompt of {who} holds {name!r} ({len(prompts)} re-check prompts)")
     else:
+        assert i == 1, "the survivor case has two runs"
         surv = fx["judge"][case["survivor_judge"]]["survivors"][0]
         prompts = [c["prompt"] for c in run["calls"] if c["label"] == "equivalents-judge"]
         for field in ("mutant", "input", "breaks", "kill_row"):
@@ -1612,8 +1683,9 @@ def run_n1_problems(case, fx, R, env, rec, child_slug, before_rows, after_rows, 
         carried, gap2 = dig(facts, "carried", "contradicts")
         if gap1 or now != []:
             probs.append(f"step 4: the new facts read recheck.contradicts {now!r} ({gap1}), not []")
-        if gap2 or not isinstance(carried, list) or set(carried) != set(case["names"]) or len(carried) != len(case["names"]):
-            probs.append(f"step 4: the new facts read carried.contradicts {carried!r} ({gap2}), not {case['names']!r}")
+        want_carried = case["runs"][i]["carried_after"]
+        if gap2 or not isinstance(carried, list) or set(carried) != set(want_carried) or len(carried) != len(want_carried):
+            probs.append(f"step 4: the new facts read carried.contradicts {carried!r} ({gap2}), not {want_carried!r}")
     else:
         surv = fx["judge"][case["survivor_judge"]]["survivors"][0]
         now, gap1 = dig(facts, "equivalents", "survivors")
@@ -1626,7 +1698,7 @@ def run_n1_problems(case, fx, R, env, rec, child_slug, before_rows, after_rows, 
         want = {k: surv[k] for k in ("input", "breaks", "kill_row")}
         if gap3 or det != want:
             probs.append(f"step 4: carried.details.{case['mutant']} {det!r} ({gap3}), not {want!r}")
-    probs += step5_problems(rec, before_rows, after_rows, "run N+1", claim_skips=True, test_passes=True)
+    probs += step5_problems(rec, before_rows, after_rows, who, claim_skips=True, test_passes=(i == 1))
     return probs
 
 
@@ -1657,20 +1729,23 @@ def step5_problems(rec, before_rows, after_rows, who, claim_skips, test_passes):
 
 @pytest.mark.parametrize("case", cases(FIX_37), ids=case_ids)
 def test_C_TRUTH_37_loop_across_runs(case, tmp_path):
-    """@claim C-TRUTH-37 · rows 37a, 37b, 37c: on a scratch repo with the real TG, GP and git and both workflows under the
+    """@claim C-TRUTH-37 · rows 37a, 37b, 37c, 37d: on a scratch repo with the real TG, GP and git and both workflows under the
     loop harness, (1) run N's re-check rules `C-ACME-09 e15` and `claims §0.4` CONTRADICTS (37b: its judge rules M7 a
     survivor), the facts committed on truth/<child_slug>-review list them and the throw's tail is the sha256 of those
     bytes; (2) the post-throw adopt fast-forwards and stopped_at is 'test'; (3) run N+1 resumes at tests with the claim
     row's model and its re-check prompt holds both names (37b: its judge prompt holds M7's input, breaks and kill_row);
     (4) the new facts carry the findings no one judged again; (5) claim skips, test passes, review fails with
     carried_findings, no checker-mode drive handoff, stopped_at 'review'; 37c: run N+2 with nothing changed stops at
-    'review' again (the stall fails closed, never a pass)."""
+    'review' again with both names still carried (the stall fails closed, never a pass); 37d: run N+1's re-check answers
+    six entries that only resemble the names (another case, a longer name, a shorter one) and both names stay carried,
+    run N+2's answers one entry named exactly `C-ACME-09 e15` and only that name leaves carried, so the review row
+    still fails on `claims §0.4`."""
     base = str(tmp_path)
     env = scrubbed_env(os.path.join(base, "env"))
     fx = fixture(FIX_37)
     R = build_loop_repo(base, env, fx)
     texts = loop_texts(fx, R)
-    labels = ["N", "N+1", "N+2"]
+    labels = RUN_LABELS
     for i, spec in enumerate(case["runs"]):
         child_slug = free_child_slug(R, env)
         assert child_slug == f"{SLUG}-{i + 1}", f"oracle: run {labels[i]} should find {SLUG}-{i + 1} free, found {child_slug}"
@@ -1680,11 +1755,8 @@ def test_C_TRUTH_37_loop_across_runs(case, tmp_path):
         after_rows = log_rows(R, env)
         if i == 0:
             probs = run_n_problems(case, fx, R, env, rec, child_slug)
-        elif i == 1:
-            probs = run_n1_problems(case, fx, R, env, rec, child_slug, before_rows, after_rows, prev_tip)
         else:
-            probs = harness_problems(rec) + step5_problems(rec, before_rows, after_rows, "run N+2", claim_skips=True,
-                                                           test_passes=False)
+            probs = run_n1_problems(case, fx, R, env, rec, child_slug, before_rows, after_rows, prev_tip, i)
         assert not probs, f"{case['row']} {case['name']}, run {labels[i]}:\n- " + "\n- ".join(probs)
 
 
@@ -1695,20 +1767,36 @@ def test_C_TRUTH_37_fixture_holds_the_five_step_and_survivor_cases():
     author answers only in run N; every mutant of the tautology note names a file of the plugin and rows that exist."""
     fx = fixture(FIX_37)
     by_row = {c["row"]: c for c in fx["cases"]}
-    assert set(by_row) == {"37a", "37b", "37c"}
+    assert set(by_row) == {"37a", "37b", "37c", "37d"}
     for c in fx["cases"]:
         for i, r in enumerate(c["runs"]):
             assert (r["claims"] is not None) == (i == 0), (c["name"], i)
             for key, table in (("tests", fx["agents"]), ("review", fx["agents"]), ("recheck", fx["recheck"]),
                                ("judge", fx["judge"])):
                 assert r[key] in table, (c["name"], i, key)
-    for row in ("37a", "37c"):
+            if c["kind"] == "contradicts":
+                assert ("carried_after" in r) == (i > 0), (c["name"], i)
+    for row in ("37a", "37c", "37d"):
         c = by_row[row]
         first = {e["claim"]: e["verdict"] for e in fx["recheck"][c["runs"][0]["recheck"]]["entries"]}
         assert all(first.get(n) == "CONTRADICTS" for n in c["names"]) and len(c["names"]) == 2, first
+        assert c["names"] == ["C-ACME-09 e15", "claims §0.4"], c["names"]
+    for row in ("37a", "37c"):
+        c = by_row[row]
         later = {e["claim"] for r in c["runs"][1:] for e in fx["recheck"][r["recheck"]]["entries"]}
         assert not later & set(c["names"]), later
-        assert c["names"] == ["C-ACME-09 e15", "claims §0.4"], c["names"]
+        assert all(r["carried_after"] == c["names"] for r in c["runs"][1:]), c["name"]
+    c, names = by_row["37d"], by_row["37d"]["names"]
+    near = fx["recheck"][c["runs"][1]["recheck"]]["entries"]
+    exact = fx["recheck"][c["runs"][2]["recheck"]]["entries"]
+    assert all(e["verdict"] == "SUPPORTED" and e["test_can_say_no"] is True for e in near + exact), "only the name rule may decide"
+    assert not {e["claim"] for e in near} & set(names), "a near-miss entry equals a carried name"
+    for n in names:   # each name has a neighbour of the kinds a loose rule would take for it
+        assert [e["claim"] for e in near if e["claim"] != n and e["claim"].casefold() == n.casefold()], n
+        assert [e["claim"] for e in near if e["claim"] != n and e["claim"].startswith(n)], n
+    assert [e["claim"] for e in near if e["claim"] != names[0] and names[0].startswith(e["claim"])], "no shorter name"
+    assert [e["claim"] for e in exact] == [names[0]], exact
+    assert [r["carried_after"] for r in c["runs"][1:]] == [names, names[1:]], c["runs"]
     c = by_row["37b"]
     surv = fx["judge"][c["survivor_judge"]]["survivors"]
     assert [s["mutant"] for s in surv] == ["M7"] and all(surv[0][k] for k in ("input", "breaks", "kill_row"))
@@ -1865,14 +1953,14 @@ def test_C_TRUTH_37_harness_spec_box_answers_carry_the_pipeline_without_truth(tm
 
 
 # ---- the oracle side of C-TRUTH-37 can say no: fabricated known-bad worlds the step checks must flag ----------------
-def world_37(base, env, facts_n, facts_n1=None):
-    """A real repo shaped like the loop after run N (and N+1): feature fast-forwarded onto truth/acme-1-review (and
-    truth/acme-2-review), each review tip holding the given facts bytes."""
+def world_37(base, env, facts_n, facts_n1=None, facts_n2=None):
+    """A real repo shaped like the loop after run N (and N+1, N+2): feature fast-forwarded onto truth/acme-1-review (and
+    truth/acme-2-review, truth/acme-3-review), each review tip holding the given facts bytes."""
     R = os.path.join(base, "world")
     new_repo(R, env)
     write_file(os.path.join(R, "a.txt"), "a\n")
     tips = [commit_all(R, env, "c0")]
-    for n, data in ((1, facts_n), (2, facts_n1)):
+    for n, data in ((1, facts_n), (2, facts_n1), (3, facts_n2)):
         if data is None:
             break
         git(R, env, "checkout", "-q", "-b", f"truth/{SLUG}-{n}-review")
@@ -1880,6 +1968,7 @@ def world_37(base, env, facts_n, facts_n1=None):
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "wb") as f:
             f.write(data)
+        write_file(os.path.join(R, f"run{n}.txt"), f"run {n}\n")   # a commit even when two runs hold the same facts bytes
         tips.append(commit_all(R, env, f"facts of run {n}"))
         git(R, env, "checkout", "-q", FEATURE)
         git(R, env, "merge", "--ff-only", "-q", f"truth/{SLUG}-{n}-review")
@@ -1994,3 +2083,76 @@ def test_C_TRUTH_37_step_checks_say_no_on_known_bad_worlds(kind, tmp_path):
             assert any(want in x for x in probs), (want, probs)
         probs = n1(rec_n1(), b=[row(1, "claim", "pass", None)])
         assert any("step 3" in x for x in probs), probs
+
+
+def test_C_TRUTH_37_step_checks_say_no_on_near_miss_and_stall_worlds(tmp_path):
+    """@claim C-TRUTH-37 · self-check (green by design): on row 37d's world (the facts of run N list both names, run N+1
+    carries both, run N+2 carries `claims §0.4` alone) the run N+1 and run N+2 step checks pass, and each planted fault
+    is flagged: facts that dropped `C-ACME-09 e15` after near-miss entries (a case fold, a longer or a shorter name),
+    facts that keep it after an entry named exactly that, the wrong name dropped, both dropped, a re-check on run N+2
+    that is not empty of findings, a re-check prompt that lacks a name the base facts list, a claims author on run N+2,
+    a failing test row, a claim row, a passing or carried-less review row, a handoff row, stopped_at elsewhere; a
+    passing test row or none at all (a skip) on run N+2 reads clean."""
+    env = scrubbed_env(os.path.join(str(tmp_path), "env"))
+    fx = fixture(FIX_37)
+    case = next(c for c in fx["cases"] if c["row"] == "37d")
+    names, last = case["names"], case["names"][1:]
+
+    def facts(contradicts, carried):
+        return canonical({"recheck": {"contradicts": contradicts}, "carried": {"contradicts": carried}})
+
+    f_n, f_n1, f_n2 = facts(names, []), facts([], names), facts([], last)
+    before = [row(1, "claim", "pass", "fable")]
+    review = row(3, "review", "fail", "model-r", {"carried_findings": ["x"]})
+    after = before + [row(2, "test", "pass", "fable"), review]
+    prompt = "judge again: " + " | ".join(json.dumps(n) for n in names)
+
+    def world(label, data_n1, data_n2):
+        sub = os.path.join(str(tmp_path), label)
+        os.makedirs(sub)
+        return world_37(sub, env, f_n, data_n1, data_n2)
+
+    def rec_of(R, tips, i, args=None, calls=None, child_calls=None, stopped="review"):
+        good = [tg_rec("drive", "claim", "--root", R), tg_rec("drive", "test", "--root", R),
+                tg_rec("drive", "review", "--root", R), tg_rec("drive", "handoff", "--resume-only")]
+        a = {"claims_branch": FEATURE, "claims_sha": tips[i], "claims_model": "fable"} if args is None else args
+        cc = [{"label": "claims-recheck", "prompt": prompt}] if child_calls is None else child_calls
+        return {"harness_errors": [], "threw": None, "threw_name": None, "returned": {"stopped_at": stopped},
+                "child_runs": [{"args": a, "calls": cc, "threw": None, "threw_name": None}],
+                "calls": good if calls is None else calls}
+
+    def check(R, tips, i, rec, b=before, a=after):
+        return run_n1_problems(case, fx, R, env, rec, f"{SLUG}-{i + 1}", b, a, tips[i], i)
+
+    R, tips = world("good", f_n1, f_n2)
+    for i in (1, 2):
+        assert check(R, tips, i, rec_of(R, tips, i)) == [], (i, check(R, tips, i, rec_of(R, tips, i)))
+    assert check(R, tips, 2, rec_of(R, tips, 2), a=[before[0], review]) == [], "a skipped test gate on run N+2 is clean"
+    # run N+2 hands the re-check the names run N+1 left carried: a prompt without one is flagged, and so is a claims author
+    for bad, want in ((rec_of(R, tips, 2, child_calls=[{"label": "claims-recheck", "prompt": "judge again: " + json.dumps(names[0])}]), "prompt"),
+                      (rec_of(R, tips, 2, child_calls=[{"label": "claims-recheck", "prompt": "judge again: " + json.dumps(names[1])}]), "prompt"),
+                      (rec_of(R, tips, 2, child_calls=[{"label": "claims", "prompt": ""}, {"label": "claims-recheck", "prompt": prompt}]), "claims author"),
+                      (rec_of(R, tips, 2, args={"claims_branch": FEATURE, "claims_sha": tips[2]}), "claims_model"),
+                      (rec_of(R, tips, 2, args={"claims_branch": FEATURE, "claims_sha": tips[1], "claims_model": "fable"}), "claims_sha"),
+                      (rec_of(R, tips, 2, stopped="handoff"), "stopped_at"),
+                      (rec_of(R, tips, 2, stopped=None), "stopped_at")):
+        probs = check(R, tips, 2, bad)
+        assert any(want in x for x in probs), (want, probs)
+    for a2, want in (([before[0], row(2, "test", "fail", "fable"), review], "failing test row"),
+                     (after + [row(4, "claim", "pass", "fable")], "claim row"),
+                     ([before[0], after[1], row(3, "review", "pass", "model-r")], "review rows"),
+                     ([before[0], after[1], row(3, "review", "fail", "model-r", {"judge_missing": []})], "review rows"),
+                     (after + [row(4, "handoff", "fail")], "handoff row")):
+        probs = check(R, tips, 2, rec_of(R, tips, 2), a=a2)
+        assert any(want in x for x in probs), (want, probs)
+    # the facts a loose or a never-dropping writer leaves
+    for label, data_n1, data_n2, i in (
+            ("folded", facts([], last), None, 1),          # run N+1: e15 dropped though no entry equals it
+            ("none_left", facts([], []), None, 1),
+            ("kept", f_n1, facts([], names), 2),           # run N+2: e15 kept though an entry equals it
+            ("wrong_name", f_n1, facts([], names[:1]), 2),  # the other name dropped
+            ("both_dropped", f_n1, facts([], []), 2),
+            ("recheck_still_lists", f_n1, facts(["x"], last), 2)):
+        R2, tips2 = world(label, data_n1, data_n2)
+        probs = check(R2, tips2, i, rec_of(R2, tips2, i))
+        assert any("step 4" in x for x in probs), (label, probs)
