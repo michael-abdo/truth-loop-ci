@@ -66,6 +66,7 @@ FACTS = "docs/specs/acme-review-facts.json"
 HANDOFF = "docs/specs/acme-handoff.json"
 TEST_FILE = "tests/test_acme.py"
 FIXDIR = "fixtures/known-bad"
+MOVED_DIR = "fx/kb"  # where G.move_fixtures puts the known-bad folder
 ACME_IDS = ("C-ACME-01", "C-ACME-02")
 G_FIXTURES = tuple(f"{FIXDIR}/{cid}.json" for cid in ACME_IDS)
 CMD = "python3 -m pytest -q tests/test_acme.py"
@@ -258,6 +259,15 @@ class G:
         self.build_map(tests=(TEST_FILE, "checks/test_more.py"))
         self.write(FACTS, canonical(self.facts_obj()))
 
+    def move_fixtures(self, dest=MOVED_DIR):
+        """G's known-bad folder moved to `dest` (the 'fixtures flag' rows and 18h); map rebuilt against it and facts
+        rebound to the same files, so they stay fresh; the old folder is gone."""
+        os.makedirs(os.path.dirname(self.path(dest)), exist_ok=True)
+        os.rename(self.path(FIXDIR), self.path(dest))
+        os.rmdir(self.path("fixtures"))
+        self.build_map(fixtures=dest)
+        self.write(FACTS, canonical(self.facts_obj()))
+
     def facts_obj(self):
         """Derive(J) of claims 0.1 for G's J (models model-c/-t/-r/-k/-j, nothing found, nothing carried); `bound`
         read now: the claims doc, every map-named test file and every non-null known_bad of the map on disk."""
@@ -287,7 +297,7 @@ class G:
         p = run(argv, self.root)
         assert p.returncode == 0, f"write_handoff on G: exit {p.returncode}: {p.stderr[-600:]!r}"
 
-    def flags(self, phase, fixtures=None):
+    def flags(self, phase, fixtures=None, id_pattern=None):
         """The drive flags of one phase: drive's own --facts and --map, then the phase's flags (R-TRUTH-10)."""
         f = ["--root", self.root, "--slug", SLUG, "--facts", FACTS, "--map", MAP, "--spec", SPEC, "--claims", CLAIMS]
         if phase in ("test", "handoff"):
@@ -296,11 +306,14 @@ class G:
             f += ["--handoff", HANDOFF]
         if fixtures is not None and phase != "claim":
             f += ["--fixtures", fixtures]
+        if id_pattern is not None and phase in ("claim", "test"):
+            f += ["--id-pattern", id_pattern]
         return f
 
 
-def given_flags(root, phase, fixtures=None):
-    """The flag -> value map one drive call of G.flags(phase) hands drive (the tail may forward only these)."""
+def given_flags(root, phase, fixtures=None, id_pattern=None):
+    """The flag -> value map one drive call of G.flags(phase) hands drive (the tail forwards exactly those the phase
+    takes: an optional flag the call gave must arrive, one it did not give must not)."""
     g = {"--root": root, "--spec": SPEC, "--claims": CLAIMS, "--map": MAP, "--facts": FACTS}
     if phase in ("test", "handoff"):
         g["--test-command"] = CMD
@@ -308,6 +321,8 @@ def given_flags(root, phase, fixtures=None):
         g["--handoff"] = HANDOFF
     if fixtures is not None and phase != "claim":
         g["--fixtures"] = fixtures
+    if id_pattern is not None and phase in ("claim", "test"):
+        g["--id-pattern"] = id_pattern
     return g
 
 
@@ -320,10 +335,10 @@ def seed_row(g):
 
 
 # ---- IL(p), claims 0.1, from the bytes the test wrote ------------------------------------------------------------
-def static_il(phase):
+def static_il(phase, fixtures=FIXDIR):
     names = {SPEC, CLAIMS}
     if phase != "claim":
-        names |= {MAP, TEST_FILE, *G_FIXTURES}
+        names |= {MAP, TEST_FILE, *(f"{fixtures}/{cid}.json" for cid in ACME_IDS)}
     if phase in ("review", "handoff"):
         names.add(FACTS)
     if phase == "handoff":
@@ -404,15 +419,18 @@ DS_MAIN = '''if __name__ == "__main__":
     import json as _ds_json
     with open({log!r}, "a", encoding="utf-8") as _ds_log:
         _ds_log.write(_ds_json.dumps(sys.argv[1:]) + "\\n")
+    sys.stderr.buffer.write({err!r})
+    sys.stderr.flush()
     sys.stdout.buffer.write({out!r})
     sys.stdout.flush()
     sys.exit({code!r})
 '''
 
 
-def make_ds(top, out, code):
+def make_ds(top, out, code, err=b""):
     """A layout copy (TG's folder, claims_check.py and check_handoff.py at the plugin layout) whose gate_phase.py is
-    the real text with only its __main__ block replaced: log argv[1:] as one JSON line, print `out`, exit `code`."""
+    the real text with only its __main__ block replaced: log argv[1:] as one JSON line, write `err` to stderr (the 18f
+    marker rows; empty elsewhere), print `out`, exit `code`."""
     require_tg()
     src = os.path.dirname(os.path.realpath(TG))
     layout = os.path.join(top, "layout")
@@ -428,7 +446,7 @@ def make_ds(top, out, code):
     marker = '\nif __name__ == "__main__":'
     assert text.count(marker) == 1, "gate_phase.py holds no single __main__ block to replace"
     log = os.path.join(top, "ds-log.jsonl")
-    text = text[:text.index(marker) + 1] + DS_MAIN.format(log=log, out=out, code=code)
+    text = text[:text.index(marker) + 1] + DS_MAIN.format(log=log, out=out, code=code, err=err)
     compile(text, gp, "exec")
     with open(gp, "w", encoding="utf-8") as f:
         f.write(text)
@@ -553,6 +571,9 @@ def line_problems(line, ctx):
     for f in sorted(NEEDS[ctx["phase"]]):
         if f not in tm:
             p.append(f"checker part lacks {f}, which its list needs")
+    for f in sorted((set(takes) & set(given)) - set(NEEDS[ctx["phase"]]) - {"--input"}):
+        if f not in tm:
+            p.append(f"checker part lacks {f}, which the call gave and {ctx['phase']} takes")
     for f, vs in tm.items():
         if f == "--input" or f not in takes:
             continue
@@ -564,11 +585,13 @@ def line_problems(line, ctx):
     return p
 
 
-def line_ctx(root, tg, phase, mode, timeout, force, il=None, model=None, fixtures=None, use_model=True):
-    return {"root": root, "slug": SLUG, "phase": phase, "mode": mode, "il": static_il(phase) if il is None else il,
+def line_ctx(root, tg, phase, mode, timeout, force, il=None, model=None, fixtures=None, use_model=True,
+             id_pattern=None):
+    return {"root": root, "slug": SLUG, "phase": phase, "mode": mode,
+            "il": static_il(phase, fixtures or FIXDIR) if il is None else il,
             "timeout": timeout if mode == "checker" else None, "force": force,
             "model": (ROW_MODEL[phase] if use_model else model) if mode == "checker" else None,
-            "tg": tg, "given": given_flags(root, phase, fixtures)}
+            "tg": tg, "given": given_flags(root, phase, fixtures, id_pattern)}
 
 
 def good_line(ctx):
@@ -580,7 +603,7 @@ def good_line(ctx):
     head += ["--timeout", ctx["timeout"]] + (["--force"] if ctx["force"] else [])
     head += ["--model", ctx["model"]] if ctx["model"] is not None else []
     tail = ["python3", "-I", ctx["tg"], ctx["phase"]]
-    for f in sorted(NEEDS[ctx["phase"]]):
+    for f in sorted(f for f in ctx["given"] if f in TAKES[ctx["phase"]]):
         tail += [f, ctx["given"][f]]
     for n in ctx["il"]:
         tail += ["--input", n]
@@ -924,7 +947,8 @@ def _good_gp_resume():
 
 def _line_case_ctx(c):
     return line_ctx(STATIC_ROOT, STATIC_TG, c["phase"], c["mode"], DEFAULT_TIMEOUT[c["phase"]],
-                    c["force"] if "force" in c else False)
+                    c["force"] if "force" in c else False, fixtures=c["fixtures"] if "fixtures" in c else None,
+                    id_pattern=c["id_pattern"] if "id_pattern" in c else None)
 
 
 def bf_build(predicate, c):
@@ -1163,48 +1187,67 @@ def test_C_TRUTH_18_a_to_e_one_driver_run_with_the_script_list(tmp_path, row):
     """@claim C-TRUTH-18 · 18a-18e. On DS over G: one driver run whose argv is --repo R --slug acme --stage p, an
     --input per name of IL(p), in checker mode --timeout (given, else 1200 test/handoff, 600 claim/review), --force iff
     given, --model per C-TRUTH-19 (fresh facts: claim model-c, test model-t, review model-r, handoff none), then
-    -- python3 -I <abs truth_gate.py> p with flags only from those p takes and the same --input list; resume-only:
-    --resume-only, no --timeout, --force, --model or --. DS's bytes and exit pass through; R is untouched. The
-    wider-list rows add a map-named test file outside tests/ and a nested fixture dotfile, so a list from elsewhere
-    misses a name. Today RED: truth_gate.py does not exist."""
+    -- python3 -I <abs truth_gate.py> p with every flag the call gave and p takes (--fixtures and --id-pattern
+    included, each with its value) and none p does not take, and the same --input list; resume-only: --resume-only, no
+    --timeout, --force, --model or --. DS's bytes and exit pass through; R is untouched and drive's own working
+    folder stays empty. The wider-list rows add a map-named test file outside tests/ and a nested fixture dotfile, so a
+    list from elsewhere misses a name; the fixtures-flag rows move the known-bad folder and give --fixtures, so a list
+    or a tail from the default folder misses every fixture. Today RED: truth_gate.py does not exist."""
     bf_guard(F18, "drive_line")
     bf_guard(F18, "pass_through")
     g = G(tmp_path)
     canned = ds_canned()
     tg, log = make_ds(g.top, canned, 0)
     phase, mode = row["phase"], row["mode"]
-    wider = "setup" in row and row["setup"] == "wider_list"
-    if wider:
+    setup = row["setup"] if "setup" in row else None
+    fixtures = row["fixtures"] if "fixtures" in row else None
+    id_pattern = row["id_pattern"] if "id_pattern" in row else None
+    if setup == "wider_list":
+        assert phase != "claim", "IL(claim) never grows"
         g.widen()
-    il = disk_il(g.root, phase)
-    extra_names = sorted(set(il) - set(static_il(phase)))
-    assert extra_names == (["checks/test_more.py", f"{FIXDIR}/deep/.keep"] if wider else []), (
+    elif setup == "moved_fixtures":
+        assert fixtures == MOVED_DIR, row
+        g.move_fixtures()
+    else:
+        assert setup is None, row
+    il = disk_il(g.root, phase, fixtures=fixtures or FIXDIR)
+    extra_names = sorted(set(il) - set(static_il(phase, fixtures or FIXDIR)))
+    assert extra_names == (["checks/test_more.py", f"{FIXDIR}/deep/.keep"] if setup == "wider_list" else []), (
         "IL differs from the names the test wrote", extra_names)
-    assert set(static_il(phase)) <= set(il)
+    assert set(static_il(phase, fixtures or FIXDIR)) <= set(il)
     before = snapshot(g.root)
-    p = drive(tg, g, phase, row["extra"])
+    p = drive(tg, g, phase, row["extra"], flags=g.flags(phase, fixtures=fixtures, id_pattern=id_pattern))
     lines = ds_lines(log)
     assert len(lines) == 1, f"drive ran the driver {len(lines)} times (stdout {p.stdout[:300]!r})"
-    ctx = line_ctx(g.root, tg, phase, mode, row["timeout"], row["force"], il=il)
+    ctx = line_ctx(g.root, tg, phase, mode, row["timeout"], row["force"], il=il, fixtures=fixtures,
+                   id_pattern=id_pattern)
     assert line_problems(lines[0], ctx) == [], line_problems(lines[0], ctx)
     obs = {"stdout": p.stdout, "exit": p.returncode}
     assert pass_through_problems(obs, {"stdout": canned, "exit": 0}) == [], pass_through_problems(
         obs, {"stdout": canned, "exit": 0})
     assert snapshot(g.root) == before, "drive changed a file under R"
+    assert os.listdir(g.cwd) == [], f"drive wrote into its working folder: {os.listdir(g.cwd)}"
 
 
 @pytest.mark.parametrize("row", F18["marker_rows"], ids=lambda r: r["id"])
 def test_C_TRUTH_18_f_driver_answer_passes_through_byte_for_byte(tmp_path, row):
-    """@claim C-TRUTH-18 · 18f. DS printing {"marker": 7} with exit 1: drive prints exactly those bytes and exits 1
-    (kills a rewrapped answer). Today RED: truth_gate.py does not exist."""
+    """@claim C-TRUTH-18 · 18f. DS printing a marker object (some with a note on its stderr, one with a non-ASCII text
+    and a CRLF end) with exit 0, 1 or 2: drive prints exactly those stdout bytes and exits with that code, whichever
+    phase and mode; nothing under R or in its working folder changes (kills a rewrapped, re-encoded or stderr-merged
+    answer and a folded exit). The driver's stderr is the spec's silence: not asserted. Today RED: truth_gate.py does
+    not exist."""
     bf_guard(F18, "pass_through")
     g = G(tmp_path)
     canned = row["stdout"].encode("utf-8")
-    tg, log = make_ds(g.top, canned, row["exit"])
+    err = row["stderr"].encode("utf-8") if "stderr" in row else b""
+    tg, log = make_ds(g.top, canned, row["exit"], err)
+    before = snapshot(g.root)
     p = drive(tg, g, row["phase"], row["extra"])
     assert len(ds_lines(log)) == 1, f"drive ran the driver {len(ds_lines(log))} times"
     obs, want = {"stdout": p.stdout, "exit": p.returncode}, {"stdout": canned, "exit": row["exit"]}
     assert pass_through_problems(obs, want) == [], pass_through_problems(obs, want)
+    assert snapshot(g.root) == before, "drive changed a file under R"
+    assert os.listdir(g.cwd) == [], f"drive wrote into its working folder: {os.listdir(g.cwd)}"
 
 
 def _e2e_rows(rows):
@@ -1234,23 +1277,23 @@ def test_C_TRUTH_18_g_real_driver_end_to_end_then_every_phase_skipped(tmp_path):
     obs2 = {"answers": [one_object(p.stdout) for p in again], "proc_exits": [p.returncode for p in again],
             "new_log": new_log_rows(s1, s2), "jsonl_same": s2["jsonl"] == s1["jsonl"]}
     assert skip_round_problems(obs2) == [], skip_round_problems(obs2)
+    assert os.listdir(g.cwd) == [], f"drive wrote into its working folder: {os.listdir(g.cwd)}"
 
 
 def test_C_TRUTH_18_h_fixtures_folder_flag_reaches_the_checker(tmp_path):
-    """@claim C-TRUTH-18 · 18h. G's fixtures moved to fx/kb (map rebuilt, move uncommitted): drive test --fixtures
-    fx/kb exits 0 with one test row whose inputs are IL(test) under fx/kb. Today RED: truth_gate.py does not exist."""
+    """@claim C-TRUTH-18 · 18h. G's fixtures moved to fx/kb (map rebuilt, facts rebound, move uncommitted): drive test
+    --fixtures fx/kb exits 0 with one test row whose inputs are IL(test) under fx/kb. Today RED: truth_gate.py does
+    not exist."""
     bf_guard(F18, "e2e_rows")
     g = G(tmp_path)
-    os.makedirs(g.path("fx"))
-    os.rename(g.path(FIXDIR), g.path("fx/kb"))
-    os.rmdir(g.path("fixtures"))
-    g.build_map(fixtures="fx/kb")
+    g.move_fixtures()
     require_tg()
-    il = disk_il(g.root, "test", fixtures="fx/kb")
-    assert [n for n in il if n.startswith("fx/kb/")] == ["fx/kb/C-ACME-01.json", "fx/kb/C-ACME-02.json"], il
+    il = disk_il(g.root, "test", fixtures=MOVED_DIR)
+    assert [n for n in il if n.startswith(f"{MOVED_DIR}/")] == [f"{MOVED_DIR}/C-ACME-01.json",
+                                                                 f"{MOVED_DIR}/C-ACME-02.json"], il
     expect = {"phases": ("test",), "il": {"test": il}, "sha": {n: g.sha(n) for n in il}}  # read before the run
     s0 = store(g)
-    p = drive(TG, g, "test", flags=g.flags("test", fixtures="fx/kb"))
+    p = drive(TG, g, "test", flags=g.flags("test", fixtures=MOVED_DIR))
     s1 = store(g)
     obs = {"answers": [one_object(p.stdout)], "proc_exits": [p.returncode], "new_log": _e2e_rows(new_log_rows(s0, s1))}
     assert e2e_rows_problems(obs, expect) == [], (e2e_rows_problems(obs, expect), p.stdout[:300])
