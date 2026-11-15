@@ -87,7 +87,7 @@ ERROR_TOKEN = re.compile(r"^[a-z][a-z_]*: ")
 TEST_ID = re.compile(r"^\S+::\S")
 DOC_ROWS = {  # the rows section 1 of the doc lists per claim (08: the probes 08a..08g share one run)
     "C-TRUTH-05": {"05a", "05b", "05c", "05d", "05e", "05f", "05g", "05h", "05i", "05j", "05k", "bo"},
-    "C-TRUTH-06": {"06a", "06b", "06c", "06d", "06e", "06f", "06g", "06h"},
+    "C-TRUTH-06": {"06a", "06b", "06c", "06d", "06e", "06f", "06g", "06h", "06i", "06j", "06k", "06l", "06m"},
     "C-TRUTH-07": {"07a", "07b", "07c", "07d", "07e", "07f", "07g"},
     "C-TRUTH-08": {"08", "08h"},
     "C-TRUTH-09": {"09a", "09b", "09c", "09d", "09e", "09f"},
@@ -668,6 +668,8 @@ def judge_test(obs, exp):
                                                                                  "precede every list of test ids", keys)
     if exp.get("shim"):
         judge_shim(obs["shim"], exp["shim"])
+    if exp.get("calls"):
+        judge_calls(obs.get("calls"), exp["calls"])
     if exp.get("snap"):
         assert obs["snap_before"] == obs["snap_after"], (f"TG {sub}: R's snapshot changed", obs["snap_before"],
                                                          obs["snap_after"])
@@ -697,6 +699,47 @@ def judge_shim(lines, exp):
         roots.append(real)
     assert roots[0] == roots[1], ("one copy for both calls", roots)
     assert lines[0]["PYTHONDONTWRITEBYTECODE"] == "1", ("collect runs with PYTHONDONTWRITEBYTECODE=1", lines[0])
+
+
+CALL_FLAGS = ("--root", "--claims", "--tests", "--fixtures", "--id-pattern", "--map-out")
+
+
+def flag_pairs(argv):
+    """argv as argparse reads it for this tool: each flag with its one value, `--flag value` or `--flag=value`."""
+    pairs, i = [], 0
+    while i < len(argv):
+        tok = argv[i]
+        if tok.startswith("--") and "=" in tok:
+            pairs.append(tuple(tok.split("=", 1)))
+            i += 1
+        else:
+            assert i + 1 < len(argv), ("a flag without its value", argv)
+            pairs.append((tok, argv[i + 1]))
+            i += 2
+    return pairs
+
+
+def judge_calls(calls, exp):
+    """C-TRUTH-06 (06m) through the spy claims_check's log: ONE run, whose flags are `--root R`, `--claims <abs C>`, a
+    `--tests <abs file>` per map-named test file in sorted order, `--fixtures <abs F>`, `[--id-pattern RX]` and
+    `--map-out` into a scratch folder under the temp folder T, and no other flag."""
+    assert isinstance(calls, list) and len(calls) == 1, ("claims_check runs: exactly one", calls)
+    pairs = flag_pairs(calls[0]["argv"])
+    flags = [k for k, _ in pairs]
+    assert set(flags) <= set(CALL_FLAGS), ("no flag beyond the doc's list", flags)
+
+    def values(flag):
+        return [v for k, v in pairs if k == flag]
+
+    for flag, want in (("--root", exp["R"]), ("--claims", exp["C"]), ("--fixtures", exp["F"])):
+        assert values(flag) == [want], (f"claims_check {flag}", values(flag), want)
+    want_tests = [os.path.join(exp["R"], *t.split("/")) for t in exp["tests"]]
+    assert values("--tests") == want_tests, ("one --tests <abs file> per map-named file, sorted", values("--tests"), want_tests)
+    assert values("--id-pattern") == ([exp["pattern"]] if exp.get("pattern") else []), ("--id-pattern", values("--id-pattern"))
+    out = values("--map-out")
+    assert len(out) == 1 and os.path.isabs(out[0]), ("--map-out <abs scratch>/map.json", out)
+    scratch = os.path.realpath(os.path.dirname(out[0]))
+    assert scratch.startswith(os.path.realpath(exp["T"]) + os.sep), ("the scratch folder lies under the temp folder", out, exp["T"])
 
 
 # ---- doc-conforming answers and the known-bad ones (B_f) of the fixtures ------------------------------------------
@@ -758,8 +801,13 @@ def _walk(root, path):
 
 def substituter(values):
     def subst(v):
-        if isinstance(v, str) and v in values:
-            return copy.deepcopy(values[v])
+        if isinstance(v, str):
+            if v in values:
+                return copy.deepcopy(values[v])
+            for key, val in values.items():  # `$R/tests/test_acme.py`: a placeholder that opens a path
+                if isinstance(val, str) and v.startswith(key + "/"):
+                    return val + v[len(key):]
+            return v
         if isinstance(v, list):
             return [subst(x) for x in v]
         if isinstance(v, dict):
@@ -803,6 +851,8 @@ def apply_known_bad(good, kb, subst):
             node[key].append(subst(op[2]))
         elif kind == "flip":
             node[key] = not node[key]
+        elif kind == "dup":  # a second copy of a list item, right after the list (06m: a second claims_check run)
+            node.append(copy.deepcopy(node[key]))
         elif kind == "first":
             value = node.pop(key)
             rest = dict(node)
@@ -832,6 +882,10 @@ def fixture_of(cid):
         assert c["known_bad"], (cid, c["name"], "a row needs its own known-bad answers")
         for kb in c["known_bad"]:
             assert kb["name"] and kb["why"] and sum(k in kb for k in ("raw", "answer", "patch")) == 1, (cid, c["name"], kb)
+        if "calls" in c["expect"]:  # a row that judges the claims_check call log needs known-bad call logs
+            assert any(isinstance(op[1], str) and op[1].startswith("calls") for kb in c["known_bad"]
+                       for op in kb.get("patch", ()) if len(op) > 1), (
+                cid, c["name"], "no known-bad answer changes the call log")
     every_tooth = {t for c in fx["cases"] for t in c["teeth"]}
     assert every_tooth == set(fx["faults"]), (cid, "faults no row kills", sorted(set(fx["faults"]) - every_tooth))
     return fx
@@ -1204,6 +1258,66 @@ def w06_claims_removed(w):
     return {}
 
 
+EXTRA, BETA, ZETA = "tests/test_extra.py", "tests/test_beta.py", "tests/test_zeta.py"
+CMD3 = f"python3 -m pytest -q {TESTS} {BETA} {ZETA}"
+PIN_BAD = "> source: acme-notes.md sha256:not-a-real-digest"
+
+
+def rebuilt(edit):
+    """A row's edit, then the map built again as claims 0.2 builds it: the committed map holds what the edit made
+    claims_check report, so `map_stale` stays false and only the finding itself can fail the row."""
+    def world(w):
+        opts = edit(w) or {}
+        p = build_map(w.R, w.env, w.cwd, pattern=opts.get("pattern"))
+        assert p.returncode == 1, ("the edit makes claims_check report a finding", p.stdout.decode("utf-8", "replace")[-400:])
+        return opts
+    return world
+
+
+def w06_orphan_test(w):
+    """06i: a test file that cited C-ACME-01 when the map was built and cites nothing now."""
+    w.write(EXTRA, TEST_HEAD + red_test("C-ACME-01"))
+    build_map(w.R, w.env, w.cwd, tests=(TESTS, EXTRA))
+    assert load_map(w)["claims"]["C-ACME-01"]["tests"] == [TESTS, EXTRA], "the map names the extra file"
+    w.write(EXTRA, "def test_extra():\n    pass\n")
+    return {}
+
+
+def w06_duplicate_header(w):
+    w.write(CLAIMS, w.read(CLAIMS) + "\n#### C-ACME-02 · b again\nCovers: R-ACME-02\n\nA second section for the same id.\n")
+
+
+def w06_malformed_id(w):
+    w.write(TESTS, w.read(TESTS) + "\n# C-ACME-XX was meant to be a claim id\n")
+
+
+def w06_malformed_pin(w):
+    text = w.read(CLAIMS)
+    i = text.index("> source:")
+    j = text.index("\n", i) + 1
+    w.write(CLAIMS, text[:j] + PIN_BAD + "\n" + text[j:])
+
+
+def w06_three_files(w):
+    """06m: two more mapped test files; the union of the per-claim lists in claim order (acme, zeta, beta) is not the
+    sorted list (acme, beta, zeta)."""
+    w.write(BETA, TEST_HEAD + red_test("C-ACME-02"))
+    w.write(ZETA, TEST_HEAD + red_test("C-ACME-01"))
+    p = build_map(w.R, w.env, w.cwd, tests=(TESTS, BETA, ZETA))
+    assert p.returncode == 0, p.stdout.decode("utf-8", "replace")[-400:]
+    claims = load_map(w)["claims"]
+    in_claim_order = list(dict.fromkeys(t for c in sorted(claims) for t in claims[c]["tests"]))
+    assert in_claim_order == [TESTS, ZETA, BETA] != sorted(in_claim_order), in_claim_order
+    return {}
+
+
+def only06(res, key, stale=False):
+    """The row's one finding: `key` non-empty, the other seven of the eight empty, `map_stale` as the row says."""
+    f = res["findings"]
+    assert f[key] and not any(f[k] for k in EIGHT if k != key), ("the world carries exactly one finding", f)
+    assert res["map_stale"] is stale, ("map_stale", res["map_stale"], stale)
+
+
 def o06(row, res, opts):
     f = res["findings"]
     if row in ("06a", "06d", "06a-unmapped-file", "06a-id-pattern"):
@@ -1221,21 +1335,42 @@ def o06(row, res, opts):
         assert f["missing_known_bad"] == ["C-ACME-02"] and not res["map_stale"], (f, res["map_stale"])
     elif row == "06f":
         assert f["unknown_ids"] == {"C-ACME-07": [FIXTURES + "/C-ACME-07.json"]} and res["map_stale"], f
+    elif row == "06f-rebuilt":
+        assert f["unknown_ids"] == {"C-ACME-07": [FIXTURES + "/C-ACME-07.json"]}, f
+        only06(res, "unknown_ids")
     elif row == "06g":
         assert [e["path"] for e in f["source_drift"]] == ["acme-spec.md"] and res["map_stale"], f
+    elif row == "06g-rebuilt":
+        assert [e["path"] for e in f["source_drift"]] == ["acme-spec.md"], f
+        only06(res, "source_drift")
+    elif row == "06i":
+        assert f["orphan_tests"] == [EXTRA], f
+        only06(res, "orphan_tests", stale=True)
+    elif row == "06j":
+        assert f["duplicate_ids"] == ["C-ACME-02"], f
+        only06(res, "duplicate_ids")
+    elif row == "06k":
+        assert f["malformed_ids"] == {"C-ACME-XX": [TESTS]}, f
+        only06(res, "malformed_ids")
+    elif row == "06l":
+        assert f["malformed_pins"] == [{"claims_file": CLAIMS, "line": 4, "text": PIN_BAD}], f
+        only06(res, "malformed_pins")
 
 
 W06 = {"06a": w06_clean, "06a-unmapped-file": w06_unmapped_file, "06a-id-pattern": w06_id_pattern,
        "06b": w06_citation_removed, "06c-emptied-hash-kept": w06_emptied_hash_kept,
        "06c-dup-hash-kept": w06_dup_hash_kept, "06c-dup-hash-recomputed": w06_dup_hash_recomputed,
-       "06d": w06_reindented, "06e": w06_known_bad_removed, "06f": w06_unknown_fixture, "06g": w06_spec_edited}
+       "06d": w06_reindented, "06e": w06_known_bad_removed, "06f": w06_unknown_fixture, "06g": w06_spec_edited,
+       "06f-rebuilt": rebuilt(w06_unknown_fixture), "06g-rebuilt": rebuilt(w06_spec_edited), "06i": w06_orphan_test,
+       "06j": rebuilt(w06_duplicate_header), "06k": rebuilt(w06_malformed_id), "06l": rebuilt(w06_malformed_pin)}
 
 
 @pytest.mark.parametrize("row", sorted(W06))
 def test_C_TRUTH_06_test_gate_part_one_reports_claims_check_findings_and_a_stale_map(w, row):
-    """@claim C-TRUTH-06 · 06a-06g: each non-empty one of the eight claims_check findings equals what the doc's command
-    (run by the test) prints; map_stale iff the regenerated map differs from the committed one as parsed JSON; part
-    two still runs (06e: counts and both id lists present); exit 0 iff neither part has a finding."""
+    """@claim C-TRUTH-06 · 06a-06g, 06i-06l: each non-empty one of the eight claims_check findings equals what the
+    doc's command (run by the test) prints; map_stale iff the regenerated map differs from the committed one as parsed
+    JSON; part two still runs (06e: counts and both id lists present); exit 0 iff neither part has a finding; the rows
+    that rebuild the map (06f, 06g again, 06j-06l) leave one finding to fail the row, and 06i reads stale with it."""
     cid = "C-TRUTH-06"
     case = case_of(cid, row)
     opts = W06[row](w)
@@ -1267,6 +1402,54 @@ def test_C_TRUTH_06_h_claims_doc_missing_is_claims_check_failed(w):
     assert res["exit"] == 2 and "claims file missing" in res["stdout"], res
     prove(cid, "06h", judge_test, good_test(exp), exp)
     judge_test(run_tg(w, tg_test_argv(w, CMD)), exp)
+
+
+SPY_CLAIMS_CHECK = '''import json
+import os
+import subprocess
+import sys
+
+LOG = %r
+REAL = %r
+with open(LOG, "a", encoding="utf-8") as f:
+    f.write(json.dumps({"argv": sys.argv[1:], "cwd": os.getcwd()}) + "\\n")
+p = subprocess.run([sys.executable, REAL] + sys.argv[1:], capture_output=True)
+sys.stdout.buffer.write(p.stdout)
+sys.stderr.buffer.write(p.stderr)
+sys.exit(p.returncode)
+'''
+
+
+def test_C_TRUTH_06_m_one_claims_check_run_with_the_map_named_files_sorted_and_a_map_out_under_t(w):
+    """@claim C-TRUTH-06 · 06m: `tests/test_beta.py` and `tests/test_zeta.py` mapped beside `test_acme.py`, a layout
+    copy whose claims_check logs its argv and then runs the real one: ONE run, `--root R`, `--claims <abs C>`, a
+    `--tests <abs file>` per mapped file in sorted order, `--fixtures <abs F>`, a `--map-out` file under T, no flag
+    beyond those, exit 0, `counts` over the three files."""
+    cid = "C-TRUTH-06"
+    exp = dict(case_of(cid, "06m")["expect"])
+    w06_three_files(w)
+    log = os.path.join(w.fresh("spy"), "claims-check-calls.jsonl")
+    script, fake = layout_copy(w, SPY_CLAIMS_CHECK % (log, CLAIMS_CHECK))
+    res = cc_test(w)
+    assert res["exit"] == 0 and not res["map_stale"] and not any(res["findings"][k] for k in EIGHT), res
+    m = measure(w, CMD3, oracle_copy(w))
+    assert m["ids"] == exp["collected"] and m["failing"] == exp["failing"], ("measured by the test", m["ids"], m["failing"])
+    assert exp["counts"] == {"collected": len(m["ids"]), "failing": len(m["failing"])}, exp["counts"]
+    files = sorted({i.split("::", 1)[0] for i in m["ids"]})
+    assert files == exp["calls"]["tests"] == [TESTS, BETA, ZETA], files
+    scratch_map = os.path.join(w.T, "tmp-doc-conforming", "map.json")
+    argv = ["--root", w.R, "--claims", w.p(CLAIMS)]
+    for n in files:
+        argv += ["--tests", w.p(n)]
+    argv += ["--fixtures", w.p(FIXTURES), "--map-out", scratch_map]
+    assert len(argv) == 14, "the known-bad call logs of the fixture address this argv by index"
+    exp["calls"] = dict(exp["calls"], R=w.R, C=w.p(CLAIMS), F=w.p(FIXTURES), T=w.T)
+    exp["part_one"] = part_one(res)
+    values = {"$R": w.R, "$T": w.T, "$C": w.p(CLAIMS), "$F": w.p(FIXTURES), "$M": scratch_map}
+    prove(cid, "06m", judge_test, good_test(exp, {"calls": [{"argv": argv, "cwd": w.R}]}), exp, values)
+    obs = run_tg(w, tg_test_argv(w, CMD3), script=script)
+    obs["calls"] = read_log(log)
+    judge_test(obs, exp)
 
 
 # =================================================================================================================

@@ -238,20 +238,35 @@ exactly one row. 05a pins the exit-0 shape: a gate that prints no `findings` at 
 
 Covers: R-TRUTH-04
 
-**Predicate.** `test` reads the map (C-TRUTH-02's refusals) and runs claims_check without `--spec`: a `--tests <abs
-file>` per map-named test file in sorted order, `--fixtures <abs F>`, `[--id-pattern]`, `--map-out` into a scratch
-folder. Each non-empty one of `orphan_claims`, `orphan_tests`, `unknown_ids`, `missing_known_bad`, `duplicate_ids`,
-`malformed_ids`, `source_drift`, `malformed_pins` is a finding equal to what that command prints; `map_stale` iff the
-regenerated map differs from the committed one as parsed JSON; claims_check exit 2 → exit 2 `claims_check_failed:`.
-Part two (C-TRUTH-07 to -09) runs whatever part one found; exit 0 iff neither part has a finding. **Scope** `test`,
-part one. **Evidence** E1 + E3.
+**Predicate.** `test` reads the map (C-TRUTH-02's refusals) and makes ONE claims_check run: `--root R`, `--claims <abs
+C>`, a `--tests <abs file>` per map-named test file in sorted order, `--fixtures <abs F>`, `[--id-pattern RX]`,
+`--map-out <scratch>/map.json` with the scratch folder under T (the fresh `TMPDIR` the test gives TG), and no other flag
+(no `--spec`). Each non-empty one of `orphan_claims`, `orphan_tests`, `unknown_ids`, `missing_known_bad`,
+`duplicate_ids`, `malformed_ids`, `source_drift`, `malformed_pins` is a finding equal to what that run prints;
+`map_stale` iff the regenerated map differs from the committed one as parsed JSON; claims_check exit 2 → exit 2
+`claims_check_failed:`. Part two (C-TRUTH-07 to -09) runs whatever part one found; exit 0 iff neither part has a
+finding. **Scope** `test`, part one. **Evidence** E1 + E3, and for 06m the log of a spy claims_check.
 **Rows.** 06a G → 0; 06b every spelling of C-ACME-01 removed from the test file → `orphan_claims` = [C-ACME-01]
-(spec line); 06c one `tests` list of the committed map edited, `hash` kept → `map_stale`; 06d the map re-indented,
-same JSON → no `map_stale`; 06e G minus `C-ACME-02.json`, map rebuilt → `missing_known_bad` = [C-ACME-02], `counts`
-and both id lists still present; 06f G+`fixtures/known-bad/C-ACME-07.json` → `unknown_ids` holds C-ACME-07; 06g the
-spec edited → `source_drift`; 06h G minus the claims doc, no `--input` → exit 2 `claims_check_failed:`.
+(spec line); 06c one `tests` list of the committed map edited, `hash` kept → `map_stale`; 06d the map re-indented, same
+JSON → no `map_stale`; 06e G minus `C-ACME-02.json`, map rebuilt → `missing_known_bad` = [C-ACME-02], `counts` and both
+id lists still present; 06f G+`fixtures/known-bad/C-ACME-07.json` → `unknown_ids` holds C-ACME-07, and the same edit
+with the map rebuilt → `unknown_ids` alone, no `map_stale`; 06g the spec edited → `source_drift`, and with the map
+rebuilt → `source_drift` alone; 06h G minus the claims doc, no `--input` → exit 2 `claims_check_failed:`; 06i
+G+`tests/test_extra.py`, which cited C-ACME-01 when the map was built and cites nothing now → `orphan_tests` =
+[tests/test_extra.py] and `map_stale`; 06j a second `#### C-ACME-02` header, map rebuilt → `duplicate_ids` alone; 06k a
+`# C-ACME-XX` comment in the test file, map rebuilt → `malformed_ids` alone; 06l a second pin line whose digest is no
+sha256, map rebuilt → `malformed_pins` alone; 06m `tests/test_beta.py` (cites C-ACME-02) and `tests/test_zeta.py` (cites
+C-ACME-01) mapped beside `test_acme.py`, a layout copy whose claims_check logs its argv and then runs the real one →
+one run, `--tests` the three files sorted, a `--map-out` file under T, no flag beyond the list above, exit 0, `counts`
+over the three files.
 **Tautology.** 06d proves a parsed compare, 06c that `hash` alone is not trusted, 06e that part one never hides part
-two.
+two. An edit made after the map was built also changes what a fresh run reports, so 06b, 06c, 06f, 06g and 06i read
+stale; the rows that rebuild the map after the edit (06e, 06f and 06g again, 06j-06l) leave `map_stale` false, so only
+the finding itself can fail the row: a gate that prints a key but leaves it out of its exit decision, or never copies
+it, passes the first rows and fails exactly its own there. `orphan_claims` (part two's `unattributed_claims` also fails
+in 06b) and `orphan_tests` (`map_stale` always comes with it, 06i) cannot stand alone, so their rows pin that the key is
+printed as claims_check prints it. claims_check prints the same whatever order or number of runs it gets, so only 06m's
+spy sees them; the union of the map's per-claim lists in claim order (acme, zeta, beta) is not the sorted list.
 
 #### C-TRUTH-07 · Runner rule, the exact pytest calls, measured ids, a report the cap cannot cut
 
