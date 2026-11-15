@@ -330,6 +330,69 @@
    }
   },
   {
+   "name": "23e_lookalike_refusals_stop",
+   "row": "23e",
+   "why": "an exit 2 whose error only contains inputs_missing: or map_invalid: (it does not start with it) is no miss",
+   "variants": [
+    {
+     "label": "inputs_missing_lookalike",
+     "tg": {
+      "drive:test:resume-only": "refuse:a_inputs_missing: x"
+     },
+     "expect": {
+      "none": [
+       "plan",
+       "adopt",
+       "workflow",
+       "checker"
+      ],
+      "last_tg": "probe:handoff",
+      "probes": true,
+      "result": {
+       "stopped_at": "test"
+      },
+      "entries": [
+       {
+        "phase": "test",
+        "error_token": "a_inputs_missing"
+       }
+      ],
+      "entry_phases": [
+       "test"
+      ]
+     }
+    },
+    {
+     "label": "map_invalid_lookalike",
+     "tg": {
+      "drive:review:resume-only": "refuse:a_map_invalid: x"
+     },
+     "expect": {
+      "none": [
+       "plan",
+       "adopt",
+       "workflow",
+       "checker"
+      ],
+      "last_tg": "probe:handoff",
+      "probes": true,
+      "result": {
+       "stopped_at": "review"
+      },
+      "entries": [
+       {
+        "phase": "review",
+        "error_token": "a_map_invalid"
+       }
+      ],
+      "entry_phases": [
+       "review"
+      ]
+     }
+    }
+   ]
+  },
+  {
    "name": "23f_void_claim_answer",
    "row": "23f",
    "why": "the claim probe's answer void in each form",
@@ -454,8 +517,114 @@
       "phase": "claim",
       "error": "no_driver_answer"
      }
+    ],
+    "entry_phases": [
+     "claim"
     ]
    }
+  },
+  {
+   "name": "23f_void_later_probe_answers",
+   "row": "23f",
+   "why": "a void probe answer at test, review and handoff: the run ends there with no_driver_answer, all four probes issued",
+   "variants": [
+    {
+     "label": "test_exit_differs",
+     "tg": {
+      "drive:test:resume-only": {
+       "merge": {
+        "process_exit": 1
+       }
+      }
+     },
+     "expect": {
+      "none": [
+       "plan",
+       "adopt",
+       "workflow",
+       "checker"
+      ],
+      "last_tg": "probe:handoff",
+      "probes": true,
+      "result": {
+       "stopped_at": "test"
+      },
+      "entries": [
+       {
+        "phase": "test",
+        "error": "no_driver_answer"
+       }
+      ],
+      "entry_phases": [
+       "test"
+      ]
+     }
+    },
+    {
+     "label": "review_slug_other",
+     "tg": {
+      "drive:review:resume-only": {
+       "merge": {
+        "slug": "other"
+       }
+      }
+     },
+     "expect": {
+      "none": [
+       "plan",
+       "adopt",
+       "workflow",
+       "checker"
+      ],
+      "last_tg": "probe:handoff",
+      "probes": true,
+      "result": {
+       "stopped_at": "review"
+      },
+      "entries": [
+       {
+        "phase": "review",
+        "error": "no_driver_answer"
+       }
+      ],
+      "entry_phases": [
+       "review"
+      ]
+     }
+    },
+    {
+     "label": "handoff_stage_other",
+     "tg": {
+      "drive:handoff:resume-only": {
+       "merge": {
+        "stage": "claim"
+       }
+      }
+     },
+     "expect": {
+      "none": [
+       "plan",
+       "adopt",
+       "workflow",
+       "checker"
+      ],
+      "last_tg": "probe:handoff",
+      "probes": true,
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entries": [
+       {
+        "phase": "handoff",
+        "error": "no_driver_answer"
+       }
+      ],
+      "entry_phases": [
+       "handoff"
+      ]
+     }
+    }
+   ]
   }
  ],
  "mutants": [
@@ -471,7 +640,9 @@
     "23d_map_invalid_is_a_miss",
     "23e_inputs_outside_stops_at_test",
     "23e_ledger_stale_stops_at_handoff",
-    "23f_void_claim_answer"
+    "23f_void_claim_answer",
+    "23e_lookalike_refusals_stop",
+    "23f_void_later_probe_answers"
    ],
    "plant": [
     {
@@ -538,7 +709,9 @@
     "23d_map_invalid_is_a_miss",
     "23e_inputs_outside_stops_at_test",
     "23e_ledger_stale_stops_at_handoff",
-    "23f_void_claim_answer"
+    "23f_void_claim_answer",
+    "23e_lookalike_refusals_stop",
+    "23f_void_later_probe_answers"
    ],
    "plant": [
     {
@@ -806,6 +979,91 @@
     }
    ],
    "problem_contains": "entry: 0 entries"
+  },
+  {
+   "name": "m23_void_check_not_for_test",
+   "why": "a void test probe answer reads as an ordinary answer",
+   "rows": [
+    "23f_void_later_probe_answers"
+   ],
+   "plant": [
+    {
+     "replace": "    if (voidDrive(r, ph, 'resume-only')) return stopT(ph, 'no_driver_answer')\n",
+     "with": "    if (ph !== 'test' && voidDrive(r, ph, 'resume-only')) return stopT(ph, 'no_driver_answer')\n"
+    }
+   ],
+   "problem_contains": "result: stopped_at"
+  },
+  {
+   "name": "m23_void_check_not_for_review",
+   "why": "a void review probe answer reads as an ordinary answer",
+   "rows": [
+    "23f_void_later_probe_answers"
+   ],
+   "plant": [
+    {
+     "replace": "    if (voidDrive(r, ph, 'resume-only')) return stopT(ph, 'no_driver_answer')\n",
+     "with": "    if (ph !== 'review' && voidDrive(r, ph, 'resume-only')) return stopT(ph, 'no_driver_answer')\n"
+    }
+   ],
+   "problem_contains": "result: stopped_at"
+  },
+  {
+   "name": "m23_void_check_not_for_handoff",
+   "why": "a void handoff probe answer reads as an ordinary answer",
+   "rows": [
+    "23f_void_later_probe_answers"
+   ],
+   "plant": [
+    {
+     "replace": "    if (voidDrive(r, ph, 'resume-only')) return stopT(ph, 'no_driver_answer')\n",
+     "with": "    if (ph !== 'handoff' && voidDrive(r, ph, 'resume-only')) return stopT(ph, 'no_driver_answer')\n"
+    }
+   ],
+   "problem_contains": "result: stopped_at"
+  },
+  {
+   "name": "m23_miss_entry_kept",
+   "why": "a step-1 miss, answered before a later stop, writes a phase entry",
+   "rows": [
+    "23f_void_later_probe_answers",
+    "23e_lookalike_refusals_stop"
+   ],
+   "plant": [
+    {
+     "replace": "    if (h) keepT(ph, r)\n",
+     "with": "    keepT(ph, r)\n"
+    }
+   ],
+   "problem_contains": "the result holds entries for"
+  },
+  {
+   "name": "m23_inputs_missing_prefix_loose",
+   "why": "inputs_missing: anywhere in the error reads as a miss",
+   "rows": [
+    "23e_lookalike_refusals_stop"
+   ],
+   "plant": [
+    {
+     "replace": "r.error.startsWith('inputs_missing:')",
+     "with": "r.error.includes('inputs_missing:')"
+    }
+   ],
+   "problem_contains": "result: stopped_at"
+  },
+  {
+   "name": "m23_map_invalid_prefix_loose",
+   "why": "map_invalid: anywhere in the error reads as a miss",
+   "rows": [
+    "23e_lookalike_refusals_stop"
+   ],
+   "plant": [
+    {
+     "replace": "r.error.startsWith('map_invalid:')",
+     "with": "r.error.includes('map_invalid:')"
+    }
+   ],
+   "problem_contains": "result: stopped_at"
   }
  ]
 }

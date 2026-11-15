@@ -91,8 +91,8 @@ BASE_TRUTH = {"target": "the acme feature", "claims_path": "docs/specs/acme-clai
 
 ROW_FIELDS = {"name", "row", "why", "no_truth", "truth", "truth_patch", "truth_drop", "args_patch", "args_drop",
               "outcomes", "answers", "verdict", "tg", "child", "expect", "variants", "pair", "label"}
-EXPECT_KEYS = {"throws", "same_as_base", "probes", "no_tg", "result", "entries", "none", "after_probes", "child",
-               "adopt", "drives", "last_tg", "child_error_cut"}
+EXPECT_KEYS = {"throws", "same_as_base", "probes", "no_tg", "result", "entries", "entry_phases", "none",
+               "after_probes", "child", "adopt", "drives", "last_tg", "child_error_cut"}
 MUTANT_FIELDS = {"name", "why", "rows", "plant", "problem_contains"}
 
 # ---- the W-stub: HARNESS_R5_JS plus the truth-phase stubs (claims 0.3) -------------------------------------------
@@ -827,6 +827,10 @@ def problems(res, exp, ctx):
                 out.append(f"entry: {want['phase']} {k} = {short(got[0][k])}, want {short(v)}")
         if "error_token" in want and not token_match(got[0].get("error"), want["error_token"]):
             out.append(f"entry: {want['phase']} error {short(got[0].get('error'))}, want the token {want['error_token']!r}")
+    if "entry_phases" in exp:  # the phases that hold an entry, as a set: a miss or an unreached phase leaves none
+        held = sorted(n for n in (e.get("phase") for e in ret.get("phases") or [] if isinstance(e, dict)) if n in PHASES)
+        if held != sorted(exp["entry_phases"]):
+            out.append(f"entry: the result holds entries for {held}, want {sorted(exp['entry_phases'])}")
     out += none_problems(res, exp.get("none", []))
     if "after_probes" in exp:
         start = spec_box_end(calls) + 5

@@ -1,80 +1,693 @@
 {
  "claim": "C-TRUTH-27",
- "why": "C-TRUTH-27 rows 27a-27h: after the child returns, one adopt line with the step-5 flags, then the four checker-mode drives in order; the first failure ends the run; the workflow never throws after its first agent.",
+ "why": "C-TRUTH-27 rows 27a-27g (27h: no row throws): after the child returns, one adopt line with the step-5 flags, then the four checker-mode drives in order; each answer becomes the phase's entry; the first non-zero or void answer ends the run; the workflow never throws after its first agent.",
  "rows": [
   {
    "name": "27a_all_pass",
    "row": "27a",
-   "why": "adopt, then four passing checker rows",
-   "expect": {
-    "adopt": {
-     "post_throw": false
-    },
-    "drives": [
-     "claim",
-     "test",
-     "review",
-     "handoff"
-    ],
-    "result": {
-     "stopped_at": null
-    },
-    "last_tg": "drive:handoff"
-   }
-  },
-  {
-   "name": "27b_test_fails",
-   "row": "27b",
-   "why": "the spec line: test fails, no review or handoff drive",
-   "tg": {
-    "drive:test:checker": "fail"
-   },
-   "expect": {
-    "adopt": {
-     "post_throw": false
-    },
-    "drives": [
-     "claim",
-     "test"
-    ],
-    "result": {
-     "stopped_at": "test"
-    },
-    "last_tg": "drive:test"
-   }
-  },
-  {
-   "name": "27c_review_exit_2",
-   "row": "27c",
-   "why": "review exit 2, driver-shaped",
-   "tg": {
-    "drive:review:checker": "error:input_missing"
-   },
-   "expect": {
-    "adopt": {
-     "post_throw": false
-    },
-    "drives": [
-     "claim",
-     "test",
-     "review"
-    ],
-    "result": {
-     "stopped_at": "review"
-    },
-    "entries": [
-     {
-      "phase": "review",
-      "error_token": "input_missing"
+   "why": "adopt, then four checker rows; each answer becomes the phase's entry, the last answer for it",
+   "variants": [
+    {
+     "label": "all_pass",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "pass",
+       "merge": {
+        "row_id": 901
+       }
+      },
+      "drive:test:checker": {
+       "outcome": "pass",
+       "merge": {
+        "row_id": 902
+       }
+      },
+      "drive:review:checker": {
+       "outcome": "pass",
+       "merge": {
+        "row_id": 903
+       }
+      },
+      "drive:handoff:checker": {
+       "outcome": "pass",
+       "merge": {
+        "row_id": 904
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": null
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "row_id": 901,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "test",
+        "row_id": 902,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "review",
+        "row_id": 903,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "handoff",
+        "row_id": 904,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       }
+      ],
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
      }
-    ],
-    "last_tg": "drive:review"
-   }
+    },
+    {
+     "label": "all_skipped",
+     "tg": {
+      "drive:claim:checker": "skip",
+      "drive:test:checker": "skip",
+      "drive:review:checker": "skip",
+      "drive:handoff:checker": "skip"
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": null
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "test",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "review",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       },
+       {
+        "phase": "handoff",
+        "row_id": null,
+        "status": null,
+        "skipped": true,
+        "error": null
+       }
+      ],
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
+     }
+    },
+    {
+     "label": "claim_hit_then_pass",
+     "tg": {
+      "drive:claim:resume-only": "hit",
+      "drive:claim:checker": {
+       "outcome": "pass",
+       "merge": {
+        "row_id": 905
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": null
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "row_id": 905,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       }
+      ],
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
+     }
+    }
+   ]
   },
   {
-   "name": "27d_claim_void",
+   "name": "27b_checker_fails",
+   "row": "27b",
+   "why": "exit 1 at each phase ends the run there, no later drive; test_fails is the spec line",
+   "variants": [
+    {
+     "label": "claim_fails",
+     "tg": {
+      "drive:claim:checker": "fail"
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "status": "fail",
+        "skipped": false,
+        "error": null
+       }
+      ],
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "test_fails",
+     "tg": {
+      "drive:test:checker": "fail"
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "test",
+        "status": "fail",
+        "skipped": false,
+        "error": null
+       }
+      ],
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "review_fails",
+     "tg": {
+      "drive:review:checker": "fail"
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "test",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "review",
+        "status": "fail",
+        "skipped": false,
+        "error": null
+       }
+      ],
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "handoff_fails",
+     "tg": {
+      "drive:handoff:checker": "fail"
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "test",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "review",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "handoff",
+        "status": "fail",
+        "skipped": false,
+        "error": null
+       }
+      ],
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
+     }
+    },
+    {
+     "label": "claim_fails_after_a_hit",
+     "tg": {
+      "drive:claim:checker": "fail",
+      "drive:claim:resume-only": "hit"
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "status": "fail",
+        "skipped": false,
+        "error": null
+       }
+      ],
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    }
+   ]
+  },
+  {
+   "name": "27c_exit_2",
+   "row": "27c",
+   "why": "exit 2 at each phase ends the run there; inputs_missing and map_invalid are misses at step 1 only",
+   "variants": [
+    {
+     "label": "claim_driver_error",
+     "tg": {
+      "drive:claim:checker": "error:input_missing"
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "error_token": "input_missing"
+       }
+      ],
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "test_driver_error",
+     "tg": {
+      "drive:test:checker": "error:input_unreadable"
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "test",
+        "error_token": "input_unreadable"
+       }
+      ],
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "review_driver_error",
+     "tg": {
+      "drive:review:checker": "error:input_missing"
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "test",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "review",
+        "error_token": "input_missing"
+       }
+      ],
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "handoff_driver_error",
+     "tg": {
+      "drive:handoff:checker": "error:ledger_stale"
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "test",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "review",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "handoff",
+        "error_token": "ledger_stale"
+       }
+      ],
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
+     }
+    },
+    {
+     "label": "test_refusal_inputs_missing",
+     "tg": {
+      "drive:test:checker": "refuse:inputs_missing: x"
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "test",
+        "error_token": "inputs_missing"
+       }
+      ],
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "review_refusal_map_invalid",
+     "tg": {
+      "drive:review:checker": "refuse:map_invalid: x"
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "test",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "review",
+        "error_token": "map_invalid"
+       }
+      ],
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "handoff_refusal_inputs_missing",
+     "tg": {
+      "drive:handoff:checker": "refuse:inputs_missing: x"
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "test",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "review",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "handoff",
+        "error_token": "inputs_missing"
+       }
+      ],
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
+     }
+    }
+   ]
+  },
+  {
+   "name": "27d_checker_void",
    "row": "27d",
-   "why": "the claim checker answer void",
+   "why": "a void checker answer, in each form at the claim phase and one form at each later phase",
    "variants": [
     {
      "label": "exit_differs",
@@ -84,6 +697,27 @@
         "process_exit": 1
        }
       }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "error": "no_driver_answer"
+       }
+      ],
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
      }
     },
     {
@@ -94,6 +728,27 @@
         "process_exit": 2
        }
       }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "error": "no_driver_answer"
+       }
+      ],
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
      }
     },
     {
@@ -104,6 +759,27 @@
         "stage": "test"
        }
       }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "error": "no_driver_answer"
+       }
+      ],
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
      }
     },
     {
@@ -114,6 +790,27 @@
         "mode": "resume-only"
        }
       }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "error": "no_driver_answer"
+       }
+      ],
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
      }
     },
     {
@@ -124,27 +821,171 @@
         "slug": "other"
        }
       }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "error": "no_driver_answer"
+       }
+      ],
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "test_no_json",
+     "tg": {
+      "drive:test:checker": {
+       "literal": {
+        "process_exit": 2
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "test",
+        "error": "no_driver_answer"
+       }
+      ],
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "review_slug_other",
+     "tg": {
+      "drive:review:checker": {
+       "merge": {
+        "slug": "other"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "test",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "review",
+        "error": "no_driver_answer"
+       }
+      ],
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "handoff_exit_differs",
+     "tg": {
+      "drive:handoff:checker": {
+       "merge": {
+        "process_exit": 1
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "test",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "review",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "handoff",
+        "error": "no_driver_answer"
+       }
+      ],
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
      }
     }
-   ],
-   "expect": {
-    "adopt": {
-     "post_throw": false
-    },
-    "drives": [
-     "claim"
-    ],
-    "result": {
-     "stopped_at": "claim"
-    },
-    "entries": [
-     {
-      "phase": "claim",
-      "error": "no_driver_answer"
-     }
-    ],
-    "last_tg": "drive:claim"
-   }
+   ]
   },
   {
    "name": "27e_claim_drive_refusal_exit_2",
@@ -169,7 +1010,10 @@
       "error_token": "claims_author_unknown"
      }
     ],
-    "last_tg": "drive:claim"
+    "last_tg": "drive:claim",
+    "entry_phases": [
+     "claim"
+    ]
    }
   },
   {
@@ -200,7 +1044,10 @@
       "error": "no_driver_answer"
      }
     ],
-    "last_tg": "drive:claim"
+    "last_tg": "drive:claim",
+    "entry_phases": [
+     "claim"
+    ]
    }
   },
   {
@@ -325,7 +1172,10 @@
      "adopt",
      "checker"
     ],
-    "last_tg": "plan"
+    "last_tg": "plan",
+    "entry_phases": [
+     "claim"
+    ]
    }
   },
   {
@@ -361,7 +1211,10 @@
      "adopt",
      "checker"
     ],
-    "last_tg": "plan"
+    "last_tg": "plan",
+    "entry_phases": [
+     "claim"
+    ]
    }
   },
   {
@@ -392,7 +1245,10 @@
       "error_token": "adopt_failed: scripts_changed"
      }
     ],
-    "last_tg": "adopt"
+    "last_tg": "adopt",
+    "entry_phases": [
+     "claim"
+    ]
    }
   },
   {
@@ -465,7 +1321,10 @@
       "error": "no_driver_answer"
      }
     ],
-    "last_tg": "adopt"
+    "last_tg": "adopt",
+    "entry_phases": [
+     "claim"
+    ]
    }
   }
  ],
@@ -475,9 +1334,9 @@
    "why": "the truth phases never run",
    "rows": [
     "27a_all_pass",
-    "27b_test_fails",
-    "27c_review_exit_2",
-    "27d_claim_void",
+    "27b_checker_fails",
+    "27c_exit_2",
+    "27d_checker_void",
     "27e_claim_drive_refusal_exit_2",
     "27e_claim_drive_refusal_exit_1"
    ],
@@ -510,8 +1369,8 @@
    "name": "m27_goes_on_after_a_failure",
    "why": "stopped_at named, later drives still run",
    "rows": [
-    "27b_test_fails",
-    "27c_review_exit_2",
+    "27b_checker_fails",
+    "27c_exit_2",
     "27e_claim_drive_refusal_exit_2"
    ],
    "plant": [
@@ -587,7 +1446,7 @@
    "why": "adopt protects the spec alone",
    "rows": [
     "27a_all_pass",
-    "27b_test_fails"
+    "27b_checker_fails"
    ],
    "plant": [
     {
@@ -657,7 +1516,7 @@
    "name": "m27_exit_not_compared",
    "why": "exit not compared with process_exit",
    "rows": [
-    "27d_claim_void"
+    "27d_checker_void"
    ],
    "plant": [
     {
@@ -671,7 +1530,7 @@
    "name": "m27_stage_not_compared",
    "why": "the answer's stage not compared",
    "rows": [
-    "27d_claim_void"
+    "27d_checker_void"
    ],
    "plant": [
     {
@@ -831,6 +1690,211 @@
     {
      "replace": "if (ad.exit !== 0) return stopT('claim', `adopt_failed: ${tok(ad.error)}`)",
      "with": "if (ad.exit !== 0) return stopT('claim', 'no_driver_answer')"
+    }
+   ],
+   "problem_contains": "want the token"
+  },
+  {
+   "name": "m27_handoff_exit_ignored",
+   "why": "a handoff row that does not pass still reads a clean run",
+   "rows": [
+    "27b_checker_fails",
+    "27c_exit_2"
+   ],
+   "plant": [
+    {
+     "replace": "    keepT(ph, r)\n    if (r.exit !== 0) return done(ph)\n",
+     "with": "    keepT(ph, r)\n    if (r.exit !== 0 && ph !== 'handoff') return done(ph)\n"
+    }
+   ],
+   "problem_contains": "result: stopped_at"
+  },
+  {
+   "name": "m27_claim_exit_ignored",
+   "why": "a claim row that does not pass lets the test drive run",
+   "rows": [
+    "27b_checker_fails",
+    "27c_exit_2"
+   ],
+   "plant": [
+    {
+     "replace": "    keepT(ph, r)\n    if (r.exit !== 0) return done(ph)\n",
+     "with": "    keepT(ph, r)\n    if (r.exit !== 0 && ph !== 'claim') return done(ph)\n"
+    }
+   ],
+   "problem_contains": "drives: checker-mode drives"
+  },
+  {
+   "name": "m27_only_exit_1_stops",
+   "why": "an exit 2 answer lets the next drive run",
+   "rows": [
+    "27c_exit_2"
+   ],
+   "plant": [
+    {
+     "replace": "    keepT(ph, r)\n    if (r.exit !== 0) return done(ph)\n",
+     "with": "    keepT(ph, r)\n    if (r.exit === 1) return done(ph)\n"
+    }
+   ],
+   "problem_contains": "drives: checker-mode drives"
+  },
+  {
+   "name": "m27_step6_miss_rule_copied",
+   "why": "step 6 reads inputs_missing and map_invalid as a miss (the step-1 rule)",
+   "rows": [
+    "27c_exit_2"
+   ],
+   "plant": [
+    {
+     "replace": "    if (voidDrive(r, ph, 'checker')) return stopT(ph, 'no_driver_answer')\n    keepT(ph, r)\n",
+     "with": "    if (voidDrive(r, ph, 'checker')) return stopT(ph, 'no_driver_answer')\n    if (r.exit === 2 && typeof r.error === 'string' && (r.error.startsWith('inputs_missing:') || r.error.startsWith('map_invalid:'))) continue\n    keepT(ph, r)\n"
+    }
+   ],
+   "problem_contains": "drives: checker-mode drives"
+  },
+  {
+   "name": "m27_void_check_claim_only",
+   "why": "only the claim answer is checked for void",
+   "rows": [
+    "27d_checker_void"
+   ],
+   "plant": [
+    {
+     "replace": "    if (voidDrive(r, ph, 'checker')) return stopT(ph, 'no_driver_answer')\n",
+     "with": "    if (ph === 'claim' && voidDrive(r, ph, 'checker')) return stopT(ph, 'no_driver_answer')\n"
+    }
+   ],
+   "problem_contains": "entry:"
+  },
+  {
+   "name": "m27_step6_entries_not_kept",
+   "why": "the checker answers write no phase entry",
+   "rows": [
+    "27a_all_pass",
+    "27b_checker_fails",
+    "27c_exit_2"
+   ],
+   "plant": [
+    {
+     "replace": "    keepT(ph, r)\n    if (r.exit !== 0) return done(ph)\n",
+     "with": "    if (r.exit !== 0) return done(ph)\n"
+    }
+   ],
+   "problem_contains": "entry:"
+  },
+  {
+   "name": "m27_step6_keeps_first_entry",
+   "why": "a kept hit entry survives the checker answer for its phase",
+   "rows": [
+    "27a_all_pass",
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    keepT(ph, r)\n    if (r.exit !== 0) return done(ph)\n",
+     "with": "    if (!phases.some((x) => x.phase === ph)) keepT(ph, r)\n    if (r.exit !== 0) return done(ph)\n"
+    }
+   ],
+   "problem_contains": "entry:"
+  },
+  {
+   "name": "m27_skipped_answer_stops",
+   "why": "a skipped checker answer ends the run",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "    keepT(ph, r)\n    if (r.exit !== 0) return done(ph)\n",
+     "with": "    keepT(ph, r)\n    if (r.exit !== 0 || r.skipped === true) return done(ph)\n"
+    }
+   ],
+   "problem_contains": "result: stopped_at"
+  },
+  {
+   "name": "m27_pass_needs_status",
+   "why": "a checker answer without status pass ends the run",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "    keepT(ph, r)\n    if (r.exit !== 0) return done(ph)\n",
+     "with": "    keepT(ph, r)\n    if (r.exit !== 0 || r.status !== 'pass') return done(ph)\n"
+    }
+   ],
+   "problem_contains": "result: stopped_at"
+  },
+  {
+   "name": "m27_miss_entry_kept",
+   "why": "a step-1 miss writes a phase entry",
+   "rows": [
+    "27f_plan_void",
+    "27f_plan_tree_not_clean_after_claim_hit",
+    "27g_adopt_scripts_changed",
+    "27g_adopt_void"
+   ],
+   "plant": [
+    {
+     "replace": "    if (h) keepT(ph, r)\n",
+     "with": "    keepT(ph, r)\n"
+    }
+   ],
+   "problem_contains": "the result holds entries for"
+  },
+  {
+   "name": "m27_entry_row_id_dropped",
+   "why": "the entry does not copy the answer's row_id",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "row_id: r.row_id, status: r.status,",
+     "with": "row_id: null, status: r.status,"
+    }
+   ],
+   "problem_contains": "entry:"
+  },
+  {
+   "name": "m27_entry_status_dropped",
+   "why": "the entry does not copy the answer's status",
+   "rows": [
+    "27a_all_pass",
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "status: r.status, skipped: r.skipped,",
+     "with": "status: null, skipped: r.skipped,"
+    }
+   ],
+   "problem_contains": "entry:"
+  },
+  {
+   "name": "m27_entry_skipped_dropped",
+   "why": "the entry does not copy the answer's skipped",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "skipped: r.skipped, error: r.error === undefined",
+     "with": "skipped: false, error: r.error === undefined"
+    }
+   ],
+   "problem_contains": "entry:"
+  },
+  {
+   "name": "m27_entry_error_dropped",
+   "why": "the entry does not copy the answer's error",
+   "rows": [
+    "27c_exit_2"
+   ],
+   "plant": [
+    {
+     "replace": "error: r.error === undefined ? null : r.error })",
+     "with": "error: null })"
     }
    ],
    "problem_contains": "want the token"
