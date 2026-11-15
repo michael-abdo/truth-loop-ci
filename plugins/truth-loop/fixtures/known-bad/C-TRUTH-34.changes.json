@@ -1,0 +1,207 @@
+{
+  "claim": "C-TRUTH-34",
+  "doc": "docs/specs/truth-phases-claims.md, C-TRUTH-34 (spec R-TRUTH-12)",
+  "lane": "changes",
+  "what": "without gate_scripts_dir and test_command the child's C-stub record equals the base child's",
+  "rows": {
+    "34a": {
+      "what": "a clean run",
+      "setup": {
+        "mode": "plain"
+      },
+      "expect": {},
+      "pair": [
+        "C-TRUTH-29",
+        "29a"
+      ]
+    },
+    "34b": {
+      "what": "a CONTRADICTS throw",
+      "setup": {
+        "mode": "plain",
+        "recheck": {
+          "model-c": "contradicts"
+        }
+      },
+      "expect": {},
+      "pair": [
+        "C-TRUTH-29",
+        "29a"
+      ]
+    },
+    "34c": {
+      "what": "a survivors throw",
+      "setup": {
+        "mode": "plain",
+        "judge": {
+          "model-c": "survivors"
+        }
+      },
+      "expect": {},
+      "pair": [
+        "C-TRUTH-29",
+        "29a"
+      ]
+    },
+    "34d": {
+      "what": "lanes (test_units)",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "test_units": [
+            {
+              "key": "one",
+              "claim_ids": [
+                "C-ACME-01"
+              ],
+              "brief": "the first claim",
+              "new_test_file": "tests/test_acme_one.py"
+            },
+            {
+              "key": "two",
+              "claim_ids": [
+                "C-ACME-02"
+              ],
+              "brief": "the second claim",
+              "new_test_file": "tests/test_acme_two.py"
+            }
+          ],
+          "units_test_files": [
+            "tests/test_acme.py"
+          ]
+        }
+      },
+      "expect": {},
+      "pair": [
+        "C-TRUTH-29",
+        "29a"
+      ]
+    },
+    "34e": {
+      "what": "a resumed run (claims_branch, claims_sha)",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "claims_branch": "truth/acme-0-claims",
+          "claims_sha": "c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5"
+        },
+        "recheck": {
+          "fable": "clean"
+        },
+        "judge": {
+          "fable": "clean"
+        }
+      },
+      "expect": {},
+      "pair": [
+        "C-TRUTH-29",
+        "29a"
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "name": "handoff-prompt-changed-without-t",
+      "rows": [
+        "34a"
+      ],
+      "edits": [
+        {
+          "find": "const PY_RUN = A.test_command ? ROOTDIR(PY) : PY",
+          "replace": "const PY_RUN = ROOTDIR(PY)"
+        }
+      ],
+      "problem_contains": "calls differ"
+    },
+    {
+      "name": "result-key-dropped",
+      "rows": [
+        "34a"
+      ],
+      "edits": [
+        {
+          "find": "  target: A.target,\n",
+          "replace": ""
+        }
+      ],
+      "problem_contains": "result differs"
+    },
+    {
+      "name": "reads-facts-without-gate",
+      "rows": [
+        "34a"
+      ],
+      "edits": [
+        {
+          "find": "if (GATE) {\n  const got = await agent(",
+          "replace": "if (true) {\n  const got = await agent("
+        }
+      ],
+      "problem_contains": "calls differ"
+    },
+    {
+      "name": "contradicts-throw-reworded",
+      "rows": [
+        "34b"
+      ],
+      "edits": [
+        {
+          "find": "reviewer-written claims contradict the spec \u2014 no handoff",
+          "replace": "reviewer-written claims contradict the spec text \u2014 no handoff"
+        }
+      ],
+      "problem_contains": "throw"
+    },
+    {
+      "name": "survivors-throw-reworded",
+      "rows": [
+        "34c"
+      ],
+      "edits": [
+        {
+          "find": "mutant(s) the review called equivalent tell the builds apart",
+          "replace": "mutants the review called equivalent tell the builds apart"
+        }
+      ],
+      "problem_contains": "throw"
+    },
+    {
+      "name": "lanes-runner-changed",
+      "rows": [
+        "34d"
+      ],
+      "edits": [
+        {
+          "find": "${A.units_runner || 'python3 -m pytest -q'}",
+          "replace": "${A.units_runner || 'python3 -m pytest -q -x'}"
+        }
+      ],
+      "problem_contains": "calls differ"
+    },
+    {
+      "name": "resume-model-changed",
+      "rows": [
+        "34e"
+      ],
+      "edits": [
+        {
+          "find": "model: A.claims_model || 'fable' }",
+          "replace": "model: A.claims_model || 'opus' }"
+        }
+      ],
+      "problem_contains": "differ"
+    },
+    {
+      "name": "oracle-base-result",
+      "rows": [
+        "34a"
+      ],
+      "oracle": {
+        "perturb_base_returned": {
+          "target": "another target"
+        }
+      },
+      "problem_contains": "result differs"
+    }
+  ]
+}
