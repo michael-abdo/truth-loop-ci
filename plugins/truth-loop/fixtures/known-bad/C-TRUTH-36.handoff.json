@@ -1,0 +1,148 @@
+{
+ "claim": "C-TRUTH-36",
+ "lane": "handoff",
+ "why": "C-TRUTH-36 (R-TRUTH-14, R-TRUTH-09): what holds after the retire commit and at the build tip. The base values below were read from commit `base` (the claims doc's Today) when this file was written: they are the oracle, never the files under test.",
+ "base": "b1de320",
+ "checker_cases": [
+  {
+   "id": "4i_checker_with_model",
+   "file": "fixtures/known-bad/C-GATE-01.cli.json",
+   "list": "round4_cases",
+   "key": "id",
+   "partner": "4i_resume_only_with_model",
+   "expander": "r4_cli"
+  },
+  {
+   "id": "s_checker_mode_with_model",
+   "file": "fixtures/known-bad/C-GATE-01.refuse-input.json",
+   "list": "cases",
+   "key": "name",
+   "partner": "r5_resume_only_with_model",
+   "expander": "refuse_input"
+  }
+ ],
+ "claim_list": {
+  "file": "skills/pipeline/scripts/test_gate_phase_r4_cli.py",
+  "entry": [
+   "4i",
+   "usage"
+  ],
+  "absent": "checker --model"
+ },
+ "gate_phase_handoff": {
+  "path": "docs/specs/gate-phase-handoff.json",
+  "version": 1,
+  "slug": "gate-phase-r5",
+  "test_files": [
+   "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py",
+   "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_checker_run.py",
+   "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_inspection.py",
+   "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_isolation.py",
+   "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_json_ledger.py",
+   "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_pin_input.py",
+   "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py",
+   "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_resume_only.py",
+   "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_resume_status.py",
+   "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_workflow.py",
+   "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py",
+   "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_unreadable.py",
+   "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_checker_bytes.py",
+   "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_json_tokens.py",
+   "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_stores.py",
+   "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_stamp.py",
+   "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_carry.py",
+   "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_workflow.py",
+   "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_report.py",
+   "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_resume.py",
+   "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_fault.py",
+   "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_workflow.py"
+  ],
+  "test_command": "python3 -m pytest -q plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_checker_run.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_inspection.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_isolation.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_json_ledger.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_pin_input.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_resume_only.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_resume_status.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_workflow.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_unreadable.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_checker_bytes.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_json_tokens.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_stores.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_stamp.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_carry.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_workflow.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_report.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_resume.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_fault.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_workflow.py",
+  "claims_map_path": "plugins/truth-loop/docs/specs/gate-phase-claims-map.json",
+  "checked": 22,
+  "r4_file": "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py",
+  "r4_base_sha256": "97329a8b9017fb4a6eb966f5833f7c52b61bd03af7312d191c943d134c07df5b"
+ },
+ "handoffs_glob": "docs/specs/*-handoff.json",
+ "pre_existing_tests": [
+  "skills/execute/scripts/test_check_handoff.py",
+  "skills/execute/scripts/test_check_handoff_fixtures.py",
+  "skills/execute/scripts/test_handoff_anchor.py",
+  "skills/pipeline/scripts/test_agnostic_check.py",
+  "skills/pipeline/scripts/test_claims_check_spec_parity.py",
+  "skills/pipeline/scripts/test_dashboard_match.py",
+  "skills/pipeline/scripts/test_dashboard_match_binary.py",
+  "skills/pipeline/scripts/test_dashboard_match_formula.py",
+  "skills/pipeline/scripts/test_dashboard_match_scan.py",
+  "skills/pipeline/scripts/test_gate_phase.py",
+  "skills/pipeline/scripts/test_gate_phase_checker_run.py",
+  "skills/pipeline/scripts/test_gate_phase_inspection.py",
+  "skills/pipeline/scripts/test_gate_phase_isolation.py",
+  "skills/pipeline/scripts/test_gate_phase_json_ledger.py",
+  "skills/pipeline/scripts/test_gate_phase_pin_input.py",
+  "skills/pipeline/scripts/test_gate_phase_r4_carry.py",
+  "skills/pipeline/scripts/test_gate_phase_r4_checker_bytes.py",
+  "skills/pipeline/scripts/test_gate_phase_r4_cli.py",
+  "skills/pipeline/scripts/test_gate_phase_r4_json_tokens.py",
+  "skills/pipeline/scripts/test_gate_phase_r4_stamp.py",
+  "skills/pipeline/scripts/test_gate_phase_r4_stores.py",
+  "skills/pipeline/scripts/test_gate_phase_r4_unreadable.py",
+  "skills/pipeline/scripts/test_gate_phase_r4_workflow.py",
+  "skills/pipeline/scripts/test_gate_phase_r5_fault.py",
+  "skills/pipeline/scripts/test_gate_phase_r5_report.py",
+  "skills/pipeline/scripts/test_gate_phase_r5_resume.py",
+  "skills/pipeline/scripts/test_gate_phase_r5_workflow.py",
+  "skills/pipeline/scripts/test_gate_phase_refuse_input.py",
+  "skills/pipeline/scripts/test_gate_phase_resume_only.py",
+  "skills/pipeline/scripts/test_gate_phase_resume_status.py",
+  "skills/pipeline/scripts/test_gate_phase_workflow.py",
+  "skills/pipeline/scripts/test_handoff_fixtures_roundtrip.py",
+  "skills/pipeline/scripts/test_ledger.py",
+  "skills/pipeline/scripts/test_pin_pull.py",
+  "skills/pipeline/scripts/test_pin_pull_order.py",
+  "skills/pipeline/scripts/test_pin_pull_scan.py",
+  "skills/pipeline/scripts/test_pipeline_config.py",
+  "skills/pipeline/scripts/test_spec_check.py",
+  "skills/truth-telling/scripts/test_claims_check.py",
+  "skills/truth-telling/scripts/test_claims_check_r2.py",
+  "skills/truth-telling/scripts/test_claims_check_spec.py",
+  "skills/truth-telling/scripts/test_write_handoff.py",
+  "skills/truth-telling/scripts/test_write_handoff_fixtures.py"
+ ],
+ "at_risk": [
+  {
+   "name": "r4_cli_model_cases",
+   "args": [
+    "skills/pipeline/scripts/test_gate_phase_r4_cli.py",
+    "-k",
+    "4i_checker_with_model or 4i_resume_only_with_model"
+   ],
+   "min_passed": 2
+  },
+  {
+   "name": "refuse_input_model_cases",
+   "args": [
+    "skills/pipeline/scripts/test_gate_phase_refuse_input.py",
+    "-k",
+    "s_checker_mode_with_model or r5_resume_only_with_model"
+   ],
+   "min_passed": 2
+  },
+  {
+   "name": "hfx_07_gate_phase_handoff",
+   "args": [
+    "skills/execute/scripts/test_check_handoff_fixtures.py::test_C_HFX_07_a_committed_handoff_keeps_its_verdict_and_says_unlocked[gate-phase]"
+   ],
+   "min_passed": 1
+  },
+  {
+   "name": "hfx_11_handoff_literal",
+   "args": [
+    "skills/truth-telling/scripts/test_write_handoff_fixtures.py",
+    "-k",
+    "C_HFX_11"
+   ],
+   "min_passed": 4
+  }
+ ]
+}
