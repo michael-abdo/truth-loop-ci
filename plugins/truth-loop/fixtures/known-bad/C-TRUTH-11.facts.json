@@ -1,0 +1,52 @@
+{
+  "claim": "C-TRUTH-11",
+  "lane": "facts",
+  "rows": "docs/specs/truth-phases-claims.md, C-TRUTH-11 rows 11a to 11i, each on G with P absent, then with G's facts at P; plus the no --facts-json usage line of its predicate",
+  "j_valid": {
+    "models": {"claims": "model-c", "tests": "model-t", "review": "model-r", "recheck": "model-k", "equivalents": "model-j"},
+    "independence_ok": true,
+    "recheck": {
+      "changed": true,
+      "entries": [
+        {"claim": "C-ACME-01", "verdict": "SUPPORTED", "test_can_say_no": true},
+        {"claim": "C-ACME-09 e15", "verdict": "CONTRADICTS", "test_can_say_no": false},
+        {"claim": "C-ACME-02", "verdict": "INVENTED", "test_can_say_no": true}
+      ]
+    },
+    "equivalents": {
+      "checked": 3,
+      "survivors": [{"mutant": "M7", "input": "I7", "breaks": "B7", "kill_row": "K7"}],
+      "equivalent": [{"mutant": "M2"}]
+    }
+  },
+  "p_states": ["absent", "present"],
+  "bad_j": [
+    {"name": "11a_verdict_maybe", "row": "11a", "patch": [{"op": "set", "path": ["recheck", "entries", 0, "verdict"], "value": "MAYBE"}]},
+    {"name": "11b_models_tests_one_space", "row": "11b", "patch": [{"op": "set", "path": ["models", "tests"], "value": " "}]},
+    {"name": "11c_models_review_line_feed", "row": "11c", "patch": [{"op": "set", "path": ["models", "review"], "value": "a\nb"}]},
+    {"name": "11c_models_review_line_separator", "row": "11c", "patch": [{"op": "set", "path": ["models", "review"], "value": "a b"}]},
+    {"name": "11d_models_equivalents_set_judge_null", "row": "11d", "patch": [{"op": "set", "path": ["equivalents"], "value": null}]},
+    {"name": "11d_models_equivalents_null_judge_set", "row": "11d", "patch": [{"op": "set", "path": ["models", "equivalents"], "value": null}]},
+    {"name": "11e_entries_an_object", "row": "11e", "patch": [{"op": "set", "path": ["recheck", "entries"], "value": {"claim": "C-ACME-01", "verdict": "SUPPORTED", "test_can_say_no": true}}]},
+    {"name": "11e_entry_without_test_can_say_no", "row": "11e", "patch": [{"op": "del", "path": ["recheck", "entries", 0, "test_can_say_no"]}]},
+    {"name": "11e_test_can_say_no_the_string_false", "row": "11e", "patch": [{"op": "set", "path": ["recheck", "entries", 1, "test_can_say_no"], "value": "false"}]},
+    {"name": "11f_changed_the_string_yes", "row": "11f", "patch": [{"op": "set", "path": ["recheck", "changed"], "value": "yes"}]},
+    {"name": "11f_checked_the_string_3", "row": "11f", "patch": [{"op": "set", "path": ["equivalents", "checked"], "value": "3"}]},
+    {"name": "11g_survivor_without_kill_row", "row": "11g", "patch": [{"op": "del", "path": ["equivalents", "survivors", 0, "kill_row"]}]},
+    {"name": "11g_equivalent_entry_without_mutant", "row": "11g", "patch": [{"op": "del", "path": ["equivalents", "equivalent", 0, "mutant"]}]},
+    {"name": "11h_models_without_recheck", "row": "11h", "patch": [{"op": "del", "path": ["models", "recheck"]}]},
+    {"name": "11i_j_is_a_list", "row": "11i", "raw": "[]"},
+    {"name": "11i_j_is_not_json", "row": "11i", "raw": "{"}
+  ],
+  "known_bad_outcomes": [
+    {"why": "wrote at P, then refused (exit 2 after a write)", "exit": 2, "answer": {"ok": false, "exit": 2, "phase": "facts", "error": "facts_invalid: models.tests"}, "file": "junk"},
+    {"why": "refused, but a temp file stays beside P", "exit": 2, "answer": {"ok": false, "exit": 2, "phase": "facts", "error": "facts_invalid: models.tests"}, "folder_add": ".acme-review-facts.json.tmp"},
+    {"why": "accepted the bad J and wrote it", "exit": 0, "answer": {"ok": true, "exit": 0, "phase": "facts"}, "file": "junk"},
+    {"why": "accepted the bad J, wrote nothing", "exit": 0, "answer": {"ok": true, "exit": 0, "phase": "facts"}},
+    {"why": "refused with another token", "exit": 2, "answer": {"ok": false, "exit": 2, "phase": "facts", "error": "inputs_missing: docs/specs/acme-review-facts.json"}},
+    {"why": "a bad J read as a usage error", "exit": 2, "answer": {"ok": false, "exit": 2, "phase": "facts", "error": "usage: --facts-json"}, "not_for": "usage:"},
+    {"why": "refused as a finding, exit 1", "exit": 1, "answer": {"ok": false, "exit": 1, "phase": "facts", "error": "facts_invalid: models.tests"}},
+    {"why": "process exit differs from the answer's exit", "exit": 1, "answer": {"ok": false, "exit": 2, "phase": "facts", "error": "facts_invalid: models.tests"}},
+    {"why": "no answer at all (today's missing script)", "exit": 2, "answer": null}
+  ]
+}

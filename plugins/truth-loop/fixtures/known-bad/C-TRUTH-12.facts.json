@@ -1,0 +1,185 @@
+{
+  "claim": "C-TRUTH-12",
+  "lane": "facts",
+  "rows": "docs/specs/truth-phases-claims.md, C-TRUTH-12 rows 12a to 12l (12l also with the earlier file at --base, the predicate's own words); E patches apply to G's facts object, J patches to j_base",
+  "write_marker": "j_base sets independence_ok false while every earlier file the world plants holds G's true, so a file at P this run did not write (the planted one left in place) reads red: the fixture-echo guard (doctrine T12)",
+  "j_base": {
+    "models": {"claims": "model-c", "tests": "model-t", "review": "model-r", "recheck": "model-k", "equivalents": "model-j"},
+    "independence_ok": false,
+    "recheck": {"changed": false, "entries": []},
+    "equivalents": {"checked": 0, "survivors": [], "equivalent": []}
+  },
+  "mutants": {
+    "fold": "names compared after trim and lower-case (rule 2 folds)",
+    "id_prefix": "names compared by the claim-id part a pattern match finds at their start",
+    "drop_unmapped_any": "rule 1 drops every name that is no map key, id-shaped or not",
+    "drop_pattern_any": "rule 1 drops every id-shaped name, map key or not",
+    "no_map_drop": "rule 1 never applied",
+    "keep_all": "nothing ever dropped",
+    "drop_all": "nothing ever carried",
+    "no_carried_union": "the earlier file's own carried lists ignored",
+    "judge_ran_drops_all": "a judge that ran drops every earlier survivor",
+    "judge_null_drops": "no judge run drops every earlier survivor",
+    "judged_by_survivors_only": "only J's survivor names count as judged",
+    "judged_by_equivalent_only": "only J's equivalent names count as judged",
+    "details_missing": "carried survivors lose their details",
+    "disk_under_base": "with --base, the disk copy read instead of git show B:P",
+    "git_head_without_base": "without --base, git show HEAD:P read instead of the disk copy",
+    "fallback_disk": "with --base and no file at B, the disk copy read"
+  },
+  "e_contradicts_two": [{"op": "set", "path": ["recheck"], "value": {"changed": true, "entries": 2, "contradicts": ["C-ACME-09 e15", "claims §0.4"], "invented": [], "toothless": []}}],
+  "e_survivor_m7": [{"op": "set", "path": ["equivalents"], "value": {"checked": 1, "survivors": ["M7"], "judged": ["M7"], "details": {"M7": {"input": "I7", "breaks": "B7", "kill_row": "K7"}}}}],
+  "cases": [
+    {
+      "name": "12a_other_entry_keeps_both_names",
+      "row": "12a",
+      "world": [{"op": "facts", "patch": "$e_contradicts_two"}],
+      "base": null,
+      "j_patch": [{"op": "set", "path": ["recheck"], "value": {"changed": true, "entries": [{"claim": "C-ACME-09 e16", "verdict": "SUPPORTED", "test_can_say_no": true}]}}],
+      "doc_expected": {"carried": {"contradicts": ["C-ACME-09 e15", "claims §0.4"], "toothless": [], "survivors": [], "details": {}}},
+      "kills": ["id_prefix", "drop_unmapped_any", "drop_all"]
+    },
+    {
+      "name": "12b_exact_entry_drops_that_name_only",
+      "row": "12b",
+      "world": [{"op": "facts", "patch": "$e_contradicts_two"}],
+      "base": null,
+      "j_patch": [{"op": "set", "path": ["recheck"], "value": {"changed": true, "entries": [{"claim": "C-ACME-09 e15", "verdict": "SUPPORTED", "test_can_say_no": true}]}}],
+      "doc_expected": {"carried": {"contradicts": ["claims §0.4"], "toothless": [], "survivors": [], "details": {}}},
+      "kills": ["keep_all"]
+    },
+    {
+      "name": "12c_case_folded_entry_drops_nothing",
+      "row": "12c",
+      "world": [{"op": "facts", "patch": "$e_contradicts_two"}],
+      "base": null,
+      "j_patch": [{"op": "set", "path": ["recheck"], "value": {"changed": true, "entries": [{"claim": "c-acme-09 e15", "verdict": "SUPPORTED", "test_can_say_no": true}]}}],
+      "doc_expected": {"carried": {"contradicts": ["C-ACME-09 e15", "claims §0.4"], "toothless": [], "survivors": [], "details": {}}},
+      "kills": ["fold"]
+    },
+    {
+      "name": "12d_judge_named_another_mutant_keeps_m7_with_details",
+      "row": "12d",
+      "world": [{"op": "facts", "patch": "$e_survivor_m7"}],
+      "base": null,
+      "j_patch": [{"op": "set", "path": ["equivalents"], "value": {"checked": 1, "survivors": [], "equivalent": [{"mutant": "M2"}]}}],
+      "doc_expected": {"carried": {"contradicts": [], "toothless": [], "survivors": ["M7"], "details": {"M7": {"input": "I7", "breaks": "B7", "kill_row": "K7"}}}},
+      "kills": ["judge_ran_drops_all", "details_missing", "drop_all"]
+    },
+    {
+      "name": "12e_judge_names_m7_equivalent_drops_it",
+      "row": "12e",
+      "world": [{"op": "facts", "patch": "$e_survivor_m7"}],
+      "base": null,
+      "j_patch": [{"op": "set", "path": ["equivalents"], "value": {"checked": 1, "survivors": [], "equivalent": [{"mutant": "M7"}]}}],
+      "doc_expected": {"carried": {"contradicts": [], "toothless": [], "survivors": [], "details": {}}},
+      "kills": ["judged_by_survivors_only", "keep_all"]
+    },
+    {
+      "name": "12f_no_judge_run_keeps_m7",
+      "row": "12f",
+      "world": [{"op": "facts", "patch": "$e_survivor_m7"}],
+      "base": null,
+      "j_patch": [{"op": "set", "path": ["equivalents"], "value": null}, {"op": "set", "path": ["models", "equivalents"], "value": null}],
+      "doc_expected": {"carried": {"contradicts": [], "toothless": [], "survivors": ["M7"], "details": {"M7": {"input": "I7", "breaks": "B7", "kill_row": "K7"}}}},
+      "kills": ["judge_null_drops", "drop_all"]
+    },
+    {
+      "name": "12g_claim_id_gone_from_the_map_drops",
+      "row": "12g",
+      "world": [{"op": "facts", "patch": [{"op": "set", "path": ["recheck"], "value": {"changed": true, "entries": 1, "contradicts": ["C-ACME-09"], "invented": [], "toothless": []}}]}],
+      "base": null,
+      "j_patch": [],
+      "doc_expected": {"carried": {"contradicts": [], "toothless": [], "survivors": [], "details": {}}},
+      "kills": ["keep_all", "no_map_drop"]
+    },
+    {
+      "name": "12g_claim_id_still_in_the_map_kept",
+      "row": "12g",
+      "world": [
+        {"op": "append", "path": "docs/specs/acme-claims.md", "text": "\n#### C-ACME-09 · i\n\nCovers: R-ACME-01\n\nbody\n"},
+        {"op": "map", "tests": ["tests/test_acme.py"]},
+        {"op": "facts", "patch": [{"op": "set", "path": ["recheck"], "value": {"changed": true, "entries": 1, "contradicts": ["C-ACME-09"], "invented": [], "toothless": []}}]}
+      ],
+      "base": null,
+      "j_patch": [],
+      "doc_expected": {"map_claims_hold": ["C-ACME-09"], "carried": {"contradicts": ["C-ACME-09"], "toothless": [], "survivors": [], "details": {}}},
+      "kills": ["drop_pattern_any", "drop_all"]
+    },
+    {
+      "name": "12h_earlier_carried_toothless_kept",
+      "row": "12h",
+      "world": [{"op": "facts", "patch": [{"op": "set", "path": ["carried"], "value": {"contradicts": [], "toothless": ["C-ACME-01"], "survivors": [], "details": {}}}]}],
+      "base": null,
+      "j_patch": [],
+      "doc_expected": {"carried": {"contradicts": [], "toothless": ["C-ACME-01"], "survivors": [], "details": {}}},
+      "kills": ["no_carried_union", "drop_all"]
+    },
+    {
+      "name": "12i_base_reads_the_committed_copy",
+      "row": "12i",
+      "world": [
+        {"op": "facts", "patch": [{"op": "set", "path": ["recheck"], "value": {"changed": true, "entries": 1, "contradicts": ["X note"], "invented": [], "toothless": []}}]},
+        {"op": "commit", "message": "facts E1"},
+        {"op": "facts", "patch": [{"op": "set", "path": ["recheck"], "value": {"changed": true, "entries": 1, "contradicts": ["Y note"], "invented": [], "toothless": []}}]}
+      ],
+      "base": "B",
+      "j_patch": [],
+      "doc_expected": {"carried": {"contradicts": ["X note"], "toothless": [], "survivors": [], "details": {}}},
+      "kills": ["disk_under_base"]
+    },
+    {
+      "name": "12i_no_base_reads_the_disk_copy",
+      "row": "12i",
+      "world": [
+        {"op": "facts", "patch": [{"op": "set", "path": ["recheck"], "value": {"changed": true, "entries": 1, "contradicts": ["X note"], "invented": [], "toothless": []}}]},
+        {"op": "commit", "message": "facts E1"},
+        {"op": "facts", "patch": [{"op": "set", "path": ["recheck"], "value": {"changed": true, "entries": 1, "contradicts": ["Y note"], "invented": [], "toothless": []}}]}
+      ],
+      "base": null,
+      "j_patch": [],
+      "doc_expected": {"carried": {"contradicts": ["Y note"], "toothless": [], "survivors": [], "details": {}}},
+      "kills": ["git_head_without_base"]
+    },
+    {
+      "name": "12j_base_without_the_file_carries_nothing",
+      "row": "12j",
+      "world": [
+        {"op": "git_rm", "path": "docs/specs/acme-review-facts.json"},
+        {"op": "commit", "message": "no facts at B"},
+        {"op": "facts", "patch": [{"op": "set", "path": ["recheck"], "value": {"changed": true, "entries": 1, "contradicts": ["Y note"], "invented": [], "toothless": []}}]}
+      ],
+      "base": "B",
+      "j_patch": [],
+      "doc_expected": {"carried": {"contradicts": [], "toothless": [], "survivors": [], "details": {}}},
+      "kills": ["fallback_disk"]
+    },
+    {
+      "name": "12k_survivor_judged_again_is_no_carried_one",
+      "row": "12k",
+      "world": [{"op": "facts", "patch": "$e_survivor_m7"}],
+      "base": null,
+      "j_patch": [{"op": "set", "path": ["equivalents"], "value": {"checked": 1, "survivors": [{"mutant": "M7", "input": "I7", "breaks": "B7", "kill_row": "K7"}], "equivalent": []}}],
+      "doc_expected": {"equivalents_survivors": ["M7"], "carried": {"contradicts": [], "toothless": [], "survivors": [], "details": {}}},
+      "kills": ["judged_by_equivalent_only", "keep_all"]
+    }
+  ],
+  "refusals": [
+    {
+      "name": "12l_disk_copy_no_facts_file",
+      "row": "12l",
+      "world": [{"op": "facts_raw", "text": "{\"schema\": 1}\n"}],
+      "base": null
+    },
+    {
+      "name": "12l_base_copy_no_facts_file",
+      "row": "12l",
+      "world": [
+        {"op": "facts_raw", "text": "{\"schema\": 1}\n"},
+        {"op": "commit", "message": "bad facts at B"},
+        {"op": "facts", "patch": []}
+      ],
+      "base": "B"
+    }
+  ]
+}

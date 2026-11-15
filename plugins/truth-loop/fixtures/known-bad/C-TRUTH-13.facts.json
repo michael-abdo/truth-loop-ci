@@ -1,0 +1,48 @@
+{
+  "claim": "C-TRUTH-13",
+  "lane": "facts",
+  "rows": "docs/specs/truth-phases-claims.md, C-TRUTH-13 rows 13a to 13g; cases marked predicate come from its predicate's own words (a bound path no longer map-named, a known_bad file missing from bound, the other two carried lists)",
+  "first_six_keys": ["ok", "exit", "phase", "models", "findings", "invented"],
+  "cases": [
+    {"name": "13a_clean_g_passes", "row": "13a", "world": [], "file": "valid_fresh", "expect": {"exit": 0, "findings": {}, "invented": []}},
+
+    {"name": "13b_facts_absent", "row": "13b", "world": [{"op": "delete", "path": "docs/specs/acme-review-facts.json"}], "file": "absent", "expect": {"exit": 1, "has": ["facts_missing"]}},
+    {"name": "13b_facts_a_folder", "row": "13b", "world": [{"op": "delete", "path": "docs/specs/acme-review-facts.json"}, {"op": "mkdir", "path": "docs/specs/acme-review-facts.json"}], "file": "absent", "expect": {"exit": 1, "has": ["facts_missing"]}},
+
+    {"name": "13c_schema_version_2", "row": "13c", "world": [{"op": "facts", "patch": [{"op": "set", "path": ["schema"], "value": "truth-review-facts/2"}]}], "file": "invalid", "expect": {"exit": 1, "has": ["facts_invalid"]}},
+    {"name": "13c_no_bound", "row": "13c", "world": [{"op": "facts", "patch": [{"op": "del", "path": ["bound"]}]}], "file": "invalid", "expect": {"exit": 1, "has": ["facts_invalid"]}},
+    {"name": "13c_survivor_not_in_judged", "row": "13c", "world": [{"op": "facts", "patch": [{"op": "set", "path": ["equivalents"], "value": {"checked": 1, "survivors": ["M7"], "judged": [], "details": {"M7": {"input": "I7", "breaks": "B7", "kill_row": "K7"}}}}]}], "file": "invalid", "expect": {"exit": 1, "has": ["facts_invalid"]}},
+    {"name": "13c_blank_review_model", "row": "13c", "world": [{"op": "facts", "patch": [{"op": "set", "path": ["models", "review"], "value": " "}]}], "file": "invalid", "expect": {"exit": 1, "has": ["facts_invalid"]}},
+
+    {"name": "13d_one_byte_of_the_claims_doc", "row": "13d", "world": [{"op": "replace", "path": "docs/specs/acme-claims.md", "old": "body", "new": "Body"}], "file": "valid_stale", "expect": {"exit": 1, "findings": {"facts_stale": {"kind": "list", "items": ["docs/specs/acme-claims.md"]}}}},
+    {"name": "13d_one_byte_of_the_test_file", "row": "13d", "world": [{"op": "replace", "path": "tests/test_acme.py", "old": "# acme tests", "new": "# Acme tests"}], "file": "valid_stale", "expect": {"exit": 1, "findings": {"facts_stale": {"kind": "list", "items": ["tests/test_acme.py"]}}}},
+    {"name": "13d_one_byte_of_a_known_bad_fixture", "row": "13d", "world": [{"op": "replace", "path": "fixtures/known-bad/C-ACME-01.json", "old": "fail", "new": "Fail"}], "file": "valid_stale", "expect": {"exit": 1, "findings": {"facts_stale": {"kind": "list", "items": ["fixtures/known-bad/C-ACME-01.json"]}}}},
+    {"name": "13d_new_map_named_test_file", "row": "13d", "world": [{"op": "write", "path": "tests/test_acme_more.py", "text": "def test_C_ACME_01_more():\n    \"\"\"@claim C-ACME-01\"\"\"\n    assert False\n"}, {"op": "map", "tests": ["tests/test_acme.py", "tests/test_acme_more.py"]}], "file": "valid_stale", "expect": {"exit": 1, "findings": {"facts_stale": {"kind": "list", "items": ["tests/test_acme_more.py"]}}}},
+    {"name": "13d_bound_path_no_longer_map_named", "row": "13d", "predicate": true, "world": [{"op": "write", "path": "tests/test_gone.py", "text": "def test_gone():\n    pass\n"}, {"op": "facts", "patch": [{"op": "set", "path": ["bound", "tests", "tests/test_gone.py"], "value": "$DIGEST:tests/test_gone.py"}]}], "file": "valid_stale", "expect": {"exit": 1, "findings": {"facts_stale": {"kind": "list", "items": ["tests/test_gone.py"]}}}},
+    {"name": "13d_known_bad_file_missing_from_bound", "row": "13d", "predicate": true, "world": [{"op": "facts", "patch": [{"op": "del", "path": ["bound", "fixtures", "fixtures/known-bad/C-ACME-02.json"]}]}], "file": "valid_stale", "expect": {"exit": 1, "findings": {"facts_stale": {"kind": "list", "items": ["fixtures/known-bad/C-ACME-02.json"]}}}},
+
+    {"name": "13e_recheck_contradicts", "row": "13e", "world": [{"op": "facts", "patch": [{"op": "set", "path": ["recheck"], "value": {"changed": true, "entries": 1, "contradicts": ["C-ACME-09"], "invented": [], "toothless": []}}]}], "file": "valid_fresh", "expect": {"exit": 1, "findings": {"recheck_contradicts": {"kind": "list", "items": ["C-ACME-09"]}}, "invented": []}},
+    {"name": "13e_recheck_toothless", "row": "13e", "world": [{"op": "facts", "patch": [{"op": "set", "path": ["recheck"], "value": {"changed": true, "entries": 1, "contradicts": [], "invented": [], "toothless": ["C-ACME-01"]}}]}], "file": "valid_fresh", "expect": {"exit": 1, "findings": {"recheck_toothless": {"kind": "list", "items": ["C-ACME-01"]}}, "invented": []}},
+    {"name": "13e_judge_survivors", "row": "13e", "world": [{"op": "facts", "patch": [{"op": "set", "path": ["equivalents"], "value": {"checked": 1, "survivors": ["M7"], "judged": ["M7"], "details": {"M7": {"input": "I7", "breaks": "B7", "kill_row": "K7"}}}}]}], "file": "valid_fresh", "expect": {"exit": 1, "findings": {"judge_survivors": {"kind": "list", "items": ["M7"]}}, "invented": []}},
+    {"name": "13e_judge_missing", "row": "13e", "world": [{"op": "facts", "patch": [{"op": "set", "path": ["equivalents"], "value": null}, {"op": "set", "path": ["models", "equivalents"], "value": null}]}], "file": "valid_fresh", "expect": {"exit": 1, "findings": {"judge_missing": {"kind": "present"}}, "invented": []}},
+
+    {"name": "13f_carried_contradicts", "row": "13f", "world": [{"op": "facts", "patch": [{"op": "set", "path": ["carried"], "value": {"contradicts": ["C-ACME-09"], "toothless": [], "survivors": [], "details": {}}}]}], "file": "valid_fresh", "expect": {"exit": 1, "findings": {"carried_findings": {"kind": "carried", "lists": {"contradicts": ["C-ACME-09"], "toothless": [], "survivors": []}}}, "invented": []}},
+    {"name": "13f_carried_toothless", "row": "13f", "predicate": true, "world": [{"op": "facts", "patch": [{"op": "set", "path": ["carried"], "value": {"contradicts": [], "toothless": ["C-ACME-01"], "survivors": [], "details": {}}}]}], "file": "valid_fresh", "expect": {"exit": 1, "findings": {"carried_findings": {"kind": "carried", "lists": {"contradicts": [], "toothless": ["C-ACME-01"], "survivors": []}}}, "invented": []}},
+    {"name": "13f_carried_survivors", "row": "13f", "predicate": true, "world": [{"op": "facts", "patch": [{"op": "set", "path": ["carried"], "value": {"contradicts": [], "toothless": [], "survivors": ["M7"], "details": {"M7": {"input": "I7", "breaks": "B7", "kill_row": "K7"}}}}]}], "file": "valid_fresh", "expect": {"exit": 1, "findings": {"carried_findings": {"kind": "carried", "lists": {"contradicts": [], "toothless": [], "survivors": ["M7"]}}}, "invented": []}},
+
+    {"name": "13g_invented_alone_passes_and_prints", "row": "13g", "world": [{"op": "facts", "patch": [{"op": "set", "path": ["recheck"], "value": {"changed": true, "entries": 1, "contradicts": [], "invented": ["C-ACME-02"], "toothless": []}}]}], "file": "valid_fresh", "expect": {"exit": 0, "findings": {}, "invented": ["C-ACME-02"]}}
+  ],
+  "driver_row": {
+    "name": "13g_driver_row_report_models_before_findings",
+    "row": "13g",
+    "world": [{"op": "facts", "patch": [{"op": "set", "path": ["recheck"], "value": {"changed": true, "entries": 1, "contradicts": [], "invented": ["C-ACME-02"], "toothless": []}}]}],
+    "stage": "review",
+    "inputs": ["docs/specs/acme-claims-map.json", "docs/specs/acme-claims.md", "docs/specs/acme-review-facts.json", "docs/specs/acme-spec.md", "fixtures/known-bad/C-ACME-01.json", "fixtures/known-bad/C-ACME-02.json", "tests/test_acme.py"],
+    "known_bad_reports": [
+      {"why": "findings before models", "text": "{\"ok\": true, \"exit\": 0, \"phase\": \"review\", \"findings\": {}, \"models\": {}, \"invented\": []}"},
+      {"why": "no models key (the null target)", "text": "{\"ok\": true, \"exit\": 0, \"phase\": \"review\"}"},
+      {"why": "the word models only as a value before findings, never a key", "text": "{\"ok\": true, \"exit\": 0, \"phase\": \"review\", \"note\": \"models\", \"findings\": {}}"},
+      {"why": "a report that is no JSON object", "text": "TIMEOUT after 600s"}
+    ]
+  }
+}
