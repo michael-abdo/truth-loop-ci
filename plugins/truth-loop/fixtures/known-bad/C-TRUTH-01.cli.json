@@ -1,0 +1,2804 @@
+{
+ "claim": "C-TRUTH-01",
+ "lane": "cli",
+ "doc": "docs/specs/truth-phases-claims.md",
+ "title": "One JSON answer, exit 0/1/2, sibling tools found from the real path (Covers: R-TRUTH-01)",
+ "why": "B_f records of C-TRUTH-01: each case is a row of the claims doc (or the row swept over the subcommands it scopes, or its twin), with the world it runs in (G of claims 0.2 plus changes), the TG it calls, its argv and its required result; any other result is the violation. known_bad lists answers the row's judge must refuse before any run (R6); test_truth_gate_cli.py adds generic ones built from the required result.",
+ "cases": {
+  "01a": {
+   "row": "01a",
+   "why": "a missing flag (R-TRUTH-01 pass/fail line: `claim` with no flags)",
+   "runs": [
+    {
+     "why": "claim with no flags",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "a JSON answer with no error key",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"claim\"}"
+      },
+      {
+       "why": "argparse's own text on stdout",
+       "exit": 2,
+       "stdout": "usage: truth_gate.py claim [-h] --root ROOT\n"
+      }
+     ]
+    }
+   ]
+  },
+  "01a.test": {
+   "row": "01a",
+   "why": "a missing flag, swept over the subcommands: `test` with no flags (scope: all nine)",
+   "runs": [
+    {
+     "why": "test with no flags",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "01a.review": {
+   "row": "01a",
+   "why": "a missing flag, swept over the subcommands: `review` with no flags (scope: all nine)",
+   "runs": [
+    {
+     "why": "review with no flags",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "review"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "review",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "01a.handoff": {
+   "row": "01a",
+   "why": "a missing flag, swept over the subcommands: `handoff` with no flags (scope: all nine)",
+   "runs": [
+    {
+     "why": "handoff with no flags",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "handoff"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "01a.inputs": {
+   "row": "01a",
+   "why": "a missing flag, swept over the subcommands: `inputs` with no flags (scope: all nine)",
+   "runs": [
+    {
+     "why": "inputs with no flags",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "01a.facts": {
+   "row": "01a",
+   "why": "a missing flag, swept over the subcommands: `facts` with no flags (scope: all nine)",
+   "runs": [
+    {
+     "why": "facts with no flags",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "facts"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "facts",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "01a.plan": {
+   "row": "01a",
+   "why": "a missing flag, swept over the subcommands: `plan` with no flags (scope: all nine)",
+   "runs": [
+    {
+     "why": "plan with no flags",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "plan"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "plan",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "01a.adopt": {
+   "row": "01a",
+   "why": "a missing flag, swept over the subcommands: `adopt` with no flags (scope: all nine)",
+   "runs": [
+    {
+     "why": "adopt with no flags",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "adopt"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "adopt",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "01b": {
+   "row": "01b",
+   "why": "`--input` without a flag IL(test) needs (R-TRUTH-01 pass/fail line: `test --input x`, no --map)",
+   "runs": [
+    {
+     "why": "test --root R --input x, no --map",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--input",
+      "x"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the list compared before the flags: inputs_differ",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"test\", \"error\": \"inputs_differ: x\"}"
+      },
+      {
+       "why": "map_invalid for the missing map",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"test\", \"error\": \"map_invalid: none\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01b.claim-spec": {
+   "row": "01b",
+   "why": "`--input` with no --spec: claim (it always needs --spec)",
+   "runs": [
+    {
+     "why": "claim --input IL(claim), no --spec",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "{IL:claim}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "01b.test-spec": {
+   "row": "01b",
+   "why": "`--input` without --spec, a flag IL(test) needs and the line without --input does not: test refuses with the list and runs without it (twin)",
+   "runs": [
+    {
+     "why": "test with --input IL(test) and no --spec",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "{IL:test}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the missing --spec ignored: the list re-expanded without the spec",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"test\", \"error\": \"inputs_differ: docs/specs/acme-spec.md\"}"
+      },
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"test\"}"
+      }
+     ]
+    },
+    {
+     "why": "twin: test with no --spec and no --input runs (exit 0 on G)",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "test"
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "01b.review-spec": {
+   "row": "01b",
+   "why": "`--input` without --spec, a flag IL(review) needs and the line without --input does not: review refuses with the list and runs without it (twin)",
+   "runs": [
+    {
+     "why": "review with --input IL(review) and no --spec",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "{IL:review}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "review",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the missing --spec ignored: the list re-expanded without the spec",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"review\", \"error\": \"inputs_differ: docs/specs/acme-spec.md\"}"
+      },
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"review\"}"
+      }
+     ]
+    },
+    {
+     "why": "twin: review with no --spec and no --input runs (exit 0 on G)",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "review"
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "01b.handoff-spec": {
+   "row": "01b",
+   "why": "`--input` without --spec, a flag IL(handoff) needs and the line without --input does not: handoff refuses with the list and runs without it (twin)",
+   "runs": [
+    {
+     "why": "handoff with --input IL(handoff) and no --spec",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "{IL:handoff}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the missing --spec ignored: the list re-expanded without the spec",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"handoff\", \"error\": \"inputs_differ: docs/specs/acme-spec.md\"}"
+      },
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"handoff\"}"
+      }
+     ]
+    },
+    {
+     "why": "twin: handoff with no --spec and no --input runs (exit 0 on G)",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "handoff"
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "01c": {
+   "row": "01c",
+   "why": "an unknown flag: `claim ... --bogus 1`",
+   "runs": [
+    {
+     "why": "claim + --bogus 1",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--bogus",
+      "1"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"claim\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01c.test": {
+   "row": "01c",
+   "why": "an unknown flag, swept: `test ... --bogus 1`",
+   "runs": [
+    {
+     "why": "test + --bogus 1",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "--bogus",
+      "1"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"test\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01c.review": {
+   "row": "01c",
+   "why": "an unknown flag, swept: `review ... --bogus 1`",
+   "runs": [
+    {
+     "why": "review + --bogus 1",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--bogus",
+      "1"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "review",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"review\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01c.handoff": {
+   "row": "01c",
+   "why": "an unknown flag, swept: `handoff ... --bogus 1`",
+   "runs": [
+    {
+     "why": "handoff + --bogus 1",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "--bogus",
+      "1"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"handoff\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01c.inputs": {
+   "row": "01c",
+   "why": "an unknown flag, swept: `inputs ... --bogus 1`",
+   "runs": [
+    {
+     "why": "inputs + --bogus 1",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--bogus",
+      "1"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01c.facts": {
+   "row": "01c",
+   "why": "an unknown flag, swept: `facts ... --bogus 1`",
+   "runs": [
+    {
+     "why": "facts + --bogus 1",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "facts",
+      "--root",
+      "{R}",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--slug",
+      "acme",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--facts-json",
+      "{J}",
+      "--bogus",
+      "1"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "facts",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"facts\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01c.plan": {
+   "row": "01c",
+   "why": "an unknown flag, swept: `plan ... --bogus 1`",
+   "runs": [
+    {
+     "why": "plan + --bogus 1",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "plan",
+      "--root",
+      "{R}",
+      "--slug",
+      "acme",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--bogus",
+      "1"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "plan",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"plan\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01c.adopt": {
+   "row": "01c",
+   "why": "an unknown flag, swept: `adopt ... --bogus 1`",
+   "runs": [
+    {
+     "why": "adopt + --bogus 1",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "adopt",
+      "--root",
+      "{R}",
+      "--branch",
+      "truth/acme-1-review",
+      "--allow-missing",
+      "--bogus",
+      "1"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "adopt",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"adopt\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01c.valid.claim": {
+   "row": "01c",
+   "why": "twin of 01c, 01d, 01e and 01g: the valid `claim` line on G answers exit 0, so a refusal of its planted variant comes from the planted flag",
+   "runs": [
+    {
+     "why": "the valid claim line",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "claim"
+     },
+     "known_bad": [
+      {
+       "why": "a refusal of the valid line",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"claim\", \"error\": \"usage: --root\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01c.valid.test": {
+   "row": "01c",
+   "why": "twin of 01c, 01d, 01e and 01g: the valid `test` line on G answers exit 0, so a refusal of its planted variant comes from the planted flag",
+   "runs": [
+    {
+     "why": "the valid test line",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "test"
+     },
+     "known_bad": [
+      {
+       "why": "a refusal of the valid line",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"test\", \"error\": \"usage: --root\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01c.valid.review": {
+   "row": "01c",
+   "why": "twin of 01c, 01d, 01e and 01g: the valid `review` line on G answers exit 0, so a refusal of its planted variant comes from the planted flag",
+   "runs": [
+    {
+     "why": "the valid review line",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "review"
+     },
+     "known_bad": [
+      {
+       "why": "a refusal of the valid line",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"review\", \"error\": \"usage: --root\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01c.valid.handoff": {
+   "row": "01c",
+   "why": "twin of 01c, 01d, 01e and 01g: the valid `handoff` line on G answers exit 0, so a refusal of its planted variant comes from the planted flag",
+   "runs": [
+    {
+     "why": "the valid handoff line",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "handoff"
+     },
+     "known_bad": [
+      {
+       "why": "a refusal of the valid line",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"handoff\", \"error\": \"usage: --root\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01c.valid.inputs": {
+   "row": "01c",
+   "why": "twin of 01c, 01d, 01e and 01g: the valid `inputs` line on G answers exit 0, so a refusal of its planted variant comes from the planted flag",
+   "runs": [
+    {
+     "why": "the valid inputs line",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "inputs"
+     },
+     "known_bad": [
+      {
+       "why": "a refusal of the valid line",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"inputs\", \"error\": \"usage: --root\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01c.valid.facts": {
+   "row": "01c",
+   "why": "twin of 01c, 01d, 01e and 01g: the valid `facts` line on G answers exit 0, so a refusal of its planted variant comes from the planted flag",
+   "runs": [
+    {
+     "why": "the valid facts line",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "facts",
+      "--root",
+      "{R}",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--slug",
+      "acme",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--facts-json",
+      "{J}"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "facts"
+     },
+     "known_bad": [
+      {
+       "why": "a refusal of the valid line",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"facts\", \"error\": \"usage: --root\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01c.valid.plan": {
+   "row": "01c",
+   "why": "twin of 01c, 01d, 01e and 01g: the valid `plan` line on G answers exit 0, so a refusal of its planted variant comes from the planted flag",
+   "runs": [
+    {
+     "why": "the valid plan line",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "plan",
+      "--root",
+      "{R}",
+      "--slug",
+      "acme",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "plan"
+     },
+     "known_bad": [
+      {
+       "why": "a refusal of the valid line",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"plan\", \"error\": \"usage: --root\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01c.valid.adopt": {
+   "row": "01c",
+   "why": "twin of 01c, 01d, 01e and 01g: the valid `adopt` line on G answers exit 0, so a refusal of its planted variant comes from the planted flag",
+   "runs": [
+    {
+     "why": "the valid adopt line",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "adopt",
+      "--root",
+      "{R}",
+      "--branch",
+      "truth/acme-1-review",
+      "--allow-missing"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "adopt"
+     },
+     "known_bad": [
+      {
+       "why": "a refusal of the valid line",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"adopt\", \"error\": \"usage: --root\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01d": {
+   "row": "01d",
+   "why": "a flag the subcommand does not take: claim takes no --map (the doc's row)",
+   "runs": [
+    {
+     "why": "claim + --map docs/specs/acme-claims-map.json",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"claim\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01d.claim-fixtures": {
+   "row": "01d",
+   "why": "a flag the subcommand does not take: claim takes no --fixtures (claims 0.1)",
+   "runs": [
+    {
+     "why": "claim + --fixtures fixtures/known-bad",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--fixtures",
+      "fixtures/known-bad"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"claim\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01d.claim-facts": {
+   "row": "01d",
+   "why": "a flag the subcommand does not take: claim takes no --facts",
+   "runs": [
+    {
+     "why": "claim + --facts docs/specs/acme-review-facts.json",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--facts",
+      "docs/specs/acme-review-facts.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"claim\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01d.claim-test-command": {
+   "row": "01d",
+   "why": "a flag the subcommand does not take: claim takes no --test-command",
+   "runs": [
+    {
+     "why": "claim + --test-command python3 -m pytest -q tests/test_acme.py",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"claim\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01d.claim-handoff": {
+   "row": "01d",
+   "why": "a flag the subcommand does not take: claim takes no --handoff",
+   "runs": [
+    {
+     "why": "claim + --handoff docs/specs/acme-handoff.json",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--handoff",
+      "docs/specs/acme-handoff.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"claim\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01d.test-facts": {
+   "row": "01d",
+   "why": "a flag the subcommand does not take: test takes no --facts",
+   "runs": [
+    {
+     "why": "test + --facts docs/specs/acme-review-facts.json",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "--facts",
+      "docs/specs/acme-review-facts.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"test\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01d.test-handoff": {
+   "row": "01d",
+   "why": "a flag the subcommand does not take: test takes no --handoff",
+   "runs": [
+    {
+     "why": "test + --handoff docs/specs/acme-handoff.json",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "--handoff",
+      "docs/specs/acme-handoff.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"test\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01d.test-slug": {
+   "row": "01d",
+   "why": "a flag the subcommand does not take: no checker takes --slug",
+   "runs": [
+    {
+     "why": "test + --slug acme",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "--slug",
+      "acme"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"test\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01d.review-id-pattern": {
+   "row": "01d",
+   "why": "a flag the subcommand does not take: review takes no --id-pattern",
+   "runs": [
+    {
+     "why": "review + --id-pattern C-ACME-[0-9]+",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--id-pattern",
+      "C-ACME-[0-9]+"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "review",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"review\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01d.review-test-command": {
+   "row": "01d",
+   "why": "a flag the subcommand does not take: review takes no --test-command",
+   "runs": [
+    {
+     "why": "review + --test-command python3 -m pytest -q tests/test_acme.py",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "review",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"review\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01d.review-handoff": {
+   "row": "01d",
+   "why": "a flag the subcommand does not take: review takes no --handoff",
+   "runs": [
+    {
+     "why": "review + --handoff docs/specs/acme-handoff.json",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "review",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"review\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01d.handoff-id-pattern": {
+   "row": "01d",
+   "why": "a flag the subcommand does not take: handoff takes no --id-pattern",
+   "runs": [
+    {
+     "why": "handoff + --id-pattern C-ACME-[0-9]+",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "--id-pattern",
+      "C-ACME-[0-9]+"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"handoff\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01d.inputs-input": {
+   "row": "01d",
+   "why": "a flag the subcommand does not take: --input is for the checkers only (R-TRUTH-01)",
+   "runs": [
+    {
+     "why": "inputs + --input docs/specs/acme-spec.md",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--input",
+      "docs/specs/acme-spec.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01d.facts-input": {
+   "row": "01d",
+   "why": "a flag the subcommand does not take: --input is for the checkers only",
+   "runs": [
+    {
+     "why": "facts + --input docs/specs/acme-claims.md",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "facts",
+      "--root",
+      "{R}",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--slug",
+      "acme",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--facts-json",
+      "{J}",
+      "--input",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "facts",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"facts\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01d.plan-input": {
+   "row": "01d",
+   "why": "a flag the subcommand does not take: --input is for the checkers only",
+   "runs": [
+    {
+     "why": "plan + --input docs/specs/acme-spec.md",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "plan",
+      "--root",
+      "{R}",
+      "--slug",
+      "acme",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--input",
+      "docs/specs/acme-spec.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "plan",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"plan\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01d.adopt-input": {
+   "row": "01d",
+   "why": "a flag the subcommand does not take: --input is for the checkers only",
+   "runs": [
+    {
+     "why": "adopt + --input docs/specs/acme-spec.md",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "adopt",
+      "--root",
+      "{R}",
+      "--branch",
+      "truth/acme-1-review",
+      "--allow-missing",
+      "--input",
+      "docs/specs/acme-spec.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "adopt",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"adopt\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01e": {
+   "row": "01e",
+   "why": "any --model: `review ... --model x`",
+   "runs": [
+    {
+     "why": "review + --model x",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--model",
+      "x"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "review",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"review\"}"
+      },
+      {
+       "why": "the model taken as the reviewer: a finding",
+       "exit": 1,
+       "stdout": "{\"ok\": false, \"exit\": 1, \"phase\": \"review\", \"findings\": {\"review_equals_claims\": [\"x\"]}}"
+      }
+     ]
+    }
+   ]
+  },
+  "01e.claim": {
+   "row": "01e",
+   "why": "any --model, swept: `claim ... --model x`",
+   "runs": [
+    {
+     "why": "claim + --model x",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--model",
+      "x"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"claim\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01e.test": {
+   "row": "01e",
+   "why": "any --model, swept: `test ... --model x`",
+   "runs": [
+    {
+     "why": "test + --model x",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "--model",
+      "x"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"test\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01e.handoff": {
+   "row": "01e",
+   "why": "any --model, swept: `handoff ... --model x`",
+   "runs": [
+    {
+     "why": "handoff + --model x",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "--model",
+      "x"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"handoff\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01e.inputs": {
+   "row": "01e",
+   "why": "any --model, swept: `inputs ... --model x`",
+   "runs": [
+    {
+     "why": "inputs + --model x",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--model",
+      "x"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01e.facts": {
+   "row": "01e",
+   "why": "any --model, swept: `facts ... --model x`",
+   "runs": [
+    {
+     "why": "facts + --model x",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "facts",
+      "--root",
+      "{R}",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--slug",
+      "acme",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--facts-json",
+      "{J}",
+      "--model",
+      "x"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "facts",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"facts\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01e.plan": {
+   "row": "01e",
+   "why": "any --model, swept: `plan ... --model x`",
+   "runs": [
+    {
+     "why": "plan + --model x",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "plan",
+      "--root",
+      "{R}",
+      "--slug",
+      "acme",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--model",
+      "x"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "plan",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"plan\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01e.adopt": {
+   "row": "01e",
+   "why": "any --model, swept: `adopt ... --model x`",
+   "runs": [
+    {
+     "why": "adopt + --model x",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "adopt",
+      "--root",
+      "{R}",
+      "--branch",
+      "truth/acme-1-review",
+      "--allow-missing",
+      "--model",
+      "x"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "adopt",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the flag ignored and the line run: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"adopt\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01e.drive": {
+   "row": "01e",
+   "why": "any --model: `drive claim ... --model x` is drive's own refusal (phase drive); the same line without --model reaches the driver (twin)",
+   "runs": [
+    {
+     "why": "drive claim + --model x",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "drive",
+      "claim",
+      "--root",
+      "{R}",
+      "--slug",
+      "acme",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--model",
+      "x"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "drive",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the driver's silent usage refusal passed through: empty stdout",
+       "exit": 2,
+       "stdout": ""
+      },
+      {
+       "why": "the model forwarded: the driver's pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"slug\": \"acme\", \"stage\": \"claim\", \"mode\": \"checker\", \"status\": \"pass\"}"
+      }
+     ]
+    },
+    {
+     "why": "twin: drive claim without --model passes the driver's answer through",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "drive",
+      "claim",
+      "--root",
+      "{R}",
+      "--slug",
+      "acme",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": null,
+      "drive_pass": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "01f": {
+   "row": "01f",
+   "why": "an unknown subcommand: `frob --root R` (exit 2, usage:, phase free)",
+   "runs": [
+    {
+     "why": "frob --root R",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "frob",
+      "--root",
+      "{R}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": null,
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "an unknown subcommand answered as a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"frob\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01g.claim": {
+   "row": "01g",
+   "why": "a relative root: `claim --root rel/path` (exit 2, any token), with G itself at rel/path under the launch folder, so a build that takes a relative root would answer exit 0",
+   "runs": [
+    {
+     "why": "claim with --root rel/path",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "place": "rel/path",
+     "known_bad": [
+      {
+       "why": "the relative root resolved against the launch folder: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"claim\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01g.test": {
+   "row": "01g",
+   "why": "a relative root: `test --root rel/path` (exit 2, any token), with G itself at rel/path under the launch folder, so a build that takes a relative root would answer exit 0",
+   "runs": [
+    {
+     "why": "test with --root rel/path",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "place": "rel/path",
+     "known_bad": [
+      {
+       "why": "the relative root resolved against the launch folder: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"test\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01g.review": {
+   "row": "01g",
+   "why": "a relative root: `review --root rel/path` (exit 2, any token), with G itself at rel/path under the launch folder, so a build that takes a relative root would answer exit 0",
+   "runs": [
+    {
+     "why": "review with --root rel/path",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "review",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "place": "rel/path",
+     "known_bad": [
+      {
+       "why": "the relative root resolved against the launch folder: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"review\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01g.handoff": {
+   "row": "01g",
+   "why": "a relative root: `handoff --root rel/path` (exit 2, any token), with G itself at rel/path under the launch folder, so a build that takes a relative root would answer exit 0",
+   "runs": [
+    {
+     "why": "handoff with --root rel/path",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "place": "rel/path",
+     "known_bad": [
+      {
+       "why": "the relative root resolved against the launch folder: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"handoff\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01g.inputs": {
+   "row": "01g",
+   "why": "a relative root: `inputs --root rel/path` (exit 2, any token), with G itself at rel/path under the launch folder, so a build that takes a relative root would answer exit 0",
+   "runs": [
+    {
+     "why": "inputs with --root rel/path",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "place": "rel/path",
+     "known_bad": [
+      {
+       "why": "the relative root resolved against the launch folder: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01g.facts": {
+   "row": "01g",
+   "why": "a relative root: `facts --root rel/path` (exit 2, any token), with G itself at rel/path under the launch folder, so a build that takes a relative root would answer exit 0",
+   "runs": [
+    {
+     "why": "facts with --root rel/path",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "facts",
+      "--root",
+      "{R}",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--slug",
+      "acme",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--facts-json",
+      "{J}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "facts",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "place": "rel/path",
+     "known_bad": [
+      {
+       "why": "the relative root resolved against the launch folder: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"facts\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01g.plan": {
+   "row": "01g",
+   "why": "a relative root: `plan --root rel/path` (exit 2, any token), with G itself at rel/path under the launch folder, so a build that takes a relative root would answer exit 0",
+   "runs": [
+    {
+     "why": "plan with --root rel/path",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "plan",
+      "--root",
+      "{R}",
+      "--slug",
+      "acme",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "plan",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "place": "rel/path",
+     "known_bad": [
+      {
+       "why": "the relative root resolved against the launch folder: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"plan\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01g.adopt": {
+   "row": "01g",
+   "why": "a relative root: `adopt --root rel/path` (exit 2, any token), with G itself at rel/path under the launch folder, so a build that takes a relative root would answer exit 0",
+   "runs": [
+    {
+     "why": "adopt with --root rel/path",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "adopt",
+      "--root",
+      "{R}",
+      "--branch",
+      "truth/acme-1-review",
+      "--allow-missing"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "adopt",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "place": "rel/path",
+     "known_bad": [
+      {
+       "why": "the relative root resolved against the launch folder: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"adopt\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01h": {
+   "row": "01h",
+   "why": "TG reached through a symlink in another folder, launched from a third folder, finds claims_check from its own real path: claim exits 0 on G, and 1 on G minus one Covers line (twin: claims_check really ran)",
+   "runs": [
+    {
+     "why": "claim through a symlink, cwd a third folder",
+     "world": [],
+     "tg": "symlink",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "claim"
+     },
+     "known_bad": [
+      {
+       "why": "a cwd-relative or symlink-path tool lookup",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"claim\", \"error\": \"tool_missing: claims_check.py\"}"
+      }
+     ]
+    },
+    {
+     "why": "twin: G minus `Covers: R-ACME-02`, same symlink and cwd: claims_check's finding fails the row",
+     "world": [
+      {
+       "op": "drop_line",
+       "path": "docs/specs/acme-claims.md",
+       "line": "Covers: R-ACME-02"
+      }
+     ],
+     "tg": "symlink",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 1,
+      "phase": "claim"
+     },
+     "known_bad": [
+      {
+       "why": "null-target: a pass that never ran claims_check",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"claim\"}"
+      },
+      {
+       "why": "tool_missing through the symlink",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"claim\", \"error\": \"tool_missing: claims_check.py\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01i.claim": {
+   "row": "01i",
+   "why": "a layout copy without claims_check.py: claim exits 2 tool_missing",
+   "runs": [
+    {
+     "why": "claim in a layout copy without claims_check.py",
+     "world": [],
+     "tg": {
+      "layout": [
+       "check_handoff"
+      ]
+     },
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": "tool_missing",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the tool found elsewhere: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"claim\"}"
+      },
+      {
+       "why": "python's own error read as the tool's",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"claim\", \"error\": \"claims_check_failed: no JSON\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01i.test": {
+   "row": "01i",
+   "why": "a layout copy without claims_check.py: test (it runs claims_check) exits 2 tool_missing",
+   "runs": [
+    {
+     "why": "test in a layout copy without claims_check.py",
+     "world": [],
+     "tg": {
+      "layout": [
+       "check_handoff"
+      ]
+     },
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": "tool_missing",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "claims_check_failed instead of tool_missing",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"test\", \"error\": \"claims_check_failed: exit 2\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01i.handoff": {
+   "row": "01i",
+   "why": "a layout copy without check_handoff.py: handoff exits 2 tool_missing",
+   "runs": [
+    {
+     "why": "handoff in a layout copy without check_handoff.py",
+     "world": [],
+     "tg": {
+      "layout": [
+       "claims_check"
+      ]
+     },
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": "tool_missing",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "check_handoff_failed instead of tool_missing",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"handoff\", \"error\": \"check_handoff_failed: exit 2\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01i.twin": {
+   "row": "01i",
+   "why": "twin: the full layout copy (both tools) runs claim and handoff on G at exit 0",
+   "runs": [
+    {
+     "why": "claim in the full layout copy",
+     "world": [],
+     "tg": {
+      "layout": [
+       "claims_check",
+       "check_handoff"
+      ]
+     },
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "claim"
+     },
+     "known_bad": [
+      {
+       "why": "tool_missing in a full copy",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"claim\", \"error\": \"tool_missing: claims_check.py\"}"
+      }
+     ]
+    },
+    {
+     "why": "handoff in the full layout copy",
+     "world": [],
+     "tg": {
+      "layout": [
+       "claims_check",
+       "check_handoff"
+      ]
+     },
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "handoff"
+     },
+     "known_bad": []
+    }
+   ]
+  }
+ },
+ "special": {}
+}
