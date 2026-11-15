@@ -751,9 +751,14 @@ holds every name of its `equivalents.survivors` and `carried.survivors`, each wi
 (I7, B7, K7), carried.survivors [M9] (I9, B9, K9); the review leaves the claims doc alone → the re-check prompt holds
 the three names, the judge prompt M7, I7, B7, K7, M9, I9, B9, K9; 32b base facts absent → none of them, no throw;
 32c a prompt asking for the review branch's copy is answered with [X note] → `X note` in no prompt; 32d no
-`gate_scripts_dir` → no base-read prompt.
+`gate_scripts_dir` → no base-read prompt. Extension (a fixture row with a `-` suffix): 32a-all all four claim lists
+filled (`recheck.contradicts` C-ACME-09 e15 and claims §0.4, `recheck.toothless` C-ACME-03 t1, `carried.contradicts`
+C-ACME-04 c1, `carried.toothless` C-ACME-01) and the review changed the claims doc → the re-check prompt holds the five
+names, the judge prompt the same eight words as 32a.
 **Tautology.** The names exist only in the stub's base answer, so their presence proves the read; 32c kills a branch
-read.
+read. Each of the six lists has a mutant that drops it (read red in the row that fills it), one that takes a
+survivor's `input`, `breaks` and `kill_row` from the other list reads red, and one that reads the base file without
+`gate_scripts_dir` reads red in 32d.
 
 #### C-TRUTH-33 · Every child throw names the facts it last committed
 
