@@ -813,19 +813,57 @@ Covers: R-TRUTH-14, R-TRUTH-09
 
 **Predicate.** (a) The argv of `4i_checker_with_model` (`fixtures/known-bad/C-GATE-01.cli.json`) and of
 `s_checker_mode_with_model` (`fixtures/known-bad/C-GATE-01.refuse-input.json`), expanded as their own tests expand
-them, against the built GP → exit 0 or 1 and one new row whose `model` = the value passed;
-`4i_resume_only_with_model` and `r5_resume_only_with_model` still exit 2 with an empty stdout and no row. (b) No
-JSON case under `fixtures/` with `--model` before `--` and neither `--inspection` nor `--resume-only` expects a
-usage refusal; both named ids exist; `CLAIM_LIST[("4i", "usage")]` of `test_gate_phase_r4_cli.py`, read by `ast`,
-lacks `checker --model`. (c) `docs/specs/gate-phase-handoff.json` is version 1 with slug `gate-phase-r5` and base's
-22 test-file paths, test command and map path; `check_handoff.py --root <repo top>` on it → exit 0, `checked` 22,
-`"fixtures": "unlocked"`, `claims_map` `"ok"`; each other committed handoff → exit 0. (d) The binding gate's full
-suite at the build tip: 0 failed, 0 errors, so every pre-existing test (C-HFX-11's handoff literal among them) stays
-green. **Scope** the gate-phase tests, fixtures and committed handoffs after the retire commit. **Evidence** E1 +
-E4; (d) E3, the summary line the build review records.
-**Rows.** 36a to 36d as listed.
-**Tautology.** (a) runs the cases' own argv; (b)'s existence check catches a re-pin that deletes a case.
-**Today.** (a) refuses and (b) finds two refusal cases: red.
+them, against the built GP → exit 0 or 1 and one new row whose `model` = the value passed (the jsonl record, and
+`ledger.py log` in another process); the three resume-only lines that pass `--model`, `4i_resume_only_with_model`,
+`r5_resume_only_with_model` and C-GATE-27's `i4_model_refused` (`fixtures/known-bad/C-GATE-27.resume-only.json`),
+still exit 2 with an empty stdout and no row. (b) No JSON case under `fixtures/` with `--model` before `--` and
+neither `--inspection` nor `--resume-only` expects a usage refusal; all five named ids exist; each of the two
+re-pinned cases passes a non-empty `--model` and asserts that the new row's `model` reads that value (the locked
+harnesses check it only when the case holds the key, so a lazy re-pin passes them); `CLAIM_LIST[("4i", "usage")]` of
+`test_gate_phase_r4_cli.py`, read by `ast`, is base's 18-element entry without `checker --model`. (c)
+`docs/specs/gate-phase-handoff.json` is version 1 with slug `gate-phase-r5` and base's 22 test-file paths, test
+command and map path; `check_handoff.py --root <repo top>` on it → exit 0, `checked` 22, `"fixtures": "unlocked"`,
+`claims_map` `"ok"`; its `test_ids` are the ids a fresh collection of those 22 files lists (the same set, no id
+twice); each other committed handoff → exit 0. (d) The binding gate's full suite at the build tip: 0 failed, 0
+errors, so every pre-existing test (C-HFX-11's handoff literal among them) stays green. (e) The retire commit edits
+only what R-TRUTH-14 names. Byte for byte base's: the other 21 gate-phase test files; the other 99 `C-GATE-*`
+fixture files (C-GATE-27's among them); the r4 test file outside its `CLAIM_LIST` statement; every other case and
+key of the two re-pinned fixture files; `docs/specs/gate-phase-claims.md` but for the (s) and (4i) items of C-GATE-01
+(its other paragraphs, and the words around those two items). That doc holds neither refusal text, and the claims
+map's recorded digest of it is the digest of the doc as it stands (the map was regenerated after the text edit).
+**Scope** the gate-phase tests, fixtures, claims doc and map, and committed handoffs after the retire commit.
+**Evidence** E1 + E4; (d) E3, the summary line the build review records.
+**Rows.** 36a for each of the two re-pinned cases: its locked argv exits 0 or 1 and leaves one new row with that model
+(jsonl and `ledger.py log` agree), after its resume-only partner refuses (exit 2, empty stdout, no row); a separate
+36a test for the third twin, which has no checker-mode partner: the refusal, paired with the retire mark
+(`CLAIM_LIST` lacks `checker --model`); 36b the search for a checker-mode `--model` refusal says NO on its own
+known-bad samples and leaves its controls alone (a line refused for another fault, such as an empty, repeated or
+multi-line value or a flag checker mode still refuses, is not this class), the pin check says NO on its own lazy
+re-pin samples (no `record.model`, no `row_model`, a refusal expected), all five ids exist, each re-pinned case
+asserts its model, the search finds nothing, and the `CLAIM_LIST` element is gone; 36c the version-1 handoff, then
+`check_handoff.py` on it and on each other handoff, its `test_ids` against a fresh collection from the repo top, then
+the retire mark and the handoff's r4 digest differing from base's; 36d every pre-existing test file collects, and five
+selections pass, each at least the count it names (the two re-pinned cases with their partners, `i4_model_refused`,
+the [gate-phase] case of C-HFX-07's committed-handoff test, C-HFX-11's handoff literal) with no failure, error, skip,
+xfail or xpass, then the retire mark; 36e the base digests of every file the retire commit may not touch, the
+claims-text check on the doc as it stands and its own self-check on ten edits of that doc (seven it refuses, three
+inside the two items it allows), then the retire mark, the usage entry, the refusal texts gone, the doc's digest
+moved and the map's source digest.
+**Tautology.** (a) runs the cases' own argv, and the three resume-only lines are its refusal half: a GP that took
+`--model` everywhere passes the checker cases and fails them. (b)'s existence check catches a re-pin that deletes a
+case, and its pin check a lazy re-pin: the locked harnesses read the model only when the case holds it, so a case that
+dropped it stays green there. (c)'s fresh collection catches a rewritten handoff that drops an id (that test
+unlocks) or invents one (it locks nothing): `check_handoff.py` compares neither. (e) alone reads files at base,
+against the digests the fixture holds, because the committed handoff, which locks those bytes, is itself rewritten by
+the retire commit; its claims-text oracle shows it can say NO by its own ten edits, and its last half reads the
+claims map's source digest, which `check_handoff.py` never compares to the doc.
+**Not claimed.** The rewritten gate-phase handoff's `baseline.failing` (the two re-pinned tests fail until the build
+tip; the spec fixes no value); the words that replace the two refusal texts. (e) reads "only the cases, lists and
+claims text named here" as: in the r4 test file, only the `CLAIM_LIST` statement may change; a retire commit that also
+needs another statement there reads red until the build review amends this claim.
+**Today.** 36a's checker cases are red (GP refuses `--model` in checker mode; the twin half holds), and the third
+twin's test is red at the retire mark alone (the refusal holds); 36b is red (the search finds the two refusal cases);
+36c, 36d and 36e are red at the retire mark, after their halves that read base's bytes hold: all seven tests are red.
 
 #### C-TRUTH-37 · The loop: a finding a throw hid fails the next run's review row
 

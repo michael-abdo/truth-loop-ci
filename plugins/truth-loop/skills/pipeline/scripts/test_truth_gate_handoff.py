@@ -19,10 +19,13 @@ Red today (base: truth_gate.py does not exist; GP refuses `--model` in checker m
 landed): every TG row reads `no answer`, because `python3 -I <missing>` exits 2 with an empty stdout (so no row trusts
 an exit code alone). The halves that hold today are paired with a half that needs the build in the same test: 35a
 (the pins) and 35b (the agnostic check) with a TG run or a scan of the built script; 36a's resume-only twins with
-the checker-mode cases; 36c (committed handoffs verify) and 36d (pre-existing tests stay green) with the retire
-commit's own mark, the `checker --model` element gone from CLAIM_LIST. 36d runs every pre-existing test file's
-collection and the at-risk tests the spec and the claim name; the full suite's "0 failed" is the binding gate's
-summary line, which the build review records (the claim's E3).
+the checker-mode cases (the third twin, which has no checker-mode partner, with the retire commit's own mark); 36c
+(committed handoffs verify) and 36d (pre-existing tests stay green) with the retire commit's own mark, the `checker
+--model` element gone from CLAIM_LIST. 36d runs every pre-existing test file's collection and the at-risk tests the
+spec and the claim name; the full suite's "0 failed" is the binding gate's summary line, which the build review
+records (the claim's E3). 36e reads the files the retire commit may not touch against digests of their bytes at
+base, which the fixture of C-TRUTH-36 holds: the committed gate-phase handoff cannot vouch for them, because the
+retire commit rewrites it.
 
 Overrides, for the mutation sweep only: TRUTH_GATE_SCRIPT=<a truth_gate.py inside a copy of the plugin layout> (its
 folder holds the other scripts of skills/pipeline/scripts, and ../../truth-telling/scripts and ../../execute/scripts
@@ -884,6 +887,20 @@ def log_rows(site):
     return base.ledger_json(copy, ["log"], slug=None)["gate"]
 
 
+def assert_twin_refuses(spec_entry, case_id, tmp_path, label):
+    """A locked resume-only line that passes `--model` stays a refusal (R-TRUTH-14): exit 2, an empty stdout, no
+    jsonl line and no row in `ledger.py log` (another process, on a copy)."""
+    twin = locked_case(spec_entry, case_id)
+    site = base.Site(tmp_path / label)
+    before = base.jsonl_bytes(site.repo)
+    proc, value = run_locked(site, twin, spec_entry["expander"])
+    assert value is not None, (case_id, "passes no --model")
+    assert proc.returncode == 2 and proc.stdout == b"", (case_id, "the resume-only line must stay a refusal",
+                                                         proc.returncode, proc.stdout[:200])
+    assert base.jsonl_bytes(site.repo) == before and base.gate_records(site.repo) == [], (case_id, "wrote a row")
+    assert log_rows(site) == [], (case_id, "wrote a row")
+
+
 @pytest.mark.parametrize("spec_entry", DOC_36["checker_cases"], ids=lambda c: c["id"])
 def test_C_TRUTH_36_a_locked_model_case_writes_a_row_and_its_resume_only_twin_still_refuses(spec_entry, tmp_path):
     """@claim C-TRUTH-36 · 36a. Against the built GP, the argv of the locked checker-mode case (4i_checker_with_model
@@ -893,15 +910,7 @@ def test_C_TRUTH_36_a_locked_model_case_writes_a_row_and_its_resume_only_twin_st
     jsonl record and `ledger.py log` in another process); its resume-only twin (4i_resume_only_with_model,
     r5_resume_only_with_model) still exits 2 with an empty stdout and no row. today: RED (GP refuses --model in checker
     mode with a usage refusal; the twin half holds)."""
-    twin = locked_case(spec_entry, spec_entry["partner"])
-    site_r = base.Site(tmp_path / "twin")
-    before = base.jsonl_bytes(site_r.repo)
-    proc, value = run_locked(site_r, twin, spec_entry["expander"])
-    assert value is not None, (spec_entry["partner"], "passes no --model")
-    assert proc.returncode == 2 and proc.stdout == b"", ("the resume-only twin must stay a refusal",
-                                                          proc.returncode, proc.stdout[:200])
-    assert base.jsonl_bytes(site_r.repo) == before and base.gate_records(site_r.repo) == [], "the twin wrote a row"
-    assert log_rows(site_r) == [], "the twin wrote a row"
+    assert_twin_refuses(spec_entry, spec_entry["partner"], tmp_path, "twin")
 
     case = locked_case(spec_entry, spec_entry["id"])
     site = base.Site(tmp_path / "checker")
@@ -915,6 +924,17 @@ def test_C_TRUTH_36_a_locked_model_case_writes_a_row_and_its_resume_only_twin_st
     assert recs[-1][1]["model"] == value.strip(), ("the row's model", recs[-1][1]["model"], value)
     rows = log_rows(site)
     assert len(rows) == len(recs) and rows[-1]["model"] == value.strip(), ("ledger.py log", rows[-1:], value)
+
+
+@pytest.mark.parametrize("spec_entry", DOC_36["extra_twins"], ids=lambda c: c["id"])
+def test_C_TRUTH_36_a_the_third_locked_resume_only_model_line_still_refuses(spec_entry, tmp_path):
+    """@claim C-TRUTH-36 · 36a, third twin. C-GATE-27's `i4_model_refused` (fixtures/known-bad/
+    C-GATE-27.resume-only.json: `--resume-only --model opus`), expanded as its own test expands it, still exits 2 with
+    an empty stdout and no row: R-TRUTH-14 keeps it a refusal beside the two it names. It has no checker-mode partner
+    to be paired with, so it is paired with the retire commit's own mark (CLAIM_LIST lost `checker --model`).
+    today: RED (the refusal holds; the retire commit has not landed)."""
+    assert_twin_refuses(spec_entry, spec_entry["id"], tmp_path, "third")
+    assert_retired()
 
 
 SEARCH_REFUSED_BESIDE = ("--independent-of", "--status", "--report-file", "--expect-input-hash", "--expect-input-stamp")
@@ -1013,20 +1033,65 @@ SEARCH_SAMPLES = [  # the search's own known-bad cases (True) and its controls (
 ]
 
 
+def case_words(spec_entry, case):
+    """The driver words a locked case passes: `argv` for the r4 harness, `flags` for the refuse-input harness."""
+    return case["argv"] if spec_entry["expander"] == "r4_cli" else case["flags"]
+
+
+def case_pins_model(spec_entry, case):
+    """The model a re-pinned case asserts the new row will hold, or None when it asserts none. The r4 harness checks
+    `record["model"]` only when that key is there, and the refuse-input harness checks `row_model` only when it is
+    there, so a lazy re-pin passes the locked tests without it: what a case asserts is read here, from the case."""
+    if spec_entry["expander"] == "r4_cli":
+        rec = case.get("record")
+        return rec.get("model") if case.get("expect") == "object" and isinstance(rec, dict) else None
+    exp = case.get("expect")
+    if isinstance(exp, dict) and exp.get("exit") in (0, 1) and exp.get("rows_added") == 1:
+        return exp.get("row_model")
+    return None
+
+
+PIN_SAMPLES = [  # the pin check's own cases: a re-pin that asserts a model (that model) and the lazy ones (None)
+    ("r4_cli", {"argv": ["--model", "x", "--", "$PY"], "expect": "object", "record": {"slug": "s", "model": "x"}}, "x"),
+    ("r4_cli", {"argv": ["--model", "x", "--", "$PY"], "expect": "object",
+                "record": {"slug": "s", "stage": "spec"}}, None),
+    ("r4_cli", {"argv": ["--model", "x", "--", "$PY"], "expect": "usage"}, None),
+    ("r4_cli", {"argv": ["--model", "x", "--", "$PY"], "expect": "object", "record": {"model": "y"}}, "y"),
+    ("refuse_input", {"flags": ["--model", "a"], "expect": {"exit": 0, "rows_added": 1, "row_model": "a"}}, "a"),
+    ("refuse_input", {"flags": ["--model", "a"], "expect": {"exit": 0, "rows_added": 1}}, None),
+    ("refuse_input", {"flags": ["--model", "a"], "expect": {"exit": 2, "rows_added": 0, "row_model": "a"}}, None),
+]
+
+
 def test_C_TRUTH_36_b_no_locked_case_expects_a_checker_model_refusal():
     """@claim C-TRUTH-36 · 36b. No JSON case under fixtures/ (every file, recursively) with `--model` before `--` and
-    neither --inspection nor --resume-only expects a usage refusal for it; both named ids exist (the existence check
-    catches a re-pin that deletes a case); CLAIM_LIST[("4i", "usage")] of test_gate_phase_r4_cli.py, read by ast, lacks
-    `checker --model`. The search first says NO on its own known-bad samples and leaves its controls alone (a line
-    refused for another fault, such as an empty, repeated or multi-line value or a flag checker mode still refuses,
-    is not this class). today: RED (the search finds the two refusal cases; CLAIM_LIST still lists it)."""
+    neither --inspection nor --resume-only expects a usage refusal for it; all five named ids exist (the two re-pinned
+    cases, their two resume-only twins and C-GATE-27's `i4_model_refused`: the existence check catches a re-pin that
+    deletes a case); each of the two re-pinned
+    cases passes a non-empty --model and asserts that the new row's model reads that value (r4: expect "object" with
+    record.model; refuse-input: exit 0 or 1, one row added, row_model), which the locked harnesses leave optional;
+    CLAIM_LIST[("4i", "usage")] of test_gate_phase_r4_cli.py, read by ast, lacks `checker --model`. The search and the
+    pin check first say NO on their own known-bad samples and leave their controls alone (a line refused for another
+    fault, such as an empty, repeated or multi-line value or a flag checker mode still refuses, is not this class).
+    today: RED (the search finds the two refusal cases; CLAIM_LIST still lists it)."""
     for sample, flagged in SEARCH_SAMPLES:
         assert refuses_checker_model(sample) is flagged, ("the search's self-check", sample.get("id") or sample["name"])
+    for expander, sample, pinned in PIN_SAMPLES:
+        assert case_pins_model({"expander": expander}, sample) == pinned, (
+            "the pin check's self-check", expander, sample)
     for spec_entry in DOC_36["checker_cases"]:
         locked_case(spec_entry, spec_entry["id"])
         locked_case(spec_entry, spec_entry["partner"])
+    for spec_entry in DOC_36["extra_twins"]:
+        locked_case(spec_entry, spec_entry["id"])
     found = search_fixture_tree(os.path.join(PLUGIN, "fixtures"))
     assert found == [], ("locked cases still expect a usage refusal for --model in checker mode", found)
+    for spec_entry in DOC_36["checker_cases"]:
+        case = locked_case(spec_entry, spec_entry["id"])
+        value = model_value(case_words(spec_entry, case))
+        assert value is not None and value.strip(), (spec_entry["id"], "the re-pinned case passes no --model")
+        assert case_pins_model(spec_entry, case) == value.strip(), (
+            spec_entry["id"], "the re-pinned case must assert that the row's model reads", value.strip())
     assert_retired()
 
 
@@ -1040,10 +1105,21 @@ def run_check_handoff(path, cwd):
     return p.returncode, out
 
 
+def collected_ids(files, cwd):
+    """The ids `pytest --collect-only -q` lists for `files`, in order, from `cwd` (the ids a handoff names are
+    relative to the repo top). Returns (exit code, ids, the process)."""
+    env = {k: v for k, v in os.environ.items() if not k.startswith("PYTEST_")}
+    p = subprocess.run([PY, "-I", "-B", "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider"] + list(files),
+                       cwd=cwd, env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=TIMEOUT)
+    return p.returncode, [ln for ln in p.stdout.splitlines() if "::" in ln and not ln.startswith(" ")], p
+
+
 def test_C_TRUTH_36_c_committed_handoffs_verify_over_the_retired_bytes(tmp_path):
     """@claim C-TRUTH-36 · 36c (B_o: the committed handoffs). docs/specs/gate-phase-handoff.json is version 1 with slug
     gate-phase-r5 and base's 22 test-file paths, test command and map path; `check_handoff.py --root <repo top>` on it
-    exits 0 with checked 22, "fixtures": "unlocked" and claims_map "ok"; every other docs/specs/*-handoff.json exits 0.
+    exits 0 with checked 22, "fixtures": "unlocked" and claims_map "ok"; its test_ids are exactly the ids a fresh
+    collection of its 22 files lists (the same set, no id twice: a rewrite that drops an id unlocks that test, and one
+    that invents an id locks nothing); every other docs/specs/*-handoff.json exits 0.
     Paired with the retire commit: CLAIM_LIST lost `checker --model`, so the r4 test file's bytes moved, and the
     handoff that verifies locks the new bytes, not base's. today: RED (the handoffs verify; the retire commit has not
     landed, and the handoff still locks base's r4 bytes)."""
@@ -1068,6 +1144,14 @@ def test_C_TRUTH_36_c_committed_handoffs_verify_over_the_retired_bytes(tmp_path)
     for other in others:
         code, out = run_check_handoff(other, cwd)
         assert code == 0 and out is not None and out["ok"] is True, (os.path.relpath(other, PLUGIN), code, out)
+    code, ids, proc = collected_ids([e["path"] for e in doc["test_files"]], REPO_TOP)
+    assert code == 0 and ids, ("the handoff's test files no longer collect", code, proc.stdout[-600:],
+                               proc.stderr[-300:])
+    held = doc["test_ids"]
+    assert len(ids) == len(set(ids)) and len(held) == len(set(held)), "an id twice"
+    assert set(ids) == set(held), ("the handoff's test_ids differ from a fresh collection",
+                                   "only in the handoff", sorted(set(held) - set(ids))[:5],
+                                   "only in the collection", sorted(set(ids) - set(held))[:5])
     assert_retired()
     (r4_entry,) = [e for e in doc["test_files"] if e["path"] == gp["r4_file"]]
     assert r4_entry["sha256"] != gp["r4_base_sha256"], (
@@ -1095,8 +1179,8 @@ def nested_pytest(args, tmp_path, label):
 def test_C_TRUTH_36_d_pre_existing_tests_collect_and_the_named_ones_pass(tmp_path):
     """@claim C-TRUTH-36 · 36d. After the retire commit (CLAIM_LIST lost `checker --model`), every test file that
     existed at base still exists and collects with no error, and the pre-existing tests the spec and the claim name
-    pass when run: the four locked --model cases (both re-pinned cases record their model; both resume-only twins
-    still refuse), the [gate-phase] case of C-HFX-07's committed-handoff test and C-HFX-11's handoff literal: each
+    pass when run: the five locked --model cases (both re-pinned cases record their model; the three resume-only
+    twins still refuse), the [gate-phase] case of C-HFX-07's committed-handoff test and C-HFX-11's handoff literal: each
     selection passes at least the count it names, with no failure, error, skip, xfail or xpass. The rest of the full
     suite's "0 failed, 0 errors" is the binding gate's summary line at the build tip (the claim's E3). today: RED (the
     retire commit has not landed; the named tests pass on base, so this test runs them first)."""
@@ -1114,3 +1198,158 @@ def test_C_TRUTH_36_d_pre_existing_tests_collect_and_the_named_ones_pass(tmp_pat
         assert p.returncode == 0 and counts.get("passed", 0) >= sel["min_passed"] and not any(bad.values()), (
             sel["name"], p.returncode, last, p.stdout[-1500:], p.stderr[-600:])
     assert_retired()
+
+
+BD = DOC_36["base_digests"]
+
+
+def fixture_digest(rels):
+    """One digest over the `<path> <sha256>` lines of `rels` (plugin-relative), sorted by path."""
+    h = hashlib.sha256()
+    for rel in sorted(rels):
+        h.update(f"{rel} {base.sha256_path(os.path.join(PLUGIN, rel))}\n".encode("utf-8"))
+    return h.hexdigest()
+
+
+def doc_without_case(doc, spec_entry):
+    """A fixture document with the one re-pinned case left out of its list; every other key stays whole."""
+    whole = dict(doc)
+    whole[spec_entry["list"]] = [c for c in doc[spec_entry["list"]] if c.get(spec_entry["key"]) != spec_entry["id"]]
+    return whole
+
+
+def module_without(path, name):
+    """The text of a module without its top-level `name = ...` statement (found by ast, cut by its lines)."""
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    hits = [n for n in ast.parse(text, filename=path).body
+            if (isinstance(n, ast.Assign) and len(n.targets) == 1 and isinstance(n.targets[0], ast.Name)
+                and n.targets[0].id == name)
+            or (isinstance(n, ast.AnnAssign) and isinstance(n.target, ast.Name) and n.target.id == name)]
+    assert len(hits) == 1, (path, "holds one top-level", name, len(hits))
+    lines = text.split("\n")
+    return "\n".join(lines[:hits[0].lineno - 1] + lines[hits[0].end_lineno:])
+
+
+def words_at(words, seq, start=0):
+    """Where the word sequence `seq` starts in `words`, or None unless it reads exactly once from `start` on."""
+    hits = [i for i in range(start, len(words) - len(seq) + 1) if words[i:i + len(seq)] == seq]
+    return hits[0] if len(hits) == 1 else None
+
+
+def claims_text_problems(text, spec):
+    """What differs from base's claims doc outside the two items (s) and (4i) of C-GATE-01, as sentences: another
+    paragraph changed, a paragraph added or cut, or a word outside the two items changed. Each item reaches from its
+    label to the next label; the six words before an item and the six from the next label on must stay, once each."""
+    paras = text.split("\n\n")
+    if len(paras) != spec["paragraphs"]:
+        return [f"{len(paras)} paragraphs, base held {spec['paragraphs']}"]
+    problems = []
+    others = "\n\n".join(p for i, p in enumerate(paras) if i != spec["zone"])
+    if sha_bytes(others.encode("utf-8")) != spec["outside_sha256"]:
+        problems.append("a paragraph other than the one holding the (s) and (4i) items changed")
+    words = paras[spec["zone"]].split()
+    kept, pos = [], 0
+    for e in spec["edits"]:
+        start = words_at(words, e["before"], pos)
+        end = None if start is None else words_at(words, e["after"], start + len(e["before"]))
+        if start is None or end is None:
+            problems.append(f"the words around item {e['label']} (up to {e['next']}) must stay, once each: "
+                            + " ".join(e["before"]) + " ... " + " ".join(e["after"]))
+            return problems
+        kept += words[pos:start + len(e["before"])]
+        pos = end
+    kept += words[pos:]
+    if sha_bytes(" ".join(kept).encode("utf-8")) != spec["remainder_sha256"]:
+        problems.append("a word outside the (s) and (4i) items changed")
+    return problems
+
+
+def claims_text_samples(text, spec):
+    """From the claims doc as it stands: edits `claims_text_problems` must say NO to (True) and edits it must allow
+    (False), so that the oracle of 36e proves it can fail."""
+    paras = text.split("\n\n")
+    words = paras[spec["zone"]].split()
+    first, second = spec["edits"]
+    a = words_at(words, first["before"]) + len(first["before"])  # the first item's body starts here
+    b = words_at(words, first["after"], a)  # and ends here, at the next label
+    c0 = words_at(words, second["before"], b)  # the words that must stay before the second item start here
+    c = c0 + len(second["before"])  # and its body starts here
+    m = min(b + len(first["after"]), c0)  # a spot between the two items, past the words that must stay
+
+    def with_zone(new_words):
+        out = list(paras)
+        out[spec["zone"]] = " ".join(new_words)
+        return "\n\n".join(out)
+
+    def with_para(n, new_text):
+        out = list(paras)
+        out[n] = new_text
+        return "\n\n".join(out)
+
+    return [
+        ("a word added inside item " + first["label"], with_zone(words[:a] + ["added"] + words[a:]), False),
+        ("item " + first["label"] + " emptied", with_zone(words[:a] + words[b:]), False),
+        ("a word added inside item " + second["label"], with_zone(words[:c] + ["added"] + words[c:]), False),
+        ("a word added before the items", with_zone(["added"] + words), True),
+        ("a word added after the items", with_zone(words + ["added"]), True),
+        ("a word added between the items", with_zone(words[:m] + ["added"] + words[m:]), True),
+        ("the label that closes item " + first["label"] + " removed", with_zone(words[:b] + words[b + 1:]), True),
+        ("the paragraph split by a blank line", with_zone(words[:c] + ["\n\n"] + words[c:]), True),
+        ("another paragraph changed", with_para(0, paras[0] + " added"), True),
+        ("a paragraph removed", "\n\n".join(p for i, p in enumerate(paras) if i != 0), True),
+    ]
+
+
+def test_C_TRUTH_36_e_the_retire_commit_edits_only_what_the_spec_names():
+    """@claim C-TRUTH-36 · 36e. Measured against the digests of base's files that this claim's fixture holds (the
+    committed handoff cannot vouch for them: the retire commit rewrites it). Byte for byte base's: the other 21
+    gate-phase test files; the 99 other C-GATE-* fixture files (the third twin's file among them); the r4 test file
+    outside its CLAIM_LIST statement; each re-pinned fixture file but for its one re-pinned case (every other case
+    and key); the claims doc but for the (s) and (4i) items of C-GATE-01 (its other paragraphs, and the words around
+    those two items). Changed: CLAIM_LIST[("4i", "usage")] is base's entry without `checker --model` and nothing
+    else; the claims doc holds neither refusal text; the claims map's recorded source digest is the digest of the doc
+    as it stands (the map was regenerated after the text edit). The claims-text oracle first says NO to seven edits
+    of the doc as it stands (a word added before, between or after the items, the label that closes an item cut, the
+    paragraph split, another paragraph changed or removed) and yes to the three that stay inside the items. today:
+    RED (the halves that read base's bytes hold; the retire commit has not landed)."""
+    cl = DOC_36["claim_list"]
+    edited = sorted(rel for rel, want in BD["test_files"].items()
+                    if not os.path.isfile(os.path.join(PLUGIN, rel))
+                    or base.sha256_path(os.path.join(PLUGIN, rel)) != want)
+    assert not edited, ("locked gate-phase test files changed since base", edited)
+    r4_path = os.path.join(PLUGIN, BD["r4_file"]["path"])
+    r4_rest = sha_bytes(module_without(r4_path, BD["r4_file"]["statement"]).encode("utf-8"))
+    assert r4_rest == BD["r4_file"]["rest_sha256"], "the r4 test file changed outside its CLAIM_LIST statement"
+    two = {e["file"] for e in DOC_36["checker_cases"]}
+    others = sorted(os.path.relpath(p, PLUGIN) for p in glob.glob(os.path.join(PLUGIN, BD["fixture_files"]["glob"]))
+                    if os.path.relpath(p, PLUGIN) not in two)
+    assert len(others) == BD["fixture_files"]["count"], (
+        "the C-GATE-* fixture files differ in number from base's", len(others), BD["fixture_files"]["count"])
+    assert fixture_digest(others) == BD["fixture_files"]["digest"], "another C-GATE-* fixture file changed since base"
+    for spec_entry in DOC_36["checker_cases"]:
+        with open(os.path.join(PLUGIN, spec_entry["file"]), encoding="utf-8") as f:
+            rest = doc_without_case(json.load(f), spec_entry)
+        want = BD["re_pinned"][spec_entry["id"]]
+        assert len(rest[spec_entry["list"]]) == want["cases_kept"], (
+            spec_entry["file"], "a case other than", spec_entry["id"], "was added or removed")
+        got = sha_bytes(json.dumps(rest, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8"))
+        assert got == want["rest_sha256"], (spec_entry["file"], "changed beyond the re-pinned case", spec_entry["id"])
+    cd = BD["claims_doc"]
+    with open(os.path.join(REPO_TOP, cd["path"]), "rb") as f:
+        raw = f.read()
+    text = raw.decode("utf-8")
+    assert claims_text_problems(text, cd) == [], claims_text_problems(text, cd)
+    for label, sample, flagged in claims_text_samples(text, cd):
+        assert bool(claims_text_problems(sample, cd)) is flagged, ("the claims-text oracle's self-check", label)
+    entry = assert_retired()
+    assert entry == set(cl["base_entry"]) - {cl["absent"]}, (
+        "CLAIM_LIST's usage entry differs from base's beyond the one element", sorted(entry ^ set(cl["base_entry"])))
+    flat = " ".join(text.split())
+    assert not [e["stale"] for e in cd["edits"] if e["stale"] in flat], "the claims doc still holds a refusal text"
+    assert sha_bytes(raw) != cd["base_sha256"], "the claims doc did not change"
+    with open(os.path.join(REPO_TOP, DOC_36["gate_phase_handoff"]["claims_map_path"]), encoding="utf-8") as f:
+        sources = json.load(f)["sources"]
+    held = [s for s in sources if s.get("path") == cd["path"]]
+    assert len(held) == 1 and held[0]["sha256"] == sha_bytes(raw), (
+        "the claims map holds another digest of the claims doc than its bytes: regenerate it after the text edit")
