@@ -79,7 +79,7 @@ def row_ids(row):
 # match a pair of its row: a fixture that drops a row or softens its verdict reads red in every test that reads it.
 CLAIM_ROWS = {
     "C-TRUTH-15": {
-        "15a": [(0, None)],
+        "15a": [(0, None), (0, None)],
         "15b": [(1, "handoff_unlocked")],
         "15c": [(1, "handoff_changed")],
         "15d": [(1, "handoff_changed"), (1, "handoff_changed")],
@@ -95,13 +95,13 @@ CLAIM_ROWS = {
         "15m": [(1, "handoff_paths")],
     },
     "C-TRUTH-16": {
-        "16a": [(1, "ids_differ")],
-        "16b": [(1, "ids_differ")],
+        "16a": [(1, ("handoff_changed", "ids_differ"))],
+        "16b": [(1, ("handoff_changed", "ids_differ"))],
         "16c": [(2, "unsupported_runner"), (2, "not_a_repo")],
         "16d": [(1, "collect_failed")],
-        "16e": [(1, "ids_differ")],
-        "16f": [(1, "ids_differ")],
-        "16g": [(1, "ids_differ")],
+        "16e": [(1, ("handoff_changed", "ids_differ"))],
+        "16f": [(1, ("handoff_changed", "ids_differ"))],
+        "16g": [(1, ("handoff_changed", "ids_differ"))],
         "16h": [(1, "ids_differ")],
         "16i": [(1, "no_tests_collected")],
         "16j": [(1, "run_failed")],
@@ -564,14 +564,16 @@ def run_row(row, tmp_path):
 # ===============================================================================================================
 @pytest.mark.parametrize("row", ROWS_15, ids=row_ids)
 def test_C_TRUTH_15_handoff_gate_row(row, tmp_path):
-    """@claim C-TRUTH-15 · rows 15a to 15i (B_f: fixtures/known-bad/C-TRUTH-15.handoff.json). `handoff --root R
-    --handoff H --facts P --map M --claims C --test-command CMD [--input ...]` on G with the row's change: G and the
-    blank/strip twins exit 0 with no finding; a version-1 handoff is handoff_unlocked; an edited or added locked file
-    is handoff_changed holding check_handoff's edited, missing and added; a handoff check_handoff cannot read is exit
-    2 check_handoff_failed; claims_path or the test-file set off the gate's flags is handoff_paths; another command is
+    """@claim C-TRUTH-15 · rows 15a to 15m (B_f: fixtures/known-bad/C-TRUTH-15.handoff.json). `handoff --root R
+    --handoff H --facts P --map M --claims C --test-command CMD [--input ...]` on G with the row's change: G, its
+    input-list form and the blank/strip twins exit 0 with no finding; a version-1 handoff is handoff_unlocked; an
+    edited, removed or added locked file (test file, fixture, claims map) is handoff_changed holding check_handoff's
+    edited, missing and added; a handoff check_handoff cannot read is exit 2 check_handoff_failed; claims_path, --map
+    or the test-file set (either direction) off the gate's flags is handoff_paths; another command is
     test_command_mismatch; an author off the facts' models is authored_by_mismatch naming both; 15i collects all
-    three in one run. Each answer is the whole stdout as one JSON object whose exit is the process exit. The fixture
-    must hold the claim's whole row list first (CLAIM_ROWS). today: RED (truth_gate.py is missing: no answer)."""
+    three in one run. Each answer is the whole stdout as one JSON object whose exit is the process exit, holding
+    exactly the findings its row names. The fixture must hold the claim's whole row list first (CLAIM_ROWS).
+    today: RED (truth_gate.py is missing: no answer)."""
     assert_fixture_holds_the_claim_rows("C-TRUTH-15", ROWS_15)
     run_row(row, tmp_path)
 
@@ -581,12 +583,14 @@ def test_C_TRUTH_15_handoff_gate_row(row, tmp_path):
 # ===============================================================================================================
 @pytest.mark.parametrize("row", ROWS_16, ids=row_ids)
 def test_C_TRUTH_16_handoff_ids_measured_again(row, tmp_path):
-    """@claim C-TRUTH-16 · rows 16a to 16e (B_f: fixtures/known-bad/C-TRUTH-16.handoff.json). The handoff gate
+    """@claim C-TRUTH-16 · rows 16a to 16j (B_f: fixtures/known-bad/C-TRUTH-16.handoff.json). The handoff gate
     measures collected and failing ids again in a fresh scratch copy with --test-command and compares them with
-    test_ids and baseline.failing: a new failing id is ids_differ with it only in the run; a fixture made passing
-    (the handoff unchanged) is ids_differ with its id only in the handoff; `node x` and a root without .git are exit 2
-    unsupported_runner and not_a_repo; a syntax error is the finding collect_failed; 60 more ids leave only_in_run
-    with 50 ids and the marker for the 10 cut. today: RED (truth_gate.py is missing: no answer)."""
+    test_ids and baseline.failing: a new failing id is ids_differ with it only in the run, a fixture made passing (the
+    handoff unchanged) is ids_differ with its id only in the handoff, each beside handoff_changed when the change is
+    a committed one; `node x` and a root without .git are exit 2 unsupported_runner and not_a_repo; a syntax error is
+    the finding collect_failed; 60, 50 and 51 more ids and 60 ghost ids in the handoff pin the cut of each list at 50
+    ids and the marker for the K cut; a command that selects no test is no_tests_collected; a run that exits 3 is
+    run_failed. today: RED (truth_gate.py is missing: no answer)."""
     assert_fixture_holds_the_claim_rows("C-TRUTH-16", ROWS_16)
     run_row(row, tmp_path)
 
@@ -597,15 +601,77 @@ def test_C_TRUTH_16_handoff_ids_measured_again(row, tmp_path):
 PIN_RX = re.compile(r"^> source: (\S+) sha256:([0-9a-f]{64})\s*$")
 
 
-def header_pins(doc_path):
-    """{basename: (pinned path, digest)} of the claims doc's `> source:` lines (R17: the pins sit in that doc)."""
-    pins = {}
+def pin_lines(doc_path):
+    """[(pinned path, digest)] of the claims doc's `> source:` lines, in order (R17: the pins sit in that doc)."""
     with open(doc_path, encoding="utf-8") as f:
-        for line in f:
-            m = PIN_RX.match(line.rstrip("\n"))
-            if m:
-                pins.setdefault(os.path.basename(m.group(1)), (m.group(1), m.group(2)))
+        return [(m.group(1), m.group(2)) for m in (PIN_RX.match(line.rstrip("\n")) for line in f) if m]
+
+
+def header_pins(doc_path):
+    """{basename: (pinned path, digest)} of those lines."""
+    pins = {}
+    for path, digest in pin_lines(doc_path):
+        pins.setdefault(os.path.basename(path), (path, digest))
     return pins
+
+
+def pinned_tree(dest):
+    """B_f for 35a: a scratch copy of the claims doc and of every file it pins, at their layout under `dest` (the
+    copies may change; the real tools never do). Returns the copy of the doc."""
+    src_doc = os.path.join(PLUGIN, DOC_35["pin_doc"])
+    doc_copy = os.path.join(dest, DOC_35["pin_doc"])
+    mk(os.path.dirname(doc_copy))
+    shutil.copy2(src_doc, doc_copy)
+    for rel, _digest in pin_lines(src_doc):
+        src_file = os.path.normpath(os.path.join(os.path.dirname(src_doc), rel))
+        dst_file = os.path.normpath(os.path.join(os.path.dirname(doc_copy), rel))
+        assert os.path.commonpath([dest, dst_file]) == dest, ("a pin that leaves the plugin tree", rel)
+        mk(os.path.dirname(dst_file))
+        shutil.copy2(src_file, dst_file)
+    return doc_copy
+
+
+def retag_pin(doc_path, name, digest):
+    """The circular edit: rewrite the digest of `name`'s `> source:` line in a claims doc copy."""
+    with open(doc_path, encoding="utf-8") as f:
+        lines = f.read().split("\n")
+    hit = 0
+    for n, line in enumerate(lines):
+        m = PIN_RX.match(line)
+        if m and os.path.basename(m.group(1)) == name:
+            lines[n] = line.replace(m.group(2), digest)
+            hit += 1
+    assert hit == 1, ("one pin line per tool", name, hit)
+    with open(doc_path, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines))
+
+
+def digest_state(doc, root):
+    """(names off the pins of the claims doc `doc`, names off the digests the locked fixture holds) for the three
+    tools as they sit under `root`: the two oracles of 35a that need no process."""
+    pins = header_pins(doc)
+    off_pins, off_fixture = set(), set()
+    for tool in DOC_35["tools"]:
+        name = os.path.basename(tool)
+        have = base.sha256_path(os.path.join(root, tool))
+        if have != pins[name][1]:
+            off_pins.add(name)
+        if have != DOC_35["digests"][name]:
+            off_fixture.add(name)
+    return off_pins, off_fixture
+
+
+def drift_state(doc, root, scratch):
+    """{tool name: problem} of the `source_drift` entries claims_check reports over the claims doc `doc` (root `root`,
+    an empty tests folder `scratch`) that name one of the three tools: the third oracle of 35a."""
+    names = {os.path.basename(t) for t in DOC_35["tools"]}
+    empty_tests = mk(scratch)
+    p = subprocess.run([PY, "-I", CLAIMS_CHECK, "--root", root, "--claims", doc, "--tests", empty_tests,
+                        "--no-fixtures", "--id-pattern", "C-TRUTH-[0-9]+"], cwd=empty_tests, capture_output=True,
+                       stdin=subprocess.DEVNULL, timeout=TIMEOUT)
+    assert p.returncode in (0, 1), ("claims_check over the claims doc", p.returncode, text_of(p.stdout)[-400:])
+    drift = json.loads(text_of(p.stdout))["findings"]["source_drift"]
+    return {os.path.basename(d["path"]): d["problem"] for d in drift if os.path.basename(d["path"]) in names}
 
 
 def layout_copy(dest):
@@ -647,10 +713,13 @@ def garbage_tool_pair(tmp_path, case):
 
 def test_C_TRUTH_35_a_three_tools_hash_to_the_pins_and_claim_reads_the_tool_beside_it(tmp_path):
     """@claim C-TRUTH-35 · 35a, paired with 35c. claims_check.py, write_handoff.py and check_handoff.py hash to the
-    claims doc's own header pins (computed here: 35a), claims_check over that doc reports no source_drift naming them,
-    and the comparison says NO on a copy with one byte added (B_f); then the claim checker in a layout copy exits 0
-    beside the real claims_check and exit 2 claims_check_failed beside one that prints `oops` (35c). today: RED (the
-    pins hold, so 35a is green alone; the 35c half needs truth_gate.py)."""
+    claims doc's own header pins (computed here), to the digests this claim's fixture holds (a second oracle: a tool
+    edited together with its pin still reads red), and claims_check over that doc reports no source_drift naming
+    them. B_f: in a scratch copy of the doc and its pinned files, one byte added to a tool reads changed by all three
+    oracles (claims_check names exactly that tool, problem `changed`), and the same byte with the pin rewritten to
+    match is caught by the fixture's digest alone. Then the claim checker in a layout copy exits 0 beside the real
+    claims_check and exit 2 claims_check_failed beside one that prints `oops` (35c). today: RED (the pins hold, so
+    35a alone is green; the 35c half needs truth_gate.py)."""
     doc = os.path.join(PLUGIN, DOC_35["pin_doc"])
     pins = header_pins(doc)
     for tool in DOC_35["tools"]:
@@ -659,19 +728,25 @@ def test_C_TRUTH_35_a_three_tools_hash_to_the_pins_and_claim_reads_the_tool_besi
         rel, digest = pins[name]
         full = os.path.normpath(os.path.join(os.path.dirname(doc), rel))
         assert full == os.path.normpath(os.path.join(PLUGIN, tool)), ("the pin names another file", rel)
-        assert base.sha256_path(full) == digest, (tool, "changed since the claims doc pinned it")
-        bad = os.path.join(str(tmp_path), "one-byte-" + name)
-        with open(full, "rb") as f, open(bad, "wb") as g:
-            g.write(f.read() + DOC_35["one_byte"].encode("utf-8"))
-        assert base.sha256_path(bad) != digest, ("B_f: a copy with one byte added must read changed", tool)
-    empty_tests = mk(os.path.join(str(tmp_path), "no-tests"))
-    p = subprocess.run([PY, "-I", CLAIMS_CHECK, "--root", PLUGIN, "--claims", doc, "--tests", empty_tests,
-                        "--no-fixtures", "--id-pattern", "C-TRUTH-[0-9]+"], cwd=empty_tests, capture_output=True,
-                       stdin=subprocess.DEVNULL, timeout=TIMEOUT)
-    assert p.returncode in (0, 1), ("claims_check over the claims doc", p.returncode, text_of(p.stdout)[-400:])
-    drift = json.loads(text_of(p.stdout))["findings"]["source_drift"]
-    named = {os.path.basename(d["path"]) for d in drift} & {os.path.basename(t) for t in DOC_35["tools"]}
-    assert not named, ("source_drift names a tool this slice must keep byte for byte", drift)
+        assert DOC_35["digests"][name] == digest, ("the fixture's digest differs from the doc's pin", tool)
+    assert digest_state(doc, PLUGIN) == (set(), set()), ("a tool changed since the claims doc pinned it",
+                                                         digest_state(doc, PLUGIN))
+    real = drift_state(doc, PLUGIN, str(tmp_path / "tests-real"))
+    assert not real, ("source_drift names a tool this slice must keep byte for byte", real)
+    for tool in DOC_35["tools"]:
+        name = os.path.basename(tool)
+        dest = os.path.normpath(str(tmp_path / ("bf-" + name)))
+        doc_copy = pinned_tree(dest)
+        copy = os.path.join(dest, tool)
+        with open(copy, "ab") as f:
+            f.write(DOC_35["one_byte"].encode("utf-8"))
+        assert digest_state(doc_copy, dest) == ({name}, {name}), ("B_f: a copy with one byte added must read changed",
+                                                                  name)
+        assert drift_state(doc_copy, dest, str(tmp_path / ("tests-" + name))) == {name: "changed"}, (
+            "B_f: claims_check must name exactly the changed tool", name)
+        retag_pin(doc_copy, name, base.sha256_path(copy))
+        assert digest_state(doc_copy, dest) == (set(), {name}), (
+            "a tool edited together with its pin: only the fixture's digest says NO", name)
     (claim_case,) = [c for c in DOC_35["garbage_tools"] if c["sub"] == "claim"]
     garbage_tool_pair(tmp_path, claim_case)
 
