@@ -205,7 +205,7 @@
   {
    "name": "22c_review_model_in_author_models",
    "row": "22c",
-   "why": "author_models given: review_model fold equal to one of its entries",
+   "why": "author_models given: review_model fold equal (one name inside the other, either way round) to any entry of it",
    "truth_patch": {
     "author_models": [
      "sonnet"
@@ -220,6 +220,25 @@
      "label": "longer",
      "truth_patch": {
       "review_model": "Sonnet-4"
+     }
+    },
+    {
+     "label": "second_entry",
+     "truth_patch": {
+      "author_models": [
+       "sonnet",
+       "haiku"
+      ],
+      "review_model": "haiku"
+     }
+    },
+    {
+     "label": "author_longer",
+     "truth_patch": {
+      "author_models": [
+       "claude-sonnet-4"
+      ],
+      "review_model": "sonnet"
      }
     }
    ],
@@ -452,7 +471,7 @@
   {
    "name": "22f_two_paths_collapse",
    "row": "22f",
-   "why": "two of spec, claims, map, handoff, facts collapse to one",
+   "why": "any two of spec, claims, map, handoff, facts collapse to one (all ten pairs, one spelt apart)",
    "variants": [
     {
      "label": "claims_is_spec",
@@ -470,6 +489,54 @@
      "label": "handoff_is_facts",
      "truth_patch": {
       "handoff_path": "docs/specs/acme-review-facts.json"
+     }
+    },
+    {
+     "label": "map_is_spec",
+     "truth_patch": {
+      "map_path": "docs/specs/acme-spec.md"
+     }
+    },
+    {
+     "label": "handoff_is_spec",
+     "truth_patch": {
+      "handoff_path": "docs/specs/acme-spec.md"
+     }
+    },
+    {
+     "label": "facts_is_spec",
+     "truth_patch": {
+      "facts_path": "docs/specs/acme-spec.md"
+     }
+    },
+    {
+     "label": "map_is_claims",
+     "truth_patch": {
+      "map_path": "docs/specs/acme-claims.md"
+     }
+    },
+    {
+     "label": "handoff_is_claims",
+     "truth_patch": {
+      "handoff_path": "docs/specs/acme-claims.md"
+     }
+    },
+    {
+     "label": "facts_is_claims",
+     "truth_patch": {
+      "facts_path": "docs/specs/acme-claims.md"
+     }
+    },
+    {
+     "label": "handoff_is_map",
+     "truth_patch": {
+      "handoff_path": "docs/specs/acme-claims-map.json"
+     }
+    },
+    {
+     "label": "facts_is_map",
+     "truth_patch": {
+      "facts_path": "docs/specs/acme-claims-map.json"
      }
     }
    ],
@@ -803,6 +870,64 @@
     {
      "replace": "  if (new Set(five).size !== five.length) badTruth('two of the five paths collapse to one (names only)')\n",
      "with": ""
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_fold_author_inside_review_only",
+   "why": "fold equal read one way: the author name must sit inside the review name",
+   "rows": [
+    "22c_review_model_in_author_models"
+   ],
+   "plant": [
+    {
+     "replace": "return x.includes(y) || y.includes(x) }",
+     "with": "return y.includes(x) }"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_fold_review_inside_author_only",
+   "why": "fold equal read one way: the review name must sit inside the author name",
+   "rows": [
+    "22c_review_model_in_the_builtin_menu",
+    "22c_review_model_in_author_models"
+   ],
+   "plant": [
+    {
+     "replace": "return x.includes(y) || y.includes(x) }",
+     "with": "return x.includes(y) }"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_first_author_model_only",
+   "why": "only the first author model is compared",
+   "rows": [
+    "22c_review_model_in_the_builtin_menu",
+    "22c_review_model_in_author_models"
+   ],
+   "plant": [
+    {
+     "replace": "for (const m of menu) if (foldEqual(m, T.review_model))",
+     "with": "for (const m of menu.slice(0, 1)) if (foldEqual(m, T.review_model))"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_collapse_neighbours_only",
+   "why": "only two paths next to each other in the list are compared",
+   "rows": [
+    "22f_two_paths_collapse"
+   ],
+   "plant": [
+    {
+     "replace": "if (new Set(five).size !== five.length)",
+     "with": "if (five.some((p, i) => i > 0 && p === five[i - 1]))"
     }
    ],
    "problem_contains": "throw: expected a deliberate throw"

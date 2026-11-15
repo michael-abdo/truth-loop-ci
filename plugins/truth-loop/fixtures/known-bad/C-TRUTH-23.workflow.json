@@ -31,22 +31,30 @@
      {
       "phase": "claim",
       "skipped": true,
-      "error": null
+      "error": null,
+      "row_id": null,
+      "status": null
      },
      {
       "phase": "test",
       "skipped": true,
-      "error": null
+      "error": null,
+      "row_id": null,
+      "status": null
      },
      {
       "phase": "review",
       "skipped": true,
-      "error": null
+      "error": null,
+      "row_id": null,
+      "status": null
      },
      {
       "phase": "handoff",
       "skipped": true,
-      "error": null
+      "error": null,
+      "row_id": null,
+      "status": null
      }
     ]
    }
@@ -83,22 +91,30 @@
      {
       "phase": "claim",
       "skipped": true,
-      "error": null
+      "error": null,
+      "row_id": null,
+      "status": null
      },
      {
       "phase": "test",
       "skipped": true,
-      "error": null
+      "error": null,
+      "row_id": null,
+      "status": null
      },
      {
       "phase": "review",
       "skipped": true,
-      "error": null
+      "error": null,
+      "row_id": null,
+      "status": null
      },
      {
       "phase": "handoff",
       "skipped": true,
-      "error": null
+      "error": null,
+      "row_id": null,
+      "status": null
      },
      {
       "phase": "dashboard-match",
@@ -391,6 +407,36 @@
      }
     }
    ]
+  },
+  {
+   "name": "23e_claims_author_unknown_stops",
+   "row": "23e",
+   "why": "a claim probe that answers the drive refusal claims_author_unknown (exit 2) is no miss: the run ends at claim, all four probes issued",
+   "tg": {
+    "drive:claim:resume-only": "refuse:claims_author_unknown: x"
+   },
+   "expect": {
+    "none": [
+     "plan",
+     "adopt",
+     "workflow",
+     "checker"
+    ],
+    "last_tg": "probe:handoff",
+    "probes": true,
+    "result": {
+     "stopped_at": "claim"
+    },
+    "entries": [
+     {
+      "phase": "claim",
+      "error_token": "claims_author_unknown"
+     }
+    ],
+    "entry_phases": [
+     "claim"
+    ]
+   }
   },
   {
    "name": "23f_void_claim_answer",
@@ -1061,6 +1107,35 @@
     {
      "replace": "r.error.startsWith('map_invalid:')",
      "with": "r.error.includes('map_invalid:')"
+    }
+   ],
+   "problem_contains": "result: stopped_at"
+  },
+  {
+   "name": "m23_hit_entry_status_pass",
+   "why": "a probe hit writes an entry with status pass",
+   "rows": [
+    "23a_four_hits",
+    "23b_dashboard_false"
+   ],
+   "plant": [
+    {
+     "replace": "    if (h) keepT(ph, r)\n",
+     "with": "    if (h) entry(ph, { phase: ph, row_id: null, status: 'pass', skipped: true, error: null })\n"
+    }
+   ],
+   "problem_contains": "status ="
+  },
+  {
+   "name": "m23_claims_author_unknown_is_a_miss",
+   "why": "the drive refusal claims_author_unknown reads as a miss at a probe",
+   "rows": [
+    "23e_claims_author_unknown_stops"
+   ],
+   "plant": [
+    {
+     "replace": "r.error.startsWith('map_invalid:')",
+     "with": "r.error.startsWith('map_invalid:') || r.error.startsWith('claims_author_unknown:')"
     }
    ],
    "problem_contains": "result: stopped_at"
