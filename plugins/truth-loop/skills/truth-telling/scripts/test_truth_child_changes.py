@@ -329,7 +329,9 @@ async function agent(prompt, opts) {
       const w = writerAnswer(tg)
       rec.write_no = w.n
       rec.echo = w.out
-      answer = relayInto(w.out, o.schema, w.digest)
+      // a row may make the writer's relay answer nothing at all (`writer: {"<n>": {"nothing": true}}`)
+      const ovw = (sc.writer || {})[String(w.n)]
+      answer = ovw && ovw.nothing ? null : relayInto(w.out, o.schema, w.digest)
     } else if (A.slug && text.includes(`docs: review facts for ${A.slug}`)) {
       rec.kind = 'commit'
       rec.digest = lastDigest
@@ -422,6 +424,10 @@ RECHECK = {  # claims-recheck answers (RECHECK_SCHEMA), chosen by name in a fixt
                          entry("claims §0.4", "SUPPORTED", can_say_no=False, note="its test cannot say no"),
                          entry("C-ACME-09 e15", "SUPPORTED")],
              "wording_only_hunks": 2, "summary": "four entries, one toothless"},
+    "pair": {"changed": True, "diff_stat": "docs/specs/acme-claims.md | 6 ++++--",
+             "entries": [entry("C-ACME-01", "SUPPORTED"), entry("C-ACME-02 b2", "INVENTED", note="a sensible default"),
+                         entry("C-ACME-03 b3", "INVENTED", note="a sensible default")],
+             "wording_only_hunks": 1, "summary": "three entries, two invented"},
 }
 JUDGE = {  # equivalents-judge answers (EQUIV_SCHEMA)
     "clean": {"checked": 1, "survivors": [], "equivalent": [{"mutant": "M2", "reason": "no input the claims allow tells them apart"}],
@@ -676,6 +682,105 @@ def throw_problems(run, exp):
     return p
 
 
+GIT_OPT_WORD = ("-c", "--git-dir", "--work-tree", "--namespace")  # git's own options that take the next word
+GIT_ADD_BROAD = ("-A", "--all", "-u", "--update")
+
+
+def git_commands(prompt, repo, facts):
+    """Each `git add` and `git commit` the prompt spells, in order: {sub, words, dir}. A line goes through shlex (one it
+    cannot split is prose); a command ends at a shell control operator or the line's end. `dir` = its `-C`, else the `cd`
+    before it on its line, else the last path under `repo` the prompt named before the line's first `git` (the prose
+    that says where to run; a path ending in the facts file names that file, so it counts as its folder); None if none."""
+    out, before = [], ""
+    for line in prompt.split("\n"):
+        try:
+            w = [t.strip("`") for t in shlex.split(line)]
+        except ValueError:
+            before += line + "\n"
+            continue
+        first = w.index("git") if "git" in w else len(w)
+        lead = re.findall(re.escape(repo) + r"[^\s,;:()'\"`]*", before + " ".join(w[:first]))
+        prose = lead[-1].rstrip(".") if lead else None
+        if prose and prose.endswith("/" + facts):
+            prose = prose[:-len(facts) - 1]
+        k = first
+        while k < len(w):
+            if w[k] != "git":
+                k += 1
+                continue
+            i, c_opt = k + 1, None
+            while i < len(w) and w[i].startswith("-"):
+                if w[i] == "-C" and i + 1 < len(w):
+                    c_opt, i = w[i + 1], i + 2
+                elif w[i] in GIT_OPT_WORD and i + 1 < len(w):
+                    i += 2
+                else:
+                    i += 1
+            j = i + 1
+            while j < len(w) and w[j] not in SHELL_CONTROL and w[j] != "git":
+                j += 1
+            cds = [w[x + 1] for x in range(k) if w[x] == "cd" and x + 1 < len(w)]
+            if i < len(w) and w[i] in ("add", "commit"):
+                out.append({"sub": w[i], "words": w[i + 1:j], "dir": c_opt or (cds[-1] if cds else None) or prose})
+            k = j
+        before += line + "\n"
+    return out
+
+
+def commit_parts(words):
+    """(message, flags, paths) of the words after `git commit`: -m / --message take the message; `--` starts the paths."""
+    msg, flags, paths, dd, i = None, [], [], False, 0
+    while i < len(words):
+        t = words[i]
+        if dd:
+            paths.append(t)
+        elif t == "--":
+            dd = True
+        elif t.startswith("--message="):
+            msg = t.split("=", 1)[1]
+        elif t == "--message" or re.fullmatch(r"-[A-Za-z]*m", t):
+            msg = words[i + 1] if i + 1 < len(words) else None
+            flags.append(t)
+            i += 1
+        elif t.startswith("-m") and not t.startswith("--"):
+            msg = t[2:]
+        elif t.startswith("-"):
+            flags.append(t)
+        elif "/" in t or "." in t:  # a loose word that looks like a path; any other loose word reads as prose
+            paths.append(t)
+        i += 1
+    return msg, flags, paths
+
+
+def commit_problems(call, args, n):
+    """Commit prompt n against R-TRUTH-12 change 1: in the review worktree, `git add` of the facts file alone, then
+    `git commit -m "docs: review facts for <slug>"` without -a (a commit of anything else, or anywhere else, is a fault)."""
+    review, facts = wt(args, "review"), args["facts_path"]
+    want_msg = f"docs: review facts for {args['slug']}"
+    cmds = git_commands(call["prompt"], args["repo"], facts)
+    adds, commits = [c for c in cmds if c["sub"] == "add"], [c for c in cmds if c["sub"] == "commit"]
+    if len(adds) != 1 or len(commits) != 1:
+        return [f"commit {n}: {len(adds)} `git add` and {len(commits)} `git commit` commands in the prompt (one of each wanted)"]
+    p = []
+    for c in adds + commits:
+        got = os.path.normpath(c["dir"]) if c["dir"] else None
+        if got != review:
+            p.append(f"commit {n}: `git {c['sub']}` runs in {got!r}, want the review worktree {review}")
+    ok_paths = {os.path.normpath(facts), os.path.normpath(f"{review}/{facts}")}
+    a_words = adds[0]["words"]
+    a_paths = [os.path.normpath(x) for x in a_words if not x.startswith("-") and ("/" in x or "." in x)]
+    if any(x in GIT_ADD_BROAD for x in a_words) or len(a_paths) != 1 or a_paths[0] not in ok_paths:
+        p.append(f"commit {n}: `git add {' '.join(a_words)}` stages more or less than the facts file {facts} alone")
+    msg, flags, paths = commit_parts(commits[0]["words"])
+    if msg != want_msg:
+        p.append(f"commit {n}: the commit message {msg!r}, want {want_msg!r}")
+    if any(f in ("-a", "--all") or re.fullmatch(r"-[A-Za-z]*a[A-Za-z]*", f) for f in flags):
+        p.append(f"commit {n}: `git commit {' '.join(commits[0]['words'])}` takes every tracked change, not the facts file alone")
+    if paths and (len(paths) != 1 or os.path.normpath(paths[0]) not in ok_paths):
+        p.append(f"commit {n}: `git commit` names paths {paths}, want none or the facts file {facts} alone")
+    return p
+
+
 def problems_29(run, exp, ctx):
     p = throw_problems(run, exp)
     if "calls" in exp and len(run.calls) != exp["calls"]:
@@ -686,6 +791,8 @@ def problems_29(run, exp, ctx):
         for n, call in enumerate(run.writers, 1):
             wp, j = writer_j(call, run.args, n)
             p += wp + (j_problems(j, run.row, exp, n) if j is not None else [])
+    for n, call in enumerate([c for c in run.calls if c["kind"] == "commit"], 1):
+        p += commit_problems(call, run.args, n)
     return p
 
 

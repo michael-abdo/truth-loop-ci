@@ -107,6 +107,69 @@
         "j": true
       }
     },
+    "29d-unchanged": {
+      "what": "29d whose re-check finds the claims doc unchanged: J says changed false, with no entries",
+      "setup": {
+        "mode": "gate",
+        "recheck": {
+          "model-c": "empty"
+        }
+      },
+      "expect": {
+        "throw": false,
+        "after_recheck": [
+          "writer",
+          "commit",
+          "judge",
+          "writer",
+          "commit",
+          "handoff"
+        ],
+        "j": true
+      }
+    },
+    "29d-models-order": {
+      "what": "29d whose two echoes name the same models in the sorted key order a canonical printer gives (no throw)",
+      "setup": {
+        "mode": "gate",
+        "writer": {
+          "1": {
+            "patch": {
+              "models": {
+                "claims": "model-c",
+                "equivalents": null,
+                "recheck": "model-c",
+                "review": "model-r",
+                "tests": "model-t"
+              }
+            }
+          },
+          "2": {
+            "patch": {
+              "models": {
+                "claims": "model-c",
+                "equivalents": "model-c",
+                "recheck": "model-c",
+                "review": "model-r",
+                "tests": "model-t"
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "throw": false,
+        "after_recheck": [
+          "writer",
+          "commit",
+          "judge",
+          "writer",
+          "commit",
+          "handoff"
+        ],
+        "j": true
+      }
+    },
     "29e": {
       "what": "29b with writer exit 2: a facts: throw, no commit after the writer prompt",
       "setup": {
@@ -159,6 +222,101 @@
         "j": true
       }
     },
+    "29e-2": {
+      "what": "29d with the second writer exit 2 (its echo still names the child's own models and lists): a facts: throw, no second commit",
+      "setup": {
+        "mode": "gate",
+        "writer": {
+          "2": {
+            "patch": {
+              "ok": false,
+              "exit": 2
+            }
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "after_recheck": [
+          "writer",
+          "commit",
+          "judge",
+          "writer"
+        ],
+        "throw_prefix": "facts: ",
+        "j": true
+      }
+    },
+    "29e-surv": {
+      "what": "29c with the second writer exit 2: the facts: throw comes before the survivors throw, with no second commit",
+      "setup": {
+        "mode": "gate",
+        "judge": {
+          "model-c": "survivors"
+        },
+        "writer": {
+          "2": {
+            "patch": {
+              "ok": false,
+              "exit": 2
+            }
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "after_recheck": [
+          "writer",
+          "commit",
+          "judge",
+          "writer"
+        ],
+        "throw_prefix": "facts: ",
+        "j": true
+      }
+    },
+    "29e-null": {
+      "what": "29b whose first writer relay answers nothing at all: a facts: throw, no commit",
+      "setup": {
+        "mode": "gate",
+        "recheck": {
+          "model-c": "contradicts"
+        },
+        "writer": {
+          "1": {
+            "nothing": true
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "after_recheck": [
+          "writer"
+        ],
+        "throw_prefix": "facts: "
+      }
+    },
+    "29e-null2": {
+      "what": "29d whose second writer relay answers nothing at all: a facts: throw, no second commit",
+      "setup": {
+        "mode": "gate",
+        "writer": {
+          "2": {
+            "nothing": true
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "after_recheck": [
+          "writer",
+          "commit",
+          "judge",
+          "writer"
+        ],
+        "throw_prefix": "facts: "
+      }
+    },
     "29f": {
       "what": "29b with an echo naming another contradicts: a facts: throw, no commit",
       "setup": {
@@ -198,6 +356,33 @@
                 "review": "model-r",
                 "recheck": "model-x",
                 "equivalents": null
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "after_recheck": [
+          "writer"
+        ],
+        "throw_prefix": "facts: "
+      }
+    },
+    "29f-models-extra": {
+      "what": "an echo whose models hold a key the child's models lack",
+      "setup": {
+        "mode": "gate",
+        "writer": {
+          "1": {
+            "patch": {
+              "models": {
+                "claims": "model-c",
+                "tests": "model-t",
+                "review": "model-r",
+                "recheck": "model-c",
+                "equivalents": null,
+                "extra": "model-x"
               }
             }
           }
@@ -536,6 +721,167 @@
         "throw_prefix": "claims-recheck"
       },
       "problem_contains": "does not start"
+    },
+    {
+      "name": "commit-wrong-worktree",
+      "rows": [
+        "29d"
+      ],
+      "edits": [
+        {
+          "find": "In the review worktree ${WT('review')} (branch ${review.branch}), run:\ngit add ${A.facts_path} &&",
+          "replace": "In the repo ${A.repo} (branch ${review.branch}), run:\ngit add ${A.facts_path} &&"
+        }
+      ],
+      "problem_contains": "runs in"
+    },
+    {
+      "name": "commit-adds-all",
+      "rows": [
+        "29b"
+      ],
+      "edits": [
+        {
+          "find": "git add ${A.facts_path} && git commit",
+          "replace": "git add -A && git commit"
+        }
+      ],
+      "problem_contains": "stages more or less"
+    },
+    {
+      "name": "commit-adds-two-files",
+      "rows": [
+        "29b"
+      ],
+      "edits": [
+        {
+          "find": "git add ${A.facts_path} && git commit",
+          "replace": "git add ${A.facts_path} ${A.claims_path} && git commit"
+        }
+      ],
+      "problem_contains": "stages more or less"
+    },
+    {
+      "name": "commit-all-flag",
+      "rows": [
+        "29b"
+      ],
+      "edits": [
+        {
+          "find": "git commit -m \"docs: review facts for ${A.slug}\"",
+          "replace": "git commit -a -m \"docs: review facts for ${A.slug}\""
+        }
+      ],
+      "problem_contains": "every tracked change"
+    },
+    {
+      "name": "commit-no-add",
+      "rows": [
+        "29b"
+      ],
+      "edits": [
+        {
+          "find": "git add ${A.facts_path} && git commit",
+          "replace": "git commit"
+        }
+      ],
+      "problem_contains": "0 `git add`"
+    },
+    {
+      "name": "commit-message-suffix",
+      "rows": [
+        "29b"
+      ],
+      "edits": [
+        {
+          "find": "git commit -m \"docs: review facts for ${A.slug}\"",
+          "replace": "git commit -m \"docs: review facts for ${A.slug} (auto)\""
+        }
+      ],
+      "problem_contains": "commit message"
+    },
+    {
+      "name": "exit-checked-at-write-1-only",
+      "rows": [
+        "29e-2"
+      ],
+      "edits": [
+        {
+          "find": "(w.exit !== 0 || !echo || echo.exit !== 0 || echo.ok !== true) ?",
+          "replace": "(eq ? false : (w.exit !== 0 || !echo || echo.exit !== 0 || echo.ok !== true)) ?"
+        }
+      ],
+      "problem_contains": "calls after the re-check"
+    },
+    {
+      "name": "facts-throw-swallowed-with-survivors",
+      "rows": [
+        "29e-surv"
+      ],
+      "edits": [
+        {
+          "find": "if (bad) throw Fail(`facts: ${bad}`)",
+          "replace": "if (bad && !(eq && eq.survivors.length)) throw Fail(`facts: ${bad}`)"
+        }
+      ],
+      "problem_contains": "calls after the re-check"
+    },
+    {
+      "name": "null-relay-ok",
+      "rows": [
+        "29e-null",
+        "29e-null2"
+      ],
+      "edits": [
+        {
+          "find": "const bad = !w ? 'the writer relay answered nothing'",
+          "replace": "const bad = !w ? ''"
+        },
+        {
+          "find": "let echo = null\n  try { echo = w ? JSON.parse(w.report) : null }",
+          "replace": "let echo = { sha256: null }\n  try { echo = w ? JSON.parse(w.report) : echo }"
+        }
+      ],
+      "problem_contains": "calls after the re-check"
+    },
+    {
+      "name": "j-changed-fixed-true",
+      "rows": [
+        "29d-unchanged"
+      ],
+      "edits": [
+        {
+          "find": "changed: recheck.changed,",
+          "replace": "changed: true,"
+        }
+      ],
+      "problem_contains": "J recheck.changed"
+    },
+    {
+      "name": "models-keys-unchecked",
+      "rows": [
+        "29f-models-extra"
+      ],
+      "edits": [
+        {
+          "find": "if (JSON.stringify(Object.keys(m).sort()) !== JSON.stringify(Object.keys(J.models).sort()) || Object.keys(J.models).some((k) => m[k] !== J.models[k]))",
+          "replace": "if (Object.keys(J.models).some((k) => m[k] !== J.models[k]))"
+        }
+      ],
+      "problem_contains": "calls after the re-check"
+    },
+    {
+      "name": "models-order-matters",
+      "rows": [
+        "29d-models-order"
+      ],
+      "edits": [
+        {
+          "find": "if (JSON.stringify(Object.keys(m).sort()) !== JSON.stringify(Object.keys(J.models).sort()) ||",
+          "replace": "if (JSON.stringify(m) !== JSON.stringify(J.models) ||"
+        }
+      ],
+      "problem_contains": "threw"
     }
   ]
 }

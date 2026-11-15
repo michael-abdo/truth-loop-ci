@@ -669,19 +669,34 @@ Covers: R-TRUTH-12
 **Predicate.** With `gate_scripts_dir` set: no `facts_path` → a throw before any agent call. Right after the
 re-check answers, and again right after the judge answers, the child sends a writer prompt (`facts --root <review
 worktree> --facts <facts_path> --slug <its slug> --claims <claims path> --map <map path> --base <base> --facts-json
-<J>`, J one shell word), then, in a later prompt of its own, a commit prompt. J parsed = {models: {claims, tests,
-review: the models that wrote them; recheck, equivalents: the models that answered}, independence_ok: the child's
-flag, recheck: {changed, entries: the re-check's entries}, equivalents: {checked, survivors, equivalent} of the
+<J>`, J one shell word), then, in a later prompt of its own, a commit prompt. The commit prompt names the review
+worktree and holds two commands, each ending its line or a shell operator: `git add <facts_path>` (that file alone) and
+`git commit -m "docs: review facts for <slug>"` (without `-a`, naming no other path). J parsed = {models: {claims,
+tests, review: the models that wrote them; recheck, equivalents: the models that answered}, independence_ok: the
+child's flag, recheck: {changed, entries: the re-check's entries}, equivalents: {checked, survivors, equivalent} of the
 judge's answer}, with `equivalents` and `models.equivalents` null in the first J. The CONTRADICTS throw follows the
-first commit, the survivors throw the second. A writer answer with exit ≠ 0, or whose `models` or four lists differ
-from the child's own → a throw starting `facts: `, no commit prompt after that writer prompt. **Scope** the child
-with `gate_scripts_dir`. **Evidence** E3.
+first commit, the survivors throw the second. A writer answer that is missing, has exit ≠ 0, or whose `models` (a key
+missing, extra or changed; key order aside) or four lists differ from the child's own → a throw starting `facts: `, no
+commit prompt after that writer prompt, and ahead of the CONTRADICTS or survivors throw the same run would reach.
+**Scope** the child with `gate_scripts_dir`. **Evidence** E3.
 **Rows.** 29a no `facts_path` → throw, zero calls; 29b CONTRADICTS: writer, commit, throw; no judge, no handoff;
 29c survivors: writer, commit, judge, writer, commit, throw; no handoff; 29d clean: both writes and commits, then the
 handoff; 29e writer exit 2 in 29b → `facts: `, no commit; 29f an echo with another `contradicts` → `facts: `, no
-commit; 29g J's entries equal the stub's (claim, verdict, test_can_say_no).
+commit; 29g J's entries equal the stub's (claim, verdict, test_can_say_no). Every commit prompt of every row goes
+through the commit check above. Extensions (fixture rows with a `-` suffix): 29b-fallback the spec's own pass/fail
+run (the first re-check model answers nothing, the alternate gives a CONTRADICTS entry); 29d-unchanged a re-check that
+finds the claims doc unchanged (J `changed` false, no entries); 29d-models-order both echoes name the models in sorted
+key order, no throw; 29e-lists, 29e-2 the exit alone decides, at write 1 and at write 2 (the echo still names the
+child's own models and lists); 29e-surv 29e-2 with a judge survivor: `facts: ` wins over the survivors throw;
+29e-null, 29e-null2 a writer relay that answers nothing at write 1 and at write 2; 29f-models, 29f-models-extra,
+29f-invented, 29f-toothless, 29f-survivors, 29f-bare an echo that differs in `models` (a changed or an extra key), in
+`invented`, in `toothless`, in `survivors` (write 2), or that holds only `ok`, `exit` and `phase`.
 **Tautology.** J compares with the stub's own answers (R17), so an agent-written or trimmed J reads red; 29e and 29f
-put the check before the commit.
+put the check before the commit. The commit prompt is read by the test's own shell split (never the stub's): a commit
+in the repo root, of the whole tree (`-A`, `-a`, a second path) or under another message reads red. The order of an
+echoed list is left open (R-TRUTH-06 names none), so every row lists names in the entries' order and a sequence
+compare and a set compare both read green; a JSON object has no key order, so 29d-models-order reads red on a compare
+of the models' text.
 
 #### C-TRUTH-30 · The child names the model that answered the re-check and the judge
 
