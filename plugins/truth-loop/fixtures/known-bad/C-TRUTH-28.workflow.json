@@ -1,0 +1,460 @@
+{
+ "claim": "C-TRUTH-28",
+ "why": "C-TRUTH-28 rows 28a-28h: a child throw E is caught; child_error = E's first 2000 characters; the facts hash read from E's tail before the cut, else none; adopt --allow-missing --facts --facts-sha; four passes stop at handoff; the workflow never throws.",
+ "rows": [
+  {
+   "name": "28a_tail_read_review_fails",
+   "row": "28a",
+   "why": "E with the tail, review fails",
+   "child": {
+    "throws": "boom [facts-sha256: 6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081]"
+   },
+   "tg": {
+    "drive:review:checker": "fail"
+   },
+   "expect": {
+    "adopt": {
+     "post_throw": true,
+     "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+    },
+    "drives": [
+     "claim",
+     "test",
+     "review"
+    ],
+    "result": {
+     "stopped_at": "review",
+     "child_ran": true
+    },
+    "child_error_cut": true,
+    "last_tg": "drive:review"
+   }
+  },
+  {
+   "name": "28a_tail_read_facts_path_given",
+   "row": "28a",
+   "why": "E with the tail, truth.facts_path given",
+   "child": {
+    "throws": "boom [facts-sha256: 6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081]"
+   },
+   "truth_patch": {
+    "facts_path": "docs/specs/acme-other-facts.json"
+   },
+   "expect": {
+    "adopt": {
+     "post_throw": true,
+     "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+    },
+    "drives": [
+     "claim",
+     "test",
+     "review",
+     "handoff"
+    ],
+    "result": {
+     "stopped_at": "handoff",
+     "child_ran": true
+    },
+    "child_error_cut": true
+   }
+  },
+  {
+   "name": "28b_no_tail",
+   "row": "28b",
+   "why": "E without the tail: --facts-sha none",
+   "child": {
+    "throws": "boom"
+   },
+   "expect": {
+    "adopt": {
+     "post_throw": true,
+     "facts_sha": "none"
+    },
+    "drives": [
+     "claim",
+     "test",
+     "review",
+     "handoff"
+    ],
+    "result": {
+     "stopped_at": "handoff",
+     "child_ran": true
+    },
+    "child_error_cut": true
+   }
+  },
+  {
+   "name": "28c_tail_read_before_the_cut",
+   "row": "28c",
+   "why": "2500 characters ending in the tail",
+   "child": {
+    "throws": {
+     "fill": "x",
+     "length": 2500,
+     "tail": " [facts-sha256: 6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081]"
+    }
+   },
+   "expect": {
+    "adopt": {
+     "post_throw": true,
+     "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+    },
+    "drives": [
+     "claim",
+     "test",
+     "review",
+     "handoff"
+    ],
+    "result": {
+     "stopped_at": "handoff",
+     "child_ran": true
+    },
+    "child_error_cut": true
+   }
+  },
+  {
+   "name": "28d_tail_not_a_digest",
+   "row": "28d",
+   "why": "a tail that names no 64-hex digest at the end: none",
+   "variants": [
+    {
+     "label": "xyz",
+     "child": {
+      "throws": "boom [facts-sha256: XYZ]"
+     }
+    },
+    {
+     "label": "hex_63",
+     "child": {
+      "throws": "boom [facts-sha256: 6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708]"
+     }
+    },
+    {
+     "label": "not_at_the_end",
+     "child": {
+      "throws": "boom [facts-sha256: 6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081] and more"
+     }
+    }
+   ],
+   "expect": {
+    "adopt": {
+     "post_throw": true,
+     "facts_sha": "none"
+    },
+    "drives": [
+     "claim",
+     "test",
+     "review",
+     "handoff"
+    ],
+    "result": {
+     "stopped_at": "handoff",
+     "child_ran": true
+    },
+    "child_error_cut": true
+   }
+  },
+  {
+   "name": "28e_four_passes_stop_at_handoff",
+   "row": "28e",
+   "why": "the spec line: four passes after a throw",
+   "child": {
+    "throws": "boom [facts-sha256: 6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081]"
+   },
+   "expect": {
+    "adopt": {
+     "post_throw": true,
+     "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+    },
+    "drives": [
+     "claim",
+     "test",
+     "review",
+     "handoff"
+    ],
+    "result": {
+     "stopped_at": "handoff",
+     "child_ran": true
+    },
+    "child_error_cut": true,
+    "last_tg": "drive:handoff"
+   }
+  },
+  {
+   "name": "28f_adopted_false_drives_still_run",
+   "row": "28f",
+   "why": "post-throw adopt adopted false",
+   "child": {
+    "throws": "boom"
+   },
+   "tg": {
+    "adopt": {
+     "merge": {
+      "adopted": false
+     }
+    }
+   },
+   "expect": {
+    "adopt": {
+     "post_throw": true,
+     "facts_sha": "none"
+    },
+    "drives": [
+     "claim",
+     "test",
+     "review",
+     "handoff"
+    ],
+    "result": {
+     "stopped_at": "handoff",
+     "child_ran": true
+    },
+    "last_tg": "drive:handoff"
+   }
+  },
+  {
+   "name": "28g_adopt_facts_changed",
+   "row": "28g",
+   "why": "post-throw adopt facts_changed",
+   "child": {
+    "throws": "boom [facts-sha256: 6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081]"
+   },
+   "tg": {
+    "adopt": {
+     "merge": {
+      "ok": false,
+      "exit": 2,
+      "error": "facts_changed: docs/specs/acme-review-facts.json",
+      "adopted": "$DROP"
+     }
+    }
+   },
+   "expect": {
+    "adopt": {
+     "post_throw": true,
+     "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+    },
+    "drives": [],
+    "result": {
+     "stopped_at": "claim",
+     "child_ran": true
+    },
+    "entries": [
+     {
+      "phase": "claim",
+      "error_token": "adopt_failed: facts_changed"
+     }
+    ],
+    "last_tg": "adopt"
+   }
+  }
+ ],
+ "mutants": [
+  {
+   "name": "m28_null_target",
+   "why": "the child's throw ignored",
+   "rows": [
+    "28a_tail_read_review_fails",
+    "28a_tail_read_facts_path_given",
+    "28b_no_tail",
+    "28c_tail_read_before_the_cut",
+    "28d_tail_not_a_digest",
+    "28e_four_passes_stop_at_handoff",
+    "28f_adopted_false_drives_still_run",
+    "28g_adopt_facts_changed"
+   ],
+   "plant": [
+    {
+     "replace": "try { await workflow('truth-telling-loop', childArgs) } catch (e) { thrown = String((e && e.message) || e) }",
+     "with": "try { await workflow('truth-telling-loop', childArgs) } catch (e) { thrown = null }"
+    }
+   ],
+   "problem_contains": "adopt: --allow-missing missing"
+  },
+  {
+   "name": "m28_clean_after_a_throw",
+   "why": "four passes after a throw read clean",
+   "rows": [
+    "28a_tail_read_facts_path_given",
+    "28b_no_tail",
+    "28c_tail_read_before_the_cut",
+    "28d_tail_not_a_digest",
+    "28e_four_passes_stop_at_handoff",
+    "28f_adopted_false_drives_still_run"
+   ],
+   "plant": [
+    {
+     "replace": "  return done(thrown === null ? null : 'handoff')\n",
+     "with": "  return done(null)\n"
+    }
+   ],
+   "problem_contains": "result: stopped_at"
+  },
+  {
+   "name": "m28_tail_read_after_the_cut",
+   "why": "the tail read from the cut text",
+   "rows": [
+    "28c_tail_read_before_the_cut"
+   ],
+   "plant": [
+    {
+     "replace": "/ \\[facts-sha256: ([0-9a-f]{64})\\]$/.exec(thrown)",
+     "with": "/ \\[facts-sha256: ([0-9a-f]{64})\\]$/.exec(TR.child_error)"
+    }
+   ],
+   "problem_contains": "adopt: --facts-sha"
+  },
+  {
+   "name": "m28_tail_any_token",
+   "why": "any token read as the digest",
+   "rows": [
+    "28d_tail_not_a_digest"
+   ],
+   "plant": [
+    {
+     "replace": "/ \\[facts-sha256: ([0-9a-f]{64})\\]$/.exec(thrown)",
+     "with": "/ \\[facts-sha256: ([^\\]]+)\\]$/.exec(thrown)"
+    }
+   ],
+   "problem_contains": "adopt: --facts-sha"
+  },
+  {
+   "name": "m28_tail_anywhere",
+   "why": "the tail read anywhere in E",
+   "rows": [
+    "28d_tail_not_a_digest"
+   ],
+   "plant": [
+    {
+     "replace": "/ \\[facts-sha256: ([0-9a-f]{64})\\]$/.exec(thrown)",
+     "with": "/ \\[facts-sha256: ([0-9a-f]{64})\\]/.exec(thrown)"
+    }
+   ],
+   "problem_contains": "adopt: --facts-sha"
+  },
+  {
+   "name": "m28_no_allow_missing",
+   "why": "no --allow-missing after a throw",
+   "rows": [
+    "28a_tail_read_review_fails",
+    "28b_no_tail"
+   ],
+   "plant": [
+    {
+     "replace": "const post = thrown === null ? '' : ` --allow-missing --facts ${TP.facts} --facts-sha ${tail ? tail[1] : 'none'}`",
+     "with": "const post = thrown === null ? '' : ` --facts ${TP.facts} --facts-sha ${tail ? tail[1] : 'none'}`"
+    }
+   ],
+   "problem_contains": "adopt: --allow-missing missing"
+  },
+  {
+   "name": "m28_facts_path_ignored",
+   "why": "--facts from the default path",
+   "rows": [
+    "28a_tail_read_facts_path_given"
+   ],
+   "plant": [
+    {
+     "replace": "const post = thrown === null ? '' : ` --allow-missing --facts ${TP.facts} --facts-sha ${tail ? tail[1] : 'none'}`",
+     "with": "const post = thrown === null ? '' : ` --allow-missing --facts docs/specs/${A.slug}-review-facts.json --facts-sha ${tail ? tail[1] : 'none'}`"
+    }
+   ],
+   "problem_contains": "adopt: --facts"
+  },
+  {
+   "name": "m28_error_text_not_the_message",
+   "why": "child_error from String(e), not the message",
+   "rows": [
+    "28a_tail_read_review_fails",
+    "28b_no_tail",
+    "28e_four_passes_stop_at_handoff"
+   ],
+   "plant": [
+    {
+     "replace": "try { await workflow('truth-telling-loop', childArgs) } catch (e) { thrown = String((e && e.message) || e) }",
+     "with": "try { await workflow('truth-telling-loop', childArgs) } catch (e) { thrown = String(e) }"
+    }
+   ],
+   "problem_contains": "child_error:"
+  },
+  {
+   "name": "m28_no_cut",
+   "why": "child_error not cut",
+   "rows": [
+    "28c_tail_read_before_the_cut"
+   ],
+   "plant": [
+    {
+     "replace": "TR.child_error = thrown === null ? null : thrown.slice(0, 2000)",
+     "with": "TR.child_error = thrown"
+    }
+   ],
+   "problem_contains": "child_error:"
+  },
+  {
+   "name": "m28_adopted_false_stops",
+   "why": "adopted false stops the run",
+   "rows": [
+    "28f_adopted_false_drives_still_run"
+   ],
+   "plant": [
+    {
+     "replace": "if (ad.exit !== 0) return stopT('claim', `adopt_failed: ${tok(ad.error)}`)",
+     "with": "if (ad.exit !== 0 || ad.adopted === false) return stopT('claim', `adopt_failed: ${tok(ad.error)}`)"
+    }
+   ],
+   "problem_contains": "result: stopped_at"
+  },
+  {
+   "name": "m28_rethrow",
+   "why": "the child's throw passed out of the workflow",
+   "rows": [
+    "28a_tail_read_review_fails",
+    "28a_tail_read_facts_path_given",
+    "28b_no_tail",
+    "28c_tail_read_before_the_cut",
+    "28d_tail_not_a_digest",
+    "28e_four_passes_stop_at_handoff",
+    "28f_adopted_false_drives_still_run",
+    "28g_adopt_facts_changed"
+   ],
+   "plant": [
+    {
+     "replace": "try { await workflow('truth-telling-loop', childArgs) } catch (e) { thrown = String((e && e.message) || e) }",
+     "with": "try { await workflow('truth-telling-loop', childArgs) } catch (e) { throw e }"
+    }
+   ],
+   "problem_contains": "throw: unexpected throw"
+  },
+  {
+   "name": "m28_child_ran_false_after_a_throw",
+   "why": "child_ran false after a throw",
+   "rows": [
+    "28a_tail_read_review_fails",
+    "28e_four_passes_stop_at_handoff",
+    "28g_adopt_facts_changed"
+   ],
+   "plant": [
+    {
+     "replace": "TR.child_ran = true",
+     "with": "TR.child_ran = thrown === null"
+    }
+   ],
+   "problem_contains": "result: child_ran"
+  },
+  {
+   "name": "m28_adopt_failure_goes_on",
+   "why": "a failed post-throw adopt still runs the drives",
+   "rows": [
+    "28g_adopt_facts_changed"
+   ],
+   "plant": [
+    {
+     "replace": "if (ad.exit !== 0) return stopT('claim', `adopt_failed: ${tok(ad.error)}`)",
+     "with": "if (ad.exit !== 0) stopT('claim', `adopt_failed: ${tok(ad.error)}`)"
+    }
+   ],
+   "problem_contains": "drives: checker-mode drives"
+  }
+ ]
+}

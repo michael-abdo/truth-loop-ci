@@ -1,0 +1,519 @@
+{
+ "claim": "C-TRUTH-25",
+ "why": "C-TRUTH-25 rows 25a-25h: one workflow('truth-telling-loop', A) with A from truth, args and the plan answer; the resume keys only on a proven claims author.",
+ "rows": [
+  {
+   "name": "25a_claim_missed",
+   "row": "25a",
+   "why": "the claim probe missed: no resume keys",
+   "expect": {
+    "child": {
+     "resume": false
+    }
+   }
+  },
+  {
+   "name": "25b_claim_hit_author_known",
+   "row": "25b",
+   "why": "claim hit, test missed, claims_model model-c",
+   "tg": {
+    "drive:claim:resume-only": "hit",
+    "plan": {
+     "merge": {
+      "claims_model": "model-c",
+      "branch": "feat-acme",
+      "head": "fedcba9876543210fedcba9876543210fedcba98",
+      "child_slug": "acme-4"
+     }
+    }
+   },
+   "expect": {
+    "child": {
+     "resume": true
+    }
+   }
+  },
+  {
+   "name": "25c_claim_hit_author_unknown",
+   "row": "25c",
+   "why": "claim hit, test missed, claims_model null",
+   "tg": {
+    "drive:claim:resume-only": "hit",
+    "plan": {
+     "merge": {
+      "branch": "feat-acme",
+      "head": "fedcba9876543210fedcba9876543210fedcba98",
+      "child_slug": "acme-4"
+     }
+    }
+   },
+   "expect": {
+    "child": {
+     "resume": false
+    }
+   }
+  },
+  {
+   "name": "25d_claim_missed_author_known",
+   "row": "25d",
+   "why": "claim missed, claims_model model-c",
+   "tg": {
+    "plan": {
+     "merge": {
+      "claims_model": "model-c",
+      "branch": "feat-acme",
+      "head": "fedcba9876543210fedcba9876543210fedcba98",
+      "child_slug": "acme-4"
+     }
+    }
+   },
+   "expect": {
+    "child": {
+     "resume": false
+    }
+   }
+  },
+  {
+   "name": "25e_only_handoff_missed",
+   "row": "25e",
+   "why": "claim, test, review hit; handoff missed; model-c",
+   "tg": {
+    "drive:claim:resume-only": "hit",
+    "drive:test:resume-only": "hit",
+    "drive:review:resume-only": "hit",
+    "plan": {
+     "merge": {
+      "claims_model": "model-c",
+      "branch": "feat-acme",
+      "head": "fedcba9876543210fedcba9876543210fedcba98",
+      "child_slug": "acme-4"
+     }
+    }
+   },
+   "expect": {
+    "child": {
+     "resume": true
+    }
+   }
+  },
+  {
+   "name": "25f_author_models_given",
+   "row": "25f",
+   "why": "author_models given: passed on equal",
+   "truth_patch": {
+    "author_models": [
+     "model-c",
+     "model-t"
+    ]
+   },
+   "expect": {
+    "child": {
+     "resume": false
+    }
+   }
+  },
+  {
+   "name": "25f_author_models_absent",
+   "row": "25f",
+   "why": "author_models absent: no key",
+   "expect": {
+    "child": {
+     "resume": false
+    }
+   }
+  },
+  {
+   "name": "25g_paths_default",
+   "row": "25g",
+   "why": "the four path defaults from args.slug",
+   "args_patch": {
+    "slug": "acme2",
+    "spec": "docs/specs/acme2-spec.md"
+   },
+   "expect": {
+    "child": {
+     "resume": false
+    }
+   }
+  },
+  {
+   "name": "25g_paths_given",
+   "row": "25g",
+   "why": "paths and options given in truth",
+   "truth_patch": {
+    "map_path": "docs/maps/acme-map.json",
+    "handoff_path": "docs/handoffs/acme.json",
+    "facts_path": "docs/facts/acme.json",
+    "fixtures_dir": "tests/known-bad",
+    "id_pattern": "C-ACME-[0-9]+",
+    "context_paths": [
+     "docs/notes/a.md"
+    ],
+    "constraints": "stdlib only"
+   },
+   "expect": {
+    "child": {
+     "resume": false
+    }
+   }
+  },
+  {
+   "name": "25g_absolute_scripts_dir",
+   "row": "25g",
+   "why": "an absolute args.scripts_dir is the gate folder itself",
+   "args_patch": {
+    "scripts_dir": "$REPO/tools/gate"
+   },
+   "expect": {
+    "child": {
+     "resume": false
+    }
+   }
+  },
+  {
+   "name": "25h_test_hint",
+   "row": "25h",
+   "why": "the spec line: test_hint holds the command, the sentence, @claim <id>",
+   "truth_patch": {
+    "test_command": "python3 -m pytest -q tests/test_other.py -x"
+   },
+   "expect": {
+    "child": {
+     "resume": false
+    }
+   }
+  }
+ ],
+ "mutants": [
+  {
+   "name": "m25_null_target",
+   "why": "the truth phases never run",
+   "rows": [
+    "25a_claim_missed",
+    "25b_claim_hit_author_known",
+    "25c_claim_hit_author_unknown",
+    "25d_claim_missed_author_known",
+    "25e_only_handoff_missed",
+    "25f_author_models_given",
+    "25f_author_models_absent",
+    "25g_paths_default",
+    "25g_paths_given",
+    "25g_absolute_scripts_dir",
+    "25h_test_hint"
+   ],
+   "plant": [
+    {
+     "replace": "  phase('Truth')\n",
+     "with": "  return done(null)\n"
+    }
+   ],
+   "problem_contains": "child: 0 workflow() calls"
+  },
+  {
+   "name": "m25_resume_whenever_claim_hit",
+   "why": "resume on a claim hit with no author",
+   "rows": [
+    "25c_claim_hit_author_unknown"
+   ],
+   "plant": [
+    {
+     "replace": "if (hit.claim && pl.claims_model !== null)",
+     "with": "if (hit.claim)"
+    }
+   ],
+   "problem_contains": "child: resume key(s)"
+  },
+  {
+   "name": "m25_resume_whenever_author_known",
+   "why": "resume on an author with a claim miss",
+   "rows": [
+    "25d_claim_missed_author_known"
+   ],
+   "plant": [
+    {
+     "replace": "if (hit.claim && pl.claims_model !== null)",
+     "with": "if (pl.claims_model !== null)"
+    }
+   ],
+   "problem_contains": "child: resume key(s)"
+  },
+  {
+   "name": "m25_never_resume",
+   "why": "never resume",
+   "rows": [
+    "25b_claim_hit_author_known",
+    "25e_only_handoff_missed"
+   ],
+   "plant": [
+    {
+     "replace": "if (hit.claim && pl.claims_model !== null)",
+     "with": "if (false)"
+    }
+   ],
+   "problem_contains": "child: resume key claims_branch missing"
+  },
+  {
+   "name": "m25_slug_from_args",
+   "why": "the child slug from args.slug",
+   "rows": [
+    "25a_claim_missed",
+    "25b_claim_hit_author_known",
+    "25c_claim_hit_author_unknown",
+    "25d_claim_missed_author_known",
+    "25e_only_handoff_missed",
+    "25f_author_models_given",
+    "25f_author_models_absent",
+    "25g_paths_default",
+    "25g_paths_given",
+    "25g_absolute_scripts_dir",
+    "25h_test_hint"
+   ],
+   "plant": [
+    {
+     "replace": "slug: pl.child_slug, base: pl.head",
+     "with": "slug: A.slug, base: pl.head"
+    }
+   ],
+   "problem_contains": "child: slug"
+  },
+  {
+   "name": "m25_base_is_the_branch",
+   "why": "base = branch instead of head",
+   "rows": [
+    "25a_claim_missed",
+    "25b_claim_hit_author_known",
+    "25c_claim_hit_author_unknown",
+    "25d_claim_missed_author_known",
+    "25e_only_handoff_missed",
+    "25f_author_models_given",
+    "25f_author_models_absent",
+    "25g_paths_default",
+    "25g_paths_given",
+    "25g_absolute_scripts_dir",
+    "25h_test_hint"
+   ],
+   "plant": [
+    {
+     "replace": "slug: pl.child_slug, base: pl.head",
+     "with": "slug: pl.child_slug, base: pl.branch"
+    }
+   ],
+   "problem_contains": "child: base"
+  },
+  {
+   "name": "m25_spec_path_wrong",
+   "why": "spec_path from the claims path",
+   "rows": [
+    "25a_claim_missed",
+    "25b_claim_hit_author_known",
+    "25c_claim_hit_author_unknown",
+    "25d_claim_missed_author_known",
+    "25e_only_handoff_missed",
+    "25f_author_models_given",
+    "25f_author_models_absent",
+    "25g_paths_default",
+    "25g_paths_given",
+    "25g_absolute_scripts_dir",
+    "25h_test_hint"
+   ],
+   "plant": [
+    {
+     "replace": "spec_path: A.spec",
+     "with": "spec_path: T.claims_path"
+    }
+   ],
+   "problem_contains": "child: spec_path"
+  },
+  {
+   "name": "m25_default_map_path",
+   "why": "a wrong map default",
+   "rows": [
+    "25a_claim_missed",
+    "25g_paths_default"
+   ],
+   "plant": [
+    {
+     "replace": "TP.map = 'map_path' in T ? T.map_path : `docs/specs/${A.slug}-claims-map.json`",
+     "with": "TP.map = 'map_path' in T ? T.map_path : `docs/specs/${A.slug}-map.json`"
+    }
+   ],
+   "problem_contains": "child: map_path"
+  },
+  {
+   "name": "m25_default_fixtures_dir",
+   "why": "a wrong fixtures default",
+   "rows": [
+    "25g_paths_default"
+   ],
+   "plant": [
+    {
+     "replace": "TP.fixtures = 'fixtures_dir' in T ? T.fixtures_dir : 'fixtures/known-bad'",
+     "with": "TP.fixtures = 'fixtures_dir' in T ? T.fixtures_dir : 'fixtures'"
+    }
+   ],
+   "problem_contains": "child: fixtures_dir"
+  },
+  {
+   "name": "m25_given_facts_path_ignored",
+   "why": "truth.facts_path ignored",
+   "rows": [
+    "25g_paths_given"
+   ],
+   "plant": [
+    {
+     "replace": "TP.facts = 'facts_path' in T ? T.facts_path : `docs/specs/${A.slug}-review-facts.json`",
+     "with": "TP.facts = `docs/specs/${A.slug}-review-facts.json`"
+    }
+   ],
+   "problem_contains": "child: facts_path"
+  },
+  {
+   "name": "m25_optional_keys_as_null",
+   "why": "absent options passed as null",
+   "rows": [
+    "25a_claim_missed",
+    "25f_author_models_absent"
+   ],
+   "plant": [
+    {
+     "replace": "for (const k of ['id_pattern', 'context_paths', 'constraints', 'author_models']) if (k in T) childArgs[k] = T[k]",
+     "with": "for (const k of ['id_pattern', 'context_paths', 'constraints', 'author_models']) childArgs[k] = k in T ? T[k] : null"
+    }
+   ],
+   "problem_contains": "child: key"
+  },
+  {
+   "name": "m25_author_models_dropped",
+   "why": "author_models not passed on",
+   "rows": [
+    "25f_author_models_given"
+   ],
+   "plant": [
+    {
+     "replace": "for (const k of ['id_pattern', 'context_paths', 'constraints', 'author_models']) if (k in T) childArgs[k] = T[k]",
+     "with": "for (const k of ['id_pattern', 'context_paths', 'constraints']) if (k in T) childArgs[k] = T[k]"
+    }
+   ],
+   "problem_contains": "child: key author_models missing"
+  },
+  {
+   "name": "m25_options_dropped",
+   "why": "id_pattern, context_paths and constraints not passed on",
+   "rows": [
+    "25g_paths_given"
+   ],
+   "plant": [
+    {
+     "replace": "for (const k of ['id_pattern', 'context_paths', 'constraints', 'author_models']) if (k in T) childArgs[k] = T[k]",
+     "with": "for (const k of ['author_models']) if (k in T) childArgs[k] = T[k]"
+    }
+   ],
+   "problem_contains": "child: key id_pattern missing"
+  },
+  {
+   "name": "m25_hint_lacks_sentence",
+   "why": "test_hint without the sentence",
+   "rows": [
+    "25h_test_hint",
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "Every claim needs a test that fails on today's code.",
+     "with": "Each claim needs a red test."
+    }
+   ],
+   "problem_contains": "child: test_hint lacks the sentence"
+  },
+  {
+   "name": "m25_hint_lacks_tag",
+   "why": "test_hint without @claim <id>",
+   "rows": [
+    "25h_test_hint"
+   ],
+   "plant": [
+    {
+     "replace": "an @claim <id> docstring tag",
+     "with": "a claim tag in its docstring"
+    }
+   ],
+   "problem_contains": "child: test_hint lacks '@claim <id>'"
+  },
+  {
+   "name": "m25_hint_lacks_command",
+   "why": "test_hint without the test command",
+   "rows": [
+    "25h_test_hint"
+   ],
+   "plant": [
+    {
+     "replace": "Run the tests with ${T.test_command};",
+     "with": "Run the tests;"
+    }
+   ],
+   "problem_contains": "child: test_hint lacks the test command"
+  },
+  {
+   "name": "m25_gate_dir_unresolved",
+   "why": "gate_scripts_dir left relative",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "gate_scripts_dir: S,",
+     "with": "gate_scripts_dir: A.scripts_dir,"
+    }
+   ],
+   "problem_contains": "child: gate_scripts_dir"
+  },
+  {
+   "name": "m25_two_child_calls",
+   "why": "the child called twice",
+   "rows": [
+    "25a_claim_missed",
+    "25b_claim_hit_author_known",
+    "25c_claim_hit_author_unknown",
+    "25d_claim_missed_author_known",
+    "25e_only_handoff_missed",
+    "25f_author_models_given",
+    "25f_author_models_absent",
+    "25g_paths_default",
+    "25g_paths_given",
+    "25g_absolute_scripts_dir",
+    "25h_test_hint"
+   ],
+   "plant": [
+    {
+     "replace": "try { await workflow('truth-telling-loop', childArgs) } catch (e) { thrown = String((e && e.message) || e) }",
+     "with": "try { await workflow('truth-telling-loop', childArgs); await workflow('truth-telling-loop', childArgs) } catch (e) { thrown = String((e && e.message) || e) }"
+    }
+   ],
+   "problem_contains": "child: 2 workflow() calls"
+  },
+  {
+   "name": "m25_child_name",
+   "why": "another child name",
+   "rows": [
+    "25a_claim_missed",
+    "25b_claim_hit_author_known",
+    "25c_claim_hit_author_unknown",
+    "25d_claim_missed_author_known",
+    "25e_only_handoff_missed",
+    "25f_author_models_given",
+    "25f_author_models_absent",
+    "25g_paths_default",
+    "25g_paths_given",
+    "25g_absolute_scripts_dir",
+    "25h_test_hint"
+   ],
+   "plant": [
+    {
+     "replace": "await workflow('truth-telling-loop', childArgs)",
+     "with": "await workflow('truth-loop', childArgs)"
+    }
+   ],
+   "problem_contains": "child: workflow name"
+  }
+ ]
+}

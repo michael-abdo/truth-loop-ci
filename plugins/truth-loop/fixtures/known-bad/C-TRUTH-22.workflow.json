@@ -1,0 +1,811 @@
+{
+ "claim": "C-TRUTH-22",
+ "why": "C-TRUTH-22 rows 22a-22g: a bad truth arg throws deliberately with zero agent and zero workflow() calls.",
+ "rows": [
+  {
+   "name": "22a_truth_not_a_plain_object",
+   "row": "22a",
+   "why": "truth = [], \"x\", 5, null",
+   "variants": [
+    {
+     "label": "list",
+     "truth": []
+    },
+    {
+     "label": "string",
+     "truth": "x"
+    },
+    {
+     "label": "number",
+     "truth": 5
+    },
+    {
+     "label": "null",
+     "truth": null
+    }
+   ],
+   "expect": {
+    "throws": true
+   }
+  },
+  {
+   "name": "22b_target",
+   "row": "22b",
+   "why": "truth.target dropped, blank after trim, not a string",
+   "variants": [
+    {
+     "label": "dropped",
+     "truth_drop": [
+      "target"
+     ]
+    },
+    {
+     "label": "blank",
+     "truth_patch": {
+      "target": "  "
+     }
+    },
+    {
+     "label": "number",
+     "truth_patch": {
+      "target": 5
+     }
+    }
+   ],
+   "expect": {
+    "throws": true
+   }
+  },
+  {
+   "name": "22b_claims_path",
+   "row": "22b",
+   "why": "truth.claims_path dropped, blank after trim, not a string",
+   "variants": [
+    {
+     "label": "dropped",
+     "truth_drop": [
+      "claims_path"
+     ]
+    },
+    {
+     "label": "blank",
+     "truth_patch": {
+      "claims_path": "  "
+     }
+    },
+    {
+     "label": "number",
+     "truth_patch": {
+      "claims_path": 5
+     }
+    }
+   ],
+   "expect": {
+    "throws": true
+   }
+  },
+  {
+   "name": "22b_test_command",
+   "row": "22b",
+   "why": "truth.test_command dropped, blank after trim, not a string",
+   "variants": [
+    {
+     "label": "dropped",
+     "truth_drop": [
+      "test_command"
+     ]
+    },
+    {
+     "label": "blank",
+     "truth_patch": {
+      "test_command": "  "
+     }
+    },
+    {
+     "label": "number",
+     "truth_patch": {
+      "test_command": 5
+     }
+    }
+   ],
+   "expect": {
+    "throws": true
+   }
+  },
+  {
+   "name": "22b_scripts_dir",
+   "row": "22b",
+   "why": "truth.scripts_dir dropped, blank after trim, not a string",
+   "variants": [
+    {
+     "label": "dropped",
+     "truth_drop": [
+      "scripts_dir"
+     ]
+    },
+    {
+     "label": "blank",
+     "truth_patch": {
+      "scripts_dir": "  "
+     }
+    },
+    {
+     "label": "number",
+     "truth_patch": {
+      "scripts_dir": 5
+     }
+    }
+   ],
+   "expect": {
+    "throws": true
+   }
+  },
+  {
+   "name": "22b_review_model",
+   "row": "22b",
+   "why": "truth.review_model dropped, blank after trim, not a string",
+   "variants": [
+    {
+     "label": "dropped",
+     "truth_drop": [
+      "review_model"
+     ]
+    },
+    {
+     "label": "blank",
+     "truth_patch": {
+      "review_model": "  "
+     }
+    },
+    {
+     "label": "number",
+     "truth_patch": {
+      "review_model": 5
+     }
+    }
+   ],
+   "expect": {
+    "throws": true
+   }
+  },
+  {
+   "name": "22c_review_model_in_the_builtin_menu",
+   "row": "22c",
+   "why": "no author_models: review_model fold equal to fable or opus",
+   "variants": [
+    {
+     "label": "opus",
+     "truth_patch": {
+      "review_model": "opus"
+     }
+    },
+    {
+     "label": "opus_5",
+     "truth_patch": {
+      "review_model": "Opus-5"
+     }
+    },
+    {
+     "label": "fable",
+     "truth_patch": {
+      "review_model": "fable"
+     }
+    },
+    {
+     "label": "fable_spaced",
+     "truth_patch": {
+      "review_model": " FABLE "
+     }
+    }
+   ],
+   "expect": {
+    "throws": true
+   }
+  },
+  {
+   "name": "22c_review_model_in_author_models",
+   "row": "22c",
+   "why": "author_models given: review_model fold equal to one of its entries",
+   "truth_patch": {
+    "author_models": [
+     "sonnet"
+    ],
+    "review_model": "sonnet"
+   },
+   "variants": [
+    {
+     "label": "same"
+    },
+    {
+     "label": "longer",
+     "truth_patch": {
+      "review_model": "Sonnet-4"
+     }
+    }
+   ],
+   "expect": {
+    "throws": true
+   }
+  },
+  {
+   "name": "22c_author_models_let_opus_through",
+   "row": "22c",
+   "why": "author_models [sonnet] with review_model opus: no throw (the menu is author_models alone)",
+   "truth_patch": {
+    "author_models": [
+     "sonnet"
+    ],
+    "review_model": "opus"
+   },
+   "expect": {
+    "throws": false
+   },
+   "pair": {
+    "truth_patch": {
+     "review_model": "sonnet"
+    },
+    "expect": {
+     "throws": true
+    }
+   }
+  },
+  {
+   "name": "22d_claims_path",
+   "row": "22d",
+   "why": "truth.claims_path absolute or with a .. segment",
+   "variants": [
+    {
+     "label": "absolute",
+     "truth_patch": {
+      "claims_path": "/a.md"
+     }
+    },
+    {
+     "label": "parent",
+     "truth_patch": {
+      "claims_path": "../a.md"
+     }
+    },
+    {
+     "label": "deep_parent",
+     "truth_patch": {
+      "claims_path": "docs/../../a.md"
+     }
+    }
+   ],
+   "expect": {
+    "throws": true
+   }
+  },
+  {
+   "name": "22d_map_path",
+   "row": "22d",
+   "why": "truth.map_path absolute or with a .. segment",
+   "variants": [
+    {
+     "label": "absolute",
+     "truth_patch": {
+      "map_path": "/a.md"
+     }
+    },
+    {
+     "label": "parent",
+     "truth_patch": {
+      "map_path": "../a.md"
+     }
+    },
+    {
+     "label": "deep_parent",
+     "truth_patch": {
+      "map_path": "docs/../../a.md"
+     }
+    }
+   ],
+   "expect": {
+    "throws": true
+   }
+  },
+  {
+   "name": "22d_handoff_path",
+   "row": "22d",
+   "why": "truth.handoff_path absolute or with a .. segment",
+   "variants": [
+    {
+     "label": "absolute",
+     "truth_patch": {
+      "handoff_path": "/a.md"
+     }
+    },
+    {
+     "label": "parent",
+     "truth_patch": {
+      "handoff_path": "../a.md"
+     }
+    },
+    {
+     "label": "deep_parent",
+     "truth_patch": {
+      "handoff_path": "docs/../../a.md"
+     }
+    }
+   ],
+   "expect": {
+    "throws": true
+   }
+  },
+  {
+   "name": "22d_facts_path",
+   "row": "22d",
+   "why": "truth.facts_path absolute or with a .. segment",
+   "variants": [
+    {
+     "label": "absolute",
+     "truth_patch": {
+      "facts_path": "/a.md"
+     }
+    },
+    {
+     "label": "parent",
+     "truth_patch": {
+      "facts_path": "../a.md"
+     }
+    },
+    {
+     "label": "deep_parent",
+     "truth_patch": {
+      "facts_path": "docs/../../a.md"
+     }
+    }
+   ],
+   "expect": {
+    "throws": true
+   }
+  },
+  {
+   "name": "22d_fixtures_dir",
+   "row": "22d",
+   "why": "truth.fixtures_dir absolute or with a .. segment",
+   "variants": [
+    {
+     "label": "absolute",
+     "truth_patch": {
+      "fixtures_dir": "/a.md"
+     }
+    },
+    {
+     "label": "parent",
+     "truth_patch": {
+      "fixtures_dir": "../a.md"
+     }
+    },
+    {
+     "label": "deep_parent",
+     "truth_patch": {
+      "fixtures_dir": "docs/../../a.md"
+     }
+    }
+   ],
+   "expect": {
+    "throws": true
+   }
+  },
+  {
+   "name": "22d_spec_with_truth",
+   "row": "22d",
+   "why": "args.spec absolute or with a .. segment, truth present",
+   "variants": [
+    {
+     "label": "absolute",
+     "args_patch": {
+      "spec": "/abs/acme-spec.md"
+     }
+    },
+    {
+     "label": "parent",
+     "args_patch": {
+      "spec": "../acme-spec.md"
+     }
+    },
+    {
+     "label": "deep_parent",
+     "args_patch": {
+      "spec": "docs/../../acme-spec.md"
+     }
+    }
+   ],
+   "expect": {
+    "throws": true
+   }
+  },
+  {
+   "name": "22d_spec_without_truth",
+   "row": "22d",
+   "why": "args.spec absolute without truth: as today (the base run)",
+   "no_truth": true,
+   "args_patch": {
+    "spec": "/abs/acme-spec.md"
+   },
+   "expect": {
+    "same_as_base": {
+     "stopped_at": null,
+     "agent_calls": 5
+    }
+   },
+   "pair": {
+    "no_truth": false,
+    "expect": {
+     "throws": true
+    }
+   }
+  },
+  {
+   "name": "22e_test_command_line_break",
+   "row": "22e",
+   "why": "test_command holds a line break",
+   "truth_patch": {
+    "test_command": "pytest\nrm x"
+   },
+   "expect": {
+    "throws": true
+   }
+  },
+  {
+   "name": "22f_two_paths_collapse",
+   "row": "22f",
+   "why": "two of spec, claims, map, handoff, facts collapse to one",
+   "variants": [
+    {
+     "label": "claims_is_spec",
+     "truth_patch": {
+      "claims_path": "docs/specs/acme-spec.md"
+     }
+    },
+    {
+     "label": "map_spelt_apart",
+     "truth_patch": {
+      "map_path": "docs//specs/./acme-claims.md"
+     }
+    },
+    {
+     "label": "handoff_is_facts",
+     "truth_patch": {
+      "handoff_path": "docs/specs/acme-review-facts.json"
+     }
+    }
+   ],
+   "expect": {
+    "throws": true
+   }
+  },
+  {
+   "name": "22g_review_model_absent",
+   "row": "22g",
+   "why": "the spec's Pass/fail line: review_model absent",
+   "truth_drop": [
+    "review_model"
+   ],
+   "expect": {
+    "throws": true
+   }
+  }
+ ],
+ "mutants": [
+  {
+   "name": "m22_late_throw",
+   "why": "the truth checks run after the first agent call",
+   "rows": [
+    "22a_truth_not_a_plain_object",
+    "22b_target",
+    "22b_claims_path",
+    "22b_test_command",
+    "22b_scripts_dir",
+    "22b_review_model",
+    "22c_review_model_in_the_builtin_menu",
+    "22c_review_model_in_author_models",
+    "22c_author_models_let_opus_through",
+    "22d_claims_path",
+    "22d_map_path",
+    "22d_handoff_path",
+    "22d_facts_path",
+    "22d_fixtures_dir",
+    "22d_spec_with_truth",
+    "22d_spec_without_truth",
+    "22e_test_command_line_break",
+    "22f_two_paths_collapse",
+    "22g_review_model_absent"
+   ],
+   "plant": [
+    {
+     "replace": "if (HAS_TRUTH) {\n  if (T === null",
+     "with": "const checkTruthLate = () => {\n  if (!HAS_TRUTH) return\n  if (T === null"
+    },
+    {
+     "replace": "if (isVoid(r1, 'spec', 'checker')) return stop('spec', 'no_driver_answer')\n",
+     "with": "checkTruthLate()\nif (isVoid(r1, 'spec', 'checker')) return stop('spec', 'no_driver_answer')\n"
+    }
+   ],
+   "problem_contains": "throw: 1 agent call(s) before the throw"
+  },
+  {
+   "name": "m22_engine_fault",
+   "why": "the throw is an engine fault (TypeError)",
+   "rows": [
+    "22a_truth_not_a_plain_object",
+    "22b_target",
+    "22b_claims_path",
+    "22b_test_command",
+    "22b_scripts_dir",
+    "22b_review_model",
+    "22c_review_model_in_the_builtin_menu",
+    "22c_review_model_in_author_models",
+    "22c_author_models_let_opus_through",
+    "22d_claims_path",
+    "22d_map_path",
+    "22d_handoff_path",
+    "22d_facts_path",
+    "22d_fixtures_dir",
+    "22d_spec_with_truth",
+    "22d_spec_without_truth",
+    "22e_test_command_line_break",
+    "22f_two_paths_collapse",
+    "22g_review_model_absent"
+   ],
+   "plant": [
+    {
+     "replace": "const badTruth = (why) => { throw new Error(`sample: truth: ${why}`) }",
+     "with": "const badTruth = (why) => { throw new TypeError(`sample: truth: ${why}`) }"
+    }
+   ],
+   "problem_contains": "throw: not deliberate"
+  },
+  {
+   "name": "m22_null_target",
+   "why": "the truth checks never run",
+   "rows": [
+    "22a_truth_not_a_plain_object",
+    "22b_target",
+    "22b_claims_path",
+    "22b_test_command",
+    "22b_scripts_dir",
+    "22b_review_model",
+    "22c_review_model_in_the_builtin_menu",
+    "22c_review_model_in_author_models",
+    "22c_author_models_let_opus_through",
+    "22d_claims_path",
+    "22d_map_path",
+    "22d_handoff_path",
+    "22d_facts_path",
+    "22d_fixtures_dir",
+    "22d_spec_with_truth",
+    "22d_spec_without_truth",
+    "22e_test_command_line_break",
+    "22f_two_paths_collapse",
+    "22g_review_model_absent"
+   ],
+   "plant": [
+    {
+     "replace": "if (HAS_TRUTH) {\n  if (T === null",
+     "with": "if (false) {\n  if (T === null"
+    }
+   ],
+   "problem_contains": "throw:"
+  },
+  {
+   "name": "m22_no_plain_object_check",
+   "why": "no plain-object check: null meets an engine fault",
+   "rows": [
+    "22a_truth_not_a_plain_object"
+   ],
+   "plant": [
+    {
+     "replace": "  if (T === null || typeof T !== 'object' || Array.isArray(T)) badTruth('not a plain object')\n",
+     "with": ""
+    }
+   ],
+   "problem_contains": "throw: not deliberate"
+  },
+  {
+   "name": "m22_presence_only",
+   "why": "a blank required string passes",
+   "rows": [
+    "22b_target",
+    "22b_test_command",
+    "22b_scripts_dir"
+   ],
+   "plant": [
+    {
+     "replace": "if (typeof T[k] !== 'string' || !T[k].trim()) badTruth",
+     "with": "if (typeof T[k] !== 'string' || !T[k]) badTruth"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_number_passes_as_string",
+   "why": "a number passes as a required string",
+   "rows": [
+    "22b_target",
+    "22b_scripts_dir"
+   ],
+   "plant": [
+    {
+     "replace": "if (typeof T[k] !== 'string' || !T[k].trim()) badTruth",
+     "with": "if (!T[k] || !String(T[k]).trim()) badTruth"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_review_model_not_required",
+   "why": "review_model left out of the required keys",
+   "rows": [
+    "22b_review_model",
+    "22g_review_model_absent"
+   ],
+   "plant": [
+    {
+     "replace": "for (const k of ['target', 'claims_path', 'test_command', 'scripts_dir', 'review_model'])",
+     "with": "for (const k of ['target', 'claims_path', 'test_command', 'scripts_dir'])"
+    },
+    {
+     "replace": "const foldEqual = (a, b) => { const x = fold(a); const y = fold(b); return x.includes(y) || y.includes(x) }",
+     "with": "const foldEqual = (a, b) => { const x = fold(a); const y = fold(b); return !!y && (x.includes(y) || y.includes(x)) }"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_exact_compare",
+   "why": "names compared whole, not folded inside each other",
+   "rows": [
+    "22c_review_model_in_the_builtin_menu",
+    "22c_review_model_in_author_models"
+   ],
+   "plant": [
+    {
+     "replace": "const foldEqual = (a, b) => { const x = fold(a); const y = fold(b); return x.includes(y) || y.includes(x) }",
+     "with": "const foldEqual = (a, b) => fold(a) === fold(b)"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_case_kept",
+   "why": "names compared without lower-casing",
+   "rows": [
+    "22c_review_model_in_the_builtin_menu"
+   ],
+   "plant": [
+    {
+     "replace": "const foldEqual = (a, b) => { const x = fold(a); const y = fold(b); return x.includes(y) || y.includes(x) }",
+     "with": "const foldEqual = (a, b) => { const x = String(a).trim(); const y = String(b).trim(); return x.includes(y) || y.includes(x) }"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_builtin_menu_only",
+   "why": "author_models ignored: the built-in menu always",
+   "rows": [
+    "22c_review_model_in_author_models",
+    "22c_author_models_let_opus_through"
+   ],
+   "plant": [
+    {
+     "replace": "const menu = 'author_models' in T ? T.author_models : ['fable', 'opus']",
+     "with": "const menu = ['fable', 'opus']"
+    }
+   ],
+   "problem_contains": "throw:"
+  },
+  {
+   "name": "m22_menu_union",
+   "why": "the built-in menu kept beside author_models",
+   "rows": [
+    "22c_author_models_let_opus_through"
+   ],
+   "plant": [
+    {
+     "replace": "const menu = 'author_models' in T ? T.author_models : ['fable', 'opus']",
+     "with": "const menu = ['fable', 'opus', ...('author_models' in T ? T.author_models : [])]"
+    }
+   ],
+   "problem_contains": "throw: unexpected throw"
+  },
+  {
+   "name": "m22_no_dotdot_check",
+   "why": "a .. segment passes",
+   "rows": [
+    "22d_claims_path",
+    "22d_map_path",
+    "22d_handoff_path",
+    "22d_facts_path",
+    "22d_fixtures_dir",
+    "22d_spec_with_truth"
+   ],
+   "plant": [
+    {
+     "replace": "  for (const [k, p] of named) if (p.split('/').includes('..')) badTruth(`${k} ${p} holds a .. segment`)\n",
+     "with": ""
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_no_absolute_check",
+   "why": "an absolute path passes",
+   "rows": [
+    "22d_claims_path",
+    "22d_map_path",
+    "22d_handoff_path",
+    "22d_facts_path",
+    "22d_fixtures_dir",
+    "22d_spec_with_truth"
+   ],
+   "plant": [
+    {
+     "replace": "if (typeof p !== 'string' || !p.trim() || p.startsWith('/')) badTruth",
+     "with": "if (typeof p !== 'string' || !p.trim()) badTruth"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_spec_not_checked",
+   "why": "args.spec skipped by the path rule",
+   "rows": [
+    "22d_spec_with_truth",
+    "22d_spec_without_truth"
+   ],
+   "plant": [
+    {
+     "replace": "if (typeof p !== 'string' || !p.trim() || p.startsWith('/')) badTruth",
+     "with": "if (k !== 'spec' && (typeof p !== 'string' || !p.trim() || p.startsWith('/'))) badTruth"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_no_line_break_check",
+   "why": "a line break in test_command passes",
+   "rows": [
+    "22e_test_command_line_break"
+   ],
+   "plant": [
+    {
+     "replace": "  if (T.test_command.includes('\\n')) badTruth('test_command holds a line break')\n",
+     "with": ""
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_raw_compare",
+   "why": "paths compared as spelt, not collapsed",
+   "rows": [
+    "22f_two_paths_collapse"
+   ],
+   "plant": [
+    {
+     "replace": "const five = named.slice(0, 5).map(([, p]) => collapse(`${A.repo}/${p}`))",
+     "with": "const five = named.slice(0, 5).map(([, p]) => p)"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_no_collapse_check",
+   "why": "no collapse check",
+   "rows": [
+    "22f_two_paths_collapse"
+   ],
+   "plant": [
+    {
+     "replace": "  if (new Set(five).size !== five.length) badTruth('two of the five paths collapse to one (names only)')\n",
+     "with": ""
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  }
+ ]
+}
