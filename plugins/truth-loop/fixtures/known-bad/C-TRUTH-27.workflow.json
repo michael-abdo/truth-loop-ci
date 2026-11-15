@@ -1,0 +1,839 @@
+{
+ "claim": "C-TRUTH-27",
+ "why": "C-TRUTH-27 rows 27a-27h: after the child returns, one adopt line with the step-5 flags, then the four checker-mode drives in order; the first failure ends the run; the workflow never throws after its first agent.",
+ "rows": [
+  {
+   "name": "27a_all_pass",
+   "row": "27a",
+   "why": "adopt, then four passing checker rows",
+   "expect": {
+    "adopt": {
+     "post_throw": false
+    },
+    "drives": [
+     "claim",
+     "test",
+     "review",
+     "handoff"
+    ],
+    "result": {
+     "stopped_at": null
+    },
+    "last_tg": "drive:handoff"
+   }
+  },
+  {
+   "name": "27b_test_fails",
+   "row": "27b",
+   "why": "the spec line: test fails, no review or handoff drive",
+   "tg": {
+    "drive:test:checker": "fail"
+   },
+   "expect": {
+    "adopt": {
+     "post_throw": false
+    },
+    "drives": [
+     "claim",
+     "test"
+    ],
+    "result": {
+     "stopped_at": "test"
+    },
+    "last_tg": "drive:test"
+   }
+  },
+  {
+   "name": "27c_review_exit_2",
+   "row": "27c",
+   "why": "review exit 2, driver-shaped",
+   "tg": {
+    "drive:review:checker": "error:input_missing"
+   },
+   "expect": {
+    "adopt": {
+     "post_throw": false
+    },
+    "drives": [
+     "claim",
+     "test",
+     "review"
+    ],
+    "result": {
+     "stopped_at": "review"
+    },
+    "entries": [
+     {
+      "phase": "review",
+      "error_token": "input_missing"
+     }
+    ],
+    "last_tg": "drive:review"
+   }
+  },
+  {
+   "name": "27d_claim_void",
+   "row": "27d",
+   "why": "the claim checker answer void",
+   "variants": [
+    {
+     "label": "exit_differs",
+     "tg": {
+      "drive:claim:checker": {
+       "merge": {
+        "process_exit": 1
+       }
+      }
+     }
+    },
+    {
+     "label": "no_json",
+     "tg": {
+      "drive:claim:checker": {
+       "literal": {
+        "process_exit": 2
+       }
+      }
+     }
+    },
+    {
+     "label": "stage_other",
+     "tg": {
+      "drive:claim:checker": {
+       "merge": {
+        "stage": "test"
+       }
+      }
+     }
+    },
+    {
+     "label": "mode_other",
+     "tg": {
+      "drive:claim:checker": {
+       "merge": {
+        "mode": "resume-only"
+       }
+      }
+     }
+    },
+    {
+     "label": "slug_other",
+     "tg": {
+      "drive:claim:checker": {
+       "merge": {
+        "slug": "other"
+       }
+      }
+     }
+    }
+   ],
+   "expect": {
+    "adopt": {
+     "post_throw": false
+    },
+    "drives": [
+     "claim"
+    ],
+    "result": {
+     "stopped_at": "claim"
+    },
+    "entries": [
+     {
+      "phase": "claim",
+      "error": "no_driver_answer"
+     }
+    ],
+    "last_tg": "drive:claim"
+   }
+  },
+  {
+   "name": "27e_claim_drive_refusal_exit_2",
+   "row": "27e",
+   "why": "claim: drive's own refusal, exit 2, not void",
+   "tg": {
+    "drive:claim:checker": "refuse:claims_author_unknown: x"
+   },
+   "expect": {
+    "adopt": {
+     "post_throw": false
+    },
+    "drives": [
+     "claim"
+    ],
+    "result": {
+     "stopped_at": "claim"
+    },
+    "entries": [
+     {
+      "phase": "claim",
+      "error_token": "claims_author_unknown"
+     }
+    ],
+    "last_tg": "drive:claim"
+   }
+  },
+  {
+   "name": "27e_claim_drive_refusal_exit_1",
+   "row": "27e",
+   "why": "claim: a phase-drive answer with exit 1 is void",
+   "tg": {
+    "drive:claim:checker": {
+     "outcome": "refuse:usage: x",
+     "merge": {
+      "exit": 1
+     }
+    }
+   },
+   "expect": {
+    "adopt": {
+     "post_throw": false
+    },
+    "drives": [
+     "claim"
+    ],
+    "result": {
+     "stopped_at": "claim"
+    },
+    "entries": [
+     {
+      "phase": "claim",
+      "error": "no_driver_answer"
+     }
+    ],
+    "last_tg": "drive:claim"
+   }
+  },
+  {
+   "name": "27f_plan_void",
+   "row": "27f",
+   "why": "the plan answer void in each form",
+   "variants": [
+    {
+     "label": "no_json",
+     "tg": {
+      "plan": {
+       "literal": {
+        "process_exit": 2
+       }
+      }
+     }
+    },
+    {
+     "label": "nothing",
+     "tg": {
+      "plan": {
+       "literal": null
+      }
+     }
+    },
+    {
+     "label": "phase_other",
+     "tg": {
+      "plan": {
+       "merge": {
+        "phase": "adopt"
+       }
+      }
+     }
+    },
+    {
+     "label": "phase_absent",
+     "tg": {
+      "plan": {
+       "merge": {
+        "phase": "$DROP"
+       }
+      }
+     }
+    },
+    {
+     "label": "exit_differs",
+     "tg": {
+      "plan": {
+       "merge": {
+        "process_exit": 1
+       }
+      }
+     }
+    },
+    {
+     "label": "branch_absent",
+     "tg": {
+      "plan": {
+       "merge": {
+        "branch": "$DROP"
+       }
+      }
+     }
+    },
+    {
+     "label": "head_absent",
+     "tg": {
+      "plan": {
+       "merge": {
+        "head": "$DROP"
+       }
+      }
+     }
+    },
+    {
+     "label": "child_slug_absent",
+     "tg": {
+      "plan": {
+       "merge": {
+        "child_slug": "$DROP"
+       }
+      }
+     }
+    },
+    {
+     "label": "claims_model_absent",
+     "tg": {
+      "plan": {
+       "merge": {
+        "claims_model": "$DROP"
+       }
+      }
+     }
+    },
+    {
+     "label": "null_target_answer",
+     "tg": {
+      "plan": {
+       "literal": {
+        "ok": true,
+        "exit": 0,
+        "phase": "plan",
+        "process_exit": 0
+       }
+      }
+     }
+    }
+   ],
+   "expect": {
+    "result": {
+     "stopped_at": "claim"
+    },
+    "entries": [
+     {
+      "phase": "claim",
+      "error": "no_driver_answer"
+     }
+    ],
+    "none": [
+     "workflow",
+     "adopt",
+     "checker"
+    ],
+    "last_tg": "plan"
+   }
+  },
+  {
+   "name": "27f_plan_tree_not_clean_after_claim_hit",
+   "row": "27f",
+   "why": "plan exit 2 after a claim hit",
+   "tg": {
+    "drive:claim:resume-only": "hit",
+    "plan": {
+     "merge": {
+      "ok": false,
+      "exit": 2,
+      "error": "tree_not_clean: src/x.py",
+      "branch": "$DROP",
+      "head": "$DROP",
+      "child_slug": "$DROP",
+      "claims_model": "$DROP"
+     }
+    }
+   },
+   "expect": {
+    "result": {
+     "stopped_at": "claim"
+    },
+    "entries": [
+     {
+      "phase": "claim",
+      "error_token": "plan_failed: tree_not_clean"
+     }
+    ],
+    "none": [
+     "workflow",
+     "adopt",
+     "checker"
+    ],
+    "last_tg": "plan"
+   }
+  },
+  {
+   "name": "27g_adopt_scripts_changed",
+   "row": "27g",
+   "why": "adopt exit 2 scripts_changed: no checker drive",
+   "tg": {
+    "adopt": {
+     "merge": {
+      "ok": false,
+      "exit": 2,
+      "error": "scripts_changed: tools/truth_gate.py",
+      "adopted": "$DROP"
+     }
+    }
+   },
+   "expect": {
+    "adopt": {
+     "post_throw": false
+    },
+    "drives": [],
+    "result": {
+     "stopped_at": "claim"
+    },
+    "entries": [
+     {
+      "phase": "claim",
+      "error_token": "adopt_failed: scripts_changed"
+     }
+    ],
+    "last_tg": "adopt"
+   }
+  },
+  {
+   "name": "27g_adopt_void",
+   "row": "27g",
+   "why": "the adopt answer void in each form",
+   "variants": [
+    {
+     "label": "no_json",
+     "tg": {
+      "adopt": {
+       "literal": {
+        "process_exit": 2
+       }
+      }
+     }
+    },
+    {
+     "label": "phase_other",
+     "tg": {
+      "adopt": {
+       "merge": {
+        "phase": "plan"
+       }
+      }
+     }
+    },
+    {
+     "label": "exit_differs",
+     "tg": {
+      "adopt": {
+       "merge": {
+        "process_exit": 2
+       }
+      }
+     }
+    },
+    {
+     "label": "adopted_absent",
+     "tg": {
+      "adopt": {
+       "merge": {
+        "adopted": "$DROP"
+       }
+      }
+     }
+    },
+    {
+     "label": "null_target_answer",
+     "tg": {
+      "adopt": {
+       "literal": {
+        "ok": true,
+        "exit": 0,
+        "phase": "adopt",
+        "process_exit": 0
+       }
+      }
+     }
+    }
+   ],
+   "expect": {
+    "drives": [],
+    "result": {
+     "stopped_at": "claim"
+    },
+    "entries": [
+     {
+      "phase": "claim",
+      "error": "no_driver_answer"
+     }
+    ],
+    "last_tg": "adopt"
+   }
+  }
+ ],
+ "mutants": [
+  {
+   "name": "m27_null_target_drives",
+   "why": "the truth phases never run",
+   "rows": [
+    "27a_all_pass",
+    "27b_test_fails",
+    "27c_review_exit_2",
+    "27d_claim_void",
+    "27e_claim_drive_refusal_exit_2",
+    "27e_claim_drive_refusal_exit_1"
+   ],
+   "plant": [
+    {
+     "replace": "  phase('Truth')\n",
+     "with": "  return done(null)\n"
+    }
+   ],
+   "problem_contains": "drives: checker-mode drives []"
+  },
+  {
+   "name": "m27_null_target_stops",
+   "why": "the truth phases never run",
+   "rows": [
+    "27f_plan_void",
+    "27f_plan_tree_not_clean_after_claim_hit",
+    "27g_adopt_scripts_changed",
+    "27g_adopt_void"
+   ],
+   "plant": [
+    {
+     "replace": "  phase('Truth')\n",
+     "with": "  return done(null)\n"
+    }
+   ],
+   "problem_contains": "result: stopped_at"
+  },
+  {
+   "name": "m27_goes_on_after_a_failure",
+   "why": "stopped_at named, later drives still run",
+   "rows": [
+    "27b_test_fails",
+    "27c_review_exit_2",
+    "27e_claim_drive_refusal_exit_2"
+   ],
+   "plant": [
+    {
+     "replace": "  // step 6: the four checker rows in order; the first that does not pass ends the run\n",
+     "with": "  let STOPPED = null\n  // step 6: the four checker rows in order; the first that does not pass ends the run\n"
+    },
+    {
+     "replace": "    keepT(ph, r)\n    if (r.exit !== 0) return done(ph)\n  }\n",
+     "with": "    keepT(ph, r)\n    if (r.exit !== 0 && STOPPED === null) STOPPED = ph\n  }\n  if (STOPPED !== null) return done(STOPPED)\n"
+    }
+   ],
+   "problem_contains": "drives: checker-mode drives"
+  },
+  {
+   "name": "m27_order",
+   "why": "the checker rows in another order",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "  for (const ph of PH) {\n    const r = await drive(ph, false)\n",
+     "with": "  for (const ph of ['claim', 'review', 'test', 'handoff']) {\n    const r = await drive(ph, false)\n"
+    }
+   ],
+   "problem_contains": "drives: checker-mode drives"
+  },
+  {
+   "name": "m27_force_on_checker",
+   "why": "checker drives carry --force",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "${probe ? ' --resume-only' : ''}",
+     "with": "${probe ? ' --resume-only' : ' --force'}"
+    }
+   ],
+   "problem_contains": "holds --force"
+  },
+  {
+   "name": "m27_model_on_checker",
+   "why": "checker drives carry --model",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "${probe ? ' --resume-only' : ''}",
+     "with": "${probe ? ' --resume-only' : ' --model model-c'}"
+    }
+   ],
+   "problem_contains": "holds --model"
+  },
+  {
+   "name": "m27_input_on_checker",
+   "why": "checker drives carry --input",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "${probe ? ' --resume-only' : ''}",
+     "with": "${probe ? ' --resume-only' : ` --input ${A.spec}`}"
+    }
+   ],
+   "problem_contains": "holds --input"
+  },
+  {
+   "name": "m27_adopt_without_design_protect",
+   "why": "adopt protects the spec alone",
+   "rows": [
+    "27a_all_pass",
+    "27b_test_fails"
+   ],
+   "plant": [
+    {
+     "replace": "--protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}",
+     "with": "--protect ${A.spec}"
+    }
+   ],
+   "problem_contains": "adopt: --protect"
+  },
+  {
+   "name": "m27_adopt_without_truth_scripts_dir",
+   "why": "adopt lacks truth.scripts_dir",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S}",
+     "with": "--scripts-dir ${S}"
+    }
+   ],
+   "problem_contains": "adopt: --scripts-dir"
+  },
+  {
+   "name": "m27_adopt_without_gate_scripts_dir",
+   "why": "adopt lacks the pipeline scripts folder",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S}",
+     "with": "--scripts-dir ${T.scripts_dir}"
+    }
+   ],
+   "problem_contains": "adopt: --scripts-dir"
+  },
+  {
+   "name": "m27_adopt_wrong_branch",
+   "why": "adopt names the tests branch",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "--branch truth/${pl.child_slug}-review",
+     "with": "--branch truth/${pl.child_slug}-tests"
+    }
+   ],
+   "problem_contains": "adopt: --branch"
+  },
+  {
+   "name": "m27_adopt_always_allow_missing",
+   "why": "adopt carries --allow-missing after a clean child",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "const post = thrown === null ? '' : ` --allow-missing --facts ${TP.facts} --facts-sha ${tail ? tail[1] : 'none'}`",
+     "with": "const post = thrown === null ? ' --allow-missing' : ` --allow-missing --facts ${TP.facts} --facts-sha ${tail ? tail[1] : 'none'}`"
+    }
+   ],
+   "problem_contains": "adopt: --allow-missing on an adopt"
+  },
+  {
+   "name": "m27_exit_not_compared",
+   "why": "exit not compared with process_exit",
+   "rows": [
+    "27d_claim_void"
+   ],
+   "plant": [
+    {
+     "replace": "r.exit !== r.process_exit || (r.phase === 'drive' ? r.exit !== 2 :",
+     "with": "(r.phase === 'drive' ? r.exit !== 2 :"
+    }
+   ],
+   "problem_contains": "result: stopped_at"
+  },
+  {
+   "name": "m27_stage_not_compared",
+   "why": "the answer's stage not compared",
+   "rows": [
+    "27d_claim_void"
+   ],
+   "plant": [
+    {
+     "replace": "r.slug !== A.slug || r.stage !== ph",
+     "with": "r.slug !== A.slug"
+    }
+   ],
+   "problem_contains": "result: stopped_at"
+  },
+  {
+   "name": "m27_drive_refusal_read_void",
+   "why": "drive's own exit-2 refusal read as void",
+   "rows": [
+    "27e_claim_drive_refusal_exit_2"
+   ],
+   "plant": [
+    {
+     "replace": "(r.phase === 'drive' ? r.exit !== 2 :",
+     "with": "(r.phase === 'drive' ? true :"
+    }
+   ],
+   "problem_contains": "want the token"
+  },
+  {
+   "name": "m27_drive_refusal_exit_not_checked",
+   "why": "a phase-drive answer with exit 1 read as a fail",
+   "rows": [
+    "27e_claim_drive_refusal_exit_1"
+   ],
+   "plant": [
+    {
+     "replace": "(r.phase === 'drive' ? r.exit !== 2 :",
+     "with": "(r.phase === 'drive' ? false :"
+    }
+   ],
+   "problem_contains": "entry: claim error"
+  },
+  {
+   "name": "m27_plan_keys_not_checked",
+   "why": "a plan answer without its keys trusted",
+   "rows": [
+    "27f_plan_void"
+   ],
+   "plant": [
+    {
+     "replace": "if (voidSub(pl, 'plan', ['branch', 'head', 'child_slug', 'claims_model'])) return stopT('claim', 'no_driver_answer')",
+     "with": "if (voidSub(pl, 'plan', [])) return stopT('claim', 'no_driver_answer')"
+    }
+   ],
+   "problem_contains": "none: 1 workflow()"
+  },
+  {
+   "name": "m27_plan_phase_not_checked",
+   "why": "a plan answer's phase not checked",
+   "rows": [
+    "27f_plan_void"
+   ],
+   "plant": [
+    {
+     "replace": "const voidSub = (r, sub, keys) => !r || typeof r !== 'object' || r.phase !== sub || ",
+     "with": "const voidSub = (r, sub, keys) => !r || typeof r !== 'object' || "
+    }
+   ],
+   "problem_contains": "none: 1 workflow()"
+  },
+  {
+   "name": "m27_plan_failed_token_lost",
+   "why": "a failed plan reads no_driver_answer",
+   "rows": [
+    "27f_plan_tree_not_clean_after_claim_hit"
+   ],
+   "plant": [
+    {
+     "replace": "if (pl.exit !== 0) return stopT('claim', `plan_failed: ${tok(pl.error)}`)",
+     "with": "if (pl.exit !== 0) return stopT('claim', 'no_driver_answer')"
+    }
+   ],
+   "problem_contains": "want the token"
+  },
+  {
+   "name": "m27_plan_failure_stops_elsewhere",
+   "why": "a failed plan stops at test",
+   "rows": [
+    "27f_plan_tree_not_clean_after_claim_hit"
+   ],
+   "plant": [
+    {
+     "replace": "if (pl.exit !== 0) return stopT('claim', `plan_failed: ${tok(pl.error)}`)",
+     "with": "if (pl.exit !== 0) return stopT('test', `plan_failed: ${tok(pl.error)}`)"
+    }
+   ],
+   "problem_contains": "result: stopped_at"
+  },
+  {
+   "name": "m27_duplicate_claim_entry",
+   "why": "a second claim entry beside the kept hit",
+   "rows": [
+    "27f_plan_tree_not_clean_after_claim_hit"
+   ],
+   "plant": [
+    {
+     "replace": "const entry = (ph, e) => { const i = phases.findIndex((x) => x.phase === ph); if (i >= 0) phases.splice(i, 1, e); else phases.push(e) }",
+     "with": "const entry = (ph, e) => { phases.push(e) }"
+    }
+   ],
+   "problem_contains": "entry: the result holds more than one entry"
+  },
+  {
+   "name": "m27_throws_on_a_void_plan",
+   "why": "a void plan throws",
+   "rows": [
+    "27f_plan_void"
+   ],
+   "plant": [
+    {
+     "replace": "if (voidSub(pl, 'plan', ['branch', 'head', 'child_slug', 'claims_model'])) return stopT('claim', 'no_driver_answer')",
+     "with": "if (voidSub(pl, 'plan', ['branch', 'head', 'child_slug', 'claims_model'])) throw new Error('sample: plan answered nothing')"
+    }
+   ],
+   "problem_contains": "throw: unexpected throw"
+  },
+  {
+   "name": "m27_adopt_void_not_checked",
+   "why": "a void adopt answer trusted",
+   "rows": [
+    "27g_adopt_void"
+   ],
+   "plant": [
+    {
+     "replace": "if (voidSub(ad, 'adopt', ['adopted'])) return stopT('claim', 'no_driver_answer')",
+     "with": ""
+    }
+   ],
+   "problem_contains": "entry: claim error"
+  },
+  {
+   "name": "m27_adopt_failure_goes_on",
+   "why": "a failed adopt still runs the checker drives",
+   "rows": [
+    "27g_adopt_scripts_changed"
+   ],
+   "plant": [
+    {
+     "replace": "if (ad.exit !== 0) return stopT('claim', `adopt_failed: ${tok(ad.error)}`)",
+     "with": "if (ad.exit !== 0) stopT('claim', `adopt_failed: ${tok(ad.error)}`)"
+    }
+   ],
+   "problem_contains": "drives: checker-mode drives"
+  },
+  {
+   "name": "m27_adopt_failed_token_lost",
+   "why": "a failed adopt reads no_driver_answer",
+   "rows": [
+    "27g_adopt_scripts_changed"
+   ],
+   "plant": [
+    {
+     "replace": "if (ad.exit !== 0) return stopT('claim', `adopt_failed: ${tok(ad.error)}`)",
+     "with": "if (ad.exit !== 0) return stopT('claim', 'no_driver_answer')"
+    }
+   ],
+   "problem_contains": "want the token"
+  }
+ ]
+}

@@ -1,0 +1,811 @@
+{
+ "claim": "C-TRUTH-23",
+ "why": "C-TRUTH-23 rows 23a-23f: step 1, the four resume probes first; four hits end the run with no child.",
+ "rows": [
+  {
+   "name": "23a_four_hits",
+   "row": "23a",
+   "why": "the spec line: four hits, no child, no plan",
+   "tg": {
+    "drive:claim:resume-only": "hit",
+    "drive:test:resume-only": "hit",
+    "drive:review:resume-only": "hit",
+    "drive:handoff:resume-only": "hit"
+   },
+   "expect": {
+    "probes": true,
+    "result": {
+     "stopped_at": null,
+     "child_ran": false,
+     "child_error": null,
+     "child_slug": null
+    },
+    "none": [
+     "plan",
+     "adopt",
+     "workflow",
+     "checker"
+    ],
+    "last_tg": "probe:handoff",
+    "entries": [
+     {
+      "phase": "claim",
+      "skipped": true,
+      "error": null
+     },
+     {
+      "phase": "test",
+      "skipped": true,
+      "error": null
+     },
+     {
+      "phase": "review",
+      "skipped": true,
+      "error": null
+     },
+     {
+      "phase": "handoff",
+      "skipped": true,
+      "error": null
+     }
+    ]
+   }
+  },
+  {
+   "name": "23b_dashboard_false",
+   "row": "23b",
+   "why": "dashboard false: the probes follow not_run",
+   "tg": {
+    "drive:claim:resume-only": "hit",
+    "drive:test:resume-only": "hit",
+    "drive:review:resume-only": "hit",
+    "drive:handoff:resume-only": "hit"
+   },
+   "args_patch": {
+    "dashboard": false
+   },
+   "expect": {
+    "probes": true,
+    "result": {
+     "stopped_at": null,
+     "child_ran": false,
+     "child_error": null,
+     "child_slug": null
+    },
+    "none": [
+     "plan",
+     "adopt",
+     "workflow",
+     "checker"
+    ],
+    "last_tg": "probe:handoff",
+    "entries": [
+     {
+      "phase": "claim",
+      "skipped": true,
+      "error": null
+     },
+     {
+      "phase": "test",
+      "skipped": true,
+      "error": null
+     },
+     {
+      "phase": "review",
+      "skipped": true,
+      "error": null
+     },
+     {
+      "phase": "handoff",
+      "skipped": true,
+      "error": null
+     },
+     {
+      "phase": "dashboard-match",
+      "status": "not_run"
+     }
+    ]
+   }
+  },
+  {
+   "name": "23c_spec_fails",
+   "row": "23c",
+   "why": "spec fails: no TG line",
+   "outcomes": {
+    "spec/checker": "fail"
+   },
+   "expect": {
+    "no_tg": true,
+    "none": [
+     "workflow"
+    ],
+    "result": {
+     "stopped_at": "spec"
+    }
+   },
+   "pair": {
+    "outcomes": {
+     "spec/checker": "pass"
+    },
+    "tg": {
+     "drive:claim:resume-only": "hit",
+     "drive:test:resume-only": "hit",
+     "drive:review:resume-only": "hit",
+     "drive:handoff:resume-only": "hit"
+    },
+    "expect": {
+     "probes": true,
+     "result": {
+      "stopped_at": null,
+      "child_ran": false,
+      "child_error": null,
+      "child_slug": null
+     },
+     "none": [
+      "plan",
+      "adopt",
+      "workflow",
+      "checker"
+     ],
+     "last_tg": "probe:handoff",
+     "entries": [
+      {
+       "phase": "claim",
+       "skipped": true,
+       "error": null
+      },
+      {
+       "phase": "test",
+       "skipped": true,
+       "error": null
+      },
+      {
+       "phase": "review",
+       "skipped": true,
+       "error": null
+      },
+      {
+       "phase": "handoff",
+       "skipped": true,
+       "error": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "23c_dashboard_fails",
+   "row": "23c",
+   "why": "dashboard-match fails: no TG line",
+   "outcomes": {
+    "dashboard-match/checker": "fail"
+   },
+   "expect": {
+    "no_tg": true,
+    "none": [
+     "workflow"
+    ],
+    "result": {
+     "stopped_at": "dashboard-match"
+    }
+   },
+   "pair": {
+    "outcomes": {
+     "dashboard-match/checker": "pass"
+    },
+    "tg": {
+     "drive:claim:resume-only": "hit",
+     "drive:test:resume-only": "hit",
+     "drive:review:resume-only": "hit",
+     "drive:handoff:resume-only": "hit"
+    },
+    "expect": {
+     "probes": true,
+     "result": {
+      "stopped_at": null,
+      "child_ran": false,
+      "child_error": null,
+      "child_slug": null
+     },
+     "none": [
+      "plan",
+      "adopt",
+      "workflow",
+      "checker"
+     ],
+     "last_tg": "probe:handoff",
+     "entries": [
+      {
+       "phase": "claim",
+       "skipped": true,
+       "error": null
+      },
+      {
+       "phase": "test",
+       "skipped": true,
+       "error": null
+      },
+      {
+       "phase": "review",
+       "skipped": true,
+       "error": null
+      },
+      {
+       "phase": "handoff",
+       "skipped": true,
+       "error": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "name": "23d_inputs_missing_is_a_miss",
+   "row": "23d",
+   "why": "test probe: drive's inputs_missing refusal = a miss",
+   "tg": {
+    "drive:claim:resume-only": "hit",
+    "drive:test:resume-only": "refuse:inputs_missing: x",
+    "drive:review:resume-only": "hit",
+    "drive:handoff:resume-only": "hit"
+   },
+   "expect": {
+    "probes": true,
+    "after_probes": "plan"
+   }
+  },
+  {
+   "name": "23d_map_invalid_is_a_miss",
+   "row": "23d",
+   "why": "review probe: drive's map_invalid refusal = a miss",
+   "tg": {
+    "drive:claim:resume-only": "hit",
+    "drive:test:resume-only": "hit",
+    "drive:review:resume-only": "refuse:map_invalid: x",
+    "drive:handoff:resume-only": "hit"
+   },
+   "expect": {
+    "probes": true,
+    "after_probes": "plan"
+   }
+  },
+  {
+   "name": "23e_inputs_outside_stops_at_test",
+   "row": "23e",
+   "why": "test probe: inputs_outside ends the run at test",
+   "tg": {
+    "drive:claim:resume-only": "hit",
+    "drive:test:resume-only": "refuse:inputs_outside: x",
+    "drive:review:resume-only": "hit",
+    "drive:handoff:resume-only": "hit"
+   },
+   "expect": {
+    "none": [
+     "plan",
+     "adopt",
+     "workflow",
+     "checker"
+    ],
+    "last_tg": "probe:handoff",
+    "probes": true,
+    "result": {
+     "stopped_at": "test"
+    },
+    "entries": [
+     {
+      "phase": "test",
+      "error_token": "inputs_outside"
+     }
+    ]
+   }
+  },
+  {
+   "name": "23e_ledger_stale_stops_at_handoff",
+   "row": "23e",
+   "why": "handoff probe: a driver-shaped ledger_stale exit 2 ends the run at handoff",
+   "tg": {
+    "drive:claim:resume-only": "hit",
+    "drive:test:resume-only": "hit",
+    "drive:review:resume-only": "hit",
+    "drive:handoff:resume-only": "error:ledger_stale"
+   },
+   "expect": {
+    "none": [
+     "plan",
+     "adopt",
+     "workflow",
+     "checker"
+    ],
+    "last_tg": "probe:handoff",
+    "probes": true,
+    "result": {
+     "stopped_at": "handoff"
+    },
+    "entries": [
+     {
+      "phase": "handoff",
+      "error_token": "ledger_stale"
+     }
+    ]
+   }
+  },
+  {
+   "name": "23f_void_claim_answer",
+   "row": "23f",
+   "why": "the claim probe's answer void in each form",
+   "variants": [
+    {
+     "label": "no_json",
+     "tg": {
+      "drive:claim:resume-only": {
+       "literal": {
+        "process_exit": 2
+       }
+      }
+     }
+    },
+    {
+     "label": "nothing",
+     "tg": {
+      "drive:claim:resume-only": {
+       "literal": null
+      }
+     }
+    },
+    {
+     "label": "exit_differs",
+     "tg": {
+      "drive:claim:resume-only": {
+       "merge": {
+        "process_exit": 1
+       }
+      }
+     }
+    },
+    {
+     "label": "slug_other",
+     "tg": {
+      "drive:claim:resume-only": {
+       "merge": {
+        "slug": "other"
+       }
+      }
+     }
+    },
+    {
+     "label": "slug_absent",
+     "tg": {
+      "drive:claim:resume-only": {
+       "merge": {
+        "slug": "$DROP"
+       }
+      }
+     }
+    },
+    {
+     "label": "stage_other",
+     "tg": {
+      "drive:claim:resume-only": {
+       "merge": {
+        "stage": "test"
+       }
+      }
+     }
+    },
+    {
+     "label": "mode_other",
+     "tg": {
+      "drive:claim:resume-only": {
+       "merge": {
+        "mode": "checker"
+       }
+      }
+     }
+    },
+    {
+     "label": "drive_refusal_exit_1",
+     "tg": {
+      "drive:claim:resume-only": {
+       "outcome": "refuse:usage: x",
+       "merge": {
+        "exit": 1
+       }
+      }
+     }
+    },
+    {
+     "label": "drive_phase_exit_0",
+     "tg": {
+      "drive:claim:resume-only": {
+       "merge": {
+        "phase": "drive"
+       }
+      }
+     }
+    },
+    {
+     "label": "null_target_answer",
+     "tg": {
+      "drive:claim:resume-only": {
+       "literal": {
+        "ok": true,
+        "exit": 0,
+        "phase": "drive",
+        "process_exit": 0
+       }
+      }
+     }
+    }
+   ],
+   "expect": {
+    "none": [
+     "plan",
+     "adopt",
+     "workflow",
+     "checker"
+    ],
+    "last_tg": "probe:handoff",
+    "probes": true,
+    "result": {
+     "stopped_at": "claim"
+    },
+    "entries": [
+     {
+      "phase": "claim",
+      "error": "no_driver_answer"
+     }
+    ]
+   }
+  }
+ ],
+ "mutants": [
+  {
+   "name": "m23_null_target",
+   "why": "the truth phases never run",
+   "rows": [
+    "23a_four_hits",
+    "23b_dashboard_false",
+    "23c_spec_fails",
+    "23c_dashboard_fails",
+    "23d_inputs_missing_is_a_miss",
+    "23d_map_invalid_is_a_miss",
+    "23e_inputs_outside_stops_at_test",
+    "23e_ledger_stale_stops_at_handoff",
+    "23f_void_claim_answer"
+   ],
+   "plant": [
+    {
+     "replace": "  phase('Truth')\n",
+     "with": "  return done(null)\n"
+    }
+   ],
+   "problem_contains": "probes:"
+  },
+  {
+   "name": "m23_child_on_four_hits",
+   "why": "four hits still call the child and drop its result",
+   "rows": [
+    "23a_four_hits",
+    "23b_dashboard_false",
+    "23c_spec_fails",
+    "23c_dashboard_fails"
+   ],
+   "plant": [
+    {
+     "replace": "if (PH.every((ph) => hit[ph])) return done(null)",
+     "with": "if (PH.every((ph) => hit[ph])) { await workflow('truth-telling-loop', {}); return done(null) }"
+    }
+   ],
+   "problem_contains": "none: 1 workflow() call(s)"
+  },
+  {
+   "name": "m23_plan_on_four_hits",
+   "why": "four hits still run plan",
+   "rows": [
+    "23a_four_hits",
+    "23b_dashboard_false"
+   ],
+   "plant": [
+    {
+     "replace": "if (PH.every((ph) => hit[ph])) return done(null)",
+     "with": "if (PH.every((ph) => hit[ph])) { await tg('plan', `${TGS} plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path}`); return done(null) }"
+    }
+   ],
+   "problem_contains": "none: a plan line"
+  },
+  {
+   "name": "m23_child_ran_on_four_hits",
+   "why": "the result says the child ran",
+   "rows": [
+    "23a_four_hits",
+    "23b_dashboard_false"
+   ],
+   "plant": [
+    {
+     "replace": "const TR = { child_slug: null, child_ran: false, child_error: null }",
+     "with": "const TR = { child_slug: null, child_ran: true, child_error: null }"
+    }
+   ],
+   "problem_contains": "result: child_ran"
+  },
+  {
+   "name": "m23_probe_order",
+   "why": "the probes in another order",
+   "rows": [
+    "23a_four_hits",
+    "23b_dashboard_false",
+    "23d_inputs_missing_is_a_miss",
+    "23d_map_invalid_is_a_miss",
+    "23e_inputs_outside_stops_at_test",
+    "23e_ledger_stale_stops_at_handoff",
+    "23f_void_claim_answer"
+   ],
+   "plant": [
+    {
+     "replace": "for (const ph of PH) probes.push(await drive(ph, true))",
+     "with": "for (const ph of ['test', 'claim', 'review', 'handoff']) probes.push(await drive(ph, true))"
+    }
+   ],
+   "problem_contains": "probes: call"
+  },
+  {
+   "name": "m23_input_on_probes",
+   "why": "the probes carry --input",
+   "rows": [
+    "23a_four_hits",
+    "23f_void_claim_answer"
+   ],
+   "plant": [
+    {
+     "replace": "${probe ? ' --resume-only' : ''}",
+     "with": "${probe ? ` --resume-only --input ${A.spec}` : ''}"
+    }
+   ],
+   "problem_contains": "holds --input"
+  },
+  {
+   "name": "m23_model_on_probes",
+   "why": "the probes carry --model",
+   "rows": [
+    "23a_four_hits",
+    "23f_void_claim_answer"
+   ],
+   "plant": [
+    {
+     "replace": "${probe ? ' --resume-only' : ''}",
+     "with": "${probe ? ' --resume-only --model model-c' : ''}"
+    }
+   ],
+   "problem_contains": "holds --model"
+  },
+  {
+   "name": "m23_force_on_probes",
+   "why": "the probes carry --force",
+   "rows": [
+    "23a_four_hits",
+    "23f_void_claim_answer"
+   ],
+   "plant": [
+    {
+     "replace": "${probe ? ' --resume-only' : ''}",
+     "with": "${probe ? ' --resume-only --force' : ''}"
+    }
+   ],
+   "problem_contains": "holds --force"
+  },
+  {
+   "name": "m23_tg_not_last_line",
+   "why": "a sentence after the command line",
+   "rows": [
+    "23a_four_hits",
+    "23b_dashboard_false"
+   ],
+   "plant": [
+    {
+     "replace": "Answer with the whole stdout object.\\n\\n${cmd}`",
+     "with": "Answer with the whole stdout object.\\n\\n${cmd}\\nAnswer with the JSON alone.`"
+    }
+   ],
+   "problem_contains": "is not the prompt's last line"
+  },
+  {
+   "name": "m23_probes_before_the_spec_box",
+   "why": "probes sent before the Spec phase",
+   "rows": [
+    "23a_four_hits",
+    "23b_dashboard_false"
+   ],
+   "plant": [
+    {
+     "replace": "phase('Spec')\n",
+     "with": "if (HAS_TRUTH) { for (const ph of ['claim', 'test', 'review', 'handoff']) await agent(`${RELAY}${NOFILE}\\n\\npython3 -I ${S}/truth_gate.py drive ${ph} --resume-only --root ${A.repo} --slug ${A.slug}`, { label: 'early', effort: 'low', schema: RELAYED }) }\nphase('Spec')\n"
+    }
+   ],
+   "problem_contains": "probes: TG line in call(s)"
+  },
+  {
+   "name": "m23_dashboard_false_returns_at_not_run",
+   "why": "dashboard false returns at not_run",
+   "rows": [
+    "23b_dashboard_false"
+   ],
+   "plant": [
+    {
+     "replace": "return HAS_TRUTH ? await truthPhases() : done(null) }",
+     "with": "return done(null) }"
+    }
+   ],
+   "problem_contains": "probes: 0 agent call(s)"
+  },
+  {
+   "name": "m23_spec_fail_goes_on",
+   "why": "a failed spec row still runs the truth phases",
+   "rows": [
+    "23c_spec_fails"
+   ],
+   "plant": [
+    {
+     "replace": "if (r1.exit !== 0) return done('spec')",
+     "with": "if (r1.exit !== 0) return HAS_TRUTH ? await truthPhases() : done('spec')"
+    }
+   ],
+   "problem_contains": "no_tg: TG line"
+  },
+  {
+   "name": "m23_dashboard_fail_goes_on",
+   "why": "a failed dashboard row still runs the truth phases",
+   "rows": [
+    "23c_dashboard_fails"
+   ],
+   "plant": [
+    {
+     "replace": "if (r3.exit !== 0 || !HAS_TRUTH) return done(r3.exit === 0 ? null : 'dashboard-match')",
+     "with": "if (!HAS_TRUTH) return done(r3.exit === 0 ? null : 'dashboard-match')"
+    }
+   ],
+   "problem_contains": "no_tg: TG line"
+  },
+  {
+   "name": "m23_inputs_missing_stops",
+   "why": "inputs_missing read as a stopping exit 2",
+   "rows": [
+    "23d_inputs_missing_is_a_miss"
+   ],
+   "plant": [
+    {
+     "replace": "if (typeof r.error === 'string' && (r.error.startsWith('inputs_missing:') || r.error.startsWith('map_invalid:'))) { hit[ph] = false; continue }",
+     "with": "if (typeof r.error === 'string' && (r.error.startsWith('map_invalid:'))) { hit[ph] = false; continue }"
+    }
+   ],
+   "problem_contains": "after_probes:"
+  },
+  {
+   "name": "m23_map_invalid_stops",
+   "why": "map_invalid read as a stopping exit 2",
+   "rows": [
+    "23d_map_invalid_is_a_miss"
+   ],
+   "plant": [
+    {
+     "replace": "if (typeof r.error === 'string' && (r.error.startsWith('inputs_missing:') || r.error.startsWith('map_invalid:'))) { hit[ph] = false; continue }",
+     "with": "if (typeof r.error === 'string' && (r.error.startsWith('inputs_missing:'))) { hit[ph] = false; continue }"
+    }
+   ],
+   "problem_contains": "after_probes:"
+  },
+  {
+   "name": "m23_missing_read_as_hit",
+   "why": "inputs_missing and map_invalid read as hits",
+   "rows": [
+    "23d_inputs_missing_is_a_miss",
+    "23d_map_invalid_is_a_miss"
+   ],
+   "plant": [
+    {
+     "replace": "{ hit[ph] = false; continue }",
+     "with": "{ hit[ph] = true; continue }"
+    }
+   ],
+   "problem_contains": "after_probes:"
+  },
+  {
+   "name": "m23_any_drive_refusal_is_a_miss",
+   "why": "any refusal of drive read as a miss",
+   "rows": [
+    "23e_inputs_outside_stops_at_test"
+   ],
+   "plant": [
+    {
+     "replace": "if (typeof r.error === 'string' && (r.error.startsWith('inputs_missing:') || r.error.startsWith('map_invalid:'))) { hit[ph] = false; continue }",
+     "with": "if (r.phase === 'drive' || (typeof r.error === 'string' && (r.error.startsWith('inputs_missing:') || r.error.startsWith('map_invalid:')))) { hit[ph] = false; continue }"
+    }
+   ],
+   "problem_contains": "result: stopped_at"
+  },
+  {
+   "name": "m23_refusal_entry_loses_its_token",
+   "why": "the stop entry says no_driver_answer for a real exit 2",
+   "rows": [
+    "23e_inputs_outside_stops_at_test",
+    "23e_ledger_stale_stops_at_handoff"
+   ],
+   "plant": [
+    {
+     "replace": "      keepT(ph, r)\n      return done(ph)\n",
+     "with": "      return stopT(ph, 'no_driver_answer')\n"
+    }
+   ],
+   "problem_contains": "want the token"
+  },
+  {
+   "name": "m23_slug_not_checked",
+   "why": "the answer's slug not compared",
+   "rows": [
+    "23f_void_claim_answer"
+   ],
+   "plant": [
+    {
+     "replace": "r.slug !== A.slug || r.stage !== ph",
+     "with": "r.stage !== ph"
+    }
+   ],
+   "problem_contains": "result: stopped_at"
+  },
+  {
+   "name": "m23_exit_not_compared",
+   "why": "exit not compared with process_exit",
+   "rows": [
+    "23f_void_claim_answer"
+   ],
+   "plant": [
+    {
+     "replace": "r.exit !== r.process_exit || (r.phase === 'drive' ? r.exit !== 2 :",
+     "with": "(r.phase === 'drive' ? r.exit !== 2 :"
+    }
+   ],
+   "problem_contains": "result: stopped_at"
+  },
+  {
+   "name": "m23_drive_phase_exit_not_checked",
+   "why": "a phase-drive answer read without its exit-2 rule",
+   "rows": [
+    "23f_void_claim_answer"
+   ],
+   "plant": [
+    {
+     "replace": "(r.phase === 'drive' ? r.exit !== 2 :",
+     "with": "(r.phase === 'drive' ? false :"
+    }
+   ],
+   "problem_contains": "result: stopped_at"
+  },
+  {
+   "name": "m23_stop_before_all_four_probes",
+   "why": "a void probe stops the probing at once",
+   "rows": [
+    "23f_void_claim_answer"
+   ],
+   "plant": [
+    {
+     "replace": "for (const ph of PH) probes.push(await drive(ph, true))",
+     "with": "for (const ph of PH) { const r = await drive(ph, true); probes.push(r); if (voidDrive(r, ph, 'resume-only')) break }"
+    }
+   ],
+   "problem_contains": "probes:"
+  },
+  {
+   "name": "m23_hit_not_kept",
+   "why": "a hit leaves no phase entry",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": "    if (h) keepT(ph, r)\n",
+     "with": ""
+    }
+   ],
+   "problem_contains": "entry: 0 entries"
+  }
+ ]
+}

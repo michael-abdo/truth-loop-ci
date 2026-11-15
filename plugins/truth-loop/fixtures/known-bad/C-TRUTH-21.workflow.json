@@ -1,0 +1,226 @@
+{
+ "claim": "C-TRUTH-21",
+ "why": "C-TRUTH-21 rows 21a-21f: with no truth key the W-stub record equals the base record (git show at the claims' base commit) under the same row; each row's pair is 22a (truth = [] throws before any agent), red today.",
+ "rows": [
+  {
+   "name": "21a_all_pass",
+   "row": "21a",
+   "no_truth": true,
+   "why": "every Spec-box phase passes",
+   "expect": {
+    "same_as_base": {
+     "stopped_at": null,
+     "agent_calls": 5
+    }
+   },
+   "pair": {
+    "no_truth": false,
+    "truth": [],
+    "expect": {
+     "throws": true
+    }
+   }
+  },
+  {
+   "name": "21b_spec_fails",
+   "row": "21b",
+   "no_truth": true,
+   "outcomes": {
+    "spec/checker": "fail"
+   },
+   "why": "the spec row fails",
+   "expect": {
+    "same_as_base": {
+     "stopped_at": "spec",
+     "agent_calls": 1
+    }
+   },
+   "pair": {
+    "no_truth": false,
+    "truth": [],
+    "expect": {
+     "throws": true
+    }
+   }
+  },
+  {
+   "name": "21c_inspection_hit",
+   "row": "21c",
+   "no_truth": true,
+   "outcomes": {
+    "spec-inspection/resume-only": "hit"
+   },
+   "why": "the inspection resume probe hits",
+   "expect": {
+    "same_as_base": {
+     "stopped_at": null,
+     "agent_calls": 3
+    }
+   },
+   "pair": {
+    "no_truth": false,
+    "truth": [],
+    "expect": {
+     "throws": true
+    }
+   }
+  },
+  {
+   "name": "21d_dashboard_false_no_formulas",
+   "row": "21d",
+   "no_truth": true,
+   "args_patch": {
+    "dashboard": false
+   },
+   "why": "dashboard false, the formula probe answering no_formulas (the stub's default)",
+   "expect": {
+    "same_as_base": {
+     "stopped_at": null,
+     "agent_calls": 5
+    }
+   },
+   "pair": {
+    "no_truth": false,
+    "truth": [],
+    "expect": {
+     "throws": true
+    }
+   }
+  },
+  {
+   "name": "21e_void_spec_answer",
+   "row": "21e",
+   "no_truth": true,
+   "answers": {
+    "spec/checker": [
+     {
+      "process_exit": 2
+     }
+    ]
+   },
+   "why": "the spec relay answers no JSON",
+   "expect": {
+    "same_as_base": {
+     "stopped_at": "spec",
+     "agent_calls": 1
+    }
+   },
+   "pair": {
+    "no_truth": false,
+    "truth": [],
+    "expect": {
+     "throws": true
+    }
+   }
+  },
+  {
+   "name": "21f_inspection_fail",
+   "row": "21f",
+   "no_truth": true,
+   "verdict": "fail",
+   "why": "the inspector answers fail and the inspection row fails",
+   "expect": {
+    "same_as_base": {
+     "stopped_at": "spec-inspection",
+     "agent_calls": 4
+    }
+   },
+   "pair": {
+    "no_truth": false,
+    "truth": [],
+    "expect": {
+     "throws": true
+    }
+   }
+  }
+ ],
+ "mutants": [
+  {
+   "name": "m21_result_key_without_truth",
+   "why": "an added result key without truth",
+   "rows": [
+    "21a_all_pass",
+    "21b_spec_fails",
+    "21c_inspection_hit",
+    "21d_dashboard_false_no_formulas",
+    "21e_void_spec_answer",
+    "21f_inspection_fail"
+   ],
+   "plant": [
+    {
+     "replace": ": { slug: A.slug, spec: A.spec, stopped_at, phases, models })",
+     "with": ": { slug: A.slug, spec: A.spec, stopped_at, phases, models, child_ran: false })"
+    }
+   ],
+   "problem_contains": "base: returned differs"
+  },
+  {
+   "name": "m21_prompt_word_without_truth",
+   "why": "a relay prompt word changed for every run",
+   "rows": [
+    "21a_all_pass",
+    "21b_spec_fails",
+    "21c_inspection_hit",
+    "21d_dashboard_false_no_formulas",
+    "21e_void_spec_answer",
+    "21f_inspection_fail"
+   ],
+   "plant": [
+    {
+     "replace": "in one Bash call.",
+     "with": "in a single Bash call."
+    }
+   ],
+   "problem_contains": "base: call 0 differs"
+  },
+  {
+   "name": "m21_effort_changed",
+   "why": "the relay effort changed",
+   "rows": [
+    "21a_all_pass",
+    "21b_spec_fails",
+    "21c_inspection_hit",
+    "21d_dashboard_false_no_formulas",
+    "21e_void_spec_answer",
+    "21f_inspection_fail"
+   ],
+   "plant": [
+    {
+     "replace": "phase: title, effort: 'low', schema: RELAYED",
+     "with": "phase: title, effort: 'medium', schema: RELAYED"
+    }
+   ],
+   "problem_contains": "base: call"
+  },
+  {
+   "name": "m21_agent_without_truth",
+   "why": "an added agent with a TG line after the dashboard phase, without truth",
+   "rows": [
+    "21a_all_pass",
+    "21c_inspection_hit"
+   ],
+   "plant": [
+    {
+     "replace": "if (r3.exit !== 0 || !HAS_TRUTH) return done(r3.exit === 0 ? null : 'dashboard-match')",
+     "with": "if (r3.exit !== 0) return done('dashboard-match')\nif (!HAS_TRUTH) { await agent(`${RELAY}${NOFILE}\\n\\npython3 -I ${S}/truth_gate.py drive claim --resume-only --root ${A.repo} --slug ${A.slug}`, { label: 'truth:claim:probe', phase: 'Truth', effort: 'low', schema: RELAYED }); return done(null) }"
+    }
+   ],
+   "problem_contains": "base: TG line"
+  },
+  {
+   "name": "m21_child_without_truth",
+   "why": "a child call without truth",
+   "rows": [
+    "21a_all_pass",
+    "21c_inspection_hit"
+   ],
+   "plant": [
+    {
+     "replace": "if (r3.exit !== 0 || !HAS_TRUTH) return done(r3.exit === 0 ? null : 'dashboard-match')",
+     "with": "if (r3.exit !== 0) return done('dashboard-match')\nif (!HAS_TRUTH) { await workflow('truth-telling-loop', {}); return done(null) }"
+    }
+   ],
+   "problem_contains": "base: 1 workflow() call(s) without truth"
+  }
+ ]
+}
