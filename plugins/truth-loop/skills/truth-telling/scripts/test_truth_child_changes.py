@@ -30,14 +30,15 @@ Can say NO (R6, R18): each row is a B_f. The code faults (`mutants` in each fixt
 R-TRUTH-12 written here from the spec's text as patches over the base text (house pattern WF_SAMPLE_R9; test-only,
 never shipped, never the build): the sample meets every row, each fault turns its named rows red for its named
 reason and still parses; an `oracle` entry perturbs one expected value instead (null-oracle). Each mutant test ends
-with its first row on the real child, so it reads red until the build. write_sample(path) writes the sample out.
+with its first row, and that row's pair, on the real child, so it reads red until the build. write_sample(path)
+writes the sample out.
 
 Red today by design: the child at base ignores gate_scripts_dir, facts_path and test_command, logs and returns the
-first-choice re-check model and has no equivalents_judge.model, so every row of 29 to 33 reads red; 34's rows hold
-today (the file is the base text) and each pairs with 29a, as 31c pairs with 31a and 32c, 32d, 33f pair with a red row.
+first-choice re-check model and has no equivalents_judge.model, so every row of 29 to 33 reads red; the halves that
+hold today pair with a half that needs the build (claims 0.4): each 34 row with 29a, 31c with 31a, 32d with 32a, 33f
+with 33a, and 32c's own absent name with its base names.
 """
 import functools
-import hashlib
 import json
 import os
 import re
@@ -56,7 +57,7 @@ for _d in (HERE, PIPE_DIR):
     if _d not in sys.path:
         sys.path.insert(0, _d)
 
-from test_write_handoff_fixtures import CLAIMS_CHECK, WRITE, put, sha_bytes  # noqa: E402  explicit names only
+from test_write_handoff_fixtures import CLAIMS_CHECK, put, sha_bytes  # noqa: E402  explicit names only
 from test_gate_phase_workflow import HARNESS_JS, NOT_A_DELIBERATE_THROW, workflow_body  # noqa: E402  explicit names only
 
 CHILD = os.environ.get("TRUTH_CHILD_WORKFLOW") or os.path.join(HERE, "truth-loop.workflow.js")
@@ -541,6 +542,8 @@ def wt(args, step):
 
 # ---- C-TRUTH-29: the writer prompt and J, read by the test's own shell split (never the stub's) ----------------------
 WRITER_FLAGS = ("--root", "--facts", "--slug", "--claims", "--map", "--base", "--facts-json")
+SHELL_CONTROL = {"&&", "||", "|", ";", "&"}
+SHELL_REDIRECT = re.compile(r"^\d*(?:>>?|<)")
 
 
 def tg_facts_lines(prompt):
@@ -568,6 +571,11 @@ def writer_j(call, args, n):
     i = 0
     while i < len(argv):
         t = argv[i]
+        if t in SHELL_CONTROL or t.startswith("#"):  # the command ends (a control operator, or a comment in flag place)
+            break
+        if SHELL_REDIRECT.match(t):  # the shell's, not an argument: 2>&1, >out, or 2> plus its target
+            i += 2 if re.fullmatch(r"\d*(?:>>?|<)", t) else 1
+            continue
         if t.startswith("--") and "=" in t:
             pairs.append(tuple(t.split("=", 1)))
             i += 1
@@ -845,6 +853,11 @@ def problems_31(run, exp, ctx):
     for k, line in enumerate(lines):
         if not has_rootdir(line["argv"], w):
             p.append(f"pytest call {k + 1} lacks --rootdir {w}: {short(line['argv'], 200)}")
+        if "tests/test_acme.py" not in line["argv"]:  # T's own words reach both calls (the collect and the run)
+            p.append(f"pytest call {k + 1} lacks T's test path: {short(line['argv'], 200)}")
+    collects = sum("--collect-only" in line["argv"] for line in lines)
+    if lines and collects != 1:
+        p.append(f"{collects} of the pytest calls collect only; want one collect and one run")
     if handoff is None:
         return p + ["no handoff file at W/docs/specs/acme-handoff.json"]
     if "test_command" not in handoff or handoff["test_command"] != exp["test_command"]:

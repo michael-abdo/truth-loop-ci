@@ -70,6 +70,24 @@
         "throw_prefix": "facts: "
       }
     },
+    "33d-first": {
+      "what": "a facts: throw at write 1 (nothing committed yet): none",
+      "setup": {
+        "mode": "gate",
+        "writer": {
+          "1": {
+            "patch": {
+              "invented": []
+            }
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_prefix": "facts: "
+      }
+    },
     "33e": {
       "what": "no facts_path: none",
       "setup": {
@@ -180,7 +198,8 @@
     {
       "name": "tail-at-write-time",
       "rows": [
-        "33d"
+        "33d",
+        "33d-first"
       ],
       "edits": [
         {

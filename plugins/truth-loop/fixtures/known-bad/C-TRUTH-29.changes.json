@@ -39,6 +39,30 @@
         "j": true
       }
     },
+    "29b-fallback": {
+      "what": "the spec's pass/fail run: model-c's re-check answers nothing, opus answers with a CONTRADICTS entry",
+      "setup": {
+        "mode": "gate",
+        "recheck": {
+          "model-c": null,
+          "opus": "contradicts"
+        }
+      },
+      "expect": {
+        "throw": true,
+        "after_recheck": [
+          "writer",
+          "commit"
+        ],
+        "throw_has": [
+          "C-ACME-02",
+          "R-ACME-02 says otherwise"
+        ],
+        "not_prefix": "facts: ",
+        "j": true,
+        "recheck_by": "opus"
+      }
+    },
     "29c": {
       "what": "survivors: writer, commit, judge, writer, commit, throw; no handoff",
       "setup": {
@@ -410,6 +434,19 @@
       "problem_contains": "J models"
     },
     {
+      "name": "j-recheck-first-choice",
+      "rows": [
+        "29b-fallback"
+      ],
+      "edits": [
+        {
+          "find": "recheck: recheckBy, equivalents: eq ? eqBy : null",
+          "replace": "recheck: recheckModel, equivalents: eq ? eqBy : null"
+        }
+      ],
+      "problem_contains": "J models"
+    },
+    {
       "name": "one-write",
       "rows": [
         "29c",
@@ -426,7 +463,8 @@
     {
       "name": "throw-before-write",
       "rows": [
-        "29b"
+        "29b",
+        "29b-fallback"
       ],
       "edits": [
         {
