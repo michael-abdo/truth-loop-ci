@@ -1,0 +1,1519 @@
+{
+  "claim": "C-TRUTH-07",
+  "lane": "gates",
+  "why": "the runner rule, the exact pytest calls in the copy, measured ids and a report the cap cannot cut (R-TRUTH-05 steps 1, 3, 4)",
+  "faults": {
+    "F07-null-target": "test prints {\"ok\": true, \"exit\": 0, \"phase\": \"test\"}, exits 0 and runs nothing",
+    "F07-runner-lenient": "any first word accepted as a runner",
+    "F07-wrong-word": "unsupported_runner names another word than the first one breaking the rule (the first word, the whole command)",
+    "F07-c-flag-allowed": "python3 -c accepted as an interpreter flag",
+    "F07-quiet-kept": "-q, -qq or --quiet words kept in the argv",
+    "F07-basetemp-kept": "a --basetemp word kept",
+    "F07-comment-kept": "the shell comment kept as words",
+    "F07-run-in-root": "pytest run in R, or with --rootdir R",
+    "F07-rootdir-not-cwd": "--rootdir differs from the call's cwd",
+    "F07-two-copies": "collect and run in two different copies",
+    "F07-no-bytecode-env": "the collect runs without PYTHONDONTWRITEBYTECODE=1",
+    "F07-cacheprovider-on": "-p no:cacheprovider missing from a call",
+    "F07-flags-reordered": "the step's flags in another order or place than the doc's argv",
+    "F07-extra-call": "pytest run more or fewer than twice",
+    "F07-runner-rewritten": "the runner word replaced (pytest run as python -m pytest), so the command's own runner never runs",
+    "F07-bare-prefix": "a FAILED line matched to every id it starts with",
+    "F07-shortest-match": "a FAILED line matched to the shortest id it starts with",
+    "F07-collect-exit-ignored": "a failed collect is no finding when ids were printed",
+    "F07-collect-failed-refusal": "a failed collect read as exit 2 instead of the finding collect_failed",
+    "F07-zero-ids-clean": "zero collected ids read clean",
+    "F07-run-exit-ignored": "a run exit outside {0, 1} is no finding",
+    "F07-no-cut": "an id list of over 50 kept whole",
+    "F07-cut-marker-wrong": "the cut without the …[+K] marker, or with a wrong K or spelling, or not the first 50",
+    "F07-counts-from-cut": "counts taken from the cut list",
+    "F07-ids-before-findings": "an id list placed before findings or counts",
+    "F07-handoff-runner": "handoff measures with another runner rule or argv than test",
+    "F07-runner-narrow": "a rule narrower than the doc's: py.test, python, python3.N, or interpreter flags other than -c before -m pytest refused or never run"
+  },
+  "common_known_bad": [
+    {
+      "name": "today_no_answer",
+      "raw": {
+        "exit": 2,
+        "stdout": ""
+      },
+      "why": "measured today: truth_gate.py is absent, python3 exits 2 and stdout is empty, which is no answer (claims 0.1)"
+    },
+    {
+      "name": "stdout_a_list",
+      "raw": {
+        "exit": 0,
+        "stdout": "[]\n"
+      },
+      "why": "a list is no answer (claims 0.1)"
+    },
+    {
+      "name": "stdout_other_text",
+      "raw": {
+        "exit": 1,
+        "stdout": "findings: none\n"
+      },
+      "why": "text that is no JSON object is no answer (claims 0.1)"
+    },
+    {
+      "name": "two_objects",
+      "patch": [
+        [
+          "stdout_suffix",
+          "\n{}\n"
+        ]
+      ],
+      "why": "the whole stdout parses as one object, never an object and a tail (claims 0.1)"
+    },
+    {
+      "name": "process_exit_differs",
+      "patch": [
+        [
+          "exit_differs"
+        ]
+      ],
+      "why": "every TG row compares the process exit with the answer's exit (claims 0.1)"
+    },
+    {
+      "name": "phase_wrong",
+      "patch": [
+        [
+          "set",
+          "answer.phase",
+          "frob"
+        ]
+      ],
+      "why": "phase = the subcommand (R-TRUTH-01)"
+    },
+    {
+      "name": "ok_flipped",
+      "patch": [
+        [
+          "flip",
+          "answer.ok"
+        ]
+      ],
+      "why": "ok = (exit = 0) (R-TRUTH-01)"
+    }
+  ],
+  "cases": [
+    {
+      "name": "07a-node",
+      "doc": "07a `node x.js` -> unsupported_runner: node",
+      "expect": {
+        "exit": 2,
+        "prefix": "unsupported_runner: ",
+        "cmd": "node x.js",
+        "word": "node"
+      },
+      "teeth": [
+        "F07-null-target",
+        "F07-runner-lenient",
+        "F07-wrong-word"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "wrong_word",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "unsupported_runner: node x.js"
+            ]
+          ],
+          "why": "the first word breaking the rule is named"
+        },
+        {
+          "name": "as_finding",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "test",
+            "findings": {
+              "collect_failed": true
+            }
+          },
+          "why": "an unsupported runner is exit 2, never a finding"
+        },
+        {
+          "name": "usage_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "usage: node x.js"
+            ]
+          ],
+          "why": "the token is unsupported_runner"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (a): only a pytest-shaped runner runs"
+    },
+    {
+      "name": "07a-c-flag",
+      "doc": "07a `python3 -c pass` -> unsupported_runner: -c",
+      "expect": {
+        "exit": 2,
+        "prefix": "unsupported_runner: ",
+        "cmd": "python3 -c pass",
+        "word": "-c"
+      },
+      "teeth": [
+        "F07-c-flag-allowed",
+        "F07-wrong-word"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "wrong_word",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "unsupported_runner: python3"
+            ]
+          ],
+          "why": "the first word breaking the rule is named"
+        },
+        {
+          "name": "as_finding",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "test",
+            "findings": {
+              "collect_failed": true
+            }
+          },
+          "why": "an unsupported runner is exit 2, never a finding"
+        },
+        {
+          "name": "usage_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "usage: python3 -c pass"
+            ]
+          ],
+          "why": "the token is unsupported_runner"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (a): only a pytest-shaped runner runs"
+    },
+    {
+      "name": "07a-unittest",
+      "doc": "07a `python3 -m unittest` -> unsupported_runner: unittest",
+      "expect": {
+        "exit": 2,
+        "prefix": "unsupported_runner: ",
+        "cmd": "python3 -m unittest",
+        "word": "unittest"
+      },
+      "teeth": [
+        "F07-runner-lenient",
+        "F07-wrong-word"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "wrong_word",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "unsupported_runner: -m"
+            ]
+          ],
+          "why": "the first word breaking the rule is named"
+        },
+        {
+          "name": "as_finding",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "test",
+            "findings": {
+              "collect_failed": true
+            }
+          },
+          "why": "an unsupported runner is exit 2, never a finding"
+        },
+        {
+          "name": "usage_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "usage: python3 -m unittest"
+            ]
+          ],
+          "why": "the token is unsupported_runner"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (a): only a pytest-shaped runner runs"
+    },
+    {
+      "name": "07a-script",
+      "doc": "07a `python3 tests/test_acme.py` -> unsupported_runner: tests/test_acme.py",
+      "expect": {
+        "exit": 2,
+        "prefix": "unsupported_runner: ",
+        "cmd": "python3 tests/test_acme.py",
+        "word": "tests/test_acme.py"
+      },
+      "teeth": [
+        "F07-runner-lenient",
+        "F07-wrong-word"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "wrong_word",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "unsupported_runner: python3"
+            ]
+          ],
+          "why": "the first word breaking the rule is named"
+        },
+        {
+          "name": "as_finding",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "test",
+            "findings": {
+              "collect_failed": true
+            }
+          },
+          "why": "an unsupported runner is exit 2, never a finding"
+        },
+        {
+          "name": "usage_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "usage: python3 tests/test_acme.py"
+            ]
+          ],
+          "why": "the token is unsupported_runner"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (a): only a pytest-shaped runner runs"
+    },
+    {
+      "name": "07a-bash",
+      "doc": "07a `bash -c pytest` -> unsupported_runner: bash",
+      "expect": {
+        "exit": 2,
+        "prefix": "unsupported_runner: ",
+        "cmd": "bash -c pytest",
+        "word": "bash"
+      },
+      "teeth": [
+        "F07-runner-lenient",
+        "F07-wrong-word"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "wrong_word",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "unsupported_runner: pytest"
+            ]
+          ],
+          "why": "the first word breaking the rule is named"
+        },
+        {
+          "name": "as_finding",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "test",
+            "findings": {
+              "collect_failed": true
+            }
+          },
+          "why": "an unsupported runner is exit 2, never a finding"
+        },
+        {
+          "name": "usage_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "usage: bash -c pytest"
+            ]
+          ],
+          "why": "the token is unsupported_runner"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (a): only a pytest-shaped runner runs"
+    },
+    {
+      "name": "07a-handoff-node",
+      "doc": "07a through handoff (scope: the test command as handoff runs it): `node x.js` -> unsupported_runner: node",
+      "expect": {
+        "exit": 2,
+        "prefix": "unsupported_runner: ",
+        "cmd": "node x.js",
+        "word": "node",
+        "sub": "handoff"
+      },
+      "teeth": [
+        "F07-handoff-runner"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "handoff"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "mismatch_only",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "handoff",
+            "findings": {
+              "test_command_mismatch": true
+            }
+          },
+          "why": "the measurement's exit 2 token is the handoff checker's exit 2 (R-TRUTH-08)"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "the runner rule binds handoff's measurement too"
+    },
+    {
+      "name": "07a-accepts-py.test",
+      "doc": "07a, the side the rule accepts (from the predicate (a)): `py.test -q tests/test_acme.py` passes the rule, so G reads as in 06a -> 0 (the test puts `py.test` and `python3.99` wrappers of its own interpreter first on PATH, as claims 0.2 does with the pytest shim)",
+      "expect": {
+        "counts": {
+          "collected": 2,
+          "failing": 2
+        },
+        "failing": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "collected": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "exit": 0,
+        "cmd": "py.test -q tests/test_acme.py"
+      },
+      "teeth": [
+        "F07-runner-narrow",
+        "F07-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "narrow_rule",
+          "answer": {
+            "ok": false,
+            "exit": 2,
+            "phase": "test",
+            "error": "unsupported_runner: py.test"
+          },
+          "why": "the rule accepts this runner"
+        },
+        {
+          "name": "accepted_not_run",
+          "patch": [
+            [
+              "as_exit",
+              1
+            ],
+            [
+              "set",
+              "answer.findings",
+              {
+                "collect_failed": true
+              }
+            ]
+          ],
+          "why": "an accepted runner runs: G's two tests collect and fail"
+        },
+        {
+          "name": "ran_nothing",
+          "patch": [
+            [
+              "set",
+              "answer.counts",
+              {
+                "collected": 0,
+                "failing": 0
+              }
+            ],
+            [
+              "set",
+              "answer.ids",
+              []
+            ],
+            [
+              "set",
+              "answer.failing",
+              []
+            ]
+          ],
+          "why": "G's two tests are collected and failing"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (a) both ways: a rule narrower than the doc's refuses a runner the doc names"
+    },
+    {
+      "name": "07a-accepts-python",
+      "doc": "07a, the side the rule accepts (from the predicate (a)): `python -m pytest -q tests/test_acme.py` passes the rule, so G reads as in 06a -> 0 (the test puts `py.test` and `python3.99` wrappers of its own interpreter first on PATH, as claims 0.2 does with the pytest shim)",
+      "expect": {
+        "counts": {
+          "collected": 2,
+          "failing": 2
+        },
+        "failing": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "collected": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "exit": 0,
+        "cmd": "python -m pytest -q tests/test_acme.py"
+      },
+      "teeth": [
+        "F07-runner-narrow",
+        "F07-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "narrow_rule",
+          "answer": {
+            "ok": false,
+            "exit": 2,
+            "phase": "test",
+            "error": "unsupported_runner: python"
+          },
+          "why": "the rule accepts this runner"
+        },
+        {
+          "name": "accepted_not_run",
+          "patch": [
+            [
+              "as_exit",
+              1
+            ],
+            [
+              "set",
+              "answer.findings",
+              {
+                "collect_failed": true
+              }
+            ]
+          ],
+          "why": "an accepted runner runs: G's two tests collect and fail"
+        },
+        {
+          "name": "ran_nothing",
+          "patch": [
+            [
+              "set",
+              "answer.counts",
+              {
+                "collected": 0,
+                "failing": 0
+              }
+            ],
+            [
+              "set",
+              "answer.ids",
+              []
+            ],
+            [
+              "set",
+              "answer.failing",
+              []
+            ]
+          ],
+          "why": "G's two tests are collected and failing"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (a) both ways: a rule narrower than the doc's refuses a runner the doc names"
+    },
+    {
+      "name": "07a-accepts-python3.N",
+      "doc": "07a, the side the rule accepts (from the predicate (a)): `python3.99 -m pytest -q tests/test_acme.py` passes the rule, so G reads as in 06a -> 0 (the test puts `py.test` and `python3.99` wrappers of its own interpreter first on PATH, as claims 0.2 does with the pytest shim)",
+      "expect": {
+        "counts": {
+          "collected": 2,
+          "failing": 2
+        },
+        "failing": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "collected": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "exit": 0,
+        "cmd": "python3.99 -m pytest -q tests/test_acme.py"
+      },
+      "teeth": [
+        "F07-runner-narrow",
+        "F07-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "narrow_rule",
+          "answer": {
+            "ok": false,
+            "exit": 2,
+            "phase": "test",
+            "error": "unsupported_runner: python3.99"
+          },
+          "why": "the rule accepts this runner"
+        },
+        {
+          "name": "accepted_not_run",
+          "patch": [
+            [
+              "as_exit",
+              1
+            ],
+            [
+              "set",
+              "answer.findings",
+              {
+                "collect_failed": true
+              }
+            ]
+          ],
+          "why": "an accepted runner runs: G's two tests collect and fail"
+        },
+        {
+          "name": "ran_nothing",
+          "patch": [
+            [
+              "set",
+              "answer.counts",
+              {
+                "collected": 0,
+                "failing": 0
+              }
+            ],
+            [
+              "set",
+              "answer.ids",
+              []
+            ],
+            [
+              "set",
+              "answer.failing",
+              []
+            ]
+          ],
+          "why": "G's two tests are collected and failing"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (a) both ways: a rule narrower than the doc's refuses a runner the doc names"
+    },
+    {
+      "name": "07a-accepts-flags",
+      "doc": "07a, the side the rule accepts (from the predicate (a)): `python3 -B -u -m pytest -q tests/test_acme.py` passes the rule, so G reads as in 06a -> 0 (the test puts `py.test` and `python3.99` wrappers of its own interpreter first on PATH, as claims 0.2 does with the pytest shim)",
+      "expect": {
+        "counts": {
+          "collected": 2,
+          "failing": 2
+        },
+        "failing": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "collected": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "exit": 0,
+        "cmd": "python3 -B -u -m pytest -q tests/test_acme.py"
+      },
+      "teeth": [
+        "F07-runner-narrow",
+        "F07-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "narrow_rule",
+          "answer": {
+            "ok": false,
+            "exit": 2,
+            "phase": "test",
+            "error": "unsupported_runner: -B"
+          },
+          "why": "the rule accepts this runner"
+        },
+        {
+          "name": "accepted_not_run",
+          "patch": [
+            [
+              "as_exit",
+              1
+            ],
+            [
+              "set",
+              "answer.findings",
+              {
+                "collect_failed": true
+              }
+            ]
+          ],
+          "why": "an accepted runner runs: G's two tests collect and fail"
+        },
+        {
+          "name": "ran_nothing",
+          "patch": [
+            [
+              "set",
+              "answer.counts",
+              {
+                "collected": 0,
+                "failing": 0
+              }
+            ],
+            [
+              "set",
+              "answer.ids",
+              []
+            ],
+            [
+              "set",
+              "answer.failing",
+              []
+            ]
+          ],
+          "why": "G's two tests are collected and failing"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (a) both ways: a rule narrower than the doc's refuses a runner the doc names"
+    },
+    {
+      "name": "07b-test",
+      "doc": "07b `pytest -q -qq --quiet --basetemp=/x tests/test_acme.py # note` with the pytest shim -> two log lines, argv exactly [tests/test_acme.py, --rootdir, C, --collect-only, -q, -p, no:cacheprovider] and [tests/test_acme.py, --rootdir, C, --tb=no, -rfE, -q, -p, no:cacheprovider], C = the logged cwd != R, PYTHONDONTWRITEBYTECODE 1 on the first",
+      "expect": {
+        "cmd": "pytest -q -qq --quiet --basetemp=/x tests/test_acme.py # note",
+        "words": [
+          "tests/test_acme.py"
+        ],
+        "sample_exit": 0
+      },
+      "teeth": [
+        "F07-null-target",
+        "F07-quiet-kept",
+        "F07-basetemp-kept",
+        "F07-comment-kept",
+        "F07-run-in-root",
+        "F07-rootdir-not-cwd",
+        "F07-two-copies",
+        "F07-no-bytecode-env",
+        "F07-cacheprovider-on",
+        "F07-flags-reordered",
+        "F07-extra-call",
+        "F07-runner-rewritten"
+      ],
+      "known_bad": [
+        {
+          "name": "runs_nothing",
+          "patch": [
+            [
+              "set",
+              "shim",
+              []
+            ]
+          ],
+          "why": "the null-target and a rewritten runner both leave the shim's log empty"
+        },
+        {
+          "name": "one_call",
+          "patch": [
+            [
+              "del",
+              "shim.1"
+            ]
+          ],
+          "why": "a collect and a run"
+        },
+        {
+          "name": "three_calls",
+          "patch": [
+            [
+              "append",
+              "shim",
+              {
+                "argv": [
+                  "tests/test_acme.py",
+                  "--rootdir",
+                  "$C",
+                  "--tb=no",
+                  "-rfE",
+                  "-q",
+                  "-p",
+                  "no:cacheprovider"
+                ],
+                "cwd": "$C",
+                "PYTHONDONTWRITEBYTECODE": null
+              }
+            ]
+          ],
+          "why": "exactly two calls"
+        },
+        {
+          "name": "quiet_kept",
+          "patch": [
+            [
+              "set",
+              "shim.0.argv",
+              [
+                "-qq",
+                "tests/test_acme.py",
+                "--rootdir",
+                "$C",
+                "--collect-only",
+                "-q",
+                "-p",
+                "no:cacheprovider"
+              ]
+            ]
+          ],
+          "why": "-q+ words drop"
+        },
+        {
+          "name": "basetemp_kept",
+          "patch": [
+            [
+              "set",
+              "shim.1.argv",
+              [
+                "--basetemp=/x",
+                "tests/test_acme.py",
+                "--rootdir",
+                "$C",
+                "--tb=no",
+                "-rfE",
+                "-q",
+                "-p",
+                "no:cacheprovider"
+              ]
+            ]
+          ],
+          "why": "--basetemp words drop"
+        },
+        {
+          "name": "comment_kept",
+          "patch": [
+            [
+              "set",
+              "shim.0.argv",
+              [
+                "tests/test_acme.py",
+                "#",
+                "note",
+                "--rootdir",
+                "$C",
+                "--collect-only",
+                "-q",
+                "-p",
+                "no:cacheprovider"
+              ]
+            ]
+          ],
+          "why": "comments drop with the shell rule"
+        },
+        {
+          "name": "run_in_root",
+          "patch": [
+            [
+              "set",
+              "shim.0.cwd",
+              "$R"
+            ],
+            [
+              "set",
+              "shim.0.argv.2",
+              "$R"
+            ],
+            [
+              "set",
+              "shim.1.cwd",
+              "$R"
+            ],
+            [
+              "set",
+              "shim.1.argv.2",
+              "$R"
+            ]
+          ],
+          "why": "the copy root is never R"
+        },
+        {
+          "name": "rootdir_not_cwd",
+          "patch": [
+            [
+              "set",
+              "shim.1.argv.2",
+              "$T"
+            ]
+          ],
+          "why": "--rootdir = the cwd = the copy root"
+        },
+        {
+          "name": "two_copies",
+          "patch": [
+            [
+              "set",
+              "shim.1.cwd",
+              "$T"
+            ],
+            [
+              "set",
+              "shim.1.argv.2",
+              "$T"
+            ]
+          ],
+          "why": "collect and run in the one copy"
+        },
+        {
+          "name": "no_bytecode_env",
+          "patch": [
+            [
+              "set",
+              "shim.0.PYTHONDONTWRITEBYTECODE",
+              null
+            ]
+          ],
+          "why": "the collect runs with PYTHONDONTWRITEBYTECODE=1"
+        },
+        {
+          "name": "cacheprovider_on",
+          "patch": [
+            [
+              "set",
+              "shim.1.argv",
+              [
+                "tests/test_acme.py",
+                "--rootdir",
+                "$C",
+                "--tb=no",
+                "-rfE",
+                "-q"
+              ]
+            ]
+          ],
+          "why": "-p no:cacheprovider on both calls"
+        },
+        {
+          "name": "flags_reordered",
+          "patch": [
+            [
+              "set",
+              "shim.0.argv",
+              [
+                "tests/test_acme.py",
+                "--collect-only",
+                "-q",
+                "--rootdir",
+                "$C",
+                "-p",
+                "no:cacheprovider"
+              ]
+            ]
+          ],
+          "why": "the doc's argv exactly"
+        },
+        {
+          "name": "run_flags_on_collect",
+          "patch": [
+            [
+              "set",
+              "shim.0.argv",
+              [
+                "tests/test_acme.py",
+                "--rootdir",
+                "$C",
+                "--tb=no",
+                "-rfE",
+                "-q",
+                "-p",
+                "no:cacheprovider"
+              ]
+            ]
+          ],
+          "why": "the collect's own flags"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "the exact pytest calls, read from the shim's own log (E3)"
+    },
+    {
+      "name": "07b-handoff",
+      "doc": "07b through handoff (scope: the test command as handoff runs it): the same two calls",
+      "expect": {
+        "cmd": "pytest -q -qq --quiet --basetemp=/x tests/test_acme.py # note",
+        "words": [
+          "tests/test_acme.py"
+        ],
+        "sample_exit": 1,
+        "sub": "handoff"
+      },
+      "teeth": [
+        "F07-handoff-runner"
+      ],
+      "known_bad": [
+        {
+          "name": "runs_nothing",
+          "patch": [
+            [
+              "set",
+              "shim",
+              []
+            ]
+          ],
+          "why": "the null-target and a rewritten runner both leave the shim's log empty"
+        },
+        {
+          "name": "one_call",
+          "patch": [
+            [
+              "del",
+              "shim.1"
+            ]
+          ],
+          "why": "a collect and a run"
+        },
+        {
+          "name": "run_in_root",
+          "patch": [
+            [
+              "set",
+              "shim.0.cwd",
+              "$R"
+            ],
+            [
+              "set",
+              "shim.0.argv.2",
+              "$R"
+            ],
+            [
+              "set",
+              "shim.1.cwd",
+              "$R"
+            ],
+            [
+              "set",
+              "shim.1.argv.2",
+              "$R"
+            ]
+          ],
+          "why": "the copy root is never R"
+        },
+        {
+          "name": "no_bytecode_env",
+          "patch": [
+            [
+              "set",
+              "shim.0.PYTHONDONTWRITEBYTECODE",
+              null
+            ]
+          ],
+          "why": "the collect runs with PYTHONDONTWRITEBYTECODE=1"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "handoff's measurement is steps 1 to 4 again (R-TRUTH-08)"
+    },
+    {
+      "name": "07c",
+      "doc": "07c …::test_x passing, …::test_x_long failing -> failing = […::test_x_long]",
+      "expect": {
+        "cmd": "python3 -m pytest -q tests/test_x.py",
+        "exit": 1,
+        "failing": [
+          "tests/test_x.py::test_x_long"
+        ],
+        "counts": {
+          "collected": 2,
+          "failing": 1
+        },
+        "collected": [
+          "tests/test_x.py::test_x",
+          "tests/test_x.py::test_x_long"
+        ]
+      },
+      "teeth": [
+        "F07-bare-prefix",
+        "F07-shortest-match",
+        "F07-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "bare_prefix",
+          "patch": [
+            [
+              "set",
+              "answer.failing",
+              [
+                "tests/test_x.py::test_x",
+                "tests/test_x.py::test_x_long"
+              ]
+            ],
+            [
+              "set",
+              "answer.counts.failing",
+              2
+            ]
+          ],
+          "why": "a line continues with f alone or with `f - `, never with f then more of an id"
+        },
+        {
+          "name": "shortest_match",
+          "patch": [
+            [
+              "set",
+              "answer.failing",
+              [
+                "tests/test_x.py::test_x"
+              ]
+            ]
+          ],
+          "why": "the longest such f"
+        },
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "the match is of the whole id"
+    },
+    {
+      "name": "07d",
+      "doc": "07d a module with a syntax error -> collect_failed",
+      "expect": {
+        "cmd": "python3 -m pytest -q tests",
+        "exit": 1,
+        "has": {
+          "collect_failed": true
+        }
+      },
+      "teeth": [
+        "F07-collect-exit-ignored",
+        "F07-collect-failed-refusal",
+        "F07-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "finding_missing",
+          "patch": [
+            [
+              "del",
+              "answer.findings.collect_failed"
+            ]
+          ],
+          "why": "a non-zero collect exit is a finding even when ids were printed"
+        },
+        {
+          "name": "refusal",
+          "answer": {
+            "ok": false,
+            "exit": 2,
+            "phase": "test",
+            "error": "collect_failed: pytest exited 2"
+          },
+          "why": "a finding, never a refusal"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "with test_acme.py collected too, the row separates collect_failed from no_tests_collected"
+    },
+    {
+      "name": "07e",
+      "doc": "07e a test file with no test -> no_tests_collected, exit 1",
+      "expect": {
+        "cmd": "python3 -m pytest -q tests/test_empty.py",
+        "exit": 1,
+        "has": {
+          "no_tests_collected": true
+        }
+      },
+      "teeth": [
+        "F07-zero-ids-clean",
+        "F07-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "zero_clean",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test",
+            "findings": {},
+            "counts": {
+              "collected": 0,
+              "failing": 0
+            },
+            "ids": [],
+            "failing": []
+          },
+          "why": "zero ids never read clean (T2)"
+        },
+        {
+          "name": "finding_missing",
+          "patch": [
+            [
+              "del",
+              "answer.findings.no_tests_collected"
+            ]
+          ],
+          "why": "the finding is named"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "metric honesty: an empty set never reads clean"
+    },
+    {
+      "name": "07f",
+      "doc": "07f a conftest raising KeyboardInterrupt in pytest_runtest_setup -> run_failed",
+      "expect": {
+        "cmd": "python3 -m pytest -q tests/test_acme.py",
+        "exit": 1,
+        "has": {
+          "run_failed": true
+        }
+      },
+      "teeth": [
+        "F07-run-exit-ignored",
+        "F07-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "finding_missing",
+          "patch": [
+            [
+              "del",
+              "answer.findings.run_failed"
+            ]
+          ],
+          "why": "a run exit outside {0, 1} is a finding"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "an interrupted run is no measurement"
+    },
+    {
+      "name": "07g",
+      "doc": "07g 120 failing parametrized ids -> the failing list holds 51 items, the last …[+70]; counts.failing = 120",
+      "expect": {
+        "cmd": "python3 -m pytest -q tests/test_many.py",
+        "exit": 1,
+        "counts": {
+          "collected": 120,
+          "failing": 120
+        },
+        "order": true
+      },
+      "teeth": [
+        "F07-no-cut",
+        "F07-cut-marker-wrong",
+        "F07-counts-from-cut",
+        "F07-ids-before-findings",
+        "F07-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "no_cut",
+          "patch": [
+            [
+              "set",
+              "answer.failing",
+              {
+                "$ids": [
+                  0,
+                  120
+                ]
+              }
+            ]
+          ],
+          "why": "a list of over 50 ids is cut"
+        },
+        {
+          "name": "cut_without_marker",
+          "patch": [
+            [
+              "set",
+              "answer.failing",
+              {
+                "$ids": [
+                  0,
+                  50
+                ]
+              }
+            ]
+          ],
+          "why": "the cut says how many"
+        },
+        {
+          "name": "marker_counts_all",
+          "patch": [
+            [
+              "set",
+              "answer.failing",
+              {
+                "$ids": [
+                  0,
+                  50
+                ],
+                "then": [
+                  "…[+120]"
+                ]
+              }
+            ]
+          ],
+          "why": "K = the number cut"
+        },
+        {
+          "name": "marker_ascii",
+          "patch": [
+            [
+              "set",
+              "answer.failing",
+              {
+                "$ids": [
+                  0,
+                  50
+                ],
+                "then": [
+                  "...[+70]"
+                ]
+              }
+            ]
+          ],
+          "why": "the marker is …[+K]"
+        },
+        {
+          "name": "last_50",
+          "patch": [
+            [
+              "set",
+              "answer.failing",
+              {
+                "$ids": [
+                  70,
+                  120
+                ],
+                "then": [
+                  "…[+70]"
+                ]
+              }
+            ]
+          ],
+          "why": "its first 50"
+        },
+        {
+          "name": "counts_from_cut",
+          "patch": [
+            [
+              "set",
+              "answer.counts.failing",
+              51
+            ]
+          ],
+          "why": "counts count every id"
+        },
+        {
+          "name": "collected_uncut",
+          "patch": [
+            [
+              "set",
+              "answer.ids",
+              {
+                "$ids": [
+                  0,
+                  120
+                ]
+              }
+            ]
+          ],
+          "why": "every list of test ids is cut"
+        },
+        {
+          "name": "ids_first",
+          "patch": [
+            [
+              "first",
+              "answer.failing"
+            ]
+          ],
+          "why": "findings and counts precede any key holding a list of test ids"
+        },
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "the report the 65,536-byte cap cannot cut: findings first, lists cut at 50"
+    }
+  ]
+}
