@@ -1,0 +1,36 @@
+{
+ "claim": "C-TRUTH-35",
+ "lane": "handoff",
+ "why": "C-TRUTH-35 (R-TRUTH-14): the three tools hash to the claims doc's header pins, the checkers run the tools beside them and parse their output, and the agnostic check over the plugin root exits 0 with the user's deny list.",
+ "pin_doc": "docs/specs/truth-phases-claims.md",
+ "tools": [
+  "skills/truth-telling/scripts/claims_check.py",
+  "skills/truth-telling/scripts/write_handoff.py",
+  "skills/execute/scripts/check_handoff.py"
+ ],
+ "one_byte": "\n",
+ "deny_list": "~/.config/truth-loop/agnostic-deny.txt",
+ "probe": {
+  "entry": "import",
+  "built_file": "skills/pipeline/scripts/truth_gate.py",
+  "why": "a deny list outside the tree naming a word every Python script holds: the built script must be among the scanned text files"
+ },
+ "garbage_tools": [
+  {
+   "name": "35c_claim_beside_a_garbage_claims_check",
+   "sub": "claim",
+   "tool": "skills/truth-telling/scripts/claims_check.py",
+   "text": "print('oops')\n",
+   "error_token": "claims_check_failed",
+   "why": "the row's pairing: a garbage claims_check beside the gate makes `claim` exit 2 claims_check_failed; the same layout with the real tool exits 0"
+  },
+  {
+   "name": "35c_handoff_beside_a_garbage_check_handoff",
+   "sub": "handoff",
+   "tool": "skills/execute/scripts/check_handoff.py",
+   "text": "print('oops')\n",
+   "error_token": null,
+   "why": "a tool that printed no usable JSON is exit 2 (R-TRUTH-01; the token is not fixed); the same layout with the real tool exits 0"
+  }
+ ]
+}

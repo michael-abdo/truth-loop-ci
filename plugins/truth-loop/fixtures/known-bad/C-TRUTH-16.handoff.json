@@ -1,0 +1,195 @@
+{
+ "claim": "C-TRUTH-16",
+ "lane": "handoff",
+ "why": "C-TRUTH-16 (R-TRUTH-08, part two): the handoff gate measures the ids again in a fresh scratch copy with --test-command and only compares them with test_ids and baseline.failing. Same row form and setup verbs as C-TRUTH-15.handoff.json. A list expectation `set` compares the list as a set; `cut` and `rest` say the list holds `cut` distinct ids drawn from `pool`, then the marker \u2026[+rest].",
+ "rows": [
+  {
+   "name": "16a_committed_failing_test_more",
+   "row": "16a",
+   "setup": [
+    {
+     "append": "tests/test_acme.py",
+     "text": "\n\ndef test_C_ACME_01_more():\n    \"\"\"@claim C-ACME-01\"\"\"\n    assert verdict(\"C-ACME-01\") == \"pass\"\n"
+    },
+    {
+     "commit": "acme: one more failing test"
+    }
+   ],
+   "expect": {
+    "exit": 1,
+    "findings": [
+     "handoff_changed",
+     "ids_differ"
+    ],
+    "exact": true,
+    "only_in_run": {
+     "set": [
+      "tests/test_acme.py::test_C_ACME_01_more"
+     ]
+    },
+    "only_in_handoff": {
+     "set": []
+    }
+   },
+   "why": "a new failing id the handoff never listed: only in the run (the locked test file changed too)"
+  },
+  {
+   "name": "16b_fixture_made_passing",
+   "row": "16b",
+   "setup": [
+    {
+     "replace": "fixtures/known-bad/C-ACME-02.json",
+     "old": "fail",
+     "new": "pass"
+    }
+   ],
+   "expect": {
+    "exit": 1,
+    "findings": [
+     "handoff_changed",
+     "ids_differ"
+    ],
+    "exact": true,
+    "only_in_handoff": {
+     "set": [
+      "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+     ]
+    },
+    "only_in_run": {
+     "set": []
+    }
+   },
+   "why": "reality changes, the handoff does not: a checker that re-reads the handoff reads red"
+  },
+  {
+   "name": "16c_runner_node",
+   "row": "16c",
+   "test_command": "node x",
+   "setup": [],
+   "expect": {
+    "exit": 2,
+    "error_token": "unsupported_runner"
+   },
+   "why": "the measurement's own exit 2 token"
+  },
+  {
+   "name": "16c_root_without_git",
+   "row": "16c",
+   "setup": [
+    {
+     "remove": ".git"
+    }
+   ],
+   "expect": {
+    "exit": 2,
+    "error_token": "not_a_repo"
+   },
+   "why": "the measurement's own exit 2 token; check_handoff alone still reads the handoff ok"
+  },
+  {
+   "name": "16d_module_with_a_syntax_error",
+   "row": "16d",
+   "setup": [
+    {
+     "append": "tests/test_acme.py",
+     "text": "\n\ndef broken(:\n"
+    }
+   ],
+   "expect": {
+    "exit": 1,
+    "findings": [
+     "collect_failed"
+    ]
+   },
+   "why": "a collect exit other than 0 is a finding of the row, not exit 2"
+  },
+  {
+   "name": "16e_sixty_more_collected_ids",
+   "row": "16e",
+   "setup": [
+    {
+     "append": "tests/test_acme.py",
+     "text": "\n\nimport pytest\n\n\n@pytest.mark.parametrize(\"n\", range(60))\ndef test_extra(n):\n    assert n >= 0\n"
+    }
+   ],
+   "expect": {
+    "exit": 1,
+    "findings": [
+     "handoff_changed",
+     "ids_differ"
+    ],
+    "exact": true,
+    "only_in_run": {
+     "cut": 50,
+     "rest": 10,
+     "pool": [
+      "tests/test_acme.py::test_extra[0]",
+      "tests/test_acme.py::test_extra[1]",
+      "tests/test_acme.py::test_extra[2]",
+      "tests/test_acme.py::test_extra[3]",
+      "tests/test_acme.py::test_extra[4]",
+      "tests/test_acme.py::test_extra[5]",
+      "tests/test_acme.py::test_extra[6]",
+      "tests/test_acme.py::test_extra[7]",
+      "tests/test_acme.py::test_extra[8]",
+      "tests/test_acme.py::test_extra[9]",
+      "tests/test_acme.py::test_extra[10]",
+      "tests/test_acme.py::test_extra[11]",
+      "tests/test_acme.py::test_extra[12]",
+      "tests/test_acme.py::test_extra[13]",
+      "tests/test_acme.py::test_extra[14]",
+      "tests/test_acme.py::test_extra[15]",
+      "tests/test_acme.py::test_extra[16]",
+      "tests/test_acme.py::test_extra[17]",
+      "tests/test_acme.py::test_extra[18]",
+      "tests/test_acme.py::test_extra[19]",
+      "tests/test_acme.py::test_extra[20]",
+      "tests/test_acme.py::test_extra[21]",
+      "tests/test_acme.py::test_extra[22]",
+      "tests/test_acme.py::test_extra[23]",
+      "tests/test_acme.py::test_extra[24]",
+      "tests/test_acme.py::test_extra[25]",
+      "tests/test_acme.py::test_extra[26]",
+      "tests/test_acme.py::test_extra[27]",
+      "tests/test_acme.py::test_extra[28]",
+      "tests/test_acme.py::test_extra[29]",
+      "tests/test_acme.py::test_extra[30]",
+      "tests/test_acme.py::test_extra[31]",
+      "tests/test_acme.py::test_extra[32]",
+      "tests/test_acme.py::test_extra[33]",
+      "tests/test_acme.py::test_extra[34]",
+      "tests/test_acme.py::test_extra[35]",
+      "tests/test_acme.py::test_extra[36]",
+      "tests/test_acme.py::test_extra[37]",
+      "tests/test_acme.py::test_extra[38]",
+      "tests/test_acme.py::test_extra[39]",
+      "tests/test_acme.py::test_extra[40]",
+      "tests/test_acme.py::test_extra[41]",
+      "tests/test_acme.py::test_extra[42]",
+      "tests/test_acme.py::test_extra[43]",
+      "tests/test_acme.py::test_extra[44]",
+      "tests/test_acme.py::test_extra[45]",
+      "tests/test_acme.py::test_extra[46]",
+      "tests/test_acme.py::test_extra[47]",
+      "tests/test_acme.py::test_extra[48]",
+      "tests/test_acme.py::test_extra[49]",
+      "tests/test_acme.py::test_extra[50]",
+      "tests/test_acme.py::test_extra[51]",
+      "tests/test_acme.py::test_extra[52]",
+      "tests/test_acme.py::test_extra[53]",
+      "tests/test_acme.py::test_extra[54]",
+      "tests/test_acme.py::test_extra[55]",
+      "tests/test_acme.py::test_extra[56]",
+      "tests/test_acme.py::test_extra[57]",
+      "tests/test_acme.py::test_extra[58]",
+      "tests/test_acme.py::test_extra[59]"
+     ]
+    },
+    "only_in_handoff": {
+     "set": []
+    }
+   },
+   "why": "60 passing ids the handoff never listed: only_in_run holds its first 50, then \u2026[+10]"
+  }
+ ]
+}

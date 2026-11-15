@@ -1,0 +1,978 @@
+"""Tests for the truth phases, lane `handoff` (truth-loop v2, build step 7, slice 2).
+
+Claims: docs/specs/truth-phases-claims.md, section 6 lane `handoff`: C-TRUTH-15 and C-TRUTH-16 (the handoff gate of
+truth_gate.py, R-TRUTH-08), C-TRUTH-35 (the three tools keep their bytes, the plugin stays agnostic, R-TRUTH-14) and
+C-TRUTH-36 (what holds after the retire commit, R-TRUTH-14 and R-TRUTH-09). Each test names its claim in its name and
+carries an `@claim` tag in its docstring. The rows sit at fixtures/known-bad/C-TRUTH-<nn>.handoff.json and drive the
+parametrized cases; CLAIM_ROWS below is copied from the claim text, never from a fixture, so a dropped or softened
+row reads red.
+
+Evidence floor (claims 0.4): every truth_gate.py (TG) and gate_phase.py (GP) run is its own `[sys.executable, "-I",
+...]` process with a 300 s timeout (a timeout is red, never retried), launched from an empty folder outside the repo
+under test. An answer is TG's whole stdout parsed as one JSON object, and its `exit` must equal the process exit.
+Rows are read back from `.truth/ledger.jsonl` and from `ledger.py log`, another process, on a copy. Git state comes
+from `git` subprocesses. Expected values come from the claims doc, the spec and the bytes these tests write (R17):
+G's ids, digests and paths are known by construction; the pinned claims_check.py and write_handoff.py build G's map
+and handoff; the base values of C-TRUTH-36 were read from the base commit when its fixture was written.
+
+Red today (base: truth_gate.py does not exist; GP refuses `--model` in checker mode; the retire commit has not
+landed): every TG row reads `no answer`, because `python3 -I <missing>` exits 2 with an empty stdout (so no row trusts
+an exit code alone). The halves that hold today are paired with a half that needs the build in the same test: 35a
+(the pins) and 35b (the agnostic check) with a TG run or a scan of the built script; 36a's resume-only twins with
+the checker-mode cases; 36c (committed handoffs verify) and 36d (pre-existing tests stay green) with the retire
+commit's own mark, the `checker --model` element gone from CLAIM_LIST. 36d runs every pre-existing test file's
+collection and the at-risk tests the spec and the claim name; the full suite's "0 failed" is the binding gate's
+summary line, which the build review records (the claim's E3).
+
+Overrides, for the mutation sweep only: TRUTH_GATE_SCRIPT=<a truth_gate.py inside a copy of the plugin layout> (its
+folder holds the other scripts of skills/pipeline/scripts, and ../../truth-telling/scripts and ../../execute/scripts
+hold the two sibling tools); GATE_PHASE_SCRIPT as test_gate_phase.py reads it.
+"""
+import ast
+import glob
+import hashlib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+
+import pytest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+if HERE not in sys.path:
+    sys.path.insert(0, HERE)
+
+import test_gate_phase as base  # noqa: E402  the locked module beside this file: its helpers, never its tests by name
+import test_gate_phase_r4_cli as r4  # noqa: E402  the r4 lane's own case expansion (prepare, expand, run_line)
+from test_gate_phase import plugin_ledger_untouched  # noqa: E402,F401  guard: the plugin's own ledger never changes
+
+PY = sys.executable
+PLUGIN = base.PLUGIN
+REPO_TOP = os.path.dirname(os.path.dirname(PLUGIN))  # the committed handoffs name paths from here
+FIX = base.FIX
+TG = os.environ.get("TRUTH_GATE_SCRIPT") or os.path.join(HERE, "truth_gate.py")
+TG_DIR = os.path.dirname(os.path.realpath(TG))
+CLAIMS_CHECK = os.path.join(PLUGIN, "skills", "truth-telling", "scripts", "claims_check.py")
+WRITE_HANDOFF = os.path.join(PLUGIN, "skills", "truth-telling", "scripts", "write_handoff.py")
+CHECK_HANDOFF = os.path.join(PLUGIN, "skills", "execute", "scripts", "check_handoff.py")
+LEDGER = base.LEDGER
+AGNOSTIC = os.path.join(HERE, "agnostic_check.py")
+TIMEOUT = 300  # claims 0.4: seconds per process; a timeout is red, never retried
+ERROR_RX = re.compile(r"^[a-z][a-z_]*: ")
+MARK = "…"  # the cut marker of R-TRUTH-05: `...[+N]` with one ellipsis character
+
+
+# ---- this lane's fixtures and the claims' own rows ------------------------------------------------------------
+def lane_doc(cid):
+    with open(os.path.join(FIX, f"{cid}.handoff.json"), encoding="utf-8") as f:
+        return json.load(f)
+
+
+def row_ids(row):
+    return row["name"]
+
+
+# Copied from the claim text (section 1): per row, each sub-case as (exit, finding or error token). A tuple token
+# means every one of those findings in ONE run. Every pair needs its own fixture case, and every fixture case must
+# match a pair of its row: a fixture that drops a row or softens its verdict reads red in every test that reads it.
+CLAIM_ROWS = {
+    "C-TRUTH-15": {
+        "15a": [(0, None)],
+        "15b": [(1, "handoff_unlocked")],
+        "15c": [(1, "handoff_changed")],
+        "15d": [(1, "handoff_changed"), (1, "handoff_changed")],
+        "15e": [(2, "check_handoff_failed")],
+        "15f": [(1, "handoff_paths"), (1, "handoff_paths")],
+        "15g": [(0, None), (1, "test_command_mismatch")],
+        "15h": [(1, "authored_by_mismatch"), (0, None)],
+        "15i": [(1, ("handoff_paths", "test_command_mismatch", "authored_by_mismatch"))],
+    },
+    "C-TRUTH-16": {
+        "16a": [(1, "ids_differ")],
+        "16b": [(1, "ids_differ")],
+        "16c": [(2, "unsupported_runner"), (2, "not_a_repo")],
+        "16d": [(1, "collect_failed")],
+        "16e": [(1, "ids_differ")],
+    },
+}
+
+
+def case_matches(case, pair):
+    exit_code, token = pair
+    exp = case["expect"]
+    if exp["exit"] != exit_code:
+        return False
+    if exit_code == 0:
+        return token is None
+    if exit_code == 2:
+        return exp.get("error_token") == token
+    want = set(token) if isinstance(token, tuple) else {token}
+    return want <= set(exp.get("findings", []))
+
+
+def assert_fixture_holds_the_claim_rows(cid, rows):
+    """The fixture holds every sub-case of the claim's rows (CLAIM_ROWS), each case names a row of the claim and a
+    verdict that row allows, and the list expectations the row text names are present."""
+    claim = CLAIM_ROWS[cid]
+    names = [r["name"] for r in rows]
+    assert len(names) == len(set(names)), ("duplicate case names", names)
+    for r in rows:
+        assert r["row"] in claim, (r["name"], "names no row of", cid)
+        assert any(case_matches(r, pair) for pair in claim[r["row"]]), (r["name"], "a verdict its row does not say")
+    for row, pairs in claim.items():
+        free = [r for r in rows if r["row"] == row]
+        for pair in pairs:
+            hit = next((r for r in free if case_matches(r, pair)), None)
+            assert hit is not None, (cid, row, pair, "no fixture case")
+            free.remove(hit)
+    by_row = {}
+    for r in rows:
+        by_row.setdefault(r["row"], []).append(r)
+    if cid == "C-TRUTH-15":
+        (c15,) = by_row["15c"]
+        assert c15["expect"]["handoff_changed"]["edited"] == ["fixtures/known-bad/C-ACME-01.json"], c15
+        assert any(r["expect"].get("names", {}).get("authored_by_mismatch") == ["model-t", "model-x"]
+                   for r in by_row["15h"]), "15h names both values"
+    if cid == "C-TRUTH-16":
+        assert any("tests/test_acme.py::test_C_ACME_01_more" in r["expect"].get("only_in_run", {}).get("set", [])
+                   for r in by_row["16a"]), "16a: its id in only_in_run"
+        assert any("tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+                   in r["expect"].get("only_in_handoff", {}).get("set", []) for r in by_row["16b"]), "16b"
+        assert any(r["expect"].get("only_in_run", {}).get("cut") == 50 and r["expect"]["only_in_run"]["rest"] == 10
+                   and len(r["expect"]["only_in_run"]["pool"]) == 60 for r in by_row["16e"]), "16e: 51 items, +10"
+
+
+ROWS_15 = lane_doc("C-TRUTH-15")["rows"]
+ROWS_16 = lane_doc("C-TRUTH-16")["rows"]
+DOC_35 = lane_doc("C-TRUTH-35")
+DOC_36 = lane_doc("C-TRUTH-36")
+
+
+# ---- small helpers --------------------------------------------------------------------------------------------
+def sha_bytes(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+def mk(path):
+    os.makedirs(path, exist_ok=True)
+    return path
+
+
+def text_of(p):
+    return p.decode("utf-8", "replace") if isinstance(p, bytes) else p
+
+
+def canonical(obj):
+    """Claims 0.1 canonical bytes."""
+    return (json.dumps(obj, sort_keys=True, indent=2) + "\n").encode("utf-8")
+
+
+def strings_in(v):
+    """Every string inside a JSON value, dict keys included."""
+    if isinstance(v, str):
+        return [v]
+    if isinstance(v, dict):
+        return [s for k, x in v.items() for s in [k] + strings_in(x)]
+    if isinstance(v, list):
+        return [s for x in v for s in strings_in(x)]
+    return []
+
+
+def empty(v):
+    return v is None or v is False or (isinstance(v, (str, list, dict)) and len(v) == 0)
+
+
+# ---- G, the clean repo of claims 0.2, built here from its words -------------------------------------------------
+SPEC = "docs/specs/acme-spec.md"
+CLAIMS = "docs/specs/acme-claims.md"
+MAP = "docs/specs/acme-claims-map.json"
+FACTS = "docs/specs/acme-review-facts.json"
+HANDOFF = "docs/specs/acme-handoff.json"
+TESTS = "tests/test_acme.py"
+FIXDIR = "fixtures/known-bad"
+KB = ("fixtures/known-bad/C-ACME-01.json", "fixtures/known-bad/C-ACME-02.json")
+CMD = "python3 -m pytest -q tests/test_acme.py"
+IDS = ["tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+       "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"]
+AUTHORED = {"claims": "model-c", "tests": "model-t", "review": "model-r"}
+MODELS = {"claims": "model-c", "tests": "model-t", "review": "model-r", "recheck": "model-k", "equivalents": "model-j"}
+SPEC_TEXT = ("# Acme spec\n\n#### R-ACME-01 · a\nThe first requirement.\n\n"
+             "#### R-ACME-02 · b\nThe second requirement.\n")
+CLAIMS_TEXT = ("# Acme claims\n\n> source: acme-spec.md sha256:{digest}\n\n"
+               "#### C-ACME-01 · a\nCovers: R-ACME-01\n\nThe first claim.\n\n"
+               "#### C-ACME-02 · b\nCovers: R-ACME-02\n\nThe second claim.\n")
+TEST_TEXT = '''import json
+import os
+
+FIX = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "fixtures", "known-bad")
+
+
+def verdict(cid):
+    with open(os.path.join(FIX, cid + ".json"), encoding="utf-8") as f:
+        return json.load(f)["verdict"]
+
+
+def test_C_ACME_01_known_bad_reads_red():
+    """@claim C-ACME-01"""
+    assert verdict("C-ACME-01") == "pass"
+
+
+def test_C_ACME_02_known_bad_reads_red():
+    """@claim C-ACME-02"""
+    assert verdict("C-ACME-02") == "pass"
+'''
+FIXTURE_TEXT = '{"verdict": "fail"}\n'
+
+
+class G:
+    """One case's world: G (claims 0.2) under `<base>/g`, plus an empty launch folder, a home, a fresh TMPDIR per
+    run and a bin folder whose `python3` is this interpreter (the one that runs pytest)."""
+
+    def __init__(self, base_dir):
+        self.base = mk(str(base_dir))
+        self.root = os.path.join(self.base, "g")
+        self.cwd = mk(os.path.join(self.base, "cwd"))
+        self.home = mk(os.path.join(self.base, "home"))
+        self.bin = mk(os.path.join(self.base, "bin"))
+        self.hooks = mk(os.path.join(self.base, "no-hooks"))
+        os.symlink(PY, os.path.join(self.bin, "python3"))
+        self._n = 0
+        self.build()
+
+    # -- processes --
+    def env(self):
+        return {"PATH": self.bin + os.pathsep + os.environ.get("PATH", "/usr/bin:/bin"), "HOME": self.home,
+                "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": os.devnull}
+
+    def git(self, *args, cwd=None, ok=True):
+        p = subprocess.run(["git"] + list(args), cwd=cwd or self.root, env=self.env(), capture_output=True,
+                           stdin=subprocess.DEVNULL, timeout=TIMEOUT)
+        if ok:
+            assert p.returncode == 0, ("git", args, text_of(p.stderr)[-400:])
+        return p
+
+    def run(self, argv, cwd=None):
+        p = subprocess.run(argv, cwd=cwd or self.cwd, env=self.env(), capture_output=True,
+                           stdin=subprocess.DEVNULL, timeout=TIMEOUT)
+        return p
+
+    # -- files --
+    def path(self, rel):
+        return os.path.join(self.root, rel)
+
+    def write(self, rel, data):
+        full = self.path(rel)
+        mk(os.path.dirname(full))
+        with open(full, "wb") as f:
+            f.write(data.encode("utf-8") if isinstance(data, str) else data)
+        return sha_bytes(data.encode("utf-8") if isinstance(data, str) else data)
+
+    def read(self, rel):
+        with open(self.path(rel), "rb") as f:
+            return f.read()
+
+    def sha(self, rel):
+        return sha_bytes(self.read(rel))
+
+    def commit(self, message):
+        self.git("add", "-A", "--", ".", ":(exclude).truth")
+        self.git("commit", "-q", "-m", message)
+
+    # -- the parts of G --
+    def facts_obj(self, models=None):
+        return {"schema": "truth-review-facts/1", "slug": "acme", "models": dict(models or MODELS),
+                "independence_ok": True,
+                "recheck": {"changed": False, "entries": 0, "contradicts": [], "invented": [], "toothless": []},
+                "equivalents": {"checked": 0, "survivors": [], "judged": [], "details": {}},
+                "bound": {"claims": self.sha(CLAIMS), "tests": {TESTS: self.sha(TESTS)},
+                          "fixtures": {k: self.sha(k) for k in KB}},
+                "carried": {"contradicts": [], "toothless": [], "survivors": [], "details": {}}}
+
+    def write_handoff(self, claims_path=CLAIMS, extra_test_files=(), fixtures=True):
+        argv = [PY, "-I", WRITE_HANDOFF, "--root", self.root, "--slug", "acme", "--claims-path", claims_path,
+                "--claims-commit", self.head, "--test-command", CMD, "--test-file", TESTS]
+        for t in extra_test_files:
+            argv += ["--test-file", t]
+        for i in IDS:
+            argv += ["--test-id", i]
+        for i in IDS:
+            argv += ["--failing", i]
+        argv += ["--authored-by", json.dumps(AUTHORED), "--claims-map", MAP]
+        if fixtures:
+            argv += ["--fixtures", FIXDIR]
+        argv += ["--expect-count", "2", "--out", self.path(HANDOFF)]
+        p = self.run(argv)
+        assert p.returncode == 0, ("write_handoff refused G's handoff", text_of(p.stderr)[-400:])
+
+    def build(self):
+        above = subprocess.run(["git", "-C", self.base, "rev-parse", "--is-inside-work-tree"], env=self.env(),
+                               capture_output=True, stdin=subprocess.DEVNULL, timeout=TIMEOUT)
+        assert above.returncode != 0, "claims 0.2: G must sit in a temp folder outside any repo"
+        mk(self.root)
+        self.git("init", "-q")
+        self.git("config", "user.name", "Acme Tester")
+        self.git("config", "user.email", "tester@example.invalid")
+        self.git("config", "commit.gpgsign", "false")
+        self.git("config", "core.hooksPath", self.hooks)
+        spec_digest = self.write(SPEC, SPEC_TEXT)
+        self.write(CLAIMS, CLAIMS_TEXT.format(digest=spec_digest))
+        self.write(TESTS, TEST_TEXT)
+        for k in KB:
+            self.write(k, FIXTURE_TEXT)
+        p = self.run([PY, "-I", CLAIMS_CHECK, "--root", self.root, "--claims", self.path(CLAIMS), "--tests",
+                      self.path(TESTS), "--fixtures", self.path(FIXDIR), "--map-out", self.path(MAP)])
+        assert p.returncode == 0, ("claims_check on G", text_of(p.stdout)[-600:])
+        self.write(FACTS, canonical(self.facts_obj()))
+        self.commit("acme: spec, claims, tests, fixtures, map and facts")
+        self.head = text_of(self.git("rev-parse", "HEAD").stdout).strip()
+        self.write_handoff()
+        p = self.run([PY, "-I", LEDGER, "--repo", self.root, "init"])
+        assert p.returncode == 0, ("ledger.py init", text_of(p.stdout)[-300:])
+        self.commit("acme: handoff")
+
+    # -- the change x of a row (claims 0.2 "G+x") --
+    def apply(self, step):
+        if "replace" in step:
+            data = self.read(step["replace"]).decode("utf-8")
+            assert data.count(step["old"]) == 1, (step, data)
+            self.write(step["replace"], data.replace(step["old"], step["new"]))
+        elif "append" in step:
+            self.write(step["append"], self.read(step["append"]).decode("utf-8") + step["text"])
+        elif "write" in step:
+            self.write(step["write"], step["text"])
+        elif "copy" in step:
+            self.write(step["to"], self.read(step["copy"]))
+        elif "remove" in step:
+            full = self.path(step["remove"])
+            if os.path.isdir(full) and not os.path.islink(full):
+                shutil.rmtree(full)
+            else:
+                os.remove(full)
+        elif "commit" in step:
+            self.commit(step["commit"])
+        elif "handoff" in step:
+            h = step["handoff"]
+            self.write_handoff(claims_path=h.get("claims_path", CLAIMS), extra_test_files=h.get("extra_test_files", ()),
+                               fixtures=h.get("fixtures", True))
+        elif "facts_models" in step:
+            models = dict(MODELS)
+            models.update(step["facts_models"])
+            self.write(FACTS, canonical(self.facts_obj(models)))
+        else:
+            raise AssertionError(f"unknown setup verb: {step}")
+
+    # -- IL(handoff) of claims 0.1, from the bytes this test wrote --
+    def input_list(self):
+        with open(self.path(MAP), encoding="utf-8") as f:
+            m = json.load(f)
+        names = {SPEC, CLAIMS, MAP, FACTS, HANDOFF}
+        for c in m["claims"].values():
+            names.update(c["tests"])
+        for d, _dirs, files in os.walk(self.path(FIXDIR)):
+            for n in files:
+                full = os.path.join(d, n)
+                if os.path.isfile(full) and not os.path.islink(full):
+                    names.add(os.path.relpath(full, self.root).replace(os.sep, "/"))
+        return sorted(names)
+
+    # -- TG --
+    def handoff_argv(self, test_command=CMD, with_input=False):
+        argv = ["handoff", "--root", self.root, "--handoff", HANDOFF, "--facts", FACTS, "--map", MAP,
+                "--claims", CLAIMS, "--test-command", test_command]
+        if with_input:
+            argv += ["--spec", SPEC]
+            for n in self.input_list():
+                argv += ["--input", n]
+        return argv
+
+    def tg(self, argv, script=None):
+        """E1 + E3 source: TG as its own `python3 -I` process from an empty folder, a fresh TMPDIR per run."""
+        self._n += 1
+        env = self.env()
+        env["TMPDIR"] = mk(os.path.join(self.base, f"tmp{self._n}"))
+        return subprocess.run([PY, "-I", script or TG] + list(argv), cwd=self.cwd, env=env, capture_output=True,
+                              stdin=subprocess.DEVNULL, timeout=TIMEOUT)
+
+
+def answer(proc, phase, script=None):
+    """Claims 0.1 and R-TRUTH-01's contract for one TG run: the whole stdout is one JSON object with ok, exit and phase;
+    exit = the process exit, in {0, 1, 2}; ok = (exit == 0); exit 2 exactly when `error` reads `<token>: `."""
+    out, err = text_of(proc.stdout), text_of(proc.stderr)
+    try:
+        obj = json.loads(out)
+    except ValueError:
+        obj = None
+    built = os.path.isfile(script or TG)
+    assert isinstance(obj, dict), ("no answer: the whole stdout is not one JSON object", "exit", proc.returncode,
+                                   "truth_gate.py " + ("present" if built else "missing (not built yet)"),
+                                   out[:300], err[-300:])
+    for k in ("ok", "exit", "phase"):
+        assert k in obj, ("the answer lacks", k, obj)
+    assert obj["phase"] == phase, (obj["phase"], phase)
+    assert type(obj["exit"]) is int and obj["exit"] in (0, 1, 2), obj["exit"]
+    assert obj["exit"] == proc.returncode, ("answer exit", obj["exit"], "process exit", proc.returncode)
+    assert obj["ok"] is (obj["exit"] == 0), obj
+    has_error = isinstance(obj.get("error"), str) and bool(ERROR_RX.match(obj["error"]))
+    assert has_error is (obj["exit"] == 2), ("exit 2 <=> error `<token>: detail`", obj)
+    return obj
+
+
+def finding_set(obj):
+    f = obj["findings"]
+    assert isinstance(f, dict), ("findings is no object", f)
+    return {k for k, v in f.items() if not empty(v)}
+
+
+def id_lists(obj):
+    """(only_in_handoff, only_in_run) of an `ids_differ` finding: held in the finding itself, or beside `findings`
+    in the answer (the claim fixes the lists, not where they sit); never a default."""
+    v = obj["findings"]["ids_differ"]
+    if isinstance(v, dict) and "only_in_handoff" in v and "only_in_run" in v:
+        a, b = v["only_in_handoff"], v["only_in_run"]
+    else:
+        assert "only_in_handoff" in obj and "only_in_run" in obj, ("ids_differ without its two lists", obj)
+        a, b = obj["only_in_handoff"], obj["only_in_run"]
+    assert isinstance(a, list) and isinstance(b, list), (a, b)
+    assert all(isinstance(x, str) for x in a + b), (a, b)
+    return a, b
+
+
+def check_list(got, want, label):
+    if "set" in want:
+        assert set(got) == set(want["set"]), (label, got, want["set"])
+    if "cut" in want:
+        cut, rest, pool = want["cut"], want["rest"], set(want["pool"])
+        assert len(got) == cut + 1, (label, "items", len(got), got[-3:])
+        assert got[-1] == f"{MARK}[+{rest}]", (label, "marker", got[-1])
+        assert len(set(got[:cut])) == cut and set(got[:cut]) <= pool, (label, "the first ids", got[:5])
+
+
+def check_answer(obj, exp, label):
+    """One row's required result (any other result is the violation)."""
+    assert obj["exit"] == exp["exit"], (label, "exit", obj["exit"], "want", exp["exit"], obj)
+    if exp["exit"] == 2:
+        token = obj["error"].split(": ", 1)[0]
+        if exp.get("error_token") is not None:
+            assert token == exp["error_token"], (label, obj["error"])
+        return
+    if exp["exit"] == 0:
+        if "findings" in obj:  # optional on a pass; when present it holds no finding (an empty object or list)
+            f = obj["findings"]
+            assert isinstance(f, (dict, list)) and not [v for v in (f.values() if isinstance(f, dict) else f)
+                                                        if not empty(v)], (label, "exit 0 only with no finding", obj)
+        return
+    assert "findings" in obj, (label, "exit 1 without findings", obj)
+    got, want = finding_set(obj), set(exp["findings"])
+    assert want <= got, (label, "missing findings", sorted(want - got), obj["findings"])
+    if exp.get("exact"):
+        assert got == want, (label, "other findings", sorted(got - want), obj["findings"])
+    if "handoff_changed" in exp:
+        hc = obj["findings"]["handoff_changed"]
+        assert isinstance(hc, dict), (label, "handoff_changed holds no edited/missing/added", hc)
+        for k in ("edited", "missing", "added"):
+            assert k in hc and isinstance(hc[k], list), (label, "handoff_changed lacks", k, hc)
+            assert sorted(hc[k]) == sorted(exp["handoff_changed"][k]), (label, k, hc[k])
+    for token, names in exp.get("names", {}).items():
+        held = set(strings_in(obj["findings"][token]))
+        for n in names:
+            assert n in held, (label, token, "does not name", n, obj["findings"][token])
+    if "only_in_run" in exp or "only_in_handoff" in exp:
+        a, b = id_lists(obj)
+        if "only_in_handoff" in exp:
+            check_list(a, exp["only_in_handoff"], label + " only_in_handoff")
+        if "only_in_run" in exp:
+            check_list(b, exp["only_in_run"], label + " only_in_run")
+
+
+def run_row(row, tmp_path):
+    g = G(tmp_path / "case")
+    for step in row["setup"]:
+        g.apply(step)
+    proc = g.tg(g.handoff_argv(test_command=row.get("test_command", CMD), with_input=row.get("with_input", False)))
+    obj = answer(proc, "handoff")
+    check_answer(obj, row["expect"], row["name"])
+    return g, obj
+
+
+# ===============================================================================================================
+# C-TRUTH-15 · Handoff gate: version 2, untouched locks, the gate's paths, command and authors
+# ===============================================================================================================
+@pytest.mark.parametrize("row", ROWS_15, ids=row_ids)
+def test_C_TRUTH_15_handoff_gate_row(row, tmp_path):
+    """@claim C-TRUTH-15 · rows 15a to 15i (B_f: fixtures/known-bad/C-TRUTH-15.handoff.json). `handoff --root R
+    --handoff H --facts P --map M --claims C --test-command CMD [--input ...]` on G with the row's change: G and the
+    blank/strip twins exit 0 with no finding; a version-1 handoff is handoff_unlocked; an edited or added locked file
+    is handoff_changed holding check_handoff's edited, missing and added; a handoff check_handoff cannot read is exit
+    2 check_handoff_failed; claims_path or the test-file set off the gate's flags is handoff_paths; another command is
+    test_command_mismatch; an author off the facts' models is authored_by_mismatch naming both; 15i collects all
+    three in one run. Each answer is the whole stdout as one JSON object whose exit is the process exit. The fixture
+    must hold the claim's whole row list first (CLAIM_ROWS). today: RED (truth_gate.py is missing: no answer)."""
+    assert_fixture_holds_the_claim_rows("C-TRUTH-15", ROWS_15)
+    run_row(row, tmp_path)
+
+
+# ===============================================================================================================
+# C-TRUTH-16 · Handoff gate: the ids are measured again, fresh, and only compared
+# ===============================================================================================================
+@pytest.mark.parametrize("row", ROWS_16, ids=row_ids)
+def test_C_TRUTH_16_handoff_ids_measured_again(row, tmp_path):
+    """@claim C-TRUTH-16 · rows 16a to 16e (B_f: fixtures/known-bad/C-TRUTH-16.handoff.json). The handoff gate
+    measures collected and failing ids again in a fresh scratch copy with --test-command and compares them with
+    test_ids and baseline.failing: a new failing id is ids_differ with it only in the run; a fixture made passing
+    (the handoff unchanged) is ids_differ with its id only in the handoff; `node x` and a root without .git are exit 2
+    unsupported_runner and not_a_repo; a syntax error is the finding collect_failed; 60 more ids leave only_in_run
+    with 50 ids and the marker for the 10 cut. today: RED (truth_gate.py is missing: no answer)."""
+    assert_fixture_holds_the_claim_rows("C-TRUTH-16", ROWS_16)
+    run_row(row, tmp_path)
+
+
+# ===============================================================================================================
+# C-TRUTH-35 · The three tools keep their bytes; the plugin stays agnostic
+# ===============================================================================================================
+PIN_RX = re.compile(r"^> source: (\S+) sha256:([0-9a-f]{64})\s*$")
+
+
+def header_pins(doc_path):
+    """{basename: (pinned path, digest)} of the claims doc's `> source:` lines (R17: the pins sit in that doc)."""
+    pins = {}
+    with open(doc_path, encoding="utf-8") as f:
+        for line in f:
+            m = PIN_RX.match(line.rstrip("\n"))
+            if m:
+                pins.setdefault(os.path.basename(m.group(1)), (m.group(1), m.group(2)))
+    return pins
+
+
+def layout_copy(dest):
+    """Claims 0.2 layout copy: TG's folder plus ../../truth-telling/scripts/claims_check.py and
+    ../../execute/scripts/check_handoff.py, at the plugin layout under `dest`. Returns the copy's truth_gate.py."""
+    scripts = mk(os.path.join(dest, "skills", "pipeline", "scripts"))
+    for n in sorted(os.listdir(TG_DIR)):
+        full = os.path.join(TG_DIR, n)
+        if os.path.isfile(full) and not os.path.islink(full):
+            shutil.copy2(full, os.path.join(scripts, n))
+    for parts in (("truth-telling", "scripts", "claims_check.py"), ("execute", "scripts", "check_handoff.py")):
+        dst = os.path.join(dest, "skills", *parts)
+        mk(os.path.dirname(dst))
+        shutil.copy2(os.path.normpath(os.path.join(TG_DIR, "..", "..", *parts)), dst)
+    return os.path.join(scripts, "truth_gate.py")
+
+
+def sub_argv(g, sub):
+    if sub == "claim":
+        return ["claim", "--root", g.root, "--spec", SPEC, "--claims", CLAIMS]
+    return g.handoff_argv()
+
+
+def garbage_tool_pair(tmp_path, case):
+    """35c: in one layout copy, the checker `case` names exits 0 on G beside the real tool, then exit 2 beside a tool
+    that prints garbage (the token the case names, when it names one)."""
+    g = G(tmp_path / "g35")
+    script = layout_copy(os.path.join(str(tmp_path), "layout"))
+    real = answer(g.tg(sub_argv(g, case["sub"]), script=script), case["sub"], script=script)
+    assert real["exit"] == 0, (case["name"], "beside the real tool G must pass", real)
+    tool = os.path.join(str(tmp_path), "layout", case["tool"])
+    with open(tool, "w", encoding="utf-8") as f:
+        f.write(case["text"])
+    bad = answer(g.tg(sub_argv(g, case["sub"]), script=script), case["sub"], script=script)
+    assert bad["exit"] == 2, (case["name"], "a garbage tool beside the gate must be exit 2", bad)
+    if case["error_token"] is not None:
+        assert bad["error"].split(": ", 1)[0] == case["error_token"], (case["name"], bad["error"])
+
+
+def test_C_TRUTH_35_a_three_tools_hash_to_the_pins_and_claim_reads_the_tool_beside_it(tmp_path):
+    """@claim C-TRUTH-35 · 35a, paired with 35c. claims_check.py, write_handoff.py and check_handoff.py hash to the
+    claims doc's own header pins (computed here: 35a), claims_check over that doc reports no source_drift naming them,
+    and the comparison says NO on a copy with one byte added (B_f); then the claim checker in a layout copy exits 0
+    beside the real claims_check and exit 2 claims_check_failed beside one that prints `oops` (35c). today: RED (the
+    pins hold, so 35a is green alone; the 35c half needs truth_gate.py)."""
+    doc = os.path.join(PLUGIN, DOC_35["pin_doc"])
+    pins = header_pins(doc)
+    for tool in DOC_35["tools"]:
+        name = os.path.basename(tool)
+        assert name in pins, ("the claims doc pins no", name)
+        rel, digest = pins[name]
+        full = os.path.normpath(os.path.join(os.path.dirname(doc), rel))
+        assert full == os.path.normpath(os.path.join(PLUGIN, tool)), ("the pin names another file", rel)
+        assert base.sha256_path(full) == digest, (tool, "changed since the claims doc pinned it")
+        bad = os.path.join(str(tmp_path), "one-byte-" + name)
+        with open(full, "rb") as f, open(bad, "wb") as g:
+            g.write(f.read() + DOC_35["one_byte"].encode("utf-8"))
+        assert base.sha256_path(bad) != digest, ("B_f: a copy with one byte added must read changed", tool)
+    empty_tests = mk(os.path.join(str(tmp_path), "no-tests"))
+    p = subprocess.run([PY, "-I", CLAIMS_CHECK, "--root", PLUGIN, "--claims", doc, "--tests", empty_tests,
+                        "--no-fixtures", "--id-pattern", "C-TRUTH-[0-9]+"], cwd=empty_tests, capture_output=True,
+                       stdin=subprocess.DEVNULL, timeout=TIMEOUT)
+    assert p.returncode in (0, 1), ("claims_check over the claims doc", p.returncode, text_of(p.stdout)[-400:])
+    drift = json.loads(text_of(p.stdout))["findings"]["source_drift"]
+    named = {os.path.basename(d["path"]) for d in drift} & {os.path.basename(t) for t in DOC_35["tools"]}
+    assert not named, ("source_drift names a tool this slice must keep byte for byte", drift)
+    (claim_case,) = [c for c in DOC_35["garbage_tools"] if c["sub"] == "claim"]
+    garbage_tool_pair(tmp_path, claim_case)
+
+
+def test_C_TRUTH_35_b_agnostic_check_exits_0_and_scans_the_built_script(tmp_path):
+    """@claim C-TRUTH-35 · 35b. From the plugin root, `python3 -I skills/pipeline/scripts/agnostic_check.py --root .
+    --deny ~/.config/truth-loop/agnostic-deny.txt` exits 0 with no hit (a missing deny list exits 2 and reads red,
+    never a skip); and the built truth_gate.py is one of the text files it scans: a probe deny list outside the tree
+    naming `import` hits it. today: RED (the check is clean; truth_gate.py is not there to scan)."""
+    deny = os.path.expanduser(DOC_35["deny_list"])
+    p = subprocess.run([PY, "-I", AGNOSTIC, "--root", ".", "--deny", deny], cwd=PLUGIN, capture_output=True,
+                       stdin=subprocess.DEVNULL, timeout=TIMEOUT)
+    rep = json.loads(text_of(p.stdout)) if text_of(p.stdout).strip().startswith("{") else None
+    assert p.returncode == 0 and rep is not None and rep["ok"] is True and rep["hits"] == [], (
+        "the agnostic check must exit 0 (exit 2 = no deny list, nothing checked)", p.returncode,
+        text_of(p.stdout)[-600:])
+    probe = os.path.join(str(tmp_path), "probe-deny.txt")
+    with open(probe, "w", encoding="utf-8") as f:
+        f.write(DOC_35["probe"]["entry"] + "\n")
+    q = subprocess.run([PY, "-I", AGNOSTIC, "--root", ".", "--deny", probe], cwd=PLUGIN, capture_output=True,
+                       stdin=subprocess.DEVNULL, timeout=TIMEOUT)
+    hits = json.loads(text_of(q.stdout))["hits"]
+    files = {h["file"].replace(os.sep, "/") for h in hits}
+    assert DOC_35["probe"]["built_file"] in files, ("the built script is not among the scanned text files",
+                                                    DOC_35["probe"]["built_file"], q.returncode)
+
+
+@pytest.mark.parametrize("case", DOC_35["garbage_tools"], ids=row_ids)
+def test_C_TRUTH_35_c_a_garbage_tool_beside_the_gate_is_exit_2(case, tmp_path):
+    """@claim C-TRUTH-35 · 35c. The checkers run the tools beside their own real path and parse what they print: in
+    a layout copy, the checker exits 0 on G beside the real tool, and exit 2 once that tool prints `oops` (claim:
+    claims_check_failed; handoff: a tool that printed no usable JSON, R-TRUTH-01). today: RED (truth_gate.py is
+    missing from the layout copy: no answer)."""
+    garbage_tool_pair(tmp_path, case)
+
+
+# ===============================================================================================================
+# C-TRUTH-36 · After the retire commit: locked `--model` cases write rows, committed handoffs verify
+# ===============================================================================================================
+SAFE_BUILTINS = {"set": set, "frozenset": frozenset, "tuple": tuple, "list": list, "dict": dict, "sorted": sorted,
+                 "range": range, "len": len, "str": str}
+
+
+def module_assigns(tree):
+    out = {}
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            out[node.targets[0].id] = node.value
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) and node.value is not None:
+            out[node.target.id] = node.value
+    return out
+
+
+def ast_value(node, assigns, path, seen=()):
+    """The value of one expression of a module, read by `ast`: the module-level names it uses are evaluated the same
+    way first; nothing is imported and only a few pure builtins are reachable."""
+    names = {n.id for n in ast.walk(node) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)}
+    scope = {}
+    for name in sorted(names):
+        if name in assigns and name not in seen:
+            try:  # a comprehension variable may share a module-level name it never reads; skip what cannot evaluate
+                scope[name] = ast_value(assigns[name], assigns, path, seen + (name,))
+            except Exception:  # noqa: BLE001  the final eval below names any value it truly needs
+                pass
+    code = compile(ast.Expression(body=node), path, "eval")
+    return eval(code, {"__builtins__": SAFE_BUILTINS, **scope})  # noqa: S307  a sibling test file's own literal
+
+
+def claim_list_entry(path, key):
+    """CLAIM_LIST[key] of a test module, read by ast."""
+    with open(path, encoding="utf-8") as f:
+        tree = ast.parse(f.read(), filename=path)
+    assigns = module_assigns(tree)
+    node = assigns.get("CLAIM_LIST")
+    assert isinstance(node, ast.Dict), (path, "holds no CLAIM_LIST dict")
+    for k, v in zip(node.keys, node.values):
+        if k is None:
+            continue
+        try:
+            kv = ast.literal_eval(k)
+        except ValueError:
+            continue
+        if kv == key:
+            val = ast_value(v, assigns, path)
+            assert isinstance(val, (set, frozenset, list, tuple)), (key, type(val))
+            return set(val)
+    raise AssertionError(f"CLAIM_LIST of {path} holds no entry {key!r}")
+
+
+def assert_retired():
+    """The retire commit's own mark (R-TRUTH-14): the `checker --model` element left the ("4i", "usage") entry of
+    CLAIM_LIST in the r4 test, read by ast."""
+    cl = DOC_36["claim_list"]
+    entry = claim_list_entry(os.path.join(PLUGIN, cl["file"]), tuple(cl["entry"]))
+    assert cl["absent"] not in entry, ("the retire commit has not landed: CLAIM_LIST still lists", cl["absent"])
+    return entry
+
+
+def locked_case(spec_entry, case_id):
+    with open(os.path.join(PLUGIN, spec_entry["file"]), encoding="utf-8") as f:
+        doc = json.load(f)
+    hits = [c for c in doc[spec_entry["list"]] if c.get(spec_entry["key"]) == case_id]
+    assert len(hits) == 1, (spec_entry["file"], case_id, "exists once", len(hits))
+    return hits[0]
+
+
+def model_value(words):
+    """The value after `--model` among the driver words (before the first `--`), or None."""
+    words = words[:words.index("--")] if "--" in words else list(words)
+    if words.count("--model") != 1:
+        return None
+    i = words.index("--model")
+    return words[i + 1] if i + 1 < len(words) else None
+
+
+def run_locked(site, case, expander):
+    """One locked case run against GP exactly as its own test expands it. Returns (proc, the --model value)."""
+    if expander == "r4_cli":
+        values = r4.prepare(site, case)
+        argv = r4.expand(case["argv"], values)
+        return r4.run_line(site, argv), model_value(argv)
+    assert expander == "refuse_input", expander
+    case = site.expand(case)
+    base.run_setup_and_pre_runs(site, case)
+    cmd = site.driver_cmd(case["flags"], checker=case["checker"], inspection=case["inspection"],
+                          omit=case.get("omit", ()), no_dashdash=case.get("no_dashdash", False))
+    cwd = site.elsewhere if case.get("cwd") == "elsewhere" else site.cwd
+    proc, _wall = site.run_driver(cmd, cwd=cwd, env=case.get("env") or {})
+    return proc, model_value(case["flags"])
+
+
+def log_rows(site):
+    """E4: the gate rows of `ledger.py log`, another process, run on a copy of G taken now (LOG creates .truth/)."""
+    copy = base.take_copy(site)
+    return base.ledger_json(copy, ["log"], slug=None)["gate"]
+
+
+@pytest.mark.parametrize("spec_entry", DOC_36["checker_cases"], ids=lambda c: c["id"])
+def test_C_TRUTH_36_a_locked_model_case_writes_a_row_and_its_resume_only_twin_still_refuses(spec_entry, tmp_path):
+    """@claim C-TRUTH-36 · 36a. Against the built GP, the argv of the locked checker-mode case (4i_checker_with_model
+    of fixtures/known-bad/C-GATE-01.cli.json; s_checker_mode_with_model of
+    fixtures/known-bad/C-GATE-01.refuse-input.json),
+    expanded as its own test expands it, exits 0 or 1 and leaves one new row whose model is the value it passes (the
+    jsonl record and `ledger.py log` in another process); its resume-only twin (4i_resume_only_with_model,
+    r5_resume_only_with_model) still exits 2 with an empty stdout and no row. today: RED (GP refuses --model in checker
+    mode with a usage refusal; the twin half holds)."""
+    twin = locked_case(spec_entry, spec_entry["partner"])
+    site_r = base.Site(tmp_path / "twin")
+    before = base.jsonl_bytes(site_r.repo)
+    proc, value = run_locked(site_r, twin, spec_entry["expander"])
+    assert value is not None, (spec_entry["partner"], "passes no --model")
+    assert proc.returncode == 2 and proc.stdout == b"", ("the resume-only twin must stay a refusal",
+                                                          proc.returncode, proc.stdout[:200])
+    assert base.jsonl_bytes(site_r.repo) == before and base.gate_records(site_r.repo) == [], "the twin wrote a row"
+    assert log_rows(site_r) == [], "the twin wrote a row"
+
+    case = locked_case(spec_entry, spec_entry["id"])
+    site = base.Site(tmp_path / "checker")
+    n_before = len(base.gate_records(site.repo))
+    proc, value = run_locked(site, case, spec_entry["expander"])
+    assert value is not None and value.strip(), (spec_entry["id"], "the locked case passes no --model before --")
+    assert proc.returncode in (0, 1), (spec_entry["id"], "checker mode with --model must run and record",
+                                       proc.returncode, proc.stdout[:200], text_of(proc.stderr)[-300:])
+    recs = base.gate_records(site.repo)
+    assert len(recs) == n_before + 1, ("one new jsonl gate line", n_before, len(recs))
+    assert recs[-1][1]["model"] == value.strip(), ("the row's model", recs[-1][1]["model"], value)
+    rows = log_rows(site)
+    assert len(rows) == len(recs) and rows[-1]["model"] == value.strip(), ("ledger.py log", rows[-1:], value)
+
+
+SEARCH_REFUSED_BESIDE = ("--independent-of", "--status", "--report-file", "--expect-input-hash", "--expect-input-stamp")
+
+
+def command_lines(case):
+    """(driver words, checker mode) per command line a JSON case holds: `argv` (words after the first `--` are the
+    checker's) and `flags` (plus `--inspection` when an inspection object is given, plus `--` and the checker when a
+    checker is given and `no_dashdash` is not set), as the locked harnesses build them."""
+    out = []
+    argv = case.get("argv")
+    if isinstance(argv, list) and all(isinstance(w, str) for w in argv):
+        out.append((argv[:argv.index("--")], True) if "--" in argv else (list(argv), False))
+    flags = case.get("flags")
+    if isinstance(flags, list) and all(isinstance(w, str) for w in flags):
+        words = list(flags) + (["--inspection"] if case.get("inspection") is not None else [])
+        checker = case.get("checker")
+        out.append((words, isinstance(checker, list) and bool(checker) and not case.get("no_dashdash")))
+    return out
+
+
+def expects_usage_refusal(expect):
+    return expect == "usage" or (isinstance(expect, dict) and expect.get("exit") == 2
+                                 and expect.get("stdout_empty") is True)
+
+
+def refuses_checker_model(case):
+    """A case that expects a usage refusal for `--model` in checker mode (R-TRUTH-14's class): a checker line with
+    `--model M` before the `--`, neither --inspection nor --resume-only, and nothing else R-TRUTH-09 still refuses
+    there: M given once, non-empty after strip, single-line, and none of the five flags checker mode keeps refusing.
+    Lines refused for those other faults (the driver's own `--model` refusal rows among them) are not this class."""
+    if not expects_usage_refusal(case.get("expect")):
+        return False
+    for words, checker in command_lines(case):
+        if not checker or "--inspection" in words or "--resume-only" in words:
+            continue
+        if any(f in words for f in SEARCH_REFUSED_BESIDE):
+            continue
+        m = model_value(words)
+        if m is not None and m.strip() and "".join(m.splitlines()) == m and not m.startswith("--"):
+            return True
+    return False
+
+
+def walk_dicts(v):
+    if isinstance(v, dict):
+        yield v
+        for x in v.values():
+            yield from walk_dicts(x)
+    elif isinstance(v, list):
+        for x in v:
+            yield from walk_dicts(x)
+
+
+def search_fixture_tree(root):
+    """Every JSON case under `root` (recursively; a file that is no JSON holds no case) that refuses_checker_model."""
+    found = []
+    for d, dirs, files in os.walk(root):
+        dirs.sort()
+        for n in sorted(files):
+            if not n.endswith(".json"):
+                continue
+            full = os.path.join(d, n)
+            try:
+                with open(full, encoding="utf-8") as f:
+                    doc = json.load(f)
+            except (ValueError, UnicodeDecodeError):
+                continue
+            for c in walk_dicts(doc):
+                if refuses_checker_model(c):
+                    found.append((os.path.relpath(full, PLUGIN), c.get("id") or c.get("name")))
+    return found
+
+
+_LINE = ["--repo", "$REPO", "--slug", "acme", "--stage", "spec", "--input", "docs/acme-spec.md"]
+_TAIL = ["--", "$PY", "-c", "pass"]
+SEARCH_SAMPLES = [  # the search's own known-bad cases (True) and its controls (False): it must say NO, and only then
+    ({"id": "kb_argv", "argv": _LINE + ["--model", "x"] + _TAIL, "expect": "usage"}, True),
+    ({"name": "kb_flags", "flags": ["--stage", "spec", "--model", "a"], "checker": ["$PY", "-c", "pass"],
+      "inspection": None, "expect": {"exit": 2, "stdout_empty": True}}, True),
+    ({"id": "kb_blanks_around", "argv": _LINE + ["--model", "  x  "] + _TAIL, "expect": "usage"}, True),
+    ({"id": "ok_records", "argv": _LINE + ["--model", "x"] + _TAIL, "expect": "object"}, False),
+    ({"id": "resume_only", "argv": _LINE + ["--resume-only", "--model", "x"], "expect": "usage"}, False),
+    ({"id": "inspection", "argv": _LINE + ["--inspection", "--model", "x", "--status", "pass"], "expect": "usage"},
+     False),
+    ({"id": "abbreviation_no_dashdash", "argv": _LINE + ["--inspect", "--model", "opus"], "expect": "usage"}, False),
+    ({"id": "empty_model", "argv": _LINE + ["--model", ""] + _TAIL, "expect": "usage"}, False),
+    ({"id": "line_break", "argv": _LINE + ["--model", "a\nb"] + _TAIL, "expect": "usage"}, False),
+    ({"id": "twice", "argv": _LINE + ["--model", "a", "--model", "b"] + _TAIL, "expect": "usage"}, False),
+    ({"id": "status_beside", "argv": _LINE + ["--model", "a", "--status", "pass"] + _TAIL, "expect": "usage"}, False),
+    ({"id": "model_after_dashdash", "argv": _LINE + _TAIL + ["--model", "x"], "expect": "usage"}, False),
+    ({"name": "flags_inspection", "flags": ["--stage", "spec", "--model", "a"], "checker": ["$PY", "-c", "pass"],
+      "inspection": {"model": "opus"}, "expect": {"exit": 2, "stdout_empty": True}}, False),
+    ({"name": "flags_no_checker", "flags": ["--stage", "spec", "--model", "a"], "checker": None,
+      "inspection": None, "expect": {"exit": 2, "stdout_empty": True}}, False),
+]
+
+
+def test_C_TRUTH_36_b_no_locked_case_expects_a_checker_model_refusal():
+    """@claim C-TRUTH-36 · 36b. No JSON case under fixtures/ (every file, recursively) with `--model` before `--` and
+    neither --inspection nor --resume-only expects a usage refusal for it; both named ids exist (the existence check
+    catches a re-pin that deletes a case); CLAIM_LIST[("4i", "usage")] of test_gate_phase_r4_cli.py, read by ast, lacks
+    `checker --model`. The search first says NO on its own known-bad samples and leaves its controls alone (a line
+    refused for another fault, such as an empty, repeated or multi-line value or a flag checker mode still refuses,
+    is not this class). today: RED (the search finds the two refusal cases; CLAIM_LIST still lists it)."""
+    for sample, flagged in SEARCH_SAMPLES:
+        assert refuses_checker_model(sample) is flagged, ("the search's self-check", sample.get("id") or sample["name"])
+    for spec_entry in DOC_36["checker_cases"]:
+        locked_case(spec_entry, spec_entry["id"])
+        locked_case(spec_entry, spec_entry["partner"])
+    found = search_fixture_tree(os.path.join(PLUGIN, "fixtures"))
+    assert found == [], ("locked cases still expect a usage refusal for --model in checker mode", found)
+    assert_retired()
+
+
+def run_check_handoff(path, cwd):
+    p = subprocess.run([PY, "-I", CHECK_HANDOFF, "--root", REPO_TOP, path], cwd=cwd, capture_output=True,
+                       stdin=subprocess.DEVNULL, timeout=TIMEOUT)
+    try:
+        out = json.loads(text_of(p.stdout))
+    except ValueError:
+        out = None
+    return p.returncode, out
+
+
+def test_C_TRUTH_36_c_committed_handoffs_verify_over_the_retired_bytes(tmp_path):
+    """@claim C-TRUTH-36 · 36c (B_o: the committed handoffs). docs/specs/gate-phase-handoff.json is version 1 with slug
+    gate-phase-r5 and base's 22 test-file paths, test command and map path; `check_handoff.py --root <repo top>` on it
+    exits 0 with checked 22, "fixtures": "unlocked" and claims_map "ok"; every other docs/specs/*-handoff.json exits 0.
+    Paired with the retire commit: CLAIM_LIST lost `checker --model`, so the r4 test file's bytes moved, and the
+    handoff that verifies locks the new bytes, not base's. today: RED (the handoffs verify; the retire commit has not
+    landed, and the handoff still locks base's r4 bytes)."""
+    gp = DOC_36["gate_phase_handoff"]
+    path = os.path.join(PLUGIN, gp["path"])
+    with open(path, encoding="utf-8") as f:
+        doc = json.load(f)
+    assert "version" in doc and doc["version"] == gp["version"] == 1 and "fixtures" not in doc, (
+        "a version-1 handoff, as write_handoff writes it without --fixtures", doc.get("version"))
+    assert doc["slug"] == gp["slug"], doc["slug"]
+    assert sorted(e["path"] for e in doc["test_files"]) == sorted(gp["test_files"]), "base's 22 test-file paths"
+    assert len(doc["test_files"]) == gp["checked"] == 22, len(doc["test_files"])
+    assert doc["test_command"] == gp["test_command"], "base's test command"
+    assert doc["claims_map"]["path"] == gp["claims_map_path"], doc["claims_map"]["path"]
+    cwd = mk(os.path.join(str(tmp_path), "cwd"))
+    code, out = run_check_handoff(path, cwd)
+    assert code == 0 and out is not None, (gp["path"], code, out)
+    assert out["ok"] is True and out["checked"] == 22, out
+    assert out["fixtures"] == "unlocked" and out["claims_map"] == "ok", out
+    others = sorted(p for p in glob.glob(os.path.join(PLUGIN, DOC_36["handoffs_glob"])) if os.path.abspath(p) != path)
+    assert others, "no other committed handoff found"
+    for other in others:
+        code, out = run_check_handoff(other, cwd)
+        assert code == 0 and out is not None and out["ok"] is True, (os.path.relpath(other, PLUGIN), code, out)
+    assert_retired()
+    (r4_entry,) = [e for e in doc["test_files"] if e["path"] == gp["r4_file"]]
+    assert r4_entry["sha256"] != gp["r4_base_sha256"], (
+        "the committed handoff still locks base's r4 bytes: the retire commit did not rewrite it")
+
+
+def summary(out):
+    """Counts of a pytest -q summary line: passed, failed, errors, skipped, xfailed, xpassed, deselected."""
+    lines = [ln for ln in out.strip().splitlines() if ln.strip()]
+    last = lines[-1] if lines else ""
+    counts = {}
+    for n, word in re.findall(r"(\d+) (passed|failed|errors?|skipped|xfailed|xpassed|deselected)", last):
+        counts["errors" if word.startswith("error") else word] = int(n)
+    return last, counts
+
+
+def nested_pytest(args, tmp_path, label):
+    env = {k: v for k, v in os.environ.items() if not k.startswith("PYTEST_")}
+    cmd = [PY, "-I", "-B", "-m", "pytest", "-q", "-p", "no:cacheprovider", "--basetemp",
+           os.path.join(str(tmp_path), "bt-" + label)] + list(args)
+    return subprocess.run(cmd, cwd=PLUGIN, env=env, capture_output=True, text=True, stdin=subprocess.DEVNULL,
+                          timeout=TIMEOUT)
+
+
+def test_C_TRUTH_36_d_pre_existing_tests_collect_and_the_named_ones_pass(tmp_path):
+    """@claim C-TRUTH-36 · 36d. After the retire commit (CLAIM_LIST lost `checker --model`), every test file that
+    existed at base still exists and collects with no error, and the pre-existing tests the spec and the claim name
+    pass when run: the four locked --model cases (both re-pinned cases record their model; both resume-only twins
+    still refuse), the [gate-phase] case of C-HFX-07's committed-handoff test and C-HFX-11's handoff literal: each
+    selection passes at least the count it names, with no failure, error, skip, xfail or xpass. The rest of the full
+    suite's "0 failed, 0 errors" is the binding gate's summary line at the build tip (the claim's E3). today: RED (the
+    retire commit has not landed; the named tests pass on base, so this test runs them first)."""
+    files = DOC_36["pre_existing_tests"]
+    missing = [f for f in files if not os.path.isfile(os.path.join(PLUGIN, f))]
+    assert not missing, ("pre-existing test files gone", missing)
+    p = nested_pytest(["--collect-only"] + files, tmp_path, "collect")
+    last, counts = summary(p.stdout)
+    assert p.returncode == 0 and "error" not in last.lower(), ("pre-existing tests no longer collect", p.returncode,
+                                                               p.stdout[-1500:], p.stderr[-600:])
+    for sel in DOC_36["at_risk"]:
+        p = nested_pytest(sel["args"], tmp_path, sel["name"])
+        last, counts = summary(p.stdout)
+        bad = {k: counts.get(k, 0) for k in ("failed", "errors", "skipped", "xfailed", "xpassed")}
+        assert p.returncode == 0 and counts.get("passed", 0) >= sel["min_passed"] and not any(bad.values()), (
+            sel["name"], p.returncode, last, p.stdout[-1500:], p.stderr[-600:])
+    assert_retired()
