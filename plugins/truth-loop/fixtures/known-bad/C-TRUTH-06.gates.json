@@ -1,0 +1,814 @@
+{
+  "claim": "C-TRUTH-06",
+  "lane": "gates",
+  "why": "test gate part one: eight claims_check findings as printed and a stale map compared as parsed JSON (R-TRUTH-04); part two still runs",
+  "faults": {
+    "F06-null-target": "test prints {\"ok\": true, \"exit\": 0, \"phase\": \"test\"} and exits 0 whatever the repo",
+    "F06-null-fail": "test prints exit 1 with an empty findings object whatever the repo",
+    "F06-spec-passed": "claims_check run with --spec: the regenerated map gains covers and a spec block, so G's map reads stale",
+    "F06-fixtures-dropped": "--fixtures not passed: every claim reads missing_known_bad and fixture ids are never checked",
+    "F06-folder-scan": "--tests <root>/tests instead of a --tests per map-named file: a test file the map does not name reads orphan_tests",
+    "F06-pattern-dropped": "--id-pattern not passed: an X-ACME claims doc defines no claim",
+    "F06-findings-not-as-printed": "findings rebuilt instead of copied as claims_check prints them",
+    "F06-hash-trusted": "map_stale from the committed hash against the regenerated hash: a hand edit that keeps the hash reads fresh",
+    "F06-integrity-only": "map_stale from re-hashing the committed map: a hand edit with a recomputed hash reads fresh",
+    "F06-byte-compare": "map_stale from the map's bytes: a re-indented map reads stale",
+    "F06-stale-ignored": "map_stale reported but never failing the row",
+    "F06-part-two-skipped": "part two skipped when part one has findings: counts and the id lists vanish",
+    "F06-exit2-swallowed": "claims_check exit 2 read as findings or as a pass"
+  },
+  "common_known_bad": [
+    {
+      "name": "today_no_answer",
+      "raw": {
+        "exit": 2,
+        "stdout": ""
+      },
+      "why": "measured today: truth_gate.py is absent, python3 exits 2 and stdout is empty, which is no answer (claims 0.1)"
+    },
+    {
+      "name": "stdout_a_list",
+      "raw": {
+        "exit": 0,
+        "stdout": "[]\n"
+      },
+      "why": "a list is no answer (claims 0.1)"
+    },
+    {
+      "name": "stdout_other_text",
+      "raw": {
+        "exit": 1,
+        "stdout": "findings: none\n"
+      },
+      "why": "text that is no JSON object is no answer (claims 0.1)"
+    },
+    {
+      "name": "two_objects",
+      "patch": [
+        [
+          "stdout_suffix",
+          "\n{}\n"
+        ]
+      ],
+      "why": "the whole stdout parses as one object, never an object and a tail (claims 0.1)"
+    },
+    {
+      "name": "process_exit_differs",
+      "patch": [
+        [
+          "exit_differs"
+        ]
+      ],
+      "why": "every TG row compares the process exit with the answer's exit (claims 0.1)"
+    },
+    {
+      "name": "phase_wrong",
+      "patch": [
+        [
+          "set",
+          "answer.phase",
+          "frob"
+        ]
+      ],
+      "why": "phase = the subcommand (R-TRUTH-01)"
+    },
+    {
+      "name": "ok_flipped",
+      "patch": [
+        [
+          "flip",
+          "answer.ok"
+        ]
+      ],
+      "why": "ok = (exit = 0) (R-TRUTH-01)"
+    }
+  ],
+  "cases": [
+    {
+      "name": "06a",
+      "doc": "06a G -> 0",
+      "expect": {
+        "counts": {
+          "collected": 2,
+          "failing": 2
+        },
+        "failing": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "collected": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "exit": 0
+      },
+      "teeth": [
+        "F06-null-target",
+        "F06-null-fail",
+        "F06-spec-passed",
+        "F06-fixtures-dropped"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "null_fail",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "test",
+            "findings": {}
+          },
+          "why": "a constant fail, whatever the repo"
+        },
+        {
+          "name": "stale_on_clean",
+          "patch": [
+            [
+              "as_exit",
+              1
+            ],
+            [
+              "set",
+              "answer.findings",
+              {
+                "map_stale": true
+              }
+            ]
+          ],
+          "why": "--spec passed to claims_check makes G's map read stale"
+        },
+        {
+          "name": "all_missing_known_bad",
+          "patch": [
+            [
+              "as_exit",
+              1
+            ],
+            [
+              "set",
+              "answer.findings",
+              {
+                "missing_known_bad": [
+                  "C-ACME-01",
+                  "C-ACME-02"
+                ]
+              }
+            ]
+          ],
+          "why": "--fixtures dropped"
+        },
+        {
+          "name": "counts_wrong",
+          "patch": [
+            [
+              "set",
+              "answer.counts.failing",
+              1
+            ]
+          ],
+          "why": "both of G's tests fail"
+        },
+        {
+          "name": "failing_short",
+          "patch": [
+            [
+              "set",
+              "answer.failing",
+              [
+                "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red"
+              ]
+            ]
+          ],
+          "why": "both of G's tests fail"
+        },
+        {
+          "name": "collected_missing",
+          "patch": [
+            [
+              "del",
+              "answer.ids"
+            ]
+          ],
+          "why": "both id lists are present"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "the first positive control (claims 0.2): G passes the test gate, part two measured"
+    },
+    {
+      "name": "06a-unmapped-file",
+      "doc": "06a with a test file the map does not name (from the predicate: a --tests per map-named file) -> 0",
+      "expect": {
+        "counts": {
+          "collected": 2,
+          "failing": 2
+        },
+        "failing": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "collected": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "exit": 0
+      },
+      "teeth": [
+        "F06-folder-scan"
+      ],
+      "known_bad": [
+        {
+          "name": "folder_scan",
+          "patch": [
+            [
+              "as_exit",
+              1
+            ],
+            [
+              "set",
+              "answer.findings",
+              {
+                "orphan_tests": [
+                  "tests/test_extra.py"
+                ]
+              }
+            ]
+          ],
+          "why": "claims_check given the tests folder sees the file the map does not name"
+        },
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "only map-named test files reach claims_check"
+    },
+    {
+      "name": "06a-id-pattern",
+      "doc": "06a with X-ACME ids and --id-pattern 'X-ACME-[0-9]+' (from the predicate: [--id-pattern] reaches claims_check) -> 0",
+      "expect": {
+        "exit": 0,
+        "counts": {
+          "collected": 2,
+          "failing": 2
+        },
+        "failing": [
+          "tests/test_acme.py::test_X_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_X_ACME_02_known_bad_reads_red"
+        ],
+        "collected": [
+          "tests/test_acme.py::test_X_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_X_ACME_02_known_bad_reads_red"
+        ]
+      },
+      "teeth": [
+        "F06-pattern-dropped"
+      ],
+      "known_bad": [
+        {
+          "name": "pattern_dropped",
+          "patch": [
+            [
+              "as_exit",
+              1
+            ],
+            [
+              "set",
+              "answer.findings",
+              {
+                "orphan_tests": [
+                  "tests/test_acme.py"
+                ],
+                "map_stale": true
+              }
+            ]
+          ],
+          "why": "without the pattern claims_check defines no claim"
+        },
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "the pattern reaches the test gate's claims_check"
+    },
+    {
+      "name": "06b",
+      "doc": "06b every spelling of C-ACME-01 removed from the test file -> orphan_claims = [C-ACME-01] (spec line)",
+      "expect": {
+        "exit": 1,
+        "equals": {
+          "orphan_claims": [
+            "C-ACME-01"
+          ]
+        }
+      },
+      "teeth": [
+        "F06-null-target",
+        "F06-findings-not-as-printed"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "orphan_dropped",
+          "patch": [
+            [
+              "del",
+              "answer.findings.orphan_claims"
+            ]
+          ],
+          "why": "the orphan is named"
+        },
+        {
+          "name": "orphan_widened",
+          "patch": [
+            [
+              "set",
+              "answer.findings.orphan_claims",
+              [
+                "C-ACME-01",
+                "C-ACME-02"
+              ]
+            ]
+          ],
+          "why": "as printed: C-ACME-02 is still cited"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "R-TRUTH-04's pass/fail line, first half"
+    },
+    {
+      "name": "06c-emptied-hash-kept",
+      "doc": "06c one tests list of the committed map edited (C-ACME-02's emptied), hash kept -> map_stale (spec line)",
+      "expect": {
+        "exit": 1
+      },
+      "teeth": [
+        "F06-null-target",
+        "F06-hash-trusted"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "stale_missing",
+          "patch": [
+            [
+              "del",
+              "answer.findings.map_stale"
+            ]
+          ],
+          "why": "the hash alone would let the hand edit pass"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "R-TRUTH-04's pass/fail line, second half"
+    },
+    {
+      "name": "06c-dup-hash-kept",
+      "doc": "06c one tests list edited (C-ACME-01's entry doubled), hash kept -> map_stale, the row's only finding",
+      "expect": {
+        "exit": 1,
+        "only": true
+      },
+      "teeth": [
+        "F06-hash-trusted",
+        "F06-stale-ignored"
+      ],
+      "known_bad": [
+        {
+          "name": "stale_missing",
+          "patch": [
+            [
+              "as_exit",
+              0
+            ],
+            [
+              "set",
+              "answer.findings",
+              {}
+            ]
+          ],
+          "why": "the hash compare reads the edited map fresh"
+        },
+        {
+          "name": "stale_not_failing",
+          "patch": [
+            [
+              "as_exit",
+              0
+            ]
+          ],
+          "why": "map_stale is a finding: exit 0 only with none"
+        },
+        {
+          "name": "extra_finding",
+          "patch": [
+            [
+              "set",
+              "answer.findings.orphan_tests",
+              [
+                "tests/test_acme.py"
+              ]
+            ]
+          ],
+          "why": "map_stale is the only finding here"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "the same edit with part two untouched: exit 1 comes from map_stale alone"
+    },
+    {
+      "name": "06c-dup-hash-recomputed",
+      "doc": "06c the same edit with the map's hash recomputed (from the predicate: a parsed compare) -> map_stale",
+      "expect": {
+        "exit": 1,
+        "only": true
+      },
+      "teeth": [
+        "F06-integrity-only"
+      ],
+      "known_bad": [
+        {
+          "name": "stale_missing",
+          "patch": [
+            [
+              "as_exit",
+              0
+            ],
+            [
+              "set",
+              "answer.findings",
+              {}
+            ]
+          ],
+          "why": "the map verifies its own hash, yet differs from the regenerated one"
+        },
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "a self-consistent hand edit is still stale"
+    },
+    {
+      "name": "06d",
+      "doc": "06d the map re-indented, same JSON -> no map_stale",
+      "expect": {
+        "counts": {
+          "collected": 2,
+          "failing": 2
+        },
+        "failing": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "collected": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "exit": 0
+      },
+      "teeth": [
+        "F06-byte-compare",
+        "F06-null-fail"
+      ],
+      "known_bad": [
+        {
+          "name": "byte_compare",
+          "patch": [
+            [
+              "as_exit",
+              1
+            ],
+            [
+              "set",
+              "answer.findings",
+              {
+                "map_stale": true
+              }
+            ]
+          ],
+          "why": "the compare is of parsed JSON"
+        },
+        {
+          "name": "null_fail",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "test",
+            "findings": {}
+          },
+          "why": "a constant fail, whatever the repo"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "a parsed compare"
+    },
+    {
+      "name": "06e",
+      "doc": "06e G minus C-ACME-02.json, map rebuilt -> missing_known_bad = [C-ACME-02], counts and both id lists still present",
+      "expect": {
+        "counts": {
+          "collected": 2,
+          "failing": 2
+        },
+        "failing": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "collected": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "exit": 1,
+        "equals": {
+          "missing_known_bad": [
+            "C-ACME-02"
+          ]
+        }
+      },
+      "teeth": [
+        "F06-part-two-skipped",
+        "F06-null-target",
+        "F06-fixtures-dropped"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "part_two_hidden",
+          "patch": [
+            [
+              "del",
+              "answer.counts"
+            ],
+            [
+              "del",
+              "answer.failing"
+            ],
+            [
+              "del",
+              "answer.ids"
+            ]
+          ],
+          "why": "part two runs whatever part one found"
+        },
+        {
+          "name": "lists_hidden",
+          "patch": [
+            [
+              "del",
+              "answer.failing"
+            ],
+            [
+              "del",
+              "answer.ids"
+            ]
+          ],
+          "why": "both id lists"
+        },
+        {
+          "name": "mkb_dropped",
+          "patch": [
+            [
+              "del",
+              "answer.findings.missing_known_bad"
+            ]
+          ],
+          "why": "the finding is named"
+        },
+        {
+          "name": "mkb_all",
+          "patch": [
+            [
+              "set",
+              "answer.findings.missing_known_bad",
+              [
+                "C-ACME-01",
+                "C-ACME-02"
+              ]
+            ]
+          ],
+          "why": "as printed: C-ACME-01 keeps its fixture"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "part one never hides part two"
+    },
+    {
+      "name": "06f",
+      "doc": "06f G+fixtures/known-bad/C-ACME-07.json -> unknown_ids holds C-ACME-07",
+      "expect": {
+        "exit": 1,
+        "has_items": [
+          [
+            "unknown_ids",
+            "C-ACME-07"
+          ]
+        ]
+      },
+      "teeth": [
+        "F06-null-target",
+        "F06-fixtures-dropped",
+        "F06-findings-not-as-printed"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "unknown_dropped",
+          "patch": [
+            [
+              "del",
+              "answer.findings.unknown_ids"
+            ]
+          ],
+          "why": "the fixture id is unknown"
+        },
+        {
+          "name": "unknown_reshaped",
+          "patch": [
+            [
+              "set",
+              "answer.findings.unknown_ids",
+              [
+                "C-ACME-07"
+              ]
+            ]
+          ],
+          "why": "as printed: id -> files"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "fixture ids no claims doc defines"
+    },
+    {
+      "name": "06g",
+      "doc": "06g the spec edited -> source_drift",
+      "expect": {
+        "exit": 1
+      },
+      "teeth": [
+        "F06-null-target",
+        "F06-findings-not-as-printed"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "drift_dropped",
+          "patch": [
+            [
+              "del",
+              "answer.findings.source_drift"
+            ]
+          ],
+          "why": "the pin drifted"
+        },
+        {
+          "name": "drift_rewritten",
+          "patch": [
+            [
+              "set",
+              "answer.findings.source_drift",
+              [
+                {
+                  "path": "docs/specs/acme-spec.md",
+                  "problem": "changed"
+                }
+              ]
+            ]
+          ],
+          "why": "as printed"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "drift of any pin is a test-gate finding"
+    },
+    {
+      "name": "06h",
+      "doc": "06h G minus the claims doc, no --input -> exit 2 claims_check_failed:",
+      "expect": {
+        "exit": 2,
+        "prefix": "claims_check_failed: "
+      },
+      "teeth": [
+        "F06-exit2-swallowed",
+        "F06-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "read_as_findings",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "test",
+            "findings": {
+              "orphan_claims": [
+                "C-ACME-01"
+              ]
+            }
+          },
+          "why": "claims_check's exit 2 is no finding"
+        },
+        {
+          "name": "wrong_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "inputs_missing: docs/specs/acme-claims.md"
+            ]
+          ],
+          "why": "the doc names claims_check_failed for this row"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "exit 2 passes through as claims_check_failed"
+    }
+  ]
+}

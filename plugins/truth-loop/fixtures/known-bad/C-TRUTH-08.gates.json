@@ -1,0 +1,444 @@
+{
+  "claim": "C-TRUTH-08",
+  "lane": "gates",
+  "why": "the scratch copy holds the working tree as git sees it and nothing else, read through probe tests the checker itself runs (R-TRUTH-05 step 2)",
+  "faults": {
+    "F08-null-target": "test prints a constant pass and runs nothing",
+    "F08-tracked-only": "the copy from git ls-files alone: untracked files missing",
+    "F08-head-only": "the copy from HEAD: uncommitted edits missing",
+    "F08-truth-copied": ".truth copied",
+    "F08-ignored-copied": "ignored files copied",
+    "F08-git-copied": ".git copied",
+    "F08-outside-link-copied": "a link that resolves outside R copied (as a link or as its target's bytes)",
+    "F08-inside-link-dropped": "a link that resolves inside R left out",
+    "F08-run-in-root": "the tests run in R itself",
+    "F08-copy-outside-tmpdir": "the copy made outside TMPDIR",
+    "F08-tree-written": "the run writes into R (bytecode, caches, the copy)",
+    "F08-no-repo-check": "a root that is no git work tree copied anyway, or refused with another token"
+  },
+  "common_known_bad": [
+    {
+      "name": "today_no_answer",
+      "raw": {
+        "exit": 2,
+        "stdout": ""
+      },
+      "why": "measured today: truth_gate.py is absent, python3 exits 2 and stdout is empty, which is no answer (claims 0.1)"
+    },
+    {
+      "name": "stdout_a_list",
+      "raw": {
+        "exit": 0,
+        "stdout": "[]\n"
+      },
+      "why": "a list is no answer (claims 0.1)"
+    },
+    {
+      "name": "stdout_other_text",
+      "raw": {
+        "exit": 1,
+        "stdout": "findings: none\n"
+      },
+      "why": "text that is no JSON object is no answer (claims 0.1)"
+    },
+    {
+      "name": "two_objects",
+      "patch": [
+        [
+          "stdout_suffix",
+          "\n{}\n"
+        ]
+      ],
+      "why": "the whole stdout parses as one object, never an object and a tail (claims 0.1)"
+    },
+    {
+      "name": "process_exit_differs",
+      "patch": [
+        [
+          "exit_differs"
+        ]
+      ],
+      "why": "every TG row compares the process exit with the answer's exit (claims 0.1)"
+    },
+    {
+      "name": "phase_wrong",
+      "patch": [
+        [
+          "set",
+          "answer.phase",
+          "frob"
+        ]
+      ],
+      "why": "phase = the subcommand (R-TRUTH-01)"
+    },
+    {
+      "name": "ok_flipped",
+      "patch": [
+        [
+          "flip",
+          "answer.ok"
+        ]
+      ],
+      "why": "ok = (exit = 0) (R-TRUTH-01)"
+    }
+  ],
+  "cases": [
+    {
+      "name": "08-uncommitted",
+      "doc": "08a-08g G+tests/test_probe.py (map rebuilt, each probe citing C-ACME-01 by docstring, command python3 -m pytest -q tests), the probe file uncommitted (the G+x rule) -> no probe in failing",
+      "expect": {
+        "cmd": "python3 -m pytest -q tests",
+        "sample_exit": 1,
+        "probes": [
+          "test_probe_08a_no_git_under_the_rootdir",
+          "test_probe_08b_no_truth_folder",
+          "test_probe_08c_ignored_file_absent",
+          "test_probe_08d_untracked_file_present",
+          "test_probe_08e_uncommitted_spec_edit_present",
+          "test_probe_08f_link_inside_present",
+          "test_probe_08f_link_outside_absent",
+          "test_probe_08g_rootdir_is_not_r",
+          "test_probe_08g_rootdir_under_tmpdir"
+        ],
+        "failing": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "counts": {
+          "collected": 11,
+          "failing": 2
+        },
+        "snap": true,
+        "faulty_copies": {
+          "in_R": [
+            "test_probe_08a_no_git_under_the_rootdir",
+            "test_probe_08b_no_truth_folder",
+            "test_probe_08c_ignored_file_absent",
+            "test_probe_08f_link_outside_absent",
+            "test_probe_08g_rootdir_is_not_r",
+            "test_probe_08g_rootdir_under_tmpdir"
+          ],
+          "tracked_only": [
+            "test_probe_08d_untracked_file_present",
+            "test_probe_08f_link_inside_present"
+          ],
+          "head_bytes": [
+            "test_probe_08d_untracked_file_present",
+            "test_probe_08e_uncommitted_spec_edit_present",
+            "test_probe_08f_link_inside_present"
+          ],
+          "with_truth": [
+            "test_probe_08b_no_truth_folder"
+          ],
+          "with_ignored": [
+            "test_probe_08c_ignored_file_absent"
+          ],
+          "with_git": [
+            "test_probe_08a_no_git_under_the_rootdir"
+          ],
+          "outside_link": [
+            "test_probe_08f_link_outside_absent"
+          ],
+          "outside_tmpdir": [
+            "test_probe_08g_rootdir_under_tmpdir"
+          ]
+        }
+      },
+      "teeth": [
+        "F08-null-target",
+        "F08-tracked-only",
+        "F08-head-only",
+        "F08-truth-copied",
+        "F08-ignored-copied",
+        "F08-git-copied",
+        "F08-outside-link-copied",
+        "F08-inside-link-dropped",
+        "F08-run-in-root",
+        "F08-copy-outside-tmpdir",
+        "F08-tree-written"
+      ],
+      "known_bad": [
+        {
+          "name": "probe_fails",
+          "patch": [
+            [
+              "append",
+              "answer.failing",
+              "$PROBE_ID"
+            ],
+            [
+              "set",
+              "answer.counts.failing",
+              3
+            ]
+          ],
+          "why": "a failing probe names a fault of the copy"
+        },
+        {
+          "name": "probes_not_collected",
+          "patch": [
+            [
+              "set",
+              "answer.counts.collected",
+              2
+            ],
+            [
+              "set",
+              "answer.ids",
+              [
+                "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+                "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+              ]
+            ]
+          ],
+          "why": "a copy without the probe file (ls-files or HEAD alone) runs no probe, so `no probe in failing` would hold vacuously"
+        },
+        {
+          "name": "nothing_failed",
+          "patch": [
+            [
+              "set",
+              "answer.failing",
+              []
+            ],
+            [
+              "set",
+              "answer.counts.failing",
+              0
+            ]
+          ],
+          "why": "G's two tests fail in a correct copy: an empty failing list proves no run"
+        },
+        {
+          "name": "tree_written",
+          "patch": [
+            [
+              "set",
+              "snap_after",
+              [
+                "changed"
+              ]
+            ]
+          ],
+          "why": "R's snapshot stays as it was (E4)"
+        },
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "the probes the checker itself runs name every fault of the copy; their self-check proves each fails under its fault"
+    },
+    {
+      "name": "08-committed",
+      "doc": "08a-08g the same with the probe file and its map committed, so a copy from ls-files or HEAD still holds the probes",
+      "expect": {
+        "cmd": "python3 -m pytest -q tests",
+        "sample_exit": 1,
+        "probes": [
+          "test_probe_08a_no_git_under_the_rootdir",
+          "test_probe_08b_no_truth_folder",
+          "test_probe_08c_ignored_file_absent",
+          "test_probe_08d_untracked_file_present",
+          "test_probe_08e_uncommitted_spec_edit_present",
+          "test_probe_08f_link_inside_present",
+          "test_probe_08f_link_outside_absent",
+          "test_probe_08g_rootdir_is_not_r",
+          "test_probe_08g_rootdir_under_tmpdir"
+        ],
+        "failing": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "counts": {
+          "collected": 11,
+          "failing": 2
+        },
+        "snap": true
+      },
+      "teeth": [
+        "F08-null-target",
+        "F08-tracked-only",
+        "F08-head-only",
+        "F08-truth-copied",
+        "F08-ignored-copied",
+        "F08-git-copied",
+        "F08-outside-link-copied",
+        "F08-inside-link-dropped",
+        "F08-run-in-root",
+        "F08-copy-outside-tmpdir",
+        "F08-tree-written"
+      ],
+      "known_bad": [
+        {
+          "name": "probe_fails",
+          "patch": [
+            [
+              "append",
+              "answer.failing",
+              "$PROBE_ID"
+            ],
+            [
+              "set",
+              "answer.counts.failing",
+              3
+            ]
+          ],
+          "why": "a failing probe names a fault of the copy"
+        },
+        {
+          "name": "probes_not_collected",
+          "patch": [
+            [
+              "set",
+              "answer.counts.collected",
+              2
+            ],
+            [
+              "set",
+              "answer.ids",
+              [
+                "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+                "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+              ]
+            ]
+          ],
+          "why": "a copy without the probe file (ls-files or HEAD alone) runs no probe, so `no probe in failing` would hold vacuously"
+        },
+        {
+          "name": "nothing_failed",
+          "patch": [
+            [
+              "set",
+              "answer.failing",
+              []
+            ],
+            [
+              "set",
+              "answer.counts.failing",
+              0
+            ]
+          ],
+          "why": "G's two tests fail in a correct copy: an empty failing list proves no run"
+        },
+        {
+          "name": "tree_written",
+          "patch": [
+            [
+              "set",
+              "snap_after",
+              [
+                "changed"
+              ]
+            ]
+          ],
+          "why": "R's snapshot stays as it was (E4)"
+        },
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "the reading under which a copy from git ls-files or HEAD fails a probe rather than losing the probe file"
+    },
+    {
+      "name": "08h-test",
+      "doc": "08h R without .git -> exit 2 not_a_repo",
+      "expect": {
+        "exit": 2,
+        "prefix": "not_a_repo: "
+      },
+      "teeth": [
+        "F08-no-repo-check"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "wrong_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "collect_failed: no copy"
+            ]
+          ],
+          "why": "the token is not_a_repo"
+        },
+        {
+          "name": "as_finding",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "test",
+            "findings": {
+              "collect_failed": true
+            }
+          },
+          "why": "a refusal, never a finding"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "a root that is no git work tree"
+    },
+    {
+      "name": "08h-handoff",
+      "doc": "08h through handoff (scope: the copy handoff makes): R without .git -> exit 2 not_a_repo",
+      "expect": {
+        "exit": 2,
+        "prefix": "not_a_repo: ",
+        "sub": "handoff"
+      },
+      "teeth": [
+        "F08-no-repo-check"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "handoff"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "check_handoff_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "check_handoff_failed: no repo"
+            ]
+          ],
+          "why": "the measurement's not_a_repo is the handoff checker's exit 2 with that token (R-TRUTH-08)"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "handoff's copy follows the same rule"
+    }
+  ]
+}
