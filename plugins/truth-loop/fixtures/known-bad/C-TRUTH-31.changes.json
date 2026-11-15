@@ -1,0 +1,156 @@
+{
+  "claim": "C-TRUTH-31",
+  "doc": "docs/specs/truth-phases-claims.md, C-TRUTH-31 (spec R-TRUTH-12)",
+  "lane": "changes",
+  "what": "given test_command, the handoff runs it with --rootdir W, keeps it byte for byte, locks map-named tests only",
+  "rows": {
+    "31a": {
+      "what": "T with the pytest shim: two calls, each with --rootdir W; the handoff's test_command = T",
+      "setup": {
+        "mode": "testcmd"
+      },
+      "expect": {
+        "throw": false,
+        "pytest_calls": 2,
+        "test_command": "pytest -q tests/test_acme.py"
+      }
+    },
+    "31a-gate": {
+      "what": "31a with gate_scripts_dir and facts_path (the pipeline's own call)",
+      "setup": {
+        "mode": "gate+testcmd"
+      },
+      "expect": {
+        "throw": false,
+        "pytest_calls": 2,
+        "test_command": "pytest -q tests/test_acme.py"
+      }
+    },
+    "31b": {
+      "what": "final_test_files with a fixture: test_files = the test file alone",
+      "setup": {
+        "mode": "testcmd",
+        "final_test_files": [
+          "tests/test_acme.py",
+          "fixtures/known-bad/C-ACME-01.json"
+        ]
+      },
+      "expect": {
+        "throw": false,
+        "pytest_calls": 2,
+        "test_command": "pytest -q tests/test_acme.py",
+        "test_files": [
+          "tests/test_acme.py"
+        ]
+      }
+    },
+    "31c": {
+      "what": "no T: the base child's command for the same files",
+      "setup": {
+        "mode": "plain",
+        "final_test_files": [
+          "tests/test_acme.py",
+          "fixtures/known-bad/C-ACME-01.json"
+        ]
+      },
+      "expect": {
+        "throw": false,
+        "base_prompt": true
+      },
+      "pair": [
+        "C-TRUTH-31",
+        "31a"
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "name": "rootdir-on-collect-only",
+      "rows": [
+        "31a"
+      ],
+      "edits": [
+        {
+          "find": ".split('argv + [\"--tb=no\"').join('argv + [\"--rootdir\", root, \"--tb=no\"')",
+          "replace": ""
+        }
+      ],
+      "problem_contains": "lacks --rootdir"
+    },
+    {
+      "name": "rootdir-named-not-passed",
+      "rows": [
+        "31a"
+      ],
+      "edits": [
+        {
+          "find": "const PY_RUN = A.test_command ? ROOTDIR(PY) : PY",
+          "replace": "const PY_RUN = A.test_command ? PY.replace('import tempfile', 'import tempfile  # both pytest calls get --rootdir <root>') : PY"
+        }
+      ],
+      "problem_contains": "lacks --rootdir"
+    },
+    {
+      "name": "test-command-ignored",
+      "rows": [
+        "31a"
+      ],
+      "edits": [
+        {
+          "find": "const runCmd = A.test_command ? String(A.test_command) : ",
+          "replace": "const runCmd = "
+        }
+      ],
+      "problem_contains": "test_command"
+    },
+    {
+      "name": "test-command-changed",
+      "rows": [
+        "31a"
+      ],
+      "edits": [
+        {
+          "find": "String(A.test_command) :",
+          "replace": "`${A.test_command} --rootdir ${WT('review')}` :"
+        }
+      ],
+      "problem_contains": "byte for byte"
+    },
+    {
+      "name": "fixture-locked",
+      "rows": [
+        "31b"
+      ],
+      "edits": [
+        {
+          "find": "const handoffTestFiles = A.test_command ? relTestFiles : ",
+          "replace": "const handoffTestFiles = "
+        }
+      ],
+      "problem_contains": "handoff test_files"
+    },
+    {
+      "name": "prompt-changed-without-t",
+      "rows": [
+        "31c"
+      ],
+      "edits": [
+        {
+          "find": "const PY_RUN = A.test_command ? ROOTDIR(PY) : PY",
+          "replace": "const PY_RUN = ROOTDIR(PY)"
+        }
+      ],
+      "problem_contains": "differs from the base"
+    },
+    {
+      "name": "oracle-test-command",
+      "rows": [
+        "31a"
+      ],
+      "oracle": {
+        "test_command": "pytest -q  tests/test_acme.py"
+      },
+      "problem_contains": "byte for byte"
+    }
+  ]
+}

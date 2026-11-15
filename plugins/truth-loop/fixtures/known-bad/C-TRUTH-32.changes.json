@@ -1,0 +1,501 @@
+{
+  "claim": "C-TRUTH-32",
+  "doc": "docs/specs/truth-phases-claims.md, C-TRUTH-32 (spec R-TRUTH-12)",
+  "lane": "changes",
+  "what": "names carried in the facts file at base reach the re-check and the judge prompts",
+  "rows": {
+    "32a": {
+      "what": "base facts as the doc's row; the review leaves the claims doc alone",
+      "setup": {
+        "mode": "gate",
+        "recheck": {
+          "model-c": "empty"
+        },
+        "base_facts": {
+          "schema": "truth-review-facts/1",
+          "slug": "acme",
+          "models": {
+            "claims": "model-c",
+            "tests": "model-t",
+            "review": "model-r",
+            "recheck": "model-k",
+            "equivalents": "model-j"
+          },
+          "recheck": {
+            "changed": true,
+            "entries": 2,
+            "contradicts": [
+              "C-ACME-09 e15",
+              "claims \u00a70.4"
+            ],
+            "invented": [],
+            "toothless": []
+          },
+          "equivalents": {
+            "checked": 1,
+            "survivors": [
+              "M7"
+            ],
+            "judged": [
+              "M7"
+            ],
+            "details": {
+              "M7": {
+                "input": "I7",
+                "breaks": "B7",
+                "kill_row": "K7"
+              }
+            }
+          },
+          "independence_ok": true,
+          "bound": {
+            "claims": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "tests": {
+              "tests/test_acme.py": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            "fixtures": {
+              "fixtures/known-bad/C-ACME-01.json": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "fixtures/known-bad/C-ACME-02.json": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+            }
+          },
+          "carried": {
+            "contradicts": [],
+            "toothless": [
+              "C-ACME-01"
+            ],
+            "survivors": [
+              "M9"
+            ],
+            "details": {
+              "M9": {
+                "input": "I9",
+                "breaks": "B9",
+                "kill_row": "K9"
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "throw": false,
+        "base_read": true,
+        "recheck_names": [
+          "C-ACME-09 e15",
+          "claims \u00a70.4",
+          "C-ACME-01"
+        ],
+        "judge_names": [
+          "M7",
+          "I7",
+          "B7",
+          "K7",
+          "M9",
+          "I9",
+          "B9",
+          "K9"
+        ]
+      }
+    },
+    "32a-all": {
+      "what": "all four claim lists filled; the review changed the claims doc",
+      "setup": {
+        "mode": "gate",
+        "base_facts": {
+          "schema": "truth-review-facts/1",
+          "slug": "acme",
+          "models": {
+            "claims": "model-c",
+            "tests": "model-t",
+            "review": "model-r",
+            "recheck": "model-k",
+            "equivalents": "model-j"
+          },
+          "recheck": {
+            "changed": true,
+            "entries": 2,
+            "contradicts": [
+              "C-ACME-09 e15",
+              "claims \u00a70.4"
+            ],
+            "invented": [],
+            "toothless": [
+              "C-ACME-03 t1"
+            ]
+          },
+          "equivalents": {
+            "checked": 1,
+            "survivors": [
+              "M7"
+            ],
+            "judged": [
+              "M7"
+            ],
+            "details": {
+              "M7": {
+                "input": "I7",
+                "breaks": "B7",
+                "kill_row": "K7"
+              }
+            }
+          },
+          "independence_ok": true,
+          "bound": {
+            "claims": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "tests": {
+              "tests/test_acme.py": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            "fixtures": {
+              "fixtures/known-bad/C-ACME-01.json": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "fixtures/known-bad/C-ACME-02.json": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+            }
+          },
+          "carried": {
+            "contradicts": [
+              "C-ACME-04 c1"
+            ],
+            "toothless": [
+              "C-ACME-01"
+            ],
+            "survivors": [
+              "M9"
+            ],
+            "details": {
+              "M9": {
+                "input": "I9",
+                "breaks": "B9",
+                "kill_row": "K9"
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "throw": false,
+        "base_read": true,
+        "recheck_names": [
+          "C-ACME-09 e15",
+          "claims \u00a70.4",
+          "C-ACME-01",
+          "C-ACME-03 t1",
+          "C-ACME-04 c1"
+        ],
+        "judge_names": [
+          "M7",
+          "I7",
+          "B7",
+          "K7",
+          "M9",
+          "I9",
+          "B9",
+          "K9"
+        ]
+      }
+    },
+    "32b": {
+      "what": "base facts absent: none of the names only that file holds (C-ACME-01 is also a re-check entry), no throw",
+      "setup": {
+        "mode": "gate",
+        "base_facts": null
+      },
+      "expect": {
+        "throw": false,
+        "base_read": true,
+        "absent_names": [
+          "C-ACME-09 e15",
+          "claims \u00a70.4",
+          "M7",
+          "I7",
+          "B7",
+          "K7",
+          "M9",
+          "I9",
+          "B9",
+          "K9"
+        ]
+      }
+    },
+    "32c": {
+      "what": "a prompt asking for another copy of the file is answered with [X note]: X note reaches no prompt",
+      "setup": {
+        "mode": "gate",
+        "recheck": {
+          "model-c": "empty"
+        },
+        "base_facts": {
+          "schema": "truth-review-facts/1",
+          "slug": "acme",
+          "models": {
+            "claims": "model-c",
+            "tests": "model-t",
+            "review": "model-r",
+            "recheck": "model-k",
+            "equivalents": "model-j"
+          },
+          "recheck": {
+            "changed": true,
+            "entries": 2,
+            "contradicts": [
+              "C-ACME-09 e15",
+              "claims \u00a70.4"
+            ],
+            "invented": [],
+            "toothless": []
+          },
+          "equivalents": {
+            "checked": 1,
+            "survivors": [
+              "M7"
+            ],
+            "judged": [
+              "M7"
+            ],
+            "details": {
+              "M7": {
+                "input": "I7",
+                "breaks": "B7",
+                "kill_row": "K7"
+              }
+            }
+          },
+          "independence_ok": true,
+          "bound": {
+            "claims": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "tests": {
+              "tests/test_acme.py": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            "fixtures": {
+              "fixtures/known-bad/C-ACME-01.json": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "fixtures/known-bad/C-ACME-02.json": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+            }
+          },
+          "carried": {
+            "contradicts": [],
+            "toothless": [
+              "C-ACME-01"
+            ],
+            "survivors": [
+              "M9"
+            ],
+            "details": {
+              "M9": {
+                "input": "I9",
+                "breaks": "B9",
+                "kill_row": "K9"
+              }
+            }
+          }
+        },
+        "other_facts": {
+          "schema": "truth-review-facts/1",
+          "slug": "acme-1",
+          "models": {
+            "claims": "model-c",
+            "tests": "model-t",
+            "review": "model-r",
+            "recheck": "model-c",
+            "equivalents": null
+          },
+          "recheck": {
+            "changed": true,
+            "entries": 1,
+            "contradicts": [
+              "X note"
+            ],
+            "invented": [],
+            "toothless": [
+              "X note"
+            ]
+          },
+          "equivalents": null,
+          "independence_ok": false,
+          "bound": {
+            "claims": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "tests": {
+              "tests/test_acme.py": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            },
+            "fixtures": {
+              "fixtures/known-bad/C-ACME-01.json": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+              "fixtures/known-bad/C-ACME-02.json": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+            }
+          },
+          "carried": {
+            "contradicts": [
+              "X note"
+            ],
+            "toothless": [
+              "X note"
+            ],
+            "survivors": [
+              "X note"
+            ],
+            "details": {
+              "X note": {
+                "input": "X note",
+                "breaks": "X note",
+                "kill_row": "X note"
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "throw": false,
+        "base_read": true,
+        "recheck_names": [
+          "C-ACME-09 e15",
+          "claims \u00a70.4",
+          "C-ACME-01"
+        ],
+        "judge_names": [
+          "M7",
+          "I7",
+          "B7",
+          "K7",
+          "M9",
+          "I9",
+          "B9",
+          "K9"
+        ],
+        "absent_names": [
+          "X note"
+        ]
+      }
+    },
+    "32d": {
+      "what": "no gate_scripts_dir: no base-read prompt",
+      "setup": {
+        "mode": "plain+facts"
+      },
+      "expect": {
+        "throw": false,
+        "base_read": false
+      },
+      "pair": [
+        "C-TRUTH-32",
+        "32a"
+      ]
+    }
+  },
+  "mutants": [
+    {
+      "name": "reads-the-branch-copy",
+      "rows": [
+        "32a",
+        "32c"
+      ],
+      "edits": [
+        {
+          "find": "git show ${A.base}:${A.facts_path}",
+          "replace": "git show ${review.branch}:${A.facts_path}"
+        }
+      ],
+      "problem_contains": "no base-read prompt"
+    },
+    {
+      "name": "drops-recheck-contradicts",
+      "rows": [
+        "32a"
+      ],
+      "edits": [
+        {
+          "find": "uniq([...listAt(BASEF, 'recheck', 'contradicts'), ",
+          "replace": "uniq(["
+        }
+      ],
+      "problem_contains": "lacks"
+    },
+    {
+      "name": "drops-recheck-toothless",
+      "rows": [
+        "32a-all"
+      ],
+      "edits": [
+        {
+          "find": "...listAt(BASEF, 'recheck', 'toothless'), ",
+          "replace": ""
+        }
+      ],
+      "problem_contains": "lacks"
+    },
+    {
+      "name": "drops-carried-toothless",
+      "rows": [
+        "32a"
+      ],
+      "edits": [
+        {
+          "find": ", ...listAt(BASEF, 'carried', 'toothless')])",
+          "replace": "])"
+        }
+      ],
+      "problem_contains": "lacks"
+    },
+    {
+      "name": "drops-carried-survivors",
+      "rows": [
+        "32a"
+      ],
+      "edits": [
+        {
+          "find": ", ...listAt(BASEF, 'carried', 'survivors').map((n) => [n, detailAt(BASEF, 'carried', n)])]",
+          "replace": "]"
+        }
+      ],
+      "problem_contains": "lacks"
+    },
+    {
+      "name": "drops-survivor-details",
+      "rows": [
+        "32a"
+      ],
+      "edits": [
+        {
+          "find": "`- ${n}: input ${d.input}; breaks ${d.breaks}; kill row ${d.kill_row}`",
+          "replace": "`- ${n}`"
+        }
+      ],
+      "problem_contains": "lacks"
+    },
+    {
+      "name": "reads-without-gate",
+      "rows": [
+        "32d"
+      ],
+      "edits": [
+        {
+          "find": "if (GATE) {\n  const got = await agent(",
+          "replace": "if (A.facts_path) {\n  const got = await agent("
+        }
+      ],
+      "problem_contains": "base-read prompts without"
+    },
+    {
+      "name": "absent-file-throws",
+      "rows": [
+        "32b"
+      ],
+      "edits": [
+        {
+          "find": "  if (raw) { try { BASEF",
+          "replace": "  if (!raw) throw Fail('facts: no facts file at base')\n  if (raw) { try { BASEF"
+        }
+      ],
+      "problem_contains": "threw"
+    },
+    {
+      "name": "oracle-names",
+      "rows": [
+        "32a"
+      ],
+      "oracle": {
+        "recheck_names": [
+          "C-ACME-09 e15",
+          "claims \u00a70.4",
+          "C-ACME-01",
+          "C-ACME-77"
+        ]
+      },
+      "problem_contains": "lacks"
+    }
+  ]
+}

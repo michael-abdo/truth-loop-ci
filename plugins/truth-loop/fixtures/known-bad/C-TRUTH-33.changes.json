@@ -1,0 +1,290 @@
+{
+  "claim": "C-TRUTH-33",
+  "doc": "docs/specs/truth-phases-claims.md, C-TRUTH-33 (spec R-TRUTH-12)",
+  "lane": "changes",
+  "what": "with gate_scripts_dir every throw ends with [facts-sha256: <last committed digest | none>]",
+  "rows": {
+    "33a": {
+      "what": "the final claims check not ok, before any write: none",
+      "setup": {
+        "mode": "gate",
+        "answers": {
+          "claims-check-final": {
+            "ok": false,
+            "exit": 1,
+            "report": "{\"ok\": false, \"exit\": 1, \"findings\": {\"orphan_tests\": [\"tests/test_acme.py\"]}}"
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "claims-check"
+        ]
+      }
+    },
+    "33b": {
+      "what": "CONTRADICTS after write 1: H1",
+      "setup": {
+        "mode": "gate",
+        "recheck": {
+          "model-c": "contradicts"
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "H1"
+      }
+    },
+    "33c": {
+      "what": "survivors after write 2: H2",
+      "setup": {
+        "mode": "gate",
+        "judge": {
+          "model-c": "survivors"
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "H2"
+      }
+    },
+    "33d": {
+      "what": "a facts: throw at write 2: H1",
+      "setup": {
+        "mode": "gate",
+        "writer": {
+          "2": {
+            "patch": {
+              "survivors": [
+                "M2"
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "H1",
+        "throw_prefix": "facts: "
+      }
+    },
+    "33d-first": {
+      "what": "a facts: throw at write 1 (nothing committed yet): none",
+      "setup": {
+        "mode": "gate",
+        "writer": {
+          "1": {
+            "patch": {
+              "invented": []
+            }
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_prefix": "facts: "
+      }
+    },
+    "33e": {
+      "what": "no facts_path: none",
+      "setup": {
+        "mode": "gate",
+        "drop_args": [
+          "facts_path"
+        ]
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none"
+      }
+    },
+    "33f": {
+      "what": "33a without gate_scripts_dir: no tail",
+      "setup": {
+        "mode": "plain",
+        "answers": {
+          "claims-check-final": {
+            "ok": false,
+            "exit": 1,
+            "report": "{\"ok\": false, \"exit\": 1, \"findings\": {\"orphan_tests\": [\"tests/test_acme.py\"]}}"
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": null
+      },
+      "pair": [
+        "C-TRUTH-33",
+        "33a"
+      ]
+    },
+    "33a-target": {
+      "what": "a missing required arg throws first: none",
+      "setup": {
+        "mode": "gate",
+        "drop_args": [
+          "target"
+        ]
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none"
+      }
+    },
+    "33a-check1": {
+      "what": "the first claims check did not run (exit 2): none",
+      "setup": {
+        "mode": "gate",
+        "answers": {
+          "claims-check": {
+            "ok": false,
+            "exit": 2,
+            "report": "usage: claims_check.py: error"
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none"
+      }
+    },
+    "33a-recheck": {
+      "what": "no model answers the re-check: none",
+      "setup": {
+        "mode": "gate",
+        "recheck": {
+          "model-c": null,
+          "opus": null
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none"
+      }
+    },
+    "33b-judge": {
+      "what": "no model answers the judge, after write 1: H1",
+      "setup": {
+        "mode": "gate",
+        "judge": {
+          "model-c": null,
+          "opus": null
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "H1"
+      }
+    },
+    "33c-handoff": {
+      "what": "the handoff agent answers nothing, after write 2: H2",
+      "setup": {
+        "mode": "gate",
+        "answers": {
+          "handoff": null
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "H2"
+      }
+    }
+  },
+  "mutants": [
+    {
+      "name": "tail-at-write-time",
+      "rows": [
+        "33d",
+        "33d-first"
+      ],
+      "edits": [
+        {
+          "find": "  const bad = !w ?",
+          "replace": "  if (echo && echo.sha256) factsSha = echo.sha256\n  const bad = !w ?"
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "tail-always-none",
+      "rows": [
+        "33b",
+        "33c"
+      ],
+      "edits": [
+        {
+          "find": "${factsSha || 'none'}",
+          "replace": "${'none'}"
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "first-write-kept",
+      "rows": [
+        "33c",
+        "33c-handoff"
+      ],
+      "edits": [
+        {
+          "find": "  factsSha = echo.sha256\n}",
+          "replace": "  factsSha = factsSha || echo.sha256\n}"
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "tail-without-gate",
+      "rows": [
+        "33f"
+      ],
+      "edits": [
+        {
+          "find": "(GATE ? ` [facts-sha256: ${factsSha || 'none'}]` : '')",
+          "replace": "` [facts-sha256: ${factsSha || 'none'}]`"
+        }
+      ],
+      "problem_contains": "a tail without"
+    },
+    {
+      "name": "args-throw-untailed",
+      "rows": [
+        "33a-target"
+      ],
+      "edits": [
+        {
+          "find": "if (missing.length) throw Fail(",
+          "replace": "if (missing.length) throw new Error("
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "check-throw-untailed",
+      "rows": [
+        "33a"
+      ],
+      "edits": [
+        {
+          "find": "if (!check2.ok) throw Fail(",
+          "replace": "if (!check2.ok) throw new Error("
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "oracle-digest",
+      "rows": [
+        "33b"
+      ],
+      "oracle": {
+        "tail": "H2"
+      },
+      "problem_contains": "does not end with"
+    }
+  ]
+}
