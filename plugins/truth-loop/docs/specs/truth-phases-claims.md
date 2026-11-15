@@ -761,12 +761,31 @@ Covers: R-TRUTH-12
 
 **Predicate.** With `gate_scripts_dir` set every throw's message ends with ` [facts-sha256: <hex>]`, hex = the sha256
 of the facts the child last wrote and committed in this run, or ` [facts-sha256: none]` when it committed none.
-Without it no message holds `[facts-sha256:`. **Scope** every child throw. **Evidence** E3 (stub digests);
-C-TRUTH-37 checks real bytes.
+Without it no message holds `[facts-sha256:`, and the same input throws the same way as today. **Scope** every child
+throw the spec names or today's child raises: the argument checks, the doctrine check, the claims authors, the
+`test_units` checks, the tests phase (author, lanes, merge), both claims checks, the review (models, lanes, merge),
+the run-command check, the spec check, the facts writer, the re-check, CONTRADICTS, the judge, the survivors check
+and the handoff. **Evidence** E3 (stub digests); C-TRUTH-37 checks real bytes.
 **Rows.** 33a the final claims check not ok (before any write) → `none`; 33b CONTRADICTS after write 1 (digest H1)
-→ H1; 33c survivors after write 2 (H2) → H2; 33d a `facts:` throw at write 2 → H1; 33e no `facts_path` → `none`;
-33f 33a without `gate_scripts_dir` → no tail.
-**Tautology.** H1 ≠ H2 in the stub, so a constant or the first write's digest reads red.
+→ H1; 33c survivors after write 2 (H2) → H2; 33d a `facts:` throw at write 2 → H1, 33d-first one at write 1 →
+`none`; 33e no `facts_path` → `none`; 33f 33a without `gate_scripts_dir` → no tail. **The throw sweep** adds one row
+per throw site before write 1 (each → `none`): `33a-target` (a missing arg), `33a-doctrine`, `33a-authors`,
+`33a-unit-key`, `33a-unit-file`, `33a-unit-ids`, `33a-unit-dup`, `33a-unit-files`, `33a-lanes-tests`,
+`33a-tests-merge`, `33a-tests-conflict`, `33a-no-test-file`, `33a-check1` (exit 2), `33a-check1-null`,
+`33a-zero-claims`, `33a-review`, `33a-lanes-review`, `33a-review-merge`, `33a-review-conflict`, `33a-run-cmd`,
+`33a-check2-null`, `33a-spec-null`, `33a-spec-findings`, `33a-recheck`; and two after a write: `33b-judge` (→ H1),
+`33c-handoff` (→ H2). Each sweep row names a fragment of today's message (`throw_has`) and has a **plain half**
+(`also_plain`): the same input without `gate_scripts_dir` throws the same way and its message holds no
+`[facts-sha256:`.
+**Stub for this claim.** A row may also name a lane label (`tests:<key>`, `tests-merge`, `review:<key>`,
+`review-merge`) in its answers, and the C-stub then answers it from the row (null: that agent answers nothing), and may
+patch one field of a named answer (the tests author's `test_files` or `run_command`) so a sweep row reaches its
+check. A lane label no row names stays schema-filled as §0.3 says, so every other claim reads the stub as before.
+**Tautology.** H1 ≠ H2 in the stub, so a constant or the first write's digest reads red; each site has its own row,
+so a throw that drops the tail reads red in its row alone (the mutants strip one site at a time). Two throws the spec
+does not name, a base facts file that does not parse and a commit that does not confirm the file, are not pinned:
+nothing here can tell a build to raise them.
+**Today.** 33f and every plain half hold; every other row is red.
 
 #### C-TRUTH-34 · Without the new args the child behaves as at base, except the corrected model names
 

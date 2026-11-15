@@ -319,7 +319,10 @@ async function agent(prompt, opts) {
     kind: 'other' }
   calls.push(rec)
   let answer
-  if (LABELS.includes(rec.label)) {
+  // a lane label (`tests:<key>`, `tests-merge`, `review:<key>`, `review-merge`) is schema-filled as today unless a row
+  // names it in `answers` (C-TRUTH-33's sweep makes a lane or a merge fail that way); no other row changes
+  const named = !!rec.label && Object.prototype.hasOwnProperty.call(sc.answers || {}, rec.label)
+  if (LABELS.includes(rec.label) || named) {
     rec.kind = 'label'
     answer = labelAnswer(rec.label, rec.model, o.schema)
   } else {
@@ -488,6 +491,13 @@ def stub_row(setup, repo):
     answers.update(setup.get("answers", {}))
     if "final_test_files" in setup:
         answers["review"]["final_test_files"] = list(setup["final_test_files"])
+    for path, value in setup.get("patch", {}).items():  # one field of an answer: a dotted path, e.g. tests.by_model.model-t.test_files
+        *parents, leaf = path.split(".")
+        node = answers
+        for k in parents:
+            node = node[k]
+        assert leaf in node, f"patch {path}: the answer has no such field (a fixture typo would pass nothing)"
+        node[leaf] = json.loads(json.dumps(value))
     row = {"args": args, "args_absent": False, "answers": answers, "digests": [H1, H2],
            "writer": setup.get("writer", {}), "base_facts": setup.get("base_facts")}
     if "other_facts" in setup:
@@ -1024,10 +1034,15 @@ def problems_33(run, exp, ctx):
     if tail is None:
         if "[facts-sha256:" in text:
             p.append(f"a tail without gate_scripts_dir: {short(text[-120:])}")
-        return p
-    hexd = {"none": "none", "H1": H1, "H2": H2}[tail]
-    if not text.endswith(f" [facts-sha256: {hexd}]"):
-        p.append(f"the throw does not end with [facts-sha256: {tail}]: ...{short(text[-140:], 140)}")
+    else:
+        hexd = {"none": "none", "H1": H1, "H2": H2}[tail]
+        if not text.endswith(f" [facts-sha256: {hexd}]"):
+            p.append(f"the throw does not end with [facts-sha256: {tail}]: ...{short(text[-140:], 140)}")
+    if exp.get("also_plain"):  # the same input without gate_scripts_dir: the same throw, and no tail (holds today)
+        plain = ctx["plain"]()
+        p += [f"without gate_scripts_dir: {x}" for x in throw_problems(plain, {"throw": True, "throw_has": exp.get("throw_has", [])})]
+        if "[facts-sha256:" in plain.throw_text():
+            p.append(f"a tail without gate_scripts_dir: {short(plain.throw_text()[-120:])}")
     return p
 
 
@@ -1077,7 +1092,12 @@ def row_problems(cid, name, text, tmp_path, oracle=None):
     if cid == C31 and not exp.get("base_prompt"):
         build_w(wt(row["args"], "review"), exp.get("test_files", ["tests/test_acme.py"]))
     counter = iter(range(1, 100))
-    ctx = {"work": work,
+
+    def plain():  # the same row without gate_scripts_dir and facts_path (C-TRUTH-33: no tail, same throw)
+        prow = stub_row(dict(setup, mode="plain"), repo)
+        return Run(run_child(os.path.join(work, "plain"), text, prow), prow, text)
+
+    ctx = {"work": work, "plain": plain,
            "rerun": lambda other: Run(run_child(os.path.join(work, f"rerun-{next(counter)}"), other, row), row, other)}
     run = Run(run_child(os.path.join(work, "stub"), text, row), row, text)
     return [f"{name}: {x}" for x in CHECKS[cid](run, exp, ctx)]
