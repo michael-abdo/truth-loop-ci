@@ -718,16 +718,25 @@ the log line `claims-recheck (opus)…`, J `models.recheck` `opus`; 30b the judg
 Covers: R-TRUTH-12
 
 **Predicate.** With `test_command` T, the handoff prompt's command, run as the prompt says against a temp git repo
-standing in for the review worktree W, makes both pytest calls with `--rootdir W` and writes a handoff whose
-`test_command` = T byte for byte and whose `test_files` = the final test files the child's own test-file rule keeps
-(the map-named set when the final claims check is ok). Without T: today's command and file list. **Scope** the
-child's handoff step. **Evidence** E3 (the prompt); E4 (the handoff and the shim log of the real run).
+standing in for the review worktree W, makes both pytest calls with `--rootdir W` and every word of T, and writes a
+handoff whose `test_command` = T byte for byte (spaces, quotes and a trailing `# note` kept) and whose `test_files` =
+the final test files the child's own test-file rule keeps: every `test_*.py` and `*.test.js` file the review lists and
+no conftest, helper, claims doc or fixture (the map-named set when the final claims check is ok). Without T: today's
+command and file list. **Scope** the child's handoff step. **Evidence** E3 (the prompt); E4 (the handoff and the shim
+log of the real run).
 **Rows.** 31a T = `pytest -q tests/test_acme.py` with the pytest shim → two log lines, each with `--rootdir` then W;
 the handoff's `test_command` = T (spec line); 31b `final_test_files` [tests/test_acme.py,
 fixtures/known-bad/C-ACME-01.json] → `test_files` = [tests/test_acme.py] (spec line); 31c no T → the base child's
-command for the same files.
-**Tautology.** 31b's fixture path is what today's child locks as a test file; the run is real, so naming
-`--rootdir` in a prompt without passing it reads red.
+command for the same files. Extensions (fixture rows with a `-` suffix): 31a-gate 31a with `gate_scripts_dir`;
+31a-quoted a T with leading and trailing space, double spaces, `-k 'C_ACME_01 or C_ACME_02'` and a trailing note →
+`test_command` = T, both calls hold `-k` and its expression; 31b-files the review lists tests/test_acme.py,
+tests/test_review.py, web/acme.test.js, tests/conftest.py, tests/helper.py, the claims doc and a fixture, the tests
+author lists tests/test_acme.py alone → `test_files` = the first three (W's map names those three).
+**Tautology.** 31b's fixture path is what today's child locks as a test file; the run is real, so naming `--rootdir`
+in a prompt without passing it reads red. A T cleaned of its spaces or its note, a T whose quotes break the shell
+word, a rule that keeps `.py` files only or `tests/` only, one that lists the helper files or the first file alone,
+and one that reads the tests author's list each read red. The order of `test_files` is left open (the spec names
+none), so rows compare sorted paths.
 
 #### C-TRUTH-32 · Carried names from the base facts reach the re-check and the judge
 
