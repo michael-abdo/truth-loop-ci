@@ -1,7 +1,7 @@
 {
   "claim": "C-TRUTH-17",
   "lane": "drive",
-  "why": "C-TRUTH-17 (R-TRUTH-09): the driver records --model on checker rows and status still comes from the exit alone. Rows 17a-17i on G, stage review, input the spec. 'bad_models' and 'other_mode_flags' are the B_f lines the driver must refuse as today (exit 2, empty stdout, no row, no checker run); each is paired with its twin (the same line with --model acme-m1 and the planted fault removed), which must write one row whose model is acme-m1. 'bad_observations' are known-bad observations the test's own checks must call bad on every run (R6): a check that passes one of them cannot say no. Placeholders: $REPORT (a report file outside R whose first line reads 'verdict: pass'), $HASH and $STAMP (the input_hash and input_stamp of the spec as it sits on disk, computed by the test).",
+  "why": "C-TRUTH-17 (R-TRUTH-09): the driver records --model on checker rows and status still comes from the exit alone. Rows 17a-17j on G, stage review, input the spec. 'model_names' are the 17c names (the M given, the model the row must hold). 'bad_models' and 'other_mode_flags' are the B_f lines the driver must refuse as today (exit 2, empty stdout, no row, no checker run); each is paired with its twin (the same line with --model acme-m1 and the planted fault removed), which must write one row whose model is acme-m1. 'bad_observations' are known-bad observations the test's own checks must call bad on every run (R6): a check that passes one of them cannot say no. Placeholders: $REPORT (a report file outside R whose first line reads 'verdict: pass'), $HASH and $STAMP (the input_hash and input_stamp of the spec as it sits on disk, computed by the test).",
   "stage": "review",
   "input": "docs/specs/acme-spec.md",
   "bad_models": [
@@ -9,7 +9,24 @@
     {"id": "17e_blank", "argv": ["--model", "   "], "why": "17e: M blank (empty after strip)"},
     {"id": "17e_line_feed", "argv": ["--model", "a\nb"], "why": "17e: M holds a line feed (not single-line)"},
     {"id": "17e_line_separator", "argv": ["--model", "a\u2028b"], "why": "17e: M holds U+2028, a break str.splitlines() splits at (open question 2: the driver's own rule)"},
-    {"id": "17e_given_twice", "argv": ["--model", "a", "--model", "b"], "why": "17e: --model given twice"}
+    {"id": "17e_carriage_return", "argv": ["--model", "a\rb"], "why": "17e: M holds a carriage return (a break str.splitlines() splits at)"},
+    {"id": "17e_crlf", "argv": ["--model", "a\r\nb"], "why": "17e: M holds a carriage return and a line feed"},
+    {"id": "17e_vertical_tab", "argv": ["--model", "a\u000bb"], "why": "17e: M holds a vertical tab (a break str.splitlines() splits at)"},
+    {"id": "17e_form_feed", "argv": ["--model", "a\fb"], "why": "17e: M holds a form feed (a break str.splitlines() splits at)"},
+    {"id": "17e_file_separator", "argv": ["--model", "a\u001cb"], "why": "17e: M holds U+001C (a break str.splitlines() splits at)"},
+    {"id": "17e_group_separator", "argv": ["--model", "a\u001db"], "why": "17e: M holds U+001D (a break str.splitlines() splits at)"},
+    {"id": "17e_record_separator", "argv": ["--model", "a\u001eb"], "why": "17e: M holds U+001E (a break str.splitlines() splits at)"},
+    {"id": "17e_next_line", "argv": ["--model", "a\u0085b"], "why": "17e: M holds U+0085, the next-line character (a break str.splitlines() splits at)"},
+    {"id": "17e_paragraph_separator", "argv": ["--model", "a\u2029b"], "why": "17e: M holds U+2029 (a break str.splitlines() splits at)"},
+    {"id": "17e_blank_tab", "argv": ["--model", "\t"], "why": "17e: M blank of a tab (empty after strip, which removes more than spaces)"},
+    {"id": "17e_given_twice", "argv": ["--model", "a", "--model", "b"], "why": "17e: --model given twice"},
+    {"id": "17e_given_twice_same", "argv": ["--model", "a", "--model", "a"], "why": "17e: --model given twice with the same value (a repeat is a repeat)"}
+  ],
+  "model_names": [
+    {"id": "17c_spaces", "model": "  acme-m1  ", "row": "acme-m1", "why": "17c: spaces around M go"},
+    {"id": "17c_tabs", "model": "\tacme-m1\t", "row": "acme-m1", "why": "17c: tabs around M go (a strip of spaces only keeps them)"},
+    {"id": "17c_mixed", "model": " \t acme-m1 \t ", "row": "acme-m1", "why": "17c: spaces and tabs around M go"},
+    {"id": "17c_inner_spaces", "model": "acme  m1", "row": "acme  m1", "why": "17c: spaces inside M stay as they came (the strip works at both ends only; no collapse, no first word)"}
   ],
   "other_mode_flags": [
     {"id": "independent_of", "argv": ["--independent-of", "model-z"]},

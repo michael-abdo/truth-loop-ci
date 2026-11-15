@@ -1072,14 +1072,17 @@ def test_C_TRUTH_17_i_resume_hit_with_model_writes_no_row(tmp_path):
     assert gp_skip_problems(obs) == [], gp_skip_problems(obs)
 
 
-def test_C_TRUTH_17_c_model_is_stripped(tmp_path):
-    """@claim C-TRUTH-17 · 17c. --model '  acme-m1  ' writes the row with model 'acme-m1'. Today RED: refused."""
+@pytest.mark.parametrize("case", F17["model_names"], ids=lambda c: c["id"])
+def test_C_TRUTH_17_c_model_is_stripped(tmp_path, case):
+    """@claim C-TRUTH-17 · 17c. --model with spaces, tabs or both around the name writes the row with the stripped
+    name (acme-m1); spaces inside the name stay (acme  m1 is recorded as it came). Today RED: refused."""
     bf_guard(F17, "gp_row")
     g = G(tmp_path)
     s0 = store(g)
-    p = gp_run(g, ["--model", "  acme-m1  "], PASS_CHECKER)
+    p = gp_run(g, ["--model", case["model"]], PASS_CHECKER)
     obs = gp_row_obs(g, s0, p)
-    assert gp_row_problems(obs, M1) == [], (gp_row_problems(obs, M1), base.stderr_text(p)[-300:])
+    want = {"exit": 0, "status": "pass", "model": case["row"]}
+    assert gp_row_problems(obs, want) == [], (case["why"], gp_row_problems(obs, want), base.stderr_text(p)[-300:])
 
 
 def test_C_TRUTH_17_d_model_never_turns_a_fail_into_a_pass(tmp_path):
@@ -1096,8 +1099,10 @@ def test_C_TRUTH_17_d_model_never_turns_a_fail_into_a_pass(tmp_path):
 
 @pytest.mark.parametrize("case", F17["bad_models"], ids=lambda c: c["id"])
 def test_C_TRUTH_17_e_bad_model_refused_as_today(tmp_path, case):
-    """@claim C-TRUTH-17 · 17e. An empty, blank or not single-line M, or --model given twice: exit 2, empty stdout,
-    no row, no checker run; its twin (--model acme-m1) writes its row. Today RED on the twin; the refusal holds."""
+    """@claim C-TRUTH-17 · 17e. An empty or blank M (spaces or a tab), an M with a line break inside it (each break
+    str.splitlines() splits at: LF, CR, CRLF, VT, FF, FS, GS, RS, NEL, U+2028, U+2029), or --model given twice (two
+    values, or one value twice): exit 2, empty stdout, no row, no checker run; its twin (--model acme-m1) writes its
+    row. Today RED on the twin; the refusal holds."""
     bf_guard(F17, "gp_refusal")
     bf_guard(F17, "gp_row")
     g = G(tmp_path)
@@ -1107,6 +1112,21 @@ def test_C_TRUTH_17_e_bad_model_refused_as_today(tmp_path, case):
     obs = gp_refusal_obs(g, s0, p, sentinel)
     assert gp_refusal_problems(obs) == [], (case["why"], gp_refusal_problems(obs))
     assert_model_twin(g)
+
+
+def test_C_TRUTH_17_j_every_run_records_its_own_model_with_no_same_model_refusal(tmp_path):
+    """@claim C-TRUTH-17 · 17j. Three runs of one stage, each with --force: --model acme-m1, --model acme-m1 again,
+    --model acme-m2: three rows holding acme-m1, acme-m1, acme-m2 (the spec says there is no same-model refusal, and
+    --force never drops or keeps back the model). Today RED: refused."""
+    bf_guard(F17, "gp_row")
+    g = G(tmp_path)
+    for i, model in enumerate(("acme-m1", "acme-m1", "acme-m2")):
+        s0 = store(g)
+        p = gp_run(g, ["--force", "--model", model], PASS_CHECKER)
+        want = {"exit": 0, "status": "pass", "model": model}
+        problems = gp_row_problems(gp_row_obs(g, s0, p), want)
+        assert problems == [], (f"run {i + 1} (--force --model {model})", problems, base.stderr_text(p)[-300:])
+    assert [r["model"] for r in store(g)["log"] if r["stage"] == STAGE17] == ["acme-m1", "acme-m1", "acme-m2"]
 
 
 CASES_17F = [(c, beside) for c in F17["other_mode_flags"] for beside in (False, True)]
