@@ -57,12 +57,17 @@ names (`R-ACME-01`, `C-ACME-01`; models `model-c`, `model-t`, `model-r`, `model-
   {input, breaks, kill_row}} per survivor}; `bound` = {claims: the claims doc's sha256, tests: a sha256 per map-named
   test file, fixtures: a sha256 per non-null map `known_bad`}, read at write time; `carried` = {contradicts,
   toothless, survivors, details} by C-TRUTH-12's rule. Lists compare as sets.
-- **Valid facts file**: one UTF-8 JSON object shaped as Derive builds it (R-TRUTH-06's eight keys; `models` as in a
-  valid J; strings, ints, bools and string lists where Derive puts them; digests 64 lower-case hex), with J's null
-  rule and every survivor ∈ `judged`.
+- **Valid facts file**: one UTF-8 JSON object shaped as Derive builds it, and text that reads as no such object
+  (empty, cut, text after the object, bytes that are no UTF-8) is no valid facts file. R-TRUTH-06's eight keys, each
+  present; `schema` exactly `truth-review-facts/1`; `slug` a string; `models` as in a valid J; strings, string lists,
+  bools (`true` or `false` only) and ints (a JSON integer only) where Derive puts them; digests 64 lower-case hex
+  with nothing around them; J's null rule and every survivor ∈ `judged`. **Unreadable** (R-TRUTH-07) means the
+  system cannot read P as a file: absent, a folder, a link to nothing or to itself. A file that reads but is no
+  valid facts file is `facts_invalid`, never `facts_missing`.
 - **Canonical bytes**: `json.dumps(obj, sort_keys=True, indent=2) + "\n"` (fixture strings stay ASCII).
 - **Fresh facts**: valid, `bound.claims` = the claims doc's sha256 on disk, and every `bound.tests` and
-  `bound.fixtures` entry = its file's sha256 on disk (an absent file differs). **Stale**: valid and not fresh.
+  `bound.fixtures` entry = its file's sha256 on disk (an absent file differs: a deleted claims doc, test file or
+  fixture makes the facts stale and `review` names its path). **Stale**: valid and not fresh.
 
 ### 0.2 Scratch repos
 - **G**, the clean repo (each lane builds it in its own file from these words): a temp folder outside any repo
@@ -381,24 +386,34 @@ E2 on disk, `--base B` → nothing carried; 12k J survivor M7 again → in `equi
 
 Covers: R-TRUTH-07
 
-**Predicate.** `review --root R --facts P --claims C --map M [--input …]`: P absent or unreadable → exit 1
-`facts_missing`; not a valid facts file → exit 1 `facts_invalid`; `facts_stale`, listing the paths, when the claims
-doc's sha256 ≠ `bound.claims`, a map-named test file or map `known_bad` file differs from `bound` or is missing from
-it, or a `bound` path is no longer map-named. With a valid file: `recheck_contradicts` (the names) iff
+**Predicate.** `review --root R --facts P --claims C --map M [--input …]`: P absent or unreadable (a folder, a link
+to nothing or to itself) → exit 1 `facts_missing`; not a valid facts file (§0.1: text that is no UTF-8 JSON object
+too) → exit 1 `facts_invalid`; `facts_stale`, listing every such path, when the claims doc's sha256 ≠ `bound.claims`
+or the doc is gone, a map-named test file or map `known_bad` file differs from `bound`, is missing from it or is gone,
+or a `bound` path is no longer map-named. With a valid file: `recheck_contradicts` (the names) iff
 `recheck.contradicts` ≠ []; `recheck_toothless` iff `recheck.toothless` ≠ []; `judge_survivors` (the mutants) iff
 `equivalents.survivors` ≠ []; `judge_missing` iff `equivalents` is null; `carried_findings` (the three lists) iff a
 `carried` list ≠ []; `recheck.invented` alone never fails and prints as `invented`. Exit 0 iff no finding. The first
 six stdout keys are `ok, exit, phase, models, findings, invented`, `models` holding all five names. **Scope**
 `review`, part one. **Evidence** E1 + E3; E4 for 13g.
-**Rows** (each file valid and fresh unless the row targets that): 13a G → 0; 13b P absent; P a folder →
-`facts_missing`; 13c `schema` `truth-review-facts/2`; no `bound`; a survivor not in `judged`; a blank
-`models.review` → `facts_invalid`; 13d one byte of the claims doc; of the test file; of a `known_bad` fixture; a new
-map-named test file → `facts_stale` naming that path; 13e contradicts [C-ACME-09] → `recheck_contradicts`;
+**Rows** (each file valid and fresh unless the row targets that): 13a G → 0; 13b P absent; P a folder; P a link to
+itself; P a link to nothing → `facts_missing`; 13c `schema` `truth-review-facts/2`; no `bound`; a survivor not in
+`judged` (also one of two survivors); a blank `models.review`; `models.equivalents` set while `equivalents` is null,
+and the reverse; `equivalents` absent while `models.equivalents` is null, and `models.equivalents` absent while
+`equivalents` is null; P empty; P text that is no JSON; text after the object; the file cut in half; invalid UTF-8 inside a
+string → `facts_invalid`; 13d one byte of the claims doc; of the test file; of a `known_bad` fixture; each of the
+three deleted; a new map-named test file; a bound path gone from disk and from the map → `facts_stale` naming that
+path; one byte of four files at once → all four paths named; 13e contradicts [C-ACME-09] → `recheck_contradicts`;
 toothless [C-ACME-01] → `recheck_toothless`; survivors [M7] → `judge_survivors`; `equivalents` and
 `models.equivalents` null → `judge_missing`; 13f `carried.contradicts` [C-ACME-09] → `carried_findings` (spec line);
 13g invented [C-ACME-02] only → exit 0 with `invented`; through GP the row's `report` holds `"models"` before
-`"findings"`.
-**Tautology.** 13a passes; each negative changes one byte or key of it.
+`"findings"`; 13h a rich file (two names in every list, `invented` too) → exit 1, each finding and `invented`
+names both; 13i the slot sweep on 13h's file, `--facts` naming a file of its own while P keeps the valid file: every
+key and list element takes each value its kind forbids (another type; a digest of 63 or 65 digits, upper case,
+padded, prefixed or not ASCII; another schema string; a blank, multi-line or non-string model name), and every key
+but a data key (a mutant name, a file path) goes absent, one slot per run → `facts_invalid`.
+**Tautology.** 13a passes; each negative changes one byte or key of it; 13i changes one slot of 13h's file, and 13h's
+own run is its control (the four findings, no `facts_invalid`).
 
 #### C-TRUTH-14 · Review gate: no reviewer, re-check or judge fold equal to an author
 

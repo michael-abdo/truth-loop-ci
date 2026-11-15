@@ -5,8 +5,8 @@ Claims: docs/specs/truth-phases-claims.md, written against truth-phases-spec.md 
 - C-TRUTH-11: a bad J is refused, and no file or partial file results (11a to 11i, each with P absent, then with G's
   facts at P; and the predicate's usage line for a missing --facts-json);
 - C-TRUTH-12: carry-forward, no finding lost unless judged again or gone from the map (12a to 12l);
-- C-TRUTH-13: review gate part one, bad facts fail, the findings, the report's key order (13a to 13g, the driver row
-  of 13g included);
+- C-TRUTH-13: review gate part one, bad facts fail, the findings, the report's key order (13a to 13i, the driver row
+  of 13g included; 13i sweeps every slot of a valid facts file);
 - C-TRUTH-14: review gate part two, no reviewer, re-check or judge fold equal to an author (14a to 14i).
 Every test names its claim in its name and carries an `@claim` tag with its row. The rows, with the values the doc
 states for them, live in fixtures/known-bad/C-TRUTH-10.facts.json to C-TRUTH-14.facts.json, beside the outputs each
@@ -52,6 +52,7 @@ Override, for the mutation sweep only (claims 0.4, on scratch copies of the buil
 a copy of truth_gate.py in a layout copy>. GP and LOG are taken from that copy's real folder (claims 0.1); the maps
 these tests build always come from the pinned claims_check beside this plugin.
 """
+import concurrent.futures
 import copy
 import hashlib
 import json
@@ -60,6 +61,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 
 import pytest
 
@@ -1020,6 +1022,22 @@ class World:
             elif kind == "facts_raw":
                 with open(self.p(P_REL), "w", encoding="utf-8", newline="") as f:
                     f.write(op["text"])
+            elif kind in ("facts_tail", "facts_cut", "facts_bytes_patch"):  # G's canonical facts, damaged at the byte level
+                data = canonical(self.g.facts)
+                if kind == "facts_tail":
+                    data += op["text"].encode("utf-8")
+                elif kind == "facts_cut":
+                    data = data[:len(data) // 2]
+                else:
+                    find = op["find"].encode("utf-8")
+                    assert data.count(find) == 1, f"{op['find']!r} must occur once in G's facts"
+                    data = data.replace(find, bytes.fromhex(op["replace_hex"]))
+                with open(self.p(P_REL), "wb") as f:
+                    f.write(data)
+            elif kind == "symlink":
+                os.symlink(op["target"], self.p(op["path"]))
+            elif kind == "include":
+                self.apply(fx[op["ops"]], fx)
             elif kind == "commit":
                 self.B = commit_all(self.R, self.env, op["message"])
             elif kind == "git_rm":
@@ -1081,8 +1099,8 @@ class World:
             args += ["--facts-json", j_text]
         return args + (["--base", base] if base else [])
 
-    def review_args(self):
-        return ["--root", self.R, "--facts", P_REL, "--claims", C_REL, "--map", M_REL]
+    def review_args(self, facts_rel=P_REL):
+        return ["--root", self.R, "--facts", facts_rel, "--claims", C_REL, "--map", M_REL]
 
 
 def red(probs, out):
@@ -1201,6 +1219,9 @@ def test_C_TRUTH_11_missing_facts_json_is_a_usage_refusal(g_template, tmp_path, 
 # 0.1 (a build may skip the rest and still pass them), so each key and list element is a slot, and each slot takes, in
 # turn, every value its kind does not allow (plus "absent" for a key).
 def slot_path(spec):
+    """A slot's path: a dotted string (keys without dots) or a list (keys of data, such as a file path)."""
+    if isinstance(spec, list):
+        return tuple(spec)
     return tuple(int(x) if x.isdigit() else x for x in spec.split(".")) if spec else ()
 
 
@@ -1235,20 +1256,24 @@ KIND_HOLDS = {
     "list": lambda v: isinstance(v, list), "bool": lambda v: type(v) is bool,
     "int": lambda v: type(v) is int, "str": lambda v: isinstance(v, str), "verdict": lambda v: v in VERDICTS,
     "model": model_name_ok, "model_or_null": model_name_ok,
+    "hex": lambda v: isinstance(v, str) and HEX64.fullmatch(v) is not None, "schema": lambda v: v == SCHEMA,
 }
 
 
 def slot_table_problems(table, kinds, valid):
     """The table must name every node of the valid object once, with a kind that fits the node's own value; a key of
-    the object is required (absent is no null), a list element is not."""
-    paths = [slot_path(spec) for rows in table.values() for spec, _ in rows]
+    the object is required (absent is no null), a list element is not. A row may carry the flag `data_key`: its key
+    comes from the data (a file path, a mutant name), so removing it leaves a valid file of other data."""
+    paths = [slot_path(row[0]) for rows in table.values() for row in rows]
     nodes = slot_nodes(valid)
     probs = [f"slot {p} listed twice" for p in paths if paths.count(p) > 1]
     probs += [f"no slot for node {p}" for p in nodes if p not in paths]
     probs += [f"slot {p} names no node of the valid object" for p in paths if p not in nodes]
     for rows in table.values():
-        for spec, kind in rows:
+        for spec, kind, *flags in rows:
             path = slot_path(spec)
+            if set(flags) - {"data_key"}:
+                probs.append(f"slot {spec!r}: unknown flag {flags!r}")
             if kind not in kinds or kind not in KIND_HOLDS:
                 probs.append(f"slot {spec!r}: unknown kind {kind!r}")
             elif path in nodes and not KIND_HOLDS[kind](get_path(valid, list(path))):
@@ -1261,12 +1286,13 @@ def slot_cases(table, kinds, valid):
     out = {}
     for group, rows in table.items():
         cases = []
-        for spec, kind in rows:
+        for spec, kind, *flags in rows:
             path = slot_path(spec)
+            label = spec if isinstance(spec, str) else "/".join(map(str, spec))
             for v in kinds[kind]:
-                cases.append((f"{spec or 'root'} = {json.dumps(v)}", json.dumps(with_value(valid, path, v))))
-            if path and isinstance(path[-1], str):
-                cases.append((f"{spec} absent", json.dumps(without_key(valid, path))))
+                cases.append((f"{label or 'root'} = {json.dumps(v)}", json.dumps(with_value(valid, path, v))))
+            if path and isinstance(path[-1], str) and "data_key" not in flags:
+                cases.append((f"{label} absent", json.dumps(without_key(valid, path))))
         out[group] = cases
     return out
 
@@ -1402,9 +1428,9 @@ def doc_findings(expect):
 
 @pytest.mark.parametrize("case", FX13["cases"], ids=case_name)
 def test_C_TRUTH_13_review_gate_part_one_findings(g_template, tmp_path, case):
-    """@claim C-TRUTH-13 · 13a to 13g, the row the case names. `review`: P absent or unreadable → exit 1
-    `facts_missing`; no valid facts file → exit 1 `facts_invalid`; `facts_stale` listing the paths that differ from
-    bound, miss from it, or left the map; with a valid file recheck_contradicts, recheck_toothless, judge_survivors,
+    """@claim C-TRUTH-13 · 13a to 13h, the row the case names. `review`: P absent or unreadable (a folder, a link to
+    nothing or to itself) → exit 1 `facts_missing`; no valid facts file (text that is no UTF-8 JSON included) → exit 1
+    `facts_invalid`; `facts_stale` listing the paths that differ from bound, miss from it, left the map, or are gone; with a valid file recheck_contradicts, recheck_toothless, judge_survivors,
     judge_missing and carried_findings each iff its list or null; invented alone never fails and prints as
     `invented`; exit 0 iff no finding; the first six stdout keys ok, exit, phase, models, findings, invented, models
     holding all five names. Each negative changes one byte or key of 13a's clean G."""
@@ -1417,6 +1443,13 @@ def test_C_TRUTH_13_review_gate_part_one_findings(g_template, tmp_path, case):
     models = None
     if case["file"] == "absent":
         assert data is None and set(want) == {"facts_missing"}
+    elif case["file"] == "unparsable":
+        try:
+            json.loads(data.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            assert set(want) == {"facts_invalid"}
+        else:
+            raise AssertionError("the case's file must not parse as UTF-8 JSON")
     else:
         obj = json.loads(data.decode("utf-8"))
         if case["file"] == "invalid":
@@ -1439,6 +1472,94 @@ def test_C_TRUTH_13_review_gate_part_one_findings(g_template, tmp_path, case):
     out = w.tg("review", w.review_args())
     probs = review_problems(out, exp)
     assert not probs, red(probs, out)
+
+
+def review_at(w, facts_rel):
+    """One `review` run with --facts at `facts_rel`: the process result only (safe in a worker thread)."""
+    try:
+        p = subprocess.run([PY, "-I", TG, "review"] + w.review_args(facts_rel), cwd=w.cwd, env=w.env,
+                           stdin=subprocess.DEVNULL, capture_output=True, timeout=TG_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        return {"exit": -1, "stdout": f"timeout after {TG_TIMEOUT} s", "stderr": ""}
+    return {"exit": p.returncode, "stdout": p.stdout.decode("utf-8", "replace"), "stderr": stderr_text(p)}
+
+
+INVALID_EXP = {"exit": 1, "findings": {"facts_invalid": {"kind": "present"}}, "exact": False}
+
+
+def invalid_known_bad(models):
+    """Answers the sweep's check must refuse: a build that reads the bad file as valid, names another finding, or
+    reports facts_invalid with the wrong exit or no answer."""
+    def answer(exit_code, tokens):
+        exp = {"exit": exit_code, "findings": {t: {"kind": "present"} for t in tokens}, "exact": True}
+        return good_review_outcome(exp, models)
+    return [("the file read as valid: part one's findings, no facts_invalid", answer(1, ["recheck_toothless"])),
+            ("facts_missing in place of facts_invalid", answer(1, ["facts_missing"])),
+            ("facts_invalid printed with exit 0", answer(0, ["facts_invalid"])),
+            ("exit 0 and no findings", answer(0, [])),
+            ("no answer", {"exit": 2, "stdout": ""})]
+
+
+def invalid_sweep_wrong(w, cases, stop_at=10, workers=4):
+    """Run `review` on each (name, facts-file text) at its own file; the names the build did not answer as
+    `facts_invalid` with exit 1 (stops once `stop_at` are found: a mutant run need not finish the sweep)."""
+    wrong, stop = [], threading.Event()
+
+    def one(i, name, text):
+        if stop.is_set():
+            return
+        rel = f"docs/specs/sweep-{i}.json"
+        with open(w.p(rel), "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+        try:
+            out = review_at(w, rel)
+        finally:
+            os.remove(w.p(rel))
+        probs = review_problems(out, INVALID_EXP)
+        if probs:
+            wrong.append(f"{name}: {probs[0]}")
+            if len(wrong) >= stop_at:
+                stop.set()
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+        list(pool.map(lambda a: one(*a), [(i, n, t) for i, (n, t) in enumerate(cases)]))
+    return wrong
+
+
+@pytest.mark.parametrize("group", list(FX13["slot_groups"]))
+def test_C_TRUTH_13_every_slot_of_a_valid_facts_file_is_refused_with_each_bad_value(g_template, tmp_path, group):
+    """@claim C-TRUTH-13 · 13i, the slot group the case names, on 13h's rich file (every list at two names, `--facts`
+    naming a file of its own, the default P holding the valid file). Every value a slot of a valid facts file must not
+    take (and every key absent, a data key excepted) exits 1 with `facts_invalid`. The slots come from the valid file
+    itself, so a node without a slot reads red; each value is first refused by the test's own copy of claims 0.1; the
+    valid file itself is the control (its four findings, no `facts_invalid`)."""
+    fx = FX13
+    kinds = {**FX11["bad_by_kind"], **fx["bad_by_kind"]}
+    w = World(g_template, tmp_path)
+    w.apply(fx["rich_world"], fx)
+    mp = w.read_map()
+    rich = json.loads(w.p_bytes().decode("utf-8"))
+    assert valid_facts(rich) and stale_paths(rich, w.R, mp) == [], "the sweep's base file must be valid and fresh"
+    table_probs = slot_table_problems(fx["slot_groups"], kinds, rich)
+    assert not table_probs, f"the slot table does not cover the valid facts file: {table_probs}"
+    cases = slot_cases(fx["slot_groups"], kinds, rich)[group]
+    assert cases, "an empty group proves nothing"
+    accepted = [name for name, text in cases if valid_facts(json.loads(text))]
+    assert not accepted, f"the oracle (claims 0.1) accepts {len(accepted)} of the group's values: {accepted[:5]}"
+    assert review_problems(good_review_outcome(
+        {"exit": 1, "findings": {"facts_invalid": {"kind": "present"}}, "exact": True}, rich["models"]), INVALID_EXP) == []
+    for why, bad in invalid_known_bad(rich["models"]):
+        assert review_problems(bad, INVALID_EXP), f"the check accepts: {why}"
+    want = part_one(rich, w.R, mp)
+    assert set(want) == {"recheck_contradicts", "recheck_toothless", "judge_survivors", "carried_findings"}
+    exp = {"exit": 1, "findings": want, "exact": True, "order": True, "models": rich["models"],
+           "invented": rich["recheck"]["invented"]}
+    control = review_at(w, P_REL)
+    probs = review_problems(control, exp)
+    assert not probs, "the valid file is no `facts_invalid` control: " + red(probs, control)
+    wrong = invalid_sweep_wrong(w, cases)
+    assert not wrong, f"{len(wrong)}+ of {len(cases)} bad values not refused as facts_invalid (group {group}):\n  " \
+        + "\n  ".join(wrong[:10])
 
 
 def il_review(w, mp):
