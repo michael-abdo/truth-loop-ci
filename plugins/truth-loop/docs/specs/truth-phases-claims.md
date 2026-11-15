@@ -210,20 +210,29 @@ Covers: R-TRUTH-03
 
 **Predicate.** `claim --root R --spec S --claims C [--id-pattern RX]` exits 0 iff `uncovered_requirements`,
 `unknown_covers`, `claims_without_covers` and `unpinned_spec` are empty and no `source_drift` entry, joined to the
-claims doc's folder, names the spec; else exit 1, `findings` holding those four keys as `claims_check.py --root R
---claims <abs C> --tests <empty folder> --no-fixtures --spec <abs S> [--id-pattern RX]` prints them (run by the
-test), plus `spec_drift` (the matching entries) when non-empty. Orphans, duplicate ids, malformed pins and other
-pins' drift never fail it. claims_check exit 2, output that is not one JSON object, or `findings` lacking one of the
-four keys → exit 2 `claims_check_failed:`. **Scope** `claim`. **Evidence** E1 + E3.
-**Rows.** 05a G → 0; 05b C-ACME-01's Covers line deleted → 1, `uncovered_requirements` = [R-ACME-01] (spec line);
-05c the claims doc in `docs/specs/sub/` pinning `../acme-spec.md`, then the spec edited → 1 with `spec_drift`; 05d a
-drifted pin to `../design.md` and a duplicate claim header → 0; 05e `Covers: R-ACME-01, R-ACME-9` → `unknown_covers`
-holds `R-ACME-9`; 05f ids `X-ACME-01`, `X-ACME-02`, `--id-pattern 'X-ACME-[0-9]+'` → 0 (without it no claim counts →
-1); 05g a spec with no requirement id; a binary spec → exit 2 `claims_check_failed:`; 05h a layout copy whose
-`claims_check.py` prints `oops` → the same.
+claims doc's folder, names the spec; else exit 1. At exit 0 and at exit 1 stdout holds `ok`, `exit`, `phase` and a
+`findings` object that holds those four keys, each as `claims_check.py --root R --claims <abs C> --tests <empty
+folder> --no-fixtures --spec <abs S> [--id-pattern RX]` prints it (run by the test; all four empty at exit 0), plus
+`spec_drift` (the matching entries) when non-empty, and no other key. Each of the five findings (the four keys and
+spec drift) decides alone: one of them non-empty with the other four empty still exits 1. Orphans, duplicate ids,
+malformed pins and other pins' drift never fail it. claims_check exit 2, output that is not one JSON object, or `findings` lacking one of the four keys → exit 2
+`claims_check_failed:`. **Scope** `claim`. **Evidence** E1 + E3.
+**Rows.** 05a G → 0, `findings` the four keys, all empty; 05b C-ACME-01's Covers line deleted → 1,
+`uncovered_requirements` = [R-ACME-01] (spec line); 05c the claims doc in `docs/specs/sub/` pinning `../acme-spec.md`,
+then the spec edited → 1 with `spec_drift` (the four keys empty); 05d a drifted pin to `../design.md`, a drifted pin to
+`../other/acme-spec.md` (another file named like the spec), a malformed pin and a duplicate claim header → 0; 05e
+`Covers: R-ACME-01, R-ACME-9` → `unknown_covers` holds `R-ACME-9`; 05f ids `X-ACME-01`, `X-ACME-02`, `--id-pattern
+'X-ACME-[0-9]+'` → 0 (without it no claim counts → 1); 05g a spec with no requirement id; a binary spec → exit 2
+`claims_check_failed:`; 05h a layout copy whose `claims_check.py` prints `oops` (exit 0 or 1), a list, or an object
+whose `findings` lack one of the four keys → the same; 05i G's pin line deleted → 1, `unpinned_spec` = [C], the other
+four empty; 05j C-ACME-02 covering `R-ACME-01` instead of `R-ACME-02` → 1, `uncovered_requirements` = [R-ACME-02], the
+other four empty; 05k C-ACME-01 covering both requirements and C-ACME-02's Covers line deleted → 1,
+`claims_without_covers` = {C-ACME-02: no_covers_line}, the other four empty.
 **B_o.** This doc and the truth-phases spec, read-only → 0; a scratch copy missing one Covers line → 1 naming its id.
 **Tautology.** Expected findings come from the pinned tool run by the test; 05d proves other findings are ignored,
-05f that the pattern reaches the tool.
+05f that the pattern reaches the tool. 05b sets two keys at once, so a gate that decides by one of them still reads 1
+there; 05c, 05e and 05i-05k each set one key alone, so a key the gate prints but leaves out of its decision fails
+exactly one row. 05a pins the exit-0 shape: a gate that prints no `findings` at exit 0 fails it.
 
 #### C-TRUTH-06 · Test gate part one: eight claims_check findings and a stale map
 

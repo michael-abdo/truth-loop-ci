@@ -86,7 +86,7 @@ EIGHT = ("orphan_claims", "orphan_tests", "unknown_ids", "missing_known_bad", "d
 ERROR_TOKEN = re.compile(r"^[a-z][a-z_]*: ")
 TEST_ID = re.compile(r"^\S+::\S")
 DOC_ROWS = {  # the rows section 1 of the doc lists per claim (08: the probes 08a..08g share one run)
-    "C-TRUTH-05": {"05a", "05b", "05c", "05d", "05e", "05f", "05g", "05h", "bo"},
+    "C-TRUTH-05": {"05a", "05b", "05c", "05d", "05e", "05f", "05g", "05h", "05i", "05j", "05k", "bo"},
     "C-TRUTH-06": {"06a", "06b", "06c", "06d", "06e", "06f", "06g", "06h"},
     "C-TRUTH-07": {"07a", "07b", "07c", "07d", "07e", "07f", "07g"},
     "C-TRUTH-08": {"08", "08h"},
@@ -586,9 +586,9 @@ def judge_claim(obs, exp):
     if exp["exit"] == 2:
         judge_refusal(a, exp, "claim")
         return
-    if exp["exit"] == 0:
-        return
-    assert isinstance(a.get("findings"), dict), ("TG claim: exit 1 needs a findings object", a)
+    # R-TRUTH-03: stdout holds `findings` at exit 0 as at exit 1, the four keys each as claims_check printed it (all
+    # empty at exit 0), plus spec_drift when non-empty, nothing else: a pass that prints no findings is no pass
+    assert isinstance(a.get("findings"), dict), (f"TG claim: exit {exp['exit']} needs a findings object", a)
     f = a["findings"]
     want = {k: exp["oracle"][k] for k in FOUR}
     if exp.get("spec_drift"):
@@ -703,7 +703,7 @@ def judge_shim(lines, exp):
 def good_claim(exp):
     e = exp["exit"]
     a = {"ok": e == 0, "exit": e, "phase": "claim"}
-    if e == 1:
+    if e in (0, 1):  # findings at both: the four keys as claims_check printed them (empty at exit 0), spec_drift if any
         a["findings"] = {k: exp["oracle"][k] for k in FOUR}
         if exp.get("spec_drift"):
             a["findings"]["spec_drift"] = exp["spec_drift"]
@@ -912,6 +912,47 @@ def w05_x_ids_without(w):
     return {}
 
 
+def w05_unpinned(w):
+    """05i: G's claims doc without its pin line: no well-formed pin resolves to the spec, nothing else changes."""
+    text = w.read(CLAIMS)
+    start = text.index("> source:")
+    w.write(CLAIMS, text[:start] + text[text.index("\n\n", start) + 2:])
+    return {}
+
+
+def w05_uncovered_alone(w):
+    """05j: C-ACME-02 covers R-ACME-01 instead of R-ACME-02: the second requirement has no claim, and every claim
+    has a Covers line naming a real requirement."""
+    w.replace_once(CLAIMS, "Covers: R-ACME-02\n", "Covers: R-ACME-01\n")
+    return {}
+
+
+def w05_without_covers_alone(w):
+    """05k: C-ACME-01 covers both requirements, C-ACME-02 has no Covers line: every requirement is covered."""
+    w.replace_once(CLAIMS, "Covers: R-ACME-01\n", "Covers: R-ACME-01, R-ACME-02\n")
+    w.replace_once(CLAIMS, "Covers: R-ACME-02\n", "")
+    return {}
+
+
+def alone(out, drift, key, value):
+    """The row's one non-empty finding among the five (the four keys and spec_drift), with the doc's value."""
+    f = out["findings"]
+    assert f[key] == value, (key, f[key], value)
+    assert not drift and not any(f[k] for k in FOUR if k != key), ("another finding is not empty", f, drift)
+
+
+def o05_unpinned(out, drift):
+    alone(out, drift, "unpinned_spec", [CLAIMS])
+
+
+def o05_uncovered_alone(out, drift):
+    alone(out, drift, "uncovered_requirements", ["R-ACME-02"])
+
+
+def o05_without_covers_alone(out, drift):
+    alone(out, drift, "claims_without_covers", {"C-ACME-02": "no_covers_line"})
+
+
 def o05_clean(out, drift):
     assert not any(out["findings"][k] for k in FOUR) and not drift, (out["findings"], drift)
 
@@ -919,11 +960,13 @@ def o05_clean(out, drift):
 def o05_covers_deleted(out, drift):
     f = out["findings"]
     assert f["uncovered_requirements"] == ["R-ACME-01"] and f["claims_without_covers"] == {"C-ACME-01": "no_covers_line"}
+    assert not f["unknown_covers"] and not f["unpinned_spec"] and not drift, (f, drift)
 
 
 def o05_subfolder(out, drift):
     assert not any(out["findings"][k] for k in FOUR), out["findings"]
     assert [e["path"] for e in drift] == ["../acme-spec.md"] and drift[0]["problem"] == "changed", drift
+    assert out["findings"]["source_drift"] == drift, ("the pin to the spec is the only drift entry", out["findings"])
 
 
 def o05_other_findings(out, drift):
@@ -934,7 +977,7 @@ def o05_other_findings(out, drift):
 
 
 def o05_unknown_cover(out, drift):
-    assert out["findings"]["unknown_covers"] == {"R-ACME-9": ["C-ACME-01"]}, out["findings"]
+    alone(out, drift, "unknown_covers", {"R-ACME-9": ["C-ACME-01"]})
 
 
 def o05_x_ids_without(out, drift):
@@ -945,14 +988,16 @@ def o05_x_ids_without(out, drift):
 W05 = {"05a": (w05_clean, o05_clean), "05b": (w05_covers_deleted, o05_covers_deleted),
        "05c": (w05_subfolder_spec_edited, o05_subfolder), "05d": (w05_other_findings, o05_other_findings),
        "05e": (w05_unknown_cover, o05_unknown_cover), "05f": (w05_x_ids, o05_clean),
-       "05f-without": (w05_x_ids_without, o05_x_ids_without)}
+       "05f-without": (w05_x_ids_without, o05_x_ids_without), "05i": (w05_unpinned, o05_unpinned),
+       "05j": (w05_uncovered_alone, o05_uncovered_alone), "05k": (w05_without_covers_alone, o05_without_covers_alone)}
 
 
-@pytest.mark.parametrize("row", ["05a", "05b", "05c", "05d", "05e", "05f", "05f-without"])
+@pytest.mark.parametrize("row", ["05a", "05b", "05c", "05d", "05e", "05f", "05f-without", "05i", "05j", "05k"])
 def test_C_TRUTH_05_claim_gate_decides_by_the_four_spec_findings_and_spec_drift(w, row):
-    """@claim C-TRUTH-05 · 05a-05f: exit 0 iff the four spec findings are empty and no source_drift entry, joined to the
-    claims doc's folder, names the spec; else exit 1 with the four keys as claims_check prints them (run by the test)
-    plus spec_drift when non-empty; orphans, duplicate ids, malformed pins and other pins' drift never fail it."""
+    """@claim C-TRUTH-05 · 05a-05f, 05i-05k: exit 0 iff the four spec findings are empty and no source_drift entry, joined
+    to the claims doc's folder, names the spec; else exit 1; at both exits `findings` holds the four keys as claims_check
+    prints them (run by the test; empty at exit 0) plus spec_drift when non-empty; each of the five findings decides
+    alone (05c, 05e, 05i, 05j, 05k); orphans, duplicate ids, malformed pins and other pins' drift never fail it."""
     cid = "C-TRUTH-05"
     case = case_of(cid, row)
     build, oracle_facts = W05[row]

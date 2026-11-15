@@ -18,7 +18,12 @@
     "F05-pattern-dropped": "--id-pattern not passed to claims_check: no X-ACME claim counts",
     "F05-exit2-read-as-findings": "claims_check exit 2 (an id-less or binary spec) read as findings or as a pass",
     "F05-no-json-check": "output that is not one JSON object (oops, a list) read as clean or as findings",
-    "F05-missing-key-defaulted": "a findings object lacking one of the four keys read with a default (empty)"
+    "F05-missing-key-defaulted": "a findings object lacking one of the four keys read with a default (empty)",
+    "F05-exit0-no-findings": "exit 0 prints no findings object, or one without the four keys: a pass that shows nothing (R-TRUTH-03: stdout holds findings at exit 0 as at exit 1)",
+    "F05-decide-ignores-unpinned": "unpinned_spec printed but left out of the exit decision: a claims doc that pins nothing passes",
+    "F05-decide-ignores-uncovered": "uncovered_requirements printed but left out of the exit decision: a requirement no claim covers passes",
+    "F05-decide-ignores-claims-without-covers": "claims_without_covers printed but left out of the exit decision: a claim with no Covers line passes",
+    "F05-decide-ignores-unknown-covers": "unknown_covers printed but left out of the exit decision: a Covers token that is no requirement passes"
   },
   "common_known_bad": [
     {
@@ -98,7 +103,8 @@
         "F05-any-finding-fails",
         "F05-exit-from-tool",
         "F05-spec-flag-dropped",
-        "F05-relative-paths"
+        "F05-relative-paths",
+        "F05-exit0-no-findings"
       ],
       "known_bad": [
         {
@@ -149,6 +155,73 @@
             "error": "claims_check_failed: claims file missing: docs/specs/acme-claims.md"
           },
           "why": "relative paths resolved from TG's cwd instead of the root"
+        },
+        {
+          "name": "findings_absent_at_0",
+          "patch": [
+            [
+              "del",
+              "answer.findings"
+            ]
+          ],
+          "why": "R-TRUTH-03: stdout holds findings at exit 0 as at exit 1; a pass that prints none is no pass"
+        },
+        {
+          "name": "findings_null_at_0",
+          "patch": [
+            [
+              "set",
+              "answer.findings",
+              null
+            ]
+          ],
+          "why": "findings is the object claims_check printed, never null"
+        },
+        {
+          "name": "key_dropped_at_0",
+          "patch": [
+            [
+              "del",
+              "answer.findings.unpinned_spec"
+            ]
+          ],
+          "why": "the four keys at exit 0 too: a gate that defaults a missing key to empty hides it"
+        },
+        {
+          "name": "empty_spec_drift_listed_at_0",
+          "patch": [
+            [
+              "set",
+              "answer.findings.spec_drift",
+              []
+            ]
+          ],
+          "why": "spec_drift appears only when non-empty"
+        },
+        {
+          "name": "orphans_listed_at_0",
+          "patch": [
+            [
+              "set",
+              "answer.findings.orphan_claims",
+              [
+                "C-ACME-01",
+                "C-ACME-02"
+              ]
+            ]
+          ],
+          "why": "no other claims_check finding sits in the claim gate's findings, at exit 0 either"
+        },
+        {
+          "name": "unknown_covers_reshaped_at_0",
+          "patch": [
+            [
+              "set",
+              "answer.findings.unknown_covers",
+              []
+            ]
+          ],
+          "why": "each key as claims_check printed it: an empty object, not an empty list"
         }
       ],
       "today": "RED",
@@ -321,6 +394,16 @@
             ]
           ],
           "why": "the entries as claims_check printed them, the pin's own path included"
+        },
+        {
+          "name": "drift_not_decided",
+          "patch": [
+            [
+              "as_exit",
+              0
+            ]
+          ],
+          "why": "spec_drift printed but left out of the exit decision: it is the only finding of the row"
         }
       ],
       "today": "RED",
@@ -329,7 +412,7 @@
     },
     {
       "name": "05d",
-      "doc": "05d a drifted pin to ../design.md and a duplicate claim header -> 0 (with a same-name pin and a malformed pin, from the predicate)",
+      "doc": "05d a drifted pin to ../design.md, a drifted pin to ../other/acme-spec.md (another file named like the spec), a malformed pin and a duplicate claim header -> 0",
       "expect": {
         "exit": 0
       },
@@ -337,7 +420,8 @@
         "F05-null-fail",
         "F05-any-finding-fails",
         "F05-drift-any-pin",
-        "F05-drift-basename"
+        "F05-drift-basename",
+        "F05-exit0-no-findings"
       ],
       "known_bad": [
         {
@@ -429,6 +513,27 @@
             }
           },
           "why": "malformed pins never fail it"
+        },
+        {
+          "name": "findings_absent_at_0",
+          "patch": [
+            [
+              "del",
+              "answer.findings"
+            ]
+          ],
+          "why": "R-TRUTH-03: stdout holds findings at exit 0 as at exit 1; a pass that prints none is no pass"
+        },
+        {
+          "name": "findings_null_at_0",
+          "patch": [
+            [
+              "set",
+              "answer.findings",
+              null
+            ]
+          ],
+          "why": "findings is the object claims_check printed, never null"
         }
       ],
       "today": "RED",
@@ -449,7 +554,8 @@
       },
       "teeth": [
         "F05-null-target",
-        "F05-findings-not-as-printed"
+        "F05-findings-not-as-printed",
+        "F05-decide-ignores-unknown-covers"
       ],
       "known_bad": [
         {
@@ -497,6 +603,16 @@
             ]
           ],
           "why": "as printed: the claim that holds the token"
+        },
+        {
+          "name": "unknown_not_decided",
+          "patch": [
+            [
+              "as_exit",
+              0
+            ]
+          ],
+          "why": "unknown_covers printed but left out of the exit decision: it is the only finding of the row"
         }
       ],
       "today": "RED",
@@ -511,7 +627,8 @@
       },
       "teeth": [
         "F05-null-fail",
-        "F05-pattern-dropped"
+        "F05-pattern-dropped",
+        "F05-exit0-no-findings"
       ],
       "known_bad": [
         {
@@ -541,6 +658,27 @@
             }
           },
           "why": "the pattern never reached claims_check, so no claim counts"
+        },
+        {
+          "name": "findings_absent_at_0",
+          "patch": [
+            [
+              "del",
+              "answer.findings"
+            ]
+          ],
+          "why": "R-TRUTH-03: stdout holds findings at exit 0 as at exit 1; a pass that prints none is no pass"
+        },
+        {
+          "name": "findings_null_at_0",
+          "patch": [
+            [
+              "set",
+              "answer.findings",
+              null
+            ]
+          ],
+          "why": "findings is the object claims_check printed, never null"
         }
       ],
       "today": "RED",
@@ -911,13 +1049,272 @@
       "why": "output that is not one JSON object with the four keys is claims_check_failed"
     },
     {
+      "name": "05i",
+      "doc": "05i G's pin line deleted -> 1, unpinned_spec = [the claims doc], the other four empty",
+      "expect": {
+        "exit": 1,
+        "equals": {
+          "unpinned_spec": [
+            "docs/specs/acme-claims.md"
+          ]
+        }
+      },
+      "teeth": [
+        "F05-decide-ignores-unpinned"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "unpinned_not_decided",
+          "patch": [
+            [
+              "as_exit",
+              0
+            ]
+          ],
+          "why": "unpinned_spec printed but left out of the exit decision: a claims doc that pins nothing passes"
+        },
+        {
+          "name": "unpinned_dropped",
+          "patch": [
+            [
+              "set",
+              "answer.findings.unpinned_spec",
+              []
+            ]
+          ],
+          "why": "the claims doc that pins no spec must be named"
+        },
+        {
+          "name": "unpinned_path_rewritten",
+          "patch": [
+            [
+              "set",
+              "answer.findings.unpinned_spec",
+              [
+                "acme-claims.md"
+              ]
+            ]
+          ],
+          "why": "as claims_check printed it: the claims doc's path from the root"
+        },
+        {
+          "name": "no_pin_read_as_drift",
+          "patch": [
+            [
+              "set",
+              "answer.findings.spec_drift",
+              [
+                {
+                  "path": "acme-spec.md",
+                  "problem": "missing"
+                }
+              ]
+            ]
+          ],
+          "why": "a missing pin is unpinned_spec, never an invented spec_drift entry"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "unpinned_spec is one of the four findings and decides alone (no other key is set, so only this key can fail the row)"
+    },
+    {
+      "name": "05j",
+      "doc": "05j C-ACME-02 covers R-ACME-01 instead of R-ACME-02 -> 1, uncovered_requirements = [R-ACME-02], the other four empty",
+      "expect": {
+        "exit": 1,
+        "equals": {
+          "uncovered_requirements": [
+            "R-ACME-02"
+          ]
+        }
+      },
+      "teeth": [
+        "F05-decide-ignores-uncovered"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "uncovered_not_decided",
+          "patch": [
+            [
+              "as_exit",
+              0
+            ]
+          ],
+          "why": "uncovered_requirements printed but left out of the exit decision: a requirement no claim covers passes"
+        },
+        {
+          "name": "uncovered_dropped",
+          "patch": [
+            [
+              "set",
+              "answer.findings.uncovered_requirements",
+              []
+            ]
+          ],
+          "why": "the requirement no claim covers must be named"
+        },
+        {
+          "name": "wrong_requirement",
+          "patch": [
+            [
+              "set",
+              "answer.findings.uncovered_requirements",
+              [
+                "R-ACME-01"
+              ]
+            ]
+          ],
+          "why": "null-oracle: R-ACME-01 still has C-ACME-01"
+        },
+        {
+          "name": "both_requirements",
+          "patch": [
+            [
+              "set",
+              "answer.findings.uncovered_requirements",
+              [
+                "R-ACME-01",
+                "R-ACME-02"
+              ]
+            ]
+          ],
+          "why": "only the requirement with no claim is listed"
+        },
+        {
+          "name": "claim_without_covers_invented",
+          "patch": [
+            [
+              "set",
+              "answer.findings.claims_without_covers",
+              {
+                "C-ACME-02": "no_covers_line"
+              }
+            ]
+          ],
+          "why": "C-ACME-02 has a Covers line (it names the wrong requirement)"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "uncovered_requirements decides alone: the claims doc has a Covers line on every claim and every token names a real requirement"
+    },
+    {
+      "name": "05k",
+      "doc": "05k C-ACME-01 covers both requirements and C-ACME-02's Covers line is deleted -> 1, claims_without_covers = {C-ACME-02: no_covers_line}, the other four empty",
+      "expect": {
+        "exit": 1,
+        "equals": {
+          "claims_without_covers": {
+            "C-ACME-02": "no_covers_line"
+          }
+        }
+      },
+      "teeth": [
+        "F05-decide-ignores-claims-without-covers"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "without_covers_not_decided",
+          "patch": [
+            [
+              "as_exit",
+              0
+            ]
+          ],
+          "why": "claims_without_covers printed but left out of the exit decision: a claim with no Covers line passes"
+        },
+        {
+          "name": "without_covers_dropped",
+          "patch": [
+            [
+              "set",
+              "answer.findings.claims_without_covers",
+              {}
+            ]
+          ],
+          "why": "the claim with no Covers line must be named"
+        },
+        {
+          "name": "wrong_claim",
+          "patch": [
+            [
+              "set",
+              "answer.findings.claims_without_covers",
+              {
+                "C-ACME-01": "no_covers_line"
+              }
+            ]
+          ],
+          "why": "null-oracle: C-ACME-01 has its Covers line"
+        },
+        {
+          "name": "reason_rewritten",
+          "patch": [
+            [
+              "set",
+              "answer.findings.claims_without_covers",
+              {
+                "C-ACME-02": "missing"
+              }
+            ]
+          ],
+          "why": "as claims_check printed it (no_covers_line)"
+        },
+        {
+          "name": "uncovered_invented",
+          "patch": [
+            [
+              "set",
+              "answer.findings.uncovered_requirements",
+              [
+                "R-ACME-02"
+              ]
+            ]
+          ],
+          "why": "C-ACME-01 covers both requirements, so none is uncovered"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "claims_without_covers decides alone: every requirement is covered, so uncovered_requirements stays empty"
+    },
+    {
       "name": "bo-live",
       "doc": "B_o: this doc and the truth-phases spec, read-only -> 0",
       "expect": {
         "exit": 0
       },
       "teeth": [
-        "F05-null-fail"
+        "F05-null-fail",
+        "F05-exit0-no-findings"
       ],
       "known_bad": [
         {
@@ -947,6 +1344,27 @@
             }
           },
           "why": "orphan_claims lists every claim with the empty tests folder"
+        },
+        {
+          "name": "findings_absent_at_0",
+          "patch": [
+            [
+              "del",
+              "answer.findings"
+            ]
+          ],
+          "why": "R-TRUTH-03: stdout holds findings at exit 0 as at exit 1; a pass that prints none is no pass"
+        },
+        {
+          "name": "findings_null_at_0",
+          "patch": [
+            [
+              "set",
+              "answer.findings",
+              null
+            ]
+          ],
+          "why": "findings is the object claims_check printed, never null"
         }
       ],
       "today": "RED",
