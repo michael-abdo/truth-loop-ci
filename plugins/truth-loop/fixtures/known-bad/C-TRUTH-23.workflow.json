@@ -5,7 +5,7 @@
   {
    "name": "23a_four_hits",
    "row": "23a",
-   "why": "the spec line: four hits, no child, no plan",
+   "why": "the spec line: four hits, no child, no plan; the paths from the defaults, then from truth",
    "tg": {
     "drive:claim:resume-only": "hit",
     "drive:test:resume-only": "hit",
@@ -57,7 +57,21 @@
       "status": null
      }
     ]
-   }
+   },
+   "variants": [
+    {
+     "label": "default_paths"
+    },
+    {
+     "label": "custom_paths",
+     "truth_patch": {
+      "map_path": "docs/maps/acme-map.json",
+      "handoff_path": "docs/handoffs/acme.json",
+      "facts_path": "docs/facts/acme.json",
+      "fixtures_dir": "tests/known-bad"
+     }
+    }
+   ]
   },
   {
    "name": "23b_dashboard_false",
@@ -1139,6 +1153,202 @@
     }
    ],
    "problem_contains": "result: stopped_at"
+  },
+  {
+   "name": "m23_probe_no_root",
+   "why": "a probe line without --root",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}",
+     "with": "--slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}"
+    }
+   ],
+   "problem_contains": "--root [] on the probe:claim"
+  },
+  {
+   "name": "m23_probe_no_slug",
+   "why": "a probe line without --slug",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}",
+     "with": "--root ${A.repo} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}"
+    }
+   ],
+   "problem_contains": "--slug [] on the probe:claim"
+  },
+  {
+   "name": "m23_probe_no_facts",
+   "why": "a probe line without --facts",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}",
+     "with": "--root ${A.repo} --slug ${A.slug} --map ${TP.map} ${FL[ph]}"
+    }
+   ],
+   "problem_contains": "--facts [] on the probe:claim"
+  },
+  {
+   "name": "m23_probe_no_map",
+   "why": "a probe line without --map",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}",
+     "with": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} ${FL[ph]}"
+    }
+   ],
+   "problem_contains": "--map [] on the probe:claim"
+  },
+  {
+   "name": "m23_probe_claim_no_spec",
+   "why": "the claim probe line without --spec",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": "claim: `--spec ${A.spec} --claims ${T.claims_path}`,",
+     "with": "claim: `--claims ${T.claims_path}`,"
+    }
+   ],
+   "problem_contains": "--spec [] on the probe:claim"
+  },
+  {
+   "name": "m23_probe_claim_no_claims",
+   "why": "the claim probe line without --claims",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": "claim: `--spec ${A.spec} --claims ${T.claims_path}`,",
+     "with": "claim: `--spec ${A.spec}`,"
+    }
+   ],
+   "problem_contains": "--claims [] on the probe:claim"
+  },
+  {
+   "name": "m23_probe_test_no_command",
+   "why": "the test probe line without --test-command",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": "test: `--spec ${A.spec} --claims ${T.claims_path} --fixtures ${TP.fixtures} --test-command ${q(T.test_command)}`,",
+     "with": "test: `--spec ${A.spec} --claims ${T.claims_path} --fixtures ${TP.fixtures}`,"
+    }
+   ],
+   "problem_contains": "--test-command [] on the probe:test"
+  },
+  {
+   "name": "m23_probe_test_command_unquoted",
+   "why": "the test probe line holds the command unquoted: it splits into words",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": "const q = (s) => `'${s}'`",
+     "with": "const q = (s) => s"
+    }
+   ],
+   "problem_contains": "--test-command ['python3'] on the probe:test"
+  },
+  {
+   "name": "m23_probe_review_no_fixtures",
+   "why": "the review probe line without --fixtures (a custom fixtures_dir is given)",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": "review: `--spec ${A.spec} --claims ${T.claims_path} --fixtures ${TP.fixtures}`,",
+     "with": "review: `--spec ${A.spec} --claims ${T.claims_path}`,"
+    }
+   ],
+   "problem_contains": "--fixtures [] on the probe:review"
+  },
+  {
+   "name": "m23_probe_handoff_no_handoff",
+   "why": "the handoff probe line without --handoff",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": " --handoff ${TP.handoff} --test-command",
+     "with": " --test-command"
+    }
+   ],
+   "problem_contains": "--handoff [] on the probe:handoff"
+  },
+  {
+   "name": "m23_probe_map_path_ignored",
+   "why": "truth.map_path ignored: the probe lines carry the default",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": "TP.map = 'map_path' in T ? T.map_path : ",
+     "with": "TP.map = "
+    }
+   ],
+   "problem_contains": "--map ['docs/specs/acme-claims-map.json'] on the probe:claim"
+  },
+  {
+   "name": "m23_probe_facts_path_ignored",
+   "why": "truth.facts_path ignored: the probe lines carry the default",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": "TP.facts = 'facts_path' in T ? T.facts_path : ",
+     "with": "TP.facts = "
+    }
+   ],
+   "problem_contains": "--facts ['docs/specs/acme-review-facts.json'] on the probe:claim"
+  },
+  {
+   "name": "m23_probe_handoff_path_ignored",
+   "why": "truth.handoff_path ignored: the probe handoff line carries the default",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": "TP.handoff = 'handoff_path' in T ? T.handoff_path : ",
+     "with": "TP.handoff = "
+    }
+   ],
+   "problem_contains": "--handoff ['docs/specs/acme-handoff.json'] on the probe:handoff"
+  },
+  {
+   "name": "m23_probe_fixtures_dir_ignored",
+   "why": "truth.fixtures_dir ignored: the probe lines carry the default",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": "TP.fixtures = 'fixtures_dir' in T ? T.fixtures_dir : ",
+     "with": "TP.fixtures = "
+    }
+   ],
+   "problem_contains": "--fixtures ['fixtures/known-bad'] on the probe:test"
   }
  ]
 }

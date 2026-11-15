@@ -205,7 +205,7 @@
   {
    "name": "22c_review_model_in_author_models",
    "row": "22c",
-   "why": "author_models given: review_model fold equal (one name inside the other, either way round) to any entry of it",
+   "why": "author_models given: review_model fold equal (trimmed, lower-cased; one name inside the other, either way round) to any entry of it",
    "truth_patch": {
     "author_models": [
      "sonnet"
@@ -239,6 +239,24 @@
        "claude-sonnet-4"
       ],
       "review_model": "sonnet"
+     }
+    },
+    {
+     "label": "author_entry_padded",
+     "truth_patch": {
+      "author_models": [
+       "sonnet "
+      ],
+      "review_model": "claude-sonnet-4"
+     }
+    },
+    {
+     "label": "review_model_padded",
+     "truth_patch": {
+      "author_models": [
+       "claude-sonnet-4"
+      ],
+      "review_model": " sonnet "
      }
     }
    ],
@@ -928,6 +946,48 @@
     {
      "replace": "if (new Set(five).size !== five.length)",
      "with": "if (five.some((p, i) => i > 0 && p === five[i - 1]))"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_fold_no_trim",
+   "why": "neither name is trimmed before the compare",
+   "rows": [
+    "22c_review_model_in_author_models"
+   ],
+   "plant": [
+    {
+     "replace": "const x = fold(a); const y = fold(b);",
+     "with": "const x = String(a).toLowerCase(); const y = String(b).toLowerCase();"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_fold_author_not_trimmed",
+   "why": "the author_models entry is not trimmed",
+   "rows": [
+    "22c_review_model_in_author_models"
+   ],
+   "plant": [
+    {
+     "replace": "const x = fold(a); const y = fold(b);",
+     "with": "const x = String(a).toLowerCase(); const y = fold(b);"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_fold_review_not_trimmed",
+   "why": "review_model is not trimmed",
+   "rows": [
+    "22c_review_model_in_author_models"
+   ],
+   "plant": [
+    {
+     "replace": "const x = fold(a); const y = fold(b);",
+     "with": "const x = fold(a); const y = String(b).toLowerCase();"
     }
    ],
    "problem_contains": "throw: expected a deliberate throw"

@@ -5,7 +5,7 @@
   {
    "name": "27a_all_pass",
    "row": "27a",
-   "why": "adopt, then four checker rows; each answer becomes the phase's entry, the last answer for it",
+   "why": "adopt, then four checker rows; each answer becomes the phase's entry, the last answer for it; the lines carry the paths from the defaults, and from truth",
    "variants": [
     {
      "label": "all_pass",
@@ -187,6 +187,92 @@
        "handoff"
       ],
       "last_tg": "drive:handoff"
+     }
+    },
+    {
+     "label": "custom_paths",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "pass",
+       "merge": {
+        "row_id": 901
+       }
+      },
+      "drive:test:checker": {
+       "outcome": "pass",
+       "merge": {
+        "row_id": 902
+       }
+      },
+      "drive:review:checker": {
+       "outcome": "pass",
+       "merge": {
+        "row_id": 903
+       }
+      },
+      "drive:handoff:checker": {
+       "outcome": "pass",
+       "merge": {
+        "row_id": 904
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": null
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "row_id": 901,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "test",
+        "row_id": 902,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "review",
+        "row_id": 903,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "handoff",
+        "row_id": 904,
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       }
+      ],
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
+     },
+     "truth_patch": {
+      "map_path": "docs/maps/acme-map.json",
+      "handoff_path": "docs/handoffs/acme.json",
+      "facts_path": "docs/facts/acme.json",
+      "fixtures_dir": "tests/known-bad"
      }
     }
    ]
@@ -1898,6 +1984,230 @@
     }
    ],
    "problem_contains": "want the token"
+  },
+  {
+   "name": "m27_drive_no_root",
+   "why": "a drive line without --root",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}",
+     "with": "--slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}"
+    }
+   ],
+   "problem_contains": "--root [] on the drive:claim"
+  },
+  {
+   "name": "m27_drive_no_slug",
+   "why": "a drive line without --slug",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}",
+     "with": "--root ${A.repo} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}"
+    }
+   ],
+   "problem_contains": "--slug [] on the drive:claim"
+  },
+  {
+   "name": "m27_drive_no_facts",
+   "why": "a drive line without --facts",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}",
+     "with": "--root ${A.repo} --slug ${A.slug} --map ${TP.map} ${FL[ph]}"
+    }
+   ],
+   "problem_contains": "--facts [] on the drive:claim"
+  },
+  {
+   "name": "m27_drive_no_map",
+   "why": "a drive line without --map",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}",
+     "with": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} ${FL[ph]}"
+    }
+   ],
+   "problem_contains": "--map [] on the drive:claim"
+  },
+  {
+   "name": "m27_drive_claim_no_spec",
+   "why": "the claim drive line without --spec",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "claim: `--spec ${A.spec} --claims ${T.claims_path}`,",
+     "with": "claim: `--claims ${T.claims_path}`,"
+    }
+   ],
+   "problem_contains": "--spec [] on the drive:claim"
+  },
+  {
+   "name": "m27_drive_claim_no_claims",
+   "why": "the claim drive line without --claims",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "claim: `--spec ${A.spec} --claims ${T.claims_path}`,",
+     "with": "claim: `--spec ${A.spec}`,"
+    }
+   ],
+   "problem_contains": "--claims [] on the drive:claim"
+  },
+  {
+   "name": "m27_drive_test_no_command",
+   "why": "the test drive line without --test-command",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "test: `--spec ${A.spec} --claims ${T.claims_path} --fixtures ${TP.fixtures} --test-command ${q(T.test_command)}`,",
+     "with": "test: `--spec ${A.spec} --claims ${T.claims_path} --fixtures ${TP.fixtures}`,"
+    }
+   ],
+   "problem_contains": "--test-command [] on the drive:test"
+  },
+  {
+   "name": "m27_drive_test_command_unquoted",
+   "why": "the test drive line holds the command unquoted: it splits into words",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "const q = (s) => `'${s}'`",
+     "with": "const q = (s) => s"
+    }
+   ],
+   "problem_contains": "--test-command ['python3'] on the drive:test"
+  },
+  {
+   "name": "m27_drive_review_no_fixtures",
+   "why": "the review drive line without --fixtures (a custom fixtures_dir is given)",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "review: `--spec ${A.spec} --claims ${T.claims_path} --fixtures ${TP.fixtures}`,",
+     "with": "review: `--spec ${A.spec} --claims ${T.claims_path}`,"
+    }
+   ],
+   "problem_contains": "--fixtures [] on the drive:review"
+  },
+  {
+   "name": "m27_drive_handoff_no_handoff",
+   "why": "the handoff drive line without --handoff",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": " --handoff ${TP.handoff} --test-command",
+     "with": " --test-command"
+    }
+   ],
+   "problem_contains": "--handoff [] on the drive:handoff"
+  },
+  {
+   "name": "m27_drive_map_path_ignored",
+   "why": "truth.map_path ignored: the drive lines carry the default",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "TP.map = 'map_path' in T ? T.map_path : ",
+     "with": "TP.map = "
+    }
+   ],
+   "problem_contains": "--map ['docs/specs/acme-claims-map.json'] on the drive:claim"
+  },
+  {
+   "name": "m27_drive_facts_path_ignored",
+   "why": "truth.facts_path ignored: the drive lines carry the default",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "TP.facts = 'facts_path' in T ? T.facts_path : ",
+     "with": "TP.facts = "
+    }
+   ],
+   "problem_contains": "--facts ['docs/specs/acme-review-facts.json'] on the drive:claim"
+  },
+  {
+   "name": "m27_drive_handoff_path_ignored",
+   "why": "truth.handoff_path ignored: the drive handoff line carries the default",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "TP.handoff = 'handoff_path' in T ? T.handoff_path : ",
+     "with": "TP.handoff = "
+    }
+   ],
+   "problem_contains": "--handoff ['docs/specs/acme-handoff.json'] on the drive:handoff"
+  },
+  {
+   "name": "m27_drive_fixtures_dir_ignored",
+   "why": "truth.fixtures_dir ignored: the drive lines carry the default",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "TP.fixtures = 'fixtures_dir' in T ? T.fixtures_dir : ",
+     "with": "TP.fixtures = "
+    }
+   ],
+   "problem_contains": "--fixtures ['fixtures/known-bad'] on the drive:test"
+  },
+  {
+   "name": "m27_adopt_no_root",
+   "why": "the adopt line without --root",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "adopt --root ${A.repo} --branch",
+     "with": "adopt --branch"
+    }
+   ],
+   "problem_contains": "--root [] on the adopt line"
+  },
+  {
+   "name": "m27_adopt_root_dot",
+   "why": "the adopt line's --root holds . in place of args.repo",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "adopt --root ${A.repo} --branch",
+     "with": "adopt --root . --branch"
+    }
+   ],
+   "problem_contains": "--root ['.'] on the adopt line"
   }
  ]
 }

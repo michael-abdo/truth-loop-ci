@@ -79,6 +79,16 @@ PLAN_DEFAULT = {"ok": True, "exit": 0, "phase": "plan", "branch": "feature", "he
 OPTIONAL_FROM_TRUTH = ("id_pattern", "context_paths", "constraints", "author_models")
 PATH_DEFAULTS = (("map_path", "docs/specs/{slug}-claims-map.json"), ("handoff_path", "docs/specs/{slug}-handoff.json"),
                  ("facts_path", "docs/specs/{slug}-review-facts.json"), ("fixtures_dir", "fixtures/known-bad"))
+# the flags each TG line must carry (R-TRUTH-10 drive, R-TRUTH-11 steps 3 and 5; claims Terms, "Flags a checker takes").
+# drive takes --facts and --map for every phase as its own; the rest are the phase's checker flags
+PLAN_FLAGS = ("--root", "--slug", "--spec", "--claims")
+ADOPT_FLAGS = ("--root",)
+DRIVE_FLAGS = ("--root", "--slug", "--facts", "--map")
+CHECKER_FLAGS = {"claim": ("--spec", "--claims"),
+                 "test": ("--spec", "--claims", "--fixtures", "--test-command"),
+                 "review": ("--spec", "--claims", "--fixtures"),
+                 "handoff": ("--spec", "--claims", "--fixtures", "--handoff", "--test-command")}
+FIXTURES_DEFAULT = "fixtures/known-bad"  # R-TRUTH-01: the one flag with a default, so a line may leave it out
 
 # the rows' base args (invented names, claims header); `$REPO` becomes the run's repo path. scripts_dir is relative,
 # so the pipeline scripts folder resolves against repo (R-TRUTH-11 step 4: gate_scripts_dir = "this folder")
@@ -651,12 +661,52 @@ def none_problems(res, what):
     return out
 
 
+def path_values(args, truth):
+    """map_path, handoff_path, facts_path, fixtures_dir: truth's value, else the spec's default for args.slug (R17)."""
+    return {k: truth[k] if k in truth else d.format(slug=args["slug"]) for k, d in PATH_DEFAULTS}
+
+
+def line_values(args, truth):
+    """The value each TG-line flag must carry, from the row's own args and truth, never from the workflow."""
+    p = path_values(args, truth)
+    return {"--root": args["repo"], "--slug": args["slug"], "--spec": args["spec"], "--claims": truth.get("claims_path"),
+            "--map": p["map_path"], "--facts": p["facts_path"], "--fixtures": p["fixtures_dir"],
+            "--handoff": p["handoff_path"], "--test-command": truth.get("test_command")}
+
+
+def flag_problems(res, ctx):
+    """C-TRUTH-23, -25 and -27: every plan, adopt and drive line (probe or checker mode) carries each flag the spec names
+    for it, once, with the value of the row's own args and truth. A drive line takes --root --slug --facts --map and
+    its phase's flags (R-TRUTH-10); plan takes --root --slug --spec --claims (R-TRUTH-11 step 3); adopt takes --root.
+    Only --fixtures may be absent, and only when its value is the default (R-TRUTH-01)."""
+    if not isinstance(ctx["truth"], dict):
+        return []
+    want = line_values(ctx["args"], ctx["truth"])
+    out = []
+    for c in res["calls"]:
+        for t in c["tg"]:
+            if t["sub"] == "plan":
+                need = PLAN_FLAGS
+            elif t["sub"] == "adopt":
+                need = ADOPT_FLAGS
+            elif t["sub"] == "drive" and first_positional(t) in CHECKER_FLAGS:
+                need = DRIVE_FLAGS + CHECKER_FLAGS[first_positional(t)]
+            else:
+                continue
+            for f in need:
+                got = [g.strip() if isinstance(g, str) else g for g in flag_values(t["rest"], f)]
+                if f == "--fixtures" and not got and want[f] == FIXTURES_DEFAULT:
+                    continue
+                if got != [str(want[f]).strip()]:
+                    out.append(f"flags: {f} {got} on the {tg_label(t)} line (call {c['i']}), want [{str(want[f]).strip()!r}]")
+    return out
+
+
 def expected_child_args(args, truth, plan):
     """C-TRUTH-25's A, from the row's own args and plan answer (R17)."""
     want = {k: truth[k] for k in ("target", "claims_path", "scripts_dir", "review_model", "test_command")}
     want.update({"repo": args["repo"], "slug": plan["child_slug"], "base": plan["head"], "spec_path": args["spec"]})
-    for k, d in PATH_DEFAULTS:
-        want[k] = truth[k] if k in truth else d.format(slug=args["slug"])
+    want.update(path_values(args, truth))
     sd = args["scripts_dir"]
     want["gate_scripts_dir"] = sd if sd.startswith("/") else f"{args['repo']}/{sd}"
     for k in OPTIONAL_FROM_TRUTH:
@@ -733,7 +783,7 @@ def adopt_problems(res, want, ctx):
         if p not in flag_values(rest, "--protect"):
             out.append(f"adopt: --protect {p} missing (got {flag_values(rest, '--protect')})")
     if want["post_throw"]:
-        facts = truth["facts_path"] if "facts_path" in truth else f"docs/specs/{args['slug']}-review-facts.json"
+        facts = path_values(args, truth)["facts_path"]
         if not has_flag(rest, "--allow-missing"):
             out.append("adopt: --allow-missing missing after a child throw")
         if flag_values(rest, "--facts") != [facts]:
@@ -802,6 +852,7 @@ def problems(res, exp, ctx):
             dups = sorted({n for n in names if n in PHASES and names.count(n) > 1})
             if dups:
                 out.append(f"entry: the result holds more than one entry for {dups}")
+        out += flag_problems(res, ctx)
     if exp.get("probes"):
         out += probe_problems(res)
     if exp.get("no_tg"):
@@ -964,7 +1015,7 @@ def row_names(fix):
 # ---- the tests ---------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("name", row_names(FIX_21))
 def test_C_TRUTH_21_without_truth_the_run_is_the_base_run(tmp_path, name):
-    """@claim C-TRUTH-21 · rows 21a to 21f. With no `truth` key the record (calls in order: prompt, label, model,
+    """@claim C-TRUTH-21 · rows 21a to 21g. With no `truth` key the record (calls in order: prompt, label, model,
     effort, schema keys; returned; throw) equals the record of the base text read by `git show`, with no workflow()
     call and no TG line. Each row is paired with 22a (`truth: []` throws before any agent), the half that needs the
     build, so the test is red today although the no-truth half holds."""

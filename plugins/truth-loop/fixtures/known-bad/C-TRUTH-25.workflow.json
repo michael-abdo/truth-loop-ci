@@ -707,6 +707,90 @@
     }
    ],
    "problem_contains": "result: child_error"
+  },
+  {
+   "name": "m25_plan_no_root",
+   "why": "the plan line without --root",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims",
+     "with": "plan --slug ${A.slug} --spec ${A.spec} --claims"
+    }
+   ],
+   "problem_contains": "--root [] on the plan line"
+  },
+  {
+   "name": "m25_plan_no_slug",
+   "why": "the plan line without --slug",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims",
+     "with": "plan --root ${A.repo} --spec ${A.spec} --claims"
+    }
+   ],
+   "problem_contains": "--slug [] on the plan line"
+  },
+  {
+   "name": "m25_plan_no_spec",
+   "why": "the plan line without --spec",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims",
+     "with": "plan --root ${A.repo} --slug ${A.slug} --claims"
+    }
+   ],
+   "problem_contains": "--spec [] on the plan line"
+  },
+  {
+   "name": "m25_plan_no_claims",
+   "why": "the plan line without --claims",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "--spec ${A.spec} --claims ${T.claims_path}`)\n  if (voidSub(pl",
+     "with": "--spec ${A.spec}`)\n  if (voidSub(pl"
+    }
+   ],
+   "problem_contains": "--claims [] on the plan line"
+  },
+  {
+   "name": "m25_plan_spec_is_claims",
+   "why": "the plan line's --spec holds the claims path",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims",
+     "with": "plan --root ${A.repo} --slug ${A.slug} --spec ${T.claims_path} --claims"
+    }
+   ],
+   "problem_contains": "--spec ['docs/specs/acme-claims.md'] on the plan line"
+  },
+  {
+   "name": "m25_plan_root_dot",
+   "why": "the plan line's --root holds . in place of args.repo",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims",
+     "with": "plan --root . --slug ${A.slug} --spec ${A.spec} --claims"
+    }
+   ],
+   "problem_contains": "--root ['.'] on the plan line"
   }
  ]
 }
