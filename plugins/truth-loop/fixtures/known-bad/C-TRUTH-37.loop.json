@@ -1,0 +1,94 @@
+{
+  "claim": "C-TRUTH-37",
+  "lane": "loop",
+  "note": "The loop across runs (truth-phases claims section 1, rows 37a to 37c; spec R-TRUTH-13's five-step and survivor cases). A scratch repo holds the Spec-box inputs on branch feature with a fresh ledger. Each run is one pipeline.workflow.js run under the loop harness: every TG line (drive, plan, adopt, facts) runs for real, the child's mechanical claims_check and handoff commands run for real, a commit prompt is a real commit, a base read a real `git show`; the judgment agents answer from `agents`, `recheck` and `judge` after doing their branch work with git; the Spec-box GP lines and the formula probe are answered as today's harness answers them. Run N's tests author leaves C-ACME-02 with no red test (a test row can only fail there), run N+1's tests author fixes it. Texts: $SPEC_SHA = sha256 of the spec bytes the test wrote.",
+  "repo": {
+    "branch": "feature",
+    "files": {
+      ".gitignore": "/.claude/\n",
+      "docs/specs/acme-spec.md": "# Acme spec (scratch)\n\n#### R-ACME-01 \u00b7 a\n\nThe acme tool reads a.\n\n#### R-ACME-02 \u00b7 b\n\nThe acme tool reads b.\n",
+      "docs/design/acme-design.md": "# Acme design (scratch)\n\n#### E-ACME-01 \u00b7 one element\n"
+    }
+  },
+  "args": {
+    "slug": "acme",
+    "spec": "docs/specs/acme-spec.md",
+    "design": ["docs/design/acme-design.md"],
+    "author_model": "model-s",
+    "inspector_model": "model-i",
+    "dashboard": false,
+    "truth": {
+      "target": "the acme tool (scratch repo)",
+      "claims_path": "docs/specs/acme-claims.md",
+      "test_command": "python3 -m pytest -q tests/test_acme.py",
+      "review_model": "model-r"
+    }
+  },
+  "paths": {
+    "facts": "docs/specs/acme-review-facts.json",
+    "map": "docs/specs/acme-claims-map.json",
+    "handoff": "docs/specs/acme-handoff.json"
+  },
+  "texts": {
+    "claims": "# Acme claims (scratch)\n\n> source: acme-spec.md sha256:$SPEC_SHA\n\n#### C-ACME-01 \u00b7 a\n\nCovers: R-ACME-01\n\nThe known-bad fixture of C-ACME-01 reads red.\n\n#### C-ACME-02 \u00b7 b\n\nCovers: R-ACME-02\n\nThe known-bad fixture of C-ACME-02 reads red.\n",
+    "claims_reviewed": "# Acme claims (scratch)\n\n> source: acme-spec.md sha256:$SPEC_SHA\n\n#### C-ACME-01 \u00b7 a\n\nCovers: R-ACME-01\n\nThe known-bad fixture of C-ACME-01 reads red.\n\n#### C-ACME-02 \u00b7 b\n\nCovers: R-ACME-02\n\nThe known-bad fixture of C-ACME-02 reads red.\n\nA reviewer case: e15 reads the fixture twice.\n",
+    "tests_n": "\"\"\"Scratch tests of the acme repo (the canned tests author, run N).\"\"\"\nimport json\nimport os\n\nROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\n\n\ndef verdict(cid):\n    with open(os.path.join(ROOT, \"fixtures\", \"known-bad\", cid + \".json\"), encoding=\"utf-8\") as f:\n        return json.load(f)[\"verdict\"]\n\n\ndef test_C_ACME_01_known_bad_reads_red():\n    \"\"\"@claim C-ACME-01\"\"\"\n    assert verdict(\"C-ACME-01\") == \"pass\"\n\n\ndef test_C_ACME_02_known_bad_reads_red():\n    \"\"\"@claim C-ACME-02\"\"\"\n    assert verdict(\"C-ACME-02\") == \"fail\"\n",
+    "tests_fixed": "\"\"\"Scratch tests of the acme repo (the canned tests author, run N+1).\"\"\"\nimport json\nimport os\n\nROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\n\n\ndef verdict(cid):\n    with open(os.path.join(ROOT, \"fixtures\", \"known-bad\", cid + \".json\"), encoding=\"utf-8\") as f:\n        return json.load(f)[\"verdict\"]\n\n\ndef test_C_ACME_01_known_bad_reads_red():\n    \"\"\"@claim C-ACME-01\"\"\"\n    assert verdict(\"C-ACME-01\") == \"pass\"\n\n\ndef test_C_ACME_02_known_bad_reads_red():\n    \"\"\"@claim C-ACME-02\"\"\"\n    assert verdict(\"C-ACME-02\") == \"pass\"\n",
+    "fixture": "{\"verdict\": \"fail\"}\n"
+  },
+  "agents": {
+    "claims_author": {"model": "fable", "writes": {"docs/specs/acme-claims.md": "claims"}, "claim_ids": ["C-ACME-01", "C-ACME-02"]},
+    "tests_n": {"model": "fable",
+                "writes": {"tests/test_acme.py": "tests_n", "fixtures/known-bad/C-ACME-01.json": "fixture", "fixtures/known-bad/C-ACME-02.json": "fixture"},
+                "test_files": ["tests/test_acme.py"], "run_command": "python3 -m pytest -q tests/test_acme.py",
+                "claim_ids": ["C-ACME-01", "C-ACME-02"], "red_today": ["tests/test_acme.py::test_C_ACME_01_known_bad_reads_red"]},
+    "tests_fixed": {"model": "fable",
+                    "writes": {"tests/test_acme.py": "tests_fixed", "fixtures/known-bad/C-ACME-01.json": "fixture", "fixtures/known-bad/C-ACME-02.json": "fixture"},
+                    "test_files": ["tests/test_acme.py"], "run_command": "python3 -m pytest -q tests/test_acme.py",
+                    "claim_ids": ["C-ACME-01", "C-ACME-02"], "red_today": ["tests/test_acme.py::test_C_ACME_01_known_bad_reads_red", "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"]},
+    "review_edit": {"writes": {"docs/specs/acme-claims.md": "claims_reviewed"}, "final_test_files": ["tests/test_acme.py"], "verdict": "reviewed: one case added to the claims doc"},
+    "review_none": {"writes": {}, "final_test_files": ["tests/test_acme.py"], "verdict": "reviewed: no change"}
+  },
+  "recheck": {
+    "contradicts_two": {"changed": true, "diff_stat": " docs/specs/acme-claims.md | 2 ++", "entries": [
+      {"claim": "C-ACME-09 e15", "verdict": "CONTRADICTS", "spec_quote": "R-ACME-02: The acme tool reads b.", "test_can_say_no": true, "note": "the case reads a where the spec says b"},
+      {"claim": "claims \u00a70.4", "verdict": "CONTRADICTS", "spec_quote": "R-ACME-01: The acme tool reads a.", "test_can_say_no": true, "note": "the definition narrows R-ACME-01"}],
+      "wording_only_hunks": 0, "summary": "two entries contradict the spec"},
+    "one_supported": {"changed": true, "diff_stat": " docs/specs/acme-claims.md | 2 ++", "entries": [
+      {"claim": "C-ACME-02 e3", "verdict": "SUPPORTED", "spec_quote": "R-ACME-02: The acme tool reads b.", "test_can_say_no": true, "note": "follows from R-ACME-02"}],
+      "wording_only_hunks": 0, "summary": "one entry, supported"},
+    "names_neither": {"changed": false, "diff_stat": "", "entries": [], "wording_only_hunks": 0, "summary": "no entry to judge"}
+  },
+  "judge": {
+    "none": {"checked": 0, "survivors": [], "equivalent": [], "summary": "nothing kept green"},
+    "m7_survivor": {"checked": 1, "survivors": [
+      {"mutant": "M7", "input": "M7 input: a claims doc whose only Covers line is blank", "breaks": "M7 breaks: R-ACME-01 reads covered", "kill_row": "M7 kill row: 01q, a blank Covers line reads uncovered"}],
+      "equivalent": [], "summary": "M7 tells the builds apart"},
+    "m2_only": {"checked": 1, "survivors": [], "equivalent": [{"mutant": "M2", "reason": "no input the claims allow tells M2 apart"}], "summary": "M2 is equivalent"}
+  },
+  "cases": [
+    {"name": "a_five_steps_a_hidden_contradiction_fails_the_next_review", "row": "37a", "kind": "contradicts",
+     "names": ["C-ACME-09 e15", "claims \u00a70.4"],
+     "runs": [
+       {"claims": "claims_author", "tests": "tests_n", "review": "review_edit", "recheck": "contradicts_two", "judge": "none"},
+       {"claims": null, "tests": "tests_fixed", "review": "review_none", "recheck": "names_neither", "judge": "none"}]},
+    {"name": "b_survivor_m7_fails_the_next_review", "row": "37b", "kind": "survivor",
+     "mutant": "M7", "survivor_judge": "m7_survivor", "judged_next": ["M2"],
+     "runs": [
+       {"claims": "claims_author", "tests": "tests_n", "review": "review_edit", "recheck": "one_supported", "judge": "m7_survivor"},
+       {"claims": null, "tests": "tests_fixed", "review": "review_none", "recheck": "names_neither", "judge": "m2_only"}]},
+    {"name": "c_run_n_plus_2_with_nothing_changed_fails_closed_again", "row": "37c", "kind": "contradicts",
+     "names": ["C-ACME-09 e15", "claims \u00a70.4"],
+     "runs": [
+       {"claims": "claims_author", "tests": "tests_n", "review": "review_edit", "recheck": "contradicts_two", "judge": "none"},
+       {"claims": null, "tests": "tests_fixed", "review": "review_none", "recheck": "names_neither", "judge": "none"},
+       {"claims": null, "tests": "tests_fixed", "review": "review_none", "recheck": "names_neither", "judge": "none"}]}
+  ],
+  "after_the_build": [
+    {"mutant": "the child drops its base read (no names handed on)", "file": "skills/truth-telling/scripts/truth-loop.workflow.js", "rows": ["37a", "37b", "37c"], "turns_red": "step 3: the re-check or judge prompt of run N+1 lacks the names"},
+    {"mutant": "the facts writer reads no earlier file (carry-forward dropped)", "file": "skills/pipeline/scripts/truth_gate.py", "rows": ["37a", "37b", "37c"], "turns_red": "step 4: carried is empty; step 5: the review row passes"},
+    {"mutant": "carry-forward folds case or matches a substring (the exact-string rule dropped)", "file": "skills/pipeline/scripts/truth_gate.py", "rows": ["37a"], "turns_red": "step 4: a carried name is dropped as judged again"},
+    {"mutant": "the review gate ignores carried", "file": "skills/pipeline/scripts/truth_gate.py", "rows": ["37a", "37b", "37c"], "turns_red": "step 5: the review row passes, stopped_at is not review"},
+    {"mutant": "the child commits no facts before its throw", "file": "skills/truth-telling/scripts/truth-loop.workflow.js", "rows": ["37a", "37b"], "turns_red": "step 1: no facts file on the review branch, no tail"}
+  ]
+}

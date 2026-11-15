@@ -1,0 +1,163 @@
+{
+  "claim": "C-TRUTH-24",
+  "lane": "loop",
+  "note": "Rows of the plan claim (truth-phases claims section 1, rows 24a to 24g). Each case builds G (claims 0.2), applies its setup ops in order, then runs `plan --root R --slug acme --spec docs/specs/acme-spec.md --claims docs/specs/acme-claims.md` once (twice for `twice`). Expected values come from the claims doc; `branch` and `head` are read from git before the run (R17). `faults` holds answers a named fault would give: the row's check must reject each one (the self-check runs them through the same check). Setup ops: drive_claim (a real `drive claim` on G: one passing claim row, model model-c, from G's fresh facts), drive_claim_other_slug (the same for slug other), gp_claim_row (the real driver in checker mode on {spec, claims} with --force and a checker that exits `exit`: a row with a blank model), append_commit, add_commit, write, branch, mkdir, detach, commit_truth (track .truth/ledger.jsonl), ledger_row (one consistent ledger.py write for slug other). `sub`: G one folder below its work tree's top.",
+  "cases": [
+    {
+      "name": "a_no_claim_row_while_the_facts_name_model_c",
+      "row": "24a",
+      "setup": [],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
+      "faults": {"the facts say so": {"claims_model": "model-c"}, "an empty name for unknown": {"claims_model": ""}}
+    },
+    {
+      "name": "b_passing_claim_row_by_drive_claim",
+      "row": "24b",
+      "setup": [{"op": "drive_claim"}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": "model-c"},
+      "faults": {"a proven author dropped": {"claims_model": null}, "another model": {"claims_model": "model-t"}}
+    },
+    {
+      "name": "b_passing_claim_row_of_another_slug",
+      "row": "24b",
+      "setup": [{"op": "drive_claim_other_slug"}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
+      "faults": {"rows of any slug": {"claims_model": "model-c"}}
+    },
+    {
+      "name": "c_claims_doc_edited_and_committed_after_the_pass",
+      "row": "24c",
+      "setup": [{"op": "drive_claim"}, {"op": "append_commit", "path": "docs/specs/acme-claims.md", "text": "\nOne line added after the claim row.\n"}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
+      "faults": {"an older pass": {"claims_model": "model-c"}}
+    },
+    {
+      "name": "d_later_failing_claim_row_on_the_same_bytes",
+      "row": "24d",
+      "setup": [{"op": "drive_claim"}, {"op": "gp_claim_row", "exit": 1}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
+      "faults": {"any past pass": {"claims_model": "model-c"}}
+    },
+    {
+      "name": "d_passing_claim_row_with_a_blank_model",
+      "row": "24d",
+      "setup": [{"op": "gp_claim_row", "exit": 0}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
+      "faults": {"the facts fill a blank": {"claims_model": "model-c"}, "a blank as text": {"claims_model": ""}}
+    },
+    {
+      "name": "e_branch_truth_acme_1_tests",
+      "row": "24e",
+      "setup": [{"op": "branch", "name": "truth/acme-1-tests"}],
+      "expect": {"exit": 0, "child_slug": "acme-2", "claims_model": null},
+      "faults": {"branches ignored": {"child_slug": "acme-1"}}
+    },
+    {
+      "name": "e_plus_folder_truth_acme_2_review",
+      "row": "24e",
+      "setup": [{"op": "branch", "name": "truth/acme-1-tests"}, {"op": "mkdir", "path": ".claude/worktrees/truth-acme-2-review"}],
+      "expect": {"exit": 0, "child_slug": "acme-3", "claims_model": null},
+      "faults": {"folders ignored": {"child_slug": "acme-2"}}
+    },
+    {
+      "name": "e_branch_truth_acme_1_claims",
+      "row": "24e",
+      "setup": [{"op": "branch", "name": "truth/acme-1-claims"}],
+      "expect": {"exit": 0, "child_slug": "acme-2", "claims_model": null},
+      "faults": {"only the tests branch read": {"child_slug": "acme-1"}}
+    },
+    {
+      "name": "e_branch_truth_acme_1_review",
+      "row": "24e",
+      "setup": [{"op": "branch", "name": "truth/acme-1-review"}],
+      "expect": {"exit": 0, "child_slug": "acme-2", "claims_model": null},
+      "faults": {"only the tests branch read": {"child_slug": "acme-1"}}
+    },
+    {
+      "name": "e_folder_truth_acme_1_claims",
+      "row": "24e",
+      "setup": [{"op": "mkdir", "path": ".claude/worktrees/truth-acme-1-claims"}],
+      "expect": {"exit": 0, "child_slug": "acme-2", "claims_model": null},
+      "faults": {"folders ignored": {"child_slug": "acme-1"}}
+    },
+    {
+      "name": "e_folder_truth_acme_1_tests",
+      "row": "24e",
+      "setup": [{"op": "mkdir", "path": ".claude/worktrees/truth-acme-1-tests"}],
+      "expect": {"exit": 0, "child_slug": "acme-2", "claims_model": null},
+      "faults": {"folders ignored": {"child_slug": "acme-1"}}
+    },
+    {
+      "name": "e_a_gap_takes_the_smallest_free_n",
+      "row": "24e",
+      "setup": [{"op": "branch", "name": "truth/acme-2-tests"}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
+      "faults": {"the highest n plus one": {"child_slug": "acme-3"}}
+    },
+    {
+      "name": "e_names_of_other_slugs_and_numbers_block_no_n",
+      "row": "24e",
+      "setup": [{"op": "branch", "name": "truth/acme-10-tests"}, {"op": "branch", "name": "truth/acmex-1-tests"}, {"op": "mkdir", "path": ".claude/worktrees/truth-acme-10-claims"}, {"op": "mkdir", "path": ".claude/worktrees/truth-acmex-1-review"}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
+      "faults": {"a prefix match": {"child_slug": "acme-2"}}
+    },
+    {
+      "name": "f_twice_in_a_row_on_g",
+      "row": "24f",
+      "setup": [],
+      "twice": true,
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
+      "faults": {"the facts say so": {"claims_model": "model-c"}}
+    },
+    {
+      "name": "f_twice_in_a_row_after_a_proven_author",
+      "row": "24f",
+      "setup": [{"op": "drive_claim"}],
+      "twice": true,
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": "model-c"},
+      "faults": {"a proven author dropped": {"claims_model": null}}
+    },
+    {
+      "name": "g_detached_head",
+      "row": "24g",
+      "setup": [{"op": "detach"}],
+      "expect": {"exit": 2, "error": "detached_head"},
+      "faults": {"a branch for a detached head": {"exit": 0}}
+    },
+    {
+      "name": "g_committed_src_file_modified",
+      "row": "24g",
+      "setup": [{"op": "add_commit", "path": "src/x.py", "text": "X = 1\n"}, {"op": "write", "path": "src/x.py", "text": "X = 2\n"}],
+      "expect": {"exit": 2, "error": "tree_not_clean"},
+      "faults": {"a dirty tree read clean": {"exit": 0}, "another token": {"error": "detached_head: planted"}}
+    },
+    {
+      "name": "g_only_a_committed_ledger_record_modified",
+      "row": "24g",
+      "setup": [{"op": "commit_truth"}, {"op": "ledger_row"}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
+      "faults": {"the ledger read as a dirty file": {"exit": 2, "error": "tree_not_clean: planted"}}
+    },
+    {
+      "name": "g_only_a_committed_inspection_report_modified",
+      "row": "24g",
+      "setup": [{"op": "add_commit", "path": "docs/inspections/acme-spec-inspection.md", "text": "verdict: pass\n"}, {"op": "write", "path": "docs/inspections/acme-spec-inspection.md", "text": "verdict: fail\n"}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
+      "faults": {"the report read as a dirty file": {"exit": 2, "error": "tree_not_clean: planted"}}
+    },
+    {
+      "name": "g_root_one_folder_below_the_top",
+      "row": "24g",
+      "sub": "sub",
+      "setup": [],
+      "expect": {"exit": 2, "error": "not_top_level"},
+      "faults": {"a subfolder read as the top": {"exit": 0}}
+    }
+  ],
+  "planted": [
+    {"name": "plan writes a ledger row", "rows": ["f_twice_in_a_row_on_g"], "cmds": [["$PY", "-I", "$LEDGER", "--repo", "$ROOT", "--slug", "other", "artifact", "--kind", "spec", "--path", "docs/specs/acme-spec.md"]], "answer": "expected", "must_report": "ledger"},
+    {"name": "plan makes a branch", "rows": ["a_no_claim_row_while_the_facts_name_model_c"], "cmds": [["git", "-C", "$ROOT", "branch", "truth/acme-1-claims"]], "answer": "expected", "must_report": "refs"},
+    {"name": "plan answers the facts' author", "rows": ["a_no_claim_row_while_the_facts_name_model_c"], "cmds": [], "answer": {"ok": true, "exit": 0, "phase": "plan", "branch": "$BRANCH", "head": "$HEAD", "child_slug": "acme-1", "claims_model": "model-c"}, "must_report": "claims_model"},
+    {"name": "null target", "rows": ["*"], "cmds": [], "answer": {"ok": true, "exit": 0, "phase": "plan"}, "must_report": ""}
+  ]
+}
