@@ -46,8 +46,10 @@ names (`R-ACME-01`, `C-ACME-01`; models `model-c`, `model-t`, `model-r`, `model-
   after strip; equivalents: such a string or null}; `independence_ok` bool; `recheck` {changed bool, entries: a list
   of objects, each with a string `claim`, `verdict` ∈ {SUPPORTED, INVENTED, CONTRADICTS}, a bool `test_can_say_no`};
   `equivalents` null or {checked int, survivors: objects with string `mutant`, `input`, `breaks`, `kill_row`;
-  equivalent: objects with a string `mutant`}; `models.equivalents` null exactly when `equivalents` is null. Extra
-  keys in an entry are ignored.
+  equivalent: objects with a string `mutant`}; `models.equivalents` null exactly when `equivalents` is null. Every key
+  named here must be present (an absent key is not null: Derive copies `models`, so the file would lack it), a bool
+  is `true` or `false` only (never 0, 1 or a string), an int is a JSON integer (never `true`, `3.0` or `3.5`), a
+  string slot takes a JSON string only. Extra keys in an entry are ignored.
 - **Derive(J)**, the file the writer must write: `schema` = `"truth-review-facts/1"`; `slug` = `--slug`; `models`,
   `independence_ok` = J's; `recheck` = {changed: J's, entries: the count of J entries, contradicts / invented: the
   `claim`s of entries with that verdict, toothless: the `claim`s with `test_can_say_no` false}; `equivalents` = null,
@@ -338,8 +340,19 @@ Covers: R-TRUTH-06
 `models.tests` = `" "`; 11c `models.review` = `"a\nb"`; = `"a\u2028b"`; 11d `models.equivalents` set with
 `equivalents` null, and the reverse; 11e `entries` an object; an entry without `test_can_say_no`; `test_can_say_no` =
 `"false"`; 11f `changed` = `"yes"`; `checked` = `"3"`; 11g a survivor without `kill_row`; an `equivalent` entry
-without `mutant`; 11h `models` without `recheck`; 11i J = `[]`; J = `{`.
-**Tautology.** Each row asserts the token and the file bytes, so an exit 2 after a write still reads red.
+without `mutant`; 11h `models` without `recheck`; 11i J = `[]`; J = `{`; 11j a sweep of the valid J of 10a (the
+fixture's `slot_groups`): every key and every list element is a slot (the root, `models` and its five names,
+`independence_ok`, `recheck`, `changed`, `entries` with each of its three entries and their `claim`, `verdict`,
+`test_can_say_no`, `equivalents`, `checked`, `survivors` with its entry's four strings, `equivalent` with its
+entry's `mutant`), and each slot in turn takes every value its kind does not allow: an object or list slot any other
+type; a string slot any non-string; a model name also `""`, `" "`, a tab, NBSP, U+3000, and each of the ten
+line separators (`\n \r \v \f \x1c \x1d \x1e \x85` U+2028 U+2029) inside it or a newline before or after it; a bool
+`0`, `1`, `"true"`; `checked` `true`, `3.0`, `3.5`, `"3"`; a verdict `supported`, `" SUPPORTED"`, `"SUPPORTED\n"`,
+`["SUPPORTED"]`; and each key absent (`models.equivalents` and `equivalents` too).
+**Tautology.** Each row asserts the token and the file bytes, so an exit 2 after a write still reads red. 11a to 11i
+sample about a fifth of the clauses above, so a writer that checked only those would pass them; 11j builds its
+slots from the valid J itself (a key added to J without a slot reads red) and refuses first each value with the
+test's own copy of 0.1.
 
 #### C-TRUTH-12 · Carry-forward: no finding is lost unless judged again or gone from the map
 

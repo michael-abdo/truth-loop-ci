@@ -1197,6 +1197,130 @@ def test_C_TRUTH_11_missing_facts_json_is_a_usage_refusal(g_template, tmp_path, 
     assert not probs, red(probs, out)
 
 
+# 11j: a sweep over every node of a valid J. The sampled rows 11a to 11i reach about a fifth of the clauses of claims
+# 0.1 (a build may skip the rest and still pass them), so each key and list element is a slot, and each slot takes, in
+# turn, every value its kind does not allow (plus "absent" for a key).
+def slot_path(spec):
+    return tuple(int(x) if x.isdigit() else x for x in spec.split(".")) if spec else ()
+
+
+def slot_nodes(obj, prefix=()):
+    """Every node of a JSON value as a path: the root, each object key, each list element."""
+    out = [prefix]
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            out += slot_nodes(v, prefix + (k,))
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            out += slot_nodes(v, prefix + (i,))
+    return out
+
+
+def with_value(obj, path, value):
+    if not path:
+        return copy.deepcopy(value)
+    out = copy.deepcopy(obj)
+    set_path(out, list(path), copy.deepcopy(value))
+    return out
+
+
+def without_key(obj, path):
+    out = copy.deepcopy(obj)
+    del_path(out, list(path))
+    return out
+
+
+KIND_HOLDS = {
+    "obj": lambda v: isinstance(v, dict), "obj_or_null": lambda v: isinstance(v, dict),
+    "list": lambda v: isinstance(v, list), "bool": lambda v: type(v) is bool,
+    "int": lambda v: type(v) is int, "str": lambda v: isinstance(v, str), "verdict": lambda v: v in VERDICTS,
+    "model": model_name_ok, "model_or_null": model_name_ok,
+}
+
+
+def slot_table_problems(table, kinds, valid):
+    """The table must name every node of the valid object once, with a kind that fits the node's own value; a key of
+    the object is required (absent is no null), a list element is not."""
+    paths = [slot_path(spec) for rows in table.values() for spec, _ in rows]
+    nodes = slot_nodes(valid)
+    probs = [f"slot {p} listed twice" for p in paths if paths.count(p) > 1]
+    probs += [f"no slot for node {p}" for p in nodes if p not in paths]
+    probs += [f"slot {p} names no node of the valid object" for p in paths if p not in nodes]
+    for rows in table.values():
+        for spec, kind in rows:
+            path = slot_path(spec)
+            if kind not in kinds or kind not in KIND_HOLDS:
+                probs.append(f"slot {spec!r}: unknown kind {kind!r}")
+            elif path in nodes and not KIND_HOLDS[kind](get_path(valid, list(path))):
+                probs.append(f"slot {spec!r}: the valid object's value does not fit kind {kind!r}")
+    return probs
+
+
+def slot_cases(table, kinds, valid):
+    """{group: [(name, J text)]}: every slot x every value of its kind, and every key slot absent."""
+    out = {}
+    for group, rows in table.items():
+        cases = []
+        for spec, kind in rows:
+            path = slot_path(spec)
+            for v in kinds[kind]:
+                cases.append((f"{spec or 'root'} = {json.dumps(v)}", json.dumps(with_value(valid, path, v))))
+            if path and isinstance(path[-1], str):
+                cases.append((f"{spec} absent", json.dumps(without_key(valid, path))))
+        out[group] = cases
+    return out
+
+
+def restore(w, p_before, folder_before):
+    """Put P and its folder back as a case found them, so one stray write does not fail every case after it."""
+    full = w.p(P_REL)
+    if w.p_bytes() != p_before:
+        if p_before is None:
+            os.remove(full)
+        else:
+            with open(full, "wb") as f:
+                f.write(p_before)
+    where = os.path.dirname(full)
+    for n in set(os.listdir(where)) - folder_before:
+        path = os.path.join(where, n)
+        shutil.rmtree(path) if os.path.isdir(path) and not os.path.islink(path) else os.remove(path)
+
+
+@pytest.mark.parametrize("p_state", FX11["p_states"])
+@pytest.mark.parametrize("group", list(FX11["slot_groups"]))
+def test_C_TRUTH_11_every_slot_of_a_valid_j_refuses_each_bad_value(g_template, tmp_path, group, p_state):
+    """@claim C-TRUTH-11 · 11j, the slot group the case names, on G with P absent and with G's facts at P. Every value
+    a slot of the valid J must not take (and every key absent) exits 2 `facts_invalid:` with the file at P byte for
+    byte what it was and no new file in P's folder. The slots come from the valid J itself, so a node without a slot
+    reads red; each value is first refused by the test's own copy of claims 0.1."""
+    fx = FX11
+    assert valid_j(fx["j_valid"])
+    table_probs = slot_table_problems(fx["slot_groups"], fx["bad_by_kind"], fx["j_valid"])
+    assert not table_probs, f"the slot table does not cover the valid J: {table_probs}"
+    cases = slot_cases(fx["slot_groups"], fx["bad_by_kind"], fx["j_valid"])[group]
+    assert cases, "an empty group proves nothing"
+    accepted = [name for name, text in cases if valid_j(json.loads(text))]
+    assert not accepted, f"the oracle (claims 0.1) accepts {len(accepted)} of the group's values: {accepted[:5]}"
+    w = World(g_template, tmp_path)
+    if p_state == "absent":
+        w.apply([{"op": "delete", "path": P_REL}], fx)
+    p_before, folder_before = w.snapshot()
+    assert (p_before is None) == (p_state == "absent")
+    exp = {"token": "facts_invalid:", "file": p_before, "folder": folder_before}
+    assert refusal_problems(good_refusal_outcome(exp), exp) == []
+    for kb in fx["known_bad_outcomes"]:
+        if kb.get("not_for") != exp["token"]:
+            assert refusal_problems(bad_refusal_outcome(exp, kb), exp), f"the check accepts: {kb['why']}"
+    wrong = []
+    for name, text in cases:
+        out = w.tg("facts", w.facts_args(text, None))
+        probs = refusal_problems(out, exp)
+        if probs:
+            wrong.append(f"{name}: {probs[0]}")
+            restore(w, p_before, folder_before)
+    assert not wrong, f"{len(wrong)} of {len(cases)} bad values not refused (group {group}):\n  " + "\n  ".join(wrong[:10])
+
+
 # ---- C-TRUTH-12 ----------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("case", FX12["cases"], ids=case_name)
 def test_C_TRUTH_12_carry_forward_keeps_every_finding_not_judged_again(g_template, tmp_path, case):
