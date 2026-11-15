@@ -1,0 +1,35 @@
+{
+  "claim": "C-TRUTH-14",
+  "lane": "facts",
+  "rows": "docs/specs/truth-phases-claims.md, C-TRUTH-14 rows 14a to 14i (and one predicate case: both names padded, so a lone missing trim shows); G's facts with the named models changed, bound fresh; models_patch keys are models keys",
+  "mutants": {
+    "exact": "names compared as they are, no fold",
+    "no_strip": "lower-case without trim",
+    "no_lower": "trim without lower-case",
+    "exact_no_strip": "lower-case, then compared whole, without trim",
+    "part_in_author_only": "equal only when the reviewer part (or the re-check, the judge) sits inside the author",
+    "author_in_part_only": "equal only when the author sits inside the reviewer part (or the re-check, the judge)",
+    "no_split": "the reviewer name never split at +",
+    "recheck_vs_claims_fails": "a re-check fold equal to the claims author fails",
+    "judge_vs_claims_fails": "a judge fold equal to the claims author fails",
+    "empty_judge_reads_missing": "a judge that ran on nothing reads judge_missing",
+    "recheck_rule_missing": "the re-check never compared",
+    "judge_rule_missing": "the judge never compared",
+    "review_rule_missing": "the reviewer never compared"
+  },
+  "cases": [
+    {"name": "14a_review_equals_tests_both_names_printed", "row": "14a", "models_patch": {"review": "model-a", "tests": "model-a"}, "expect": {"exit": 1, "findings": ["review_equals_tests"], "exact": true, "models_printed": {"review": "model-a", "tests": "model-a"}}, "kills": ["review_rule_missing"]},
+    {"name": "14b_review_spaced_upper_case_equals_claims", "row": "14b", "models_patch": {"review": " Model-C "}, "expect": {"exit": 1, "findings": ["review_equals_claims"], "exact": true}, "kills": ["exact", "no_lower", "exact_no_strip"]},
+    {"name": "14b_both_sides_padded_still_equal", "row": "14b", "predicate": true, "models_patch": {"review": " model-x", "tests": "model-x "}, "expect": {"exit": 1, "findings": ["review_equals_tests"], "exact": true}, "kills": ["no_strip", "exact_no_strip"]},
+    {"name": "14c_review_holding_the_tests_author_equals_tests_only", "row": "14c", "models_patch": {"review": "model-t-large"}, "expect": {"exit": 1, "findings": ["review_equals_tests"], "exact": true}, "kills": ["exact", "part_in_author_only"]},
+    {"name": "14d_recheck_equals_review", "row": "14d", "models_patch": {"recheck": "model-r"}, "expect": {"exit": 1, "findings": ["recheck_equals_review"], "exact": true}, "kills": ["recheck_rule_missing"]},
+    {"name": "14d_recheck_equals_tests", "row": "14d", "models_patch": {"recheck": "model-t"}, "expect": {"exit": 1, "findings": ["recheck_equals_tests"], "exact": true}, "kills": ["recheck_rule_missing"]},
+    {"name": "14e_recheck_equal_to_the_claims_author_passes", "row": "14e", "models_patch": {"recheck": "model-c"}, "expect": {"exit": 0, "findings": [], "exact": true}, "kills": ["recheck_vs_claims_fails"]},
+    {"name": "14f_judge_equals_review", "row": "14f", "models_patch": {"equivalents": "model-r"}, "expect": {"exit": 1, "findings": ["judge_equals_review"], "exact": true}, "kills": ["judge_rule_missing"]},
+    {"name": "14f_judge_equals_tests", "row": "14f", "models_patch": {"equivalents": "model-t"}, "expect": {"exit": 1, "findings": ["judge_equals_tests"], "exact": true}, "kills": ["judge_rule_missing"]},
+    {"name": "14f_judge_equal_to_the_claims_author_passes", "row": "14f", "models_patch": {"equivalents": "model-c"}, "expect": {"exit": 0, "findings": [], "exact": true}, "kills": ["judge_vs_claims_fails"]},
+    {"name": "14g_review_inside_both_authors_prints_both_review_findings", "row": "14g", "models_patch": {"review": "model"}, "expect": {"exit": 1, "findings": ["review_equals_claims", "review_equals_tests"], "exact": false}, "kills": ["exact", "author_in_part_only"]},
+    {"name": "14h_judge_that_ran_on_nothing_passes", "row": "14h", "models_patch": {}, "expect": {"exit": 0, "findings": [], "exact": true}, "kills": ["empty_judge_reads_missing"]},
+    {"name": "14i_two_lane_reviewer_split_at_plus", "row": "14i", "models_patch": {"review": "opus-x+del-t"}, "expect": {"exit": 1, "findings": ["review_equals_tests"], "exact": true}, "kills": ["no_split"]}
+  ]
+}
