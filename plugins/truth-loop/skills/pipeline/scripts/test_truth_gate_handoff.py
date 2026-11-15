@@ -85,9 +85,14 @@ CLAIM_ROWS = {
         "15d": [(1, "handoff_changed"), (1, "handoff_changed")],
         "15e": [(2, "check_handoff_failed")],
         "15f": [(1, "handoff_paths"), (1, "handoff_paths")],
-        "15g": [(0, None), (1, "test_command_mismatch")],
-        "15h": [(1, "authored_by_mismatch"), (0, None)],
+        "15g": [(0, None), (1, "test_command_mismatch"), (0, None), (0, None)],
+        "15h": [(1, "authored_by_mismatch"), (1, "authored_by_mismatch"), (1, "authored_by_mismatch"),
+                (0, None), (0, None), (0, None)],
         "15i": [(1, ("handoff_paths", "test_command_mismatch", "authored_by_mismatch"))],
+        "15j": [(1, "handoff_changed")],
+        "15k": [(1, "handoff_changed")],
+        "15l": [(1, "handoff_paths")],
+        "15m": [(1, "handoff_paths")],
     },
     "C-TRUTH-16": {
         "16a": [(1, "ids_differ")],
@@ -95,6 +100,11 @@ CLAIM_ROWS = {
         "16c": [(2, "unsupported_runner"), (2, "not_a_repo")],
         "16d": [(1, "collect_failed")],
         "16e": [(1, "ids_differ")],
+        "16f": [(1, "ids_differ")],
+        "16g": [(1, "ids_differ")],
+        "16h": [(1, "ids_differ")],
+        "16i": [(1, "no_tests_collected")],
+        "16j": [(1, "run_failed")],
     },
 }
 
@@ -133,15 +143,38 @@ def assert_fixture_holds_the_claim_rows(cid, rows):
     if cid == "C-TRUTH-15":
         (c15,) = by_row["15c"]
         assert c15["expect"]["handoff_changed"]["edited"] == ["fixtures/known-bad/C-ACME-01.json"], c15
-        assert any(r["expect"].get("names", {}).get("authored_by_mismatch") == ["model-t", "model-x"]
-                   for r in by_row["15h"]), "15h names both values"
+        (c15j,) = by_row["15j"]
+        assert c15j["expect"]["handoff_changed"] == {"edited": [], "missing": [KB[0]], "added": []}, "15j: missing"
+        (c15k,) = by_row["15k"]
+        assert c15k["expect"]["handoff_changed"] == {"edited": [MAP], "missing": [], "added": []}, "15k: the map"
+        (c15l,) = by_row["15l"]
+        assert c15l.get("map") not in (None, MAP), "15l: --map names another file than the handoff's claims_map.path"
+        assert any(s.get("remap") for s in by_row["15m"][0]["setup"]), "15m: the map is rebuilt over a second test file"
+        pairs = {tuple(r["expect"]["names"]["authored_by_mismatch"]) for r in by_row["15h"] if r["expect"]["exit"] == 1}
+        assert pairs == {("model-t", "model-x"), ("model-c", "model-x"), ("model-r", "model-x")}, (
+            "15h names both values, for each of the three authors", pairs)
+        passes = [r for r in by_row["15h"] if r["expect"]["exit"] == 0]
+        facts_side = {k for r in passes for s in r["setup"] for k, v in s.get("facts_models", {}).items()
+                      if v != v.strip()}
+        handoff_side = {k for r in passes for s in r["setup"] if "handoff" in s
+                        for k, v in s["handoff"].get("authored_by", {}).items() if v != v.strip()}
+        assert {"tests", "review"} <= facts_side and {"claims", "review"} <= handoff_side, (
+            "15h: blanks around the names, on the facts' side and on the handoff's side", facts_side, handoff_side)
+        zeros = [r for r in by_row["15g"] if r["expect"]["exit"] == 0]
+        commands = [r.get("test_command", CMD) for r in zeros]
+        assert any(c != c.lstrip() for c in commands), "15g: blanks before the flag"
+        assert any(c != c.rstrip() for c in commands), "15g: blanks after the flag"
+        assert any(s["handoff"].get("test_command", "").strip() != s["handoff"].get("test_command", "")
+                   for r in zeros for s in r["setup"] if "handoff" in s), "15g: blanks around the handoff's own command"
     if cid == "C-TRUTH-16":
         assert any("tests/test_acme.py::test_C_ACME_01_more" in r["expect"].get("only_in_run", {}).get("set", [])
                    for r in by_row["16a"]), "16a: its id in only_in_run"
         assert any("tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
                    in r["expect"].get("only_in_handoff", {}).get("set", []) for r in by_row["16b"]), "16b"
-        assert any(r["expect"].get("only_in_run", {}).get("cut") == 50 and r["expect"]["only_in_run"]["rest"] == 10
-                   and len(r["expect"]["only_in_run"]["pool"]) == 60 for r in by_row["16e"]), "16e: 51 items, +10"
+        for row, side, count in (("16e", "only_in_run", 60), ("16f", "only_in_run", 50), ("16g", "only_in_run", 51),
+                                 ("16h", "only_in_handoff", 60)):
+            (r,) = by_row[row]
+            assert len(pool_of(r["expect"][side])) == count, (row, side, "holds", count, "ids")
 
 
 ROWS_15 = lane_doc("C-TRUTH-15")["rows"]
@@ -290,21 +323,31 @@ class G:
                           "fixtures": {k: self.sha(k) for k in KB}},
                 "carried": {"contradicts": [], "toothless": [], "survivors": [], "details": {}}}
 
-    def write_handoff(self, claims_path=CLAIMS, extra_test_files=(), fixtures=True):
+    def write_handoff(self, claims_path=CLAIMS, extra_test_files=(), fixtures=True, test_command=CMD, ghost_ids=0,
+                      authored_by=None):
+        """The handoff of G, as write_handoff writes it: `ghost_ids` more ids (passing, in no test file) go into
+        test_ids; `test_command` and `authored_by` default to G's own."""
+        ids = IDS + [f"{TESTS}::test_ghost[{n}]" for n in range(ghost_ids)]
         argv = [PY, "-I", WRITE_HANDOFF, "--root", self.root, "--slug", "acme", "--claims-path", claims_path,
-                "--claims-commit", self.head, "--test-command", CMD, "--test-file", TESTS]
+                "--claims-commit", self.head, "--test-command", test_command, "--test-file", TESTS]
         for t in extra_test_files:
             argv += ["--test-file", t]
-        for i in IDS:
+        for i in ids:
             argv += ["--test-id", i]
         for i in IDS:
             argv += ["--failing", i]
-        argv += ["--authored-by", json.dumps(AUTHORED), "--claims-map", MAP]
+        argv += ["--authored-by", json.dumps(authored_by or AUTHORED), "--claims-map", MAP]
         if fixtures:
             argv += ["--fixtures", FIXDIR]
-        argv += ["--expect-count", "2", "--out", self.path(HANDOFF)]
+        argv += ["--expect-count", str(len(ids)), "--out", self.path(HANDOFF)]
         p = self.run(argv)
         assert p.returncode == 0, ("write_handoff refused G's handoff", text_of(p.stderr)[-400:])
+
+    def make_map(self, tests):
+        """The claims map of G, written by the pinned claims_check over `tests` (a test file or folder)."""
+        p = self.run([PY, "-I", CLAIMS_CHECK, "--root", self.root, "--claims", self.path(CLAIMS), "--tests", tests,
+                      "--fixtures", self.path(FIXDIR), "--map-out", self.path(MAP)])
+        assert p.returncode == 0, ("claims_check on G", text_of(p.stdout)[-600:])
 
     def build(self):
         above = subprocess.run(["git", "-C", self.base, "rev-parse", "--is-inside-work-tree"], env=self.env(),
@@ -321,9 +364,7 @@ class G:
         self.write(TESTS, TEST_TEXT)
         for k in KB:
             self.write(k, FIXTURE_TEXT)
-        p = self.run([PY, "-I", CLAIMS_CHECK, "--root", self.root, "--claims", self.path(CLAIMS), "--tests",
-                      self.path(TESTS), "--fixtures", self.path(FIXDIR), "--map-out", self.path(MAP)])
-        assert p.returncode == 0, ("claims_check on G", text_of(p.stdout)[-600:])
+        self.make_map(self.path(TESTS))
         self.write(FACTS, canonical(self.facts_obj()))
         self.commit("acme: spec, claims, tests, fixtures, map and facts")
         self.head = text_of(self.git("rev-parse", "HEAD").stdout).strip()
@@ -355,7 +396,10 @@ class G:
         elif "handoff" in step:
             h = step["handoff"]
             self.write_handoff(claims_path=h.get("claims_path", CLAIMS), extra_test_files=h.get("extra_test_files", ()),
-                               fixtures=h.get("fixtures", True))
+                               fixtures=h.get("fixtures", True), test_command=h.get("test_command", CMD),
+                               ghost_ids=h.get("ghost_ids", 0), authored_by=h.get("authored_by"))
+        elif "remap" in step:  # the map again, over every test file under tests/
+            self.make_map(self.path("tests"))
         elif "facts_models" in step:
             models = dict(MODELS)
             models.update(step["facts_models"])
@@ -378,8 +422,8 @@ class G:
         return sorted(names)
 
     # -- TG --
-    def handoff_argv(self, test_command=CMD, with_input=False):
-        argv = ["handoff", "--root", self.root, "--handoff", HANDOFF, "--facts", FACTS, "--map", MAP,
+    def handoff_argv(self, test_command=CMD, with_input=False, map_path=MAP):
+        argv = ["handoff", "--root", self.root, "--handoff", HANDOFF, "--facts", FACTS, "--map", map_path,
                 "--claims", CLAIMS, "--test-command", test_command]
         if with_input:
             argv += ["--spec", SPEC]
@@ -439,14 +483,32 @@ def id_lists(obj):
     return a, b
 
 
+CUT = 50  # R-TRUTH-05 (d): a list of ids holds its first 50, then one marker for the rest
+
+
+def pool_of(want):
+    """The ids a list expectation draws from: `pool` as written, or `pool_range` = [format, count]."""
+    if "pool_range" in want:
+        fmt, n = want["pool_range"]
+        return [fmt.format(i) for i in range(n)]
+    return list(want["pool"])
+
+
 def check_list(got, want, label):
+    """One id list of `ids_differ`: each id once; `set` = this set; `pool` or `pool_range` = every id of the pool when
+    it holds at most 50, else exactly its first 50 (in collection order or in sorted order: the spec fixes neither,
+    and a nondeterministic order fails both) and the marker `…[+K]` for the K cut."""
+    assert len(got) == len(set(got)), (label, "an id listed twice", got[:5])
     if "set" in want:
         assert set(got) == set(want["set"]), (label, got, want["set"])
-    if "cut" in want:
-        cut, rest, pool = want["cut"], want["rest"], set(want["pool"])
-        assert len(got) == cut + 1, (label, "items", len(got), got[-3:])
-        assert got[-1] == f"{MARK}[+{rest}]", (label, "marker", got[-1])
-        assert len(set(got[:cut])) == cut and set(got[:cut]) <= pool, (label, "the first ids", got[:5])
+    if "pool" in want or "pool_range" in want:
+        pool = pool_of(want)
+        if len(pool) > CUT:
+            assert len(got) == CUT + 1, (label, "items", len(got), got[-3:])
+            assert got[-1] == f"{MARK}[+{len(pool) - CUT}]", (label, "marker", got[-1])
+            assert got[:CUT] in (pool[:CUT], sorted(pool)[:CUT]), (label, "the first ids", got[:5])
+        else:
+            assert sorted(got) == sorted(pool), (label, "at most 50 ids: all of them, no marker", len(got), got[-2:])
 
 
 def check_answer(obj, exp, label):
@@ -490,7 +552,8 @@ def run_row(row, tmp_path):
     g = G(tmp_path / "case")
     for step in row["setup"]:
         g.apply(step)
-    proc = g.tg(g.handoff_argv(test_command=row.get("test_command", CMD), with_input=row.get("with_input", False)))
+    proc = g.tg(g.handoff_argv(test_command=row.get("test_command", CMD), with_input=row.get("with_input", False),
+                               map_path=row.get("map", MAP)))
     obj = answer(proc, "handoff")
     check_answer(obj, row["expect"], row["name"])
     return g, obj
