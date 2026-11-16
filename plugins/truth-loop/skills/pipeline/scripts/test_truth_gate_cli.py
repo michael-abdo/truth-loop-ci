@@ -15,7 +15,9 @@ one JSON object); `phase` = the subcommand; `ok` = (`exit` = 0); the process exi
 whole answer (`inputs` rows: the ordered list, so a subset, a superset or a set compare reads red), no `findings` key
 (`inputs_differ`), a finding the row names, a token it must never show. C-TRUTH-04 runs also compare R's snapshot
 outside `.git/` (path, type, bytes, link target), `git status --porcelain --untracked-files=all --ignored`, HEAD and
-`git for-each-ref` before and after, and require the fresh TMPDIR folder to be empty once TG exits. 03e and 04d
+`git for-each-ref` before and after, and require the fresh TMPDIR folder to be empty once TG exits. 04m also reads
+the scratch copy the repo's tests ran in (they write its path to the sentinel): it lies under that TMPDIR and no
+longer exists once TG exits, so a build that makes its copy under a fixed folder elsewhere reads red. 03e and 04d
 watch a sentinel file outside R and outside TMPDIR, written by the repo's tests at import: absent when the lists
 differ (no pytest run), present on the full list (it proves the run happened: the null-target). 03a.no-tool-run
 does the same for claims_check: its layout copy's claims_check.py appends one line to a log outside R per process
@@ -66,7 +68,8 @@ every run that reaches that answer red. A required flag that stops being require
 per flag; a flag a subcommand stops allowing turns its twin `01c.valid.<sub>` red; an unknown flag that passes turns 01c
 red; an input list that loses one name turns 02a red. A mutant that writes into R (a file, an edit of an existing
 file, a commit, a tag, a `.truth/` folder, a bytecode folder), leaves its scratch folder in TMPDIR, writes on an exit-1
-or exit-2 path or makes the repo for `not_a_repo` turns the 04 rows red; a cwd-relative or symlink-path tool lookup
+or exit-2 path or makes the repo for `not_a_repo` turns the 04 rows red; a scratch copy made outside TMPDIR (removed or not) turns
+04m red; a cwd-relative or symlink-path tool lookup
 turns 01h and 01i.twin red; a missing tool that answers exit 1 turns 01i red; an order- or repeat-sensitive compare
 turns 03c red; a compare that accepts a subset (03a) or a superset (03b), that runs after the checker's own findings
 (03d), or that runs after the tests (03e) or the facts file (03f, 03h) have been used turns the matching 03 row red;
@@ -163,7 +166,15 @@ def _write_into_rootdir(pytestconfig):
     with open(os.path.join(root, ".truth", "x"), "w", encoding="utf-8") as f:
         f.write("x\\n")
 ''')
-TEST_VARIANTS = {"import_sentinel": TEST_IMPORT_SENTINEL, "rootdir_writer": TEST_ROOTDIR_WRITER}
+# 04m: the same tests, plus two lines to the outside sentinel at import (collect and run both import it): `imported`,
+# and `copy <the folder above tests/>`, the scratch copy this test file sits in (R-TRUTH-05 step 2), which must lie
+# under the fresh TMPDIR and be gone once TG exits.
+TEST_COPY_RECORDER = (TEST_HEAD + "\nwith open(__SENTINEL__, \"a\", encoding=\"utf-8\") as _f:\n"
+                      "    _f.write(\"imported\\n\")\n"
+                      "    _f.write(\"copy \" + os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + \"\\n\")\n"
+                      + TEST_BODY)
+TEST_VARIANTS = {"import_sentinel": TEST_IMPORT_SENTINEL, "rootdir_writer": TEST_ROOTDIR_WRITER,
+                 "copy_recorder": TEST_COPY_RECORDER}
 # 03a.no-tool-run: the layout copy's claims_check.py (or check_handoff.py); a run as a process appends one line to a
 # log outside R and TMPDIR, then the plugin's real tool runs with the same argv (an import runs nothing, logs nothing).
 RECORDING_TOOL = '''import json
@@ -243,7 +254,7 @@ CASES = {
                    + ["04b", "04c.test", "04c.handoff", "04d.test", "04d.handoff"]
                    + [f"04e.{s}" for s in ("claim", "test", "review", "handoff", "inputs", "plan")]
                    + ["04f", "04g.claim-nodoc", "04g.claim-stub", "04g.test-stub", "04g.handoff-stub", "04h", "04i",
-                      "04j.missing", "04j.map-invalid", "04k", "04l.test", "04l.handoff"]),
+                      "04j.missing", "04j.map-invalid", "04k", "04l.test", "04l.handoff", "04m.test", "04m.handoff"]),
 }
 SPECIAL = {"C-TRUTH-02": {"B_o": "test_C_TRUTH_02_live_plugin_inputs_read_only"},
            "C-TRUTH-03": {"03g": "test_C_TRUTH_03_g_driver_records_one_fail_row"}}
@@ -575,7 +586,19 @@ class World:
             with open(self.tool_log, encoding="utf-8") as f:
                 runs = len(f.read().splitlines())
         return {"snap": self.snapshot(), "git": self.git_state(), "t": sorted(os.listdir(self.t)),
-                "sentinel": os.path.exists(self.sentinel), "tool_runs": runs}
+                "sentinel": os.path.exists(self.sentinel), "tool_runs": runs, "copies": self.copies()}
+
+    def copies(self):
+        """04m: each `copy <path>` line the tests wrote to the sentinel (the scratch copy they ran in), with whether
+        it lies under the fresh TMPDIR (compared by real path, so a linked TMPDIR reads the same) and whether it
+        still exists now."""
+        if not os.path.exists(self.sentinel):
+            return []
+        with open(self.sentinel, encoding="utf-8") as f:
+            paths = sorted({ln[5:] for ln in f.read().splitlines() if ln.startswith("copy ")})
+        t = os.path.realpath(self.t)
+        return [{"path": p, "under_t": os.path.realpath(p).startswith(t + os.sep), "exists": os.path.lexists(p)}
+                for p in paths]
 
 
 def input_list(spec):
@@ -804,6 +827,14 @@ def judge_world(wexp, before, after):
         out.append("the outside sentinel is absent: the tests never ran (null-target)")
     if wexp.get("sentinel") is False and after["sentinel"]:
         out.append("the outside sentinel exists: pytest ran although the lists differ")
+    if wexp.get("copy_in_tmp"):  # 04m: the folder the tests ran in lies under TMPDIR and dies with the process
+        if not after["copies"]:
+            out.append("the tests recorded no scratch copy (they never ran, or ran outside a copy)")
+        for c in after["copies"]:
+            if not c["under_t"]:
+                out.append(f"the tests ran in {c['path']}, a scratch copy outside the fresh TMPDIR")
+            if c["exists"]:
+                out.append(f"the scratch copy {c['path']} still exists once TG exited")
     runs = after["tool_runs"] - before["tool_runs"]
     for key, name in RUN_KEYS:
         if wexp.get(key) == "none" and runs != 0:
@@ -819,7 +850,9 @@ def world_self_check(wexp):
     base = {"snap": {"a.txt": ("file", "0" * 64), "d": ("dir", ""), "l": ("link", "a.txt")},
             "git": {"status": b"?? .truth/.gitignore\n", "head": b"1" * 40 + b"\n", "symbolic": (0, b"refs/heads/x\n"),
                     "refs": b"r\n"},
-            "t": [], "sentinel": wexp.get("sentinel") is True, "tool_runs": 0}
+            "t": [], "sentinel": wexp.get("sentinel") is True, "tool_runs": 0,
+            "copies": [{"path": "/t/truth-gate-x/copy", "under_t": True, "exists": False}]
+            if wexp.get("copy_in_tmp") else []}
     after_ok = dict(base, tool_runs=1 if any(wexp.get(k) == "some" for k, _ in RUN_KEYS) else 0)
     problems = []
     if judge_world(wexp, base, after_ok):
@@ -827,7 +860,8 @@ def world_self_check(wexp):
 
     def bent(**kw):
         w = {"snap": dict(base["snap"]), "git": dict(base["git"]), "t": list(base["t"]),
-             "sentinel": base["sentinel"], "tool_runs": after_ok["tool_runs"]}
+             "sentinel": base["sentinel"], "tool_runs": after_ok["tool_runs"],
+             "copies": [dict(c) for c in base["copies"]]}
         for k, v in kw.items():
             if k in ("snap", "git"):
                 w[k].update(v)
@@ -852,6 +886,12 @@ def world_self_check(wexp):
                 ("a status line changed", bent(git={"status": b"?? written.txt\n"}))]
     if wexp.get("tmp_empty"):
         bad.append(("a scratch folder left in TMPDIR", bent(t=["tmpab12"])))
+    if wexp.get("copy_in_tmp"):
+        copy = base["copies"][0]
+        bad += [("the scratch copy outside TMPDIR", bent(copies=[dict(copy, under_t=False)])),
+                ("the scratch copy left behind", bent(copies=[dict(copy, exists=True)])),
+                ("one of two scratch copies outside TMPDIR", bent(copies=[copy, dict(copy, under_t=False)])),
+                ("no scratch copy recorded", bent(copies=[]))]
     if wexp.get("sentinel") is not None:
         bad.append(("the wrong sentinel state", bent(sentinel=not base["sentinel"])))
     if any(wexp.get(k) is not None for k, _ in RUN_KEYS):
@@ -1149,12 +1189,12 @@ def test_C_TRUTH_03_cases_cover_doc_rows_and_refuse_known_bad():
 @pytest.mark.parametrize("case_id", CASES["C-TRUTH-04"])
 def test_C_TRUTH_04_rows(case_id, tmp_path, golden, wrapper):
     """@claim C-TRUTH-04 · checkers write nothing in the tree, and their scratch folders die with them (rows
-    04a-04l over claim, test, review, handoff, inputs and plan; fixture C-TRUTH-04.cli.json)."""
+    04a-04m over claim, test, review, handoff, inputs and plan; fixture C-TRUTH-04.cli.json)."""
     run_case("C-TRUTH-04", case_id, tmp_path, golden, wrapper)
 
 
 def test_C_TRUTH_04_cases_cover_doc_rows_and_refuse_known_bad():
-    """@claim C-TRUTH-04 · GREEN-TODAY self-check (no TG run): the case list covers rows 04a-04l, each of the six
+    """@claim C-TRUTH-04 · GREEN-TODAY self-check (no TG run): the case list covers rows 04a-04m, each of the six
     subcommands sits in 04a and 04e, and the answer and world judges refuse their known-bad cases."""
     problems = cover_check("C-TRUTH-04")
     six = {"claim", "test", "review", "handoff", "inputs", "plan"}
