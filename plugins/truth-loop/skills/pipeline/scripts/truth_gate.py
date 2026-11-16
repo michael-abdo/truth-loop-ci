@@ -471,14 +471,38 @@ def runner_words(cmd):
         return kept
     if PY_WORD.match(first) and not first.startswith("python2"):
         i = 1
-        while i < len(kept) and kept[i].startswith("-") and kept[i] != "-m":
-            if re.match(r"-[A-Za-z]*c", kept[i]):
-                raise Refuse("unsupported_runner", kept[i])
+        module = None
+        while i < len(kept) and kept[i].startswith("-"):
+            word = kept[i]
+            if word == "-" or word == "--":
+                raise Refuse("unsupported_runner", word)
             i += 1
-        if i + 1 < len(kept) and kept[i] == "-m" and kept[i + 1] == "pytest":
+            if word.startswith("--"):
+                continue
+            # read the bundle as the interpreter's option parser does
+            for j, letter in enumerate(word[1:], 1):
+                if letter == "c":
+                    raise Refuse("unsupported_runner", word)
+                if letter in "WX":
+                    if j == len(word) - 1:
+                        i += 1
+                    break
+                if letter == "m":
+                    rest = word[j + 1:]
+                    if rest:
+                        module = rest
+                    elif i < len(kept):
+                        module = kept[i]
+                        i += 1
+                    else:
+                        module = "-m"
+                    break
+            if module is not None:
+                break
+        if module == "pytest":
             return kept
-        if i < len(kept) and kept[i] == "-m":
-            raise Refuse("unsupported_runner", kept[i + 1] if i + 1 < len(kept) else "-m")
+        if module is not None:
+            raise Refuse("unsupported_runner", module)
         raise Refuse("unsupported_runner", kept[i] if i < len(kept) else kept[-1])
     raise Refuse("unsupported_runner", first)
 
