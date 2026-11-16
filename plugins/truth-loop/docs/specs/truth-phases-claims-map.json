@@ -1,0 +1,353 @@
+{
+  "claims": {
+    "C-TRUTH-01": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-01.cli.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_cli.py",
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_facts.py"
+      ],
+      "title": "One JSON answer, exit 0/1/2, sibling tools found from the real path"
+    },
+    "C-TRUTH-02": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-02.cli.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_cli.py"
+      ],
+      "title": "`inputs` prints the script's list, or one of three refusals"
+    },
+    "C-TRUTH-03": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-03.cli.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_cli.py"
+      ],
+      "title": "A checker given `--input` re-expands its list first and refuses any other"
+    },
+    "C-TRUTH-04": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-04.cli.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_cli.py"
+      ],
+      "title": "Checkers write nothing in the tree, and their scratch folders die with them"
+    },
+    "C-TRUTH-05": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-05.gates.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py"
+      ],
+      "title": "Claim gate: the four spec findings and spec drift decide, nothing else"
+    },
+    "C-TRUTH-06": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-06.gates.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py"
+      ],
+      "title": "Test gate part one: eight claims_check findings and a stale map"
+    },
+    "C-TRUTH-07": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-07.gates.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py"
+      ],
+      "title": "Runner rule, the exact pytest calls, measured ids, a report the cap cannot cut"
+    },
+    "C-TRUTH-08": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-08.gates.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py"
+      ],
+      "title": "The scratch copy is the working tree as git sees it, and nothing else"
+    },
+    "C-TRUTH-09": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-09.gates.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py"
+      ],
+      "title": "Red per claim, from measured ids that cite it by name or `@claim` tag"
+    },
+    "C-TRUTH-10": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-10.facts.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_facts.py"
+      ],
+      "title": "The facts writer writes Derive(J), canonically, and echoes it"
+    },
+    "C-TRUTH-11": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-11.facts.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_facts.py"
+      ],
+      "title": "A bad J is refused, and no file or partial file results"
+    },
+    "C-TRUTH-12": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-12.facts.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_facts.py"
+      ],
+      "title": "Carry-forward: no finding is lost unless judged again or gone from the map"
+    },
+    "C-TRUTH-13": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-13.facts.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_facts.py"
+      ],
+      "title": "Review gate: bad facts fail; the findings; the report's key order"
+    },
+    "C-TRUTH-14": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-14.facts.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_facts.py"
+      ],
+      "title": "Review gate: no reviewer, re-check or judge fold equal to an author"
+    },
+    "C-TRUTH-15": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-15.handoff.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_handoff.py"
+      ],
+      "title": "Handoff gate: version 2, untouched locks, the gate's paths, command and authors"
+    },
+    "C-TRUTH-16": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-16.handoff.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_handoff.py"
+      ],
+      "title": "Handoff gate: the ids are measured again, fresh, and only compared"
+    },
+    "C-TRUTH-17": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-17.drive.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py"
+      ],
+      "title": "The driver records `--model` on checker rows; status still comes from the exit alone"
+    },
+    "C-TRUTH-18": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-18.drive.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py"
+      ],
+      "title": "`drive` runs the driver with the script's list and flags, and passes its answer through"
+    },
+    "C-TRUTH-19": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-19.drive.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py"
+      ],
+      "title": "A row's model comes from a fresh facts file only; `claim` never runs without its author"
+    },
+    "C-TRUTH-20": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-20.drive.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py"
+      ],
+      "title": "`drive` answers every fault itself with one object; no empty stdout reaches a relay"
+    },
+    "C-TRUTH-21": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-21.workflow.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py"
+      ],
+      "title": "With no `truth` arg the workflow behaves exactly as at base"
+    },
+    "C-TRUTH-22": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-22.workflow.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py"
+      ],
+      "title": "A bad `truth` arg throws before any agent"
+    },
+    "C-TRUTH-23": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-23.workflow.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py"
+      ],
+      "title": "Step 1: four resume probes first; four hits end the run with no child"
+    },
+    "C-TRUTH-24": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-24.loop.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py"
+      ],
+      "title": "`plan`: branch, head, a free child slug, and a claims author only the ledger proves"
+    },
+    "C-TRUTH-25": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-25.workflow.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py"
+      ],
+      "title": "One child call with the spec's arguments, resumed at tests only on a proven author"
+    },
+    "C-TRUTH-26": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-26.loop.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py"
+      ],
+      "title": "`adopt` only fast-forwards, and refuses tool, spec and facts changes"
+    },
+    "C-TRUTH-27": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-27.workflow.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py"
+      ],
+      "title": "Step 6: four checker rows in order; the first failure ends the run"
+    },
+    "C-TRUTH-28": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-28.workflow.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py"
+      ],
+      "title": "A child throw is caught, its facts hash read, and the probe fails closed once"
+    },
+    "C-TRUTH-29": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-29.changes.json",
+      "tests": [
+        "plugins/truth-loop/skills/truth-telling/scripts/test_truth_child_changes.py"
+      ],
+      "title": "The child writes the facts by script and commits them before it throws"
+    },
+    "C-TRUTH-30": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-30.changes.json",
+      "tests": [
+        "plugins/truth-loop/skills/truth-telling/scripts/test_truth_child_changes.py"
+      ],
+      "title": "The child names the model that answered the re-check and the judge"
+    },
+    "C-TRUTH-31": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-31.changes.json",
+      "tests": [
+        "plugins/truth-loop/skills/truth-telling/scripts/test_truth_child_changes.py"
+      ],
+      "title": "Given `test_command`, the child's handoff uses it and locks map-named tests only"
+    },
+    "C-TRUTH-32": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-32.changes.json",
+      "tests": [
+        "plugins/truth-loop/skills/truth-telling/scripts/test_truth_child_changes.py"
+      ],
+      "title": "Carried names from the base facts reach the re-check and the judge"
+    },
+    "C-TRUTH-33": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-33.changes.json",
+      "tests": [
+        "plugins/truth-loop/skills/truth-telling/scripts/test_truth_child_changes.py"
+      ],
+      "title": "Every child throw names the facts it last committed"
+    },
+    "C-TRUTH-34": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-34.changes.json",
+      "tests": [
+        "plugins/truth-loop/skills/truth-telling/scripts/test_truth_child_changes.py"
+      ],
+      "title": "Without the new args the child behaves as at base, except the corrected model names"
+    },
+    "C-TRUTH-35": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-35.handoff.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_handoff.py"
+      ],
+      "title": "The three tools keep their bytes; the plugin stays agnostic"
+    },
+    "C-TRUTH-36": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-36.handoff.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_handoff.py"
+      ],
+      "title": "After the retire commit: locked `--model` cases write rows, committed handoffs verify"
+    },
+    "C-TRUTH-37": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-37.loop.json",
+      "tests": [
+        "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py"
+      ],
+      "title": "The loop: a finding a throw hid fails the next run's review row"
+    }
+  },
+  "hash": "0b025b2378f6647f0c927ec9331e9f7aab663b0b533e6e0f912ae199cddbb26c",
+  "header": "GENERATED by claims_check.py \u2014 do not edit; a wrong map gets a generator fix",
+  "id_pattern": "C-TRUTH-[0-9]+",
+  "report": {
+    "counts": {
+      "claims": 37,
+      "claims_with_tests": 37,
+      "known_bad": 37,
+      "source_pins": 6,
+      "table_row_definitions": 0,
+      "test_files": 8
+    },
+    "exit": 0,
+    "findings": {
+      "duplicate_ids": [],
+      "malformed_ids": {},
+      "malformed_pins": [],
+      "missing_known_bad": [],
+      "orphan_claims": [],
+      "orphan_tests": [],
+      "source_drift": [],
+      "unknown_ids": {}
+    },
+    "fixtures_checked": true,
+    "map_hash": "0b025b2378f6647f0c927ec9331e9f7aab663b0b533e6e0f912ae199cddbb26c",
+    "ok": true
+  },
+  "sources": [
+    {
+      "path": "plugins/truth-loop/docs/specs/truth-phases-claims.md",
+      "sha256": "ddb9b842f04a74d57f6cfdaa34fff3759bf77b800d8aa7e08feec596136184ed"
+    }
+  ],
+  "tests": {
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_cli.py": [
+      "C-TRUTH-01",
+      "C-TRUTH-02",
+      "C-TRUTH-03",
+      "C-TRUTH-04"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py": [
+      "C-TRUTH-17",
+      "C-TRUTH-18",
+      "C-TRUTH-19",
+      "C-TRUTH-20"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_facts.py": [
+      "C-TRUTH-01",
+      "C-TRUTH-10",
+      "C-TRUTH-11",
+      "C-TRUTH-12",
+      "C-TRUTH-13",
+      "C-TRUTH-14"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py": [
+      "C-TRUTH-05",
+      "C-TRUTH-06",
+      "C-TRUTH-07",
+      "C-TRUTH-08",
+      "C-TRUTH-09"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_handoff.py": [
+      "C-TRUTH-15",
+      "C-TRUTH-16",
+      "C-TRUTH-35",
+      "C-TRUTH-36"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py": [
+      "C-TRUTH-24",
+      "C-TRUTH-26",
+      "C-TRUTH-37"
+    ],
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py": [
+      "C-TRUTH-21",
+      "C-TRUTH-22",
+      "C-TRUTH-23",
+      "C-TRUTH-25",
+      "C-TRUTH-27",
+      "C-TRUTH-28"
+    ],
+    "plugins/truth-loop/skills/truth-telling/scripts/test_truth_child_changes.py": [
+      "C-TRUTH-29",
+      "C-TRUTH-30",
+      "C-TRUTH-31",
+      "C-TRUTH-32",
+      "C-TRUTH-33",
+      "C-TRUTH-34"
+    ]
+  }
+}
