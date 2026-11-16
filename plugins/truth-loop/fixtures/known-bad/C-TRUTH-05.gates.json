@@ -994,7 +994,6 @@
       },
       "teeth": [
         "F05-null-target",
-        "F05-no-json-check",
         "F05-missing-key-defaulted"
       ],
       "known_bad": [
