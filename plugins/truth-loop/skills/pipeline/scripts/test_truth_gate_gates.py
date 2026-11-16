@@ -1470,6 +1470,23 @@ def test_C_TRUTH_07_a_unsupported_runner_names_the_first_word_breaking_the_rule(
     judge_test(run_tg(w, argv), exp)
 
 
+@pytest.mark.parametrize("row", ["07a-python2", "07a-pythonw", "07a-python3-intel64", "07a-python3.11.2",
+                                 "07a-handoff-python2", "07a-handoff-pythonw", "07a-handoff-python3-intel64",
+                                 "07a-handoff-python3.11.2"])
+def test_C_TRUTH_07_a_a_word_that_merely_starts_python_is_no_runner(w, row):
+    """@claim C-TRUTH-07 · 07a, the look-alikes: `python2`, `pythonw`, `python3-intel64` and `python3.11.2` (N must be
+    digits alone) each followed by `-m pytest -q tests/test_acme.py` exit 2 `unsupported_runner: <that word>`, through
+    test and through handoff: the runner words are exactly `pytest`, `py.test`, `python`, `python3` and `python3.N`,
+    so a rule that tests the prefix `python` alone runs the word (or crashes) in place of the refusal."""
+    cid = "C-TRUTH-07"
+    exp = dict(case_of(cid, row)["expect"])
+    assert breaking_word(kept_words(exp["cmd"])) == exp["word"] == shlex.split(exp["cmd"])[0], (
+        "the doc's rule names the look-alike itself", exp)
+    prove(cid, row, judge_test, good_test(exp), exp)
+    argv = handoff_argv(w, exp["cmd"]) if exp.get("sub") == "handoff" else tg_test_argv(w, exp["cmd"])
+    judge_test(run_tg(w, argv), exp)
+
+
 def accepted_runners(w):
     """A folder put first on PATH, for TG and for the test's own runs, holding `py.test` and `python3.99`, each running
     the test's interpreter, so every runner form the rule accepts runs on any machine (`python` and `python3` come

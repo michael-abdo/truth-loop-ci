@@ -311,8 +311,10 @@ Covers: R-TRUTH-05
 **Predicate.** (a) `shlex.split(cmd, comments=True)`; words starting `--basetemp`, every `--quiet` and every word
 matching `-q+` drop; the rest must start `pytest` | `py.test` | (`python` | `python3` | `python3.N`), then
 interpreter flags other than `-c`, then `-m pytest`; else exit 2 `unsupported_runner: <the first word breaking the
-rule>`. (b) In the copy: collect = the kept words + `--rootdir <copy root> --collect-only -q -p no:cacheprovider`
-with `PYTHONDONTWRITEBYTECODE=1`; run = the kept words + `--rootdir <copy root> --tb=no -rfE -q -p no:cacheprovider`;
+rule>`. The runner words are exactly those five forms, N digits only (spec: "N digits"): `python2`, `pythonw`,
+`python3-intel64` and `python3.11.2` (N = `11.2`, no digits alone) each break the rule at the first word. (b) In the
+copy: collect = the kept words + `--rootdir <copy root> --collect-only -q -p no:cacheprovider` with
+`PYTHONDONTWRITEBYTECODE=1`; run = the kept words + `--rootdir <copy root> --tb=no -rfE -q -p no:cacheprovider`;
 cwd = `--rootdir` = the copy root ≠ R. (c) ids = collect's stdout lines matching `^\S+::\S`, in order, unique;
 collect exit ≠ 0 → `collect_failed`; no id → `no_tests_collected`; failing = each collected id f such that a run line
 starting `FAILED ` or `ERROR ` continues with f alone or with `f - ` (the longest such f); run exit ∉ {0, 1} →
@@ -320,8 +322,10 @@ starting `FAILED ` or `ERROR ` continues with f alone or with `f - ` (the longes
 over 50 ids holds its first 50, then `…[+K]`, K the number cut. **Scope** the test command as `test` and `handoff`
 run it. **Evidence** E1 + E3, the shim log.
 **Rows.** 07a `node x.js` → `unsupported_runner: node`; `python3 -c pass` → `-c`; `python3 -m unittest` →
-`unittest`; `python3 tests/test_acme.py` → `tests/test_acme.py`; `bash -c pytest` → `bash`; 07b `pytest -q -qq
---quiet --basetemp=/x tests/test_acme.py # note` with the pytest shim → two log lines, argv exactly
+`unittest`; `python3 tests/test_acme.py` → `tests/test_acme.py`; `bash -c pytest` → `bash`; `python2 -m pytest -q
+tests/test_acme.py` → `python2`; `pythonw …` → `pythonw`; `python3-intel64 …` → `python3-intel64`; `python3.11.2 …` →
+`python3.11.2` (each with the same `-m pytest -q tests/test_acme.py` tail, so only the first word is wrong); 07b
+`pytest -q -qq --quiet --basetemp=/x tests/test_acme.py # note` with the pytest shim → two log lines, argv exactly
 `[tests/test_acme.py, --rootdir, C, --collect-only, -q, -p, no:cacheprovider]` and `[tests/test_acme.py, --rootdir,
 C, --tb=no, -rfE, -q, -p, no:cacheprovider]`, C = the logged cwd ≠ R, `PYTHONDONTWRITEBYTECODE` `1` on the first;
 07c `…::test_x` passing, `…::test_x_long` failing → failing = [`…::test_x_long`]; 07d a module with a syntax error →
@@ -340,16 +344,17 @@ else the handoff holds (it beats `test_command_mismatch`); a command the rule ac
 pytest -q`, `python3.N -m pytest -q`, `python3 -B -u -m pytest -q`, each on `tests/test_acme.py`) is measured, its
 ids and failing set equal G's, and `test_command_mismatch` (the command differs from G's) stands as the only finding,
 exit 1, no `ids_differ`. 07b runs as `handoff` too: the same two calls.
-**Tautology.** 07e: zero ids never read clean (T2); 07c kills a bare-prefix match (every id a line starts with, or the
-shortest of them); 07h a shortest match among the ids a line continues with, and a cut at the first ` - `; 07b a run in
-R. 07d, 07e and 07f each stand beside a second finding that fails the row (a syntax error leaves no id, an empty file
+**Tautology.** The four `python` look-alikes of 07a kill a runner test of the prefix `python` alone (`python.*`): the
+word runs as an interpreter, or crashes the gate, in place of the refusal. 07e: zero ids never read clean (T2); 07c
+kills a bare-prefix match (every id a line starts with, or the shortest of them); 07h a shortest match among the ids a
+line continues with, and a cut at the first ` - `; 07b a run in R. 07d, 07e and 07f each stand beside a second finding that fails the row (a syntax error leaves no id, an empty file
 leaves every claim unattributed, an interrupted run leaves no failing id), and `no_tests_collected` cannot stand alone
 for a map that holds a claim (no id cites it, so it reads `unattributed_claims`): 07e pins that finding and exit 1,
 never its sole vote. 07i and 07j make `collect_failed` and `run_failed` each decide the exit alone, and kill a run
 skipped after a failed collect, ids dropped after a failed collect, and `FAILED` lines dropped after a run exit outside
 {0, 1}. A handoff that keeps its own copy of the rule (a `-c` let through, the whole command named in place of the
-first word, a runner the rule accepts refused, the quiet words kept) reads clean on every `test` row, so each 07a row
-and 07b run as `handoff` too.
+first word, a runner the rule accepts refused, a word that merely starts `python` accepted, the quiet words kept)
+reads clean on every `test` row, so each 07a row and 07b run as `handoff` too.
 
 #### C-TRUTH-08 · The scratch copy is the working tree as git sees it, and nothing else
 
