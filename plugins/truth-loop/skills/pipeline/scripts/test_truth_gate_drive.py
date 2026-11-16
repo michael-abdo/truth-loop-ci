@@ -1699,8 +1699,11 @@ def refusal_case(tmp_path, row):
     tg, log = make_ds(g.top, canned, 0)
     restore = apply_setup(g, row["setup"])
     phase = row["phase"]
-    flags = edit_flags(g.flags(phase if phase in PHASES else "test"), row["set"] if "set" in row else {},
-                       row["drop"] if "drop" in row else [], row["dangle"] if "dangle" in row else None)
+    fs = row["flagset"] if "flagset" in row else {"phase": phase if phase in PHASES else "test"}
+    flags = edit_flags(g.flags(fs["phase"], fixtures=fs["fixtures"] if "fixtures" in fs else None,
+                               id_pattern=fs["id_pattern"] if "id_pattern" in fs else None),
+                       row["set"] if "set" in row else {}, row["drop"] if "drop" in row else [],
+                       row["dangle"] if "dangle" in row else None)
     tree0, jsonl0 = snapshot(g.root), base.jsonl_bytes(g.root)
     p, ds = run_value(g, tg, log, phase, row["extra"], flags=flags)
     obs = refusal_obs(g, p, ds, tree0, jsonl0)
@@ -1718,7 +1721,13 @@ def test_C_TRUTH_20_a_to_d_bad_value_is_one_usage_object_and_no_driver_run(tmp_p
     """@claim C-TRUTH-20 · 20a-20d. --timeout 0 (spec line), -5, 1.5, abc; --slug -bad, 'a b'; --resume-only --force in
     either order; drive frob and drive inputs (no phase); an unknown flag; --slug with no value; no --root, --slug,
     --spec, --claims or --map: one object {ok false, exit 2, phase drive, error 'usage: ...'}, exit 2, the DS log
-    empty, nothing written; the twin reaches the driver once. Today RED: truth_gate.py does not exist."""
+    empty, nothing written; the twin reaches the driver once. Fourth-judge survivors #4 and #5 (20d): each helper word
+    (inputs, facts, plan, adopt) carrying each phase's whole flag set (claim with --id-pattern, test with
+    --test-command, test with --fixtures and --id-pattern, review with --fixtures, handoff with --test-command and
+    --handoff, handoff with --fixtures) and each near-miss of each phase word (upper case, one leading blank, one
+    trailing blank, cut by its last letter, plus an s) carrying that phase's own flags, and the word drive (before
+    test, and with the claim flags), never runs as claim, test, review or handoff: the same one usage object, no
+    driver run, nothing written. Today RED: truth_gate.py does not exist."""
     refusal_case(tmp_path, row)
 
 

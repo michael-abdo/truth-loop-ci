@@ -726,8 +726,8 @@ grows the list: one usage object and no run, or the 18a line without it (18j pin
 (checker mode and a `--resume-only` probe) → one usage object (exit 2, `phase: "drive"`, `error` starting `usage:`),
 the DS log empty, nothing written; the same call without the flag → the 18a line, once; 18k the checker part's first
 token after `--` equals the word `python3` exactly, never an interpreter path (`sys.executable`, `/usr/bin/python3.12`),
-as R-TRUTH-10 and this predicate spell `-- python3 -I <abs path of truth_gate.py> p` (a path would run another python
-wherever PATH's `python3` differs). **Pinned (second judge, 18j):**
+as R-TRUTH-10 and this predicate spell it, literally `-- python3 -I <abs path of truth_gate.py> p` (the spec's own
+spelling names the program, so a build's interpreter path, which stays fixed, is another spelling of the line). **Pinned (second judge, 18j):**
 a flag p's checker does not take is usage, never a silent drop: R-TRUTH-01 makes an unknown flag exit 2 `usage:`,
 R-TRUTH-10 forwards only the flags the checker's requirement names and lets no flag change a run unseen, and a
 refusal beats a drop for input an operator typed. A build that drops it and runs the driver reads red on 18j; 18i keeps
@@ -763,7 +763,9 @@ Covers: R-TRUTH-10
 
 **Predicate.** Every drive run in this doc prints one JSON object. A bad value → `{ok: false, exit: 2, phase:
 "drive", error: "usage: …"}`, exit 2, no GP run: a slug or `--timeout` R-GATE-01's patterns refuse, a missing required
-flag, an unknown flag or phase, a required flag with no value. An optional flag (`--timeout`, `--fixtures`,
+flag, an unknown flag or phase, a required flag with no value. A phase is exactly one of the words `claim`, `test`,
+`review`, `handoff` (§4 item 9(c)); any other first word is an unknown phase whatever flags follow it: a helper word
+(`inputs`, `facts`, `plan`, `adopt`), the word `drive`, a phase word in another case, padded, cut or made plural. An optional flag (`--timeout`, `--fixtures`,
 `--id-pattern`) with no value is usage (pinned by 20h as 01j pins it on a direct checker: R-TRUTH-01 makes a flag
 without its value exit 2 `usage:`, and a drop would run the gate with the default folder, pattern or timeout after an
 operator's slip), never a crash that prints no object, the bare flag handed on, nor the flag dropped. A value those patterns accept reaches GP as given. A
@@ -777,7 +779,14 @@ name outside R or `claims_author_unknown` → `{ok: false, exit: 2, phase: "driv
 20b `--slug` `-bad`, `a b`, a trailing line end (D9), `.acme`, `a/b`, `acmé`, empty … → usage; `good_slugs` → as given;
 20c `--resume-only --force` → usage (§4 Q5); 20d `drive frob`, `drive inputs`, a missing required flag, an unknown
 flag, `--slug` with no value → usage; each of `drive inputs`, `drive facts`, `drive plan`, `drive adopt` (helper words,
-no phases) given only the flags the claim checker takes (no `--test-command`) → usage, never run as `drive claim`; an optional flag last with no value (`dangling_optional`: `--timeout` on each
+no phases) carrying any phase's whole flag set (the claim flags, with and without `--id-pattern`; the test flags with
+`--test-command`, with and without `--fixtures` and `--id-pattern`; the review flags with `--fixtures`; the handoff
+flags with `--test-command` and `--handoff`, with and without `--fixtures`) → usage, never run as `drive claim`,
+`test`, `review` or `handoff` (a helper word is no phase, so 18j's stray-flag refusal never answers first: each row
+reads a build that maps the word to a phase); each of the four phase words altered five ways, upper case (`TEST`), one leading
+blank, one trailing blank, cut by its last letter (`tes`), made plural (`tests`), carrying that phase's own flags,
+and `drive drive test` and `drive drive` with the claim flags → usage, never run as the phase the word imitates;
+an optional flag last with no value (`dangling_optional`: `--timeout` on each
 phase, `--fixtures` on three, `--id-pattern` on two) → no crash and no bare flag handed on (20d); 20h the same nine
 rows → one usage object, the DS log empty, nothing written; the same call without the flag → the 18a line, once; 20e G minus the test file,
 `drive test --resume-only` → `inputs_missing:`, mode
@@ -787,8 +796,10 @@ name or a folder → `map_invalid:`; the test file or the spec linked outside R 
 edited, `drive claim` → `claims_author_unknown:`, mode `checker`. In every refusal row the DS log stays empty.
 **Tautology.** An empty stdout fails the parse, so passing GP's silent refusal through reads red; each forwarded
 `--timeout` is read against R-GATE-01's pattern, and a bare flag on the driver line fails the line check; 20h kills a
-build that drops the dangling flag and runs the driver with the default; the 20d helper-word rows (claim flags only,
-so no stray flag refuses them first) kill a build that reads `inputs`, `facts`, `plan` or `adopt` as `claim`.
+build that drops the dangling flag and runs the driver with the default; the 20d helper-word rows (each helper word with each phase's whole flag set) kill a build that
+reads `inputs`, `facts`, `plan` or `adopt` as `claim`, `test`, `review` or `handoff`, and the 20d near-miss rows (each
+phase word in each of five near-miss spellings, with its own flags) kill a build that case-folds, strips, prefixes,
+de-pluralizes or unwraps the word `drive` into a phase; the twin, each phase's own word with the same flags, runs green.
 
 #### C-TRUTH-21 · With no `truth` arg the workflow behaves exactly as at base
 
