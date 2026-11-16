@@ -17,7 +17,9 @@ every other row leaves it schema-filled); and, for any other label, by content: 
 Derive, or the row's override, plus `sha256` = the row's digest for that write (H1, then H2); a commit prompt (holds
 `docs: review facts for <slug>`) answers every string field whose name holds `sha` with that digest; a base-read
 prompt (holds `<base>:<facts_path>`, the revision `git show <base>:<facts_path>` names) answers the row's base facts
-(text in string fields, the object in object fields; absent: empty text); a prompt that names the facts path any
+(text in string fields, the object in object fields; absent: empty text; a row's `base_facts_raw` is the file's own
+bytes, 33d-base: text that is not JSON); a commit prompt's sha answer is the row's `commit_sha` for that write when it
+names one (33d-commit: a commit that confirms another file); a prompt that names the facts path any
 other way answers the row's other copy when the row has one (32c). Any other prompt gets its schema filled as the
 house stub fills it. A throw counts only when deliberate (NOT_A_DELIBERATE_THROW, imported).
 
@@ -263,26 +265,28 @@ function relayInto(obj, schema, digest) {
 
 // a file read: the text in string fields (empty when absent; error-named fields hold git's refusal instead), the
 // object in object fields, presence in booleans, git's exit (0, or 128 for a missing path) in numbers
-function readAnswer(obj, schema) {
-  const present = obj !== null && obj !== undefined
-  const text = present ? canonical(obj) : ''
+function readAnswer(obj, schema, raw) {
+  const rawText = typeof raw === 'string' ? raw : null  // a row's own bytes (33d-base: a file that is not JSON)
+  const present = rawText !== null || (obj !== null && obj !== undefined)
+  const text = rawText !== null ? rawText : present ? canonical(obj) : ''
   const refusal = present ? '' : `fatal: path '${A.facts_path}' does not exist in '${A.base}'`
   if (!schema || typeof schema !== 'object' || !schema.properties) return text
   const out = {}
   for (const [k, v] of Object.entries(schema.properties)) {
     const t = typeOf(v)
     if (t === 'string') out[k] = /err/i.test(k) ? refusal : text
-    else if (t === 'object') out[k] = present ? obj : null
+    else if (t === 'object') out[k] = rawText !== null ? rawText : present ? obj : null
     else if (t === 'boolean') out[k] = present
     else if (t === 'number' || t === 'integer') out[k] = present ? 0 : 128
     else if (t === 'array') out[k] = []
-    else out[k] = present ? obj : null
+    else out[k] = rawText !== null ? rawText : present ? obj : null
   }
   return out
 }
 
 function commitAnswer(schema) {
-  const d = lastDigest || ''
+  // a row may make the commit after write n name another file (`commit_sha: {"<n>": "<hex>"}`, 33d-commit)
+  const d = (sc.commit_sha || {})[String(writes)] || lastDigest || ''
   if (!schema || typeof schema !== 'object' || !schema.properties) return d
   const out = {}
   for (const [k, v] of Object.entries(schema.properties)) {
@@ -344,7 +348,7 @@ async function agent(prompt, opts) {
       answer = commitAnswer(o.schema)
     } else if (isBaseRead(text)) {
       rec.kind = 'base-read'
-      answer = readAnswer(sc.base_facts === undefined ? null : sc.base_facts, o.schema)
+      answer = readAnswer(sc.base_facts === undefined ? null : sc.base_facts, o.schema, sc.base_facts_raw)
     } else if (A.facts_path && text.includes(A.facts_path) && sc.other_facts !== undefined) {
       rec.kind = 'other-read'
       answer = readAnswer(sc.other_facts, o.schema)
@@ -503,6 +507,10 @@ def stub_row(setup, repo):
         node[leaf] = json.loads(json.dumps(value))
     row = {"args": args, "args_absent": False, "answers": answers, "digests": [H1, H2],
            "writer": setup.get("writer", {}), "base_facts": setup.get("base_facts")}
+    if "base_facts_raw" in setup:
+        row["base_facts_raw"] = setup["base_facts_raw"]
+    if "commit_sha" in setup:
+        row["commit_sha"] = setup["commit_sha"]
     if "other_facts" in setup:
         row["other_facts"] = setup["other_facts"]
     return row
@@ -1336,9 +1344,9 @@ def test_C_TRUTH_32_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
 
 @pytest.mark.parametrize("name", row_params(C33))
 def test_C_TRUTH_33_every_child_throw_names_the_facts_it_last_committed(tmp_path, name):
-    """@claim C-TRUTH-33 · rows 33a-33f and the throw sweep: with gate_scripts_dir every throw ends with
-    ` [facts-sha256: <hex>]` (the digest of the last committed write; H1 != H2) or ` [facts-sha256: none]`; without
-    it no message holds `[facts-sha256:` (paired with 33a)."""
+    """@claim C-TRUTH-33 · rows 33a-33f, the throw sweep and 33d-base, 33d-commit, 33d-commit-2: with gate_scripts_dir
+    every throw ends with ` [facts-sha256: <hex>]` (the digest of the last committed write; H1 != H2) or
+    ` [facts-sha256: none]`; without it no message holds `[facts-sha256:` (paired with 33a)."""
     assert_row(C33, name, tmp_path)
 
 
