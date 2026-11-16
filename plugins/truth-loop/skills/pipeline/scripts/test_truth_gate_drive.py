@@ -1869,3 +1869,48 @@ def test_C_TRUTH_20_d_a_dangling_optional_flag_is_usage_or_dropped_never_a_crash
         if found:
             wrong.append((row["id"], row["why"], "neither a usage refusal nor the flag dropped", refused, found))
     assert wrong == [], wrong
+
+
+# ---- second-judge kill rows: the two readings the claims had left open are pinned to usage ------------------------
+@pytest.mark.parametrize("row", F20["dangling_optional"], ids=lambda r: r["id"])
+def test_C_TRUTH_20_h_an_optional_flag_with_no_value_is_one_usage_object_and_no_driver_run(tmp_path, row):
+    """@claim C-TRUTH-20 · 20h. The one reading C-TRUTH-20 pins for a dangling optional flag (as 01j pins it on a
+    direct checker): --timeout (on each phase), --fixtures (test, review, handoff) or --id-pattern (claim, test) given
+    last with no value is one object {ok false, exit 2, phase drive, error 'usage: ...'}, process exit 2, the DS log
+    empty, nothing written, never the flag dropped and the default folder, pattern or timeout run behind the
+    operator's slip. The twin (the same call without the flag) reaches the driver once. Today RED: truth_gate.py does
+    not exist."""
+    bf_guard(F20, "drive_refusal")
+    g = G(tmp_path)
+    seed_row(g)
+    canned = ds_canned()
+    tg, log = make_ds(g.top, canned, 0)
+    phase = row["phase"]
+    flags = edit_flags(g.flags(phase), {}, [], row["flag"])
+    tree0, jsonl0 = snapshot(g.root), base.jsonl_bytes(g.root)
+    p, ds = run_value(g, tg, log, phase, flags=flags)
+    obs = refusal_obs(g, p, ds, tree0, jsonl0)
+    assert drive_refusal_problems(obs, {"token": "usage"}) == [], (row["why"], drive_refusal_problems(obs, {"token": "usage"}))
+    assert_twin(g, tg, log, canned, {"phase": phase, "extra": [], "mode": "checker"})
+
+
+@pytest.mark.parametrize("row", F18["stray_rows"], ids=lambda r: r["id"])
+def test_C_TRUTH_18_j_a_flag_the_phase_does_not_take_is_one_usage_object_and_no_driver_run(tmp_path, row):
+    """@claim C-TRUTH-18 · 18j. The one reading C-TRUTH-18 pins for 18i's ten rows: G's flags for a phase plus one flag
+    drive knows and that phase's checker does not take (--id-pattern on review or handoff, --test-command on claim or
+    review, --handoff on claim, test or review, --fixtures on claim; checker mode and a --resume-only probe) is one
+    object {ok false, exit 2, phase drive, error 'usage: ...'}, process exit 2, the DS log empty, nothing written,
+    never the flag silently dropped from a run. The twin (the same call without the flag) reaches the driver once.
+    Today RED: truth_gate.py does not exist."""
+    bf_guard(F20, "drive_refusal")
+    g = G(tmp_path)
+    seed_row(g)
+    canned = ds_canned()
+    tg, log = make_ds(g.top, canned, 0)
+    phase, mode = row["phase"], row["mode"]
+    extra = ["--resume-only"] if mode == "resume-only" else []
+    tree0, jsonl0 = snapshot(g.root), base.jsonl_bytes(g.root)
+    p, ds = run_value(g, tg, log, phase, extra, flags=g.flags(phase) + [row["flag"], row["value"]])
+    obs = refusal_obs(g, p, ds, tree0, jsonl0)
+    assert drive_refusal_problems(obs, {"token": "usage"}) == [], (row["why"], drive_refusal_problems(obs, {"token": "usage"}))
+    assert_twin(g, tg, log, canned, {"phase": phase, "extra": extra, "mode": mode})
