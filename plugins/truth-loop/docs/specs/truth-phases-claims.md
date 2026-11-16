@@ -152,10 +152,14 @@ at `../../truth-telling/scripts` and `../../execute/scripts` from its own real p
 `claim … --map M`; 01e `review … --model x`; `drive claim … --model x` (`phase: "drive"`); 01f `frob --root R` (exit
 2, `usage:`, `phase` free) and no argument at all (one answer, token free); 01g `--root rel/path` (exit 2, any
 token); 01h G, TG called through a symlink in another folder, cwd a third folder → `claim` exit 0; 01i a layout copy
-without `claims_check.py` → `claim` exit 2 `tool_missing`; without `check_handoff.py` → `handoff` exit 2
+without `claims_check.py` → `claim` and `test` exit 2 `tool_missing`; without `check_handoff.py` → `handoff` exit 2
 `tool_missing`; 01j `claim … --id-pattern`, `claim … --input`, no value (exit 2, `usage:`); 01k `--root` an absolute
 path naming no folder, or a file, on every subcommand but `drive` (`adopt --allow-missing` too: the switch softens a
-missing branch, never the root) → exit 2, any token, no traceback.
+missing branch, never the root) → exit 2, any token, no traceback; 01l the valid line of each non-drive subcommand
+(01c's twins, exit 0) with one flag its spec signature leaves unbracketed dropped → exit 2, `usage:`: `--root` on all
+eight; `--spec` or `--claims` (claim); `--claims`, `--map` or `--test-command` (test); `--facts`, `--claims` or `--map`
+(review); `--handoff`, `--facts`, `--map`, `--claims` or `--test-command` (handoff); `--facts`, `--slug`, `--claims`,
+`--map` or `--facts-json` (facts); `--slug`, `--spec` or `--claims` (plan); `--branch` (adopt).
 **Tautology.** An exit-only check passes today (`python3` exits 2 for a missing script), so each row needs the answer
 and its prefix; 01h kills cwd-relative paths; twins (the line made valid exits 0) kill a script that refuses all.
 
@@ -194,7 +198,9 @@ list fills the log; 03b IL(test) plus `README.md` → `inputs_differ: README.md`
 `tests/test_acme.py` writing `<T>/sentinel` at import (T outside R): test and handoff with IL minus one fixture → no
 sentinel; the full list → sentinel; 03f G minus facts: review with `--input` → `inputs_missing:`, never
 `facts_missing`; without → exit 1 `facts_missing`; 03g spec line: GP checker mode, stage `test`, both `--input` lists
-IL(test) minus the test file → GP exit 1, one new row, `status` fail, `report` holding `inputs_differ`.
+IL(test) minus the test file → GP exit 1, one new row, `status` fail, `report` holding `inputs_differ`; 03h G+facts
+file `{}`: review with IL(review) minus the spec → `inputs_differ` naming the spec, never `facts_invalid`; the full
+list → exit 1 `facts_invalid`.
 **Tautology.** 03e watches an outside side effect the full list proves can appear (null-target).
 
 #### C-TRUTH-04 · Checkers write nothing in the tree, and their scratch folders die with them

@@ -1453,6 +1453,119 @@
      "known_bad": []
     }
    ]
+  },
+  "03h": {
+   "row": "03h",
+   "why": "G with a facts file that is no valid facts file (`{}`): review with --input IL(review) minus the spec -> inputs_differ naming the spec, never facts_invalid (the lists compare before the facts file is read); the full list -> exit 1 facts_invalid (the file does read as invalid)",
+   "runs": [
+    {
+     "why": "review --input IL(review) minus the spec, the facts file `{}`",
+     "world": [
+      {
+       "op": "write",
+       "path": "docs/specs/acme-review-facts.json",
+       "text": "{}\n"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "review",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "docs/specs/acme-spec.md"
+       ]
+      },
+      "findings": "absent",
+      "not_tokens": [
+       "facts_invalid",
+       "facts_missing"
+      ]
+     },
+     "inputs": {
+      "of": "review",
+      "minus": [
+       "docs/specs/acme-spec.md"
+      ]
+     },
+     "known_bad": [
+      {
+       "why": "the facts file read before the lists compare: exit 1 facts_invalid",
+       "exit": 1,
+       "stdout": "{\"ok\": false, \"exit\": 1, \"phase\": \"review\", \"findings\": {\"facts_invalid\": [\"docs/specs/acme-review-facts.json\"]}}"
+      },
+      {
+       "why": "inputs_differ next to a facts_invalid finding",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"review\", \"error\": \"inputs_differ: docs/specs/acme-spec.md\", \"findings\": {\"facts_invalid\": [\"docs/specs/acme-review-facts.json\"]}}"
+      }
+     ]
+    },
+    {
+     "why": "twin: the full IL(review) on the same world -> exit 1 facts_invalid",
+     "world": [
+      {
+       "op": "write",
+       "path": "docs/specs/acme-review-facts.json",
+       "text": "{}\n"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 1,
+      "phase": "review",
+      "findings_has": "facts_invalid"
+     },
+     "inputs": {
+      "of": "review"
+     },
+     "known_bad": [
+      {
+       "why": "inputs_differ for the right list",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"review\", \"error\": \"inputs_differ: docs/specs/acme-spec.md\"}"
+      },
+      {
+       "why": "the invalid facts file passed (a clean review)",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"review\"}"
+      }
+     ]
+    }
+   ]
   }
  },
  "special": {

@@ -2833,7 +2833,7 @@
   },
   "01j.id-pattern": {
    "row": "01j",
-   "why": "a flag with no value: `claim \u2026 --id-pattern` with nothing after it (exit 2, usage:); the optional flag is the one a lenient parser lets through",
+   "why": "a flag with no value: `claim … --id-pattern` with nothing after it (exit 2, usage:); the optional flag is the one a lenient parser lets through",
    "runs": [
     {
      "why": "claim with --id-pattern and no value",
@@ -2869,7 +2869,7 @@
   },
   "01j.input": {
    "row": "01j",
-   "why": "a flag with no value: `claim \u2026 --input` with nothing after it (exit 2, usage:)",
+   "why": "a flag with no value: `claim … --input` with nothing after it (exit 2, usage:)",
    "runs": [
     {
      "why": "claim with --input and no value",
@@ -3450,6 +3450,1155 @@
        "why": "a traceback: no answer on stdout",
        "exit": 1,
        "stdout": ""
+      }
+     ]
+    }
+   ]
+  },
+  "01l.claim.root": {
+   "row": "01l",
+   "why": "`claim` without --root (required everywhere): exit 2, usage; a root taken from the launch folder would answer another token",
+   "runs": [
+    {
+     "why": "the valid claim line without --root",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the root taken from the launch folder (an empty folder): another refusal, not usage",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"claim\", \"error\": \"not_a_repo: .\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.claim.spec": {
+   "row": "01l",
+   "why": "`claim` without --spec (its spec signature line leaves it unbracketed): exit 2, usage",
+   "runs": [
+    {
+     "why": "the valid claim line without --spec",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "--spec defaulted and the line ran: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"claim\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.claim.claims": {
+   "row": "01l",
+   "why": "`claim` without --claims (its spec signature line leaves it unbracketed): exit 2, usage",
+   "runs": [
+    {
+     "why": "the valid claim line without --claims",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "--claims defaulted and the line ran: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"claim\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.test.root": {
+   "row": "01l",
+   "why": "`test` without --root (required everywhere): exit 2, usage; a root taken from the launch folder would answer another token",
+   "runs": [
+    {
+     "why": "the valid test line without --root",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the root taken from the launch folder (an empty folder): another refusal, not usage",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"test\", \"error\": \"not_a_repo: .\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.test.claims": {
+   "row": "01l",
+   "why": "`test` without --claims (its spec signature line leaves it unbracketed): exit 2, usage",
+   "runs": [
+    {
+     "why": "the valid test line without --claims",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "--claims defaulted and the line ran: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"test\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.test.map": {
+   "row": "01l",
+   "why": "`test` without --map (its spec signature line leaves it unbracketed): exit 2, usage",
+   "runs": [
+    {
+     "why": "the valid test line without --map",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "--map defaulted and the line ran: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"test\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.test.test-command": {
+   "row": "01l",
+   "why": "`test` without --test-command (its spec signature line leaves it unbracketed): exit 2, usage",
+   "runs": [
+    {
+     "why": "the valid test line without --test-command",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "--test-command defaulted and the line ran: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"test\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.review.root": {
+   "row": "01l",
+   "why": "`review` without --root (required everywhere): exit 2, usage; a root taken from the launch folder would answer another token",
+   "runs": [
+    {
+     "why": "the valid review line without --root",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "review",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the root taken from the launch folder (an empty folder): another refusal, not usage",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"review\", \"error\": \"not_a_repo: .\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.review.facts": {
+   "row": "01l",
+   "why": "`review` without --facts (its spec signature line leaves it unbracketed): exit 2, usage",
+   "runs": [
+    {
+     "why": "the valid review line without --facts",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "review",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "--facts defaulted and the line ran: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"review\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.review.claims": {
+   "row": "01l",
+   "why": "`review` without --claims (its spec signature line leaves it unbracketed): exit 2, usage",
+   "runs": [
+    {
+     "why": "the valid review line without --claims",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "review",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "--claims defaulted and the line ran: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"review\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.review.map": {
+   "row": "01l",
+   "why": "`review` without --map (its spec signature line leaves it unbracketed): exit 2, usage",
+   "runs": [
+    {
+     "why": "the valid review line without --map",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "review",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "--map defaulted and the line ran: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"review\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.handoff.root": {
+   "row": "01l",
+   "why": "`handoff` without --root (required everywhere): exit 2, usage; a root taken from the launch folder would answer another token",
+   "runs": [
+    {
+     "why": "the valid handoff line without --root",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the root taken from the launch folder (an empty folder): another refusal, not usage",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"handoff\", \"error\": \"not_a_repo: .\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.handoff.handoff": {
+   "row": "01l",
+   "why": "`handoff` without --handoff (its spec signature line leaves it unbracketed): exit 2, usage",
+   "runs": [
+    {
+     "why": "the valid handoff line without --handoff",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "--handoff defaulted and the line ran: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"handoff\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.handoff.facts": {
+   "row": "01l",
+   "why": "`handoff` without --facts (its spec signature line leaves it unbracketed): exit 2, usage",
+   "runs": [
+    {
+     "why": "the valid handoff line without --facts",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "--facts defaulted and the line ran: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"handoff\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.handoff.map": {
+   "row": "01l",
+   "why": "`handoff` without --map (its spec signature line leaves it unbracketed): exit 2, usage",
+   "runs": [
+    {
+     "why": "the valid handoff line without --map",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "--map defaulted and the line ran: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"handoff\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.handoff.claims": {
+   "row": "01l",
+   "why": "`handoff` without --claims (its spec signature line leaves it unbracketed): exit 2, usage",
+   "runs": [
+    {
+     "why": "the valid handoff line without --claims",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "--claims defaulted and the line ran: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"handoff\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.handoff.test-command": {
+   "row": "01l",
+   "why": "`handoff` without --test-command (its spec signature line leaves it unbracketed): exit 2, usage",
+   "runs": [
+    {
+     "why": "the valid handoff line without --test-command",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "--test-command defaulted and the line ran: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"handoff\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.inputs.root": {
+   "row": "01l",
+   "why": "`inputs` without --root (required everywhere): exit 2, usage; a root taken from the launch folder would answer another token",
+   "runs": [
+    {
+     "why": "the valid inputs line without --root",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "handoff",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the root taken from the launch folder (an empty folder): another refusal, not usage",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"inputs\", \"error\": \"not_a_repo: .\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.facts.root": {
+   "row": "01l",
+   "why": "`facts` without --root (required everywhere): exit 2, usage; a root taken from the launch folder would answer another token",
+   "runs": [
+    {
+     "why": "the valid facts line without --root",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "facts",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--slug",
+      "acme",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--facts-json",
+      "{J}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "facts",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the root taken from the launch folder (an empty folder): another refusal, not usage",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"facts\", \"error\": \"not_a_repo: .\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.facts.facts": {
+   "row": "01l",
+   "why": "`facts` without --facts (its spec signature line leaves it unbracketed): exit 2, usage",
+   "runs": [
+    {
+     "why": "the valid facts line without --facts",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "facts",
+      "--root",
+      "{R}",
+      "--slug",
+      "acme",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--facts-json",
+      "{J}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "facts",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "--facts defaulted and the line ran: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"facts\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.facts.slug": {
+   "row": "01l",
+   "why": "`facts` without --slug (its spec signature line leaves it unbracketed): exit 2, usage",
+   "runs": [
+    {
+     "why": "the valid facts line without --slug",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "facts",
+      "--root",
+      "{R}",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--facts-json",
+      "{J}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "facts",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "--slug defaulted and the line ran: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"facts\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.facts.claims": {
+   "row": "01l",
+   "why": "`facts` without --claims (its spec signature line leaves it unbracketed): exit 2, usage",
+   "runs": [
+    {
+     "why": "the valid facts line without --claims",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "facts",
+      "--root",
+      "{R}",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--slug",
+      "acme",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--facts-json",
+      "{J}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "facts",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "--claims defaulted and the line ran: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"facts\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.facts.map": {
+   "row": "01l",
+   "why": "`facts` without --map (its spec signature line leaves it unbracketed): exit 2, usage",
+   "runs": [
+    {
+     "why": "the valid facts line without --map",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "facts",
+      "--root",
+      "{R}",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--slug",
+      "acme",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--facts-json",
+      "{J}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "facts",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "--map defaulted and the line ran: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"facts\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.facts.facts-json": {
+   "row": "01l",
+   "why": "`facts` without --facts-json (its spec signature line leaves it unbracketed): exit 2, usage",
+   "runs": [
+    {
+     "why": "the valid facts line without --facts-json",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "facts",
+      "--root",
+      "{R}",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--slug",
+      "acme",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "facts",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "--facts-json defaulted and the line ran: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"facts\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.plan.root": {
+   "row": "01l",
+   "why": "`plan` without --root (required everywhere): exit 2, usage; a root taken from the launch folder would answer another token",
+   "runs": [
+    {
+     "why": "the valid plan line without --root",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "plan",
+      "--slug",
+      "acme",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "plan",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the root taken from the launch folder (an empty folder): another refusal, not usage",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"plan\", \"error\": \"not_a_repo: .\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.plan.slug": {
+   "row": "01l",
+   "why": "`plan` without --slug (its spec signature line leaves it unbracketed): exit 2, usage",
+   "runs": [
+    {
+     "why": "the valid plan line without --slug",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "plan",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "plan",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "--slug defaulted and the line ran: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"plan\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.plan.spec": {
+   "row": "01l",
+   "why": "`plan` without --spec (its spec signature line leaves it unbracketed): exit 2, usage",
+   "runs": [
+    {
+     "why": "the valid plan line without --spec",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "plan",
+      "--root",
+      "{R}",
+      "--slug",
+      "acme",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "plan",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "--spec defaulted and the line ran: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"plan\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.plan.claims": {
+   "row": "01l",
+   "why": "`plan` without --claims (its spec signature line leaves it unbracketed): exit 2, usage",
+   "runs": [
+    {
+     "why": "the valid plan line without --claims",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "plan",
+      "--root",
+      "{R}",
+      "--slug",
+      "acme",
+      "--spec",
+      "docs/specs/acme-spec.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "plan",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "--claims defaulted and the line ran: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"plan\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.adopt.root": {
+   "row": "01l",
+   "why": "`adopt` without --root (required everywhere): exit 2, usage; a root taken from the launch folder would answer another token",
+   "runs": [
+    {
+     "why": "the valid adopt line without --root",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "adopt",
+      "--branch",
+      "truth/acme-1-review",
+      "--allow-missing"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "adopt",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the root taken from the launch folder (an empty folder): another refusal, not usage",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"adopt\", \"error\": \"not_a_repo: .\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01l.adopt.branch": {
+   "row": "01l",
+   "why": "`adopt` without --branch (its spec signature line leaves it unbracketed): exit 2, usage",
+   "runs": [
+    {
+     "why": "the valid adopt line without --branch",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "adopt",
+      "--root",
+      "{R}",
+      "--allow-missing"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "adopt",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "--branch defaulted and the line ran: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"adopt\"}"
       }
      ]
     }

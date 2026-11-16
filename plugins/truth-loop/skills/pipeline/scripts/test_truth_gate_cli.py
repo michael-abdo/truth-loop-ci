@@ -189,6 +189,19 @@ RUN_KEYS =(("claims_check_runs", "claims_check"), ("check_handoff_runs", "check_
 # Every case of this lane, by claim: parametrized from these lists (never from the fixture), so a case the fixture
 # lost reads red. The doc rows each list must cover are read from the claims doc itself (doc_rows()).
 SUBS8 = ["claim", "test", "review", "handoff", "inputs", "facts", "plan", "adopt"]
+# 01l: the flags each non-drive subcommand's spec signature line leaves unbracketed (R-TRUTH-01..R-TRUTH-11, the doc's
+# row 01l); `--fixtures` stays out (R-TRUTH-01 gives it a default), and so does `--spec` for test, review and handoff
+# (their signature lines omit it). One case per flag: the valid line (01c.valid.<sub>) minus that flag and its value.
+REQUIRED_FLAGS = {
+    "claim": ["root", "spec", "claims"],
+    "test": ["root", "claims", "map", "test-command"],
+    "review": ["root", "facts", "claims", "map"],
+    "handoff": ["root", "handoff", "facts", "map", "claims", "test-command"],
+    "inputs": ["root"],
+    "facts": ["root", "facts", "slug", "claims", "map", "facts-json"],
+    "plan": ["root", "slug", "spec", "claims"],
+    "adopt": ["root", "branch"],
+}
 CASES = {
     "C-TRUTH-01": (["01a"] + [f"01a.{s}" for s in SUBS8[1:]]
                    + ["01b", "01b.claim-spec", "01b.test-spec", "01b.review-spec", "01b.handoff-spec"]
@@ -200,14 +213,15 @@ CASES = {
                    + ["01e"] + [f"01e.{s}" for s in SUBS8 if s != "review"] + ["01e.drive"]
                    + ["01f", "01f.noargs"] + [f"01g.{s}" for s in SUBS8]
                    + ["01h", "01i.claim", "01i.test", "01i.handoff", "01i.twin"]
-                   + ["01j.id-pattern", "01j.input", "01k.missing", "01k.file"]),
+                   + ["01j.id-pattern", "01j.input", "01k.missing", "01k.file"]
+                   + [f"01l.{s}.{f}" for s in SUBS8 for f in REQUIRED_FLAGS[s]]),
     "C-TRUTH-02": (["02a.claim", "02a.test", "02a.review", "02a.handoff", "02b", "02c", "02d.test", "02d.review",
                     "02d.handoff", "02e.test", "02e.review", "02e.handoff", "02e.claim", "02f.list", "02f.claims-list",
                     "02f.dotdot", "02f.abs", "02f.folder", "02f.nojson", "02g", "02g.spec", "02g.fixture", "02h.review",
                     "02h.handoff", "02h.test", "02i.spec", "02i.claims", "02i.map", "02i.handoff"]),
     "C-TRUTH-03": (["03a", "03a.claim", "03a.review", "03a.handoff", "03a.no-tool-run", "03a.no-handoff-run", "03b",
                     "03b.claim", "03b.review", "03b.handoff", "03c", "03c.claim", "03c.review", "03c.handoff", "03d",
-                    "03e", "03e.handoff", "03f"]),
+                    "03e", "03e.handoff", "03f", "03h"]),
     "C-TRUTH-04": ([f"04a.{s}" for s in ("claim", "test", "review", "handoff", "inputs-claim", "inputs-test",
                                           "inputs-review", "inputs-handoff", "plan")]
                    + ["04b", "04c.test", "04c.handoff", "04d.test", "04d.handoff"]
@@ -871,15 +885,27 @@ def cover_check(claim):
 # ---- C-TRUTH-01 ---------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("case_id", CASES["C-TRUTH-01"])
 def test_C_TRUTH_01_rows(case_id, tmp_path, golden, wrapper):
-    """@claim C-TRUTH-01 · one JSON answer, exit 0/1/2, sibling tools found from the real path (rows 01a-01k, their
+    """@claim C-TRUTH-01 · one JSON answer, exit 0/1/2, sibling tools found from the real path (rows 01a-01l, their
     sweeps over the nine subcommands and their twins; fixture C-TRUTH-01.cli.json)."""
     run_case("C-TRUTH-01", case_id, tmp_path, golden, wrapper)
 
 
 def test_C_TRUTH_01_cases_cover_doc_rows_and_refuse_known_bad():
-    """@claim C-TRUTH-01 · GREEN-TODAY self-check (no TG run): the case list covers rows 01a-01k of the claims doc and
-    every run's judge refuses its known-bad answers and accepts its model answer."""
+    """@claim C-TRUTH-01 · GREEN-TODAY self-check (no TG run): the case list covers rows 01a-01l of the claims doc,
+    every 01l case is its valid line (01c.valid.<sub>) minus exactly the one flag it names, and every run's judge
+    refuses its known-bad answers and accepts its model answer."""
     problems = cover_check("C-TRUTH-01")
+    for sub in SUBS8:
+        valid = case_of("C-TRUTH-01", f"01c.valid.{sub}")["runs"][0]["argv"]
+        for flag in REQUIRED_FLAGS[sub]:
+            run = case_of("C-TRUTH-01", f"01l.{sub}.{flag}")["runs"][0]
+            want = list(valid)
+            i = want.index("--" + flag)
+            del want[i:i + 2]
+            if run["argv"] != want:
+                problems.append(f"01l.{sub}.{flag}: argv is not the valid {sub} line minus --{flag} and its value")
+            if run["expect"] != {"exit": 2, "phase": sub, "error": {"token": "usage", "paths": None}}:
+                problems.append(f"01l.{sub}.{flag}: the required result is not exit 2 usage")
     assert not problems, "\n".join(problems)
 
 
@@ -1003,8 +1029,8 @@ def test_C_TRUTH_02_live_plugin_inputs_read_only(tmp_path, wrapper):
 # ---- C-TRUTH-03 ---------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("case_id", CASES["C-TRUTH-03"])
 def test_C_TRUTH_03_rows(case_id, tmp_path, golden, wrapper):
-    """@claim C-TRUTH-03 · a checker given `--input` re-expands its list first and refuses any other (rows 03a-03f,
-    their sweep over the four checkers and their twins; fixture C-TRUTH-03.cli.json)."""
+    """@claim C-TRUTH-03 · a checker given `--input` re-expands its list first and refuses any other (rows 03a-03f and
+    03h, their sweep over the four checkers and their twins; 03g runs below; fixture C-TRUTH-03.cli.json)."""
     run_case("C-TRUTH-03", case_id, tmp_path, golden, wrapper)
 
 
@@ -1082,7 +1108,7 @@ def test_C_TRUTH_03_g_driver_records_one_fail_row(tmp_path, golden, wrapper):
 
 
 def test_C_TRUTH_03_cases_cover_doc_rows_and_refuse_known_bad():
-    """@claim C-TRUTH-03 · GREEN-TODAY self-check (no TG run): the case list covers rows 03a-03g and every judge,
+    """@claim C-TRUTH-03 · GREEN-TODAY self-check (no TG run): the case list covers rows 03a-03h and every judge,
     03g's included, refuses its known-bad answers."""
     problems = cover_check("C-TRUTH-03") + self_check_03g(load_fixture("C-TRUTH-03")["special"]["03g"])
     assert not problems, "\n".join(problems)
