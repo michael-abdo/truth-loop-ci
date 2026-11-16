@@ -88,7 +88,7 @@ TEST_ID = re.compile(r"^\S+::\S")
 DOC_ROWS = {  # the rows section 1 of the doc lists per claim (08: the probes 08a..08g and 08i..08k share one run)
     "C-TRUTH-05": {"05a", "05b", "05c", "05d", "05e", "05f", "05g", "05h", "05i", "05j", "05k", "bo"},
     "C-TRUTH-06": {"06a", "06b", "06c", "06d", "06e", "06f", "06g", "06h", "06i", "06j", "06k", "06l", "06m"},
-    "C-TRUTH-07": {"07a", "07b", "07c", "07d", "07e", "07f", "07g", "07h"},
+    "C-TRUTH-07": {"07a", "07b", "07c", "07d", "07e", "07f", "07g", "07h", "07i", "07j"},
     "C-TRUTH-08": {"08", "08h"},
     "C-TRUTH-09": {"09a", "09b", "09c", "09d", "09e", "09f", "09g"},
 }
@@ -1455,10 +1455,13 @@ def test_C_TRUTH_06_m_one_claims_check_run_with_the_map_named_files_sorted_and_a
 # =================================================================================================================
 # C-TRUTH-07 · the runner rule, the exact pytest calls, measured ids, the cut
 # =================================================================================================================
-@pytest.mark.parametrize("row", ["07a-node", "07a-c-flag", "07a-unittest", "07a-script", "07a-bash", "07a-handoff-node"])
+@pytest.mark.parametrize("row", ["07a-node", "07a-c-flag", "07a-unittest", "07a-script", "07a-bash", "07a-handoff-node",
+                                 "07a-handoff-c-flag", "07a-handoff-unittest", "07a-handoff-script",
+                                 "07a-handoff-bash"])
 def test_C_TRUTH_07_a_unsupported_runner_names_the_first_word_breaking_the_rule(w, row):
     """@claim C-TRUTH-07 · 07a: `node x.js`, `python3 -c pass`, `python3 -m unittest`, `python3 tests/test_acme.py` and
-    `bash -c pytest` each exit 2 `unsupported_runner: <the first word breaking the rule>`, through test and handoff."""
+    `bash -c pytest` each exit 2 `unsupported_runner: <the first word breaking the rule>`, through test and through
+    handoff (R-TRUTH-08 runs the same steps: the exit 2 stands, whatever else the handoff holds)."""
     cid = "C-TRUTH-07"
     exp = dict(case_of(cid, row)["expect"])
     assert breaking_word(kept_words(exp["cmd"])) == exp["word"], ("the doc's rule names this word", exp)
@@ -1478,11 +1481,13 @@ def accepted_runners(w):
 
 
 @pytest.mark.parametrize("row", ["07a-accepts-py.test", "07a-accepts-python", "07a-accepts-python3.N",
-                                 "07a-accepts-flags"])
+                                 "07a-accepts-flags", "07a-handoff-accepts-py.test", "07a-handoff-accepts-python",
+                                 "07a-handoff-accepts-python3.N", "07a-handoff-accepts-flags"])
 def test_C_TRUTH_07_a_every_runner_the_rule_accepts_runs(w, row):
     """@claim C-TRUTH-07 · 07a, the accepting side: `py.test`, `python -m pytest`, `python3.N -m pytest` and
     interpreter flags other than -c before `-m pytest` pass the rule, so G reads as in 06a: exit 0, both ids collected
-    and failing. A rule narrower than the doc's reads red here."""
+    and failing. A rule narrower than the doc's reads red here. Through handoff the same runs measure G's two ids and
+    the handoff holds another command, so `test_command_mismatch` is the row's only finding (no `ids_differ`)."""
     cid = "C-TRUTH-07"
     exp = dict(case_of(cid, row)["expect"])
     assert breaking_word(kept_words(exp["cmd"])) is None, ("the doc's rule accepts this runner", exp["cmd"])
@@ -1490,8 +1495,11 @@ def test_C_TRUTH_07_a_every_runner_the_rule_accepts_runs(w, row):
     m = measure(w, exp["cmd"], oracle_copy(w), first=first)
     assert m["collect_exit"] == 0 and m["ids"] == [ID1, ID2] == m["failing"] and m["run_exit"] == 1, (
         "the form runs G's two failing tests", m)
+    if exp.get("sub") == "handoff":
+        assert exp["cmd"].strip() != CMD, ("G's handoff holds another command, so the mismatch is a finding", exp["cmd"])
     prove(cid, row, judge_test, good_test(exp), exp)
-    judge_test(run_tg(w, tg_test_argv(w, exp["cmd"]), first=first), exp)
+    argv = handoff_argv(w, exp["cmd"]) if exp.get("sub") == "handoff" else tg_test_argv(w, exp["cmd"])
+    judge_test(run_tg(w, argv, first=first), exp)
 
 
 SHIM_PY = '''import json
@@ -1564,6 +1572,12 @@ def test_x_long():
 BROKEN_TEST = "def test_broken(:\n    pass\n"
 EMPTY_TEST = "VALUE = 1\n"
 INTERRUPT_CONFTEST = "def pytest_runtest_setup(item):\n    raise KeyboardInterrupt\n"
+# pytest's own way to set an exit status (`session.exitstatus` in `pytest_sessionfinish`): the collect-only call exits 3
+# with every id printed (07i), or the run exits 3 with every FAILED line printed (07j); the other call is untouched
+COLLECT_EXIT_CONFTEST = ("def pytest_sessionfinish(session, exitstatus):\n"
+                         "    if session.config.getoption(\"collectonly\"):\n        session.exitstatus = 3\n")
+RUN_EXIT_CONFTEST = ("def pytest_sessionfinish(session, exitstatus):\n"
+                     "    if not session.config.getoption(\"collectonly\"):\n        session.exitstatus = 3\n")
 MANY_TEST = '''import pytest
 
 
@@ -1589,6 +1603,7 @@ def many_id(i):
 
 
 def w07(w, row):
+    row = row.split("-")[0]  # `07i-test` and `07i-handoff` build one world
     if row == "07c":
         w.write("tests/test_x.py", X_TEST.lstrip("\n"))
     elif row == "07d":
@@ -1601,10 +1616,15 @@ def w07(w, row):
         w.write("tests/test_many.py", MANY_TEST)
     elif row == "07h":
         w.write("tests/test_p.py", DASH_TEST)
+    elif row == "07i":
+        w.write("tests/conftest.py", COLLECT_EXIT_CONFTEST)
+    elif row == "07j":
+        w.write("tests/conftest.py", RUN_EXIT_CONFTEST)
 
 
 def o07(row, m):
     """What pytest itself does on the row's world, measured by the test: the world is the bad world the row names."""
+    row = row.split("-")[0]
     if row == "07c":
         assert m["ids"] == ["tests/test_x.py::test_x", "tests/test_x.py::test_x_long"], m["ids"]
         assert m["failing"] == ["tests/test_x.py::test_x_long"], m["failing"]
@@ -1622,14 +1642,21 @@ def o07(row, m):
         lines = [x for x in m["run_stdout"].splitlines() if x.startswith("FAILED ")]
         assert len(lines) == 1 and lines[0].startswith("FAILED " + DASH_FAILING), lines  # one line, both ids begin it
         assert m["failing"] == [DASH_FAILING], m["failing"]
+    elif row == "07i":  # the collect exits 3 with both ids printed, the run reports both tests failed and exits 1
+        assert m["collect_exit"] == 3 and m["ids"] == [ID1, ID2] == m["failing"] and m["run_exit"] == 1, m
+    elif row == "07j":  # the collect is clean, the run reports both tests failed and exits 3
+        assert m["collect_exit"] == 0 and m["ids"] == [ID1, ID2] == m["failing"] and m["run_exit"] == 3, m
 
 
-@pytest.mark.parametrize("row", ["07c", "07d", "07e", "07f", "07g", "07h"])
+@pytest.mark.parametrize("row", ["07c", "07d", "07e", "07f", "07g", "07h", "07i-test", "07i-handoff", "07j-test",
+                                 "07j-handoff"])
 def test_C_TRUTH_07_measured_ids_and_findings_of_the_run(w, row):
-    """@claim C-TRUTH-07 · 07c-07h: failing takes the longest id a FAILED/ERROR line continues with alone or with ` - `
+    """@claim C-TRUTH-07 · 07c-07j: failing takes the longest id a FAILED/ERROR line continues with alone or with ` - `
     (07c: `test_x_long` is no `test_x`; 07h: `test_p[a] - [b]` fails, its prefix id `test_p[a]` passes);
     a failed collect is `collect_failed`, zero ids `no_tests_collected` (exit 1), a run exit outside {0, 1}
-    `run_failed`; a list of over 50 ids holds its first 50 then `…[+K]`, after findings and counts."""
+    `run_failed`; a list of over 50 ids holds its first 50 then `…[+K]`, after findings and counts; 07i and 07j (a
+    conftest that sets pytest's own exit status, through test and through handoff): `collect_failed` alone and
+    `run_failed` alone each fail the row, with every id still collected and both tests still failing."""
     cid = "C-TRUTH-07"
     exp = dict(case_of(cid, row)["expect"])
     w07(w, row)
@@ -1638,8 +1665,11 @@ def test_C_TRUTH_07_measured_ids_and_findings_of_the_run(w, row):
     if row == "07g":
         cut = [many_id(i) for i in range(50)] + ["…[+70]"]
         exp.update(failing=cut, collected=cut)
+    if exp.get("sub") == "handoff":  # the handoff of G holds this very command: no `test_command_mismatch` joins the row
+        assert exp["cmd"].strip() == CMD, ("G's handoff holds this test command", exp["cmd"], CMD)
     prove(cid, row, judge_test, good_test(exp), exp, values)
-    judge_test(run_tg(w, tg_test_argv(w, exp["cmd"])), exp)
+    argv = handoff_argv(w, exp["cmd"]) if exp.get("sub") == "handoff" else tg_test_argv(w, exp["cmd"])
+    judge_test(run_tg(w, argv), exp)
 
 
 # =================================================================================================================

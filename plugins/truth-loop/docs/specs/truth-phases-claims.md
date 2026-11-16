@@ -293,10 +293,27 @@ C, --tb=no, -rfE, -q, -p, no:cacheprovider]`, C = the logged cwd ≠ R, `PYTHOND
 KeyboardInterrupt in `pytest_runtest_setup` → `run_failed`; 07g 120 failing parametrized ids → the failing list holds
 51 items, the last `…[+70]`; `counts.failing` = 120; 07h `…::test_p[a]` passing and `…::test_p[a] - [b]` failing (a
 parametrize id that holds ` - `; pytest prints `FAILED …::test_p[a] - [b] - assert 0`, which both ids continue) →
-failing = [`…::test_p[a] - [b]`] (the longest).
+failing = [`…::test_p[a] - [b]`] (the longest); 07i a conftest whose `pytest_sessionfinish` sets the exit status to 3
+only under `--collect-only` (both ids still print, both tests still fail, the run exits 1) → `collect_failed` alone,
+exit 1, `counts` 2 and 2, both ids collected and failing; 07j the same hook with the status set only outside
+`--collect-only` (the collect is clean, both `FAILED` lines still print, the run exits 3) → `run_failed` alone, exit 1,
+the same counts and lists. 07i and 07j run as `test` and as `handoff` with `--test-command` G's own command: the same
+single finding, and no `ids_differ`, since the measured sets still equal the handoff's. Every 07a row runs as `handoff`
+too (G's handoff, `--test-command` the row's command): a refused command stays exit 2 with the same word, whatever
+else the handoff holds (it beats `test_command_mismatch`); a command the rule accepts (`py.test -q`, `python -m
+pytest -q`, `python3.N -m pytest -q`, `python3 -B -u -m pytest -q`, each on `tests/test_acme.py`) is measured, its
+ids and failing set equal G's, and `test_command_mismatch` (the command differs from G's) stands as the only finding,
+exit 1, no `ids_differ`. 07b runs as `handoff` too: the same two calls.
 **Tautology.** 07e: zero ids never read clean (T2); 07c kills a bare-prefix match (every id a line starts with, or the
 shortest of them); 07h a shortest match among the ids a line continues with, and a cut at the first ` - `; 07b a run in
-R.
+R. 07d, 07e and 07f each stand beside a second finding that fails the row (a syntax error leaves no id, an empty file
+leaves every claim unattributed, an interrupted run leaves no failing id), and `no_tests_collected` cannot stand alone
+for a map that holds a claim (no id cites it, so it reads `unattributed_claims`): 07e pins that finding and exit 1,
+never its sole vote. 07i and 07j make `collect_failed` and `run_failed` each decide the exit alone, and kill a run
+skipped after a failed collect, ids dropped after a failed collect, and `FAILED` lines dropped after a run exit outside
+{0, 1}. A handoff that keeps its own copy of the rule (a `-c` let through, the whole command named in place of the
+first word, a runner the rule accepts refused, the quiet words kept) reads clean on every `test` row, so each 07a row
+and 07b run as `handoff` too.
 
 #### C-TRUTH-08 · The scratch copy is the working tree as git sees it, and nothing else
 
