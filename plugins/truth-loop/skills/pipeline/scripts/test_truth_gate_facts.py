@@ -1,13 +1,15 @@
 r"""Tests for truth_gate.py `facts` and `review`, the facts lane (truth-loop v2, build step 7, slice 2).
 
 Claims: docs/specs/truth-phases-claims.md, written against truth-phases-spec.md revision 5 (R-TRUTH-06, R-TRUTH-07):
-- C-TRUTH-10: the facts writer writes Derive(J), canonically, and echoes it (rows 10a to 10f);
-- C-TRUTH-11: a bad J is refused, and no file or partial file results (11a to 11i, each with P absent, then with G's
+- C-TRUTH-10: the facts writer writes Derive(J), canonically, and echoes it (rows 10a to 10i; 10g a reader that
+  opened P before the run, 10h the claims doc and a fixture edited before the write, 10i a rich J with `--slug beta`);
+- C-TRUTH-11: a bad J is refused, and no file or partial file results (11a to 11j, each with P absent, then with G's
   facts at P; and the predicate's usage line for a missing --facts-json);
-- C-TRUTH-12: carry-forward, no finding lost unless judged again or gone from the map (12a to 12l);
-- C-TRUTH-13: review gate part one, bad facts fail, the findings, the report's key order (13a to 13g, the driver row
-  of 13g included);
-- C-TRUTH-14: review gate part two, no reviewer, re-check or judge fold equal to an author (14a to 14i).
+- C-TRUTH-12: carry-forward, no finding lost unless judged again or gone from the map (12a to 12n; 12m a `--base` that
+  names no commit, 12n a survivor carried twice over);
+- C-TRUTH-13: review gate part one, bad facts fail, the findings, the report's key order (13a to 13i, the driver row
+  of 13g included; 13i sweeps every slot of a valid facts file);
+- C-TRUTH-14: review gate part two, no reviewer, re-check or judge fold equal to an author (14a to 14m).
 Every test names its claim in its name and carries an `@claim` tag with its row. The rows, with the values the doc
 states for them, live in fixtures/known-bad/C-TRUTH-10.facts.json to C-TRUTH-14.facts.json, beside the outputs each
 check must refuse and the mutants each row kills. Cases marked `predicate` there come from a predicate's own words
@@ -43,6 +45,22 @@ Readings this lane takes where the doc leaves a form open (each the reading R-TR
   carry J's value: a writer that leaves the planted file in place reads red (fixture echo, doctrine T12).
 - Under the containment rule a missing trim changes nothing while only one side is padded, so 14b kills it inside an
   exact compare and the predicate case `14b_both_sides_padded_still_equal` kills it alone.
+- "leaves no reader a partial file" (R-TRUTH-06) reads as: P is replaced as a whole. A test cannot see a state in the
+  middle of a run, so 10g opens P for reading before the run and reads through that same descriptor after it: a writer
+  that replaces P (a temp file in P's folder, then a rename) leaves that reader the old whole bytes; one that rewrites P
+  in place shows it new, empty or partial bytes. A writer that deletes P and creates it again passes 10g (no reader
+  sees a partial file then either).
+- `slug` is the `--slug` value (R-TRUTH-06). 10i passes `--slug beta` against a P named `acme-review-facts.json` and an
+  earlier file whose slug is `acme`, so a slug read from the path or from the earlier file reads red.
+- `bound` is read from the disk at write time (R-TRUTH-06), never from a committed copy: 10h edits the claims doc and a
+  fixture the map names after the commit, without rebuilding the map (as 10c does for a test file).
+- A `--base` that names no commit is bad input (12m): exit 2, an open token, nothing written. "Absent means nothing to
+  carry" holds for a commit that lacks P, never for a base git cannot resolve (the reason of claims section 4
+  question 1: a finding must not vanish in silence).
+- A reviewer name with an empty part (`opus-x+`) folds equal to every author (claims 0.1: the empty string is fold
+  equal to every name), so 14m reads four findings: an empty part names no reviewer and the gate fails closed.
+- Every `facts` refusal and every `review` answer prints `ok` and `phase` as claims C-TRUTH-01 gives them (ok iff the
+  exit is 0, phase = the subcommand); C-TRUTH-01's own rows never reach the exit 1 review answers or a facts refusal.
 
 Red today: truth_gate.py does not exist, so `python3 -I <missing>` exits 2 with an empty stdout (no answer) and every
 build half fails; GP's 13g row is then a fail row whose report holds no `models`. Green today: none; each oracle half
@@ -52,6 +70,7 @@ Override, for the mutation sweep only (claims 0.4, on scratch copies of the buil
 a copy of truth_gate.py in a layout copy>. GP and LOG are taken from that copy's real folder (claims 0.1); the maps
 these tests build always come from the pinned claims_check beside this plugin.
 """
+import concurrent.futures
 import copy
 import hashlib
 import json
@@ -60,6 +79,7 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 
 import pytest
 
@@ -396,6 +416,9 @@ def carry(srcs, j, mp, base_given, mutant=None):
     out["survivors"] = sorted(n for n in names if not gone(n) and not mutant_judged(n))
     if mutant == "details_missing":
         out["details"] = {}
+    elif mutant == "details_only_equivalents":  # a second-generation survivor (E.carried only) loses its details
+        out["details"] = {n: copy.deepcopy(eq["details"][n]) for n in out["survivors"]
+                          if eq is not None and n in eq["details"]}
     else:
         out["details"] = {n: copy.deepcopy(eq["details"][n] if eq is not None and n in eq["details"] else ec["details"][n])
                           for n in out["survivors"]}
@@ -490,6 +513,23 @@ def fold_equal(a, b, mutant=None):
     return x in y or y in x
 
 
+def reviewer_parts(review, mutant=None):
+    """C-TRUTH-14's reviewer parts: `models.review` split at every `+`, none left out (a blank part stays: claims 0.1
+    folds it equal to every name). `mutant` plants one of the faults the fixture names."""
+    parts = review.split("+")
+    if mutant == "no_split":
+        return [review]
+    if mutant == "only_first_part":
+        return parts[:1]
+    if mutant == "only_last_part":
+        return parts[-1:]
+    if mutant == "split_once":
+        return review.split("+", 1)
+    if mutant == "blank_part_skipped":
+        return [p for p in parts if p.strip() != ""]
+    return parts
+
+
 def model_findings(models, equivalents, mutant=None):
     """C-TRUTH-14's rule: {token: [(checked name, other name), ...]}."""
     out = {}
@@ -498,7 +538,7 @@ def model_findings(models, equivalents, mutant=None):
         out.setdefault(tok, []).append((a, b))
 
     review = models["review"]
-    parts = [review] if mutant == "no_split" else review.split("+")
+    parts = reviewer_parts(review, mutant)
     c, t, k, jm = models["claims"], models["tests"], models["recheck"], models["equivalents"]
     if mutant != "review_rule_missing":
         for p in parts:
@@ -561,9 +601,24 @@ def top_keys(text):
     return [k for k, _ in pairs] if isinstance(pairs, list) and text.strip().startswith("{") else []
 
 
+OPEN_TOKEN = re.compile(r"[a-z][a-z_]*: ")  # claims C-TRUTH-01: exit 2 iff `error` matches ^[a-z][a-z_]*:
+
+
+def read_held(fd):
+    """Every byte a reader that holds `fd` (opened before a run) sees now."""
+    os.lseek(fd, 0, os.SEEK_SET)
+    chunks = []
+    while True:
+        b = os.read(fd, 1 << 16)
+        if not b:
+            return b"".join(chunks)
+        chunks.append(b)
+
+
 def facts_written_problems(out, exp):
     """C-TRUTH-10's predicate on one run: exit 0; at P exactly the canonical bytes of Derive(J) (lists as sets); no other
-    new file in P's folder; the echo {ok true, exit 0, phase facts, path P, models = J's, the four lists = the file's}."""
+    new file in P's folder; the echo {ok true, exit 0, phase facts, path P, models = J's, the four lists = the file's};
+    where the row holds a reader open on P (`held_before`), that reader still reads the old whole file."""
     probs = []
     ans, ap = parse_answer(out["stdout"], out["exit"])
     probs += ap
@@ -596,6 +651,9 @@ def facts_written_problems(out, exp):
     if out["folder"] != exp["folder"]:
         probs.append(f"P's folder changed beyond P: new {sorted(out['folder'] - exp['folder'])}, "
                      f"gone {sorted(exp['folder'] - out['folder'])}")
+    if "held_before" in exp and out.get("held") != exp["held_before"]:
+        probs.append(f"a reader that opened P before the run reads {describe(out.get('held'))} after it, not the old "
+                     f"whole file ({describe(exp['held_before'])}): P was rewritten in place, not replaced as a whole")
     return probs
 
 
@@ -605,16 +663,27 @@ def twice_problems(first, second):
 
 
 def refusal_problems(out, exp):
-    """C-TRUTH-11 (and 12l): exit 2 with `error` starting with the token; the file at P byte for byte what it was
-    (absent stays absent); no new file in P's folder."""
+    """C-TRUTH-11 (and 12l, 12m): exit 2 with `ok` false, `phase` facts and `error` starting with the token (the open
+    token of 12m: any `^[a-z][a-z_]*: `); the file at P byte for byte what it was (absent stays absent); no new file in
+    P's folder."""
     probs = []
     ans, ap = parse_answer(out["stdout"], out["exit"])
     probs += ap
     if out["exit"] != 2:
         probs.append(f"process exit {out['exit']}, expected 2")
     if ans is not None:
-        if "error" not in ans or not isinstance(ans["error"], str) or not ans["error"].startswith(exp["token"]):
-            probs.append(f"error {ans.get('error')!r} does not start with {exp['token']!r}")
+        if ans.get("ok") is not False:
+            probs.append(f"ok {ans.get('ok')!r}, expected false (claims C-TRUTH-01: ok = (exit = 0))")
+        if ans.get("phase") != "facts":
+            probs.append(f"phase {ans.get('phase')!r}, expected 'facts' (claims C-TRUTH-01: phase = the subcommand)")
+        err = ans.get("error")
+        if not isinstance(err, str):
+            probs.append(f"error {err!r} is no string")
+        elif exp["token"] is None:
+            if not OPEN_TOKEN.match(err):
+                probs.append(f"error {err!r} does not match ^[a-z][a-z_]*: ")
+        elif not err.startswith(exp["token"]):
+            probs.append(f"error {err!r} does not start with {exp['token']!r}")
     if out["file"] != exp["file"]:
         probs.append("the file at P is not byte for byte what it was before the run"
                      f" (before {describe(exp['file'])}, after {describe(out['file'])})")
@@ -705,7 +774,9 @@ def finding_value_problems(value, spec):
 
 def review_problems(out, exp):
     """C-TRUTH-13 / C-TRUTH-14 on one review run. exp: exit, findings {token: spec}, exact, and where the row asks
-    for them: order (the first six keys), models (all five names), models_printed, invented."""
+    for them: order (the first six keys), models (all five names), models_printed, invented. Every answer prints
+    `phase` review and `ok` true iff the exit is 0 (claims C-TRUTH-01 gives both, but its rows never reach an exit 1
+    review answer)."""
     probs = []
     ans, ap = parse_answer(out["stdout"], out["exit"])
     probs += ap
@@ -713,6 +784,10 @@ def review_problems(out, exp):
         probs.append(f"process exit {out['exit']}, expected {exp['exit']}")
     if ans is None:
         return probs
+    if ans.get("phase") != "review":
+        probs.append(f"phase {ans.get('phase')!r}, expected 'review'")
+    if ans.get("ok") is not (exp["exit"] == 0):
+        probs.append(f"ok {ans.get('ok')!r}, expected {exp['exit'] == 0} (ok = the exit is 0)")
     if "findings" not in ans or not isinstance(ans["findings"], dict):
         return probs + [f"the answer has no findings object: {sorted(ans)}"]
     got, want = ans["findings"], exp["findings"]
@@ -757,14 +832,21 @@ def report_order_problems(report):
 def good_facts_outcome(exp):
     echo = {"ok": True, "exit": 0, "phase": "facts", "path": exp["path"], "models": exp["models"], **exp["lists"],
             "sha256": sha256_bytes(canonical(exp["file_obj"]))}
-    return {"exit": 0, "stdout": json.dumps(echo), "file": canonical(exp["file_obj"]), "folder": set(exp["folder"])}
+    out = {"exit": 0, "stdout": json.dumps(echo), "file": canonical(exp["file_obj"]), "folder": set(exp["folder"])}
+    if "held_before" in exp:  # a writer that replaces P whole leaves a reader that opened P first with the old bytes
+        out["held"] = exp["held_before"]
+    return out
 
 
 def bad_facts_outcome(good, exp, kb, world):
     out = dict(good, folder=set(good["folder"]))
     echo = json.loads(good["stdout"])
     kind = kb["kind"]
-    if kind in ("file_set", "file_del"):
+    if kind in ("held_new", "held_empty", "held_prefix"):  # P rewritten in place: the open reader sees the new file
+        assert "held_before" in exp, "a held-reader known-bad belongs to a row that holds a reader open on P"
+        out["held"] = {"held_new": good["file"], "held_empty": b"",
+                       "held_prefix": good["file"][:len(good["file"]) // 2]}[kind]
+    elif kind in ("file_set", "file_del"):
         obj = copy.deepcopy(exp["file_obj"])
         if kind == "file_set":
             set_path(obj, kb["path"], world.resolve(kb["value"]))
@@ -794,13 +876,27 @@ def bad_facts_outcome(good, exp, kb, world):
     return out
 
 
-def good_refusal_outcome(exp):
-    ans = {"ok": False, "exit": 2, "phase": "facts", "error": exp["token"] + " detail"}
+def good_refusal_outcome(exp, error=None):
+    """The refusal a correct build prints: a row with an open token (12m) takes any token, so `error` may name another."""
+    ans = {"ok": False, "exit": 2, "phase": "facts", "error": error or (exp["token"] or "usage:") + " detail"}
     return {"exit": 2, "stdout": json.dumps(ans), "file": exp["file"], "folder": set(exp["folder"])}
 
 
+def refused_by_check(kb, token):
+    """Whether the check must refuse known-bad outcome `kb` for a row that demands `token` (None = the open token: any
+    `^[a-z][a-z_]*: `). `not_for` skips a fault that is none for that very token; `token_only` marks a fault that
+    is a fault only because the token differs, so an open token accepts it."""
+    if token is None:
+        return not kb.get("token_only")
+    return kb.get("not_for") != token
+
+
 def bad_refusal_outcome(exp, kb):
-    out = {"exit": kb["exit"], "stdout": "" if kb["answer"] is None else json.dumps(kb["answer"]),
+    if "good_set" in kb:  # the correct refusal with some keys changed
+        answer = dict(json.loads(good_refusal_outcome(exp)["stdout"]), **kb["good_set"])
+    else:
+        answer = kb["answer"]
+    out = {"exit": kb.get("exit", 2), "stdout": "" if answer is None else json.dumps(answer),
            "file": exp["file"], "folder": set(exp["folder"])}
     if kb.get("file") == "junk":
         out["file"] = b'{"partial": '
@@ -830,6 +926,8 @@ def bad_review_outcomes(good, exp):
 
     flipped = dict(ans, exit=1 - exp["exit"], ok=exp["exit"] == 1)
     emit("exit flipped", flipped)
+    emit("ok disagrees with the exit", dict(ans, ok=not ans["ok"]))
+    emit("phase is not review", dict(ans, phase="facts"))
     emit("process exit differs from the answer's", ans, process_exit=2)
     out.append(("no answer", {"exit": 2, "stdout": ""}))
     if exp["findings"]:
@@ -947,7 +1045,9 @@ class GTemplate:
         run_tool(argv, self.env, self.R)
         run_tool([PY, "-I", INIT_LEDGER, "--repo", self.R, "init"], self.env, self.R)
         self.head = commit_all(self.R, self.env, "acme handoff")
-        self.digests = {rel: file_digest(self.R, rel) for rel in (S_REL, C_REL, M_REL, P_REL, T_REL)}
+        self.digests = {rel: file_digest(self.R, rel)
+                        for rel in (S_REL, C_REL, M_REL, P_REL, T_REL, f"{FIX_REL}/C-ACME-01.json",
+                                    f"{FIX_REL}/C-ACME-02.json")}
 
     def p(self, rel):
         return os.path.join(self.R, *rel.split("/"))
@@ -960,6 +1060,9 @@ def g_template(tmp_path_factory):
 
 class World:
     """One case: a fresh copy of G, an empty launch folder, an empty HOME."""
+    # tg(..., hold=REL) opens REL for reading before the run and reads it through that same descriptor after: a writer
+    # that replaces the file as a whole leaves the old inode (the old bytes) to that reader; one that rewrites the
+    # file in place shows the reader new, empty or partial bytes. The child process does not inherit the descriptor.
 
     def __init__(self, g, tmp_path):
         self.g = g
@@ -1020,6 +1123,22 @@ class World:
             elif kind == "facts_raw":
                 with open(self.p(P_REL), "w", encoding="utf-8", newline="") as f:
                     f.write(op["text"])
+            elif kind in ("facts_tail", "facts_cut", "facts_bytes_patch"):  # G's canonical facts, damaged at the byte level
+                data = canonical(self.g.facts)
+                if kind == "facts_tail":
+                    data += op["text"].encode("utf-8")
+                elif kind == "facts_cut":
+                    data = data[:len(data) // 2]
+                else:
+                    find = op["find"].encode("utf-8")
+                    assert data.count(find) == 1, f"{op['find']!r} must occur once in G's facts"
+                    data = data.replace(find, bytes.fromhex(op["replace_hex"]))
+                with open(self.p(P_REL), "wb") as f:
+                    f.write(data)
+            elif kind == "symlink":
+                os.symlink(op["target"], self.p(op["path"]))
+            elif kind == "include":
+                self.apply(fx[op["ops"]], fx)
             elif kind == "commit":
                 self.B = commit_all(self.R, self.env, op["message"])
             elif kind == "git_rm":
@@ -1042,7 +1161,10 @@ class World:
             return json.load(f)
 
     def p_bytes(self):
-        full = self.p(P_REL)
+        return self.p_bytes_of(P_REL)
+
+    def p_bytes_of(self, rel):
+        full = self.p(rel)
         if not os.path.isfile(full):
             return None
         with open(full, "rb") as f:
@@ -1066,23 +1188,31 @@ class World:
         self.p_before = self.p_bytes()
         return self.p_before, self.folder()
 
-    def tg(self, sub, args):
+    def tg(self, sub, args, hold=None):
+        fd = os.open(self.p(hold), os.O_RDONLY) if hold else None
         try:
-            p = subprocess.run([PY, "-I", TG, sub] + args, cwd=self.cwd, env=self.env, stdin=subprocess.DEVNULL,
-                               capture_output=True, timeout=TG_TIMEOUT)
-        except subprocess.TimeoutExpired:
-            pytest.fail(f"TG {sub} ran past {TG_TIMEOUT} s (a timeout is red, never retried)")
-        return {"exit": p.returncode, "stdout": p.stdout.decode("utf-8", "replace"), "stderr": stderr_text(p),
-                "file": self.p_bytes(), "folder": self.folder()}
+            try:
+                p = subprocess.run([PY, "-I", TG, sub] + args, cwd=self.cwd, env=self.env, stdin=subprocess.DEVNULL,
+                                   capture_output=True, timeout=TG_TIMEOUT)
+            except subprocess.TimeoutExpired:
+                pytest.fail(f"TG {sub} ran past {TG_TIMEOUT} s (a timeout is red, never retried)")
+            out = {"exit": p.returncode, "stdout": p.stdout.decode("utf-8", "replace"), "stderr": stderr_text(p),
+                   "file": self.p_bytes(), "folder": self.folder()}
+            if fd is not None:
+                out["held"] = read_held(fd)
+        finally:
+            if fd is not None:
+                os.close(fd)
+        return out
 
-    def facts_args(self, j_text, base, with_j=True):
-        args = ["--root", self.R, "--facts", P_REL, "--slug", SLUG, "--claims", C_REL, "--map", M_REL]
+    def facts_args(self, j_text, base, with_j=True, slug=SLUG):
+        args = ["--root", self.R, "--facts", P_REL, "--slug", slug, "--claims", C_REL, "--map", M_REL]
         if with_j:
             args += ["--facts-json", j_text]
         return args + (["--base", base] if base else [])
 
-    def review_args(self):
-        return ["--root", self.R, "--facts", P_REL, "--claims", C_REL, "--map", M_REL]
+    def review_args(self, facts_rel=P_REL):
+        return ["--root", self.R, "--facts", facts_rel, "--claims", C_REL, "--map", M_REL]
 
 
 def red(probs, out):
@@ -1092,12 +1222,14 @@ def red(probs, out):
 # ---- C-TRUTH-10 ----------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("case", FX10["cases"], ids=case_name)
 def test_C_TRUTH_10_facts_writes_derive_canonically_and_echoes_it(g_template, tmp_path, case):
-    """@claim C-TRUTH-10 · 10a to 10f, the row the case names. `facts` with a valid J exits 0, writes at P exactly the
+    """@claim C-TRUTH-10 · 10a to 10i, the row the case names. `facts` with a valid J exits 0, writes at P exactly the
     canonical bytes of Derive(J), no other new file in P's folder, and echoes ok, exit 0, phase facts, path P, J's
     models and the file's four lists. Expected objects come from Derive applied here, never from the echo; 10e runs
-    10a twice (idempotency)."""
+    10a twice (idempotency); 10g holds a reader open on P across the run (it still reads the old whole file); 10h edits
+    the claims doc and a fixture before the run (bound reads the disk); 10i gives a rich J1 and `--slug beta`."""
     fx = FX10
-    j = apply_patch(fx["j0"], case["j_patch"])
+    j = apply_patch(fx[case.get("j", "j0")], case["j_patch"])
+    slug = case.get("slug", SLUG)
     w = World(g_template, tmp_path)
     w.apply(case["world"], fx)
     base = w.base_id(case["base"])
@@ -1109,7 +1241,13 @@ def test_C_TRUTH_10_facts_writes_derive_canonically_and_echoes_it(g_template, tm
     d0 = derive(fx["j0"], SLUG, bound_of(w.R, mp), carry(srcs, fx["j0"], mp, True))
     probs = same({k: d0[k] for k in fx["doc_expected_j0"]}, fx["doc_expected_j0"])
     assert not probs, f"Derive disagrees with the doc's 10a values: {probs}"
-    expected = derive(j, SLUG, bound_of(w.R, mp), carry(srcs, j, mp, base is not None))
+    assert valid_j(fx["j1"]), "the rich J1 must be a valid J (claims 0.1)"
+    d1 = derive(fx["j1"], fx["doc_expected_j1"]["slug"], bound_of(w.R, mp), carry(srcs, fx["j1"], mp, True))
+    probs = same({k: d1[k] for k in fx["doc_expected_j1"]}, fx["doc_expected_j1"])
+    assert not probs, f"Derive disagrees with the doc's 10i values: {probs}"
+    if case.get("j") == "j1":
+        assert slug == fx["doc_expected_j1"]["slug"] != SLUG, "10i writes the slug the doc's row names, not G's"
+    expected = derive(j, slug, bound_of(w.R, mp), carry(srcs, j, mp, base is not None))
     assert valid_facts(expected), "Derive(J) must be a valid facts file"
     doc = case["doc_expected"]
     if "equivalents" in doc:
@@ -1121,9 +1259,19 @@ def test_C_TRUTH_10_facts_writes_derive_canonically_and_echoes_it(g_template, tm
     if "bound_tests_new_digest" in doc:
         rel = doc["bound_tests_new_digest"]
         assert expected["bound"]["tests"][rel] == file_digest(w.R, rel) != g_template.digests[rel]
+    if doc.get("bound_claims_new_digest"):  # 10h: the claims doc on disk differs from the committed copy
+        assert expected["bound"]["claims"] == file_digest(w.R, C_REL) != g_template.digests[C_REL]
+        assert w.git_show("HEAD", C_REL) != w.p_bytes_of(C_REL), "10h edits the claims doc after the commit"
+    if "bound_fixture_new_digest" in doc:  # 10h: the same for one fixture the map names
+        rel = doc["bound_fixture_new_digest"]
+        assert expected["bound"]["fixtures"][rel] == file_digest(w.R, rel) != g_template.digests[rel]
+        assert w.git_show("HEAD", rel) != w.p_bytes_of(rel), "10h edits the fixture after the commit"
     exp = {"path": P_REL, "models": j["models"], "file_obj": expected, "lists": echo_lists(expected)}
     p_before, folder_before = w.snapshot()
     exp["folder"] = folder_before | {P_NAME}
+    if case.get("reader_open"):  # 10g: a reader that opened P before the run keeps the old whole file
+        assert p_before is not None and canonical(expected) != p_before, "10g needs an old file that the write changes"
+        exp["held_before"] = p_before
     good = good_facts_outcome(exp)
     assert facts_written_problems(good, exp) == [], "the check refuses the output a correct build prints"
     for kb in fx["common_known_bad"] + [k for k in case["known_bad"] if k["kind"] != "second_run_reorder"]:
@@ -1139,7 +1287,7 @@ def test_C_TRUTH_10_facts_writes_derive_canonically_and_echoes_it(g_template, tm
     # build half
     outs = []
     for n in range(case.get("runs", 1)):
-        out = w.tg("facts", w.facts_args(json.dumps(j), base))
+        out = w.tg("facts", w.facts_args(json.dumps(j), base, slug=slug), hold=P_REL if case.get("reader_open") else None)
         probs = facts_written_problems(out, exp)
         assert not probs, f"run {n + 1}: " + red(probs, out)
         outs.append(out)
@@ -1172,7 +1320,7 @@ def test_C_TRUTH_11_bad_j_is_refused_and_leaves_no_file(g_template, tmp_path, ba
     exp = {"token": "facts_invalid:", "file": p_before, "folder": folder_before}
     assert refusal_problems(good_refusal_outcome(exp), exp) == [], "the check refuses a correct refusal"
     for kb in FX11["known_bad_outcomes"]:
-        if kb.get("not_for") != exp["token"]:
+        if refused_by_check(kb, exp["token"]):
             assert refusal_problems(bad_refusal_outcome(exp, kb), exp), f"the check accepts: {kb['why']}"
     out = w.tg("facts", w.facts_args(text, None))
     probs = refusal_problems(out, exp)
@@ -1190,21 +1338,154 @@ def test_C_TRUTH_11_missing_facts_json_is_a_usage_refusal(g_template, tmp_path, 
     exp = {"token": "usage:", "file": p_before, "folder": folder_before}
     assert refusal_problems(good_refusal_outcome(exp), exp) == []
     for kb in FX11["known_bad_outcomes"]:
-        if kb.get("not_for") != exp["token"]:
+        if refused_by_check(kb, exp["token"]):
             assert refusal_problems(bad_refusal_outcome(exp, kb), exp), f"the check accepts: {kb['why']}"
     out = w.tg("facts", w.facts_args(None, None, with_j=False))
     probs = refusal_problems(out, exp)
     assert not probs, red(probs, out)
 
 
+# 11j: a sweep over every node of a valid J. The sampled rows 11a to 11i reach about a fifth of the clauses of claims
+# 0.1 (a build may skip the rest and still pass them), so each key and list element is a slot, and each slot takes, in
+# turn, every value its kind does not allow (plus "absent" for a key).
+def slot_path(spec):
+    """A slot's path: a dotted string (keys without dots) or a list (keys of data, such as a file path)."""
+    if isinstance(spec, list):
+        return tuple(spec)
+    return tuple(int(x) if x.isdigit() else x for x in spec.split(".")) if spec else ()
+
+
+def slot_nodes(obj, prefix=()):
+    """Every node of a JSON value as a path: the root, each object key, each list element."""
+    out = [prefix]
+    if isinstance(obj, dict):
+        for k, v in obj.items():
+            out += slot_nodes(v, prefix + (k,))
+    elif isinstance(obj, list):
+        for i, v in enumerate(obj):
+            out += slot_nodes(v, prefix + (i,))
+    return out
+
+
+def with_value(obj, path, value):
+    if not path:
+        return copy.deepcopy(value)
+    out = copy.deepcopy(obj)
+    set_path(out, list(path), copy.deepcopy(value))
+    return out
+
+
+def without_key(obj, path):
+    out = copy.deepcopy(obj)
+    del_path(out, list(path))
+    return out
+
+
+KIND_HOLDS = {
+    "obj": lambda v: isinstance(v, dict), "obj_or_null": lambda v: isinstance(v, dict),
+    "list": lambda v: isinstance(v, list), "bool": lambda v: type(v) is bool,
+    "int": lambda v: type(v) is int, "str": lambda v: isinstance(v, str), "verdict": lambda v: v in VERDICTS,
+    "model": model_name_ok, "model_or_null": model_name_ok,
+    "hex": lambda v: isinstance(v, str) and HEX64.fullmatch(v) is not None, "schema": lambda v: v == SCHEMA,
+}
+
+
+def slot_table_problems(table, kinds, valid):
+    """The table must name every node of the valid object once, with a kind that fits the node's own value; a key of
+    the object is required (absent is no null), a list element is not. A row may carry the flag `data_key`: its key
+    comes from the data (a file path, a mutant name), so removing it leaves a valid file of other data."""
+    paths = [slot_path(row[0]) for rows in table.values() for row in rows]
+    nodes = slot_nodes(valid)
+    probs = [f"slot {p} listed twice" for p in paths if paths.count(p) > 1]
+    probs += [f"no slot for node {p}" for p in nodes if p not in paths]
+    probs += [f"slot {p} names no node of the valid object" for p in paths if p not in nodes]
+    for rows in table.values():
+        for spec, kind, *flags in rows:
+            path = slot_path(spec)
+            if set(flags) - {"data_key"}:
+                probs.append(f"slot {spec!r}: unknown flag {flags!r}")
+            if kind not in kinds or kind not in KIND_HOLDS:
+                probs.append(f"slot {spec!r}: unknown kind {kind!r}")
+            elif path in nodes and not KIND_HOLDS[kind](get_path(valid, list(path))):
+                probs.append(f"slot {spec!r}: the valid object's value does not fit kind {kind!r}")
+    return probs
+
+
+def slot_cases(table, kinds, valid):
+    """{group: [(name, J text)]}: every slot x every value of its kind, and every key slot absent."""
+    out = {}
+    for group, rows in table.items():
+        cases = []
+        for spec, kind, *flags in rows:
+            path = slot_path(spec)
+            label = spec if isinstance(spec, str) else "/".join(map(str, spec))
+            for v in kinds[kind]:
+                cases.append((f"{label or 'root'} = {json.dumps(v)}", json.dumps(with_value(valid, path, v))))
+            if path and isinstance(path[-1], str) and "data_key" not in flags:
+                cases.append((f"{label} absent", json.dumps(without_key(valid, path))))
+        out[group] = cases
+    return out
+
+
+def restore(w, p_before, folder_before):
+    """Put P and its folder back as a case found them, so one stray write does not fail every case after it."""
+    full = w.p(P_REL)
+    if w.p_bytes() != p_before:
+        if p_before is None:
+            os.remove(full)
+        else:
+            with open(full, "wb") as f:
+                f.write(p_before)
+    where = os.path.dirname(full)
+    for n in set(os.listdir(where)) - folder_before:
+        path = os.path.join(where, n)
+        shutil.rmtree(path) if os.path.isdir(path) and not os.path.islink(path) else os.remove(path)
+
+
+@pytest.mark.parametrize("p_state", FX11["p_states"])
+@pytest.mark.parametrize("group", list(FX11["slot_groups"]))
+def test_C_TRUTH_11_every_slot_of_a_valid_j_refuses_each_bad_value(g_template, tmp_path, group, p_state):
+    """@claim C-TRUTH-11 · 11j, the slot group the case names, on G with P absent and with G's facts at P. Every value
+    a slot of the valid J must not take (and every key absent) exits 2 `facts_invalid:` with the file at P byte for
+    byte what it was and no new file in P's folder. The slots come from the valid J itself, so a node without a slot
+    reads red; each value is first refused by the test's own copy of claims 0.1."""
+    fx = FX11
+    assert valid_j(fx["j_valid"])
+    table_probs = slot_table_problems(fx["slot_groups"], fx["bad_by_kind"], fx["j_valid"])
+    assert not table_probs, f"the slot table does not cover the valid J: {table_probs}"
+    cases = slot_cases(fx["slot_groups"], fx["bad_by_kind"], fx["j_valid"])[group]
+    assert cases, "an empty group proves nothing"
+    accepted = [name for name, text in cases if valid_j(json.loads(text))]
+    assert not accepted, f"the oracle (claims 0.1) accepts {len(accepted)} of the group's values: {accepted[:5]}"
+    w = World(g_template, tmp_path)
+    if p_state == "absent":
+        w.apply([{"op": "delete", "path": P_REL}], fx)
+    p_before, folder_before = w.snapshot()
+    assert (p_before is None) == (p_state == "absent")
+    exp = {"token": "facts_invalid:", "file": p_before, "folder": folder_before}
+    assert refusal_problems(good_refusal_outcome(exp), exp) == []
+    for kb in fx["known_bad_outcomes"]:
+        if refused_by_check(kb, exp["token"]):
+            assert refusal_problems(bad_refusal_outcome(exp, kb), exp), f"the check accepts: {kb['why']}"
+    wrong = []
+    for name, text in cases:
+        out = w.tg("facts", w.facts_args(text, None))
+        probs = refusal_problems(out, exp)
+        if probs:
+            wrong.append(f"{name}: {probs[0]}")
+            restore(w, p_before, folder_before)
+    assert not wrong, f"{len(wrong)} of {len(cases)} bad values not refused (group {group}):\n  " + "\n  ".join(wrong[:10])
+
+
 # ---- C-TRUTH-12 ----------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("case", FX12["cases"], ids=case_name)
 def test_C_TRUTH_12_carry_forward_keeps_every_finding_not_judged_again(g_template, tmp_path, case):
-    """@claim C-TRUTH-12 · 12a to 12k, the row the case names. E = the facts at `git show B:P` with --base B (the disk
-    copy ignored), else the file on disk; absent carries nothing. Each earlier contradicts, toothless and survivor
-    name is carried unless it fullmatches the map's id_pattern and is no map claim, or J judged it again by exact
-    name; carried survivors keep their details. Expected lists come from that rule applied here, matched first with
-    the doc's row values; each named mutant of the rule must give another list (12c kills a fold, 12i a disk read)."""
+    """@claim C-TRUTH-12 · 12a to 12k and 12n, the row the case names. E = the facts at `git show B:P` with --base B
+    (the disk copy ignored), else the file on disk; absent carries nothing. Each earlier contradicts, toothless and
+    survivor name is carried unless it fullmatches the map's id_pattern and is no map claim, or J judged it again by
+    exact name; carried survivors keep their details (12n: also a survivor carried twice over). Expected lists come
+    from that rule applied here, matched first with the doc's row values; each named mutant of the rule must give
+    another list (12c kills a fold, 12i a disk read)."""
     fx = FX12
     j = apply_patch(fx["j_base"], case["j_patch"])
     assert valid_j(j), "the case's J must be valid (claims 0.1)"
@@ -1263,7 +1544,34 @@ def test_C_TRUTH_12_earlier_file_that_is_no_facts_file_is_refused(g_template, tm
     exp = {"token": "facts_invalid:", "file": p_before, "folder": folder_before}
     assert refusal_problems(good_refusal_outcome(exp), exp) == []
     for kb in FX11["known_bad_outcomes"]:
-        if kb.get("not_for") != exp["token"]:
+        if refused_by_check(kb, exp["token"]):
+            assert refusal_problems(bad_refusal_outcome(exp, kb), exp), f"the check accepts: {kb['why']}"
+    out = w.tg("facts", w.facts_args(json.dumps(j), base))
+    probs = refusal_problems(out, exp)
+    assert not probs, red(probs, out)
+
+
+@pytest.mark.parametrize("case", FX12["base_refusals"], ids=case_name)
+def test_C_TRUTH_12_base_that_names_no_commit_is_refused(g_template, tmp_path, case):
+    """@claim C-TRUTH-12 · 12m: a `--base` that names no commit is bad input, not an absent earlier file → exit 2 with
+    an open token (any `^[a-z][a-z_]*: `), `ok` false, `phase` facts, nothing written. The disk copy holds a valid
+    earlier finding, so a build that reads the unknown base as "absent" writes a file that carries nothing (the finding
+    lost in silence) and a build that falls back to the disk copy writes one that carries it; both read red."""
+    w = World(g_template, tmp_path)
+    w.apply(case["world"], FX12)
+    base = case["base_raw"]
+    q = git(w.R, w.env, "cat-file", "-e", f"{base}^{{commit}}", check=False)
+    assert q.returncode != 0, f"the case's --base {base!r} must name no commit in G"
+    disk = json.loads(w.p_bytes().decode("utf-8"))
+    assert valid_facts(disk) and disk["recheck"]["contradicts"], "the disk copy must hold a finding to carry"
+    j = FX12["j_base"]
+    assert valid_j(j)
+    p_before, folder_before = w.snapshot()
+    exp = {"token": None, "file": p_before, "folder": folder_before}
+    for error in (None, "facts_invalid: x", "usage: x", "inputs_missing: x"):
+        assert refusal_problems(good_refusal_outcome(exp, error), exp) == [], f"the check refuses a correct refusal ({error})"
+    for kb in FX11["known_bad_outcomes"]:
+        if refused_by_check(kb, None):
             assert refusal_problems(bad_refusal_outcome(exp, kb), exp), f"the check accepts: {kb['why']}"
     out = w.tg("facts", w.facts_args(json.dumps(j), base))
     probs = refusal_problems(out, exp)
@@ -1278,9 +1586,9 @@ def doc_findings(expect):
 
 @pytest.mark.parametrize("case", FX13["cases"], ids=case_name)
 def test_C_TRUTH_13_review_gate_part_one_findings(g_template, tmp_path, case):
-    """@claim C-TRUTH-13 · 13a to 13g, the row the case names. `review`: P absent or unreadable → exit 1
-    `facts_missing`; no valid facts file → exit 1 `facts_invalid`; `facts_stale` listing the paths that differ from
-    bound, miss from it, or left the map; with a valid file recheck_contradicts, recheck_toothless, judge_survivors,
+    """@claim C-TRUTH-13 · 13a to 13h, the row the case names. `review`: P absent or unreadable (a folder, a link to
+    nothing or to itself) → exit 1 `facts_missing`; no valid facts file (text that is no UTF-8 JSON included) → exit 1
+    `facts_invalid`; `facts_stale` listing the paths that differ from bound, miss from it, left the map, or are gone; with a valid file recheck_contradicts, recheck_toothless, judge_survivors,
     judge_missing and carried_findings each iff its list or null; invented alone never fails and prints as
     `invented`; exit 0 iff no finding; the first six stdout keys ok, exit, phase, models, findings, invented, models
     holding all five names. Each negative changes one byte or key of 13a's clean G."""
@@ -1293,6 +1601,13 @@ def test_C_TRUTH_13_review_gate_part_one_findings(g_template, tmp_path, case):
     models = None
     if case["file"] == "absent":
         assert data is None and set(want) == {"facts_missing"}
+    elif case["file"] == "unparsable":
+        try:
+            json.loads(data.decode("utf-8"))
+        except (UnicodeDecodeError, ValueError):
+            assert set(want) == {"facts_invalid"}
+        else:
+            raise AssertionError("the case's file must not parse as UTF-8 JSON")
     else:
         obj = json.loads(data.decode("utf-8"))
         if case["file"] == "invalid":
@@ -1315,6 +1630,94 @@ def test_C_TRUTH_13_review_gate_part_one_findings(g_template, tmp_path, case):
     out = w.tg("review", w.review_args())
     probs = review_problems(out, exp)
     assert not probs, red(probs, out)
+
+
+def review_at(w, facts_rel):
+    """One `review` run with --facts at `facts_rel`: the process result only (safe in a worker thread)."""
+    try:
+        p = subprocess.run([PY, "-I", TG, "review"] + w.review_args(facts_rel), cwd=w.cwd, env=w.env,
+                           stdin=subprocess.DEVNULL, capture_output=True, timeout=TG_TIMEOUT)
+    except subprocess.TimeoutExpired:
+        return {"exit": -1, "stdout": f"timeout after {TG_TIMEOUT} s", "stderr": ""}
+    return {"exit": p.returncode, "stdout": p.stdout.decode("utf-8", "replace"), "stderr": stderr_text(p)}
+
+
+INVALID_EXP = {"exit": 1, "findings": {"facts_invalid": {"kind": "present"}}, "exact": False}
+
+
+def invalid_known_bad(models):
+    """Answers the sweep's check must refuse: a build that reads the bad file as valid, names another finding, or
+    reports facts_invalid with the wrong exit or no answer."""
+    def answer(exit_code, tokens):
+        exp = {"exit": exit_code, "findings": {t: {"kind": "present"} for t in tokens}, "exact": True}
+        return good_review_outcome(exp, models)
+    return [("the file read as valid: part one's findings, no facts_invalid", answer(1, ["recheck_toothless"])),
+            ("facts_missing in place of facts_invalid", answer(1, ["facts_missing"])),
+            ("facts_invalid printed with exit 0", answer(0, ["facts_invalid"])),
+            ("exit 0 and no findings", answer(0, [])),
+            ("no answer", {"exit": 2, "stdout": ""})]
+
+
+def invalid_sweep_wrong(w, cases, stop_at=10, workers=4):
+    """Run `review` on each (name, facts-file text) at its own file; the names the build did not answer as
+    `facts_invalid` with exit 1 (stops once `stop_at` are found: a mutant run need not finish the sweep)."""
+    wrong, stop = [], threading.Event()
+
+    def one(i, name, text):
+        if stop.is_set():
+            return
+        rel = f"docs/specs/sweep-{i}.json"
+        with open(w.p(rel), "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+        try:
+            out = review_at(w, rel)
+        finally:
+            os.remove(w.p(rel))
+        probs = review_problems(out, INVALID_EXP)
+        if probs:
+            wrong.append(f"{name}: {probs[0]}")
+            if len(wrong) >= stop_at:
+                stop.set()
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+        list(pool.map(lambda a: one(*a), [(i, n, t) for i, (n, t) in enumerate(cases)]))
+    return wrong
+
+
+@pytest.mark.parametrize("group", list(FX13["slot_groups"]))
+def test_C_TRUTH_13_every_slot_of_a_valid_facts_file_is_refused_with_each_bad_value(g_template, tmp_path, group):
+    """@claim C-TRUTH-13 · 13i, the slot group the case names, on 13h's rich file (every list at two names, `--facts`
+    naming a file of its own, the default P holding the valid file). Every value a slot of a valid facts file must not
+    take (and every key absent, a data key excepted) exits 1 with `facts_invalid`. The slots come from the valid file
+    itself, so a node without a slot reads red; each value is first refused by the test's own copy of claims 0.1; the
+    valid file itself is the control (its four findings, no `facts_invalid`)."""
+    fx = FX13
+    kinds = {**FX11["bad_by_kind"], **fx["bad_by_kind"]}
+    w = World(g_template, tmp_path)
+    w.apply(fx["rich_world"], fx)
+    mp = w.read_map()
+    rich = json.loads(w.p_bytes().decode("utf-8"))
+    assert valid_facts(rich) and stale_paths(rich, w.R, mp) == [], "the sweep's base file must be valid and fresh"
+    table_probs = slot_table_problems(fx["slot_groups"], kinds, rich)
+    assert not table_probs, f"the slot table does not cover the valid facts file: {table_probs}"
+    cases = slot_cases(fx["slot_groups"], kinds, rich)[group]
+    assert cases, "an empty group proves nothing"
+    accepted = [name for name, text in cases if valid_facts(json.loads(text))]
+    assert not accepted, f"the oracle (claims 0.1) accepts {len(accepted)} of the group's values: {accepted[:5]}"
+    assert review_problems(good_review_outcome(
+        {"exit": 1, "findings": {"facts_invalid": {"kind": "present"}}, "exact": True}, rich["models"]), INVALID_EXP) == []
+    for why, bad in invalid_known_bad(rich["models"]):
+        assert review_problems(bad, INVALID_EXP), f"the check accepts: {why}"
+    want = part_one(rich, w.R, mp)
+    assert set(want) == {"recheck_contradicts", "recheck_toothless", "judge_survivors", "carried_findings"}
+    exp = {"exit": 1, "findings": want, "exact": True, "order": True, "models": rich["models"],
+           "invented": rich["recheck"]["invented"]}
+    control = review_at(w, P_REL)
+    probs = review_problems(control, exp)
+    assert not probs, "the valid file is no `facts_invalid` control: " + red(probs, control)
+    wrong = invalid_sweep_wrong(w, cases)
+    assert not wrong, f"{len(wrong)}+ of {len(cases)} bad values not refused as facts_invalid (group {group}):\n  " \
+        + "\n  ".join(wrong[:10])
 
 
 def il_review(w, mp):
@@ -1382,7 +1785,7 @@ def test_C_TRUTH_13_g_driver_row_report_puts_models_before_findings(g_template, 
 # ---- C-TRUTH-14 ----------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("case", FX14["cases"], ids=case_name)
 def test_C_TRUTH_14_review_gate_part_two_no_reviewer_recheck_or_judge_equals_an_author(g_template, tmp_path, case):
-    """@claim C-TRUTH-14 · 14a to 14i, the row the case names. With a valid fresh file, reviewer parts =
+    """@claim C-TRUTH-14 · 14a to 14m, the row the case names. With a valid fresh file, reviewer parts =
     models.review split at `+`: review_equals_claims / review_equals_tests iff a part is fold equal to the claims /
     tests author; recheck_equals_review / recheck_equals_tests iff the re-check is fold equal to a part / the tests
     author; judge_equals_review / judge_equals_tests the same for models.equivalents when set; each finding names

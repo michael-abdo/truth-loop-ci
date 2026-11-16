@@ -1,7 +1,7 @@
 {
   "claim": "C-TRUTH-11",
   "lane": "facts",
-  "rows": "docs/specs/truth-phases-claims.md, C-TRUTH-11 rows 11a to 11i, each on G with P absent, then with G's facts at P; plus the no --facts-json usage line of its predicate",
+  "rows": "docs/specs/truth-phases-claims.md, C-TRUTH-11 rows 11a to 11j, each on G with P absent, then with G's facts at P (11j: slot_groups x bad_by_kind, a sweep of every key and list element of j_valid); plus the no --facts-json usage line of its predicate. known_bad_outcomes: token_only = a fault only because the token differs (an open token, 12m, accepts it); good_set = the correct refusal with some keys changed",
   "j_valid": {
     "models": {"claims": "model-c", "tests": "model-t", "review": "model-r", "recheck": "model-k", "equivalents": "model-j"},
     "independence_ok": true,
@@ -20,6 +20,67 @@
     }
   },
   "p_states": ["absent", "present"],
+  "slot_groups": {
+    "root_and_models": [
+      ["", "obj"],
+      ["models", "obj"],
+      ["models.claims", "model"],
+      ["models.tests", "model"],
+      ["models.review", "model"],
+      ["models.recheck", "model"],
+      ["models.equivalents", "model_or_null"],
+      ["independence_ok", "bool"]
+    ],
+    "recheck_top": [
+      ["recheck", "obj"],
+      ["recheck.changed", "bool"],
+      ["recheck.entries", "list"]
+    ],
+    "entry_0": [
+      ["recheck.entries.0", "obj"],
+      ["recheck.entries.0.claim", "str"],
+      ["recheck.entries.0.verdict", "verdict"],
+      ["recheck.entries.0.test_can_say_no", "bool"]
+    ],
+    "entry_1": [
+      ["recheck.entries.1", "obj"],
+      ["recheck.entries.1.claim", "str"],
+      ["recheck.entries.1.verdict", "verdict"],
+      ["recheck.entries.1.test_can_say_no", "bool"]
+    ],
+    "entry_2": [
+      ["recheck.entries.2", "obj"],
+      ["recheck.entries.2.claim", "str"],
+      ["recheck.entries.2.verdict", "verdict"],
+      ["recheck.entries.2.test_can_say_no", "bool"]
+    ],
+    "judge_top": [
+      ["equivalents", "obj_or_null"],
+      ["equivalents.checked", "int"],
+      ["equivalents.survivors", "list"],
+      ["equivalents.equivalent", "list"]
+    ],
+    "judge_items": [
+      ["equivalents.survivors.0", "obj"],
+      ["equivalents.survivors.0.mutant", "str"],
+      ["equivalents.survivors.0.input", "str"],
+      ["equivalents.survivors.0.breaks", "str"],
+      ["equivalents.survivors.0.kill_row", "str"],
+      ["equivalents.equivalent.0", "obj"],
+      ["equivalents.equivalent.0.mutant", "str"]
+    ]
+  },
+  "bad_by_kind": {
+    "obj": [null, 1, 1.5, true, "x", [], ["x"]],
+    "obj_or_null": [1, 1.5, true, "x", [], ["x"]],
+    "list": [null, 1, 1.5, true, "x", {}, {"a": 1}],
+    "str": [null, 0, 1, true, false, 1.5, [], ["x"], {}, {"a": "b"}],
+    "bool": [null, 0, 1, 0.0, 1.0, "true", "false", "yes", [], {}],
+    "int": [null, true, false, 3.0, 3.5, "3", [], {}, [3]],
+    "verdict": [null, 1, true, [], ["SUPPORTED"], {}, "", "MAYBE", "supported", "Supported", " SUPPORTED", "SUPPORTED ", "SUPPORTED\n", "CONTRADICT", "INVENTED\u00a0"],
+    "model": [null, 0, 1, true, false, 1.5, [], ["x"], {}, {"a": "b"}, "", " ", "\t", "\u00a0", "\u3000", "a\nb", "a\rb", "a\u000bb", "a\fb", "a\u001cb", "a\u001db", "a\u001eb", "a\u0085b", "a\u2028b", "a\u2029b", "x\n", "\nx", "\r\n"],
+    "model_or_null": [0, 1, true, false, 1.5, [], ["x"], {}, {"a": "b"}, "", " ", "\t", "\u00a0", "\u3000", "a\nb", "a\rb", "a\u000bb", "a\fb", "a\u001cb", "a\u001db", "a\u001eb", "a\u0085b", "a\u2028b", "a\u2029b", "x\n", "\nx", "\r\n"]
+  },
   "bad_j": [
     {"name": "11a_verdict_maybe", "row": "11a", "patch": [{"op": "set", "path": ["recheck", "entries", 0, "verdict"], "value": "MAYBE"}]},
     {"name": "11b_models_tests_one_space", "row": "11b", "patch": [{"op": "set", "path": ["models", "tests"], "value": " "}]},
@@ -43,10 +104,14 @@
     {"why": "refused, but a temp file stays beside P", "exit": 2, "answer": {"ok": false, "exit": 2, "phase": "facts", "error": "facts_invalid: models.tests"}, "folder_add": ".acme-review-facts.json.tmp"},
     {"why": "accepted the bad J and wrote it", "exit": 0, "answer": {"ok": true, "exit": 0, "phase": "facts"}, "file": "junk"},
     {"why": "accepted the bad J, wrote nothing", "exit": 0, "answer": {"ok": true, "exit": 0, "phase": "facts"}},
-    {"why": "refused with another token", "exit": 2, "answer": {"ok": false, "exit": 2, "phase": "facts", "error": "inputs_missing: docs/specs/acme-review-facts.json"}},
-    {"why": "a bad J read as a usage error", "exit": 2, "answer": {"ok": false, "exit": 2, "phase": "facts", "error": "usage: --facts-json"}, "not_for": "usage:"},
+    {"why": "refused with another token", "exit": 2, "answer": {"ok": false, "exit": 2, "phase": "facts", "error": "inputs_missing: docs/specs/acme-review-facts.json"}, "token_only": true},
+    {"why": "a bad J read as a usage error", "exit": 2, "answer": {"ok": false, "exit": 2, "phase": "facts", "error": "usage: --facts-json"}, "not_for": "usage:", "token_only": true},
     {"why": "refused as a finding, exit 1", "exit": 1, "answer": {"ok": false, "exit": 1, "phase": "facts", "error": "facts_invalid: models.tests"}},
     {"why": "process exit differs from the answer's exit", "exit": 1, "answer": {"ok": false, "exit": 2, "phase": "facts", "error": "facts_invalid: models.tests"}},
-    {"why": "no answer at all (today's missing script)", "exit": 2, "answer": null}
+    {"why": "no answer at all (today's missing script)", "exit": 2, "answer": null},
+    {"why": "refusal printed with ok true (C-TRUTH-01: ok = (exit = 0))", "exit": 2, "good_set": {"ok": true}},
+    {"why": "refusal printed with phase review (C-TRUTH-01: phase = the subcommand)", "exit": 2, "good_set": {"phase": "review"}},
+    {"why": "refusal whose error has no token shape", "exit": 2, "good_set": {"error": "something went wrong"}},
+    {"why": "refusal whose error is null", "exit": 2, "good_set": {"error": null}}
   ]
 }

@@ -1,7 +1,7 @@
 {
   "claim": "C-TRUTH-12",
   "lane": "facts",
-  "rows": "docs/specs/truth-phases-claims.md, C-TRUTH-12 rows 12a to 12l (12l also with the earlier file at --base, the predicate's own words); E patches apply to G's facts object, J patches to j_base",
+  "rows": "docs/specs/truth-phases-claims.md, C-TRUTH-12 rows 12a to 12n (12l also with the earlier file at --base, the predicate's own words; 12m a --base that names no commit; 12n a survivor carried over two runs); E patches apply to G's facts object, J patches to j_base",
   "write_marker": "j_base sets independence_ok false while every earlier file the world plants holds G's true, so a file at P this run did not write (the planted one left in place) reads red: the fixture-echo guard (doctrine T12)",
   "j_base": {
     "models": {"claims": "model-c", "tests": "model-t", "review": "model-r", "recheck": "model-k", "equivalents": "model-j"},
@@ -23,6 +23,7 @@
     "judged_by_survivors_only": "only J's survivor names count as judged",
     "judged_by_equivalent_only": "only J's equivalent names count as judged",
     "details_missing": "carried survivors lose their details",
+    "details_only_equivalents": "carried survivors' details read from the earlier equivalents.details only (a second-generation survivor, one E carried itself, loses its details)",
     "disk_under_base": "with --base, the disk copy read instead of git show B:P",
     "git_head_without_base": "without --base, git show HEAD:P read instead of the disk copy",
     "fallback_disk": "with --base and no file at B, the disk copy read"
@@ -162,6 +163,15 @@
       "j_patch": [{"op": "set", "path": ["equivalents"], "value": {"checked": 1, "survivors": [{"mutant": "M7", "input": "I7", "breaks": "B7", "kill_row": "K7"}], "equivalent": []}}],
       "doc_expected": {"equivalents_survivors": ["M7"], "carried": {"contradicts": [], "toothless": [], "survivors": [], "details": {}}},
       "kills": ["judged_by_equivalent_only", "keep_all"]
+    },
+    {
+      "name": "12n_second_generation_survivor_keeps_details_from_carried",
+      "row": "12n",
+      "world": [{"op": "facts", "patch": [{"op": "set", "path": ["carried"], "value": {"contradicts": [], "toothless": [], "survivors": ["M7"], "details": {"M7": {"input": "I7", "breaks": "B7", "kill_row": "K7"}}}}]}],
+      "base": null,
+      "j_patch": [],
+      "doc_expected": {"carried": {"contradicts": [], "toothless": [], "survivors": ["M7"], "details": {"M7": {"input": "I7", "breaks": "B7", "kill_row": "K7"}}}},
+      "kills": ["details_only_equivalents", "details_missing", "no_carried_union", "drop_all"]
     }
   ],
   "refusals": [
@@ -180,6 +190,20 @@
         {"op": "facts", "patch": []}
       ],
       "base": "B"
+    }
+  ],
+  "base_refusals": [
+    {
+      "name": "12m_base_is_a_hex_id_no_commit_has",
+      "row": "12m",
+      "world": [{"op": "facts", "patch": "$e_contradicts_two"}],
+      "base_raw": "0123456789abcdef0123456789abcdef01234567"
+    },
+    {
+      "name": "12m_base_is_a_name_no_ref_has",
+      "row": "12m",
+      "world": [{"op": "facts", "patch": "$e_contradicts_two"}],
+      "base_raw": "no-such-commit"
     }
   ]
 }

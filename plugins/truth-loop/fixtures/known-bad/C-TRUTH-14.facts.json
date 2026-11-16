@@ -1,7 +1,7 @@
 {
   "claim": "C-TRUTH-14",
   "lane": "facts",
-  "rows": "docs/specs/truth-phases-claims.md, C-TRUTH-14 rows 14a to 14i (and one predicate case: both names padded, so a lone missing trim shows); G's facts with the named models changed, bound fresh; models_patch keys are models keys",
+  "rows": "docs/specs/truth-phases-claims.md, C-TRUTH-14 rows 14a to 14m (and one predicate case: both names padded, so a lone missing trim shows); G's facts with the named models changed, bound fresh; models_patch keys are models keys",
   "mutants": {
     "exact": "names compared as they are, no fold",
     "no_strip": "lower-case without trim",
@@ -10,6 +10,10 @@
     "part_in_author_only": "equal only when the reviewer part (or the re-check, the judge) sits inside the author",
     "author_in_part_only": "equal only when the author sits inside the reviewer part (or the re-check, the judge)",
     "no_split": "the reviewer name never split at +",
+    "only_first_part": "only the first part of the reviewer name compared",
+    "only_last_part": "only the last part of the reviewer name compared",
+    "split_once": "the reviewer name split at its first + only (the rest stays one part)",
+    "blank_part_skipped": "a blank part of the reviewer name (nothing between two + or after the last) never compared",
     "recheck_vs_claims_fails": "a re-check fold equal to the claims author fails",
     "judge_vs_claims_fails": "a judge fold equal to the claims author fails",
     "empty_judge_reads_missing": "a judge that ran on nothing reads judge_missing",
@@ -30,6 +34,10 @@
     {"name": "14f_judge_equal_to_the_claims_author_passes", "row": "14f", "models_patch": {"equivalents": "model-c"}, "expect": {"exit": 0, "findings": [], "exact": true}, "kills": ["judge_vs_claims_fails"]},
     {"name": "14g_review_inside_both_authors_prints_both_review_findings", "row": "14g", "models_patch": {"review": "model"}, "expect": {"exit": 1, "findings": ["review_equals_claims", "review_equals_tests"], "exact": false}, "kills": ["exact", "author_in_part_only"]},
     {"name": "14h_judge_that_ran_on_nothing_passes", "row": "14h", "models_patch": {}, "expect": {"exit": 0, "findings": [], "exact": true}, "kills": ["empty_judge_reads_missing"]},
-    {"name": "14i_two_lane_reviewer_split_at_plus", "row": "14i", "models_patch": {"review": "opus-x+del-t"}, "expect": {"exit": 1, "findings": ["review_equals_tests"], "exact": true}, "kills": ["no_split"]}
+    {"name": "14i_two_lane_reviewer_split_at_plus", "row": "14i", "models_patch": {"review": "opus-x+del-t"}, "expect": {"exit": 1, "findings": ["review_equals_tests"], "exact": true}, "kills": ["no_split", "only_first_part"]},
+    {"name": "14j_matching_part_first_of_two", "row": "14j", "models_patch": {"review": "del-t+opus-x"}, "expect": {"exit": 1, "findings": ["review_equals_tests"], "exact": true}, "kills": ["only_last_part", "no_split"]},
+    {"name": "14k_matching_part_in_the_middle_of_three", "row": "14k", "models_patch": {"review": "opus-x+del-t+gpt-y"}, "expect": {"exit": 1, "findings": ["review_equals_tests"], "exact": true}, "kills": ["only_first_part", "only_last_part", "split_once", "no_split"]},
+    {"name": "14l_recheck_and_judge_each_match_a_middle_part_of_four", "row": "14l", "models_patch": {"review": "opus-x+del-k+del-j+gpt-y"}, "expect": {"exit": 1, "findings": ["recheck_equals_review", "judge_equals_review"], "exact": true}, "kills": ["only_first_part", "only_last_part", "split_once", "no_split"]},
+    {"name": "14m_blank_part_after_the_plus_equals_every_name", "row": "14m", "models_patch": {"review": "opus-x+"}, "expect": {"exit": 1, "findings": ["review_equals_claims", "review_equals_tests", "recheck_equals_review", "judge_equals_review"], "exact": true}, "kills": ["blank_part_skipped", "no_split", "only_first_part"]}
   ]
 }
