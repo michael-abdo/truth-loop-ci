@@ -512,7 +512,9 @@ Covers: R-TRUTH-10
 
 **Predicate.** Every drive run in this doc prints one JSON object. A bad value → `{ok: false, exit: 2, phase:
 "drive", error: "usage: …"}`, exit 2, no GP run: a slug or `--timeout` R-GATE-01's patterns refuse, a missing required
-flag, an unknown flag or phase, a flag with no value. A value those patterns accept reaches GP as given. A
+flag, an unknown flag or phase, a required flag with no value. An optional flag (`--timeout`, `--fixtures`,
+`--id-pattern`) with no value is usage or dropped (R-TRUTH-01 leaves it open), never a crash that prints no object nor
+the bare flag handed on. A value those patterns accept reaches GP as given. A
 `--timeout` a lenient reader takes though GP's pattern refuses (`+5`, `5.0`, `1e2`, `007`, a Unicode digit, `1e999`)
 is a usage object or handed on as seconds GP accepts, never GP's silent refusal. A missing input, an invalid map, a
 name outside R or `claims_author_unknown` → `{ok: false, exit: 2, phase: "drive", slug, stage: p, mode: "checker" |
@@ -522,13 +524,15 @@ name outside R or `claims_author_unknown` → `{ok: false, exit: 2, phase: "driv
 (`bad_values`) → usage; `good_timeouts` (`1` … `99999`) → as given; `ambiguous_timeouts` → usage or seconds GP accepts;
 20b `--slug` `-bad`, `a b`, a trailing line end (D9), `.acme`, `a/b`, `acmé`, empty … → usage; `good_slugs` → as given;
 20c `--resume-only --force` → usage (§4 Q5); 20d `drive frob`, `drive inputs`, a missing required flag, an unknown
-flag, `--slug` with no value → usage; 20e G minus the test file, `drive test --resume-only` → `inputs_missing:`, mode
+flag, `--slug` with no value → usage; an optional flag last with no value (`dangling_optional`: `--timeout` on each
+phase, `--fixtures` on three, `--id-pattern` on two) → usage or dropped; 20e G minus the test file,
+`drive test --resume-only` → `inputs_missing:`, mode
 `resume-only`, `ledger.jsonl` byte length kept (spec line); the same in a checker run; minus the spec, claims doc, facts
 or handoff of its phase → `inputs_missing:`; 20f a map not JSON, `[]`, `{"claims": []}`, naming `../x`, an absolute
 name or a folder → `map_invalid:`; the test file or the spec linked outside R → `inputs_outside:`; 20g the claims doc
 edited, `drive claim` → `claims_author_unknown:`, mode `checker`. In every refusal row the DS log stays empty.
 **Tautology.** An empty stdout fails the parse, so passing GP's silent refusal through reads red; each forwarded
-`--timeout` is read against R-GATE-01's pattern.
+`--timeout` is read against R-GATE-01's pattern, and a bare flag on the driver line fails the line check.
 
 #### C-TRUTH-21 · With no `truth` arg the workflow behaves exactly as at base
 

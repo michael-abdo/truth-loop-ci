@@ -1716,7 +1716,7 @@ INPUT_ROWS = [r for r in F20["rows"] if r["expect"]["token"] != "usage"]
 @pytest.mark.parametrize("row", USAGE_ROWS, ids=lambda r: r["id"])
 def test_C_TRUTH_20_a_to_d_bad_value_is_one_usage_object_and_no_driver_run(tmp_path, row):
     """@claim C-TRUTH-20 · 20a-20d. --timeout 0 (spec line), -5, 1.5, abc; --slug -bad, 'a b'; --resume-only --force in
-    either order; drive frob and drive inputs (no phase); an unknown flag; a flag with no value; no --root, --slug,
+    either order; drive frob and drive inputs (no phase); an unknown flag; --slug with no value; no --root, --slug,
     --spec, --claims or --map: one object {ok false, exit 2, phase drive, error 'usage: ...'}, exit 2, the DS log
     empty, nothing written; the twin reaches the driver once. Today RED: truth_gate.py does not exist."""
     refusal_case(tmp_path, row)
@@ -1837,4 +1837,35 @@ def test_C_TRUTH_20_a_c_a_timeout_a_lenient_reader_could_take_is_refused_or_hand
             found += handed_on_problems(g, p, ds, canned, ctx, tree0)
         if found:
             wrong.append((c["id"], c["why"], found))
+    assert wrong == [], wrong
+
+
+def test_C_TRUTH_20_d_a_dangling_optional_flag_is_usage_or_dropped_never_a_crash_or_a_bare_flag(tmp_path):
+    """@claim C-TRUTH-20 · 20d. One G and one DS; for each of dangling_optional (--timeout on claim, test, review and
+    handoff; --fixtures on test, review and handoff; --id-pattern on claim and test) the flag given last with no
+    value: drive either refuses it as usage (one object, exit 2, no driver run, nothing written) or drops the flag and
+    hands the driver the line C-TRUTH-18 names for a call without it (the phase's default timeout, no --fixtures or
+    --id-pattern given), DS's bytes and exit passed through. R-TRUTH-01 leaves a flag without its value open, so both
+    readings pass; the two outcomes neither reading accepts read red: a crash that prints no object (an empty stdout
+    reaches the relay) and the bare flag handed on (GP refuses it with no output). Today RED: truth_gate.py does not
+    exist."""
+    for predicate in ("drive_refusal", "drive_line", "pass_through"):
+        bf_guard(F20, predicate)
+    g = G(tmp_path)
+    seed_row(g)
+    canned = ds_canned()
+    tg, log = make_ds(g.top, canned, 0)
+    wrong = []
+    for row in F20["dangling_optional"]:
+        phase = row["phase"]
+        flags = edit_flags(g.flags(phase), {}, [], row["flag"])
+        tree0, jsonl0 = snapshot(g.root), base.jsonl_bytes(g.root)
+        p, ds = run_value(g, tg, log, phase, flags=flags)
+        refused = drive_refusal_problems(refusal_obs(g, p, ds, tree0, jsonl0), {"token": "usage"})
+        if not refused:
+            continue  # one reading: a usage object, no driver run, nothing written
+        ctx = line_ctx(g.root, tg, phase, "checker", DEFAULT_TIMEOUT[phase], False, il=disk_il(g.root, phase))
+        found = handed_on_problems(g, p, ds, canned, ctx, tree0)
+        if found:
+            wrong.append((row["id"], row["why"], "neither a usage refusal nor the flag dropped", refused, found))
     assert wrong == [], wrong
