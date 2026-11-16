@@ -109,6 +109,34 @@
       "faults": {"the latest row of any stage": {"claims_model": null}}
     },
     {
+      "name": "d_passing_claim_row_with_an_empty_text_model",
+      "row": "24d",
+      "setup": [{"op": "claim_row_model", "model": ""}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
+      "faults": {"an empty text is an author": {"claims_model": ""}}
+    },
+    {
+      "name": "d_passing_claim_row_with_a_space_model",
+      "row": "24d",
+      "setup": [{"op": "claim_row_model", "model": " "}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
+      "faults": {"white space is an author": {"claims_model": " "}}
+    },
+    {
+      "name": "d_passing_claim_row_with_a_tab_model",
+      "row": "24d",
+      "setup": [{"op": "claim_row_model", "model": "\t"}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
+      "faults": {"a tab is an author": {"claims_model": "\t"}}
+    },
+    {
+      "name": "d_space_model_row_after_a_model_pass",
+      "row": "24d",
+      "setup": [{"op": "claim_row_of_slug", "slug": "acme"}, {"op": "claim_row_model", "model": " "}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
+      "faults": {"the older model fills a blank": {"claims_model": "model-c"}, "white space is an author": {"claims_model": " "}}
+    },
+    {
       "name": "e_branch_truth_acme_1_tests",
       "row": "24e",
       "setup": [{"op": "branch", "name": "truth/acme-1-tests"}],
