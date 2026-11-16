@@ -232,6 +232,8 @@ outside `.git/` (path, type, bytes, link target), `git status --porcelain --untr
 once the process exits, and the folder those tests run in (the scratch copy of R-TRUTH-05 step 2, "under the system
 temp folder") lies under T and no longer exists once the process exits: the system temp folder is the folder
 `TMPDIR` names, so a copy made under a fixed folder elsewhere (`/var/tmp`, a cache folder), removed or not, breaks it.
+The same holds for the empty `--tests` folder claim hands `claims_check` (R-TRUTH-03): it lies under T (compared by
+real path) and no longer exists once the process exits.
 **Scope** those six subcommands. **Evidence** E4 (the test's snapshots).
 **Rows.** 04a G, each subcommand at exit 0; 04b G+a passing fixture (test exit 1); 04c `--test-command "node x"` (exit
 2); 04d G+tests writing `<rootdir>/written.txt` and `<rootdir>/.truth/x` → neither in R, T empty after test and
@@ -242,9 +244,14 @@ doc absent (claim), `claims_check` printing nothing (claim, test), `check_handof
 `map_invalid` from `inputs`; 04k `--bogus 1` on each of the six (exit 2, `usage:`); 04l G minus `.git` (no repo, and
 none made) → test, handoff exit 2 `not_a_repo`, T empty; 04m G + tests that write, at import, the folder above their
 own `tests/` (the scratch copy they sit in) to a sentinel outside R and T → test and handoff: every path written lies
-under T (compared by real path) and no longer exists once TG exits.
+under T (compared by real path) and no longer exists once TG exits; 04n a layout copy whose `claims_check.py` logs
+its argv (as 03a's recording copy does) and then runs the real tool → claim, exit 0 on G and exit 1 with a `Covers:`
+line gone: every `--tests` folder it was handed lies under T (compared by real path) and no longer exists once TG
+exits.
 **Tautology.** 04d is the null-target: only a run in R puts `written.txt` there. 04m: tests that never ran write no path
 (a recorded path set that is empty reads red), and tests run in R itself (not a copy) write R, a path outside T.
+04n: a recording tool that was never reached logs no `--tests` folder (an empty record reads red), and an empty T alone proves nothing, since a folder made elsewhere
+leaves T empty.
 
 #### C-TRUTH-05 · Claim gate: the four spec findings and spec drift decide, nothing else
 
