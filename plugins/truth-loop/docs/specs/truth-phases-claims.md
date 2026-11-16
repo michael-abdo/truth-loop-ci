@@ -814,8 +814,8 @@ passes on its own. The deny list names words the owner chose, so the machine-pat
 its B_f is a scratch tree with one path per root (one hit each) and lookalikes that must not hit (a relative path, a
 URL, a longer folder name, a `__pycache__` file, a binary file, a symlink).
 **Not claimed.** What the deny list holds: the owner keeps it outside the tree. Roots beyond the five (a Windows
-drive, system folders).
-**Today.** The digests and the clean scan hold; each is paired in its test with a half that needs `truth_gate.py`
+drive, system folders) are not scanned.
+**Today.** The digests and both clean scans hold; each is paired in its test with a half that needs `truth_gate.py`
 (35a with 35c's claim case, 35b with the scan of the built script), and 35c is red: all three tests are red.
 
 #### C-TRUTH-36 · After the retire commit: locked `--model` cases write rows, committed handoffs verify
