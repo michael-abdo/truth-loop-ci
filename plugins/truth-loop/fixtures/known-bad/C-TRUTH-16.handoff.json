@@ -1,7 +1,7 @@
 {
  "claim": "C-TRUTH-16",
  "lane": "handoff",
- "why": "C-TRUTH-16 (R-TRUTH-08, part two): the handoff gate measures the ids again in a fresh scratch copy with --test-command and only compares them with test_ids and baseline.failing. Same row form and setup verbs as C-TRUTH-15.handoff.json. A list expectation `set` compares the list as a set; `cut` and `rest` say the list holds `cut` distinct ids drawn from `pool`, then the marker \u2026[+rest].",
+ "why": "C-TRUTH-16 (R-TRUTH-08, part two): the handoff gate measures the ids again in a fresh scratch copy with --test-command and only compares them with test_ids and baseline.failing. Same row form and setup verbs as C-TRUTH-15.handoff.json. A list expectation `set` compares the list as a set; `pool` (the ids written out) or `pool_range` ([format, count]: the format with 0 to count-1) says the list holds each id of the pool once when the pool has at most 50 ids, and otherwise its first 50 (collection order or sorted order) and the marker \u2026[+K] for the K cut.",
  "rows": [
   {
    "name": "16a_committed_failing_test_more",
@@ -120,76 +120,136 @@
     ],
     "exact": true,
     "only_in_run": {
-     "cut": 50,
-     "rest": 10,
-     "pool": [
-      "tests/test_acme.py::test_extra[0]",
-      "tests/test_acme.py::test_extra[1]",
-      "tests/test_acme.py::test_extra[2]",
-      "tests/test_acme.py::test_extra[3]",
-      "tests/test_acme.py::test_extra[4]",
-      "tests/test_acme.py::test_extra[5]",
-      "tests/test_acme.py::test_extra[6]",
-      "tests/test_acme.py::test_extra[7]",
-      "tests/test_acme.py::test_extra[8]",
-      "tests/test_acme.py::test_extra[9]",
-      "tests/test_acme.py::test_extra[10]",
-      "tests/test_acme.py::test_extra[11]",
-      "tests/test_acme.py::test_extra[12]",
-      "tests/test_acme.py::test_extra[13]",
-      "tests/test_acme.py::test_extra[14]",
-      "tests/test_acme.py::test_extra[15]",
-      "tests/test_acme.py::test_extra[16]",
-      "tests/test_acme.py::test_extra[17]",
-      "tests/test_acme.py::test_extra[18]",
-      "tests/test_acme.py::test_extra[19]",
-      "tests/test_acme.py::test_extra[20]",
-      "tests/test_acme.py::test_extra[21]",
-      "tests/test_acme.py::test_extra[22]",
-      "tests/test_acme.py::test_extra[23]",
-      "tests/test_acme.py::test_extra[24]",
-      "tests/test_acme.py::test_extra[25]",
-      "tests/test_acme.py::test_extra[26]",
-      "tests/test_acme.py::test_extra[27]",
-      "tests/test_acme.py::test_extra[28]",
-      "tests/test_acme.py::test_extra[29]",
-      "tests/test_acme.py::test_extra[30]",
-      "tests/test_acme.py::test_extra[31]",
-      "tests/test_acme.py::test_extra[32]",
-      "tests/test_acme.py::test_extra[33]",
-      "tests/test_acme.py::test_extra[34]",
-      "tests/test_acme.py::test_extra[35]",
-      "tests/test_acme.py::test_extra[36]",
-      "tests/test_acme.py::test_extra[37]",
-      "tests/test_acme.py::test_extra[38]",
-      "tests/test_acme.py::test_extra[39]",
-      "tests/test_acme.py::test_extra[40]",
-      "tests/test_acme.py::test_extra[41]",
-      "tests/test_acme.py::test_extra[42]",
-      "tests/test_acme.py::test_extra[43]",
-      "tests/test_acme.py::test_extra[44]",
-      "tests/test_acme.py::test_extra[45]",
-      "tests/test_acme.py::test_extra[46]",
-      "tests/test_acme.py::test_extra[47]",
-      "tests/test_acme.py::test_extra[48]",
-      "tests/test_acme.py::test_extra[49]",
-      "tests/test_acme.py::test_extra[50]",
-      "tests/test_acme.py::test_extra[51]",
-      "tests/test_acme.py::test_extra[52]",
-      "tests/test_acme.py::test_extra[53]",
-      "tests/test_acme.py::test_extra[54]",
-      "tests/test_acme.py::test_extra[55]",
-      "tests/test_acme.py::test_extra[56]",
-      "tests/test_acme.py::test_extra[57]",
-      "tests/test_acme.py::test_extra[58]",
-      "tests/test_acme.py::test_extra[59]"
+     "pool_range": [
+      "tests/test_acme.py::test_extra[{}]",
+      60
      ]
     },
     "only_in_handoff": {
      "set": []
     }
    },
-   "why": "60 passing ids the handoff never listed: only_in_run holds its first 50, then \u2026[+10]"
+   "why": "60 more collected ids: only_in_run holds the first 50 and the marker for the 10 cut (the test fixes the count and the marker, and accepts collection order or sorted order for the 50)"
+  },
+  {
+   "name": "16f_fifty_more_collected_ids",
+   "row": "16f",
+   "setup": [
+    {
+     "append": "tests/test_acme.py",
+     "text": "\n\nimport pytest\n\n\n@pytest.mark.parametrize(\"n\", range(50))\ndef test_extra(n):\n    assert n >= 0\n"
+    }
+   ],
+   "expect": {
+    "exit": 1,
+    "findings": [
+     "handoff_changed",
+     "ids_differ"
+    ],
+    "exact": true,
+    "only_in_run": {
+     "pool_range": [
+      "tests/test_acme.py::test_extra[{}]",
+      50
+     ]
+    },
+    "only_in_handoff": {
+     "set": []
+    }
+   },
+   "why": "exactly 50 ids only in the run: all 50 listed, no marker (a build that cuts at 49 or marks at 50 reads red)"
+  },
+  {
+   "name": "16g_fifty_one_more_collected_ids",
+   "row": "16g",
+   "setup": [
+    {
+     "append": "tests/test_acme.py",
+     "text": "\n\nimport pytest\n\n\n@pytest.mark.parametrize(\"n\", range(51))\ndef test_extra(n):\n    assert n >= 0\n"
+    }
+   ],
+   "expect": {
+    "exit": 1,
+    "findings": [
+     "handoff_changed",
+     "ids_differ"
+    ],
+    "exact": true,
+    "only_in_run": {
+     "pool_range": [
+      "tests/test_acme.py::test_extra[{}]",
+      51
+     ]
+    },
+    "only_in_handoff": {
+     "set": []
+    }
+   },
+   "why": "51 ids only in the run: the first 50 and the marker \u2026[+1]"
+  },
+  {
+   "name": "16h_sixty_ids_only_in_the_handoff",
+   "row": "16h",
+   "setup": [
+    {
+     "handoff": {
+      "ghost_ids": 60
+     }
+    }
+   ],
+   "expect": {
+    "exit": 1,
+    "findings": [
+     "ids_differ"
+    ],
+    "exact": true,
+    "only_in_handoff": {
+     "pool_range": [
+      "tests/test_acme.py::test_ghost[{}]",
+      60
+     ]
+    },
+    "only_in_run": {
+     "set": []
+    }
+   },
+   "why": "the handoff lists 60 passing ids no test holds: only_in_handoff is cut at 50 with the marker as well (a build that cuts one list only reads red)"
+  },
+  {
+   "name": "16i_no_test_selected",
+   "row": "16i",
+   "test_command": "python3 -m pytest -q tests/test_acme.py -k no_such_test",
+   "setup": [
+    {
+     "handoff": {
+      "test_command": "python3 -m pytest -q tests/test_acme.py -k no_such_test"
+     }
+    }
+   ],
+   "expect": {
+    "exit": 1,
+    "findings": [
+     "no_tests_collected"
+    ]
+   },
+   "why": "the command selects no test: no id is collected, which is a finding of the row, not exit 2 (pytest also exits 5 on it, so collect_failed may stand beside it)"
+  },
+  {
+   "name": "16j_run_exits_with_3",
+   "row": "16j",
+   "setup": [
+    {
+     "write": "tests/conftest.py",
+     "text": "import pytest\n\n\ndef pytest_collection_finish(session):\n    if not session.config.option.collectonly:\n        pytest.exit(\"stop in the run\", returncode=3)\n"
+    }
+   ],
+   "expect": {
+    "exit": 1,
+    "findings": [
+     "run_failed"
+    ]
+   },
+   "why": "the collect works and the run ends with exit 3 (neither 0 nor 1): run_failed, a finding of the row"
   }
  ]
 }

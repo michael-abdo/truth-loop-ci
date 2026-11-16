@@ -564,34 +564,64 @@ Covers: R-TRUTH-08
 
 **Predicate.** `handoff --root R --handoff H --facts P --map M --claims C --test-command CMD [--input …]` runs
 `check_handoff.py --root R <abs H>`: its exit 2 → exit 2 `check_handoff_failed:`; `"fixtures": "unlocked"` or no
-`"version": 2` → `handoff_unlocked`; any other fault (`ok` false, `claims_map` ≠ `"ok"`, `fixtures` ≠ `"ok"`) →
-`handoff_changed` holding its `edited`, `missing`, `added`. `claims_path` ≠ C, `claims_map.path` ≠ M, or the set of
-`test_files` paths ≠ the map-named test files → `handoff_paths`; `test_command` ≠ CMD after strip →
-`test_command_mismatch`; `authored_by` `claims`, `tests` or `review` ≠ the facts' `models` of that name after strip
-→ `authored_by_mismatch` naming both. One run collects every finding. **Scope** `handoff`, part one. **Evidence** E1
-+ E3.
-**Rows.** 15a G → 0; 15b the handoff rewritten without `--fixtures` → `handoff_unlocked`; 15c one byte of
-`C-ACME-01.json` changed → `handoff_changed` naming `fixtures/known-bad/C-ACME-01.json` (spec line); 15d the test
-file edited → `handoff_changed`; `C-ACME-01.more.json` added → `handoff_changed`, it in `added`; 15e a handoff `{` →
-exit 2 `check_handoff_failed:`; 15f write_handoff given `--claims-path docs/x.md` (a committed copy of C), or an
-extra `--test-file` naming a fixture → `handoff_paths`; 15g CMD plus a trailing space → 0; CMD `python3 -m pytest
-tests/test_acme.py` → `test_command_mismatch`; 15h facts `models.tests` `model-x` → `authored_by_mismatch` naming
-`model-t` and `model-x`; ` model-t ` → 0; 15i 15f, 15g and 15h at once → all three.
-**Tautology.** 15a passes, so each negative proves its own branch; 15i kills a stop at the first finding.
+`"version": 2` → `handoff_unlocked`; any other fault (`ok` false, `claims_map` ≠ `"ok"` (`null` when the handoff pins
+no map), `fixtures` ≠ `"ok"`) → `handoff_changed` holding the `edited`, `missing`, `added` it was given: a locked test
+file, a locked fixture or the claims map edited or removed; a file added for a locked claim id. `claims_path` ≠ C,
+`claims_map.path` ≠ M, or the set of `test_files` paths ≠ the set of test files the map names (a path in one set only,
+on either side) → `handoff_paths`; `test_command` ≠ CMD → `test_command_mismatch`; `authored_by` `claims`, `tests` or
+`review` ≠ the facts' `models` of that name → `authored_by_mismatch` naming both values. Both sides of the command
+compare, and of each author compare, lose their leading and trailing blanks first. One run collects every finding
+(`handoff_unlocked` included), and an answer holds exactly the findings its row names. **Scope** `handoff`, part one.
+**Evidence** E1 + E3.
+**Rows.** 15a G → 0, also in the relay's form (`--spec` and every name of IL(handoff) as `--input`); 15b the handoff
+rewritten without `--fixtures` → `handoff_unlocked`, and with a locked test file edited after that rewrite → that and
+`handoff_changed` (the file in `edited`; a version-1 check has no `added`); 15c one byte of `C-ACME-01.json` changed →
+`handoff_changed` naming `fixtures/known-bad/C-ACME-01.json` (the spec's pass/fail line); 15d the test file edited →
+`handoff_changed`, it in `edited`; `C-ACME-01.more.json` added → it in `added`; 15e a handoff `{`, one with `version`
+3, one with `test_files` `[]`, or no handoff file → exit 2 `check_handoff_failed:`; 15f write_handoff given
+`--claims-path docs/x.md` (a committed copy of C), or an extra `--test-file` naming a fixture → `handoff_paths`; 15g
+CMD plus a trailing space → 0, CMD with a leading space → 0, the handoff's own `test_command` padded with blanks → 0,
+CMD `python3 -m pytest tests/test_acme.py` (no `-q`) → `test_command_mismatch`; 15h facts `models.tests`,
+`models.claims` or `models.review` `model-x` → `authored_by_mismatch` naming the handoff's value and `model-x`; `
+model-t ` as the facts' `models.tests`, a handoff `authored_by.claims` with blanks, and a review name with different
+blanks on each side → 0; 15i 15f, 15g and 15h at once → all three; 15j a locked fixture removed → `handoff_changed`,
+it in `missing`; 15k the claims map edited (a byte appended) → `handoff_changed`, it in `edited`; 15l `--map` naming a
+committed copy of the map at another path → `handoff_paths`; 15m a second test file with the map rebuilt over both and
+the handoff locking one → `handoff_paths`; 15n the locked handoff with `claims_map` set to `null` → `handoff_changed`
+(`handoff_paths` may stand beside it).
+**Tautology.** 15a passes, so each negative proves its own branch; 15i kills a stop at the first finding; the blank
+rows of 15g and 15h pad each side of each compare, so a build that strips one side, or neither, reads red, and the
+three author names kill a compare of fewer; 15j to 15m reach branches no other row reaches (a removed file, a map
+edit, each direction of the paths compare). 15b's second case kills a stop at `handoff_unlocked`; the version 3 and
+empty `test_files` handoffs parse, so their exit 2 is check_handoff's alone (a gate that swallows it reads red); 15n is
+exit 0 from check_handoff, so only the gate's own `"ok"` rule says NO.
+**Not claimed.** That the handoff's `fixtures.dir` equals the map's or `--fixtures`'s folder; `claims_commit_sha`,
+`tests_worktree_head` and `slug`, which the gate never compares; which operand "after trim" strips in the spec (this
+claim reads both); the answer for an absent, unreadable or invalid facts file or a `models` lacking a name (R-TRUTH-08
+names none; C-TRUTH-13 holds the review gate's); the order of the findings in one answer.
 
 #### C-TRUTH-16 · Handoff gate: the ids are measured again, fresh, and only compared
 
 Covers: R-TRUTH-08
 
 **Predicate.** The handoff checker runs C-TRUTH-07 (a) to (c) on a fresh copy with `--test-command`: collected set
-≠ `test_ids` or failing set ≠ `baseline.failing` → `ids_differ` with `only_in_handoff` and `only_in_run`, each cut
-as in C-TRUTH-07 (d); `unsupported_runner`, `not_a_repo` → exit 2 with that token; `collect_failed`,
-`no_tests_collected`, `run_failed` → findings. **Scope** `handoff`, part two. **Evidence** E1 + E3.
-**Rows.** 16a G+a committed failing `test_C_ACME_01_more` → `ids_differ`, its id in `only_in_run`; 16b C-ACME-02's
-fixture made passing → `ids_differ`, C-ACME-02's id in `only_in_handoff`; 16c `--test-command "node x"` → exit 2
-`unsupported_runner`; R without `.git` → exit 2 `not_a_repo`; 16d a module with a syntax error → `collect_failed`;
-16e 60 more collected ids → `only_in_run` holds 51 items, the last `…[+10]`.
-**Tautology.** 16b changes reality, not the file: a checker that re-reads the file reads red.
+≠ `test_ids` or failing set ≠ `baseline.failing` → `ids_differ` with `only_in_handoff` and `only_in_run`, each id once
+and each list cut on its own as in C-TRUTH-07 (d) (the first 50 ids, then `…[+K]`); `unsupported_runner`,
+`not_a_repo` → exit 2 with that token; `collect_failed`, `no_tests_collected`, `run_failed` → findings. The
+measurement runs whether or not a lock broke, so a committed change to a locked file lands in `handoff_changed`
+beside `ids_differ` (16a, 16b, 16e to 16g). **Scope** `handoff`, part two. **Evidence** E1 + E3.
+**Rows.** 16a G+a committed failing `test_C_ACME_01_more` → `ids_differ` (its id in `only_in_run`) and
+`handoff_changed`; 16b C-ACME-02's fixture made passing → `ids_differ` (C-ACME-02's id in `only_in_handoff`) and
+`handoff_changed`; 16c `--test-command "node x"` → exit 2 `unsupported_runner`; R without `.git` → exit 2
+`not_a_repo`; 16d a module with a syntax error → `collect_failed`; 16e 60 more collected ids → `only_in_run` holds 51
+items, the last `…[+10]`; 16f exactly 50 more → `only_in_run` holds all 50, no marker; 16g 51 more → 50 ids, then
+`…[+1]`; 16h the handoff lists 60 passing ids no test holds → `only_in_handoff` holds 51 items, the last `…[+10]`,
+`only_in_run` is empty, `ids_differ` alone; 16i `-k no_such_test` in the flag and in the handoff →
+`no_tests_collected` (exit 1; `collect_failed` may stand beside it); 16j a `conftest.py` that ends the run with exit
+code 3 after a clean collection → `run_failed`.
+**Tautology.** 16b changes reality, not the file: a checker that re-reads the file reads red. 16f and 16g bracket the
+cut at 50, 16h cuts the other list (a build that cuts one list reads red), 16i and 16j reach findings no earlier row
+reaches.
 
 #### C-TRUTH-17 · The driver records `--model` on checker rows; status still comes from the exit alone
 
@@ -916,13 +946,32 @@ run (`claims_branch`, `claims_sha`); each paired in its test with 29a (red today
 Covers: R-TRUTH-14
 
 **Predicate.** `claims_check.py`, `write_handoff.py` and `check_handoff.py` hash to this doc's header pins
-(claims_check over this doc reports no `source_drift` naming them); the checkers run those files and parse their
-output; `python3 -I skills/pipeline/scripts/agnostic_check.py --root . --deny ~/.config/truth-loop/agnostic-deny.txt`
-from the plugin root exits 0. **Scope** the three tools and the plugin tree. **Evidence** E1 + E4.
-**Rows.** 35a the test's own digests = the pins; 35b the agnostic check exits 0 (a missing deny list reads red); 35c
-paired: 05h, a garbage tool beside TG makes `claim` exit 2.
-**Tautology.** The pins sit in this doc (R17); 35c proves a checker reads the tool beside it.
-**Today.** 35a and 35b hold; 35c is red.
+(claims_check over this doc reports no `source_drift` naming them) and to the three digests the locked fixture of this
+claim holds, so a tool edited together with its pin still reads red. `claim` runs the `claims_check.py` and `handoff`
+the `check_handoff.py` that sit beside the gate's own real path, and parse what they print (`write_handoff.py` has no
+checker that runs it). `python3 -I skills/pipeline/scripts/agnostic_check.py --root .
+--deny ~/.config/truth-loop/agnostic-deny.txt` from the plugin root exits 0, with the built `truth_gate.py` among the
+files it scans; and no text file under the plugin root holds an absolute machine path: a slash, one of `Users`, `home`,
+`Volumes`, `private`, `opt/homebrew`, and a slash, with no word character, dot, tilde or hyphen before the first slash.
+**Scope** the three tools and the plugin tree. **Evidence** E1 + E4.
+**Rows.** 35a the test's own digests of the three tools = their header pins = the fixture's digests, and claims_check
+over this doc reports no `source_drift` naming them; in a scratch copy of this doc and its pinned files, one byte
+appended to a tool makes claims_check report `source_drift` `changed` for that tool and for no other, and the same
+byte with the pin rewritten to match still differs from the fixture's digest; 35b the agnostic check exits 0 (a
+missing, empty or comment-only deny list reads red), a probe deny list outside the tree, naming `import`, hits
+`skills/pipeline/scripts/truth_gate.py`, and the test's own scan (no list needed) finds no machine path in any text
+file, `truth_gate.py` among them; 35c paired: 05h, a garbage tool beside TG: `claim` beside a `claims_check.py` that
+prints `oops` → exit 2 `claims_check_failed:`, `handoff` beside a `check_handoff.py` that prints `oops` → exit 2 (no
+usable JSON; the spec fixes no token), each exit 0 beside the real tool in the same layout copy.
+**Tautology.** The pins sit in this doc (R17), so the fixture's digests are the second oracle, and the byte-appended
+copy is B_f for both; 35c proves a checker reads the tool beside it, and its real-tool control proves the layout copy
+passes on its own. The deny list names words the owner chose, so the machine-path scan is the half no list can fake;
+its B_f is a scratch tree with one path per root (one hit each) and lookalikes that must not hit (a relative path, a
+URL, a longer folder name, a `__pycache__` file, a binary file, a symlink).
+**Not claimed.** What the deny list holds: the owner keeps it outside the tree. Roots beyond the five (a Windows
+drive, system folders) are not scanned.
+**Today.** The digests and both clean scans hold; each is paired in its test with a half that needs `truth_gate.py`
+(35a with 35c's claim case, 35b with the scan of the built script), and 35c is red: all three tests are red.
 
 #### C-TRUTH-36 · After the retire commit: locked `--model` cases write rows, committed handoffs verify
 
@@ -930,19 +979,57 @@ Covers: R-TRUTH-14, R-TRUTH-09
 
 **Predicate.** (a) The argv of `4i_checker_with_model` (`fixtures/known-bad/C-GATE-01.cli.json`) and of
 `s_checker_mode_with_model` (`fixtures/known-bad/C-GATE-01.refuse-input.json`), expanded as their own tests expand
-them, against the built GP → exit 0 or 1 and one new row whose `model` = the value passed;
-`4i_resume_only_with_model` and `r5_resume_only_with_model` still exit 2 with an empty stdout and no row. (b) No
-JSON case under `fixtures/` with `--model` before `--` and neither `--inspection` nor `--resume-only` expects a
-usage refusal; both named ids exist; `CLAIM_LIST[("4i", "usage")]` of `test_gate_phase_r4_cli.py`, read by `ast`,
-lacks `checker --model`. (c) `docs/specs/gate-phase-handoff.json` is version 1 with slug `gate-phase-r5` and base's
-22 test-file paths, test command and map path; `check_handoff.py --root <repo top>` on it → exit 0, `checked` 22,
-`"fixtures": "unlocked"`, `claims_map` `"ok"`; each other committed handoff → exit 0. (d) The binding gate's full
-suite at the build tip: 0 failed, 0 errors, so every pre-existing test (C-HFX-11's handoff literal among them) stays
-green. **Scope** the gate-phase tests, fixtures and committed handoffs after the retire commit. **Evidence** E1 +
-E4; (d) E3, the summary line the build review records.
-**Rows.** 36a to 36d as listed.
-**Tautology.** (a) runs the cases' own argv; (b)'s existence check catches a re-pin that deletes a case.
-**Today.** (a) refuses and (b) finds two refusal cases: red.
+them, against the built GP → exit 0 or 1 and one new row whose `model` = the value passed (the jsonl record, and
+`ledger.py log` in another process); the three resume-only lines that pass `--model`, `4i_resume_only_with_model`,
+`r5_resume_only_with_model` and C-GATE-27's `i4_model_refused` (`fixtures/known-bad/C-GATE-27.resume-only.json`),
+still exit 2 with an empty stdout and no row. (b) No JSON case under `fixtures/` with `--model` before `--` and
+neither `--inspection` nor `--resume-only` expects a usage refusal; all five named ids exist; each of the two
+re-pinned cases passes a non-empty `--model` and asserts that the new row's `model` reads that value; `CLAIM_LIST[("4i",
+"usage")]` of `test_gate_phase_r4_cli.py`, read by `ast`, is base's 18-element entry without `checker --model`. (c)
+`docs/specs/gate-phase-handoff.json` is version 1 with slug `gate-phase-r5` and base's 22 test-file paths, test
+command and map path; `check_handoff.py --root <repo top>` on it → exit 0, `checked` 22, `"fixtures": "unlocked"`,
+`claims_map` `"ok"`; its `test_ids` are the ids a fresh collection of those 22 files lists (the same set, no id
+twice); each other committed handoff → exit 0. (d) The binding gate's full suite at the build tip: 0 failed, 0
+errors, so every pre-existing test (C-HFX-11's handoff literal among them) stays green. (e) The retire commit edits
+only what R-TRUTH-14 names. Byte for byte base's: the other 21 gate-phase test files; the other 99 `C-GATE-*`
+fixture files (C-GATE-27's among them); the r4 test file outside its `CLAIM_LIST` statement; every other case and
+key of the two re-pinned fixture files; `docs/specs/gate-phase-claims.md` but for the (s) and (4i) items of C-GATE-01
+(its other paragraphs, and the words around those two items). That doc holds neither refusal text, and the claims
+map's recorded digest of it is the digest of the doc as it stands.
+**Scope** the gate-phase tests, fixtures, claims doc and map, and committed handoffs after the retire commit.
+**Evidence** E1 + E4; (d) E3, the summary line the build review records.
+**Rows.** 36a for each of the two re-pinned cases: its locked argv exits 0 or 1 and leaves one new row with that model
+(jsonl and `ledger.py log` agree), after its resume-only partner refuses (exit 2, empty stdout, no row); a separate
+36a test for the third twin, which has no checker-mode partner: the refusal, paired with the retire mark
+(`CLAIM_LIST` lacks `checker --model`); 36b the search for a checker-mode `--model` refusal says NO on its own
+known-bad samples and leaves its controls alone (a line refused for another fault, such as an empty, repeated or
+multi-line value or a flag checker mode still refuses, is not this class), the pin check says NO on its own lazy
+re-pin samples (no `record.model`, no `row_model`, a refusal expected), all five ids exist, each re-pinned case
+asserts its model, the search finds nothing, and the `CLAIM_LIST` element is gone; 36c the version-1 handoff, then
+`check_handoff.py` on it and on each other handoff, its `test_ids` against a fresh collection from the repo top, then
+the retire mark and the handoff's r4 digest differing from base's; 36d every pre-existing test file collects, and five
+selections pass, each at least the count it names (the two re-pinned cases with their partners, `i4_model_refused`,
+the [gate-phase] case of C-HFX-07's committed-handoff test, C-HFX-11's handoff literal) with no failure, error, skip,
+xfail or xpass, then the retire mark; 36e the base digests of every file the retire commit may not touch, the
+claims-text check on the doc as it stands and its own self-check on ten edits of that doc (seven it refuses, three
+inside the two items it allows), then the retire mark, the usage entry, the refusal texts gone, the doc's digest
+moved and the map's source digest.
+**Tautology.** (a) runs the cases' own argv, and the three resume-only lines are its refusal half: a GP that took
+`--model` everywhere passes the checker cases and fails them. (b)'s existence check catches a re-pin that deletes a
+case, and its pin check a lazy r4 re-pin: the locked r4 harness reads the model only when the case holds it, so a case
+that dropped it stays green there (the refuse-input harness already expects no model when `row_model` is absent).
+(c)'s fresh collection catches a rewritten handoff that drops an id (that test unlocks) or invents one (it locks
+nothing): `check_handoff.py` compares neither. (e) alone reads files at base, against the digests the fixture holds,
+because the committed handoff, which locks those bytes, is itself rewritten by the retire commit; its claims-text
+oracle shows it can say NO by its own ten edits, and its last half reads the claims map's source digest, which
+`check_handoff.py` never compares to the doc.
+**Not claimed.** The rewritten gate-phase handoff's `baseline.failing` (the two re-pinned tests fail until the build
+tip; the spec fixes no value); the words that replace the two refusal texts. (e) reads "only the cases, lists and
+claims text named here" as: in the r4 test file, only the `CLAIM_LIST` statement may change; a retire commit that also
+needs another statement there reads red until the build review amends this claim.
+**Today.** 36a's checker cases are red (GP refuses `--model` in checker mode; the twin half holds), and the third
+twin's test is red at the retire mark alone (the refusal holds); 36b is red (the search finds the two refusal cases);
+36c, 36d and 36e are red at the retire mark, after their halves that read base's bytes hold: all seven tests are red.
 
 #### C-TRUTH-37 · The loop: a finding a throw hid fails the next run's review row
 
