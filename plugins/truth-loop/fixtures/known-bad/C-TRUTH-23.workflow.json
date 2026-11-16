@@ -685,6 +685,293 @@
      }
     }
    ]
+  },
+  {
+   "name": "23g_two_bad_probes_first_in_phase_order",
+   "row": "23g",
+   "why": "two probes answer a stop: the first in phase order names it (test before handoff; claim before review); every probe is still issued",
+   "variants": [
+    {
+     "label": "test_before_handoff",
+     "tg": {
+      "drive:test:resume-only": "refuse:inputs_outside: x",
+      "drive:handoff:resume-only": "refuse:ledger_stale: y"
+     },
+     "expect": {
+      "none": [
+       "plan",
+       "adopt",
+       "workflow",
+       "checker"
+      ],
+      "last_tg": "probe:handoff",
+      "probes": true,
+      "result": {
+       "stopped_at": "test"
+      },
+      "entries": [
+       {
+        "phase": "test",
+        "error_token": "inputs_outside"
+       }
+      ],
+      "entry_phases": [
+       "test"
+      ]
+     }
+    },
+    {
+     "label": "claim_before_review",
+     "tg": {
+      "drive:claim:resume-only": "refuse:claims_author_unknown: z",
+      "drive:review:resume-only": "refuse:inputs_outside: x"
+     },
+     "expect": {
+      "none": [
+       "plan",
+       "adopt",
+       "workflow",
+       "checker"
+      ],
+      "last_tg": "probe:handoff",
+      "probes": true,
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "error_token": "claims_author_unknown"
+       }
+      ],
+      "entry_phases": [
+       "claim"
+      ]
+     }
+    },
+    {
+     "label": "void_test_before_stop_review",
+     "tg": {
+      "drive:test:resume-only": {
+       "merge": {
+        "process_exit": 1
+       }
+      },
+      "drive:review:resume-only": "refuse:inputs_outside: x"
+     },
+     "expect": {
+      "none": [
+       "plan",
+       "adopt",
+       "workflow",
+       "checker"
+      ],
+      "last_tg": "probe:handoff",
+      "probes": true,
+      "result": {
+       "stopped_at": "test"
+      },
+      "entries": [
+       {
+        "phase": "test",
+        "error": "no_driver_answer"
+       }
+      ],
+      "entry_phases": [
+       "test"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "23h_hits_around_a_stop",
+   "row": "23h",
+   "why": "a hit before the stop keeps its entry, a hit after it gets none; the stop phase's entry holds the token (or no_driver_answer)",
+   "variants": [
+    {
+     "label": "claim_hit_test_stop_review_hit",
+     "tg": {
+      "drive:claim:resume-only": "hit",
+      "drive:test:resume-only": "refuse:inputs_outside: x",
+      "drive:review:resume-only": "hit"
+     },
+     "expect": {
+      "none": [
+       "plan",
+       "adopt",
+       "workflow",
+       "checker"
+      ],
+      "last_tg": "probe:handoff",
+      "probes": true,
+      "result": {
+       "stopped_at": "test"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "skipped": true,
+        "row_id": null,
+        "status": null,
+        "error": null
+       },
+       {
+        "phase": "test",
+        "error_token": "inputs_outside"
+       }
+      ],
+      "entry_phases": [
+       "claim",
+       "test"
+      ]
+     }
+    },
+    {
+     "label": "claim_hit_test_void_review_hit",
+     "tg": {
+      "drive:claim:resume-only": "hit",
+      "drive:test:resume-only": {
+       "merge": {
+        "process_exit": 1
+       }
+      },
+      "drive:review:resume-only": "hit"
+     },
+     "expect": {
+      "none": [
+       "plan",
+       "adopt",
+       "workflow",
+       "checker"
+      ],
+      "last_tg": "probe:handoff",
+      "probes": true,
+      "result": {
+       "stopped_at": "test"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "skipped": true,
+        "row_id": null,
+        "status": null,
+        "error": null
+       },
+       {
+        "phase": "test",
+        "error": "no_driver_answer"
+       }
+      ],
+      "entry_phases": [
+       "claim",
+       "test"
+      ]
+     }
+    },
+    {
+     "label": "claim_test_hit_review_stop_handoff_hit",
+     "tg": {
+      "drive:claim:resume-only": "hit",
+      "drive:test:resume-only": "hit",
+      "drive:review:resume-only": "refuse:map_invalid_not: x",
+      "drive:handoff:resume-only": "hit"
+     },
+     "expect": {
+      "none": [
+       "plan",
+       "adopt",
+       "workflow",
+       "checker"
+      ],
+      "last_tg": "probe:handoff",
+      "probes": true,
+      "result": {
+       "stopped_at": "review"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "skipped": true
+       },
+       {
+        "phase": "test",
+        "skipped": true
+       },
+       {
+        "phase": "review",
+        "error_token": "map_invalid_not"
+       }
+      ],
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "name": "23i_test_command_one_word_for_the_shell",
+   "row": "23i",
+   "why": "test_command holding quote marks, $, backticks, a backslash and shell operators reaches the test and handoff lines (probe and checker) as one shell word, byte for byte, with nothing the relay's shell would expand or run",
+   "tg": {
+    "drive:claim:resume-only": "hit",
+    "drive:test:resume-only": "hit",
+    "drive:review:resume-only": "hit",
+    "drive:handoff:resume-only": "hit"
+   },
+   "variants": [
+    {
+     "label": "both_quote_marks",
+     "truth_patch": {
+      "test_command": "python3 -m pytest -q tests/test_acme.py -k \"a or b's\""
+     },
+     "tg": {
+      "drive:test:resume-only": "miss",
+      "drive:handoff:resume-only": "miss"
+     },
+     "expect": {
+      "probes": true,
+      "shell_split": true,
+      "after_probes": "plan",
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "child_ran": true
+      }
+     }
+    },
+    {
+     "label": "expansions_and_operators",
+     "truth_patch": {
+      "test_command": "python3 -m pytest -q tests/test_acme.py -k \"$(id) `id` $HOME a\\b\" ; echo done | cat > out && ls *.py"
+     },
+     "tg": {
+      "drive:test:resume-only": "miss",
+      "drive:handoff:resume-only": "miss"
+     },
+     "expect": {
+      "probes": true,
+      "shell_split": true,
+      "after_probes": "plan",
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "child_ran": true
+      }
+     }
+    }
+   ]
   }
  ],
  "mutants": [
@@ -1260,7 +1547,7 @@
    ],
    "plant": [
     {
-     "replace": "const q = (s) => `'${s}'`",
+     "replace": "const q = (s) => `'${s.split(\"'\").join(`'\"'\"'`)}'`",
      "with": "const q = (s) => s"
     }
    ],
@@ -1503,6 +1790,104 @@
     }
    ],
    "problem_contains": "the same command went to 2 agents"
+  },
+  {
+   "name": "m23_last_bad_probe_names_the_stop",
+   "why": "the last bad probe, not the first, ends the run",
+   "rows": [
+    "23g_two_bad_probes_first_in_phase_order"
+   ],
+   "plant": [
+    {
+     "replace": "for (let i = 0; i < PH.length; i++) {\n    const ph = PH[i]",
+     "with": "for (let i = PH.length - 1; i >= 0; i--) {\n    const ph = PH[i]"
+    }
+   ],
+   "problem_contains": "stopped_at"
+  },
+  {
+   "name": "m23_hits_after_a_stop_kept",
+   "why": "a hit after the stop also becomes an entry",
+   "rows": [
+    "23h_hits_around_a_stop"
+   ],
+   "plant": [
+    {
+     "replace": "      keepT(ph, r)\n      return done(ph)\n",
+     "with": "      keepT(ph, r)\n      for (let j = i + 1; j < PH.length; j++) if (probes[j] && probes[j].exit === 0 && probes[j].skipped === true) keepT(PH[j], probes[j])\n      return done(ph)\n"
+    }
+   ],
+   "problem_contains": "entry"
+  },
+  {
+   "name": "m23_stop_drops_earlier_hits",
+   "why": "a stop keeps its own entry alone: the hits before it lose theirs",
+   "rows": [
+    "23h_hits_around_a_stop"
+   ],
+   "plant": [
+    {
+     "replace": "      keepT(ph, r)\n      return done(ph)\n",
+     "with": "      for (const p of PH) { const k = phases.findIndex((x) => x.phase === p); if (k >= 0) phases.splice(k, 1) }\n      keepT(ph, r)\n      return done(ph)\n"
+    }
+   ],
+   "problem_contains": "entry"
+  },
+  {
+   "name": "m23_void_stop_drops_earlier_hits",
+   "why": "a void answer's stop drops the hits before it",
+   "rows": [
+    "23h_hits_around_a_stop"
+   ],
+   "plant": [
+    {
+     "replace": "if (voidDrive(r, ph, 'resume-only')) return stopT(ph, 'no_driver_answer')",
+     "with": "if (voidDrive(r, ph, 'resume-only')) { for (const p of PH) { const k = phases.findIndex((x) => x.phase === p); if (k >= 0) phases.splice(k, 1) } return stopT(ph, 'no_driver_answer') }"
+    }
+   ],
+   "problem_contains": "entry"
+  },
+  {
+   "name": "m23_test_command_double_quoted",
+   "why": "the test command in plain double quotes: the shell reads $, backticks and the inner quote",
+   "rows": [
+    "23i_test_command_one_word_for_the_shell"
+   ],
+   "plant": [
+    {
+     "replace": "const q = (s) => `'${s.split(\"'\").join(`'\"'\"'`)}'`",
+     "with": "const q = (s) => `\"${s}\"`"
+    }
+   ],
+   "problem_contains": "quote:"
+  },
+  {
+   "name": "m23_test_command_single_quoted_unescaped",
+   "why": "single quotes with no escape for a quote inside",
+   "rows": [
+    "23i_test_command_one_word_for_the_shell"
+   ],
+   "plant": [
+    {
+     "replace": "const q = (s) => `'${s.split(\"'\").join(`'\"'\"'`)}'`",
+     "with": "const q = (s) => `'${s}'`"
+    }
+   ],
+   "problem_contains": "quote:"
+  },
+  {
+   "name": "m23_test_command_double_quote_escape_partial",
+   "why": "double quotes that escape the double quote and the backslash but not $ or the backtick",
+   "rows": [
+    "23i_test_command_one_word_for_the_shell"
+   ],
+   "plant": [
+    {
+     "replace": "const q = (s) => `'${s.split(\"'\").join(`'\"'\"'`)}'`",
+     "with": "const q = (s) => '\"' + s.replace(/([\"\\\\])/g, '\\\\$1') + '\"'"
+    }
+   ],
+   "problem_contains": "quote:"
   }
  ]
 }

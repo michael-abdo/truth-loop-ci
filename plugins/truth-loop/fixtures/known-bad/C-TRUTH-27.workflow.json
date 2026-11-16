@@ -1412,6 +1412,38 @@
      "claim"
     ]
    }
+  },
+  {
+   "name": "27i_no_id_pattern_no_timeout",
+   "row": "27i",
+   "why": "a run given no truth.id_pattern and no timeout: no drive line, probe or checker, holds --id-pattern or --timeout; one given an id_pattern may carry it, as given",
+   "variants": [
+    {
+     "label": "none_given"
+    },
+    {
+     "label": "id_pattern_given",
+     "truth_patch": {
+      "id_pattern": "C-ACME-[0-9]+"
+     }
+    }
+   ],
+   "expect": {
+    "adopt": {
+     "post_throw": false
+    },
+    "drives": [
+     "claim",
+     "test",
+     "review",
+     "handoff"
+    ],
+    "result": {
+     "stopped_at": null,
+     "child_ran": true
+    },
+    "probes": true
+   }
   }
  ],
  "mutants": [
@@ -2091,7 +2123,7 @@
    ],
    "plant": [
     {
-     "replace": "const q = (s) => `'${s}'`",
+     "replace": "const q = (s) => `'${s.split(\"'\").join(`'\"'\"'`)}'`",
      "with": "const q = (s) => s"
     }
    ],
@@ -2544,6 +2576,62 @@
     }
    ],
    "problem_contains": "the same command went to 2 agents"
+  },
+  {
+   "name": "m27_id_pattern_default_on_claim_line",
+   "why": "a made-up --id-pattern on the claim line when the run gave none",
+   "rows": [
+    "27i_no_id_pattern_no_timeout"
+   ],
+   "plant": [
+    {
+     "replace": "claim: `--spec ${A.spec} --claims ${T.claims_path}`,",
+     "with": "claim: `--spec ${A.spec} --claims ${T.claims_path} --id-pattern 'ZZZ-[0-9]+'`,"
+    }
+   ],
+   "problem_contains": "--id-pattern"
+  },
+  {
+   "name": "m27_id_pattern_value_changed",
+   "why": "the given id_pattern respelt on the claim line",
+   "rows": [
+    "27i_no_id_pattern_no_timeout"
+   ],
+   "plant": [
+    {
+     "replace": "claim: `--spec ${A.spec} --claims ${T.claims_path}`,",
+     "with": "claim: `--spec ${A.spec} --claims ${T.claims_path}${'id_pattern' in T ? \" --id-pattern 'ZZZ-[0-9]+'\" : ''}`,"
+    }
+   ],
+   "problem_contains": "--id-pattern"
+  },
+  {
+   "name": "m27_timeout_on_checker_lines",
+   "why": "a --timeout on every checker-mode drive line",
+   "rows": [
+    "27i_no_id_pattern_no_timeout"
+   ],
+   "plant": [
+    {
+     "replace": "${probe ? ' --resume-only' : ''}",
+     "with": "${probe ? ' --resume-only' : ' --timeout 99999'}"
+    }
+   ],
+   "problem_contains": "--timeout"
+  },
+  {
+   "name": "m27_timeout_on_probe_lines",
+   "why": "a --timeout on every resume-only probe line",
+   "rows": [
+    "27i_no_id_pattern_no_timeout"
+   ],
+   "plant": [
+    {
+     "replace": "${probe ? ' --resume-only' : ''}",
+     "with": "${probe ? ' --resume-only --timeout 600' : ''}"
+    }
+   ],
+   "problem_contains": "--timeout"
   }
  ]
 }
