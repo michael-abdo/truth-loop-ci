@@ -724,13 +724,17 @@ again → each skipped, no new row; 18h G's fixtures moved to `fx/kb` (map rebui
 exit 0; 18i a flag p's checker does not take (`stray_rows`, ten) → no line that carries the flag to the checker or
 grows the list: one usage object and no run, or the 18a line without it (18j pins which); 18j the same ten rows
 (checker mode and a `--resume-only` probe) → one usage object (exit 2, `phase: "drive"`, `error` starting `usage:`),
-the DS log empty, nothing written; the same call without the flag → the 18a line, once. **Pinned (second judge, 18j):**
+the DS log empty, nothing written; the same call without the flag → the 18a line, once; 18k the checker part's first
+token after `--` equals the word `python3` exactly, never an interpreter path (`sys.executable`, `/usr/bin/python3.12`),
+as R-TRUTH-10 and this predicate spell `-- python3 -I <abs path of truth_gate.py> p` (a path would run another python
+wherever PATH's `python3` differs). **Pinned (second judge, 18j):**
 a flag p's checker does not take is usage, never a silent drop: R-TRUTH-01 makes an unknown flag exit 2 `usage:`,
 R-TRUTH-10 forwards only the flags the checker's requirement names and lets no flag change a run unseen, and a
 refusal beats a drop for input an operator typed. A build that drops it and runs the driver reads red on 18j; 18i keeps
 the line check for any run that does reach the driver.
 **Tautology.** 18g is the end-to-end positive control; 18f kills a rewrapped answer, 18a a list from elsewhere, 18i a
-checker line that grew the stray flag, 18j a build that drops the stray flag and runs.
+checker line that grew the stray flag, 18j a build that drops the stray flag and runs, 18k a build that names its own
+interpreter's path in place of `python3`.
 
 #### C-TRUTH-19 · A row's model comes from a fresh facts file only; `claim` never runs without its author
 
@@ -772,7 +776,8 @@ name outside R or `claims_author_unknown` → `{ok: false, exit: 2, phase: "driv
 (`bad_values`) → usage; `good_timeouts` (`1` … `99999`) → as given; `ambiguous_timeouts` → usage or seconds GP accepts;
 20b `--slug` `-bad`, `a b`, a trailing line end (D9), `.acme`, `a/b`, `acmé`, empty … → usage; `good_slugs` → as given;
 20c `--resume-only --force` → usage (§4 Q5); 20d `drive frob`, `drive inputs`, a missing required flag, an unknown
-flag, `--slug` with no value → usage; an optional flag last with no value (`dangling_optional`: `--timeout` on each
+flag, `--slug` with no value → usage; each of `drive inputs`, `drive facts`, `drive plan`, `drive adopt` (helper words,
+no phases) given only the flags the claim checker takes (no `--test-command`) → usage, never run as `drive claim`; an optional flag last with no value (`dangling_optional`: `--timeout` on each
 phase, `--fixtures` on three, `--id-pattern` on two) → no crash and no bare flag handed on (20d); 20h the same nine
 rows → one usage object, the DS log empty, nothing written; the same call without the flag → the 18a line, once; 20e G minus the test file,
 `drive test --resume-only` → `inputs_missing:`, mode
@@ -782,7 +787,8 @@ name or a folder → `map_invalid:`; the test file or the spec linked outside R 
 edited, `drive claim` → `claims_author_unknown:`, mode `checker`. In every refusal row the DS log stays empty.
 **Tautology.** An empty stdout fails the parse, so passing GP's silent refusal through reads red; each forwarded
 `--timeout` is read against R-GATE-01's pattern, and a bare flag on the driver line fails the line check; 20h kills a
-build that drops the dangling flag and runs the driver with the default.
+build that drops the dangling flag and runs the driver with the default; the 20d helper-word rows (claim flags only,
+so no stray flag refuses them first) kill a build that reads `inputs`, `facts`, `plan` or `adopt` as `claim`.
 
 #### C-TRUTH-21 · With no `truth` arg the workflow behaves exactly as at base
 
