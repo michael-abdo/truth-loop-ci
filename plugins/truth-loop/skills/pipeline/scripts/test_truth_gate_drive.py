@@ -1075,7 +1075,8 @@ def test_C_TRUTH_17_i_resume_hit_with_model_writes_no_row(tmp_path):
 @pytest.mark.parametrize("case", F17["model_names"], ids=lambda c: c["id"])
 def test_C_TRUTH_17_c_model_is_stripped(tmp_path, case):
     """@claim C-TRUTH-17 · 17c. --model with spaces, tabs or both around the name writes the row with the stripped
-    name (acme-m1); spaces inside the name stay (acme  m1 is recorded as it came). Today RED: refused."""
+    name (acme-m1); spaces inside the name stay (acme  m1 is recorded as it came), and so do its case (Acme-M1) and
+    its punctuation (vendor/model-5.1:beta): the strip takes edge whitespace and nothing else. Today RED: refused."""
     bf_guard(F17, "gp_row")
     g = G(tmp_path)
     s0 = store(g)
@@ -1085,16 +1086,18 @@ def test_C_TRUTH_17_c_model_is_stripped(tmp_path, case):
     assert gp_row_problems(obs, want) == [], (case["why"], gp_row_problems(obs, want), base.stderr_text(p)[-300:])
 
 
-def test_C_TRUTH_17_d_model_never_turns_a_fail_into_a_pass(tmp_path):
-    """@claim C-TRUTH-17 · 17d. --model m on a checker that exits 1: exit 1, status fail, model m (the status comes
-    from the exit alone). Today RED: refused."""
+@pytest.mark.parametrize("code", F17["checker_exits"], ids=lambda c: f"17d_exit_{c}")
+def test_C_TRUTH_17_d_model_never_turns_a_fail_into_a_pass(tmp_path, code):
+    """@claim C-TRUTH-17 · 17d. --model m on a checker that exits 1, 2, 3 or 255: exit 1, status fail, model m (the
+    status comes from the exit alone, and R-GATE-03 reads every non-zero code, 2 included, as a fail). Today RED:
+    refused."""
     bf_guard(F17, "gp_row")
     g = G(tmp_path)
     s0 = store(g)
-    p = gp_run(g, ["--model", "m"], [PY, "-c", "raise SystemExit(1)"])
+    p = gp_run(g, ["--model", "m"], [PY, "-c", f"raise SystemExit({code})"])
     obs = gp_row_obs(g, s0, p)
     want = {"exit": 1, "status": "fail", "model": "m"}
-    assert gp_row_problems(obs, want) == [], (gp_row_problems(obs, want), base.stderr_text(p)[-300:])
+    assert gp_row_problems(obs, want) == [], (code, gp_row_problems(obs, want), base.stderr_text(p)[-300:])
 
 
 @pytest.mark.parametrize("case", F17["bad_models"], ids=lambda c: c["id"])
