@@ -2,7 +2,7 @@
   "version": 1,
   "slug": "gate-phase-r5",
   "claims_path": "plugins/truth-loop/docs/specs/gate-phase-claims.md",
-  "claims_commit_sha": "52da3130e6db948c7e3fe7de046dd40bcda0f7be",
+  "claims_commit_sha": "8d9fc2467b2b9a4bb14230c95904252a48d0c55c",
   "test_command": "python3 -m pytest -q plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_checker_run.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_inspection.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_isolation.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_json_ledger.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_pin_input.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_resume_only.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_resume_status.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_workflow.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_unreadable.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_checker_bytes.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_json_tokens.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_stores.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_stamp.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_carry.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_workflow.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_report.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_resume.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_fault.py plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_workflow.py",
   "test_files": [
     {
@@ -47,7 +47,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py",
-      "sha256": "97329a8b9017fb4a6eb966f5833f7c52b61bd03af7312d191c943d134c07df5b"
+      "sha256": "4d9b11c2be08aacbcc6222cb249d926a2ae3821528b306de6305318cb05f44f5"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_unreadable.py",
@@ -565,7 +565,6 @@
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py::test_C_GATE_01_r3_revision_2_refusal_set[r5d_resume_only_with_report_file]",
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py::test_C_GATE_01_r3_revision_2_refusal_set[r5e_resume_only_with_bare_inspection]",
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py::test_C_GATE_01_r3_revision_2_refusal_set[r6_resume_only_with_inspection_line]",
-    "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py::test_C_GATE_01_r3_revision_2_refusal_set[s_checker_mode_with_model]",
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py::test_C_GATE_01_r3_revision_2_refusal_set[s2_checker_mode_with_report_file]",
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py::test_C_GATE_01_r3_revision_2_refusal_set[s3_checker_mode_with_independent_of]",
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py::test_C_GATE_01_r3_revision_2_refusal_set[s4_checker_mode_with_status]",
@@ -573,6 +572,7 @@
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py::test_C_GATE_01_r3_revision_2_refusal_set[u_no_mode_flags_only]",
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py::test_C_GATE_01_r3_revision_2_refusal_set[d6_resume_only_input_outside_name]",
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py::test_C_GATE_01_r3_revision_2_refusal_set[d7_input_through_dir_link_outside]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py::test_C_GATE_01_r3_widened_stage_and_resume_only_accepted[s_checker_mode_with_model]",
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py::test_C_GATE_01_r3_widened_stage_and_resume_only_accepted[kg_stage_infra_runner_a]",
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py::test_C_GATE_01_r3_widened_stage_and_resume_only_accepted[kg_stage_tool_spec_check_py]",
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py::test_C_GATE_01_r3_widened_stage_and_resume_only_accepted[kg_stage_a_b_c_d_e]",
@@ -1002,7 +1002,6 @@
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py::test_C_GATE_01_r4_refused_line_is_a_usage_refusal_that_changes_nothing[4h_stamp_letter_g]",
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py::test_C_GATE_01_r4_refused_line_is_a_usage_refusal_that_changes_nothing[4h_stamp_trailing_newline]",
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py::test_C_GATE_01_r4_refused_line_is_a_usage_refusal_that_changes_nothing[4h_stamp_empty]",
-    "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py::test_C_GATE_01_r4_refused_line_is_a_usage_refusal_that_changes_nothing[4i_checker_with_model]",
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py::test_C_GATE_01_r4_refused_line_is_a_usage_refusal_that_changes_nothing[4i_checker_with_independent_of]",
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py::test_C_GATE_01_r4_refused_line_is_a_usage_refusal_that_changes_nothing[4i_checker_with_status]",
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py::test_C_GATE_01_r4_refused_line_is_a_usage_refusal_that_changes_nothing[4i_checker_with_report_file]",
@@ -1097,6 +1096,7 @@
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py::test_C_GATE_01_r4_known_good_line_ends_in_one_object_and_records[4f_kg_inspect_on_spec_inspection]",
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py::test_C_GATE_01_r4_known_good_line_ends_in_one_object_and_records[4f_kg_inspect_on_code_inspection]",
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py::test_C_GATE_01_r4_known_good_line_ends_in_one_object_and_records[4f_kg_inspect_on_tool_x_inspection]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py::test_C_GATE_01_r4_known_good_line_ends_in_one_object_and_records[4i_checker_with_model]",
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py::test_C_GATE_01_r4_known_good_line_ends_in_one_object_and_records[4j_kg_model_trailing_newline]",
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py::test_C_GATE_01_r4_known_good_line_ends_in_one_object_and_records[4j_kg_model_spaced]",
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py::test_C_GATE_01_r4_known_good_line_ends_in_one_object_and_records[4j_kg_independent_of_trailing_newline]",
@@ -2907,7 +2907,10 @@
     "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r5_workflow.py::test_C_GATE_32_r5_every_scenario_carries_its_colour_and_a_mutant"
   ],
   "baseline": {
-    "failing": [],
+    "failing": [
+      "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py::test_C_GATE_01_r4_known_good_line_ends_in_one_object_and_records[4i_checker_with_model]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py::test_C_GATE_01_r3_widened_stage_and_resume_only_accepted[s_checker_mode_with_model]"
+    ],
     "passing": [
       "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py::test_C_GATE_01_refused_command_line_runs_nothing_records_nothing[a_stage_capitalized]",
       "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase.py::test_C_GATE_01_refused_command_line_runs_nothing_records_nothing[a_stage_leading_digit]",
@@ -3379,7 +3382,6 @@
       "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py::test_C_GATE_01_r3_revision_2_refusal_set[r5d_resume_only_with_report_file]",
       "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py::test_C_GATE_01_r3_revision_2_refusal_set[r5e_resume_only_with_bare_inspection]",
       "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py::test_C_GATE_01_r3_revision_2_refusal_set[r6_resume_only_with_inspection_line]",
-      "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py::test_C_GATE_01_r3_revision_2_refusal_set[s_checker_mode_with_model]",
       "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py::test_C_GATE_01_r3_revision_2_refusal_set[s2_checker_mode_with_report_file]",
       "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py::test_C_GATE_01_r3_revision_2_refusal_set[s3_checker_mode_with_independent_of]",
       "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_refuse_input.py::test_C_GATE_01_r3_revision_2_refusal_set[s4_checker_mode_with_status]",
@@ -3816,7 +3818,6 @@
       "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py::test_C_GATE_01_r4_refused_line_is_a_usage_refusal_that_changes_nothing[4h_stamp_letter_g]",
       "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py::test_C_GATE_01_r4_refused_line_is_a_usage_refusal_that_changes_nothing[4h_stamp_trailing_newline]",
       "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py::test_C_GATE_01_r4_refused_line_is_a_usage_refusal_that_changes_nothing[4h_stamp_empty]",
-      "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py::test_C_GATE_01_r4_refused_line_is_a_usage_refusal_that_changes_nothing[4i_checker_with_model]",
       "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py::test_C_GATE_01_r4_refused_line_is_a_usage_refusal_that_changes_nothing[4i_checker_with_independent_of]",
       "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py::test_C_GATE_01_r4_refused_line_is_a_usage_refusal_that_changes_nothing[4i_checker_with_status]",
       "plugins/truth-loop/skills/pipeline/scripts/test_gate_phase_r4_cli.py::test_C_GATE_01_r4_refused_line_is_a_usage_refusal_that_changes_nothing[4i_checker_with_report_file]",
@@ -5726,11 +5727,11 @@
     "tests": "opus",
     "review": "sonnet"
   },
-  "tests_worktree_head": "52da3130e6db948c7e3fe7de046dd40bcda0f7be",
+  "tests_worktree_head": "8d9fc2467b2b9a4bb14230c95904252a48d0c55c",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/gate-phase-claims-map.json",
-    "sha256": "60cecc1bd981c0f956cf83d45a673afcafe5f646394cf89928107b027528f643",
-    "map_hash": "c0d55b11a33b17fe48621327c3cd7fbf43afe721ecd3d0d0ef47efcdf6b78fc8",
+    "sha256": "5a975d35d30d0e026bc54b01706540c84f1209f4802abf35784b0d4d0f5192f3",
+    "map_hash": "a3ebf7151f9a9d562da6c10d970fff5e34927a4470bcc0216973e3cbfa6b7698",
     "counts": {
       "claims": 32,
       "claims_with_tests": 32,
