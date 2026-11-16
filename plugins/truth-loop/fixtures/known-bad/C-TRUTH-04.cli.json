@@ -1897,6 +1897,87 @@
      "known_bad": []
     }
    ]
+  },
+  "04n.claim-exit0": {
+   "row": "04n",
+   "why": "G, claim with a layout copy whose claims_check.py logs its argv: the --tests folder it was handed lies under the fresh TMPDIR (compared by real path) and is gone once TG exits (a folder under a fixed place elsewhere, removed or not, reads red; an empty record reads red)",
+   "runs": [
+    {
+     "why": "claim on G, exit 0, through the recording claims_check",
+     "world": [],
+     "tg": {
+      "layout": [
+       "claims_check",
+       "check_handoff"
+      ],
+      "record": "claims_check"
+     },
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "claim"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true,
+      "tests_dir_in_tmp": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04n.claim-exit1": {
+   "row": "04n",
+   "why": "the same with `Covers: R-ACME-02` deleted: exit 1, and the --tests folder still lies under TMPDIR and dies with the process",
+   "runs": [
+    {
+     "why": "claim with `Covers: R-ACME-02` deleted (exit 1), through the recording claims_check",
+     "world": [
+      {
+       "op": "drop_line",
+       "path": "docs/specs/acme-claims.md",
+       "line": "Covers: R-ACME-02"
+      }
+     ],
+     "tg": {
+      "layout": [
+       "claims_check",
+       "check_handoff"
+      ],
+      "record": "claims_check"
+     },
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 1,
+      "phase": "claim",
+      "findings_has": "uncovered_requirements"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true,
+      "tests_dir_in_tmp": true
+     },
+     "known_bad": []
+    }
+   ]
   }
  },
  "special": {}
