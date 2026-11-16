@@ -765,7 +765,12 @@ Covers: R-TRUTH-10
 "drive", error: "usage: …"}`, exit 2, no GP run: a slug or `--timeout` R-GATE-01's patterns refuse, a missing required
 flag, an unknown flag or phase, a required flag with no value. A phase is exactly one of the words `claim`, `test`,
 `review`, `handoff` (§4 item 9(c)); any other first word is an unknown phase whatever flags follow it: a helper word
-(`inputs`, `facts`, `plan`, `adopt`), the word `drive`, a phase word in another case, padded, cut or made plural. An optional flag (`--timeout`, `--fixtures`,
+(`inputs`, `facts`, `plan`, `adopt`), the word `drive`, a phase word in another case, padded, cut or made plural, or
+spelt any other near way (title or mixed case, a tab, line end or two blanks around it, a colon, underscore or dash
+after it, its first letter, a short cut, an -ing or -ed ending, the empty word), and the words `run`, `all`, `check`,
+`gate`, `truth_gate`. The phase word counts only as the first word after `drive` (§4 item 10(d)): after flags, after a
+helper word, after the word `drive` or as `--phase <word>` it leaves that first word an unknown phase, so `drive
+--root R … claim` is usage. An optional flag (`--timeout`, `--fixtures`,
 `--id-pattern`) with no value is usage (pinned by 20h as 01j pins it on a direct checker: R-TRUTH-01 makes a flag
 without its value exit 2 `usage:`, and a drop would run the gate with the default folder, pattern or timeout after an
 operator's slip), never a crash that prints no object, the bare flag handed on, nor the flag dropped. A value those patterns accept reaches GP as given. A
@@ -784,8 +789,16 @@ no phases) carrying any phase's whole flag set (the claim flags, with and withou
 flags with `--test-command` and `--handoff`, with and without `--fixtures`) → usage, never run as `drive claim`,
 `test`, `review` or `handoff` (a helper word is no phase, so 18j's stray-flag refusal never answers first: each row
 reads a build that maps the word to a phase); each of the four phase words altered five ways, upper case (`TEST`), one leading
-blank, one trailing blank, cut by its last letter (`tes`), made plural (`tests`), carrying that phase's own flags,
-and `drive drive test` and `drive drive` with the claim flags → usage, never run as the phase the word imitates;
+blank, one trailing blank, cut by its last letter (`tes`), made plural (`tests`), carrying that phase's own flags
+(round 4), and fourteen more ways each (round 5, survivor #8: title case `Test`, last letter upper `tesT`, a leading tab,
+a trailing line end, two blanks before and two after, a colon, an underscore and a dash after it, its first letter, a
+short cut (`cla`, `te`, `rev`, `hand`), `testing`, `tested`, the empty word `""`), and each of `run`, `all`, `check`,
+`gate`, `truth_gate` as the first word carrying each phase's own flags; the phase word anywhere but first, for each
+phase with its own flags (survivor #9: after every flag, after the first flag pair, as `--phase <word>`, after
+`--timeout 30`, after each helper word, after the word `drive`); and the word `drive` carrying each of the six whole
+flag sets (claim with `--id-pattern`, test, test with `--fixtures` and `--id-pattern`, review, handoff, handoff with
+`--fixtures`; survivor #10; the plain claim set is round 4's row), and `drive drive test` and `drive drive` with the claim flags → usage,
+never run as the phase the word imitates;
 an optional flag last with no value (`dangling_optional`: `--timeout` on each
 phase, `--fixtures` on three, `--id-pattern` on two) → no crash and no bare flag handed on (20d); 20h the same nine
 rows → one usage object, the DS log empty, nothing written; the same call without the flag → the 18a line, once; 20e G minus the test file,
@@ -800,6 +813,13 @@ build that drops the dangling flag and runs the driver with the default; the 20d
 reads `inputs`, `facts`, `plan` or `adopt` as `claim`, `test`, `review` or `handoff`, and the 20d near-miss rows (each
 phase word in each of five near-miss spellings, with its own flags) kill a build that case-folds, strips, prefixes,
 de-pluralizes or unwraps the word `drive` into a phase; the twin, each phase's own word with the same flags, runs green.
+**Range the 20d rows cover** (round 5; §4 item 10(d): the owner accepts samples for the rest of the class). One position:
+the first word after `drive`. For each of the four phases, with that phase's own flag set: nineteen spellings and five
+words that are no phase (the five spellings of round 4, the fourteen of survivor #8 listed above, and `run`, `all`, `check`, `gate`,
+`truth_gate`), nine placements of the true word that are not first (after all flags, after two flag tokens, `--phase`
+form, after `--timeout 30`, after each of four helper words, after the word `drive`, the last for the three phases
+other than `test`, whose row is `20d_drive_word_then_test`), and the word `drive` with six flag sets. Not enumerated, by
+§4 item 10(d): every other spelling, every other helper word, other flag values after `--timeout`.
 
 #### C-TRUTH-21 · With no `truth` arg the workflow behaves exactly as at base
 
