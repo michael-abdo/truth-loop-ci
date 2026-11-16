@@ -449,15 +449,17 @@ Covers: R-TRUTH-09
 `--model`. Refused as today (exit 2, empty stdout, no row): M empty or blank, not single-line, or given twice; in
 checker mode `--independent-of`, `--status`, `--report-file`, `--expect-input-hash`, `--expect-input-stamp`;
 `--resume-only` with `--model`. Without `--model` a checker row's model is blank. Inspection mode is unchanged. A
-resume hit with `--model` writes no row. **Scope** GP, all three modes. **Evidence** E4 (LOG, `ledger.jsonl`).
+resume hit with `--model` writes no row; no same-model refusal applies. **Scope** GP, all three modes. **Evidence** E4
+(LOG, `ledger.jsonl`).
 **Rows** (G, stage `review`, input the spec): 17a `--model acme-m1 -- python3 -c pass` → exit 0, the new row's model
-`acme-m1` (spec line); 17b the same inputs, `--force`, no `--model` → a new row, model blank; 17c
-`--model "  acme-m1  "` → `acme-m1`; 17d `--model m -- python3 -c "raise SystemExit(1)"` → status fail, model `m`;
-17e `--model ""`; `"   "`; `"a\nb"`; `"a\u2028b"`; `--model a --model b` → refused; 17f each of the five flags,
-alone and beside `--model` → refused; 17g `--resume-only --model x` → exit 2, no row; 17h `--inspection` without
-`--model` → refused; 17i 17a again without `--force` → skipped, no row.
-**Tautology.** 17b proves the model is per run; 17d that `--model` never turns a fail into a pass.
-**Today.** 17a, 17c, 17d refuse: red.
+`acme-m1` (spec line); 17b the same inputs, `--force`, no `--model` → a new row, model blank; 17c `--model` padded with
+spaces or tabs → `acme-m1` (inner spaces, case, punctuation stay); 17d `--model m` on a checker exiting 1, 2, 3 or 255
+→ status fail, model `m`; 17e `--model` empty, blank, a tab, any of the eleven `splitlines` breaks, or given twice →
+refused, the twin writes; 17f each of the five flags, alone and beside `--model` → refused; 17g `--resume-only --model
+x` → exit 2, no row; 17h `--inspection` without `--model` → refused, with it a row; 17i 17a again without `--force`
+→ skipped, no row; 17j `--force` with `acme-m1`, `acme-m1`, `acme-m2` → three rows.
+**Tautology.** 17b proves the model is per run; 17d that `--model` never turns a fail into a pass; 17j that no
+same-model refusal hides a row. **Today.** Each row that must record a model refuses: red.
 
 #### C-TRUTH-18 · `drive` runs the driver with the script's list and flags, and passes its answer through
 
@@ -466,17 +468,22 @@ Covers: R-TRUTH-10
 **Predicate.** `drive <p> --root R --slug S --facts P --map M <flags>`, unless it refuses, runs GP once, as a
 process, with `--repo R --slug S --stage p` and an `--input n` per n ∈ IL(p). Checker mode adds `--timeout T` (the
 given T, else 1200 for test and handoff, 600 for claim and review), `--force` iff given, `--model` per C-TRUTH-19,
-then `-- python3 -I <abs path of truth_gate.py> p`, flags drawn only from those p takes, and an `--input n` per n ∈
-IL(p); resume-only adds `--resume-only` and no `--timeout`, `--force` or `--`. GP's stdout bytes and exit pass
-through. **Scope** `drive`, each phase and mode. **Evidence** E3 (DS log), E4 (LOG).
-**Rows.** 18a DS, `drive test` on G → one log line as above; both `--input` sets = IL(test); `--timeout 1200`; no
-`--force`; 18b claim, review → `600`; handoff → `1200`; `--timeout 77` → `77`; 18c `--resume-only --timeout 77` → no
-`--timeout`, no `--`; 18d `--force` → present; 18e `drive claim`'s checker part holds no `--map`, `--facts`,
-`--fixtures`, `--test-command`; 18f DS printing `{"marker": 7}` with exit 1 → drive prints those bytes, exits 1; 18g
-real GP, drive claim, test, review, handoff on G → each exit 0, rows `claim`, `test`, `review`, `handoff` of slug
-`acme`, each row's `inputs` paths = IL(p); the four again → each skipped, no new row; 18h G's fixtures moved to
-`fx/kb` (map rebuilt), `drive test --fixtures fx/kb` → exit 0.
-**Tautology.** 18g is the end-to-end positive control; 18f kills a rewrapped answer, 18a a list from elsewhere.
+then `-- python3 -I <abs path of truth_gate.py> p`, every given flag p takes (with its value) and none it does not,
+and an `--input n` per n ∈ IL(p); resume-only adds `--resume-only` and no `--timeout`, `--force` or `--`. GP's stdout
+bytes and exit pass through; drive writes no file. **Scope** `drive`, each phase and mode. **Evidence** E3 (DS log),
+E4 (LOG).
+**Rows.** 18a DS, `drive test` on G → one log line as above; both `--input` sets = IL(test) (also with a map-named
+test file outside `tests/` and a nested fixture dotfile); `--timeout 1200`; no `--force`; 18b claim, review → `600`;
+handoff → `1200`; `--timeout 77` → `77`; 18c `--resume-only --timeout 77` → no `--timeout`, no `--`; 18d `--force`
+→ present; 18e `drive claim`'s checker part holds no `--map`, `--facts`, `--fixtures`, `--test-command`; `--fixtures
+F --id-pattern X` reach the checker with their values; 18f DS printing a marker, exit 0, 1 or 2 (a stderr note,
+non-ASCII, CRLF) → drive prints those stdout bytes, same exit; 18g real GP, drive claim, test, review, handoff on G →
+each exit 0, rows `claim`, `test`, `review`, `handoff` of slug `acme`, each row's `inputs` paths = IL(p); the four
+again → each skipped, no new row; 18h G's fixtures moved to `fx/kb` (map rebuilt), `drive test --fixtures fx/kb` →
+exit 0; 18i a flag p's checker does not take (`stray_rows`, ten) → one usage object and no run, or the 18a line
+without it.
+**Tautology.** 18g is the end-to-end positive control; 18f kills a rewrapped answer, 18a a list from elsewhere, 18i a
+checker line that grew the stray flag.
 
 #### C-TRUTH-19 · A row's model comes from a fresh facts file only; `claim` never runs without its author
 
@@ -487,12 +494,16 @@ file is valid and its `bound.claims` = the claims doc's sha256, and then adds `-
 adds `--model <models.tests>` and `drive review` `--model <models.review>` only when the facts are fresh; `drive
 handoff` never; resume-only never refuses on facts. `drive claim` never reads the map. **Scope** `drive`, the
 `--model` it adds. **Evidence** E4 (LOG's model column).
-**Rows** (real GP): 19a G → rows claim `model-c`, test `model-t`, review `model-r`, handoff blank; 19b G+the test
-file edited after the facts → test row blank, review row blank (and failing on `facts_stale`), claim row `model-c`;
-19c G minus facts → test row blank; `drive claim` → `claims_author_unknown`, no row, `ledger.jsonl` byte length
-kept; `drive claim --resume-only` → GP's answer; 19d facts invalid → claim refused, test row blank; 19e the claims
-doc edited after the facts → claim refused, no row (spec line); 19f the map deleted → `drive claim` exit 0, row
-`model-c`; 19g `models.claims` = ` model-c ` → row `model-c`.
+**Rows** (real GP): 19a G → rows claim `model-c`, test `model-t`, review `model-r`, handoff blank; 19b G with one
+bound file edited after the facts (a test file, the claims doc, a fixture; a second of each kind) → each phase's
+resume-only probe answers first; test row blank; review row blank, failing on `facts_stale`; claim row `model-c`
+(refused when the claims doc changed); 19c G minus facts → the claim and test probes answer; test row blank; `drive claim` →
+`claims_author_unknown`, no row, `ledger.jsonl` byte length kept; 19d ten invalid facts (`invalid_facts`: not JSON, a
+list, a blank, number or line-broken model, no `bound`, a null equivalent rule, an unjudged survivor, `independence_ok`
+as text) → probes answer, claim refused, test and review rows blank; 19e the claims doc edited after the facts →
+claim refused, no row (spec line); bytes put back → row `model-c`; edited again, facts rebound → a second row; 19f the
+map deleted, a list or not JSON → `drive claim` exit 0, row `model-c`; 19g ` model-c `, `  model-t`, `model-r  ` →
+trimmed names; `model-r+model-x` whole.
 **Tautology.** 19b and 19e change bytes the facts bind: a drive that skips `bound` names a stale author and reads red.
 
 #### C-TRUTH-20 · `drive` answers every fault itself with one object; no empty stdout reaches a relay
@@ -500,16 +511,24 @@ doc edited after the facts → claim refused, no row (spec line); 19f the map de
 Covers: R-TRUTH-10
 
 **Predicate.** Every drive run in this doc prints one JSON object. A bad value → `{ok: false, exit: 2, phase:
-"drive", error: "usage: …"}`, exit 2, no GP run. A missing input, an invalid map, a name outside R or
-`claims_author_unknown` → `{ok: false, exit: 2, phase: "drive", slug, stage: p, mode: "checker" | "resume-only",
-error: "<token>: …"}`, exit 2, no GP run, no row, no file written. **Scope** `drive`'s own refusals. **Evidence**
-E3, the DS log, ledger bytes.
-**Rows.** 20a `--timeout 0` (spec line), `-5`, `1.5`, `abc` → usage; 20b `--slug -bad`, `--slug "a b"` → usage; 20c
-`--resume-only --force` → usage (§4 Q5); 20d `drive frob`; no `--root` → usage; 20e G minus the test file, `drive
-test --resume-only` → `inputs_missing:`, mode `resume-only`, `ledger.jsonl` byte length kept (spec line); 20f a map
-`[]` → `map_invalid:`; the test file linked outside R → `inputs_outside:`; 20g the claims doc edited, `drive claim`
-→ `claims_author_unknown:`, mode `checker`. In every row the DS log stays empty.
-**Tautology.** An empty stdout fails the parse, so passing GP's silent refusal through reads red.
+"drive", error: "usage: …"}`, exit 2, no GP run: a slug or `--timeout` R-GATE-01's patterns refuse, a missing required
+flag, an unknown flag or phase, a flag with no value. A value those patterns accept reaches GP as given. A
+`--timeout` a lenient reader takes though GP's pattern refuses (`+5`, `5.0`, `1e2`, `007`, a Unicode digit, `1e999`)
+is a usage object or handed on as seconds GP accepts, never GP's silent refusal. A missing input, an invalid map, a
+name outside R or `claims_author_unknown` → `{ok: false, exit: 2, phase: "drive", slug, stage: p, mode: "checker" |
+"resume-only", error: "<token>: …"}`, exit 2, no GP run, no row, no file written. **Scope** `drive`'s own refusals.
+**Evidence** E3, the DS log, ledger bytes.
+**Rows** (values in fixture `C-TRUTH-20.drive.json`). 20a `--timeout` `0` (spec line), `-5`, `1.5`, `abc` and six more
+(`bad_values`) → usage; `good_timeouts` (`1` … `99999`) → as given; `ambiguous_timeouts` → usage or seconds GP accepts;
+20b `--slug` `-bad`, `a b`, a trailing line end (D9), `.acme`, `a/b`, `acmé`, empty … → usage; `good_slugs` → as given;
+20c `--resume-only --force` → usage (§4 Q5); 20d `drive frob`, `drive inputs`, a missing required flag, an unknown
+flag, `--slug` with no value → usage; 20e G minus the test file, `drive test --resume-only` → `inputs_missing:`, mode
+`resume-only`, `ledger.jsonl` byte length kept (spec line); the same in a checker run; minus the spec, claims doc, facts
+or handoff of its phase → `inputs_missing:`; 20f a map not JSON, `[]`, `{"claims": []}`, naming `../x`, an absolute
+name or a folder → `map_invalid:`; the test file or the spec linked outside R → `inputs_outside:`; 20g the claims doc
+edited, `drive claim` → `claims_author_unknown:`, mode `checker`. In every refusal row the DS log stays empty.
+**Tautology.** An empty stdout fails the parse, so passing GP's silent refusal through reads red; each forwarded
+`--timeout` is read against R-GATE-01's pattern.
 
 #### C-TRUTH-21 · With no `truth` arg the workflow behaves exactly as at base
 
