@@ -790,20 +790,29 @@ probe: a retry of a void answer reads red.
 
 Covers: R-TRUTH-11
 
-**Predicate.** `plan --root R --slug S --spec P --claims C` exits 0 with `branch` (the checked-out branch), `head`
-(HEAD's id), `child_slug` = `S-n`, n the smallest positive integer with no branch `truth/S-n-{claims,tests,review}`
-and no folder `R/.claude/worktrees/truth-S-n-{claims,tests,review}`, and `claims_model` = the `model` of the slug's
-latest `claim` row when that row passed on the current claim inputs (the driver's input hash over {spec, claims})
-and its model is not blank, else null; the facts file plays no part. Exit 2 `detached_head`; `tree_not_clean` for a
-modified tracked file outside `.truth/` and `docs/inspections/<S>-spec-inspection.md`; `not_top_level` when R is
-not its work tree's top. It writes nothing (C-TRUTH-04). **Scope** `plan`. **Evidence** E3; E4 (rows by real GP).
-**Rows.** 24a G (its facts name `model-c`), no claim row → `acme-1`, `claims_model` null; 24b a passing claim row by
-`drive claim` → `model-c`; 24c then the claims doc edited and committed → null (spec line); 24d a later failing claim
-row on the same bytes → null; a passing row with a blank model → null; 24e a branch `truth/acme-1-tests` → `acme-2`;
-plus a folder `.claude/worktrees/truth-acme-2-review` → `acme-3`; 24f twice in a row → equal answers, ledger bytes
-kept; 24g detached HEAD → `detached_head`; a committed `src/x.py` modified → `tree_not_clean`; only a committed
-`.truth/ledger.jsonl` or `docs/inspections/acme-spec-inspection.md` modified → exit 0; G/sub → `not_top_level`.
-**Tautology.** 24a, 24c, 24d kill "the facts say so", "any past pass" and "an older pass"; null is the honest unknown.
+**Predicate.** `plan --root R --slug S --spec P --claims C` exits 0 with `branch`, `head`, `child_slug` = `S-n` (n the
+smallest integer ≥ 1 with no branch `truth/S-n-{claims,tests,review}` and no folder
+`R/.claude/worktrees/truth-S-n-{claims,tests,review}`) and `claims_model` = the `model` of the latest (highest id)
+`claim` row of exactly slug S when it passed on the current claim inputs and its model is not blank, else null; the
+facts file and other rows play no part. Exit 2 `detached_head`; `tree_not_clean` (a tracked file modified, staged or
+not, outside `.truth/` and `docs/inspections/<S>-spec-inspection.md`; untracked files never count); `not_top_level`.
+It writes nothing (C-TRUTH-04). **Scope** `plan`. **Evidence** E3, E4.
+**Rows.** 24a G (facts name `model-c`), no claim row → `acme-1`, null; 24b a passing `drive claim` row → `model-c`,
+though the facts name another; another slug's row (`acme-1`) → null; 24c claims or spec edited and committed after
+the pass → null, restored byte for byte → `model-c`; 24d a later failing row, a blank-model pass, a latest row on
+other bytes → null; 24e taken branch or folder names → the next free n; 24f twice in a row → equal answers, ledger
+bytes kept; 24g detached HEAD; `src/x.py` modified (alone, beside a changed ledger or report, staged), the report
+of another slug (`docs/inspections/acme-1-spec-inspection.md`), another file under `docs/inspections/`,
+`.truth-old/x.py` → `tree_not_clean`; only ledger, report, `.truth/.gitignore` or untracked changes → exit 0; G/sub →
+`not_top_level`.
+**Tautology.** 24a–24d kill "the facts say so", "any past pass", "an older pass" and a slug-prefix match. The sweep
+after the build also plants: a first row winning, or the latest row of any stage (24d); a hash of the claims alone or
+of the spec alone (24c); a branch cut at its last `/` (24a); a free n by highest + 1, or by one branch kind or the
+folders alone (24e); a dirty tree read as clean, no top-level check (24g); a ledger row, branch or file written (any
+row); an exemption wider than the spec's: another slug's report, any file under `docs/inspections/`, the whole tree,
+any name that starts with `.truth` (24g). Each reads red on the row named.
+**Not pinned.** A claim row whose `model` is `""` or only white space: §0.1 calls only JSON null blank and the driver
+writes no such row, so no row asks.
 
 #### C-TRUTH-25 · One child call with the spec's arguments, resumed at tests only on a proven author
 
@@ -831,23 +840,37 @@ defaults; paths and options given; absolute args.scripts_dir; 25h `test_hint` (s
 
 Covers: R-TRUTH-11
 
-**Predicate.** `adopt --root R --branch B …` exit 0: HEAD on the same branch at B's commit, B and every other ref
-unchanged, no new commit, no remote ref changed, `adopted: true`. Exit 2 with HEAD and the working tree unchanged:
-`tree_not_clean` (a modified tracked file outside `.truth/` and the spec-inspection report); `not_fast_forward`;
-`branch_missing` (with `--allow-missing`: exit 0, `adopted: false`); `scripts_changed` when the move changes a file
-under a `--scripts-dir` inside R, or under TG's own folder or its two tool folders inside R, except a file named
-`test_*.py`; `spec_changed` for a `--protect` file; `facts_changed` when the facts at B differ from `--facts-sha` S,
-or for `none` from the facts at HEAD (absent is a value); `usage` for one half of that pair or a blank S. **Scope**
-`adopt`. **Evidence** E4.
-**Rows.** 26a B one commit ahead adding `src/a.py` → adopted; 26b B edits `tools/truth_gate.py`, `--scripts-dir
-tools` → `scripts_changed`; B edits only `tools/test_x.py` → adopted (spec line); 26c TG run from a layout copy
-committed inside R, B edits its `gate_phase.py`, no `--scripts-dir` → `scripts_changed`; 26d `--protect
-docs/specs/acme-spec.md`, B edits it → `spec_changed`; 26e HEAD without facts, B adds them, `--facts F --facts-sha
-none` → `facts_changed` (spec line); B's facts sha256 = S → adopted; ≠ S → `facts_changed`; 26f B diverged →
-`not_fast_forward`; B missing → `branch_missing`, with `--allow-missing` → `adopted: false`; 26g a committed
-`src/x.py` modified → `tree_not_clean`; only a committed `.truth/ledger.jsonl` modified → adopted; 26h `--facts F`
-alone → `usage`; 26i a bare remote's refs equal before and after 26a.
-**Tautology.** Each refusal checks HEAD unchanged: a refusal printed after a merge reads red.
+**Predicate.** `adopt --root R --branch B …` exit 0: HEAD on the same branch at B's commit, no ref or remote ref
+changed, untracked files kept, `adopted: true`. Exit 2, HEAD and tree unchanged: `tree_not_clean`
+(C-TRUTH-24's reading, the spec-inspection report exempt); `not_fast_forward`; `branch_missing` (`--allow-missing`:
+exit 0, `adopted: false`); `scripts_changed` when the net change HEAD→B (a rename counts both paths) touches a file at
+any depth under a `--scripts-dir` inside R (every repeat; `./tools/` = `tools`; not `tools2`), or under
+TG's folder or its two tool folders inside R (real path), unless its own name is `test_*.py`;
+`spec_changed` for a `--protect` file (every repeat; removal too); `facts_changed` when the facts at B differ from
+`--facts-sha` S, or for `none` from the facts at HEAD (absent is a value); `usage` for one half of that pair or a
+blank S. **Scope** `adopt`. **Evidence** E4.
+**Rows.** 26a B one or two commits ahead → adopted; 26b under `--scripts-dir tools`: an edit, add, remove, move-out,
+nested file, `my_test_x.py`, `test_notes.txt`, `test_data/x.py`, either of two repeats, an edit in an earlier commit →
+`scripts_changed`; `test_x.py`, `sub/test_y.py`, `tools2/x.py`, an undone edit, a dir outside R → adopted; 26c a
+layout copy in R (or by link), no flag: any tool folder, new modules → `scripts_changed`; a test file, a file
+elsewhere → adopted; 26d a `--protect` file edited or removed, either of two → `spec_changed`; 26e `--facts-sha none`
+with facts added at B, sha ≠ S → `facts_changed`; sha = S, `none` with equal or absent facts → adopted; 26f diverged
+→ `not_fast_forward`; missing → `branch_missing`, with `--allow-missing` → `adopted: false`, nothing else waived; 26g
+24g's tree states, but not another slug's report (adopt names no slug); 26h half a pair, a blank S → `usage`; 26i
+remote refs equal.
+**Tautology.** Each refusal checks HEAD unchanged; a merge, reset, moved ref, push or lost edit reads red. The sweep
+after the build plants what a scratch TG cannot show: a rename read by its new path alone (26b move-out); the first
+or the last of two repeated flags winning (26b, 26d); a name match that crosses `/` or finds `test` anywhere (26b:
+`test_data/x.py`, `my_test_x.py`, `test_notes.txt`); a prefix match on the folder name (`tools2`); a fixed
+list of tool file names (26c new modules); a tool folder read from an unresolved link (26c); a net diff read per
+commit (26b: an earlier commit's edit, an undone edit); `--allow-missing` waiving another refusal (26f); a half pair
+taken (26h); an exemption wider than the spec's: any name that starts with `.truth`, any file under
+`docs/inspections/`, the whole tree (26g). Each reads red on the row named.
+**Not pinned.** (a) Which `docs/inspections/*-spec-inspection.md` files adopt ignores: it takes no slug, so another
+slug's report may refuse or not; only a file that is no such report refuses (26g). (b) A `--scripts-dir` that lies
+inside R only through a link: the spec says "real path" for TG's own location alone. (c) A B that changes a file
+holding a local edit adopt ignores (the report, a file under `.truth/`): `git merge --ff-only` refuses it and no token
+is named.
 
 #### C-TRUTH-27 · Step 6: four checker rows in order; the first failure ends the run
 
@@ -1078,20 +1101,20 @@ twin's test is red at the retire mark alone (the refusal holds); 36b is red (the
 
 Covers: R-TRUTH-13, R-TRUTH-06, R-TRUTH-07, R-TRUTH-12
 
-**Predicate.** On a scratch repo with the real TG, GP and git, both workflows under the stubs, every TG line (drive,
-plan, adopt, facts) run for real, commit prompts played as real commits, and the judgment agents canned (their
-branch work done by stub git steps), R-TRUTH-13's five-step case holds: (1) run N's re-check rules `C-ACME-09 e15`
-and `claims §0.4` CONTRADICTS; the facts committed on `truth/<child_slug>-review` list both; the throw's tail = the
-sha256 of those bytes; (2) run N's post-throw adopt fast-forwards and `stopped_at` is `'test'`; (3) run N+1 resumes
-at tests with the claim row's model, and its re-check prompt holds both names; (4) the canned re-check names
-neither; the new facts read `recheck.contradicts: []` and `carried.contradicts` = both; (5) claim skips, test
-passes, review fails with `carried_findings`, no checker-mode `drive handoff`, `stopped_at: 'review'`. The survivor
-case holds likewise for `M7`, whose `input`, `breaks` and `kill_row` stand in run N+1's judge prompt. **Scope** both
-workflows with TG and GP, across runs. **Evidence** E4 (LOG, `git show`), E3.
-**Rows.** 37a the five steps; 37b the survivor case; 37c run N+2 with nothing changed → `stopped_at: 'review'` again
-(Y-1's stall fails closed, never a pass).
-**Tautology.** Every row a step reads is real, every facts file a real commit; dropping the base read, the
-exact-string rule or the carried finding turns step 5 green on a hidden finding.
+**Predicate.** Scratch repo, real TG, GP and git, both workflows under stubs, commit prompts as real commits,
+judgment agents canned: R-TRUTH-13's five steps. (1) Run N's re-check rules `C-ACME-09 e15` and `claims §0.4`
+CONTRADICTS; the facts on `truth/<child_slug>-review` list both; the throw's tail = their sha256. (2) The post-throw
+adopt fast-forwards; `stopped_at` is `'test'`. (3) Run N+1 resumes at tests with the claim row's model; its re-check
+prompt holds both names. (4) The canned re-check names neither: `recheck.contradicts: []`, `carried.contradicts` =
+both. (5) Claim skips, test passes, review fails with `carried_findings`, no checker-mode `drive handoff`,
+`stopped_at: 'review'`. Likewise for survivor `M7`: its `input`, `breaks`, `kill_row` stand in run N+1's judge
+prompt. **Scope** both workflows. **Evidence** E4 (LOG, `git show`), E3.
+**Rows.** 37a the five steps; 37b the survivor case (N+1 judges `M2` only: `M7` stays carried); 37c N+2, nothing
+changed: resumed at tests, both names handed on and carried, `stopped_at: 'review'` again (Y-1 fails closed); 37d
+N+1's re-check answers six entries that resemble a name (`C-ACME-09 e150`, `c-acme-09 E15`, …): both stay
+carried; N+2's exact `C-ACME-09 e15` drops that name alone.
+**Tautology.** Every row read is real, every facts file a real commit; dropping the base read, the exact-name rule or
+the carried finding turns a step green.
 
 ---
 
