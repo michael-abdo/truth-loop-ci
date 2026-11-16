@@ -30,6 +30,7 @@ beside it> for the C-TRUTH-17 rows. LOG always reads through this folder's own l
 import copy
 import hashlib
 import json
+import math
 import os
 import re
 import shutil
@@ -586,8 +587,8 @@ def line_problems(line, ctx):
 
 
 def line_ctx(root, tg, phase, mode, timeout, force, il=None, model=None, fixtures=None, use_model=True,
-             id_pattern=None):
-    return {"root": root, "slug": SLUG, "phase": phase, "mode": mode,
+             id_pattern=None, slug=None):
+    return {"root": root, "slug": SLUG if slug is None else slug, "phase": phase, "mode": mode,
             "il": static_il(phase, fixtures or FIXDIR) if il is None else il,
             "timeout": timeout if mode == "checker" else None, "force": force,
             "model": (ROW_MODEL[phase] if use_model else model) if mode == "checker" else None,
@@ -825,6 +826,25 @@ def drive_refusal_problems(obs, expect):
     return p
 
 
+SECONDS_RE = re.compile(r"([0-9]+\.?[0-9]*|\.[0-9]+)([eE][+-]?[0-9]+)?")  # R-GATE-01's seconds text
+
+
+def seconds_problems(obs, expect):
+    """C-TRUTH-20 (20a): the one --timeout value on a driver line is a seconds text GP accepts (R-GATE-01: its pattern,
+    a finite value above 0), and expect's number when it names one."""
+    if not isinstance(obs, str):
+        return [f"the driver line holds no single --timeout value ({obs!r})"]
+    if SECONDS_RE.fullmatch(obs) is None:
+        return [f"--timeout {obs!r} is no seconds text of R-GATE-01's pattern: GP refuses it with no output"]
+    value = float(obs)
+    p = []
+    if not (math.isfinite(value) and value > 0):
+        p.append(f"--timeout {obs!r} reads as {value}: GP refuses a value that is not finite and above 0")
+    if expect["number"] is not None and value != expect["number"]:
+        p.append(f"--timeout {obs!r} reads as {value}, want {expect['number']}")
+    return p
+
+
 AUTHOR_REFUSAL = {"token": "claims_author_unknown", "slug": SLUG, "stage": "claim", "mode": "checker"}
 
 
@@ -865,7 +885,7 @@ PRED = {"gp_row": gp_row_problems, "gp_refusal": gp_refusal_problems, "gp_skip":
         "drive_line": line_problems, "pass_through": pass_through_problems, "e2e_rows": e2e_rows_problems,
         "skip_round": skip_round_problems, "model_rows": model_rows_problems,
         "author_refusal": author_refusal_problems, "gp_resume": gp_resume_problems,
-        "drive_refusal": drive_refusal_problems}
+        "drive_refusal": drive_refusal_problems, "seconds": seconds_problems}
 
 
 # ---- known-bad observations: good ones built from the doc, bad ones = good + the fixture's edits ----------------
@@ -948,9 +968,11 @@ def _good_gp_resume(phase="claim"):
 
 
 def _line_case_ctx(c):
-    return line_ctx(STATIC_ROOT, STATIC_TG, c["phase"], c["mode"], DEFAULT_TIMEOUT[c["phase"]],
+    return line_ctx(STATIC_ROOT, STATIC_TG, c["phase"], c["mode"],
+                    c["timeout"] if "timeout" in c else DEFAULT_TIMEOUT[c["phase"]],
                     c["force"] if "force" in c else False, fixtures=c["fixtures"] if "fixtures" in c else None,
-                    id_pattern=c["id_pattern"] if "id_pattern" in c else None)
+                    id_pattern=c["id_pattern"] if "id_pattern" in c else None,
+                    slug=c["slug"] if "slug" in c else None)
 
 
 def bf_build(predicate, c):
@@ -984,6 +1006,8 @@ def bf_build(predicate, c):
         return apply_edits(_good_gp_resume(phase), edits), _resume_expect(phase)
     if predicate == "drive_refusal":
         return _printed(apply_edits(_good_refusal_obs(c["expect"]), edits)), c["expect"]
+    if predicate == "seconds":
+        return (c["observed"] if "observed" in c else c["good"]), c["expect"]
     raise AssertionError(predicate)
 
 
@@ -1607,14 +1631,64 @@ def test_C_TRUTH_19_g_a_valid_model_name_lands_as_the_file_names_it(tmp_path, ca
 
 
 # ---- C-TRUTH-20 · drive answers every fault itself with one object ------------------------------------------------
-def edit_flags(flags, set_values, drop):
+def edit_flags(flags, set_values, drop, dangle=None):
+    """G's flags with some values set, some flags (each with its value) dropped, and `dangle` (when given) added last
+    with no value."""
     out = list(flags)
     for f, v in set_values.items():
         out[out.index(f) + 1] = v
     for f in drop:
         i = out.index(f)
         del out[i:i + 2]
+    if dangle is not None:
+        out.append(dangle)
     return out
+
+
+def run_value(g, tg, log, phase, extra=(), flags=None):
+    """One drive run: (the process, the driver lines DS logged for this run alone)."""
+    n0 = len(ds_lines(log))
+    p = drive(tg, g, phase, extra, flags=flags)
+    return p, ds_lines(log)[n0:]
+
+
+def refusal_obs(g, p, ds, tree0, jsonl0):
+    return {"proc_exit": p.returncode, "stdout": p.stdout.decode("utf-8", "replace"), "ds_log": ds,
+            "tree_same": snapshot(g.root) == tree0, "jsonl_same": base.jsonl_bytes(g.root) == jsonl0,
+            "cwd_empty": os.listdir(g.cwd) == []}
+
+
+def handed_on_problems(g, p, ds, canned, ctx, tree0):
+    """Why a drive run that must reach the driver did not do it right: exactly one DS line that is the line C-TRUTH-18
+    names for ctx, DS's bytes and exit passed through, nothing written under R or in drive's folder; [] when it did."""
+    if len(ds) != 1:
+        return [f"{len(ds)} driver runs (stdout {p.stdout[:160]!r})"]
+    found = line_problems(ds[0], ctx)
+    found += pass_through_problems({"stdout": p.stdout, "exit": p.returncode}, {"stdout": canned, "exit": 0})
+    if snapshot(g.root) != tree0:
+        found.append("a file under R changed")
+    if os.listdir(g.cwd) != []:
+        found.append("a file appeared in the caller's folder")
+    return found
+
+
+def forwarded_timeout(line):
+    """The one --timeout value the head of a driver line carries; None when it carries none or several."""
+    head, _tail, _dashed = split_line(line)
+    hm, _problems = flag_pairs(head, HEAD_SWITCHES)
+    vs = hm["--timeout"] if "--timeout" in hm else []
+    return vs[0] if len(vs) == 1 else None
+
+
+def assert_twin(g, tg, log, canned, twin):
+    """The fault taken out (twin: phase, extra, mode): drive reaches the driver once and passes its answer through."""
+    pt, lines = run_value(g, tg, log, twin["phase"], twin["extra"])
+    assert len(lines) == 1, f"the twin (fault taken out) reached the driver {len(lines)} times: {pt.stdout[:300]!r}"
+    head, _tail, dashed = split_line(lines[0])
+    hm, _ = flag_pairs(head, HEAD_SWITCHES)
+    assert hm["--stage"] == [twin["phase"]] and dashed == (twin["mode"] == "checker"), lines[0]
+    assert ("--resume-only" in hm) == (twin["mode"] == "resume-only"), lines[0]
+    assert pass_through_problems({"stdout": pt.stdout, "exit": pt.returncode}, {"stdout": canned, "exit": 0}) == []
 
 
 def refusal_case(tmp_path, row):
@@ -1626,23 +1700,13 @@ def refusal_case(tmp_path, row):
     restore = apply_setup(g, row["setup"])
     phase = row["phase"]
     flags = edit_flags(g.flags(phase if phase in PHASES else "test"), row["set"] if "set" in row else {},
-                       row["drop"] if "drop" in row else [])
+                       row["drop"] if "drop" in row else [], row["dangle"] if "dangle" in row else None)
     tree0, jsonl0 = snapshot(g.root), base.jsonl_bytes(g.root)
-    p = drive(tg, g, phase, row["extra"], flags=flags)
-    obs = {"proc_exit": p.returncode, "stdout": p.stdout.decode("utf-8", "replace"), "ds_log": ds_lines(log),
-           "tree_same": snapshot(g.root) == tree0, "jsonl_same": base.jsonl_bytes(g.root) == jsonl0,
-           "cwd_empty": os.listdir(g.cwd) == []}
+    p, ds = run_value(g, tg, log, phase, row["extra"], flags=flags)
+    obs = refusal_obs(g, p, ds, tree0, jsonl0)
     assert drive_refusal_problems(obs, row["expect"]) == [], (row["why"], drive_refusal_problems(obs, row["expect"]))
     restore()
-    twin = row["twin"]
-    pt = drive(tg, g, twin["phase"], twin["extra"])
-    lines = ds_lines(log)
-    assert len(lines) == 1, f"the twin (fault taken out) reached the driver {len(lines)} times: {pt.stdout[:300]!r}"
-    head, _tail, dashed = split_line(lines[0])
-    hm, _ = flag_pairs(head, HEAD_SWITCHES)
-    assert hm["--stage"] == [twin["phase"]] and dashed == (twin["mode"] == "checker"), lines[0]
-    assert ("--resume-only" in hm) == (twin["mode"] == "resume-only"), lines[0]
-    assert pass_through_problems({"stdout": pt.stdout, "exit": pt.returncode}, {"stdout": canned, "exit": 0}) == []
+    assert_twin(g, tg, log, canned, row["twin"])
 
 
 USAGE_ROWS = [r for r in F20["rows"] if r["expect"]["token"] == "usage"]
@@ -1651,16 +1715,126 @@ INPUT_ROWS = [r for r in F20["rows"] if r["expect"]["token"] != "usage"]
 
 @pytest.mark.parametrize("row", USAGE_ROWS, ids=lambda r: r["id"])
 def test_C_TRUTH_20_a_to_d_bad_value_is_one_usage_object_and_no_driver_run(tmp_path, row):
-    """@claim C-TRUTH-20 · 20a-20d. --timeout 0 (spec line), -5, 1.5, abc; --slug -bad, 'a b'; --resume-only
-    --force; drive frob; no --root: one object {ok false, exit 2, phase drive, error 'usage: ...'}, exit 2, the DS log
+    """@claim C-TRUTH-20 · 20a-20d. --timeout 0 (spec line), -5, 1.5, abc; --slug -bad, 'a b'; --resume-only --force in
+    either order; drive frob and drive inputs (no phase); an unknown flag; a flag with no value; no --root, --slug,
+    --spec, --claims or --map: one object {ok false, exit 2, phase drive, error 'usage: ...'}, exit 2, the DS log
     empty, nothing written; the twin reaches the driver once. Today RED: truth_gate.py does not exist."""
     refusal_case(tmp_path, row)
 
 
 @pytest.mark.parametrize("row", INPUT_ROWS, ids=lambda r: r["id"])
 def test_C_TRUTH_20_e_to_g_input_fault_is_one_drive_object_with_slug_stage_mode(tmp_path, row):
-    """@claim C-TRUTH-20 · 20e-20g. G minus the test file under --resume-only (spec line), a map [], the test file
-    linked outside R, the claims doc edited: one object {ok false, exit 2, phase drive, slug, stage, mode, error
-    '<token>: ...'}, exit 2, the DS log empty, the record's bytes kept, nothing written; the twin reaches the driver
-    once. Today RED: truth_gate.py does not exist."""
+    """@claim C-TRUTH-20 · 20e-20g. A listed file absent (the test file under --resume-only (spec line) and in a
+    checker run, the spec on claim, the claims doc on test, the facts file on review, the handoff file on handoff); a
+    map that is no JSON, `[]`, {"claims": []}, or one naming ../x/test_a.py, /abs/test_a.py or the tests folder (and
+    `[]` under --resume-only); the test file or the spec linked outside R; the claims doc edited: one object {ok false,
+    exit 2, phase drive, slug, stage, mode, error '<token>: ...'}, exit 2, the DS log empty, the record's bytes kept,
+    nothing written; the twin reaches the driver once. Today RED: truth_gate.py does not exist."""
     refusal_case(tmp_path, row)
+
+
+def test_C_TRUTH_20_a_b_a_value_no_reading_accepts_is_one_usage_object_and_no_driver_run(tmp_path):
+    """@claim C-TRUTH-20 · 20a-20b. One G and one DS, one run per entry of the fixture's bad_values: --timeout empty,
+    inf, nan, 00, 5s, 0.0 (and 0 on claim, review, handoff); --slug with a trailing line end (R-GATE-01 D9), .acme,
+    _acme, a/b, a non-ASCII letter, empty, - (and -bad on review and handoff, and on every phase under
+    --resume-only): each prints one object {ok false, exit 2, phase drive, error 'usage: ...'}, exits 2, runs no
+    driver and writes nothing (kills a prefix match, a $ anchor, an isalnum, Unicode or float reader, a check one phase
+    or one mode skips); the plain twin after them reaches the driver once. Today RED: truth_gate.py does not exist."""
+    bf_guard(F20, "drive_refusal")
+    g = G(tmp_path)
+    seed_row(g)
+    canned = ds_canned()
+    tg, log = make_ds(g.top, canned, 0)
+    wrong = []
+    for v in F20["bad_values"]:
+        for phase in v["phases"] if "phases" in v else ["test"]:
+            extra = (v["extra"] if "extra" in v else []) + ([v["flag"], v["value"]] if v["flag"] == "--timeout" else [])
+            flags = edit_flags(g.flags(phase), {"--slug": v["value"]} if v["flag"] == "--slug" else {}, [])
+            tree0, jsonl0 = snapshot(g.root), base.jsonl_bytes(g.root)
+            p, ds = run_value(g, tg, log, phase, extra, flags=flags)
+            found = drive_refusal_problems(refusal_obs(g, p, ds, tree0, jsonl0), {"token": "usage"})
+            if found:
+                wrong.append((v["id"], phase, v["value"], v["why"], found))
+    assert wrong == [], wrong
+    assert_twin(g, tg, log, canned, {"phase": "test", "extra": [], "mode": "checker"})
+
+
+def test_C_TRUTH_20_b_a_slug_the_pattern_accepts_reaches_the_driver_as_given(tmp_path):
+    """@claim C-TRUTH-20 · 20b. One G and one DS; for each of good_slugs (a, A, 0, 9lives, a.b, a-b, a_b, Acme.2-x_y)
+    the facts file rewritten with that slug, then `drive test --slug <it>`: one driver run whose --slug is that text and
+    whose line is the one C-TRUTH-18 names, DS's bytes and exit passed through, nothing written (a refusal too narrow,
+    or a slug cut, lowered or replaced, reads red: the refusals of 20b must not turn away a name R-GATE-01 takes).
+    Today RED: truth_gate.py does not exist."""
+    bf_guard(F20, "drive_line")
+    bf_guard(F20, "pass_through")
+    g = G(tmp_path)
+    canned = ds_canned()
+    tg, log = make_ds(g.top, canned, 0)
+    il = disk_il(g.root, "test")
+    wrong = []
+    for slug in F20["good_slugs"]:
+        g.write(FACTS, canonical(dict(g.facts_obj(), slug=slug)))
+        tree0 = snapshot(g.root)
+        p, ds = run_value(g, tg, log, "test", flags=edit_flags(g.flags("test"), {"--slug": slug}, []))
+        ctx = line_ctx(g.root, tg, "test", "checker", DEFAULT_TIMEOUT["test"], False, il=il, slug=slug)
+        found = handed_on_problems(g, p, ds, canned, ctx, tree0)
+        if found:
+            wrong.append((slug, found))
+    assert wrong == [], wrong
+
+
+def test_C_TRUTH_20_a_a_timeout_the_pattern_accepts_reaches_the_driver_as_given(tmp_path):
+    """@claim C-TRUTH-20 · 20a. One G and one DS; for each of good_timeouts (1, 5, 600, 1200, 99999) `drive test
+    --timeout <it>`: one driver run whose --timeout is that text and whose line is the one C-TRUTH-18 names, DS's
+    bytes and exit passed through, nothing written (a refusal that turns away 1 or a long wait, or a value replaced by
+    the default, reads red). Today RED: truth_gate.py does not exist."""
+    bf_guard(F20, "drive_line")
+    bf_guard(F20, "pass_through")
+    g = G(tmp_path)
+    canned = ds_canned()
+    tg, log = make_ds(g.top, canned, 0)
+    il = disk_il(g.root, "test")
+    wrong = []
+    for t in F20["good_timeouts"]:
+        tree0 = snapshot(g.root)
+        p, ds = run_value(g, tg, log, "test", ["--timeout", t])
+        found = handed_on_problems(g, p, ds, canned, line_ctx(g.root, tg, "test", "checker", t, False, il=il), tree0)
+        if found:
+            wrong.append((t, found))
+    assert wrong == [], wrong
+
+
+def test_C_TRUTH_20_a_c_a_timeout_a_lenient_reader_could_take_is_refused_or_handed_on_as_seconds(tmp_path):
+    """@claim C-TRUTH-20 · 20a. One G and one DS; each of ambiguous_timeouts (+5, ' 5', '5 ', 5 and a line end, 5.0,
+    1e2, 007, 5_0, an Arabic and a full-width digit, 0x10, 1e999, a 401-digit and a 5001-digit integer) is text a
+    lenient reader (int(), float()) takes for a positive integer, though GP's pattern does not: drive either refuses it
+    as usage (one object, exit 2, no driver run) or hands the driver exactly one --timeout that is a finite seconds
+    text above 0 (and the number the text names when the fixture gives one), the rest of the line as C-TRUTH-18 names
+    it. The one outcome both readings reject is a copy GP would refuse with no output (+5, 1e999, ...) or a crash.
+    Today RED: truth_gate.py does not exist."""
+    for predicate in ("drive_refusal", "seconds", "drive_line", "pass_through"):
+        bf_guard(F20, predicate)
+    g = G(tmp_path)
+    seed_row(g)
+    canned = ds_canned()
+    tg, log = make_ds(g.top, canned, 0)
+    il = disk_il(g.root, "test")
+    wrong = []
+    for c in F20["ambiguous_timeouts"]:
+        value = c["value"] + "0" * (c["zeros"] if "zeros" in c else 0)
+        tree0, jsonl0 = snapshot(g.root), base.jsonl_bytes(g.root)
+        p, ds = run_value(g, tg, log, "test", ["--timeout", value])
+        refused = drive_refusal_problems(refusal_obs(g, p, ds, tree0, jsonl0), {"token": "usage"})
+        if not refused:
+            continue  # one reading: a usage object, no driver run, nothing written
+        if len(ds) != 1:
+            wrong.append((c["id"], c["why"], "neither a usage object nor one driver run", refused))
+            continue
+        forwarded = forwarded_timeout(ds[0])
+        found = seconds_problems(forwarded, c)
+        if forwarded is not None:
+            ctx = line_ctx(g.root, tg, "test", "checker", forwarded, False, il=il)
+            found += handed_on_problems(g, p, ds, canned, ctx, tree0)
+        if found:
+            wrong.append((c["id"], c["why"], found))
+    assert wrong == [], wrong
