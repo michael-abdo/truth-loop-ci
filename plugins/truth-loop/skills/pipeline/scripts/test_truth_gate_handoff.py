@@ -1040,8 +1040,9 @@ def case_words(spec_entry, case):
 
 def case_pins_model(spec_entry, case):
     """The model a re-pinned case asserts the new row will hold, or None when it asserts none. The r4 harness checks
-    `record["model"]` only when that key is there, and the refuse-input harness checks `row_model` only when it is
-    there, so a lazy re-pin passes the locked tests without it: what a case asserts is read here, from the case."""
+    `record["model"]` only when that key is there, so a lazy r4 re-pin passes the locked test without it; the
+    refuse-input harness expects no model when `row_model` is absent, so a lazy re-pin there fails the locked test
+    anyway. What a case asserts is read here, from the case, for both."""
     if spec_entry["expander"] == "r4_cli":
         rec = case.get("record")
         return rec.get("model") if case.get("expect") == "object" and isinstance(rec, dict) else None
@@ -1067,9 +1068,9 @@ def test_C_TRUTH_36_b_no_locked_case_expects_a_checker_model_refusal():
     """@claim C-TRUTH-36 · 36b. No JSON case under fixtures/ (every file, recursively) with `--model` before `--` and
     neither --inspection nor --resume-only expects a usage refusal for it; all five named ids exist (the two re-pinned
     cases, their two resume-only twins and C-GATE-27's `i4_model_refused`: the existence check catches a re-pin that
-    deletes a case); each of the two re-pinned
-    cases passes a non-empty --model and asserts that the new row's model reads that value (r4: expect "object" with
-    record.model; refuse-input: exit 0 or 1, one row added, row_model), which the locked harnesses leave optional;
+    deletes a case); each of the two re-pinned cases passes a non-empty --model and asserts that the new row's model
+    reads that value (r4: expect "object" with record.model, which the locked r4 harness reads only when the key is
+    there; refuse-input: exit 0 or 1, one row added, row_model);
     CLAIM_LIST[("4i", "usage")] of test_gate_phase_r4_cli.py, read by ast, lacks `checker --model`. The search and the
     pin check first say NO on their own known-bad samples and leave their controls alone (a line refused for another
     fault, such as an empty, repeated or multi-line value or a flag checker mode still refuses, is not this class).

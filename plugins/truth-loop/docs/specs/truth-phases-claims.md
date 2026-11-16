@@ -818,9 +818,9 @@ them, against the built GP → exit 0 or 1 and one new row whose `model` = the v
 `r5_resume_only_with_model` and C-GATE-27's `i4_model_refused` (`fixtures/known-bad/C-GATE-27.resume-only.json`),
 still exit 2 with an empty stdout and no row. (b) No JSON case under `fixtures/` with `--model` before `--` and
 neither `--inspection` nor `--resume-only` expects a usage refusal; all five named ids exist; each of the two
-re-pinned cases passes a non-empty `--model` and asserts that the new row's `model` reads that value (the locked
-harnesses check it only when the case holds the key, so a lazy re-pin passes them); `CLAIM_LIST[("4i", "usage")]` of
-`test_gate_phase_r4_cli.py`, read by `ast`, is base's 18-element entry without `checker --model`. (c)
+re-pinned cases passes a non-empty `--model` and asserts that the new row's `model` reads that value (the locked r4
+harness reads `record.model` only when the case holds the key, so a lazy r4 re-pin passes it); `CLAIM_LIST[("4i",
+"usage")]` of `test_gate_phase_r4_cli.py`, read by `ast`, is base's 18-element entry without `checker --model`. (c)
 `docs/specs/gate-phase-handoff.json` is version 1 with slug `gate-phase-r5` and base's 22 test-file paths, test
 command and map path; `check_handoff.py --root <repo top>` on it → exit 0, `checked` 22, `"fixtures": "unlocked"`,
 `claims_map` `"ok"`; its `test_ids` are the ids a fresh collection of those 22 files lists (the same set, no id
@@ -851,12 +851,13 @@ inside the two items it allows), then the retire mark, the usage entry, the refu
 moved and the map's source digest.
 **Tautology.** (a) runs the cases' own argv, and the three resume-only lines are its refusal half: a GP that took
 `--model` everywhere passes the checker cases and fails them. (b)'s existence check catches a re-pin that deletes a
-case, and its pin check a lazy re-pin: the locked harnesses read the model only when the case holds it, so a case that
-dropped it stays green there. (c)'s fresh collection catches a rewritten handoff that drops an id (that test
-unlocks) or invents one (it locks nothing): `check_handoff.py` compares neither. (e) alone reads files at base,
-against the digests the fixture holds, because the committed handoff, which locks those bytes, is itself rewritten by
-the retire commit; its claims-text oracle shows it can say NO by its own ten edits, and its last half reads the
-claims map's source digest, which `check_handoff.py` never compares to the doc.
+case, and its pin check a lazy r4 re-pin: the locked r4 harness reads the model only when the case holds it, so a case
+that dropped it stays green there (the refuse-input harness already expects no model when `row_model` is absent).
+(c)'s fresh collection catches a rewritten handoff that drops an id (that test unlocks) or invents one (it locks
+nothing): `check_handoff.py` compares neither. (e) alone reads files at base, against the digests the fixture holds,
+because the committed handoff, which locks those bytes, is itself rewritten by the retire commit; its claims-text
+oracle shows it can say NO by its own ten edits, and its last half reads the claims map's source digest, which
+`check_handoff.py` never compares to the doc.
 **Not claimed.** The rewritten gate-phase handoff's `baseline.failing` (the two re-pinned tests fail until the build
 tip; the spec fixes no value); the words that replace the two refusal texts. (e) reads "only the cases, lists and
 claims text named here" as: in the r4 test file, only the `CLAIM_LIST` statement may change; a retire commit that also
