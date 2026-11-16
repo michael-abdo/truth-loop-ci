@@ -14,6 +14,10 @@
     "F08-run-in-root": "the tests run in R itself",
     "F08-copy-outside-tmpdir": "the copy made outside TMPDIR",
     "F08-tree-written": "the run writes into R (bytecode, caches, the copy)",
+    "F08-tracked-ignored-dropped": "a tracked file an ignore rule matches (build/keep.txt, tracked though build/ is ignored) left out of the copy",
+    "F08-deleted-crash": "a tracked file deleted from the working tree (the deletion not staged) stops the copy: a traceback, no answer",
+    "F08-deleted-restored": "a tracked file deleted from the working tree put back into the copy, from HEAD or from the index",
+    "F08-odd-names-dropped": "a name git prints quoted (a non-ASCII letter, read without -z) or with a space dropped from the copy, tracked or untracked",
     "F08-no-repo-check": "a root that is no git work tree copied anyway, or refused with another token"
   },
   "common_known_bad": [
@@ -85,7 +89,7 @@
   "cases": [
     {
       "name": "08-uncommitted",
-      "doc": "08a-08g G+tests/test_probe.py (map rebuilt, each probe citing C-ACME-01 by docstring, command python3 -m pytest -q tests), the probe file uncommitted (the G+x rule) -> no probe in failing",
+      "doc": "08a-08g, 08i-08k G+tests/test_probe.py (map rebuilt, each probe citing C-ACME-01 by docstring, command python3 -m pytest -q tests), the probe file uncommitted (the G+x rule) -> no probe in failing",
       "expect": {
         "cmd": "python3 -m pytest -q tests",
         "sample_exit": 1,
@@ -98,14 +102,17 @@
           "test_probe_08f_link_inside_present",
           "test_probe_08f_link_outside_absent",
           "test_probe_08g_rootdir_is_not_r",
-          "test_probe_08g_rootdir_under_tmpdir"
+          "test_probe_08g_rootdir_under_tmpdir",
+          "test_probe_08i_deleted_tracked_file_absent",
+          "test_probe_08j_tracked_file_under_an_ignored_folder_present",
+          "test_probe_08k_names_with_a_space_and_an_accent_present"
         ],
         "failing": [
           "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
           "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
         ],
         "counts": {
-          "collected": 11,
+          "collected": 14,
           "failing": 2
         },
         "snap": true,
@@ -120,12 +127,15 @@
           ],
           "tracked_only": [
             "test_probe_08d_untracked_file_present",
-            "test_probe_08f_link_inside_present"
+            "test_probe_08f_link_inside_present",
+            "test_probe_08k_names_with_a_space_and_an_accent_present"
           ],
           "head_bytes": [
             "test_probe_08d_untracked_file_present",
             "test_probe_08e_uncommitted_spec_edit_present",
-            "test_probe_08f_link_inside_present"
+            "test_probe_08f_link_inside_present",
+            "test_probe_08i_deleted_tracked_file_absent",
+            "test_probe_08k_names_with_a_space_and_an_accent_present"
           ],
           "with_truth": [
             "test_probe_08b_no_truth_folder"
@@ -141,6 +151,18 @@
           ],
           "outside_tmpdir": [
             "test_probe_08g_rootdir_under_tmpdir"
+          ],
+          "gone_restored": [
+            "test_probe_08i_deleted_tracked_file_absent"
+          ],
+          "keep_dropped": [
+            "test_probe_08j_tracked_file_under_an_ignored_folder_present"
+          ],
+          "odd_tracked_dropped": [
+            "test_probe_08k_names_with_a_space_and_an_accent_present"
+          ],
+          "odd_untracked_dropped": [
+            "test_probe_08k_names_with_a_space_and_an_accent_present"
           ]
         }
       },
@@ -155,6 +177,10 @@
         "F08-inside-link-dropped",
         "F08-run-in-root",
         "F08-copy-outside-tmpdir",
+        "F08-tracked-ignored-dropped",
+        "F08-deleted-crash",
+        "F08-deleted-restored",
+        "F08-odd-names-dropped",
         "F08-tree-written"
       ],
       "known_bad": [
@@ -238,7 +264,7 @@
     },
     {
       "name": "08-committed",
-      "doc": "08a-08g the same with the probe file and its map committed, so a copy from ls-files or HEAD still holds the probes",
+      "doc": "08a-08g, 08i-08k the same with the probe file and its map committed, so a copy from ls-files or HEAD still holds the probes",
       "expect": {
         "cmd": "python3 -m pytest -q tests",
         "sample_exit": 1,
@@ -251,14 +277,17 @@
           "test_probe_08f_link_inside_present",
           "test_probe_08f_link_outside_absent",
           "test_probe_08g_rootdir_is_not_r",
-          "test_probe_08g_rootdir_under_tmpdir"
+          "test_probe_08g_rootdir_under_tmpdir",
+          "test_probe_08i_deleted_tracked_file_absent",
+          "test_probe_08j_tracked_file_under_an_ignored_folder_present",
+          "test_probe_08k_names_with_a_space_and_an_accent_present"
         ],
         "failing": [
           "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
           "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
         ],
         "counts": {
-          "collected": 11,
+          "collected": 14,
           "failing": 2
         },
         "snap": true
@@ -274,6 +303,10 @@
         "F08-inside-link-dropped",
         "F08-run-in-root",
         "F08-copy-outside-tmpdir",
+        "F08-tracked-ignored-dropped",
+        "F08-deleted-crash",
+        "F08-deleted-restored",
+        "F08-odd-names-dropped",
         "F08-tree-written"
       ],
       "known_bad": [

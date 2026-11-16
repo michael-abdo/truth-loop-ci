@@ -85,7 +85,7 @@ EIGHT = ("orphan_claims", "orphan_tests", "unknown_ids", "missing_known_bad", "d
          "source_drift", "malformed_pins")
 ERROR_TOKEN = re.compile(r"^[a-z][a-z_]*: ")
 TEST_ID = re.compile(r"^\S+::\S")
-DOC_ROWS = {  # the rows section 1 of the doc lists per claim (08: the probes 08a..08g share one run)
+DOC_ROWS = {  # the rows section 1 of the doc lists per claim (08: the probes 08a..08g and 08i..08k share one run)
     "C-TRUTH-05": {"05a", "05b", "05c", "05d", "05e", "05f", "05g", "05h", "05i", "05j", "05k", "bo"},
     "C-TRUTH-06": {"06a", "06b", "06c", "06d", "06e", "06f", "06g", "06h", "06i", "06j", "06k", "06l", "06m"},
     "C-TRUTH-07": {"07a", "07b", "07c", "07d", "07e", "07f", "07g", "07h"},
@@ -1709,46 +1709,86 @@ def test_probe_08g_rootdir_under_tmpdir(pytestconfig):
     """@claim C-ACME-01"""
     for d in (str(pytestconfig.rootpath), ROOT):
         assert os.path.realpath(d).startswith(os.path.realpath(T) + os.sep)
+
+
+def test_probe_08i_deleted_tracked_file_absent():
+    """@claim C-ACME-01"""
+    assert not os.path.lexists(os.path.join(ROOT, "docs", "gone.md"))
+
+
+def test_probe_08j_tracked_file_under_an_ignored_folder_present():
+    """@claim C-ACME-01"""
+    assert _sha(os.path.join(ROOT, "build", "keep.txt")) == {keep!r}
+
+
+def test_probe_08k_names_with_a_space_and_an_accent_present():
+    """@claim C-ACME-01"""
+    assert _sha(os.path.join(ROOT, *{odd_tracked!r}.split("/"))) == {odd_tracked_sha!r}
+    assert _sha(os.path.join(ROOT, *{odd_untracked!r}.split("/"))) == {odd_untracked_sha!r}
 '''
 PROBES = ["test_probe_08a_no_git_under_the_rootdir", "test_probe_08b_no_truth_folder",
           "test_probe_08c_ignored_file_absent", "test_probe_08d_untracked_file_present",
           "test_probe_08e_uncommitted_spec_edit_present", "test_probe_08f_link_inside_present",
-          "test_probe_08f_link_outside_absent", "test_probe_08g_rootdir_is_not_r", "test_probe_08g_rootdir_under_tmpdir"]
-TRACKED_08 = [SPEC, CLAIMS, MAP, FACTS, HANDOFF, TESTS, FIXTURES + "/C-ACME-01.json", FIXTURES + "/C-ACME-02.json"]
-UNTRACKED_08 = [".gitignore", "notes/new.txt", PROBE, "docs/in.md"]
+          "test_probe_08f_link_outside_absent", "test_probe_08g_rootdir_is_not_r", "test_probe_08g_rootdir_under_tmpdir",
+          "test_probe_08i_deleted_tracked_file_absent", "test_probe_08j_tracked_file_under_an_ignored_folder_present",
+          "test_probe_08k_names_with_a_space_and_an_accent_present"]
+# 08i-08k: files the copy must treat each in its own way. GONE is tracked and deleted from the working tree (unstaged);
+# KEEP is tracked though its folder matches an ignore rule; the two odd names hold a space and a non-ASCII letter.
+GONE = "docs/gone.md"
+KEEP = "build/keep.txt"
+ODD_TRACKED = "docs/caf\u00e9 notes.md"
+ODD_UNTRACKED = "notes/na\u00efve idea.txt"
+TRACKED_08 = [SPEC, CLAIMS, MAP, FACTS, HANDOFF, TESTS, FIXTURES + "/C-ACME-01.json", FIXTURES + "/C-ACME-02.json",
+              KEEP, ODD_TRACKED]
+UNTRACKED_08 = [".gitignore", "notes/new.txt", PROBE, "docs/in.md", ODD_UNTRACKED]
 CMD_TESTS = "python3 -m pytest -q tests"
 
 
 def build_08(R, T, case, env, committed):
-    """G + tests/test_probe.py (map rebuilt, each probe citing C-ACME-01 by docstring) + the row's changes: the
-    ignored build/out.txt, the untracked notes/new.txt, an uncommitted spec edit, docs/in.md (a link inside R) and
-    docs/out.md (a link outside R)."""
+    """G + tests/test_probe.py (map rebuilt, each probe citing C-ACME-01 by docstring) + the row's changes: three tracked
+    files committed first (docs/gone.md, build/keep.txt, a name with a space and an accent), then the ignored
+    build/out.txt, the untracked notes/new.txt and notes/naïve idea.txt, an uncommitted spec edit, docs/gone.md deleted
+    from the working tree, docs/in.md (a link inside R) and docs/out.md (a link outside R)."""
     edited = SPEC_TEXT + "An uncommitted edit of the spec.\n"
     notes = "a note git has never seen\n"
+    keep = "tracked, though its folder is ignored\n"
+    odd_tracked = "a tracked name with a space and an accent\n"
+    odd_untracked = "an untracked name with a space and an accent\n"
     outside = os.path.join(case, "outside", "out-target.md")
     write_file(outside, "a file outside R\n")
+    for rel, text in ((GONE, "tracked, then deleted from the working tree\n"), (KEEP, keep), (ODD_TRACKED, odd_tracked)):
+        write_file(os.path.join(R, rel), text)
+    git(R, env, "add", "-f", GONE, KEEP, ODD_TRACKED)
+    git(R, env, "commit", "-q", "-m", "acme: tracked files the copy treats each its own way")
     write_file(os.path.join(R, PROBE), PROBE_TEXT.format(
         R=R, T=T, notes=sha256_bytes(notes.encode()), spec=sha256_bytes(edited.encode()),
-        inside=sha256_path(os.path.join(R, CLAIMS))))
+        inside=sha256_path(os.path.join(R, CLAIMS)), keep=sha256_bytes(keep.encode()),
+        odd_tracked=ODD_TRACKED, odd_tracked_sha=sha256_bytes(odd_tracked.encode()),
+        odd_untracked=ODD_UNTRACKED, odd_untracked_sha=sha256_bytes(odd_untracked.encode())))
     build_map(R, env, case, tests=(TESTS, PROBE))
     if committed:
         git(R, env, "add", PROBE, MAP)
         git(R, env, "commit", "-q", "-m", "acme: probes")
     write_file(os.path.join(R, SPEC), edited)
     write_file(os.path.join(R, "notes", "new.txt"), notes)
+    write_file(os.path.join(R, ODD_UNTRACKED), odd_untracked)
     write_file(os.path.join(R, ".gitignore"), "build/\n")
     write_file(os.path.join(R, "build", "out.txt"), "ignored output\n")
+    os.remove(os.path.join(R, GONE))
     os.symlink("specs/acme-claims.md", os.path.join(R, "docs", "in.md"))
     os.symlink(outside, os.path.join(R, "docs", "out.md"))
     tracked = TRACKED_08 + ([PROBE] if committed else [])
     untracked = [x for x in UNTRACKED_08 if committed is False or x != PROBE]
 
-    def ls(*args):
-        return sorted(git(R, env, "ls-files", *args).stdout.decode().splitlines())
-    assert ls() == sorted(tracked), ls()
+    def ls(*args):  # -z: git quotes a name with a non-ASCII letter otherwise
+        out = git(R, env, "ls-files", "-z", *args).stdout.decode("utf-8")
+        return sorted(x for x in out.split("\0") if x)
+    assert ls() == sorted(tracked + [GONE]), ls()
     assert ls("--others", "--exclude-standard") == sorted(untracked + [".truth/.gitignore", "docs/out.md"]), ls("--others", "--exclude-standard")
     assert ls("--others", "--ignored", "--exclude-standard") == [".truth/ledger.db", "build/out.txt"], "git ignores these two"
-    assert ls("--modified") == sorted([SPEC] + ([] if committed else [MAP])), ls("--modified")
+    assert ls("--modified") == sorted([SPEC, GONE] + ([] if committed else [MAP])), ls("--modified")
+    assert ls("--deleted") == [GONE], ls("--deleted")
+    assert git(R, env, "check-ignore", "--no-index", "-q", KEEP, check=False).returncode == 0, "KEEP matches an ignore rule"
     return tracked, untracked
 
 
@@ -1786,8 +1826,10 @@ def probe_self_check(w, template, fx_case):
     assert probes_failing(run_env, good) == [], "every probe passes in a correct copy"
     m = measure(w, CMD_TESTS, good)
     assert m["ids"] == [ID1, ID2] + [PROBE + "::" + n for n in PROBES] and m["failing"] == [ID1, ID2], m
-    head = make_copy(R, os.path.join(T, "head"), tracked, head_env=env)
+    head = make_copy(R, os.path.join(T, "head"), tracked + [GONE], head_env=env)
     make_copy(R, head, [PROBE])  # the instrument itself, so the probes can name what HEAD lacks
+    gone = make_copy(R, os.path.join(T, "gone"), tracked + untracked)
+    make_copy(R, gone, [GONE], head_env=env)  # the deleted file put back from HEAD
     faulty = {
         "in_R": R,
         "tracked_only": make_copy(R, os.path.join(T, "tracked"), tracked + [PROBE]),
@@ -1797,7 +1839,11 @@ def probe_self_check(w, template, fx_case):
         "with_git": make_copy(R, os.path.join(T, "git"), tracked + untracked + [".git"]),
         "outside_link": make_copy(R, os.path.join(T, "outlink"), tracked + untracked + ["docs/out.md"]),
         "outside_tmpdir": make_copy(R, os.path.join(case, "elsewhere"), tracked + untracked),
+        "gone_restored": gone,
     }
+    for name, left_out in (("keep_dropped", KEEP), ("odd_tracked_dropped", ODD_TRACKED),
+                           ("odd_untracked_dropped", ODD_UNTRACKED)):
+        faulty[name] = make_copy(R, os.path.join(T, name), [x for x in tracked + untracked if x != left_out])
     assert sorted(faulty) == sorted(fx_case["expect"]["faulty_copies"]), sorted(faulty)
     for name, root in faulty.items():
         assert probes_failing(run_env, root) == sorted(fx_case["expect"]["faulty_copies"][name]), name
@@ -1805,9 +1851,11 @@ def probe_self_check(w, template, fx_case):
 
 @pytest.mark.parametrize("row", ["08-uncommitted", "08-committed"])
 def test_C_TRUTH_08_probes_find_the_working_tree_as_git_sees_it_and_nothing_else(w, g_template, row):
-    """@claim C-TRUTH-08 · 08a-08g: in the copy test makes, no .git, no .truth, no ignored file; the untracked file
-    and the uncommitted spec edit present with R's bytes; a link inside R present, one outside R absent; the rootdir
-    is not R and lies under TMPDIR. Required: no probe in `failing`; R's snapshot unchanged."""
+    """@claim C-TRUTH-08 · 08a-08g, 08i-08k: in the copy test makes, no .git, no .truth, no ignored file; the untracked
+    file and the uncommitted spec edit present with R's bytes; a link inside R present, one outside R absent; the
+    rootdir is not R and lies under TMPDIR; a tracked file deleted from the working tree absent, a tracked file under
+    an ignored folder present, names with a space and a non-ASCII letter present. Required: no probe in `failing`;
+    R's snapshot unchanged."""
     cid = "C-TRUTH-08"
     case = case_of(cid, row)
     exp = dict(case["expect"])

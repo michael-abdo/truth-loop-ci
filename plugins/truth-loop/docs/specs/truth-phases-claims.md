@@ -302,18 +302,26 @@ R.
 
 Covers: R-TRUTH-05
 
-**Predicate.** The copy holds, at their paths, every tracked file (working-tree bytes) and every untracked file git
-does not ignore; a link only when it resolves inside R; never `.git`, `.truth` or an ignored file. R that is no git
-work tree → exit 2 `not_a_repo`. Read through **probe tests** the checker itself runs, each passing in a correct copy
-and failing otherwise, so `failing` names the faults. **Scope** the copy `test` and `handoff` make. **Evidence** E3
-(`failing`), E4 (R's snapshot).
+**Predicate.** The copy holds, at their paths, every tracked file the working tree has (its working-tree bytes, even
+when an ignore rule matches its path) and every untracked file git does not ignore; a link only when it resolves
+inside R; never `.git`, `.truth`, an ignored file (an untracked file an ignore rule matches) or a tracked file the
+working tree lacks (deleted, the deletion not staged). A name keeps every character (a space, a non-ASCII letter). R
+that is no git work tree → exit 2 `not_a_repo`. Read through **probe tests** the checker itself runs, each passing in
+a correct copy and failing otherwise, so `failing` names the faults. **Scope** the copy `test` and `handoff` make.
+**Evidence** E3 (`failing`), E4 (R's snapshot).
 **Rows.** G+`tests/test_probe.py` (map rebuilt, each probe citing C-ACME-01 by docstring, command `python3 -m pytest
 -q tests`): 08a no `.git` under the rootdir; 08b no `.truth`; 08c the ignored `build/out.txt` (present in R) absent;
 08d the untracked `notes/new.txt` present with R's bytes; 08e an uncommitted edit of the spec present; 08f
 `docs/in.md`, a link inside R, present; `docs/out.md`, a link outside R, absent; 08g the rootdir ≠ R and under
-TMPDIR. Required: no probe in `failing`. 08h R without `.git` → exit 2 `not_a_repo`.
+TMPDIR; 08i `docs/gone.md`, tracked and deleted from the working tree (unstaged), absent, and the answer still one
+JSON object; 08j `build/keep.txt`, tracked though `build/` is ignored, present with R's bytes; 08k the tracked
+`docs/café notes.md` and the untracked `notes/naïve idea.txt` (a space and a non-ASCII letter, names `git ls-files`
+prints quoted unless read with `-z`) present with R's bytes. Required: no probe in `failing`. 08h R without `.git` →
+exit 2 `not_a_repo`.
 **Tautology.** A copy from `git ls-files` alone, from `HEAD`, with `.truth` or ignored files, or a run in R each
-fails a probe; a fault no probe catches is a survivor.
+fails a probe; so does a copy that drops a tracked file an ignore rule matches, puts a deleted file back, or loses a
+name git prints quoted, and a copy that stops on the deleted file gives no answer. A fault no probe catches is a
+survivor.
 
 #### C-TRUTH-09 · Red per claim, from measured ids that cite it by name or `@claim` tag
 
