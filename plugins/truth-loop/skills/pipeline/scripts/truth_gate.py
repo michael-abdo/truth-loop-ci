@@ -22,6 +22,7 @@ die with the process. The two sibling tools are found from this file's real path
 import ast
 import hashlib
 import json
+import math
 import os
 import re
 import shlex
@@ -114,6 +115,16 @@ def git(root, *argv, check=False):
 
 def posix(name):
     return os.path.normpath(name).replace(os.sep, "/")
+
+
+def in_root(root, name):
+    """A path as git names it: relative to the root; an absolute one inside the root loses its prefix."""
+    if os.path.isabs(name):
+        r = os.path.realpath(root)
+        p = os.path.realpath(name)
+        if p.startswith(r + os.sep):
+            return posix(os.path.relpath(p, r))
+    return posix(name)
 
 
 def real_in(root, full):
@@ -1295,12 +1306,12 @@ def do_adopt(a):
         for d in prot_dirs:
             if parent == d or parent.startswith(d + os.sep):
                 raise Refuse("scripts_changed", p)
-    protect = {posix(p) for p in a.get("protect", [])}
+    protect = {in_root(root, p) for p in a.get("protect", [])}
     for p in changed:
         if posix(p) in protect:
             raise Refuse("spec_changed", p)
     if "facts" in a:
-        f = posix(a["facts"])
+        f = in_root(root, a["facts"])
         want = a["facts-sha"].strip()
         at_b = blob_sha(root, tip, f)
         if want == "none":
@@ -1357,8 +1368,8 @@ def do_drive(argv):
         need_flags(a, need, "drive " + p)
         if "claims" not in a:
             raise Refuse("usage", f"drive {p} needs --claims")
-        if p == "claim" and "spec" not in a:
-            raise Refuse("usage", "drive claim needs --spec")
+        if "spec" not in a:
+            raise Refuse("usage", f"drive {p} needs --spec")
         if p in ("test", "handoff") and "test-command" not in a:
             raise Refuse("usage", f"drive {p} needs --test-command")
         if p == "handoff" and "handoff" not in a:
@@ -1369,6 +1380,8 @@ def do_drive(argv):
             raise Refuse("usage", "--slug is no valid slug")
         if "timeout" in a and not re.fullmatch(r"[1-9][0-9]*", a["timeout"]):
             raise Refuse("usage", "--timeout is no positive integer")
+        if "timeout" in a and not math.isfinite(float(a["timeout"])):
+            raise Refuse("usage", "--timeout is too large to read as seconds")
         root = check_root(a)
     except Refuse as e:
         raise Answer(drive_refuse(e.detail or e.token))
@@ -1393,12 +1406,10 @@ def do_drive(argv):
                 if not fresh_claims:
                     raise Refuse("claims_author_unknown", "no valid facts bound to this claims doc")
                 model = facts["models"]["claims"].strip()
-            elif p in ("test", "review") and facts is not None and p == "test" and fresh_claims:
-                model = facts["models"]["tests"].strip()
-            elif p == "review" and facts is not None:
+            elif p in ("test", "review") and facts is not None:
                 mp_obj, _ = read_map(root, posix(a["map"]))
                 if not stale_paths(root, facts, posix(a["claims"]), mp_obj):
-                    model = facts["models"]["review"].strip()
+                    model = facts["models"]["tests" if p == "test" else "review"].strip()
     except Refuse as e:
         raise Answer(drive_refuse_after(e, a, p, mode))
     cmd = [sys.executable, "-I", GATE_PHASE, "--repo", root, "--slug", a["slug"], "--stage", p]
