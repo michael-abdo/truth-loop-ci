@@ -466,8 +466,16 @@ def ds_canned():
     return (json.dumps({"ds": "canned", "nonce": uuid.uuid4().hex}) + "\n").encode("ascii")
 
 
-def drive(tg, g, phase, extra=(), flags=None):
-    argv = [PY, "-I", tg, "drive", phase, *extra, *(g.flags(phase) if flags is None else flags)]
+def drive(tg, g, phase, extra=(), flags=None, flags_first=False, phase_after=None):
+    """One drive call: `drive <phase> <extra> <flags>`. flags_first puts the phase word after every flag; phase_after=N
+    puts it after the first N flag tokens (survivor #9: the phase word anywhere but first)."""
+    fl = list(g.flags(phase) if flags is None else flags)
+    if flags_first:
+        argv = [PY, "-I", tg, "drive", *fl, phase, *extra]
+    elif phase_after is not None:
+        argv = [PY, "-I", tg, "drive", *fl[:phase_after], phase, *extra, *fl[phase_after:]]
+    else:
+        argv = [PY, "-I", tg, "drive", phase, *extra, *fl]
     return run(argv, g.cwd)
 
 
@@ -1645,10 +1653,10 @@ def edit_flags(flags, set_values, drop, dangle=None):
     return out
 
 
-def run_value(g, tg, log, phase, extra=(), flags=None):
+def run_value(g, tg, log, phase, extra=(), flags=None, flags_first=False, phase_after=None):
     """One drive run: (the process, the driver lines DS logged for this run alone)."""
     n0 = len(ds_lines(log))
-    p = drive(tg, g, phase, extra, flags=flags)
+    p = drive(tg, g, phase, extra, flags=flags, flags_first=flags_first, phase_after=phase_after)
     return p, ds_lines(log)[n0:]
 
 
@@ -1705,7 +1713,9 @@ def refusal_case(tmp_path, row):
                        row["set"] if "set" in row else {}, row["drop"] if "drop" in row else [],
                        row["dangle"] if "dangle" in row else None)
     tree0, jsonl0 = snapshot(g.root), base.jsonl_bytes(g.root)
-    p, ds = run_value(g, tg, log, phase, row["extra"], flags=flags)
+    p, ds = run_value(g, tg, log, phase, row["extra"], flags=flags,
+                      flags_first=row["flags_first"] if "flags_first" in row else False,
+                      phase_after=row["phase_after"] if "phase_after" in row else None)
     obs = refusal_obs(g, p, ds, tree0, jsonl0)
     assert drive_refusal_problems(obs, row["expect"]) == [], (row["why"], drive_refusal_problems(obs, row["expect"]))
     restore()
@@ -1727,7 +1737,15 @@ def test_C_TRUTH_20_a_to_d_bad_value_is_one_usage_object_and_no_driver_run(tmp_p
     --handoff, handoff with --fixtures) and each near-miss of each phase word (upper case, one leading blank, one
     trailing blank, cut by its last letter, plus an s) carrying that phase's own flags, and the word drive (before
     test, and with the claim flags), never runs as claim, test, review or handoff: the same one usage object, no
-    driver run, nothing written. Today RED: truth_gate.py does not exist."""
+    driver run, nothing written. Fifth-judge survivors #8, #9 and #10 (20d, section 4 item 10(d)): per phase, with its
+    own flags, fourteen more spellings of the phase word (title case, last letter upper, a leading tab, a trailing line
+    end, two blanks each side, a colon, an underscore or a dash after it, its first letter, a short cut, -ing, -ed, the
+    empty word) and the words run, all, check, gate and truth_gate; the phase word anywhere but first (after every flag,
+    after the first flag pair, as `--phase <word>`, after `--timeout 30`, after a helper word, after the word drive);
+    and the word drive with each of the six whole flag sets (claim with --id-pattern, test, test with --fixtures and
+    --id-pattern, review, handoff, handoff with --fixtures): the same one usage object, no driver run, nothing
+    written, and the twin (the true phase word) green. A row's key flags_first puts the phase word after every flag;
+    phase_after=N puts it after the first N flag tokens. Today RED: truth_gate.py does not exist."""
     refusal_case(tmp_path, row)
 
 
