@@ -813,7 +813,7 @@ build that drops the dangling flag and runs the driver with the default; the 20d
 reads `inputs`, `facts`, `plan` or `adopt` as `claim`, `test`, `review` or `handoff`, and the 20d near-miss rows (each
 phase word in each of five near-miss spellings, with its own flags) kill a build that case-folds, strips, prefixes,
 de-pluralizes or unwraps the word `drive` into a phase; the twin, each phase's own word with the same flags, runs green.
-**Range the 20d rows cover** (round 5; §4 item 10(d): the owner accepts samples for the rest of the class). One position:
+**Range the 20d rows cover** (round 5; §4 item 10(d): by default the samples stand for the rest of the class, a pick the owner holds). One position:
 the first word after `drive`. For each of the four phases, with that phase's own flag set: nineteen spellings and five
 words that are no phase (the five spellings of round 4, the fourteen of survivor #8 listed above, and `run`, `all`, `check`, `gate`,
 `truth_gate`), nine placements of the true word that are not first (after all flags, after two flag tokens, `--phase`
