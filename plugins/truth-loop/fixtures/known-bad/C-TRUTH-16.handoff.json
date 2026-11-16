@@ -250,6 +250,38 @@
     ]
    },
    "why": "the collect works and the run ends with exit 3 (neither 0 nor 1): run_failed, a finding of the row"
+  },
+  {
+   "name": "16k_empty_collection_alone",
+   "row": "16k",
+   "setup": [
+    {
+     "write": "pytest.ini",
+     "text": "[pytest]\naddopts = -q\n"
+    },
+    {
+     "handoff_json": {
+      "set": {
+       "test_ids": [],
+       "baseline": {
+        "failing": [],
+        "passing": []
+       }
+      }
+     }
+    },
+    {
+     "commit": "acme: a doubled -q hides every id; the handoff lists none"
+    }
+   ],
+   "expect": {
+    "exit": 1,
+    "findings": [
+     "no_tests_collected"
+    ],
+    "exact": true
+   },
+   "why": "no id is collected and the handoff lists none, so nothing else differs: the finding alone decides the exit (zero ids never read clean)"
   }
  ]
 }

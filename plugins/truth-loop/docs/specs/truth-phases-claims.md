@@ -630,10 +630,14 @@ items, the last `…[+10]`; 16f exactly 50 more → `only_in_run` holds all 50, 
 `…[+1]`; 16h the handoff lists 60 passing ids no test holds → `only_in_handoff` holds 51 items, the last `…[+10]`,
 `only_in_run` is empty, `ids_differ` alone; 16i `-k no_such_test` in the flag and in the handoff →
 `no_tests_collected` (exit 1; `collect_failed` may stand beside it); 16j a `conftest.py` that ends the run with exit
-code 3 after a clean collection → `run_failed`.
+code 3 after a clean collection → `run_failed`; 16k G + a committed `pytest.ini` holding `addopts = -q` (the doubled
+`-q` makes the collect print `file: N` lines and no id, with collect exit 0), and a handoff whose `test_ids` and
+`baseline.failing` are both empty → `no_tests_collected` alone (nothing differs, nothing failed to collect), exit 1,
+`ok` false.
 **Tautology.** 16b changes reality, not the file: a checker that re-reads the file reads red. 16f and 16g bracket the
 cut at 50, 16h cuts the other list (a build that cuts one list reads red), 16i and 16j reach findings no earlier row
-reaches.
+reaches; 16k makes `no_tests_collected` decide the exit by itself (16i lets `collect_failed` ride beside it, which
+would carry the exit), so a finding that prints yet leaves exit 0 reads red.
 
 #### C-TRUTH-17 · The driver records `--model` on checker rows; status still comes from the exit alone
 

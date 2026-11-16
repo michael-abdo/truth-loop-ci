@@ -110,6 +110,7 @@ CLAIM_ROWS = {
         "16h": [(1, "ids_differ")],
         "16i": [(1, "no_tests_collected")],
         "16j": [(1, "run_failed")],
+        "16k": [(1, "no_tests_collected")],
     },
 }
 
@@ -631,14 +632,16 @@ def test_C_TRUTH_15_handoff_gate_row(row, tmp_path):
 # ===============================================================================================================
 @pytest.mark.parametrize("row", ROWS_16, ids=row_ids)
 def test_C_TRUTH_16_handoff_ids_measured_again(row, tmp_path):
-    """@claim C-TRUTH-16 · rows 16a to 16j (B_f: fixtures/known-bad/C-TRUTH-16.handoff.json). The handoff gate
+    """@claim C-TRUTH-16 · rows 16a to 16k (B_f: fixtures/known-bad/C-TRUTH-16.handoff.json). The handoff gate
     measures collected and failing ids again in a fresh scratch copy with --test-command and compares them with
     test_ids and baseline.failing: a new failing id is ids_differ with it only in the run, a fixture made passing (the
     handoff unchanged) is ids_differ with its id only in the handoff, each beside handoff_changed when the change is
     a committed one; `node x` and a root without .git are exit 2 unsupported_runner and not_a_repo; a syntax error is
     the finding collect_failed; 60, 50 and 51 more ids and 60 ghost ids in the handoff pin the cut of each list at 50
     ids and the marker for the K cut; a command that selects no test is no_tests_collected; a run that exits 3 is
-    run_failed. today: RED (truth_gate.py is missing: no answer)."""
+    run_failed; 16k a committed pytest.ini with `addopts = -q` hides every id from the collect (exit 0) and the
+    handoff lists none: no_tests_collected alone, exit 1, so the finding decides the exit by itself.
+    today: RED (truth_gate.py is missing: no answer)."""
     assert_fixture_holds_the_claim_rows("C-TRUTH-16", ROWS_16)
     run_row(row, tmp_path)
 
