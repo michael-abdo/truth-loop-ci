@@ -1,0 +1,277 @@
+{
+  "claim": "C-TRUTH-30",
+  "doc": "docs/specs/truth-phases-claims.md, C-TRUTH-30 (spec R-TRUTH-12)",
+  "lane": "changes",
+  "what": "the model recorded for the re-check and the judge = opts.model of the call that answered",
+  "rows": {
+    "30a": {
+      "what": "model-c's re-check answers nothing, opus answers",
+      "setup": {
+        "mode": "gate",
+        "recheck": {
+          "model-c": null,
+          "opus": "clean"
+        }
+      },
+      "expect": {
+        "throw": false,
+        "recheck_by": "opus",
+        "judge_by": "model-c",
+        "recheck_calls": [
+          "model-c",
+          "opus"
+        ],
+        "judge_calls": [
+          "model-c"
+        ],
+        "gate": true
+      }
+    },
+    "30b": {
+      "what": "the judge likewise",
+      "setup": {
+        "mode": "gate",
+        "judge": {
+          "model-c": null,
+          "opus": "clean"
+        }
+      },
+      "expect": {
+        "throw": false,
+        "recheck_by": "model-c",
+        "judge_by": "opus",
+        "recheck_calls": [
+          "model-c"
+        ],
+        "judge_calls": [
+          "model-c",
+          "opus"
+        ],
+        "gate": true
+      }
+    },
+    "30c": {
+      "what": "no fallback: model-c everywhere",
+      "setup": {
+        "mode": "gate"
+      },
+      "expect": {
+        "throw": false,
+        "recheck_by": "model-c",
+        "judge_by": "model-c",
+        "recheck_calls": [
+          "model-c"
+        ],
+        "judge_calls": [
+          "model-c"
+        ],
+        "gate": true
+      }
+    },
+    "30d": {
+      "what": "30a without gate_scripts_dir",
+      "setup": {
+        "mode": "plain",
+        "recheck": {
+          "model-c": null,
+          "opus": "clean"
+        }
+      },
+      "expect": {
+        "throw": false,
+        "recheck_by": "opus",
+        "judge_by": "model-c",
+        "recheck_calls": [
+          "model-c",
+          "opus"
+        ],
+        "judge_calls": [
+          "model-c"
+        ],
+        "gate": false
+      }
+    },
+    "30d-judge": {
+      "what": "30b without gate_scripts_dir",
+      "setup": {
+        "mode": "plain",
+        "judge": {
+          "model-c": null,
+          "opus": "clean"
+        }
+      },
+      "expect": {
+        "throw": false,
+        "recheck_by": "model-c",
+        "judge_by": "opus",
+        "recheck_calls": [
+          "model-c"
+        ],
+        "judge_calls": [
+          "model-c",
+          "opus"
+        ],
+        "gate": false
+      }
+    },
+    "30e": {
+      "what": "the first choice is not the claims author: the reviewer is, so the re-check and the judge try fable first and fable's answer is recorded",
+      "setup": {
+        "mode": "gate",
+        "args": {
+          "review_model": "model-c"
+        },
+        "recheck": {
+          "fable": "clean"
+        },
+        "judge": {
+          "fable": "clean"
+        }
+      },
+      "expect": {
+        "throw": false,
+        "recheck_by": "fable",
+        "judge_by": "fable",
+        "recheck_calls": [
+          "fable"
+        ],
+        "judge_calls": [
+          "fable"
+        ],
+        "gate": true
+      }
+    }
+  },
+  "mutants": [
+    {
+      "name": "recheck-log-first-choice",
+      "rows": [
+        "30a",
+        "30d"
+      ],
+      "edits": [
+        {
+          "find": "log(`claims-recheck (${recheckBy}): ",
+          "replace": "log(`claims-recheck (${recheckModel}): "
+        }
+      ],
+      "problem_contains": "log lines"
+    },
+    {
+      "name": "recheck-result-first-choice",
+      "rows": [
+        "30a",
+        "30d"
+      ],
+      "edits": [
+        {
+          "find": "claims_recheck: { model: recheckBy,",
+          "replace": "claims_recheck: { model: recheckModel,"
+        }
+      ],
+      "problem_contains": "claims_recheck.model"
+    },
+    {
+      "name": "recheck-j-first-choice",
+      "rows": [
+        "30a"
+      ],
+      "edits": [
+        {
+          "find": "recheck: recheckBy, equivalents: eq ? eqBy : null",
+          "replace": "recheck: recheckModel, equivalents: eq ? eqBy : null"
+        }
+      ],
+      "problem_contains": "models.recheck"
+    },
+    {
+      "name": "judge-model-from-recheck",
+      "rows": [
+        "30b"
+      ],
+      "edits": [
+        {
+          "find": "  if (equiv) equivBy = recheckAlt\n",
+          "replace": "  if (equiv) equivBy = recheckBy\n"
+        }
+      ],
+      "problem_contains": "equivalents_judge.model"
+    },
+    {
+      "name": "judge-log-first-choice",
+      "rows": [
+        "30b",
+        "30d-judge"
+      ],
+      "edits": [
+        {
+          "find": "log(`equivalents-judge (${equivBy}): ",
+          "replace": "log(`equivalents-judge (${recheckModel}): "
+        }
+      ],
+      "problem_contains": "log lines"
+    },
+    {
+      "name": "judge-model-absent",
+      "rows": [
+        "30c"
+      ],
+      "edits": [
+        {
+          "find": "  equivalents_judge: { ...equiv, model: equivBy },\n",
+          "replace": "  equivalents_judge: equiv,\n"
+        }
+      ],
+      "problem_contains": "has no model"
+    },
+    {
+      "name": "judge-j-null",
+      "rows": [
+        "30c"
+      ],
+      "edits": [
+        {
+          "find": "recheck: recheckBy, equivalents: eq ? eqBy : null",
+          "replace": "recheck: recheckBy, equivalents: null"
+        }
+      ],
+      "problem_contains": "models.equivalents"
+    },
+    {
+      "name": "oracle-recheck-by",
+      "rows": [
+        "30a"
+      ],
+      "oracle": {
+        "recheck_by": "model-c"
+      },
+      "problem_contains": "claims_recheck.model"
+    },
+    {
+      "name": "recheck-model-is-claims-author",
+      "rows": [
+        "30e"
+      ],
+      "problem_contains": "claims_recheck.model",
+      "edits": [
+        {
+          "find": "let recheckBy = recheckModel\n",
+          "replace": "let recheckBy = claims.model\n"
+        }
+      ]
+    },
+    {
+      "name": "judge-model-is-claims-author",
+      "rows": [
+        "30e"
+      ],
+      "problem_contains": "equivalents_judge.model",
+      "edits": [
+        {
+          "find": "let equivBy = recheckModel\n",
+          "replace": "let equivBy = claims.model\n"
+        }
+      ]
+    }
+  ]
+}

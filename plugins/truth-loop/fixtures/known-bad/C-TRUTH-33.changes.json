@@ -1,0 +1,1223 @@
+{
+  "claim": "C-TRUTH-33",
+  "doc": "docs/specs/truth-phases-claims.md, C-TRUTH-33 (spec R-TRUTH-12)",
+  "lane": "changes",
+  "what": "with gate_scripts_dir every throw ends with [facts-sha256: <last committed digest | none>]",
+  "rows": {
+    "33a": {
+      "what": "the final claims check not ok, before any write: none",
+      "setup": {
+        "mode": "gate",
+        "answers": {
+          "claims-check-final": {
+            "ok": false,
+            "exit": 1,
+            "report": "{\"ok\": false, \"exit\": 1, \"findings\": {\"orphan_tests\": [\"tests/test_acme.py\"]}}"
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "claims-check"
+        ]
+      }
+    },
+    "33b": {
+      "what": "CONTRADICTS after write 1: H1",
+      "setup": {
+        "mode": "gate",
+        "recheck": {
+          "model-c": "contradicts"
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "H1",
+        "throw_has": [
+          "contradict"
+        ],
+        "also_plain": true
+      }
+    },
+    "33c": {
+      "what": "survivors after write 2: H2",
+      "setup": {
+        "mode": "gate",
+        "judge": {
+          "model-c": "survivors"
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "H2",
+        "throw_has": [
+          "tell the builds apart"
+        ],
+        "also_plain": true
+      }
+    },
+    "33d": {
+      "what": "a facts: throw at write 2: H1",
+      "setup": {
+        "mode": "gate",
+        "writer": {
+          "2": {
+            "patch": {
+              "survivors": [
+                "M2"
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "H1",
+        "throw_prefix": "facts: "
+      }
+    },
+    "33d-first": {
+      "what": "a facts: throw at write 1 (nothing committed yet): none",
+      "setup": {
+        "mode": "gate",
+        "writer": {
+          "1": {
+            "patch": {
+              "invented": []
+            }
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_prefix": "facts: "
+      }
+    },
+    "33d-base": {
+      "what": "a base facts file that is not JSON: a facts: throw before write 1, none",
+      "setup": {
+        "mode": "gate",
+        "base_facts_raw": "{"
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_prefix": "facts: "
+      }
+    },
+    "33d-commit": {
+      "what": "the commit after write 1 confirms another file: a facts: throw, none (nothing confirmed yet)",
+      "setup": {
+        "mode": "gate",
+        "commit_sha": {
+          "1": "100ef6a71bac925f709fe9c114c60460bf6e472cfdb9d44bd8adf1698135260f"
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_prefix": "facts: "
+      }
+    },
+    "33d-commit-2": {
+      "what": "the commit after write 2 confirms another file: a facts: throw, H1 (write 1 stays the last confirmed)",
+      "setup": {
+        "mode": "gate",
+        "commit_sha": {
+          "2": "100ef6a71bac925f709fe9c114c60460bf6e472cfdb9d44bd8adf1698135260f"
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "H1",
+        "throw_prefix": "facts: "
+      }
+    },
+    "33e": {
+      "what": "no facts_path: none",
+      "setup": {
+        "mode": "gate",
+        "drop_args": [
+          "facts_path"
+        ]
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none"
+      }
+    },
+    "33f": {
+      "what": "33a without gate_scripts_dir: no tail",
+      "setup": {
+        "mode": "plain",
+        "answers": {
+          "claims-check-final": {
+            "ok": false,
+            "exit": 1,
+            "report": "{\"ok\": false, \"exit\": 1, \"findings\": {\"orphan_tests\": [\"tests/test_acme.py\"]}}"
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": null
+      },
+      "pair": [
+        "C-TRUTH-33",
+        "33a"
+      ]
+    },
+    "33a-target": {
+      "what": "a missing required arg throws first: none",
+      "setup": {
+        "mode": "gate",
+        "drop_args": [
+          "target"
+        ]
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "missing args"
+        ],
+        "also_plain": true
+      }
+    },
+    "33a-check1": {
+      "what": "the first claims check did not run (exit 2): none",
+      "setup": {
+        "mode": "gate",
+        "answers": {
+          "claims-check": {
+            "ok": false,
+            "exit": 2,
+            "report": "usage: claims_check.py: error"
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "did not run"
+        ],
+        "also_plain": true
+      }
+    },
+    "33a-recheck": {
+      "what": "no model answers the re-check: none",
+      "setup": {
+        "mode": "gate",
+        "recheck": {
+          "model-c": null,
+          "opus": null
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "claims-recheck: no model answered"
+        ],
+        "also_plain": true
+      }
+    },
+    "33a-doctrine": {
+      "what": "no doctrine and no scripts_dir (site: the doctrine check): none",
+      "setup": {
+        "mode": "gate",
+        "drop_args": [
+          "scripts_dir"
+        ]
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "pass doctrine"
+        ],
+        "also_plain": true
+      }
+    },
+    "33a-authors": {
+      "what": "every claims author model answers nothing: none",
+      "setup": {
+        "mode": "gate",
+        "answers": {
+          "claims": {
+            "by_model": {}
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "every author model failed"
+        ],
+        "also_plain": true
+      }
+    },
+    "33a-unit-key": {
+      "what": "a test unit with a bad key: none",
+      "setup": {
+        "mode": "gate",
+        "args": {
+          "test_units": [
+            {
+              "key": "Bad Key",
+              "claim_ids": [
+                "C-ACME-01",
+                "C-ACME-02"
+              ],
+              "brief": "every claim",
+              "new_test_file": "tests/test_Bad Key.py"
+            }
+          ],
+          "units_test_files": [
+            "tests/test_acme.py"
+          ]
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "bad or duplicate key"
+        ],
+        "also_plain": true
+      }
+    },
+    "33a-unit-file": {
+      "what": "a test unit whose new_test_file is no test file: none",
+      "setup": {
+        "mode": "gate",
+        "args": {
+          "test_units": [
+            {
+              "key": "one",
+              "claim_ids": [
+                "C-ACME-01",
+                "C-ACME-02"
+              ],
+              "brief": "every claim",
+              "new_test_file": "docs/notes.md"
+            }
+          ],
+          "units_test_files": [
+            "tests/test_acme.py"
+          ]
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "new_test_file must be a unique test file path"
+        ],
+        "also_plain": true
+      }
+    },
+    "33a-unit-ids": {
+      "what": "a test unit with no claim_ids: none",
+      "setup": {
+        "mode": "gate",
+        "args": {
+          "test_units": [
+            {
+              "key": "one",
+              "claim_ids": [],
+              "brief": "every claim",
+              "new_test_file": "tests/test_one.py"
+            }
+          ],
+          "units_test_files": [
+            "tests/test_acme.py"
+          ]
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "claim_ids empty"
+        ],
+        "also_plain": true
+      }
+    },
+    "33a-unit-dup": {
+      "what": "one claim id in two test units: none",
+      "setup": {
+        "mode": "gate",
+        "args": {
+          "test_units": [
+            {
+              "key": "one",
+              "claim_ids": [
+                "C-ACME-01"
+              ],
+              "brief": "every claim",
+              "new_test_file": "tests/test_one.py"
+            },
+            {
+              "key": "two",
+              "claim_ids": [
+                "C-ACME-01",
+                "C-ACME-02"
+              ],
+              "brief": "every claim",
+              "new_test_file": "tests/test_two.py"
+            }
+          ],
+          "units_test_files": [
+            "tests/test_acme.py"
+          ]
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "sits in two lanes"
+        ],
+        "also_plain": true
+      }
+    },
+    "33a-unit-files": {
+      "what": "test units without units_test_files: none",
+      "setup": {
+        "mode": "gate",
+        "args": {
+          "test_units": [
+            {
+              "key": "one",
+              "claim_ids": [
+                "C-ACME-01",
+                "C-ACME-02"
+              ],
+              "brief": "every claim",
+              "new_test_file": "tests/test_one.py"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "needs units_test_files"
+        ],
+        "also_plain": true
+      }
+    },
+    "33a-lanes-tests": {
+      "what": "the one tests lane answers nothing: none",
+      "setup": {
+        "mode": "gate",
+        "args": {
+          "test_units": [
+            {
+              "key": "one",
+              "claim_ids": [
+                "C-ACME-01",
+                "C-ACME-02"
+              ],
+              "brief": "every claim",
+              "new_test_file": "tests/test_one.py"
+            }
+          ],
+          "units_test_files": [
+            "tests/test_acme.py"
+          ]
+        },
+        "answers": {
+          "tests:one": null
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "tests lanes failed"
+        ],
+        "also_plain": true
+      }
+    },
+    "33a-tests-merge": {
+      "what": "the tests merge agent answers nothing: none",
+      "setup": {
+        "mode": "gate",
+        "args": {
+          "test_units": [
+            {
+              "key": "one",
+              "claim_ids": [
+                "C-ACME-01",
+                "C-ACME-02"
+              ],
+              "brief": "every claim",
+              "new_test_file": "tests/test_one.py"
+            }
+          ],
+          "units_test_files": [
+            "tests/test_acme.py"
+          ]
+        },
+        "answers": {
+          "tests-merge": null
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "tests-merge: agent failed"
+        ],
+        "also_plain": true
+      }
+    },
+    "33a-tests-conflict": {
+      "what": "the tests merge reports a conflict: none",
+      "setup": {
+        "mode": "gate",
+        "args": {
+          "test_units": [
+            {
+              "key": "one",
+              "claim_ids": [
+                "C-ACME-01",
+                "C-ACME-02"
+              ],
+              "brief": "every claim",
+              "new_test_file": "tests/test_one.py"
+            }
+          ],
+          "units_test_files": [
+            "tests/test_acme.py"
+          ]
+        },
+        "answers": {
+          "tests-merge": {
+            "sha": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+            "merged": [],
+            "conflicts": [
+              "tests/test_acme.py"
+            ],
+            "red_today": [],
+            "passed": 0
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "tests-merge conflicts"
+        ],
+        "also_plain": true
+      }
+    },
+    "33a-no-test-file": {
+      "what": "the tests author lists no test file: none",
+      "setup": {
+        "mode": "gate",
+        "patch": {
+          "tests.by_model.model-t.test_files": []
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "returned no test file path"
+        ],
+        "also_plain": true
+      }
+    },
+    "33a-check1-null": {
+      "what": "the first claims check answers nothing: none",
+      "setup": {
+        "mode": "gate",
+        "answers": {
+          "claims-check": null
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "after the tests phase"
+        ],
+        "also_plain": true
+      }
+    },
+    "33a-zero-claims": {
+      "what": "the first claims check counts 0 claims: none",
+      "setup": {
+        "mode": "gate",
+        "answers": {
+          "claims-check": {
+            "ok": true,
+            "exit": 0,
+            "report": "{\"ok\": true, \"exit\": 0, \"counts\": {\"claims\": 0}}"
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "counted 0 claims"
+        ],
+        "also_plain": true
+      }
+    },
+    "33a-review": {
+      "what": "no review model answers: none",
+      "setup": {
+        "mode": "gate",
+        "answers": {
+          "review": {
+            "by_model": {}
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "review: no model answered"
+        ],
+        "also_plain": true
+      }
+    },
+    "33a-lanes-review": {
+      "what": "the one review lane answers nothing: none",
+      "setup": {
+        "mode": "gate",
+        "args": {
+          "test_units": [
+            {
+              "key": "one",
+              "claim_ids": [
+                "C-ACME-01",
+                "C-ACME-02"
+              ],
+              "brief": "every claim",
+              "new_test_file": "tests/test_one.py"
+            }
+          ],
+          "units_test_files": [
+            "tests/test_acme.py"
+          ]
+        },
+        "answers": {
+          "review:one": null
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "review lanes failed"
+        ],
+        "also_plain": true
+      }
+    },
+    "33a-review-merge": {
+      "what": "the review merge agent answers nothing: none",
+      "setup": {
+        "mode": "gate",
+        "args": {
+          "test_units": [
+            {
+              "key": "one",
+              "claim_ids": [
+                "C-ACME-01",
+                "C-ACME-02"
+              ],
+              "brief": "every claim",
+              "new_test_file": "tests/test_one.py"
+            }
+          ],
+          "units_test_files": [
+            "tests/test_acme.py"
+          ]
+        },
+        "answers": {
+          "review-merge": null
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "review-merge: agent failed"
+        ],
+        "also_plain": true
+      }
+    },
+    "33a-review-conflict": {
+      "what": "the review merge reports a conflict: none",
+      "setup": {
+        "mode": "gate",
+        "args": {
+          "test_units": [
+            {
+              "key": "one",
+              "claim_ids": [
+                "C-ACME-01",
+                "C-ACME-02"
+              ],
+              "brief": "every claim",
+              "new_test_file": "tests/test_one.py"
+            }
+          ],
+          "units_test_files": [
+            "tests/test_acme.py"
+          ]
+        },
+        "answers": {
+          "review-merge": {
+            "sha": "d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1d1",
+            "merged": [],
+            "conflicts": [
+              "tests/test_acme.py"
+            ],
+            "red_today": [],
+            "passed": 0
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "review-merge conflicts"
+        ],
+        "also_plain": true
+      }
+    },
+    "33a-run-cmd": {
+      "what": "the run command cds outside every worktree: none",
+      "setup": {
+        "mode": "gate",
+        "final_test_files": [
+          "web/acme.test.js"
+        ],
+        "patch": {
+          "tests.by_model.model-t.run_command": "cd /elsewhere && npx vitest web/acme.test.js"
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "cds outside every worktree"
+        ],
+        "also_plain": true
+      }
+    },
+    "33a-check2-null": {
+      "what": "the final claims check answers nothing: none",
+      "setup": {
+        "mode": "gate",
+        "answers": {
+          "claims-check-final": null
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "claims_check.py after review"
+        ],
+        "also_plain": true
+      }
+    },
+    "33a-spec-null": {
+      "what": "the spec check answers nothing: none",
+      "setup": {
+        "mode": "gate",
+        "answers": {
+          "claims-check-spec": null
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "claims-check --spec: agent failed"
+        ],
+        "also_plain": true
+      }
+    },
+    "33a-spec-findings": {
+      "what": "the spec check reports findings: none",
+      "setup": {
+        "mode": "gate",
+        "answers": {
+          "claims-check-spec": {
+            "ok": false,
+            "exit": 1,
+            "report": "{\"ok\": false, \"exit\": 1, \"findings\": {\"uncovered\": [\"R-ACME-02\"]}}"
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_has": [
+          "claims-check --spec reports findings"
+        ],
+        "also_plain": true
+      }
+    },
+    "33b-judge": {
+      "what": "no model answers the judge, after write 1: H1",
+      "setup": {
+        "mode": "gate",
+        "judge": {
+          "model-c": null,
+          "opus": null
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "H1",
+        "throw_has": [
+          "equivalents-judge: no model answered"
+        ],
+        "also_plain": true
+      }
+    },
+    "33c-handoff": {
+      "what": "the handoff agent answers nothing, after write 2: H2",
+      "setup": {
+        "mode": "gate",
+        "answers": {
+          "handoff": null
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "H2",
+        "throw_has": [
+          "handoff: agent failed"
+        ],
+        "also_plain": true
+      }
+    }
+  },
+  "mutants": [
+    {
+      "name": "tail-at-write-time",
+      "rows": [
+        "33d",
+        "33d-first"
+      ],
+      "edits": [
+        {
+          "find": "  const bad = !w ?",
+          "replace": "  if (echo && echo.sha256) factsSha = echo.sha256\n  const bad = !w ?"
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "tail-always-none",
+      "rows": [
+        "33b",
+        "33c"
+      ],
+      "edits": [
+        {
+          "find": "${factsSha || 'none'}",
+          "replace": "${'none'}"
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "first-write-kept",
+      "rows": [
+        "33c",
+        "33c-handoff"
+      ],
+      "edits": [
+        {
+          "find": "  factsSha = echo.sha256\n}",
+          "replace": "  factsSha = factsSha || echo.sha256\n}"
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "tail-without-gate",
+      "rows": [
+        "33f"
+      ],
+      "edits": [
+        {
+          "find": "(GATE ? ` [facts-sha256: ${factsSha || 'none'}]` : '')",
+          "replace": "` [facts-sha256: ${factsSha || 'none'}]`"
+        }
+      ],
+      "problem_contains": "a tail without"
+    },
+    {
+      "name": "args-throw-untailed",
+      "rows": [
+        "33a-target"
+      ],
+      "edits": [
+        {
+          "find": "if (missing.length) throw Fail(",
+          "replace": "if (missing.length) throw new Error("
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "check-throw-untailed",
+      "rows": [
+        "33a"
+      ],
+      "edits": [
+        {
+          "find": "if (!check2.ok) throw Fail(",
+          "replace": "if (!check2.ok) throw new Error("
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "oracle-digest",
+      "rows": [
+        "33b"
+      ],
+      "oracle": {
+        "tail": "H2"
+      },
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-doctrine",
+      "rows": [
+        "33a-doctrine"
+      ],
+      "edits": [
+        {
+          "find": "if (!DOCTRINE) throw Fail(",
+          "replace": "if (!DOCTRINE) throw new Error("
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-authors",
+      "rows": [
+        "33a-authors"
+      ],
+      "edits": [
+        {
+          "find": "  throw Fail(`${opts.label}: every author model failed",
+          "replace": "  throw new Error(`${opts.label}: every author model failed"
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-unit-key",
+      "rows": [
+        "33a-unit-key"
+      ],
+      "edits": [
+        {
+          "find": "keys.has(u.key)) throw Fail(",
+          "replace": "keys.has(u.key)) throw new Error("
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-unit-file",
+      "rows": [
+        "33a-unit-file"
+      ],
+      "edits": [
+        {
+          "find": "files.has(u.new_test_file)) throw Fail(",
+          "replace": "files.has(u.new_test_file)) throw new Error("
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-unit-ids",
+      "rows": [
+        "33a-unit-ids"
+      ],
+      "edits": [
+        {
+          "find": "!u.claim_ids.length) throw Fail(",
+          "replace": "!u.claim_ids.length) throw new Error("
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-unit-dup",
+      "rows": [
+        "33a-unit-dup"
+      ],
+      "edits": [
+        {
+          "find": "if (ids.has(i)) throw Fail(",
+          "replace": "if (ids.has(i)) throw new Error("
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-unit-files",
+      "rows": [
+        "33a-unit-files"
+      ],
+      "edits": [
+        {
+          "find": "if (!Array.isArray(A.units_test_files)) throw Fail(",
+          "replace": "if (!Array.isArray(A.units_test_files)) throw new Error("
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-lanes-tests",
+      "rows": [
+        "33a-lanes-tests"
+      ],
+      "edits": [
+        {
+          "find": "if (lost.length) throw Fail(`tests lanes failed",
+          "replace": "if (lost.length) throw new Error(`tests lanes failed"
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-tests-merge",
+      "rows": [
+        "33a-tests-merge"
+      ],
+      "edits": [
+        {
+          "find": "if (!m) throw Fail('tests-merge: agent failed')",
+          "replace": "if (!m) throw new Error('tests-merge: agent failed')"
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-tests-conflict",
+      "rows": [
+        "33a-tests-conflict"
+      ],
+      "edits": [
+        {
+          "find": "if (testsConflicts.length) throw Fail(",
+          "replace": "if (testsConflicts.length) throw new Error("
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-no-test-file",
+      "rows": [
+        "33a-no-test-file"
+      ],
+      "edits": [
+        {
+          "find": "if (!testFiles1.length) throw Fail(",
+          "replace": "if (!testFiles1.length) throw new Error("
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-check1-null",
+      "rows": [
+        "33a-check1-null"
+      ],
+      "edits": [
+        {
+          "find": "if (!check1) throw Fail(",
+          "replace": "if (!check1) throw new Error("
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-zero-claims",
+      "rows": [
+        "33a-zero-claims"
+      ],
+      "edits": [
+        {
+          "find": "if (check1Claims === 0) throw Fail(",
+          "replace": "if (check1Claims === 0) throw new Error("
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-review",
+      "rows": [
+        "33a-review"
+      ],
+      "edits": [
+        {
+          "find": "  throw Fail(`${label}: no model answered",
+          "replace": "  throw new Error(`${label}: no model answered"
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-lanes-review",
+      "rows": [
+        "33a-lanes-review"
+      ],
+      "edits": [
+        {
+          "find": "if (lost.length) throw Fail(`review lanes failed",
+          "replace": "if (lost.length) throw new Error(`review lanes failed"
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-review-merge",
+      "rows": [
+        "33a-review-merge"
+      ],
+      "edits": [
+        {
+          "find": "if (!m) throw Fail('review-merge: agent failed')",
+          "replace": "if (!m) throw new Error('review-merge: agent failed')"
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-review-conflict",
+      "rows": [
+        "33a-review-conflict"
+      ],
+      "edits": [
+        {
+          "find": "if (reviewConflicts.length) throw Fail(",
+          "replace": "if (reviewConflicts.length) throw new Error("
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-run-cmd",
+      "rows": [
+        "33a-run-cmd"
+      ],
+      "edits": [
+        {
+          "find": "if (/^[\\/~]/.test(dir)) throw Fail(",
+          "replace": "if (/^[\\/~]/.test(dir)) throw new Error("
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-check2-null",
+      "rows": [
+        "33a-check2-null"
+      ],
+      "edits": [
+        {
+          "find": "if (!check2) throw Fail(",
+          "replace": "if (!check2) throw new Error("
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-spec-null",
+      "rows": [
+        "33a-spec-null"
+      ],
+      "edits": [
+        {
+          "find": "if (!specCheck) throw Fail(",
+          "replace": "if (!specCheck) throw new Error("
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-spec-findings",
+      "rows": [
+        "33a-spec-findings"
+      ],
+      "edits": [
+        {
+          "find": "if (!specCheck.ok) throw Fail(",
+          "replace": "if (!specCheck.ok) throw new Error("
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-base-parse",
+      "rows": [
+        "33d-base"
+      ],
+      "edits": [
+        {
+          "find": "throw Fail('facts: the base facts file does not parse')",
+          "replace": "throw new Error('facts: the base facts file does not parse')"
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-commit-unconfirmed",
+      "rows": [
+        "33d-commit",
+        "33d-commit-2"
+      ],
+      "edits": [
+        {
+          "find": "throw Fail('facts: the commit did not confirm the file the writer wrote')",
+          "replace": "throw new Error('facts: the commit did not confirm the file the writer wrote')"
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "tail-before-commit-confirms",
+      "rows": [
+        "33d-commit",
+        "33d-commit-2"
+      ],
+      "edits": [
+        {
+          "find": "  if (!c || c.facts_sha256 !== echo.sha256) throw Fail(",
+          "replace": "  factsSha = echo.sha256\n  if (!c || c.facts_sha256 !== echo.sha256) throw Fail("
+        }
+      ],
+      "problem_contains": "does not end with"
+    }
+  ]
+}

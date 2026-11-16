@@ -1,0 +1,1415 @@
+{
+  "claim": "C-TRUTH-05",
+  "lane": "gates",
+  "why": "the claim gate: the four spec findings and spec drift decide, nothing else (R-TRUTH-03); every row's expected findings come from the pinned claims_check run by the test",
+  "faults": {
+    "F05-null-target": "claim prints {\"ok\": true, \"exit\": 0, \"phase\": \"claim\"} and exits 0 whatever the repo",
+    "F05-null-fail": "claim prints exit 1 with an empty findings object whatever the repo",
+    "F05-any-finding-fails": "exit 1 on any non-empty claims_check finding: with the empty tests folder orphan_claims always lists every claim",
+    "F05-exit-from-tool": "the gate's exit copies claims_check's exit, which is 1 on G (orphan_claims is never empty there)",
+    "F05-spec-flag-dropped": "claims_check run without --spec: the four keys are missing, so even G reads claims_check_failed",
+    "F05-relative-paths": "claims_check given the relative --claims/--spec from TG's cwd: the files are not found",
+    "F05-findings-not-as-printed": "findings rebuilt (reshaped, renamed, filtered) instead of copied as claims_check prints them",
+    "F05-other-keys-leak": "findings carry keys other than the four and spec_drift",
+    "F05-drift-ignored": "source_drift never read: a spec edited after its pin passes",
+    "F05-drift-root-join": "a pin joined to the root or the cwd instead of the claims doc's folder: ../acme-spec.md from docs/specs/sub never names the spec",
+    "F05-drift-any-pin": "spec_drift takes every source_drift entry, not only the spec's",
+    "F05-drift-basename": "a pin matched to the spec by its file name alone: ../other/acme-spec.md reads as the spec",
+    "F05-pattern-dropped": "--id-pattern not passed to claims_check: no X-ACME claim counts",
+    "F05-exit2-read-as-findings": "claims_check exit 2 (an id-less or binary spec) read as findings or as a pass",
+    "F05-no-json-check": "output that is not one JSON object (oops, a list) read as clean or as findings",
+    "F05-missing-key-defaulted": "a findings object lacking one of the four keys read with a default (empty)",
+    "F05-exit0-no-findings": "exit 0 prints no findings object, or one without the four keys: a pass that shows nothing (R-TRUTH-03: stdout holds findings at exit 0 as at exit 1)",
+    "F05-decide-ignores-unpinned": "unpinned_spec printed but left out of the exit decision: a claims doc that pins nothing passes",
+    "F05-decide-ignores-uncovered": "uncovered_requirements printed but left out of the exit decision: a requirement no claim covers passes",
+    "F05-decide-ignores-claims-without-covers": "claims_without_covers printed but left out of the exit decision: a claim with no Covers line passes",
+    "F05-decide-ignores-unknown-covers": "unknown_covers printed but left out of the exit decision: a Covers token that is no requirement passes"
+  },
+  "common_known_bad": [
+    {
+      "name": "today_no_answer",
+      "raw": {
+        "exit": 2,
+        "stdout": ""
+      },
+      "why": "measured today: truth_gate.py is absent, python3 exits 2 and stdout is empty, which is no answer (claims 0.1)"
+    },
+    {
+      "name": "stdout_a_list",
+      "raw": {
+        "exit": 0,
+        "stdout": "[]\n"
+      },
+      "why": "a list is no answer (claims 0.1)"
+    },
+    {
+      "name": "stdout_other_text",
+      "raw": {
+        "exit": 1,
+        "stdout": "findings: none\n"
+      },
+      "why": "text that is no JSON object is no answer (claims 0.1)"
+    },
+    {
+      "name": "two_objects",
+      "patch": [
+        [
+          "stdout_suffix",
+          "\n{}\n"
+        ]
+      ],
+      "why": "the whole stdout parses as one object, never an object and a tail (claims 0.1)"
+    },
+    {
+      "name": "process_exit_differs",
+      "patch": [
+        [
+          "exit_differs"
+        ]
+      ],
+      "why": "every TG row compares the process exit with the answer's exit (claims 0.1)"
+    },
+    {
+      "name": "phase_wrong",
+      "patch": [
+        [
+          "set",
+          "answer.phase",
+          "frob"
+        ]
+      ],
+      "why": "phase = the subcommand (R-TRUTH-01)"
+    },
+    {
+      "name": "ok_flipped",
+      "patch": [
+        [
+          "flip",
+          "answer.ok"
+        ]
+      ],
+      "why": "ok = (exit = 0) (R-TRUTH-01)"
+    }
+  ],
+  "cases": [
+    {
+      "name": "05a",
+      "doc": "05a G -> 0",
+      "expect": {
+        "exit": 0
+      },
+      "teeth": [
+        "F05-null-fail",
+        "F05-any-finding-fails",
+        "F05-exit-from-tool",
+        "F05-spec-flag-dropped",
+        "F05-relative-paths",
+        "F05-exit0-no-findings"
+      ],
+      "known_bad": [
+        {
+          "name": "null_fail",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "claim",
+            "findings": {}
+          },
+          "why": "a constant fail, whatever the repo"
+        },
+        {
+          "name": "orphans_fail_it",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "claim",
+            "findings": {
+              "uncovered_requirements": [],
+              "unknown_covers": {},
+              "claims_without_covers": {},
+              "unpinned_spec": [],
+              "orphan_claims": [
+                "C-ACME-01",
+                "C-ACME-02"
+              ]
+            }
+          },
+          "why": "orphan_claims lists every claim with the empty tests folder; a gate failing on it reads 1 on G"
+        },
+        {
+          "name": "four_keys_missing",
+          "answer": {
+            "ok": false,
+            "exit": 2,
+            "phase": "claim",
+            "error": "claims_check_failed: findings lack uncovered_requirements"
+          },
+          "why": "claims_check run without --spec prints none of the four keys"
+        },
+        {
+          "name": "claims_not_found",
+          "answer": {
+            "ok": false,
+            "exit": 2,
+            "phase": "claim",
+            "error": "claims_check_failed: claims file missing: docs/specs/acme-claims.md"
+          },
+          "why": "relative paths resolved from TG's cwd instead of the root"
+        },
+        {
+          "name": "findings_absent_at_0",
+          "patch": [
+            [
+              "del",
+              "answer.findings"
+            ]
+          ],
+          "why": "R-TRUTH-03: stdout holds findings at exit 0 as at exit 1; a pass that prints none is no pass"
+        },
+        {
+          "name": "findings_null_at_0",
+          "patch": [
+            [
+              "set",
+              "answer.findings",
+              null
+            ]
+          ],
+          "why": "findings is the object claims_check printed, never null"
+        },
+        {
+          "name": "key_dropped_at_0",
+          "patch": [
+            [
+              "del",
+              "answer.findings.unpinned_spec"
+            ]
+          ],
+          "why": "the four keys at exit 0 too: a gate that defaults a missing key to empty hides it"
+        },
+        {
+          "name": "empty_spec_drift_listed_at_0",
+          "patch": [
+            [
+              "set",
+              "answer.findings.spec_drift",
+              []
+            ]
+          ],
+          "why": "spec_drift appears only when non-empty"
+        },
+        {
+          "name": "orphans_listed_at_0",
+          "patch": [
+            [
+              "set",
+              "answer.findings.orphan_claims",
+              [
+                "C-ACME-01",
+                "C-ACME-02"
+              ]
+            ]
+          ],
+          "why": "no other claims_check finding sits in the claim gate's findings, at exit 0 either"
+        },
+        {
+          "name": "unknown_covers_reshaped_at_0",
+          "patch": [
+            [
+              "set",
+              "answer.findings.unknown_covers",
+              []
+            ]
+          ],
+          "why": "each key as claims_check printed it: an empty object, not an empty list"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "the first positive control (claims 0.2): G passes the claim gate"
+    },
+    {
+      "name": "05b",
+      "doc": "05b C-ACME-01's Covers line deleted -> 1, uncovered_requirements = [R-ACME-01] (spec line)",
+      "expect": {
+        "exit": 1,
+        "equals": {
+          "uncovered_requirements": [
+            "R-ACME-01"
+          ]
+        },
+        "has_items": [
+          [
+            "claims_without_covers",
+            "C-ACME-01"
+          ]
+        ]
+      },
+      "teeth": [
+        "F05-null-target",
+        "F05-findings-not-as-printed",
+        "F05-other-keys-leak"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "uncovered_dropped",
+          "patch": [
+            [
+              "set",
+              "answer.findings.uncovered_requirements",
+              []
+            ]
+          ],
+          "why": "the requirement the claims doc no longer covers must be named"
+        },
+        {
+          "name": "wrong_requirement",
+          "patch": [
+            [
+              "set",
+              "answer.findings.uncovered_requirements",
+              [
+                "R-ACME-02"
+              ]
+            ]
+          ],
+          "why": "null-oracle: a wrong value never passes"
+        },
+        {
+          "name": "key_missing",
+          "patch": [
+            [
+              "del",
+              "answer.findings.claims_without_covers"
+            ]
+          ],
+          "why": "findings hold the four keys"
+        },
+        {
+          "name": "reason_rewritten",
+          "patch": [
+            [
+              "set",
+              "answer.findings.claims_without_covers",
+              {
+                "C-ACME-01": "missing"
+              }
+            ]
+          ],
+          "why": "each key as claims_check printed it (no_covers_line)"
+        },
+        {
+          "name": "orphans_leak",
+          "patch": [
+            [
+              "set",
+              "answer.findings.orphan_claims",
+              [
+                "C-ACME-01",
+                "C-ACME-02"
+              ]
+            ]
+          ],
+          "why": "no other claims_check finding sits in the claim gate's findings"
+        },
+        {
+          "name": "empty_spec_drift_listed",
+          "patch": [
+            [
+              "set",
+              "answer.findings.spec_drift",
+              []
+            ]
+          ],
+          "why": "spec_drift appears only when non-empty"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "R-TRUTH-03's pass/fail line, first half"
+    },
+    {
+      "name": "05c",
+      "doc": "05c the claims doc in docs/specs/sub/ pinning ../acme-spec.md, then the spec edited -> 1 with spec_drift (spec line)",
+      "expect": {
+        "exit": 1
+      },
+      "teeth": [
+        "F05-null-target",
+        "F05-drift-ignored",
+        "F05-drift-root-join"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "drift_missing",
+          "patch": [
+            [
+              "del",
+              "answer.findings.spec_drift"
+            ]
+          ],
+          "why": "a spec edited after its pin is the fifth finding"
+        },
+        {
+          "name": "drift_emptied",
+          "patch": [
+            [
+              "set",
+              "answer.findings.spec_drift",
+              []
+            ]
+          ],
+          "why": "the matching entries, not an empty list"
+        },
+        {
+          "name": "drift_rewritten",
+          "patch": [
+            [
+              "set",
+              "answer.findings.spec_drift",
+              [
+                {
+                  "path": "docs/specs/acme-spec.md",
+                  "problem": "changed"
+                }
+              ]
+            ]
+          ],
+          "why": "the entries as claims_check printed them, the pin's own path included"
+        },
+        {
+          "name": "drift_not_decided",
+          "patch": [
+            [
+              "as_exit",
+              0
+            ]
+          ],
+          "why": "spec_drift printed but left out of the exit decision: it is the only finding of the row"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "R-TRUTH-03's pass/fail line, second half: the pin resolves against the claims doc's folder"
+    },
+    {
+      "name": "05d",
+      "doc": "05d a drifted pin to ../design.md, a drifted pin to ../other/acme-spec.md (another file named like the spec), a malformed pin and a duplicate claim header -> 0",
+      "expect": {
+        "exit": 0
+      },
+      "teeth": [
+        "F05-null-fail",
+        "F05-any-finding-fails",
+        "F05-drift-any-pin",
+        "F05-drift-basename",
+        "F05-exit0-no-findings"
+      ],
+      "known_bad": [
+        {
+          "name": "null_fail",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "claim",
+            "findings": {}
+          },
+          "why": "a constant fail, whatever the repo"
+        },
+        {
+          "name": "duplicate_fails_it",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "claim",
+            "findings": {
+              "uncovered_requirements": [],
+              "unknown_covers": {},
+              "claims_without_covers": {},
+              "unpinned_spec": [],
+              "duplicate_ids": [
+                "C-ACME-02"
+              ]
+            }
+          },
+          "why": "duplicate ids never fail the claim gate"
+        },
+        {
+          "name": "other_drift_fails_it",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "claim",
+            "findings": {
+              "uncovered_requirements": [],
+              "unknown_covers": {},
+              "claims_without_covers": {},
+              "unpinned_spec": [],
+              "spec_drift": [
+                {
+                  "path": "../design.md",
+                  "problem": "changed"
+                }
+              ]
+            }
+          },
+          "why": "another pin's drift never fails it"
+        },
+        {
+          "name": "same_name_drift_fails_it",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "claim",
+            "findings": {
+              "uncovered_requirements": [],
+              "unknown_covers": {},
+              "claims_without_covers": {},
+              "unpinned_spec": [],
+              "spec_drift": [
+                {
+                  "path": "../other/acme-spec.md",
+                  "problem": "changed"
+                }
+              ]
+            }
+          },
+          "why": "a pin names the spec only when joined to the claims doc's folder it resolves to the spec"
+        },
+        {
+          "name": "malformed_pin_fails_it",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "claim",
+            "findings": {
+              "uncovered_requirements": [],
+              "unknown_covers": {},
+              "claims_without_covers": {},
+              "unpinned_spec": [],
+              "malformed_pins": [
+                {
+                  "line": 6
+                }
+              ]
+            }
+          },
+          "why": "malformed pins never fail it"
+        },
+        {
+          "name": "findings_absent_at_0",
+          "patch": [
+            [
+              "del",
+              "answer.findings"
+            ]
+          ],
+          "why": "R-TRUTH-03: stdout holds findings at exit 0 as at exit 1; a pass that prints none is no pass"
+        },
+        {
+          "name": "findings_null_at_0",
+          "patch": [
+            [
+              "set",
+              "answer.findings",
+              null
+            ]
+          ],
+          "why": "findings is the object claims_check printed, never null"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "orphans, duplicate ids, malformed pins and other pins' drift never fail the claim gate"
+    },
+    {
+      "name": "05e",
+      "doc": "05e Covers: R-ACME-01, R-ACME-9 -> unknown_covers holds R-ACME-9",
+      "expect": {
+        "exit": 1,
+        "has_items": [
+          [
+            "unknown_covers",
+            "R-ACME-9"
+          ]
+        ]
+      },
+      "teeth": [
+        "F05-null-target",
+        "F05-findings-not-as-printed",
+        "F05-decide-ignores-unknown-covers"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "unknown_dropped",
+          "patch": [
+            [
+              "set",
+              "answer.findings.unknown_covers",
+              {}
+            ]
+          ],
+          "why": "a Covers token that is no requirement is a finding"
+        },
+        {
+          "name": "unknown_reshaped",
+          "patch": [
+            [
+              "set",
+              "answer.findings.unknown_covers",
+              [
+                "R-ACME-9"
+              ]
+            ]
+          ],
+          "why": "as printed: an object of token -> claims"
+        },
+        {
+          "name": "claim_lost",
+          "patch": [
+            [
+              "set",
+              "answer.findings.unknown_covers",
+              {
+                "R-ACME-9": []
+              }
+            ]
+          ],
+          "why": "as printed: the claim that holds the token"
+        },
+        {
+          "name": "unknown_not_decided",
+          "patch": [
+            [
+              "as_exit",
+              0
+            ]
+          ],
+          "why": "unknown_covers printed but left out of the exit decision: it is the only finding of the row"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "near-miss Covers tokens reach the row as claims_check prints them"
+    },
+    {
+      "name": "05f",
+      "doc": "05f ids X-ACME-01, X-ACME-02, --id-pattern 'X-ACME-[0-9]+' -> 0",
+      "expect": {
+        "exit": 0
+      },
+      "teeth": [
+        "F05-null-fail",
+        "F05-pattern-dropped",
+        "F05-exit0-no-findings"
+      ],
+      "known_bad": [
+        {
+          "name": "null_fail",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "claim",
+            "findings": {}
+          },
+          "why": "a constant fail, whatever the repo"
+        },
+        {
+          "name": "pattern_dropped",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "claim",
+            "findings": {
+              "uncovered_requirements": [
+                "R-ACME-01",
+                "R-ACME-02"
+              ],
+              "unknown_covers": {},
+              "claims_without_covers": {},
+              "unpinned_spec": []
+            }
+          },
+          "why": "the pattern never reached claims_check, so no claim counts"
+        },
+        {
+          "name": "findings_absent_at_0",
+          "patch": [
+            [
+              "del",
+              "answer.findings"
+            ]
+          ],
+          "why": "R-TRUTH-03: stdout holds findings at exit 0 as at exit 1; a pass that prints none is no pass"
+        },
+        {
+          "name": "findings_null_at_0",
+          "patch": [
+            [
+              "set",
+              "answer.findings",
+              null
+            ]
+          ],
+          "why": "findings is the object claims_check printed, never null"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "the pattern reaches the tool"
+    },
+    {
+      "name": "05f-without",
+      "doc": "05f without --id-pattern no claim counts -> 1",
+      "expect": {
+        "exit": 1,
+        "equals": {
+          "uncovered_requirements": [
+            "R-ACME-01",
+            "R-ACME-02"
+          ]
+        }
+      },
+      "teeth": [
+        "F05-null-target",
+        "F05-findings-not-as-printed"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "one_uncovered",
+          "patch": [
+            [
+              "set",
+              "answer.findings.uncovered_requirements",
+              [
+                "R-ACME-01"
+              ]
+            ]
+          ],
+          "why": "both requirements are uncovered when no claim counts"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "without the pattern the default one defines no X-ACME claim"
+    },
+    {
+      "name": "05g-idless",
+      "doc": "05g a spec with no requirement id -> exit 2 claims_check_failed:",
+      "expect": {
+        "exit": 2,
+        "prefix": "claims_check_failed: "
+      },
+      "teeth": [
+        "F05-null-target",
+        "F05-exit2-read-as-findings"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "read_as_findings",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "claim",
+            "findings": {
+              "uncovered_requirements": [],
+              "unknown_covers": {},
+              "claims_without_covers": {},
+              "unpinned_spec": []
+            }
+          },
+          "why": "claims_check's exit 2 is no finding"
+        },
+        {
+          "name": "tool_token_passed",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "zero_requirements: no requirement id is defined"
+            ]
+          ],
+          "why": "the token is claims_check_failed; the tool's text is detail"
+        },
+        {
+          "name": "usage_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "usage: spec"
+            ]
+          ],
+          "why": "not a usage refusal"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "E-TRUTH-02 (amended): exit 2 from claims_check is a refusal, never a pass or a skip"
+    },
+    {
+      "name": "05g-binary",
+      "doc": "05g a binary spec -> exit 2 claims_check_failed:",
+      "expect": {
+        "exit": 2,
+        "prefix": "claims_check_failed: "
+      },
+      "teeth": [
+        "F05-null-target",
+        "F05-exit2-read-as-findings"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "read_as_findings",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "claim",
+            "findings": {
+              "uncovered_requirements": [],
+              "unknown_covers": {},
+              "claims_without_covers": {},
+              "unpinned_spec": []
+            }
+          },
+          "why": "claims_check's exit 2 is no finding"
+        },
+        {
+          "name": "tool_token_passed",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "spec_binary: docs/specs/acme-spec.md"
+            ]
+          ],
+          "why": "the token is claims_check_failed; the tool's text is detail"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "a binary spec is one claims_check refuses"
+    },
+    {
+      "name": "05h-oops-exit0",
+      "doc": "05h a layout copy whose claims_check.py prints oops and exits 0 -> exit 2 claims_check_failed:",
+      "expect": {
+        "exit": 2,
+        "prefix": "claims_check_failed: "
+      },
+      "teeth": [
+        "F05-null-target",
+        "F05-no-json-check"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "read_as_findings",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "claim",
+            "findings": {}
+          },
+          "why": "unusable output read as findings"
+        },
+        {
+          "name": "tool_missing_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "tool_missing: claims_check.py"
+            ]
+          ],
+          "why": "the tool is present; its output is the problem"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "output that is not one JSON object with the four keys is claims_check_failed"
+    },
+    {
+      "name": "05h-oops-exit1",
+      "doc": "05h a layout copy whose claims_check.py prints oops and exits 1 -> exit 2 claims_check_failed:",
+      "expect": {
+        "exit": 2,
+        "prefix": "claims_check_failed: "
+      },
+      "teeth": [
+        "F05-null-target",
+        "F05-no-json-check"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "read_as_findings",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "claim",
+            "findings": {}
+          },
+          "why": "unusable output read as findings"
+        },
+        {
+          "name": "tool_missing_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "tool_missing: claims_check.py"
+            ]
+          ],
+          "why": "the tool is present; its output is the problem"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "output that is not one JSON object with the four keys is claims_check_failed"
+    },
+    {
+      "name": "05h-list",
+      "doc": "05h a layout copy whose claims_check.py prints a list and exits 0 -> exit 2 claims_check_failed:",
+      "expect": {
+        "exit": 2,
+        "prefix": "claims_check_failed: "
+      },
+      "teeth": [
+        "F05-null-target",
+        "F05-no-json-check"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "read_as_findings",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "claim",
+            "findings": {}
+          },
+          "why": "unusable output read as findings"
+        },
+        {
+          "name": "tool_missing_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "tool_missing: claims_check.py"
+            ]
+          ],
+          "why": "the tool is present; its output is the problem"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "output that is not one JSON object with the four keys is claims_check_failed"
+    },
+    {
+      "name": "05h-three-keys",
+      "doc": "05h a layout copy whose claims_check.py prints an object whose findings lack unpinned_spec, exit 1 -> exit 2 claims_check_failed:",
+      "expect": {
+        "exit": 2,
+        "prefix": "claims_check_failed: "
+      },
+      "teeth": [
+        "F05-null-target",
+        "F05-missing-key-defaulted"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "read_as_findings",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "claim",
+            "findings": {}
+          },
+          "why": "unusable output read as findings"
+        },
+        {
+          "name": "tool_missing_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "tool_missing: claims_check.py"
+            ]
+          ],
+          "why": "the tool is present; its output is the problem"
+        },
+        {
+          "name": "missing_key_defaulted",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "claim",
+            "findings": {
+              "uncovered_requirements": [],
+              "unknown_covers": {},
+              "claims_without_covers": {},
+              "unpinned_spec": []
+            }
+          },
+          "why": "a missing key read as empty"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "output that is not one JSON object with the four keys is claims_check_failed"
+    },
+    {
+      "name": "05i",
+      "doc": "05i G's pin line deleted -> 1, unpinned_spec = [the claims doc], the other four empty",
+      "expect": {
+        "exit": 1,
+        "equals": {
+          "unpinned_spec": [
+            "docs/specs/acme-claims.md"
+          ]
+        }
+      },
+      "teeth": [
+        "F05-decide-ignores-unpinned"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "unpinned_not_decided",
+          "patch": [
+            [
+              "as_exit",
+              0
+            ]
+          ],
+          "why": "unpinned_spec printed but left out of the exit decision: a claims doc that pins nothing passes"
+        },
+        {
+          "name": "unpinned_dropped",
+          "patch": [
+            [
+              "set",
+              "answer.findings.unpinned_spec",
+              []
+            ]
+          ],
+          "why": "the claims doc that pins no spec must be named"
+        },
+        {
+          "name": "unpinned_path_rewritten",
+          "patch": [
+            [
+              "set",
+              "answer.findings.unpinned_spec",
+              [
+                "acme-claims.md"
+              ]
+            ]
+          ],
+          "why": "as claims_check printed it: the claims doc's path from the root"
+        },
+        {
+          "name": "no_pin_read_as_drift",
+          "patch": [
+            [
+              "set",
+              "answer.findings.spec_drift",
+              [
+                {
+                  "path": "acme-spec.md",
+                  "problem": "missing"
+                }
+              ]
+            ]
+          ],
+          "why": "a missing pin is unpinned_spec, never an invented spec_drift entry"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "unpinned_spec is one of the four findings and decides alone (no other key is set, so only this key can fail the row)"
+    },
+    {
+      "name": "05j",
+      "doc": "05j C-ACME-02 covers R-ACME-01 instead of R-ACME-02 -> 1, uncovered_requirements = [R-ACME-02], the other four empty",
+      "expect": {
+        "exit": 1,
+        "equals": {
+          "uncovered_requirements": [
+            "R-ACME-02"
+          ]
+        }
+      },
+      "teeth": [
+        "F05-decide-ignores-uncovered"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "uncovered_not_decided",
+          "patch": [
+            [
+              "as_exit",
+              0
+            ]
+          ],
+          "why": "uncovered_requirements printed but left out of the exit decision: a requirement no claim covers passes"
+        },
+        {
+          "name": "uncovered_dropped",
+          "patch": [
+            [
+              "set",
+              "answer.findings.uncovered_requirements",
+              []
+            ]
+          ],
+          "why": "the requirement no claim covers must be named"
+        },
+        {
+          "name": "wrong_requirement",
+          "patch": [
+            [
+              "set",
+              "answer.findings.uncovered_requirements",
+              [
+                "R-ACME-01"
+              ]
+            ]
+          ],
+          "why": "null-oracle: R-ACME-01 still has C-ACME-01"
+        },
+        {
+          "name": "both_requirements",
+          "patch": [
+            [
+              "set",
+              "answer.findings.uncovered_requirements",
+              [
+                "R-ACME-01",
+                "R-ACME-02"
+              ]
+            ]
+          ],
+          "why": "only the requirement with no claim is listed"
+        },
+        {
+          "name": "claim_without_covers_invented",
+          "patch": [
+            [
+              "set",
+              "answer.findings.claims_without_covers",
+              {
+                "C-ACME-02": "no_covers_line"
+              }
+            ]
+          ],
+          "why": "C-ACME-02 has a Covers line (it names the wrong requirement)"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "uncovered_requirements decides alone: the claims doc has a Covers line on every claim and every token names a real requirement"
+    },
+    {
+      "name": "05k",
+      "doc": "05k C-ACME-01 covers both requirements and C-ACME-02's Covers line is deleted -> 1, claims_without_covers = {C-ACME-02: no_covers_line}, the other four empty",
+      "expect": {
+        "exit": 1,
+        "equals": {
+          "claims_without_covers": {
+            "C-ACME-02": "no_covers_line"
+          }
+        }
+      },
+      "teeth": [
+        "F05-decide-ignores-claims-without-covers"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "without_covers_not_decided",
+          "patch": [
+            [
+              "as_exit",
+              0
+            ]
+          ],
+          "why": "claims_without_covers printed but left out of the exit decision: a claim with no Covers line passes"
+        },
+        {
+          "name": "without_covers_dropped",
+          "patch": [
+            [
+              "set",
+              "answer.findings.claims_without_covers",
+              {}
+            ]
+          ],
+          "why": "the claim with no Covers line must be named"
+        },
+        {
+          "name": "wrong_claim",
+          "patch": [
+            [
+              "set",
+              "answer.findings.claims_without_covers",
+              {
+                "C-ACME-01": "no_covers_line"
+              }
+            ]
+          ],
+          "why": "null-oracle: C-ACME-01 has its Covers line"
+        },
+        {
+          "name": "reason_rewritten",
+          "patch": [
+            [
+              "set",
+              "answer.findings.claims_without_covers",
+              {
+                "C-ACME-02": "missing"
+              }
+            ]
+          ],
+          "why": "as claims_check printed it (no_covers_line)"
+        },
+        {
+          "name": "uncovered_invented",
+          "patch": [
+            [
+              "set",
+              "answer.findings.uncovered_requirements",
+              [
+                "R-ACME-02"
+              ]
+            ]
+          ],
+          "why": "C-ACME-01 covers both requirements, so none is uncovered"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "claims_without_covers decides alone: every requirement is covered, so uncovered_requirements stays empty"
+    },
+    {
+      "name": "bo-live",
+      "doc": "B_o: this doc and the truth-phases spec, read-only -> 0",
+      "expect": {
+        "exit": 0
+      },
+      "teeth": [
+        "F05-null-fail",
+        "F05-exit0-no-findings"
+      ],
+      "known_bad": [
+        {
+          "name": "null_fail",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "claim",
+            "findings": {}
+          },
+          "why": "a constant fail, whatever the repo"
+        },
+        {
+          "name": "orphans_fail_it",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "claim",
+            "findings": {
+              "uncovered_requirements": [],
+              "unknown_covers": {},
+              "claims_without_covers": {},
+              "unpinned_spec": [],
+              "orphan_claims": [
+                "C-TRUTH-05"
+              ]
+            }
+          },
+          "why": "orphan_claims lists every claim with the empty tests folder"
+        },
+        {
+          "name": "findings_absent_at_0",
+          "patch": [
+            [
+              "del",
+              "answer.findings"
+            ]
+          ],
+          "why": "R-TRUTH-03: stdout holds findings at exit 0 as at exit 1; a pass that prints none is no pass"
+        },
+        {
+          "name": "findings_null_at_0",
+          "patch": [
+            [
+              "set",
+              "answer.findings",
+              null
+            ]
+          ],
+          "why": "findings is the object claims_check printed, never null"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "the live case: the truth-phases claims cover every requirement and pin the spec as it stands"
+    },
+    {
+      "name": "bo-scratch",
+      "doc": "B_o: a scratch copy missing one Covers line -> 1 naming its id",
+      "expect": {
+        "exit": 1,
+        "has_items": [
+          [
+            "claims_without_covers",
+            "C-TRUTH-05"
+          ]
+        ]
+      },
+      "teeth": [
+        "F05-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "id_not_named",
+          "patch": [
+            [
+              "set",
+              "answer.findings.claims_without_covers",
+              {}
+            ]
+          ],
+          "why": "the claim whose Covers line is gone is named"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "the live doc with C-TRUTH-05's own Covers line removed"
+    }
+  ]
+}

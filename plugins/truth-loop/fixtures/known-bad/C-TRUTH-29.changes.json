@@ -1,0 +1,1005 @@
+{
+  "claim": "C-TRUTH-29",
+  "doc": "docs/specs/truth-phases-claims.md, C-TRUTH-29 (spec R-TRUTH-12)",
+  "lane": "changes",
+  "what": "facts written by script and committed before the CONTRADICTS and survivors throws",
+  "rows": {
+    "29a": {
+      "what": "no facts_path: a throw before any agent call",
+      "setup": {
+        "mode": "gate",
+        "drop_args": [
+          "facts_path"
+        ]
+      },
+      "expect": {
+        "throw": true,
+        "calls": 0
+      }
+    },
+    "29b": {
+      "what": "CONTRADICTS: writer, commit, throw; no judge, no handoff",
+      "setup": {
+        "mode": "gate",
+        "recheck": {
+          "model-c": "contradicts"
+        }
+      },
+      "expect": {
+        "throw": true,
+        "after_recheck": [
+          "writer",
+          "commit"
+        ],
+        "throw_has": [
+          "C-ACME-02",
+          "R-ACME-02 says otherwise"
+        ],
+        "not_prefix": "facts: ",
+        "j": true
+      }
+    },
+    "29b-fallback": {
+      "what": "the spec's pass/fail run: model-c's re-check answers nothing, opus answers with a CONTRADICTS entry",
+      "setup": {
+        "mode": "gate",
+        "recheck": {
+          "model-c": null,
+          "opus": "contradicts"
+        }
+      },
+      "expect": {
+        "throw": true,
+        "after_recheck": [
+          "writer",
+          "commit"
+        ],
+        "throw_has": [
+          "C-ACME-02",
+          "R-ACME-02 says otherwise"
+        ],
+        "not_prefix": "facts: ",
+        "j": true,
+        "recheck_by": "opus"
+      }
+    },
+    "29c": {
+      "what": "survivors: writer, commit, judge, writer, commit, throw; no handoff",
+      "setup": {
+        "mode": "gate",
+        "judge": {
+          "model-c": "survivors"
+        }
+      },
+      "expect": {
+        "throw": true,
+        "after_recheck": [
+          "writer",
+          "commit",
+          "judge",
+          "writer",
+          "commit"
+        ],
+        "throw_has": [
+          "M7",
+          "B7",
+          "K7"
+        ],
+        "not_prefix": "facts: ",
+        "j": true
+      }
+    },
+    "29d": {
+      "what": "clean: both writes and commits, then the handoff",
+      "setup": {
+        "mode": "gate"
+      },
+      "expect": {
+        "throw": false,
+        "after_recheck": [
+          "writer",
+          "commit",
+          "judge",
+          "writer",
+          "commit",
+          "handoff"
+        ],
+        "j": true
+      }
+    },
+    "29d-unchanged": {
+      "what": "29d whose re-check finds the claims doc unchanged: J says changed false, with no entries",
+      "setup": {
+        "mode": "gate",
+        "recheck": {
+          "model-c": "empty"
+        }
+      },
+      "expect": {
+        "throw": false,
+        "after_recheck": [
+          "writer",
+          "commit",
+          "judge",
+          "writer",
+          "commit",
+          "handoff"
+        ],
+        "j": true
+      }
+    },
+    "29d-models-order": {
+      "what": "29d whose two echoes name the same models in the sorted key order a canonical printer gives (no throw)",
+      "setup": {
+        "mode": "gate",
+        "writer": {
+          "1": {
+            "patch": {
+              "models": {
+                "claims": "model-c",
+                "equivalents": null,
+                "recheck": "model-c",
+                "review": "model-r",
+                "tests": "model-t"
+              }
+            }
+          },
+          "2": {
+            "patch": {
+              "models": {
+                "claims": "model-c",
+                "equivalents": "model-c",
+                "recheck": "model-c",
+                "review": "model-r",
+                "tests": "model-t"
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "throw": false,
+        "after_recheck": [
+          "writer",
+          "commit",
+          "judge",
+          "writer",
+          "commit",
+          "handoff"
+        ],
+        "j": true
+      }
+    },
+    "29e": {
+      "what": "29b with writer exit 2: a facts: throw, no commit after the writer prompt",
+      "setup": {
+        "mode": "gate",
+        "recheck": {
+          "model-c": "contradicts"
+        },
+        "writer": {
+          "1": {
+            "replace": {
+              "ok": false,
+              "exit": 2,
+              "phase": "facts",
+              "error": "facts_invalid: recheck"
+            }
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "after_recheck": [
+          "writer"
+        ],
+        "throw_prefix": "facts: ",
+        "j": true
+      }
+    },
+    "29e-lists": {
+      "what": "29e whose exit-2 answer still echoes the child's own models and lists (the exit alone decides)",
+      "setup": {
+        "mode": "gate",
+        "recheck": {
+          "model-c": "contradicts"
+        },
+        "writer": {
+          "1": {
+            "patch": {
+              "ok": false,
+              "exit": 2
+            }
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "after_recheck": [
+          "writer"
+        ],
+        "throw_prefix": "facts: ",
+        "j": true
+      }
+    },
+    "29e-2": {
+      "what": "29d with the second writer exit 2 (its echo still names the child's own models and lists): a facts: throw, no second commit",
+      "setup": {
+        "mode": "gate",
+        "writer": {
+          "2": {
+            "patch": {
+              "ok": false,
+              "exit": 2
+            }
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "after_recheck": [
+          "writer",
+          "commit",
+          "judge",
+          "writer"
+        ],
+        "throw_prefix": "facts: ",
+        "j": true
+      }
+    },
+    "29e-surv": {
+      "what": "29c with the second writer exit 2: the facts: throw comes before the survivors throw, with no second commit",
+      "setup": {
+        "mode": "gate",
+        "judge": {
+          "model-c": "survivors"
+        },
+        "writer": {
+          "2": {
+            "patch": {
+              "ok": false,
+              "exit": 2
+            }
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "after_recheck": [
+          "writer",
+          "commit",
+          "judge",
+          "writer"
+        ],
+        "throw_prefix": "facts: ",
+        "j": true
+      }
+    },
+    "29e-null": {
+      "what": "29b whose first writer relay answers nothing at all: a facts: throw, no commit",
+      "setup": {
+        "mode": "gate",
+        "recheck": {
+          "model-c": "contradicts"
+        },
+        "writer": {
+          "1": {
+            "nothing": true
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "after_recheck": [
+          "writer"
+        ],
+        "throw_prefix": "facts: "
+      }
+    },
+    "29e-null2": {
+      "what": "29d whose second writer relay answers nothing at all: a facts: throw, no second commit",
+      "setup": {
+        "mode": "gate",
+        "writer": {
+          "2": {
+            "nothing": true
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "after_recheck": [
+          "writer",
+          "commit",
+          "judge",
+          "writer"
+        ],
+        "throw_prefix": "facts: "
+      }
+    },
+    "29f": {
+      "what": "29b with an echo naming another contradicts: a facts: throw, no commit",
+      "setup": {
+        "mode": "gate",
+        "recheck": {
+          "model-c": "contradicts"
+        },
+        "writer": {
+          "1": {
+            "patch": {
+              "contradicts": [
+                "C-ACME-01"
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "after_recheck": [
+          "writer"
+        ],
+        "throw_prefix": "facts: ",
+        "j": true
+      }
+    },
+    "29f-models": {
+      "what": "an echo whose models differ (models.recheck)",
+      "setup": {
+        "mode": "gate",
+        "writer": {
+          "1": {
+            "patch": {
+              "models": {
+                "claims": "model-c",
+                "tests": "model-t",
+                "review": "model-r",
+                "recheck": "model-x",
+                "equivalents": null
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "after_recheck": [
+          "writer"
+        ],
+        "throw_prefix": "facts: "
+      }
+    },
+    "29f-models-extra": {
+      "what": "an echo whose models hold a key the child's models lack",
+      "setup": {
+        "mode": "gate",
+        "writer": {
+          "1": {
+            "patch": {
+              "models": {
+                "claims": "model-c",
+                "tests": "model-t",
+                "review": "model-r",
+                "recheck": "model-c",
+                "equivalents": null,
+                "extra": "model-x"
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "after_recheck": [
+          "writer"
+        ],
+        "throw_prefix": "facts: "
+      }
+    },
+    "29f-invented": {
+      "what": "an echo whose invented list differs",
+      "setup": {
+        "mode": "gate",
+        "writer": {
+          "1": {
+            "patch": {
+              "invented": []
+            }
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "after_recheck": [
+          "writer"
+        ],
+        "throw_prefix": "facts: "
+      }
+    },
+    "29f-toothless": {
+      "what": "an echo whose toothless list differs",
+      "setup": {
+        "mode": "gate",
+        "writer": {
+          "1": {
+            "patch": {
+              "toothless": [
+                "C-ACME-01"
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "after_recheck": [
+          "writer"
+        ],
+        "throw_prefix": "facts: "
+      }
+    },
+    "29f-survivors": {
+      "what": "the second echo names a survivor the judge did not",
+      "setup": {
+        "mode": "gate",
+        "writer": {
+          "2": {
+            "patch": {
+              "survivors": [
+                "M2"
+              ]
+            }
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "after_recheck": [
+          "writer",
+          "commit",
+          "judge",
+          "writer"
+        ],
+        "throw_prefix": "facts: "
+      }
+    },
+    "29f-bare": {
+      "what": "null-target writer: {ok, exit 0, phase} and nothing else",
+      "setup": {
+        "mode": "gate",
+        "writer": {
+          "1": {
+            "replace": {
+              "ok": true,
+              "exit": 0,
+              "phase": "facts"
+            }
+          }
+        }
+      },
+      "expect": {
+        "throw": true,
+        "after_recheck": [
+          "writer"
+        ],
+        "throw_prefix": "facts: "
+      }
+    },
+    "29g": {
+      "what": "J's entries equal the stub's (claim, verdict, test_can_say_no); a toothless entry makes the flag false",
+      "setup": {
+        "mode": "gate",
+        "recheck": {
+          "model-c": "many"
+        }
+      },
+      "expect": {
+        "throw": false,
+        "after_recheck": [
+          "writer",
+          "commit",
+          "judge",
+          "writer",
+          "commit",
+          "handoff"
+        ],
+        "j": true
+      }
+    },
+    "29g-review-tests": {
+      "what": "29d whose reviewer is the tests author: J's flag is false (the reviewer is no model apart), models.review names it, and the result prints the same flag",
+      "setup": {
+        "mode": "gate",
+        "args": {
+          "review_model": "model-t"
+        }
+      },
+      "expect": {
+        "throw": false,
+        "after_recheck": [
+          "writer",
+          "commit",
+          "judge",
+          "writer",
+          "commit",
+          "handoff"
+        ],
+        "j": true,
+        "review_by": "model-t"
+      }
+    },
+    "29g-review-claims": {
+      "what": "29d whose reviewer is the claims author: the re-check and the judge try fable first, J's flag is false, models.review names the reviewer",
+      "setup": {
+        "mode": "gate",
+        "args": {
+          "review_model": "model-c"
+        },
+        "recheck": {
+          "fable": "clean"
+        },
+        "judge": {
+          "fable": "clean"
+        }
+      },
+      "expect": {
+        "throw": false,
+        "after_recheck": [
+          "writer",
+          "commit",
+          "judge",
+          "writer",
+          "commit",
+          "handoff"
+        ],
+        "j": true,
+        "review_by": "model-c",
+        "recheck_by": "fable",
+        "judge_by": "fable"
+      }
+    }
+  },
+  "mutants": [
+    {
+      "name": "drop-facts-path-check",
+      "rows": [
+        "29a"
+      ],
+      "edits": [
+        {
+          "find": "if (GATE && !A.facts_path) throw Fail(",
+          "replace": "if (false) throw Fail("
+        }
+      ],
+      "problem_contains": "agent calls"
+    },
+    {
+      "name": "no-echo-check",
+      "rows": [
+        "29e",
+        "29f"
+      ],
+      "edits": [
+        {
+          "find": "  if (bad) throw Fail(`facts: ${bad}`)\n",
+          "replace": ""
+        }
+      ],
+      "problem_contains": "calls after the re-check"
+    },
+    {
+      "name": "commit-before-check",
+      "rows": [
+        "29e",
+        "29f"
+      ],
+      "edits": [
+        {
+          "find": "  if (bad) throw Fail(`facts: ${bad}`)\n  const c = await agent(",
+          "replace": "  const c = await agent("
+        },
+        {
+          "find": "  if (!c || c.facts_sha256 !== echo.sha256)",
+          "replace": "  if (bad) throw Fail(`facts: ${bad}`)\n  if (!c || c.facts_sha256 !== echo.sha256)"
+        }
+      ],
+      "problem_contains": "calls after the re-check"
+    },
+    {
+      "name": "exit-unchecked",
+      "rows": [
+        "29e-lists"
+      ],
+      "edits": [
+        {
+          "find": "(w.exit !== 0 || !echo || echo.exit !== 0 || echo.ok !== true)",
+          "replace": "(!echo)"
+        }
+      ],
+      "problem_contains": "calls after the re-check"
+    },
+    {
+      "name": "models-unchecked",
+      "rows": [
+        "29f-models"
+      ],
+      "edits": [
+        {
+          "find": "  if (JSON.stringify(Object.keys(m).sort())",
+          "replace": "  if (false) if (JSON.stringify(Object.keys(m).sort())"
+        }
+      ],
+      "problem_contains": "calls after the re-check"
+    },
+    {
+      "name": "trim-j",
+      "rows": [
+        "29g"
+      ],
+      "edits": [
+        {
+          "find": "entries: recheck.entries.map((e) => ({ claim: e.claim,",
+          "replace": "entries: recheck.entries.slice(1).map((e) => ({ claim: e.claim,"
+        }
+      ],
+      "problem_contains": "J recheck.entries"
+    },
+    {
+      "name": "independence-fixed",
+      "rows": [
+        "29g"
+      ],
+      "edits": [
+        {
+          "find": "    independence_ok: independenceOk,\n",
+          "replace": "    independence_ok: true,\n"
+        }
+      ],
+      "problem_contains": "J independence_ok"
+    },
+    {
+      "name": "tests-author-wrong",
+      "rows": [
+        "29d"
+      ],
+      "edits": [
+        {
+          "find": "tests: tests.model, review: reviewModelUsed, recheck: recheckBy",
+          "replace": "tests: claims.model, review: reviewModelUsed, recheck: recheckBy"
+        }
+      ],
+      "problem_contains": "J models"
+    },
+    {
+      "name": "j-recheck-first-choice",
+      "rows": [
+        "29b-fallback"
+      ],
+      "edits": [
+        {
+          "find": "recheck: recheckBy, equivalents: eq ? eqBy : null",
+          "replace": "recheck: recheckModel, equivalents: eq ? eqBy : null"
+        }
+      ],
+      "problem_contains": "J models"
+    },
+    {
+      "name": "one-write",
+      "rows": [
+        "29c",
+        "29d"
+      ],
+      "edits": [
+        {
+          "find": "if (GATE) await writeFacts(equiv, equivBy)\n",
+          "replace": ""
+        }
+      ],
+      "problem_contains": "calls after the re-check"
+    },
+    {
+      "name": "throw-before-write",
+      "rows": [
+        "29b",
+        "29b-fallback"
+      ],
+      "edits": [
+        {
+          "find": "if (GATE) await writeFacts(null, null)\n",
+          "replace": "if (GATE && !contradicts.length) await writeFacts(null, null)\n"
+        }
+      ],
+      "problem_contains": "calls after the re-check"
+    },
+    {
+      "name": "j-not-one-word",
+      "rows": [
+        "29d"
+      ],
+      "edits": [
+        {
+          "find": "--facts-json ${shq(JSON.stringify(J))}",
+          "replace": "--facts-json ${JSON.stringify(J)}"
+        }
+      ],
+      "problem_contains": "--facts-json"
+    },
+    {
+      "name": "root-not-the-worktree",
+      "rows": [
+        "29d"
+      ],
+      "edits": [
+        {
+          "find": "facts --root ${WT('review')}",
+          "replace": "facts --root ${A.repo}"
+        }
+      ],
+      "problem_contains": "--root"
+    },
+    {
+      "name": "no-base-flag",
+      "rows": [
+        "29d"
+      ],
+      "edits": [
+        {
+          "find": " --base ${A.base} --facts-json",
+          "replace": " --facts-json"
+        }
+      ],
+      "problem_contains": "--base"
+    },
+    {
+      "name": "oracle-sequence",
+      "rows": [
+        "29b"
+      ],
+      "oracle": {
+        "after_recheck": [
+          "writer",
+          "commit",
+          "judge"
+        ]
+      },
+      "problem_contains": "calls after the re-check"
+    },
+    {
+      "name": "oracle-throw-prefix",
+      "rows": [
+        "29e"
+      ],
+      "oracle": {
+        "throw_prefix": "claims-recheck"
+      },
+      "problem_contains": "does not start"
+    },
+    {
+      "name": "commit-wrong-worktree",
+      "rows": [
+        "29d"
+      ],
+      "edits": [
+        {
+          "find": "In the review worktree ${WT('review')} (branch ${review.branch}), run:\ngit add ${A.facts_path} &&",
+          "replace": "In the repo ${A.repo} (branch ${review.branch}), run:\ngit add ${A.facts_path} &&"
+        }
+      ],
+      "problem_contains": "runs in"
+    },
+    {
+      "name": "commit-adds-all",
+      "rows": [
+        "29b"
+      ],
+      "edits": [
+        {
+          "find": "git add ${A.facts_path} && git commit",
+          "replace": "git add -A && git commit"
+        }
+      ],
+      "problem_contains": "stages more or less"
+    },
+    {
+      "name": "commit-adds-two-files",
+      "rows": [
+        "29b"
+      ],
+      "edits": [
+        {
+          "find": "git add ${A.facts_path} && git commit",
+          "replace": "git add ${A.facts_path} ${A.claims_path} && git commit"
+        }
+      ],
+      "problem_contains": "stages more or less"
+    },
+    {
+      "name": "commit-all-flag",
+      "rows": [
+        "29b"
+      ],
+      "edits": [
+        {
+          "find": "git commit -m \"docs: review facts for ${A.slug}\"",
+          "replace": "git commit -a -m \"docs: review facts for ${A.slug}\""
+        }
+      ],
+      "problem_contains": "every tracked change"
+    },
+    {
+      "name": "commit-no-add",
+      "rows": [
+        "29b"
+      ],
+      "edits": [
+        {
+          "find": "git add ${A.facts_path} && git commit",
+          "replace": "git commit"
+        }
+      ],
+      "problem_contains": "0 `git add`"
+    },
+    {
+      "name": "commit-message-suffix",
+      "rows": [
+        "29b"
+      ],
+      "edits": [
+        {
+          "find": "git commit -m \"docs: review facts for ${A.slug}\"",
+          "replace": "git commit -m \"docs: review facts for ${A.slug} (auto)\""
+        }
+      ],
+      "problem_contains": "commit message"
+    },
+    {
+      "name": "exit-checked-at-write-1-only",
+      "rows": [
+        "29e-2"
+      ],
+      "edits": [
+        {
+          "find": "(w.exit !== 0 || !echo || echo.exit !== 0 || echo.ok !== true) ?",
+          "replace": "(eq ? false : (w.exit !== 0 || !echo || echo.exit !== 0 || echo.ok !== true)) ?"
+        }
+      ],
+      "problem_contains": "calls after the re-check"
+    },
+    {
+      "name": "facts-throw-swallowed-with-survivors",
+      "rows": [
+        "29e-surv"
+      ],
+      "edits": [
+        {
+          "find": "if (bad) throw Fail(`facts: ${bad}`)",
+          "replace": "if (bad && !(eq && eq.survivors.length)) throw Fail(`facts: ${bad}`)"
+        }
+      ],
+      "problem_contains": "calls after the re-check"
+    },
+    {
+      "name": "null-relay-ok",
+      "rows": [
+        "29e-null",
+        "29e-null2"
+      ],
+      "edits": [
+        {
+          "find": "const bad = !w ? 'the writer relay answered nothing'",
+          "replace": "const bad = !w ? ''"
+        },
+        {
+          "find": "let echo = null\n  try { echo = w ? JSON.parse(w.report) : null }",
+          "replace": "let echo = { sha256: null }\n  try { echo = w ? JSON.parse(w.report) : echo }"
+        }
+      ],
+      "problem_contains": "calls after the re-check"
+    },
+    {
+      "name": "j-changed-fixed-true",
+      "rows": [
+        "29d-unchanged"
+      ],
+      "edits": [
+        {
+          "find": "changed: recheck.changed,",
+          "replace": "changed: true,"
+        }
+      ],
+      "problem_contains": "J recheck.changed"
+    },
+    {
+      "name": "models-keys-unchecked",
+      "rows": [
+        "29f-models-extra"
+      ],
+      "edits": [
+        {
+          "find": "if (JSON.stringify(Object.keys(m).sort()) !== JSON.stringify(Object.keys(J.models).sort()) || Object.keys(J.models).some((k) => m[k] !== J.models[k]))",
+          "replace": "if (Object.keys(J.models).some((k) => m[k] !== J.models[k]))"
+        }
+      ],
+      "problem_contains": "calls after the re-check"
+    },
+    {
+      "name": "models-order-matters",
+      "rows": [
+        "29d-models-order"
+      ],
+      "edits": [
+        {
+          "find": "if (JSON.stringify(Object.keys(m).sort()) !== JSON.stringify(Object.keys(J.models).sort()) ||",
+          "replace": "if (JSON.stringify(m) !== JSON.stringify(J.models) ||"
+        }
+      ],
+      "problem_contains": "threw"
+    },
+    {
+      "name": "independence-toothless-only",
+      "rows": [
+        "29g-review-tests",
+        "29g-review-claims"
+      ],
+      "problem_contains": "J independence_ok",
+      "edits": [
+        {
+          "find": "const independenceOk = !reviewModels.includes(claims.model) && !reviewModels.includes(tests.model) && toothless.length === 0\n",
+          "replace": "const independenceOk = toothless.length === 0\n"
+        }
+      ]
+    },
+    {
+      "name": "independence-claims-author-ignored",
+      "rows": [
+        "29g-review-claims"
+      ],
+      "problem_contains": "J independence_ok",
+      "edits": [
+        {
+          "find": "const independenceOk = !reviewModels.includes(claims.model) && !reviewModels.includes(tests.model) && toothless.length === 0\n",
+          "replace": "const independenceOk = !reviewModels.includes(tests.model) && toothless.length === 0\n"
+        }
+      ]
+    },
+    {
+      "name": "independence-tests-author-ignored",
+      "rows": [
+        "29g-review-tests"
+      ],
+      "problem_contains": "J independence_ok",
+      "edits": [
+        {
+          "find": "const independenceOk = !reviewModels.includes(claims.model) && !reviewModels.includes(tests.model) && toothless.length === 0\n",
+          "replace": "const independenceOk = !reviewModels.includes(claims.model) && toothless.length === 0\n"
+        }
+      ]
+    },
+    {
+      "name": "result-flag-not-the-recorded-one",
+      "rows": [
+        "29g-review-tests"
+      ],
+      "problem_contains": "is not the flag the result prints",
+      "edits": [
+        {
+          "find": "  independence_ok: !reviewModels.includes(claims.model) && !reviewModels.includes(tests.model) && toothless.length === 0,\n",
+          "replace": "  independence_ok: toothless.length === 0,\n"
+        }
+      ]
+    },
+    {
+      "name": "recheck-model-is-claims-author",
+      "rows": [
+        "29g-review-claims"
+      ],
+      "problem_contains": "J models",
+      "edits": [
+        {
+          "find": "let recheckBy = recheckModel\n",
+          "replace": "let recheckBy = claims.model\n"
+        }
+      ]
+    }
+  ]
+}

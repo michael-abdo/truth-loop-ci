@@ -1,0 +1,287 @@
+{
+ "claim": "C-TRUTH-16",
+ "lane": "handoff",
+ "why": "C-TRUTH-16 (R-TRUTH-08, part two): the handoff gate measures the ids again in a fresh scratch copy with --test-command and only compares them with test_ids and baseline.failing. Same row form and setup verbs as C-TRUTH-15.handoff.json. A list expectation `set` compares the list as a set; `pool` (the ids written out) or `pool_range` ([format, count]: the format with 0 to count-1) says the list holds each id of the pool once when the pool has at most 50 ids, and otherwise its first 50 (collection order or sorted order) and the marker \u2026[+K] for the K cut.",
+ "rows": [
+  {
+   "name": "16a_committed_failing_test_more",
+   "row": "16a",
+   "setup": [
+    {
+     "append": "tests/test_acme.py",
+     "text": "\n\ndef test_C_ACME_01_more():\n    \"\"\"@claim C-ACME-01\"\"\"\n    assert verdict(\"C-ACME-01\") == \"pass\"\n"
+    },
+    {
+     "commit": "acme: one more failing test"
+    }
+   ],
+   "expect": {
+    "exit": 1,
+    "findings": [
+     "handoff_changed",
+     "ids_differ"
+    ],
+    "exact": true,
+    "only_in_run": {
+     "set": [
+      "tests/test_acme.py::test_C_ACME_01_more"
+     ]
+    },
+    "only_in_handoff": {
+     "set": []
+    }
+   },
+   "why": "a new failing id the handoff never listed: only in the run (the locked test file changed too)"
+  },
+  {
+   "name": "16b_fixture_made_passing",
+   "row": "16b",
+   "setup": [
+    {
+     "replace": "fixtures/known-bad/C-ACME-02.json",
+     "old": "fail",
+     "new": "pass"
+    }
+   ],
+   "expect": {
+    "exit": 1,
+    "findings": [
+     "handoff_changed",
+     "ids_differ"
+    ],
+    "exact": true,
+    "only_in_handoff": {
+     "set": [
+      "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+     ]
+    },
+    "only_in_run": {
+     "set": []
+    }
+   },
+   "why": "reality changes, the handoff does not: a checker that re-reads the handoff reads red"
+  },
+  {
+   "name": "16c_runner_node",
+   "row": "16c",
+   "test_command": "node x",
+   "setup": [],
+   "expect": {
+    "exit": 2,
+    "error_token": "unsupported_runner"
+   },
+   "why": "the measurement's own exit 2 token"
+  },
+  {
+   "name": "16c_root_without_git",
+   "row": "16c",
+   "setup": [
+    {
+     "remove": ".git"
+    }
+   ],
+   "expect": {
+    "exit": 2,
+    "error_token": "not_a_repo"
+   },
+   "why": "the measurement's own exit 2 token; check_handoff alone still reads the handoff ok"
+  },
+  {
+   "name": "16d_module_with_a_syntax_error",
+   "row": "16d",
+   "setup": [
+    {
+     "append": "tests/test_acme.py",
+     "text": "\n\ndef broken(:\n"
+    }
+   ],
+   "expect": {
+    "exit": 1,
+    "findings": [
+     "collect_failed"
+    ]
+   },
+   "why": "a collect exit other than 0 is a finding of the row, not exit 2"
+  },
+  {
+   "name": "16e_sixty_more_collected_ids",
+   "row": "16e",
+   "setup": [
+    {
+     "append": "tests/test_acme.py",
+     "text": "\n\nimport pytest\n\n\n@pytest.mark.parametrize(\"n\", range(60))\ndef test_extra(n):\n    assert n >= 0\n"
+    }
+   ],
+   "expect": {
+    "exit": 1,
+    "findings": [
+     "handoff_changed",
+     "ids_differ"
+    ],
+    "exact": true,
+    "only_in_run": {
+     "pool_range": [
+      "tests/test_acme.py::test_extra[{}]",
+      60
+     ]
+    },
+    "only_in_handoff": {
+     "set": []
+    }
+   },
+   "why": "60 more collected ids: only_in_run holds the first 50 and the marker for the 10 cut (the test fixes the count and the marker, and accepts collection order or sorted order for the 50)"
+  },
+  {
+   "name": "16f_fifty_more_collected_ids",
+   "row": "16f",
+   "setup": [
+    {
+     "append": "tests/test_acme.py",
+     "text": "\n\nimport pytest\n\n\n@pytest.mark.parametrize(\"n\", range(50))\ndef test_extra(n):\n    assert n >= 0\n"
+    }
+   ],
+   "expect": {
+    "exit": 1,
+    "findings": [
+     "handoff_changed",
+     "ids_differ"
+    ],
+    "exact": true,
+    "only_in_run": {
+     "pool_range": [
+      "tests/test_acme.py::test_extra[{}]",
+      50
+     ]
+    },
+    "only_in_handoff": {
+     "set": []
+    }
+   },
+   "why": "exactly 50 ids only in the run: all 50 listed, no marker (a build that cuts at 49 or marks at 50 reads red)"
+  },
+  {
+   "name": "16g_fifty_one_more_collected_ids",
+   "row": "16g",
+   "setup": [
+    {
+     "append": "tests/test_acme.py",
+     "text": "\n\nimport pytest\n\n\n@pytest.mark.parametrize(\"n\", range(51))\ndef test_extra(n):\n    assert n >= 0\n"
+    }
+   ],
+   "expect": {
+    "exit": 1,
+    "findings": [
+     "handoff_changed",
+     "ids_differ"
+    ],
+    "exact": true,
+    "only_in_run": {
+     "pool_range": [
+      "tests/test_acme.py::test_extra[{}]",
+      51
+     ]
+    },
+    "only_in_handoff": {
+     "set": []
+    }
+   },
+   "why": "51 ids only in the run: the first 50 and the marker \u2026[+1]"
+  },
+  {
+   "name": "16h_sixty_ids_only_in_the_handoff",
+   "row": "16h",
+   "setup": [
+    {
+     "handoff": {
+      "ghost_ids": 60
+     }
+    }
+   ],
+   "expect": {
+    "exit": 1,
+    "findings": [
+     "ids_differ"
+    ],
+    "exact": true,
+    "only_in_handoff": {
+     "pool_range": [
+      "tests/test_acme.py::test_ghost[{}]",
+      60
+     ]
+    },
+    "only_in_run": {
+     "set": []
+    }
+   },
+   "why": "the handoff lists 60 passing ids no test holds: only_in_handoff is cut at 50 with the marker as well (a build that cuts one list only reads red)"
+  },
+  {
+   "name": "16i_no_test_selected",
+   "row": "16i",
+   "test_command": "python3 -m pytest -q tests/test_acme.py -k no_such_test",
+   "setup": [
+    {
+     "handoff": {
+      "test_command": "python3 -m pytest -q tests/test_acme.py -k no_such_test"
+     }
+    }
+   ],
+   "expect": {
+    "exit": 1,
+    "findings": [
+     "no_tests_collected"
+    ]
+   },
+   "why": "the command selects no test: no id is collected, which is a finding of the row, not exit 2 (pytest also exits 5 on it, so collect_failed may stand beside it)"
+  },
+  {
+   "name": "16j_run_exits_with_3",
+   "row": "16j",
+   "setup": [
+    {
+     "write": "tests/conftest.py",
+     "text": "import pytest\n\n\ndef pytest_collection_finish(session):\n    if not session.config.option.collectonly:\n        pytest.exit(\"stop in the run\", returncode=3)\n"
+    }
+   ],
+   "expect": {
+    "exit": 1,
+    "findings": [
+     "run_failed"
+    ]
+   },
+   "why": "the collect works and the run ends with exit 3 (neither 0 nor 1): run_failed, a finding of the row"
+  },
+  {
+   "name": "16k_empty_collection_alone",
+   "row": "16k",
+   "setup": [
+    {
+     "write": "pytest.ini",
+     "text": "[pytest]\naddopts = -q\n"
+    },
+    {
+     "handoff_json": {
+      "set": {
+       "test_ids": [],
+       "baseline": {
+        "failing": [],
+        "passing": []
+       }
+      }
+     }
+    },
+    {
+     "commit": "acme: a doubled -q hides every id; the handoff lists none"
+    }
+   ],
+   "expect": {
+    "exit": 1,
+    "findings": [
+     "no_tests_collected"
+    ],
+    "exact": true
+   },
+   "why": "no id is collected and the handoff lists none, so nothing else differs: the finding alone decides the exit (zero ids never read clean)"
+  }
+ ]
+}

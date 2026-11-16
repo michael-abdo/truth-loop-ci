@@ -1,0 +1,252 @@
+{
+  "claim": "C-TRUTH-10",
+  "lane": "facts",
+  "rows": "docs/specs/truth-phases-claims.md, C-TRUTH-10 rows 10a to 10j; Valid J, Derive(J) and the canonical bytes as its section 0.1 defines them",
+  "j0": {
+    "models": {"claims": "model-c", "tests": "model-t", "review": "model-r", "recheck": "model-k", "equivalents": "model-j"},
+    "independence_ok": true,
+    "recheck": {
+      "changed": true,
+      "entries": [
+        {"claim": "C-ACME-01", "verdict": "SUPPORTED", "test_can_say_no": true},
+        {"claim": "C-ACME-09 e15", "verdict": "CONTRADICTS", "test_can_say_no": false},
+        {"claim": "C-ACME-02", "verdict": "INVENTED", "test_can_say_no": true}
+      ]
+    },
+    "equivalents": {
+      "checked": 3,
+      "survivors": [{"mutant": "M7", "input": "I7", "breaks": "B7", "kill_row": "K7"}],
+      "equivalent": [{"mutant": "M2"}]
+    }
+  },
+  "doc_expected_j0": {
+    "recheck": {"changed": true, "entries": 3, "contradicts": ["C-ACME-09 e15"], "invented": ["C-ACME-02"], "toothless": ["C-ACME-09 e15"]},
+    "equivalents": {"checked": 3, "survivors": ["M7"], "judged": ["M2", "M7"], "details": {"M7": {"input": "I7", "breaks": "B7", "kill_row": "K7"}}},
+    "independence_ok": true,
+    "carried": {"contradicts": [], "toothless": [], "survivors": [], "details": {}}
+  },
+  "j1": {
+    "models": {"claims": "alpha-c", "tests": "alpha-t", "review": "alpha-r", "recheck": "alpha-k", "equivalents": "alpha-j"},
+    "independence_ok": false,
+    "recheck": {
+      "changed": false,
+      "entries": [
+        {"claim": "C-ACME-03", "verdict": "CONTRADICTS", "test_can_say_no": true},
+        {"claim": "C-ACME-04", "verdict": "CONTRADICTS", "test_can_say_no": false},
+        {"claim": "C-ACME-05", "verdict": "INVENTED", "test_can_say_no": false},
+        {"claim": "C-ACME-06", "verdict": "INVENTED", "test_can_say_no": true},
+        {"claim": "C-ACME-07", "verdict": "SUPPORTED", "test_can_say_no": false},
+        {"claim": "C-ACME-08", "verdict": "SUPPORTED", "test_can_say_no": true},
+        {"claim": "C-ACME-07", "verdict": "CONTRADICTS", "test_can_say_no": true}
+      ]
+    },
+    "equivalents": {
+      "checked": 11,
+      "survivors": [
+        {"mutant": "S1", "input": "in-1", "breaks": "br-1", "kill_row": "row-1"},
+        {"mutant": "S2", "input": "in-2", "breaks": "br-2", "kill_row": "row-2"},
+        {"mutant": "S3", "input": "in-3", "breaks": "br-3", "kill_row": "row-3"}
+      ],
+      "equivalent": [{"mutant": "E1"}, {"mutant": "E2"}]
+    }
+  },
+  "doc_expected_j1": {
+    "slug": "beta",
+    "models": {"claims": "alpha-c", "tests": "alpha-t", "review": "alpha-r", "recheck": "alpha-k", "equivalents": "alpha-j"},
+    "independence_ok": false,
+    "recheck": {"changed": false, "entries": 7, "contradicts": ["C-ACME-03", "C-ACME-04", "C-ACME-07"], "invented": ["C-ACME-05", "C-ACME-06"], "toothless": ["C-ACME-04", "C-ACME-05", "C-ACME-07"]},
+    "equivalents": {"checked": 11, "survivors": ["S1", "S2", "S3"], "judged": ["E1", "E2", "S1", "S2", "S3"], "details": {"S1": {"input": "in-1", "breaks": "br-1", "kill_row": "row-1"}, "S2": {"input": "in-2", "breaks": "br-2", "kill_row": "row-2"}, "S3": {"input": "in-3", "breaks": "br-3", "kill_row": "row-3"}}}
+  },
+  "j2": {
+    "models": {"claims": "model-c", "tests": "model-t", "review": "model-r", "recheck": "model-k", "equivalents": "model-j"},
+    "independence_ok": true,
+    "recheck": {
+      "changed": true,
+      "entries": [
+        {"claim": "C-ACME-08", "verdict": "CONTRADICTS", "test_can_say_no": false},
+        {"claim": "C-ACME-06", "verdict": "INVENTED", "test_can_say_no": true},
+        {"claim": "C-ACME-05", "verdict": "INVENTED", "test_can_say_no": true},
+        {"claim": "C-ACME-02", "verdict": "CONTRADICTS", "test_can_say_no": false},
+        {"claim": "C-ACME-06", "verdict": "INVENTED", "test_can_say_no": false},
+        {"claim": "C-ACME-08", "verdict": "CONTRADICTS", "test_can_say_no": false}
+      ]
+    },
+    "equivalents": {
+      "checked": 5,
+      "survivors": [
+        {"mutant": "M9", "input": "I9", "breaks": "B9", "kill_row": "K9"},
+        {"mutant": "M3", "input": "I3", "breaks": "B3", "kill_row": "K3"}
+      ],
+      "equivalent": [{"mutant": "M5"}]
+    }
+  },
+  "doc_expected_j2_sequences": {
+    "contradicts": ["C-ACME-08", "C-ACME-02", "C-ACME-08"],
+    "invented": ["C-ACME-06", "C-ACME-05", "C-ACME-06"],
+    "toothless": ["C-ACME-08", "C-ACME-02", "C-ACME-06", "C-ACME-08"],
+    "survivors": ["M9", "M3"]
+  },
+  "common_known_bad": [
+    {"why": "toothless missed (the entry with test_can_say_no false)", "kind": "file_set", "path": ["recheck", "toothless"], "value": []},
+    {"why": "judged holds the survivors only", "kind": "file_set", "path": ["equivalents", "judged"], "value": ["M7"]},
+    {"why": "the raw entries kept instead of their count", "kind": "file_set", "path": ["recheck", "entries"], "value": [{"claim": "C-ACME-01", "verdict": "SUPPORTED", "test_can_say_no": true}]},
+    {"why": "carried filled from this J instead of the earlier file", "kind": "file_set", "path": ["carried", "contradicts"], "value": ["C-ACME-09 e15"]},
+    {"why": "no bound key", "kind": "file_del", "path": ["bound"]},
+    {"why": "an extra key beside the eight", "kind": "file_set", "path": ["raw_entries"], "value": []},
+    {"why": "compact bytes, not the canonical form", "kind": "bytes", "form": "compact"},
+    {"why": "no trailing newline", "kind": "bytes", "form": "no_newline"},
+    {"why": "keys not sorted", "kind": "bytes", "form": "unsorted"},
+    {"why": "nothing written at P", "kind": "no_file"},
+    {"why": "a temp file left beside P", "kind": "folder_add", "name": ".acme-review-facts.json.tmp"},
+    {"why": "echo toothless is not the file's list", "kind": "echo_set", "key": "toothless", "value": []},
+    {"why": "echo models are not J's", "kind": "echo_set", "key": "models", "value": {"claims": "model-c", "tests": "model-t", "review": "model-x", "recheck": "model-k", "equivalents": "model-j"}},
+    {"why": "echo path is not P as given", "kind": "echo_set", "key": "path", "value": "$R/docs/specs/acme-review-facts.json"},
+    {"why": "echo phase wrong", "kind": "echo_set", "key": "phase", "value": "review"},
+    {"why": "answer exit 1 for a valid J", "kind": "exit", "value": 1},
+    {"why": "no answer at all (today's missing script)", "kind": "no_answer"}
+  ],
+  "cases": [
+    {
+      "name": "10a_j0_with_base_head_writes_derive",
+      "row": "10a",
+      "base": "HEAD",
+      "world": [],
+      "j_patch": [],
+      "doc_expected": {},
+      "known_bad": []
+    },
+    {
+      "name": "10b_extra_fixture_stays_out_of_bound",
+      "row": "10b",
+      "base": "HEAD",
+      "world": [{"op": "write", "path": "fixtures/known-bad/C-ACME-01.extra.json", "text": "{\"verdict\": \"fail\"}\n"}],
+      "j_patch": [],
+      "doc_expected": {"bound_fixture_keys": ["fixtures/known-bad/C-ACME-01.json", "fixtures/known-bad/C-ACME-02.json"]},
+      "known_bad": [
+        {"why": "bound.fixtures holds every file of the fixtures folder", "kind": "file_set", "path": ["bound", "fixtures", "fixtures/known-bad/C-ACME-01.extra.json"], "value": "$DIGEST:fixtures/known-bad/C-ACME-01.extra.json"}
+      ]
+    },
+    {
+      "name": "10c_test_file_edited_before_the_write",
+      "row": "10c",
+      "base": "HEAD",
+      "world": [{"op": "replace", "path": "tests/test_acme.py", "old": "# acme tests", "new": "# Acme tests"}],
+      "j_patch": [],
+      "doc_expected": {"bound_tests_new_digest": "tests/test_acme.py"},
+      "known_bad": [
+        {"why": "bound.tests keeps the digest from before the edit", "kind": "file_set", "path": ["bound", "tests", "tests/test_acme.py"], "value": "$G_DIGEST:tests/test_acme.py"}
+      ]
+    },
+    {
+      "name": "10d_judge_not_run_writes_equivalents_null",
+      "row": "10d",
+      "base": "HEAD",
+      "world": [],
+      "j_patch": [{"op": "set", "path": ["equivalents"], "value": null}, {"op": "set", "path": ["models", "equivalents"], "value": null}],
+      "doc_expected": {"equivalents": null},
+      "known_bad": [
+        {"why": "an empty judge object written for a judge that never ran", "kind": "file_set", "path": ["equivalents"], "value": {"checked": 0, "survivors": [], "judged": [], "details": {}}},
+        {"why": "echo names a survivor no judge found", "kind": "echo_set", "key": "survivors", "value": ["M7"]}
+      ]
+    },
+    {
+      "name": "10e_twice_writes_identical_bytes",
+      "row": "10e",
+      "base": "HEAD",
+      "world": [],
+      "j_patch": [],
+      "runs": 2,
+      "doc_expected": {},
+      "known_bad": [
+        {"why": "the second run orders judged another way (a set's order)", "kind": "second_run_reorder", "path": ["equivalents", "judged"]}
+      ]
+    },
+    {
+      "name": "10f_independence_false_recorded_false",
+      "row": "10f",
+      "base": "HEAD",
+      "world": [],
+      "j_patch": [{"op": "set", "path": ["independence_ok"], "value": false}],
+      "doc_expected": {"independence_ok": false},
+      "known_bad": [
+        {"why": "the child's flag overwritten with true", "kind": "file_set", "path": ["independence_ok"], "value": true}
+      ]
+    },
+    {
+      "name": "10g_reader_open_before_the_write_still_reads_the_old_whole_file",
+      "row": "10g",
+      "base": "HEAD",
+      "world": [],
+      "j_patch": [],
+      "reader_open": true,
+      "doc_expected": {},
+      "known_bad": [
+        {"why": "P rewritten in place: the open reader sees the new file", "kind": "held_new"},
+        {"why": "P truncated before the write: the open reader sees an empty file", "kind": "held_empty"},
+        {"why": "P half written in place: the open reader sees a partial file", "kind": "held_prefix"}
+      ]
+    },
+    {
+      "name": "10h_claims_doc_and_fixture_edited_before_the_write",
+      "row": "10h",
+      "base": "HEAD",
+      "world": [
+        {"op": "replace", "path": "docs/specs/acme-claims.md", "old": "# Acme claims", "new": "# acme claims"},
+        {"op": "replace", "path": "fixtures/known-bad/C-ACME-01.json", "old": "fail", "new": "fall"}
+      ],
+      "j_patch": [],
+      "doc_expected": {"bound_claims_new_digest": true, "bound_fixture_new_digest": "fixtures/known-bad/C-ACME-01.json"},
+      "known_bad": [
+        {"why": "bound.claims keeps the digest from before the edit", "kind": "file_set", "path": ["bound", "claims"], "value": "$G_DIGEST:docs/specs/acme-claims.md"},
+        {"why": "bound.fixtures keeps the fixture's digest from before the edit", "kind": "file_set", "path": ["bound", "fixtures", "fixtures/known-bad/C-ACME-01.json"], "value": "$G_DIGEST:fixtures/known-bad/C-ACME-01.json"}
+      ]
+    },
+    {
+      "name": "10i_rich_j_with_slug_beta_writes_derive",
+      "row": "10i",
+      "base": "HEAD",
+      "world": [],
+      "j": "j1",
+      "slug": "beta",
+      "j_patch": [],
+      "doc_expected": {},
+      "known_bad": [
+        {"why": "slug taken from P's name or the earlier file", "kind": "file_set", "path": ["slug"], "value": "acme"},
+        {"why": "changed written true for every J", "kind": "file_set", "path": ["recheck", "changed"], "value": true},
+        {"why": "entries counts distinct claim names", "kind": "file_set", "path": ["recheck", "entries"], "value": 6},
+        {"why": "toothless read from the CONTRADICTS entries only", "kind": "file_set", "path": ["recheck", "toothless"], "value": ["C-ACME-04"]},
+        {"why": "toothless is the contradicts list", "kind": "file_set", "path": ["recheck", "toothless"], "value": ["C-ACME-03", "C-ACME-04", "C-ACME-07"]},
+        {"why": "invented loses the entry that is also toothless", "kind": "file_set", "path": ["recheck", "invented"], "value": ["C-ACME-06"]},
+        {"why": "contradicts keeps its first name only", "kind": "file_set", "path": ["recheck", "contradicts"], "value": ["C-ACME-03"]},
+        {"why": "checked is the constant of 10a", "kind": "file_set", "path": ["equivalents", "checked"], "value": 3},
+        {"why": "survivors keep the first mutant only", "kind": "file_set", "path": ["equivalents", "survivors"], "value": ["S1"]},
+        {"why": "details keep the first survivor only", "kind": "file_set", "path": ["equivalents", "details"], "value": {"S1": {"input": "in-1", "breaks": "br-1", "kill_row": "row-1"}}},
+        {"why": "independence_ok written true for every J", "kind": "file_set", "path": ["independence_ok"], "value": true},
+        {"why": "models copied from the earlier file", "kind": "file_set", "path": ["models"], "value": {"claims": "model-c", "tests": "model-t", "review": "model-r", "recheck": "model-k", "equivalents": "model-j"}}
+      ]
+    },
+    {
+      "name": "10j_lists_keep_j_order_and_repeats",
+      "row": "10j",
+      "base": "HEAD",
+      "world": [],
+      "j": "j2",
+      "j_patch": [],
+      "doc_expected": {"sequences": "doc_expected_j2_sequences"},
+      "known_bad": [
+        {"why": "the lists sorted and de-duplicated", "kind": "file_set", "path": ["recheck", "invented"], "value": ["C-ACME-05", "C-ACME-06"]},
+        {"why": "the repeat dropped, the order kept (invented)", "kind": "file_set", "path": ["recheck", "invented"], "value": ["C-ACME-06", "C-ACME-05"]},
+        {"why": "the order sorted, the repeat kept (invented)", "kind": "file_set", "path": ["recheck", "invented"], "value": ["C-ACME-05", "C-ACME-06", "C-ACME-06"]},
+        {"why": "contradicts de-duplicated", "kind": "file_set", "path": ["recheck", "contradicts"], "value": ["C-ACME-08", "C-ACME-02"]},
+        {"why": "toothless sorted", "kind": "file_set", "path": ["recheck", "toothless"], "value": ["C-ACME-02", "C-ACME-06", "C-ACME-08", "C-ACME-08"]},
+        {"why": "toothless de-duplicated", "kind": "file_set", "path": ["recheck", "toothless"], "value": ["C-ACME-08", "C-ACME-02", "C-ACME-06"]},
+        {"why": "survivors sorted", "kind": "file_set", "path": ["equivalents", "survivors"], "value": ["M3", "M9"]},
+        {"why": "echo invented sorted and de-duplicated", "kind": "echo_set", "key": "invented", "value": ["C-ACME-05", "C-ACME-06"]},
+        {"why": "echo invented keeps the order, drops the repeat", "kind": "echo_set", "key": "invented", "value": ["C-ACME-06", "C-ACME-05"]},
+        {"why": "echo contradicts de-duplicated", "kind": "echo_set", "key": "contradicts", "value": ["C-ACME-08", "C-ACME-02"]},
+        {"why": "echo toothless sorted", "kind": "echo_set", "key": "toothless", "value": ["C-ACME-02", "C-ACME-06", "C-ACME-08", "C-ACME-08"]},
+        {"why": "echo survivors sorted", "kind": "echo_set", "key": "survivors", "value": ["M3", "M9"]}
+      ]
+    }
+  ]
+}

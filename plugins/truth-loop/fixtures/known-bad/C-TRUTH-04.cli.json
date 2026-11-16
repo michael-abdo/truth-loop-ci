@@ -1,0 +1,1984 @@
+{
+ "claim": "C-TRUTH-04",
+ "lane": "cli",
+ "doc": "docs/specs/truth-phases-claims.md",
+ "title": "Checkers write nothing in the tree, and their scratch folders die with them (Covers: R-TRUTH-01, R-TRUTH-05)",
+ "why": "B_f records of C-TRUTH-04: each case is a row of the claims doc (or the row swept over the subcommands it scopes, or its twin), with the world it runs in (G of claims 0.2 plus changes), the TG it calls, its argv and its required result; any other result is the violation. known_bad lists answers the row's judge must refuse before any run (R6); test_truth_gate_cli.py adds generic ones built from the required result.",
+ "cases": {
+  "04a.claim": {
+   "row": "04a",
+   "why": "G, claim at exit 0 leaves R, git and TMPDIR as they were",
+   "runs": [
+    {
+     "why": "claim on G",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "claim"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04a.test": {
+   "row": "04a",
+   "why": "G, test at exit 0 leaves R, git and TMPDIR as they were",
+   "runs": [
+    {
+     "why": "test on G",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "test"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04a.review": {
+   "row": "04a",
+   "why": "G, review at exit 0 leaves R, git and TMPDIR as they were",
+   "runs": [
+    {
+     "why": "review on G",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "review"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04a.handoff": {
+   "row": "04a",
+   "why": "G, handoff at exit 0 leaves R, git and TMPDIR as they were",
+   "runs": [
+    {
+     "why": "handoff on G",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "handoff"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04a.inputs-claim": {
+   "row": "04a",
+   "why": "G, inputs claim at exit 0 leaves R, git and TMPDIR as they were",
+   "runs": [
+    {
+     "why": "inputs-claim on G",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "inputs"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04a.inputs-test": {
+   "row": "04a",
+   "why": "G, inputs test at exit 0 leaves R, git and TMPDIR as they were",
+   "runs": [
+    {
+     "why": "inputs-test on G",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "inputs"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04a.inputs-review": {
+   "row": "04a",
+   "why": "G, inputs review at exit 0 leaves R, git and TMPDIR as they were",
+   "runs": [
+    {
+     "why": "inputs-review on G",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "inputs"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04a.inputs-handoff": {
+   "row": "04a",
+   "why": "G, inputs handoff at exit 0 leaves R, git and TMPDIR as they were",
+   "runs": [
+    {
+     "why": "inputs-handoff on G",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "inputs"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04a.plan": {
+   "row": "04a",
+   "why": "G, plan at exit 0 leaves R, git and TMPDIR as they were",
+   "runs": [
+    {
+     "why": "plan on G",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "plan",
+      "--root",
+      "{R}",
+      "--slug",
+      "acme",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "plan"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04b": {
+   "row": "04b",
+   "why": "G + a passing fixture: test exits 1 and leaves R, git and TMPDIR as they were",
+   "runs": [
+    {
+     "why": "test with C-ACME-01's fixture passing",
+     "world": [
+      {
+       "op": "write",
+       "path": "fixtures/known-bad/C-ACME-01.json",
+       "text": "{\"verdict\": \"pass\"}\n"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 1,
+      "phase": "test"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": [
+      {
+       "why": "the passing fixture unseen: exit 0",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"test\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "04c.test": {
+   "row": "04c",
+   "why": "--test-command \"node x\": test exits 2 and leaves R, git and TMPDIR as they were",
+   "runs": [
+    {
+     "why": "test with --test-command node x",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "node x"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04c.handoff": {
+   "row": "04c",
+   "why": "--test-command \"node x\": handoff exits 2 and leaves R, git and TMPDIR as they were",
+   "runs": [
+    {
+     "why": "handoff with --test-command node x",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "node x"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04d.test": {
+   "row": "04d",
+   "why": "G + tests writing <rootdir>/written.txt and <rootdir>/.truth/x: test leaves neither in R and TMPDIR empty; the outside sentinel proves the tests ran (null-target)",
+   "runs": [
+    {
+     "why": "test with tests that write into their rootdir",
+     "world": [
+      {
+       "op": "write_test_variant",
+       "variant": "rootdir_writer"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": null,
+      "phase": "test"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true,
+      "sentinel": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04d.handoff": {
+   "row": "04d",
+   "why": "G + tests writing <rootdir>/written.txt and <rootdir>/.truth/x: handoff leaves neither in R and TMPDIR empty; the outside sentinel proves the tests ran (null-target)",
+   "runs": [
+    {
+     "why": "handoff with tests that write into their rootdir",
+     "world": [
+      {
+       "op": "write_test_variant",
+       "variant": "rootdir_writer"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": null,
+      "phase": "handoff"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true,
+      "sentinel": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04e.claim": {
+   "row": "04e",
+   "why": "G + ignored build/out.txt and untracked notes/new.txt: claim at exit 0 leaves both (and all of R, git, TMPDIR) unchanged",
+   "runs": [
+    {
+     "why": "claim with an ignored and an untracked file",
+     "world": [
+      {
+       "op": "exclude",
+       "pattern": "build/"
+      },
+      {
+       "op": "write",
+       "path": "build/out.txt",
+       "text": "out\n"
+      },
+      {
+       "op": "write",
+       "path": "notes/new.txt",
+       "text": "new\n"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "claim"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04e.test": {
+   "row": "04e",
+   "why": "G + ignored build/out.txt and untracked notes/new.txt: test at exit 0 leaves both (and all of R, git, TMPDIR) unchanged",
+   "runs": [
+    {
+     "why": "test with an ignored and an untracked file",
+     "world": [
+      {
+       "op": "exclude",
+       "pattern": "build/"
+      },
+      {
+       "op": "write",
+       "path": "build/out.txt",
+       "text": "out\n"
+      },
+      {
+       "op": "write",
+       "path": "notes/new.txt",
+       "text": "new\n"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "test"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04e.review": {
+   "row": "04e",
+   "why": "G + ignored build/out.txt and untracked notes/new.txt: review at exit 0 leaves both (and all of R, git, TMPDIR) unchanged",
+   "runs": [
+    {
+     "why": "review with an ignored and an untracked file",
+     "world": [
+      {
+       "op": "exclude",
+       "pattern": "build/"
+      },
+      {
+       "op": "write",
+       "path": "build/out.txt",
+       "text": "out\n"
+      },
+      {
+       "op": "write",
+       "path": "notes/new.txt",
+       "text": "new\n"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "review"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04e.handoff": {
+   "row": "04e",
+   "why": "G + ignored build/out.txt and untracked notes/new.txt: handoff at exit 0 leaves both (and all of R, git, TMPDIR) unchanged",
+   "runs": [
+    {
+     "why": "handoff with an ignored and an untracked file",
+     "world": [
+      {
+       "op": "exclude",
+       "pattern": "build/"
+      },
+      {
+       "op": "write",
+       "path": "build/out.txt",
+       "text": "out\n"
+      },
+      {
+       "op": "write",
+       "path": "notes/new.txt",
+       "text": "new\n"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "handoff"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04e.inputs": {
+   "row": "04e",
+   "why": "G + ignored build/out.txt and untracked notes/new.txt: inputs at exit 0 leaves both (and all of R, git, TMPDIR) unchanged",
+   "runs": [
+    {
+     "why": "inputs with an ignored and an untracked file",
+     "world": [
+      {
+       "op": "exclude",
+       "pattern": "build/"
+      },
+      {
+       "op": "write",
+       "path": "build/out.txt",
+       "text": "out\n"
+      },
+      {
+       "op": "write",
+       "path": "notes/new.txt",
+       "text": "new\n"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "inputs"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04e.plan": {
+   "row": "04e",
+   "why": "G + ignored build/out.txt and untracked notes/new.txt: plan at exit 0 leaves both (and all of R, git, TMPDIR) unchanged",
+   "runs": [
+    {
+     "why": "plan with an ignored and an untracked file",
+     "world": [
+      {
+       "op": "exclude",
+       "pattern": "build/"
+      },
+      {
+       "op": "write",
+       "path": "build/out.txt",
+       "text": "out\n"
+      },
+      {
+       "op": "write",
+       "path": "notes/new.txt",
+       "text": "new\n"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "plan",
+      "--root",
+      "{R}",
+      "--slug",
+      "acme",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "plan"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04f": {
+   "row": "04f",
+   "why": "exit 1 leaves R, git and TMPDIR as they were: claim with a Covers line gone, review with the facts file gone, handoff with one fixture byte changed",
+   "runs": [
+    {
+     "why": "claim with `Covers: R-ACME-02` deleted (exit 1)",
+     "world": [
+      {
+       "op": "drop_line",
+       "path": "docs/specs/acme-claims.md",
+       "line": "Covers: R-ACME-02"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 1,
+      "phase": "claim",
+      "findings_has": "uncovered_requirements"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    },
+    {
+     "why": "review with the facts file gone (exit 1, facts_missing)",
+     "world": [
+      {
+       "op": "delete",
+       "path": "docs/specs/acme-review-facts.json"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json"
+     ],
+     "expect": {
+      "exit": 1,
+      "phase": "review",
+      "findings_has": "facts_missing"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    },
+    {
+     "why": "handoff with C-ACME-01's fixture changed by one byte (exit 1, handoff_changed)",
+     "world": [
+      {
+       "op": "write",
+       "path": "fixtures/known-bad/C-ACME-01.json",
+       "text": "{\"verdict\": \"fail\"}\n\n"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 1,
+      "phase": "handoff",
+      "findings_has": "handoff_changed"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04g.claim-nodoc": {
+   "row": "04g",
+   "why": "the claims doc absent: claim exits 2 (claims_check_failed, after TG made its scratch folder) and leaves R, git and TMPDIR as they were",
+   "runs": [
+    {
+     "why": "claim with the claims doc gone",
+     "world": [
+      {
+       "op": "delete",
+       "path": "docs/specs/acme-claims.md"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": "claims_check_failed",
+       "paths": null
+      }
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04g.claim-stub": {
+   "row": "04g",
+   "why": "a layout copy whose claims_check.py prints nothing: claim exits 2 claims_check_failed (after its scratch folder exists) and leaves R, git and TMPDIR as they were",
+   "runs": [
+    {
+     "why": "claim with a claims_check that prints nothing",
+     "world": [],
+     "tg": {
+      "layout": [
+       "check_handoff"
+      ],
+      "stub": {
+       "claims_check": "silent"
+      }
+     },
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": "claims_check_failed",
+       "paths": null
+      }
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": [
+      {
+       "why": "the silent tool read as a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"claim\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "04g.test-stub": {
+   "row": "04g",
+   "why": "a layout copy whose claims_check.py prints nothing: test exits 2 (after its scratch folder exists) and leaves R, git and TMPDIR as they were",
+   "runs": [
+    {
+     "why": "test with a claims_check that prints nothing",
+     "world": [],
+     "tg": {
+      "layout": [
+       "check_handoff"
+      ],
+      "stub": {
+       "claims_check": "silent"
+      }
+     },
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": [
+      {
+       "why": "the silent tool read as a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"test\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "04g.handoff-stub": {
+   "row": "04g",
+   "why": "a layout copy whose check_handoff.py prints nothing: handoff exits 2 and leaves R, git and TMPDIR as they were",
+   "runs": [
+    {
+     "why": "handoff with a check_handoff that prints nothing",
+     "world": [],
+     "tg": {
+      "layout": [
+       "claims_check"
+      ],
+      "stub": {
+       "check_handoff": "silent"
+      }
+     },
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": [
+      {
+       "why": "the silent tool read as a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"handoff\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "04h": {
+   "row": "04h",
+   "why": "a checker handed a list that differs exits 2 inputs_differ and leaves R, git and TMPDIR as they were (claim, test, review, handoff)",
+   "runs": [
+    {
+     "why": "claim --input IL(claim) minus the spec",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "docs/specs/acme-spec.md"
+       ]
+      },
+      "findings": "absent"
+     },
+     "inputs": {
+      "of": "claim",
+      "minus": [
+       "docs/specs/acme-spec.md"
+      ]
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    },
+    {
+     "why": "test --input IL(test) minus the test file",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "tests/test_acme.py"
+       ]
+      },
+      "findings": "absent"
+     },
+     "inputs": {
+      "of": "test",
+      "minus": [
+       "tests/test_acme.py"
+      ]
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    },
+    {
+     "why": "review --input IL(review) minus the facts file",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "review",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "docs/specs/acme-review-facts.json"
+       ]
+      },
+      "findings": "absent"
+     },
+     "inputs": {
+      "of": "review",
+      "minus": [
+       "docs/specs/acme-review-facts.json"
+      ]
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    },
+    {
+     "why": "handoff --input IL(handoff) minus the handoff file",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "docs/specs/acme-handoff.json"
+       ]
+      },
+      "findings": "absent"
+     },
+     "inputs": {
+      "of": "handoff",
+      "minus": [
+       "docs/specs/acme-handoff.json"
+      ]
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04i": {
+   "row": "04i",
+   "why": "a modified tracked file: plan exits 2 tree_not_clean and leaves R, git and TMPDIR as they were",
+   "runs": [
+    {
+     "why": "plan with tests/test_acme.py modified",
+     "world": [
+      {
+       "op": "write",
+       "path": "tests/test_acme.py",
+       "text": "# edited after the commit\n"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "plan",
+      "--root",
+      "{R}",
+      "--slug",
+      "acme",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "plan",
+      "error": {
+       "token": "tree_not_clean",
+       "paths": null
+      }
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": [
+      {
+       "why": "the dirty tree planned anyway",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"plan\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "04j.missing": {
+   "row": "04j",
+   "why": "the test file absent: inputs test exits 2 inputs_missing and leaves R, git and TMPDIR as they were",
+   "runs": [
+    {
+     "why": "inputs test with the test file gone",
+     "world": [
+      {
+       "op": "delete",
+       "path": "tests/test_acme.py"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "inputs_missing",
+       "paths": [
+        "tests/test_acme.py"
+       ]
+      }
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04j.map-invalid": {
+   "row": "04j",
+   "why": "a map `[]`: inputs test exits 2 map_invalid and leaves R, git and TMPDIR as they were",
+   "runs": [
+    {
+     "why": "inputs test with the map `[]`",
+     "world": [
+      {
+       "op": "write",
+       "path": "docs/specs/acme-claims-map.json",
+       "text": "[]\n"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "map_invalid",
+       "paths": null
+      }
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04k": {
+   "row": "04k",
+   "why": "an unknown flag: each of claim, test, review, handoff, inputs and plan exits 2 usage: and leaves R, git and TMPDIR as they were",
+   "runs": [
+    {
+     "why": "claim with an unknown flag --bogus 1 (exit 2, usage:)",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--bogus",
+      "1"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    },
+    {
+     "why": "test with an unknown flag --bogus 1 (exit 2, usage:)",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "--bogus",
+      "1"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    },
+    {
+     "why": "review with an unknown flag --bogus 1 (exit 2, usage:)",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--bogus",
+      "1"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "review",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    },
+    {
+     "why": "handoff with an unknown flag --bogus 1 (exit 2, usage:)",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "--bogus",
+      "1"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    },
+    {
+     "why": "inputs with an unknown flag --bogus 1 (exit 2, usage:)",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--bogus",
+      "1"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    },
+    {
+     "why": "plan with an unknown flag --bogus 1 (exit 2, usage:)",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "plan",
+      "--root",
+      "{R}",
+      "--slug",
+      "acme",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--bogus",
+      "1"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "plan",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04l.test": {
+   "row": "04l",
+   "why": "G minus .git: test exits 2 not_a_repo and leaves R and TMPDIR as they were, with no repo made",
+   "runs": [
+    {
+     "why": "test on G minus .git (no repo)",
+     "world": [
+      {
+       "op": "delete",
+       "path": ".git"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": "not_a_repo",
+       "paths": null
+      }
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": [
+      {
+       "why": "the missing repo read as a finding (exit 1)",
+       "exit": 1,
+       "stdout": "{\"ok\": false, \"exit\": 1, \"phase\": \"test\", \"findings\": {}}"
+      },
+      {
+       "why": "the missing repo read as a runner problem",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"test\", \"error\": \"unsupported_runner: python3\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "04l.handoff": {
+   "row": "04l",
+   "why": "G minus .git: handoff exits 2 not_a_repo and leaves R and TMPDIR as they were, with no repo made",
+   "runs": [
+    {
+     "why": "handoff on G minus .git (no repo)",
+     "world": [
+      {
+       "op": "delete",
+       "path": ".git"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": "not_a_repo",
+       "paths": null
+      }
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true
+     },
+     "known_bad": [
+      {
+       "why": "the missing repo read as a finding (exit 1)",
+       "exit": 1,
+       "stdout": "{\"ok\": false, \"exit\": 1, \"phase\": \"handoff\", \"findings\": {}}"
+      },
+      {
+       "why": "the missing repo read as a runner problem",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"handoff\", \"error\": \"unsupported_runner: python3\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "04m.test": {
+   "row": "04m",
+   "why": "G + tests that write the scratch copy they run in to the sentinel: test makes that copy under the fresh TMPDIR and it is gone once TG exits (a copy under a fixed folder elsewhere, removed or not, reads red)",
+   "runs": [
+    {
+     "why": "test with tests that record their scratch copy",
+     "world": [
+      {
+       "op": "write_test_variant",
+       "variant": "copy_recorder"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": null,
+      "phase": "test"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true,
+      "sentinel": true,
+      "copy_in_tmp": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04m.handoff": {
+   "row": "04m",
+   "why": "G + tests that write the scratch copy they run in to the sentinel: handoff makes that copy under the fresh TMPDIR and it is gone once TG exits (a copy under a fixed folder elsewhere, removed or not, reads red)",
+   "runs": [
+    {
+     "why": "handoff with tests that record their scratch copy",
+     "world": [
+      {
+       "op": "write_test_variant",
+       "variant": "copy_recorder"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": null,
+      "phase": "handoff"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true,
+      "sentinel": true,
+      "copy_in_tmp": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04n.claim-exit0": {
+   "row": "04n",
+   "why": "G, claim with a layout copy whose claims_check.py logs its argv: the --tests folder it was handed lies under the fresh TMPDIR (compared by real path) and is gone once TG exits (a folder under a fixed place elsewhere, removed or not, reads red; an empty record reads red)",
+   "runs": [
+    {
+     "why": "claim on G, exit 0, through the recording claims_check",
+     "world": [],
+     "tg": {
+      "layout": [
+       "claims_check",
+       "check_handoff"
+      ],
+      "record": "claims_check"
+     },
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "claim"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true,
+      "tests_dir_in_tmp": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04n.claim-exit1": {
+   "row": "04n",
+   "why": "the same with `Covers: R-ACME-02` deleted: exit 1, and the --tests folder still lies under TMPDIR and dies with the process",
+   "runs": [
+    {
+     "why": "claim with `Covers: R-ACME-02` deleted (exit 1), through the recording claims_check",
+     "world": [
+      {
+       "op": "drop_line",
+       "path": "docs/specs/acme-claims.md",
+       "line": "Covers: R-ACME-02"
+      }
+     ],
+     "tg": {
+      "layout": [
+       "claims_check",
+       "check_handoff"
+      ],
+      "record": "claims_check"
+     },
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 1,
+      "phase": "claim",
+      "findings_has": "uncovered_requirements"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true,
+      "tests_dir_in_tmp": true
+     },
+     "known_bad": []
+    }
+   ]
+  }
+ },
+ "special": {}
+}

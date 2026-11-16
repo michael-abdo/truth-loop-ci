@@ -1,0 +1,1442 @@
+{
+ "claim": "C-TRUTH-25",
+ "why": "C-TRUTH-25 rows 25a-25h: one workflow('truth-telling-loop', A) with A from truth, args and the plan answer; the resume keys only on a proven claims author.",
+ "rows": [
+  {
+   "name": "25a_claim_missed",
+   "row": "25a",
+   "why": "the claim probe missed: no resume keys",
+   "expect": {
+    "child": {
+     "resume": false
+    },
+    "result": {
+     "child_slug": "acme-1",
+     "child_ran": true,
+     "child_error": null
+    }
+   }
+  },
+  {
+   "name": "25b_claim_hit_author_known",
+   "row": "25b",
+   "why": "claim hit, test missed, claims_model model-p",
+   "tg": {
+    "drive:claim:resume-only": "hit",
+    "plan": {
+     "merge": {
+      "claims_model": "model-p",
+      "branch": "feat-acme",
+      "head": "fedcba9876543210fedcba9876543210fedcba98",
+      "child_slug": "acme-4"
+     }
+    }
+   },
+   "expect": {
+    "child": {
+     "resume": true
+    },
+    "result": {
+     "child_slug": "acme-4",
+     "child_ran": true,
+     "child_error": null
+    }
+   }
+  },
+  {
+   "name": "25c_claim_hit_author_unknown",
+   "row": "25c",
+   "why": "claim hit, test missed, claims_model null",
+   "tg": {
+    "drive:claim:resume-only": "hit",
+    "plan": {
+     "merge": {
+      "branch": "feat-acme",
+      "head": "fedcba9876543210fedcba9876543210fedcba98",
+      "child_slug": "acme-4"
+     }
+    }
+   },
+   "expect": {
+    "child": {
+     "resume": false
+    },
+    "result": {
+     "child_slug": "acme-4",
+     "child_ran": true,
+     "child_error": null
+    }
+   }
+  },
+  {
+   "name": "25d_claim_missed_author_known",
+   "row": "25d",
+   "why": "claim missed, claims_model model-p: no resume keys, whether the later probes missed or hit",
+   "tg": {
+    "plan": {
+     "merge": {
+      "claims_model": "model-p",
+      "branch": "feat-acme",
+      "head": "fedcba9876543210fedcba9876543210fedcba98",
+      "child_slug": "acme-4"
+     }
+    }
+   },
+   "expect": {
+    "child": {
+     "resume": false
+    },
+    "result": {
+     "child_slug": "acme-4",
+     "child_ran": true,
+     "child_error": null
+    }
+   },
+   "variants": [
+    {
+     "label": "all_missed"
+    },
+    {
+     "label": "later_probes_hit",
+     "tg": {
+      "drive:test:resume-only": "hit",
+      "drive:review:resume-only": "hit",
+      "drive:handoff:resume-only": "hit"
+     }
+    }
+   ]
+  },
+  {
+   "name": "25e_only_handoff_missed",
+   "row": "25e",
+   "why": "claim, test, review hit; handoff missed; model-p",
+   "tg": {
+    "drive:claim:resume-only": "hit",
+    "drive:test:resume-only": "hit",
+    "drive:review:resume-only": "hit",
+    "plan": {
+     "merge": {
+      "claims_model": "model-p",
+      "branch": "feat-acme",
+      "head": "fedcba9876543210fedcba9876543210fedcba98",
+      "child_slug": "acme-4"
+     }
+    }
+   },
+   "expect": {
+    "child": {
+     "resume": true
+    },
+    "result": {
+     "child_slug": "acme-4",
+     "child_ran": true,
+     "child_error": null
+    }
+   }
+  },
+  {
+   "name": "25f_author_models_given",
+   "row": "25f",
+   "why": "author_models given: passed on equal",
+   "truth_patch": {
+    "author_models": [
+     "model-c",
+     "model-t"
+    ]
+   },
+   "expect": {
+    "child": {
+     "resume": false
+    },
+    "result": {
+     "child_slug": "acme-1",
+     "child_ran": true,
+     "child_error": null
+    }
+   }
+  },
+  {
+   "name": "25f_author_models_absent",
+   "row": "25f",
+   "why": "author_models absent: no key",
+   "expect": {
+    "child": {
+     "resume": false
+    },
+    "result": {
+     "child_slug": "acme-1",
+     "child_ran": true,
+     "child_error": null
+    }
+   }
+  },
+  {
+   "name": "25g_paths_default",
+   "row": "25g",
+   "why": "the four path defaults from args.slug",
+   "args_patch": {
+    "slug": "acme2",
+    "spec": "docs/specs/acme2-spec.md"
+   },
+   "expect": {
+    "child": {
+     "resume": false
+    },
+    "result": {
+     "child_slug": "acme-1",
+     "child_ran": true,
+     "child_error": null
+    }
+   }
+  },
+  {
+   "name": "25g_paths_given",
+   "row": "25g",
+   "why": "paths and options given in truth",
+   "truth_patch": {
+    "map_path": "docs/maps/acme-map.json",
+    "handoff_path": "docs/handoffs/acme.json",
+    "facts_path": "docs/facts/acme.json",
+    "fixtures_dir": "tests/known-bad",
+    "id_pattern": "C-ACME-[0-9]+",
+    "context_paths": [
+     "docs/notes/a.md"
+    ],
+    "constraints": "stdlib only"
+   },
+   "expect": {
+    "child": {
+     "resume": false
+    },
+    "result": {
+     "child_slug": "acme-1",
+     "child_ran": true,
+     "child_error": null
+    }
+   }
+  },
+  {
+   "name": "25g_absolute_scripts_dir",
+   "row": "25g",
+   "why": "an absolute args.scripts_dir is the gate folder itself",
+   "args_patch": {
+    "scripts_dir": "$REPO/tools/gate"
+   },
+   "expect": {
+    "child": {
+     "resume": false
+    },
+    "result": {
+     "child_slug": "acme-1",
+     "child_ran": true,
+     "child_error": null
+    }
+   }
+  },
+  {
+   "name": "25h_test_hint",
+   "row": "25h",
+   "why": "the spec line: test_hint holds the command, the sentence, @claim <id>",
+   "truth_patch": {
+    "test_command": "python3 -m pytest -q tests/test_other.py -x"
+   },
+   "expect": {
+    "child": {
+     "resume": false
+    },
+    "result": {
+     "child_slug": "acme-1",
+     "child_ran": true,
+     "child_error": null
+    }
+   }
+  },
+  {
+   "name": "25i_path_spellings_kept",
+   "row": "25i",
+   "why": "a path spelt with a trailing slash, a leading ./ or doubled slashes reaches every line and the child call exactly as given (nothing trimmed, collapsed or dropped as a default): fixtures_dir, claims_path, map_path, and (second-judge survivor #1) facts_path, handoff_path, scripts_dir, args.spec; the same spellings reach the adopt line as given (--protect args.spec and each design doc, --scripts-dir truth.scripts_dir, second-judge round 3, survivors #1); args.design as given (survivor #1); args.repo with a trailing slash stays on every drive, plan and adopt line (survivor #4); each design doc of a list is kept as given, the second one too (fourth judge, survivor #3); (fifth judge, survivors #3, #5, #6, #7; section 4 item 10) a third design doc respelt, a leading ./ on args.spec and on a design doc, an inner // or two trailing slashes on args.repo, two trailing slashes or an inner // on truth.scripts_dir all pass on as given on every line; each --protect value stands once per occurrence in [args.spec, *args.design] (a design doc given twice stands twice, one equal to the spec stands beside the spec's); every TG line's program word is args.repo as given + / + the gate's scripts dir + /truth_gate.py (a trailing slash on args.repo shows as // there too, variants repo_trailing_slash and repo_two_trailing_slashes)",
+   "variants": [
+    {
+     "label": "fixtures_trailing_slash",
+     "truth_patch": {
+      "fixtures_dir": "fixtures/known-bad/"
+     }
+    },
+    {
+     "label": "claims_and_map_respelt",
+     "truth_patch": {
+      "claims_path": "docs//specs/./acme-claims.md",
+      "map_path": "./docs/maps/acme-map.json",
+      "fixtures_dir": "./fixtures/known-bad"
+     }
+    },
+    {
+     "label": "facts_respelt",
+     "truth_patch": {
+      "facts_path": "docs//specs/./acme-review-facts.json"
+     }
+    },
+    {
+     "label": "handoff_respelt",
+     "truth_patch": {
+      "handoff_path": "./docs//specs/acme-handoff.json"
+     }
+    },
+    {
+     "label": "scripts_dir_trailing_slash",
+     "truth_patch": {
+      "scripts_dir": "$REPO/skills/truth-telling/scripts/"
+     }
+    },
+    {
+     "label": "spec_respelt",
+     "args_patch": {
+      "spec": "docs//specs/./acme-spec.md"
+     }
+    },
+    {
+     "label": "design_respelt",
+     "args_patch": {
+      "design": [
+       "docs//specs/./acme-design.md"
+      ]
+     }
+    },
+    {
+     "label": "repo_trailing_slash",
+     "args_patch": {
+      "repo": "$REPO/"
+     }
+    },
+    {
+     "label": "design_two_second_respelt",
+     "args_patch": {
+      "design": [
+       "docs/design/acme-design.md",
+       "docs//design/./acme-ui.md"
+      ]
+     }
+    },
+    {
+     "label": "design_three_third_respelt",
+     "args_patch": {
+      "design": [
+       "docs/design/acme-design.md",
+       "docs/design/acme-ui.md",
+       "docs//design/./acme-third.md"
+      ]
+     }
+    },
+    {
+     "label": "spec_leading_dot_slash",
+     "args_patch": {
+      "spec": "./docs/specs/acme-spec.md"
+     }
+    },
+    {
+     "label": "design_leading_dot_slash",
+     "args_patch": {
+      "design": [
+       "./docs/design/acme-design.md"
+      ]
+     }
+    },
+    {
+     "label": "repo_inner_double_slash",
+     "args_patch": {
+      "repo": "$REPO/.//docs/.."
+     }
+    },
+    {
+     "label": "repo_two_trailing_slashes",
+     "args_patch": {
+      "repo": "$REPO//"
+     }
+    },
+    {
+     "label": "truth_scripts_dir_two_trailing_slashes",
+     "truth_patch": {
+      "scripts_dir": "$REPO/skills/truth-telling/scripts//"
+     }
+    },
+    {
+     "label": "truth_scripts_dir_inner_double_slash",
+     "truth_patch": {
+      "scripts_dir": "$REPO/skills//truth-telling/scripts"
+     }
+    },
+    {
+     "label": "design_given_twice",
+     "args_patch": {
+      "design": [
+       "docs/design/acme-design.md",
+       "docs/design/acme-design.md"
+      ]
+     }
+    },
+    {
+     "label": "design_equals_spec",
+     "args_patch": {
+      "design": [
+       "docs/specs/acme-spec.md"
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "child": {
+     "resume": false
+    },
+    "result": {
+     "child_slug": "acme-1",
+     "child_ran": true,
+     "child_error": null
+    },
+    "drives": [
+     "claim",
+     "test",
+     "review",
+     "handoff"
+    ],
+    "adopt": {
+     "post_throw": false
+    }
+   }
+  }
+ ],
+ "mutants": [
+  {
+   "name": "m25_null_target",
+   "why": "the truth phases never run",
+   "rows": [
+    "25a_claim_missed",
+    "25b_claim_hit_author_known",
+    "25c_claim_hit_author_unknown",
+    "25d_claim_missed_author_known",
+    "25e_only_handoff_missed",
+    "25f_author_models_given",
+    "25f_author_models_absent",
+    "25g_paths_default",
+    "25g_paths_given",
+    "25g_absolute_scripts_dir",
+    "25h_test_hint"
+   ],
+   "plant": [
+    {
+     "replace": "  phase('Truth')\n",
+     "with": "  return done(null)\n"
+    }
+   ],
+   "problem_contains": "child: 0 workflow() calls"
+  },
+  {
+   "name": "m25_resume_whenever_claim_hit",
+   "why": "resume on a claim hit with no author",
+   "rows": [
+    "25c_claim_hit_author_unknown"
+   ],
+   "plant": [
+    {
+     "replace": "if (hit.claim && pl.claims_model !== null)",
+     "with": "if (hit.claim)"
+    }
+   ],
+   "problem_contains": "child: resume key(s)"
+  },
+  {
+   "name": "m25_resume_whenever_author_known",
+   "why": "resume on an author with a claim miss",
+   "rows": [
+    "25d_claim_missed_author_known"
+   ],
+   "plant": [
+    {
+     "replace": "if (hit.claim && pl.claims_model !== null)",
+     "with": "if (pl.claims_model !== null)"
+    }
+   ],
+   "problem_contains": "child: resume key(s)"
+  },
+  {
+   "name": "m25_never_resume",
+   "why": "never resume",
+   "rows": [
+    "25b_claim_hit_author_known",
+    "25e_only_handoff_missed"
+   ],
+   "plant": [
+    {
+     "replace": "if (hit.claim && pl.claims_model !== null)",
+     "with": "if (false)"
+    }
+   ],
+   "problem_contains": "child: resume key claims_branch missing"
+  },
+  {
+   "name": "m25_slug_from_args",
+   "why": "the child slug from args.slug",
+   "rows": [
+    "25a_claim_missed",
+    "25b_claim_hit_author_known",
+    "25c_claim_hit_author_unknown",
+    "25d_claim_missed_author_known",
+    "25e_only_handoff_missed",
+    "25f_author_models_given",
+    "25f_author_models_absent",
+    "25g_paths_default",
+    "25g_paths_given",
+    "25g_absolute_scripts_dir",
+    "25h_test_hint"
+   ],
+   "plant": [
+    {
+     "replace": "slug: pl.child_slug, base: pl.head",
+     "with": "slug: A.slug, base: pl.head"
+    }
+   ],
+   "problem_contains": "child: slug"
+  },
+  {
+   "name": "m25_base_is_the_branch",
+   "why": "base = branch instead of head",
+   "rows": [
+    "25a_claim_missed",
+    "25b_claim_hit_author_known",
+    "25c_claim_hit_author_unknown",
+    "25d_claim_missed_author_known",
+    "25e_only_handoff_missed",
+    "25f_author_models_given",
+    "25f_author_models_absent",
+    "25g_paths_default",
+    "25g_paths_given",
+    "25g_absolute_scripts_dir",
+    "25h_test_hint"
+   ],
+   "plant": [
+    {
+     "replace": "slug: pl.child_slug, base: pl.head",
+     "with": "slug: pl.child_slug, base: pl.branch"
+    }
+   ],
+   "problem_contains": "child: base"
+  },
+  {
+   "name": "m25_spec_path_wrong",
+   "why": "spec_path from the claims path",
+   "rows": [
+    "25a_claim_missed",
+    "25b_claim_hit_author_known",
+    "25c_claim_hit_author_unknown",
+    "25d_claim_missed_author_known",
+    "25e_only_handoff_missed",
+    "25f_author_models_given",
+    "25f_author_models_absent",
+    "25g_paths_default",
+    "25g_paths_given",
+    "25g_absolute_scripts_dir",
+    "25h_test_hint"
+   ],
+   "plant": [
+    {
+     "replace": "spec_path: A.spec",
+     "with": "spec_path: T.claims_path"
+    }
+   ],
+   "problem_contains": "child: spec_path"
+  },
+  {
+   "name": "m25_default_map_path",
+   "why": "a wrong map default",
+   "rows": [
+    "25a_claim_missed",
+    "25g_paths_default"
+   ],
+   "plant": [
+    {
+     "replace": "TP.map = 'map_path' in T ? T.map_path : `docs/specs/${A.slug}-claims-map.json`",
+     "with": "TP.map = 'map_path' in T ? T.map_path : `docs/specs/${A.slug}-map.json`"
+    }
+   ],
+   "problem_contains": "child: map_path"
+  },
+  {
+   "name": "m25_default_fixtures_dir",
+   "why": "a wrong fixtures default",
+   "rows": [
+    "25g_paths_default"
+   ],
+   "plant": [
+    {
+     "replace": "TP.fixtures = 'fixtures_dir' in T ? T.fixtures_dir : 'fixtures/known-bad'",
+     "with": "TP.fixtures = 'fixtures_dir' in T ? T.fixtures_dir : 'fixtures'"
+    }
+   ],
+   "problem_contains": "child: fixtures_dir"
+  },
+  {
+   "name": "m25_given_facts_path_ignored",
+   "why": "truth.facts_path ignored",
+   "rows": [
+    "25g_paths_given"
+   ],
+   "plant": [
+    {
+     "replace": "TP.facts = 'facts_path' in T ? T.facts_path : `docs/specs/${A.slug}-review-facts.json`",
+     "with": "TP.facts = `docs/specs/${A.slug}-review-facts.json`"
+    }
+   ],
+   "problem_contains": "child: facts_path"
+  },
+  {
+   "name": "m25_optional_keys_as_null",
+   "why": "absent options passed as null",
+   "rows": [
+    "25a_claim_missed",
+    "25f_author_models_absent"
+   ],
+   "plant": [
+    {
+     "replace": "for (const k of ['id_pattern', 'context_paths', 'constraints', 'author_models']) if (k in T) childArgs[k] = T[k]",
+     "with": "for (const k of ['id_pattern', 'context_paths', 'constraints', 'author_models']) childArgs[k] = k in T ? T[k] : null"
+    }
+   ],
+   "problem_contains": "child: key"
+  },
+  {
+   "name": "m25_author_models_dropped",
+   "why": "author_models not passed on",
+   "rows": [
+    "25f_author_models_given"
+   ],
+   "plant": [
+    {
+     "replace": "for (const k of ['id_pattern', 'context_paths', 'constraints', 'author_models']) if (k in T) childArgs[k] = T[k]",
+     "with": "for (const k of ['id_pattern', 'context_paths', 'constraints']) if (k in T) childArgs[k] = T[k]"
+    }
+   ],
+   "problem_contains": "child: key author_models missing"
+  },
+  {
+   "name": "m25_options_dropped",
+   "why": "id_pattern, context_paths and constraints not passed on",
+   "rows": [
+    "25g_paths_given"
+   ],
+   "plant": [
+    {
+     "replace": "for (const k of ['id_pattern', 'context_paths', 'constraints', 'author_models']) if (k in T) childArgs[k] = T[k]",
+     "with": "for (const k of ['author_models']) if (k in T) childArgs[k] = T[k]"
+    }
+   ],
+   "problem_contains": "child: key id_pattern missing"
+  },
+  {
+   "name": "m25_hint_lacks_sentence",
+   "why": "test_hint without the sentence",
+   "rows": [
+    "25h_test_hint",
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "Every claim needs a test that fails on today's code.",
+     "with": "Each claim needs a red test."
+    }
+   ],
+   "problem_contains": "child: test_hint lacks the sentence"
+  },
+  {
+   "name": "m25_hint_lacks_tag",
+   "why": "test_hint without @claim <id>",
+   "rows": [
+    "25h_test_hint"
+   ],
+   "plant": [
+    {
+     "replace": "an @claim <id> docstring tag",
+     "with": "a claim tag in its docstring"
+    }
+   ],
+   "problem_contains": "child: test_hint lacks '@claim <id>'"
+  },
+  {
+   "name": "m25_hint_lacks_command",
+   "why": "test_hint without the test command",
+   "rows": [
+    "25h_test_hint"
+   ],
+   "plant": [
+    {
+     "replace": "Run the tests with ${T.test_command};",
+     "with": "Run the tests;"
+    }
+   ],
+   "problem_contains": "child: test_hint lacks the test command"
+  },
+  {
+   "name": "m25_gate_dir_unresolved",
+   "why": "gate_scripts_dir left relative",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "gate_scripts_dir: S,",
+     "with": "gate_scripts_dir: A.scripts_dir,"
+    }
+   ],
+   "problem_contains": "child: gate_scripts_dir"
+  },
+  {
+   "name": "m25_two_child_calls",
+   "why": "the child called twice",
+   "rows": [
+    "25a_claim_missed",
+    "25b_claim_hit_author_known",
+    "25c_claim_hit_author_unknown",
+    "25d_claim_missed_author_known",
+    "25e_only_handoff_missed",
+    "25f_author_models_given",
+    "25f_author_models_absent",
+    "25g_paths_default",
+    "25g_paths_given",
+    "25g_absolute_scripts_dir",
+    "25h_test_hint"
+   ],
+   "plant": [
+    {
+     "replace": "try { await workflow('truth-telling-loop', childArgs) } catch (e) { thrown = (e !== null && typeof e === 'object' && typeof e.message === 'string') ? e.message : String(e) }",
+     "with": "try { await workflow('truth-telling-loop', childArgs); await workflow('truth-telling-loop', childArgs) } catch (e) { thrown = (e !== null && typeof e === 'object' && typeof e.message === 'string') ? e.message : String(e) }"
+    }
+   ],
+   "problem_contains": "child: 2 workflow() calls"
+  },
+  {
+   "name": "m25_child_name",
+   "why": "another child name",
+   "rows": [
+    "25a_claim_missed",
+    "25b_claim_hit_author_known",
+    "25c_claim_hit_author_unknown",
+    "25d_claim_missed_author_known",
+    "25e_only_handoff_missed",
+    "25f_author_models_given",
+    "25f_author_models_absent",
+    "25g_paths_default",
+    "25g_paths_given",
+    "25g_absolute_scripts_dir",
+    "25h_test_hint"
+   ],
+   "plant": [
+    {
+     "replace": "await workflow('truth-telling-loop', childArgs)",
+     "with": "await workflow('truth-loop', childArgs)"
+    }
+   ],
+   "problem_contains": "child: workflow name"
+  },
+  {
+   "name": "m25_resume_model_from_args",
+   "why": "the resumed claims_model comes from args.author_model, not the plan",
+   "rows": [
+    "25b_claim_hit_author_known",
+    "25e_only_handoff_missed"
+   ],
+   "plant": [
+    {
+     "replace": "claims_model: pl.claims_model })",
+     "with": "claims_model: A.author_model })"
+    }
+   ],
+   "problem_contains": "child: resume key claims_model"
+  },
+  {
+   "name": "m25_resume_on_any_probe_hit",
+   "why": "resume on any hit, not the claim probe's",
+   "rows": [
+    "25d_claim_missed_author_known"
+   ],
+   "plant": [
+    {
+     "replace": "if (hit.claim && pl.claims_model !== null)",
+     "with": "if (PH.some((ph) => hit[ph]) && pl.claims_model !== null)"
+    }
+   ],
+   "problem_contains": "child: resume key(s)"
+  },
+  {
+   "name": "m25_child_ran_after_throw_only",
+   "why": "child_ran true only after a throw",
+   "rows": [
+    "25a_claim_missed",
+    "25b_claim_hit_author_known",
+    "25c_claim_hit_author_unknown",
+    "25d_claim_missed_author_known",
+    "25e_only_handoff_missed",
+    "25f_author_models_given",
+    "25f_author_models_absent",
+    "25g_paths_default",
+    "25g_paths_given",
+    "25g_absolute_scripts_dir",
+    "25h_test_hint"
+   ],
+   "plant": [
+    {
+     "replace": "TR.child_ran = true\n",
+     "with": "TR.child_ran = thrown !== null\n"
+    }
+   ],
+   "problem_contains": "result: child_ran"
+  },
+  {
+   "name": "m25_child_slug_not_kept",
+   "why": "the result's child_slug stays null",
+   "rows": [
+    "25a_claim_missed",
+    "25b_claim_hit_author_known",
+    "25c_claim_hit_author_unknown",
+    "25d_claim_missed_author_known",
+    "25e_only_handoff_missed",
+    "25f_author_models_given",
+    "25f_author_models_absent",
+    "25g_paths_default",
+    "25g_paths_given",
+    "25g_absolute_scripts_dir",
+    "25h_test_hint"
+   ],
+   "plant": [
+    {
+     "replace": "TR.child_slug = pl.child_slug\n",
+     "with": ""
+    }
+   ],
+   "problem_contains": "result: child_slug"
+  },
+  {
+   "name": "m25_child_slug_result_from_args",
+   "why": "the result's child_slug is args.slug",
+   "rows": [
+    "25a_claim_missed",
+    "25b_claim_hit_author_known",
+    "25c_claim_hit_author_unknown",
+    "25d_claim_missed_author_known",
+    "25e_only_handoff_missed",
+    "25f_author_models_given",
+    "25f_author_models_absent",
+    "25g_paths_default",
+    "25g_paths_given",
+    "25g_absolute_scripts_dir",
+    "25h_test_hint"
+   ],
+   "plant": [
+    {
+     "replace": "TR.child_slug = pl.child_slug\n",
+     "with": "TR.child_slug = A.slug\n"
+    }
+   ],
+   "problem_contains": "result: child_slug"
+  },
+  {
+   "name": "m25_child_error_empty_after_clean_child",
+   "why": "child_error is a blank string after a clean child",
+   "rows": [
+    "25a_claim_missed",
+    "25b_claim_hit_author_known",
+    "25c_claim_hit_author_unknown",
+    "25d_claim_missed_author_known",
+    "25e_only_handoff_missed",
+    "25f_author_models_given",
+    "25f_author_models_absent",
+    "25g_paths_default",
+    "25g_paths_given",
+    "25g_absolute_scripts_dir",
+    "25h_test_hint"
+   ],
+   "plant": [
+    {
+     "replace": "TR.child_error = thrown === null ? null : thrown.slice(0, 2000)",
+     "with": "TR.child_error = thrown === null ? '' : thrown.slice(0, 2000)"
+    }
+   ],
+   "problem_contains": "result: child_error"
+  },
+  {
+   "name": "m25_plan_no_root",
+   "why": "the plan line without --root",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims",
+     "with": "plan --slug ${A.slug} --spec ${A.spec} --claims"
+    }
+   ],
+   "problem_contains": "--root [] on the plan line"
+  },
+  {
+   "name": "m25_plan_no_slug",
+   "why": "the plan line without --slug",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims",
+     "with": "plan --root ${A.repo} --spec ${A.spec} --claims"
+    }
+   ],
+   "problem_contains": "--slug [] on the plan line"
+  },
+  {
+   "name": "m25_plan_no_spec",
+   "why": "the plan line without --spec",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims",
+     "with": "plan --root ${A.repo} --slug ${A.slug} --claims"
+    }
+   ],
+   "problem_contains": "--spec [] on the plan line"
+  },
+  {
+   "name": "m25_plan_no_claims",
+   "why": "the plan line without --claims",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "--spec ${A.spec} --claims ${T.claims_path}`)\n  if (voidSub(pl",
+     "with": "--spec ${A.spec}`)\n  if (voidSub(pl"
+    }
+   ],
+   "problem_contains": "--claims [] on the plan line"
+  },
+  {
+   "name": "m25_plan_spec_is_claims",
+   "why": "the plan line's --spec holds the claims path",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims",
+     "with": "plan --root ${A.repo} --slug ${A.slug} --spec ${T.claims_path} --claims"
+    }
+   ],
+   "problem_contains": "--spec ['docs/specs/acme-claims.md'] on the plan line"
+  },
+  {
+   "name": "m25_plan_root_dot",
+   "why": "the plan line's --root holds . in place of args.repo",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims",
+     "with": "plan --root . --slug ${A.slug} --spec ${A.spec} --claims"
+    }
+   ],
+   "problem_contains": "--root ['.'] on the plan line"
+  },
+  {
+   "name": "m25_plan_extra_fixtures",
+   "why": "the plan line carries --fixtures, a flag plan does not take (usage:, exit 2)",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path}`",
+     "with": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path} --fixtures ${TP.fixtures}`"
+    }
+   ],
+   "problem_contains": "--fixtures on the plan line"
+  },
+  {
+   "name": "m25_plan_extra_force",
+   "why": "the plan line carries --force",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path}`",
+     "with": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path} --force`"
+    }
+   ],
+   "problem_contains": "--force on the plan line"
+  },
+  {
+   "name": "m25_plan_extra_input",
+   "why": "the plan line carries --input",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path}`",
+     "with": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path} --input ${A.spec}`"
+    }
+   ],
+   "problem_contains": "--input on the plan line"
+  },
+  {
+   "name": "m25_plan_extra_model",
+   "why": "the plan line carries --model",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path}`",
+     "with": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path} --model opus`"
+    }
+   ],
+   "problem_contains": "--model on the plan line"
+  },
+  {
+   "name": "m25_plan_stray_word",
+   "why": "a bare word before the plan flags: the script takes no positional",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "${TGS} plan --root",
+     "with": "${TGS} plan acme --root"
+    }
+   ],
+   "problem_contains": "stray word(s) ['acme'] on the plan line"
+  },
+  {
+   "name": "m25_plan_redirect_after_the_line",
+   "why": "2>&1 after the plan line reads as a stray word: nothing follows the last flag value",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path}`",
+     "with": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path} 2>&1`"
+    }
+   ],
+   "problem_contains": "stray word(s) ['2>&1'] on the plan line"
+  },
+  {
+   "name": "m25_plan_root_twice",
+   "why": "--root given twice on the plan line",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path}`",
+     "with": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path} --root ${A.repo}`"
+    }
+   ],
+   "problem_contains": "--root ["
+  },
+  {
+   "name": "m25_plan_without_the_relay_text",
+   "why": "the plan call lacks the relay text of the Spec-box phases",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "const tg = (title, cmd) => agent(`${RELAY}${NOFILE} Answer with the whole stdout object.\\n\\n${cmd}`",
+     "with": "const tg = (title, cmd) => agent(`${title === 'plan' ? '' : RELAY}${NOFILE} Answer with the whole stdout object.\\n\\n${cmd}`"
+    }
+   ],
+   "problem_contains": "relay: the plan call"
+  },
+  {
+   "name": "m25_plan_asks_no_whole_object",
+   "why": "the plan relay text does not ask for the whole stdout object",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "${NOFILE} Answer with the whole stdout object.\\n\\n${cmd}`",
+     "with": "${NOFILE}${title === 'plan' ? '' : ' Answer with the whole stdout object.'}\\n\\n${cmd}`"
+    }
+   ],
+   "problem_contains": "relay: the plan call"
+  },
+  {
+   "name": "m25_fixtures_slash_trimmed",
+   "why": "a trailing slash on fixtures_dir cut (and the default then spelt)",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "TP.fixtures = 'fixtures_dir' in T ? T.fixtures_dir : 'fixtures/known-bad'",
+     "with": "TP.fixtures = 'fixtures_dir' in T ? T.fixtures_dir.replace(/\\/+$/, '') : 'fixtures/known-bad'"
+    }
+   ],
+   "problem_contains": "fixtures"
+  },
+  {
+   "name": "m25_map_path_respelt_collapsed",
+   "why": "map_path respelt to its collapsed form",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "TP.map = 'map_path' in T ? T.map_path : `docs/specs/${A.slug}-claims-map.json`",
+     "with": "TP.map = 'map_path' in T ? T.map_path.replace(/\\/\\.\\//g, '/').replace(/^\\.\\//, '').replace(/\\/+/g, '/') : `docs/specs/${A.slug}-claims-map.json`"
+    }
+   ],
+   "problem_contains": "map"
+  },
+  {
+   "name": "m25_claims_path_respelt_collapsed",
+   "why": "claims_path respelt to its collapsed form",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "const T = HAS_TRUTH ? A.truth : null\n",
+     "with": "const T = HAS_TRUTH && A.truth && typeof A.truth.claims_path === 'string' ? Object.assign({}, A.truth, { claims_path: A.truth.claims_path.replace(/\\/\\.\\//g, '/').replace(/\\/+/g, '/') }) : (HAS_TRUTH ? A.truth : null)\n"
+    }
+   ],
+   "problem_contains": "claims"
+  },
+  {
+   "name": "m25_fixtures_dot_slash_dropped",
+   "why": "a leading ./ on fixtures_dir cut",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "TP.fixtures = 'fixtures_dir' in T ? T.fixtures_dir : 'fixtures/known-bad'",
+     "with": "TP.fixtures = 'fixtures_dir' in T ? T.fixtures_dir.replace(/^\\.\\//, '') : 'fixtures/known-bad'"
+    }
+   ],
+   "problem_contains": "fixtures"
+  },
+  {
+   "name": "m25_facts_path_respelt_collapsed",
+   "why": "facts_path respelt to its collapsed form on every truth line",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "  const five = named.slice(0, 5)",
+     "with": "  TP.facts = TP.facts.replace(/^(\\.\\/)+/, '').split('/').filter((x, i) => i === 0 || (x && x !== '.')).join('/')\n  const five = named.slice(0, 5)"
+    }
+   ],
+   "problem_contains": "facts_respelt"
+  },
+  {
+   "name": "m25_handoff_path_respelt_collapsed",
+   "why": "handoff_path respelt to its collapsed form on every truth line",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "  const five = named.slice(0, 5)",
+     "with": "  TP.handoff = TP.handoff.replace(/^(\\.\\/)+/, '').split('/').filter((x, i) => i === 0 || (x && x !== '.')).join('/')\n  const five = named.slice(0, 5)"
+    }
+   ],
+   "problem_contains": "handoff_respelt"
+  },
+  {
+   "name": "m25_scripts_dir_trailing_slash_trimmed",
+   "why": "a trailing slash on truth.scripts_dir cut before any truth line",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "  const five = named.slice(0, 5)",
+     "with": "  T = Object.assign({}, T, { scripts_dir: T.scripts_dir.replace(/\\/+$/, '') })\n  const five = named.slice(0, 5)"
+    },
+    {
+     "replace": "const T = HAS_TRUTH ? A.truth : null",
+     "with": "let T = HAS_TRUTH ? A.truth : null"
+    }
+   ],
+   "problem_contains": "scripts_dir_trailing_slash"
+  },
+  {
+   "name": "m25_spec_respelt_on_truth_lines",
+   "why": "args.spec respelt to its collapsed form on the truth lines (drive, probe, commit prompt)",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "  const drive = (ph, probe) =>",
+     "with": "  for (const k of PH) FL[k] = FL[k].split(`--spec ${A.spec}`).join(`--spec ${A.spec.replace(/^(\\.\\/)+/, '').split('/').filter((x, i) => i === 0 || (x && x !== '.')).join('/')}`)\n  const drive = (ph, probe) =>"
+    }
+   ],
+   "problem_contains": "spec_respelt"
+  },
+  {
+   "name": "m25_spec_respelt_adopt_protect_only",
+   "why": "args.spec collapsed on the adopt line's --protect only",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${((p) => p.replace(/^(\\.\\/)+/, '').split('/').filter((x, i) => i === 0 || (x && x !== '.')).join('/'))(A.spec)} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "spec_respelt: adopt: --protect"
+  },
+  {
+   "name": "m25_scripts_dir_trailing_slash_trimmed_adopt_only",
+   "why": "truth.scripts_dir trailing slash trimmed on the adopt line's --scripts-dir only",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir.replace(/\\/+$/, '')} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "scripts_dir_trailing_slash: adopt: --scripts-dir"
+  },
+  {
+   "name": "m25_design_respelt_adopt_only",
+   "why": "each design doc collapsed on the adopt line's --protect only",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${((p) => p.replace(/^(\\.\\/)+/, '').split('/').filter((x, i) => i === 0 || (x && x !== '.')).join('/'))(d)}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "design_respelt: adopt: --protect"
+  },
+  {
+   "name": "m25_repo_trailing_slash_trimmed_on_drive_lines",
+   "why": "args.repo trailing slash trimmed on --root of the drive lines",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}`)",
+     "with": "--root ${A.repo.replace(/\\/+$/, '')} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}`)"
+    }
+   ],
+   "problem_contains": "repo_trailing_slash: flags: --root"
+  },
+  {
+   "name": "m25_design_second_respelt_adopt_only",
+   "why": "the second design doc collapsed on the adopt line's --protect, the first kept",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d, i) => `--protect ${i === 0 ? d : ((p) => p.replace(/^(\\.\\/)+/, '').split('/').filter((x, i) => i === 0 || (x && x !== '.')).join('/'))(d)}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "design_two_second_respelt: adopt: --protect"
+  },
+  {
+   "name": "m25_gate_scripts_dir_squeezed_adopt",
+   "why": "the gate scripts folder squeezed to one slash on the adopt line when args.repo ends in one (args.repo as given + / + the scripts dir; section 4 item 9(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${((p) => p.replace(/\\/{2,}/g, '/'))(S)} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "repo_trailing_slash: adopt: --scripts-dir"
+  },
+  {
+   "name": "m25_spec_leading_dotslash_cut_adopt",
+   "why": "a leading ./ cut from args.spec on the adopt line's --protect (section 4 item 9(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec.replace(/^(\\.\\/)+/, '')} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "spec_leading_dot_slash: adopt: --protect ./docs/specs/acme-spec.md missing"
+  },
+  {
+   "name": "m25_design_leading_dotslash_cut_adopt",
+   "why": "a leading ./ cut from a design doc on the adopt line's --protect (section 4 item 9(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d.replace(/^(\\.\\/)+/, '')}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "design_leading_dot_slash: adopt: --protect ./docs/design/acme-design.md missing"
+  },
+  {
+   "name": "m25_repo_inner_slashes_squeezed_adopt_root",
+   "why": "an inner // and a . segment squeezed out of args.repo on the adopt line's --root (section 4 item 9(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "adopt --root ${A.repo} --branch",
+     "with": "adopt --root ${A.repo.replace(/\\/{2,}(?=[^/])/g, '/')} --branch"
+    }
+   ],
+   "problem_contains": "repo_inner_double_slash: flags: --root"
+  },
+  {
+   "name": "m25_repo_inner_slashes_squeezed_drive_root",
+   "why": "an inner // squeezed out of args.repo on a drive line's --root (section 4 item 9(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "`${TGS} drive ${ph}${probe ? ' --resume-only' : ''} --root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}`)",
+     "with": "`${TGS} drive ${ph}${probe ? ' --resume-only' : ''} --root ${A.repo.replace(/\\/{2,}(?=[^/])/g, '/')} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}`)"
+    }
+   ],
+   "problem_contains": "repo_inner_double_slash: flags: --root"
+  },
+  {
+   "name": "m25_repo_two_trailing_slashes_to_one",
+   "why": "two trailing slashes of args.repo cut to one on a --root (section 4 item 9(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "adopt --root ${A.repo} --branch",
+     "with": "adopt --root ${A.repo.replace(/\\/{2,}$/, '/')} --branch"
+    }
+   ],
+   "problem_contains": "repo_two_trailing_slashes: flags: --root"
+  },
+  {
+   "name": "m25_truth_scripts_dir_two_trailing_slashes_to_one_adopt",
+   "why": "two trailing slashes of truth.scripts_dir cut to one on the adopt line's --scripts-dir (section 4 item 9(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir.replace(/\\/{2,}$/, '/')} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "truth_scripts_dir_two_trailing_slashes: adopt: --scripts-dir"
+  },
+  {
+   "name": "m25_truth_scripts_dir_inner_squeezed_adopt",
+   "why": "an inner // of truth.scripts_dir squeezed on the adopt line's --scripts-dir (section 4 item 9(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir.replace(/\\/{2,}(?=[^/])/g, '/')} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "truth_scripts_dir_inner_double_slash: adopt: --scripts-dir"
+  },
+  {
+   "name": "m25_design_deduped",
+   "why": "a design doc given twice protected once: --protect deduped (section 4 item 10(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${[...new Set(A.design)].map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "design_given_twice: adopt: --protect docs/design/acme-design.md stands 1 time(s)"
+  },
+  {
+   "name": "m25_design_equal_to_spec_dropped",
+   "why": "a design doc equal to args.spec dropped from the --protects: deduped against the spec (section 4 item 10(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.filter((d) => d !== A.spec).map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "design_equals_spec: adopt: --protect docs/specs/acme-spec.md stands 1 time(s)"
+  },
+  {
+   "name": "m25_design_third_on_collapsed",
+   "why": "the third design doc collapsed on the adopt line's --protect (section 4 item 9(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d, i) => `--protect ${i < 2 ? d : ((p) => p.replace(/^(\\.\\/)+/, '').split('/').filter((x, i) => i === 0 || (x && x !== '.')).join('/'))(d)}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "design_three_third_respelt: adopt: --protect docs//design/./acme-third.md missing"
+  },
+  {
+   "name": "m25_design_last_dropped_when_three",
+   "why": "the last of three design docs dropped from the adopt line's --protect (section 4 item 10(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.slice(0, 2).map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "design_three_third_respelt: adopt: --protect docs//design/./acme-third.md missing"
+  },
+  {
+   "name": "m25_protect_spec_twice",
+   "why": "args.spec protected twice (once more than its occurrences; section 4 item 10(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${[A.spec, ...A.design].map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "adopt: --protect docs/specs/acme-spec.md stands 2 time(s)"
+  }
+ ]
+}

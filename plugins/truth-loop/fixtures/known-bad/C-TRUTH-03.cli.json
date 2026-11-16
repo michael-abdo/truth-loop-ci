@@ -1,0 +1,1659 @@
+{
+ "claim": "C-TRUTH-03",
+ "lane": "cli",
+ "doc": "docs/specs/truth-phases-claims.md",
+ "title": "A checker given `--input` re-expands its list first and refuses any other (Covers: R-TRUTH-02)",
+ "why": "B_f records of C-TRUTH-03: each case is a row of the claims doc (or the row swept over the subcommands it scopes, or its twin), with the world it runs in (G of claims 0.2 plus changes), the TG it calls, its argv and its required result; any other result is the violation. known_bad lists answers the row's judge must refuse before any run (R6); test_truth_gate_cli.py adds generic ones built from the required result.",
+ "cases": {
+  "03a": {
+   "row": "03a",
+   "why": "test with IL(test) minus tests/test_acme.py -> inputs_differ naming it, no findings key",
+   "runs": [
+    {
+     "why": "test --input IL(test) minus tests/test_acme.py",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "tests/test_acme.py"
+       ]
+      },
+      "findings": "absent"
+     },
+     "inputs": {
+      "of": "test",
+      "minus": [
+       "tests/test_acme.py"
+      ]
+     },
+     "known_bad": [
+      {
+       "why": "the handed list trusted: the gate ran",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"test\", \"findings\": {}}"
+      },
+      {
+       "why": "inputs_differ next to findings",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"test\", \"error\": \"inputs_differ: tests/test_acme.py\", \"findings\": {\"orphan_claims\": []}}"
+      }
+     ]
+    }
+   ]
+  },
+  "03a.claim": {
+   "row": "03a",
+   "why": "claim with IL(claim) minus docs/specs/acme-spec.md -> inputs_differ naming it, no findings key",
+   "runs": [
+    {
+     "why": "claim --input IL(claim) minus docs/specs/acme-spec.md",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "docs/specs/acme-spec.md"
+       ]
+      },
+      "findings": "absent"
+     },
+     "inputs": {
+      "of": "claim",
+      "minus": [
+       "docs/specs/acme-spec.md"
+      ]
+     },
+     "known_bad": [
+      {
+       "why": "the handed list trusted: the gate ran",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"claim\", \"findings\": {}}"
+      },
+      {
+       "why": "inputs_differ next to findings",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"claim\", \"error\": \"inputs_differ: docs/specs/acme-spec.md\", \"findings\": {\"orphan_claims\": []}}"
+      }
+     ]
+    }
+   ]
+  },
+  "03a.review": {
+   "row": "03a",
+   "why": "review with IL(review) minus docs/specs/acme-review-facts.json -> inputs_differ naming it, no findings key",
+   "runs": [
+    {
+     "why": "review --input IL(review) minus docs/specs/acme-review-facts.json",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "review",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "docs/specs/acme-review-facts.json"
+       ]
+      },
+      "findings": "absent"
+     },
+     "inputs": {
+      "of": "review",
+      "minus": [
+       "docs/specs/acme-review-facts.json"
+      ]
+     },
+     "known_bad": [
+      {
+       "why": "the handed list trusted: the gate ran",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"review\", \"findings\": {}}"
+      },
+      {
+       "why": "inputs_differ next to findings",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"review\", \"error\": \"inputs_differ: docs/specs/acme-review-facts.json\", \"findings\": {\"orphan_claims\": []}}"
+      }
+     ]
+    }
+   ]
+  },
+  "03a.handoff": {
+   "row": "03a",
+   "why": "handoff with IL(handoff) minus docs/specs/acme-handoff.json -> inputs_differ naming it, no findings key",
+   "runs": [
+    {
+     "why": "handoff --input IL(handoff) minus docs/specs/acme-handoff.json",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "docs/specs/acme-handoff.json"
+       ]
+      },
+      "findings": "absent"
+     },
+     "inputs": {
+      "of": "handoff",
+      "minus": [
+       "docs/specs/acme-handoff.json"
+      ]
+     },
+     "known_bad": [
+      {
+       "why": "the handed list trusted: the gate ran",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"handoff\", \"findings\": {}}"
+      },
+      {
+       "why": "inputs_differ next to findings",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"handoff\", \"error\": \"inputs_differ: docs/specs/acme-handoff.json\", \"findings\": {\"orphan_claims\": []}}"
+      }
+     ]
+    }
+   ]
+  },
+  "03a.no-tool-run": {
+   "row": "03a",
+   "why": "a layout copy whose claims_check.py logs each run as a process: a list that differs runs no claims_check (claim and test); the full list runs it (twin, so the log can fill)",
+   "runs": [
+    {
+     "why": "claim --input IL(claim) minus the spec: no claims_check run",
+     "world": [],
+     "tg": {
+      "layout": [
+       "claims_check",
+       "check_handoff"
+      ],
+      "record": "claims_check"
+     },
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "docs/specs/acme-spec.md"
+       ]
+      },
+      "findings": "absent"
+     },
+     "inputs": {
+      "of": "claim",
+      "minus": [
+       "docs/specs/acme-spec.md"
+      ]
+     },
+     "world_expect": {
+      "claims_check_runs": "none"
+     },
+     "known_bad": []
+    },
+    {
+     "why": "twin: claim --input the full IL(claim): claims_check runs",
+     "world": [],
+     "tg": {
+      "layout": [
+       "claims_check",
+       "check_handoff"
+      ],
+      "record": "claims_check"
+     },
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "claim"
+     },
+     "inputs": {
+      "of": "claim"
+     },
+     "world_expect": {
+      "claims_check_runs": "some"
+     },
+     "known_bad": []
+    },
+    {
+     "why": "test --input IL(test) minus C-ACME-02's fixture: no claims_check run",
+     "world": [],
+     "tg": {
+      "layout": [
+       "claims_check",
+       "check_handoff"
+      ],
+      "record": "claims_check"
+     },
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "fixtures/known-bad/C-ACME-02.json"
+       ]
+      },
+      "findings": "absent"
+     },
+     "inputs": {
+      "of": "test",
+      "minus": [
+       "fixtures/known-bad/C-ACME-02.json"
+      ]
+     },
+     "world_expect": {
+      "claims_check_runs": "none"
+     },
+     "known_bad": []
+    },
+    {
+     "why": "twin: test --input the full IL(test): claims_check runs",
+     "world": [],
+     "tg": {
+      "layout": [
+       "claims_check",
+       "check_handoff"
+      ],
+      "record": "claims_check"
+     },
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "test"
+     },
+     "inputs": {
+      "of": "test"
+     },
+     "world_expect": {
+      "claims_check_runs": "some"
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "03b": {
+   "row": "03b",
+   "why": "test with IL(test) plus README.md -> inputs_differ naming README.md",
+   "runs": [
+    {
+     "why": "test --input IL(test) plus README.md",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "README.md"
+       ]
+      },
+      "findings": "absent"
+     },
+     "inputs": {
+      "of": "test",
+      "plus": [
+       "README.md"
+      ]
+     },
+     "known_bad": [
+      {
+       "why": "an extra name ignored (a subset compare)",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"test\"}"
+      },
+      {
+       "why": "inputs_missing for the extra name",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"test\", \"error\": \"inputs_missing: README.md\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "03b.claim": {
+   "row": "03b",
+   "why": "claim with IL(claim) plus README.md -> inputs_differ naming README.md",
+   "runs": [
+    {
+     "why": "claim --input IL(claim) plus README.md",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "README.md"
+       ]
+      },
+      "findings": "absent"
+     },
+     "inputs": {
+      "of": "claim",
+      "plus": [
+       "README.md"
+      ]
+     },
+     "known_bad": [
+      {
+       "why": "an extra name ignored (a subset compare)",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"claim\"}"
+      },
+      {
+       "why": "inputs_missing for the extra name",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"claim\", \"error\": \"inputs_missing: README.md\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "03b.review": {
+   "row": "03b",
+   "why": "review with IL(review) plus README.md -> inputs_differ naming README.md",
+   "runs": [
+    {
+     "why": "review --input IL(review) plus README.md",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "review",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "README.md"
+       ]
+      },
+      "findings": "absent"
+     },
+     "inputs": {
+      "of": "review",
+      "plus": [
+       "README.md"
+      ]
+     },
+     "known_bad": [
+      {
+       "why": "an extra name ignored (a subset compare)",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"review\"}"
+      },
+      {
+       "why": "inputs_missing for the extra name",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"review\", \"error\": \"inputs_missing: README.md\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "03b.handoff": {
+   "row": "03b",
+   "why": "handoff with IL(handoff) plus README.md -> inputs_differ naming README.md",
+   "runs": [
+    {
+     "why": "handoff --input IL(handoff) plus README.md",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "README.md"
+       ]
+      },
+      "findings": "absent"
+     },
+     "inputs": {
+      "of": "handoff",
+      "plus": [
+       "README.md"
+      ]
+     },
+     "known_bad": [
+      {
+       "why": "an extra name ignored (a subset compare)",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"handoff\"}"
+      },
+      {
+       "why": "inputs_missing for the extra name",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"handoff\", \"error\": \"inputs_missing: README.md\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "03c": {
+   "row": "03c",
+   "why": "test: IL(test) reversed with fixtures/known-bad/C-ACME-01.json twice -> exit 0 on G; the same order and repeat minus fixtures/known-bad/C-ACME-02.json -> inputs_differ (a set compare, not a list compare)",
+   "runs": [
+    {
+     "why": "test --input IL(test) reversed, one name twice",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "test"
+     },
+     "inputs": {
+      "of": "test",
+      "order": "reverse",
+      "repeat": [
+       "fixtures/known-bad/C-ACME-01.json"
+      ]
+     },
+     "known_bad": [
+      {
+       "why": "an order-sensitive compare",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"test\", \"error\": \"inputs_differ: tests/test_acme.py\"}"
+      },
+      {
+       "why": "a repeat-sensitive compare",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"test\", \"error\": \"inputs_differ: fixtures/known-bad/C-ACME-01.json\"}"
+      }
+     ]
+    },
+    {
+     "why": "test --input the same order and repeat minus fixtures/known-bad/C-ACME-02.json",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "fixtures/known-bad/C-ACME-02.json"
+       ]
+      },
+      "findings": "absent"
+     },
+     "inputs": {
+      "of": "test",
+      "order": "reverse",
+      "repeat": [
+       "fixtures/known-bad/C-ACME-01.json"
+      ],
+      "minus": [
+       "fixtures/known-bad/C-ACME-02.json"
+      ]
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "03c.claim": {
+   "row": "03c",
+   "why": "claim: IL(claim) reversed with docs/specs/acme-claims.md twice -> exit 0 on G; the same order and repeat minus docs/specs/acme-spec.md -> inputs_differ (a set compare, not a list compare)",
+   "runs": [
+    {
+     "why": "claim --input IL(claim) reversed, one name twice",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "claim"
+     },
+     "inputs": {
+      "of": "claim",
+      "order": "reverse",
+      "repeat": [
+       "docs/specs/acme-claims.md"
+      ]
+     },
+     "known_bad": [
+      {
+       "why": "an order-sensitive compare",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"claim\", \"error\": \"inputs_differ: docs/specs/acme-spec.md\"}"
+      },
+      {
+       "why": "a repeat-sensitive compare",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"claim\", \"error\": \"inputs_differ: docs/specs/acme-claims.md\"}"
+      }
+     ]
+    },
+    {
+     "why": "claim --input the same order and repeat minus docs/specs/acme-spec.md",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "docs/specs/acme-spec.md"
+       ]
+      },
+      "findings": "absent"
+     },
+     "inputs": {
+      "of": "claim",
+      "order": "reverse",
+      "repeat": [
+       "docs/specs/acme-claims.md"
+      ],
+      "minus": [
+       "docs/specs/acme-spec.md"
+      ]
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "03c.review": {
+   "row": "03c",
+   "why": "review: IL(review) reversed with docs/specs/acme-review-facts.json twice -> exit 0 on G; the same order and repeat minus docs/specs/acme-claims-map.json -> inputs_differ (a set compare, not a list compare)",
+   "runs": [
+    {
+     "why": "review --input IL(review) reversed, one name twice",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "review"
+     },
+     "inputs": {
+      "of": "review",
+      "order": "reverse",
+      "repeat": [
+       "docs/specs/acme-review-facts.json"
+      ]
+     },
+     "known_bad": [
+      {
+       "why": "an order-sensitive compare",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"review\", \"error\": \"inputs_differ: tests/test_acme.py\"}"
+      },
+      {
+       "why": "a repeat-sensitive compare",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"review\", \"error\": \"inputs_differ: docs/specs/acme-review-facts.json\"}"
+      }
+     ]
+    },
+    {
+     "why": "review --input the same order and repeat minus docs/specs/acme-claims-map.json",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "review",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "docs/specs/acme-claims-map.json"
+       ]
+      },
+      "findings": "absent"
+     },
+     "inputs": {
+      "of": "review",
+      "order": "reverse",
+      "repeat": [
+       "docs/specs/acme-review-facts.json"
+      ],
+      "minus": [
+       "docs/specs/acme-claims-map.json"
+      ]
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "03c.handoff": {
+   "row": "03c",
+   "why": "handoff: IL(handoff) reversed with docs/specs/acme-handoff.json twice -> exit 0 on G; the same order and repeat minus tests/test_acme.py -> inputs_differ (a set compare, not a list compare)",
+   "runs": [
+    {
+     "why": "handoff --input IL(handoff) reversed, one name twice",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "handoff"
+     },
+     "inputs": {
+      "of": "handoff",
+      "order": "reverse",
+      "repeat": [
+       "docs/specs/acme-handoff.json"
+      ]
+     },
+     "known_bad": [
+      {
+       "why": "an order-sensitive compare",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"handoff\", \"error\": \"inputs_differ: tests/test_acme.py\"}"
+      },
+      {
+       "why": "a repeat-sensitive compare",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"handoff\", \"error\": \"inputs_differ: docs/specs/acme-handoff.json\"}"
+      }
+     ]
+    },
+    {
+     "why": "handoff --input the same order and repeat minus tests/test_acme.py",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "tests/test_acme.py"
+       ]
+      },
+      "findings": "absent"
+     },
+     "inputs": {
+      "of": "handoff",
+      "order": "reverse",
+      "repeat": [
+       "docs/specs/acme-handoff.json"
+      ],
+      "minus": [
+       "tests/test_acme.py"
+      ]
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "03d": {
+   "row": "03d",
+   "why": "G minus one Covers line: claim with IL(claim) minus the spec -> inputs_differ, not exit 1; with the full list the claim gate's finding decides (exit 1)",
+   "runs": [
+    {
+     "why": "claim --input IL(claim) minus the spec, a Covers line gone",
+     "world": [
+      {
+       "op": "drop_line",
+       "path": "docs/specs/acme-claims.md",
+       "line": "Covers: R-ACME-02"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "docs/specs/acme-spec.md"
+       ]
+      },
+      "findings": "absent"
+     },
+     "inputs": {
+      "of": "claim",
+      "minus": [
+       "docs/specs/acme-spec.md"
+      ]
+     },
+     "known_bad": [
+      {
+       "why": "the claim gate ran before the compare: exit 1",
+       "exit": 1,
+       "stdout": "{\"ok\": false, \"exit\": 1, \"phase\": \"claim\", \"findings\": {\"uncovered_requirements\": [\"R-ACME-02\"], \"unknown_covers\": {}, \"claims_without_covers\": {\"C-ACME-02\": \"no_covers_line\"}, \"unpinned_spec\": []}}"
+      }
+     ]
+    },
+    {
+     "why": "twin: the full IL(claim) on the same world -> the claim gate's exit 1",
+     "world": [
+      {
+       "op": "drop_line",
+       "path": "docs/specs/acme-claims.md",
+       "line": "Covers: R-ACME-02"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 1,
+      "phase": "claim"
+     },
+     "inputs": {
+      "of": "claim"
+     },
+     "known_bad": [
+      {
+       "why": "inputs_differ for the right list",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"claim\", \"error\": \"inputs_differ: docs/specs/acme-spec.md\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "03e": {
+   "row": "03e",
+   "why": "G + a test file that writes <T>/sentinel at import (T outside R): IL(test) minus one fixture -> no sentinel (no pytest run); the full list -> sentinel (the null-target)",
+   "runs": [
+    {
+     "why": "test --input IL(test) minus C-ACME-02's fixture",
+     "world": [
+      {
+       "op": "write_test_variant",
+       "variant": "import_sentinel"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "fixtures/known-bad/C-ACME-02.json"
+       ]
+      },
+      "findings": "absent"
+     },
+     "inputs": {
+      "of": "test",
+      "minus": [
+       "fixtures/known-bad/C-ACME-02.json"
+      ]
+     },
+     "world_expect": {
+      "sentinel": false
+     },
+     "known_bad": []
+    },
+    {
+     "why": "test --input the full IL(test): pytest imports the tests",
+     "world": [
+      {
+       "op": "write_test_variant",
+       "variant": "import_sentinel"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": null,
+      "phase": "test"
+     },
+     "inputs": {
+      "of": "test"
+     },
+     "world_expect": {
+      "sentinel": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "03f": {
+   "row": "03f",
+   "why": "G minus facts: review with --input -> inputs_missing, never facts_missing; without --input -> exit 1 facts_missing",
+   "runs": [
+    {
+     "why": "review --input IL(review) with the facts file gone",
+     "world": [
+      {
+       "op": "delete",
+       "path": "docs/specs/acme-review-facts.json"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "review",
+      "error": {
+       "token": "inputs_missing",
+       "paths": [
+        "docs/specs/acme-review-facts.json"
+       ]
+      },
+      "not_tokens": [
+       "facts_missing"
+      ]
+     },
+     "inputs": {
+      "of": "review"
+     },
+     "known_bad": [
+      {
+       "why": "the facts read before the list",
+       "exit": 1,
+       "stdout": "{\"ok\": false, \"exit\": 1, \"phase\": \"review\", \"findings\": {\"facts_missing\": [\"docs/specs/acme-review-facts.json\"]}}"
+      },
+      {
+       "why": "inputs_missing next to a facts_missing finding",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"review\", \"error\": \"inputs_missing: docs/specs/acme-review-facts.json\", \"findings\": {\"facts_missing\": [\"docs/specs/acme-review-facts.json\"]}}"
+      }
+     ]
+    },
+    {
+     "why": "review without --input, the facts file gone: exit 1 facts_missing",
+     "world": [
+      {
+       "op": "delete",
+       "path": "docs/specs/acme-review-facts.json"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json"
+     ],
+     "expect": {
+      "exit": 1,
+      "phase": "review",
+      "findings_has": "facts_missing"
+     },
+     "known_bad": [
+      {
+       "why": "inputs_missing without --input (nothing to compare)",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"review\", \"error\": \"inputs_missing: docs/specs/acme-review-facts.json\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "03a.no-handoff-run": {
+   "row": "03a",
+   "why": "a layout copy whose check_handoff.py logs each run as a process: a handoff list that differs runs no check_handoff; the full list runs it (twin, so the log can fill)",
+   "runs": [
+    {
+     "why": "handoff --input IL(handoff) minus the handoff file: no check_handoff run",
+     "world": [],
+     "tg": {
+      "layout": [
+       "claims_check",
+       "check_handoff"
+      ],
+      "record": "check_handoff"
+     },
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "docs/specs/acme-handoff.json"
+       ]
+      },
+      "findings": "absent"
+     },
+     "inputs": {
+      "of": "handoff",
+      "minus": [
+       "docs/specs/acme-handoff.json"
+      ]
+     },
+     "world_expect": {
+      "check_handoff_runs": "none"
+     },
+     "known_bad": []
+    },
+    {
+     "why": "twin: handoff --input the full IL(handoff): check_handoff runs",
+     "world": [],
+     "tg": {
+      "layout": [
+       "claims_check",
+       "check_handoff"
+      ],
+      "record": "check_handoff"
+     },
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "handoff"
+     },
+     "inputs": {
+      "of": "handoff"
+     },
+     "world_expect": {
+      "check_handoff_runs": "some"
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "03e.handoff": {
+   "row": "03e",
+   "why": "G + a test file that writes <T>/sentinel at import (T outside R): handoff with IL(handoff) minus one fixture -> no sentinel (no pytest run); the full list -> sentinel (the null-target)",
+   "runs": [
+    {
+     "why": "handoff --input IL(handoff) minus C-ACME-02's fixture",
+     "world": [
+      {
+       "op": "write_test_variant",
+       "variant": "import_sentinel"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "fixtures/known-bad/C-ACME-02.json"
+       ]
+      },
+      "findings": "absent"
+     },
+     "inputs": {
+      "of": "handoff",
+      "minus": [
+       "fixtures/known-bad/C-ACME-02.json"
+      ]
+     },
+     "world_expect": {
+      "sentinel": false
+     },
+     "known_bad": []
+    },
+    {
+     "why": "twin: handoff --input the full IL(handoff): pytest imports the tests",
+     "world": [
+      {
+       "op": "write_test_variant",
+       "variant": "import_sentinel"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": null,
+      "phase": "handoff"
+     },
+     "inputs": {
+      "of": "handoff"
+     },
+     "world_expect": {
+      "sentinel": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "03h": {
+   "row": "03h",
+   "why": "G with a facts file that is no valid facts file (`{}`): review with --input IL(review) minus the spec -> inputs_differ naming the spec, never facts_invalid (the lists compare before the facts file is read); the full list -> exit 1 facts_invalid (the file does read as invalid)",
+   "runs": [
+    {
+     "why": "review --input IL(review) minus the spec, the facts file `{}`",
+     "world": [
+      {
+       "op": "write",
+       "path": "docs/specs/acme-review-facts.json",
+       "text": "{}\n"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "review",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "docs/specs/acme-spec.md"
+       ]
+      },
+      "findings": "absent",
+      "not_tokens": [
+       "facts_invalid",
+       "facts_missing"
+      ]
+     },
+     "inputs": {
+      "of": "review",
+      "minus": [
+       "docs/specs/acme-spec.md"
+      ]
+     },
+     "known_bad": [
+      {
+       "why": "the facts file read before the lists compare: exit 1 facts_invalid",
+       "exit": 1,
+       "stdout": "{\"ok\": false, \"exit\": 1, \"phase\": \"review\", \"findings\": {\"facts_invalid\": [\"docs/specs/acme-review-facts.json\"]}}"
+      },
+      {
+       "why": "inputs_differ next to a facts_invalid finding",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"review\", \"error\": \"inputs_differ: docs/specs/acme-spec.md\", \"findings\": {\"facts_invalid\": [\"docs/specs/acme-review-facts.json\"]}}"
+      }
+     ]
+    },
+    {
+     "why": "twin: the full IL(review) on the same world -> exit 1 facts_invalid",
+     "world": [
+      {
+       "op": "write",
+       "path": "docs/specs/acme-review-facts.json",
+       "text": "{}\n"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 1,
+      "phase": "review",
+      "findings_has": "facts_invalid"
+     },
+     "inputs": {
+      "of": "review"
+     },
+     "known_bad": [
+      {
+       "why": "inputs_differ for the right list",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"review\", \"error\": \"inputs_differ: docs/specs/acme-spec.md\"}"
+      },
+      {
+       "why": "the invalid facts file passed (a clean review)",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"review\"}"
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "special": {
+  "03g": {
+   "why": "spec line of R-TRUTH-02: GP checker mode, stage test, both --input lists IL(test) minus the test file",
+   "stage": "test",
+   "inputs": {
+    "of": "test",
+    "minus": [
+     "tests/test_acme.py"
+    ]
+   },
+   "gp_exit": 1,
+   "status": "fail",
+   "report_holds": "inputs_differ: tests/test_acme.py",
+   "known_bad": [
+    {
+     "why": "today: python3 cannot open the missing script; a fail row holding its stderr",
+     "gp_exit": 1,
+     "rows": [
+      {
+       "slug": "acme",
+       "stage": "test",
+       "status": "fail",
+       "report": "\n--- stderr ---\npython3: can't open file 'truth_gate.py': [Errno 2] No such file or directory\n"
+      }
+     ]
+    },
+    {
+     "why": "no row: refused before the checker",
+     "gp_exit": 2,
+     "rows": []
+    },
+    {
+     "why": "a pass row (the handed list trusted)",
+     "gp_exit": 0,
+     "rows": [
+      {
+       "slug": "acme",
+       "stage": "test",
+       "status": "pass",
+       "report": "{\"ok\": true, \"exit\": 0, \"phase\": \"test\"}"
+      }
+     ]
+    },
+    {
+     "why": "two rows",
+     "gp_exit": 1,
+     "rows": [
+      {
+       "slug": "acme",
+       "stage": "test",
+       "status": "fail",
+       "report": "{\"error\": \"inputs_differ: tests/test_acme.py\"}"
+      },
+      {
+       "slug": "acme",
+       "stage": "test",
+       "status": "fail",
+       "report": "{\"error\": \"inputs_differ: tests/test_acme.py\"}"
+      }
+     ]
+    },
+    {
+     "why": "inputs_differ naming another file",
+     "gp_exit": 1,
+     "rows": [
+      {
+       "slug": "acme",
+       "stage": "test",
+       "status": "fail",
+       "report": "{\"error\": \"inputs_differ: fixtures/known-bad/C-ACME-01.json\"}"
+      }
+     ]
+    },
+    {
+     "why": "a fail row from the gate's own findings, no compare",
+     "gp_exit": 1,
+     "rows": [
+      {
+       "slug": "acme",
+       "stage": "test",
+       "status": "fail",
+       "report": "{\"ok\": false, \"exit\": 1, \"phase\": \"test\", \"findings\": {\"no_red_test\": []}}"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}
