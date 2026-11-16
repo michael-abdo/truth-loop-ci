@@ -10,7 +10,9 @@ Workflow script API (args, agent, parallel, pipeline, phase, log, budget, workfl
 stub, HARNESS_JS of test_gate_phase_workflow.py, imported and cut at one anchor (never copied); CSTUB_HEAD below
 holds its agent(). agent() answers by label (claims, tests, claims-check, claims-check-final, claims-check-spec,
 review, claims-recheck, equivalents-judge, handoff) from the row, a claims-recheck or equivalents-judge answer chosen
-by opts.model (null or unlisted: that model answers nothing); and, for any other label, by content: a writer prompt
+by opts.model (null or unlisted: that model answers nothing); a lane label (`tests:<key>`, `tests-merge`,
+`review:<key>`, `review-merge`) from the row only when the row names it in its answers (C-TRUTH-33's throw sweep;
+every other row leaves it schema-filled); and, for any other label, by content: a writer prompt
 (a TG line: a token ending in truth_gate.py followed by `facts`) answers R-TRUTH-06's echo computed from its J by
 Derive, or the row's override, plus `sha256` = the row's digest for that write (H1, then H2); a commit prompt (holds
 `docs: review facts for <slug>`) answers every string field whose name holds `sha` with that digest; a base-read
@@ -36,7 +38,8 @@ writes the sample out.
 Red today by design: the child at base ignores gate_scripts_dir, facts_path and test_command, logs and returns the
 first-choice re-check model and has no equivalents_judge.model, so every row of 29 to 33 reads red; the halves that
 hold today pair with a half that needs the build (claims 0.4): each 34 row with 29a, 31c with 31a, 32d with 32a, 33f
-with 33a, and 32c's own absent name with its base names.
+with 33a, each plain half of a 33 row (`also_plain`) after that row's own tail check, and 32c's own absent name with
+its base names.
 """
 import functools
 import json
@@ -319,7 +322,10 @@ async function agent(prompt, opts) {
     kind: 'other' }
   calls.push(rec)
   let answer
-  if (LABELS.includes(rec.label)) {
+  // a lane label (`tests:<key>`, `tests-merge`, `review:<key>`, `review-merge`) is schema-filled as today unless a row
+  // names it in `answers` (C-TRUTH-33's sweep makes a lane or a merge fail that way); no other row changes
+  const named = !!rec.label && Object.prototype.hasOwnProperty.call(sc.answers || {}, rec.label)
+  if (LABELS.includes(rec.label) || named) {
     rec.kind = 'label'
     answer = labelAnswer(rec.label, rec.model, o.schema)
   } else {
@@ -329,7 +335,9 @@ async function agent(prompt, opts) {
       const w = writerAnswer(tg)
       rec.write_no = w.n
       rec.echo = w.out
-      answer = relayInto(w.out, o.schema, w.digest)
+      // a row may make the writer's relay answer nothing at all (`writer: {"<n>": {"nothing": true}}`)
+      const ovw = (sc.writer || {})[String(w.n)]
+      answer = ovw && ovw.nothing ? null : relayInto(w.out, o.schema, w.digest)
     } else if (A.slug && text.includes(`docs: review facts for ${A.slug}`)) {
       rec.kind = 'commit'
       rec.digest = lastDigest
@@ -422,6 +430,10 @@ RECHECK = {  # claims-recheck answers (RECHECK_SCHEMA), chosen by name in a fixt
                          entry("claims §0.4", "SUPPORTED", can_say_no=False, note="its test cannot say no"),
                          entry("C-ACME-09 e15", "SUPPORTED")],
              "wording_only_hunks": 2, "summary": "four entries, one toothless"},
+    "pair": {"changed": True, "diff_stat": "docs/specs/acme-claims.md | 6 ++++--",
+             "entries": [entry("C-ACME-01", "SUPPORTED"), entry("C-ACME-02 b2", "INVENTED", note="a sensible default"),
+                         entry("C-ACME-03 b3", "INVENTED", note="a sensible default")],
+             "wording_only_hunks": 1, "summary": "three entries, two invented"},
 }
 JUDGE = {  # equivalents-judge answers (EQUIV_SCHEMA)
     "clean": {"checked": 1, "survivors": [], "equivalent": [{"mutant": "M2", "reason": "no input the claims allow tells them apart"}],
@@ -482,6 +494,13 @@ def stub_row(setup, repo):
     answers.update(setup.get("answers", {}))
     if "final_test_files" in setup:
         answers["review"]["final_test_files"] = list(setup["final_test_files"])
+    for path, value in setup.get("patch", {}).items():  # one field of an answer: a dotted path, e.g. tests.by_model.model-t.test_files
+        *parents, leaf = path.split(".")
+        node = answers
+        for k in parents:
+            node = node[k]
+        assert leaf in node, f"patch {path}: the answer has no such field (a fixture typo would pass nothing)"
+        node[leaf] = json.loads(json.dumps(value))
     row = {"args": args, "args_absent": False, "answers": answers, "digests": [H1, H2],
            "writer": setup.get("writer", {}), "base_facts": setup.get("base_facts")}
     if "other_facts" in setup:
@@ -611,9 +630,9 @@ def projection(items, keys):
 
 def j_problems(j, row, exp, n):
     """J of write n against the stub's own answers (R17): C-TRUTH-29's J, field by field, compared whole."""
-    rb, jb = exp.get("recheck_by", "model-c"), exp.get("judge_by", "model-c")
+    rb, jb, rv = exp.get("recheck_by", "model-c"), exp.get("judge_by", "model-c"), exp.get("review_by", AUTHORS["review"])
     rc = row["answers"]["claims-recheck"]["by_model"][rb]
-    want_models = dict(AUTHORS, recheck=rb, equivalents=jb if n == 2 else None)
+    want_models = dict(AUTHORS, review=rv, recheck=rb, equivalents=jb if n == 2 else None)
     if not isinstance(j, dict):
         return [f"write {n}: J is not a JSON object"]
     p = [f"write {n}: J lacks {k}" for k in ("models", "independence_ok", "recheck", "equivalents") if k not in j]
@@ -621,8 +640,8 @@ def j_problems(j, row, exp, n):
         return p
     if j["models"] != want_models:
         p.append(f"write {n}: J models {short(j['models'])}, want {want_models}")
-    # the child's flag: reviewer apart from both authors (true in every row) and no toothless entry
-    indep = not any(e["test_can_say_no"] is False for e in rc["entries"])
+    # the child's flag, as its result prints it: the reviewer's model apart from both authors' and no toothless entry
+    indep = rv not in (AUTHORS["claims"], AUTHORS["tests"]) and not any(e["test_can_say_no"] is False for e in rc["entries"])
     if j["independence_ok"] is not indep:
         p.append(f"write {n}: J independence_ok {j['independence_ok']!r}, want {indep!r}")
     r = j["recheck"]
@@ -676,6 +695,105 @@ def throw_problems(run, exp):
     return p
 
 
+GIT_OPT_WORD = ("-c", "--git-dir", "--work-tree", "--namespace")  # git's own options that take the next word
+GIT_ADD_BROAD = ("-A", "--all", "-u", "--update")
+
+
+def git_commands(prompt, repo, facts):
+    """Each `git add` and `git commit` the prompt spells, in order: {sub, words, dir}. A line goes through shlex (one it
+    cannot split is prose); a command ends at a shell control operator or the line's end. `dir` = its `-C`, else the `cd`
+    before it on its line, else the last path under `repo` the prompt named before the line's first `git` (the prose
+    that says where to run; a path ending in the facts file names that file, so it counts as its folder); None if none."""
+    out, before = [], ""
+    for line in prompt.split("\n"):
+        try:
+            w = [t.strip("`") for t in shlex.split(line)]
+        except ValueError:
+            before += line + "\n"
+            continue
+        first = w.index("git") if "git" in w else len(w)
+        lead = re.findall(re.escape(repo) + r"[^\s,;:()'\"`]*", before + " ".join(w[:first]))
+        prose = lead[-1].rstrip(".") if lead else None
+        if prose and prose.endswith("/" + facts):
+            prose = prose[:-len(facts) - 1]
+        k = first
+        while k < len(w):
+            if w[k] != "git":
+                k += 1
+                continue
+            i, c_opt = k + 1, None
+            while i < len(w) and w[i].startswith("-"):
+                if w[i] == "-C" and i + 1 < len(w):
+                    c_opt, i = w[i + 1], i + 2
+                elif w[i] in GIT_OPT_WORD and i + 1 < len(w):
+                    i += 2
+                else:
+                    i += 1
+            j = i + 1
+            while j < len(w) and w[j] not in SHELL_CONTROL and w[j] != "git":
+                j += 1
+            cds = [w[x + 1] for x in range(k) if w[x] == "cd" and x + 1 < len(w)]
+            if i < len(w) and w[i] in ("add", "commit"):
+                out.append({"sub": w[i], "words": w[i + 1:j], "dir": c_opt or (cds[-1] if cds else None) or prose})
+            k = j
+        before += line + "\n"
+    return out
+
+
+def commit_parts(words):
+    """(message, flags, paths) of the words after `git commit`: -m / --message take the message; `--` starts the paths."""
+    msg, flags, paths, dd, i = None, [], [], False, 0
+    while i < len(words):
+        t = words[i]
+        if dd:
+            paths.append(t)
+        elif t == "--":
+            dd = True
+        elif t.startswith("--message="):
+            msg = t.split("=", 1)[1]
+        elif t == "--message" or re.fullmatch(r"-[A-Za-z]*m", t):
+            msg = words[i + 1] if i + 1 < len(words) else None
+            flags.append(t)
+            i += 1
+        elif t.startswith("-m") and not t.startswith("--"):
+            msg = t[2:]
+        elif t.startswith("-"):
+            flags.append(t)
+        elif "/" in t or "." in t:  # a loose word that looks like a path; any other loose word reads as prose
+            paths.append(t)
+        i += 1
+    return msg, flags, paths
+
+
+def commit_problems(call, args, n):
+    """Commit prompt n against R-TRUTH-12 change 1: in the review worktree, `git add` of the facts file alone, then
+    `git commit -m "docs: review facts for <slug>"` without -a (a commit of anything else, or anywhere else, is a fault)."""
+    review, facts = wt(args, "review"), args["facts_path"]
+    want_msg = f"docs: review facts for {args['slug']}"
+    cmds = git_commands(call["prompt"], args["repo"], facts)
+    adds, commits = [c for c in cmds if c["sub"] == "add"], [c for c in cmds if c["sub"] == "commit"]
+    if len(adds) != 1 or len(commits) != 1:
+        return [f"commit {n}: {len(adds)} `git add` and {len(commits)} `git commit` commands in the prompt (one of each wanted)"]
+    p = []
+    for c in adds + commits:
+        got = os.path.normpath(c["dir"]) if c["dir"] else None
+        if got != review:
+            p.append(f"commit {n}: `git {c['sub']}` runs in {got!r}, want the review worktree {review}")
+    ok_paths = {os.path.normpath(facts), os.path.normpath(f"{review}/{facts}")}
+    a_words = adds[0]["words"]
+    a_paths = [os.path.normpath(x) for x in a_words if not x.startswith("-") and ("/" in x or "." in x)]
+    if any(x in GIT_ADD_BROAD for x in a_words) or len(a_paths) != 1 or a_paths[0] not in ok_paths:
+        p.append(f"commit {n}: `git add {' '.join(a_words)}` stages more or less than the facts file {facts} alone")
+    msg, flags, paths = commit_parts(commits[0]["words"])
+    if msg != want_msg:
+        p.append(f"commit {n}: the commit message {msg!r}, want {want_msg!r}")
+    if any(f in ("-a", "--all") or re.fullmatch(r"-[A-Za-z]*a[A-Za-z]*", f) for f in flags):
+        p.append(f"commit {n}: `git commit {' '.join(commits[0]['words'])}` takes every tracked change, not the facts file alone")
+    if paths and (len(paths) != 1 or os.path.normpath(paths[0]) not in ok_paths):
+        p.append(f"commit {n}: `git commit` names paths {paths}, want none or the facts file {facts} alone")
+    return p
+
+
 def problems_29(run, exp, ctx):
     p = throw_problems(run, exp)
     if "calls" in exp and len(run.calls) != exp["calls"]:
@@ -686,6 +804,10 @@ def problems_29(run, exp, ctx):
         for n, call in enumerate(run.writers, 1):
             wp, j = writer_j(call, run.args, n)
             p += wp + (j_problems(j, run.row, exp, n) if j is not None else [])
+            if isinstance(j, dict) and isinstance(run.returned, dict) and j.get("independence_ok") is not run.returned.get("independence_ok"):
+                p.append(f"write {n}: J independence_ok {j.get('independence_ok')!r} is not the flag the result prints, {run.returned.get('independence_ok')!r}")
+    for n, call in enumerate([c for c in run.calls if c["kind"] == "commit"], 1):
+        p += commit_problems(call, run.args, n)
     return p
 
 
@@ -693,9 +815,9 @@ def problems_29(run, exp, ctx):
 def problems_30(run, exp, ctx):
     p = throw_problems(run, exp)
     rb, jb = exp["recheck_by"], exp["judge_by"]
-    for label, want in (("claims-recheck", exp.get("recheck_calls")), ("equivalents-judge", exp.get("judge_calls"))):
+    for label, want in (("claims-recheck", exp["recheck_calls"]), ("equivalents-judge", exp["judge_calls"])):
         got = [c["model"] for c in run.labelled(label)]
-        if want is not None and got != want:
+        if got != want:
             p.append(f"{label} calls by {got}, want {want} (the stub answers only {want[-1]})")
     if not isinstance(run.returned, dict):
         p.append("no result to read")
@@ -764,17 +886,28 @@ def git(w, *argv):
     return p.stdout
 
 
-def build_w(w):
-    """W: a temp git repo standing in for the review worktree (claims 0.2's G: spec, claims, tests, fixtures, map)."""
+G_EXTRAS = {  # files a reviewer may list beside the test file: two that the child's rule keeps, two it drops
+    "tests/test_review.py": b'def test_C_ACME_02_second_file():\n    """@claim C-ACME-02"""\n    assert True\n',
+    "web/acme.test.js": b"// @claim C-ACME-01\ntest('acme', () => {})\n",
+    "tests/conftest.py": b"# shared setup for the acme tests\n",
+    "tests/helper.py": b"def helper():\n    return 1\n",
+}
+
+
+def build_w(w, named=("tests/test_acme.py",)):
+    """W: a temp git repo standing in for the review worktree (claims 0.2's G: spec, claims, tests, fixtures, map).
+    The map names exactly `named` (what the final claims check names); G_EXTRAS exist in W whether named or not."""
     put(w, "docs/specs/acme-spec.md", G_SPEC.encode())
     claims = (f"# acme claims\n\n> source: acme-spec.md sha256:{sha_bytes(G_SPEC.encode())}\n\n"
               "#### C-ACME-01 · a\n\nCovers: R-ACME-01\n\n#### C-ACME-02 · b\n\nCovers: R-ACME-02\n\n")
     put(w, "docs/specs/acme-claims.md", claims.encode())
     put(w, "tests/test_acme.py", G_TEST.encode())
+    for rel, data in G_EXTRAS.items():
+        put(w, rel, data)
     for cid in ("C-ACME-01", "C-ACME-02"):
         put(w, f"fixtures/known-bad/{cid}.json", b'{"verdict": "fail"}\n')
     p = subprocess.run([sys.executable, "-I", CLAIMS_CHECK, "--root", w, "--claims", f"{w}/docs/specs/acme-claims.md",
-                        "--tests", f"{w}/tests/test_acme.py", "--fixtures", f"{w}/fixtures/known-bad",
+                        *[x for f in named for x in ("--tests", f"{w}/{f}")], "--fixtures", f"{w}/fixtures/known-bad",
                         "--map-out", f"{w}/docs/specs/acme-claims-map.json"],
                        cwd=os.path.dirname(w), capture_output=True, text=True, timeout=NODE_TIMEOUT)
     assert p.returncode == 0, f"W's map: claims_check exit {p.returncode}: {p.stdout[-600:]} {p.stderr[-600:]}"
@@ -843,6 +976,7 @@ def problems_31(run, exp, ctx):
             p.append("the handoff prompt without test_command differs from the base child's for the same row")
         return p
     w = wt(run.args, "review")
+    t_words = [x for x in shlex.split(run.args["test_command"], comments=True)[1:] if not re.fullmatch(r"-q+|--quiet", x)]
     proc, lines, handoff = run_handoff_command(hp[0]["prompt"], w, ctx["work"])
     if proc is None:
         return p + ["the handoff prompt holds no `cd ...` command to run"]
@@ -853,8 +987,9 @@ def problems_31(run, exp, ctx):
     for k, line in enumerate(lines):
         if not has_rootdir(line["argv"], w):
             p.append(f"pytest call {k + 1} lacks --rootdir {w}: {short(line['argv'], 200)}")
-        if "tests/test_acme.py" not in line["argv"]:  # T's own words reach both calls (the collect and the run)
-            p.append(f"pytest call {k + 1} lacks T's test path: {short(line['argv'], 200)}")
+        missing = [x for x in t_words if x not in line["argv"]]  # T's own words reach both calls (collect and run)
+        if missing:
+            p.append(f"pytest call {k + 1} lacks T's words {missing}: {short(line['argv'], 200)}")
     collects = sum("--collect-only" in line["argv"] for line in lines)
     if lines and collects != 1:
         p.append(f"{collects} of the pytest calls collect only; want one collect and one run")
@@ -864,7 +999,7 @@ def problems_31(run, exp, ctx):
         p.append(f"handoff test_command {handoff.get('test_command')!r}, want {exp['test_command']!r} byte for byte")
     if "test_files" in exp:
         got = [f.get("path") for f in handoff.get("test_files", [])] if isinstance(handoff.get("test_files"), list) else None
-        if got != exp["test_files"]:
+        if got is None or sorted(got) != sorted(exp["test_files"]):  # a set of paths; the order stays open
             p.append(f"handoff test_files {got}, want {exp['test_files']}")
     return p
 
@@ -904,10 +1039,15 @@ def problems_33(run, exp, ctx):
     if tail is None:
         if "[facts-sha256:" in text:
             p.append(f"a tail without gate_scripts_dir: {short(text[-120:])}")
-        return p
-    hexd = {"none": "none", "H1": H1, "H2": H2}[tail]
-    if not text.endswith(f" [facts-sha256: {hexd}]"):
-        p.append(f"the throw does not end with [facts-sha256: {tail}]: ...{short(text[-140:], 140)}")
+    else:
+        hexd = {"none": "none", "H1": H1, "H2": H2}[tail]
+        if not text.endswith(f" [facts-sha256: {hexd}]"):
+            p.append(f"the throw does not end with [facts-sha256: {tail}]: ...{short(text[-140:], 140)}")
+    if exp.get("also_plain"):  # the same input without gate_scripts_dir: the same throw, and no tail (holds today)
+        plain = ctx["plain"]()
+        p += [f"without gate_scripts_dir: {x}" for x in throw_problems(plain, {"throw": True, "throw_has": exp.get("throw_has", [])})]
+        if "[facts-sha256:" in plain.throw_text():
+            p.append(f"a tail without gate_scripts_dir: {short(plain.throw_text()[-120:])}")
     return p
 
 
@@ -955,9 +1095,14 @@ def row_problems(cid, name, text, tmp_path, oracle=None):
     os.makedirs(repo)
     row = stub_row(setup, repo)
     if cid == C31 and not exp.get("base_prompt"):
-        build_w(wt(row["args"], "review"))
+        build_w(wt(row["args"], "review"), exp.get("test_files", ["tests/test_acme.py"]))
     counter = iter(range(1, 100))
-    ctx = {"work": work,
+
+    def plain():  # the same row without gate_scripts_dir and facts_path (C-TRUTH-33: no tail, same throw)
+        prow = stub_row(dict(setup, mode="plain"), repo)
+        return Run(run_child(os.path.join(work, "plain"), text, prow), prow, text)
+
+    ctx = {"work": work, "plain": plain,
            "rerun": lambda other: Run(run_child(os.path.join(work, f"rerun-{next(counter)}"), other, row), row, other)}
     run = Run(run_child(os.path.join(work, "stub"), text, row), row, text)
     return [f"{name}: {x}" for x in CHECKS[cid](run, exp, ctx)]
@@ -1162,9 +1307,10 @@ def test_C_TRUTH_30_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
 
 @pytest.mark.parametrize("name", row_params(C31))
 def test_C_TRUTH_31_given_test_command_the_handoff_uses_it_and_locks_map_named_tests_only(tmp_path, name):
-    """@claim C-TRUTH-31 · rows 31a-31c: the handoff prompt's command, run for real against W with the pytest shim,
-    makes both pytest calls with --rootdir W and writes test_command = T byte for byte and test_files without the
-    fixture the reviewer listed; without T the prompt is the base child's for the same files (paired with 31a)."""
+    """@claim C-TRUTH-31 · rows 31a-31c and their extensions: the handoff prompt's command, run for real against W with
+    the pytest shim, makes both pytest calls with --rootdir W and every word of T, and writes test_command = T byte
+    for byte (an irregular T too) and test_files = the test files the map names, none of the conftest, helper, claims
+    doc or fixture the reviewer listed; without T the prompt is the base child's for the same files (paired with 31a)."""
     assert_row(C31, name, tmp_path)
 
 

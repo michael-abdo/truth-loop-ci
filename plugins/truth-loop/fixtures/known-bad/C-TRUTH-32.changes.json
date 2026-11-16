@@ -496,6 +496,34 @@
         ]
       },
       "problem_contains": "lacks"
+    },
+    {
+      "name": "drops-carried-contradicts",
+      "rows": [
+        "32a-all"
+      ],
+      "edits": [
+        {
+          "find": "...listAt(BASEF, 'carried', 'contradicts'), ",
+          "replace": ""
+        }
+      ],
+      "problem_contains": "lacks"
+    },
+    {
+      "name": "drops-equivalents-survivors",
+      "rows": [
+        "32a",
+        "32a-all",
+        "32c"
+      ],
+      "edits": [
+        {
+          "find": "...listAt(BASEF, 'equivalents', 'survivors').map((n) => [n, detailAt(BASEF, 'equivalents', n)]), ",
+          "replace": ""
+        }
+      ],
+      "problem_contains": "lacks"
     }
   ]
 }

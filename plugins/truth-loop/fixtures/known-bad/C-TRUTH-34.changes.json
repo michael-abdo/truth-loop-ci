@@ -97,6 +97,31 @@
         "C-TRUTH-29",
         "29a"
       ]
+    },
+    "34f": {
+      "what": "a clean run with facts_path and no gate_scripts_dir (no writer, no commit, no base read)",
+      "setup": {
+        "mode": "plain+facts"
+      },
+      "expect": {},
+      "pair": [
+        "C-TRUTH-29",
+        "29a"
+      ]
+    },
+    "34g": {
+      "what": "a CONTRADICTS throw with facts_path and no gate_scripts_dir (no tail, no facts write)",
+      "setup": {
+        "mode": "plain+facts",
+        "recheck": {
+          "model-c": "contradicts"
+        }
+      },
+      "expect": {},
+      "pair": [
+        "C-TRUTH-29",
+        "29a"
+      ]
     }
   },
   "mutants": [
@@ -202,6 +227,49 @@
         }
       },
       "problem_contains": "result differs"
+    },
+    {
+      "name": "writer-on-facts-path-only",
+      "rows": [
+        "34f"
+      ],
+      "problem_contains": "calls differ",
+      "edits": [
+        {
+          "find": "if (GATE) await writeFacts(null, null)\n",
+          "replace": "if (GATE || A.facts_path) await writeFacts(null, null)\n"
+        },
+        {
+          "find": "if (GATE) await writeFacts(equiv, equivBy)\n",
+          "replace": "if (GATE || A.facts_path) await writeFacts(equiv, equivBy)\n"
+        }
+      ]
+    },
+    {
+      "name": "tail-on-facts-path-only",
+      "rows": [
+        "34g"
+      ],
+      "problem_contains": "[facts-sha256: none]",
+      "edits": [
+        {
+          "find": "(GATE ? ` [facts-sha256: ${factsSha || 'none'}]` : '')",
+          "replace": "(GATE || A.facts_path ? ` [facts-sha256: ${factsSha || 'none'}]` : '')"
+        }
+      ]
+    },
+    {
+      "name": "facts-path-required-without-gate",
+      "rows": [
+        "34a"
+      ],
+      "problem_contains": "calls differ",
+      "edits": [
+        {
+          "find": "if (GATE && !A.facts_path) throw Fail(",
+          "replace": "if (!A.facts_path) throw Fail("
+        }
+      ]
     }
   ]
 }

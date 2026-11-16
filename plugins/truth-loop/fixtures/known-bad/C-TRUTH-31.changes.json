@@ -44,6 +44,45 @@
         ]
       }
     },
+    "31a-quoted": {
+      "what": "31a with a T that has leading and trailing space, double spaces, a quoted -k expression and a trailing note: the handoff keeps it byte for byte and both pytest calls hold its words",
+      "setup": {
+        "mode": "testcmd",
+        "args": {
+          "test_command": "  pytest  -q -k 'C_ACME_01 or C_ACME_02'  tests/test_acme.py  # keep this note "
+        }
+      },
+      "expect": {
+        "throw": false,
+        "pytest_calls": 2,
+        "test_command": "  pytest  -q -k 'C_ACME_01 or C_ACME_02'  tests/test_acme.py  # keep this note "
+      }
+    },
+    "31b-files": {
+      "what": "the reviewer lists a second test file, a JS test, a conftest, a helper, the claims doc and a fixture: test_files = the three test files the map names",
+      "setup": {
+        "mode": "testcmd",
+        "final_test_files": [
+          "tests/test_acme.py",
+          "tests/conftest.py",
+          "tests/helper.py",
+          "tests/test_review.py",
+          "web/acme.test.js",
+          "docs/specs/acme-claims.md",
+          "fixtures/known-bad/C-ACME-01.json"
+        ]
+      },
+      "expect": {
+        "throw": false,
+        "pytest_calls": 2,
+        "test_command": "pytest -q tests/test_acme.py",
+        "test_files": [
+          "tests/test_acme.py",
+          "tests/test_review.py",
+          "web/acme.test.js"
+        ]
+      }
+    },
     "31c": {
       "what": "no T: the base child's command for the same files",
       "setup": {
@@ -151,6 +190,136 @@
         "test_command": "pytest -q  tests/test_acme.py"
       },
       "problem_contains": "byte for byte"
+    },
+    {
+      "name": "T-trimmed",
+      "rows": [
+        "31a-quoted"
+      ],
+      "edits": [
+        {
+          "find": "${shq(runCmd)} ${shq(JSON.stringify(handoffCfg))}",
+          "replace": "${shq(runCmd.trim())} ${shq(JSON.stringify(handoffCfg))}"
+        }
+      ],
+      "problem_contains": "byte for byte"
+    },
+    {
+      "name": "T-collapsed",
+      "rows": [
+        "31a-quoted"
+      ],
+      "edits": [
+        {
+          "find": "${shq(runCmd)} ${shq(JSON.stringify(handoffCfg))}",
+          "replace": "${shq(runCmd.replace(/\\s+/g, ' '))} ${shq(JSON.stringify(handoffCfg))}"
+        }
+      ],
+      "problem_contains": "byte for byte"
+    },
+    {
+      "name": "T-comment-stripped",
+      "rows": [
+        "31a-quoted"
+      ],
+      "edits": [
+        {
+          "find": "${shq(runCmd)} ${shq(JSON.stringify(handoffCfg))}",
+          "replace": "${shq(repoRunCmd(runCmd))} ${shq(JSON.stringify(handoffCfg))}"
+        }
+      ],
+      "problem_contains": "byte for byte"
+    },
+    {
+      "name": "T-unescaped-quotes",
+      "rows": [
+        "31a-quoted"
+      ],
+      "edits": [
+        {
+          "find": "${shq(runCmd)} ${shq(JSON.stringify(handoffCfg))}",
+          "replace": "'${runCmd}' ${shq(JSON.stringify(handoffCfg))}"
+        }
+      ],
+      "problem_contains": "handoff command exits"
+    },
+    {
+      "name": "files-py-only",
+      "rows": [
+        "31b-files"
+      ],
+      "edits": [
+        {
+          "find": "const handoffTestFiles = A.test_command ? relTestFiles :",
+          "replace": "const handoffTestFiles = A.test_command ? relTestFiles.filter((f) => /\\.py$/.test(f)) :"
+        }
+      ],
+      "problem_contains": "handoff test_files"
+    },
+    {
+      "name": "files-tests-dir",
+      "rows": [
+        "31b-files"
+      ],
+      "edits": [
+        {
+          "find": "const handoffTestFiles = A.test_command ? relTestFiles :",
+          "replace": "const handoffTestFiles = A.test_command ? relTestFiles.filter((f) => /^tests\\//.test(f)) :"
+        }
+      ],
+      "problem_contains": "handoff test_files"
+    },
+    {
+      "name": "files-not-fixtures",
+      "rows": [
+        "31b-files"
+      ],
+      "edits": [
+        {
+          "find": "const handoffTestFiles = A.test_command ? relTestFiles :",
+          "replace": "const handoffTestFiles = A.test_command ? (review.final_test_files || []).map(rel).filter((f) => !/^fixtures\\//.test(f)) :"
+        }
+      ],
+      "problem_contains": "handoff test_files"
+    },
+    {
+      "name": "files-not-json",
+      "rows": [
+        "31b-files"
+      ],
+      "edits": [
+        {
+          "find": "const handoffTestFiles = A.test_command ? relTestFiles :",
+          "replace": "const handoffTestFiles = A.test_command ? (review.final_test_files || []).map(rel).filter((f) => !/\\.json$/.test(f)) :"
+        }
+      ],
+      "problem_contains": "handoff test_files"
+    },
+    {
+      "name": "files-first-only",
+      "rows": [
+        "31b-files"
+      ],
+      "edits": [
+        {
+          "find": "const handoffTestFiles = A.test_command ? relTestFiles :",
+          "replace": "const handoffTestFiles = A.test_command ? relTestFiles.slice(0, 1) :"
+        }
+      ],
+      "problem_contains": "handoff test_files"
+    },
+    {
+      "name": "files-from-tests-author",
+      "rows": [
+        "31b-files"
+      ],
+      "edits": [
+        {
+          "find": "const handoffTestFiles = A.test_command ? relTestFiles :",
+          "replace": "const handoffTestFiles = A.test_command ? (tests.r.test_files || []).map(rel) :"
+        }
+      ],
+      "problem_contains": "handoff test_files"
     }
   ]
 }

@@ -918,19 +918,41 @@ Covers: R-TRUTH-12
 **Predicate.** With `gate_scripts_dir` set: no `facts_path` → a throw before any agent call. Right after the
 re-check answers, and again right after the judge answers, the child sends a writer prompt (`facts --root <review
 worktree> --facts <facts_path> --slug <its slug> --claims <claims path> --map <map path> --base <base> --facts-json
-<J>`, J one shell word), then, in a later prompt of its own, a commit prompt. J parsed = {models: {claims, tests,
-review: the models that wrote them; recheck, equivalents: the models that answered}, independence_ok: the child's
-flag, recheck: {changed, entries: the re-check's entries}, equivalents: {checked, survivors, equivalent} of the
-judge's answer}, with `equivalents` and `models.equivalents` null in the first J. The CONTRADICTS throw follows the
-first commit, the survivors throw the second. A writer answer with exit ≠ 0, or whose `models` or four lists differ
-from the child's own → a throw starting `facts: `, no commit prompt after that writer prompt. **Scope** the child
-with `gate_scripts_dir`. **Evidence** E3.
+<J>`, J one shell word), then, in a later prompt of its own, a commit prompt. The commit prompt names the review
+worktree and holds two commands, each ending its line or a shell operator: `git add <facts_path>` (that file alone) and
+`git commit -m "docs: review facts for <slug>"` (without `-a`, naming no other path). J parsed = {models: {claims,
+tests, review: the models that wrote them; recheck, equivalents: the models that answered}, independence_ok: the
+child's own flag, as its result prints it (base's formula: no review model, a `+` list, is the claims author's or the
+tests author's, and no re-check entry is toothless), recheck: {changed, entries: the re-check's entries}, equivalents:
+{checked, survivors, equivalent} of the judge's answer}, with `equivalents` and `models.equivalents` null in the first
+J. The CONTRADICTS throw follows the first commit, the survivors throw the second. A writer answer that is missing, has
+exit ≠ 0, or whose `models` (a key missing, extra or changed; key order aside) or four lists differ from the child's own
+→ a throw starting `facts: `, no commit prompt after that writer prompt, and ahead of the CONTRADICTS or survivors throw
+the same run would reach.
+**Scope** the child with `gate_scripts_dir`. **Evidence** E3.
 **Rows.** 29a no `facts_path` → throw, zero calls; 29b CONTRADICTS: writer, commit, throw; no judge, no handoff;
 29c survivors: writer, commit, judge, writer, commit, throw; no handoff; 29d clean: both writes and commits, then the
 handoff; 29e writer exit 2 in 29b → `facts: `, no commit; 29f an echo with another `contradicts` → `facts: `, no
-commit; 29g J's entries equal the stub's (claim, verdict, test_can_say_no).
+commit; 29g J's entries equal the stub's (claim, verdict, test_can_say_no), and a toothless entry turns the flag
+false. Every commit prompt of every row goes through the commit check above. Extensions (fixture rows with a `-`
+suffix): 29b-fallback the spec's own pass/fail run (the first re-check model answers nothing, the alternate gives a
+CONTRADICTS entry); 29d-unchanged a re-check that finds the claims doc unchanged (J `changed` false, no entries);
+29d-models-order both echoes name the models in sorted key order, no throw; 29e-lists, 29e-2 the exit alone decides, at
+write 1 and at write 2 (the echo still names the child's own models and lists); 29e-surv 29e-2 with a judge survivor:
+`facts: ` wins over the survivors throw; 29e-null, 29e-null2 a writer relay that answers nothing at write 1 and at write
+2; 29f-models, 29f-models-extra, 29f-invented, 29f-toothless, 29f-survivors, 29f-bare an echo that differs in `models`
+(a changed or an extra key), in `invented`, in `toothless`, in `survivors` (write 2), or that holds only `ok`, `exit`
+and `phase`; 29g-review-tests, 29g-review-claims 29d with the tests author, then the claims author, as `review_model`:
+J's flag false and the result prints the same flag, `models.review` names the reviewer (with the claims author the
+re-check and the judge answer from `fable`).
 **Tautology.** J compares with the stub's own answers (R17), so an agent-written or trimmed J reads red; 29e and 29f
-put the check before the commit.
+put the check before the commit. The commit prompt is read by the test's own shell split (never the stub's): a commit
+in the repo root, of the whole tree (`-A`, `-a`, a second path) or under another message reads red. The order of an
+echoed list is left open (R-TRUTH-06 names none), so every row lists names in the entries' order and a sequence
+compare and a set compare both read green; a JSON object has no key order, so 29d-models-order reads red on a compare
+of the models' text. A flag without the reviewer clause for the claims author, for the tests author or for both
+(toothless alone), a result that prints another flag than J records, and a re-check model recorded as the claims
+author each read red in a 29g-review row.
 
 #### C-TRUTH-30 · The child names the model that answered the re-check and the judge
 
@@ -943,8 +965,11 @@ new `equivalents_judge.model`, the judge log line) = `opts.model` of the agent c
 **Rows** (claims by `model-c`, tests by `model-t`, `review_model` `model-r`, so both try `model-c`, then the child's
 fixed fallback `opus`): 30a `model-c`'s re-check answers nothing, `opus` answers → `claims_recheck.model` `opus`,
 the log line `claims-recheck (opus)…`, J `models.recheck` `opus`; 30b the judge likewise → `equivalents_judge.model`
-`opus`, J `models.equivalents` `opus`; 30c no fallback → `model-c` everywhere; 30d 30a without `gate_scripts_dir`.
-**Tautology.** 30a's stub answers only for `opus`, so a hard-coded first choice reads red.
+`opus`, J `models.equivalents` `opus`; 30c no fallback → `model-c` everywhere; 30d 30a without `gate_scripts_dir`;
+30d-judge 30b without it; 30e `review_model` `model-c` (the claims author), so both try `fable` first and `fable`
+answers → `fable` in the result, J and the log lines.
+**Tautology.** 30a's stub answers only for `opus`, so a hard-coded first choice reads red. 30e's stub answers only
+for `fable`, so a record that names the claims author, not the model that answered, reads red.
 **Today.** 30a reads `model-c`; `equivalents_judge` has no `model`: red.
 
 #### C-TRUTH-31 · Given `test_command`, the child's handoff uses it and locks map-named tests only
@@ -952,16 +977,26 @@ the log line `claims-recheck (opus)…`, J `models.recheck` `opus`; 30b the judg
 Covers: R-TRUTH-12
 
 **Predicate.** With `test_command` T, the handoff prompt's command, run as the prompt says against a temp git repo
-standing in for the review worktree W, makes both pytest calls with `--rootdir W` and writes a handoff whose
-`test_command` = T byte for byte and whose `test_files` = the final test files the child's own test-file rule keeps
-(the map-named set when the final claims check is ok). Without T: today's command and file list. **Scope** the
-child's handoff step. **Evidence** E3 (the prompt); E4 (the handoff and the shim log of the real run).
+standing in for the review worktree W, makes both pytest calls with `--rootdir W` and every word of T (the quiet words
+`-q`, `-qq`, `--quiet` excepted: the child's script folds them into the one `-q` it adds), and writes a
+handoff whose `test_command` = T byte for byte (spaces, quotes and a trailing `# note` kept) and whose `test_files` =
+the final test files the child's own test-file rule keeps: every `test_*.py` and `*.test.js` file the review lists and
+no conftest, helper, claims doc or fixture (the map-named set when the final claims check is ok). Without T: today's
+command and file list. **Scope** the child's handoff step. **Evidence** E3 (the prompt); E4 (the handoff and the shim
+log of the real run).
 **Rows.** 31a T = `pytest -q tests/test_acme.py` with the pytest shim → two log lines, each with `--rootdir` then W;
 the handoff's `test_command` = T (spec line); 31b `final_test_files` [tests/test_acme.py,
 fixtures/known-bad/C-ACME-01.json] → `test_files` = [tests/test_acme.py] (spec line); 31c no T → the base child's
-command for the same files.
-**Tautology.** 31b's fixture path is what today's child locks as a test file; the run is real, so naming
-`--rootdir` in a prompt without passing it reads red.
+command for the same files. Extensions (fixture rows with a `-` suffix): 31a-gate 31a with `gate_scripts_dir`;
+31a-quoted a T with leading and trailing space, double spaces, `-k 'C_ACME_01 or C_ACME_02'` and a trailing note →
+`test_command` = T, both calls hold `-k` and its expression; 31b-files the review lists tests/test_acme.py,
+tests/test_review.py, web/acme.test.js, tests/conftest.py, tests/helper.py, the claims doc and a fixture, the tests
+author lists tests/test_acme.py alone → `test_files` = the first three (W's map names those three).
+**Tautology.** 31b's fixture path is what today's child locks as a test file; the run is real, so naming `--rootdir`
+in a prompt without passing it reads red. A T cleaned of its spaces or its note, a T whose quotes break the shell
+word, a rule that keeps `.py` files only or `tests/` only, one that lists the helper files or the first file alone,
+and one that reads the tests author's list each read red. The order of `test_files` is left open (the spec names
+none), so rows compare sorted paths.
 
 #### C-TRUTH-32 · Carried names from the base facts reach the re-check and the judge
 
@@ -976,9 +1011,14 @@ holds every name of its `equivalents.survivors` and `carried.survivors`, each wi
 (I7, B7, K7), carried.survivors [M9] (I9, B9, K9); the review leaves the claims doc alone → the re-check prompt holds
 the three names, the judge prompt M7, I7, B7, K7, M9, I9, B9, K9; 32b base facts absent → none of them, no throw;
 32c a prompt asking for the review branch's copy is answered with [X note] → `X note` in no prompt; 32d no
-`gate_scripts_dir` → no base-read prompt.
+`gate_scripts_dir` → no base-read prompt. Extension (a fixture row with a `-` suffix): 32a-all all four claim lists
+filled (`recheck.contradicts` C-ACME-09 e15 and claims §0.4, `recheck.toothless` C-ACME-03 t1, `carried.contradicts`
+C-ACME-04 c1, `carried.toothless` C-ACME-01) and the review changed the claims doc → the re-check prompt holds the five
+names, the judge prompt the same eight words as 32a.
 **Tautology.** The names exist only in the stub's base answer, so their presence proves the read; 32c kills a branch
-read.
+read. Each of the six lists has a mutant that drops it (read red in the row that fills it), one that takes a
+survivor's `input`, `breaks` and `kill_row` from the other list reads red, and one that reads the base file without
+`gate_scripts_dir` reads red in 32d.
 
 #### C-TRUTH-33 · Every child throw names the facts it last committed
 
@@ -986,12 +1026,31 @@ Covers: R-TRUTH-12
 
 **Predicate.** With `gate_scripts_dir` set every throw's message ends with ` [facts-sha256: <hex>]`, hex = the sha256
 of the facts the child last wrote and committed in this run, or ` [facts-sha256: none]` when it committed none.
-Without it no message holds `[facts-sha256:`. **Scope** every child throw. **Evidence** E3 (stub digests);
-C-TRUTH-37 checks real bytes.
+Without it no message holds `[facts-sha256:`, and the same input throws the same way as today. **Scope** every child
+throw the spec names or today's child raises: the argument checks, the doctrine check, the claims authors, the
+`test_units` checks, the tests phase (author, lanes, merge), both claims checks, the review (models, lanes, merge),
+the run-command check, the spec check, the facts writer, the re-check, CONTRADICTS, the judge, the survivors check
+and the handoff. **Evidence** E3 (stub digests); C-TRUTH-37 checks real bytes.
 **Rows.** 33a the final claims check not ok (before any write) → `none`; 33b CONTRADICTS after write 1 (digest H1)
-→ H1; 33c survivors after write 2 (H2) → H2; 33d a `facts:` throw at write 2 → H1; 33e no `facts_path` → `none`;
-33f 33a without `gate_scripts_dir` → no tail.
-**Tautology.** H1 ≠ H2 in the stub, so a constant or the first write's digest reads red.
+→ H1; 33c survivors after write 2 (H2) → H2; 33d a `facts:` throw at write 2 → H1, 33d-first one at write 1 →
+`none`; 33e no `facts_path` → `none`; 33f 33a without `gate_scripts_dir` → no tail. **The throw sweep** adds one row
+per throw site before write 1 (each → `none`): `33a-target` (a missing arg), `33a-doctrine`, `33a-authors`,
+`33a-unit-key`, `33a-unit-file`, `33a-unit-ids`, `33a-unit-dup`, `33a-unit-files`, `33a-lanes-tests`,
+`33a-tests-merge`, `33a-tests-conflict`, `33a-no-test-file`, `33a-check1` (exit 2), `33a-check1-null`,
+`33a-zero-claims`, `33a-review`, `33a-lanes-review`, `33a-review-merge`, `33a-review-conflict`, `33a-run-cmd`,
+`33a-check2-null`, `33a-spec-null`, `33a-spec-findings`, `33a-recheck`; and two after a write: `33b-judge` (→ H1),
+`33c-handoff` (→ H2). Each sweep row names a fragment of today's message (`throw_has`) and has a **plain half**
+(`also_plain`): the same input without `gate_scripts_dir` throws the same way and its message holds no
+`[facts-sha256:`.
+**Stub for this claim.** A row may also name a lane label (`tests:<key>`, `tests-merge`, `review:<key>`,
+`review-merge`) in its answers, and the C-stub then answers it from the row (null: that agent answers nothing), and may
+patch one field of a named answer (the tests author's `test_files` or `run_command`) so a sweep row reaches its
+check. A lane label no row names stays schema-filled as §0.3 says, so every other claim reads the stub as before.
+**Tautology.** H1 ≠ H2 in the stub, so a constant or the first write's digest reads red; each site has its own row,
+so a throw that drops the tail reads red in its row alone (the mutants strip one site at a time). Two throws the spec
+does not name, a base facts file that does not parse and a commit that does not confirm the file, are not pinned:
+nothing here can tell a build to raise them.
+**Today.** 33f and every plain half hold; every other row is red.
 
 #### C-TRUTH-34 · Without the new args the child behaves as at base, except the corrected model names
 
@@ -1003,9 +1062,13 @@ the same throws, the same `returned`, except `claims_recheck.model` and its log 
 `equivalents_judge.model`; every result key of base is present. **Scope** the child without the new args.
 **Evidence** E3 (the base text is the oracle).
 **Rows.** 34a a clean run; 34b a CONTRADICTS throw; 34c a survivors throw; 34d lanes (`test_units`); 34e a resumed
-run (`claims_branch`, `claims_sha`); each paired in its test with 29a (red today).
-**Tautology.** A differential against committed text, never against the build.
-**Today.** 34a to 34e hold; the pair is red.
+run (`claims_branch`, `claims_sha`); 34f a clean run and 34g a CONTRADICTS throw, each with `facts_path` named and no
+`gate_scripts_dir` (no writer, commit or base-read prompt, no `[facts-sha256:` tail); each paired in its test with 29a
+(red today).
+**Tautology.** A differential against committed text, never against the build. A build that gates the writer,
+the base read or the tail on `facts_path` instead of `gate_scripts_dir` reads red in 34f or 34g, one that requires
+`facts_path` without the gate in 34a.
+**Today.** 34a to 34g hold; the pair is red.
 
 #### C-TRUTH-35 · The three tools keep their bytes; the plugin stays agnostic
 
