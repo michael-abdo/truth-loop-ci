@@ -1322,6 +1322,46 @@ def test_C_TRUTH_18_h_fixtures_folder_flag_reaches_the_checker(tmp_path):
     assert e2e_rows_problems(obs, expect) == [], (e2e_rows_problems(obs, expect), p.stdout[:300])
 
 
+@pytest.mark.parametrize("row", F18["stray_rows"], ids=lambda r: r["id"])
+def test_C_TRUTH_18_i_a_flag_the_phase_does_not_take_never_reaches_its_checker(tmp_path, row):
+    """@claim C-TRUTH-18 · 18i. G's flags for a phase plus one flag drive knows and that phase's checker does not take
+    (--id-pattern on review or handoff, --test-command on claim or review, --handoff on claim, test or review,
+    --fixtures on claim; one probe each on claim and review). The spec forwards to the checker only the flags its
+    requirement and list name and lets no driver usage refusal reach a relay, so two outcomes pass: drive answers the
+    flag itself (one object, error 'usage: ...', exit 2, no driver run, nothing written), or it runs the driver once
+    with exactly the line C-TRUTH-18 names (IL(p) unchanged by the stray flag, no stray flag in the checker part) and
+    passes the bytes through. A line that carries the flag on to the checker, or grows the list with its value, is the
+    one outcome both readings refuse. Today RED: truth_gate.py does not exist."""
+    bf_guard(F18, "drive_line")
+    bf_guard(F20, "drive_refusal")
+    g = G(tmp_path)
+    seed_row(g)
+    canned = ds_canned()
+    tg, log = make_ds(g.top, canned, 0)
+    phase, mode = row["phase"], row["mode"]
+    il = disk_il(g.root, phase)
+    tree0, jsonl0 = snapshot(g.root), base.jsonl_bytes(g.root)
+    p = drive(tg, g, phase, ["--resume-only"] if mode == "resume-only" else [],
+              flags=g.flags(phase) + [row["flag"], row["value"]])
+    lines = ds_lines(log)
+    assert len(lines) <= 1, f"drive ran the driver {len(lines)} times (stdout {p.stdout[:300]!r})"
+    if lines:
+        ctx = line_ctx(g.root, tg, phase, mode, DEFAULT_TIMEOUT[phase], False, il=il)
+        assert line_problems(lines[0], ctx) == [], (row["why"], line_problems(lines[0], ctx))
+        obs = {"stdout": p.stdout, "exit": p.returncode}
+        assert pass_through_problems(obs, {"stdout": canned, "exit": 0}) == [], pass_through_problems(
+            obs, {"stdout": canned, "exit": 0})
+        assert snapshot(g.root) == tree0, "drive changed a file under R"
+        assert base.jsonl_bytes(g.root) == jsonl0, "the record's bytes changed"
+        assert os.listdir(g.cwd) == [], f"drive wrote into its working folder: {os.listdir(g.cwd)}"
+    else:
+        obs = {"proc_exit": p.returncode, "stdout": p.stdout.decode("utf-8", "replace"), "ds_log": [],
+               "tree_same": snapshot(g.root) == tree0, "jsonl_same": base.jsonl_bytes(g.root) == jsonl0,
+               "cwd_empty": os.listdir(g.cwd) == []}
+        assert drive_refusal_problems(obs, {"token": "usage"}) == [], (row["why"],
+                                                                       drive_refusal_problems(obs, {"token": "usage"}))
+
+
 # ---- C-TRUTH-19 · a row's model comes from a fresh facts file only ------------------------------------------------
 def triples(rows):
     return [[r["stage"], r["model"], r["status"]] for r in rows]
