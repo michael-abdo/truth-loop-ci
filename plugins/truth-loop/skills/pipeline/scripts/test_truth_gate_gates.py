@@ -88,7 +88,7 @@ TEST_ID = re.compile(r"^\S+::\S")
 DOC_ROWS = {  # the rows section 1 of the doc lists per claim (08: the probes 08a..08g share one run)
     "C-TRUTH-05": {"05a", "05b", "05c", "05d", "05e", "05f", "05g", "05h", "05i", "05j", "05k", "bo"},
     "C-TRUTH-06": {"06a", "06b", "06c", "06d", "06e", "06f", "06g", "06h", "06i", "06j", "06k", "06l", "06m"},
-    "C-TRUTH-07": {"07a", "07b", "07c", "07d", "07e", "07f", "07g"},
+    "C-TRUTH-07": {"07a", "07b", "07c", "07d", "07e", "07f", "07g", "07h"},
     "C-TRUTH-08": {"08", "08h"},
     "C-TRUTH-09": {"09a", "09b", "09c", "09d", "09e", "09f"},
 }
@@ -1571,6 +1571,17 @@ MANY_TEST = '''import pytest
 def test_many(i):
     assert False
 '''
+# two ids that a single FAILED line continues with: `test_p[a]` (passing) and `test_p[a] - [b]` (failing); pytest prints
+# `FAILED tests/test_p.py::test_p[a] - [b] - assert 0`
+DASH_TEST = '''import pytest
+
+
+@pytest.mark.parametrize("v", [pytest.param(1, id="a"), pytest.param(0, id="a] - [b")])
+def test_p(v):
+    assert v
+'''
+DASH_PASSING = "tests/test_p.py::test_p[a]"
+DASH_FAILING = "tests/test_p.py::test_p[a] - [b]"
 
 
 def many_id(i):
@@ -1588,6 +1599,8 @@ def w07(w, row):
         w.write("tests/conftest.py", INTERRUPT_CONFTEST)
     elif row == "07g":
         w.write("tests/test_many.py", MANY_TEST)
+    elif row == "07h":
+        w.write("tests/test_p.py", DASH_TEST)
 
 
 def o07(row, m):
@@ -1604,11 +1617,17 @@ def o07(row, m):
         assert m["collect_exit"] == 0 and m["ids"] == [ID1, ID2] and m["run_exit"] not in (0, 1), m
     elif row == "07g":
         assert m["ids"] == [many_id(i) for i in range(120)] == sorted(m["ids"]) and m["failing"] == m["ids"], len(m["ids"])
+    elif row == "07h":
+        assert m["ids"] == [DASH_PASSING, DASH_FAILING], m["ids"]
+        lines = [x for x in m["run_stdout"].splitlines() if x.startswith("FAILED ")]
+        assert len(lines) == 1 and lines[0].startswith("FAILED " + DASH_FAILING), lines  # one line, both ids begin it
+        assert m["failing"] == [DASH_FAILING], m["failing"]
 
 
-@pytest.mark.parametrize("row", ["07c", "07d", "07e", "07f", "07g"])
+@pytest.mark.parametrize("row", ["07c", "07d", "07e", "07f", "07g", "07h"])
 def test_C_TRUTH_07_measured_ids_and_findings_of_the_run(w, row):
-    """@claim C-TRUTH-07 · 07c-07g: failing takes the longest id a FAILED/ERROR line continues with alone or with ` - `;
+    """@claim C-TRUTH-07 · 07c-07h: failing takes the longest id a FAILED/ERROR line continues with alone or with ` - `
+    (07c: `test_x_long` is no `test_x`; 07h: `test_p[a] - [b]` fails, its prefix id `test_p[a]` passes);
     a failed collect is `collect_failed`, zero ids `no_tests_collected` (exit 1), a run exit outside {0, 1}
     `run_failed`; a list of over 50 ids holds its first 50 then `…[+K]`, after findings and counts."""
     cid = "C-TRUTH-07"

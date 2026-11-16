@@ -291,8 +291,12 @@ C, --tb=no, -rfE, -q, -p, no:cacheprovider]`, C = the logged cwd ≠ R, `PYTHOND
 07c `…::test_x` passing, `…::test_x_long` failing → failing = [`…::test_x_long`]; 07d a module with a syntax error →
 `collect_failed`; 07e a test file with no test → `no_tests_collected`, exit 1; 07f a conftest raising
 KeyboardInterrupt in `pytest_runtest_setup` → `run_failed`; 07g 120 failing parametrized ids → the failing list holds
-51 items, the last `…[+70]`; `counts.failing` = 120.
-**Tautology.** 07e: zero ids never read clean (T2); 07c kills a shortest or bare-prefix match; 07b a run in R.
+51 items, the last `…[+70]`; `counts.failing` = 120; 07h `…::test_p[a]` passing and `…::test_p[a] - [b]` failing (a
+parametrize id that holds ` - `; pytest prints `FAILED …::test_p[a] - [b] - assert 0`, which both ids continue) →
+failing = [`…::test_p[a] - [b]`] (the longest).
+**Tautology.** 07e: zero ids never read clean (T2); 07c kills a bare-prefix match (every id a line starts with, or the
+shortest of them); 07h a shortest match among the ids a line continues with, and a cut at the first ` - `; 07b a run in
+R.
 
 #### C-TRUTH-08 · The scratch copy is the working tree as git sees it, and nothing else
 
