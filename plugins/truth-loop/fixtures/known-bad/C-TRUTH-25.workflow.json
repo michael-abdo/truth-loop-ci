@@ -250,6 +250,43 @@
      "child_error": null
     }
    }
+  },
+  {
+   "name": "25i_path_spellings_kept",
+   "row": "25i",
+   "why": "a path spelt with a trailing slash, a leading ./ or doubled slashes reaches every line and the child call exactly as given (nothing trimmed, collapsed or dropped as a default)",
+   "variants": [
+    {
+     "label": "fixtures_trailing_slash",
+     "truth_patch": {
+      "fixtures_dir": "fixtures/known-bad/"
+     }
+    },
+    {
+     "label": "claims_and_map_respelt",
+     "truth_patch": {
+      "claims_path": "docs//specs/./acme-claims.md",
+      "map_path": "./docs/maps/acme-map.json",
+      "fixtures_dir": "./fixtures/known-bad"
+     }
+    }
+   ],
+   "expect": {
+    "child": {
+     "resume": false
+    },
+    "result": {
+     "child_slug": "acme-1",
+     "child_ran": true,
+     "child_error": null
+    },
+    "drives": [
+     "claim",
+     "test",
+     "review",
+     "handoff"
+    ]
+   }
   }
  ],
  "mutants": [
@@ -553,8 +590,8 @@
    ],
    "plant": [
     {
-     "replace": "try { await workflow('truth-telling-loop', childArgs) } catch (e) { thrown = String((e && e.message) || e) }",
-     "with": "try { await workflow('truth-telling-loop', childArgs); await workflow('truth-telling-loop', childArgs) } catch (e) { thrown = String((e && e.message) || e) }"
+     "replace": "try { await workflow('truth-telling-loop', childArgs) } catch (e) { thrown = (e !== null && typeof e === 'object' && typeof e.message === 'string') ? e.message : String(e) }",
+     "with": "try { await workflow('truth-telling-loop', childArgs); await workflow('truth-telling-loop', childArgs) } catch (e) { thrown = (e !== null && typeof e === 'object' && typeof e.message === 'string') ? e.message : String(e) }"
     }
    ],
    "problem_contains": "child: 2 workflow() calls"
@@ -917,6 +954,62 @@
     }
    ],
    "problem_contains": "relay: the plan call"
+  },
+  {
+   "name": "m25_fixtures_slash_trimmed",
+   "why": "a trailing slash on fixtures_dir cut (and the default then spelt)",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "TP.fixtures = 'fixtures_dir' in T ? T.fixtures_dir : 'fixtures/known-bad'",
+     "with": "TP.fixtures = 'fixtures_dir' in T ? T.fixtures_dir.replace(/\\/+$/, '') : 'fixtures/known-bad'"
+    }
+   ],
+   "problem_contains": "fixtures"
+  },
+  {
+   "name": "m25_map_path_respelt_collapsed",
+   "why": "map_path respelt to its collapsed form",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "TP.map = 'map_path' in T ? T.map_path : `docs/specs/${A.slug}-claims-map.json`",
+     "with": "TP.map = 'map_path' in T ? T.map_path.replace(/\\/\\.\\//g, '/').replace(/^\\.\\//, '').replace(/\\/+/g, '/') : `docs/specs/${A.slug}-claims-map.json`"
+    }
+   ],
+   "problem_contains": "map"
+  },
+  {
+   "name": "m25_claims_path_respelt_collapsed",
+   "why": "claims_path respelt to its collapsed form",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "const T = HAS_TRUTH ? A.truth : null\n",
+     "with": "const T = HAS_TRUTH && A.truth && typeof A.truth.claims_path === 'string' ? Object.assign({}, A.truth, { claims_path: A.truth.claims_path.replace(/\\/\\.\\//g, '/').replace(/\\/+/g, '/') }) : (HAS_TRUTH ? A.truth : null)\n"
+    }
+   ],
+   "problem_contains": "claims"
+  },
+  {
+   "name": "m25_fixtures_dot_slash_dropped",
+   "why": "a leading ./ on fixtures_dir cut",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "TP.fixtures = 'fixtures_dir' in T ? T.fixtures_dir : 'fixtures/known-bad'",
+     "with": "TP.fixtures = 'fixtures_dir' in T ? T.fixtures_dir.replace(/^\\.\\//, '') : 'fixtures/known-bad'"
+    }
+   ],
+   "problem_contains": "fixtures"
   }
  ]
 }

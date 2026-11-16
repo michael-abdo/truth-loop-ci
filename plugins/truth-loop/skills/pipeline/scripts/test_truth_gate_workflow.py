@@ -41,7 +41,10 @@ never retried (claims 0.4).
 Every run that carries `truth` also answers claims 0.1, "Truth call": each truth call goes to one relay agent (its
 prompt opens with the Spec-box relay text, plan and adopt ask for the whole stdout object, no command line reaches a
 second agent), and each TG line holds the flags its subcommand takes, once, with the row's values, and no other flag or
-word (`--input`, `--model` and `--force` never). A run without `truth` shows the base run's phase() titles as well.
+word (`--input`, `--model`, `--force` and `--timeout` never; `--id-pattern` only for a `truth` that gives `id_pattern`,
+with its value). A TG line is split as a POSIX shell splits it (quote pairs and bare runs that touch join into one
+word), so a value holding both quote marks, `$`, a backtick or a backslash must reach the line as the one word it is
+(row 23i checks the test and handoff lines). A run without `truth` shows the base run's phase() titles as well.
 
 Override for the mutation sweep of a built workflow (claims 0.4): GATE_PHASE_WORKFLOW=<path to a copy>.
 Run: python3 -m pytest -q plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py
@@ -100,7 +103,7 @@ FIXTURES_DEFAULT = "fixtures/known-bad"  # R-TRUTH-01: the one flag with a defau
 # never in an agent's hands", R-TRUTH-11 step 6 "no --force", claims 0.1 "no subcommand takes --model"). adopt takes the
 # step-5 flags; --id-pattern rides the claim and test checkers (claims 0.1) and --timeout is drive's own (R-TRUTH-02)
 ADOPT_ALLOWED = ("--root", "--branch", "--scripts-dir", "--protect", "--facts", "--facts-sha", "--allow-missing")
-DRIVE_OPTIONAL = ("--resume-only", "--timeout")
+DRIVE_OPTIONAL = ("--resume-only",)  # the workflow gives no --timeout (the driver's 1200 / 600 defaults stand, R-TRUTH-02)
 CHECKER_OPTIONAL = {"claim": ("--id-pattern",), "test": ("--id-pattern",), "review": (), "handoff": ()}
 REPEATABLE = ("--scripts-dir", "--protect")  # the two adopt flags that name a list (R-TRUTH-11 step 5)
 
@@ -116,7 +119,7 @@ BASE_TRUTH = {"target": "the acme feature", "claims_path": "docs/specs/acme-clai
 ROW_FIELDS = {"name", "row", "why", "no_truth", "truth", "truth_patch", "truth_drop", "args_patch", "args_drop",
               "outcomes", "answers", "verdict", "tg", "child", "expect", "variants", "pair", "label"}
 EXPECT_KEYS = {"throws", "same_as_base", "probes", "no_tg", "result", "entries", "entry_phases", "none",
-               "after_probes", "child", "adopt", "drives", "last_tg", "child_error_cut"}
+               "after_probes", "child", "adopt", "drives", "last_tg", "child_error_cut", "child_error_string", "shell_split"}
 MUTANT_FIELDS = {"name", "why", "rows", "plant", "problem_contains"}
 
 # ---- the W-stub: HARNESS_R5_JS plus the truth-phase stubs (claims 0.3) -------------------------------------------
@@ -132,10 +135,17 @@ const TG_SWITCHES = ['--resume-only', '--force', '--allow-missing']
 const TG_TABLE = sc.tg || {}
 const TG_HEAD = '0123456789abcdef0123456789abcdef01234567'
 const wfCalls = []
+// A TG line is read as a POSIX shell reads a word: quote pairs (no escapes) and bare runs that touch each other join into
+// one word ('a'"'"'b' is a'b), so a value holding both quote marks reaches the row as the one word it is
+function wordsOf(line) {
+  const out = []
+  for (const m of line.matchAll(/(?:'[^']*'|"[^"]*"|[^\s'"]+)+/g)) out.push(m[0].replace(/'([^']*)'|"([^"]*)"|([^'"]+)/g, (_, a, b, c) => (a !== undefined ? a : b !== undefined ? b : c)))
+  return out
+}
 function tgLinesIn(prompt) {
   const found = []
   for (const line of prompt.split('\n')) {
-    const toks = tokenize(line)
+    const toks = wordsOf(line)
     const k = toks.findIndex((t, i) => t.endsWith('truth_gate.py') && i + 1 < toks.length && TG_SUBS.includes(toks[i + 1]))
     if (k < 0) continue
     const rest = toks.slice(k + 2)
@@ -193,6 +203,7 @@ async function workflowStub(name, a) {
   wfCalls.push({ name: String(name), args: a === undefined ? null : JSON.parse(JSON.stringify(a)), after_calls: calls.length })
   const ch = sc.child || {}
   if (typeof ch.throws === 'string') throw new Error(ch.throws)
+  if (ch.throws_undefined) throw undefined
   return 'result' in ch ? ch.result : {}
 }
 ''' + TG_STATE_ANCHOR
@@ -224,7 +235,7 @@ INNER_WORKFLOW_ANCHOR = ("  globalThis.workflow = async function workflow() { th
 INNER_WORKFLOW_JS = r'''  globalThis.workflow = async function workflow(name, a) {
     const copy = a === undefined ? undefined : JSON.parse(JSON.stringify(a))
     let r
-    try { r = await h.workflow(String(name), copy) } catch (e) { throw new Error(String((e && e.message) || e)) }
+    try { r = await h.workflow(String(name), copy) } catch (e) { throw (e !== null && typeof e === 'object' && typeof e.message === 'string') ? new Error(e.message) : e }
     return r === undefined ? undefined : JSON.parse(JSON.stringify(r))
   }
 '''
@@ -297,7 +308,7 @@ async function truthPhases() {
   const TGS = `python3 -I ${S}/truth_gate.py`
   const PH = ['claim', 'test', 'review', 'handoff']
   const tg = (title, cmd) => agent(`${RELAY}${NOFILE} Answer with the whole stdout object.\n\n${cmd}`, { label: `truth:${title}`, phase: 'Truth', effort: 'low', schema: RELAYED })
-  const q = (s) => `'${s}'`
+  const q = (s) => `'${s.split("'").join(`'"'"'`)}'`
   const FL = {
     claim: `--spec ${A.spec} --claims ${T.claims_path}`,
     test: `--spec ${A.spec} --claims ${T.claims_path} --fixtures ${TP.fixtures} --test-command ${q(T.test_command)}`,
@@ -343,7 +354,7 @@ async function truthPhases() {
   for (const k of ['id_pattern', 'context_paths', 'constraints', 'author_models']) if (k in T) childArgs[k] = T[k]
   if (hit.claim && pl.claims_model !== null) Object.assign(childArgs, { claims_branch: pl.branch, claims_sha: pl.head, claims_model: pl.claims_model })
   let thrown = null
-  try { await workflow('truth-telling-loop', childArgs) } catch (e) { thrown = String((e && e.message) || e) }
+  try { await workflow('truth-telling-loop', childArgs) } catch (e) { thrown = (e !== null && typeof e === 'object' && typeof e.message === 'string') ? e.message : String(e) }
   TR.child_ran = true
   TR.child_error = thrown === null ? null : thrown.slice(0, 2000)
   const tail = thrown === null ? null : / \[facts-sha256: ([0-9a-f]{64})\]$/.exec(thrown)
@@ -452,6 +463,8 @@ def merged_answer(default, spec):
 
 def throw_message(child):
     """E, the message the child stub throws: a string, or {fill, length, tail} = fill repeated up to length, then tail."""
+    if child.get("throws_undefined"):
+        return "undefined"  # `throw undefined`: no message; a build reads String(undefined) (C-TRUTH-28 row 28i)
     t = child.get("throws")
     if t is None:
         return None
@@ -485,7 +498,8 @@ def scenario(row, repo):
     tg = expand(row.get("tg", {}), repo)
     child = expand(row.get("child", {}), repo)
     msg = throw_message(child)
-    js_child = {"throws": msg} if msg is not None else ({"result": child["result"]} if "result" in child else {})
+    js_child = ({"throws_undefined": True} if child.get("throws_undefined") else {"throws": msg}) if msg is not None \
+        else ({"result": child["result"]} if "result" in child else {})
     sc = {"args": args, "args_absent": False, "args_js": {}, "outcomes": expand(row.get("outcomes", {}), repo),
           "answers": expand(row.get("answers", {}), repo), "verdict": row.get("verdict", "pass"),
           "report": DEFAULT_REPORT, "probe_hash": PROBE_HASH, "probe_stamp": PROBE_STAMP, "file_table": {},
@@ -694,15 +708,17 @@ def line_values(args, truth):
             "--handoff": p["handoff_path"], "--test-command": truth.get("test_command")}
 
 
-def allowed_flags(t):
+def allowed_flags(t, truth):
     """Every flag name a TG line may carry at all: what it must (PLAN_FLAGS, ADOPT_FLAGS, DRIVE_FLAGS + the phase's) and
-    the few it may (ADOPT_ALLOWED, DRIVE_OPTIONAL, CHECKER_OPTIONAL)."""
+    the few it may (ADOPT_ALLOWED, DRIVE_OPTIONAL, and CHECKER_OPTIONAL only for a `truth` that gives `id_pattern`: with
+    none, no line holds --id-pattern, since a pattern the run was never given would change what the checker counts)."""
     if t["sub"] == "plan":
         return set(PLAN_FLAGS)
     if t["sub"] == "adopt":
         return set(ADOPT_ALLOWED)
     ph = first_positional(t)
-    return set(DRIVE_FLAGS + DRIVE_OPTIONAL + CHECKER_FLAGS[ph] + CHECKER_OPTIONAL[ph])
+    opt = CHECKER_OPTIONAL[ph] if "id_pattern" in truth else ()
+    return set(DRIVE_FLAGS + DRIVE_OPTIONAL + CHECKER_FLAGS[ph] + opt)
 
 
 def flag_problems(res, ctx):
@@ -736,7 +752,7 @@ def flag_problems(res, ctx):
             seen = {n: len(v) for n, v in t["flags"].items()}
             for s in t["switches"]:
                 seen[s] = seen.get(s, 0) + 1
-            for n in sorted(set(seen) - allowed_flags(t)):
+            for n in sorted(set(seen) - allowed_flags(t, ctx["truth"])):
                 out.append(f"flags: {n} {where}, a flag that line does not take (R-TRUTH-01: usage:, exit 2)")
             for n, k in sorted(seen.items()):
                 if k > 1 and n not in need and n not in REPEATABLE:
@@ -747,6 +763,77 @@ def flag_problems(res, ctx):
             for v in flag_values(t["rest"], "--timeout"):
                 if not (isinstance(v, str) and re.fullmatch(r"[0-9]+", v) and int(v) > 0):
                     out.append(f"flags: --timeout {v!r} {where}, not a positive integer (R-TRUTH-02)")
+            for v in flag_values(t["rest"], "--id-pattern"):  # allowed only for a `truth` that gives one: its value, as given
+                if v != ctx["truth"].get("id_pattern"):
+                    out.append(f"flags: --id-pattern {short(v)} {where}, want truth.id_pattern {short(ctx['truth'].get('id_pattern'))}")
+    return out
+
+
+def shell_words(line):
+    """(words, unsafe, open_quote): how a POSIX shell splits `line`: quote pairs and bare runs that touch join into one
+    word, single quotes keep everything, a backslash escapes the next character (inside double quotes only before `$`,
+    a backtick, `"` or a backslash). `unsafe` lists each unescaped `$` or backtick (inside double quotes or bare) and each
+    bare shell operator or glob character, since a relay agent runs the line in a shell (R-TRUTH-11: one mechanical
+    relay agent) and the shell would expand or run them."""
+    words, cur, unsafe, i, q, started = [], [], [], 0, None, False
+    while i < len(line):
+        ch = line[i]
+        i += 1
+        if q == "'":
+            if ch == "'":
+                q = None
+            else:
+                cur.append(ch)
+        elif q == '"':
+            if ch == '"':
+                q = None
+            elif ch == "\\" and i < len(line) and line[i] in '$`"\\':
+                cur.append(line[i])
+                i += 1
+            else:
+                cur.append(ch)
+                if ch in "$`":
+                    unsafe.append(ch)
+        elif ch == "\\" and i < len(line):
+            cur.append(line[i])
+            i += 1
+        elif ch in "'\"":
+            q, started = ch, True
+        elif ch.isspace():
+            if started or cur:
+                words.append("".join(cur))
+            cur, started = [], False
+        else:
+            cur.append(ch)
+            if ch in "$`;&|<>()*?[{~#":
+                unsafe.append(ch)
+    if started or cur:
+        words.append("".join(cur))
+    return words, unsafe, q
+
+
+def quote_problems(res, ctx):
+    """C-TRUTH-23 (row 23i): each test and handoff line (probe or checker) holds --test-command once, and a POSIX shell
+    split of the whole line returns truth.test_command byte for byte, with nothing the shell would expand or run."""
+    out = []
+    want = ctx["truth"].get("test_command") if isinstance(ctx["truth"], dict) else None
+    seen = 0
+    for c in res["calls"]:
+        for t in c["tg"]:
+            if t["sub"] != "drive" or first_positional(t) not in ("test", "handoff"):
+                continue
+            seen += 1
+            words, unsafe, open_quote = shell_words(t["line"])
+            where = f"on the {tg_label(t)} line (call {c['i']})"
+            if open_quote:
+                out.append(f"quote: an unclosed {open_quote} {where}")
+            if unsafe:
+                out.append(f"quote: {sorted(set(unsafe))} outside single quotes {where}: the relay's shell would act on them")
+            got = [words[i + 1] if i + 1 < len(words) else None for i, w in enumerate(words) if w == "--test-command"]
+            if got != [want]:
+                out.append(f"quote: a shell split of the line gives --test-command {short(got, 200)} {where}, want [{short(want, 200)}]")
+    if not seen:
+        out.append("quote: no test or handoff drive line in the run")
     return out
 
 
@@ -993,6 +1080,11 @@ def problems(res, exp, ctx):
         label = tg_label(last_tg(tgc[-1])) if tgc else None
         if label != exp["last_tg"]:
             out.append(f"last_tg: the last truth call is {label}, want {exp['last_tg']} (no later TG line)")
+    if exp.get("shell_split"):
+        out += quote_problems(res, ctx)
+    if exp.get("child_error_string"):  # a throw with no message text still reads as a throw: a string, never null
+        if not isinstance(ret.get("child_error"), str):
+            out.append(f"child_error: {short(ret.get('child_error'))} after a throw, want a string")
     if exp.get("child_error_cut"):
         cut = ctx["throw_msg"][:CUT]
         if "child_error" not in ret:
@@ -1130,31 +1222,35 @@ def test_C_TRUTH_22_a_bad_truth_arg_throws_before_any_agent(tmp_path, name):
 
 @pytest.mark.parametrize("name", row_names(FIX_23))
 def test_C_TRUTH_23_step1_four_resume_probes_first(tmp_path, name):
-    """@claim C-TRUTH-23 · rows 23a to 23f. After the dashboard phase the next four calls are the four resume probes;
+    """@claim C-TRUTH-23 · rows 23a to 23i. After the dashboard phase the next four calls are the four resume probes;
     four hits end the run with stopped_at null and no plan, adopt, child or checker drive; inputs_missing and
-    map_invalid are misses; any other exit 2 or a void answer stops at that phase after all four probes."""
+    map_invalid are misses; any other exit 2 or a void answer stops at that phase after all four probes, the first in
+    phase order when two stop (23g), the hits before it keeping their entries and the hits after it none (23h);
+    test_command reaches its lines as one shell word, whatever it holds (23i)."""
     check_row(tmp_path, FIX_23, name)
 
 
 @pytest.mark.parametrize("name", row_names(FIX_25))
 def test_C_TRUTH_25_one_child_call_with_the_spec_arguments(tmp_path, name):
-    """@claim C-TRUTH-25 · rows 25a to 25h. After a valid plan answer: exactly one workflow('truth-telling-loop', A),
+    """@claim C-TRUTH-25 · rows 25a to 25i. After a valid plan answer: exactly one workflow('truth-telling-loop', A),
     A built from truth, args and the plan answer; the three resume keys iff the claim probe hit, a later probe missed
-    and claims_model is not null."""
+    and claims_model is not null; a path spelt oddly in truth reaches every line as given (25i)."""
     check_row(tmp_path, FIX_25, name)
 
 
 @pytest.mark.parametrize("name", row_names(FIX_27))
 def test_C_TRUTH_27_step6_adopt_then_four_checker_rows(tmp_path, name):
-    """@claim C-TRUTH-27 · rows 27a to 27h. After the child returns: one adopt line with the step-5 flags, then the
+    """@claim C-TRUTH-27 · rows 27a to 27i. After the child returns: one adopt line with the step-5 flags, then the
     checker-mode drives in order; the first non-zero or void answer ends the run with no later TG line; a void or
-    failed plan or adopt stops at claim; the workflow never throws after its first agent call."""
+    failed plan or adopt stops at claim; the workflow never throws after its first agent call; no drive line holds --timeout, and none --id-pattern
+    unless truth gives one (27i)."""
     check_row(tmp_path, FIX_27, name)
 
 
 @pytest.mark.parametrize("name", row_names(FIX_28))
 def test_C_TRUTH_28_a_child_throw_is_caught_and_fails_closed(tmp_path, name):
-    """@claim C-TRUTH-28 · rows 28a to 28h. A child throw E: child_ran true, child_error = E's first 2000 characters,
+    """@claim C-TRUTH-28 · rows 28a to 28i. A child throw E: child_ran true, child_error = E's first 2000 characters,
     the facts hash read from E's tail before the cut (else none), adopt with --allow-missing --facts --facts-sha,
-    then the checker drives; four passes still stop at handoff; the workflow never throws."""
+    then the checker drives; four passes still stop at handoff; the workflow never throws. A throw with an empty or
+    no message is a throw too (28i), and only a lower-case hex tail is a digest (28d)."""
     check_row(tmp_path, FIX_28, name)

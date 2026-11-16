@@ -1,6 +1,6 @@
 {
  "claim": "C-TRUTH-28",
- "why": "C-TRUTH-28 rows 28a-28h: a child throw E is caught; child_error = E's first 2000 characters; the facts hash read from E's tail before the cut, else none; adopt --allow-missing --facts --facts-sha; four passes stop at handoff; the workflow never throws.",
+ "why": "C-TRUTH-28 rows 28a-28i: a child throw E is caught; child_error = E's first 2000 characters; the facts hash read from E's tail before the cut, else none; adopt --allow-missing --facts --facts-sha; four passes stop at handoff; the workflow never throws.",
  "rows": [
   {
    "name": "28a_tail_read_review_fails",
@@ -115,7 +115,7 @@
   {
    "name": "28d_tail_not_a_digest",
    "row": "28d",
-   "why": "a tail that is not ` [facts-sha256: <64 hex>]` at the end of E: none",
+   "why": "a tail that is not ` [facts-sha256: <64 hex>]` at the end of E: none (upper-case hex is no digest: the tail is read lower-case only)",
    "variants": [
     {
      "label": "xyz",
@@ -139,6 +139,12 @@
      "label": "no_blank_before_the_bracket",
      "child": {
       "throws": "boom[facts-sha256: 6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081]"
+     }
+    },
+    {
+     "label": "upper_case_hex",
+     "child": {
+      "throws": "boom [facts-sha256: 6D0F3C2A9B8E7D1F0A2B3C4D5E6F708192A3B4C5D6E7F8091A2B3C4D5E6F7081]"
      }
     }
    ],
@@ -253,6 +259,43 @@
     ],
     "last_tg": "adopt"
    }
+  },
+  {
+   "name": "28i_a_throw_with_no_message_is_still_a_throw",
+   "row": "28i",
+   "why": "a child that rejects with an empty message or with undefined is a throw: child_error a string, the throw flags on the adopt line, four passes stop at handoff",
+   "variants": [
+    {
+     "label": "empty_message",
+     "child": {
+      "throws": ""
+     }
+    },
+    {
+     "label": "undefined",
+     "child": {
+      "throws_undefined": true
+     }
+    }
+   ],
+   "expect": {
+    "adopt": {
+     "post_throw": true,
+     "facts_sha": "none"
+    },
+    "drives": [
+     "claim",
+     "test",
+     "review",
+     "handoff"
+    ],
+    "result": {
+     "stopped_at": "handoff",
+     "child_ran": true
+    },
+    "child_error_string": true,
+    "last_tg": "drive:handoff"
+   }
   }
  ],
  "mutants": [
@@ -271,7 +314,7 @@
    ],
    "plant": [
     {
-     "replace": "try { await workflow('truth-telling-loop', childArgs) } catch (e) { thrown = String((e && e.message) || e) }",
+     "replace": "try { await workflow('truth-telling-loop', childArgs) } catch (e) { thrown = (e !== null && typeof e === 'object' && typeof e.message === 'string') ? e.message : String(e) }",
      "with": "try { await workflow('truth-telling-loop', childArgs) } catch (e) { thrown = null }"
     }
    ],
@@ -377,7 +420,7 @@
    ],
    "plant": [
     {
-     "replace": "try { await workflow('truth-telling-loop', childArgs) } catch (e) { thrown = String((e && e.message) || e) }",
+     "replace": "try { await workflow('truth-telling-loop', childArgs) } catch (e) { thrown = (e !== null && typeof e === 'object' && typeof e.message === 'string') ? e.message : String(e) }",
      "with": "try { await workflow('truth-telling-loop', childArgs) } catch (e) { thrown = String(e) }"
     }
    ],
@@ -426,7 +469,7 @@
    ],
    "plant": [
     {
-     "replace": "try { await workflow('truth-telling-loop', childArgs) } catch (e) { thrown = String((e && e.message) || e) }",
+     "replace": "try { await workflow('truth-telling-loop', childArgs) } catch (e) { thrown = (e !== null && typeof e === 'object' && typeof e.message === 'string') ? e.message : String(e) }",
      "with": "try { await workflow('truth-telling-loop', childArgs) } catch (e) { throw e }"
     }
    ],
@@ -475,6 +518,48 @@
     }
    ],
    "problem_contains": "adopt: --facts-sha"
+  },
+  {
+   "name": "m28_empty_throw_reads_clean",
+   "why": "a falsy thrown text (an empty message) read as no throw",
+   "rows": [
+    "28i_a_throw_with_no_message_is_still_a_throw"
+   ],
+   "plant": [
+    {
+     "replace": "TR.child_ran = true\n",
+     "with": "TR.child_ran = true\n  if (!thrown) thrown = null\n"
+    }
+   ],
+   "problem_contains": "adopt"
+  },
+  {
+   "name": "m28_undefined_throw_crashes",
+   "why": "the catch reads e.message with no guard: throw undefined crashes the run",
+   "rows": [
+    "28i_a_throw_with_no_message_is_still_a_throw"
+   ],
+   "plant": [
+    {
+     "replace": "thrown = (e !== null && typeof e === 'object' && typeof e.message === 'string') ? e.message : String(e)",
+     "with": "thrown = e.message"
+    }
+   ],
+   "problem_contains": "throw"
+  },
+  {
+   "name": "m28_tail_upper_case_read",
+   "why": "an upper-case hex tail read as a digest",
+   "rows": [
+    "28d_tail_not_a_digest"
+   ],
+   "plant": [
+    {
+     "replace": "([0-9a-f]{64})",
+     "with": "([0-9a-fA-F]{64})"
+    }
+   ],
+   "problem_contains": "facts-sha"
   }
  ]
 }
