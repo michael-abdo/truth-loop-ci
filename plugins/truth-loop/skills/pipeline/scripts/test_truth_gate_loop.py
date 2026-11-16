@@ -555,18 +555,19 @@ def setup_24(g, op, mode):
                     f"inputs now on disk, must be the one new row; new rows {short(new)}; exit {p.returncode}, "
                     f"stdout {p.stdout[:300]!r}, stderr {p.stderr[-300:]!r}"]
         return []
-    if kind == "claim_row_model":  # a passing claim row of slug acme whose model reads exactly op["model"] (ledger.py
-        before = log_rows(R, env)  # takes any model string, so "" and white space reach the log through its own CLI)
+    if kind == "claim_row_model":  # a claim row of slug acme whose model reads exactly op["model"] (ledger.py takes
+        status = op.get("status", "pass")  # any model string, so "" and white space reach the log through its own CLI);
+        before = log_rows(R, env)  # `status` pass (the default) or fail: a failing row can carry a model too
         p = run([PY, "-I", LEDGER, "--repo", R, "--slug", SLUG, "gate", "--stage", "claim", "--checker",
-                 "truth_gate.py", "--status", "pass", "--input", CLAIMS, "--input", SPEC, "--model", op["model"]],
+                 "truth_gate.py", "--status", status, "--input", CLAIMS, "--input", SPEC, "--model", op["model"]],
                 R, env)
         new = log_rows(R, env)[len(before):]
         rows = claim_rows(new, SLUG)
-        if not (len(rows) == 1 and rows[0]["status"] == "pass" and rows[0]["model"] == op["model"]
+        if not (len(rows) == 1 and rows[0]["status"] == status and rows[0]["model"] == op["model"]
                 and rows[0]["input_hash"] == claim_input_hash(R)):
-            return [f"setup claim_row_model: a passing claim row of slug {SLUG} with the model {op['model']!r} on the "
-                    f"claim inputs now on disk must be the one new row; new rows {short(new)}; exit {p.returncode}, "
-                    f"stdout {p.stdout[:300]!r}, stderr {p.stderr[-300:]!r}"]
+            return [f"setup claim_row_model: a {status}ing claim row of slug {SLUG} with the model {op['model']!r} on "
+                    f"the claim inputs now on disk must be the one new row; new rows {short(new)}; exit "
+                    f"{p.returncode}, stdout {p.stdout[:300]!r}, stderr {p.stderr[-300:]!r}"]
         return []
     if kind in ("gp_claim_row", "gp_test_row"):
         return gp_row(g, "claim" if kind == "gp_claim_row" else "test", op["exit"])
@@ -737,7 +738,8 @@ def plan_case(case, base, tg=None, mode="real", extra_env=None):
 def test_C_TRUTH_24_plan_rows(case, tmp_path):
     """@claim C-TRUTH-24 · rows 24a to 24g: `plan` prints the checked-out branch, HEAD's id, the smallest free child
     slug and a claims author only the slug's latest claim row proves (passed on the claim inputs now on disk, with a
-    model that holds a non-white-space character), else null; exit 2 detached_head, tree_not_clean (a tracked file modified or staged outside `.truth/` and
+    model that holds a non-white-space character; a later failing row, even one that carries a model, gives null),
+    else null; exit 2 detached_head, tree_not_clean (a tracked file modified or staged outside `.truth/` and
     exactly this slug's inspection report: another slug's report, another file under `docs/inspections/` and a
     folder that only starts like `.truth` all count), not_top_level; it writes nothing (refs, commits, files, ledger
     bytes), and twice in a row it answers the same."""
@@ -800,7 +802,8 @@ def test_C_TRUTH_24_rows_name_every_row_and_outcome():
     """@claim C-TRUTH-24 · self-check (green by design): the rows hold every row letter (24a to 24g), every exit-2
     token the predicate names, an answer with a claims model and one without, a free child slug above `-1`, a
     twice-in-a-row run, a passing claim row whose model reads `""` and one whose model reads only white space (24d,
-    written through ledger.py's own CLI), and a tree_not_clean refusal for each tree state the exemptions must not
+    written through ledger.py's own CLI), a later failing claim row that carries a model, alone and after a
+    `model-c` pass (24d: a failing row's model is no author), and a tree_not_clean refusal for each tree state the exemptions must not
     widen to (another slug's report, another file under `docs/inspections/`, a folder that only starts like
     `.truth`), so no constant answer and no wider exemption passes them all."""
     rows = cases(FIX_24)
@@ -815,6 +818,12 @@ def test_C_TRUTH_24_rows_name_every_row_and_outcome():
              for op in c["setup"] if op["op"] == "claim_row_model"]
     assert "" in blank and any(m and not m.strip() for m in blank), \
         "24d: no row for a passing claim row whose model reads \"\" or only white space"
+    failing = [c["expect"]["claims_model"] for c in rows if c["row"] == "24d"
+               for op in c["setup"] if op["op"] == "claim_row_model" and op.get("status") == "fail"]
+    assert failing and all(m is None for m in failing), \
+        "24d: no row for a later failing claim row that carries a model (its model is no author)"
+    assert any(c["setup"][0]["op"] == "drive_claim" and any(o.get("status") == "fail" for o in c["setup"])
+               for c in rows if c["row"] == "24d"), "24d: no row for a failing row with a model after a passing row"
     edits = [{op["path"] for op in c["setup"] if op["op"] == "write"}
              for c in rows if c["expect"].get("error") == "tree_not_clean"]
     alone = [next(iter(w)) for w in edits if len(w) == 1]
@@ -1000,7 +1009,7 @@ def adopt_case(case, base, tg=None, extra_env=None):
 
 @pytest.mark.parametrize("case", cases(FIX_26), ids=case_ids)
 def test_C_TRUTH_26_adopt_rows(case, tmp_path):
-    """@claim C-TRUTH-26 · rows 26a to 26j: `adopt` only fast-forwards the checked-out branch to B (HEAD on the same
+    """@claim C-TRUTH-26 · rows 26a to 26k: `adopt` only fast-forwards the checked-out branch to B (HEAD on the same
     branch at B's commit, every other ref and the commit set unchanged, no remote ref moved, the files as B has them
     with local edits under .truth/ and the inspection report kept, adopted: true); it refuses with HEAD, refs, commits
     and files unchanged: tree_not_clean (a dirty `*-spec-inspection.md` directly under `docs/inspections/` of any
@@ -1009,7 +1018,8 @@ def test_C_TRUTH_26_adopt_rows(case, tmp_path):
     tool folders inside R; never a test_*.py file), spec_changed, facts_changed (against --facts-sha, or against HEAD
     for none; absent is a value), usage; and a move that would overwrite an ignored local edit (a file under `.truth/`
     or the inspection report that B changes too) is an exit-2 refusal with any `<token>: <detail>`, nothing moved
-    (26j)."""
+    (26j), and so is a path B adds that exists locally as an ignored or an untracked file (untracked files are
+    kept; the local bytes stay, 26k)."""
     probs = adopt_case(case, str(tmp_path))
     assert not probs, f"{case['row']} {case['name']}:\n- " + "\n- ".join(probs)
 
@@ -1043,17 +1053,24 @@ def test_C_TRUTH_26_rows_name_every_refusal_and_both_outcomes():
     """@claim C-TRUTH-26 · self-check (green by design): the rows hold every token the predicate names, an adoption,
     an adopted: false, a refusal for each tool folder kind, a refusal through a --scripts-dir link from outside R, an
     adoption with another slug's dirty inspection report, a refusal when B changes a file that holds an ignored local
-    edit (26j), and a tree_not_clean refusal for each tree state the exemptions must not widen to (another file
+    edit (26j), a refusal when B adds a path that exists locally as an ignored file and one for an untracked file
+    (26k), and a tree_not_clean refusal for each tree state the exemptions must not widen to (another file
     under `docs/inspections/`, a folder that only starts like `.truth`), so no constant answer and no wider
     exemption passes them all."""
     rows = cases(FIX_26)
     tokens = {c["expect"].get("error") for c in rows if c["expect"]["exit"] == 2}
-    tokens.discard("*")  # 26j accepts any token
+    tokens.discard("*")  # 26j and 26k accept any token
     assert tokens == {"tree_not_clean", "not_fast_forward", "branch_missing", "scripts_changed", "spec_changed",
                       "facts_changed", "usage"}, tokens
     assert any(c["expect"].get("adopted") is True for c in rows) and any(c["expect"].get("adopted") is False for c in rows)
-    assert {c["row"] for c in rows} == {f"26{x}" for x in "abcdefghij"}
+    assert {c["row"] for c in rows} == {f"26{x}" for x in "abcdefghijk"}
     assert any(c["expect"].get("error") == "*" and c["row"] == "26j" for c in rows), "26j: no any-token refusal row"
+    k_rows = [c for c in rows if c["row"] == "26k"]
+    assert k_rows and all(c["expect"] == {"exit": 2, "error": "*"} for c in k_rows), "26k: refusals with any token"
+    assert any(".gitignore" in op.get("files", {}) and "out.txt" in op.get("files", {})
+               for c in k_rows for op in c.get("post", [])), "26k: no row with the local path hidden by an ignore rule"
+    assert any(".gitignore" not in op.get("files", {}) and "out.txt" in op.get("files", {})
+               for c in k_rows for op in c.get("post", [])), "26k: no row with the local path untracked"
     assert any(c.get("links") and c["expect"].get("error") == "scripts_changed" for c in rows), \
         "26b: no refusal for a --scripts-dir reached through a link from outside R"
     assert any("docs/inspections/other-spec-inspection.md" in op.get("files", {}) and c["expect"].get("adopted") is True

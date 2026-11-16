@@ -1,7 +1,7 @@
 {
   "claim": "C-TRUTH-24",
   "lane": "loop",
-  "note": "Rows of the plan claim (truth-phases claims section 1, rows 24a to 24g). Each case builds G (claims 0.2), applies its setup ops in order, then runs `plan --root R --slug acme --spec docs/specs/acme-spec.md --claims docs/specs/acme-claims.md` once (twice for `twice`). Expected values come from the claims doc; `branch` and `head` are read from git before the run (R17). `faults` holds answers a named fault would give: the row's check must reject each one (the self-check runs them through the same check). Setup ops: drive_claim (a real `drive claim` on G: one passing claim row, model model-c, from G's fresh facts), claim_row_of_slug (the same row for another slug, written by ledger.py itself: `drive claim` takes G's facts, which name acme only), gp_claim_row and gp_test_row (the real driver in checker mode on {spec, claims} with --force and a checker that exits `exit`: a claim or test row with a blank model), facts_model (G's facts name another claims model, committed), strip_commit (write back the bytes an append_commit added, so the claim inputs return to an older row's bytes; never `git revert`, which would also delete the committed ledger record), append_commit, add_commit, write, stage, branch, checkout_new_branch, mkdir, detach, commit_truth (track .truth/ledger.jsonl and .truth/.gitignore), ledger_row (one consistent ledger.py write for slug other). `sub`: G one folder below its work tree's top. The no-write check also compares every folder, since git hides an empty one.",
+  "note": "Rows of the plan claim (truth-phases claims section 1, rows 24a to 24g). Each case builds G (claims 0.2), applies its setup ops in order, then runs `plan --root R --slug acme --spec docs/specs/acme-spec.md --claims docs/specs/acme-claims.md` once (twice for `twice`). Expected values come from the claims doc; `branch` and `head` are read from git before the run (R17). `faults` holds answers a named fault would give: the row's check must reject each one (the self-check runs them through the same check). Setup ops: drive_claim (a real `drive claim` on G: one passing claim row, model model-c, from G's fresh facts), claim_row_model (a claim row of slug acme with exactly the given model, written by ledger.py itself; `status` pass by default, `fail` for a failing row that carries a model), claim_row_of_slug (the same row for another slug, written by ledger.py itself: `drive claim` takes G's facts, which name acme only), gp_claim_row and gp_test_row (the real driver in checker mode on {spec, claims} with --force and a checker that exits `exit`: a claim or test row with a blank model), facts_model (G's facts name another claims model, committed), strip_commit (write back the bytes an append_commit added, so the claim inputs return to an older row's bytes; never `git revert`, which would also delete the committed ledger record), append_commit, add_commit, write, stage, branch, checkout_new_branch, mkdir, detach, commit_truth (track .truth/ledger.jsonl and .truth/.gitignore), ledger_row (one consistent ledger.py write for slug other). `sub`: G one folder below its work tree's top. The no-write check also compares every folder, since git hides an empty one.",
   "cases": [
     {
       "name": "a_no_claim_row_while_the_facts_name_model_c",
@@ -135,6 +135,20 @@
       "setup": [{"op": "claim_row_of_slug", "slug": "acme"}, {"op": "claim_row_model", "model": " "}],
       "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
       "faults": {"the older model fills a blank": {"claims_model": "model-c"}, "white space is an author": {"claims_model": " "}}
+    },
+    {
+      "name": "d_later_failing_claim_row_that_carries_a_model_after_a_pass",
+      "row": "24d",
+      "setup": [{"op": "drive_claim"}, {"op": "claim_row_model", "status": "fail", "model": "model-x"}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
+      "faults": {"the failing row's model is an author": {"claims_model": "model-x"}, "any past pass": {"claims_model": "model-c"}}
+    },
+    {
+      "name": "d_failing_claim_row_that_carries_a_model_alone",
+      "row": "24d",
+      "setup": [{"op": "claim_row_model", "status": "fail", "model": "model-x"}],
+      "expect": {"exit": 0, "child_slug": "acme-1", "claims_model": null},
+      "faults": {"the failing row's model is an author": {"claims_model": "model-x"}}
     },
     {
       "name": "e_branch_truth_acme_1_tests",
