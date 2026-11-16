@@ -96,6 +96,46 @@
         "throw_prefix": "facts: "
       }
     },
+    "33d-base": {
+      "what": "a base facts file that is not JSON: a facts: throw before write 1, none",
+      "setup": {
+        "mode": "gate",
+        "base_facts_raw": "{"
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_prefix": "facts: "
+      }
+    },
+    "33d-commit": {
+      "what": "the commit after write 1 confirms another file: a facts: throw, none (nothing confirmed yet)",
+      "setup": {
+        "mode": "gate",
+        "commit_sha": {
+          "1": "100ef6a71bac925f709fe9c114c60460bf6e472cfdb9d44bd8adf1698135260f"
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "none",
+        "throw_prefix": "facts: "
+      }
+    },
+    "33d-commit-2": {
+      "what": "the commit after write 2 confirms another file: a facts: throw, H1 (write 1 stays the last confirmed)",
+      "setup": {
+        "mode": "gate",
+        "commit_sha": {
+          "2": "100ef6a71bac925f709fe9c114c60460bf6e472cfdb9d44bd8adf1698135260f"
+        }
+      },
+      "expect": {
+        "throw": true,
+        "tail": "H1",
+        "throw_prefix": "facts: "
+      }
+    },
     "33e": {
       "what": "no facts_path: none",
       "setup": {
@@ -1134,6 +1174,47 @@
         {
           "find": "if (!specCheck.ok) throw Fail(",
           "replace": "if (!specCheck.ok) throw new Error("
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-base-parse",
+      "rows": [
+        "33d-base"
+      ],
+      "edits": [
+        {
+          "find": "throw Fail('facts: the base facts file does not parse')",
+          "replace": "throw new Error('facts: the base facts file does not parse')"
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "untail-commit-unconfirmed",
+      "rows": [
+        "33d-commit",
+        "33d-commit-2"
+      ],
+      "edits": [
+        {
+          "find": "throw Fail('facts: the commit did not confirm the file the writer wrote')",
+          "replace": "throw new Error('facts: the commit did not confirm the file the writer wrote')"
+        }
+      ],
+      "problem_contains": "does not end with"
+    },
+    {
+      "name": "tail-before-commit-confirms",
+      "rows": [
+        "33d-commit",
+        "33d-commit-2"
+      ],
+      "edits": [
+        {
+          "find": "  if (!c || c.facts_sha256 !== echo.sha256) throw Fail(",
+          "replace": "  factsSha = echo.sha256\n  if (!c || c.facts_sha256 !== echo.sha256) throw Fail("
         }
       ],
       "problem_contains": "does not end with"
