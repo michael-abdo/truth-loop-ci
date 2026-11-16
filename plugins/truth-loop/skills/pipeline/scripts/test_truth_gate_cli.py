@@ -46,18 +46,34 @@ and by the bytes of `.truth/ledger.jsonl`; git state by `git` processes; files b
 values come from the claims doc, the spec and the bytes this file wrote (the pinned claims_check and write_handoff
 build G's map and handoff); never from TG's, GP's or a workflow's output. One fresh folder per run.
 
-Red today: truth_gate.py does not exist, so every TG run exits 2 with an empty stdout (no answer) and every case
-reads red; 03g's driver half (GP exit 1, one new fail row) holds today and its report half (`inputs_differ`) needs
-the build. Green today, by design (no TG run): the four `..._cases_cover_doc_rows_and_refuse_known_bad` tests, a
-self-check of this file's case list against the claims doc and of every judge against its known-bad answers.
+Red today: truth_gate.py does not exist, so every TG run exits 2 with an empty stdout (no answer) and every test that
+runs TG reads red: every row test, `test_C_TRUTH_02_live_plugin_inputs_read_only`, and
+`test_C_TRUTH_03_g_driver_records_one_fail_row` (its driver half, GP exit 1 and one new fail row, holds today; its
+report half, `inputs_differ`, needs the build, so the one test reads red). Green today, by design (no TG run): the four
+`..._cases_cover_doc_rows_and_refuse_known_bad` tests, a self-check of this file's case list against the claims doc
+(a doc row with no case, a case the doc lacks, a fixture case or special that no list names, a fixture thinned below
+its floor of own known-bad answers) and of every judge against its known-bad answers.
 
 Mutation sweep (R18), for scratch copies only: TRUTH_GATE_SCRIPT=<path to a mutated copy of truth_gate.py> (the copy
-keeps the name and needs its siblings beside it, as the real one does); GATE_PHASE_SCRIPT=<a mutated driver> moves
-03g's driver. The null-target turns every case red but the exit-0 twins and safety rows (`01c.valid.*`, `01i.twin`,
-`04a.*`, `04e.*`); an always-usage mutant turns those red; a mutant that writes into R or leaves its scratch folder in
-TMPDIR turns 04a, 04d and 04e red; a cwd-relative or symlink-path tool lookup turns 01h and 01i.twin red; an order-
-or repeat-sensitive compare turns 03c red; tests run in R turn 04d red; a driver whose row status inverts the
-checker's exit turns 03g red (03g reads green on today's driver when the checker answers `inputs_differ`).
+keeps the name and needs its siblings beside it, as the real one does; `facts` and `review` run through the
+`fr_snapshot.py` delegate, so a planted parse or output fault has to reach the delegate too); GATE_PHASE_SCRIPT=<a
+mutated driver> moves 03g's driver. The reviewer ran over a hundred planted faults against this file, each one a
+copy of a working reference with one fault; a fault turned its own rows red and no row it should leave alone. The
+null-target turns every case red but the exit-0 twins and safety rows (`01c.valid.*`, `01i.twin`, `04a.*`, `04e.*`);
+an always-usage mutant turns those red; an error token with no space after the colon or in capitals, an `error` beside
+an exit 0, a missing `error` key, text around the object, a wrong `phase` or a process exit unequal to `exit` turns
+every run that reaches that answer red. A required flag that stops being required turns its own 01l row red, one row
+per flag; a flag a subcommand stops allowing turns its twin `01c.valid.<sub>` red; an unknown flag that passes turns 01c
+red; an input list that loses one name turns 02a red. A mutant that writes into R (a file, an edit of an existing
+file, a commit, a tag, a `.truth/` folder, a bytecode folder), leaves its scratch folder in TMPDIR, writes on an exit-1
+or exit-2 path or makes the repo for `not_a_repo` turns the 04 rows red; a cwd-relative or symlink-path tool lookup
+turns 01h and 01i.twin red; a missing tool that answers exit 1 turns 01i red; an order- or repeat-sensitive compare
+turns 03c red; a compare that accepts a subset (03a) or a superset (03b), that runs after the checker's own findings
+(03d), or that runs after the tests (03e) or the facts file (03f, 03h) have been used turns the matching 03 row red;
+tests run in R turn 04d red; a driver whose row status inverts the checker's exit turns 03g red (03g reads green on
+today's driver when the checker answers `inputs_differ`).
+`test_C_TRUTH_02_live_plugin_inputs_read_only` runs TG on the real plugin folder, so a mutant that writes there leaves
+files behind: after a sweep, check `git status --ignored --short` and delete them.
 
 Run from the repo root: python3 -m pytest -q plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_cli.py
 """
@@ -148,8 +164,8 @@ def _write_into_rootdir(pytestconfig):
         f.write("x\\n")
 ''')
 TEST_VARIANTS = {"import_sentinel": TEST_IMPORT_SENTINEL, "rootdir_writer": TEST_ROOTDIR_WRITER}
-# 03a.no-tool-run: the layout copy's claims_check.py; a run as a process appends one line to a log outside R and
-# TMPDIR, then the plugin's real claims_check runs with the same argv (an import runs nothing and logs nothing).
+# 03a.no-tool-run: the layout copy's claims_check.py (or check_handoff.py); a run as a process appends one line to a
+# log outside R and TMPDIR, then the plugin's real tool runs with the same argv (an import runs nothing, logs nothing).
 RECORDING_TOOL = '''import json
 import os
 import runpy
@@ -164,6 +180,9 @@ if __name__ == "__main__":
 else:
     globals().update({k: v for k, v in runpy.run_path(REAL).items() if not k.startswith("__")})
 '''
+# 04g: a layout copy's tool swapped for one that prints nothing and exits 0 (R-TRUTH-01: "a tool that printed no
+# usable JSON"), so TG fails after its scratch folder exists.
+STUB_TOOLS = {"silent": "import sys\n\nsys.exit(0)\n"}
 J_TEXT = json.dumps({"models": MODELS, "independence_ok": True, "recheck": {"changed": False, "entries": []},
                      "equivalents": {"checked": 0, "survivors": [], "equivalent": []}}, sort_keys=True)
 
@@ -177,10 +196,28 @@ IL_G = {
 IL_COUNTS = {"claim": 2, "test": 6, "review": 7, "handoff": 8}  # 02a's counts, from the doc
 ERROR_RX = re.compile(r"^[a-z][a-z_]*: ")  # C-TRUTH-01: exit 2 iff `error` matches this
 PATH_END = re.compile(r"(?:$|[\s,;:()\[\]{}'\"])")  # what may follow a path an error names
+# git_state() of a root with no `.git` (04l): blank on every key, so a repo made in R reads as a change (any real
+# state differs from it)
+NO_REPO = {"status": b"", "head": b"", "symbolic": (None, b""), "refs": b""}
+# the world_expect keys of a run in a layout copy whose one recording tool counts its process runs (03a, 03e)
+RUN_KEYS =(("claims_check_runs", "claims_check"), ("check_handoff_runs", "check_handoff"))
 
 # Every case of this lane, by claim: parametrized from these lists (never from the fixture), so a case the fixture
 # lost reads red. The doc rows each list must cover are read from the claims doc itself (doc_rows()).
 SUBS8 = ["claim", "test", "review", "handoff", "inputs", "facts", "plan", "adopt"]
+# 01l: the flags each non-drive subcommand's spec signature line leaves unbracketed (R-TRUTH-01..R-TRUTH-11, the doc's
+# row 01l); `--fixtures` stays out (R-TRUTH-01 gives it a default), and so does `--spec` for test, review and handoff
+# (their signature lines omit it). One case per flag: the valid line (01c.valid.<sub>) minus that flag and its value.
+REQUIRED_FLAGS = {
+    "claim": ["root", "spec", "claims"],
+    "test": ["root", "claims", "map", "test-command"],
+    "review": ["root", "facts", "claims", "map"],
+    "handoff": ["root", "handoff", "facts", "map", "claims", "test-command"],
+    "inputs": ["root"],
+    "facts": ["root", "facts", "slug", "claims", "map", "facts-json"],
+    "plan": ["root", "slug", "spec", "claims"],
+    "adopt": ["root", "branch"],
+}
 CASES = {
     "C-TRUTH-01": (["01a"] + [f"01a.{s}" for s in SUBS8[1:]]
                    + ["01b", "01b.claim-spec", "01b.test-spec", "01b.review-spec", "01b.handoff-spec"]
@@ -190,20 +227,30 @@ CASES = {
                       "01d.review-test-command", "01d.review-handoff", "01d.handoff-id-pattern", "01d.inputs-input",
                       "01d.facts-input", "01d.plan-input", "01d.adopt-input"]
                    + ["01e"] + [f"01e.{s}" for s in SUBS8 if s != "review"] + ["01e.drive"]
-                   + ["01f"] + [f"01g.{s}" for s in SUBS8]
-                   + ["01h", "01i.claim", "01i.test", "01i.handoff", "01i.twin"]),
+                   + ["01f", "01f.noargs"] + [f"01g.{s}" for s in SUBS8]
+                   + ["01h", "01i.claim", "01i.test", "01i.handoff", "01i.twin"]
+                   + ["01j.id-pattern", "01j.input", "01k.missing", "01k.file"]
+                   + [f"01l.{s}.{f}" for s in SUBS8 for f in REQUIRED_FLAGS[s]]),
     "C-TRUTH-02": (["02a.claim", "02a.test", "02a.review", "02a.handoff", "02b", "02c", "02d.test", "02d.review",
                     "02d.handoff", "02e.test", "02e.review", "02e.handoff", "02e.claim", "02f.list", "02f.claims-list",
-                    "02f.dotdot", "02f.abs", "02f.folder", "02g", "02h.review", "02h.handoff", "02h.test"]),
-    "C-TRUTH-03": (["03a", "03a.claim", "03a.review", "03a.handoff", "03a.no-tool-run", "03b", "03b.claim",
-                    "03b.review", "03b.handoff", "03c", "03c.claim", "03c.review", "03c.handoff", "03d", "03e", "03f"]),
+                    "02f.dotdot", "02f.abs", "02f.folder", "02f.nojson", "02g", "02g.spec", "02g.fixture", "02h.review",
+                    "02h.handoff", "02h.test", "02i.spec", "02i.claims", "02i.map", "02i.handoff"]),
+    "C-TRUTH-03": (["03a", "03a.claim", "03a.review", "03a.handoff", "03a.no-tool-run", "03a.no-handoff-run", "03b",
+                    "03b.claim", "03b.review", "03b.handoff", "03c", "03c.claim", "03c.review", "03c.handoff", "03d",
+                    "03e", "03e.handoff", "03f", "03h"]),
     "C-TRUTH-04": ([f"04a.{s}" for s in ("claim", "test", "review", "handoff", "inputs-claim", "inputs-test",
                                           "inputs-review", "inputs-handoff", "plan")]
                    + ["04b", "04c.test", "04c.handoff", "04d.test", "04d.handoff"]
-                   + [f"04e.{s}" for s in ("claim", "test", "review", "handoff", "inputs", "plan")]),
+                   + [f"04e.{s}" for s in ("claim", "test", "review", "handoff", "inputs", "plan")]
+                   + ["04f", "04g.claim-nodoc", "04g.claim-stub", "04g.test-stub", "04g.handoff-stub", "04h", "04i",
+                      "04j.missing", "04j.map-invalid", "04k", "04l.test", "04l.handoff"]),
 }
 SPECIAL = {"C-TRUTH-02": {"B_o": "test_C_TRUTH_02_live_plugin_inputs_read_only"},
            "C-TRUTH-03": {"03g": "test_C_TRUTH_03_g_driver_records_one_fail_row"}}
+# A floor on the fixture's own known-bad answers (each row's fault class, per claim; 03g's own, apart): every judge
+# also refuses the generic known-bad answers, so a fixture thinned of its own would still read green without it.
+OWN_KB_MIN = {"C-TRUTH-01": 120, "C-TRUTH-02": 29, "C-TRUTH-03": 33, "C-TRUTH-04": 9}
+KB_03G_MIN = 6
 
 
 # ---- small helpers ----------------------------------------------------------------------------------------------------
@@ -383,7 +430,7 @@ class World:
         self.s = self._mk("s")
         self.out = self._mk("out")
         self.sentinel = os.path.join(self.s, "sentinel")
-        self.tool_log = os.path.join(self.s, "claims_check.log")
+        self.tool_log = os.path.join(self.s, "tool.log")
         place = run.get("place")
         if place:
             self.r = os.path.join(self.cwd, *place.split("/"))
@@ -469,9 +516,15 @@ class World:
         for name in set(tools) - set(how["layout"]):
             _, (skill, fname) = tools[name]
             assert not os.path.exists(os.path.join(top, "skills", skill, "scripts", fname)), name
-        if how.get("record") == "claims_check":  # 03a.no-tool-run: each process run is logged, then the real tool runs
-            write_file(os.path.join(top, "skills", "truth-telling", "scripts", "claims_check.py"),
-                       RECORDING_TOOL.replace("__REAL__", repr(CLAIMS_CHECK)).replace("__LOG__", repr(self.tool_log)))
+        if how.get("record"):  # 03a.no-tool-run: each process run is logged, then the real tool runs
+            assert how["record"] in how["layout"], how
+            real, (skill, fname) = tools[how["record"]]
+            write_file(os.path.join(top, "skills", skill, "scripts", fname),
+                       RECORDING_TOOL.replace("__REAL__", repr(real)).replace("__LOG__", repr(self.tool_log)))
+        for name, kind in (how.get("stub") or {}).items():  # 04g: a tool that prints no JSON at all
+            assert name not in how["layout"], how
+            _, (skill, fname) = tools[name]
+            write_file(os.path.join(top, "skills", skill, "scripts", fname), STUB_TOOLS[kind])
         return os.path.join(scripts, "truth_gate.py")
 
     def argv(self, run):
@@ -508,9 +561,11 @@ class World:
         return snap
 
     def git_state(self):
+        if not os.path.lexists(os.path.join(self.r, ".git")):  # 04l: no repo to read; a repo made later reads as change
+            return dict(NO_REPO)
         sym = git(self.r, "symbolic-ref", "-q", "HEAD", check=False)
         return {"status": git(self.r, "status", "--porcelain", "--untracked-files=all", "--ignored").stdout,
-                "head": git(self.r, "rev-parse", "HEAD").stdout,
+                "head": git(self.r, "rev-parse", "HEAD", check=False).stdout,  # a repo made in R has no commit yet
                 "symbolic": (sym.returncode, sym.stdout),
                 "refs": git(self.r, "for-each-ref").stdout}
 
@@ -750,10 +805,11 @@ def judge_world(wexp, before, after):
     if wexp.get("sentinel") is False and after["sentinel"]:
         out.append("the outside sentinel exists: pytest ran although the lists differ")
     runs = after["tool_runs"] - before["tool_runs"]
-    if wexp.get("claims_check_runs") == "none" and runs != 0:
-        out.append(f"claims_check ran {runs} times although the lists differ")
-    if wexp.get("claims_check_runs") == "some" and runs < 1:
-        out.append("claims_check never ran on the full list (the recording copy was not reached)")
+    for key, name in RUN_KEYS:
+        if wexp.get(key) == "none" and runs != 0:
+            out.append(f"{name} ran {runs} times although the lists differ")
+        if wexp.get(key) == "some" and runs < 1:
+            out.append(f"{name} never ran on the full list (the recording copy was not reached)")
     return out
 
 
@@ -764,7 +820,7 @@ def world_self_check(wexp):
             "git": {"status": b"?? .truth/.gitignore\n", "head": b"1" * 40 + b"\n", "symbolic": (0, b"refs/heads/x\n"),
                     "refs": b"r\n"},
             "t": [], "sentinel": wexp.get("sentinel") is True, "tool_runs": 0}
-    after_ok = dict(base, tool_runs=1 if wexp.get("claims_check_runs") == "some" else 0)
+    after_ok = dict(base, tool_runs=1 if any(wexp.get(k) == "some" for k, _ in RUN_KEYS) else 0)
     problems = []
     if judge_world(wexp, base, after_ok):
         problems.append("the world judge refuses an unchanged world")
@@ -798,11 +854,13 @@ def world_self_check(wexp):
         bad.append(("a scratch folder left in TMPDIR", bent(t=["tmpab12"])))
     if wexp.get("sentinel") is not None:
         bad.append(("the wrong sentinel state", bent(sentinel=not base["sentinel"])))
-    if wexp.get("claims_check_runs") is not None:
-        bad.append(("the wrong claims_check run count", bent(tool_runs=0 if after_ok["tool_runs"] else 1)))
+    if any(wexp.get(k) is not None for k, _ in RUN_KEYS):
+        bad.append(("the wrong recording-tool run count", bent(tool_runs=0 if after_ok["tool_runs"] else 1)))
     for why, w in bad:
         if not judge_world(wexp, base, w):
             problems.append(f"world known-bad reads green: {why}")
+    if wexp.get("git") == "same" and not judge_world(wexp, dict(base, git=dict(NO_REPO)), base):
+        problems.append("world known-bad reads green: a repo made in R that held none (04l)")
     return problems
 
 
@@ -841,34 +899,55 @@ def cover_check(claim):
     for special in SPECIAL.get(claim, {}):
         assert special in load_fixture(claim)["special"], f"the fixture lost {special}"
     assert len(CASES[claim]) == len(set(CASES[claim])), "a case id twice"
+    # the other way round: a fixture case or special that no test lists would never run, and nothing would notice
+    fx = load_fixture(claim)
+    problems += [f"fixture case {c} is in no test list (it would never run)" for c in fx["cases"]
+                 if c not in CASES[claim]]
+    problems += [f"fixture special {s} is in no test list" for s in fx["special"] if s not in SPECIAL.get(claim, {})]
+    own = sum(len(run.get("known_bad", [])) for cid in CASES[claim] for run in case_of(claim, cid)["runs"])
+    if own < OWN_KB_MIN[claim]:
+        problems.append(f"the fixture holds {own} known-bad answers of its own, fewer than the {OWN_KB_MIN[claim]} it "
+                        f"held: a thinned fixture")
     return problems
 
 
 # ---- C-TRUTH-01 ---------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("case_id", CASES["C-TRUTH-01"])
 def test_C_TRUTH_01_rows(case_id, tmp_path, golden, wrapper):
-    """@claim C-TRUTH-01 · one JSON answer, exit 0/1/2, sibling tools found from the real path (rows 01a-01i, their
+    """@claim C-TRUTH-01 · one JSON answer, exit 0/1/2, sibling tools found from the real path (rows 01a-01l, their
     sweeps over the nine subcommands and their twins; fixture C-TRUTH-01.cli.json)."""
     run_case("C-TRUTH-01", case_id, tmp_path, golden, wrapper)
 
 
 def test_C_TRUTH_01_cases_cover_doc_rows_and_refuse_known_bad():
-    """@claim C-TRUTH-01 · GREEN-TODAY self-check (no TG run): the case list covers rows 01a-01i of the claims doc and
-    every run's judge refuses its known-bad answers and accepts its model answer."""
+    """@claim C-TRUTH-01 · GREEN-TODAY self-check (no TG run): the case list covers rows 01a-01l of the claims doc,
+    every 01l case is its valid line (01c.valid.<sub>) minus exactly the one flag it names, and every run's judge
+    refuses its known-bad answers and accepts its model answer."""
     problems = cover_check("C-TRUTH-01")
+    for sub in SUBS8:
+        valid = case_of("C-TRUTH-01", f"01c.valid.{sub}")["runs"][0]["argv"]
+        for flag in REQUIRED_FLAGS[sub]:
+            run = case_of("C-TRUTH-01", f"01l.{sub}.{flag}")["runs"][0]
+            want = list(valid)
+            i = want.index("--" + flag)
+            del want[i:i + 2]
+            if run["argv"] != want:
+                problems.append(f"01l.{sub}.{flag}: argv is not the valid {sub} line minus --{flag} and its value")
+            if run["expect"] != {"exit": 2, "phase": sub, "error": {"token": "usage", "paths": None}}:
+                problems.append(f"01l.{sub}.{flag}: the required result is not exit 2 usage")
     assert not problems, "\n".join(problems)
 
 
 # ---- C-TRUTH-02 ---------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("case_id", CASES["C-TRUTH-02"])
 def test_C_TRUTH_02_rows(case_id, tmp_path, golden, wrapper):
-    """@claim C-TRUTH-02 · `inputs` prints the script's list, or one of three refusals (rows 02a-02h; fixture
+    """@claim C-TRUTH-02 · `inputs` prints the script's list, or one of three refusals (rows 02a-02i; fixture
     C-TRUTH-02.cli.json)."""
     run_case("C-TRUTH-02", case_id, tmp_path, golden, wrapper)
 
 
 def test_C_TRUTH_02_cases_cover_doc_rows_and_refuse_known_bad():
-    """@claim C-TRUTH-02 · GREEN-TODAY self-check (no TG run): the case list covers rows 02a-02h and B_o, 02a's lists
+    """@claim C-TRUTH-02 · GREEN-TODAY self-check (no TG run): the case list covers rows 02a-02i and B_o, 02a's lists
     are IL(p) of claims 0.1 with the doc's counts, and every judge refuses its known-bad answers."""
     problems = cover_check("C-TRUTH-02")
     for p, names in IL_G.items():
@@ -979,8 +1058,8 @@ def test_C_TRUTH_02_live_plugin_inputs_read_only(tmp_path, wrapper):
 # ---- C-TRUTH-03 ---------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("case_id", CASES["C-TRUTH-03"])
 def test_C_TRUTH_03_rows(case_id, tmp_path, golden, wrapper):
-    """@claim C-TRUTH-03 · a checker given `--input` re-expands its list first and refuses any other (rows 03a-03f,
-    their sweep over the four checkers and their twins; fixture C-TRUTH-03.cli.json)."""
+    """@claim C-TRUTH-03 · a checker given `--input` re-expands its list first and refuses any other (rows 03a-03f and
+    03h, their sweep over the four checkers and their twins; 03g runs below; fixture C-TRUTH-03.cli.json)."""
     run_case("C-TRUTH-03", case_id, tmp_path, golden, wrapper)
 
 
@@ -1022,6 +1101,8 @@ def self_check_03g(spec):
     good = (1, [], [dict(row, id=1)], None, (json.dumps(dict(row, op="gate")) + "\n").encode())
     if judge_03g(spec, *good):
         problems.append(f"the 03g judge refuses its model: {judge_03g(spec, *good)}")
+    if len(spec["known_bad"]) < KB_03G_MIN:
+        problems.append(f"03g holds {len(spec['known_bad'])} known-bad answers, fewer than the {KB_03G_MIN} it held")
     for kb in spec["known_bad"]:
         rws = kb["rows"]
         obs = (kb["gp_exit"], [], [dict(r, id=i + 1) for i, r in enumerate(rws)], None,
@@ -1034,8 +1115,9 @@ def self_check_03g(spec):
 def test_C_TRUTH_03_g_driver_records_one_fail_row(tmp_path, golden, wrapper):
     """@claim C-TRUTH-03 · 03g (spec line of R-TRUTH-02): GP in checker mode, stage `test`, the driver's and the
     checker's `--input` lists both IL(test) minus the test file: GP exits 1 and writes one new row, `status` fail, its
-    `report` holding `inputs_differ` naming that file (E4: LOG in another process and the jsonl bytes). Today the
-    driver half holds (python3 cannot open the missing script, a fail row) and the report half reads red."""
+    `report` holding `inputs_differ` naming that file (E4: LOG in another process and the jsonl bytes). RED TODAY as
+    one test: its driver checks (GP exit 1, one new fail row; python3 cannot open the missing script) hold, its report
+    check (`inputs_differ`) needs the build."""
     spec = load_fixture("C-TRUTH-03")["special"]["03g"]
     bf = self_check_03g(spec)
     assert not bf, "\n".join(bf)
@@ -1057,7 +1139,7 @@ def test_C_TRUTH_03_g_driver_records_one_fail_row(tmp_path, golden, wrapper):
 
 
 def test_C_TRUTH_03_cases_cover_doc_rows_and_refuse_known_bad():
-    """@claim C-TRUTH-03 · GREEN-TODAY self-check (no TG run): the case list covers rows 03a-03g and every judge,
+    """@claim C-TRUTH-03 · GREEN-TODAY self-check (no TG run): the case list covers rows 03a-03h and every judge,
     03g's included, refuses its known-bad answers."""
     problems = cover_check("C-TRUTH-03") + self_check_03g(load_fixture("C-TRUTH-03")["special"]["03g"])
     assert not problems, "\n".join(problems)
@@ -1067,12 +1149,12 @@ def test_C_TRUTH_03_cases_cover_doc_rows_and_refuse_known_bad():
 @pytest.mark.parametrize("case_id", CASES["C-TRUTH-04"])
 def test_C_TRUTH_04_rows(case_id, tmp_path, golden, wrapper):
     """@claim C-TRUTH-04 · checkers write nothing in the tree, and their scratch folders die with them (rows
-    04a-04e over claim, test, review, handoff, inputs and plan; fixture C-TRUTH-04.cli.json)."""
+    04a-04l over claim, test, review, handoff, inputs and plan; fixture C-TRUTH-04.cli.json)."""
     run_case("C-TRUTH-04", case_id, tmp_path, golden, wrapper)
 
 
 def test_C_TRUTH_04_cases_cover_doc_rows_and_refuse_known_bad():
-    """@claim C-TRUTH-04 · GREEN-TODAY self-check (no TG run): the case list covers rows 04a-04e, each of the six
+    """@claim C-TRUTH-04 · GREEN-TODAY self-check (no TG run): the case list covers rows 04a-04l, each of the six
     subcommands sits in 04a and 04e, and the answer and world judges refuse their known-bad cases."""
     problems = cover_check("C-TRUTH-04")
     six = {"claim", "test", "review", "handoff", "inputs", "plan"}

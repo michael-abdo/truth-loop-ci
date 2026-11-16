@@ -1116,6 +1116,331 @@
      "known_bad": []
     }
    ]
+  },
+  "02f.nojson": {
+   "row": "02f",
+   "why": "bytes that are no JSON in the map -> inputs test: map_invalid (a map that is not a JSON object)",
+   "runs": [
+    {
+     "why": "inputs test, the map holds `not json`",
+     "world": [
+      {
+       "op": "write",
+       "path": "docs/specs/acme-claims-map.json",
+       "text": "not json at all\n"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "map_invalid",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the unreadable map read as an absent file",
+       "exit": 2,
+       "stdout": "{\"ok\": false, \"exit\": 2, \"phase\": \"inputs\", \"error\": \"inputs_missing: docs/specs/acme-claims-map.json\"}"
+      },
+      {
+       "why": "a traceback: no answer on stdout",
+       "exit": 1,
+       "stdout": ""
+      }
+     ]
+    }
+   ]
+  },
+  "02g.spec": {
+   "row": "02g",
+   "why": "docs/specs/acme-spec.md a link to a file outside R -> inputs claim: inputs_outside naming it",
+   "runs": [
+    {
+     "why": "inputs claim with the spec linked outside R",
+     "world": [
+      {
+       "op": "link_outside",
+       "path": "docs/specs/acme-spec.md"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "inputs_outside",
+       "paths": [
+        "docs/specs/acme-spec.md"
+       ]
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the link listed as a name inside R",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"claim\", \"inputs\": [\"docs/specs/acme-claims.md\", \"docs/specs/acme-spec.md\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02g.fixture": {
+   "row": "02g",
+   "why": "fixtures/known-bad/C-ACME-01.json a link to a file outside R -> inputs test: inputs_outside naming it",
+   "runs": [
+    {
+     "why": "inputs test with a fixture linked outside R",
+     "world": [
+      {
+       "op": "link_outside",
+       "path": "fixtures/known-bad/C-ACME-01.json"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "inputs_outside",
+       "paths": [
+        "fixtures/known-bad/C-ACME-01.json"
+       ]
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the link listed as a name inside R",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"test\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02i.spec": {
+   "row": "02i",
+   "why": "the spec absent -> inputs claim: inputs_missing naming it",
+   "runs": [
+    {
+     "why": "inputs claim with the spec file gone",
+     "world": [
+      {
+       "op": "delete",
+       "path": "docs/specs/acme-spec.md"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "inputs_missing",
+       "paths": [
+        "docs/specs/acme-spec.md"
+       ]
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the absent spec left out of the list",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"claim\", \"inputs\": [\"docs/specs/acme-claims.md\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02i.claims": {
+   "row": "02i",
+   "why": "the claims doc absent -> inputs claim: inputs_missing naming it",
+   "runs": [
+    {
+     "why": "inputs claim with the claims doc gone",
+     "world": [
+      {
+       "op": "delete",
+       "path": "docs/specs/acme-claims.md"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "inputs_missing",
+       "paths": [
+        "docs/specs/acme-claims.md"
+       ]
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the absent claims doc left out of the list",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"claim\", \"inputs\": [\"docs/specs/acme-spec.md\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02i.map": {
+   "row": "02i",
+   "why": "the map absent -> inputs test: inputs_missing naming it",
+   "runs": [
+    {
+     "why": "inputs test with the map file gone",
+     "world": [
+      {
+       "op": "delete",
+       "path": "docs/specs/acme-claims-map.json"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "inputs_missing",
+       "paths": [
+        "docs/specs/acme-claims-map.json"
+       ]
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the absent map left out of the list",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"test\", \"inputs\": [\"docs/specs/acme-claims.md\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02i.handoff": {
+   "row": "02i",
+   "why": "the handoff file absent -> inputs handoff: inputs_missing naming it",
+   "runs": [
+    {
+     "why": "inputs handoff with the handoff file gone",
+     "world": [
+      {
+       "op": "delete",
+       "path": "docs/specs/acme-handoff.json"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "inputs_missing",
+       "paths": [
+        "docs/specs/acme-handoff.json"
+       ]
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the absent handoff left out of the list",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"handoff\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-review-facts.json\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
   }
  },
  "special": {

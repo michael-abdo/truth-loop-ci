@@ -142,18 +142,26 @@ C-TRUTH-17, -29; isolation by slug and branch C-TRUTH-24, -25; metric honesty (a
 Covers: R-TRUTH-01
 
 **Predicate.** Every TG run outside `drive`: an answer exists; `phase` = the subcommand; `ok` = (`exit` = 0); the
-process exit = `exit` ∈ {0, 1, 2}; exit 2 ⇔ `error` matches `^[a-z][a-z_]*: `. A missing or unknown flag, a flag the
-subcommand does not take, `--input` without a flag IL(p) needs, or any `--model` → exit 2, `usage:`. TG finds
-`claims_check.py` and `check_handoff.py` at `../../truth-telling/scripts` and `../../execute/scripts` from its own
-real path, whatever the cwd; exit 2 `tool_missing` when the one it runs is absent. **Scope** all nine subcommands.
-**Evidence** E1 + E3.
-**Rows.** 01a `claim`, no flags; 01b `test --root R --input x`, no `--map` (both spec lines); 01c `claim … --bogus
-1`; 01d `claim … --map M`; 01e `review … --model x`; `drive claim … --model x` (`phase: "drive"`); 01f `frob --root
-R` (exit 2, `usage:`, `phase` free); 01g `--root rel/path` (exit 2, any token); 01h G, TG called through a symlink in
-another folder, cwd a third folder → `claim` exit 0; 01i a layout copy without `claims_check.py` → `claim` exit 2
-`tool_missing`; without `check_handoff.py` → `handoff` exit 2 `tool_missing`.
+process exit = `exit` ∈ {0, 1, 2}; exit 2 ⇔ `error` matches `^[a-z][a-z_]*: `. A missing or unknown flag, a flag
+without its value, one the subcommand does not take, `--input` without a flag IL(p) needs, or any `--model` → exit 2,
+`usage:`; a `--root` that is no absolute existing folder → exit 2. TG finds `claims_check.py` and `check_handoff.py`
+at `../../truth-telling/scripts` and `../../execute/scripts` from its own real path, whatever the cwd; exit 2
+`tool_missing` when the one it runs is absent. **Scope** all nine subcommands. **Evidence** E1 + E3.
+**Rows.** 01a `claim`, no flags; 01b `test --root R --input x`, no `--map` (both spec lines); each checker with
+`--input` and no `--spec` (twins: test, review, handoff without `--input` exit 0 on G); 01c `claim … --bogus 1`; 01d
+`claim … --map M`; 01e `review … --model x`; `drive claim … --model x` (`phase: "drive"`); 01f `frob --root R` (exit
+2, `usage:`, `phase` free) and no argument at all (one answer, token free); 01g `--root rel/path` (exit 2, any
+token); 01h G, TG called through a symlink in another folder, cwd a third folder → `claim` exit 0; 01i a layout copy
+without `claims_check.py` → `claim` and `test` exit 2 `tool_missing`; without `check_handoff.py` → `handoff` exit 2
+`tool_missing`; 01j `claim … --id-pattern`, `claim … --input`, no value (exit 2, `usage:`); 01k `--root` an absolute
+path naming no folder, or a file, on every subcommand but `drive` (`adopt --allow-missing` too: the switch softens a
+missing branch, never the root) → exit 2, any token, no traceback; 01l the valid line of each non-drive subcommand
+(01c's twins, exit 0) with one flag its spec signature leaves unbracketed dropped → exit 2, `usage:`: `--root` on all
+eight; `--spec` or `--claims` (claim); `--claims`, `--map` or `--test-command` (test); `--facts`, `--claims` or `--map`
+(review); `--handoff`, `--facts`, `--map`, `--claims` or `--test-command` (handoff); `--facts`, `--slug`, `--claims`,
+`--map` or `--facts-json` (facts); `--slug`, `--spec` or `--claims` (plan); `--branch` (adopt).
 **Tautology.** An exit-only check passes today (`python3` exits 2 for a missing script), so each row needs the answer
-and its prefix; 01h kills cwd-relative paths.
+and its prefix; 01h kills cwd-relative paths; twins (the line made valid exits 0) kill a script that refuses all.
 
 #### C-TRUTH-02 · `inputs` prints the script's list, or one of three refusals
 
@@ -167,9 +175,10 @@ path lies outside R. **Scope** `inputs`, each phase. **Evidence** E1 + E3.
 **Rows.** 02a G, each p → IL(p) (6 names for test, 7 review, 8 handoff); 02b G+`fixtures/known-bad/.keep` and
 `fixtures/known-bad/sub/C-ACME-01.extra.json` → both in IL(test); 02c G+fixtures `Zed.json`, `apple.json` → `Zed`
 before `apple`; 02d `--fixtures docs/specs` → each name once; 02e G minus `tests/test_acme.py` → `inputs_missing:
-tests/test_acme.py` for test, review, handoff; claim exits 0; 02f a map `[]`; `{"claims": []}`; a `tests` entry
-`../x/test_a.py`, `/abs/test_a.py` or a folder → each `map_invalid:`; 02g `tests/test_acme.py` a link to a file
-outside R → `inputs_outside:`; 02h facts absent → `inputs_missing:` for review and handoff, not test.
+tests/test_acme.py` for test, review, handoff; claim exits 0; 02f a map `[]`, `{"claims": []}`, `not json`, or a
+`tests` entry `../x/test_a.py`, `/abs/test_a.py` or a folder → each `map_invalid:`; 02g `tests/test_acme.py`, the spec
+or a fixture a link to a file outside R → `inputs_outside:`; 02h facts absent → `inputs_missing:` for review and
+handoff, not test; 02i the spec, claims doc, map or handoff file absent → `inputs_missing:` naming it.
 **B_o.** The live plugin repo, read-only: `inputs test` for this slug lists no name twice, each a regular file inside.
 **Tautology.** 02a compares the ordered list (a subset or set compare fails); 02c fixes the sort key, 02d dedupe.
 
@@ -179,16 +188,19 @@ Covers: R-TRUTH-02
 
 **Predicate.** A checker p given `--input` computes IL(p) (with C-TRUTH-02's refusals) before any other read or
 check and compares it with the given names as sets: a difference → exit 2 `inputs_differ: <path>` (a path of the
-symmetric difference), no `findings` key, no claims_check or pytest run; the same set in any order, with repeats → no
-`inputs_differ`. Without `--input` nothing is compared. **Scope** the four checkers with `--input`; GP rows over them.
-**Evidence** E1 + E3; E4 for 03g.
-**Rows.** 03a G, test with IL(test) minus `tests/test_acme.py` → `inputs_differ: tests/test_acme.py`; 03b IL(test)
-plus `README.md` → `inputs_differ: README.md`; 03c reversed, one name twice → exit 0; 03d G+one Covers line deleted,
-claim with IL(claim) minus the spec → `inputs_differ`, not exit 1; 03e G+`tests/test_acme.py` writing `<T>/sentinel`
-at import (T outside R): IL(test) minus one fixture → no sentinel; the full list → sentinel; 03f G minus facts:
-review with `--input` → `inputs_missing:`, never `facts_missing`; without → exit 1 `facts_missing`; 03g spec line: GP
-checker mode, stage `test`, both `--input` lists IL(test) minus the test file → GP exit 1, one new row, `status`
-fail, `report` holding `inputs_differ`.
+symmetric difference), no `findings` key, no claims_check, check_handoff or pytest run; the same set in any order,
+with repeats → no `inputs_differ`. Without `--input` nothing is compared. **Scope** the four checkers with `--input`;
+GP rows over them. **Evidence** E1 + E3; E4 for 03g.
+**Rows.** 03a G, each checker with its IL(p) minus one name (test: `tests/test_acme.py`) → `inputs_differ:` naming it;
+a layout copy whose tool logs each run: no claims_check run (claim, test), none of check_handoff (handoff), the full
+list fills the log; 03b IL(test) plus `README.md` → `inputs_differ: README.md`; 03c reversed, one name twice → exit
+0; 03d G+one Covers line deleted, claim with IL(claim) minus the spec → `inputs_differ`, not exit 1; 03e G+
+`tests/test_acme.py` writing `<T>/sentinel` at import (T outside R): test and handoff with IL minus one fixture → no
+sentinel; the full list → sentinel; 03f G minus facts: review with `--input` → `inputs_missing:`, never
+`facts_missing`; without → exit 1 `facts_missing`; 03g spec line: GP checker mode, stage `test`, both `--input` lists
+IL(test) minus the test file → GP exit 1, one new row, `status` fail, `report` holding `inputs_differ`; 03h G+facts
+file `{}`: review with IL(review) minus the spec → `inputs_differ` naming the spec, never `facts_invalid`; the full
+list → exit 1 `facts_invalid`.
 **Tautology.** 03e watches an outside side effect the full list proves can appear (null-target).
 
 #### C-TRUTH-04 · Checkers write nothing in the tree, and their scratch folders die with them
@@ -199,9 +211,14 @@ Covers: R-TRUTH-01, R-TRUTH-05
 outside `.git/` (path, type, bytes, link target), `git status --porcelain --untracked-files=all --ignored`, HEAD and
 `git for-each-ref` as they were; with `TMPDIR` a fresh empty folder T and tests that use no `tmp_path`, T is empty
 once the process exits. **Scope** those six subcommands. **Evidence** E4 (the test's snapshots).
-**Rows.** 04a G, each subcommand at exit 0; 04b G+a passing fixture (test exit 1); 04c `--test-command "node x"`
-(exit 2); 04d G+tests writing `<rootdir>/written.txt` and `<rootdir>/.truth/x` → neither in R, T empty after test and
-handoff; 04e G+ignored `build/out.txt` and untracked `notes/new.txt` → both unchanged.
+**Rows.** 04a G, each subcommand at exit 0; 04b G+a passing fixture (test exit 1); 04c `--test-command "node x"` (exit
+2); 04d G+tests writing `<rootdir>/written.txt` and `<rootdir>/.truth/x` → neither in R, T empty after test and
+handoff; 04e G+ignored `build/out.txt` and untracked `notes/new.txt` → both unchanged; 04f exit 1: claim with a Covers
+line gone, review with the facts file gone, handoff with one fixture byte changed; 04g exit 2 after a tool ran: claims
+doc absent (claim), `claims_check` printing nothing (claim, test), `check_handoff` printing nothing (handoff); 04h
+`inputs_differ` for each checker; 04i plan on a modified tracked file → `tree_not_clean`; 04j `inputs_missing` and
+`map_invalid` from `inputs`; 04k `--bogus 1` on each of the six (exit 2, `usage:`); 04l G minus `.git` (no repo, and
+none made) → test, handoff exit 2 `not_a_repo`, T empty.
 **Tautology.** 04d is the null-target: only a run in R puts `written.txt` there.
 
 #### C-TRUTH-05 · Claim gate: the four spec findings and spec drift decide, nothing else
