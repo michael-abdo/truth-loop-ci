@@ -46,18 +46,34 @@ and by the bytes of `.truth/ledger.jsonl`; git state by `git` processes; files b
 values come from the claims doc, the spec and the bytes this file wrote (the pinned claims_check and write_handoff
 build G's map and handoff); never from TG's, GP's or a workflow's output. One fresh folder per run.
 
-Red today: truth_gate.py does not exist, so every TG run exits 2 with an empty stdout (no answer) and every case
-reads red; 03g's driver half (GP exit 1, one new fail row) holds today and its report half (`inputs_differ`) needs
-the build. Green today, by design (no TG run): the four `..._cases_cover_doc_rows_and_refuse_known_bad` tests, a
-self-check of this file's case list against the claims doc and of every judge against its known-bad answers.
+Red today: truth_gate.py does not exist, so every TG run exits 2 with an empty stdout (no answer) and every test that
+runs TG reads red: every row test, `test_C_TRUTH_02_live_plugin_inputs_read_only`, and
+`test_C_TRUTH_03_g_driver_records_one_fail_row` (its driver half, GP exit 1 and one new fail row, holds today; its
+report half, `inputs_differ`, needs the build, so the one test reads red). Green today, by design (no TG run): the four
+`..._cases_cover_doc_rows_and_refuse_known_bad` tests, a self-check of this file's case list against the claims doc
+(a doc row with no case, a case the doc lacks, a fixture case or special that no list names, a fixture thinned below
+its floor of own known-bad answers) and of every judge against its known-bad answers.
 
 Mutation sweep (R18), for scratch copies only: TRUTH_GATE_SCRIPT=<path to a mutated copy of truth_gate.py> (the copy
-keeps the name and needs its siblings beside it, as the real one does); GATE_PHASE_SCRIPT=<a mutated driver> moves
-03g's driver. The null-target turns every case red but the exit-0 twins and safety rows (`01c.valid.*`, `01i.twin`,
-`04a.*`, `04e.*`); an always-usage mutant turns those red; a mutant that writes into R or leaves its scratch folder in
-TMPDIR turns 04a, 04d and 04e red; a cwd-relative or symlink-path tool lookup turns 01h and 01i.twin red; an order-
-or repeat-sensitive compare turns 03c red; tests run in R turn 04d red; a driver whose row status inverts the
-checker's exit turns 03g red (03g reads green on today's driver when the checker answers `inputs_differ`).
+keeps the name and needs its siblings beside it, as the real one does; `facts` and `review` run through the
+`fr_snapshot.py` delegate, so a planted parse or output fault has to reach the delegate too); GATE_PHASE_SCRIPT=<a
+mutated driver> moves 03g's driver. The reviewer ran over a hundred planted faults against this file, each one a
+copy of a working reference with one fault; a fault turned its own rows red and no row it should leave alone. The
+null-target turns every case red but the exit-0 twins and safety rows (`01c.valid.*`, `01i.twin`, `04a.*`, `04e.*`);
+an always-usage mutant turns those red; an error token with no space after the colon or in capitals, an `error` beside
+an exit 0, a missing `error` key, text around the object, a wrong `phase` or a process exit unequal to `exit` turns
+every run that reaches that answer red. A required flag that stops being required turns its own 01l row red, one row
+per flag; a flag a subcommand stops allowing turns its twin `01c.valid.<sub>` red; an unknown flag that passes turns 01c
+red; an input list that loses one name turns 02a red. A mutant that writes into R (a file, an edit of an existing
+file, a commit, a tag, a `.truth/` folder, a bytecode folder), leaves its scratch folder in TMPDIR, writes on an exit-1
+or exit-2 path or makes the repo for `not_a_repo` turns the 04 rows red; a cwd-relative or symlink-path tool lookup
+turns 01h and 01i.twin red; a missing tool that answers exit 1 turns 01i red; an order- or repeat-sensitive compare
+turns 03c red; a compare that accepts a subset (03a) or a superset (03b), that runs after the checker's own findings
+(03d), or that runs after the tests (03e) or the facts file (03f, 03h) have been used turns the matching 03 row red;
+tests run in R turn 04d red; a driver whose row status inverts the checker's exit turns 03g red (03g reads green on
+today's driver when the checker answers `inputs_differ`).
+`test_C_TRUTH_02_live_plugin_inputs_read_only` runs TG on the real plugin folder, so a mutant that writes there leaves
+files behind: after a sweep, check `git status --ignored --short` and delete them.
 
 Run from the repo root: python3 -m pytest -q plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_cli.py
 """
@@ -231,6 +247,10 @@ CASES = {
 }
 SPECIAL = {"C-TRUTH-02": {"B_o": "test_C_TRUTH_02_live_plugin_inputs_read_only"},
            "C-TRUTH-03": {"03g": "test_C_TRUTH_03_g_driver_records_one_fail_row"}}
+# A floor on the fixture's own known-bad answers (each row's fault class, per claim; 03g's own, apart): every judge
+# also refuses the generic known-bad answers, so a fixture thinned of its own would still read green without it.
+OWN_KB_MIN = {"C-TRUTH-01": 120, "C-TRUTH-02": 29, "C-TRUTH-03": 33, "C-TRUTH-04": 9}
+KB_03G_MIN = 6
 
 
 # ---- small helpers ----------------------------------------------------------------------------------------------------
@@ -879,6 +899,15 @@ def cover_check(claim):
     for special in SPECIAL.get(claim, {}):
         assert special in load_fixture(claim)["special"], f"the fixture lost {special}"
     assert len(CASES[claim]) == len(set(CASES[claim])), "a case id twice"
+    # the other way round: a fixture case or special that no test lists would never run, and nothing would notice
+    fx = load_fixture(claim)
+    problems += [f"fixture case {c} is in no test list (it would never run)" for c in fx["cases"]
+                 if c not in CASES[claim]]
+    problems += [f"fixture special {s} is in no test list" for s in fx["special"] if s not in SPECIAL.get(claim, {})]
+    own = sum(len(run.get("known_bad", [])) for cid in CASES[claim] for run in case_of(claim, cid)["runs"])
+    if own < OWN_KB_MIN[claim]:
+        problems.append(f"the fixture holds {own} known-bad answers of its own, fewer than the {OWN_KB_MIN[claim]} it "
+                        f"held: a thinned fixture")
     return problems
 
 
@@ -1072,6 +1101,8 @@ def self_check_03g(spec):
     good = (1, [], [dict(row, id=1)], None, (json.dumps(dict(row, op="gate")) + "\n").encode())
     if judge_03g(spec, *good):
         problems.append(f"the 03g judge refuses its model: {judge_03g(spec, *good)}")
+    if len(spec["known_bad"]) < KB_03G_MIN:
+        problems.append(f"03g holds {len(spec['known_bad'])} known-bad answers, fewer than the {KB_03G_MIN} it held")
     for kb in spec["known_bad"]:
         rws = kb["rows"]
         obs = (kb["gp_exit"], [], [dict(r, id=i + 1) for i, r in enumerate(rws)], None,
