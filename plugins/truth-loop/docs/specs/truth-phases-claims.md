@@ -421,11 +421,11 @@ lose their leading and trailing blanks first. One run collects every finding (`h
 answer holds exactly the findings its row names. **Scope** `handoff`, part one. **Evidence** E1 + E3.
 **Rows.** 15a G → 0, also in the relay's form (`--spec` and every name of IL(handoff) as `--input`); 15b the handoff
 rewritten without `--fixtures` → `handoff_unlocked`, and with a locked test file edited after that rewrite → that and
-`handoff_changed` (`edited` the file; a version-1 check has no `added`); 15c one byte of `C-ACME-01.json` changed → `handoff_changed`
-naming `fixtures/known-bad/C-ACME-01.json` (spec line); 15d the test file edited → `handoff_changed`, it in
-`edited`; `C-ACME-01.more.json` added → `handoff_changed`, it in `added`; 15e a handoff `{`, one
-with `version` 3, one with `test_files` `[]`, or no handoff file → exit 2 `check_handoff_failed:`; 15f write_handoff given `--claims-path docs/x.md` (a committed copy of C), or an extra
-`--test-file` naming a fixture → `handoff_paths`; 15g CMD plus a trailing space → 0, CMD with a leading space → 0,
+`handoff_changed` (the file in `edited`; a version-1 check has no `added`); 15c one byte of `C-ACME-01.json` changed →
+`handoff_changed` naming `fixtures/known-bad/C-ACME-01.json` (the spec's pass/fail line); 15d the test file edited →
+`handoff_changed`, it in `edited`; `C-ACME-01.more.json` added → it in `added`; 15e a handoff `{`, one with `version`
+3, one with `test_files` `[]`, or no handoff file → exit 2 `check_handoff_failed:`; 15f write_handoff given
+`--claims-path docs/x.md` (a committed copy of C), or an extra `--test-file` naming a fixture → `handoff_paths`; 15g CMD plus a trailing space → 0, CMD with a leading space → 0,
 the handoff's own `test_command` padded with blanks → 0, CMD `python3 -m pytest tests/test_acme.py` (no `-q`) →
 `test_command_mismatch`; 15h facts `models.tests`, `models.claims` or `models.review` `model-x` →
 `authored_by_mismatch` naming the handoff's value and `model-x`; ` model-t ` as the facts' `models.tests`, a handoff
@@ -442,7 +442,8 @@ empty `test_files` handoffs parse, so their exit 2 is check_handoff's alone (a g
 exit 0 from check_handoff, so only the gate's own `"ok"` rule says NO.
 **Not claimed.** That the handoff's `fixtures.dir` equals the map's or `--fixtures`'s folder; `claims_commit_sha`,
 `tests_worktree_head` and `slug`, which the gate never compares; which operand "after trim" strips in the spec (this
-claim reads both).
+claim reads both); the answer for an absent, unreadable or invalid facts file or a `models` lacking a name (R-TRUTH-08
+names none; C-TRUTH-13 holds the review gate's); the order of the findings in one answer.
 
 #### C-TRUTH-16 · Handoff gate: the ids are measured again, fresh, and only compared
 
@@ -822,8 +823,7 @@ them, against the built GP → exit 0 or 1 and one new row whose `model` = the v
 `r5_resume_only_with_model` and C-GATE-27's `i4_model_refused` (`fixtures/known-bad/C-GATE-27.resume-only.json`),
 still exit 2 with an empty stdout and no row. (b) No JSON case under `fixtures/` with `--model` before `--` and
 neither `--inspection` nor `--resume-only` expects a usage refusal; all five named ids exist; each of the two
-re-pinned cases passes a non-empty `--model` and asserts that the new row's `model` reads that value (the locked r4
-harness reads `record.model` only when the case holds the key, so a lazy r4 re-pin passes it); `CLAIM_LIST[("4i",
+re-pinned cases passes a non-empty `--model` and asserts that the new row's `model` reads that value; `CLAIM_LIST[("4i",
 "usage")]` of `test_gate_phase_r4_cli.py`, read by `ast`, is base's 18-element entry without `checker --model`. (c)
 `docs/specs/gate-phase-handoff.json` is version 1 with slug `gate-phase-r5` and base's 22 test-file paths, test
 command and map path; `check_handoff.py --root <repo top>` on it → exit 0, `checked` 22, `"fixtures": "unlocked"`,
@@ -834,7 +834,7 @@ only what R-TRUTH-14 names. Byte for byte base's: the other 21 gate-phase test f
 fixture files (C-GATE-27's among them); the r4 test file outside its `CLAIM_LIST` statement; every other case and
 key of the two re-pinned fixture files; `docs/specs/gate-phase-claims.md` but for the (s) and (4i) items of C-GATE-01
 (its other paragraphs, and the words around those two items). That doc holds neither refusal text, and the claims
-map's recorded digest of it is the digest of the doc as it stands (the map was regenerated after the text edit).
+map's recorded digest of it is the digest of the doc as it stands.
 **Scope** the gate-phase tests, fixtures, claims doc and map, and committed handoffs after the retire commit.
 **Evidence** E1 + E4; (d) E3, the summary line the build review records.
 **Rows.** 36a for each of the two re-pinned cases: its locked argv exits 0 or 1 and leaves one new row with that model
