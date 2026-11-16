@@ -383,7 +383,8 @@ if (GATE) {
   const got = await agent(`Mechanical task, no judgment. In ${A.repo}, run: git show ${A.base}:${A.facts_path}
 Return its stdout verbatim in text, or an empty text when that path does not exist at that commit. Do not edit any file.
 ${SAFETY}`, { label: 'facts-base', phase: 'Review', model: 'sonnet', effort: 'low', schema: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] } })
-  const raw = got && typeof got.text === 'string' ? got.text.trim() : ''
+  if (!got || typeof got.text !== 'string') throw Fail('facts: the base facts read answered nothing')
+  const raw = got.text.trim()
   if (raw) { try { BASEF = JSON.parse(raw) } catch (e) { throw Fail('facts: the base facts file does not parse') } }
 }
 const listAt = (o, a, b) => (o && o[a] && Array.isArray(o[a][b]) ? o[a][b] : [])
@@ -430,11 +431,11 @@ Copy the printed JSON's fields into the answer as they stand, and the process ex
 ${SAFETY}`, { label: 'facts-write', phase: 'Review', model: 'sonnet', effort: 'low', schema: FACTS_ECHO_SCHEMA })
   const echo = w && typeof w === 'object' ? w : null
   const bad = !w ? 'the writer relay answered nothing'
-    : (w.exit !== 0 || echo.exit !== 0 || echo.ok !== true) ? `the writer failed (exit ${w.exit}): ${String(echo.error || '').slice(0, 300)}`
+    : (w.exit !== 0) ? `the writer failed (exit ${w.exit}): ${String(echo.error || '').slice(0, 300)}`
     : echoDiff(echo, J, eq)
   if (bad) throw Fail(`facts: ${bad}`)
   const c = await agent(`Mechanical task, no judgment. In the review worktree ${WT('review')} (branch ${review.branch}), run:
-git add ${A.facts_path} && git commit -m "docs: review facts for ${A.slug}"
+git -C ${WT('review')} add ${A.facts_path} && git -C ${WT('review')} commit -m "docs: review facts for ${A.slug}"
 Return facts_sha256: the sha256 of ${A.facts_path} as committed. No push.
 ${SAFETY}`, { label: 'facts-commit', phase: 'Review', model: 'sonnet', effort: 'low', schema: { type: 'object', properties: { facts_sha256: { type: 'string' } }, required: ['facts_sha256'] } })
   if (!c || c.facts_sha256 !== echo.sha256) throw Fail('facts: the commit did not confirm the file the writer wrote')
@@ -570,7 +571,7 @@ return {
   target: A.target,
   models: { claims: claims.model, tests: tests.model, review: reviewModelUsed },
   // role-level: no reviewer model wrote claims or tests; line-level: reviewer-written claims passed a second model
-  independence_ok: !reviewModels.includes(claims.model) && !reviewModels.includes(tests.model) && toothless.length === 0,
+  independence_ok: independenceOk,
   claims_recheck: { model: recheckBy, ...recheck, owner_decisions: recheck.entries.filter((e) => e.verdict === 'INVENTED') },
   equivalents_judge: { ...equiv, model: equivBy },
   claims: claims.r,
