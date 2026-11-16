@@ -1807,6 +1807,96 @@
      ]
     }
    ]
+  },
+  "04m.test": {
+   "row": "04m",
+   "why": "G + tests that write the scratch copy they run in to the sentinel: test makes that copy under the fresh TMPDIR and it is gone once TG exits (a copy under a fixed folder elsewhere, removed or not, reads red)",
+   "runs": [
+    {
+     "why": "test with tests that record their scratch copy",
+     "world": [
+      {
+       "op": "write_test_variant",
+       "variant": "copy_recorder"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": null,
+      "phase": "test"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true,
+      "sentinel": true,
+      "copy_in_tmp": true
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "04m.handoff": {
+   "row": "04m",
+   "why": "G + tests that write the scratch copy they run in to the sentinel: handoff makes that copy under the fresh TMPDIR and it is gone once TG exits (a copy under a fixed folder elsewhere, removed or not, reads red)",
+   "runs": [
+    {
+     "why": "handoff with tests that record their scratch copy",
+     "world": [
+      {
+       "op": "write_test_variant",
+       "variant": "copy_recorder"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": null,
+      "phase": "handoff"
+     },
+     "world_expect": {
+      "snapshot": "same",
+      "git": "same",
+      "tmp_empty": true,
+      "sentinel": true,
+      "copy_in_tmp": true
+     },
+     "known_bad": []
+    }
+   ]
   }
  },
  "special": {}
