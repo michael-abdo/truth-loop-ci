@@ -410,7 +410,14 @@ Covers: R-TRUTH-06
 time), replaces P as a whole (R-TRUTH-06 "leaves no reader a partial file": a reader that opened P before the run
 reads the old complete file after it, never the new bytes, an empty file or half of either), leaves no other new
 file in P's folder, and prints `{ok: true, exit: 0, phase: "facts", path: P, models, contradicts, invented,
-toothless, survivors}`, `models` = J's and the four lists = the file's. **Scope** `facts` with a valid J.
+toothless, survivors}`, `models` = J's and the four lists = the file's. **Order and repeats (pinned, second judge):**
+`contradicts`, `invented` and `toothless` hold one `claim` per entry with that flag, in J's entry order, so a claim
+named by two such entries stands twice (never sorted, never de-duplicated); `survivors` holds J's survivors in J's
+order; the echo's four lists equal the file's, same order. R-TRUTH-06 says the writer derives the lists and echoes
+them "so the child can compare them with its own", and a child compares in sequence: a writer that sorts or drops a
+repeat hands the child a list that differs from its own and throws `facts: ` on a clean run. Section 0.1's "lists
+compare as sets" stays the compare of every other row; row 10j alone reads these four lists as sequences.
+**Scope** `facts` with a valid J.
 **Evidence** E3 + E4 (the file, read by the test).
 **Rows.** 10a G, `--base` G's HEAD, J0 = models {model-c, model-t, model-r, model-k, model-j}; independence_ok true;
 recheck {changed true, entries [SUPPORTED C-ACME-01 true; CONTRADICTS `C-ACME-09 e15` false; INVENTED C-ACME-02
@@ -431,14 +438,22 @@ survivors [S1, S2, S3, three different detail sets], equivalent [E1, E2]}, with 
 (slug `acme`) → slug `beta`; `recheck` {changed false, entries 7, contradicts [C-ACME-03, C-ACME-04, C-ACME-07],
 invented [C-ACME-05, C-ACME-06], toothless [C-ACME-04, C-ACME-05, C-ACME-07]}; `equivalents` {checked 11, survivors
 [S1, S2, S3], judged {E1, E2, S1, S2, S3}, details of the three}; the models, the flag and the counts differ from
-G's file.
+G's file; 10j J2 = J0's models, independence_ok true, recheck {changed true, entries [CONTRADICTS C-ACME-08 false;
+INVENTED C-ACME-06 true; INVENTED C-ACME-05 true; CONTRADICTS C-ACME-02 false; INVENTED C-ACME-06 false; CONTRADICTS
+C-ACME-08 false]}, equivalents {checked 5, survivors [M9, M3, each with input, breaks and kill_row], equivalent [M5]},
+`--base` G's HEAD → in the file and in the echo `contradicts` reads [C-ACME-08, C-ACME-02, C-ACME-08], `invented`
+[C-ACME-06, C-ACME-05, C-ACME-06], `toothless` [C-ACME-08, C-ACME-02, C-ACME-06, C-ACME-08], `survivors` [M9, M3],
+each read as a sequence.
 **Tautology.** Expected objects come from Derive applied by the test, never from the echo; 10e is idempotency. 10a's J
 is small and symmetric (3 entries, one survivor, one equivalent, flags and models equal to G's file's), so a writer that
 hard-codes a count, a flag, a slug or a name, or copies one from the earlier file, passes it; 10i gives every field
 Derive reads a value 10a never gives and checks its expected object against the values above first. 10g's held handle
 is the proxy for "no reader sees a partial file": it reads red on an in-place rewrite and green on a replace by rename
 (a delete-then-create also reads green, the reading R-TRUTH-06 allows). 10h edits two bound files after G was built, so
-a digest taken from HEAD or from `--base` differs from the one on disk.
+a digest taken from HEAD or from `--base` differs from the one on disk. 10j gives each of the four lists an entry order
+that stands out of sorted order, and three of them a repeat, and checks its expected lists against the values above
+first, so a sort or a de-duplication on any one list, in the file or in the echo, reads red (a set compare cannot tell
+those builds from the reference, which is why 10j alone reads sequences).
 
 #### C-TRUTH-11 · A bad J is refused, and no file or partial file results
 
@@ -550,7 +565,11 @@ Covers: R-TRUTH-07
 a blank part folds equal to every name, §0.1): `review_equals_claims` / `review_equals_tests` iff a part is fold equal
 to `models.claims` / `models.tests`; `recheck_equals_review` / `recheck_equals_tests` iff `models.recheck` is fold
 equal to a part / to `models.tests`; `judge_equals_review` / `judge_equals_tests` the same for `models.equivalents`
-when set. Each finding names both models. Fold equality with `models.claims` never fails the re-check or the judge.
+when set. Each finding names both models. **Names (pinned, second judge):** a finding of the four reviewer-side
+kinds names the reviewer part that matched and no other part, and never the whole `models.review` string when it holds
+more than one part: in `opus-x+del-t` the finding about `del-t` holds `del-t` and never `opus-x` (R-TRUTH-07: "each a
+token with the names that caused it"; a model that matched nothing caused nothing, and a finding that blames it
+points the owner at the wrong chat). Fold equality with `models.claims` never fails the re-check or the judge.
 **Scope** `review`, part two. **Evidence** E1 + E3.
 **Rows** (G's facts with the named models changed, `bound` fresh): 14a review `model-a`, tests `model-a` →
 `review_equals_tests`, both names in `models` (spec line); 14b review ` Model-C ` → `review_equals_claims`; 14c
@@ -563,12 +582,17 @@ ran on nothing (`checked` 0, lists empty) → 0; 14i review `opus-x+del-t` → `
 `opus-x+del-k+del-j+gpt-y` → `recheck_equals_review` and `judge_equals_review` only (a part inside the re-check's
 name and one inside the judge's name, both in the middle of four); 14m review `opus-x+` → `review_equals_claims`,
 `review_equals_tests`, `recheck_equals_review` and `judge_equals_review` (the blank part after the `+` folds equal to
-every name, so the gate fails closed on it).
+every name, so the gate fails closed on it); 14n review `opus-x+del-t` → `review_equals_tests` only, whose value holds
+`del-t` and never `opus-x`; 14o review `opus-x+del-k+del-j+gpt-y` → `recheck_equals_review` holding `del-k` and never
+`opus-x`, `gpt-y` or `del-j`, and `judge_equals_review` holding `del-j` and never `opus-x`, `gpt-y` or `del-k`; 14p
+review `opus-x+del-c`, claims `model-c` → `review_equals_claims` only, holding `del-c` and never `opus-x`.
 **Tautology.** 14b kills an exact compare and a missing strip, 14c and 14g each one-way substring test, 14i a missing
 split (no whole-name relation holds) and a build that reads the first part only; 14e and 14h prove allowed cases. 14j
 kills a build that reads the last part only; 14k and 14l (the match sits in a middle part) one that reads the first
 part only, the last part only, or splits at the first `+` alone and leaves the rest as one part; 14m one that skips
-a blank part.
+a blank part. 14n to 14p each kill a build that prints the right tokens and the right exit but names the whole
+reviewer string in the finding (only the names tell it from the reference), one per token class: tests, re-check and
+judge, claims.
 
 #### C-TRUTH-15 · Handoff gate: version 2, untouched locks, the gate's paths, command and authors
 

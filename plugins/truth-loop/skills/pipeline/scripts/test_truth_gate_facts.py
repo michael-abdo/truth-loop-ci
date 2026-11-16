@@ -1,15 +1,17 @@
 r"""Tests for truth_gate.py `facts` and `review`, the facts lane (truth-loop v2, build step 7, slice 2).
 
 Claims: docs/specs/truth-phases-claims.md, written against truth-phases-spec.md revision 5 (R-TRUTH-06, R-TRUTH-07):
-- C-TRUTH-10: the facts writer writes Derive(J), canonically, and echoes it (rows 10a to 10i; 10g a reader that
-  opened P before the run, 10h the claims doc and a fixture edited before the write, 10i a rich J with `--slug beta`);
+- C-TRUTH-10: the facts writer writes Derive(J), canonically, and echoes it (rows 10a to 10j; 10g a reader that
+  opened P before the run, 10h the claims doc and a fixture edited before the write, 10i a rich J with `--slug beta`,
+  10j the lists in J's order with repeats kept);
 - C-TRUTH-11: a bad J is refused, and no file or partial file results (11a to 11j, each with P absent, then with G's
   facts at P; and the predicate's usage line for a missing --facts-json);
 - C-TRUTH-12: carry-forward, no finding lost unless judged again or gone from the map (12a to 12n; 12m a `--base` that
   names no commit, 12n a survivor carried twice over);
 - C-TRUTH-13: review gate part one, bad facts fail, the findings, the report's key order (13a to 13i, the driver row
   of 13g included; 13i sweeps every slot of a valid facts file);
-- C-TRUTH-14: review gate part two, no reviewer, re-check or judge fold equal to an author (14a to 14m).
+- C-TRUTH-14: review gate part two, no reviewer, re-check or judge fold equal to an author (14a to 14p; 14n to 14p
+  the finding names the matching reviewer part, never the whole name or a part that did not match).
 Every test names its claim in its name and carries an `@claim` tag with its row. The rows, with the values the doc
 states for them, live in fixtures/known-bad/C-TRUTH-10.facts.json to C-TRUTH-14.facts.json, beside the outputs each
 check must refuse and the mutants each row kills. Cases marked `predicate` there come from a predicate's own words
@@ -35,9 +37,13 @@ Readings this lane takes where the doc leaves a form open (each the reading R-TR
   `recheck_toothless` the names, `judge_survivors` the mutants) hold a list compared as a set; `carried_findings`
   holds an object with the three lists `contradicts`, `toothless`, `survivors`; a model finding names both models: the
   string leaves of its value (words split at blanks and ,;:=()[]{} and quotes) hold each name, trimmed, case kept (for
-  the reviewer side the whole reviewer name or the matching part). `facts_missing`, `facts_invalid` and
+  the reviewer side the whole reviewer name or the matching part; rows 14n to 14p hold it to the matching part and
+  refuse any string in the value that holds a name of a part that did not match). `facts_missing`, `facts_invalid` and
   `judge_missing` are checked by key only, and for missing or invalid files only that the token is present.
 - The echo of `facts`: a judge that never ran leaves `survivors` an empty list (the file holds no survivor).
+- Lists compare as sets (claims 0.1) in every C-TRUTH-10 row but 10j: its four lists (`contradicts`, `invented`,
+  `toothless` of the re-check and `equivalents.survivors`) compare as sequences, in the file and in the echo, since the
+  claim pins J's entry order with a repeat listed once per entry.
 - C-TRUTH-12 rows read the file's `carried` key (the claim's scope), never its bytes (12a's spec name holds a non-ASCII
   character, and the canonical bytes are pinned only for ASCII fixtures). C-TRUTH-10 rows compare whole bytes. The
   earlier file a row plants at P can already hold the expected `carried` lists (12h and 12k's correct output equals it
@@ -567,17 +573,22 @@ def model_findings(models, equivalents, mutant=None):
     return out
 
 
-def names_spec(tok, pairs, models):
-    """A model finding names both models: the reviewer side may be named whole or by the matching part."""
+def names_spec(tok, pairs, models, part_only=False, never=()):
+    """A model finding names both models: the reviewer side may be named whole or by the matching part. Where the row
+    says `part_only` (14n to 14p) it names the matching part, and no string of the value holds a `never` name (a
+    reviewer part that did not match)."""
     a, b = pairs[0]
     review = models["review"].strip()
     if tok.startswith("review_equals_"):
-        groups = [sorted({a.strip(), review}), [b.strip()]]
+        groups = [[a.strip()] if part_only else sorted({a.strip(), review}), [b.strip()]]
     elif tok.endswith("_review"):
-        groups = [[a.strip()], sorted({b.strip(), review})]
+        groups = [[a.strip()], [b.strip()] if part_only else sorted({b.strip(), review})]
     else:
         groups = [[a.strip()], [b.strip()]]
-    return {"kind": "names", "groups": groups}
+    spec = {"kind": "names", "groups": groups}
+    if never:
+        spec["never"] = list(never)
+    return spec
 
 
 # ---- the answer and the checks (each fed both the real run and the synthesized outputs) ---------------------------
@@ -615,8 +626,23 @@ def read_held(fd):
         chunks.append(b)
 
 
+def seq_problems(ans, obj, seq):
+    """10j: the four lists hold J's entries in J's order, a repeat once per entry; read as sequences, in the echo and in
+    the file (every other C-TRUTH-10 row compares lists as sets)."""
+    probs = []
+    for key, want in sorted(seq.items()):
+        if ans is not None and ans.get(key) != want:
+            probs.append(f"echo {key} reads {ans.get(key)!r}, expected {want!r} (J's order, repeats kept)")
+        if obj is not None:
+            src = (obj.get("equivalents") or {}) if key == "survivors" else (obj.get("recheck") or {})
+            if not isinstance(src, dict) or src.get(key) != want:
+                got = src.get(key) if isinstance(src, dict) else src
+                probs.append(f"file {key} reads {got!r}, expected {want!r} (J's order, repeats kept)")
+    return probs
+
+
 def facts_written_problems(out, exp):
-    """C-TRUTH-10's predicate on one run: exit 0; at P exactly the canonical bytes of Derive(J) (lists as sets); no other
+    """C-TRUTH-10's predicate on one run: exit 0; at P exactly the canonical bytes of Derive(J) (lists as sets, but as sequences where the row pins them: 10j); no other
     new file in P's folder; the echo {ok true, exit 0, phase facts, path P, models = J's, the four lists = the file's};
     where the row holds a reader open on P (`held_before`), that reader still reads the old whole file."""
     probs = []
@@ -648,6 +674,8 @@ def facts_written_problems(out, exp):
             if data != canonical(obj):
                 probs.append("the file's bytes are not the canonical form of its own object")
             probs += [f"file {x}" for x in same(obj, exp["file_obj"])]
+    if "seq" in exp:
+        probs += seq_problems(ans, obj if data is not None and isinstance(obj, dict) else None, exp["seq"])
     if out["folder"] != exp["folder"]:
         probs.append(f"P's folder changed beyond P: new {sorted(out['folder'] - exp['folder'])}, "
                      f"gone {sorted(exp['folder'] - out['folder'])}")
@@ -748,6 +776,17 @@ def value_tokens(v):
     return out
 
 
+def string_leaves(v):
+    """Every string a finding's value holds, dict keys included, whole (never split)."""
+    if isinstance(v, str):
+        return [v]
+    if isinstance(v, list):
+        return [s for x in v for s in string_leaves(x)]
+    if isinstance(v, dict):
+        return [s for k, x in v.items() for s in string_leaves(k) + string_leaves(x)]
+    return []
+
+
 def finding_value_problems(value, spec):
     kind = spec["kind"]
     if kind == "present":
@@ -758,7 +797,11 @@ def finding_value_problems(value, spec):
         return same(value, spec["items"])
     if kind == "names":
         toks = value_tokens(value)
-        return [f"{value!r} names none of {group}" for group in spec["groups"] if not toks & set(group)]
+        probs = [f"{value!r} names none of {group}" for group in spec["groups"] if not toks & set(group)]
+        for name in spec.get("never", []):  # 14n to 14p: a part that matched nothing is no name that caused the finding
+            if any(name in s for s in string_leaves(value)):
+                probs.append(f"{value!r} holds {name!r}, a reviewer part that matched nothing")
+        return probs
     if kind == "carried":
         if not isinstance(value, dict):
             return [f"{value!r} is no object holding the three lists"]
@@ -940,6 +983,9 @@ def bad_review_outcomes(good, exp):
         if spec["kind"] == "list":
             f[tok] = ["C-ACME-77"]
             emit(f"{tok} lists other items", dict(ans, findings=f))
+        elif spec["kind"] == "names" and spec.get("never"):
+            f[tok] = [ans["models"]["review"].strip()] + [g[0] for g in spec["groups"]]  # the whole reviewer name too
+            emit(f"{tok} names the whole reviewer name beside the part", dict(ans, findings=f))
         elif spec["kind"] == "names" and not set(spec["groups"][0]) & set(spec["groups"][1]):
             f[tok] = [spec["groups"][0][0]]  # only where the two names differ: one string cannot stand for both
             emit(f"{tok} names one model only", dict(ans, findings=f))
@@ -1222,11 +1268,13 @@ def red(probs, out):
 # ---- C-TRUTH-10 ----------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("case", FX10["cases"], ids=case_name)
 def test_C_TRUTH_10_facts_writes_derive_canonically_and_echoes_it(g_template, tmp_path, case):
-    """@claim C-TRUTH-10 · 10a to 10i, the row the case names. `facts` with a valid J exits 0, writes at P exactly the
+    """@claim C-TRUTH-10 · 10a to 10j, the row the case names. `facts` with a valid J exits 0, writes at P exactly the
     canonical bytes of Derive(J), no other new file in P's folder, and echoes ok, exit 0, phase facts, path P, J's
     models and the file's four lists. Expected objects come from Derive applied here, never from the echo; 10e runs
     10a twice (idempotency); 10g holds a reader open on P across the run (it still reads the old whole file); 10h edits
-    the claims doc and a fixture before the run (bound reads the disk); 10i gives a rich J1 and `--slug beta`."""
+    the claims doc and a fixture before the run (bound reads the disk); 10i gives a rich J1 and `--slug beta`; 10j gives
+    a J whose entries repeat a claim out of sorted order, and the file's and the echo's lists keep J's order and every
+    repeat (read as sequences)."""
     fx = FX10
     j = apply_patch(fx[case.get("j", "j0")], case["j_patch"])
     slug = case.get("slug", SLUG)
@@ -1267,6 +1315,15 @@ def test_C_TRUTH_10_facts_writes_derive_canonically_and_echoes_it(g_template, tm
         assert expected["bound"]["fixtures"][rel] == file_digest(w.R, rel) != g_template.digests[rel]
         assert w.git_show("HEAD", rel) != w.p_bytes_of(rel), "10h edits the fixture after the commit"
     exp = {"path": P_REL, "models": j["models"], "file_obj": expected, "lists": echo_lists(expected)}
+    if "sequences" in doc:  # 10j: the doc's stated lists, in J's order with every repeat
+        seq = fx[doc["sequences"]]
+        assert valid_j(j) and sorted(seq) == ["contradicts", "invented", "survivors", "toothless"]
+        assert {k: expected["recheck"][k] for k in ("contradicts", "invented", "toothless")} == \
+            {k: seq[k] for k in ("contradicts", "invented", "toothless")}, "Derive's lists differ from the doc's 10j lists"
+        assert expected["equivalents"]["survivors"] == seq["survivors"]
+        assert any(len(set(v)) != len(v) for v in seq.values()) and all(v != sorted(v) for v in seq.values()), \
+            "10j's lists must hold a repeat and stand out of sorted order, or a sort or a de-duplication passes"
+        exp["seq"] = seq
     p_before, folder_before = w.snapshot()
     exp["folder"] = folder_before | {P_NAME}
     if case.get("reader_open"):  # 10g: a reader that opened P before the run keeps the old whole file
@@ -1785,12 +1842,13 @@ def test_C_TRUTH_13_g_driver_row_report_puts_models_before_findings(g_template, 
 # ---- C-TRUTH-14 ----------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("case", FX14["cases"], ids=case_name)
 def test_C_TRUTH_14_review_gate_part_two_no_reviewer_recheck_or_judge_equals_an_author(g_template, tmp_path, case):
-    """@claim C-TRUTH-14 · 14a to 14m, the row the case names. With a valid fresh file, reviewer parts =
+    """@claim C-TRUTH-14 · 14a to 14p, the row the case names. With a valid fresh file, reviewer parts =
     models.review split at `+`: review_equals_claims / review_equals_tests iff a part is fold equal to the claims /
     tests author; recheck_equals_review / recheck_equals_tests iff the re-check is fold equal to a part / the tests
     author; judge_equals_review / judge_equals_tests the same for models.equivalents when set; each finding names
-    both models; fold equality with the claims author never fails the re-check or the judge. 14e and 14h prove the
-    allowed cases; each row kills the mutants its fixture names."""
+    both models, the reviewer side by the part that matched and never by a part that did not (14n to 14p); fold equality
+    with the claims author never fails the re-check or the judge. 14e and 14h prove the allowed cases; each row kills
+    the mutants its fixture names."""
     fx = FX14
     patch = [{"op": "set", "path": ["models", k], "value": v} for k, v in sorted(case["models_patch"].items())]
     w = World(g_template, tmp_path)
@@ -1807,14 +1865,22 @@ def test_C_TRUTH_14_review_gate_part_two_no_reviewer_recheck_or_judge_equals_an_
         assert set(doc["findings"]) <= set(found), f"the fold rule gives {sorted(found)}, the doc {doc['findings']}"
     shown = found if doc["exact"] else {t: found[t] for t in doc["findings"]}
     exp = {"exit": doc["exit"], "exact": doc["exact"],
-           "findings": {t: names_spec(t, pairs, obj["models"]) for t, pairs in shown.items()}}
+           "findings": {t: names_spec(t, pairs, obj["models"], doc.get("part_only", False), doc.get("never", {}).get(t, ()))
+                        for t, pairs in shown.items()}}
     if "models_printed" in doc:
         exp["models_printed"] = doc["models_printed"]
     good = good_review_outcome(exp, obj["models"])
     assert review_problems(good, exp) == [], "the check refuses the answer a correct build prints"
     for why, bad in bad_review_outcomes(good, exp):
         assert review_problems(bad, exp), f"the check accepts: {why}"
-    assert case["kills"], "every row names the mutants it kills"
+    assert case["kills"] or case.get("name_kills"), "every row names the mutants it kills"
+    for m in case.get("name_kills", []):
+        # a build that prints the right tokens but names the whole reviewer name (a part that matched nothing with it)
+        assert m == "names_review_whole" and doc.get("never"), "a name-only mutant needs the row's `never` names"
+        whole = {t: {"kind": "list", "items": sorted({s["groups"][0][0], s["groups"][1][0], obj["models"]["review"].strip()})}
+                 for t, s in exp["findings"].items()}
+        bad = good_review_outcome({"exit": exp["exit"], "findings": whole}, obj["models"])
+        assert review_problems(bad, exp), f"mutant {m} (the finding names the whole reviewer name) is accepted"
     for m in case["kills"]:
         assert m in fx["mutants"], f"unknown mutant {m}"
         wrong = model_findings(obj["models"], obj["equivalents"], mutant=m)
