@@ -813,7 +813,7 @@ build that drops the dangling flag and runs the driver with the default; the 20d
 reads `inputs`, `facts`, `plan` or `adopt` as `claim`, `test`, `review` or `handoff`, and the 20d near-miss rows (each
 phase word in each of five near-miss spellings, with its own flags) kill a build that case-folds, strips, prefixes,
 de-pluralizes or unwraps the word `drive` into a phase; the twin, each phase's own word with the same flags, runs green.
-**Range the 20d rows cover** (round 5; §4 item 10(d): by default the samples stand for the rest of the class, a pick the owner holds). One position:
+**Range the 20d rows cover** (round 5; §4 item 10(d): the samples stand until the owner's generated sweep lands after the build). One position:
 the first word after `drive`. For each of the four phases, with that phase's own flag set: nineteen spellings and five
 words that are no phase (the five spellings of round 4, the fourteen of survivor #8 listed above, and `run`, `all`, `check`, `gate`,
 `truth_gate`), nine placements of the true word that are not first (after all flags, after two flag tokens, `--phase`
@@ -1494,8 +1494,8 @@ the carried finding turns a step green.
    claims); (c) a phase word matches only the exact words `claim`, `test`, `review`, `handoff`: another case, padding,
    a prefix, a plural and the word `drive` all stay unknown phases (20d).
 10. **Points the fifth judge pins** (round 5 ran on a frozen set; (a) to (c) only carry rules items 9(a), 9(b) and
-   C-TRUTH-27 already state onto the lines the judge found unread; (d) went to the owner as a pick on 2026-11-16 and
-   holds as the default until the owner answers; each row pins the default named, and the owner may change any of
+   C-TRUTH-27 already state onto the lines the judge found unread; (d) went to the owner as a pick, and on 2026-11-16 the
+   owner picked the sweep (see (d)); each row pins the default named, and the owner may change any of
    them): (a) section 0.1's "`--protect`: once per value" means once per occurrence in
    [`args.spec`, ...`args.design`], item 9(b)'s count: `args.spec` gets exactly one `--protect` of its own, a design
    value given twice gets two, a design value equal to the spec gets one beside the spec's; 9(b)'s "no row" gives way to
@@ -1506,7 +1506,9 @@ the carried finding turns a step green.
    alone or together, at every phase, before a throw and after one (27b, 28m); (d) the phase word counts only as the
    first word after the `drive` subcommand: a phase word after flags, after a helper word or after the word `drive`,
    or given as `--phase <word>`, leaves that first word an unknown phase; the 20d rows sample each such shape per phase
-   and flag set, and by default those samples stand for the rest of the class, no sweep (20d).
+   and flag set; the owner picked a generated sweep beside them (2026-11-16): one 20d test feeds `drive` a generated
+   list of near-miss words per phase (case, padding, cuts, suffixes, punctuation) and each must answer usage, exit 2,
+   no driver run; it lands as its own step after the slice-2 build, and the samples stand until it does (20d).
 
 ## 5 · Tests, fixtures and the claims map
 Test ids cite their claim in the id after the file part (`test_C_TRUTH_05_b_one_covers_line_deleted`) and in a
