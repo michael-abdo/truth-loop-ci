@@ -296,6 +296,34 @@
     "child_error_string": true,
     "last_tg": "drive:handoff"
    }
+  },
+  {
+   "name": "28j_facts_path_as_given_after_a_throw",
+   "row": "28j",
+   "why": "the post-throw adopt names truth.facts_path as the run got it (doubled slash, ./ kept), with the hash read from the tail",
+   "child": {
+    "throws": "boom [facts-sha256: 6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081]"
+   },
+   "truth_patch": {
+    "facts_path": "docs//specs/./acme-review-facts.json"
+   },
+   "expect": {
+    "adopt": {
+     "post_throw": true,
+     "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+    },
+    "drives": [
+     "claim",
+     "test",
+     "review",
+     "handoff"
+    ],
+    "result": {
+     "stopped_at": "handoff",
+     "child_ran": true
+    },
+    "child_error_cut": true
+   }
   }
  ],
  "mutants": [
@@ -560,6 +588,20 @@
     }
    ],
    "problem_contains": "facts-sha"
+  },
+  {
+   "name": "m28_facts_path_collapsed_on_post_throw_adopt",
+   "why": "truth.facts_path collapsed on the post-throw adopt's --facts only",
+   "rows": [
+    "28j_facts_path_as_given_after_a_throw"
+   ],
+   "plant": [
+    {
+     "replace": "const post = thrown === null ? '' : ` --allow-missing --facts ${TP.facts} --facts-sha",
+     "with": "const post = thrown === null ? '' : ` --allow-missing --facts ${((p) => p.replace(/^(\\.\\/)+/, '').split('/').filter((x, i) => i === 0 || (x && x !== '.')).join('/'))(TP.facts)} --facts-sha"
+    }
+   ],
+   "problem_contains": "adopt: --facts"
   }
  ]
 }

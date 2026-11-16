@@ -254,7 +254,7 @@
   {
    "name": "25i_path_spellings_kept",
    "row": "25i",
-   "why": "a path spelt with a trailing slash, a leading ./ or doubled slashes reaches every line and the child call exactly as given (nothing trimmed, collapsed or dropped as a default): fixtures_dir, claims_path, map_path, and (second-judge survivor #1) facts_path, handoff_path, scripts_dir, args.spec",
+   "why": "a path spelt with a trailing slash, a leading ./ or doubled slashes reaches every line and the child call exactly as given (nothing trimmed, collapsed or dropped as a default): fixtures_dir, claims_path, map_path, and (second-judge survivor #1) facts_path, handoff_path, scripts_dir, args.spec; the same spellings reach the adopt line as given (--protect args.spec and each design doc, --scripts-dir truth.scripts_dir, second-judge round 3, survivors #1); args.design as given (survivor #1); args.repo with a trailing slash stays on every drive, plan and adopt line (survivor #4)",
    "variants": [
     {
      "label": "fixtures_trailing_slash",
@@ -293,6 +293,20 @@
      "args_patch": {
       "spec": "docs//specs/./acme-spec.md"
      }
+    },
+    {
+     "label": "design_respelt",
+     "args_patch": {
+      "design": [
+       "docs//specs/./acme-design.md"
+      ]
+     }
+    },
+    {
+     "label": "repo_trailing_slash",
+     "args_patch": {
+      "repo": "$REPO/"
+     }
     }
    ],
    "expect": {
@@ -309,7 +323,10 @@
      "test",
      "review",
      "handoff"
-    ]
+    ],
+    "adopt": {
+     "post_throw": false
+    }
    }
   }
  ],
@@ -1094,6 +1111,62 @@
     }
    ],
    "problem_contains": "spec_respelt"
+  },
+  {
+   "name": "m25_spec_respelt_adopt_protect_only",
+   "why": "args.spec collapsed on the adopt line's --protect only",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${((p) => p.replace(/^(\\.\\/)+/, '').split('/').filter((x, i) => i === 0 || (x && x !== '.')).join('/'))(A.spec)} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "spec_respelt: adopt: --protect"
+  },
+  {
+   "name": "m25_scripts_dir_trailing_slash_trimmed_adopt_only",
+   "why": "truth.scripts_dir trailing slash trimmed on the adopt line's --scripts-dir only",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir.replace(/\\/+$/, '')} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "scripts_dir_trailing_slash: adopt: --scripts-dir"
+  },
+  {
+   "name": "m25_design_respelt_adopt_only",
+   "why": "each design doc collapsed on the adopt line's --protect only",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${((p) => p.replace(/^(\\.\\/)+/, '').split('/').filter((x, i) => i === 0 || (x && x !== '.')).join('/'))(d)}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "design_respelt: adopt: --protect"
+  },
+  {
+   "name": "m25_repo_trailing_slash_trimmed_on_drive_lines",
+   "why": "args.repo trailing slash trimmed on --root of the drive lines",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}`)",
+     "with": "--root ${A.repo.replace(/\\/+$/, '')} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}`)"
+    }
+   ],
+   "problem_contains": "repo_trailing_slash: flags: --root"
   }
  ]
 }

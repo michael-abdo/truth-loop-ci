@@ -911,12 +911,17 @@ missed or hit; 25e only handoff missed → the three keys; 25f `author_models` g
 defaults; paths and options given; absolute args.scripts_dir; 25h `test_hint` (spec line); 25i `fixtures_dir`
 `fixtures/known-bad/`, and `claims_path` `docs//specs/./acme-claims.md` with `map_path` `./docs/maps/acme-map.json` and
 `fixtures_dir` `./fixtures/known-bad`, and `facts_path` `docs//specs/./acme-review-facts.json`, `handoff_path`
-`./docs//specs/acme-handoff.json`, `scripts_dir` with a trailing slash, `args.spec` `docs//specs/./acme-spec.md` → every
-line's flag and A hold the spelling as given, `--fixtures` kept.
+`./docs//specs/acme-handoff.json`, `scripts_dir` with a trailing slash, `args.spec` `docs//specs/./acme-spec.md`,
+`args.design` `[docs//specs/./acme-design.md]`, `args.repo` with a trailing slash → every line's flag (the adopt line's
+`--protect` and `--scripts-dir` too, C-TRUTH-27) and A hold the spelling as given, `--fixtures` kept.
 **Tautology.** Values come from the row's args and plan (R17). 25i kills a trailing slash trimmed from `fixtures_dir`
 (which drops `--fixtures` as the default), a leading `./` cut, and `claims_path` or `map_path` collapsed.
 Second-judge round 2, survivor #1: 25i also kills `facts_path`, `handoff_path` or `args.spec` collapsed on the truth lines, and a
 trailing slash trimmed from `scripts_dir` (runs: reference 0 problems; each of the four plants reads red on its own variant).
+Second-judge round 3, survivors #1 and #4: 25i's `adopt` expectation reads the adopt line too, so it also kills `args.spec`
+or each design doc collapsed, or a trailing slash trimmed from `scripts_dir`, on the adopt line alone, and `args.repo`'s
+trailing slash trimmed from `--root` (the `repo_trailing_slash` variant; C-TRUTH-23 says `--root` args.repo) (runs:
+reference 0 problems; each plant reads red on its own variant).
 Second-judge survivor #15, run: its absolute `claims_path` half is no input, since 22d throws on it before any agent
 (sample run: `Error sample: truth: claims_path ... is absolute`, 0 agent calls); the spelling half is 25i.
 
@@ -986,12 +991,16 @@ later phase; 27e claim `phase: "drive"` exit 2 → `'claim'`, not void; exit 1 �
 `tree_not_clean` after a claim hit; 27g adopt `scripts_changed`, adopt void in each form; 27h no row throws; 27i a run with no `truth.id_pattern` and no
 timeout → no drive line (probe or checker) holds `--id-pattern` or `--timeout`; with `id_pattern` given the lines may carry
 `--id-pattern` with that value alone (the pin of C-TRUTH-23). 27b also holds, per phase, an answer with `exit` 1 and
-`status: "pass"`: it ends the run there like any `exit` ≠ 0, whatever the `status` reads.
+`status: "pass"`, and one with `ok: true` or `skipped: true` (or all three): it ends the run there like any `exit` ≠ 0, whatever
+the `status`, `ok` and `skipped` read.
 **Tautology.** 27b asserts the later lines absent: a `stopped_at` that goes on reads red; 27d, 27f and 27g assert one
 agent per line: a retry of a void answer reads red. 27i kills a made-up `--id-pattern` on the claim line, one that
 respells the given pattern, and a `--timeout` on the probe or the checker lines (second-judge survivor #12). 27b's
 `exit_1_status_pass` variants kill a step 6 that reads `status` in place of `exit`, or ends the run only when both fail
 (second-judge round 2, survivor #2; the claim does not say what exit 0 with a failing `status` does, so no row pins it).
+Round 3, survivor #3: its `test_exit1_ok_true`, `test_exit1_skipped_true` and `claim_exit1_all_pass_fields` variants kill a
+step 6 that stops only when `ok` or `skipped` is not true beside the `exit` (fail-open); `ok`, `skipped` and `status` never
+decide (runs: reference 0 problems; the three plants read red on their variant).
 
 #### C-TRUTH-28 · A child throw is caught, its facts hash read, and the probe fails closed once
 
@@ -1008,10 +1017,13 @@ child throw. **Evidence** E3.
 2500 characters ending in the tail → `child_error` of 2000 characters, `--facts-sha <H>`; 28d tail `XYZ`, 63 hex
 digits, upper-case hex, tail not last, no blank → `none`; 28e four passes → `'handoff'` (spec line); 28f post-throw adopt `adopted:
 false` → the four drives; 28g `facts_changed` → `'claim'`, `adopt_failed: facts_changed`; 28h `threw` null throughout; 28i E empty,
-and a throw of `undefined` → four passes → `'handoff'`, `child_error` a string, adopt holding `--allow-missing --facts-sha none`.
+and a throw of `undefined` → four passes → `'handoff'`, `child_error` a string, adopt holding `--allow-missing --facts-sha none`;
+28j E = `boom [facts-sha256: <H>]` with `facts_path` `docs//specs/./acme-review-facts.json` → the adopt's `--facts` holds that
+spelling as given (C-TRUTH-25's rule; §4 item 7 reading (h): truth paths pass on as given, never respelt), `--facts-sha <H>`.
 **Tautology.** 28e kills "four passes after a throw read clean"; 28c a tail read after the cut; 28i an empty message read as
 no throw, and a catch that reads `e.message` of `undefined`; 28d upper-case hex read as a digest (second-judge
-survivors #9, #14).
+survivors #9, #14); 28j kills a `facts_path` collapsed on the post-throw adopt alone (round 3, survivor #2; run: reference 0
+problems, the plant reads red).
 
 #### C-TRUTH-29 · The child writes the facts by script and commits them before it throws
 

@@ -280,7 +280,7 @@
   {
    "name": "27b_checker_fails",
    "row": "27b",
-   "why": "exit 1 at each phase ends the run there, no later drive; test_fails is the spec line; the answer's exit decides, never its status: exit 1 with status pass still ends the run (second-judge survivor #2)",
+   "why": "exit 1 at each phase ends the run there, no later drive; test_fails is the spec line; the answer's exit decides, never its status: exit 1 with status pass still ends the run (second-judge survivor #2); and (round 3, survivor #3) ok, skipped and status beside exit 1 never decide: the first exit != 0 ends the run",
    "variants": [
     {
      "label": "claim_fails",
@@ -658,6 +658,90 @@
        "handoff"
       ],
       "last_tg": "drive:handoff"
+     }
+    },
+    {
+     "label": "test_exit1_ok_true",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test"
+      },
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "test_exit1_skipped_true",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "skipped": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test"
+      },
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "claim_exit1_all_pass_fields",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true,
+        "skipped": true,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
      }
     }
    ]
@@ -2844,6 +2928,48 @@
     }
    ],
    "problem_contains": "exit1_status_pass"
+  },
+  {
+   "name": "m27_step6_exit_stops_only_when_ok_not_true",
+   "why": "step 6 ends the run on a non-zero exit only when ok is not true",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && r.ok !== true) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "test_exit1_ok_true"
+  },
+  {
+   "name": "m27_step6_stops_only_when_ok_and_skipped_not_true",
+   "why": "step 6 ends the run only when neither ok nor skipped is true, whatever exit says",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.ok !== true && r.skipped !== true) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "test_exit1_ok_true"
+  },
+  {
+   "name": "m27_step6_exit_stops_only_when_skipped_not_true",
+   "why": "step 6 ends the run on a non-zero exit only when skipped is not true",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && r.skipped !== true) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "test_exit1_skipped_true"
   }
  ]
 }
