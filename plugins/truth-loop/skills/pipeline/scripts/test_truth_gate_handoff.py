@@ -83,10 +83,10 @@ def row_ids(row):
 CLAIM_ROWS = {
     "C-TRUTH-15": {
         "15a": [(0, None), (0, None)],
-        "15b": [(1, "handoff_unlocked")],
+        "15b": [(1, "handoff_unlocked"), (1, ("handoff_unlocked", "handoff_changed"))],
         "15c": [(1, "handoff_changed")],
         "15d": [(1, "handoff_changed"), (1, "handoff_changed")],
-        "15e": [(2, "check_handoff_failed")],
+        "15e": [(2, "check_handoff_failed")] * 4,
         "15f": [(1, "handoff_paths"), (1, "handoff_paths")],
         "15g": [(0, None), (1, "test_command_mismatch"), (0, None), (0, None)],
         "15h": [(1, "authored_by_mismatch"), (1, "authored_by_mismatch"), (1, "authored_by_mismatch"),
@@ -96,6 +96,7 @@ CLAIM_ROWS = {
         "15k": [(1, "handoff_changed")],
         "15l": [(1, "handoff_paths")],
         "15m": [(1, "handoff_paths")],
+        "15n": [(1, "handoff_changed")],
     },
     "C-TRUTH-16": {
         "16a": [(1, ("handoff_changed", "ids_differ"))],
@@ -125,6 +126,14 @@ def case_matches(case, pair):
     return want <= set(exp.get("findings", []))
 
 
+def parses_as_json(text):
+    try:
+        json.loads(text)
+        return True
+    except ValueError:
+        return False
+
+
 def assert_fixture_holds_the_claim_rows(cid, rows):
     """The fixture holds every sub-case of the claim's rows (CLAIM_ROWS), each case names a row of the claim and a
     verdict that row allows, and the list expectations the row text names are present."""
@@ -144,8 +153,34 @@ def assert_fixture_holds_the_claim_rows(cid, rows):
     for r in rows:
         by_row.setdefault(r["row"], []).append(r)
     if cid == "C-TRUTH-15":
+        for r in rows:  # every list a row names sits whole; only the version-1 row 15b has no `added`
+            if "handoff_changed" in r["expect"]:
+                need = {"edited", "missing"} | (set() if r["row"] == "15b" else {"added"})
+                assert need <= set(r["expect"]["handoff_changed"]), (r["name"], "the lists its row names", need)
         (c15,) = by_row["15c"]
         assert c15["expect"]["handoff_changed"]["edited"] == ["fixtures/known-bad/C-ACME-01.json"], c15
+        both = [r for r in by_row["15b"] if "handoff_changed" in r["expect"]["findings"]]
+        assert len(both) == 1 and both[0]["expect"]["handoff_changed"] == {"edited": [TESTS], "missing": []}, (
+            "15b: unlocked and changed in one run, the test file named", both)
+        order = [next(iter(s)) for s in both[0]["setup"]]  # the edit comes after the rewrite, or the rewrite pins it
+        assert order.index("handoff") < order.index("append") and both[0]["setup"][order.index("handoff")] == {
+            "handoff": {"fixtures": False}}, ("15b: the version-1 handoff first, the edit after it", order)
+        kinds = set()
+        for r in by_row["15e"]:
+            for st in r["setup"]:
+                if st.get("write") == HANDOFF:
+                    kinds.add("not json" if not parses_as_json(st["text"]) else "json")
+                if "remove" in st and st["remove"] == HANDOFF:
+                    kinds.add("no file")
+                for k, v in st.get("handoff_json", {}).get("set", {}).items():
+                    kinds.add((k, json.dumps(v)))
+        assert kinds == {"not json", "no file", ("version", "3"), ("test_files", "[]")}, (
+            "15e: a handoff that is no JSON, no file, and two that parse but check_handoff refuses", kinds)
+        (c15n,) = by_row["15n"]
+        assert c15n["setup"] == [{"handoff_json": {"set": {"claims_map": None}}}], (
+            "15n: the locked handoff with its claims_map pin removed", c15n["setup"])
+        assert c15n["expect"] == {"exit": 1, "findings": ["handoff_changed"], "exact": True,
+                                  "also": ["handoff_paths"]}, c15n["expect"]
         (c15j,) = by_row["15j"]
         assert c15j["expect"]["handoff_changed"] == {"edited": [], "missing": [KB[0]], "added": []}, "15j: missing"
         (c15k,) = by_row["15k"]
@@ -401,6 +436,12 @@ class G:
             self.write_handoff(claims_path=h.get("claims_path", CLAIMS), extra_test_files=h.get("extra_test_files", ()),
                                fixtures=h.get("fixtures", True), test_command=h.get("test_command", CMD),
                                ghost_ids=h.get("ghost_ids", 0), authored_by=h.get("authored_by"))
+        elif "handoff_json" in step:  # the handoff edited by hand: {set: {key: value}, delete: [key]}, same layout
+            doc = json.loads(self.read(HANDOFF).decode("utf-8"))
+            doc.update(step["handoff_json"].get("set", {}))
+            for k in step["handoff_json"].get("delete", ()):
+                del doc[k]
+            self.write(HANDOFF, json.dumps(doc, indent=2) + "\n")
         elif "remap" in step:  # the map again, over every test file under tests/
             self.make_map(self.path("tests"))
         elif "facts_models" in step:
@@ -531,14 +572,15 @@ def check_answer(obj, exp, label):
     assert "findings" in obj, (label, "exit 1 without findings", obj)
     got, want = finding_set(obj), set(exp["findings"])
     assert want <= got, (label, "missing findings", sorted(want - got), obj["findings"])
-    if exp.get("exact"):
-        assert got == want, (label, "other findings", sorted(got - want), obj["findings"])
+    if exp.get("exact"):  # `also`: findings the row allows beside the ones it names
+        other = got - want - set(exp.get("also", ()))
+        assert not other, (label, "other findings", sorted(other), obj["findings"])
     if "handoff_changed" in exp:
         hc = obj["findings"]["handoff_changed"]
         assert isinstance(hc, dict), (label, "handoff_changed holds no edited/missing/added", hc)
-        for k in ("edited", "missing", "added"):
+        for k, names in exp["handoff_changed"].items():  # each list the row names (a version-1 check has no `added`)
             assert k in hc and isinstance(hc[k], list), (label, "handoff_changed lacks", k, hc)
-            assert sorted(hc[k]) == sorted(exp["handoff_changed"][k]), (label, k, hc[k])
+            assert sorted(hc[k]) == sorted(names), (label, k, hc[k])
     for token, names in exp.get("names", {}).items():
         held = set(strings_in(obj["findings"][token]))
         for n in names:
@@ -567,15 +609,17 @@ def run_row(row, tmp_path):
 # ===============================================================================================================
 @pytest.mark.parametrize("row", ROWS_15, ids=row_ids)
 def test_C_TRUTH_15_handoff_gate_row(row, tmp_path):
-    """@claim C-TRUTH-15 · rows 15a to 15m (B_f: fixtures/known-bad/C-TRUTH-15.handoff.json). `handoff --root R
+    """@claim C-TRUTH-15 · rows 15a to 15n (B_f: fixtures/known-bad/C-TRUTH-15.handoff.json). `handoff --root R
     --handoff H --facts P --map M --claims C --test-command CMD [--input ...]` on G with the row's change: G, its
-    input-list form and the blank/strip twins exit 0 with no finding; a version-1 handoff is handoff_unlocked; an
-    edited, removed or added locked file (test file, fixture, claims map) is handoff_changed holding check_handoff's
-    edited, missing and added; a handoff check_handoff cannot read is exit 2 check_handoff_failed; claims_path, --map
-    or the test-file set (either direction) off the gate's flags is handoff_paths; another command is
-    test_command_mismatch; an author off the facts' models is authored_by_mismatch naming both; 15i collects all
-    three in one run. Each answer is the whole stdout as one JSON object whose exit is the process exit, holding
-    exactly the findings its row names. The fixture must hold the claim's whole row list first (CLAIM_ROWS).
+    input-list form and the blank/strip twins exit 0 with no finding; a version-1 handoff is handoff_unlocked, and
+    with a locked file edited as well also handoff_changed; an edited, removed or added locked file (test file,
+    fixture, claims map) or a handoff whose claims_map pin is gone is handoff_changed (the lists check_handoff gave
+    in edited, missing and added); a handoff check_handoff refuses (no JSON, no file, version 3, no test files) is
+    exit 2 check_handoff_failed; claims_path, --map or the test-file set (either direction) off the gate's flags is
+    handoff_paths; another command is test_command_mismatch; an author off the facts' models is
+    authored_by_mismatch naming both; 15i collects all three in one run. Each answer is the whole stdout as one
+    JSON object whose exit is the process exit, holding exactly the findings its row names (15n allows
+    handoff_paths beside handoff_changed). The fixture must hold the claim's whole row list first (CLAIM_ROWS).
     today: RED (truth_gate.py is missing: no answer)."""
     assert_fixture_holds_the_claim_rows("C-TRUTH-15", ROWS_15)
     run_row(row, tmp_path)

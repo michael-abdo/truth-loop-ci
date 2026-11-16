@@ -2,7 +2,7 @@
  "claim": "C-TRUTH-15",
  "lane": "handoff",
  "why": "C-TRUTH-15 (R-TRUTH-08, part one): `handoff` runs check_handoff on the handoff and compares the handoff's paths, test command and authors with the gate's own flags and the facts file. Each row is G of claims 0.2 with the change `setup` names, made after G was built (uncommitted unless a commit step says so), the checker run with G's flags (the row's `test_command` replaces CMD, `map` replaces the --map path; `with_input` adds --spec and every --input of IL(handoff)), and the required answer. Any other answer is the violation.",
- "verbs": "replace REL old->new (old occurs once) | append REL text | write REL text | copy REL to REL | remove REL | commit MESSAGE (all but .truth/) | remap (rebuild the claims map with claims_check over every test file under tests/) | handoff {fixtures: false | claims_path: P | extra_test_files: [P] | test_command: CMD | ghost_ids: N (N more passing ids in test_ids that no test file holds) | authored_by: {claims, tests, review}} rewrites the handoff with write_handoff and G's other arguments | facts_models {name: value} rewrites the facts file (canonical bytes, bound read from disk) with those models. Row keys: test_command (the gate's --test-command, default CMD) | with_input | map (the gate's --map, default G's map)",
+ "verbs": "replace REL old->new (old occurs once) | append REL text | write REL text | copy REL to REL | remove REL | commit MESSAGE (all but .truth/) | remap (rebuild the claims map with claims_check over every test file under tests/) | handoff {fixtures: false | claims_path: P | extra_test_files: [P] | test_command: CMD | ghost_ids: N (N more passing ids in test_ids that no test file holds) | authored_by: {claims, tests, review}} rewrites the handoff with write_handoff and G's other arguments | handoff_json {set: {key: value}, delete: [key]} rewrites the handoff file as JSON with those top-level edits (hand edits; the layout stays write_handoff's) | facts_models {name: value} rewrites the facts file (canonical bytes, bound read from disk) with those models. Row keys: test_command (the gate's --test-command, default CMD) | with_input | map (the gate's --map, default G's map)",
  "rows": [
   {
    "name": "15a_g_passes",
@@ -41,6 +41,36 @@
     "exact": true
    },
    "why": "a version-1 handoff, which check_handoff still reads ok with \"fixtures\": \"unlocked\""
+  },
+  {
+   "name": "15b_unlocked_and_a_locked_file_edited",
+   "row": "15b",
+   "setup": [
+    {
+     "handoff": {
+      "fixtures": false
+     }
+    },
+    {
+     "append": "tests/test_acme.py",
+     "text": "\n# edited after the handoff\n"
+    }
+   ],
+   "expect": {
+    "exit": 1,
+    "findings": [
+     "handoff_unlocked",
+     "handoff_changed"
+    ],
+    "exact": true,
+    "handoff_changed": {
+     "edited": [
+      "tests/test_acme.py"
+     ],
+     "missing": []
+    }
+   },
+   "why": "a version-1 handoff (the rewrite pins the file as it stands, so the edit comes after it) with a locked test file edited: both findings in one run, so an unlocked handoff cannot hide an edit (check_handoff's version-1 answer has no `added` list)"
   },
   {
    "name": "15c_one_byte_of_a_locked_fixture",
@@ -181,6 +211,56 @@
     "error_token": "check_handoff_failed"
    },
    "why": "check_handoff exits 2 on it: exit 2 check_handoff_failed"
+  },
+  {
+   "name": "15e_handoff_version_three",
+   "row": "15e",
+   "setup": [
+    {
+     "handoff_json": {
+      "set": {
+       "version": 3
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exit": 2,
+    "error_token": "check_handoff_failed"
+   },
+   "why": "valid JSON that check_handoff refuses (version must be 1 or 2, exit 2): the exit 2 is check_handoff's own, which a gate that swallows it and reads the rest reports as another finding"
+  },
+  {
+   "name": "15e_handoff_without_test_files",
+   "row": "15e",
+   "setup": [
+    {
+     "handoff_json": {
+      "set": {
+       "test_files": []
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exit": 2,
+    "error_token": "check_handoff_failed"
+   },
+   "why": "valid JSON with an empty test_files list: check_handoff exits 2 (test_files empty)"
+  },
+  {
+   "name": "15e_handoff_file_missing",
+   "row": "15e",
+   "setup": [
+    {
+     "remove": "docs/specs/acme-handoff.json"
+    }
+   ],
+   "expect": {
+    "exit": 2,
+    "error_token": "check_handoff_failed"
+   },
+   "why": "no handoff file at --handoff: check_handoff exits 2 (bad handoff: no such file)"
   },
   {
    "name": "15f_claims_path_a_committed_copy",
@@ -496,6 +576,30 @@
     }
    },
    "why": "15f, 15g and 15h at once: one run collects every finding (kills a stop at the first)"
+  },
+  {
+   "name": "15n_handoff_without_the_map_pin",
+   "row": "15n",
+   "setup": [
+    {
+     "handoff_json": {
+      "set": {
+       "claims_map": null
+      }
+     }
+    }
+   ],
+   "expect": {
+    "exit": 1,
+    "findings": [
+     "handoff_changed"
+    ],
+    "exact": true,
+    "also": [
+     "handoff_paths"
+    ]
+   },
+   "why": "the locked handoff with its claims_map pin removed: check_handoff exits 0 with claims_map null (nothing to hold), so only the gate's own `claims_map` \"ok\" requirement catches it; the pin names no map, so handoff_paths may stand beside handoff_changed"
   }
  ]
 }

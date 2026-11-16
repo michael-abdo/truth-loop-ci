@@ -411,19 +411,20 @@ Covers: R-TRUTH-08
 
 **Predicate.** `handoff --root R --handoff H --facts P --map M --claims C --test-command CMD [--input …]` runs
 `check_handoff.py --root R <abs H>`: its exit 2 → exit 2 `check_handoff_failed:`; `"fixtures": "unlocked"` or no
-`"version": 2` → `handoff_unlocked`; any other fault (`ok` false, `claims_map` ≠ `"ok"`, `fixtures` ≠ `"ok"`) →
-`handoff_changed` holding its `edited`, `missing`, `added`: a locked test file, a locked fixture or the claims map
-edited or removed; a file added for a locked claim id. `claims_path` ≠ C, `claims_map.path` ≠ M, or the set of
+`"version": 2` → `handoff_unlocked`; any other fault (`ok` false, `claims_map` ≠ `"ok"` (`null` when the handoff pins no
+map), `fixtures` ≠ `"ok"`) → `handoff_changed` holding the `edited`, `missing`, `added` it was given: a locked test
+file, a locked fixture or the claims map edited or removed; a file added for a locked claim id. `claims_path` ≠ C, `claims_map.path` ≠ M, or the set of
 `test_files` paths ≠ the set of test files the map names (a path in one set only, on either side) → `handoff_paths`;
 `test_command` ≠ CMD → `test_command_mismatch`; `authored_by` `claims`, `tests` or `review` ≠ the facts' `models` of
 that name → `authored_by_mismatch` naming both values. Both sides of the command compare, and of each author compare,
-lose their leading and trailing blanks first. One run collects every finding, and an answer holds exactly the
-findings its row names. **Scope** `handoff`, part one. **Evidence** E1 + E3.
+lose their leading and trailing blanks first. One run collects every finding (`handoff_unlocked` included), and an
+answer holds exactly the findings its row names. **Scope** `handoff`, part one. **Evidence** E1 + E3.
 **Rows.** 15a G → 0, also in the relay's form (`--spec` and every name of IL(handoff) as `--input`); 15b the handoff
-rewritten without `--fixtures` → `handoff_unlocked`; 15c one byte of `C-ACME-01.json` changed → `handoff_changed`
+rewritten without `--fixtures` → `handoff_unlocked`, and with a locked test file edited after that rewrite → that and
+`handoff_changed` (`edited` the file; a version-1 check has no `added`); 15c one byte of `C-ACME-01.json` changed → `handoff_changed`
 naming `fixtures/known-bad/C-ACME-01.json` (spec line); 15d the test file edited → `handoff_changed`, it in
-`edited`; `C-ACME-01.more.json` added → `handoff_changed`, it in `added`; 15e a handoff `{` → exit 2
-`check_handoff_failed:`; 15f write_handoff given `--claims-path docs/x.md` (a committed copy of C), or an extra
+`edited`; `C-ACME-01.more.json` added → `handoff_changed`, it in `added`; 15e a handoff `{`, one
+with `version` 3, one with `test_files` `[]`, or no handoff file → exit 2 `check_handoff_failed:`; 15f write_handoff given `--claims-path docs/x.md` (a committed copy of C), or an extra
 `--test-file` naming a fixture → `handoff_paths`; 15g CMD plus a trailing space → 0, CMD with a leading space → 0,
 the handoff's own `test_command` padded with blanks → 0, CMD `python3 -m pytest tests/test_acme.py` (no `-q`) →
 `test_command_mismatch`; 15h facts `models.tests`, `models.claims` or `models.review` `model-x` →
@@ -431,11 +432,14 @@ the handoff's own `test_command` padded with blanks → 0, CMD `python3 -m pytes
 `authored_by.claims` with blanks, and a review name with different blanks on each side → 0; 15i 15f, 15g and 15h at
 once → all three; 15j a locked fixture removed → `handoff_changed`, it in `missing`; 15k the claims map edited (a
 byte appended) → `handoff_changed`, it in `edited`; 15l `--map` naming a committed copy of the map at another path →
-`handoff_paths`; 15m a second test file with the map rebuilt over both and the handoff locking one → `handoff_paths`.
+`handoff_paths`; 15m a second test file with the map rebuilt over both and the handoff locking one → `handoff_paths`;
+15n the locked handoff with `claims_map` set to `null` → `handoff_changed` (`handoff_paths` may stand beside it).
 **Tautology.** 15a passes, so each negative proves its own branch; 15i kills a stop at the first finding; the blank
 rows of 15g and 15h pad each side of each compare, so a build that strips one side, or neither, reads red, and the
 three author names kill a compare of fewer; 15j to 15m reach branches no other row reaches (a removed file, a map
-edit, each direction of the paths compare).
+edit, each direction of the paths compare). 15b's second case kills a stop at `handoff_unlocked`; the version 3 and
+empty `test_files` handoffs parse, so their exit 2 is check_handoff's alone (a gate that swallows it reads red); 15n is
+exit 0 from check_handoff, so only the gate's own `"ok"` rule says NO.
 **Not claimed.** That the handoff's `fixtures.dir` equals the map's or `--fixtures`'s folder; `claims_commit_sha`,
 `tests_worktree_head` and `slug`, which the gate never compares; which operand "after trim" strips in the spec (this
 claim reads both).
