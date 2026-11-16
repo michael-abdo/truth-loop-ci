@@ -1393,6 +1393,15 @@ the carried finding turns a step green.
    `facts: ` with the tail of the last confirmed write (33d-base, 33d-commit, 33d-commit-2); (g) the system temp folder
    means the folder `TMPDIR` names, so a scratch folder made under a fixed folder elsewhere breaks C-TRUTH-04, removed
    or not (04m for test and handoff, 04n for the claim phase).
+9. **Points the round-3 kill rows and the fourth judge pin** (the round-4 re-check found 25i and 28j wider than the
+   words of 7(h); the same rule holds: each row pins the default named, and the owner may change any of them): (a)
+   7(h) reaches past `truth`: `args.repo`, `args.spec` and each `args.design` entry also pass on as given, never
+   respelt, on every line that carries them (plan, drive, the adopt line with or without a throw), and the gate's
+   scripts folder stays `args.repo` + `/` + its scripts dir verbatim, the base workflow's own rule, so a trailing slash
+   on `args.repo` gives `//` (25i, 28k, 28l); (b) a design value given twice, or equal to the spec, gets one
+   `--protect` per occurrence, as the base emits it, never deduped (no row: neither build reads wrong under the
+   claims); (c) a phase word matches only the exact words `claim`, `test`, `review`, `handoff`: another case, padding,
+   a prefix, a plural and the word `drive` all stay unknown phases (20d).
 
 ## 5 · Tests, fixtures and the claims map
 Test ids cite their claim in the id after the file part (`test_C_TRUTH_05_b_one_covers_line_deleted`) and in a
