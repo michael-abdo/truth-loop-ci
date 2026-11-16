@@ -796,19 +796,25 @@ claim holds, so a tool edited together with its pin still reads red. `claim` run
 the `check_handoff.py` that sit beside the gate's own real path, and parse what they print (`write_handoff.py` has no
 checker that runs it). `python3 -I skills/pipeline/scripts/agnostic_check.py --root .
 --deny ~/.config/truth-loop/agnostic-deny.txt` from the plugin root exits 0, with the built `truth_gate.py` among the
-files it scans. **Scope** the three tools and the plugin tree. **Evidence** E1 + E4.
+files it scans; and no text file under the plugin root holds an absolute machine path: a slash, one of `Users`, `home`,
+`Volumes`, `private`, `opt/homebrew`, and a slash, with no word character, dot, tilde or hyphen before the first slash.
+**Scope** the three tools and the plugin tree. **Evidence** E1 + E4.
 **Rows.** 35a the test's own digests of the three tools = their header pins = the fixture's digests, and claims_check
 over this doc reports no `source_drift` naming them; in a scratch copy of this doc and its pinned files, one byte
 appended to a tool makes claims_check report `source_drift` `changed` for that tool and for no other, and the same
 byte with the pin rewritten to match still differs from the fixture's digest; 35b the agnostic check exits 0 (a
-missing, empty or comment-only deny list reads red), and a probe deny list outside the tree, naming `import`, hits
-`skills/pipeline/scripts/truth_gate.py`; 35c paired: 05h, a garbage tool beside TG: `claim` beside a `claims_check.py`
+missing, empty or comment-only deny list reads red), a probe deny list outside the tree, naming `import`, hits
+`skills/pipeline/scripts/truth_gate.py`, and the test's own scan (no list needed) finds no machine path in any text file,
+`truth_gate.py` among them; 35c paired: 05h, a garbage tool beside TG: `claim` beside a `claims_check.py`
 that prints `oops` → exit 2 `claims_check_failed:`, `handoff` beside a `check_handoff.py` that prints `oops` → exit 2
 (no usable JSON; the spec fixes no token), each exit 0 beside the real tool in the same layout copy.
 **Tautology.** The pins sit in this doc (R17), so the fixture's digests are the second oracle, and the byte-appended
 copy is B_f for both; 35c proves a checker reads the tool beside it, and its real-tool control proves the layout copy
-passes on its own.
-**Not claimed.** What the deny list holds: the owner keeps it outside the tree.
+passes on its own. The deny list names words the owner chose, so the machine-path scan is the half no list can fake;
+its B_f is a scratch tree with one path per root (one hit each) and lookalikes that must not hit (a relative path, a
+URL, a longer folder name, a `__pycache__` file, a binary file, a symlink).
+**Not claimed.** What the deny list holds: the owner keeps it outside the tree. Roots beyond the five (a Windows
+drive, system folders).
 **Today.** The digests and the clean scan hold; each is paired in its test with a half that needs `truth_gate.py`
 (35a with 35c's claim case, 35b with the scan of the built script), and 35c is red: all three tests are red.
 

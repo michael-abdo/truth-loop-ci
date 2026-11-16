@@ -20,6 +20,25 @@
   "built_file": "skills/pipeline/scripts/truth_gate.py",
   "why": "a deny list outside the tree naming a word every Python script holds: the built script must be among the scanned text files"
  },
+ "machine_paths": {
+  "roots": [
+   "Users",
+   "home",
+   "Volumes",
+   "private",
+   "opt/homebrew"
+  ],
+  "controls": [
+   "src/{r}/x",
+   "./{r}/x",
+   "~/{r}/x",
+   "https://example.com/{r}/x",
+   "/{r}x/y",
+   "/tmp/x",
+   "/usr/bin/env python3"
+  ],
+  "why": "R-TRUTH-14 bars an absolute machine path from the built files, and no deny list can name every user or drive. A hit is a slash, one of these roots and a slash, with no word character, dot, tilde or hyphen before the first slash. The roots stay fragments here so that no file of the tree holds a path itself. The controls look like paths and are not hits (a relative path, a home-relative path, a URL, a longer first folder name, a generic system path)."
+ },
  "garbage_tools": [
   {
    "name": "35c_claim_beside_a_garbage_claims_check",

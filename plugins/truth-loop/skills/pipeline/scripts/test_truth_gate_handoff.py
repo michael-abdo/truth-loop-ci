@@ -758,6 +758,57 @@ def garbage_tool_pair(tmp_path, case):
         assert bad["error"].split(": ", 1)[0] == case["error_token"], (case["name"], bad["error"])
 
 
+def machine_path_rx():
+    """R-TRUTH-14's absolute machine path as claim 35 reads it: a slash, one of the fixture's roots (fragments, so no
+    file of the tree holds a path itself) and a slash, with no word character, dot, tilde or hyphen before the first."""
+    roots = "|".join(re.escape(r) for r in DOC_35["machine_paths"]["roots"])
+    return re.compile(r"(?<![A-Za-z0-9_.~-])/(?:" + roots + r")/")
+
+
+def machine_path_scan(root):
+    """([(file, line)] holding an absolute machine path, [every file scanned]) over the text files under `root`, by a
+    walker of this test's own that keeps the agnostic check's rules (skips .git, __pycache__, node_modules, symlinks and
+    files with a NUL in the first 8192 bytes), so the scan never leans on the tool it sits beside."""
+    rx = machine_path_rx()
+    hits, scanned = [], []
+    for d, dirs, files in os.walk(root):
+        dirs[:] = sorted(x for x in dirs if x not in (".git", "__pycache__", "node_modules"))
+        for fn in sorted(files):
+            p = os.path.join(d, fn)
+            if os.path.islink(p) or not os.path.isfile(p):
+                continue
+            with open(p, "rb") as f:
+                raw = f.read()
+            if b"\0" in raw[:8192]:
+                continue
+            rel = os.path.relpath(p, root).replace(os.sep, "/")
+            scanned.append(rel)
+            hits += [(rel, n) for n, line in enumerate(raw.decode("utf-8", "replace").split("\n"), 1)
+                     if rx.search(line)]
+    return hits, scanned
+
+
+def machine_path_selfcheck(scratch):
+    """B_f of the machine-path scan: in a scratch tree, a file per root holding a path of that root is a hit (line 1);
+    the fixture's lookalikes, and a path inside a __pycache__ folder, a binary file or a symlink, are not."""
+    cfg = DOC_35["machine_paths"]
+    tree = mk(os.path.join(scratch, "tree"))
+    bad = {f"bad{n}.txt": "cd /" + r + "/someone/work\n" for n, r in enumerate(cfg["roots"])}
+    for name, text in bad.items():
+        with open(os.path.join(tree, name), "w", encoding="utf-8") as f:
+            f.write(text)
+    with open(os.path.join(tree, "lookalikes.txt"), "w", encoding="utf-8") as f:
+        f.write("".join(c.replace("{r}", r) + "\n" for c in cfg["controls"] for r in cfg["roots"]))
+    with open(os.path.join(mk(os.path.join(tree, "__pycache__")), "cached.txt"), "w", encoding="utf-8") as f:
+        f.write(bad["bad0.txt"])
+    with open(os.path.join(tree, "binary.dat"), "wb") as f:
+        f.write(b"\0" + bad["bad0.txt"].encode("utf-8"))
+    os.symlink(os.path.join(tree, "bad0.txt"), os.path.join(tree, "link.txt"))
+    hits, scanned = machine_path_scan(tree)
+    assert sorted(hits) == sorted((name, 1) for name in bad), ("B_f: one hit per root, none in a lookalike", hits)
+    assert sorted(scanned) == sorted(list(bad) + ["lookalikes.txt"]), ("the scan's own skip rules", scanned)
+
+
 def test_C_TRUTH_35_a_three_tools_hash_to_the_pins_and_claim_reads_the_tool_beside_it(tmp_path):
     """@claim C-TRUTH-35 · 35a, paired with 35c. claims_check.py, write_handoff.py and check_handoff.py hash to the
     claims doc's own header pins (computed here), to the digests this claim's fixture holds (a second oracle: a tool
@@ -802,7 +853,9 @@ def test_C_TRUTH_35_b_agnostic_check_exits_0_and_scans_the_built_script(tmp_path
     """@claim C-TRUTH-35 · 35b. From the plugin root, `python3 -I skills/pipeline/scripts/agnostic_check.py --root .
     --deny ~/.config/truth-loop/agnostic-deny.txt` exits 0 with no hit (a missing deny list exits 2 and reads red,
     never a skip); and the built truth_gate.py is one of the text files it scans: a probe deny list outside the tree
-    naming `import` hits it. today: RED (the check is clean; truth_gate.py is not there to scan)."""
+    naming `import` hits it. And no text file under the plugin root holds an absolute machine path (R-TRUTH-14; the
+    scan has its own B_f, a scratch tree with a path per root) with truth_gate.py among the files scanned.
+    today: RED (both scans are clean; truth_gate.py is not there to scan)."""
     deny = os.path.expanduser(DOC_35["deny_list"])
     p = subprocess.run([PY, "-I", AGNOSTIC, "--root", ".", "--deny", deny], cwd=PLUGIN, capture_output=True,
                        stdin=subprocess.DEVNULL, timeout=TIMEOUT)
@@ -819,6 +872,11 @@ def test_C_TRUTH_35_b_agnostic_check_exits_0_and_scans_the_built_script(tmp_path
     files = {h["file"].replace(os.sep, "/") for h in hits}
     assert DOC_35["probe"]["built_file"] in files, ("the built script is not among the scanned text files",
                                                     DOC_35["probe"]["built_file"], q.returncode)
+    machine_path_selfcheck(str(tmp_path / "machine-path"))
+    path_hits, scanned = machine_path_scan(PLUGIN)
+    assert DOC_35["probe"]["built_file"] in scanned, ("the built script is not among the files scanned for paths",
+                                                      DOC_35["probe"]["built_file"])
+    assert not path_hits, ("an absolute machine path in the plugin tree (R-TRUTH-14; file, line)", path_hits[:10])
 
 
 @pytest.mark.parametrize("case", DOC_35["garbage_tools"], ids=row_ids)
