@@ -703,7 +703,9 @@ a --independent-of b --status pass --report-file <existing file> --force` → us
 --pin-input docs/acme-spec.md`; (r5) `--resume-only --model a`; (r6) `--resume-only --inspection --model a
 --independent-of b --status pass --report-file f` (two modes) — (r)–(r6) today: GREEN by accident (the
 parser knows no `--resume-only`, so any line carrying it refuses; C-GATE-27's known-good row is the RED
-half); (s) checker mode with `--model a` added before `--` (today: GREEN); (s2) checker mode with
+half); (s) checker mode with `--model a` added before `--`: no refusal since the truth-phases retire commit
+(R-TRUTH-14, R-TRUTH-09), the checker runs and one row lands whose `model` reads `a` (today: **RED**, the
+driver refuses it); (s2) checker mode with
 `--report-file f` added (GREEN); (t) `--inspection --model a --independent-of b --status pass --report-file
 <existing file> --pin-input docs/acme-spec.md` → usage refusal, no row (today: GREEN by accident, unknown
 flag; C-GATE-28 (a) is the RED half). Round-3 known-good rows (the widened pattern, today: **RED**: round 1's
@@ -911,11 +913,13 @@ followed by a newline and a blank followed by `fail` (the status compares as typ
 twin with all six records (today: **RED** through the twin). (4h) hex rule, for each of the two
 `--expect-*` flags: refuse 63 characters, 65 characters, 64 characters with one upper-case `A`, 64 with
 one `g`, 64 followed by a newline, and the empty string (twin rule; today: **RED** through the twin). (4i)
-flags of another mode: checker mode refuses each of `--model x`, `--independent-of x`, `--status pass`,
-`--report-file f`, `--expect-input-hash HASH0`, `--expect-input-stamp HASH0` (today: GREEN, the last two
-by accident, since the flags do not exist yet; teeth: M48); resume-only mode refuses each of those six and
-each of `--timeout 5`, `--force`, `--pin-input <spec>` (GREEN, same note); inspection mode refuses
-`--timeout 5`, `--force` and `--pin-input <spec>` beside its six flags (twin rule). (4j) model names (N-7:
+flags of another mode: checker mode refuses each of `--independent-of x`, `--status pass`, `--report-file f`,
+`--expect-input-hash HASH0`, `--expect-input-stamp HASH0` (today: GREEN, the last two by accident, since the
+flags do not exist yet; teeth: M48), and takes `--model x`: known-good since the truth-phases retire commit
+(R-TRUTH-14, R-TRUTH-09), the checker runs and one pass row lands whose `model` reads `x` (today: **RED**,
+the driver refuses it); resume-only mode refuses each of those five, `--model x`, and each of `--timeout 5`,
+`--force`, `--pin-input <spec>` (GREEN, same note); inspection mode refuses `--timeout 5`, `--force` and
+`--pin-input <spec>` beside its six flags (twin rule). (4j) model names (N-7:
 the test reads the name after `str.strip()`, and a line break means any character `str.splitlines()`
 splits at): for `--model` and then for `--independent-of`, refuse the empty string, one blank, a tab plus
 a newline, and `op<X>us` with `<X>` each of U+000A, U+000D, U+000B, U+000C, U+001C, U+001D, U+001E,

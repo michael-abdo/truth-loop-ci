@@ -398,9 +398,12 @@ CLAIM_LIST = {
     ("4f", "object"): {"spec-inspection", "code-inspection", "tool:x-inspection"},
     ("4g", "usage"): {f"<without> {f}" for f in SIX} | {"maybe", "PASS", "", "pass\n", " fail"},
     ("4h", "usage"): {f"{flag} {v}" for flag, vs in HEX_FAULTS.items() for v in vs},
-    ("4i", "usage"): ({f"checker {f}" for f in SIX} | {f"resume-only {f}" for f in SIX + ("--timeout", "--force",
-                                                                                          "--pin-input")}
+    # `checker --model` re-pinned by the truth-phases retire commit (R-TRUTH-14, R-TRUTH-09): checker mode with
+    # `--model x` writes a row whose model reads `x`, so it left the refused list for the known-good one
+    ("4i", "usage"): ({f"checker {f}" for f in SIX if f != "--model"}
+                      | {f"resume-only {f}" for f in SIX + ("--timeout", "--force", "--pin-input")}
                       | {f"inspection {f}" for f in ("--timeout", "--force", "--pin-input")}),
+    ("4i", "object"): {"checker --model"},
     ("4j", "usage"): {f"{flag} {v}" for flag in ("--model", "--independent-of") for v in NAMES},
     ("4j", "object"): ({f"{flag} {v}" for flag in ("--model", "--independent-of") for v in ("opus\n", " opal ")}
                        # `--independent-of opus 4`: re-pinned by the round-5 retire commit from 'fable 5' beside
