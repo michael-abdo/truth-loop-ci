@@ -1936,8 +1936,8 @@
    ],
    "plant": [
     {
-     "replace": "row_id: r.row_id, status: r.status,",
-     "with": "row_id: null, status: r.status,"
+     "replace": "entry(ph, { phase: ph, row_id: r.row_id, status: r.status, skipped: r.skipped, error: r.error === undefined ? null : r.error })",
+     "with": "entry(ph, { phase: ph, row_id: null, status: r.status, skipped: r.skipped, error: r.error === undefined ? null : r.error })"
     }
    ],
    "problem_contains": "entry:"
@@ -1951,8 +1951,8 @@
    ],
    "plant": [
     {
-     "replace": "status: r.status, skipped: r.skipped,",
-     "with": "status: null, skipped: r.skipped,"
+     "replace": "entry(ph, { phase: ph, row_id: r.row_id, status: r.status, skipped: r.skipped, error: r.error === undefined ? null : r.error })",
+     "with": "entry(ph, { phase: ph, row_id: r.row_id, status: null, skipped: r.skipped, error: r.error === undefined ? null : r.error })"
     }
    ],
    "problem_contains": "entry:"
@@ -1965,8 +1965,8 @@
    ],
    "plant": [
     {
-     "replace": "skipped: r.skipped, error: r.error === undefined",
-     "with": "skipped: false, error: r.error === undefined"
+     "replace": "entry(ph, { phase: ph, row_id: r.row_id, status: r.status, skipped: r.skipped, error: r.error === undefined ? null : r.error })",
+     "with": "entry(ph, { phase: ph, row_id: r.row_id, status: r.status, skipped: false, error: r.error === undefined ? null : r.error })"
     }
    ],
    "problem_contains": "entry:"
@@ -1979,8 +1979,8 @@
    ],
    "plant": [
     {
-     "replace": "error: r.error === undefined ? null : r.error })",
-     "with": "error: null })"
+     "replace": "entry(ph, { phase: ph, row_id: r.row_id, status: r.status, skipped: r.skipped, error: r.error === undefined ? null : r.error })",
+     "with": "entry(ph, { phase: ph, row_id: r.row_id, status: r.status, skipped: r.skipped, error: null })"
     }
    ],
    "problem_contains": "want the token"
@@ -2011,7 +2011,7 @@
      "with": "--root ${A.repo} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}"
     }
    ],
-   "problem_contains": "--slug [] on the drive:claim"
+   "problem_contains": "--slug [] on the probe:claim"
   },
   {
    "name": "m27_drive_no_facts",
@@ -2208,6 +2208,342 @@
     }
    ],
    "problem_contains": "--root ['.'] on the adopt line"
+  },
+  {
+   "name": "m27_adopt_extra_force",
+   "why": "the adopt line carries --force",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "--protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`",
+     "with": "--protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')} --force${post}`"
+    }
+   ],
+   "problem_contains": "--force on the adopt line"
+  },
+  {
+   "name": "m27_adopt_extra_input",
+   "why": "the adopt line carries --input",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "--protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`",
+     "with": "--protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')} --input ${A.spec}${post}`"
+    }
+   ],
+   "problem_contains": "--input on the adopt line"
+  },
+  {
+   "name": "m27_adopt_extra_model",
+   "why": "the adopt line carries --model",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "--protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`",
+     "with": "--protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')} --model opus${post}`"
+    }
+   ],
+   "problem_contains": "--model on the adopt line"
+  },
+  {
+   "name": "m27_adopt_extra_slug",
+   "why": "the adopt line carries --slug, a flag adopt does not take",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "--protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`",
+     "with": "--protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')} --slug ${A.slug}${post}`"
+    }
+   ],
+   "problem_contains": "--slug on the adopt line"
+  },
+  {
+   "name": "m27_adopt_stray_word",
+   "why": "a bare word before the adopt flags",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "${TGS} adopt --root",
+     "with": "${TGS} adopt extra --root"
+    }
+   ],
+   "problem_contains": "stray word(s) ['extra'] on the adopt line"
+  },
+  {
+   "name": "m27_adopt_redirect_after_the_line",
+   "why": "2>&1 after the adopt line: nothing follows the last flag value",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "--protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`",
+     "with": "--protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')} 2>&1${post}`"
+    }
+   ],
+   "problem_contains": "stray word(s) ['2>&1'] on the adopt line"
+  },
+  {
+   "name": "m27_adopt_protects_the_claims_doc",
+   "why": "--protect on the claims doc: the child rewrites it, so every real adopt ends spec_changed",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "--protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`",
+     "with": "--protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')} --protect ${T.claims_path}${post}`"
+    }
+   ],
+   "problem_contains": "beyond the spec and the design docs"
+  },
+  {
+   "name": "m27_adopt_protects_the_map",
+   "why": "--protect on the map: the child rewrites it, so every real adopt ends spec_changed",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "--protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`",
+     "with": "--protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')} --protect ${TP.map}${post}`"
+    }
+   ],
+   "problem_contains": "beyond the spec and the design docs"
+  },
+  {
+   "name": "m27_adopt_scripts_dir_is_the_repo",
+   "why": "--scripts-dir on the whole repo: any changed file ends scripts_changed",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "--protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`",
+     "with": "--protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')} --scripts-dir ${A.repo}${post}`"
+    }
+   ],
+   "problem_contains": "beyond truth.scripts_dir and the gate scripts dir"
+  },
+  {
+   "name": "m27_adopt_without_the_relay_text",
+   "why": "the adopt call lacks the relay text of the Spec-box phases",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "const tg = (title, cmd) => agent(`${RELAY}${NOFILE} Answer with the whole stdout object.\\n\\n${cmd}`",
+     "with": "const tg = (title, cmd) => agent(`${title === 'adopt' ? '' : RELAY}${NOFILE} Answer with the whole stdout object.\\n\\n${cmd}`"
+    }
+   ],
+   "problem_contains": "relay: the adopt call"
+  },
+  {
+   "name": "m27_adopt_asks_no_whole_object",
+   "why": "the adopt relay text does not ask for the whole stdout object",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "${NOFILE} Answer with the whole stdout object.\\n\\n${cmd}`",
+     "with": "${NOFILE}${title === 'adopt' ? '' : ' Answer with the whole stdout object.'}\\n\\n${cmd}`"
+    }
+   ],
+   "problem_contains": "relay: the adopt call"
+  },
+  {
+   "name": "m27_checker_drives_without_the_relay_text",
+   "why": "the four checker-mode drive calls lack the relay text",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "const tg = (title, cmd) => agent(`${RELAY}${NOFILE} Answer with the whole stdout object.\\n\\n${cmd}`",
+     "with": "const tg = (title, cmd) => agent(`${!title.endsWith(':probe') && title !== 'plan' && title !== 'adopt' ? '' : RELAY}${NOFILE} Answer with the whole stdout object.\\n\\n${cmd}`"
+    }
+   ],
+   "problem_contains": "relay: the drive:claim call"
+  },
+  {
+   "name": "m27_drive_stray_word",
+   "why": "a bare word after the drive phase on every checker-mode line",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "${probe ? ' --resume-only' : ''} --root",
+     "with": "${probe ? ' --resume-only' : ' extra'} --root"
+    }
+   ],
+   "problem_contains": "stray word(s) ['extra'] on the drive:claim line"
+  },
+  {
+   "name": "m27_checker_timeout_zero",
+   "why": "--timeout 0 on a checker-mode line",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "${probe ? ' --resume-only' : ''} --root",
+     "with": "${probe ? ' --resume-only' : ' --timeout 0'} --root"
+    }
+   ],
+   "problem_contains": "--timeout '0' on the drive:claim line"
+  },
+  {
+   "name": "m27_checker_timeout_word",
+   "why": "--timeout abc on a checker-mode line",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "${probe ? ' --resume-only' : ''} --root",
+     "with": "${probe ? ' --resume-only' : ' --timeout abc'} --root"
+    }
+   ],
+   "problem_contains": "--timeout 'abc' on the drive:claim line"
+  },
+  {
+   "name": "m27_checker_claim_line_fixtures",
+   "why": "the claim drive carries --fixtures",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}`)",
+     "with": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}${ph === 'claim' && !probe ? ' --fixtures ${TP.fixtures}' : ''}`)"
+    }
+   ],
+   "problem_contains": "--fixtures on the drive:claim line"
+  },
+  {
+   "name": "m27_checker_claim_line_test_command",
+   "why": "the claim drive carries --test-command",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}`)",
+     "with": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}${ph === 'claim' && !probe ? ' --test-command ${q(T.test_command)}' : ''}`)"
+    }
+   ],
+   "problem_contains": "--test-command on the drive:claim line"
+  },
+  {
+   "name": "m27_checker_test_line_handoff",
+   "why": "the test drive carries --handoff",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}`)",
+     "with": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}${ph === 'test' && !probe ? ' --handoff ${TP.handoff}' : ''}`)"
+    }
+   ],
+   "problem_contains": "--handoff on the drive:test line"
+  },
+  {
+   "name": "m27_checker_review_line_handoff",
+   "why": "the review drive carries --handoff",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}`)",
+     "with": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}${ph === 'review' && !probe ? ' --handoff ${TP.handoff}' : ''}`)"
+    }
+   ],
+   "problem_contains": "--handoff on the drive:review line"
+  },
+  {
+   "name": "m27_checker_review_line_test_command",
+   "why": "the review drive carries --test-command",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}`)",
+     "with": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}${ph === 'review' && !probe ? ' --test-command ${q(T.test_command)}' : ''}`)"
+    }
+   ],
+   "problem_contains": "--test-command on the drive:review line"
+  },
+  {
+   "name": "m27_plan_sent_to_two_agents",
+   "why": "the plan line goes to two relay agents, whatever the first answers",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "const pl = await tg('plan', `",
+     "with": "const planTwice = async (c) => { await tg('plan', c); return tg('plan', c) }\n  const pl = await planTwice(`"
+    }
+   ],
+   "problem_contains": "the same command went to 2 agents"
+  },
+  {
+   "name": "m27_plan_retried_on_void",
+   "why": "a void plan answer is asked again of a second agent (the spec ends the run at the void answer)",
+   "rows": [
+    "27f_plan_void"
+   ],
+   "plant": [
+    {
+     "replace": "const pl = await tg('plan', `",
+     "with": "const planRetry = async (c) => { const r0 = await tg('plan', c); return voidSub(r0, 'plan', ['branch', 'head', 'child_slug', 'claims_model']) ? tg('plan', c) : r0 }\n  const pl = await planRetry(`"
+    }
+   ],
+   "problem_contains": "the same command went to 2 agents"
+  },
+  {
+   "name": "m27_adopt_retried_on_void",
+   "why": "a void adopt answer is asked again of a second agent",
+   "rows": [
+    "27g_adopt_void"
+   ],
+   "plant": [
+    {
+     "replace": "const ad = await tg('adopt', `",
+     "with": "const adoptRetry = async (c) => { const r0 = await tg('adopt', c); return voidSub(r0, 'adopt', ['adopted']) ? tg('adopt', c) : r0 }\n  const ad = await adoptRetry(`"
+    }
+   ],
+   "problem_contains": "the same command went to 2 agents"
+  },
+  {
+   "name": "m27_checker_drive_retried_on_void",
+   "why": "a void checker-mode drive answer is asked again of a second agent",
+   "rows": [
+    "27d_checker_void"
+   ],
+   "plant": [
+    {
+     "replace": "const r = await drive(ph, false)",
+     "with": "let r = await drive(ph, false); if (voidDrive(r, ph, 'checker')) r = await drive(ph, false)"
+    }
+   ],
+   "problem_contains": "the same command went to 2 agents"
   }
  ]
 }

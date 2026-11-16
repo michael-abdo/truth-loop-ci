@@ -791,6 +791,132 @@
     }
    ],
    "problem_contains": "--root ['.'] on the plan line"
+  },
+  {
+   "name": "m25_plan_extra_fixtures",
+   "why": "the plan line carries --fixtures, a flag plan does not take (usage:, exit 2)",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path}`",
+     "with": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path} --fixtures ${TP.fixtures}`"
+    }
+   ],
+   "problem_contains": "--fixtures on the plan line"
+  },
+  {
+   "name": "m25_plan_extra_force",
+   "why": "the plan line carries --force",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path}`",
+     "with": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path} --force`"
+    }
+   ],
+   "problem_contains": "--force on the plan line"
+  },
+  {
+   "name": "m25_plan_extra_input",
+   "why": "the plan line carries --input",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path}`",
+     "with": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path} --input ${A.spec}`"
+    }
+   ],
+   "problem_contains": "--input on the plan line"
+  },
+  {
+   "name": "m25_plan_extra_model",
+   "why": "the plan line carries --model",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path}`",
+     "with": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path} --model opus`"
+    }
+   ],
+   "problem_contains": "--model on the plan line"
+  },
+  {
+   "name": "m25_plan_stray_word",
+   "why": "a bare word before the plan flags: the script takes no positional",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "${TGS} plan --root",
+     "with": "${TGS} plan acme --root"
+    }
+   ],
+   "problem_contains": "stray word(s) ['acme'] on the plan line"
+  },
+  {
+   "name": "m25_plan_redirect_after_the_line",
+   "why": "2>&1 after the plan line reads as a stray word: nothing follows the last flag value",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path}`",
+     "with": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path} 2>&1`"
+    }
+   ],
+   "problem_contains": "stray word(s) ['2>&1'] on the plan line"
+  },
+  {
+   "name": "m25_plan_root_twice",
+   "why": "--root given twice on the plan line",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path}`",
+     "with": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path} --root ${A.repo}`"
+    }
+   ],
+   "problem_contains": "--root ["
+  },
+  {
+   "name": "m25_plan_without_the_relay_text",
+   "why": "the plan call lacks the relay text of the Spec-box phases",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "const tg = (title, cmd) => agent(`${RELAY}${NOFILE} Answer with the whole stdout object.\\n\\n${cmd}`",
+     "with": "const tg = (title, cmd) => agent(`${title === 'plan' ? '' : RELAY}${NOFILE} Answer with the whole stdout object.\\n\\n${cmd}`"
+    }
+   ],
+   "problem_contains": "relay: the plan call"
+  },
+  {
+   "name": "m25_plan_asks_no_whole_object",
+   "why": "the plan relay text does not ask for the whole stdout object",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "${NOFILE} Answer with the whole stdout object.\\n\\n${cmd}`",
+     "with": "${NOFILE}${title === 'plan' ? '' : ' Answer with the whole stdout object.'}\\n\\n${cmd}`"
+    }
+   ],
+   "problem_contains": "relay: the plan call"
   }
  ]
 }

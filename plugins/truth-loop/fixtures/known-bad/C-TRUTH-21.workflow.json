@@ -257,6 +257,26 @@
     }
    ],
    "problem_contains": "throw: unexpected throw"
+  },
+  {
+   "name": "m21_truth_phase_without_truth",
+   "why": "the workflow calls phase('Truth') although no truth arg came: the progress view shows a phase the base run never shows (R-TRUTH-11: same phases)",
+   "rows": [
+    "21a_all_pass",
+    "21b_spec_fails",
+    "21c_inspection_hit",
+    "21d_dashboard_false_no_formulas",
+    "21e_void_spec_answer",
+    "21f_inspection_fail",
+    "21g_dashboard_fails"
+   ],
+   "plant": [
+    {
+     "replace": "const HAS_TRUTH = 'truth' in A",
+     "with": "const HAS_TRUTH = 'truth' in A; if (!HAS_TRUTH) phase('Truth')"
+    }
+   ],
+   "problem_contains": "phase() titles"
   }
  ]
 }

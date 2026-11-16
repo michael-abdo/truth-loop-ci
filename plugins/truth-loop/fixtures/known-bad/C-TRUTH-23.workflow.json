@@ -1349,6 +1349,160 @@
     }
    ],
    "problem_contains": "--fixtures ['fixtures/known-bad'] on the probe:test"
+  },
+  {
+   "name": "m23_probes_without_the_relay_text",
+   "why": "the four probe calls lack the relay text of the Spec-box phases",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": "const tg = (title, cmd) => agent(`${RELAY}${NOFILE} Answer with the whole stdout object.\\n\\n${cmd}`",
+     "with": "const tg = (title, cmd) => agent(`${title.endsWith(':probe') ? '' : RELAY}${NOFILE} Answer with the whole stdout object.\\n\\n${cmd}`"
+    }
+   ],
+   "problem_contains": "relay: the probe:claim call"
+  },
+  {
+   "name": "m23_no_truth_call_has_the_relay_text",
+   "why": "no truth call opens with the relay text",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": "const tg = (title, cmd) => agent(`${RELAY}${NOFILE} Answer with the whole stdout object.\\n\\n${cmd}`",
+     "with": "const tg = (title, cmd) => agent(`${NOFILE} Answer with the whole stdout object.\\n\\n${cmd}`"
+    }
+   ],
+   "problem_contains": "does not open with the relay text"
+  },
+  {
+   "name": "m23_probe_stray_word",
+   "why": "a bare word after the drive phase on every probe line",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": "drive ${ph}${probe ? ' --resume-only' : ''} --root",
+     "with": "drive ${ph}${probe ? ' --resume-only extra' : ''} --root"
+    }
+   ],
+   "problem_contains": "stray word(s) ['extra'] on the probe:claim line"
+  },
+  {
+   "name": "m23_probe_timeout_zero",
+   "why": "--timeout 0 on a probe line: the real script answers usage:, exit 2",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": "${probe ? ' --resume-only' : ''} --root",
+     "with": "${probe ? ' --resume-only --timeout 0' : ''} --root"
+    }
+   ],
+   "problem_contains": "--timeout '0' on the probe:claim line"
+  },
+  {
+   "name": "m23_probe_timeout_word",
+   "why": "--timeout abc on a probe line",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": "${probe ? ' --resume-only' : ''} --root",
+     "with": "${probe ? ' --resume-only --timeout abc' : ''} --root"
+    }
+   ],
+   "problem_contains": "--timeout 'abc' on the probe:claim line"
+  },
+  {
+   "name": "m23_probe_claim_line_fixtures",
+   "why": "the claim probe carries --fixtures, a flag claim does not take",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}`)",
+     "with": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}${ph === 'claim' && probe ? ' --fixtures ${TP.fixtures}' : ''}`)"
+    }
+   ],
+   "problem_contains": "--fixtures on the probe:claim line"
+  },
+  {
+   "name": "m23_probe_claim_line_test_command",
+   "why": "the claim probe carries --test-command",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}`)",
+     "with": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}${ph === 'claim' && probe ? ' --test-command ${q(T.test_command)}' : ''}`)"
+    }
+   ],
+   "problem_contains": "--test-command on the probe:claim line"
+  },
+  {
+   "name": "m23_probe_test_line_handoff",
+   "why": "the test probe carries --handoff",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}`)",
+     "with": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}${ph === 'test' && probe ? ' --handoff ${TP.handoff}' : ''}`)"
+    }
+   ],
+   "problem_contains": "--handoff on the probe:test line"
+  },
+  {
+   "name": "m23_probe_review_line_handoff",
+   "why": "the review probe carries --handoff",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}`)",
+     "with": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}${ph === 'review' && probe ? ' --handoff ${TP.handoff}' : ''}`)"
+    }
+   ],
+   "problem_contains": "--handoff on the probe:review line"
+  },
+  {
+   "name": "m23_probe_review_line_test_command",
+   "why": "the review probe carries --test-command",
+   "rows": [
+    "23a_four_hits"
+   ],
+   "plant": [
+    {
+     "replace": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}`)",
+     "with": "--root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}${ph === 'review' && probe ? ' --test-command ${q(T.test_command)}' : ''}`)"
+    }
+   ],
+   "problem_contains": "--test-command on the probe:review line"
+  },
+  {
+   "name": "m23_probe_retried_on_void",
+   "why": "a void probe answer is asked again of a second agent, after the four probes went out",
+   "rows": [
+    "23f_void_claim_answer"
+   ],
+   "plant": [
+    {
+     "replace": "for (const ph of PH) probes.push(await drive(ph, true))",
+     "with": "for (const ph of PH) probes.push(await drive(ph, true))\n  for (let i = 0; i < PH.length; i++) if (voidDrive(probes[i], PH[i], 'resume-only')) probes[i] = await drive(PH[i], true)"
+    }
+   ],
+   "problem_contains": "the same command went to 2 agents"
   }
  ]
 }

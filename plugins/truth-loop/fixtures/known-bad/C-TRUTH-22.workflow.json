@@ -287,6 +287,70 @@
    }
   },
   {
+   "name": "22c_empty_author_models_use_the_builtin_menu",
+   "row": "22c",
+   "why": "author_models [] is no menu: the child falls back to its built-in menu (fable, opus), so review_model opus or fable still folds equal to an author model",
+   "truth_patch": {
+    "author_models": [],
+    "review_model": "opus"
+   },
+   "variants": [
+    {
+     "label": "opus"
+    },
+    {
+     "label": "fable",
+     "truth_patch": {
+      "review_model": "fable"
+     }
+    },
+    {
+     "label": "opus_padded",
+     "truth_patch": {
+      "review_model": " Opus-5 "
+     }
+    }
+   ],
+   "expect": {
+    "throws": true
+   }
+  },
+  {
+   "name": "22c_malformed_author_models_still_guard_the_builtin_menu",
+   "row": "22c",
+   "why": "author_models given but not a list: the child ignores it and uses its built-in menu, so review_model opus throws (a build that rejects the malformed list throws too, both are a deliberate throw)",
+   "truth_patch": {
+    "author_models": "sonnet",
+    "review_model": "opus"
+   },
+   "variants": [
+    {
+     "label": "string"
+    },
+    {
+     "label": "number",
+     "truth_patch": {
+      "author_models": 5
+     }
+    },
+    {
+     "label": "object",
+     "truth_patch": {
+      "author_models": {}
+     }
+    },
+    {
+     "label": "null",
+     "truth_patch": {
+      "author_models": null
+     }
+    }
+   ],
+   "expect": {
+    "throws": true
+   }
+  },
+  {
    "name": "22d_claims_path",
    "row": "22d",
    "why": "truth.claims_path absolute or with a .. segment",
@@ -478,13 +542,48 @@
   {
    "name": "22e_test_command_line_break",
    "row": "22e",
-   "why": "test_command holds a line break",
+   "why": "test_command holds a line break: LF, CR or CRLF, in the middle, at the end or at the start of the string (R-TRUTH-11: 'holds a line break')",
    "truth_patch": {
     "test_command": "pytest\nrm x"
    },
    "expect": {
     "throws": true
-   }
+   },
+   "variants": [
+    {
+     "label": "lf"
+    },
+    {
+     "label": "cr",
+     "truth_patch": {
+      "test_command": "pytest\rrm x"
+     }
+    },
+    {
+     "label": "crlf",
+     "truth_patch": {
+      "test_command": "pytest\r\nrm x"
+     }
+    },
+    {
+     "label": "trailing_lf",
+     "truth_patch": {
+      "test_command": "pytest\n"
+     }
+    },
+    {
+     "label": "trailing_cr",
+     "truth_patch": {
+      "test_command": "pytest\r"
+     }
+    },
+    {
+     "label": "leading_lf",
+     "truth_patch": {
+      "test_command": "\npytest"
+     }
+    }
+   ]
   },
   {
    "name": "22f_two_paths_collapse",
@@ -588,6 +687,8 @@
     "22c_review_model_in_the_builtin_menu",
     "22c_review_model_in_author_models",
     "22c_author_models_let_opus_through",
+    "22c_empty_author_models_use_the_builtin_menu",
+    "22c_malformed_author_models_still_guard_the_builtin_menu",
     "22d_claims_path",
     "22d_map_path",
     "22d_handoff_path",
@@ -624,6 +725,8 @@
     "22c_review_model_in_the_builtin_menu",
     "22c_review_model_in_author_models",
     "22c_author_models_let_opus_through",
+    "22c_empty_author_models_use_the_builtin_menu",
+    "22c_malformed_author_models_still_guard_the_builtin_menu",
     "22d_claims_path",
     "22d_map_path",
     "22d_handoff_path",
@@ -656,6 +759,8 @@
     "22c_review_model_in_the_builtin_menu",
     "22c_review_model_in_author_models",
     "22c_author_models_let_opus_through",
+    "22c_empty_author_models_use_the_builtin_menu",
+    "22c_malformed_author_models_still_guard_the_builtin_menu",
     "22d_claims_path",
     "22d_map_path",
     "22d_handoff_path",
@@ -777,7 +882,7 @@
    ],
    "plant": [
     {
-     "replace": "const menu = 'author_models' in T ? T.author_models : ['fable', 'opus']",
+     "replace": "const menu = given.length ? given : ['fable', 'opus']",
      "with": "const menu = ['fable', 'opus']"
     }
    ],
@@ -791,8 +896,8 @@
    ],
    "plant": [
     {
-     "replace": "const menu = 'author_models' in T ? T.author_models : ['fable', 'opus']",
-     "with": "const menu = ['fable', 'opus', ...('author_models' in T ? T.author_models : [])]"
+     "replace": "const menu = given.length ? given : ['fable', 'opus']",
+     "with": "const menu = ['fable', 'opus', ...given]"
     }
    ],
    "problem_contains": "throw: unexpected throw"
@@ -858,7 +963,7 @@
    ],
    "plant": [
     {
-     "replace": "  if (T.test_command.includes('\\n')) badTruth('test_command holds a line break')\n",
+     "replace": "  if (/[\\r\\n]/.test(T.test_command)) badTruth('test_command holds a line break')\n",
      "with": ""
     }
    ],
@@ -988,6 +1093,80 @@
     {
      "replace": "const x = fold(a); const y = fold(b);",
      "with": "const x = fold(a); const y = String(b).toLowerCase();"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_empty_list_no_fallback",
+   "why": "author_models [] taken as the menu: nothing to compare, the child's built-in menu forgotten",
+   "rows": [
+    "22c_empty_author_models_use_the_builtin_menu"
+   ],
+   "plant": [
+    {
+     "replace": "const menu = given.length ? given : ['fable', 'opus']",
+     "with": "const menu = given"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_malformed_menu_ignored",
+   "why": "author_models that is not a list counts as no models at all: no check of it and no built-in menu either",
+   "rows": [
+    "22c_malformed_author_models_still_guard_the_builtin_menu"
+   ],
+   "plant": [
+    {
+     "replace": "if (!Array.isArray(given) || given.some((m) => typeof m !== 'string' || !m.trim())) badTruth('author_models is not a list of non-empty strings')",
+     "with": ""
+    },
+    {
+     "replace": "const menu = given.length ? given : ['fable', 'opus']",
+     "with": "const menu = Array.isArray(given) && given.length ? given : []"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_menu_read_without_a_type_check",
+   "why": "author_models read as a list with no check: author_models null crashes with a TypeError, not a deliberate throw",
+   "rows": [
+    "22c_malformed_author_models_still_guard_the_builtin_menu"
+   ],
+   "plant": [
+    {
+     "replace": "if (!Array.isArray(given) || given.some((m) => typeof m !== 'string' || !m.trim())) badTruth('author_models is not a list of non-empty strings')",
+     "with": ""
+    }
+   ],
+   "problem_contains": "throw: not deliberate"
+  },
+  {
+   "name": "m22_cr_not_a_break",
+   "why": "only LF counts as a line break: a bare CR passes",
+   "rows": [
+    "22e_test_command_line_break"
+   ],
+   "plant": [
+    {
+     "replace": "/[\\r\\n]/.test(T.test_command)",
+     "with": "T.test_command.includes('\\n')"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_line_break_after_trim",
+   "why": "the line break looked for after trimming: a leading or trailing break passes",
+   "rows": [
+    "22e_test_command_line_break"
+   ],
+   "plant": [
+    {
+     "replace": "/[\\r\\n]/.test(T.test_command)",
+     "with": "/[\\r\\n]/.test(T.test_command.trim())"
     }
    ],
    "problem_contains": "throw: expected a deliberate throw"

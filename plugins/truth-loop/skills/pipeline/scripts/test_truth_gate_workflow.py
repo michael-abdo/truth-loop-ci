@@ -38,6 +38,11 @@ planted in a copy of the sample, must still parse and must fail the row with a p
 (R6, R18). A row no mutant names is itself a failure. Node or git absent is red, never a skip; a timeout is red,
 never retried (claims 0.4).
 
+Every run that carries `truth` also answers claims 0.1, "Truth call": each truth call goes to one relay agent (its
+prompt opens with the Spec-box relay text, plan and adopt ask for the whole stdout object, no command line reaches a
+second agent), and each TG line holds the flags its subcommand takes, once, with the row's values, and no other flag or
+word (`--input`, `--model` and `--force` never). A run without `truth` shows the base run's phase() titles as well.
+
 Override for the mutation sweep of a built workflow (claims 0.4): GATE_PHASE_WORKFLOW=<path to a copy>.
 Run: python3 -m pytest -q plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py
 """
@@ -46,6 +51,7 @@ import functools
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -89,6 +95,14 @@ CHECKER_FLAGS = {"claim": ("--spec", "--claims"),
                  "review": ("--spec", "--claims", "--fixtures"),
                  "handoff": ("--spec", "--claims", "--fixtures", "--handoff", "--test-command")}
 FIXTURES_DEFAULT = "fixtures/known-bad"  # R-TRUTH-01: the one flag with a default, so a line may leave it out
+# the flags a line MAY carry beside the ones above: nothing else (R-TRUTH-01: an unknown flag, or one the subcommand does not
+# take, exits 2 `usage:`, which would end every real run). --force, --input and --model stay out on purpose (R-TRUTH-10 "list
+# never in an agent's hands", R-TRUTH-11 step 6 "no --force", claims 0.1 "no subcommand takes --model"). adopt takes the
+# step-5 flags; --id-pattern rides the claim and test checkers (claims 0.1) and --timeout is drive's own (R-TRUTH-02)
+ADOPT_ALLOWED = ("--root", "--branch", "--scripts-dir", "--protect", "--facts", "--facts-sha", "--allow-missing")
+DRIVE_OPTIONAL = ("--resume-only", "--timeout")
+CHECKER_OPTIONAL = {"claim": ("--id-pattern",), "test": ("--id-pattern",), "review": (), "handoff": ()}
+REPEATABLE = ("--scripts-dir", "--protect")  # the two adopt flags that name a list (R-TRUTH-11 step 5)
 
 # the rows' base args (invented names, claims header); `$REPO` becomes the run's repo path. scripts_dir is relative,
 # so the pipeline scripts folder resolves against repo (R-TRUTH-11 step 4: gate_scripts_dir = "this folder")
@@ -131,7 +145,10 @@ function tgLinesIn(prompt) {
     for (let i = 0; i < rest.length; i++) {
       const t = rest[i]
       if (TG_SWITCHES.includes(t)) switches.push(t)
-      else if (t.startsWith('--')) (flags[t] = flags[t] || []).push(i + 1 < rest.length ? rest[++i] : null)
+      else if (t.startsWith('--') && t.indexOf('=') > 2) {  // --name=value: the value rides in the token (argparse reads it so)
+        const eq = t.indexOf('=')
+        ;(flags[t.slice(0, eq)] = flags[t.slice(0, eq)] || []).push(t.slice(eq + 1))
+      } else if (t.startsWith('--')) (flags[t] = flags[t] || []).push(i + 1 < rest.length ? rest[++i] : null)
       else positional.push(t)
     }
     found.push({ line, script: toks[k], sub: toks[k + 1], rest, flags, switches, positional })
@@ -246,8 +263,9 @@ const foldEqual = (a, b) => { const x = fold(a); const y = fold(b); return x.inc
 if (HAS_TRUTH) {
   if (T === null || typeof T !== 'object' || Array.isArray(T)) badTruth('not a plain object')
   for (const k of ['target', 'claims_path', 'test_command', 'scripts_dir', 'review_model']) if (typeof T[k] !== 'string' || !T[k].trim()) badTruth(`${k} missing, not a string, or blank`)
-  const menu = 'author_models' in T ? T.author_models : ['fable', 'opus']
-  if (!Array.isArray(menu) || menu.some((m) => typeof m !== 'string' || !m.trim())) badTruth('author_models is not a list of non-empty strings')
+  const given = 'author_models' in T ? T.author_models : ['fable', 'opus']
+  if (!Array.isArray(given) || given.some((m) => typeof m !== 'string' || !m.trim())) badTruth('author_models is not a list of non-empty strings')
+  const menu = given.length ? given : ['fable', 'opus']
   for (const m of menu) if (foldEqual(m, T.review_model)) badTruth(`review_model ${T.review_model} folds equal to the author model ${m}`)
   TP.map = 'map_path' in T ? T.map_path : `docs/specs/${A.slug}-claims-map.json`
   TP.handoff = 'handoff_path' in T ? T.handoff_path : `docs/specs/${A.slug}-handoff.json`
@@ -256,7 +274,7 @@ if (HAS_TRUTH) {
   const named = [['spec', A.spec], ['claims_path', T.claims_path], ['map_path', TP.map], ['handoff_path', TP.handoff], ['facts_path', TP.facts], ['fixtures_dir', TP.fixtures]]
   for (const [k, p] of named) if (typeof p !== 'string' || !p.trim() || p.startsWith('/')) badTruth(`${k} ${p} is absolute or blank`)
   for (const [k, p] of named) if (p.split('/').includes('..')) badTruth(`${k} ${p} holds a .. segment`)
-  if (T.test_command.includes('\n')) badTruth('test_command holds a line break')
+  if (/[\r\n]/.test(T.test_command)) badTruth('test_command holds a line break')
   const five = named.slice(0, 5).map(([, p]) => collapse(`${A.repo}/${p}`))
   if (new Set(five).size !== five.length) badTruth('two of the five paths collapse to one (names only)')
 }
@@ -574,8 +592,8 @@ def call_view(c):
 
 
 def base_problems(res, base, want):
-    """C-TRUTH-21: the record equals the base record under the same row; the base run takes the row's path (else the
-    row would compare two runs that never reached what it names)."""
+    """C-TRUTH-21: the record (calls, returned, the phase() titles, the throw) equals the base record under the same row;
+    the base run takes the row's path (else the row would compare two runs that never reached what it names)."""
     out = []
     if base["threw"] is not None:
         out.append(f"base: the base text threw {base['threw_name']}: {base['threw'][:200]}; the row does not reach its path")
@@ -593,6 +611,8 @@ def base_problems(res, base, want):
             break
     if res["returned"] != base["returned"]:
         out.append(f"base: returned differs from the base run: {short(res['returned'], 300)} vs {short(base['returned'], 300)}")
+    if res.get("phases") != base.get("phases"):  # the titles the run shows (R-TRUTH-11: "same phases"), apart from returned.phases
+        out.append(f"base: phase() titles {short(res.get('phases'), 200)} differ from the base run's {short(base.get('phases'), 200)}")
     if (res["threw"], res["threw_name"]) != (base["threw"], base["threw_name"]):
         out.append(f"base: throw differs from the base run: {res['threw_name']} vs {base['threw_name']}")
     if res["workflow_calls"]:
@@ -674,11 +694,24 @@ def line_values(args, truth):
             "--handoff": p["handoff_path"], "--test-command": truth.get("test_command")}
 
 
+def allowed_flags(t):
+    """Every flag name a TG line may carry at all: what it must (PLAN_FLAGS, ADOPT_FLAGS, DRIVE_FLAGS + the phase's) and
+    the few it may (ADOPT_ALLOWED, DRIVE_OPTIONAL, CHECKER_OPTIONAL)."""
+    if t["sub"] == "plan":
+        return set(PLAN_FLAGS)
+    if t["sub"] == "adopt":
+        return set(ADOPT_ALLOWED)
+    ph = first_positional(t)
+    return set(DRIVE_FLAGS + DRIVE_OPTIONAL + CHECKER_FLAGS[ph] + CHECKER_OPTIONAL[ph])
+
+
 def flag_problems(res, ctx):
     """C-TRUTH-23, -25 and -27: every plan, adopt and drive line (probe or checker mode) carries each flag the spec names
     for it, once, with the value of the row's own args and truth. A drive line takes --root --slug --facts --map and
     its phase's flags (R-TRUTH-10); plan takes --root --slug --spec --claims (R-TRUTH-11 step 3); adopt takes --root.
-    Only --fixtures may be absent, and only when its value is the default (R-TRUTH-01)."""
+    Only --fixtures may be absent, and only when its value is the default (R-TRUTH-01). Beyond those, a line holds no
+    flag its subcommand does not take, no word but the drive phase, and a --timeout that is a positive integer: the real
+    script answers anything else `usage:` and exit 2, so one stray flag would end every real run (R-TRUTH-01, -02)."""
     if not isinstance(ctx["truth"], dict):
         return []
     want = line_values(ctx["args"], ctx["truth"])
@@ -699,6 +732,56 @@ def flag_problems(res, ctx):
                     continue
                 if got != [str(want[f]).strip()]:
                     out.append(f"flags: {f} {got} on the {tg_label(t)} line (call {c['i']}), want [{str(want[f]).strip()!r}]")
+            where = f"on the {tg_label(t)} line (call {c['i']})"
+            seen = {n: len(v) for n, v in t["flags"].items()}
+            for s in t["switches"]:
+                seen[s] = seen.get(s, 0) + 1
+            for n in sorted(set(seen) - allowed_flags(t)):
+                out.append(f"flags: {n} {where}, a flag that line does not take (R-TRUTH-01: usage:, exit 2)")
+            for n, k in sorted(seen.items()):
+                if k > 1 and n not in need and n not in REPEATABLE:
+                    out.append(f"flags: {n} {k} times {where}, want at most once")
+            stray = t["positional"][1:] if t["sub"] == "drive" else t["positional"]
+            if stray:
+                out.append(f"flags: stray word(s) {stray} {where}; the script takes no positional there (R-TRUTH-01)")
+            for v in flag_values(t["rest"], "--timeout"):
+                if not (isinstance(v, str) and re.fullmatch(r"[0-9]+", v) and int(v) > 0):
+                    out.append(f"flags: --timeout {v!r} {where}, not a positive integer (R-TRUTH-02)")
+    return out
+
+
+def relay_text(calls):
+    """The relay text of the Spec-box phases (R-TRUTH-11), read from the run's own record (R17): what every gate_phase.py
+    call opens with, i.e. the shortest of their prompt heads (the text before the first blank line), notes aside."""
+    heads = [c["prompt"].split("\n\n")[0] for c in calls if c["kind"] == "driver"]
+    return min(heads, key=len) if heads else None
+
+
+def relay_problems(res):
+    """C-TRUTH-23, -25, -27 (R-TRUTH-11): every truth call goes to one mechanical relay agent "with the relay text of the
+    Spec-box phases", so its prompt opens with that text; "the relay text of both" plan and adopt "asks for the whole
+    stdout object, so `phase` and `exit` reach the workflow": the words `whole stdout object` in the head. One agent per
+    command: no command line goes to a second agent, whatever the first answer was (a retry of a void answer is one)."""
+    text = relay_text(res["calls"])
+    out = []
+    sent = {}
+    for c in res["calls"]:
+        if c["tg"]:
+            sent.setdefault(" ".join(last_tg(c)["line"].split()), []).append(c["i"])
+    for idx in sent.values():
+        if len(idx) > 1:
+            out.append(f"relay: the same command went to {len(idx)} agents (calls {idx}), want one mechanical relay agent per command (R-TRUTH-11)")
+    for c in res["calls"]:
+        if not c["tg"]:
+            continue
+        if text is None:
+            return ["relay: no Spec-box call in the run to read the relay text from"]
+        t = last_tg(c)
+        if not c["prompt"].startswith(text):
+            out.append(f"relay: the {tg_label(t)} call (call {c['i']}) does not open with the relay text of the Spec-box phases")
+        head = " ".join(c["prompt"].split("\n\n")[0].lower().split())
+        if t["sub"] in ("plan", "adopt") and "whole stdout object" not in head:
+            out.append(f"relay: the {t['sub']} call (call {c['i']}) does not ask for the whole stdout object (R-TRUTH-11)")
     return out
 
 
@@ -776,12 +859,21 @@ def adopt_problems(res, want, ctx):
         out.append(f"adopt: --branch {flag_values(rest, '--branch')}, want [{branch!r}]")
     sd = args["scripts_dir"]
     gate_dir = sd if sd.startswith("/") else f"{args['repo']}/{sd}"
+    dirs, prot = flag_values(rest, "--scripts-dir"), flag_values(rest, "--protect")
     for d in (truth["scripts_dir"], gate_dir):
-        if d not in flag_values(rest, "--scripts-dir"):
-            out.append(f"adopt: --scripts-dir {d} missing (got {flag_values(rest, '--scripts-dir')})")
+        if d not in dirs:
+            out.append(f"adopt: --scripts-dir {d} missing (got {dirs})")
     for p in [args["spec"], *args["design"]]:
-        if p not in flag_values(rest, "--protect"):
-            out.append(f"adopt: --protect {p} missing (got {flag_values(rest, '--protect')})")
+        if p not in prot:
+            out.append(f"adopt: --protect {p} missing (got {prot})")
+    # exactly those two folders and exactly the spec and the design docs: a changed file under any other --scripts-dir
+    # ends `scripts_changed`, a --protect on a file the child rewrites (the claims doc, the map) ends `spec_changed`
+    extra_dirs = [d for d in dirs if d not in (truth["scripts_dir"], gate_dir)]
+    if extra_dirs:
+        out.append(f"adopt: --scripts-dir {extra_dirs} beyond truth.scripts_dir and the gate scripts dir (a changed file there ends scripts_changed)")
+    extra_prot = [p for p in prot if p not in [args["spec"], *args["design"]]]
+    if extra_prot:
+        out.append(f"adopt: --protect {extra_prot} beyond the spec and the design docs (the child rewrites it, so adopt ends spec_changed)")
     if want["post_throw"]:
         facts = path_values(args, truth)["facts_path"]
         if not has_flag(rest, "--allow-missing"):
@@ -853,6 +945,7 @@ def problems(res, exp, ctx):
             if dups:
                 out.append(f"entry: the result holds more than one entry for {dups}")
         out += flag_problems(res, ctx)
+        out += relay_problems(res)
     if exp.get("probes"):
         out += probe_problems(res)
     if exp.get("no_tg"):
@@ -994,7 +1087,12 @@ def check_row(tmp_path, fix, name):
         elif not problems(res, *wrong):
             self_fail.append(f"SELF-CHECK null-oracle, {label}: a wrong expected value still passes")
     for m in killers:
-        runs = evaluate(stub, row, plant(WF_SAMPLE_TRUTH, m), sample_base)
+        try:
+            planted = plant(WF_SAMPLE_TRUTH, m)
+        except AssertionError as e:  # a stale or ambiguous anchor is a self-check line, never a reason to hide the claim's lines
+            self_fail.append(f"SELF-CHECK mutant {m['name']}: {e}")
+            continue
+        runs = evaluate(stub, row, planted, sample_base)
         if any(res["threw_name"] == "ParseError" for _, res, _, _ in runs):
             self_fail.append(f"SELF-CHECK mutant {m['name']}: does not parse, so it cannot count as a kill")
             continue
