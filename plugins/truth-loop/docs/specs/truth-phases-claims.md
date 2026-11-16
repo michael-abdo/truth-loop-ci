@@ -1364,6 +1364,17 @@ the carried finding turns a step green.
    hex in a throw's tail reads as `none` (28d); (h) `truth` paths pass on as given, never respelt (25i); (i) an
    optional drive flag with no value is exit 2 `usage:`, never dropped (20h); (j) a flag the phase's checker does not
    take is exit 2 `usage:`, never dropped (18j).
+8. **More points the review and the kill rows pin** (the different-model re-check found them outside item 7; the same
+   rule holds: each row pins the default named, and the owner may change any of them): (a) a `--base` that names no
+   commit is exit 2, never read as an absent file (12m); (b) adopt takes no slug, so every `*-spec-inspection.md`
+   directly under `docs/inspections/` stays exempt from `tree_not_clean`, while plan exempts only its own slug's report
+   (26g against 24g); (c) a `--scripts-dir` reads by its real path, so a link from outside R to a folder inside R counts
+   (26b); (d) a fast-forward over a file that holds an ignored local edit refuses (exit 2, any token), never forced
+   (26j); (e) an empty or `undefined` child throw still counts as a throw: the four drives run and `child_error` holds
+   a string (28i); (f) a base facts file that does not parse, or a commit answer naming another digest, throws
+   `facts: ` with the tail of the last confirmed write (33d-base, 33d-commit, 33d-commit-2); (g) the system temp folder
+   means the folder `TMPDIR` names, so a scratch folder made under a fixed folder elsewhere breaks C-TRUTH-04, removed
+   or not (04m for test and handoff, 04n for the claim phase).
 
 ## 5 · Tests, fixtures and the claims map
 Test ids cite their claim in the id after the file part (`test_C_TRUTH_05_b_one_covers_line_deleted`) and in a
