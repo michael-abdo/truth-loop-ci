@@ -18,8 +18,9 @@ and handoff; the base values of C-TRUTH-36 were read from the base commit when i
 Red today (base: truth_gate.py does not exist; GP refuses `--model` in checker mode; the retire commit has not
 landed): every TG row reads `no answer`, because `python3 -I <missing>` exits 2 with an empty stdout (so no row trusts
 an exit code alone). The halves that hold today are paired with a half that needs the build in the same test: 35a
-(the pins) and 35b (the agnostic check) with a TG run or a scan of the built script; 36a's resume-only twins with
-the checker-mode cases (the third twin, which has no checker-mode partner, with the retire commit's own mark); 36c
+(the pins) with a TG run, and 35b (the agnostic check and the machine-path scan) with a scan that needs the built
+script among the files; 36a's resume-only twins with the checker-mode cases (the third twin, which has no
+checker-mode partner, with the retire commit's own mark); 36c
 (committed handoffs verify) and 36d (pre-existing tests stay green) with the retire commit's own mark, the `checker
 --model` element gone from CLAIM_LIST. 36d runs every pre-existing test file's collection and the at-risk tests the
 spec and the claim name; the full suite's "0 failed" is the binding gate's summary line, which the build review
@@ -860,9 +861,12 @@ def test_C_TRUTH_35_b_agnostic_check_exits_0_and_scans_the_built_script(tmp_path
     p = subprocess.run([PY, "-I", AGNOSTIC, "--root", ".", "--deny", deny], cwd=PLUGIN, capture_output=True,
                        stdin=subprocess.DEVNULL, timeout=TIMEOUT)
     rep = json.loads(text_of(p.stdout)) if text_of(p.stdout).strip().startswith("{") else None
-    assert p.returncode == 0 and rep is not None and rep["ok"] is True and rep["hits"] == [], (
-        "the agnostic check must exit 0 (exit 2 = no deny list, nothing checked)", p.returncode,
-        text_of(p.stdout)[-600:])
+    # a failure shows the file and line of a hit and the error text, never the owner's entry or the line's text; the
+    # assert names one plain bool, so pytest's own "where" lines cannot print the process (and its stdout) either
+    clean = p.returncode == 0 and rep is not None and rep["ok"] is True and rep["hits"] == []
+    shown = text_of(p.stdout)[-300:] if rep is None else {
+        "error": rep.get("error"), "hits": [(h.get("file"), h.get("line")) for h in rep.get("hits", [])][:10]}
+    assert clean, ("the agnostic check must exit 0 (exit 2 = no deny list, nothing checked)", p.returncode, shown)
     probe = os.path.join(str(tmp_path), "probe-deny.txt")
     with open(probe, "w", encoding="utf-8") as f:
         f.write(DOC_35["probe"]["entry"] + "\n")
