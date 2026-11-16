@@ -903,9 +903,13 @@ args.author_model) → the three keys; 25c the same with null → none; 25d clai
 missed or hit; 25e only handoff missed → the three keys; 25f `author_models` given → equal, absent → no key; 25g
 defaults; paths and options given; absolute args.scripts_dir; 25h `test_hint` (spec line); 25i `fixtures_dir`
 `fixtures/known-bad/`, and `claims_path` `docs//specs/./acme-claims.md` with `map_path` `./docs/maps/acme-map.json` and
-`fixtures_dir` `./fixtures/known-bad` → every line's flag and A hold the spelling as given, `--fixtures` kept.
+`fixtures_dir` `./fixtures/known-bad`, and `facts_path` `docs//specs/./acme-review-facts.json`, `handoff_path`
+`./docs//specs/acme-handoff.json`, `scripts_dir` with a trailing slash, `args.spec` `docs//specs/./acme-spec.md` → every
+line's flag and A hold the spelling as given, `--fixtures` kept.
 **Tautology.** Values come from the row's args and plan (R17). 25i kills a trailing slash trimmed from `fixtures_dir`
 (which drops `--fixtures` as the default), a leading `./` cut, and `claims_path` or `map_path` collapsed.
+Second-judge round 2, survivor #1: 25i also kills `facts_path`, `handoff_path` or `args.spec` collapsed on the truth lines, and a
+trailing slash trimmed from `scripts_dir` (runs: reference 0 problems; each of the four plants reads red on its own variant).
 Second-judge survivor #15, run: its absolute `claims_path` half is no input, since 22d throws on it before any agent
 (sample run: `Error sample: truth: claims_path ... is absolute`, 0 agent calls); the spelling half is 25i.
 
@@ -974,10 +978,13 @@ line); 27c exit 2 at each phase, also as `inputs_missing:` / `map_invalid:`; 27d
 later phase; 27e claim `phase: "drive"` exit 2 → `'claim'`, not void; exit 1 → void; 27f plan void in each form,
 `tree_not_clean` after a claim hit; 27g adopt `scripts_changed`, adopt void in each form; 27h no row throws; 27i a run with no `truth.id_pattern` and no
 timeout → no drive line (probe or checker) holds `--id-pattern` or `--timeout`; with `id_pattern` given the lines may carry
-`--id-pattern` with that value alone (the pin of C-TRUTH-23).
+`--id-pattern` with that value alone (the pin of C-TRUTH-23). 27b also holds, per phase, an answer with `exit` 1 and
+`status: "pass"`: it ends the run there like any `exit` ≠ 0, whatever the `status` reads.
 **Tautology.** 27b asserts the later lines absent: a `stopped_at` that goes on reads red; 27d, 27f and 27g assert one
 agent per line: a retry of a void answer reads red. 27i kills a made-up `--id-pattern` on the claim line, one that
-respells the given pattern, and a `--timeout` on the probe or the checker lines (second-judge survivor #12).
+respells the given pattern, and a `--timeout` on the probe or the checker lines (second-judge survivor #12). 27b's
+`exit_1_status_pass` variants kill a step 6 that reads `status` in place of `exit`, or ends the run only when both fail
+(second-judge round 2, survivor #2; the claim does not say what exit 0 with a failing `status` does, so no row pins it).
 
 #### C-TRUTH-28 · A child throw is caught, its facts hash read, and the probe fails closed once
 

@@ -254,7 +254,7 @@
   {
    "name": "25i_path_spellings_kept",
    "row": "25i",
-   "why": "a path spelt with a trailing slash, a leading ./ or doubled slashes reaches every line and the child call exactly as given (nothing trimmed, collapsed or dropped as a default)",
+   "why": "a path spelt with a trailing slash, a leading ./ or doubled slashes reaches every line and the child call exactly as given (nothing trimmed, collapsed or dropped as a default): fixtures_dir, claims_path, map_path, and (second-judge survivor #1) facts_path, handoff_path, scripts_dir, args.spec",
    "variants": [
     {
      "label": "fixtures_trailing_slash",
@@ -268,6 +268,30 @@
       "claims_path": "docs//specs/./acme-claims.md",
       "map_path": "./docs/maps/acme-map.json",
       "fixtures_dir": "./fixtures/known-bad"
+     }
+    },
+    {
+     "label": "facts_respelt",
+     "truth_patch": {
+      "facts_path": "docs//specs/./acme-review-facts.json"
+     }
+    },
+    {
+     "label": "handoff_respelt",
+     "truth_patch": {
+      "handoff_path": "./docs//specs/acme-handoff.json"
+     }
+    },
+    {
+     "label": "scripts_dir_trailing_slash",
+     "truth_patch": {
+      "scripts_dir": "$REPO/skills/truth-telling/scripts/"
+     }
+    },
+    {
+     "label": "spec_respelt",
+     "args_patch": {
+      "spec": "docs//specs/./acme-spec.md"
      }
     }
    ],
@@ -1010,6 +1034,66 @@
     }
    ],
    "problem_contains": "fixtures"
+  },
+  {
+   "name": "m25_facts_path_respelt_collapsed",
+   "why": "facts_path respelt to its collapsed form on every truth line",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "  const five = named.slice(0, 5)",
+     "with": "  TP.facts = TP.facts.replace(/^(\\.\\/)+/, '').split('/').filter((x, i) => i === 0 || (x && x !== '.')).join('/')\n  const five = named.slice(0, 5)"
+    }
+   ],
+   "problem_contains": "facts_respelt"
+  },
+  {
+   "name": "m25_handoff_path_respelt_collapsed",
+   "why": "handoff_path respelt to its collapsed form on every truth line",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "  const five = named.slice(0, 5)",
+     "with": "  TP.handoff = TP.handoff.replace(/^(\\.\\/)+/, '').split('/').filter((x, i) => i === 0 || (x && x !== '.')).join('/')\n  const five = named.slice(0, 5)"
+    }
+   ],
+   "problem_contains": "handoff_respelt"
+  },
+  {
+   "name": "m25_scripts_dir_trailing_slash_trimmed",
+   "why": "a trailing slash on truth.scripts_dir cut before any truth line",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "  const five = named.slice(0, 5)",
+     "with": "  T = Object.assign({}, T, { scripts_dir: T.scripts_dir.replace(/\\/+$/, '') })\n  const five = named.slice(0, 5)"
+    },
+    {
+     "replace": "const T = HAS_TRUTH ? A.truth : null",
+     "with": "let T = HAS_TRUTH ? A.truth : null"
+    }
+   ],
+   "problem_contains": "scripts_dir_trailing_slash"
+  },
+  {
+   "name": "m25_spec_respelt_on_truth_lines",
+   "why": "args.spec respelt to its collapsed form on the truth lines (drive, probe, commit prompt)",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "  const drive = (ph, probe) =>",
+     "with": "  for (const k of PH) FL[k] = FL[k].split(`--spec ${A.spec}`).join(`--spec ${A.spec.replace(/^(\\.\\/)+/, '').split('/').filter((x, i) => i === 0 || (x && x !== '.')).join('/')}`)\n  const drive = (ph, probe) =>"
+    }
+   ],
+   "problem_contains": "spec_respelt"
   }
  ]
 }

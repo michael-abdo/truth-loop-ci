@@ -1234,14 +1234,14 @@ def test_C_TRUTH_23_step1_four_resume_probes_first(tmp_path, name):
 def test_C_TRUTH_25_one_child_call_with_the_spec_arguments(tmp_path, name):
     """@claim C-TRUTH-25 · rows 25a to 25i. After a valid plan answer: exactly one workflow('truth-telling-loop', A),
     A built from truth, args and the plan answer; the three resume keys iff the claim probe hit, a later probe missed
-    and claims_model is not null; a path spelt oddly in truth reaches every line as given (25i)."""
+    and claims_model is not null; a path spelt oddly in truth (or args.spec) reaches every line as given (25i)."""
     check_row(tmp_path, FIX_25, name)
 
 
 @pytest.mark.parametrize("name", row_names(FIX_27))
 def test_C_TRUTH_27_step6_adopt_then_four_checker_rows(tmp_path, name):
     """@claim C-TRUTH-27 · rows 27a to 27i. After the child returns: one adopt line with the step-5 flags, then the
-    checker-mode drives in order; the first non-zero or void answer ends the run with no later TG line; a void or
+    checker-mode drives in order; the first non-zero or void answer ends the run with no later TG line (a non-zero exit with status pass too, 27b); a void or
     failed plan or adopt stops at claim; the workflow never throws after its first agent call; no drive line holds --timeout, and none --id-pattern
     unless truth gives one (27i)."""
     check_row(tmp_path, FIX_27, name)

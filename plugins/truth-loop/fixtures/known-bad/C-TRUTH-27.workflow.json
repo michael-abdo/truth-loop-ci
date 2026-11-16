@@ -280,7 +280,7 @@
   {
    "name": "27b_checker_fails",
    "row": "27b",
-   "why": "exit 1 at each phase ends the run there, no later drive; test_fails is the spec line",
+   "why": "exit 1 at each phase ends the run there, no later drive; test_fails is the spec line; the answer's exit decides, never its status: exit 1 with status pass still ends the run (second-judge survivor #2)",
    "variants": [
     {
      "label": "claim_fails",
@@ -474,6 +474,190 @@
        "claim"
       ],
       "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit1_status_pass",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       }
+      ],
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "test_exit1_status_pass",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "test",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       }
+      ],
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "review_exit1_status_pass",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "test",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "review",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       }
+      ],
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "handoff_exit1_status_pass",
+     "tg": {
+      "drive:handoff:checker": {
+       "outcome": "fail",
+       "merge": {
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "test",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "review",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       },
+       {
+        "phase": "handoff",
+        "status": "pass",
+        "skipped": false,
+        "error": null
+       }
+      ],
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
      }
     }
    ]
@@ -2632,6 +2816,34 @@
     }
    ],
    "problem_contains": "--timeout"
+  },
+  {
+   "name": "m27_step6_reads_status_only",
+   "why": "step 6 stops on the answer's status in place of its exit",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.status !== 'pass' && r.skipped !== true) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "exit1_status_pass"
+  },
+  {
+   "name": "m27_step6_exit_stops_only_when_status_not_pass",
+   "why": "step 6 ends the run on a non-zero exit only when the status is not pass too",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && r.status !== 'pass') return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "exit1_status_pass"
   }
  ]
 }
