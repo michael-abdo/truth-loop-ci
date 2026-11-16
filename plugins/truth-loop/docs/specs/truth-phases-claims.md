@@ -332,8 +332,9 @@ with each "-" as "[-_]" + "(?![A-Za-z0-9])", after(f), re.I)`, or the docstring 
 the file in the copy; methods included; parameters stripped) holds `@claim <c>` with no letter or digit right after.
 red(c) ⇔ some failing f cites c and f's file ∈ the map's `tests` of c. `unattributed_claims` = map claims no
 collected id cites (a failing finding); `no_red_test` = the other map claims that are not red;
-`unmapped_test_files` = files of collected ids outside every claim's `tests`. No id comes from an agent, the handoff
-or the ledger. **Scope** `test`, part two. **Evidence** E1 + E3.
+`unmapped_test_files` = files of collected ids outside every claim's `tests` (a failing finding too: R-TRUTH-04's
+exit is 0 only when both parts are clean, so each of the three keys alone gives exit 1). No id comes from an agent, the
+handoff or the ledger. **Scope** `test`, part two. **Evidence** E1 + E3.
 **Rows.** 09a G+C-ACME-02's test replaced by a passing `test_C_ACME_02_holds` (one file mapped to both claims; G's
 handoff still lists the old failing set) → `no_red_test` = [C-ACME-02] alone; 09b claims `C-ACME-1` (cited only in a
 comment) and `C-ACME-10`, pattern `C-ACME-[0-9]+`, only `test_C_ACME_10_red` failing → C-ACME-10 red, exit 1 with
@@ -342,8 +343,10 @@ failing `test_p[C-ACME-02]` → C-ACME-02 red; 09d failing `def test_alpha(): ""
 C-ACME-02's test made passing plus a failing `tests/test_other.py::test_C_ACME_02_x` outside the map (command
 `python3 -m pytest -q tests`) → C-ACME-02 in `no_red_test`, `unmapped_test_files` = [tests/test_other.py]; 09f spec
 line: C-ACME-01's fixture set to `{"verdict": "pass"}` → `no_red_test` = [C-ACME-01], `git status --porcelain`
-unchanged.
-**Tautology.** 09a kills red by file and a stored list; 09b a substring match and a silently skipped claim.
+unchanged; 09g G plus a passing `tests/test_extra.py` outside the map (command `python3 -m pytest -q tests`): both
+claims red, so `unmapped_test_files` = [tests/test_extra.py] is the only finding and the exit is 1.
+**Tautology.** 09a kills red by file and a stored list; 09b a substring match and a silently skipped claim; 09g a gate
+that prints `unmapped_test_files` and still exits 0 (09a, 09b and 09g each let one key decide alone).
 
 #### C-TRUTH-10 · The facts writer writes Derive(J), canonically, and echoes it
 

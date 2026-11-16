@@ -90,7 +90,7 @@ DOC_ROWS = {  # the rows section 1 of the doc lists per claim (08: the probes 08
     "C-TRUTH-06": {"06a", "06b", "06c", "06d", "06e", "06f", "06g", "06h", "06i", "06j", "06k", "06l", "06m"},
     "C-TRUTH-07": {"07a", "07b", "07c", "07d", "07e", "07f", "07g", "07h"},
     "C-TRUTH-08": {"08", "08h"},
-    "C-TRUTH-09": {"09a", "09b", "09c", "09d", "09e", "09f"},
+    "C-TRUTH-09": {"09a", "09b", "09c", "09d", "09e", "09f", "09g"},
 }
 
 
@@ -1938,6 +1938,7 @@ def test_alpha():
 ''',
 }
 T09E_OTHER = "def test_C_ACME_02_x():\n    assert False\n"
+T09G_EXTRA = "def test_x():\n    assert True\n"
 
 
 def w09(w, row):
@@ -1966,13 +1967,16 @@ def w09(w, row):
         cmd = CMD_TESTS
     elif row == "09f":
         w.write(FIXTURES + "/C-ACME-01.json", VERDICT_PASS)
+    elif row == "09g":
+        w.write("tests/test_extra.py", T09G_EXTRA)
+        cmd = CMD_TESTS
     return pattern, cmd
 
 
 @pytest.mark.parametrize("row", ["09a", "09b", "09c", "09d-function", "09d-method", "09d-param", "09d-suffix", "09e",
-                                 "09f"])
+                                 "09f", "09g"])
 def test_C_TRUTH_09_red_per_claim_from_measured_ids_that_cite_it(w, row):
-    """@claim C-TRUTH-09 · 09a-09f: red(c) iff a failing measured id cites c (by name, any case, `-` or `_`, whole id;
+    """@claim C-TRUTH-09 · 09a-09g: red(c) iff a failing measured id cites c (by name, any case, `-` or `_`, whole id;
     or by an `@claim c` docstring tag, methods and parameters included) and its file is one of c's mapped tests;
     unattributed_claims, no_red_test and unmapped_test_files as the doc defines them; no id from the handoff."""
     cid = "C-TRUTH-09"
