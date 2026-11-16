@@ -552,8 +552,8 @@ def line_problems(line, ctx):
         return p + ["a checker line lacks --"]
     if len(tail) < 4:
         return p + [f"checker part too short: {tail!r}"]
-    if not re.fullmatch(r"python3(\.[0-9]+)?", os.path.basename(tail[0])):
-        p.append(f"checker part starts {tail[0]!r}, not python3")
+    if tail[0] != "python3":
+        p.append(f"checker part starts {tail[0]!r}, not the word python3 (C-TRUTH-18 spells `-- python3 -I`)")
     if tail[1] != "-I":
         p.append(f"checker part {tail[1]!r} where -I belongs")
     if tail[2] != ctx["tg"]:
@@ -1914,3 +1914,22 @@ def test_C_TRUTH_18_j_a_flag_the_phase_does_not_take_is_one_usage_object_and_no_
     obs = refusal_obs(g, p, ds, tree0, jsonl0)
     assert drive_refusal_problems(obs, {"token": "usage"}) == [], (row["why"], drive_refusal_problems(obs, {"token": "usage"}))
     assert_twin(g, tg, log, canned, {"phase": phase, "extra": extra, "mode": mode})
+
+
+# ---- third-round kill row: the checker part's first word ----------------------------------------------------------
+def test_C_TRUTH_18_k_the_checker_part_starts_with_the_word_python3_never_an_interpreter_path(tmp_path):
+    """@claim C-TRUTH-18 · 18k. The checker part of 18a's driver line is `-- python3 -I <abs path of truth_gate.py> p`
+    as C-TRUTH-18 and R-TRUTH-10 spell it: on DS over G, `drive test` in checker mode logs one line whose first token
+    after `--` equals `python3` exactly, then `-I` and the abs path of truth_gate.py (kills a build that puts its own
+    interpreter's path, `sys.executable`, there: it runs another python wherever PATH's python3 differs). Today RED:
+    truth_gate.py does not exist."""
+    bf_guard(F18, "drive_line")
+    g = G(tmp_path)
+    seed_row(g)
+    tg, log = make_ds(g.top, ds_canned(), 0)
+    p, ds = run_value(g, tg, log, "test", [])
+    assert len(ds) == 1, f"drive ran the driver {len(ds)} times (stdout {p.stdout[:300]!r})"
+    _head, tail, dashed = split_line(ds[0])
+    assert dashed and len(tail) >= 3, ds[0]
+    assert tail[0] == "python3", f"the checker part starts {tail[0]!r}, not the word python3"
+    assert tail[1] == "-I" and tail[2] == tg, tail[:3]
