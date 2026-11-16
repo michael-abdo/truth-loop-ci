@@ -148,8 +148,8 @@ def _write_into_rootdir(pytestconfig):
         f.write("x\\n")
 ''')
 TEST_VARIANTS = {"import_sentinel": TEST_IMPORT_SENTINEL, "rootdir_writer": TEST_ROOTDIR_WRITER}
-# 03a.no-tool-run: the layout copy's claims_check.py; a run as a process appends one line to a log outside R and
-# TMPDIR, then the plugin's real claims_check runs with the same argv (an import runs nothing and logs nothing).
+# 03a.no-tool-run: the layout copy's claims_check.py (or check_handoff.py); a run as a process appends one line to a
+# log outside R and TMPDIR, then the plugin's real tool runs with the same argv (an import runs nothing, logs nothing).
 RECORDING_TOOL = '''import json
 import os
 import runpy
@@ -164,6 +164,9 @@ if __name__ == "__main__":
 else:
     globals().update({k: v for k, v in runpy.run_path(REAL).items() if not k.startswith("__")})
 '''
+# 04g: a layout copy's tool swapped for one that prints nothing and exits 0 (R-TRUTH-01: "a tool that printed no
+# usable JSON"), so TG fails after its scratch folder exists.
+STUB_TOOLS = {"silent": "import sys\n\nsys.exit(0)\n"}
 J_TEXT = json.dumps({"models": MODELS, "independence_ok": True, "recheck": {"changed": False, "entries": []},
                      "equivalents": {"checked": 0, "survivors": [], "equivalent": []}}, sort_keys=True)
 
@@ -177,6 +180,11 @@ IL_G = {
 IL_COUNTS = {"claim": 2, "test": 6, "review": 7, "handoff": 8}  # 02a's counts, from the doc
 ERROR_RX = re.compile(r"^[a-z][a-z_]*: ")  # C-TRUTH-01: exit 2 iff `error` matches this
 PATH_END = re.compile(r"(?:$|[\s,;:()\[\]{}'\"])")  # what may follow a path an error names
+# git_state() of a root with no `.git` (04l): blank on every key, so a repo made in R reads as a change (any real
+# state differs from it)
+NO_REPO = {"status": b"", "head": b"", "symbolic": (None, b""), "refs": b""}
+# the world_expect keys of a run in a layout copy whose one recording tool counts its process runs (03a, 03e)
+RUN_KEYS =(("claims_check_runs", "claims_check"), ("check_handoff_runs", "check_handoff"))
 
 # Every case of this lane, by claim: parametrized from these lists (never from the fixture), so a case the fixture
 # lost reads red. The doc rows each list must cover are read from the claims doc itself (doc_rows()).
@@ -190,17 +198,22 @@ CASES = {
                       "01d.review-test-command", "01d.review-handoff", "01d.handoff-id-pattern", "01d.inputs-input",
                       "01d.facts-input", "01d.plan-input", "01d.adopt-input"]
                    + ["01e"] + [f"01e.{s}" for s in SUBS8 if s != "review"] + ["01e.drive"]
-                   + ["01f"] + [f"01g.{s}" for s in SUBS8]
-                   + ["01h", "01i.claim", "01i.test", "01i.handoff", "01i.twin"]),
+                   + ["01f", "01f.noargs"] + [f"01g.{s}" for s in SUBS8]
+                   + ["01h", "01i.claim", "01i.test", "01i.handoff", "01i.twin"]
+                   + ["01j.id-pattern", "01j.input", "01k.missing", "01k.file"]),
     "C-TRUTH-02": (["02a.claim", "02a.test", "02a.review", "02a.handoff", "02b", "02c", "02d.test", "02d.review",
                     "02d.handoff", "02e.test", "02e.review", "02e.handoff", "02e.claim", "02f.list", "02f.claims-list",
-                    "02f.dotdot", "02f.abs", "02f.folder", "02g", "02h.review", "02h.handoff", "02h.test"]),
-    "C-TRUTH-03": (["03a", "03a.claim", "03a.review", "03a.handoff", "03a.no-tool-run", "03b", "03b.claim",
-                    "03b.review", "03b.handoff", "03c", "03c.claim", "03c.review", "03c.handoff", "03d", "03e", "03f"]),
+                    "02f.dotdot", "02f.abs", "02f.folder", "02f.nojson", "02g", "02g.spec", "02g.fixture", "02h.review",
+                    "02h.handoff", "02h.test", "02i.spec", "02i.claims", "02i.map", "02i.handoff"]),
+    "C-TRUTH-03": (["03a", "03a.claim", "03a.review", "03a.handoff", "03a.no-tool-run", "03a.no-handoff-run", "03b",
+                    "03b.claim", "03b.review", "03b.handoff", "03c", "03c.claim", "03c.review", "03c.handoff", "03d",
+                    "03e", "03e.handoff", "03f"]),
     "C-TRUTH-04": ([f"04a.{s}" for s in ("claim", "test", "review", "handoff", "inputs-claim", "inputs-test",
                                           "inputs-review", "inputs-handoff", "plan")]
                    + ["04b", "04c.test", "04c.handoff", "04d.test", "04d.handoff"]
-                   + [f"04e.{s}" for s in ("claim", "test", "review", "handoff", "inputs", "plan")]),
+                   + [f"04e.{s}" for s in ("claim", "test", "review", "handoff", "inputs", "plan")]
+                   + ["04f", "04g.claim-nodoc", "04g.claim-stub", "04g.test-stub", "04g.handoff-stub", "04h", "04i",
+                      "04j.missing", "04j.map-invalid", "04k", "04l.test", "04l.handoff"]),
 }
 SPECIAL = {"C-TRUTH-02": {"B_o": "test_C_TRUTH_02_live_plugin_inputs_read_only"},
            "C-TRUTH-03": {"03g": "test_C_TRUTH_03_g_driver_records_one_fail_row"}}
@@ -383,7 +396,7 @@ class World:
         self.s = self._mk("s")
         self.out = self._mk("out")
         self.sentinel = os.path.join(self.s, "sentinel")
-        self.tool_log = os.path.join(self.s, "claims_check.log")
+        self.tool_log = os.path.join(self.s, "tool.log")
         place = run.get("place")
         if place:
             self.r = os.path.join(self.cwd, *place.split("/"))
@@ -469,9 +482,15 @@ class World:
         for name in set(tools) - set(how["layout"]):
             _, (skill, fname) = tools[name]
             assert not os.path.exists(os.path.join(top, "skills", skill, "scripts", fname)), name
-        if how.get("record") == "claims_check":  # 03a.no-tool-run: each process run is logged, then the real tool runs
-            write_file(os.path.join(top, "skills", "truth-telling", "scripts", "claims_check.py"),
-                       RECORDING_TOOL.replace("__REAL__", repr(CLAIMS_CHECK)).replace("__LOG__", repr(self.tool_log)))
+        if how.get("record"):  # 03a.no-tool-run: each process run is logged, then the real tool runs
+            assert how["record"] in how["layout"], how
+            real, (skill, fname) = tools[how["record"]]
+            write_file(os.path.join(top, "skills", skill, "scripts", fname),
+                       RECORDING_TOOL.replace("__REAL__", repr(real)).replace("__LOG__", repr(self.tool_log)))
+        for name, kind in (how.get("stub") or {}).items():  # 04g: a tool that prints no JSON at all
+            assert name not in how["layout"], how
+            _, (skill, fname) = tools[name]
+            write_file(os.path.join(top, "skills", skill, "scripts", fname), STUB_TOOLS[kind])
         return os.path.join(scripts, "truth_gate.py")
 
     def argv(self, run):
@@ -508,9 +527,11 @@ class World:
         return snap
 
     def git_state(self):
+        if not os.path.lexists(os.path.join(self.r, ".git")):  # 04l: no repo to read; a repo made later reads as change
+            return dict(NO_REPO)
         sym = git(self.r, "symbolic-ref", "-q", "HEAD", check=False)
         return {"status": git(self.r, "status", "--porcelain", "--untracked-files=all", "--ignored").stdout,
-                "head": git(self.r, "rev-parse", "HEAD").stdout,
+                "head": git(self.r, "rev-parse", "HEAD", check=False).stdout,  # a repo made in R has no commit yet
                 "symbolic": (sym.returncode, sym.stdout),
                 "refs": git(self.r, "for-each-ref").stdout}
 
@@ -750,10 +771,11 @@ def judge_world(wexp, before, after):
     if wexp.get("sentinel") is False and after["sentinel"]:
         out.append("the outside sentinel exists: pytest ran although the lists differ")
     runs = after["tool_runs"] - before["tool_runs"]
-    if wexp.get("claims_check_runs") == "none" and runs != 0:
-        out.append(f"claims_check ran {runs} times although the lists differ")
-    if wexp.get("claims_check_runs") == "some" and runs < 1:
-        out.append("claims_check never ran on the full list (the recording copy was not reached)")
+    for key, name in RUN_KEYS:
+        if wexp.get(key) == "none" and runs != 0:
+            out.append(f"{name} ran {runs} times although the lists differ")
+        if wexp.get(key) == "some" and runs < 1:
+            out.append(f"{name} never ran on the full list (the recording copy was not reached)")
     return out
 
 
@@ -764,7 +786,7 @@ def world_self_check(wexp):
             "git": {"status": b"?? .truth/.gitignore\n", "head": b"1" * 40 + b"\n", "symbolic": (0, b"refs/heads/x\n"),
                     "refs": b"r\n"},
             "t": [], "sentinel": wexp.get("sentinel") is True, "tool_runs": 0}
-    after_ok = dict(base, tool_runs=1 if wexp.get("claims_check_runs") == "some" else 0)
+    after_ok = dict(base, tool_runs=1 if any(wexp.get(k) == "some" for k, _ in RUN_KEYS) else 0)
     problems = []
     if judge_world(wexp, base, after_ok):
         problems.append("the world judge refuses an unchanged world")
@@ -798,11 +820,13 @@ def world_self_check(wexp):
         bad.append(("a scratch folder left in TMPDIR", bent(t=["tmpab12"])))
     if wexp.get("sentinel") is not None:
         bad.append(("the wrong sentinel state", bent(sentinel=not base["sentinel"])))
-    if wexp.get("claims_check_runs") is not None:
-        bad.append(("the wrong claims_check run count", bent(tool_runs=0 if after_ok["tool_runs"] else 1)))
+    if any(wexp.get(k) is not None for k, _ in RUN_KEYS):
+        bad.append(("the wrong recording-tool run count", bent(tool_runs=0 if after_ok["tool_runs"] else 1)))
     for why, w in bad:
         if not judge_world(wexp, base, w):
             problems.append(f"world known-bad reads green: {why}")
+    if wexp.get("git") == "same" and not judge_world(wexp, dict(base, git=dict(NO_REPO)), base):
+        problems.append("world known-bad reads green: a repo made in R that held none (04l)")
     return problems
 
 
@@ -847,13 +871,13 @@ def cover_check(claim):
 # ---- C-TRUTH-01 ---------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("case_id", CASES["C-TRUTH-01"])
 def test_C_TRUTH_01_rows(case_id, tmp_path, golden, wrapper):
-    """@claim C-TRUTH-01 · one JSON answer, exit 0/1/2, sibling tools found from the real path (rows 01a-01i, their
+    """@claim C-TRUTH-01 · one JSON answer, exit 0/1/2, sibling tools found from the real path (rows 01a-01k, their
     sweeps over the nine subcommands and their twins; fixture C-TRUTH-01.cli.json)."""
     run_case("C-TRUTH-01", case_id, tmp_path, golden, wrapper)
 
 
 def test_C_TRUTH_01_cases_cover_doc_rows_and_refuse_known_bad():
-    """@claim C-TRUTH-01 · GREEN-TODAY self-check (no TG run): the case list covers rows 01a-01i of the claims doc and
+    """@claim C-TRUTH-01 · GREEN-TODAY self-check (no TG run): the case list covers rows 01a-01k of the claims doc and
     every run's judge refuses its known-bad answers and accepts its model answer."""
     problems = cover_check("C-TRUTH-01")
     assert not problems, "\n".join(problems)
@@ -862,13 +886,13 @@ def test_C_TRUTH_01_cases_cover_doc_rows_and_refuse_known_bad():
 # ---- C-TRUTH-02 ---------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("case_id", CASES["C-TRUTH-02"])
 def test_C_TRUTH_02_rows(case_id, tmp_path, golden, wrapper):
-    """@claim C-TRUTH-02 · `inputs` prints the script's list, or one of three refusals (rows 02a-02h; fixture
+    """@claim C-TRUTH-02 · `inputs` prints the script's list, or one of three refusals (rows 02a-02i; fixture
     C-TRUTH-02.cli.json)."""
     run_case("C-TRUTH-02", case_id, tmp_path, golden, wrapper)
 
 
 def test_C_TRUTH_02_cases_cover_doc_rows_and_refuse_known_bad():
-    """@claim C-TRUTH-02 · GREEN-TODAY self-check (no TG run): the case list covers rows 02a-02h and B_o, 02a's lists
+    """@claim C-TRUTH-02 · GREEN-TODAY self-check (no TG run): the case list covers rows 02a-02i and B_o, 02a's lists
     are IL(p) of claims 0.1 with the doc's counts, and every judge refuses its known-bad answers."""
     problems = cover_check("C-TRUTH-02")
     for p, names in IL_G.items():
@@ -1034,8 +1058,9 @@ def self_check_03g(spec):
 def test_C_TRUTH_03_g_driver_records_one_fail_row(tmp_path, golden, wrapper):
     """@claim C-TRUTH-03 · 03g (spec line of R-TRUTH-02): GP in checker mode, stage `test`, the driver's and the
     checker's `--input` lists both IL(test) minus the test file: GP exits 1 and writes one new row, `status` fail, its
-    `report` holding `inputs_differ` naming that file (E4: LOG in another process and the jsonl bytes). Today the
-    driver half holds (python3 cannot open the missing script, a fail row) and the report half reads red."""
+    `report` holding `inputs_differ` naming that file (E4: LOG in another process and the jsonl bytes). RED TODAY as
+    one test: its driver checks (GP exit 1, one new fail row; python3 cannot open the missing script) hold, its report
+    check (`inputs_differ`) needs the build."""
     spec = load_fixture("C-TRUTH-03")["special"]["03g"]
     bf = self_check_03g(spec)
     assert not bf, "\n".join(bf)
@@ -1067,12 +1092,12 @@ def test_C_TRUTH_03_cases_cover_doc_rows_and_refuse_known_bad():
 @pytest.mark.parametrize("case_id", CASES["C-TRUTH-04"])
 def test_C_TRUTH_04_rows(case_id, tmp_path, golden, wrapper):
     """@claim C-TRUTH-04 · checkers write nothing in the tree, and their scratch folders die with them (rows
-    04a-04e over claim, test, review, handoff, inputs and plan; fixture C-TRUTH-04.cli.json)."""
+    04a-04l over claim, test, review, handoff, inputs and plan; fixture C-TRUTH-04.cli.json)."""
     run_case("C-TRUTH-04", case_id, tmp_path, golden, wrapper)
 
 
 def test_C_TRUTH_04_cases_cover_doc_rows_and_refuse_known_bad():
-    """@claim C-TRUTH-04 · GREEN-TODAY self-check (no TG run): the case list covers rows 04a-04e, each of the six
+    """@claim C-TRUTH-04 · GREEN-TODAY self-check (no TG run): the case list covers rows 04a-04l, each of the six
     subcommands sits in 04a and 04e, and the answer and world judges refuse their known-bad cases."""
     problems = cover_check("C-TRUTH-04")
     six = {"claim", "test", "review", "handoff", "inputs", "plan"}

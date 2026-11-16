@@ -1255,6 +1255,204 @@
      ]
     }
    ]
+  },
+  "03a.no-handoff-run": {
+   "row": "03a",
+   "why": "a layout copy whose check_handoff.py logs each run as a process: a handoff list that differs runs no check_handoff; the full list runs it (twin, so the log can fill)",
+   "runs": [
+    {
+     "why": "handoff --input IL(handoff) minus the handoff file: no check_handoff run",
+     "world": [],
+     "tg": {
+      "layout": [
+       "claims_check",
+       "check_handoff"
+      ],
+      "record": "check_handoff"
+     },
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "docs/specs/acme-handoff.json"
+       ]
+      },
+      "findings": "absent"
+     },
+     "inputs": {
+      "of": "handoff",
+      "minus": [
+       "docs/specs/acme-handoff.json"
+      ]
+     },
+     "world_expect": {
+      "check_handoff_runs": "none"
+     },
+     "known_bad": []
+    },
+    {
+     "why": "twin: handoff --input the full IL(handoff): check_handoff runs",
+     "world": [],
+     "tg": {
+      "layout": [
+       "claims_check",
+       "check_handoff"
+      ],
+      "record": "check_handoff"
+     },
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 0,
+      "phase": "handoff"
+     },
+     "inputs": {
+      "of": "handoff"
+     },
+     "world_expect": {
+      "check_handoff_runs": "some"
+     },
+     "known_bad": []
+    }
+   ]
+  },
+  "03e.handoff": {
+   "row": "03e",
+   "why": "G + a test file that writes <T>/sentinel at import (T outside R): handoff with IL(handoff) minus one fixture -> no sentinel (no pytest run); the full list -> sentinel (the null-target)",
+   "runs": [
+    {
+     "why": "handoff --input IL(handoff) minus C-ACME-02's fixture",
+     "world": [
+      {
+       "op": "write_test_variant",
+       "variant": "import_sentinel"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": "inputs_differ",
+       "paths": [
+        "fixtures/known-bad/C-ACME-02.json"
+       ]
+      },
+      "findings": "absent"
+     },
+     "inputs": {
+      "of": "handoff",
+      "minus": [
+       "fixtures/known-bad/C-ACME-02.json"
+      ]
+     },
+     "world_expect": {
+      "sentinel": false
+     },
+     "known_bad": []
+    },
+    {
+     "why": "twin: handoff --input the full IL(handoff): pytest imports the tests",
+     "world": [
+      {
+       "op": "write_test_variant",
+       "variant": "import_sentinel"
+      }
+     ],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py",
+      "{INPUTS}"
+     ],
+     "expect": {
+      "exit": null,
+      "phase": "handoff"
+     },
+     "inputs": {
+      "of": "handoff"
+     },
+     "world_expect": {
+      "sentinel": true
+     },
+     "known_bad": []
+    }
+   ]
   }
  },
  "special": {

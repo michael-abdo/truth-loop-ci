@@ -2798,6 +2798,662 @@
      "known_bad": []
     }
    ]
+  },
+  "01f.noargs": {
+   "row": "01f",
+   "why": "no subcommand at all: `truth_gate.py` with no argument (exit 2, one JSON answer; phase and token free)",
+   "runs": [
+    {
+     "why": "no argument at all",
+     "world": [],
+     "tg": "real",
+     "argv": [],
+     "expect": {
+      "exit": 2,
+      "phase": null,
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "argparse's own usage text on stdout",
+       "exit": 2,
+       "stdout": "usage: truth_gate.py [-h] {claim,test,review,handoff,drive,inputs,facts,plan,adopt} ...\n"
+      },
+      {
+       "why": "no subcommand answered as a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0}"
+      }
+     ]
+    }
+   ]
+  },
+  "01j.id-pattern": {
+   "row": "01j",
+   "why": "a flag with no value: `claim \u2026 --id-pattern` with nothing after it (exit 2, usage:); the optional flag is the one a lenient parser lets through",
+   "runs": [
+    {
+     "why": "claim with --id-pattern and no value",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--id-pattern"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the dangling optional flag dropped: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"claim\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01j.input": {
+   "row": "01j",
+   "why": "a flag with no value: `claim \u2026 --input` with nothing after it (exit 2, usage:)",
+   "runs": [
+    {
+     "why": "claim with --input and no value",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--input"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the dangling --input dropped: a pass",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"claim\"}"
+      }
+     ]
+    }
+   ]
+  },
+  "01k.missing": {
+   "row": "01k",
+   "why": "a --root that names no existing folder (absolute, nothing there): every subcommand answers exit 2 with a token, never a traceback",
+   "runs": [
+    {
+     "why": "claim with --root an absolute path where nothing exists",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}/nosuch",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "a traceback: no answer on stdout",
+       "exit": 1,
+       "stdout": ""
+      }
+     ]
+    },
+    {
+     "why": "test with --root an absolute path where nothing exists",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}/nosuch",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "a traceback: no answer on stdout",
+       "exit": 1,
+       "stdout": ""
+      }
+     ]
+    },
+    {
+     "why": "review with --root an absolute path where nothing exists",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}/nosuch",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "review",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "a traceback: no answer on stdout",
+       "exit": 1,
+       "stdout": ""
+      }
+     ]
+    },
+    {
+     "why": "handoff with --root an absolute path where nothing exists",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}/nosuch",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "a traceback: no answer on stdout",
+       "exit": 1,
+       "stdout": ""
+      }
+     ]
+    },
+    {
+     "why": "inputs with --root an absolute path where nothing exists",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "handoff",
+      "--root",
+      "{R}/nosuch",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "a traceback: no answer on stdout",
+       "exit": 1,
+       "stdout": ""
+      }
+     ]
+    },
+    {
+     "why": "facts with --root an absolute path where nothing exists",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "facts",
+      "--root",
+      "{R}/nosuch",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--slug",
+      "acme",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--facts-json",
+      "{J}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "facts",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "a traceback: no answer on stdout",
+       "exit": 1,
+       "stdout": ""
+      }
+     ]
+    },
+    {
+     "why": "plan with --root an absolute path where nothing exists",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "plan",
+      "--root",
+      "{R}/nosuch",
+      "--slug",
+      "acme",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "plan",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "a traceback: no answer on stdout",
+       "exit": 1,
+       "stdout": ""
+      }
+     ]
+    },
+    {
+     "why": "adopt with --root an absolute path where nothing exists",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "adopt",
+      "--root",
+      "{R}/nosuch",
+      "--branch",
+      "truth/acme-1-review",
+      "--allow-missing"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "adopt",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "a traceback: no answer on stdout",
+       "exit": 1,
+       "stdout": ""
+      }
+     ]
+    }
+   ]
+  },
+  "01k.file": {
+   "row": "01k",
+   "why": "a --root that names a file (absolute): every subcommand answers exit 2 with a token, never a traceback",
+   "runs": [
+    {
+     "why": "claim with --root an absolute path to a file",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "claim",
+      "--root",
+      "{R}/docs/specs/acme-spec.md",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "claim",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "a traceback: no answer on stdout",
+       "exit": 1,
+       "stdout": ""
+      }
+     ]
+    },
+    {
+     "why": "test with --root an absolute path to a file",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "test",
+      "--root",
+      "{R}/docs/specs/acme-spec.md",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "test",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "a traceback: no answer on stdout",
+       "exit": 1,
+       "stdout": ""
+      }
+     ]
+    },
+    {
+     "why": "review with --root an absolute path to a file",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "review",
+      "--root",
+      "{R}/docs/specs/acme-spec.md",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "review",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "a traceback: no answer on stdout",
+       "exit": 1,
+       "stdout": ""
+      }
+     ]
+    },
+    {
+     "why": "handoff with --root an absolute path to a file",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "handoff",
+      "--root",
+      "{R}/docs/specs/acme-spec.md",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json",
+      "--test-command",
+      "python3 -m pytest -q tests/test_acme.py"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "handoff",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "a traceback: no answer on stdout",
+       "exit": 1,
+       "stdout": ""
+      }
+     ]
+    },
+    {
+     "why": "inputs with --root an absolute path to a file",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "handoff",
+      "--root",
+      "{R}/docs/specs/acme-spec.md",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "a traceback: no answer on stdout",
+       "exit": 1,
+       "stdout": ""
+      }
+     ]
+    },
+    {
+     "why": "facts with --root an absolute path to a file",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "facts",
+      "--root",
+      "{R}/docs/specs/acme-spec.md",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--slug",
+      "acme",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--facts-json",
+      "{J}"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "facts",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "a traceback: no answer on stdout",
+       "exit": 1,
+       "stdout": ""
+      }
+     ]
+    },
+    {
+     "why": "plan with --root an absolute path to a file",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "plan",
+      "--root",
+      "{R}/docs/specs/acme-spec.md",
+      "--slug",
+      "acme",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "plan",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "a traceback: no answer on stdout",
+       "exit": 1,
+       "stdout": ""
+      }
+     ]
+    },
+    {
+     "why": "adopt with --root an absolute path to a file",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "adopt",
+      "--root",
+      "{R}/docs/specs/acme-spec.md",
+      "--branch",
+      "truth/acme-1-review",
+      "--allow-missing"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "adopt",
+      "error": {
+       "token": null,
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "a traceback: no answer on stdout",
+       "exit": 1,
+       "stdout": ""
+      }
+     ]
+    }
+   ]
   }
  },
  "special": {}
