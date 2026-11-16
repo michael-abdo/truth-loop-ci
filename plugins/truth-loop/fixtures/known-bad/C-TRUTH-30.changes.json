@@ -113,6 +113,33 @@
         ],
         "gate": false
       }
+    },
+    "30e": {
+      "what": "the first choice is not the claims author: the reviewer is, so the re-check and the judge try fable first and fable's answer is recorded",
+      "setup": {
+        "mode": "gate",
+        "args": {
+          "review_model": "model-c"
+        },
+        "recheck": {
+          "fable": "clean"
+        },
+        "judge": {
+          "fable": "clean"
+        }
+      },
+      "expect": {
+        "throw": false,
+        "recheck_by": "fable",
+        "judge_by": "fable",
+        "recheck_calls": [
+          "fable"
+        ],
+        "judge_calls": [
+          "fable"
+        ],
+        "gate": true
+      }
     }
   },
   "mutants": [
@@ -219,6 +246,32 @@
         "recheck_by": "model-c"
       },
       "problem_contains": "claims_recheck.model"
+    },
+    {
+      "name": "recheck-model-is-claims-author",
+      "rows": [
+        "30e"
+      ],
+      "problem_contains": "claims_recheck.model",
+      "edits": [
+        {
+          "find": "let recheckBy = recheckModel\n",
+          "replace": "let recheckBy = claims.model\n"
+        }
+      ]
+    },
+    {
+      "name": "judge-model-is-claims-author",
+      "rows": [
+        "30e"
+      ],
+      "problem_contains": "equivalents_judge.model",
+      "edits": [
+        {
+          "find": "let equivBy = recheckModel\n",
+          "replace": "let equivBy = claims.model\n"
+        }
+      ]
     }
   ]
 }

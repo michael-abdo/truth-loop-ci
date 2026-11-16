@@ -10,7 +10,9 @@ Workflow script API (args, agent, parallel, pipeline, phase, log, budget, workfl
 stub, HARNESS_JS of test_gate_phase_workflow.py, imported and cut at one anchor (never copied); CSTUB_HEAD below
 holds its agent(). agent() answers by label (claims, tests, claims-check, claims-check-final, claims-check-spec,
 review, claims-recheck, equivalents-judge, handoff) from the row, a claims-recheck or equivalents-judge answer chosen
-by opts.model (null or unlisted: that model answers nothing); and, for any other label, by content: a writer prompt
+by opts.model (null or unlisted: that model answers nothing); a lane label (`tests:<key>`, `tests-merge`,
+`review:<key>`, `review-merge`) from the row only when the row names it in its answers (C-TRUTH-33's throw sweep;
+every other row leaves it schema-filled); and, for any other label, by content: a writer prompt
 (a TG line: a token ending in truth_gate.py followed by `facts`) answers R-TRUTH-06's echo computed from its J by
 Derive, or the row's override, plus `sha256` = the row's digest for that write (H1, then H2); a commit prompt (holds
 `docs: review facts for <slug>`) answers every string field whose name holds `sha` with that digest; a base-read
@@ -36,7 +38,8 @@ writes the sample out.
 Red today by design: the child at base ignores gate_scripts_dir, facts_path and test_command, logs and returns the
 first-choice re-check model and has no equivalents_judge.model, so every row of 29 to 33 reads red; the halves that
 hold today pair with a half that needs the build (claims 0.4): each 34 row with 29a, 31c with 31a, 32d with 32a, 33f
-with 33a, and 32c's own absent name with its base names.
+with 33a, each plain half of a 33 row (`also_plain`) after that row's own tail check, and 32c's own absent name with
+its base names.
 """
 import functools
 import json
@@ -627,9 +630,9 @@ def projection(items, keys):
 
 def j_problems(j, row, exp, n):
     """J of write n against the stub's own answers (R17): C-TRUTH-29's J, field by field, compared whole."""
-    rb, jb = exp.get("recheck_by", "model-c"), exp.get("judge_by", "model-c")
+    rb, jb, rv = exp.get("recheck_by", "model-c"), exp.get("judge_by", "model-c"), exp.get("review_by", AUTHORS["review"])
     rc = row["answers"]["claims-recheck"]["by_model"][rb]
-    want_models = dict(AUTHORS, recheck=rb, equivalents=jb if n == 2 else None)
+    want_models = dict(AUTHORS, review=rv, recheck=rb, equivalents=jb if n == 2 else None)
     if not isinstance(j, dict):
         return [f"write {n}: J is not a JSON object"]
     p = [f"write {n}: J lacks {k}" for k in ("models", "independence_ok", "recheck", "equivalents") if k not in j]
@@ -637,8 +640,8 @@ def j_problems(j, row, exp, n):
         return p
     if j["models"] != want_models:
         p.append(f"write {n}: J models {short(j['models'])}, want {want_models}")
-    # the child's flag: reviewer apart from both authors (true in every row) and no toothless entry
-    indep = not any(e["test_can_say_no"] is False for e in rc["entries"])
+    # the child's flag, as its result prints it: the reviewer's model apart from both authors' and no toothless entry
+    indep = rv not in (AUTHORS["claims"], AUTHORS["tests"]) and not any(e["test_can_say_no"] is False for e in rc["entries"])
     if j["independence_ok"] is not indep:
         p.append(f"write {n}: J independence_ok {j['independence_ok']!r}, want {indep!r}")
     r = j["recheck"]
@@ -801,6 +804,8 @@ def problems_29(run, exp, ctx):
         for n, call in enumerate(run.writers, 1):
             wp, j = writer_j(call, run.args, n)
             p += wp + (j_problems(j, run.row, exp, n) if j is not None else [])
+            if isinstance(j, dict) and isinstance(run.returned, dict) and j.get("independence_ok") is not run.returned.get("independence_ok"):
+                p.append(f"write {n}: J independence_ok {j.get('independence_ok')!r} is not the flag the result prints, {run.returned.get('independence_ok')!r}")
     for n, call in enumerate([c for c in run.calls if c["kind"] == "commit"], 1):
         p += commit_problems(call, run.args, n)
     return p
@@ -810,9 +815,9 @@ def problems_29(run, exp, ctx):
 def problems_30(run, exp, ctx):
     p = throw_problems(run, exp)
     rb, jb = exp["recheck_by"], exp["judge_by"]
-    for label, want in (("claims-recheck", exp.get("recheck_calls")), ("equivalents-judge", exp.get("judge_calls"))):
+    for label, want in (("claims-recheck", exp["recheck_calls"]), ("equivalents-judge", exp["judge_calls"])):
         got = [c["model"] for c in run.labelled(label)]
-        if want is not None and got != want:
+        if got != want:
             p.append(f"{label} calls by {got}, want {want} (the stub answers only {want[-1]})")
     if not isinstance(run.returned, dict):
         p.append("no result to read")

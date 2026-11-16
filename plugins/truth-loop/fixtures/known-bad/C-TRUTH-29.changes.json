@@ -505,6 +505,58 @@
         ],
         "j": true
       }
+    },
+    "29g-review-tests": {
+      "what": "29d whose reviewer is the tests author: J's flag is false (the reviewer is no model apart), models.review names it, and the result prints the same flag",
+      "setup": {
+        "mode": "gate",
+        "args": {
+          "review_model": "model-t"
+        }
+      },
+      "expect": {
+        "throw": false,
+        "after_recheck": [
+          "writer",
+          "commit",
+          "judge",
+          "writer",
+          "commit",
+          "handoff"
+        ],
+        "j": true,
+        "review_by": "model-t"
+      }
+    },
+    "29g-review-claims": {
+      "what": "29d whose reviewer is the claims author: the re-check and the judge try fable first, J's flag is false, models.review names the reviewer",
+      "setup": {
+        "mode": "gate",
+        "args": {
+          "review_model": "model-c"
+        },
+        "recheck": {
+          "fable": "clean"
+        },
+        "judge": {
+          "fable": "clean"
+        }
+      },
+      "expect": {
+        "throw": false,
+        "after_recheck": [
+          "writer",
+          "commit",
+          "judge",
+          "writer",
+          "commit",
+          "handoff"
+        ],
+        "j": true,
+        "review_by": "model-c",
+        "recheck_by": "fable",
+        "judge_by": "fable"
+      }
     }
   },
   "mutants": [
@@ -882,6 +934,72 @@
         }
       ],
       "problem_contains": "threw"
+    },
+    {
+      "name": "independence-toothless-only",
+      "rows": [
+        "29g-review-tests",
+        "29g-review-claims"
+      ],
+      "problem_contains": "J independence_ok",
+      "edits": [
+        {
+          "find": "const independenceOk = !reviewModels.includes(claims.model) && !reviewModels.includes(tests.model) && toothless.length === 0\n",
+          "replace": "const independenceOk = toothless.length === 0\n"
+        }
+      ]
+    },
+    {
+      "name": "independence-claims-author-ignored",
+      "rows": [
+        "29g-review-claims"
+      ],
+      "problem_contains": "J independence_ok",
+      "edits": [
+        {
+          "find": "const independenceOk = !reviewModels.includes(claims.model) && !reviewModels.includes(tests.model) && toothless.length === 0\n",
+          "replace": "const independenceOk = !reviewModels.includes(tests.model) && toothless.length === 0\n"
+        }
+      ]
+    },
+    {
+      "name": "independence-tests-author-ignored",
+      "rows": [
+        "29g-review-tests"
+      ],
+      "problem_contains": "J independence_ok",
+      "edits": [
+        {
+          "find": "const independenceOk = !reviewModels.includes(claims.model) && !reviewModels.includes(tests.model) && toothless.length === 0\n",
+          "replace": "const independenceOk = !reviewModels.includes(claims.model) && toothless.length === 0\n"
+        }
+      ]
+    },
+    {
+      "name": "result-flag-not-the-recorded-one",
+      "rows": [
+        "29g-review-tests"
+      ],
+      "problem_contains": "is not the flag the result prints",
+      "edits": [
+        {
+          "find": "  independence_ok: !reviewModels.includes(claims.model) && !reviewModels.includes(tests.model) && toothless.length === 0,\n",
+          "replace": "  independence_ok: toothless.length === 0,\n"
+        }
+      ]
+    },
+    {
+      "name": "recheck-model-is-claims-author",
+      "rows": [
+        "29g-review-claims"
+      ],
+      "problem_contains": "J models",
+      "edits": [
+        {
+          "find": "let recheckBy = recheckModel\n",
+          "replace": "let recheckBy = claims.model\n"
+        }
+      ]
     }
   ]
 }
