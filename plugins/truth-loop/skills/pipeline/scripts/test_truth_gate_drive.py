@@ -29,6 +29,7 @@ beside it> for the C-TRUTH-17 rows. LOG always reads through this folder's own l
 """
 import copy
 import hashlib
+import itertools
 import json
 import math
 import os
@@ -1758,6 +1759,95 @@ def test_C_TRUTH_20_e_to_g_input_fault_is_one_drive_object_with_slug_stage_mode(
     exit 2, phase drive, slug, stage, mode, error '<token>: ...'}, exit 2, the DS log empty, the record's bytes kept,
     nothing written; the twin reaches the driver once. Today RED: truth_gate.py does not exist."""
     refusal_case(tmp_path, row)
+
+
+# ---- C-TRUTH-20 · 20d, the generated near-miss sweep (owner pick, claims section 4 item 10(d)) -------------------------
+SWEEP_BLANKS = (" ", "  ", "\t", "\n", "\r", "\x0c", "\xa0")  # one leading and one trailing of each (no NUL: argv cannot hold one)
+SWEEP_PUNCT = tuple(".,:;-_!?/\\+=@#")  # before and after
+SWEEP_SUFFIXES = ("s", "es", "ing", "ed", "er")
+SWEEP_NOT_PHASES = ("inputs", "facts", "plan", "adopt", "drive", "run", "all", "check", "gate", "truth_gate")
+SWEEP_CYRILLIC = {"a": "а", "c": "с", "d": "ԁ", "e": "е", "h": "һ", "i": "і", "j": "ј",
+                  "o": "о", "p": "р", "s": "ѕ", "x": "х", "y": "у"}  # Latin letter -> Cyrillic look-alike
+SWEEP_FLAGSET = {  # each phase's own FULL flag set: every flag it takes (so no other phase word accepts the same set)
+    "claim": {"phase": "claim", "id_pattern": "C-TRUTH-[0-9]+"},
+    "test": {"phase": "test", "fixtures": FIXDIR, "id_pattern": "C-TRUTH-[0-9]+"},
+    "review": {"phase": "review", "fixtures": FIXDIR},
+    "handoff": {"phase": "handoff", "fixtures": FIXDIR},
+}
+
+
+def sweep_words(phase):
+    """The generated near-miss words of one phase word, sorted and unique, never the exact word itself: every other case
+    combination of its letters; one leading and one trailing blank of each kind in SWEEP_BLANKS; each SWEEP_PUNCT
+    character before and after; every proper prefix and proper suffix of length >= 1; each single-letter deletion,
+    doubled letter and swap of two neighbours; the endings s, es, ing, ed, er; the other three phase words and the
+    words of SWEEP_NOT_PHASES; the empty word; a Cyrillic look-alike for the first letter that has one; the fullwidth
+    form of the whole word."""
+    w = phase
+    out = {"".join(c) for c in itertools.product(*[(ch, ch.upper()) for ch in w])}
+    for b in SWEEP_BLANKS:
+        out.update((b + w, w + b))
+    for c in SWEEP_PUNCT:
+        out.update((c + w, w + c))
+    for i in range(1, len(w)):
+        out.update((w[:i], w[i:]))
+    for i in range(len(w)):
+        out.add(w[:i] + w[i + 1:])
+        out.add(w[:i + 1] + w[i:])
+    for i in range(len(w) - 1):
+        out.add(w[:i] + w[i + 1] + w[i] + w[i + 2:])
+    out.update(w + s for s in SWEEP_SUFFIXES)
+    out.update(p for p in PHASES if p != w)
+    out.update(SWEEP_NOT_PHASES)
+    out.add("")
+    first = next(ch for ch in w if ch in SWEEP_CYRILLIC)
+    out.add(w.replace(first, SWEEP_CYRILLIC[first], 1))
+    out.add("".join(chr(ord(ch) + 0xFEE0) for ch in w))  # fullwidth forms
+    out.discard(w)
+    return sorted(out)
+
+
+@pytest.mark.parametrize("phase", PHASES)
+def test_C_TRUTH_20_d_sweep_near_miss_phase_words(tmp_path, phase):
+    """@claim C-TRUTH-20 · 20d. The generated sweep (claims section 4 item 10(d), the owner's pick of 2026-11-16), beside
+    the sampled 20d rows. One G and one DS per phase; sweep_words(phase) builds the list in code, sorted, from the exact
+    phase word: every other case combination of its letters, a blank of seven kinds (space, two spaces, tab, line feed,
+    carriage return, form feed, no-break space) before and after, a punctuation mark of fourteen kinds before and after,
+    every proper prefix and suffix, each single-letter deletion, doubled letter and neighbour swap, the endings s, es,
+    ing, ed and er, the other three phase words and the words inputs, facts, plan, adopt, drive, run, all, check, gate
+    and truth_gate, the empty word, a Cyrillic look-alike for one letter and the fullwidth form of the whole word. Each
+    word is run as `drive <word> <the phase's own full flag set>` and must answer one usage object {ok false, exit 2,
+    phase drive, error 'usage: ...'}, process exit 2, the DS log empty, nothing written; every failing word is
+    collected and the test fails listing them all. The twin, the exact phase word with the same flag set, reaches the
+    driver once and passes DS's bytes through. Today RED: truth_gate.py does not exist."""
+    bf_guard(F20, "drive_refusal")
+    bf_guard(F20, "drive_line")
+    bf_guard(F20, "pass_through")
+    words = sweep_words(phase)
+    assert len(words) == len(set(words)) and phase not in words and all("\x00" not in x for x in words), "bad list"
+    assert sum(1 for x in words if x.lower() == phase) == 2 ** len(phase) - 1, "the list lacks a case combination"
+    fs = SWEEP_FLAGSET[phase]
+    fixtures = fs["fixtures"] if "fixtures" in fs else None
+    id_pattern = fs["id_pattern"] if "id_pattern" in fs else None
+    g = G(tmp_path)
+    seed_row(g)
+    canned = ds_canned()
+    tg, log = make_ds(g.top, canned, 0)
+    flags = g.flags(fs["phase"], fixtures=fixtures, id_pattern=id_pattern)
+    wrong = []
+    for word in words:
+        tree0, jsonl0 = snapshot(g.root), base.jsonl_bytes(g.root)
+        p, ds = run_value(g, tg, log, word, flags=flags)
+        found = drive_refusal_problems(refusal_obs(g, p, ds, tree0, jsonl0), {"token": "usage"})
+        if found:
+            wrong.append(f"{word!r}: {found[0][:140]}")
+    tree0 = snapshot(g.root)
+    pt, lines = run_value(g, tg, log, phase, flags=flags)
+    ctx = line_ctx(g.root, tg, phase, "checker", DEFAULT_TIMEOUT[phase], False,
+                   il=disk_il(g.root, phase, fixtures=FIXDIR), fixtures=fixtures, id_pattern=id_pattern)
+    twin = handed_on_problems(g, pt, lines, canned, ctx, tree0)
+    assert wrong == [] and twin == [], (f"{len(wrong)} of {len(words)} near-miss words of {phase!r} were not one usage "
+                                        f"object with no driver run:\n" + "\n".join(wrong) + f"\ntwin: {twin}")
 
 
 def test_C_TRUTH_20_a_b_a_value_no_reading_accepts_is_one_usage_object_and_no_driver_run(tmp_path):

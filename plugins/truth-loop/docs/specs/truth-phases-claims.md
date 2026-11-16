@@ -813,13 +813,13 @@ build that drops the dangling flag and runs the driver with the default; the 20d
 reads `inputs`, `facts`, `plan` or `adopt` as `claim`, `test`, `review` or `handoff`, and the 20d near-miss rows (each
 phase word in each of five near-miss spellings, with its own flags) kill a build that case-folds, strips, prefixes,
 de-pluralizes or unwraps the word `drive` into a phase; the twin, each phase's own word with the same flags, runs green.
-**Range the 20d rows cover** (round 5; §4 item 10(d): the samples stand until the owner's generated sweep lands after the build). One position:
+**Range the 20d rows cover** (round 5; §4 item 10(d): the samples stand beside the owner's generated sweep, the last sentence below). One position:
 the first word after `drive`. For each of the four phases, with that phase's own flag set: nineteen spellings and five
 words that are no phase (the five spellings of round 4, the fourteen of survivor #8 listed above, and `run`, `all`, `check`, `gate`,
 `truth_gate`), nine placements of the true word that are not first (after all flags, after two flag tokens, `--phase`
 form, after `--timeout 30`, after each of four helper words, after the word `drive`, the last for the three phases
 other than `test`, whose row is `20d_drive_word_then_test`), and the word `drive` with six flag sets. Not enumerated, by
-§4 item 10(d): every other spelling, every other helper word, other flag values after `--timeout`.
+§4 item 10(d): every other spelling, every other helper word, other flag values after `--timeout`, bar what the sweep builds. The owner's generated sweep (§4 item 10(d); `test_C_TRUTH_20_d_sweep_near_miss_phase_words`, one case per phase) feeds `drive` every word built in code from the exact phase word, each with that phase's own full flag set (every flag it takes), and each must answer one usage object, exit 2, no driver run, nothing written, while the exact word with the same flags runs the phase: every other case combination of its letters; a blank of seven kinds (space, two spaces, tab, line feed, carriage return, form feed, no-break space) and a punctuation mark of fourteen kinds (`. , : ; - _ ! ? / \ + = @ #`) before and after; every proper prefix and proper suffix; each single-letter deletion, doubled letter and swap of two neighbours; the endings `s`, `es`, `ing`, `ed`, `er`; the other three phase words and the words `inputs`, `facts`, `plan`, `adopt`, `drive`, `run`, `all`, `check`, `gate`, `truth_gate`; the empty word; a Cyrillic look-alike for the first letter that has one and the fullwidth form of the whole word.
 
 #### C-TRUTH-21 · With no `truth` arg the workflow behaves exactly as at base
 
