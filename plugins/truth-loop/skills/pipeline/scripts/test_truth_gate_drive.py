@@ -1930,7 +1930,7 @@ def test_C_TRUTH_18_k_the_checker_part_starts_with_the_word_python3_never_an_int
     """@claim C-TRUTH-18 · 18k. The checker part of 18a's driver line is `-- python3 -I <abs path of truth_gate.py> p`
     as C-TRUTH-18 and R-TRUTH-10 spell it: on DS over G, `drive test` in checker mode logs one line whose first token
     after `--` equals `python3` exactly, then `-I` and the abs path of truth_gate.py (kills a build that puts its own
-    interpreter's path, `sys.executable`, there: it runs another python wherever PATH's python3 differs). Today RED:
+    interpreter's path, `sys.executable`, there: the spec's own spelling names the word, so a path is another line). Today RED:
     truth_gate.py does not exist."""
     bf_guard(F18, "drive_line")
     g = G(tmp_path)
