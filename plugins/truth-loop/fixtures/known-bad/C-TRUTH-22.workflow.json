@@ -205,7 +205,7 @@
   {
    "name": "22c_review_model_in_author_models",
    "row": "22c",
-   "why": "author_models given: review_model fold equal to one of its entries",
+   "why": "author_models given: review_model fold equal (trimmed, lower-cased; one name inside the other, either way round) to any entry of it",
    "truth_patch": {
     "author_models": [
      "sonnet"
@@ -220,6 +220,43 @@
      "label": "longer",
      "truth_patch": {
       "review_model": "Sonnet-4"
+     }
+    },
+    {
+     "label": "second_entry",
+     "truth_patch": {
+      "author_models": [
+       "sonnet",
+       "haiku"
+      ],
+      "review_model": "haiku"
+     }
+    },
+    {
+     "label": "author_longer",
+     "truth_patch": {
+      "author_models": [
+       "claude-sonnet-4"
+      ],
+      "review_model": "sonnet"
+     }
+    },
+    {
+     "label": "author_entry_padded",
+     "truth_patch": {
+      "author_models": [
+       "sonnet "
+      ],
+      "review_model": "claude-sonnet-4"
+     }
+    },
+    {
+     "label": "review_model_padded",
+     "truth_patch": {
+      "author_models": [
+       "claude-sonnet-4"
+      ],
+      "review_model": " sonnet "
      }
     }
    ],
@@ -247,6 +284,70 @@
     "expect": {
      "throws": true
     }
+   }
+  },
+  {
+   "name": "22c_empty_author_models_use_the_builtin_menu",
+   "row": "22c",
+   "why": "author_models [] is no menu: the child falls back to its built-in menu (fable, opus), so review_model opus or fable still folds equal to an author model",
+   "truth_patch": {
+    "author_models": [],
+    "review_model": "opus"
+   },
+   "variants": [
+    {
+     "label": "opus"
+    },
+    {
+     "label": "fable",
+     "truth_patch": {
+      "review_model": "fable"
+     }
+    },
+    {
+     "label": "opus_padded",
+     "truth_patch": {
+      "review_model": " Opus-5 "
+     }
+    }
+   ],
+   "expect": {
+    "throws": true
+   }
+  },
+  {
+   "name": "22c_malformed_author_models_still_guard_the_builtin_menu",
+   "row": "22c",
+   "why": "author_models given but not a list: the child ignores it and uses its built-in menu, so review_model opus throws (a build that rejects the malformed list throws too, both are a deliberate throw)",
+   "truth_patch": {
+    "author_models": "sonnet",
+    "review_model": "opus"
+   },
+   "variants": [
+    {
+     "label": "string"
+    },
+    {
+     "label": "number",
+     "truth_patch": {
+      "author_models": 5
+     }
+    },
+    {
+     "label": "object",
+     "truth_patch": {
+      "author_models": {}
+     }
+    },
+    {
+     "label": "null",
+     "truth_patch": {
+      "author_models": null
+     }
+    }
+   ],
+   "expect": {
+    "throws": true
    }
   },
   {
@@ -441,18 +542,53 @@
   {
    "name": "22e_test_command_line_break",
    "row": "22e",
-   "why": "test_command holds a line break",
+   "why": "test_command holds a line break: LF, CR or CRLF, in the middle, at the end or at the start of the string (R-TRUTH-11: 'holds a line break')",
    "truth_patch": {
     "test_command": "pytest\nrm x"
    },
    "expect": {
     "throws": true
-   }
+   },
+   "variants": [
+    {
+     "label": "lf"
+    },
+    {
+     "label": "cr",
+     "truth_patch": {
+      "test_command": "pytest\rrm x"
+     }
+    },
+    {
+     "label": "crlf",
+     "truth_patch": {
+      "test_command": "pytest\r\nrm x"
+     }
+    },
+    {
+     "label": "trailing_lf",
+     "truth_patch": {
+      "test_command": "pytest\n"
+     }
+    },
+    {
+     "label": "trailing_cr",
+     "truth_patch": {
+      "test_command": "pytest\r"
+     }
+    },
+    {
+     "label": "leading_lf",
+     "truth_patch": {
+      "test_command": "\npytest"
+     }
+    }
+   ]
   },
   {
    "name": "22f_two_paths_collapse",
    "row": "22f",
-   "why": "two of spec, claims, map, handoff, facts collapse to one",
+   "why": "any two of spec, claims, map, handoff, facts collapse to one (all ten pairs, one spelt apart)",
    "variants": [
     {
      "label": "claims_is_spec",
@@ -470,6 +606,54 @@
      "label": "handoff_is_facts",
      "truth_patch": {
       "handoff_path": "docs/specs/acme-review-facts.json"
+     }
+    },
+    {
+     "label": "map_is_spec",
+     "truth_patch": {
+      "map_path": "docs/specs/acme-spec.md"
+     }
+    },
+    {
+     "label": "handoff_is_spec",
+     "truth_patch": {
+      "handoff_path": "docs/specs/acme-spec.md"
+     }
+    },
+    {
+     "label": "facts_is_spec",
+     "truth_patch": {
+      "facts_path": "docs/specs/acme-spec.md"
+     }
+    },
+    {
+     "label": "map_is_claims",
+     "truth_patch": {
+      "map_path": "docs/specs/acme-claims.md"
+     }
+    },
+    {
+     "label": "handoff_is_claims",
+     "truth_patch": {
+      "handoff_path": "docs/specs/acme-claims.md"
+     }
+    },
+    {
+     "label": "facts_is_claims",
+     "truth_patch": {
+      "facts_path": "docs/specs/acme-claims.md"
+     }
+    },
+    {
+     "label": "handoff_is_map",
+     "truth_patch": {
+      "handoff_path": "docs/specs/acme-claims-map.json"
+     }
+    },
+    {
+     "label": "facts_is_map",
+     "truth_patch": {
+      "facts_path": "docs/specs/acme-claims-map.json"
      }
     }
    ],
@@ -503,6 +687,8 @@
     "22c_review_model_in_the_builtin_menu",
     "22c_review_model_in_author_models",
     "22c_author_models_let_opus_through",
+    "22c_empty_author_models_use_the_builtin_menu",
+    "22c_malformed_author_models_still_guard_the_builtin_menu",
     "22d_claims_path",
     "22d_map_path",
     "22d_handoff_path",
@@ -539,6 +725,8 @@
     "22c_review_model_in_the_builtin_menu",
     "22c_review_model_in_author_models",
     "22c_author_models_let_opus_through",
+    "22c_empty_author_models_use_the_builtin_menu",
+    "22c_malformed_author_models_still_guard_the_builtin_menu",
     "22d_claims_path",
     "22d_map_path",
     "22d_handoff_path",
@@ -571,6 +759,8 @@
     "22c_review_model_in_the_builtin_menu",
     "22c_review_model_in_author_models",
     "22c_author_models_let_opus_through",
+    "22c_empty_author_models_use_the_builtin_menu",
+    "22c_malformed_author_models_still_guard_the_builtin_menu",
     "22d_claims_path",
     "22d_map_path",
     "22d_handoff_path",
@@ -692,7 +882,7 @@
    ],
    "plant": [
     {
-     "replace": "const menu = 'author_models' in T ? T.author_models : ['fable', 'opus']",
+     "replace": "const menu = given.length ? given : ['fable', 'opus']",
      "with": "const menu = ['fable', 'opus']"
     }
    ],
@@ -706,8 +896,8 @@
    ],
    "plant": [
     {
-     "replace": "const menu = 'author_models' in T ? T.author_models : ['fable', 'opus']",
-     "with": "const menu = ['fable', 'opus', ...('author_models' in T ? T.author_models : [])]"
+     "replace": "const menu = given.length ? given : ['fable', 'opus']",
+     "with": "const menu = ['fable', 'opus', ...given]"
     }
    ],
    "problem_contains": "throw: unexpected throw"
@@ -773,7 +963,7 @@
    ],
    "plant": [
     {
-     "replace": "  if (T.test_command.includes('\\n')) badTruth('test_command holds a line break')\n",
+     "replace": "  if (/[\\r\\n]/.test(T.test_command)) badTruth('test_command holds a line break')\n",
      "with": ""
     }
    ],
@@ -803,6 +993,180 @@
     {
      "replace": "  if (new Set(five).size !== five.length) badTruth('two of the five paths collapse to one (names only)')\n",
      "with": ""
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_fold_author_inside_review_only",
+   "why": "fold equal read one way: the author name must sit inside the review name",
+   "rows": [
+    "22c_review_model_in_author_models"
+   ],
+   "plant": [
+    {
+     "replace": "return x.includes(y) || y.includes(x) }",
+     "with": "return y.includes(x) }"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_fold_review_inside_author_only",
+   "why": "fold equal read one way: the review name must sit inside the author name",
+   "rows": [
+    "22c_review_model_in_the_builtin_menu",
+    "22c_review_model_in_author_models"
+   ],
+   "plant": [
+    {
+     "replace": "return x.includes(y) || y.includes(x) }",
+     "with": "return x.includes(y) }"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_first_author_model_only",
+   "why": "only the first author model is compared",
+   "rows": [
+    "22c_review_model_in_the_builtin_menu",
+    "22c_review_model_in_author_models"
+   ],
+   "plant": [
+    {
+     "replace": "for (const m of menu) if (foldEqual(m, T.review_model))",
+     "with": "for (const m of menu.slice(0, 1)) if (foldEqual(m, T.review_model))"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_collapse_neighbours_only",
+   "why": "only two paths next to each other in the list are compared",
+   "rows": [
+    "22f_two_paths_collapse"
+   ],
+   "plant": [
+    {
+     "replace": "if (new Set(five).size !== five.length)",
+     "with": "if (five.some((p, i) => i > 0 && p === five[i - 1]))"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_fold_no_trim",
+   "why": "neither name is trimmed before the compare",
+   "rows": [
+    "22c_review_model_in_author_models"
+   ],
+   "plant": [
+    {
+     "replace": "const x = fold(a); const y = fold(b);",
+     "with": "const x = String(a).toLowerCase(); const y = String(b).toLowerCase();"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_fold_author_not_trimmed",
+   "why": "the author_models entry is not trimmed",
+   "rows": [
+    "22c_review_model_in_author_models"
+   ],
+   "plant": [
+    {
+     "replace": "const x = fold(a); const y = fold(b);",
+     "with": "const x = String(a).toLowerCase(); const y = fold(b);"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_fold_review_not_trimmed",
+   "why": "review_model is not trimmed",
+   "rows": [
+    "22c_review_model_in_author_models"
+   ],
+   "plant": [
+    {
+     "replace": "const x = fold(a); const y = fold(b);",
+     "with": "const x = fold(a); const y = String(b).toLowerCase();"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_empty_list_no_fallback",
+   "why": "author_models [] taken as the menu: nothing to compare, the child's built-in menu forgotten",
+   "rows": [
+    "22c_empty_author_models_use_the_builtin_menu"
+   ],
+   "plant": [
+    {
+     "replace": "const menu = given.length ? given : ['fable', 'opus']",
+     "with": "const menu = given"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_malformed_menu_ignored",
+   "why": "author_models that is not a list counts as no models at all: no check of it and no built-in menu either",
+   "rows": [
+    "22c_malformed_author_models_still_guard_the_builtin_menu"
+   ],
+   "plant": [
+    {
+     "replace": "if (!Array.isArray(given) || given.some((m) => typeof m !== 'string' || !m.trim())) badTruth('author_models is not a list of non-empty strings')",
+     "with": ""
+    },
+    {
+     "replace": "const menu = given.length ? given : ['fable', 'opus']",
+     "with": "const menu = Array.isArray(given) && given.length ? given : []"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_menu_read_without_a_type_check",
+   "why": "author_models read as a list with no check: author_models null crashes with a TypeError, not a deliberate throw",
+   "rows": [
+    "22c_malformed_author_models_still_guard_the_builtin_menu"
+   ],
+   "plant": [
+    {
+     "replace": "if (!Array.isArray(given) || given.some((m) => typeof m !== 'string' || !m.trim())) badTruth('author_models is not a list of non-empty strings')",
+     "with": ""
+    }
+   ],
+   "problem_contains": "throw: not deliberate"
+  },
+  {
+   "name": "m22_cr_not_a_break",
+   "why": "only LF counts as a line break: a bare CR passes",
+   "rows": [
+    "22e_test_command_line_break"
+   ],
+   "plant": [
+    {
+     "replace": "/[\\r\\n]/.test(T.test_command)",
+     "with": "T.test_command.includes('\\n')"
+    }
+   ],
+   "problem_contains": "throw: expected a deliberate throw"
+  },
+  {
+   "name": "m22_line_break_after_trim",
+   "why": "the line break looked for after trimming: a leading or trailing break passes",
+   "rows": [
+    "22e_test_command_line_break"
+   ],
+   "plant": [
+    {
+     "replace": "/[\\r\\n]/.test(T.test_command)",
+     "with": "/[\\r\\n]/.test(T.test_command.trim())"
     }
    ],
    "problem_contains": "throw: expected a deliberate throw"

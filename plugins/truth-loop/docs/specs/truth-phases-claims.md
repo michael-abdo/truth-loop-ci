@@ -40,6 +40,16 @@ names (`R-ACME-01`, `C-ACME-01`; models `model-c`, `model-t`, `model-r`, `model-
   --fixtures, --test-command}; review: claim's minus --id-pattern, ∪ {--map, --fixtures, --facts}; handoff: review's
   ∪ {--handoff, --test-command}. With `--input`, each flag IL(p) needs is required (`--fixtures` defaults to
   `fixtures/known-bad`). No subcommand takes `--model`.
+- **Truth call** (a workflow agent call whose prompt holds a TG line; C-TRUTH-23, -25, -27, -28): one mechanical relay
+  agent per command, so no command line reaches a second agent, whatever the answer (a void answer ends the run, never
+  a retry). Its prompt opens with the relay text of the Spec-box phases (the shortest head, the text before the first
+  blank line, among the GP calls' prompts) and holds one TG line, the prompt's last; a plan or adopt prompt also asks
+  for the `whole stdout object` (R-TRUTH-11). The line takes plan {--root, --slug, --spec, --claims}; adopt {--root,
+  --branch, --scripts-dir, --protect, --facts, --facts-sha, --allow-missing}; drive {--root, --slug, --facts, --map,
+  --timeout}, its phase's checker flags (bar `--input`) and `--resume-only`. A flag stands once (`--scripts-dir` and
+  `--protect`: once per value), `--timeout` as a positive integer; a drive line holds its phase word and no other
+  word, a plan or adopt line none; never `--input`, `--model` or `--force`. The script answers any other flag
+  `usage:`, exit 2 (R-TRUTH-01), which ends every real run. The relay's model, effort and label stay open (§3).
 - **Fold equal** (a, b): with x = a.strip().lower(), y = b.strip().lower(), `x in y or y in x`. **Single-line**:
   `"".join(s.splitlines()) == s`, the driver's rule (§4 Q2).
 - **Valid J** (the `--facts-json` object): `models` {claims, tests, review, recheck: single-line strings, non-empty
@@ -100,14 +110,16 @@ names (`R-ACME-01`, `C-ACME-01`; models `model-c`, `model-t`, `model-r`, `model-
 ### 0.3 Stub runtimes (node; house pattern of `test_gate_phase_workflow.py`, `…_r4_workflow.py`, `…_r5_workflow.py`)
 - **W-stub** runs a temp copy of `pipeline.workflow.js` in a fresh `vm` context whose only globals are `args, agent,
   parallel, pipeline, phase, log, budget, workflow`. A **TG line** is a prompt line holding a token ending in
-  `truth_gate.py` followed by a subcommand token. `agent()` records `{label, model, effort, prompt, schema}` and
-  answers a TG line from the row's table, keys `drive:<phase>:resume-only`, `drive:<phase>:checker`, `plan`, `adopt`;
-  defaults: resume-only → a miss (`ok` false, `skipped` false, exit 0); checker → pass; plan → `{ok: true, exit: 0,
-  phase: "plan", branch: "feature", head: <40 hex>, child_slug: "acme-1", claims_model: null}`; adopt → `{ok: true,
-  exit: 0, phase: "adopt", adopted: true}`; each plus `process_exit` = `exit`. A drive answer has the driver's keys,
-  with `slug`, `stage` = the phase and `mode` from the command. GP lines (Spec-box phases) are answered as today's
-  harness answers them. `workflow(name, args)` records the call and returns the row's child result (default `{}`) or
-  throws the row's message. Output: `{threw, threw_name, returned, calls, logs}`.
+  `truth_gate.py` followed by a subcommand token, read by blanks and quote pairs (no escapes), `--name value` or
+  `--name=value`; any word that is no flag or flag value is a positional. `agent()` records `{label, model, effort,
+  prompt, schema}` and answers a TG line from the row's table, keys `drive:<phase>:resume-only`,
+  `drive:<phase>:checker`, `plan`, `adopt`; defaults: resume-only → a miss (`ok` false, `skipped` false, exit 0);
+  checker → pass; plan → `{ok: true, exit: 0, phase: "plan", branch: "feature", head: <40 hex>, child_slug: "acme-1",
+  claims_model: null}`; adopt → `{ok: true, exit: 0, phase: "adopt", adopted: true}`; each plus `process_exit` =
+  `exit`. A drive answer has the driver's keys, with `slug`, `stage` = the phase and `mode` from the command. GP lines
+  (Spec-box phases) are answered as today's harness answers them. `workflow(name, args)` records the call and returns
+  the row's child result (default `{}`) or throws the row's message. Output: `{threw, threw_name, returned, calls,
+  phases, logs}`, `phases` the `phase()` titles in order (`returned.phases` holds the entries instead).
 - **C-stub** runs a temp copy of `truth-loop.workflow.js` the same way. `agent()` answers by label (`claims`, `tests`,
   `claims-check`, `claims-check-final`, `claims-check-spec`, `review`, `claims-recheck`, `equivalents-judge`,
   `handoff`) from the row, a `claims-recheck` or `equivalents-judge` answer chosen by `opts.model` (null: that model
@@ -721,53 +733,58 @@ edited, `drive claim` → `claims_author_unknown:`, mode `checker`. In every ref
 
 Covers: R-TRUTH-11
 
-**Predicate.** With no `truth` key, each row's W-stub record of the built workflow equals that of
-`pipeline.workflow.js` at `b1de320` (read by `git show`) under the same row: the same calls in order (prompt, label,
-model, effort, schema keys), the same `returned`, the same throw; no `workflow()` call, no TG line. **Scope**
-`pipeline.workflow.js` without `truth`. **Evidence** E3 (both records; the committed base text is the oracle).
+**Predicate.** With no `truth` key, the built workflow's W-stub record, row by row, equals that of
+`pipeline.workflow.js` at `b1de320`: the same calls in order (prompt, label, model, effort, schema keys), the same
+`phase()` titles and the same `returned`; neither throws; no `workflow()` call, no TG line. **Scope**
+`pipeline.workflow.js` without `truth`. **Evidence** E3 (oracle: the base text, by `git show`).
 **Rows.** 21a all pass; 21b spec fails; 21c inspection hit; 21d `dashboard: false`, the probe answering
-`no_formulas`; 21e a void spec answer; 21f an inspection `fail`; each paired in its test with 22a (red today).
-**Tautology.** The oracle is committed text, never the build; an added key, prompt word or agent reads red.
-**Today.** 21a to 21f hold; the paired half is red.
+`no_formulas`; 21e a void spec answer; 21f an inspection `fail`; 21g dashboard-match fails (the exit by the new
+code).
+**Tautology.** An added key, prompt word, agent or phase title reads red.
+**Today.** 21a to 21g hold; each test pairs one with 22a, which reads red.
 
 #### C-TRUTH-22 · A bad `truth` arg throws before any agent
 
 Covers: R-TRUTH-11
 
-**Predicate.** With `truth` present the workflow throws deliberately, with zero agent and zero `workflow()` calls,
-when: `truth` is not a plain object; `target`, `claims_path`, `test_command`, `scripts_dir` or `review_model` is
-missing, not a string, or blank after trim; `review_model` is fold equal to an entry of `truth.author_models` when
-given, else of `fable` or `opus`; args.spec, `claims_path`, `map_path`, `handoff_path`, `facts_path` or
-`fixtures_dir` is absolute or holds a `..` segment; `test_command` holds `\n`; two of args.spec, `claims_path`,
-`map_path`, `handoff_path`, `facts_path` collapse (R-GATE-10's names-only rule) to one path. **Scope**
-`pipeline.workflow.js` with `truth`, before its first agent call. **Evidence** E3.
-**Rows.** 22a `truth` = `[]`, `"x"`, `5`; 22b each required key dropped, then `"  "`; 22c `review_model` `opus`;
-`Opus-5`; `author_models: ["sonnet"]` with `review_model: "sonnet"` → throw, with `"opus"` → no throw; 22d
-`claims_path` `/a.md`, `../a.md`, `docs/../../a.md`, likewise each other path; args.spec `/abs/acme-spec.md` with
-`truth` (without it: as today); 22e `test_command` `"pytest\nrm x"`; 22f `claims_path` = args.spec; `map_path`
-`docs//specs/./acme-claims.md` beside `claims_path` `docs/specs/acme-claims.md`; 22g `review_model` absent (spec
-line).
-**Tautology.** Zero calls and a deliberate `threw_name` are both required: an engine fault or a late throw reads red.
+**Predicate.** With `truth` present the workflow throws deliberately, before any agent or `workflow()` call, when:
+`truth` is not a plain object; `target`, `claims_path`, `test_command`, `scripts_dir` or `review_model` is missing,
+not a string, or blank after trim; `review_model` is fold equal (§0.1) to any entry of the author menu, which is
+`truth.author_models` when that is a non-empty array, else `fable` and `opus` (§4 Q6); args.spec, `claims_path`,
+`map_path`, `handoff_path`, `facts_path` or `fixtures_dir` is absolute or holds a `..` segment; `test_command` holds a
+line break (LF or CR, anywhere, the ends too); any two of the first five collapse (R-GATE-10) to one path. **Scope**
+`truth` present. **Evidence** E3.
+**Rows.** 22a `truth` = `[]`, `"x"`, `5`, `null`; 22b each required key dropped, `"  "`, `5`; 22c `review_model`
+`Opus-5`, ` FABLE `; with `author_models: ["sonnet"]`: `Sonnet-4`, a second entry, `["claude-sonnet-4"]` with
+`sonnet`, a padded name → throw, `opus` → none; `author_models` `[]`, `"sonnet"`, `5`, `{}`, `null` with `opus` (`[]`
+also with `fable`) → throw; 22d each path `/a.md`, `../a.md`, `docs/../../a.md`; args.spec too, with `truth` (without:
+as today); 22e `test_command` `"pytest\nrm x"`, with CR, CRLF, a leading or trailing break; 22f all ten pairs, one
+spelt apart (`docs//specs/./acme-claims.md`); 22g `review_model` absent (spec line).
+**Tautology.** A late throw or engine fault reads red.
 
 #### C-TRUTH-23 · Step 1: four resume probes first; four hits end the run with no child
 
 Covers: R-TRUTH-11, R-TRUTH-13
 
-**Predicate.** After the dashboard phase passes or reads `not_run`, the next four agent calls each hold one TG line
-as the prompt's last line: `drive claim`, `drive test`, `drive review`, `drive handoff`, each with `--resume-only`,
-none with `--input`, `--model` or `--force`; all four come before any other truth call. Four hits → `stopped_at:
-null`, `child_ran: false`, `child_error: null`, `child_slug: null`, and no plan, adopt, `workflow()` or checker-mode
-drive. An answer whose `error` starts `inputs_missing:` or `map_invalid:` is a miss; any other exit 2 ends the run
-with `stopped_at` = that phase and its entry's `error` starting with the token; a void answer (no JSON, `exit` ≠
-`process_exit`, `slug`/`stage`/`mode` not the command's, or `phase: "drive"` with `exit` ≠ 2) ends it with `error`
-`no_driver_answer`. The result holds one entry per truth phase, the last answer for it. **Scope** step 1.
-**Evidence** E3.
-**Rows.** 23a four hits (spec line); 23b `dashboard: false` (today the run returns at `not_run`); 23c spec fails;
-dashboard-match fails → no TG line; 23d the test probe answers `phase: "drive"`, `inputs_missing: x` → plan follows;
-review `map_invalid: x` → plan follows; 23e test `inputs_outside: x` → `stopped_at: 'test'`; handoff `ledger_stale:
-x` (driver-shaped) → `'handoff'`; 23f a claim answer void in each form → `'claim'`, `no_driver_answer`, all four
-probes issued.
-**Tautology.** 23a asserts zero `workflow()` calls, so a run that calls the child and discards it reads red.
+**Predicate.** After the dashboard phase passes or reads `not_run`, the next four agent calls each end on one TG line:
+`drive` claim, test, review, handoff, each `--resume-only`, none with `--input`, `--model` or `--force`, all before
+any other truth call, all issued whatever the answers. Each line holds once `--root` args.repo, `--slug` args.slug,
+`--spec` args.spec, `--claims`, `--facts`, `--map`, and `--fixtures` (not claim), `--handoff` (handoff),
+`--test-command` (test, handoff; one word), from `truth` else C-TRUTH-25's defaults; `--fixtures` may drop at its
+default; each probe is a truth call (§0.1). Four hits → `stopped_at`, `child_slug`, `child_error` null, `child_ran:
+false`, no plan, adopt, `workflow()` or checker drive. An `error` starting `inputs_missing:` or `map_invalid:` is a
+miss; any other exit 2 ends the run: `stopped_at` = that phase, entry `error` starting with the token; a void answer
+(no JSON, `exit` ≠ `process_exit`, `slug`/`stage`/`mode` not the command's, or `phase: "drive"` with `exit` ≠ 2) ends
+it with `error` `no_driver_answer`. A hit is the phase's entry (`skipped: true`, `row_id` and `status` null), a miss
+writes none.
+**Scope** step 1. **Evidence** E3.
+**Rows.** 23a four hits (spec line), default and custom paths; 23b `dashboard: false`; 23c spec or dashboard-match
+fails → no TG line; 23d `inputs_missing: x` (test), `map_invalid: x` (review) → plan follows; 23e `inputs_outside:`
+(test), `ledger_stale:` (handoff), `claims_author_unknown:` (claim), lookalikes `a_inputs_missing:`, `a_map_invalid:`
+→ stop there, its entry alone; 23f a claim answer void in each form; a void test, review or handoff answer → stop
+there.
+**Tautology.** 23a asserts zero `workflow()` calls: a discarded child call reads red; 23f asserts one agent per
+probe: a retry of a void answer reads red.
 
 #### C-TRUTH-24 · `plan`: branch, head, a free child slug, and a claims author only the ledger proves
 
@@ -792,21 +809,23 @@ kept; 24g detached HEAD → `detached_head`; a committed `src/x.py` modified →
 
 Covers: R-TRUTH-11
 
-**Predicate.** After a valid plan answer with exit 0, exactly one `workflow('truth-telling-loop', A)` call, A
-holding: `target`, `claims_path`, `scripts_dir`, `review_model`, `test_command` from `truth`; `repo` = args.repo;
-`slug` = `child_slug`; `base` = `head`; `spec_path` = args.spec; `map_path`, `handoff_path`, `facts_path`,
-`fixtures_dir` from `truth`, else `docs/specs/<args.slug>-claims-map.json`, `…-handoff.json`,
-`…-review-facts.json`, `fixtures/known-bad`; `gate_scripts_dir` = the pipeline scripts folder resolved from
-args.scripts_dir; `id_pattern`, `context_paths`, `constraints`, `author_models` when `truth` gives them, else
-absent; `test_hint` holding the test command, the sentence "every claim needs a test that fails on today's code"
-and `@claim <id>`. A holds `claims_branch` = `branch`, `claims_sha` = `head` and `claims_model` = the plan's iff the
-claim probe hit, a later probe missed and `claims_model` is not null; else none of the three. **Scope** the child
-call. **Evidence** E3.
-**Rows.** 25a claim missed → no resume keys; 25b claim hit, test missed, `claims_model` `model-c` → the three keys;
-25c the same with null → none (the child starts at claims); 25d claim missed, `model-c` → none; 25e only handoff
-missed, `model-c` → the three keys; 25f `author_models` given → equal, absent → no key; 25g the defaults; 25h
-`test_hint` (spec line).
-**Tautology.** Every value compares with the row's own args and plan answer (R17).
+**Predicate.** The plan line, a truth call (§0.1), holds once `--root` args.repo, `--slug` args.slug, `--spec`
+args.spec, `--claims` `claims_path`, and no other flag. After a valid plan answer with exit 0, exactly one
+`workflow('truth-telling-loop', A)` call, A holding: `target`, `claims_path`, `scripts_dir`, `review_model`,
+`test_command` from `truth`; `repo` = args.repo; `slug` = `child_slug`; `base` = `head`; `spec_path` = args.spec;
+`map_path`, `handoff_path`, `facts_path`, `fixtures_dir` from `truth`, else
+`docs/specs/<args.slug>-{claims-map,handoff,review-facts}.json`, `fixtures/known-bad`; `gate_scripts_dir` = the
+pipeline scripts folder (from args.scripts_dir); `id_pattern`, `context_paths`, `constraints`, `author_models` when
+`truth` gives them, else absent; `test_hint` holding the test command, "every claim needs a test that fails on today's
+code" and `@claim <id>`. A holds `claims_branch` = `branch`, `claims_sha` = `head` and `claims_model` = the plan's iff
+the claim probe hit, a later probe missed and `claims_model` is not null; else none of the three. A clean child:
+`child_slug` = the plan's, `child_ran: true`, `child_error: null`. **Scope** the plan line, the child call.
+**Evidence** E3.
+**Rows.** 25a claim missed → no resume keys; 25b claim hit, test missed, `claims_model` `model-p` (≠
+args.author_model) → the three keys; 25c the same with null → none; 25d claim missed, `model-p` → none, later probes
+missed or hit; 25e only handoff missed → the three keys; 25f `author_models` given → equal, absent → no key; 25g
+defaults; paths and options given; absolute args.scripts_dir; 25h `test_hint` (spec line).
+**Tautology.** Values come from the row's args and plan (R17).
 
 #### C-TRUTH-26 · `adopt` only fast-forwards, and refuses tool, spec and facts changes
 
@@ -834,39 +853,40 @@ alone → `usage`; 26i a bare remote's refs equal before and after 26a.
 
 Covers: R-TRUTH-13, R-TRUTH-11
 
-**Predicate.** After the child returns, the next truth call holds one adopt line with `--branch
-truth/<child_slug>-review`, `--scripts-dir <truth.scripts_dir>`, `--scripts-dir <gate_scripts_dir>`, `--protect
-<args.spec>`, a `--protect <d>` per design doc, and no `--allow-missing` or `--facts`; then checker-mode drive lines
-claim, test, review, handoff in order, with no `--force`, `--resume-only`, `--input` or `--model`. The first answer
-with `exit` ≠ 0, or void, ends the run: `stopped_at` = its phase, no later TG line; a void entry's `error` is
-`no_driver_answer`. All four pass → `stopped_at: null`. A void plan or adopt answer (no JSON, `phase` not the
-subcommand, `exit` ≠ `process_exit`, or exit 0 without `branch`, `head`, `child_slug`, `claims_model` / without
-`adopted`) → `stopped_at: 'claim'`, claim entry `no_driver_answer`; plan exit 2 → claim entry `plan_failed:
-<token>`; adopt exit 2 → `adopt_failed: <token>`; then no child (plan) and no checker drive (adopt). After its first
-agent call the workflow never throws. **Scope** step 6 and the plan and adopt answers. **Evidence** E3.
-**Rows.** 27a all pass; 27b test fails → `'test'`, prompts holding checker-mode `drive claim` and `drive test`, none
-holding checker-mode `drive review` or `drive handoff` (spec line); 27c review exit 2, driver-shaped → `'review'`;
-27d claim void (`exit` ≠ `process_exit`) → `'claim'`; 27e claim `phase: "drive"` exit 2 → `'claim'`, not void; exit
-1 → void; 27f plan void in each form; plan `tree_not_clean` after a claim hit → `'claim'`, `plan_failed:
-tree_not_clean`; 27g adopt `scripts_changed` → `adopt_failed: scripts_changed`, no checker drive; adopt void →
-`no_driver_answer`; 27h `threw` null in every row.
-**Tautology.** 27b asserts the later lines are absent, so a run that names `stopped_at` and goes on reads red.
+**Predicate.** After the child returns, the next truth call is one adopt line: `--root` args.repo, `--branch
+truth/<child_slug>-review`, `--scripts-dir` exactly `<truth.scripts_dir>` and `<gate_scripts_dir>`, `--protect`
+exactly args.spec and each design doc (a changed file under another scripts dir ends `scripts_changed`; a protected
+file the child rewrites, as the claims doc or the map, ends `spec_changed`), no `--allow-missing` or `--facts`; then
+checker-mode drive lines claim, test, review, handoff in order, each with C-TRUTH-23's flags, none with `--force`,
+`--resume-only`, `--input` or `--model`; every one a truth call (§0.1). The last answer per phase becomes its entry.
+The first answer with `exit` ≠ 0 (1 or 2, `inputs_missing:` too) or void ends the run: `stopped_at` = its phase, no
+later TG line, a void entry's `error` `no_driver_answer`. All four pass or skip → `stopped_at: null`. A void plan or
+adopt answer (no JSON, a wrong `phase`, `exit` ≠ `process_exit`, or exit 0 without `branch`, `head`, `child_slug`,
+`claims_model` / `adopted`) → `stopped_at: 'claim'`, entry `no_driver_answer`; plan exit 2 → entry `plan_failed:
+<token>`, no child; adopt exit 2 → `adopt_failed: <token>`, no checker drive. It never throws after its first agent
+call. **Scope** step 6, plan and adopt answers. **Evidence** E3.
+**Rows.** 27a all pass, all skipped, claim hit then pass, paths from `truth`; 27b exit 1 at each phase (test: spec
+line); 27c exit 2 at each phase, also as `inputs_missing:` / `map_invalid:`; 27d claim void in each form, one form per
+later phase; 27e claim `phase: "drive"` exit 2 → `'claim'`, not void; exit 1 → void; 27f plan void in each form,
+`tree_not_clean` after a claim hit; 27g adopt `scripts_changed`, adopt void in each form; 27h no row throws.
+**Tautology.** 27b asserts the later lines absent: a `stopped_at` that goes on reads red; 27d, 27f and 27g assert one
+agent per line: a retry of a void answer reads red.
 
 #### C-TRUTH-28 · A child throw is caught, its facts hash read, and the probe fails closed once
 
 Covers: R-TRUTH-13
 
 **Predicate.** When `workflow()` throws message E: `child_ran` true; `child_error` = E's first 2000 characters; H =
-the hex of E's tail ` [facts-sha256: <64 hex>]`, read before the cut, else `none`; the next truth call is adopt with
-C-TRUTH-27's flags plus `--allow-missing --facts <facts_path> --facts-sha H`; then the checker-mode drives in order,
-the first that does not pass naming `stopped_at`; four passes → `stopped_at: 'handoff'`, `child_error` set; adopt
-exit 0 with `adopted: false` → the drives still run. **Scope** step 6 after a child throw. **Evidence** E3.
-**Rows.** 28a E = `boom [facts-sha256: <H>]`, review fails → `--facts-sha <H>`, `'review'`; 28b no tail → `none`;
-28c 2500 characters ending in the tail → `child_error` of 2000 characters, `--facts-sha <H>`; 28d tail
-`[facts-sha256: XYZ]` → `none`; 28e four passes → `'handoff'` (spec line); 28f post-throw adopt `adopted: false` →
-the four drives; 28g post-throw adopt `facts_changed` → `'claim'`, `adopt_failed: facts_changed`; 28h `threw` null
-throughout.
-**Tautology.** 28e kills "four passes after a throw read clean"; 28c kills a tail read after the cut.
+the hex of E's tail ` [facts-sha256: <64 hex>]` (E ends on it), read before the cut, else `none`; the next truth
+call (§0.1) is adopt with C-TRUTH-27's flags plus `--allow-missing --facts <facts_path> --facts-sha H`; then the
+checker-mode drives in order, the first that does not pass naming `stopped_at`; four passes → `stopped_at:
+'handoff'`, `child_error` set; adopt exit 0 with `adopted: false` → the drives still run. **Scope** step 6 after a
+child throw. **Evidence** E3.
+**Rows.** 28a E = `boom [facts-sha256: <H>]`, review fails → `--facts-sha <H>`, `'review'`; 28b no tail → `none`; 28c
+2500 characters ending in the tail → `child_error` of 2000 characters, `--facts-sha <H>`; 28d tail `XYZ`, 63 hex
+digits, tail not last, no blank → `none`; 28e four passes → `'handoff'` (spec line); 28f post-throw adopt `adopted:
+false` → the four drives; 28g `facts_changed` → `'claim'`, `adopt_failed: facts_changed`; 28h `threw` null throughout.
+**Tautology.** 28e kills "four passes after a throw read clean"; 28c a tail read after the cut.
 
 #### C-TRUTH-29 · The child writes the facts by script and commits them before it throws
 
@@ -1104,6 +1124,9 @@ exact-string rule or the carried finding turns step 5 green on a hidden finding.
 | 23 | GP's silent usage refusal read as a void answer | C-TRUTH-20 |
 | 24 | A fallback model reported as the first choice | C-TRUTH-30 |
 | 25 | A child given `test_command` locks a fixture as a test file | C-TRUTH-31 |
+| 26 | A truth command sent to a second agent, or a flag, word, `--protect` or `--scripts-dir` that makes the script answer `usage:` or adopt end `scripts_changed` / `spec_changed` | C-TRUTH-23, -25, -27 |
+| 27 | A run without `truth` that gains a phase title, agent or key | C-TRUTH-21 |
+| 28 | A guard that reads `author_models` `[]` or a non-list as "no menu", so the child's fallback picks the reviewer | C-TRUTH-22 |
 
 ## 3 · Out of scope
 - The spec's non-goals: everything after the handoff, the tier knob, sign-off, the trail lint, `item` rows, stages
@@ -1115,7 +1138,10 @@ exact-string rule or the carried finding turns step 5 green on a hidden finding.
 - Inspection items no claim asserts: Y-1 (37c shows only that its stall fails closed), Y-2, Y-3 to Y-7, Y-10 (a) to
   (e); Y-9 binds only through C-TRUTH-36 (d).
 - Points the spec leaves open: a repeated single-value flag, a runner named by absolute path, a linked folder under
-  the fixtures folder, extra keys in a facts file, the token for a relative `--root`.
+  the fixtures folder, extra keys in a facts file, the token for a relative `--root`; upper-case hex in a throw's
+  tail, or blanks after its bracket; a falsy optional `truth` value; `--timeout` or `--id-pattern` on a drive line;
+  quote characters or Unicode line separators in `test_command`; the relay agent's model, effort and label; whether
+  the four probes run in parallel.
 - The plugin's own `.truth/ledger.jsonl`: tests use scratch ledgers only.
 
 ## 4 · Open questions for the owner (the owner confirms, doctrine step 2; each with the default these claims assume)
@@ -1129,6 +1155,10 @@ exact-string rule or the carried finding turns step 5 green on a hidden finding.
    bytes written, kept once the commit prompt confirms; these claims assert only the value (C-TRUTH-33, 37a).
 5. **`drive --resume-only --force`.** Default: drive refuses it itself (`usage:`, 20c): R-TRUTH-10 promises that no
    driver usage refusal reaches a relay, and dropping either flag would drop input silently.
+6. **A malformed `truth.author_models`** (`[]`, a non-list, non-string or blank entries). The spec names no throw.
+   Default: the child's own rule gives the menu (a non-empty array, else `fable` and `opus`), so `opus` or `fable` as
+   `review_model` with `[]` or a non-list throws (22c); a build that rejects the malformed value throws too, and both
+   read green. Nothing else is asserted for it.
 
 ## 5 · Tests, fixtures and the claims map
 Test ids cite their claim in the id after the file part (`test_C_TRUTH_05_b_one_covers_line_deleted`) and in a

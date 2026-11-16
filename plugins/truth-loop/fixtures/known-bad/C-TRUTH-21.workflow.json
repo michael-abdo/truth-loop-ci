@@ -1,6 +1,6 @@
 {
  "claim": "C-TRUTH-21",
- "why": "C-TRUTH-21 rows 21a-21f: with no truth key the W-stub record equals the base record (git show at the claims' base commit) under the same row; each row's pair is 22a (truth = [] throws before any agent), red today.",
+ "why": "C-TRUTH-21 rows 21a-21g: with no truth key the W-stub record equals the base record (git show at the claims' base commit) under the same row; each row's pair is 22a (truth = [] throws before any agent), red today.",
  "rows": [
   {
    "name": "21a_all_pass",
@@ -132,6 +132,28 @@
      "throws": true
     }
    }
+  },
+  {
+   "name": "21g_dashboard_fails",
+   "row": "21g",
+   "no_truth": true,
+   "outcomes": {
+    "dashboard-match/checker": "fail"
+   },
+   "why": "the dashboard-match row fails",
+   "expect": {
+    "same_as_base": {
+     "stopped_at": "dashboard-match",
+     "agent_calls": 5
+    }
+   },
+   "pair": {
+    "no_truth": false,
+    "truth": [],
+    "expect": {
+     "throws": true
+    }
+   }
   }
  ],
  "mutants": [
@@ -221,6 +243,40 @@
     }
    ],
    "problem_contains": "base: 1 workflow() call(s) without truth"
+  },
+  {
+   "name": "m21_dashboard_fail_enters_truth",
+   "why": "a failing dashboard row without truth enters the truth phases",
+   "rows": [
+    "21g_dashboard_fails"
+   ],
+   "plant": [
+    {
+     "replace": "if (r3.exit !== 0 || !HAS_TRUTH) return done(r3.exit === 0 ? null : 'dashboard-match')",
+     "with": "if (r3.exit === 0 && !HAS_TRUTH) return done(null)\nif (r3.exit !== 0 && HAS_TRUTH) return done('dashboard-match')"
+    }
+   ],
+   "problem_contains": "throw: unexpected throw"
+  },
+  {
+   "name": "m21_truth_phase_without_truth",
+   "why": "the workflow calls phase('Truth') although no truth arg came: the progress view shows a phase the base run never shows (R-TRUTH-11: same phases)",
+   "rows": [
+    "21a_all_pass",
+    "21b_spec_fails",
+    "21c_inspection_hit",
+    "21d_dashboard_false_no_formulas",
+    "21e_void_spec_answer",
+    "21f_inspection_fail",
+    "21g_dashboard_fails"
+   ],
+   "plant": [
+    {
+     "replace": "const HAS_TRUTH = 'truth' in A",
+     "with": "const HAS_TRUTH = 'truth' in A; if (!HAS_TRUTH) phase('Truth')"
+    }
+   ],
+   "problem_contains": "phase() titles"
   }
  ]
 }

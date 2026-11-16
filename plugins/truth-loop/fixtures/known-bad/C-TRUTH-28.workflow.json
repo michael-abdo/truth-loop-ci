@@ -115,7 +115,7 @@
   {
    "name": "28d_tail_not_a_digest",
    "row": "28d",
-   "why": "a tail that names no 64-hex digest at the end: none",
+   "why": "a tail that is not ` [facts-sha256: <64 hex>]` at the end of E: none",
    "variants": [
     {
      "label": "xyz",
@@ -133,6 +133,12 @@
      "label": "not_at_the_end",
      "child": {
       "throws": "boom [facts-sha256: 6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081] and more"
+     }
+    },
+    {
+     "label": "no_blank_before_the_bracket",
+     "child": {
+      "throws": "boom[facts-sha256: 6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081]"
      }
     }
    ],
@@ -455,6 +461,20 @@
     }
    ],
    "problem_contains": "drives: checker-mode drives"
+  },
+  {
+   "name": "m28_tail_needs_no_blank",
+   "why": "the blank before the bracket not required",
+   "rows": [
+    "28d_tail_not_a_digest"
+   ],
+   "plant": [
+    {
+     "replace": "/ \\[facts-sha256: ([0-9a-f]{64})\\]$/.exec(thrown)",
+     "with": "/\\[facts-sha256: ([0-9a-f]{64})\\]$/.exec(thrown)"
+    }
+   ],
+   "problem_contains": "adopt: --facts-sha"
   }
  ]
 }

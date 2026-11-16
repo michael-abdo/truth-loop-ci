@@ -9,18 +9,23 @@
    "expect": {
     "child": {
      "resume": false
+    },
+    "result": {
+     "child_slug": "acme-1",
+     "child_ran": true,
+     "child_error": null
     }
    }
   },
   {
    "name": "25b_claim_hit_author_known",
    "row": "25b",
-   "why": "claim hit, test missed, claims_model model-c",
+   "why": "claim hit, test missed, claims_model model-p",
    "tg": {
     "drive:claim:resume-only": "hit",
     "plan": {
      "merge": {
-      "claims_model": "model-c",
+      "claims_model": "model-p",
       "branch": "feat-acme",
       "head": "fedcba9876543210fedcba9876543210fedcba98",
       "child_slug": "acme-4"
@@ -30,6 +35,11 @@
    "expect": {
     "child": {
      "resume": true
+    },
+    "result": {
+     "child_slug": "acme-4",
+     "child_ran": true,
+     "child_error": null
     }
    }
   },
@@ -50,17 +60,22 @@
    "expect": {
     "child": {
      "resume": false
+    },
+    "result": {
+     "child_slug": "acme-4",
+     "child_ran": true,
+     "child_error": null
     }
    }
   },
   {
    "name": "25d_claim_missed_author_known",
    "row": "25d",
-   "why": "claim missed, claims_model model-c",
+   "why": "claim missed, claims_model model-p: no resume keys, whether the later probes missed or hit",
    "tg": {
     "plan": {
      "merge": {
-      "claims_model": "model-c",
+      "claims_model": "model-p",
       "branch": "feat-acme",
       "head": "fedcba9876543210fedcba9876543210fedcba98",
       "child_slug": "acme-4"
@@ -70,20 +85,38 @@
    "expect": {
     "child": {
      "resume": false
+    },
+    "result": {
+     "child_slug": "acme-4",
+     "child_ran": true,
+     "child_error": null
     }
-   }
+   },
+   "variants": [
+    {
+     "label": "all_missed"
+    },
+    {
+     "label": "later_probes_hit",
+     "tg": {
+      "drive:test:resume-only": "hit",
+      "drive:review:resume-only": "hit",
+      "drive:handoff:resume-only": "hit"
+     }
+    }
+   ]
   },
   {
    "name": "25e_only_handoff_missed",
    "row": "25e",
-   "why": "claim, test, review hit; handoff missed; model-c",
+   "why": "claim, test, review hit; handoff missed; model-p",
    "tg": {
     "drive:claim:resume-only": "hit",
     "drive:test:resume-only": "hit",
     "drive:review:resume-only": "hit",
     "plan": {
      "merge": {
-      "claims_model": "model-c",
+      "claims_model": "model-p",
       "branch": "feat-acme",
       "head": "fedcba9876543210fedcba9876543210fedcba98",
       "child_slug": "acme-4"
@@ -93,6 +126,11 @@
    "expect": {
     "child": {
      "resume": true
+    },
+    "result": {
+     "child_slug": "acme-4",
+     "child_ran": true,
+     "child_error": null
     }
    }
   },
@@ -109,6 +147,11 @@
    "expect": {
     "child": {
      "resume": false
+    },
+    "result": {
+     "child_slug": "acme-1",
+     "child_ran": true,
+     "child_error": null
     }
    }
   },
@@ -119,6 +162,11 @@
    "expect": {
     "child": {
      "resume": false
+    },
+    "result": {
+     "child_slug": "acme-1",
+     "child_ran": true,
+     "child_error": null
     }
    }
   },
@@ -133,6 +181,11 @@
    "expect": {
     "child": {
      "resume": false
+    },
+    "result": {
+     "child_slug": "acme-1",
+     "child_ran": true,
+     "child_error": null
     }
    }
   },
@@ -154,6 +207,11 @@
    "expect": {
     "child": {
      "resume": false
+    },
+    "result": {
+     "child_slug": "acme-1",
+     "child_ran": true,
+     "child_error": null
     }
    }
   },
@@ -167,6 +225,11 @@
    "expect": {
     "child": {
      "resume": false
+    },
+    "result": {
+     "child_slug": "acme-1",
+     "child_ran": true,
+     "child_error": null
     }
    }
   },
@@ -180,6 +243,11 @@
    "expect": {
     "child": {
      "resume": false
+    },
+    "result": {
+     "child_slug": "acme-1",
+     "child_ran": true,
+     "child_error": null
     }
    }
   }
@@ -514,6 +582,341 @@
     }
    ],
    "problem_contains": "child: workflow name"
+  },
+  {
+   "name": "m25_resume_model_from_args",
+   "why": "the resumed claims_model comes from args.author_model, not the plan",
+   "rows": [
+    "25b_claim_hit_author_known",
+    "25e_only_handoff_missed"
+   ],
+   "plant": [
+    {
+     "replace": "claims_model: pl.claims_model })",
+     "with": "claims_model: A.author_model })"
+    }
+   ],
+   "problem_contains": "child: resume key claims_model"
+  },
+  {
+   "name": "m25_resume_on_any_probe_hit",
+   "why": "resume on any hit, not the claim probe's",
+   "rows": [
+    "25d_claim_missed_author_known"
+   ],
+   "plant": [
+    {
+     "replace": "if (hit.claim && pl.claims_model !== null)",
+     "with": "if (PH.some((ph) => hit[ph]) && pl.claims_model !== null)"
+    }
+   ],
+   "problem_contains": "child: resume key(s)"
+  },
+  {
+   "name": "m25_child_ran_after_throw_only",
+   "why": "child_ran true only after a throw",
+   "rows": [
+    "25a_claim_missed",
+    "25b_claim_hit_author_known",
+    "25c_claim_hit_author_unknown",
+    "25d_claim_missed_author_known",
+    "25e_only_handoff_missed",
+    "25f_author_models_given",
+    "25f_author_models_absent",
+    "25g_paths_default",
+    "25g_paths_given",
+    "25g_absolute_scripts_dir",
+    "25h_test_hint"
+   ],
+   "plant": [
+    {
+     "replace": "TR.child_ran = true\n",
+     "with": "TR.child_ran = thrown !== null\n"
+    }
+   ],
+   "problem_contains": "result: child_ran"
+  },
+  {
+   "name": "m25_child_slug_not_kept",
+   "why": "the result's child_slug stays null",
+   "rows": [
+    "25a_claim_missed",
+    "25b_claim_hit_author_known",
+    "25c_claim_hit_author_unknown",
+    "25d_claim_missed_author_known",
+    "25e_only_handoff_missed",
+    "25f_author_models_given",
+    "25f_author_models_absent",
+    "25g_paths_default",
+    "25g_paths_given",
+    "25g_absolute_scripts_dir",
+    "25h_test_hint"
+   ],
+   "plant": [
+    {
+     "replace": "TR.child_slug = pl.child_slug\n",
+     "with": ""
+    }
+   ],
+   "problem_contains": "result: child_slug"
+  },
+  {
+   "name": "m25_child_slug_result_from_args",
+   "why": "the result's child_slug is args.slug",
+   "rows": [
+    "25a_claim_missed",
+    "25b_claim_hit_author_known",
+    "25c_claim_hit_author_unknown",
+    "25d_claim_missed_author_known",
+    "25e_only_handoff_missed",
+    "25f_author_models_given",
+    "25f_author_models_absent",
+    "25g_paths_default",
+    "25g_paths_given",
+    "25g_absolute_scripts_dir",
+    "25h_test_hint"
+   ],
+   "plant": [
+    {
+     "replace": "TR.child_slug = pl.child_slug\n",
+     "with": "TR.child_slug = A.slug\n"
+    }
+   ],
+   "problem_contains": "result: child_slug"
+  },
+  {
+   "name": "m25_child_error_empty_after_clean_child",
+   "why": "child_error is a blank string after a clean child",
+   "rows": [
+    "25a_claim_missed",
+    "25b_claim_hit_author_known",
+    "25c_claim_hit_author_unknown",
+    "25d_claim_missed_author_known",
+    "25e_only_handoff_missed",
+    "25f_author_models_given",
+    "25f_author_models_absent",
+    "25g_paths_default",
+    "25g_paths_given",
+    "25g_absolute_scripts_dir",
+    "25h_test_hint"
+   ],
+   "plant": [
+    {
+     "replace": "TR.child_error = thrown === null ? null : thrown.slice(0, 2000)",
+     "with": "TR.child_error = thrown === null ? '' : thrown.slice(0, 2000)"
+    }
+   ],
+   "problem_contains": "result: child_error"
+  },
+  {
+   "name": "m25_plan_no_root",
+   "why": "the plan line without --root",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims",
+     "with": "plan --slug ${A.slug} --spec ${A.spec} --claims"
+    }
+   ],
+   "problem_contains": "--root [] on the plan line"
+  },
+  {
+   "name": "m25_plan_no_slug",
+   "why": "the plan line without --slug",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims",
+     "with": "plan --root ${A.repo} --spec ${A.spec} --claims"
+    }
+   ],
+   "problem_contains": "--slug [] on the plan line"
+  },
+  {
+   "name": "m25_plan_no_spec",
+   "why": "the plan line without --spec",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims",
+     "with": "plan --root ${A.repo} --slug ${A.slug} --claims"
+    }
+   ],
+   "problem_contains": "--spec [] on the plan line"
+  },
+  {
+   "name": "m25_plan_no_claims",
+   "why": "the plan line without --claims",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "--spec ${A.spec} --claims ${T.claims_path}`)\n  if (voidSub(pl",
+     "with": "--spec ${A.spec}`)\n  if (voidSub(pl"
+    }
+   ],
+   "problem_contains": "--claims [] on the plan line"
+  },
+  {
+   "name": "m25_plan_spec_is_claims",
+   "why": "the plan line's --spec holds the claims path",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims",
+     "with": "plan --root ${A.repo} --slug ${A.slug} --spec ${T.claims_path} --claims"
+    }
+   ],
+   "problem_contains": "--spec ['docs/specs/acme-claims.md'] on the plan line"
+  },
+  {
+   "name": "m25_plan_root_dot",
+   "why": "the plan line's --root holds . in place of args.repo",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims",
+     "with": "plan --root . --slug ${A.slug} --spec ${A.spec} --claims"
+    }
+   ],
+   "problem_contains": "--root ['.'] on the plan line"
+  },
+  {
+   "name": "m25_plan_extra_fixtures",
+   "why": "the plan line carries --fixtures, a flag plan does not take (usage:, exit 2)",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path}`",
+     "with": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path} --fixtures ${TP.fixtures}`"
+    }
+   ],
+   "problem_contains": "--fixtures on the plan line"
+  },
+  {
+   "name": "m25_plan_extra_force",
+   "why": "the plan line carries --force",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path}`",
+     "with": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path} --force`"
+    }
+   ],
+   "problem_contains": "--force on the plan line"
+  },
+  {
+   "name": "m25_plan_extra_input",
+   "why": "the plan line carries --input",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path}`",
+     "with": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path} --input ${A.spec}`"
+    }
+   ],
+   "problem_contains": "--input on the plan line"
+  },
+  {
+   "name": "m25_plan_extra_model",
+   "why": "the plan line carries --model",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path}`",
+     "with": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path} --model opus`"
+    }
+   ],
+   "problem_contains": "--model on the plan line"
+  },
+  {
+   "name": "m25_plan_stray_word",
+   "why": "a bare word before the plan flags: the script takes no positional",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "${TGS} plan --root",
+     "with": "${TGS} plan acme --root"
+    }
+   ],
+   "problem_contains": "stray word(s) ['acme'] on the plan line"
+  },
+  {
+   "name": "m25_plan_redirect_after_the_line",
+   "why": "2>&1 after the plan line reads as a stray word: nothing follows the last flag value",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path}`",
+     "with": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path} 2>&1`"
+    }
+   ],
+   "problem_contains": "stray word(s) ['2>&1'] on the plan line"
+  },
+  {
+   "name": "m25_plan_root_twice",
+   "why": "--root given twice on the plan line",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path}`",
+     "with": "plan --root ${A.repo} --slug ${A.slug} --spec ${A.spec} --claims ${T.claims_path} --root ${A.repo}`"
+    }
+   ],
+   "problem_contains": "--root ["
+  },
+  {
+   "name": "m25_plan_without_the_relay_text",
+   "why": "the plan call lacks the relay text of the Spec-box phases",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "const tg = (title, cmd) => agent(`${RELAY}${NOFILE} Answer with the whole stdout object.\\n\\n${cmd}`",
+     "with": "const tg = (title, cmd) => agent(`${title === 'plan' ? '' : RELAY}${NOFILE} Answer with the whole stdout object.\\n\\n${cmd}`"
+    }
+   ],
+   "problem_contains": "relay: the plan call"
+  },
+  {
+   "name": "m25_plan_asks_no_whole_object",
+   "why": "the plan relay text does not ask for the whole stdout object",
+   "rows": [
+    "25a_claim_missed"
+   ],
+   "plant": [
+    {
+     "replace": "${NOFILE} Answer with the whole stdout object.\\n\\n${cmd}`",
+     "with": "${NOFILE}${title === 'plan' ? '' : ' Answer with the whole stdout object.'}\\n\\n${cmd}`"
+    }
+   ],
+   "problem_contains": "relay: the plan call"
   }
  ]
 }
