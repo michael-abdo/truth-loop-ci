@@ -892,6 +892,10 @@ probe: a retry of a void answer reads red. The sweep after the build also plants
 (23g); hits after the stop kept, or hits before it dropped (23h); the command in plain double quotes, in single
 quotes with no escape for an inner quote, or double quotes escaping some of `"`, `\`, `$` and the backtick (23i).
 Second-judge survivors #10, #11, #13 closed here, #12 with 27i.
+Fifth-judge round, survivor #7 (§4 item 10(b)): every row reads the program word of every TG line it sees: it equals
+`args.repo` as given + `/` + the gate's scripts dir + `/truth_gate.py`, so a build that squeezes a `//` from a trailing slash
+on `args.repo` in the word of the adopt line or of the drive lines after a throw reads red (the `repo_trailing_slash` variants
+of 25i, 28k and 28l; runs: reference 0 problems on every row of 21, 22, 23, 25, 27 and 28; both `tgs_squeezed` plants read red).
 
 #### C-TRUTH-24 · `plan`: branch, head, a free child slug, and a claims author only the ledger proves
 
@@ -950,9 +954,14 @@ defaults; paths and options given; absolute args.scripts_dir; 25h `test_hint` (s
 `fixtures_dir` `./fixtures/known-bad`, and `facts_path` `docs//specs/./acme-review-facts.json`, `handoff_path`
 `./docs//specs/acme-handoff.json`, `scripts_dir` with a trailing slash, `args.spec` `docs//specs/./acme-spec.md`,
 `args.design` `[docs//specs/./acme-design.md]`, `args.design` with two docs and the second respelt, `args.repo` with a
-trailing slash → every line's flag (the adopt line's `--protect` and `--scripts-dir` too, C-TRUTH-27; the adopt line
+trailing slash; fifth-judge round: `args.design` with three docs and the third respelt, `args.spec` and a design doc with a leading
+`./`, `args.repo` `<root>/.//docs/..` (inner `//`) and `<root>//` (two trailing slashes), `truth.scripts_dir` with two trailing
+slashes and with an inner `//`, `args.design` given twice, `args.design` equal to `args.spec` → every line's flag (the adopt line's `--protect` and `--scripts-dir` too, C-TRUTH-27; the adopt line
 after a child throw too, C-TRUTH-28, rows 28k and 28l) and A hold the spelling as given, `--fixtures` kept; `args.repo`,
-`args.spec` and each `args.design` entry pass on as given on every line that carries them (§4 item 9(a)).
+`args.spec` and each `args.design` entry pass on as given on every line that carries them (§4 item 9(a)); the adopt line's `--protect`
+stands once per occurrence in [`args.spec`, ...`args.design`], so a design doc given twice stands twice and one equal to the spec
+stands beside the spec's (a count read, §4 item 10(a)); every TG line's program word is `args.repo` as given + `/` + the
+scripts dir + `/truth_gate.py`, a trailing slash on `args.repo` showing as `//` there too (§4 item 10(b)).
 **Tautology.** Values come from the row's args and plan (R17). 25i kills a trailing slash trimmed from `fixtures_dir`
 (which drops `--fixtures` as the default), a leading `./` cut, and `claims_path` or `map_path` collapsed.
 Second-judge round 2, survivor #1: 25i also kills `facts_path`, `handoff_path` or `args.spec` collapsed on the truth lines, and a
@@ -963,7 +972,15 @@ trailing slash trimmed from `--root` (the `repo_trailing_slash` variant; C-TRUTH
 reference 0 problems; each plant reads red on its own variant).
 Fourth-judge round, survivor #3: 25i's `design_two_second_respelt` variant kills only the second design doc collapsed on the
 adopt line's `--protect` (run: reference 0 problems, the plant reads red); the same variant sits in 28k and 28l for the adopt
-line after a child throw. A design value given twice stays one `--protect` per occurrence (§4 item 9(b)); no row.
+line after a child throw. A design value given twice stays one `--protect` per occurrence (§4 item 9(b)); the count read of
+§4 item 10(a) now decides it (the `design_given_twice` and `design_equals_spec` variants), where round 4 held no row.
+Fifth-judge round, survivors #3, #5, #6 and #7: 25i's nine added variants (`design_three_third_respelt`, `spec_leading_dot_slash`,
+`design_leading_dot_slash`, `repo_inner_double_slash`, `repo_two_trailing_slashes`, `truth_scripts_dir_two_trailing_slashes`,
+`truth_scripts_dir_inner_double_slash`, `design_given_twice`, `design_equals_spec`) pass each path on as given, never respelt (§4
+item 9(a)); the `--protect` count read kills a design doc deduped, one equal to the spec dropped, the spec protected twice, and
+the last of three docs dropped or the third collapsed; the program-word read kills a `//` squeezed from `args.repo`'s trailing slash
+in the TG word, and the `gate_scripts_dir` read a scripts folder squeezed on the adopt line (runs: reference 0 problems; each of
+the twelve judge path and count plants for 25i read red on their variants, and `protect_spec_twice` on every row that reaches the adopt line).
 Second-judge survivor #15, run: its absolute `claims_path` half is no input, since 22d throws on it before any agent
 (sample run: `Error sample: truth: claims_path ... is absolute`, 0 agent calls); the spelling half is 25i.
 
@@ -1034,7 +1051,12 @@ later phase; 27e claim `phase: "drive"` exit 2 → `'claim'`, not void; exit 1 �
 timeout → no drive line (probe or checker) holds `--id-pattern` or `--timeout`; with `id_pattern` given the lines may carry
 `--id-pattern` with that value alone (the pin of C-TRUTH-23). 27b also holds, at every phase (claim, test, review, handoff), an answer with `exit` 1 and
 `status: "pass"`, and one with `exit` 1 or 2 beside `ok: true`, `skipped: true` or both together (six answers per phase): it ends
-the run there like any `exit` ≠ 0, whatever the `status`, `ok` and `skipped` read; `exit` alone decides.
+the run there like any `exit` ≠ 0, whatever the `status`, `ok` and `skipped` read; `exit` alone decides. Fifth-judge round
+(§4 item 10(c)): `exit` alone decides, whatever `ok`, `skipped`, `status` or `error` read, alone or together, at every phase: 27b
+holds, at claim, test, review and handoff, `exit` 1 and `exit` 2 each beside `ok: true`, `skipped: true` or both, each with `status:
+"pass"`; `exit` 2 beside `status: "pass"` alone; one answer with `ok`, `skipped`, `status: "pass"` and `error: null` together at
+`exit` 1 and at `exit` 2; and `exit` 3 and `exit` -1 (`process_exit` the same), plain and with every pass field: each ends the run
+there.
 **Tautology.** 27b asserts the later lines absent: a `stopped_at` that goes on reads red; 27d, 27f and 27g assert one
 agent per line: a retry of a void answer reads red. 27i kills a made-up `--id-pattern` on the claim line, one that
 respells the given pattern, and a `--timeout` on the probe or the checker lines (second-judge survivor #12). 27b's
@@ -1047,6 +1069,12 @@ Fourth-judge round, survivor #2: 27b names the whole range, every phase × `exit
 (`<phase>_exit<1|2>_<ok_true|skipped_true|ok_and_skipped_true>` variants), so a step 6 that reads `ok` or `skipped` beside `exit`
 at one phase, or only for `exit` 1, or only for one key, reads red (runs: reference 0 problems; the eight judge plants
 `ok` at review, handoff and claim, `skipped` at review, handoff and claim, both at test, and `exit` 2 with `ok` all read red).
+Fifth-judge round, survivors #1 and #4: 27b's added variants (`<phase>_exit<1|2>_<ok_true|skipped_true|ok_and_skipped_true>_status_pass`,
+`<phase>_exit2_status_pass`, `<phase>_exit<1|2>_all_pass_fields_error_null`, `<phase>_exit3`, `<phase>_exit_minus1` and each with every
+pass field) kill a step 6 that trusts `ok` with `status` `pass`, at any phase, or `status` `pass` at `exit` 2, or every pass field
+with `error` null, or that treats only `exit` 1 and 2 as a fail (an `exit` of 3 or -1 goes on) (runs: reference 0 problems; the
+eight judge plants for #1 and #4 read red on their variants). Survivor #6: 27a also reads the `--protect` count (the spec protected
+twice reads red).
 
 #### C-TRUTH-28 · A child throw is caught, its facts hash read, and the probe fails closed once
 
@@ -1072,7 +1100,14 @@ respelt), `--facts-sha <H>`; 28k E = `boom [facts-sha256: <H>]` with, one varian
 (one doc; two docs with the second respelt), `truth.scripts_dir` with a trailing slash, `args.repo` with a trailing slash, and the
 `claims_path`, `map_path`, `fixtures_dir` and `handoff_path` respellings of 25i → the adopt line and every drive line hold the
 spelling as given; 28l E = `boom` (no tail, `--facts-sha none`) with `truth.facts_path` `docs//specs/./acme-review-facts.json` and
-the same variants as 28k → the same.
+the same variants as 28k → the same; 28m E = `boom [facts-sha256: <H>]`, then a checker that does not pass at claim, test or review
+(plain `exit` 1 at claim and at test; at claim, test and review, `exit` 1 beside `ok: true`, `skipped: true`, `status: "pass"` or
+all of them with `error: null`, `exit` 2 plain and with every pass field, `exit` 3 and `exit` -1) → `stopped_at` = that phase, no
+later TG line, `child_ran` true, `child_error` cut; no handoff variant, since after a throw the run ends `'handoff'` whether the
+last checker passes or fails, so a build that goes on there ends the same (§4 item 10(c)). 28k and 28l carry nine more variants
+from 25i (three design docs, leading `./`, inner `//`, two trailing slashes, a design doc given twice or equal to the spec): the adopt
+line after a throw holds the spelling as given and the `--protect` count (§4 item 10(a)), and every line's program word reads
+`args.repo` as given (§4 item 10(b)).
 **Tautology.** 28e kills "four passes after a throw read clean"; 28c a tail read after the cut; 28i an empty message read as
 no throw, and a catch that reads `e.message` of `undefined`; 28d upper-case hex read as a digest (second-judge
 survivors #9, #14); 28j kills a `facts_path` collapsed on the post-throw adopt alone (round 3, survivor #2; run: reference 0
@@ -1080,6 +1115,12 @@ problems, the plant reads red). Fourth-judge round, survivor #1: 28k kills `args
 `truth.scripts_dir`'s trailing slash or `args.repo`'s trailing slash respelt on the adopt line after a throw only, and 28l kills
 `truth.facts_path` (or `args.spec`) respelt on that adopt line when the message has no tail (28j reads only the tail case) (runs:
 reference 0 problems; the five judge plants and the design-second plant read red).
+Fifth-judge round, survivor #2: 28m kills a step 6 that stops at a failing checker only at review or only for a plain `exit` 1 once
+a child threw (`ok`, `skipped` or `status` read as a pass, `exit` 2, 3 or -1 gone on, a plain failure at claim or test gone on).
+Survivors #3, #5, #6, #7: 28k and 28l's added variants kill the path respellings, the dedupe and the program-word squeeze on the
+adopt line and the drive lines after a throw (runs: reference 0 problems; each plant reads red on its variant). Survivor #4's
+`exit` 3 and -1 sit in 28m too. A plant that goes on at handoff after a throw (`n8_step6_fail_at_handoff_after_throw_goes_on`)
+stays alive on purpose: the run ends `'handoff'` either way, so it differs from the reference in no reading the claim names.
 
 #### C-TRUTH-29 · The child writes the facts by script and commits them before it throws
 

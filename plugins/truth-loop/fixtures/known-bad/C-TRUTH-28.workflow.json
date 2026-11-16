@@ -328,7 +328,7 @@
   {
    "name": "28k_spellings_after_throw",
    "row": "28k",
-   "why": "a child throws with a facts tail: the post-throw adopt line (and every drive line after it) holds each path as the run got it, never trimmed or collapsed: args.spec and each args.design entry (the second too) on --protect, truth.scripts_dir on --scripts-dir, args.repo on --root, the truth paths on the drive lines (fourth judge, survivor #1; \u00a74 item 9(a)); truth.facts_path itself is 28j",
+   "why": "a child throws with a facts tail: the post-throw adopt line (and every drive line after it) holds each path as the run got it, never trimmed or collapsed: args.spec and each args.design entry (the second too) on --protect, truth.scripts_dir on --scripts-dir, args.repo on --root, the truth paths on the drive lines (fourth judge, survivor #1; \u00a74 item 9(a)); truth.facts_path itself is 28j; (fifth judge, survivors #3, #5, #6, #7) the same nine added variants as 25i, so every path respelling, the --protect count and the TG program word read the same on the adopt line and every drive line after a throw",
    "child": {
     "throws": "boom [facts-sha256: 6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081]"
    },
@@ -387,6 +387,71 @@
        "docs//design/./acme-ui.md"
       ]
      }
+    },
+    {
+     "label": "design_three_third_respelt",
+     "args_patch": {
+      "design": [
+       "docs/design/acme-design.md",
+       "docs/design/acme-ui.md",
+       "docs//design/./acme-third.md"
+      ]
+     }
+    },
+    {
+     "label": "spec_leading_dot_slash",
+     "args_patch": {
+      "spec": "./docs/specs/acme-spec.md"
+     }
+    },
+    {
+     "label": "design_leading_dot_slash",
+     "args_patch": {
+      "design": [
+       "./docs/design/acme-design.md"
+      ]
+     }
+    },
+    {
+     "label": "repo_inner_double_slash",
+     "args_patch": {
+      "repo": "$REPO/.//docs/.."
+     }
+    },
+    {
+     "label": "repo_two_trailing_slashes",
+     "args_patch": {
+      "repo": "$REPO//"
+     }
+    },
+    {
+     "label": "truth_scripts_dir_two_trailing_slashes",
+     "truth_patch": {
+      "scripts_dir": "$REPO/skills/truth-telling/scripts//"
+     }
+    },
+    {
+     "label": "truth_scripts_dir_inner_double_slash",
+     "truth_patch": {
+      "scripts_dir": "$REPO/skills//truth-telling/scripts"
+     }
+    },
+    {
+     "label": "design_given_twice",
+     "args_patch": {
+      "design": [
+       "docs/design/acme-design.md",
+       "docs/design/acme-design.md"
+      ]
+     }
+    },
+    {
+     "label": "design_equals_spec",
+     "args_patch": {
+      "design": [
+       "docs/specs/acme-spec.md"
+      ]
+     }
     }
    ],
    "expect": {
@@ -410,7 +475,7 @@
   {
    "name": "28l_spellings_after_a_throw_no_tail",
    "row": "28l",
-   "why": "the same as 28k when the throw message has no facts tail (the adopt line then holds --facts-sha none): the post-throw adopt line keeps truth.facts_path and every path of 28k as given (fourth judge, survivor #1)",
+   "why": "the same as 28k when the throw message has no facts tail (the adopt line then holds --facts-sha none): the post-throw adopt line keeps truth.facts_path and every path of 28k as given (fourth judge, survivor #1); (fifth judge, survivors #3, #5, #6, #7) the same nine added variants as 25i, so every path respelling, the --protect count and the TG program word read the same on the adopt line and every drive line after a throw",
    "child": {
     "throws": "boom"
    },
@@ -475,6 +540,71 @@
        "docs//design/./acme-ui.md"
       ]
      }
+    },
+    {
+     "label": "design_three_third_respelt",
+     "args_patch": {
+      "design": [
+       "docs/design/acme-design.md",
+       "docs/design/acme-ui.md",
+       "docs//design/./acme-third.md"
+      ]
+     }
+    },
+    {
+     "label": "spec_leading_dot_slash",
+     "args_patch": {
+      "spec": "./docs/specs/acme-spec.md"
+     }
+    },
+    {
+     "label": "design_leading_dot_slash",
+     "args_patch": {
+      "design": [
+       "./docs/design/acme-design.md"
+      ]
+     }
+    },
+    {
+     "label": "repo_inner_double_slash",
+     "args_patch": {
+      "repo": "$REPO/.//docs/.."
+     }
+    },
+    {
+     "label": "repo_two_trailing_slashes",
+     "args_patch": {
+      "repo": "$REPO//"
+     }
+    },
+    {
+     "label": "truth_scripts_dir_two_trailing_slashes",
+     "truth_patch": {
+      "scripts_dir": "$REPO/skills/truth-telling/scripts//"
+     }
+    },
+    {
+     "label": "truth_scripts_dir_inner_double_slash",
+     "truth_patch": {
+      "scripts_dir": "$REPO/skills//truth-telling/scripts"
+     }
+    },
+    {
+     "label": "design_given_twice",
+     "args_patch": {
+      "design": [
+       "docs/design/acme-design.md",
+       "docs/design/acme-design.md"
+      ]
+     }
+    },
+    {
+     "label": "design_equals_spec",
+     "args_patch": {
+      "design": [
+       "docs/specs/acme-spec.md"
+      ]
+     }
     }
    ],
    "expect": {
@@ -494,6 +624,843 @@
     },
     "child_error_cut": true
    }
+  },
+  {
+   "name": "28m_checker_fails_after_a_throw",
+   "row": "28m",
+   "why": "a child throws with a facts tail, then a checker answers non-zero: the first one ends the run at its phase, no later TG line, whatever ok, skipped, status or error read (fifth judge, survivor #2; section 4 item 10(c) 'after a throw'): plain exit 1 at claim and test (review is 28a), and at claim, test and review exit 1 beside ok true, skipped true, status pass or every pass field, exit 2 plain or with every pass field, exit 3 and exit -1; no handoff variant, since the run ends 'handoff' after a throw whether the last checker passed or not",
+   "child": {
+    "throws": "boom [facts-sha256: 6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081]"
+   },
+   "variants": [
+    {
+     "label": "claim_fails",
+     "tg": {
+      "drive:claim:checker": "fail"
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "test_fails",
+     "tg": {
+      "drive:test:checker": "fail"
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "claim_exit1_ok_true",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit1_skipped_true",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "skipped": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit1_status_pass",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit1_all_pass_fields_error_null",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true,
+        "skipped": true,
+        "status": "pass",
+        "error": null
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit2",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit2_all_pass_fields_error_null",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "ok": true,
+        "skipped": true,
+        "status": "pass",
+        "error": null
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit3",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 3,
+        "process_exit": 3
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit_minus1",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": -1,
+        "process_exit": -1
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "test_exit1_ok_true",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "test_exit1_skipped_true",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "skipped": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "test_exit1_status_pass",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "test_exit1_all_pass_fields_error_null",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true,
+        "skipped": true,
+        "status": "pass",
+        "error": null
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "test_exit2",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "test_exit2_all_pass_fields_error_null",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "ok": true,
+        "skipped": true,
+        "status": "pass",
+        "error": null
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "test_exit3",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 3,
+        "process_exit": 3
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "test_exit_minus1",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": -1,
+        "process_exit": -1
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "review_exit1_ok_true",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "review_exit1_skipped_true",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "skipped": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "review_exit1_status_pass",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "review_exit1_all_pass_fields_error_null",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true,
+        "skipped": true,
+        "status": "pass",
+        "error": null
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "review_exit2",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "review_exit2_all_pass_fields_error_null",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "ok": true,
+        "skipped": true,
+        "status": "pass",
+        "error": null
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "review_exit3",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 3,
+        "process_exit": 3
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "review_exit_minus1",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": -1,
+        "process_exit": -1
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": true,
+       "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review",
+       "child_ran": true
+      },
+      "child_error_cut": true,
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    }
+   ]
   }
  ],
  "mutants": [
@@ -870,6 +1837,355 @@
     }
    ],
    "problem_contains": "spec_respelt: adopt: --protect"
+  },
+  {
+   "name": "m28_tgs_squeezed_adopt_after_throw_only",
+   "why": "the program word of the adopt line after a throw squeezed to one slash when args.repo ends in one (the word is args.repo as given + / + the scripts dir + /truth_gate.py; section 4 item 10(b))",
+   "rows": [
+    "28k_spellings_after_throw",
+    "28l_spellings_after_a_throw_no_tail"
+   ],
+   "plant": [
+    {
+     "replace": "const ad = await tg('adopt', `${TGS} adopt --root",
+     "with": "const ad = await tg('adopt', `${thrown === null ? TGS : ((p) => p.replace(/\\/{2,}/g, '/'))(TGS)} adopt --root"
+    }
+   ],
+   "problem_contains": "repo_trailing_slash: flags: the program word"
+  },
+  {
+   "name": "m28_tgs_squeezed_drive_after_throw_only",
+   "why": "the program word of every drive line after a throw squeezed to one slash when args.repo ends in one (section 4 item 10(b))",
+   "rows": [
+    "28k_spellings_after_throw",
+    "28l_spellings_after_a_throw_no_tail"
+   ],
+   "plant": [
+    {
+     "replace": "`${TGS} drive ${ph}${probe ? ' --resume-only' : ''} --root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}`)",
+     "with": "`${TR.child_error ? ((p) => p.replace(/\\/{2,}/g, '/'))(TGS) : TGS} drive ${ph}${probe ? ' --resume-only' : ''} --root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}`)"
+    }
+   ],
+   "problem_contains": "repo_trailing_slash: flags: the program word"
+  },
+  {
+   "name": "m28_spec_leading_dotslash_cut_adopt",
+   "why": "a leading ./ cut from args.spec on the adopt line's --protect (section 4 item 9(a))",
+   "rows": [
+    "28k_spellings_after_throw",
+    "28l_spellings_after_a_throw_no_tail"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec.replace(/^(\\.\\/)+/, '')} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "spec_leading_dot_slash: adopt: --protect ./docs/specs/acme-spec.md missing"
+  },
+  {
+   "name": "m28_design_leading_dotslash_cut_adopt",
+   "why": "a leading ./ cut from a design doc on the adopt line's --protect (section 4 item 9(a))",
+   "rows": [
+    "28k_spellings_after_throw",
+    "28l_spellings_after_a_throw_no_tail"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d.replace(/^(\\.\\/)+/, '')}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "design_leading_dot_slash: adopt: --protect ./docs/design/acme-design.md missing"
+  },
+  {
+   "name": "m28_repo_inner_slashes_squeezed_adopt_root",
+   "why": "an inner // and a . segment squeezed out of args.repo on the adopt line's --root (section 4 item 9(a))",
+   "rows": [
+    "28k_spellings_after_throw",
+    "28l_spellings_after_a_throw_no_tail"
+   ],
+   "plant": [
+    {
+     "replace": "adopt --root ${A.repo} --branch",
+     "with": "adopt --root ${A.repo.replace(/\\/{2,}(?=[^/])/g, '/')} --branch"
+    }
+   ],
+   "problem_contains": "repo_inner_double_slash: flags: --root"
+  },
+  {
+   "name": "m28_repo_inner_slashes_squeezed_drive_root",
+   "why": "an inner // squeezed out of args.repo on a drive line's --root (section 4 item 9(a))",
+   "rows": [
+    "28k_spellings_after_throw",
+    "28l_spellings_after_a_throw_no_tail"
+   ],
+   "plant": [
+    {
+     "replace": "`${TGS} drive ${ph}${probe ? ' --resume-only' : ''} --root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}`)",
+     "with": "`${TGS} drive ${ph}${probe ? ' --resume-only' : ''} --root ${A.repo.replace(/\\/{2,}(?=[^/])/g, '/')} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}`)"
+    }
+   ],
+   "problem_contains": "repo_inner_double_slash: flags: --root"
+  },
+  {
+   "name": "m28_repo_two_trailing_slashes_to_one",
+   "why": "two trailing slashes of args.repo cut to one on a --root (section 4 item 9(a))",
+   "rows": [
+    "28k_spellings_after_throw",
+    "28l_spellings_after_a_throw_no_tail"
+   ],
+   "plant": [
+    {
+     "replace": "adopt --root ${A.repo} --branch",
+     "with": "adopt --root ${A.repo.replace(/\\/{2,}$/, '/')} --branch"
+    }
+   ],
+   "problem_contains": "repo_two_trailing_slashes: flags: --root"
+  },
+  {
+   "name": "m28_truth_scripts_dir_two_trailing_slashes_to_one_adopt",
+   "why": "two trailing slashes of truth.scripts_dir cut to one on the adopt line's --scripts-dir (section 4 item 9(a))",
+   "rows": [
+    "28k_spellings_after_throw",
+    "28l_spellings_after_a_throw_no_tail"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir.replace(/\\/{2,}$/, '/')} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "truth_scripts_dir_two_trailing_slashes: adopt: --scripts-dir"
+  },
+  {
+   "name": "m28_truth_scripts_dir_inner_squeezed_adopt",
+   "why": "an inner // of truth.scripts_dir squeezed on the adopt line's --scripts-dir (section 4 item 9(a))",
+   "rows": [
+    "28k_spellings_after_throw",
+    "28l_spellings_after_a_throw_no_tail"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir.replace(/\\/{2,}(?=[^/])/g, '/')} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "truth_scripts_dir_inner_double_slash: adopt: --scripts-dir"
+  },
+  {
+   "name": "m28_design_deduped",
+   "why": "a design doc given twice protected once: --protect deduped (section 4 item 10(a))",
+   "rows": [
+    "28k_spellings_after_throw",
+    "28l_spellings_after_a_throw_no_tail"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${[...new Set(A.design)].map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "design_given_twice: adopt: --protect docs/design/acme-design.md stands 1 time(s)"
+  },
+  {
+   "name": "m28_design_equal_to_spec_dropped",
+   "why": "a design doc equal to args.spec dropped from the --protects: deduped against the spec (section 4 item 10(a))",
+   "rows": [
+    "28k_spellings_after_throw",
+    "28l_spellings_after_a_throw_no_tail"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.filter((d) => d !== A.spec).map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "design_equals_spec: adopt: --protect docs/specs/acme-spec.md stands 1 time(s)"
+  },
+  {
+   "name": "m28_design_third_on_collapsed",
+   "why": "the third design doc collapsed on the adopt line's --protect (section 4 item 9(a))",
+   "rows": [
+    "28k_spellings_after_throw",
+    "28l_spellings_after_a_throw_no_tail"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d, i) => `--protect ${i < 2 ? d : ((p) => p.replace(/^(\\.\\/)+/, '').split('/').filter((x, i) => i === 0 || (x && x !== '.')).join('/'))(d)}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "design_three_third_respelt: adopt: --protect docs//design/./acme-third.md missing"
+  },
+  {
+   "name": "m28_design_last_dropped_when_three",
+   "why": "the last of three design docs dropped from the adopt line's --protect (section 4 item 10(a))",
+   "rows": [
+    "28k_spellings_after_throw",
+    "28l_spellings_after_a_throw_no_tail"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.slice(0, 2).map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "design_three_third_respelt: adopt: --protect docs//design/./acme-third.md missing"
+  },
+  {
+   "name": "m28_protect_spec_twice",
+   "why": "args.spec protected twice on the adopt line after a throw too (section 4 item 10(a))",
+   "rows": [
+    "28e_four_passes_stop_at_handoff"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${[A.spec, ...A.design].map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "row: adopt: --protect docs/specs/acme-spec.md stands 2 time(s)"
+  },
+  {
+   "name": "m28m_step6_ok_and_status_pass",
+   "why": "every pass field beside exit 1 at claim after a throw goes on (section 4 item 10(c))",
+   "rows": [
+    "28m_checker_fails_after_a_throw"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(r.ok === true && r.status === 'pass')) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "claim_exit1_all_pass_fields_error_null: result: stopped_at"
+  },
+  {
+   "name": "m28m_step6_ok_after_throw_only",
+   "why": "after a throw, ok true beside exit 1 reads as a pass (section 4 item 10(c))",
+   "rows": [
+    "28m_checker_fails_after_a_throw"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(thrown !== null && r.ok === true)) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "claim_exit1_ok_true: result: stopped_at"
+  },
+  {
+   "name": "m28m_step6_skipped_after_throw_only",
+   "why": "after a throw, skipped true beside exit 1 reads as a pass (section 4 item 10(c))",
+   "rows": [
+    "28m_checker_fails_after_a_throw"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(thrown !== null && r.skipped === true)) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "claim_exit1_skipped_true: result: stopped_at"
+  },
+  {
+   "name": "m28m_step6_status_pass_after_throw_only",
+   "why": "after a throw, status pass beside exit 1 reads as a pass (section 4 item 10(c))",
+   "rows": [
+    "28m_checker_fails_after_a_throw"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(thrown !== null && r.status === 'pass')) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "claim_exit1_status_pass: result: stopped_at"
+  },
+  {
+   "name": "m28m_step6_exit2_after_throw_only",
+   "why": "after a throw, exit 2 reads as a pass (section 4 item 10(c))",
+   "rows": [
+    "28m_checker_fails_after_a_throw"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(thrown !== null && r.exit === 2)) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "claim_exit2: result: stopped_at"
+  },
+  {
+   "name": "m28m_step6_fail_at_claim_or_test_after_throw_goes_on",
+   "why": "after a throw, a failing claim or test checker goes on (section 4 item 10(c))",
+   "rows": [
+    "28m_checker_fails_after_a_throw"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(thrown !== null && (ph === 'claim' || ph === 'test'))) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "claim_fails: result: stopped_at"
+  },
+  {
+   "name": "m28m_step6_exit_ge3_goes_on",
+   "why": "an exit of 3 or more goes on after a throw (section 4 item 10(c))",
+   "rows": [
+    "28m_checker_fails_after_a_throw"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(r.exit > 2)) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "claim_exit3: result: stopped_at"
+  },
+  {
+   "name": "m28m_step6_exit_negative_goes_on",
+   "why": "a negative exit goes on after a throw (section 4 item 10(c))",
+   "rows": [
+    "28m_checker_fails_after_a_throw"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(r.exit < 0)) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "claim_exit_minus1: result: stopped_at"
+  },
+  {
+   "name": "m28m_step6_ok_and_status_pass_at_test",
+   "why": "every pass field beside exit 1 at test after a throw goes on (section 4 item 10(c))",
+   "rows": [
+    "28m_checker_fails_after_a_throw"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(ph === 'test' && r.ok === true && r.status === 'pass')) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "test_exit1_all_pass_fields_error_null: result: stopped_at"
+  },
+  {
+   "name": "m28m_step6_ok_and_status_pass_at_review",
+   "why": "every pass field beside exit 1 at review after a throw goes on (section 4 item 10(c))",
+   "rows": [
+    "28m_checker_fails_after_a_throw"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(ph === 'review' && r.ok === true && r.status === 'pass')) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "review_exit1_all_pass_fields_error_null: result: stopped_at"
   }
  ]
 }

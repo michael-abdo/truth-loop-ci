@@ -254,7 +254,7 @@
   {
    "name": "25i_path_spellings_kept",
    "row": "25i",
-   "why": "a path spelt with a trailing slash, a leading ./ or doubled slashes reaches every line and the child call exactly as given (nothing trimmed, collapsed or dropped as a default): fixtures_dir, claims_path, map_path, and (second-judge survivor #1) facts_path, handoff_path, scripts_dir, args.spec; the same spellings reach the adopt line as given (--protect args.spec and each design doc, --scripts-dir truth.scripts_dir, second-judge round 3, survivors #1); args.design as given (survivor #1); args.repo with a trailing slash stays on every drive, plan and adopt line (survivor #4); each design doc of a list is kept as given, the second one too (fourth judge, survivor #3)",
+   "why": "a path spelt with a trailing slash, a leading ./ or doubled slashes reaches every line and the child call exactly as given (nothing trimmed, collapsed or dropped as a default): fixtures_dir, claims_path, map_path, and (second-judge survivor #1) facts_path, handoff_path, scripts_dir, args.spec; the same spellings reach the adopt line as given (--protect args.spec and each design doc, --scripts-dir truth.scripts_dir, second-judge round 3, survivors #1); args.design as given (survivor #1); args.repo with a trailing slash stays on every drive, plan and adopt line (survivor #4); each design doc of a list is kept as given, the second one too (fourth judge, survivor #3); (fifth judge, survivors #3, #5, #6, #7; section 4 item 10) a third design doc respelt, a leading ./ on args.spec and on a design doc, an inner // or two trailing slashes on args.repo, two trailing slashes or an inner // on truth.scripts_dir all pass on as given on every line; each --protect value stands once per occurrence in [args.spec, *args.design] (a design doc given twice stands twice, one equal to the spec stands beside the spec's); every TG line's program word is args.repo as given + / + the gate's scripts dir + /truth_gate.py (a trailing slash on args.repo shows as // there too, variants repo_trailing_slash and repo_two_trailing_slashes)",
    "variants": [
     {
      "label": "fixtures_trailing_slash",
@@ -314,6 +314,71 @@
       "design": [
        "docs/design/acme-design.md",
        "docs//design/./acme-ui.md"
+      ]
+     }
+    },
+    {
+     "label": "design_three_third_respelt",
+     "args_patch": {
+      "design": [
+       "docs/design/acme-design.md",
+       "docs/design/acme-ui.md",
+       "docs//design/./acme-third.md"
+      ]
+     }
+    },
+    {
+     "label": "spec_leading_dot_slash",
+     "args_patch": {
+      "spec": "./docs/specs/acme-spec.md"
+     }
+    },
+    {
+     "label": "design_leading_dot_slash",
+     "args_patch": {
+      "design": [
+       "./docs/design/acme-design.md"
+      ]
+     }
+    },
+    {
+     "label": "repo_inner_double_slash",
+     "args_patch": {
+      "repo": "$REPO/.//docs/.."
+     }
+    },
+    {
+     "label": "repo_two_trailing_slashes",
+     "args_patch": {
+      "repo": "$REPO//"
+     }
+    },
+    {
+     "label": "truth_scripts_dir_two_trailing_slashes",
+     "truth_patch": {
+      "scripts_dir": "$REPO/skills/truth-telling/scripts//"
+     }
+    },
+    {
+     "label": "truth_scripts_dir_inner_double_slash",
+     "truth_patch": {
+      "scripts_dir": "$REPO/skills//truth-telling/scripts"
+     }
+    },
+    {
+     "label": "design_given_twice",
+     "args_patch": {
+      "design": [
+       "docs/design/acme-design.md",
+       "docs/design/acme-design.md"
+      ]
+     }
+    },
+    {
+     "label": "design_equals_spec",
+     "args_patch": {
+      "design": [
+       "docs/specs/acme-spec.md"
       ]
      }
     }
@@ -1190,6 +1255,188 @@
     }
    ],
    "problem_contains": "design_two_second_respelt: adopt: --protect"
+  },
+  {
+   "name": "m25_gate_scripts_dir_squeezed_adopt",
+   "why": "the gate scripts folder squeezed to one slash on the adopt line when args.repo ends in one (args.repo as given + / + the scripts dir; section 4 item 9(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${((p) => p.replace(/\\/{2,}/g, '/'))(S)} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "repo_trailing_slash: adopt: --scripts-dir"
+  },
+  {
+   "name": "m25_spec_leading_dotslash_cut_adopt",
+   "why": "a leading ./ cut from args.spec on the adopt line's --protect (section 4 item 9(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec.replace(/^(\\.\\/)+/, '')} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "spec_leading_dot_slash: adopt: --protect ./docs/specs/acme-spec.md missing"
+  },
+  {
+   "name": "m25_design_leading_dotslash_cut_adopt",
+   "why": "a leading ./ cut from a design doc on the adopt line's --protect (section 4 item 9(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d.replace(/^(\\.\\/)+/, '')}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "design_leading_dot_slash: adopt: --protect ./docs/design/acme-design.md missing"
+  },
+  {
+   "name": "m25_repo_inner_slashes_squeezed_adopt_root",
+   "why": "an inner // and a . segment squeezed out of args.repo on the adopt line's --root (section 4 item 9(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "adopt --root ${A.repo} --branch",
+     "with": "adopt --root ${A.repo.replace(/\\/{2,}(?=[^/])/g, '/')} --branch"
+    }
+   ],
+   "problem_contains": "repo_inner_double_slash: flags: --root"
+  },
+  {
+   "name": "m25_repo_inner_slashes_squeezed_drive_root",
+   "why": "an inner // squeezed out of args.repo on a drive line's --root (section 4 item 9(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "`${TGS} drive ${ph}${probe ? ' --resume-only' : ''} --root ${A.repo} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}`)",
+     "with": "`${TGS} drive ${ph}${probe ? ' --resume-only' : ''} --root ${A.repo.replace(/\\/{2,}(?=[^/])/g, '/')} --slug ${A.slug} --facts ${TP.facts} --map ${TP.map} ${FL[ph]}`)"
+    }
+   ],
+   "problem_contains": "repo_inner_double_slash: flags: --root"
+  },
+  {
+   "name": "m25_repo_two_trailing_slashes_to_one",
+   "why": "two trailing slashes of args.repo cut to one on a --root (section 4 item 9(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "adopt --root ${A.repo} --branch",
+     "with": "adopt --root ${A.repo.replace(/\\/{2,}$/, '/')} --branch"
+    }
+   ],
+   "problem_contains": "repo_two_trailing_slashes: flags: --root"
+  },
+  {
+   "name": "m25_truth_scripts_dir_two_trailing_slashes_to_one_adopt",
+   "why": "two trailing slashes of truth.scripts_dir cut to one on the adopt line's --scripts-dir (section 4 item 9(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir.replace(/\\/{2,}$/, '/')} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "truth_scripts_dir_two_trailing_slashes: adopt: --scripts-dir"
+  },
+  {
+   "name": "m25_truth_scripts_dir_inner_squeezed_adopt",
+   "why": "an inner // of truth.scripts_dir squeezed on the adopt line's --scripts-dir (section 4 item 9(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir.replace(/\\/{2,}(?=[^/])/g, '/')} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "truth_scripts_dir_inner_double_slash: adopt: --scripts-dir"
+  },
+  {
+   "name": "m25_design_deduped",
+   "why": "a design doc given twice protected once: --protect deduped (section 4 item 10(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${[...new Set(A.design)].map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "design_given_twice: adopt: --protect docs/design/acme-design.md stands 1 time(s)"
+  },
+  {
+   "name": "m25_design_equal_to_spec_dropped",
+   "why": "a design doc equal to args.spec dropped from the --protects: deduped against the spec (section 4 item 10(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.filter((d) => d !== A.spec).map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "design_equals_spec: adopt: --protect docs/specs/acme-spec.md stands 1 time(s)"
+  },
+  {
+   "name": "m25_design_third_on_collapsed",
+   "why": "the third design doc collapsed on the adopt line's --protect (section 4 item 9(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d, i) => `--protect ${i < 2 ? d : ((p) => p.replace(/^(\\.\\/)+/, '').split('/').filter((x, i) => i === 0 || (x && x !== '.')).join('/'))(d)}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "design_three_third_respelt: adopt: --protect docs//design/./acme-third.md missing"
+  },
+  {
+   "name": "m25_design_last_dropped_when_three",
+   "why": "the last of three design docs dropped from the adopt line's --protect (section 4 item 10(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.slice(0, 2).map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "design_three_third_respelt: adopt: --protect docs//design/./acme-third.md missing"
+  },
+  {
+   "name": "m25_protect_spec_twice",
+   "why": "args.spec protected twice (once more than its occurrences; section 4 item 10(a))",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${[A.spec, ...A.design].map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "adopt: --protect docs/specs/acme-spec.md stands 2 time(s)"
   }
  ]
 }

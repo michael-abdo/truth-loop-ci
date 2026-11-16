@@ -700,6 +700,13 @@ def path_values(args, truth):
     return {k: truth[k] if k in truth else d.format(slug=args["slug"]) for k, d in PATH_DEFAULTS}
 
 
+def gate_dir_of(args):
+    """The gate's scripts folder as the base workflow spells it: args.scripts_dir when absolute, else args.repo as given
+    + "/" + args.scripts_dir, so a trailing slash on args.repo gives `//` (claims section 4 item 9(a))."""
+    sd = args["scripts_dir"]
+    return sd if sd.startswith("/") else f"{args['repo']}/{sd}"
+
+
 def line_values(args, truth):
     """The value each TG-line flag must carry, from the row's own args and truth, never from the workflow."""
     p = path_values(args, truth)
@@ -749,6 +756,9 @@ def flag_problems(res, ctx):
                 if got != [str(want[f]).strip()]:
                     out.append(f"flags: {f} {got} on the {tg_label(t)} line (call {c['i']}), want [{str(want[f]).strip()!r}]")
             where = f"on the {tg_label(t)} line (call {c['i']})"
+            prog = gate_dir_of(ctx["args"]) + "/truth_gate.py"  # the program word: args.repo as given + "/" + the scripts dir (§4 item 10(b))
+            if t["script"] != prog:
+                out.append(f"flags: the program word {t['script']!r} {where}, want {prog!r} (args.repo as given, a trailing slash shows as `//`)")
             seen = {n: len(v) for n, v in t["flags"].items()}
             for s in t["switches"]:
                 seen[s] = seen.get(s, 0) + 1
@@ -877,8 +887,7 @@ def expected_child_args(args, truth, plan):
     want = {k: truth[k] for k in ("target", "claims_path", "scripts_dir", "review_model", "test_command")}
     want.update({"repo": args["repo"], "slug": plan["child_slug"], "base": plan["head"], "spec_path": args["spec"]})
     want.update(path_values(args, truth))
-    sd = args["scripts_dir"]
-    want["gate_scripts_dir"] = sd if sd.startswith("/") else f"{args['repo']}/{sd}"
+    want["gate_scripts_dir"] = gate_dir_of(args)
     for k in OPTIONAL_FROM_TRUTH:
         if k in truth:
             want[k] = truth[k]
@@ -944,15 +953,18 @@ def adopt_problems(res, want, ctx):
     branch = f"truth/{plan['child_slug']}-review"
     if flag_values(rest, "--branch") != [branch]:
         out.append(f"adopt: --branch {flag_values(rest, '--branch')}, want [{branch!r}]")
-    sd = args["scripts_dir"]
-    gate_dir = sd if sd.startswith("/") else f"{args['repo']}/{sd}"
+    gate_dir = gate_dir_of(args)
     dirs, prot = flag_values(rest, "--scripts-dir"), flag_values(rest, "--protect")
     for d in (truth["scripts_dir"], gate_dir):
         if d not in dirs:
             out.append(f"adopt: --scripts-dir {d} missing (got {dirs})")
-    for p in [args["spec"], *args["design"]]:
+    protect_want = [args["spec"], *args["design"]]
+    for p in dict.fromkeys(protect_want):  # once per occurrence in [args.spec, *args.design], never deduped (§4 item 10(a))
         if p not in prot:
             out.append(f"adopt: --protect {p} missing (got {prot})")
+        elif prot.count(p) != protect_want.count(p):
+            out.append(f"adopt: --protect {p} stands {prot.count(p)} time(s), want {protect_want.count(p)} (once per occurrence in "
+                       f"[args.spec, *args.design], never deduped; got {prot})")
     # exactly those two folders and exactly the spec and the design docs: a changed file under any other --scripts-dir
     # ends `scripts_changed`, a --protect on a file the child rewrites (the claims doc, the map) ends `spec_changed`
     extra_dirs = [d for d in dirs if d not in (truth["scripts_dir"], gate_dir)]
@@ -1242,7 +1254,7 @@ def test_C_TRUTH_25_one_child_call_with_the_spec_arguments(tmp_path, name):
 @pytest.mark.parametrize("name", row_names(FIX_27))
 def test_C_TRUTH_27_step6_adopt_then_four_checker_rows(tmp_path, name):
     """@claim C-TRUTH-27 · rows 27a to 27i. After the child returns: one adopt line with the step-5 flags, then the
-    checker-mode drives in order; the first non-zero or void answer ends the run with no later TG line (a non-zero exit with status pass, or exit 1 or 2 beside ok true, skipped true or both, at every phase too, 27b); a void or
+    checker-mode drives in order; the first non-zero or void answer ends the run with no later TG line (a non-zero exit with status pass, or exit 1 or 2 beside ok true, skipped true or both, at every phase too, 27b: exit alone decides, whatever ok, skipped, status or error read, alone or together, exits 1, 2, 3 and -1); a void or
     failed plan or adopt stops at claim; the workflow never throws after its first agent call; no drive line holds --timeout, and none --id-pattern
     unless truth gives one (27i)."""
     check_row(tmp_path, FIX_27, name)
@@ -1250,10 +1262,11 @@ def test_C_TRUTH_27_step6_adopt_then_four_checker_rows(tmp_path, name):
 
 @pytest.mark.parametrize("name", row_names(FIX_28))
 def test_C_TRUTH_28_a_child_throw_is_caught_and_fails_closed(tmp_path, name):
-    """@claim C-TRUTH-28 · rows 28a to 28l. A child throw E: child_ran true, child_error = E's first 2000 characters,
+    """@claim C-TRUTH-28 · rows 28a to 28m. A child throw E: child_ran true, child_error = E's first 2000 characters,
     the facts hash read from E's tail before the cut (else none), adopt with --allow-missing --facts --facts-sha,
     then the checker drives; four passes still stop at handoff; the workflow never throws. A throw with an empty or
     no message is a throw too (28i), only a lower-case hex tail is a digest (28d), and the post-throw adopt and the
     drive lines after it name facts_path and every other path as the run got it, never respelt, with or without a facts
-    tail (28j, 28k, 28l)."""
+    tail (28j, 28k, 28l); the adopt line's --protect count and every program word read the same there. A failing
+    checker after a throw ends the run at its phase, whatever ok, skipped, status or error read (28m)."""
     check_row(tmp_path, FIX_28, name)
