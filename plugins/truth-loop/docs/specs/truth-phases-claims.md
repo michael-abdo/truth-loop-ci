@@ -321,9 +321,12 @@ unchanged.
 Covers: R-TRUTH-06
 
 **Predicate.** `facts --root R --facts P --slug S --claims C --map M --facts-json J [--base B]` with a valid J exits
-0, writes at R/P exactly the canonical bytes of Derive(J), leaves no other new file in P's folder, and prints `{ok:
-true, exit: 0, phase: "facts", path: P, models, contradicts, invented, toothless, survivors}`, `models` = J's and the
-four lists = the file's. **Scope** `facts` with a valid J. **Evidence** E3 + E4 (the file, read by the test).
+0, writes at R/P exactly the canonical bytes of Derive(J) (`slug` = `--slug`; `bound` read from the disk at write
+time), replaces P as a whole (R-TRUTH-06 "leaves no reader a partial file": a reader that opened P before the run
+reads the old complete file after it, never the new bytes, an empty file or half of either), leaves no other new
+file in P's folder, and prints `{ok: true, exit: 0, phase: "facts", path: P, models, contradicts, invented,
+toothless, survivors}`, `models` = J's and the four lists = the file's. **Scope** `facts` with a valid J.
+**Evidence** E3 + E4 (the file, read by the test).
 **Rows.** 10a G, `--base` G's HEAD, J0 = models {model-c, model-t, model-r, model-k, model-j}; independence_ok true;
 recheck {changed true, entries [SUPPORTED C-ACME-01 true; CONTRADICTS `C-ACME-09 e15` false; INVENTED C-ACME-02
 true]}; equivalents {checked 3, survivors [M7: input I7, breaks B7, kill_row K7], equivalent [M2]} → `recheck`
@@ -331,16 +334,35 @@ true]}; equivalents {checked 3, survivors [M7: input I7, breaks B7, kill_row K7]
 `equivalents` {checked 3, survivors [M7], judged {M2, M7}, details {M7: {I7, B7, K7}}}, `bound` = the test's
 digests; 10b G+`C-ACME-01.extra.json` → `bound.fixtures` keys = the map's non-null `known_bad` values only; 10c the
 test file edited before the write → `bound.tests` holds its new digest; 10d `equivalents` and `models.equivalents`
-null → `equivalents` null; 10e 10a twice → identical bytes; 10f `independence_ok` false in J → false in the file.
-**Tautology.** Expected objects come from Derive applied by the test, never from the echo; 10e is idempotency.
+null → `equivalents` null; 10e 10a twice → identical bytes; 10f `independence_ok` false in J → false in the file; 10g
+10a with a handle on P opened before the run → that handle still reads G's old bytes whole after the run (a build
+that truncates or rewrites P in place shows the new, an empty or a half file through it) and a fresh open reads
+Derive(J); 10h the claims doc and the map's `C-ACME-01` fixture edited on disk before the write (map not rebuilt) →
+`bound.claims` and that fixture's `bound.fixtures` entry hold the edited bytes' digests, not the committed ones; 10i
+J1 = models alpha-c, alpha-t, alpha-r, alpha-k, alpha-j; independence_ok false; recheck {changed false, entries
+[CONTRADICTS C-ACME-03 true; CONTRADICTS C-ACME-04 false; INVENTED C-ACME-05 false; INVENTED C-ACME-06 true;
+SUPPORTED C-ACME-07 false; SUPPORTED C-ACME-08 true; CONTRADICTS C-ACME-07 true]}; equivalents {checked 11,
+survivors [S1, S2, S3, three different detail sets], equivalent [E1, E2]}, with `--slug beta` over G's earlier file
+(slug `acme`) → slug `beta`; `recheck` {changed false, entries 7, contradicts [C-ACME-03, C-ACME-04, C-ACME-07],
+invented [C-ACME-05, C-ACME-06], toothless [C-ACME-04, C-ACME-05, C-ACME-07]}; `equivalents` {checked 11, survivors
+[S1, S2, S3], judged {E1, E2, S1, S2, S3}, details of the three}; the models, the flag and the counts differ from
+G's file.
+**Tautology.** Expected objects come from Derive applied by the test, never from the echo; 10e is idempotency. 10a's J
+is small and symmetric (3 entries, one survivor, one equivalent, flags and models equal to G's file's), so a writer that
+hard-codes a count, a flag, a slug or a name, or copies one from the earlier file, passes it; 10i gives every field
+Derive reads a value 10a never gives and checks its expected object against the values above first. 10g's held handle
+is the proxy for "no reader sees a partial file": it reads red on an in-place rewrite and green on a replace by rename
+(a delete-then-create also reads green, the reading R-TRUTH-06 allows). 10h edits two bound files after G was built, so
+a digest taken from HEAD or from `--base` differs from the one on disk.
 
 #### C-TRUTH-11 · A bad J is refused, and no file or partial file results
 
 Covers: R-TRUTH-06
 
 **Predicate.** Every J that is not valid → exit 2 `facts_invalid:`; the file at P is byte for byte what it was
-(absent stays absent); no new file in P's folder. No `--facts-json` → `usage:`. **Scope** `facts` with a bad J.
-**Evidence** E1 + E3 + E4.
+(absent stays absent); no new file in P's folder. No `--facts-json` → `usage:`. Each of these answers prints `ok`
+false, `phase` "facts" and an `error` that starts with its token (C-TRUTH-01 gives every exit 2 answer this shape,
+but its rows never reach a facts refusal). **Scope** `facts` with a bad J. **Evidence** E1 + E3 + E4.
 **Rows** (each on G with P absent, then with G's facts at P): 11a a `verdict` `MAYBE` (spec line); 11b
 `models.tests` = `" "`; 11c `models.review` = `"a\nb"`; = `"a\u2028b"`; 11d `models.equivalents` set with
 `equivalents` null, and the reverse; 11e `entries` an object; an entry without `test_can_say_no`; `test_can_say_no` =
@@ -357,7 +379,10 @@ line separators (`\n \r \v \f \x1c \x1d \x1e \x85` U+2028 U+2029) inside it or a
 **Tautology.** Each row asserts the token and the file bytes, so an exit 2 after a write still reads red. 11a to 11i
 sample about a fifth of the clauses above, so a writer that checked only those would pass them; 11j builds its
 slots from the valid J itself (a key added to J without a slot reads red) and refuses first each value with the
-test's own copy of 0.1.
+test's own copy of 0.1. The answer check reads `ok`, `phase` and the token from the answer itself, and its known-bad
+answers include a refusal with `ok` true, one with `phase` "review", one whose `error` has no token and one whose
+`error` is null, so a build that refuses with a wrong envelope reads red; where a row fixes the token, an answer
+with another token is a known-bad one too (12m leaves the token open, so it accepts any `^[a-z][a-z_]*: `).
 
 #### C-TRUTH-12 · Carry-forward: no finding is lost unless judged again or gone from the map
 
@@ -370,7 +395,10 @@ E.carried.survivors) minus drops; `carried.details[n]` = E's `equivalents.detail
 carried survivor. A name drops iff (1) it fullmatches the map's `id_pattern` and is no key of the map's `claims`, or
 (2) J judged it again: a J entry's `claim` equals it exactly (contradicts, toothless), or J's judge named it exactly
 as survivor or equivalent (survivors). An E that exists and is no valid facts file → exit 2 `facts_invalid:`,
-nothing written (§4 Q1). **Scope** `facts`, the `carried` key. **Evidence** E3 + E4.
+nothing written (§4 Q1). A `--base` that names no commit in R's repository (a hex id no commit has, a name no ref
+has) is bad input: exit 2 with `ok` false, `phase` "facts" and an `error` starting `^[a-z][a-z_]*: `, nothing
+written; it is never read as an absent file, which would carry nothing and drop every earlier finding unseen (§4
+Q1; R1 fail closed). **Scope** `facts`, the `carried` key. **Evidence** E3 + E4.
 **Rows.** 12a disk E contradicts [C-ACME-09 e15, claims §0.4], J's one entry SUPPORTED `C-ACME-09 e16` → both
 carried; 12b the entry `C-ACME-09 e15` → [claims §0.4] (spec line); 12c the entry `c-acme-09 e15` → both; 12d E
 survivors [M7] with details, J's judge named only M2 → carried.survivors [M7], details copied; 12e the judge names M7
@@ -378,9 +406,20 @@ equivalent → dropped; 12f J `equivalents` null → kept; 12g E contradicts [C-
 present → kept; 12h E carried.toothless [C-ACME-01], no J entry for it → kept; 12i E1 (contradicts [X note])
 committed at B, E2 (contradicts [Y note]) on disk: `--base B` → X only, no `--base` → Y only; 12j B without the file,
 E2 on disk, `--base B` → nothing carried; 12k J survivor M7 again → in `equivalents.survivors`, not carried; 12l E =
-`{"schema": 1}` → exit 2, nothing written.
+`{"schema": 1}` → exit 2, nothing written; 12m E on disk with contradicts [C-ACME-09 e15, claims §0.4], then
+`--base 0123456789abcdef0123456789abcdef01234567` (a hex id no commit has) and `--base no-such-commit` (a name no
+ref has) → exit 2, `ok` false, `phase` "facts", an `error` starting `^[a-z][a-z_]*: `, the file at P byte for byte
+as it was, no new file in P's folder; 12n E = G's facts with `carried` {contradicts [], toothless [], survivors
+[M7], details {M7: {I7, B7, K7}}} and an empty `equivalents` (M7 stands in `carried` only, a survivor an earlier run
+carried itself), J judging nothing → `carried.survivors` [M7] with M7's details {I7, B7, K7} copied from
+`carried.details`.
 **B_o.** C-TRUTH-37 runs the rule across two real runs.
-**Tautology.** 12c and 12i kill a fold and a disk read; expected lists come from the rule applied by the test.
+**Tautology.** 12c and 12i kill a fold and a disk read; expected lists come from the rule applied by the test. 12m
+kills a build that reads a `--base` git cannot resolve as "the file is absent" (it exits 0 and drops the earlier
+findings) and one that refuses after it wrote; its token stays open because the spec names none. 12n kills a build
+that reads a carried survivor's details from `equivalents.details` only, loses them, or drops the earlier file's
+own `carried` lists (12n's earlier file holds M7 in `carried` alone, so 12d's source, `equivalents.details`, does not
+reach it).
 
 #### C-TRUTH-13 · Review gate: bad facts fail; the findings; the report's key order
 
@@ -393,9 +432,10 @@ or the doc is gone, a map-named test file or map `known_bad` file differs from `
 or a `bound` path is no longer map-named. With a valid file: `recheck_contradicts` (the names) iff
 `recheck.contradicts` ≠ []; `recheck_toothless` iff `recheck.toothless` ≠ []; `judge_survivors` (the mutants) iff
 `equivalents.survivors` ≠ []; `judge_missing` iff `equivalents` is null; `carried_findings` (the three lists) iff a
-`carried` list ≠ []; `recheck.invented` alone never fails and prints as `invented`. Exit 0 iff no finding. The first
-six stdout keys are `ok, exit, phase, models, findings, invented`, `models` holding all five names. **Scope**
-`review`, part one. **Evidence** E1 + E3; E4 for 13g.
+`carried` list ≠ []; `recheck.invented` alone never fails and prints as `invented`. Exit 0 iff no finding. Every
+answer, the exit 1 ones too, prints `phase` "review" and `ok` true iff the exit is 0 (C-TRUTH-01 gives both, but its
+rows never reach an exit 1 review answer). The first six stdout keys are `ok, exit, phase, models, findings,
+invented`, `models` holding all five names. **Scope** `review`, part one. **Evidence** E1 + E3; E4 for 13g.
 **Rows** (each file valid and fresh unless the row targets that): 13a G → 0; 13b P absent; P a folder; P a link to
 itself; P a link to nothing → `facts_missing`; 13c `schema` `truth-review-facts/2`; no `bound`; a survivor not in
 `judged` (also one of two survivors); a blank `models.review`; `models.equivalents` set while `equivalents` is null,
@@ -413,25 +453,37 @@ key and list element takes each value its kind forbids (another type; a digest o
 padded, prefixed or not ASCII; another schema string; a blank, multi-line or non-string model name), and every key
 but a data key (a mutant name, a file path) goes absent, one slot per run → `facts_invalid`.
 **Tautology.** 13a passes; each negative changes one byte or key of it; 13i changes one slot of 13h's file, and 13h's
-own run is its control (the four findings, no `facts_invalid`).
+own run is its control (the four findings, no `facts_invalid`). Every row reads the answer's `phase` and `ok` beside
+its findings: `ok` true on an exit 1 answer, `ok` false on an exit 0 answer (13a, 13g) and a `phase` other than
+`review` each read red, so a build that sets those two keys by a rule of its own is caught.
 
 #### C-TRUTH-14 · Review gate: no reviewer, re-check or judge fold equal to an author
 
 Covers: R-TRUTH-07
 
-**Predicate.** With a valid fresh file, reviewer parts = `models.review` split at `+`: `review_equals_claims` /
-`review_equals_tests` iff a part is fold equal to `models.claims` / `models.tests`; `recheck_equals_review` /
-`recheck_equals_tests` iff `models.recheck` is fold equal to a part / to `models.tests`; `judge_equals_review` /
-`judge_equals_tests` the same for `models.equivalents` when set. Each finding names both models. Fold equality with
-`models.claims` never fails the re-check or the judge. **Scope** `review`, part two. **Evidence** E1 + E3.
+**Predicate.** With a valid fresh file, reviewer parts = `models.review` split at every `+` (a part may be blank, and
+a blank part folds equal to every name, §0.1): `review_equals_claims` / `review_equals_tests` iff a part is fold equal
+to `models.claims` / `models.tests`; `recheck_equals_review` / `recheck_equals_tests` iff `models.recheck` is fold
+equal to a part / to `models.tests`; `judge_equals_review` / `judge_equals_tests` the same for `models.equivalents`
+when set. Each finding names both models. Fold equality with `models.claims` never fails the re-check or the judge.
+**Scope** `review`, part two. **Evidence** E1 + E3.
 **Rows** (G's facts with the named models changed, `bound` fresh): 14a review `model-a`, tests `model-a` →
 `review_equals_tests`, both names in `models` (spec line); 14b review ` Model-C ` → `review_equals_claims`; 14c
 review `model-t-large` → `review_equals_tests` only; 14d recheck `model-r` → `recheck_equals_review`; `model-t` →
 `recheck_equals_tests`; 14e recheck `model-c` → 0; 14f equivalents `model-r` → `judge_equals_review`; `model-t` →
 `judge_equals_tests`; `model-c` → 0; 14g review `model` → both review findings among those printed; 14h a judge that
-ran on nothing (`checked` 0, lists empty) → 0; 14i review `opus-x+del-t` → `review_equals_tests` only.
+ran on nothing (`checked` 0, lists empty) → 0; 14i review `opus-x+del-t` → `review_equals_tests` only; 14j review
+`del-t+opus-x` → `review_equals_tests` only (the matching part comes first of two); 14k review
+`opus-x+del-t+gpt-y` → `review_equals_tests` only (the matching part in the middle of three); 14l review
+`opus-x+del-k+del-j+gpt-y` → `recheck_equals_review` and `judge_equals_review` only (a part inside the re-check's
+name and one inside the judge's name, both in the middle of four); 14m review `opus-x+` → `review_equals_claims`,
+`review_equals_tests`, `recheck_equals_review` and `judge_equals_review` (the blank part after the `+` folds equal to
+every name, so the gate fails closed on it).
 **Tautology.** 14b kills an exact compare and a missing strip, 14c and 14g each one-way substring test, 14i a missing
-split (no whole-name relation holds); 14e and 14h prove allowed cases.
+split (no whole-name relation holds) and a build that reads the first part only; 14e and 14h prove allowed cases. 14j
+kills a build that reads the last part only; 14k and 14l (the match sits in a middle part) one that reads the first
+part only, the last part only, or splits at the first `+` alone and leaves the rest as one part; 14m one that skips
+a blank part.
 
 #### C-TRUTH-15 · Handoff gate: version 2, untouched locks, the gate's paths, command and authors
 

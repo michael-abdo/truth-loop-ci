@@ -1,7 +1,7 @@
 {
   "claim": "C-TRUTH-11",
   "lane": "facts",
-  "rows": "docs/specs/truth-phases-claims.md, C-TRUTH-11 rows 11a to 11j, each on G with P absent, then with G's facts at P (11j: slot_groups x bad_by_kind, a sweep of every key and list element of j_valid); plus the no --facts-json usage line of its predicate",
+  "rows": "docs/specs/truth-phases-claims.md, C-TRUTH-11 rows 11a to 11j, each on G with P absent, then with G's facts at P (11j: slot_groups x bad_by_kind, a sweep of every key and list element of j_valid); plus the no --facts-json usage line of its predicate. known_bad_outcomes: token_only = a fault only because the token differs (an open token, 12m, accepts it); good_set = the correct refusal with some keys changed",
   "j_valid": {
     "models": {"claims": "model-c", "tests": "model-t", "review": "model-r", "recheck": "model-k", "equivalents": "model-j"},
     "independence_ok": true,
@@ -104,10 +104,14 @@
     {"why": "refused, but a temp file stays beside P", "exit": 2, "answer": {"ok": false, "exit": 2, "phase": "facts", "error": "facts_invalid: models.tests"}, "folder_add": ".acme-review-facts.json.tmp"},
     {"why": "accepted the bad J and wrote it", "exit": 0, "answer": {"ok": true, "exit": 0, "phase": "facts"}, "file": "junk"},
     {"why": "accepted the bad J, wrote nothing", "exit": 0, "answer": {"ok": true, "exit": 0, "phase": "facts"}},
-    {"why": "refused with another token", "exit": 2, "answer": {"ok": false, "exit": 2, "phase": "facts", "error": "inputs_missing: docs/specs/acme-review-facts.json"}},
-    {"why": "a bad J read as a usage error", "exit": 2, "answer": {"ok": false, "exit": 2, "phase": "facts", "error": "usage: --facts-json"}, "not_for": "usage:"},
+    {"why": "refused with another token", "exit": 2, "answer": {"ok": false, "exit": 2, "phase": "facts", "error": "inputs_missing: docs/specs/acme-review-facts.json"}, "token_only": true},
+    {"why": "a bad J read as a usage error", "exit": 2, "answer": {"ok": false, "exit": 2, "phase": "facts", "error": "usage: --facts-json"}, "not_for": "usage:", "token_only": true},
     {"why": "refused as a finding, exit 1", "exit": 1, "answer": {"ok": false, "exit": 1, "phase": "facts", "error": "facts_invalid: models.tests"}},
     {"why": "process exit differs from the answer's exit", "exit": 1, "answer": {"ok": false, "exit": 2, "phase": "facts", "error": "facts_invalid: models.tests"}},
-    {"why": "no answer at all (today's missing script)", "exit": 2, "answer": null}
+    {"why": "no answer at all (today's missing script)", "exit": 2, "answer": null},
+    {"why": "refusal printed with ok true (C-TRUTH-01: ok = (exit = 0))", "exit": 2, "good_set": {"ok": true}},
+    {"why": "refusal printed with phase review (C-TRUTH-01: phase = the subcommand)", "exit": 2, "good_set": {"phase": "review"}},
+    {"why": "refusal whose error has no token shape", "exit": 2, "good_set": {"error": "something went wrong"}},
+    {"why": "refusal whose error is null", "exit": 2, "good_set": {"error": null}}
   ]
 }
