@@ -44,7 +44,15 @@
     "F07-handoff-null-target": "handoff prints {\"ok\": true, \"exit\": 0, \"phase\": \"handoff\"}, exits 0 and runs nothing",
     "F07-runner-narrow": "a rule narrower than the doc's: py.test, python, python3.N, or interpreter flags other than -c before -m pytest refused or never run",
     "F07-any-python-word": "any first word starting `python` accepted as the interpreter (python2, pythonw, python3-intel64, python3.11.2): the word runs, or crashes the gate, in place of the refusal",
-    "F07-handoff-any-python-word": "handoff accepts any first word starting `python` as the interpreter (python2, pythonw, python3-intel64, python3.11.2)"
+    "F07-handoff-any-python-word": "handoff accepts any first word starting `python` as the interpreter (python2, pythonw, python3-intel64, python3.11.2)",
+    "F07-c-bundle-allowed": "a `-c` inside a bundled flag word (`-cpass`, `-Bc`, `-qc`) read as plain flags: only the exact word `-c` (or a word starting `-c`) refused, so `-Bc` and `-qc` run a program",
+    "F07-handoff-c-bundle-allowed": "handoff's measurement lets a `-c` inside a bundled flag word through (`-cpass`, `-Bc`, `-qc`)",
+    "F07-bare-dash-allowed": "a bare `-` or `--` word read as an interpreter flag, so the rule runs past it",
+    "F07-handoff-bare-dash-allowed": "handoff's measurement reads a bare `-` or `--` word as an interpreter flag",
+    "F07-wx-value-refused": "the value of `-W` or `-X` (`-Wonce`, `-Xtracemalloc`, `-W once`, `-X dev`) read as flag letters (a `c` in it is a `-c`) or as the module: a runner the doc accepts is refused",
+    "F07-handoff-wx-value-refused": "handoff's measurement refuses a `-W` or `-X` value form the doc accepts",
+    "F07-error-line-ignored": "an `ERROR <id>` line never read: only FAILED lines count, so a test that errors in its fixture is no failing id",
+    "F07-bare-error-line-ignored": "an `ERROR <id>` line with no ` - ` after the id never read (pytest prints the bare form when the id leaves no room for the message)"
   },
   "common_known_bad": [
     {
@@ -3230,6 +3238,1606 @@
       "today": "RED",
       "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
       "why": "a run exit outside {0, 1} is a finding that fails the row by itself: both tests still fail and cite their claims, so no other finding carries the exit"
+    },
+    {
+      "name": "07k-cpass",
+      "doc": "07k `python3 -cpass -m pytest -q tests/test_acme.py` -> unsupported_runner: -cpass",
+      "expect": {
+        "exit": 2,
+        "prefix": "unsupported_runner: ",
+        "cmd": "python3 -cpass -m pytest -q tests/test_acme.py",
+        "word": "-cpass"
+      },
+      "teeth": [
+        "F07-c-bundle-allowed",
+        "F07-wrong-word"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "wrong_word",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "unsupported_runner: python3"
+            ]
+          ],
+          "why": "the first word breaking the rule is named"
+        },
+        {
+          "name": "as_finding",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "test",
+            "findings": {
+              "collect_failed": true
+            }
+          },
+          "why": "an unsupported runner is exit 2, never a finding"
+        },
+        {
+          "name": "usage_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "usage: python3 -cpass -m pytest -q tests/test_acme.py"
+            ]
+          ],
+          "why": "the token is unsupported_runner"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (a): a -c inside a bundled flag word is a -c"
+    },
+    {
+      "name": "07k-handoff-cpass",
+      "doc": "07k through handoff (scope: the test command as handoff runs it) `python3 -cpass -m pytest -q tests/test_acme.py` -> unsupported_runner: -cpass",
+      "expect": {
+        "exit": 2,
+        "prefix": "unsupported_runner: ",
+        "cmd": "python3 -cpass -m pytest -q tests/test_acme.py",
+        "word": "-cpass",
+        "sub": "handoff"
+      },
+      "teeth": [
+        "F07-handoff-c-bundle-allowed",
+        "F07-handoff-wrong-word",
+        "F07-handoff-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "handoff"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "wrong_word",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "unsupported_runner: python3"
+            ]
+          ],
+          "why": "the first word breaking the rule is named"
+        },
+        {
+          "name": "as_finding",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "handoff",
+            "findings": {
+              "collect_failed": true
+            }
+          },
+          "why": "an unsupported runner is exit 2, never a finding"
+        },
+        {
+          "name": "usage_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "usage: python3 -cpass -m pytest -q tests/test_acme.py"
+            ]
+          ],
+          "why": "the token is unsupported_runner"
+        },
+        {
+          "name": "mismatch_only",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "handoff",
+            "findings": {
+              "test_command_mismatch": true
+            }
+          },
+          "why": "the measurement's exit 2 token is the handoff checker's exit 2 (R-TRUTH-08)"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "the runner rule binds handoff's measurement too"
+    },
+    {
+      "name": "07k-Bc",
+      "doc": "07k `python3 -Bc pass -m pytest -q tests/test_acme.py` -> unsupported_runner: -Bc",
+      "expect": {
+        "exit": 2,
+        "prefix": "unsupported_runner: ",
+        "cmd": "python3 -Bc pass -m pytest -q tests/test_acme.py",
+        "word": "-Bc"
+      },
+      "teeth": [
+        "F07-c-bundle-allowed",
+        "F07-wrong-word"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "wrong_word",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "unsupported_runner: python3"
+            ]
+          ],
+          "why": "the first word breaking the rule is named"
+        },
+        {
+          "name": "as_finding",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "test",
+            "findings": {
+              "collect_failed": true
+            }
+          },
+          "why": "an unsupported runner is exit 2, never a finding"
+        },
+        {
+          "name": "usage_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "usage: python3 -Bc pass -m pytest -q tests/test_acme.py"
+            ]
+          ],
+          "why": "the token is unsupported_runner"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (a): a -c inside a bundled flag word is a -c"
+    },
+    {
+      "name": "07k-handoff-Bc",
+      "doc": "07k through handoff (scope: the test command as handoff runs it) `python3 -Bc pass -m pytest -q tests/test_acme.py` -> unsupported_runner: -Bc",
+      "expect": {
+        "exit": 2,
+        "prefix": "unsupported_runner: ",
+        "cmd": "python3 -Bc pass -m pytest -q tests/test_acme.py",
+        "word": "-Bc",
+        "sub": "handoff"
+      },
+      "teeth": [
+        "F07-handoff-c-bundle-allowed",
+        "F07-handoff-wrong-word",
+        "F07-handoff-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "handoff"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "wrong_word",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "unsupported_runner: python3"
+            ]
+          ],
+          "why": "the first word breaking the rule is named"
+        },
+        {
+          "name": "as_finding",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "handoff",
+            "findings": {
+              "collect_failed": true
+            }
+          },
+          "why": "an unsupported runner is exit 2, never a finding"
+        },
+        {
+          "name": "usage_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "usage: python3 -Bc pass -m pytest -q tests/test_acme.py"
+            ]
+          ],
+          "why": "the token is unsupported_runner"
+        },
+        {
+          "name": "mismatch_only",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "handoff",
+            "findings": {
+              "test_command_mismatch": true
+            }
+          },
+          "why": "the measurement's exit 2 token is the handoff checker's exit 2 (R-TRUTH-08)"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "the runner rule binds handoff's measurement too"
+    },
+    {
+      "name": "07k-qc",
+      "doc": "07k `python3 -qc pass -m pytest -q tests/test_acme.py` -> unsupported_runner: -qc",
+      "expect": {
+        "exit": 2,
+        "prefix": "unsupported_runner: ",
+        "cmd": "python3 -qc pass -m pytest -q tests/test_acme.py",
+        "word": "-qc"
+      },
+      "teeth": [
+        "F07-c-bundle-allowed",
+        "F07-wrong-word"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "wrong_word",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "unsupported_runner: python3"
+            ]
+          ],
+          "why": "the first word breaking the rule is named"
+        },
+        {
+          "name": "as_finding",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "test",
+            "findings": {
+              "collect_failed": true
+            }
+          },
+          "why": "an unsupported runner is exit 2, never a finding"
+        },
+        {
+          "name": "usage_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "usage: python3 -qc pass -m pytest -q tests/test_acme.py"
+            ]
+          ],
+          "why": "the token is unsupported_runner"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (a): a -c inside a bundled flag word is a -c"
+    },
+    {
+      "name": "07k-handoff-qc",
+      "doc": "07k through handoff (scope: the test command as handoff runs it) `python3 -qc pass -m pytest -q tests/test_acme.py` -> unsupported_runner: -qc",
+      "expect": {
+        "exit": 2,
+        "prefix": "unsupported_runner: ",
+        "cmd": "python3 -qc pass -m pytest -q tests/test_acme.py",
+        "word": "-qc",
+        "sub": "handoff"
+      },
+      "teeth": [
+        "F07-handoff-c-bundle-allowed",
+        "F07-handoff-wrong-word",
+        "F07-handoff-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "handoff"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "wrong_word",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "unsupported_runner: python3"
+            ]
+          ],
+          "why": "the first word breaking the rule is named"
+        },
+        {
+          "name": "as_finding",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "handoff",
+            "findings": {
+              "collect_failed": true
+            }
+          },
+          "why": "an unsupported runner is exit 2, never a finding"
+        },
+        {
+          "name": "usage_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "usage: python3 -qc pass -m pytest -q tests/test_acme.py"
+            ]
+          ],
+          "why": "the token is unsupported_runner"
+        },
+        {
+          "name": "mismatch_only",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "handoff",
+            "findings": {
+              "test_command_mismatch": true
+            }
+          },
+          "why": "the measurement's exit 2 token is the handoff checker's exit 2 (R-TRUTH-08)"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "the runner rule binds handoff's measurement too"
+    },
+    {
+      "name": "07m-dash",
+      "doc": "07m `python3 - -m pytest -q tests/test_acme.py` -> unsupported_runner: -",
+      "expect": {
+        "exit": 2,
+        "prefix": "unsupported_runner: ",
+        "cmd": "python3 - -m pytest -q tests/test_acme.py",
+        "word": "-"
+      },
+      "teeth": [
+        "F07-bare-dash-allowed",
+        "F07-wrong-word"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "wrong_word",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "unsupported_runner: python3"
+            ]
+          ],
+          "why": "the first word breaking the rule is named"
+        },
+        {
+          "name": "as_finding",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "test",
+            "findings": {
+              "collect_failed": true
+            }
+          },
+          "why": "an unsupported runner is exit 2, never a finding"
+        },
+        {
+          "name": "usage_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "usage: python3 - -m pytest -q tests/test_acme.py"
+            ]
+          ],
+          "why": "the token is unsupported_runner"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (a): `-` and `--` are no interpreter flags"
+    },
+    {
+      "name": "07m-handoff-dash",
+      "doc": "07m through handoff (scope: the test command as handoff runs it) `python3 - -m pytest -q tests/test_acme.py` -> unsupported_runner: -",
+      "expect": {
+        "exit": 2,
+        "prefix": "unsupported_runner: ",
+        "cmd": "python3 - -m pytest -q tests/test_acme.py",
+        "word": "-",
+        "sub": "handoff"
+      },
+      "teeth": [
+        "F07-handoff-bare-dash-allowed",
+        "F07-handoff-wrong-word",
+        "F07-handoff-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "handoff"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "wrong_word",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "unsupported_runner: python3"
+            ]
+          ],
+          "why": "the first word breaking the rule is named"
+        },
+        {
+          "name": "as_finding",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "handoff",
+            "findings": {
+              "collect_failed": true
+            }
+          },
+          "why": "an unsupported runner is exit 2, never a finding"
+        },
+        {
+          "name": "usage_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "usage: python3 - -m pytest -q tests/test_acme.py"
+            ]
+          ],
+          "why": "the token is unsupported_runner"
+        },
+        {
+          "name": "mismatch_only",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "handoff",
+            "findings": {
+              "test_command_mismatch": true
+            }
+          },
+          "why": "the measurement's exit 2 token is the handoff checker's exit 2 (R-TRUTH-08)"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "the runner rule binds handoff's measurement too"
+    },
+    {
+      "name": "07m-dashdash",
+      "doc": "07m `python3 -- -m pytest -q tests/test_acme.py` -> unsupported_runner: --",
+      "expect": {
+        "exit": 2,
+        "prefix": "unsupported_runner: ",
+        "cmd": "python3 -- -m pytest -q tests/test_acme.py",
+        "word": "--"
+      },
+      "teeth": [
+        "F07-bare-dash-allowed",
+        "F07-wrong-word"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "wrong_word",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "unsupported_runner: python3"
+            ]
+          ],
+          "why": "the first word breaking the rule is named"
+        },
+        {
+          "name": "as_finding",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "test",
+            "findings": {
+              "collect_failed": true
+            }
+          },
+          "why": "an unsupported runner is exit 2, never a finding"
+        },
+        {
+          "name": "usage_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "usage: python3 -- -m pytest -q tests/test_acme.py"
+            ]
+          ],
+          "why": "the token is unsupported_runner"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (a): `-` and `--` are no interpreter flags"
+    },
+    {
+      "name": "07m-handoff-dashdash",
+      "doc": "07m through handoff (scope: the test command as handoff runs it) `python3 -- -m pytest -q tests/test_acme.py` -> unsupported_runner: --",
+      "expect": {
+        "exit": 2,
+        "prefix": "unsupported_runner: ",
+        "cmd": "python3 -- -m pytest -q tests/test_acme.py",
+        "word": "--",
+        "sub": "handoff"
+      },
+      "teeth": [
+        "F07-handoff-bare-dash-allowed",
+        "F07-handoff-wrong-word",
+        "F07-handoff-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "handoff"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "wrong_word",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "unsupported_runner: python3"
+            ]
+          ],
+          "why": "the first word breaking the rule is named"
+        },
+        {
+          "name": "as_finding",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "handoff",
+            "findings": {
+              "collect_failed": true
+            }
+          },
+          "why": "an unsupported runner is exit 2, never a finding"
+        },
+        {
+          "name": "usage_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "usage: python3 -- -m pytest -q tests/test_acme.py"
+            ]
+          ],
+          "why": "the token is unsupported_runner"
+        },
+        {
+          "name": "mismatch_only",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "handoff",
+            "findings": {
+              "test_command_mismatch": true
+            }
+          },
+          "why": "the measurement's exit 2 token is the handoff checker's exit 2 (R-TRUTH-08)"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "the runner rule binds handoff's measurement too"
+    },
+    {
+      "name": "07l-accepts-Wonce",
+      "doc": "07l, the side the rule accepts (from the predicate (a)): `python3 -Wonce -m pytest -q tests/test_acme.py` passes the rule, so G reads as in 06a -> 0 (the test puts `py.test` and `python3.99` wrappers of its own interpreter first on PATH, as claims 0.2 does with the pytest shim)",
+      "expect": {
+        "counts": {
+          "collected": 2,
+          "failing": 2
+        },
+        "failing": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "collected": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "exit": 0,
+        "cmd": "python3 -Wonce -m pytest -q tests/test_acme.py"
+      },
+      "teeth": [
+        "F07-wx-value-refused",
+        "F07-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "narrow_rule",
+          "answer": {
+            "ok": false,
+            "exit": 2,
+            "phase": "test",
+            "error": "unsupported_runner: -Wonce"
+          },
+          "why": "the rule accepts this runner"
+        },
+        {
+          "name": "accepted_not_run",
+          "patch": [
+            [
+              "as_exit",
+              1
+            ],
+            [
+              "set",
+              "answer.findings",
+              {
+                "collect_failed": true
+              }
+            ]
+          ],
+          "why": "an accepted runner runs: G's two tests collect and fail"
+        },
+        {
+          "name": "ran_nothing",
+          "patch": [
+            [
+              "set",
+              "answer.counts",
+              {
+                "collected": 0,
+                "failing": 0
+              }
+            ],
+            [
+              "set",
+              "answer.ids",
+              []
+            ],
+            [
+              "set",
+              "answer.failing",
+              []
+            ]
+          ],
+          "why": "G's two tests are collected and failing"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (a) both ways: the value of -W or -X holds no -c, and a rule that reads it as flag letters refuses a runner the doc names"
+    },
+    {
+      "name": "07l-handoff-accepts-Wonce",
+      "doc": "07l through handoff (scope: the test command as handoff runs it), the side the rule accepts: `python3 -Wonce -m pytest -q tests/test_acme.py` passes the rule, so the measured ids equal G's handoff and `test_command_mismatch` is the only finding -> exit 1 (the test puts `py.test` and `python3.99` wrappers of its own interpreter first on PATH, as claims 0.2 does with the pytest shim)",
+      "expect": {
+        "cmd": "python3 -Wonce -m pytest -q tests/test_acme.py",
+        "exit": 1,
+        "has": {
+          "test_command_mismatch": true
+        },
+        "only": true,
+        "sub": "handoff"
+      },
+      "teeth": [
+        "F07-handoff-wx-value-refused",
+        "F07-handoff-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "handoff"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "narrow_rule",
+          "answer": {
+            "ok": false,
+            "exit": 2,
+            "phase": "handoff",
+            "error": "unsupported_runner: -Wonce"
+          },
+          "why": "the rule accepts this runner"
+        },
+        {
+          "name": "mismatch_missing",
+          "patch": [
+            [
+              "as_exit",
+              0
+            ],
+            [
+              "del",
+              "answer.findings.test_command_mismatch"
+            ]
+          ],
+          "why": "the command differs from the handoff's, which is a finding: R-TRUTH-08 compares them after a trim; a runner the rule accepts is measured, never refused"
+        },
+        {
+          "name": "ran_nothing",
+          "patch": [
+            [
+              "set",
+              "answer.findings",
+              {
+                "test_command_mismatch": true,
+                "collect_failed": true,
+                "no_tests_collected": true,
+                "ids_differ": {
+                  "only_in_handoff": [
+                    "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+                    "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+                  ],
+                  "only_in_run": []
+                }
+              }
+            ]
+          ],
+          "why": "an accepted runner runs: G's two tests are collected and failing, as the handoff says"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (a) both ways, through handoff: the value of -W or -X holds no -c, and a rule that reads it as flag letters refuses a runner the doc names"
+    },
+    {
+      "name": "07l-accepts-Xtracemalloc",
+      "doc": "07l, the side the rule accepts (from the predicate (a)): `python3 -Xtracemalloc -m pytest -q tests/test_acme.py` passes the rule, so G reads as in 06a -> 0 (the test puts `py.test` and `python3.99` wrappers of its own interpreter first on PATH, as claims 0.2 does with the pytest shim)",
+      "expect": {
+        "counts": {
+          "collected": 2,
+          "failing": 2
+        },
+        "failing": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "collected": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "exit": 0,
+        "cmd": "python3 -Xtracemalloc -m pytest -q tests/test_acme.py"
+      },
+      "teeth": [
+        "F07-wx-value-refused",
+        "F07-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "narrow_rule",
+          "answer": {
+            "ok": false,
+            "exit": 2,
+            "phase": "test",
+            "error": "unsupported_runner: -Xtracemalloc"
+          },
+          "why": "the rule accepts this runner"
+        },
+        {
+          "name": "accepted_not_run",
+          "patch": [
+            [
+              "as_exit",
+              1
+            ],
+            [
+              "set",
+              "answer.findings",
+              {
+                "collect_failed": true
+              }
+            ]
+          ],
+          "why": "an accepted runner runs: G's two tests collect and fail"
+        },
+        {
+          "name": "ran_nothing",
+          "patch": [
+            [
+              "set",
+              "answer.counts",
+              {
+                "collected": 0,
+                "failing": 0
+              }
+            ],
+            [
+              "set",
+              "answer.ids",
+              []
+            ],
+            [
+              "set",
+              "answer.failing",
+              []
+            ]
+          ],
+          "why": "G's two tests are collected and failing"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (a) both ways: the value of -W or -X holds no -c, and a rule that reads it as flag letters refuses a runner the doc names"
+    },
+    {
+      "name": "07l-handoff-accepts-Xtracemalloc",
+      "doc": "07l through handoff (scope: the test command as handoff runs it), the side the rule accepts: `python3 -Xtracemalloc -m pytest -q tests/test_acme.py` passes the rule, so the measured ids equal G's handoff and `test_command_mismatch` is the only finding -> exit 1 (the test puts `py.test` and `python3.99` wrappers of its own interpreter first on PATH, as claims 0.2 does with the pytest shim)",
+      "expect": {
+        "cmd": "python3 -Xtracemalloc -m pytest -q tests/test_acme.py",
+        "exit": 1,
+        "has": {
+          "test_command_mismatch": true
+        },
+        "only": true,
+        "sub": "handoff"
+      },
+      "teeth": [
+        "F07-handoff-wx-value-refused",
+        "F07-handoff-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "handoff"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "narrow_rule",
+          "answer": {
+            "ok": false,
+            "exit": 2,
+            "phase": "handoff",
+            "error": "unsupported_runner: -Xtracemalloc"
+          },
+          "why": "the rule accepts this runner"
+        },
+        {
+          "name": "mismatch_missing",
+          "patch": [
+            [
+              "as_exit",
+              0
+            ],
+            [
+              "del",
+              "answer.findings.test_command_mismatch"
+            ]
+          ],
+          "why": "the command differs from the handoff's, which is a finding: R-TRUTH-08 compares them after a trim; a runner the rule accepts is measured, never refused"
+        },
+        {
+          "name": "ran_nothing",
+          "patch": [
+            [
+              "set",
+              "answer.findings",
+              {
+                "test_command_mismatch": true,
+                "collect_failed": true,
+                "no_tests_collected": true,
+                "ids_differ": {
+                  "only_in_handoff": [
+                    "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+                    "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+                  ],
+                  "only_in_run": []
+                }
+              }
+            ]
+          ],
+          "why": "an accepted runner runs: G's two tests are collected and failing, as the handoff says"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (a) both ways, through handoff: the value of -W or -X holds no -c, and a rule that reads it as flag letters refuses a runner the doc names"
+    },
+    {
+      "name": "07l-accepts-W-once",
+      "doc": "07l, the side the rule accepts (from the predicate (a)): `python3 -W once -m pytest -q tests/test_acme.py` passes the rule, so G reads as in 06a -> 0 (the test puts `py.test` and `python3.99` wrappers of its own interpreter first on PATH, as claims 0.2 does with the pytest shim)",
+      "expect": {
+        "counts": {
+          "collected": 2,
+          "failing": 2
+        },
+        "failing": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "collected": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "exit": 0,
+        "cmd": "python3 -W once -m pytest -q tests/test_acme.py"
+      },
+      "teeth": [
+        "F07-wx-value-refused",
+        "F07-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "narrow_rule",
+          "answer": {
+            "ok": false,
+            "exit": 2,
+            "phase": "test",
+            "error": "unsupported_runner: once"
+          },
+          "why": "the rule accepts this runner"
+        },
+        {
+          "name": "accepted_not_run",
+          "patch": [
+            [
+              "as_exit",
+              1
+            ],
+            [
+              "set",
+              "answer.findings",
+              {
+                "collect_failed": true
+              }
+            ]
+          ],
+          "why": "an accepted runner runs: G's two tests collect and fail"
+        },
+        {
+          "name": "ran_nothing",
+          "patch": [
+            [
+              "set",
+              "answer.counts",
+              {
+                "collected": 0,
+                "failing": 0
+              }
+            ],
+            [
+              "set",
+              "answer.ids",
+              []
+            ],
+            [
+              "set",
+              "answer.failing",
+              []
+            ]
+          ],
+          "why": "G's two tests are collected and failing"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (a) both ways: the value of -W or -X holds no -c, and a rule that reads it as flag letters refuses a runner the doc names"
+    },
+    {
+      "name": "07l-handoff-accepts-W-once",
+      "doc": "07l through handoff (scope: the test command as handoff runs it), the side the rule accepts: `python3 -W once -m pytest -q tests/test_acme.py` passes the rule, so the measured ids equal G's handoff and `test_command_mismatch` is the only finding -> exit 1 (the test puts `py.test` and `python3.99` wrappers of its own interpreter first on PATH, as claims 0.2 does with the pytest shim)",
+      "expect": {
+        "cmd": "python3 -W once -m pytest -q tests/test_acme.py",
+        "exit": 1,
+        "has": {
+          "test_command_mismatch": true
+        },
+        "only": true,
+        "sub": "handoff"
+      },
+      "teeth": [
+        "F07-handoff-wx-value-refused",
+        "F07-handoff-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "handoff"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "narrow_rule",
+          "answer": {
+            "ok": false,
+            "exit": 2,
+            "phase": "handoff",
+            "error": "unsupported_runner: once"
+          },
+          "why": "the rule accepts this runner"
+        },
+        {
+          "name": "mismatch_missing",
+          "patch": [
+            [
+              "as_exit",
+              0
+            ],
+            [
+              "del",
+              "answer.findings.test_command_mismatch"
+            ]
+          ],
+          "why": "the command differs from the handoff's, which is a finding: R-TRUTH-08 compares them after a trim; a runner the rule accepts is measured, never refused"
+        },
+        {
+          "name": "ran_nothing",
+          "patch": [
+            [
+              "set",
+              "answer.findings",
+              {
+                "test_command_mismatch": true,
+                "collect_failed": true,
+                "no_tests_collected": true,
+                "ids_differ": {
+                  "only_in_handoff": [
+                    "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+                    "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+                  ],
+                  "only_in_run": []
+                }
+              }
+            ]
+          ],
+          "why": "an accepted runner runs: G's two tests are collected and failing, as the handoff says"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (a) both ways, through handoff: the value of -W or -X holds no -c, and a rule that reads it as flag letters refuses a runner the doc names"
+    },
+    {
+      "name": "07l-accepts-X-dev",
+      "doc": "07l, the side the rule accepts (from the predicate (a)): `python3 -X dev -m pytest -q tests/test_acme.py` passes the rule, so G reads as in 06a -> 0 (the test puts `py.test` and `python3.99` wrappers of its own interpreter first on PATH, as claims 0.2 does with the pytest shim)",
+      "expect": {
+        "counts": {
+          "collected": 2,
+          "failing": 2
+        },
+        "failing": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "collected": [
+          "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+          "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+        ],
+        "exit": 0,
+        "cmd": "python3 -X dev -m pytest -q tests/test_acme.py"
+      },
+      "teeth": [
+        "F07-wx-value-refused",
+        "F07-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "narrow_rule",
+          "answer": {
+            "ok": false,
+            "exit": 2,
+            "phase": "test",
+            "error": "unsupported_runner: dev"
+          },
+          "why": "the rule accepts this runner"
+        },
+        {
+          "name": "accepted_not_run",
+          "patch": [
+            [
+              "as_exit",
+              1
+            ],
+            [
+              "set",
+              "answer.findings",
+              {
+                "collect_failed": true
+              }
+            ]
+          ],
+          "why": "an accepted runner runs: G's two tests collect and fail"
+        },
+        {
+          "name": "ran_nothing",
+          "patch": [
+            [
+              "set",
+              "answer.counts",
+              {
+                "collected": 0,
+                "failing": 0
+              }
+            ],
+            [
+              "set",
+              "answer.ids",
+              []
+            ],
+            [
+              "set",
+              "answer.failing",
+              []
+            ]
+          ],
+          "why": "G's two tests are collected and failing"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (a) both ways: the value of -W or -X holds no -c, and a rule that reads it as flag letters refuses a runner the doc names"
+    },
+    {
+      "name": "07l-handoff-accepts-X-dev",
+      "doc": "07l through handoff (scope: the test command as handoff runs it), the side the rule accepts: `python3 -X dev -m pytest -q tests/test_acme.py` passes the rule, so the measured ids equal G's handoff and `test_command_mismatch` is the only finding -> exit 1 (the test puts `py.test` and `python3.99` wrappers of its own interpreter first on PATH, as claims 0.2 does with the pytest shim)",
+      "expect": {
+        "cmd": "python3 -X dev -m pytest -q tests/test_acme.py",
+        "exit": 1,
+        "has": {
+          "test_command_mismatch": true
+        },
+        "only": true,
+        "sub": "handoff"
+      },
+      "teeth": [
+        "F07-handoff-wx-value-refused",
+        "F07-handoff-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "handoff"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "narrow_rule",
+          "answer": {
+            "ok": false,
+            "exit": 2,
+            "phase": "handoff",
+            "error": "unsupported_runner: dev"
+          },
+          "why": "the rule accepts this runner"
+        },
+        {
+          "name": "mismatch_missing",
+          "patch": [
+            [
+              "as_exit",
+              0
+            ],
+            [
+              "del",
+              "answer.findings.test_command_mismatch"
+            ]
+          ],
+          "why": "the command differs from the handoff's, which is a finding: R-TRUTH-08 compares them after a trim; a runner the rule accepts is measured, never refused"
+        },
+        {
+          "name": "ran_nothing",
+          "patch": [
+            [
+              "set",
+              "answer.findings",
+              {
+                "test_command_mismatch": true,
+                "collect_failed": true,
+                "no_tests_collected": true,
+                "ids_differ": {
+                  "only_in_handoff": [
+                    "tests/test_acme.py::test_C_ACME_01_known_bad_reads_red",
+                    "tests/test_acme.py::test_C_ACME_02_known_bad_reads_red"
+                  ],
+                  "only_in_run": []
+                }
+              }
+            ]
+          ],
+          "why": "an accepted runner runs: G's two tests are collected and failing, as the handoff says"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (a) both ways, through handoff: the value of -W or -X holds no -c, and a rule that reads it as flag letters refuses a runner the doc names"
+    },
+    {
+      "name": "07n",
+      "doc": "07n …::test_x passing, …::test_x_long erroring in its fixture (`ERROR …::test_x_long - RuntimeError: boom`) -> failing = […::test_x_long]",
+      "expect": {
+        "cmd": "python3 -m pytest -q tests/test_x.py",
+        "exit": 1,
+        "failing": [
+          "tests/test_x.py::test_x_long"
+        ],
+        "counts": {
+          "collected": 2,
+          "failing": 1
+        },
+        "collected": [
+          "tests/test_x.py::test_x",
+          "tests/test_x.py::test_x_long"
+        ]
+      },
+      "teeth": [
+        "F07-error-line-ignored",
+        "F07-bare-prefix",
+        "F07-shortest-match",
+        "F07-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "error_line_ignored",
+          "patch": [
+            [
+              "set",
+              "answer.failing",
+              []
+            ],
+            [
+              "set",
+              "answer.counts.failing",
+              0
+            ]
+          ],
+          "why": "an `ERROR <id>` line fails the id as a FAILED line does: a test that errors in its fixture is red"
+        },
+        {
+          "name": "bare_prefix",
+          "patch": [
+            [
+              "set",
+              "answer.failing",
+              [
+                "tests/test_x.py::test_x",
+                "tests/test_x.py::test_x_long"
+              ]
+            ],
+            [
+              "set",
+              "answer.counts.failing",
+              2
+            ]
+          ],
+          "why": "a line continues with f alone or with `f - `, never with f then more of an id"
+        },
+        {
+          "name": "shortest_match",
+          "patch": [
+            [
+              "set",
+              "answer.failing",
+              [
+                "tests/test_x.py::test_x"
+              ]
+            ]
+          ],
+          "why": "the longest such f"
+        },
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (c): FAILED or ERROR, and the match is of the whole id"
+    },
+    {
+      "name": "07o",
+      "doc": "07o …::test_L passing, …::test_L_b erroring and printed as a bare `ERROR …::test_L_b` (no ` - `) -> failing = […::test_L_b]",
+      "expect": {
+        "cmd": "python3 -m pytest -q tests/test_l.py",
+        "exit": 1,
+        "failing": [
+          "tests/test_l.py::test_a_name_long_enough_that_pytest_has_no_room_left_for_the_message_b"
+        ],
+        "counts": {
+          "collected": 2,
+          "failing": 1
+        },
+        "collected": [
+          "tests/test_l.py::test_a_name_long_enough_that_pytest_has_no_room_left_for_the_message",
+          "tests/test_l.py::test_a_name_long_enough_that_pytest_has_no_room_left_for_the_message_b"
+        ]
+      },
+      "teeth": [
+        "F07-bare-error-line-ignored",
+        "F07-error-line-ignored",
+        "F07-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "bare_error_line_ignored",
+          "patch": [
+            [
+              "set",
+              "answer.failing",
+              []
+            ],
+            [
+              "set",
+              "answer.counts.failing",
+              0
+            ]
+          ],
+          "why": "an ERROR line with nothing after the id still names the id: a rule that needs ` - ` loses the red test"
+        },
+        {
+          "name": "both_ids",
+          "patch": [
+            [
+              "set",
+              "answer.failing",
+              [
+                "tests/test_l.py::test_a_name_long_enough_that_pytest_has_no_room_left_for_the_message",
+                "tests/test_l.py::test_a_name_long_enough_that_pytest_has_no_room_left_for_the_message_b"
+              ]
+            ],
+            [
+              "set",
+              "answer.counts.failing",
+              2
+            ]
+          ],
+          "why": "the passing id is a prefix of the failing one and is no failing id"
+        },
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (c): an ERROR line with no ` - ` is a failing id too"
+    },
+    {
+      "name": "07p",
+      "doc": "07p a parametrized id holding ` - ` erroring in its fixture: …::test_p[a] passing, …::test_p[a] - [b] erroring (`ERROR …::test_p[a] - [b] - RuntimeError: boom`) -> failing = […::test_p[a] - [b]]",
+      "expect": {
+        "cmd": "python3 -m pytest -q tests/test_p.py",
+        "exit": 1,
+        "failing": [
+          "tests/test_p.py::test_p[a] - [b]"
+        ],
+        "counts": {
+          "collected": 2,
+          "failing": 1
+        },
+        "collected": [
+          "tests/test_p.py::test_p[a]",
+          "tests/test_p.py::test_p[a] - [b]"
+        ]
+      },
+      "teeth": [
+        "F07-error-line-ignored",
+        "F07-shortest-exact",
+        "F07-null-target"
+      ],
+      "known_bad": [
+        {
+          "name": "error_line_ignored",
+          "patch": [
+            [
+              "set",
+              "answer.failing",
+              []
+            ],
+            [
+              "set",
+              "answer.counts.failing",
+              0
+            ]
+          ],
+          "why": "an `ERROR <id>` line fails the id as a FAILED line does: a test that errors in its fixture is red"
+        },
+        {
+          "name": "shortest_exact",
+          "patch": [
+            [
+              "set",
+              "answer.failing",
+              [
+                "tests/test_p.py::test_p[a]"
+              ]
+            ]
+          ],
+          "why": "the line continues with both ids (the first alone, the second with ` - `): the longest such f is the failing one, never the passing prefix id"
+        },
+        {
+          "name": "bare_prefix",
+          "patch": [
+            [
+              "set",
+              "answer.failing",
+              [
+                "tests/test_p.py::test_p[a]",
+                "tests/test_p.py::test_p[a] - [b]"
+              ]
+            ],
+            [
+              "set",
+              "answer.counts.failing",
+              2
+            ]
+          ],
+          "why": "a passing id that the failing line merely begins with is no failing id"
+        },
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "test"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "C-TRUTH-07 (c): an id may hold ` - `, and an ERROR line names it as a FAILED line does"
     }
   ]
 }

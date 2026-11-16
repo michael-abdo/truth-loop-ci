@@ -207,6 +207,11 @@ IL_G = {
     "handoff": [MAP, CLAIMS, HANDOFF, FACTS, SPEC, FIX1, FIX2, TEST],
 }
 IL_COUNTS = {"claim": 2, "test": 6, "review": 7, "handoff": 8}  # 02a's counts, from the doc
+# 02j: the flags IL(p) needs (claims 0.1: spec and claims; test adds map; review adds facts; handoff adds handoff;
+# `--fixtures` has a default) and the file each one names on G
+IL_FLAGS = {"claim": ["spec", "claims"], "test": ["spec", "claims", "map"], "review": ["spec", "claims", "map", "facts"],
+            "handoff": ["spec", "claims", "map", "facts", "handoff"]}
+IL_FLAG_FILE = {"spec": SPEC, "claims": CLAIMS, "map": MAP, "facts": FACTS, "handoff": HANDOFF}
 ERROR_RX = re.compile(r"^[a-z][a-z_]*: ")  # C-TRUTH-01: exit 2 iff `error` matches this
 PATH_END = re.compile(r"(?:$|[\s,;:()\[\]{}'\"])")  # what may follow a path an error names
 # git_state() of a root with no `.git` (04l): blank on every key, so a repo made in R reads as a change (any real
@@ -247,7 +252,8 @@ CASES = {
     "C-TRUTH-02": (["02a.claim", "02a.test", "02a.review", "02a.handoff", "02b", "02c", "02d.test", "02d.review",
                     "02d.handoff", "02e.test", "02e.review", "02e.handoff", "02e.claim", "02f.list", "02f.claims-list",
                     "02f.dotdot", "02f.abs", "02f.folder", "02f.nojson", "02g", "02g.spec", "02g.fixture", "02h.review",
-                    "02h.handoff", "02h.test", "02i.spec", "02i.claims", "02i.map", "02i.handoff"]),
+                    "02h.handoff", "02h.test", "02i.spec", "02i.claims", "02i.map", "02i.handoff"]
+                   + [f"02j.{p}.{fl}" for p, flags in IL_FLAGS.items() for fl in flags]),
     "C-TRUTH-03": (["03a", "03a.claim", "03a.review", "03a.handoff", "03a.no-tool-run", "03a.no-handoff-run", "03b",
                     "03b.claim", "03b.review", "03b.handoff", "03c", "03c.claim", "03c.review", "03c.handoff", "03d",
                     "03e", "03e.handoff", "03f", "03h"]),
@@ -263,7 +269,7 @@ SPECIAL = {"C-TRUTH-02": {"B_o": "test_C_TRUTH_02_live_plugin_inputs_read_only"}
            "C-TRUTH-03": {"03g": "test_C_TRUTH_03_g_driver_records_one_fail_row"}}
 # A floor on the fixture's own known-bad answers (each row's fault class, per claim; 03g's own, apart): every judge
 # also refuses the generic known-bad answers, so a fixture thinned of its own would still read green without it.
-OWN_KB_MIN = {"C-TRUTH-01": 120, "C-TRUTH-02": 29, "C-TRUTH-03": 33, "C-TRUTH-04": 9}
+OWN_KB_MIN = {"C-TRUTH-01": 120, "C-TRUTH-02": 43, "C-TRUTH-03": 33, "C-TRUTH-04": 9}
 KB_03G_MIN = 6
 
 
@@ -1016,15 +1022,31 @@ def test_C_TRUTH_01_cases_cover_doc_rows_and_refuse_known_bad():
 # ---- C-TRUTH-02 ---------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("case_id", CASES["C-TRUTH-02"])
 def test_C_TRUTH_02_rows(case_id, tmp_path, golden, wrapper):
-    """@claim C-TRUTH-02 · `inputs` prints the script's list, or one of three refusals (rows 02a-02i; fixture
-    C-TRUTH-02.cli.json)."""
+    """@claim C-TRUTH-02 · `inputs` prints the script's list, or one of three refusals (rows 02a-02j; 02j: `inputs <p>`
+    without a flag IL(p) needs is exit 2 `usage:`, never a shortened list; fixture C-TRUTH-02.cli.json)."""
     run_case("C-TRUTH-02", case_id, tmp_path, golden, wrapper)
 
 
 def test_C_TRUTH_02_cases_cover_doc_rows_and_refuse_known_bad():
-    """@claim C-TRUTH-02 · GREEN-TODAY self-check (no TG run): the case list covers rows 02a-02i and B_o, 02a's lists
-    are IL(p) of claims 0.1 with the doc's counts, and every judge refuses its known-bad answers."""
+    """@claim C-TRUTH-02 · GREEN-TODAY self-check (no TG run): the case list covers rows 02a-02j and B_o, 02a's lists
+    are IL(p) of claims 0.1 with the doc's counts, every 02j case is 02a's line minus exactly the one flag it names
+    (exit 2 `usage:`), and every judge refuses its known-bad answers."""
     problems = cover_check("C-TRUTH-02")
+    for p, flags in IL_FLAGS.items():
+        valid = case_of("C-TRUTH-02", f"02a.{p}")["runs"][0]["argv"]
+        for fl in flags:
+            run = case_of("C-TRUTH-02", f"02j.{p}.{fl}")["runs"][0]
+            want = list(valid)
+            i = want.index("--" + fl)
+            del want[i:i + 2]
+            if run["argv"] != want:
+                problems.append(f"02j.{p}.{fl}: argv is not 02a.{p}'s line minus --{fl} and its value")
+            if run["expect"] != {"exit": 2, "phase": "inputs", "error": {"token": "usage", "paths": None}}:
+                problems.append(f"02j.{p}.{fl}: the required result is not exit 2 usage")
+            short = {"ok": True, "exit": 0, "phase": "inputs", "for": p,
+                     "inputs": [n for n in IL_G[p] if n != IL_FLAG_FILE[fl]]}
+            if not any(json.loads(k["stdout"]) == short for k in run["known_bad"]):
+                problems.append(f"02j.{p}.{fl}: no known-bad answer holds the shortened list at exit 0")
     for p, names in IL_G.items():
         if names != sorted(set(names)) or len(names) != IL_COUNTS[p]:
             problems.append(f"IL_G[{p}] is not sorted, unique and {IL_COUNTS[p]} names long")

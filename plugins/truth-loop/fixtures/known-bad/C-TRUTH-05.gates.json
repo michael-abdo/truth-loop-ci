@@ -23,7 +23,8 @@
     "F05-decide-ignores-unpinned": "unpinned_spec printed but left out of the exit decision: a claims doc that pins nothing passes",
     "F05-decide-ignores-uncovered": "uncovered_requirements printed but left out of the exit decision: a requirement no claim covers passes",
     "F05-decide-ignores-claims-without-covers": "claims_without_covers printed but left out of the exit decision: a claim with no Covers line passes",
-    "F05-decide-ignores-unknown-covers": "unknown_covers printed but left out of the exit decision: a Covers token that is no requirement passes"
+    "F05-decide-ignores-unknown-covers": "unknown_covers printed but left out of the exit decision: a Covers token that is no requirement passes",
+    "F05-nondict-findings-defaulted": "a report whose `findings` is no object (or is absent: `{}`, a list, a string, null) read as four empty keys: a clean pass that shows nothing"
   },
   "common_known_bad": [
     {
@@ -1410,6 +1411,254 @@
       "today": "RED",
       "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
       "why": "the live doc with C-TRUTH-05's own Covers line removed"
+    },
+    {
+      "name": "05l-empty-object",
+      "doc": "05l a layout copy whose claims_check.py prints `{}` and exits 0 -> exit 2 claims_check_failed:",
+      "expect": {
+        "exit": 2,
+        "prefix": "claims_check_failed: "
+      },
+      "teeth": [
+        "F05-null-target",
+        "F05-nondict-findings-defaulted"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "read_as_findings",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "claim",
+            "findings": {}
+          },
+          "why": "unusable output read as findings"
+        },
+        {
+          "name": "tool_missing_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "tool_missing: claims_check.py"
+            ]
+          ],
+          "why": "the tool is present; its output is the problem"
+        },
+        {
+          "name": "four_empty_keys",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim",
+            "findings": {
+              "uncovered_requirements": [],
+              "unknown_covers": {},
+              "claims_without_covers": {},
+              "unpinned_spec": []
+            }
+          },
+          "why": "a findings value that is no object holds none of the four keys: reading it as four empty keys is a clean pass that shows nothing"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "a findings value that is no object lacks the four keys, whatever else the report prints"
+    },
+    {
+      "name": "05l-findings-list",
+      "doc": "05l a layout copy whose claims_check.py prints an object whose findings is a list, exit 0 -> exit 2 claims_check_failed:",
+      "expect": {
+        "exit": 2,
+        "prefix": "claims_check_failed: "
+      },
+      "teeth": [
+        "F05-null-target",
+        "F05-nondict-findings-defaulted"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "read_as_findings",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "claim",
+            "findings": {}
+          },
+          "why": "unusable output read as findings"
+        },
+        {
+          "name": "tool_missing_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "tool_missing: claims_check.py"
+            ]
+          ],
+          "why": "the tool is present; its output is the problem"
+        },
+        {
+          "name": "four_empty_keys",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim",
+            "findings": {
+              "uncovered_requirements": [],
+              "unknown_covers": {},
+              "claims_without_covers": {},
+              "unpinned_spec": []
+            }
+          },
+          "why": "a findings value that is no object holds none of the four keys: reading it as four empty keys is a clean pass that shows nothing"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "a findings value that is no object lacks the four keys, whatever else the report prints"
+    },
+    {
+      "name": "05l-findings-string",
+      "doc": "05l a layout copy whose claims_check.py prints an object whose findings is a string, exit 0 -> exit 2 claims_check_failed:",
+      "expect": {
+        "exit": 2,
+        "prefix": "claims_check_failed: "
+      },
+      "teeth": [
+        "F05-null-target",
+        "F05-nondict-findings-defaulted"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "read_as_findings",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "claim",
+            "findings": {}
+          },
+          "why": "unusable output read as findings"
+        },
+        {
+          "name": "tool_missing_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "tool_missing: claims_check.py"
+            ]
+          ],
+          "why": "the tool is present; its output is the problem"
+        },
+        {
+          "name": "four_empty_keys",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim",
+            "findings": {
+              "uncovered_requirements": [],
+              "unknown_covers": {},
+              "claims_without_covers": {},
+              "unpinned_spec": []
+            }
+          },
+          "why": "a findings value that is no object holds none of the four keys: reading it as four empty keys is a clean pass that shows nothing"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "a findings value that is no object lacks the four keys, whatever else the report prints"
+    },
+    {
+      "name": "05l-findings-null",
+      "doc": "05l a layout copy whose claims_check.py prints an object whose findings is null, exit 0 -> exit 2 claims_check_failed:",
+      "expect": {
+        "exit": 2,
+        "prefix": "claims_check_failed: "
+      },
+      "teeth": [
+        "F05-null-target",
+        "F05-nondict-findings-defaulted"
+      ],
+      "known_bad": [
+        {
+          "name": "null_target",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim"
+          },
+          "why": "claims 0.4's null-target: a constant pass, whatever the repo"
+        },
+        {
+          "name": "read_as_findings",
+          "answer": {
+            "ok": false,
+            "exit": 1,
+            "phase": "claim",
+            "findings": {}
+          },
+          "why": "unusable output read as findings"
+        },
+        {
+          "name": "tool_missing_token",
+          "patch": [
+            [
+              "set",
+              "answer.error",
+              "tool_missing: claims_check.py"
+            ]
+          ],
+          "why": "the tool is present; its output is the problem"
+        },
+        {
+          "name": "four_empty_keys",
+          "answer": {
+            "ok": true,
+            "exit": 0,
+            "phase": "claim",
+            "findings": {
+              "uncovered_requirements": [],
+              "unknown_covers": {},
+              "claims_without_covers": {},
+              "unpinned_spec": []
+            }
+          },
+          "why": "a findings value that is no object holds none of the four keys: reading it as four empty keys is a clean pass that shows nothing"
+        }
+      ],
+      "today": "RED",
+      "red_reason": "truth_gate.py does not exist at base b1de320: measured on a scratch copy (2026-11-14), `python3 -I <plugin>/skills/pipeline/scripts/truth_gate.py` exits 2 with an empty stdout, so the TG half reads no answer (the half that holds today passes first)",
+      "why": "a findings value that is no object lacks the four keys, whatever else the report prints"
     }
   ]
 }

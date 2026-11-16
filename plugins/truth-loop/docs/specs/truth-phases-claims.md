@@ -197,7 +197,10 @@ before `apple`; 02d `--fixtures docs/specs` → each name once; 02e G minus `tes
 tests/test_acme.py` for test, review, handoff; claim exits 0; 02f a map `[]`, `{"claims": []}`, `not json`, or a
 `tests` entry `../x/test_a.py`, `/abs/test_a.py` or a folder → each `map_invalid:`; 02g `tests/test_acme.py`, the spec
 or a fixture a link to a file outside R → `inputs_outside:`; 02h facts absent → `inputs_missing:` for review and
-handoff, not test; 02i the spec, claims doc, map or handoff file absent → `inputs_missing:` naming it.
+handoff, not test; 02i the spec, claims doc, map or handoff file absent → `inputs_missing:` naming it; 02j `inputs <p>` called with one
+flag IL(p) needs dropped from 02a's line (claim: `--spec` or `--claims`; test: those and `--map`; review: those and
+`--facts`; handoff: those and `--handoff`) → exit 2, `usage:` (C-TRUTH-01: a missing flag), never a shortened list at
+exit 0.
 **B_o.** The live plugin repo, read-only: `inputs test` for this slug lists no name twice, each a regular file inside.
 **Tautology.** 02a compares the ordered list (a subset or set compare fails); 02c fixes the sort key, 02d dedupe.
 
@@ -276,7 +279,9 @@ then the spec edited → 1 with `spec_drift` (the four keys empty); 05d a drifte
 whose `findings` lack one of the four keys → the same; 05i G's pin line deleted → 1, `unpinned_spec` = [C], the other
 four empty; 05j C-ACME-02 covering `R-ACME-01` instead of `R-ACME-02` → 1, `uncovered_requirements` = [R-ACME-02], the
 other four empty; 05k C-ACME-01 covering both requirements and C-ACME-02's Covers line deleted → 1,
-`claims_without_covers` = {C-ACME-02: no_covers_line}, the other four empty.
+`claims_without_covers` = {C-ACME-02: no_covers_line}, the other four empty; 05l a layout copy whose `claims_check.py`
+prints `{}` (exit 0), or prints an object whose `findings` holds a list, a string or null, never an object → exit 2
+`claims_check_failed:` (an absent or non-object `findings` lacks the four keys).
 **B_o.** This doc and the truth-phases spec, read-only → 0; a scratch copy missing one Covers line → 1 naming its id.
 **Tautology.** Expected findings come from the pinned tool run by the test; 05d proves other findings are ignored,
 05f that the pattern reaches the tool. 05b sets two keys at once, so a gate that decides by one of them still reads 1
@@ -356,7 +361,18 @@ too (G's handoff, `--test-command` the row's command): a refused command stays e
 else the handoff holds (it beats `test_command_mismatch`); a command the rule accepts (`py.test -q`, `python -m
 pytest -q`, `python3.N -m pytest -q`, `python3 -B -u -m pytest -q`, each on `tests/test_acme.py`) is measured, its
 ids and failing set equal G's, and `test_command_mismatch` (the command differs from G's) stands as the only finding,
-exit 1, no `ids_differ`. 07b runs as `handoff` too: the same two calls.
+exit 1, no `ids_differ`. 07b runs as `handoff` too: the same two calls. 07k `python3 -cpass -m pytest -q tests/test_acme.py`, `python3 -Bc pass
+-m pytest -q …` and `python3 -qc pass -m pytest -q …` (Python reads a `-c` inside a bundled flag word as `-c`, and a `-c`
+program can print made-up ids and FAILED lines) → `unsupported_runner:` naming that word (`-cpass`, `-Bc`, `-qc`); 07l
+`python3 -Wonce -m pytest -q tests/test_acme.py`, `-Xtracemalloc`, `-W once` and `-X dev`, each before `-m pytest` (a
+`-W` or `-X` value holds no `-c`) → the rule accepts them, so G reads as in 06a; 07m `python3 - -m pytest -q …` →
+`unsupported_runner: -` and `python3 -- -m pytest -q …` → `--` (neither word is an interpreter flag); 07n
+`…::test_x` passing and `…::test_x_long` erroring in its fixture (`ERROR …::test_x_long - RuntimeError: boom`) →
+failing = [`…::test_x_long`]; 07o `…::test_L` passing and `…::test_L_b` erroring, an id so long that pytest prints the
+line as a bare `ERROR …::test_L_b` with no ` - ` → failing = [`…::test_L_b`]; 07p `…::test_p[a]` passing and
+`…::test_p[a] - [b]` erroring in its fixture (`ERROR …::test_p[a] - [b] - RuntimeError: boom`) → failing =
+[`…::test_p[a] - [b]`]. 07k to 07m run as `handoff` too (the same word, exit 2; 07l: `test_command_mismatch` the only
+finding).
 **Tautology.** The four `python` look-alikes of 07a kill a runner test of the prefix `python` alone (`python.*`): the
 word runs as an interpreter, or crashes the gate, in place of the refusal. 07e: zero ids never read clean (T2); 07c
 kills a bare-prefix match (every id a line starts with, or the shortest of them); 07h a shortest match among the ids a
