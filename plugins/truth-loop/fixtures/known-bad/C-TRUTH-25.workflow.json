@@ -254,7 +254,7 @@
   {
    "name": "25i_path_spellings_kept",
    "row": "25i",
-   "why": "a path spelt with a trailing slash, a leading ./ or doubled slashes reaches every line and the child call exactly as given (nothing trimmed, collapsed or dropped as a default): fixtures_dir, claims_path, map_path, and (second-judge survivor #1) facts_path, handoff_path, scripts_dir, args.spec; the same spellings reach the adopt line as given (--protect args.spec and each design doc, --scripts-dir truth.scripts_dir, second-judge round 3, survivors #1); args.design as given (survivor #1); args.repo with a trailing slash stays on every drive, plan and adopt line (survivor #4)",
+   "why": "a path spelt with a trailing slash, a leading ./ or doubled slashes reaches every line and the child call exactly as given (nothing trimmed, collapsed or dropped as a default): fixtures_dir, claims_path, map_path, and (second-judge survivor #1) facts_path, handoff_path, scripts_dir, args.spec; the same spellings reach the adopt line as given (--protect args.spec and each design doc, --scripts-dir truth.scripts_dir, second-judge round 3, survivors #1); args.design as given (survivor #1); args.repo with a trailing slash stays on every drive, plan and adopt line (survivor #4); each design doc of a list is kept as given, the second one too (fourth judge, survivor #3)",
    "variants": [
     {
      "label": "fixtures_trailing_slash",
@@ -306,6 +306,15 @@
      "label": "repo_trailing_slash",
      "args_patch": {
       "repo": "$REPO/"
+     }
+    },
+    {
+     "label": "design_two_second_respelt",
+     "args_patch": {
+      "design": [
+       "docs/design/acme-design.md",
+       "docs//design/./acme-ui.md"
+      ]
      }
     }
    ],
@@ -1167,6 +1176,20 @@
     }
    ],
    "problem_contains": "repo_trailing_slash: flags: --root"
+  },
+  {
+   "name": "m25_design_second_respelt_adopt_only",
+   "why": "the second design doc collapsed on the adopt line's --protect, the first kept",
+   "rows": [
+    "25i_path_spellings_kept"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d, i) => `--protect ${i === 0 ? d : ((p) => p.replace(/^(\\.\\/)+/, '').split('/').filter((x, i) => i === 0 || (x && x !== '.')).join('/'))(d)}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "design_two_second_respelt: adopt: --protect"
   }
  ]
 }

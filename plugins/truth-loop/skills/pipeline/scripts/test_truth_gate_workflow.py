@@ -1235,14 +1235,14 @@ def test_C_TRUTH_25_one_child_call_with_the_spec_arguments(tmp_path, name):
     """@claim C-TRUTH-25 · rows 25a to 25i. After a valid plan answer: exactly one workflow('truth-telling-loop', A),
     A built from truth, args and the plan answer; the three resume keys iff the claim probe hit, a later probe missed
     and claims_model is not null; a path spelt oddly in truth (or args.spec, args.design, args.repo) reaches every line,
-    the adopt line too, as given (25i)."""
+    the adopt line too, as given, each design doc of a list too (25i)."""
     check_row(tmp_path, FIX_25, name)
 
 
 @pytest.mark.parametrize("name", row_names(FIX_27))
 def test_C_TRUTH_27_step6_adopt_then_four_checker_rows(tmp_path, name):
     """@claim C-TRUTH-27 · rows 27a to 27i. After the child returns: one adopt line with the step-5 flags, then the
-    checker-mode drives in order; the first non-zero or void answer ends the run with no later TG line (a non-zero exit with status pass, ok true or skipped true too, 27b); a void or
+    checker-mode drives in order; the first non-zero or void answer ends the run with no later TG line (a non-zero exit with status pass, or exit 1 or 2 beside ok true, skipped true or both, at every phase too, 27b); a void or
     failed plan or adopt stops at claim; the workflow never throws after its first agent call; no drive line holds --timeout, and none --id-pattern
     unless truth gives one (27i)."""
     check_row(tmp_path, FIX_27, name)
@@ -1250,9 +1250,10 @@ def test_C_TRUTH_27_step6_adopt_then_four_checker_rows(tmp_path, name):
 
 @pytest.mark.parametrize("name", row_names(FIX_28))
 def test_C_TRUTH_28_a_child_throw_is_caught_and_fails_closed(tmp_path, name):
-    """@claim C-TRUTH-28 · rows 28a to 28j. A child throw E: child_ran true, child_error = E's first 2000 characters,
+    """@claim C-TRUTH-28 · rows 28a to 28l. A child throw E: child_ran true, child_error = E's first 2000 characters,
     the facts hash read from E's tail before the cut (else none), adopt with --allow-missing --facts --facts-sha,
     then the checker drives; four passes still stop at handoff; the workflow never throws. A throw with an empty or
-    no message is a throw too (28i), only a lower-case hex tail is a digest (28d), and the post-throw adopt names
-    facts_path as the run got it, never respelt (28j)."""
+    no message is a throw too (28i), only a lower-case hex tail is a digest (28d), and the post-throw adopt and the
+    drive lines after it name facts_path and every other path as the run got it, never respelt, with or without a facts
+    tail (28j, 28k, 28l)."""
     check_row(tmp_path, FIX_28, name)

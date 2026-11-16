@@ -324,6 +324,176 @@
     },
     "child_error_cut": true
    }
+  },
+  {
+   "name": "28k_spellings_after_throw",
+   "row": "28k",
+   "why": "a child throws with a facts tail: the post-throw adopt line (and every drive line after it) holds each path as the run got it, never trimmed or collapsed: args.spec and each args.design entry (the second too) on --protect, truth.scripts_dir on --scripts-dir, args.repo on --root, the truth paths on the drive lines (fourth judge, survivor #1; \u00a74 item 9(a)); truth.facts_path itself is 28j",
+   "child": {
+    "throws": "boom [facts-sha256: 6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081]"
+   },
+   "variants": [
+    {
+     "label": "fixtures_trailing_slash",
+     "truth_patch": {
+      "fixtures_dir": "fixtures/known-bad/"
+     }
+    },
+    {
+     "label": "claims_and_map_respelt",
+     "truth_patch": {
+      "claims_path": "docs//specs/./acme-claims.md",
+      "map_path": "./docs/maps/acme-map.json",
+      "fixtures_dir": "./fixtures/known-bad"
+     }
+    },
+    {
+     "label": "handoff_respelt",
+     "truth_patch": {
+      "handoff_path": "./docs//specs/acme-handoff.json"
+     }
+    },
+    {
+     "label": "scripts_dir_trailing_slash",
+     "truth_patch": {
+      "scripts_dir": "$REPO/skills/truth-telling/scripts/"
+     }
+    },
+    {
+     "label": "spec_respelt",
+     "args_patch": {
+      "spec": "docs//specs/./acme-spec.md"
+     }
+    },
+    {
+     "label": "design_respelt",
+     "args_patch": {
+      "design": [
+       "docs//specs/./acme-design.md"
+      ]
+     }
+    },
+    {
+     "label": "repo_trailing_slash",
+     "args_patch": {
+      "repo": "$REPO/"
+     }
+    },
+    {
+     "label": "design_two_second_respelt",
+     "args_patch": {
+      "design": [
+       "docs/design/acme-design.md",
+       "docs//design/./acme-ui.md"
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "adopt": {
+     "post_throw": true,
+     "facts_sha": "6d0f3c2a9b8e7d1f0a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f7081"
+    },
+    "drives": [
+     "claim",
+     "test",
+     "review",
+     "handoff"
+    ],
+    "result": {
+     "stopped_at": "handoff",
+     "child_ran": true
+    },
+    "child_error_cut": true
+   }
+  },
+  {
+   "name": "28l_spellings_after_a_throw_no_tail",
+   "row": "28l",
+   "why": "the same as 28k when the throw message has no facts tail (the adopt line then holds --facts-sha none): the post-throw adopt line keeps truth.facts_path and every path of 28k as given (fourth judge, survivor #1)",
+   "child": {
+    "throws": "boom"
+   },
+   "variants": [
+    {
+     "label": "facts_respelt",
+     "truth_patch": {
+      "facts_path": "docs//specs/./acme-review-facts.json"
+     }
+    },
+    {
+     "label": "fixtures_trailing_slash",
+     "truth_patch": {
+      "fixtures_dir": "fixtures/known-bad/"
+     }
+    },
+    {
+     "label": "claims_and_map_respelt",
+     "truth_patch": {
+      "claims_path": "docs//specs/./acme-claims.md",
+      "map_path": "./docs/maps/acme-map.json",
+      "fixtures_dir": "./fixtures/known-bad"
+     }
+    },
+    {
+     "label": "handoff_respelt",
+     "truth_patch": {
+      "handoff_path": "./docs//specs/acme-handoff.json"
+     }
+    },
+    {
+     "label": "scripts_dir_trailing_slash",
+     "truth_patch": {
+      "scripts_dir": "$REPO/skills/truth-telling/scripts/"
+     }
+    },
+    {
+     "label": "spec_respelt",
+     "args_patch": {
+      "spec": "docs//specs/./acme-spec.md"
+     }
+    },
+    {
+     "label": "design_respelt",
+     "args_patch": {
+      "design": [
+       "docs//specs/./acme-design.md"
+      ]
+     }
+    },
+    {
+     "label": "repo_trailing_slash",
+     "args_patch": {
+      "repo": "$REPO/"
+     }
+    },
+    {
+     "label": "design_two_second_respelt",
+     "args_patch": {
+      "design": [
+       "docs/design/acme-design.md",
+       "docs//design/./acme-ui.md"
+      ]
+     }
+    }
+   ],
+   "expect": {
+    "adopt": {
+     "post_throw": true,
+     "facts_sha": "none"
+    },
+    "drives": [
+     "claim",
+     "test",
+     "review",
+     "handoff"
+    ],
+    "result": {
+     "stopped_at": "handoff",
+     "child_ran": true
+    },
+    "child_error_cut": true
+   }
   }
  ],
  "mutants": [
@@ -602,6 +772,104 @@
     }
    ],
    "problem_contains": "adopt: --facts"
+  },
+  {
+   "name": "m28_spec_collapsed_post_throw_adopt",
+   "why": "args.spec collapsed on the adopt line's --protect after a throw only",
+   "rows": [
+    "28k_spellings_after_throw"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${thrown === null ? A.spec : ((p) => p.replace(/^(\\.\\/)+/, '').split('/').filter((x, i) => i === 0 || (x && x !== '.')).join('/'))(A.spec)} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "spec_respelt: adopt: --protect"
+  },
+  {
+   "name": "m28_design_collapsed_post_throw_adopt",
+   "why": "each design doc collapsed on the adopt line's --protect after a throw only",
+   "rows": [
+    "28k_spellings_after_throw"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${thrown === null ? d : ((p) => p.replace(/^(\\.\\/)+/, '').split('/').filter((x, i) => i === 0 || (x && x !== '.')).join('/'))(d)}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "design_respelt: adopt: --protect"
+  },
+  {
+   "name": "m28_design_second_collapsed_post_throw_adopt",
+   "why": "the second design doc collapsed on the adopt line's --protect after a throw only",
+   "rows": [
+    "28k_spellings_after_throw"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d, n) => `--protect ${n === 0 || thrown === null ? d : ((p) => p.replace(/^(\\.\\/)+/, '').split('/').filter((x, i) => i === 0 || (x && x !== '.')).join('/'))(d)}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "design_two_second_respelt: adopt: --protect"
+  },
+  {
+   "name": "m28_scripts_dir_trimmed_post_throw_adopt",
+   "why": "truth.scripts_dir's trailing slash trimmed on the adopt line after a throw only",
+   "rows": [
+    "28k_spellings_after_throw"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${thrown === null ? T.scripts_dir : T.scripts_dir.replace(/\\/+$/, '')} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "scripts_dir_trailing_slash: adopt: --scripts-dir"
+  },
+  {
+   "name": "m28_repo_trimmed_post_throw_adopt",
+   "why": "args.repo's trailing slash trimmed on the adopt line's --root after a throw only",
+   "rows": [
+    "28k_spellings_after_throw"
+   ],
+   "plant": [
+    {
+     "replace": "adopt --root ${A.repo} --branch",
+     "with": "adopt --root ${thrown === null ? A.repo : A.repo.replace(/\\/+$/, '')} --branch"
+    }
+   ],
+   "problem_contains": "repo_trailing_slash: flags: --root"
+  },
+  {
+   "name": "m28_facts_collapsed_post_throw_adopt_no_tail",
+   "why": "truth.facts_path collapsed on the post-throw adopt when the message has no tail (28j's tail case reads right)",
+   "rows": [
+    "28l_spellings_after_a_throw_no_tail"
+   ],
+   "plant": [
+    {
+     "replace": "const post = thrown === null ? '' : ` --allow-missing --facts ${TP.facts} --facts-sha",
+     "with": "const post = thrown === null ? '' : ` --allow-missing --facts ${tail ? TP.facts : ((p) => p.replace(/^(\\.\\/)+/, '').split('/').filter((x, i) => i === 0 || (x && x !== '.')).join('/'))(TP.facts)} --facts-sha"
+    }
+   ],
+   "problem_contains": "facts_respelt: adopt: --facts"
+  },
+  {
+   "name": "m28_spec_collapsed_post_throw_adopt_no_tail",
+   "why": "args.spec collapsed on the post-throw adopt's --protect when the message has no tail",
+   "rows": [
+    "28l_spellings_after_a_throw_no_tail"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${thrown === null || tail ? A.spec : ((p) => p.replace(/^(\\.\\/)+/, '').split('/').filter((x, i) => i === 0 || (x && x !== '.')).join('/'))(A.spec)} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "spec_respelt: adopt: --protect"
   }
  ]
 }

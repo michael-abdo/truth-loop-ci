@@ -280,7 +280,7 @@
   {
    "name": "27b_checker_fails",
    "row": "27b",
-   "why": "exit 1 at each phase ends the run there, no later drive; test_fails is the spec line; the answer's exit decides, never its status: exit 1 with status pass still ends the run (second-judge survivor #2); and (round 3, survivor #3) ok, skipped and status beside exit 1 never decide: the first exit != 0 ends the run",
+   "why": "exit 1 at each phase ends the run there, no later drive; test_fails is the spec line; the answer's exit decides, never its status: exit 1 with status pass still ends the run (second-judge survivor #2); and (round 3, survivor #3) ok, skipped and status beside exit 1 never decide: the first exit != 0 ends the run; (fourth judge, survivor #2) at EVERY phase, exit 1 and exit 2 each beside ok true, skipped true or both stop the run there: exit alone decides",
    "variants": [
     {
      "label": "claim_fails",
@@ -742,6 +742,678 @@
        "claim"
       ],
       "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit1_ok_true",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit1_skipped_true",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "skipped": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit1_ok_and_skipped_true",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true,
+        "skipped": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit2_ok_true",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "ok": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit2_skipped_true",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "skipped": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit2_ok_and_skipped_true",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "ok": true,
+        "skipped": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "test_exit1_ok_and_skipped_true",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true,
+        "skipped": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test"
+      },
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "test_exit2_ok_true",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "ok": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test"
+      },
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "test_exit2_skipped_true",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "skipped": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test"
+      },
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "test_exit2_ok_and_skipped_true",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "ok": true,
+        "skipped": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test"
+      },
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "review_exit1_ok_true",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "review_exit1_skipped_true",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "skipped": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "review_exit1_ok_and_skipped_true",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true,
+        "skipped": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "review_exit2_ok_true",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "ok": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "review_exit2_skipped_true",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "skipped": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "review_exit2_ok_and_skipped_true",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "ok": true,
+        "skipped": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "handoff_exit1_ok_true",
+     "tg": {
+      "drive:handoff:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
+     }
+    },
+    {
+     "label": "handoff_exit1_skipped_true",
+     "tg": {
+      "drive:handoff:checker": {
+       "outcome": "fail",
+       "merge": {
+        "skipped": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
+     }
+    },
+    {
+     "label": "handoff_exit1_ok_and_skipped_true",
+     "tg": {
+      "drive:handoff:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true,
+        "skipped": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
+     }
+    },
+    {
+     "label": "handoff_exit2_ok_true",
+     "tg": {
+      "drive:handoff:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "ok": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
+     }
+    },
+    {
+     "label": "handoff_exit2_skipped_true",
+     "tg": {
+      "drive:handoff:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "skipped": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
+     }
+    },
+    {
+     "label": "handoff_exit2_ok_and_skipped_true",
+     "tg": {
+      "drive:handoff:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "ok": true,
+        "skipped": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
      }
     }
    ]
@@ -2970,6 +3642,202 @@
     }
    ],
    "problem_contains": "test_exit1_skipped_true"
+  },
+  {
+   "name": "m27_step6_ok_at_review",
+   "why": "review: exit 1 with ok true goes on",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(ph === 'review' && r.ok === true)) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "review_exit1_ok_true: result: stopped_at"
+  },
+  {
+   "name": "m27_step6_ok_at_handoff",
+   "why": "handoff: exit 1 with ok true goes on",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(ph === 'handoff' && r.ok === true)) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "handoff_exit1_ok_true: result: stopped_at"
+  },
+  {
+   "name": "m27_step6_skipped_at_review",
+   "why": "review: exit 1 with skipped true goes on",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(ph === 'review' && r.skipped === true)) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "review_exit1_skipped_true: result: stopped_at"
+  },
+  {
+   "name": "m27_step6_skipped_at_handoff",
+   "why": "handoff: exit 1 with skipped true goes on",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(ph === 'handoff' && r.skipped === true)) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "handoff_exit1_skipped_true: result: stopped_at"
+  },
+  {
+   "name": "m27_step6_ok_at_claim",
+   "why": "claim: exit 1 with ok true (skipped false) goes on",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(ph === 'claim' && r.ok === true && r.skipped === false)) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "claim_exit1_ok_true: result: stopped_at"
+  },
+  {
+   "name": "m27_step6_skipped_at_claim",
+   "why": "claim: exit 1 with skipped true (ok false) goes on",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(ph === 'claim' && r.skipped === true && r.ok === false)) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "claim_exit1_skipped_true: result: stopped_at"
+  },
+  {
+   "name": "m27_step6_ok_and_skipped_at_test",
+   "why": "test: exit 1 with ok and skipped both true goes on",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(ph === 'test' && r.ok === true && r.skipped === true)) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "test_exit1_ok_and_skipped_true: result: stopped_at"
+  },
+  {
+   "name": "m27_step6_exit_gt1_ok_goes_on",
+   "why": "exit 2 with ok true goes on",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(r.exit > 1 && r.ok === true)) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "test_exit2_ok_true: result: stopped_at"
+  },
+  {
+   "name": "m27_step6_exit_gt1_skipped_goes_on",
+   "why": "exit 2 with skipped true goes on",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(r.exit > 1 && r.skipped === true)) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "test_exit2_skipped_true: result: stopped_at"
+  },
+  {
+   "name": "m27_step6_ok_or_skipped_at_claim",
+   "why": "claim: exit 1 or 2 with ok or skipped true (both, here) goes on",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(ph === 'claim' && (r.ok === true || r.skipped === true))) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "claim_exit1_ok_and_skipped_true: result: stopped_at"
+  },
+  {
+   "name": "m27_step6_ok_or_skipped_at_test",
+   "why": "test: exit 1 or 2 with ok or skipped true (both, here) goes on",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(ph === 'test' && (r.ok === true || r.skipped === true))) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "test_exit1_ok_and_skipped_true: result: stopped_at"
+  },
+  {
+   "name": "m27_step6_ok_or_skipped_at_review",
+   "why": "review: exit 1 or 2 with ok or skipped true (both, here) goes on",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(ph === 'review' && (r.ok === true || r.skipped === true))) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "review_exit1_ok_and_skipped_true: result: stopped_at"
+  },
+  {
+   "name": "m27_step6_ok_or_skipped_at_handoff",
+   "why": "handoff: exit 1 or 2 with ok or skipped true (both, here) goes on",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(ph === 'handoff' && (r.ok === true || r.skipped === true))) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "handoff_exit1_ok_and_skipped_true: result: stopped_at"
+  },
+  {
+   "name": "m27_step6_exit_gt1_both_at_handoff",
+   "why": "handoff: exit 2 with ok and skipped both true goes on",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(ph === 'handoff' && r.exit > 1 && r.ok === true && r.skipped === true)) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "handoff_exit2_ok_and_skipped_true: result: stopped_at"
   }
  ]
 }
