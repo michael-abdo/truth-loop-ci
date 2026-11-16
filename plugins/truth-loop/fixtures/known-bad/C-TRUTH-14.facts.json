@@ -1,7 +1,7 @@
 {
   "claim": "C-TRUTH-14",
   "lane": "facts",
-  "rows": "docs/specs/truth-phases-claims.md, C-TRUTH-14 rows 14a to 14m (and one predicate case: both names padded, so a lone missing trim shows); G's facts with the named models changed, bound fresh; models_patch keys are models keys",
+  "rows": "docs/specs/truth-phases-claims.md, C-TRUTH-14 rows 14a to 14p (and one predicate case: both names padded, so a lone missing trim shows); G's facts with the named models changed, bound fresh; models_patch keys are models keys",
   "mutants": {
     "exact": "names compared as they are, no fold",
     "no_strip": "lower-case without trim",
@@ -38,6 +38,9 @@
     {"name": "14j_matching_part_first_of_two", "row": "14j", "models_patch": {"review": "del-t+opus-x"}, "expect": {"exit": 1, "findings": ["review_equals_tests"], "exact": true}, "kills": ["only_last_part", "no_split"]},
     {"name": "14k_matching_part_in_the_middle_of_three", "row": "14k", "models_patch": {"review": "opus-x+del-t+gpt-y"}, "expect": {"exit": 1, "findings": ["review_equals_tests"], "exact": true}, "kills": ["only_first_part", "only_last_part", "split_once", "no_split"]},
     {"name": "14l_recheck_and_judge_each_match_a_middle_part_of_four", "row": "14l", "models_patch": {"review": "opus-x+del-k+del-j+gpt-y"}, "expect": {"exit": 1, "findings": ["recheck_equals_review", "judge_equals_review"], "exact": true}, "kills": ["only_first_part", "only_last_part", "split_once", "no_split"]},
-    {"name": "14m_blank_part_after_the_plus_equals_every_name", "row": "14m", "models_patch": {"review": "opus-x+"}, "expect": {"exit": 1, "findings": ["review_equals_claims", "review_equals_tests", "recheck_equals_review", "judge_equals_review"], "exact": true}, "kills": ["blank_part_skipped", "no_split", "only_first_part"]}
+    {"name": "14m_blank_part_after_the_plus_equals_every_name", "row": "14m", "models_patch": {"review": "opus-x+"}, "expect": {"exit": 1, "findings": ["review_equals_claims", "review_equals_tests", "recheck_equals_review", "judge_equals_review"], "exact": true}, "kills": ["blank_part_skipped", "no_split", "only_first_part"]},
+    {"name": "14n_finding_names_the_matching_part_not_the_whole_reviewer", "row": "14n", "models_patch": {"review": "opus-x+del-t"}, "expect": {"exit": 1, "findings": ["review_equals_tests"], "exact": true, "part_only": true, "never": {"review_equals_tests": ["opus-x"]}}, "kills": [], "name_kills": ["names_review_whole"]},
+    {"name": "14o_recheck_and_judge_findings_name_the_matching_part_not_the_whole_reviewer", "row": "14o", "models_patch": {"review": "opus-x+del-k+del-j+gpt-y"}, "expect": {"exit": 1, "findings": ["recheck_equals_review", "judge_equals_review"], "exact": true, "part_only": true, "never": {"recheck_equals_review": ["opus-x", "gpt-y", "del-j"], "judge_equals_review": ["opus-x", "gpt-y", "del-k"]}}, "kills": [], "name_kills": ["names_review_whole"]},
+    {"name": "14p_review_equals_claims_names_the_matching_part_not_the_whole_reviewer", "row": "14p", "models_patch": {"review": "opus-x+del-c"}, "expect": {"exit": 1, "findings": ["review_equals_claims"], "exact": true, "part_only": true, "never": {"review_equals_claims": ["opus-x"]}}, "kills": [], "name_kills": ["names_review_whole"]}
   ]
 }

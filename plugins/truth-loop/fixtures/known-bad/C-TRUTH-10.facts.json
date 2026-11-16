@@ -1,7 +1,7 @@
 {
   "claim": "C-TRUTH-10",
   "lane": "facts",
-  "rows": "docs/specs/truth-phases-claims.md, C-TRUTH-10 rows 10a to 10i; Valid J, Derive(J) and the canonical bytes as its section 0.1 defines them",
+  "rows": "docs/specs/truth-phases-claims.md, C-TRUTH-10 rows 10a to 10j; Valid J, Derive(J) and the canonical bytes as its section 0.1 defines them",
   "j0": {
     "models": {"claims": "model-c", "tests": "model-t", "review": "model-r", "recheck": "model-k", "equivalents": "model-j"},
     "independence_ok": true,
@@ -56,6 +56,35 @@
     "independence_ok": false,
     "recheck": {"changed": false, "entries": 7, "contradicts": ["C-ACME-03", "C-ACME-04", "C-ACME-07"], "invented": ["C-ACME-05", "C-ACME-06"], "toothless": ["C-ACME-04", "C-ACME-05", "C-ACME-07"]},
     "equivalents": {"checked": 11, "survivors": ["S1", "S2", "S3"], "judged": ["E1", "E2", "S1", "S2", "S3"], "details": {"S1": {"input": "in-1", "breaks": "br-1", "kill_row": "row-1"}, "S2": {"input": "in-2", "breaks": "br-2", "kill_row": "row-2"}, "S3": {"input": "in-3", "breaks": "br-3", "kill_row": "row-3"}}}
+  },
+  "j2": {
+    "models": {"claims": "model-c", "tests": "model-t", "review": "model-r", "recheck": "model-k", "equivalents": "model-j"},
+    "independence_ok": true,
+    "recheck": {
+      "changed": true,
+      "entries": [
+        {"claim": "C-ACME-08", "verdict": "CONTRADICTS", "test_can_say_no": false},
+        {"claim": "C-ACME-06", "verdict": "INVENTED", "test_can_say_no": true},
+        {"claim": "C-ACME-05", "verdict": "INVENTED", "test_can_say_no": true},
+        {"claim": "C-ACME-02", "verdict": "CONTRADICTS", "test_can_say_no": false},
+        {"claim": "C-ACME-06", "verdict": "INVENTED", "test_can_say_no": false},
+        {"claim": "C-ACME-08", "verdict": "CONTRADICTS", "test_can_say_no": false}
+      ]
+    },
+    "equivalents": {
+      "checked": 5,
+      "survivors": [
+        {"mutant": "M9", "input": "I9", "breaks": "B9", "kill_row": "K9"},
+        {"mutant": "M3", "input": "I3", "breaks": "B3", "kill_row": "K3"}
+      ],
+      "equivalent": [{"mutant": "M5"}]
+    }
+  },
+  "doc_expected_j2_sequences": {
+    "contradicts": ["C-ACME-08", "C-ACME-02", "C-ACME-08"],
+    "invented": ["C-ACME-06", "C-ACME-05", "C-ACME-06"],
+    "toothless": ["C-ACME-08", "C-ACME-02", "C-ACME-06", "C-ACME-08"],
+    "survivors": ["M9", "M3"]
   },
   "common_known_bad": [
     {"why": "toothless missed (the entry with test_can_say_no false)", "kind": "file_set", "path": ["recheck", "toothless"], "value": []},
@@ -194,6 +223,29 @@
         {"why": "details keep the first survivor only", "kind": "file_set", "path": ["equivalents", "details"], "value": {"S1": {"input": "in-1", "breaks": "br-1", "kill_row": "row-1"}}},
         {"why": "independence_ok written true for every J", "kind": "file_set", "path": ["independence_ok"], "value": true},
         {"why": "models copied from the earlier file", "kind": "file_set", "path": ["models"], "value": {"claims": "model-c", "tests": "model-t", "review": "model-r", "recheck": "model-k", "equivalents": "model-j"}}
+      ]
+    },
+    {
+      "name": "10j_lists_keep_j_order_and_repeats",
+      "row": "10j",
+      "base": "HEAD",
+      "world": [],
+      "j": "j2",
+      "j_patch": [],
+      "doc_expected": {"sequences": "doc_expected_j2_sequences"},
+      "known_bad": [
+        {"why": "the lists sorted and de-duplicated", "kind": "file_set", "path": ["recheck", "invented"], "value": ["C-ACME-05", "C-ACME-06"]},
+        {"why": "the repeat dropped, the order kept (invented)", "kind": "file_set", "path": ["recheck", "invented"], "value": ["C-ACME-06", "C-ACME-05"]},
+        {"why": "the order sorted, the repeat kept (invented)", "kind": "file_set", "path": ["recheck", "invented"], "value": ["C-ACME-05", "C-ACME-06", "C-ACME-06"]},
+        {"why": "contradicts de-duplicated", "kind": "file_set", "path": ["recheck", "contradicts"], "value": ["C-ACME-08", "C-ACME-02"]},
+        {"why": "toothless sorted", "kind": "file_set", "path": ["recheck", "toothless"], "value": ["C-ACME-02", "C-ACME-06", "C-ACME-08", "C-ACME-08"]},
+        {"why": "toothless de-duplicated", "kind": "file_set", "path": ["recheck", "toothless"], "value": ["C-ACME-08", "C-ACME-02", "C-ACME-06"]},
+        {"why": "survivors sorted", "kind": "file_set", "path": ["equivalents", "survivors"], "value": ["M3", "M9"]},
+        {"why": "echo invented sorted and de-duplicated", "kind": "echo_set", "key": "invented", "value": ["C-ACME-05", "C-ACME-06"]},
+        {"why": "echo invented keeps the order, drops the repeat", "kind": "echo_set", "key": "invented", "value": ["C-ACME-06", "C-ACME-05"]},
+        {"why": "echo contradicts de-duplicated", "kind": "echo_set", "key": "contradicts", "value": ["C-ACME-08", "C-ACME-02"]},
+        {"why": "echo toothless sorted", "kind": "echo_set", "key": "toothless", "value": ["C-ACME-02", "C-ACME-06", "C-ACME-08", "C-ACME-08"]},
+        {"why": "echo survivors sorted", "kind": "echo_set", "key": "survivors", "value": ["M3", "M9"]}
       ]
     }
   ]
