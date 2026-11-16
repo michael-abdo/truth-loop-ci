@@ -1432,8 +1432,9 @@ the carried finding turns a step green.
    `--protect` per occurrence, as the base emits it, never deduped (no row: neither build reads wrong under the
    claims); (c) a phase word matches only the exact words `claim`, `test`, `review`, `handoff`: another case, padding,
    a prefix, a plural and the word `drive` all stay unknown phases (20d).
-10. **Points the fifth judge pins** (round 5 ran on a frozen set; these four defaults went to the owner as picks on
-   2026-11-16 and hold until the owner answers; each row pins the default named, and the owner may change any of
+10. **Points the fifth judge pins** (round 5 ran on a frozen set; (a) to (c) only carry rules items 9(a), 9(b) and
+   C-TRUTH-27 already state onto the lines the judge found unread; (d) went to the owner as a pick on 2026-11-16 and
+   holds as the default until the owner answers; each row pins the default named, and the owner may change any of
    them): (a) section 0.1's "`--protect`: once per value" means once per occurrence in
    [`args.spec`, ...`args.design`], item 9(b)'s count: `args.spec` gets exactly one `--protect` of its own, a design
    value given twice gets two, a design value equal to the spec gets one beside the spec's; 9(b)'s "no row" gives way to
