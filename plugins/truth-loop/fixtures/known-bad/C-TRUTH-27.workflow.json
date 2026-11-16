@@ -280,7 +280,7 @@
   {
    "name": "27b_checker_fails",
    "row": "27b",
-   "why": "exit 1 at each phase ends the run there, no later drive; test_fails is the spec line; the answer's exit decides, never its status: exit 1 with status pass still ends the run (second-judge survivor #2); and (round 3, survivor #3) ok, skipped and status beside exit 1 never decide: the first exit != 0 ends the run; (fourth judge, survivor #2) at EVERY phase, exit 1 and exit 2 each beside ok true, skipped true or both stop the run there: exit alone decides",
+   "why": "exit 1 at each phase ends the run there, no later drive; test_fails is the spec line; the answer's exit decides, never its status: exit 1 with status pass still ends the run (second-judge survivor #2); and (round 3, survivor #3) ok, skipped and status beside exit 1 never decide: the first exit != 0 ends the run; (fourth judge, survivor #2) at EVERY phase, exit 1 and exit 2 each beside ok true, skipped true or both stop the run there: exit alone decides; (fifth judge, survivors #1 and #4; section 4 item 10(c)) the whole range: at EVERY phase, exit 1 and exit 2 each beside ok true, skipped true or both WITH status pass, exit 2 beside status pass alone, one answer with every pass field and error null at exit 1 and at exit 2, and exit 3 and exit -1 (process_exit the same) plain and with every pass field: any non-zero exit ends the run there, whatever ok, skipped, status or error read, alone or together",
    "variants": [
     {
      "label": "claim_fails",
@@ -1391,6 +1391,1630 @@
         "process_exit": 2,
         "ok": true,
         "skipped": true
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
+     }
+    },
+    {
+     "label": "claim_exit1_ok_true_status_pass",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit1_skipped_true_status_pass",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "skipped": true,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit2_ok_true_status_pass",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "ok": true,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit2_skipped_true_status_pass",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "skipped": true,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit2_ok_and_skipped_true_status_pass",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "ok": true,
+        "skipped": true,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit2_status_pass",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit1_all_pass_fields_error_null",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true,
+        "skipped": true,
+        "status": "pass",
+        "error": null
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit2_all_pass_fields_error_null",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "ok": true,
+        "skipped": true,
+        "status": "pass",
+        "error": null
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit3",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 3,
+        "process_exit": 3
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit3_all_pass_fields_error_null",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 3,
+        "process_exit": 3,
+        "ok": true,
+        "skipped": true,
+        "status": "pass",
+        "error": null
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit_minus1",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": -1,
+        "process_exit": -1
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "claim_exit_minus1_all_pass_fields_error_null",
+     "tg": {
+      "drive:claim:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": -1,
+        "process_exit": -1,
+        "ok": true,
+        "skipped": true,
+        "status": "pass",
+        "error": null
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim"
+      ],
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entry_phases": [
+       "claim"
+      ],
+      "last_tg": "drive:claim"
+     }
+    },
+    {
+     "label": "test_exit1_ok_true_status_pass",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test"
+      },
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "test_exit1_skipped_true_status_pass",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "skipped": true,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test"
+      },
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "test_exit1_ok_and_skipped_true_status_pass",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true,
+        "skipped": true,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test"
+      },
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "test_exit2_ok_true_status_pass",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "ok": true,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test"
+      },
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "test_exit2_skipped_true_status_pass",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "skipped": true,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test"
+      },
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "test_exit2_ok_and_skipped_true_status_pass",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "ok": true,
+        "skipped": true,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test"
+      },
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "test_exit2_status_pass",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test"
+      },
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "test_exit1_all_pass_fields_error_null",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true,
+        "skipped": true,
+        "status": "pass",
+        "error": null
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test"
+      },
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "test_exit2_all_pass_fields_error_null",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "ok": true,
+        "skipped": true,
+        "status": "pass",
+        "error": null
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test"
+      },
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "test_exit3",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 3,
+        "process_exit": 3
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test"
+      },
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "test_exit3_all_pass_fields_error_null",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 3,
+        "process_exit": 3,
+        "ok": true,
+        "skipped": true,
+        "status": "pass",
+        "error": null
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test"
+      },
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "test_exit_minus1",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": -1,
+        "process_exit": -1
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test"
+      },
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "test_exit_minus1_all_pass_fields_error_null",
+     "tg": {
+      "drive:test:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": -1,
+        "process_exit": -1,
+        "ok": true,
+        "skipped": true,
+        "status": "pass",
+        "error": null
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test"
+      ],
+      "result": {
+       "stopped_at": "test"
+      },
+      "entry_phases": [
+       "claim",
+       "test"
+      ],
+      "last_tg": "drive:test"
+     }
+    },
+    {
+     "label": "review_exit1_ok_true_status_pass",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "review_exit1_skipped_true_status_pass",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "skipped": true,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "review_exit1_ok_and_skipped_true_status_pass",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true,
+        "skipped": true,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "review_exit2_ok_true_status_pass",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "ok": true,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "review_exit2_skipped_true_status_pass",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "skipped": true,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "review_exit2_ok_and_skipped_true_status_pass",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "ok": true,
+        "skipped": true,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "review_exit2_status_pass",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "review_exit1_all_pass_fields_error_null",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true,
+        "skipped": true,
+        "status": "pass",
+        "error": null
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "review_exit2_all_pass_fields_error_null",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "ok": true,
+        "skipped": true,
+        "status": "pass",
+        "error": null
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "review_exit3",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 3,
+        "process_exit": 3
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "review_exit3_all_pass_fields_error_null",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 3,
+        "process_exit": 3,
+        "ok": true,
+        "skipped": true,
+        "status": "pass",
+        "error": null
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "review_exit_minus1",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": -1,
+        "process_exit": -1
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "review_exit_minus1_all_pass_fields_error_null",
+     "tg": {
+      "drive:review:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": -1,
+        "process_exit": -1,
+        "ok": true,
+        "skipped": true,
+        "status": "pass",
+        "error": null
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "result": {
+       "stopped_at": "review"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review"
+      ],
+      "last_tg": "drive:review"
+     }
+    },
+    {
+     "label": "handoff_exit1_ok_true_status_pass",
+     "tg": {
+      "drive:handoff:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
+     }
+    },
+    {
+     "label": "handoff_exit1_skipped_true_status_pass",
+     "tg": {
+      "drive:handoff:checker": {
+       "outcome": "fail",
+       "merge": {
+        "skipped": true,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
+     }
+    },
+    {
+     "label": "handoff_exit1_ok_and_skipped_true_status_pass",
+     "tg": {
+      "drive:handoff:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true,
+        "skipped": true,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
+     }
+    },
+    {
+     "label": "handoff_exit2_ok_true_status_pass",
+     "tg": {
+      "drive:handoff:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "ok": true,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
+     }
+    },
+    {
+     "label": "handoff_exit2_skipped_true_status_pass",
+     "tg": {
+      "drive:handoff:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "skipped": true,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
+     }
+    },
+    {
+     "label": "handoff_exit2_ok_and_skipped_true_status_pass",
+     "tg": {
+      "drive:handoff:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "ok": true,
+        "skipped": true,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
+     }
+    },
+    {
+     "label": "handoff_exit2_status_pass",
+     "tg": {
+      "drive:handoff:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "status": "pass"
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
+     }
+    },
+    {
+     "label": "handoff_exit1_all_pass_fields_error_null",
+     "tg": {
+      "drive:handoff:checker": {
+       "outcome": "fail",
+       "merge": {
+        "ok": true,
+        "skipped": true,
+        "status": "pass",
+        "error": null
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
+     }
+    },
+    {
+     "label": "handoff_exit2_all_pass_fields_error_null",
+     "tg": {
+      "drive:handoff:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 2,
+        "process_exit": 2,
+        "ok": true,
+        "skipped": true,
+        "status": "pass",
+        "error": null
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
+     }
+    },
+    {
+     "label": "handoff_exit3",
+     "tg": {
+      "drive:handoff:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 3,
+        "process_exit": 3
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
+     }
+    },
+    {
+     "label": "handoff_exit3_all_pass_fields_error_null",
+     "tg": {
+      "drive:handoff:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": 3,
+        "process_exit": 3,
+        "ok": true,
+        "skipped": true,
+        "status": "pass",
+        "error": null
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
+     }
+    },
+    {
+     "label": "handoff_exit_minus1",
+     "tg": {
+      "drive:handoff:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": -1,
+        "process_exit": -1
+       }
+      }
+     },
+     "expect": {
+      "adopt": {
+       "post_throw": false
+      },
+      "drives": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entry_phases": [
+       "claim",
+       "test",
+       "review",
+       "handoff"
+      ],
+      "last_tg": "drive:handoff"
+     }
+    },
+    {
+     "label": "handoff_exit_minus1_all_pass_fields_error_null",
+     "tg": {
+      "drive:handoff:checker": {
+       "outcome": "fail",
+       "merge": {
+        "exit": -1,
+        "process_exit": -1,
+        "ok": true,
+        "skipped": true,
+        "status": "pass",
+        "error": null
        }
       }
      },
@@ -3838,6 +5462,132 @@
     }
    ],
    "problem_contains": "handoff_exit2_ok_and_skipped_true: result: stopped_at"
+  },
+  {
+   "name": "m27_protect_spec_twice",
+   "why": "args.spec protected twice (once more than its occurrences; section 4 item 10(a))",
+   "rows": [
+    "27a_all_pass"
+   ],
+   "plant": [
+    {
+     "replace": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${A.design.map((d) => `--protect ${d}`).join(' ')}${post}`)",
+     "with": "--scripts-dir ${T.scripts_dir} --scripts-dir ${S} --protect ${A.spec} ${[A.spec, ...A.design].map((d) => `--protect ${d}`).join(' ')}${post}`)"
+    }
+   ],
+   "problem_contains": "adopt: --protect docs/specs/acme-spec.md stands 2 time(s)"
+  },
+  {
+   "name": "m27_step6_ok_status_pass_not_skipped",
+   "why": "a step 6 that reads ok true beside status pass as a pass at claim, outvoting exit 1 (section 4 item 10(c))",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(r.ok === true && r.status === 'pass' && r.skipped === false)) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "claim_exit1_ok_true_status_pass: result: stopped_at"
+  },
+  {
+   "name": "m27_step6_ok_and_status_pass_at_test",
+   "why": "ok true with status pass outvotes exit 1 at test (section 4 item 10(c))",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(ph === 'test' && r.ok === true && r.status === 'pass')) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "test_exit1_ok_true_status_pass: result: stopped_at"
+  },
+  {
+   "name": "m27_step6_ok_and_status_pass_at_review",
+   "why": "ok true with status pass outvotes exit 1 at review (section 4 item 10(c))",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(ph === 'review' && r.ok === true && r.status === 'pass')) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "review_exit1_ok_true_status_pass: result: stopped_at"
+  },
+  {
+   "name": "m27_step6_ok_and_status_pass_at_handoff",
+   "why": "ok true with status pass outvotes exit 1 at handoff (section 4 item 10(c))",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(ph === 'handoff' && r.ok === true && r.status === 'pass')) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "handoff_exit1_ok_true_status_pass: result: stopped_at"
+  },
+  {
+   "name": "m27_step6_exit2_status_pass",
+   "why": "status pass outvotes exit 2 at claim (section 4 item 10(c))",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(r.exit === 2 && r.status === 'pass')) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "claim_exit2_ok_true_status_pass: result: stopped_at"
+  },
+  {
+   "name": "m27_step6_exit_ge3_goes_on",
+   "why": "an exit of 3 or more goes on, since only exit 1 and 2 count as failed (section 4 item 10(c): any exit other than 0 ends the run)",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(r.exit > 2)) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "claim_exit3: result: stopped_at"
+  },
+  {
+   "name": "m27_step6_exit_negative_goes_on",
+   "why": "a negative exit goes on (section 4 item 10(c): any exit other than 0 ends the run)",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(r.exit < 0)) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "claim_exit_minus1: result: stopped_at"
+  },
+  {
+   "name": "m27_step6_error_null_goes_on",
+   "why": "every pass field with error null outvotes exit 1 at test (section 4 item 10(c))",
+   "rows": [
+    "27b_checker_fails"
+   ],
+   "plant": [
+    {
+     "replace": "    if (r.exit !== 0) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')",
+     "with": "    if (r.exit !== 0 && !(r.error === null && r.ok === true && r.skipped === true && r.status === 'pass' && ph !== 'claim')) return done(ph)\n  }\n  return done(thrown === null ? null : 'handoff')"
+    }
+   ],
+   "problem_contains": "test_exit1_all_pass_fields_error_null: result: stopped_at"
   }
  ]
 }
