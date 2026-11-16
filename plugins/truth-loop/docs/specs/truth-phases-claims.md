@@ -1340,6 +1340,16 @@ the carried finding turns a step green.
    Default: the child's own rule gives the menu (a non-empty array, else `fable` and `opus`), so `opus` or `fable` as
    `review_model` with `[]` or a non-list throws (22c); a build that rejects the malformed value throws too, and both
    read green. Nothing else is asserted for it.
+7. **Points the spec left open that the kill rows pin** (the second judge, R18, found two legal builds that answer
+   differently; each row below pins the default named, and the owner may change any of them):
+   (a) facts lists keep J's entry order and repeats, in the file and in the echo (10j); (b) a reviewer-side finding
+   names only the part that matched, never the whole review string (14n, 14o, 14p); (c) with two bad probes the first
+   in probe order names the stop (23g); (d) a step-1 stop keeps the earlier hits' entries and none after the stop
+   (23h); (e) drive lines carry `--timeout` and `--id-pattern` only as C-TRUTH-23 and -27 list them (27i); (f)
+   `--test-command` reaches the relay as one word that a POSIX split gives back byte for byte (23i); (g) upper-case
+   hex in a throw's tail reads as `none` (28d); (h) `truth` paths pass on as given, never respelt (25i); (i) an
+   optional drive flag with no value is exit 2 `usage:`, never dropped (20h); (j) a flag the phase's checker does not
+   take is exit 2 `usage:`, never dropped (18j).
 
 ## 5 · Tests, fixtures and the claims map
 Test ids cite their claim in the id after the file part (`test_C_TRUTH_05_b_one_covers_line_deleted`) and in a
