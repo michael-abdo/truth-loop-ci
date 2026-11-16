@@ -578,9 +578,18 @@ It writes nothing (C-TRUTH-04). **Scope** `plan`. **Evidence** E3, E4.
 though the facts name another; another slug's row (`acme-1`) → null; 24c claims or spec edited and committed after
 the pass → null, restored byte for byte → `model-c`; 24d a later failing row, a blank-model pass, a latest row on
 other bytes → null; 24e taken branch or folder names → the next free n; 24f twice in a row → equal answers, ledger
-bytes kept; 24g detached HEAD; `src/x.py` modified (alone, beside a changed ledger or report, staged) →
-`tree_not_clean`; only ledger, report, `.truth/.gitignore` or untracked changes → exit 0; G/sub → `not_top_level`.
-**Tautology.** 24a–24d kill "the facts say so", "any past pass", "an older pass" and a slug-prefix match.
+bytes kept; 24g detached HEAD; `src/x.py` modified (alone, beside a changed ledger or report, staged), the report
+of another slug (`docs/inspections/acme-1-spec-inspection.md`), another file under `docs/inspections/`,
+`.truth-old/x.py` → `tree_not_clean`; only ledger, report, `.truth/.gitignore` or untracked changes → exit 0; G/sub →
+`not_top_level`.
+**Tautology.** 24a–24d kill "the facts say so", "any past pass", "an older pass" and a slug-prefix match. The sweep
+after the build also plants: a first row winning, or the latest row of any stage (24d); a hash of the claims alone or
+of the spec alone (24c); a branch cut at its last `/` (24a); a free n by highest + 1, or by one branch kind or the
+folders alone (24e); a dirty tree read as clean, no top-level check (24g); a ledger row, branch or file written (any
+row); an exemption wider than the spec's: another slug's report, any file under `docs/inspections/`, the whole tree,
+any name that starts with `.truth` (24g). Each reads red on the row named.
+**Not pinned.** A claim row whose `model` is `""` or only white space: §0.1 calls only JSON null blank and the driver
+writes no such row, so no row asks.
 
 #### C-TRUTH-25 · One child call with the spec's arguments, resumed at tests only on a proven author
 
@@ -616,14 +625,27 @@ TG's folder or its two tool folders inside R (real path), unless its own name is
 `--facts-sha` S, or for `none` from the facts at HEAD (absent is a value); `usage` for one half of that pair or a
 blank S. **Scope** `adopt`. **Evidence** E4.
 **Rows.** 26a B one or two commits ahead → adopted; 26b under `--scripts-dir tools`: an edit, add, remove, move-out,
-nested file, `my_test_x.py`, `test_data/x.py`, either of two repeats, an edit in an earlier commit →
+nested file, `my_test_x.py`, `test_notes.txt`, `test_data/x.py`, either of two repeats, an edit in an earlier commit →
 `scripts_changed`; `test_x.py`, `sub/test_y.py`, `tools2/x.py`, an undone edit, a dir outside R → adopted; 26c a
 layout copy in R (or by link), no flag: any tool folder, new modules → `scripts_changed`; a test file, a file
 elsewhere → adopted; 26d a `--protect` file edited or removed, either of two → `spec_changed`; 26e `--facts-sha none`
 with facts added at B, sha ≠ S → `facts_changed`; sha = S, `none` with equal or absent facts → adopted; 26f diverged
 → `not_fast_forward`; missing → `branch_missing`, with `--allow-missing` → `adopted: false`, nothing else waived; 26g
-24g's tree states; 26h half a pair, a blank S → `usage`; 26i remote refs equal.
-**Tautology.** Each refusal checks HEAD unchanged; a merge, reset, moved ref, push or lost edit reads red.
+24g's tree states, but not another slug's report (adopt names no slug); 26h half a pair, a blank S → `usage`; 26i
+remote refs equal.
+**Tautology.** Each refusal checks HEAD unchanged; a merge, reset, moved ref, push or lost edit reads red. The sweep
+after the build plants what a scratch TG cannot show: a rename read by its new path alone (26b move-out); the first
+or the last of two repeated flags winning (26b, 26d); a name match that crosses `/` or finds `test` anywhere (26b:
+`test_data/x.py`, `my_test_x.py`, `test_notes.txt`); a prefix match on the folder name (`tools2`); a fixed
+list of tool file names (26c new modules); a tool folder read from an unresolved link (26c); a net diff read per
+commit (26b: an earlier commit's edit, an undone edit); `--allow-missing` waiving another refusal (26f); a half pair
+taken (26h); an exemption wider than the spec's: any name that starts with `.truth`, any file under
+`docs/inspections/`, the whole tree (26g). Each reads red on the row named.
+**Not pinned.** (a) Which `docs/inspections/*-spec-inspection.md` files adopt ignores: it takes no slug, so another
+slug's report may refuse or not; only a file that is no such report refuses (26g). (b) A `--scripts-dir` that lies
+inside R only through a link: the spec says "real path" for TG's own location alone. (c) A B that changes a file
+holding a local edit adopt ignores (the report, a file under `.truth/`): `git merge --ff-only` refuses it and no token
+is named.
 
 #### C-TRUTH-27 · Step 6: four checker rows in order; the first failure ends the run
 

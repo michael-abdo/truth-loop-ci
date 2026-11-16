@@ -723,8 +723,10 @@ def plan_case(case, base, tg=None, mode="real", extra_env=None):
 def test_C_TRUTH_24_plan_rows(case, tmp_path):
     """@claim C-TRUTH-24 · rows 24a to 24g: `plan` prints the checked-out branch, HEAD's id, the smallest free child
     slug and a claims author only the slug's latest claim row proves (passed on the claim inputs now on disk, with a
-    model), else null; exit 2 detached_head, tree_not_clean, not_top_level; it writes nothing (refs, commits, files,
-    ledger bytes), and twice in a row it answers the same."""
+    model), else null; exit 2 detached_head, tree_not_clean (a tracked file modified or staged outside `.truth/` and
+    exactly this slug's inspection report: another slug's report, another file under `docs/inspections/` and a
+    folder that only starts like `.truth` all count), not_top_level; it writes nothing (refs, commits, files, ledger
+    bytes), and twice in a row it answers the same."""
     probs = plan_case(case, str(tmp_path))
     assert not probs, f"{case['row']} {case['name']}:\n- " + "\n- ".join(probs)
 
@@ -732,7 +734,8 @@ def test_C_TRUTH_24_plan_rows(case, tmp_path):
 def test_C_TRUTH_24_rows_reject_the_faults_their_tautology_notes_name():
     """@claim C-TRUTH-24 · self-check (green by design): each row's check accepts the answer the claims doc names and
     rejects every fault answer its fixture lists (24a: the facts say so, 24c: an older pass, 24d: any past pass, a
-    blank model), a dropped key, and a process exit that differs from the answer's."""
+    blank model, 24g: an exemption wider than the slug's report or than `.truth/`), a dropped key, and a process exit
+    that differs from the answer's."""
     oracle = {"branch": FEATURE, "head": "a" * 40}
     seen = set()
     for case in cases(FIX_24):
@@ -751,7 +754,8 @@ def test_C_TRUTH_24_rows_reject_the_faults_their_tautology_notes_name():
             dropped = {x: v for x, v in good.items() if x != k}
             assert plan_answer_problems(case, dropped, code, oracle), f"{case['name']}: dropping {k} passes"
         assert plan_answer_problems(case, good, code + 1, oracle), f"{case['name']}: a process exit off by one passes"
-    for name in ("the facts say so", "an older pass", "any past pass"):
+    for name in ("the facts say so", "an older pass", "any past pass", "the report of any slug exempt",
+                 "the whole inspections folder exempt", "every name that starts with .truth exempt"):
         assert name in seen, f"the tautology note's fault {name!r} has no row"
 
 
@@ -769,13 +773,39 @@ def test_C_TRUTH_24_rows_pass_a_stand_in_that_meets_them(case, tmp_path):
 @pytest.mark.parametrize("planted,case", planted_pairs(FIX_24))
 def test_C_TRUTH_24_planted_faults_read_red(planted, case, tmp_path):
     """@claim C-TRUTH-24 · self-check (green by design): a scratch TG with a planted fault (a ledger write, a new branch,
-    the facts' author answered as proven, the null target) runs on the row's G and the row reads red for that
-    reason."""
+    a commit, a staged or a written file, the child's worktree folder, the facts' author answered as proven, the null
+    target) runs on the row's G and the row reads red for that reason."""
     cheat = write_cheat(str(tmp_path))
     probs = plan_case(case, str(tmp_path), tg=cheat, mode="substitute", extra_env=cheat_env(planted, "plan", case))
     assert probs, f"the planted fault {planted['name']!r} passed row {case['name']}"
     want = planted["must_report"].lower()
     assert any(want in p.lower() for p in probs), f"no problem names {want!r}: {probs}"
+
+
+def test_C_TRUTH_24_rows_name_every_row_and_outcome():
+    """@claim C-TRUTH-24 · self-check (green by design): the rows hold every row letter (24a to 24g), every exit-2
+    token the predicate names, an answer with a claims model and one without, a free child slug above `-1`, a
+    twice-in-a-row run, and a tree_not_clean refusal for each tree state the exemptions must not widen to (another
+    slug's report, another file under `docs/inspections/`, a folder that only starts like `.truth`), so no constant
+    answer and no wider exemption passes them all."""
+    rows = cases(FIX_24)
+    assert {c["row"] for c in rows} == {f"24{x}" for x in "abcdefg"}
+    assert {c["expect"].get("error") for c in rows if c["expect"]["exit"] == 2} == {
+        "detached_head", "tree_not_clean", "not_top_level"}
+    passed = [c["expect"] for c in rows if c["expect"]["exit"] == 0]
+    assert any(e["claims_model"] for e in passed) and any(e["claims_model"] is None for e in passed)
+    assert any(e["child_slug"] != f"{SLUG}-1" for e in passed)
+    assert any(c.get("twice") for c in rows)
+    edits = [{op["path"] for op in c["setup"] if op["op"] == "write"}
+             for c in rows if c["expect"].get("error") == "tree_not_clean"]
+    alone = [next(iter(w)) for w in edits if len(w) == 1]
+    report = f"docs/inspections/{SLUG}-spec-inspection.md"
+    assert any(p.startswith("docs/inspections/") and p.endswith("-spec-inspection.md") and p != report
+               for p in alone), "no refusal for the report of another slug changed alone"
+    assert any(p.startswith("docs/inspections/") and not p.endswith("-spec-inspection.md")
+               for p in alone), "no refusal for another file under docs/inspections/ changed alone"
+    assert any(p.startswith(".truth") and not p.startswith(".truth/")
+               for p in alone), "no refusal for a folder that only starts like .truth changed alone"
 
 
 # ---- C-TRUTH-26: adopt --------------------------------------------------------------------------------------------
@@ -985,7 +1015,9 @@ def test_C_TRUTH_26_planted_faults_read_red(planted, case, tmp_path):
 
 def test_C_TRUTH_26_rows_name_every_refusal_and_both_outcomes():
     """@claim C-TRUTH-26 · self-check (green by design): the rows hold every token the predicate names, an adoption,
-    an adopted: false, and a refusal for each tool folder kind, so no constant answer passes them all."""
+    an adopted: false, a refusal for each tool folder kind, and a tree_not_clean refusal for each tree state the
+    exemptions must not widen to (another file under `docs/inspections/`, a folder that only starts like `.truth`),
+    so no constant answer and no wider exemption passes them all."""
     rows = cases(FIX_26)
     tokens = {c["expect"].get("error") for c in rows if c["expect"]["exit"] == 2}
     assert tokens == {"tree_not_clean", "not_fast_forward", "branch_missing", "scripts_changed", "spec_changed",
@@ -995,6 +1027,13 @@ def test_C_TRUTH_26_rows_name_every_refusal_and_both_outcomes():
     layout_edits = {list(c["b"]["commits"][0].get("append", c["b"]["commits"][0].get("write", {})))[0].split("/")[2]
                     for c in rows if c.get("layout") and c["expect"]["exit"] == 2}
     assert layout_edits == {"pipeline", "truth-telling", "execute"}, layout_edits
+    edits = [{p for op in c.get("post", []) if op["op"] == "write" for p in op["files"]}
+             for c in rows if c["row"] == "26g" and c["expect"].get("error") == "tree_not_clean"]
+    alone = [next(iter(w)) for w in edits if len(w) == 1]
+    assert any(p.startswith("docs/inspections/") and not p.endswith("-spec-inspection.md")
+               for p in alone), "no refusal for another file under docs/inspections/ changed alone"
+    assert any(p.startswith(".truth") and not p.startswith(".truth/")
+               for p in alone), "no refusal for a folder that only starts like .truth changed alone"
 
 
 # ---- C-TRUTH-37: the loop across runs -----------------------------------------------------------------------------

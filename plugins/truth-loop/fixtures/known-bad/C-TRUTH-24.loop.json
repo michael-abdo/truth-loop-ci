@@ -209,6 +209,27 @@
       "faults": {"a report exemption for the whole tree": {"exit": 0}}
     },
     {
+      "name": "g_another_slugs_inspection_report_modified",
+      "row": "24g",
+      "setup": [{"op": "add_commit", "path": "docs/inspections/acme-1-spec-inspection.md", "text": "verdict: pass\n"}, {"op": "write", "path": "docs/inspections/acme-1-spec-inspection.md", "text": "verdict: fail\n"}],
+      "expect": {"exit": 2, "error": "tree_not_clean"},
+      "faults": {"the report of any slug exempt": {"exit": 0}}
+    },
+    {
+      "name": "g_another_file_in_the_inspections_folder_modified",
+      "row": "24g",
+      "setup": [{"op": "add_commit", "path": "docs/inspections/acme-notes.md", "text": "a note\n"}, {"op": "write", "path": "docs/inspections/acme-notes.md", "text": "an edited note\n"}],
+      "expect": {"exit": 2, "error": "tree_not_clean"},
+      "faults": {"the whole inspections folder exempt": {"exit": 0}}
+    },
+    {
+      "name": "g_a_folder_that_only_starts_like_truth_modified",
+      "row": "24g",
+      "setup": [{"op": "add_commit", "path": ".truth-old/x.py", "text": "X = 1\n"}, {"op": "write", "path": ".truth-old/x.py", "text": "X = 2\n"}],
+      "expect": {"exit": 2, "error": "tree_not_clean"},
+      "faults": {"every name that starts with .truth exempt": {"exit": 0}}
+    },
+    {
       "name": "g_staged_only_change",
       "row": "24g",
       "setup": [{"op": "add_commit", "path": "src/x.py", "text": "X = 1\n"}, {"op": "write", "path": "src/x.py", "text": "X = 2\n"}, {"op": "stage", "paths": ["src/x.py"]}],
