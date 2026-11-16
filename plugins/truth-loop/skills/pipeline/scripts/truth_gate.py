@@ -472,8 +472,8 @@ def runner_words(cmd):
     if PY_WORD.match(first) and not first.startswith("python2"):
         i = 1
         while i < len(kept) and kept[i].startswith("-") and kept[i] != "-m":
-            if kept[i] == "-c":
-                raise Refuse("unsupported_runner", "-c")
+            if re.match(r"-[A-Za-z]*c", kept[i]):
+                raise Refuse("unsupported_runner", kept[i])
             i += 1
         if i + 1 < len(kept) and kept[i] == "-m" and kept[i + 1] == "pytest":
             return kept
@@ -530,14 +530,15 @@ def cites(fid, claim, copy_root):
     pat = r"(?<![A-Za-z0-9])" + "[-_]".join(re.escape(p) for p in claim.split("-")) + r"(?![A-Za-z0-9])"
     if re.search(pat, after, re.I):
         return True
-    return claim in docstring_claims(fid, copy_root)
+    tag = re.compile(r"@claim\s+" + re.escape(claim) + r"(?![A-Za-z0-9])")
+    return any(tag.search(doc) for doc in docstring_claims(fid, copy_root))
 
 
 _DOC_CACHE = {}
 
 
 def docstring_claims(fid, copy_root):
-    """The `@claim <id>` ids in the docstring of the function the id names (methods too, parameters stripped)."""
+    """The docstrings of the function the id names (methods too, parameters stripped)."""
     path, _, rest = fid.partition("::")
     func = rest.split("::")[-1]
     func = func.split("[", 1)[0]
@@ -554,24 +555,7 @@ def docstring_claims(fid, copy_root):
         except (OSError, SyntaxError, ValueError):
             funcs = {}
         _DOC_CACHE[key] = funcs
-    out = set()
-    for doc in _DOC_CACHE[key].get(func, []):
-        for m in re.finditer(r"@claim\s+(\S+)", doc):
-            tok = m.group(1)
-            out.add(tok)
-        # an id followed directly by a letter or digit is another word: take the longest id-looking run
-        for m in re.finditer(r"@claim\s+([A-Za-z0-9][A-Za-z0-9_-]*)", doc):
-            out.add(m.group(1))
-    return _expand_tags(out)
-
-
-def _expand_tags(tokens):
-    # a tag counts when nothing alphanumeric follows its id: `@claim C-X-01.` and `@claim C-X-01,` read as C-X-01
-    res = set()
-    for t in tokens:
-        res.add(t)
-        res.add(t.rstrip(".,;:)"))
-    return res
+    return list(_DOC_CACHE[key].get(func, []))
 
 
 # ---- test -------------------------------------------------------------------------------------------------------------
@@ -1133,7 +1117,7 @@ def do_inputs(argv):
     p = argv[0]
     table = {k: "one" for k in INPUTS_FLAGS[p]}
     a = parse_flags(argv[1:], table, "inputs " + p)
-    need_flags(a, REQUIRED["inputs"], "inputs")
+    need_flags(a, REQUIRED["inputs"] + IL_NEEDS[p], "inputs " + p)
     root = check_root(a)
     names = il(p, root, a)
     return {"ok": True, "exit": 0, "phase": "inputs", "for": p, "inputs": names}
