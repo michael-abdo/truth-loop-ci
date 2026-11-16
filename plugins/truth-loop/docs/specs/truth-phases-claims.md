@@ -227,39 +227,63 @@ Covers: R-TRUTH-03
 
 **Predicate.** `claim --root R --spec S --claims C [--id-pattern RX]` exits 0 iff `uncovered_requirements`,
 `unknown_covers`, `claims_without_covers` and `unpinned_spec` are empty and no `source_drift` entry, joined to the
-claims doc's folder, names the spec; else exit 1, `findings` holding those four keys as `claims_check.py --root R
---claims <abs C> --tests <empty folder> --no-fixtures --spec <abs S> [--id-pattern RX]` prints them (run by the
-test), plus `spec_drift` (the matching entries) when non-empty. Orphans, duplicate ids, malformed pins and other
-pins' drift never fail it. claims_check exit 2, output that is not one JSON object, or `findings` lacking one of the
-four keys → exit 2 `claims_check_failed:`. **Scope** `claim`. **Evidence** E1 + E3.
-**Rows.** 05a G → 0; 05b C-ACME-01's Covers line deleted → 1, `uncovered_requirements` = [R-ACME-01] (spec line);
-05c the claims doc in `docs/specs/sub/` pinning `../acme-spec.md`, then the spec edited → 1 with `spec_drift`; 05d a
-drifted pin to `../design.md` and a duplicate claim header → 0; 05e `Covers: R-ACME-01, R-ACME-9` → `unknown_covers`
-holds `R-ACME-9`; 05f ids `X-ACME-01`, `X-ACME-02`, `--id-pattern 'X-ACME-[0-9]+'` → 0 (without it no claim counts →
-1); 05g a spec with no requirement id; a binary spec → exit 2 `claims_check_failed:`; 05h a layout copy whose
-`claims_check.py` prints `oops` → the same.
+claims doc's folder, names the spec; else exit 1. At exit 0 and at exit 1 stdout holds `ok`, `exit`, `phase` and a
+`findings` object that holds those four keys, each as `claims_check.py --root R --claims <abs C> --tests <empty
+folder> --no-fixtures --spec <abs S> [--id-pattern RX]` prints it (run by the test; all four empty at exit 0), plus
+`spec_drift` (the matching entries) when non-empty, and no other key. Each of the five findings (the four keys and
+spec drift) decides alone: one of them non-empty with the other four empty still exits 1. Orphans, duplicate ids,
+malformed pins and other pins' drift never fail it. claims_check exit 2, output that is not one JSON object, or `findings` lacking one of the four keys → exit 2
+`claims_check_failed:`. **Scope** `claim`. **Evidence** E1 + E3.
+**Rows.** 05a G → 0, `findings` the four keys, all empty; 05b C-ACME-01's Covers line deleted → 1,
+`uncovered_requirements` = [R-ACME-01] (spec line); 05c the claims doc in `docs/specs/sub/` pinning `../acme-spec.md`,
+then the spec edited → 1 with `spec_drift` (the four keys empty); 05d a drifted pin to `../design.md`, a drifted pin to
+`../other/acme-spec.md` (another file named like the spec), a malformed pin and a duplicate claim header → 0; 05e
+`Covers: R-ACME-01, R-ACME-9` → `unknown_covers` holds `R-ACME-9`; 05f ids `X-ACME-01`, `X-ACME-02`, `--id-pattern
+'X-ACME-[0-9]+'` → 0 (without it no claim counts → 1); 05g a spec with no requirement id; a binary spec → exit 2
+`claims_check_failed:`; 05h a layout copy whose `claims_check.py` prints `oops` (exit 0 or 1), a list, or an object
+whose `findings` lack one of the four keys → the same; 05i G's pin line deleted → 1, `unpinned_spec` = [C], the other
+four empty; 05j C-ACME-02 covering `R-ACME-01` instead of `R-ACME-02` → 1, `uncovered_requirements` = [R-ACME-02], the
+other four empty; 05k C-ACME-01 covering both requirements and C-ACME-02's Covers line deleted → 1,
+`claims_without_covers` = {C-ACME-02: no_covers_line}, the other four empty.
 **B_o.** This doc and the truth-phases spec, read-only → 0; a scratch copy missing one Covers line → 1 naming its id.
 **Tautology.** Expected findings come from the pinned tool run by the test; 05d proves other findings are ignored,
-05f that the pattern reaches the tool.
+05f that the pattern reaches the tool. 05b sets two keys at once, so a gate that decides by one of them still reads 1
+there; 05c, 05e and 05i-05k each set one key alone, so a key the gate prints but leaves out of its decision fails
+exactly one row. 05a pins the exit-0 shape: a gate that prints no `findings` at exit 0 fails it.
 
 #### C-TRUTH-06 · Test gate part one: eight claims_check findings and a stale map
 
 Covers: R-TRUTH-04
 
-**Predicate.** `test` reads the map (C-TRUTH-02's refusals) and runs claims_check without `--spec`: a `--tests <abs
-file>` per map-named test file in sorted order, `--fixtures <abs F>`, `[--id-pattern]`, `--map-out` into a scratch
-folder. Each non-empty one of `orphan_claims`, `orphan_tests`, `unknown_ids`, `missing_known_bad`, `duplicate_ids`,
-`malformed_ids`, `source_drift`, `malformed_pins` is a finding equal to what that command prints; `map_stale` iff the
-regenerated map differs from the committed one as parsed JSON; claims_check exit 2 → exit 2 `claims_check_failed:`.
-Part two (C-TRUTH-07 to -09) runs whatever part one found; exit 0 iff neither part has a finding. **Scope** `test`,
-part one. **Evidence** E1 + E3.
+**Predicate.** `test` reads the map (C-TRUTH-02's refusals) and makes ONE claims_check run: `--root R`, `--claims <abs
+C>`, a `--tests <abs file>` per map-named test file in sorted order, `--fixtures <abs F>`, `[--id-pattern RX]`,
+`--map-out <scratch>/map.json` with the scratch folder under T (the fresh `TMPDIR` the test gives TG), and no other flag
+(no `--spec`). Each non-empty one of `orphan_claims`, `orphan_tests`, `unknown_ids`, `missing_known_bad`,
+`duplicate_ids`, `malformed_ids`, `source_drift`, `malformed_pins` is a finding equal to what that run prints;
+`map_stale` iff the regenerated map differs from the committed one as parsed JSON; claims_check exit 2 → exit 2
+`claims_check_failed:`. Part two (C-TRUTH-07 to -09) runs whatever part one found; exit 0 iff neither part has a
+finding. **Scope** `test`, part one. **Evidence** E1 + E3, and for 06m the log of a spy claims_check.
 **Rows.** 06a G → 0; 06b every spelling of C-ACME-01 removed from the test file → `orphan_claims` = [C-ACME-01]
-(spec line); 06c one `tests` list of the committed map edited, `hash` kept → `map_stale`; 06d the map re-indented,
-same JSON → no `map_stale`; 06e G minus `C-ACME-02.json`, map rebuilt → `missing_known_bad` = [C-ACME-02], `counts`
-and both id lists still present; 06f G+`fixtures/known-bad/C-ACME-07.json` → `unknown_ids` holds C-ACME-07; 06g the
-spec edited → `source_drift`; 06h G minus the claims doc, no `--input` → exit 2 `claims_check_failed:`.
+(spec line); 06c one `tests` list of the committed map edited, `hash` kept → `map_stale`; 06d the map re-indented, same
+JSON → no `map_stale`; 06e G minus `C-ACME-02.json`, map rebuilt → `missing_known_bad` = [C-ACME-02], `counts` and both
+id lists still present; 06f G+`fixtures/known-bad/C-ACME-07.json` → `unknown_ids` holds C-ACME-07, and the same edit
+with the map rebuilt → `unknown_ids` alone, no `map_stale`; 06g the spec edited → `source_drift`, and with the map
+rebuilt → `source_drift` alone; 06h G minus the claims doc, no `--input` → exit 2 `claims_check_failed:`; 06i
+G+`tests/test_extra.py`, which cited C-ACME-01 when the map was built and cites nothing now → `orphan_tests` =
+[tests/test_extra.py] and `map_stale`; 06j a second `#### C-ACME-02` header, map rebuilt → `duplicate_ids` alone; 06k a
+`# C-ACME-XX` comment in the test file, map rebuilt → `malformed_ids` alone; 06l a second pin line whose digest is no
+sha256, map rebuilt → `malformed_pins` alone; 06m `tests/test_beta.py` (cites C-ACME-02) and `tests/test_zeta.py` (cites
+C-ACME-01) mapped beside `test_acme.py`, a layout copy whose claims_check logs its argv and then runs the real one →
+one run, `--tests` the three files sorted, a `--map-out` file under T, no flag beyond the list above, exit 0, `counts`
+over the three files.
 **Tautology.** 06d proves a parsed compare, 06c that `hash` alone is not trusted, 06e that part one never hides part
-two.
+two. An edit made after the map was built also changes what a fresh run reports, so 06b, 06c, 06f, 06g and 06i read
+stale; the rows that rebuild the map after the edit (06e, 06f and 06g again, 06j-06l) leave `map_stale` false, so only
+the finding itself can fail the row: a gate that prints a key but leaves it out of its exit decision, or never copies
+it, passes the first rows and fails exactly its own there. `orphan_claims` (part two's `unattributed_claims` also fails
+in 06b) and `orphan_tests` (`map_stale` always comes with it, 06i) cannot stand alone, so their rows pin that the key is
+printed as claims_check prints it. claims_check prints the same whatever order or number of runs it gets, so only 06m's
+spy sees them; the union of the map's per-claim lists in claim order (acme, zeta, beta) is not the sorted list.
 
 #### C-TRUTH-07 · Runner rule, the exact pytest calls, measured ids, a report the cap cannot cut
 
@@ -284,25 +308,54 @@ C, --tb=no, -rfE, -q, -p, no:cacheprovider]`, C = the logged cwd ≠ R, `PYTHOND
 07c `…::test_x` passing, `…::test_x_long` failing → failing = [`…::test_x_long`]; 07d a module with a syntax error →
 `collect_failed`; 07e a test file with no test → `no_tests_collected`, exit 1; 07f a conftest raising
 KeyboardInterrupt in `pytest_runtest_setup` → `run_failed`; 07g 120 failing parametrized ids → the failing list holds
-51 items, the last `…[+70]`; `counts.failing` = 120.
-**Tautology.** 07e: zero ids never read clean (T2); 07c kills a shortest or bare-prefix match; 07b a run in R.
+51 items, the last `…[+70]`; `counts.failing` = 120; 07h `…::test_p[a]` passing and `…::test_p[a] - [b]` failing (a
+parametrize id that holds ` - `; pytest prints `FAILED …::test_p[a] - [b] - assert 0`, which both ids continue) →
+failing = [`…::test_p[a] - [b]`] (the longest); 07i a conftest whose `pytest_sessionfinish` sets the exit status to 3
+only under `--collect-only` (both ids still print, both tests still fail, the run exits 1) → `collect_failed` alone,
+exit 1, `counts` 2 and 2, both ids collected and failing; 07j the same hook with the status set only outside
+`--collect-only` (the collect is clean, both `FAILED` lines still print, the run exits 3) → `run_failed` alone, exit 1,
+the same counts and lists. 07i and 07j run as `test` and as `handoff` with `--test-command` G's own command: the same
+single finding, and no `ids_differ`, since the measured sets still equal the handoff's. Every 07a row runs as `handoff`
+too (G's handoff, `--test-command` the row's command): a refused command stays exit 2 with the same word, whatever
+else the handoff holds (it beats `test_command_mismatch`); a command the rule accepts (`py.test -q`, `python -m
+pytest -q`, `python3.N -m pytest -q`, `python3 -B -u -m pytest -q`, each on `tests/test_acme.py`) is measured, its
+ids and failing set equal G's, and `test_command_mismatch` (the command differs from G's) stands as the only finding,
+exit 1, no `ids_differ`. 07b runs as `handoff` too: the same two calls.
+**Tautology.** 07e: zero ids never read clean (T2); 07c kills a bare-prefix match (every id a line starts with, or the
+shortest of them); 07h a shortest match among the ids a line continues with, and a cut at the first ` - `; 07b a run in
+R. 07d, 07e and 07f each stand beside a second finding that fails the row (a syntax error leaves no id, an empty file
+leaves every claim unattributed, an interrupted run leaves no failing id), and `no_tests_collected` cannot stand alone
+for a map that holds a claim (no id cites it, so it reads `unattributed_claims`): 07e pins that finding and exit 1,
+never its sole vote. 07i and 07j make `collect_failed` and `run_failed` each decide the exit alone, and kill a run
+skipped after a failed collect, ids dropped after a failed collect, and `FAILED` lines dropped after a run exit outside
+{0, 1}. A handoff that keeps its own copy of the rule (a `-c` let through, the whole command named in place of the
+first word, a runner the rule accepts refused, the quiet words kept) reads clean on every `test` row, so each 07a row
+and 07b run as `handoff` too.
 
 #### C-TRUTH-08 · The scratch copy is the working tree as git sees it, and nothing else
 
 Covers: R-TRUTH-05
 
-**Predicate.** The copy holds, at their paths, every tracked file (working-tree bytes) and every untracked file git
-does not ignore; a link only when it resolves inside R; never `.git`, `.truth` or an ignored file. R that is no git
-work tree → exit 2 `not_a_repo`. Read through **probe tests** the checker itself runs, each passing in a correct copy
-and failing otherwise, so `failing` names the faults. **Scope** the copy `test` and `handoff` make. **Evidence** E3
-(`failing`), E4 (R's snapshot).
+**Predicate.** The copy holds, at their paths, every tracked file the working tree has (its working-tree bytes, even
+when an ignore rule matches its path) and every untracked file git does not ignore; a link only when it resolves
+inside R; never `.git`, `.truth`, an ignored file (an untracked file an ignore rule matches) or a tracked file the
+working tree lacks (deleted, the deletion not staged). A name keeps every character (a space, a non-ASCII letter). R
+that is no git work tree → exit 2 `not_a_repo`. Read through **probe tests** the checker itself runs, each passing in
+a correct copy and failing otherwise, so `failing` names the faults. **Scope** the copy `test` and `handoff` make.
+**Evidence** E3 (`failing`), E4 (R's snapshot).
 **Rows.** G+`tests/test_probe.py` (map rebuilt, each probe citing C-ACME-01 by docstring, command `python3 -m pytest
 -q tests`): 08a no `.git` under the rootdir; 08b no `.truth`; 08c the ignored `build/out.txt` (present in R) absent;
 08d the untracked `notes/new.txt` present with R's bytes; 08e an uncommitted edit of the spec present; 08f
 `docs/in.md`, a link inside R, present; `docs/out.md`, a link outside R, absent; 08g the rootdir ≠ R and under
-TMPDIR. Required: no probe in `failing`. 08h R without `.git` → exit 2 `not_a_repo`.
+TMPDIR; 08i `docs/gone.md`, tracked and deleted from the working tree (unstaged), absent, and the answer still one
+JSON object; 08j `build/keep.txt`, tracked though `build/` is ignored, present with R's bytes; 08k the tracked
+`docs/café notes.md` and the untracked `notes/naïve idea.txt` (a space and a non-ASCII letter, names `git ls-files`
+prints quoted unless read with `-z`) present with R's bytes. Required: no probe in `failing`. 08h R without `.git` →
+exit 2 `not_a_repo`.
 **Tautology.** A copy from `git ls-files` alone, from `HEAD`, with `.truth` or ignored files, or a run in R each
-fails a probe; a fault no probe catches is a survivor.
+fails a probe; so does a copy that drops a tracked file an ignore rule matches, puts a deleted file back, or loses a
+name git prints quoted, and a copy that stops on the deleted file gives no answer. A fault no probe catches is a
+survivor.
 
 #### C-TRUTH-09 · Red per claim, from measured ids that cite it by name or `@claim` tag
 
@@ -313,8 +366,9 @@ with each "-" as "[-_]" + "(?![A-Za-z0-9])", after(f), re.I)`, or the docstring 
 the file in the copy; methods included; parameters stripped) holds `@claim <c>` with no letter or digit right after.
 red(c) ⇔ some failing f cites c and f's file ∈ the map's `tests` of c. `unattributed_claims` = map claims no
 collected id cites (a failing finding); `no_red_test` = the other map claims that are not red;
-`unmapped_test_files` = files of collected ids outside every claim's `tests`. No id comes from an agent, the handoff
-or the ledger. **Scope** `test`, part two. **Evidence** E1 + E3.
+`unmapped_test_files` = files of collected ids outside every claim's `tests` (a failing finding too: R-TRUTH-04's
+exit is 0 only when both parts are clean, so each of the three keys alone gives exit 1). No id comes from an agent, the
+handoff or the ledger. **Scope** `test`, part two. **Evidence** E1 + E3.
 **Rows.** 09a G+C-ACME-02's test replaced by a passing `test_C_ACME_02_holds` (one file mapped to both claims; G's
 handoff still lists the old failing set) → `no_red_test` = [C-ACME-02] alone; 09b claims `C-ACME-1` (cited only in a
 comment) and `C-ACME-10`, pattern `C-ACME-[0-9]+`, only `test_C_ACME_10_red` failing → C-ACME-10 red, exit 1 with
@@ -323,8 +377,10 @@ failing `test_p[C-ACME-02]` → C-ACME-02 red; 09d failing `def test_alpha(): ""
 C-ACME-02's test made passing plus a failing `tests/test_other.py::test_C_ACME_02_x` outside the map (command
 `python3 -m pytest -q tests`) → C-ACME-02 in `no_red_test`, `unmapped_test_files` = [tests/test_other.py]; 09f spec
 line: C-ACME-01's fixture set to `{"verdict": "pass"}` → `no_red_test` = [C-ACME-01], `git status --porcelain`
-unchanged.
-**Tautology.** 09a kills red by file and a stored list; 09b a substring match and a silently skipped claim.
+unchanged; 09g G plus a passing `tests/test_extra.py` outside the map (command `python3 -m pytest -q tests`): both
+claims red, so `unmapped_test_files` = [tests/test_extra.py] is the only finding and the exit is 1.
+**Tautology.** 09a kills red by file and a stored list; 09b a substring match and a silently skipped claim; 09g a gate
+that prints `unmapped_test_files` and still exits 0 (09a, 09b and 09g each let one key decide alone).
 
 #### C-TRUTH-10 · The facts writer writes Derive(J), canonically, and echoes it
 

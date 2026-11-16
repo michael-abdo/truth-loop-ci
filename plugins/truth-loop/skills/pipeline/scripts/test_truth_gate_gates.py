@@ -85,12 +85,12 @@ EIGHT = ("orphan_claims", "orphan_tests", "unknown_ids", "missing_known_bad", "d
          "source_drift", "malformed_pins")
 ERROR_TOKEN = re.compile(r"^[a-z][a-z_]*: ")
 TEST_ID = re.compile(r"^\S+::\S")
-DOC_ROWS = {  # the rows section 1 of the doc lists per claim (08: the probes 08a..08g share one run)
-    "C-TRUTH-05": {"05a", "05b", "05c", "05d", "05e", "05f", "05g", "05h", "bo"},
-    "C-TRUTH-06": {"06a", "06b", "06c", "06d", "06e", "06f", "06g", "06h"},
-    "C-TRUTH-07": {"07a", "07b", "07c", "07d", "07e", "07f", "07g"},
+DOC_ROWS = {  # the rows section 1 of the doc lists per claim (08: the probes 08a..08g and 08i..08k share one run)
+    "C-TRUTH-05": {"05a", "05b", "05c", "05d", "05e", "05f", "05g", "05h", "05i", "05j", "05k", "bo"},
+    "C-TRUTH-06": {"06a", "06b", "06c", "06d", "06e", "06f", "06g", "06h", "06i", "06j", "06k", "06l", "06m"},
+    "C-TRUTH-07": {"07a", "07b", "07c", "07d", "07e", "07f", "07g", "07h", "07i", "07j"},
     "C-TRUTH-08": {"08", "08h"},
-    "C-TRUTH-09": {"09a", "09b", "09c", "09d", "09e", "09f"},
+    "C-TRUTH-09": {"09a", "09b", "09c", "09d", "09e", "09f", "09g"},
 }
 
 
@@ -586,9 +586,9 @@ def judge_claim(obs, exp):
     if exp["exit"] == 2:
         judge_refusal(a, exp, "claim")
         return
-    if exp["exit"] == 0:
-        return
-    assert isinstance(a.get("findings"), dict), ("TG claim: exit 1 needs a findings object", a)
+    # R-TRUTH-03: stdout holds `findings` at exit 0 as at exit 1, the four keys each as claims_check printed it (all
+    # empty at exit 0), plus spec_drift when non-empty, nothing else: a pass that prints no findings is no pass
+    assert isinstance(a.get("findings"), dict), (f"TG claim: exit {exp['exit']} needs a findings object", a)
     f = a["findings"]
     want = {k: exp["oracle"][k] for k in FOUR}
     if exp.get("spec_drift"):
@@ -668,6 +668,8 @@ def judge_test(obs, exp):
                                                                                  "precede every list of test ids", keys)
     if exp.get("shim"):
         judge_shim(obs["shim"], exp["shim"])
+    if exp.get("calls"):
+        judge_calls(obs.get("calls"), exp["calls"])
     if exp.get("snap"):
         assert obs["snap_before"] == obs["snap_after"], (f"TG {sub}: R's snapshot changed", obs["snap_before"],
                                                          obs["snap_after"])
@@ -699,11 +701,52 @@ def judge_shim(lines, exp):
     assert lines[0]["PYTHONDONTWRITEBYTECODE"] == "1", ("collect runs with PYTHONDONTWRITEBYTECODE=1", lines[0])
 
 
+CALL_FLAGS = ("--root", "--claims", "--tests", "--fixtures", "--id-pattern", "--map-out")
+
+
+def flag_pairs(argv):
+    """argv as argparse reads it for this tool: each flag with its one value, `--flag value` or `--flag=value`."""
+    pairs, i = [], 0
+    while i < len(argv):
+        tok = argv[i]
+        if tok.startswith("--") and "=" in tok:
+            pairs.append(tuple(tok.split("=", 1)))
+            i += 1
+        else:
+            assert i + 1 < len(argv), ("a flag without its value", argv)
+            pairs.append((tok, argv[i + 1]))
+            i += 2
+    return pairs
+
+
+def judge_calls(calls, exp):
+    """C-TRUTH-06 (06m) through the spy claims_check's log: ONE run, whose flags are `--root R`, `--claims <abs C>`, a
+    `--tests <abs file>` per map-named test file in sorted order, `--fixtures <abs F>`, `[--id-pattern RX]` and
+    `--map-out` into a scratch folder under the temp folder T, and no other flag."""
+    assert isinstance(calls, list) and len(calls) == 1, ("claims_check runs: exactly one", calls)
+    pairs = flag_pairs(calls[0]["argv"])
+    flags = [k for k, _ in pairs]
+    assert set(flags) <= set(CALL_FLAGS), ("no flag beyond the doc's list", flags)
+
+    def values(flag):
+        return [v for k, v in pairs if k == flag]
+
+    for flag, want in (("--root", exp["R"]), ("--claims", exp["C"]), ("--fixtures", exp["F"])):
+        assert values(flag) == [want], (f"claims_check {flag}", values(flag), want)
+    want_tests = [os.path.join(exp["R"], *t.split("/")) for t in exp["tests"]]
+    assert values("--tests") == want_tests, ("one --tests <abs file> per map-named file, sorted", values("--tests"), want_tests)
+    assert values("--id-pattern") == ([exp["pattern"]] if exp.get("pattern") else []), ("--id-pattern", values("--id-pattern"))
+    out = values("--map-out")
+    assert len(out) == 1 and os.path.isabs(out[0]), ("--map-out <abs scratch>/map.json", out)
+    scratch = os.path.realpath(os.path.dirname(out[0]))
+    assert scratch.startswith(os.path.realpath(exp["T"]) + os.sep), ("the scratch folder lies under the temp folder", out, exp["T"])
+
+
 # ---- doc-conforming answers and the known-bad ones (B_f) of the fixtures ------------------------------------------
 def good_claim(exp):
     e = exp["exit"]
     a = {"ok": e == 0, "exit": e, "phase": "claim"}
-    if e == 1:
+    if e in (0, 1):  # findings at both: the four keys as claims_check printed them (empty at exit 0), spec_drift if any
         a["findings"] = {k: exp["oracle"][k] for k in FOUR}
         if exp.get("spec_drift"):
             a["findings"]["spec_drift"] = exp["spec_drift"]
@@ -758,8 +801,13 @@ def _walk(root, path):
 
 def substituter(values):
     def subst(v):
-        if isinstance(v, str) and v in values:
-            return copy.deepcopy(values[v])
+        if isinstance(v, str):
+            if v in values:
+                return copy.deepcopy(values[v])
+            for key, val in values.items():  # `$R/tests/test_acme.py`: a placeholder that opens a path
+                if isinstance(val, str) and v.startswith(key + "/"):
+                    return val + v[len(key):]
+            return v
         if isinstance(v, list):
             return [subst(x) for x in v]
         if isinstance(v, dict):
@@ -803,6 +851,8 @@ def apply_known_bad(good, kb, subst):
             node[key].append(subst(op[2]))
         elif kind == "flip":
             node[key] = not node[key]
+        elif kind == "dup":  # a second copy of a list item, right after the list (06m: a second claims_check run)
+            node.append(copy.deepcopy(node[key]))
         elif kind == "first":
             value = node.pop(key)
             rest = dict(node)
@@ -832,6 +882,10 @@ def fixture_of(cid):
         assert c["known_bad"], (cid, c["name"], "a row needs its own known-bad answers")
         for kb in c["known_bad"]:
             assert kb["name"] and kb["why"] and sum(k in kb for k in ("raw", "answer", "patch")) == 1, (cid, c["name"], kb)
+        if "calls" in c["expect"]:  # a row that judges the claims_check call log needs known-bad call logs
+            assert any(isinstance(op[1], str) and op[1].startswith("calls") for kb in c["known_bad"]
+                       for op in kb.get("patch", ()) if len(op) > 1), (
+                cid, c["name"], "no known-bad answer changes the call log")
     every_tooth = {t for c in fx["cases"] for t in c["teeth"]}
     assert every_tooth == set(fx["faults"]), (cid, "faults no row kills", sorted(set(fx["faults"]) - every_tooth))
     return fx
@@ -912,6 +966,47 @@ def w05_x_ids_without(w):
     return {}
 
 
+def w05_unpinned(w):
+    """05i: G's claims doc without its pin line: no well-formed pin resolves to the spec, nothing else changes."""
+    text = w.read(CLAIMS)
+    start = text.index("> source:")
+    w.write(CLAIMS, text[:start] + text[text.index("\n\n", start) + 2:])
+    return {}
+
+
+def w05_uncovered_alone(w):
+    """05j: C-ACME-02 covers R-ACME-01 instead of R-ACME-02: the second requirement has no claim, and every claim
+    has a Covers line naming a real requirement."""
+    w.replace_once(CLAIMS, "Covers: R-ACME-02\n", "Covers: R-ACME-01\n")
+    return {}
+
+
+def w05_without_covers_alone(w):
+    """05k: C-ACME-01 covers both requirements, C-ACME-02 has no Covers line: every requirement is covered."""
+    w.replace_once(CLAIMS, "Covers: R-ACME-01\n", "Covers: R-ACME-01, R-ACME-02\n")
+    w.replace_once(CLAIMS, "Covers: R-ACME-02\n", "")
+    return {}
+
+
+def alone(out, drift, key, value):
+    """The row's one non-empty finding among the five (the four keys and spec_drift), with the doc's value."""
+    f = out["findings"]
+    assert f[key] == value, (key, f[key], value)
+    assert not drift and not any(f[k] for k in FOUR if k != key), ("another finding is not empty", f, drift)
+
+
+def o05_unpinned(out, drift):
+    alone(out, drift, "unpinned_spec", [CLAIMS])
+
+
+def o05_uncovered_alone(out, drift):
+    alone(out, drift, "uncovered_requirements", ["R-ACME-02"])
+
+
+def o05_without_covers_alone(out, drift):
+    alone(out, drift, "claims_without_covers", {"C-ACME-02": "no_covers_line"})
+
+
 def o05_clean(out, drift):
     assert not any(out["findings"][k] for k in FOUR) and not drift, (out["findings"], drift)
 
@@ -919,11 +1014,13 @@ def o05_clean(out, drift):
 def o05_covers_deleted(out, drift):
     f = out["findings"]
     assert f["uncovered_requirements"] == ["R-ACME-01"] and f["claims_without_covers"] == {"C-ACME-01": "no_covers_line"}
+    assert not f["unknown_covers"] and not f["unpinned_spec"] and not drift, (f, drift)
 
 
 def o05_subfolder(out, drift):
     assert not any(out["findings"][k] for k in FOUR), out["findings"]
     assert [e["path"] for e in drift] == ["../acme-spec.md"] and drift[0]["problem"] == "changed", drift
+    assert out["findings"]["source_drift"] == drift, ("the pin to the spec is the only drift entry", out["findings"])
 
 
 def o05_other_findings(out, drift):
@@ -934,7 +1031,7 @@ def o05_other_findings(out, drift):
 
 
 def o05_unknown_cover(out, drift):
-    assert out["findings"]["unknown_covers"] == {"R-ACME-9": ["C-ACME-01"]}, out["findings"]
+    alone(out, drift, "unknown_covers", {"R-ACME-9": ["C-ACME-01"]})
 
 
 def o05_x_ids_without(out, drift):
@@ -945,14 +1042,16 @@ def o05_x_ids_without(out, drift):
 W05 = {"05a": (w05_clean, o05_clean), "05b": (w05_covers_deleted, o05_covers_deleted),
        "05c": (w05_subfolder_spec_edited, o05_subfolder), "05d": (w05_other_findings, o05_other_findings),
        "05e": (w05_unknown_cover, o05_unknown_cover), "05f": (w05_x_ids, o05_clean),
-       "05f-without": (w05_x_ids_without, o05_x_ids_without)}
+       "05f-without": (w05_x_ids_without, o05_x_ids_without), "05i": (w05_unpinned, o05_unpinned),
+       "05j": (w05_uncovered_alone, o05_uncovered_alone), "05k": (w05_without_covers_alone, o05_without_covers_alone)}
 
 
-@pytest.mark.parametrize("row", ["05a", "05b", "05c", "05d", "05e", "05f", "05f-without"])
+@pytest.mark.parametrize("row", ["05a", "05b", "05c", "05d", "05e", "05f", "05f-without", "05i", "05j", "05k"])
 def test_C_TRUTH_05_claim_gate_decides_by_the_four_spec_findings_and_spec_drift(w, row):
-    """@claim C-TRUTH-05 · 05a-05f: exit 0 iff the four spec findings are empty and no source_drift entry, joined to the
-    claims doc's folder, names the spec; else exit 1 with the four keys as claims_check prints them (run by the test)
-    plus spec_drift when non-empty; orphans, duplicate ids, malformed pins and other pins' drift never fail it."""
+    """@claim C-TRUTH-05 · 05a-05f, 05i-05k: exit 0 iff the four spec findings are empty and no source_drift entry, joined
+    to the claims doc's folder, names the spec; else exit 1; at both exits `findings` holds the four keys as claims_check
+    prints them (run by the test; empty at exit 0) plus spec_drift when non-empty; each of the five findings decides
+    alone (05c, 05e, 05i, 05j, 05k); orphans, duplicate ids, malformed pins and other pins' drift never fail it."""
     cid = "C-TRUTH-05"
     case = case_of(cid, row)
     build, oracle_facts = W05[row]
@@ -1159,6 +1258,66 @@ def w06_claims_removed(w):
     return {}
 
 
+EXTRA, BETA, ZETA = "tests/test_extra.py", "tests/test_beta.py", "tests/test_zeta.py"
+CMD3 = f"python3 -m pytest -q {TESTS} {BETA} {ZETA}"
+PIN_BAD = "> source: acme-notes.md sha256:not-a-real-digest"
+
+
+def rebuilt(edit):
+    """A row's edit, then the map built again as claims 0.2 builds it: the committed map holds what the edit made
+    claims_check report, so `map_stale` stays false and only the finding itself can fail the row."""
+    def world(w):
+        opts = edit(w) or {}
+        p = build_map(w.R, w.env, w.cwd, pattern=opts.get("pattern"))
+        assert p.returncode == 1, ("the edit makes claims_check report a finding", p.stdout.decode("utf-8", "replace")[-400:])
+        return opts
+    return world
+
+
+def w06_orphan_test(w):
+    """06i: a test file that cited C-ACME-01 when the map was built and cites nothing now."""
+    w.write(EXTRA, TEST_HEAD + red_test("C-ACME-01"))
+    build_map(w.R, w.env, w.cwd, tests=(TESTS, EXTRA))
+    assert load_map(w)["claims"]["C-ACME-01"]["tests"] == [TESTS, EXTRA], "the map names the extra file"
+    w.write(EXTRA, "def test_extra():\n    pass\n")
+    return {}
+
+
+def w06_duplicate_header(w):
+    w.write(CLAIMS, w.read(CLAIMS) + "\n#### C-ACME-02 · b again\nCovers: R-ACME-02\n\nA second section for the same id.\n")
+
+
+def w06_malformed_id(w):
+    w.write(TESTS, w.read(TESTS) + "\n# C-ACME-XX was meant to be a claim id\n")
+
+
+def w06_malformed_pin(w):
+    text = w.read(CLAIMS)
+    i = text.index("> source:")
+    j = text.index("\n", i) + 1
+    w.write(CLAIMS, text[:j] + PIN_BAD + "\n" + text[j:])
+
+
+def w06_three_files(w):
+    """06m: two more mapped test files; the union of the per-claim lists in claim order (acme, zeta, beta) is not the
+    sorted list (acme, beta, zeta)."""
+    w.write(BETA, TEST_HEAD + red_test("C-ACME-02"))
+    w.write(ZETA, TEST_HEAD + red_test("C-ACME-01"))
+    p = build_map(w.R, w.env, w.cwd, tests=(TESTS, BETA, ZETA))
+    assert p.returncode == 0, p.stdout.decode("utf-8", "replace")[-400:]
+    claims = load_map(w)["claims"]
+    in_claim_order = list(dict.fromkeys(t for c in sorted(claims) for t in claims[c]["tests"]))
+    assert in_claim_order == [TESTS, ZETA, BETA] != sorted(in_claim_order), in_claim_order
+    return {}
+
+
+def only06(res, key, stale=False):
+    """The row's one finding: `key` non-empty, the other seven of the eight empty, `map_stale` as the row says."""
+    f = res["findings"]
+    assert f[key] and not any(f[k] for k in EIGHT if k != key), ("the world carries exactly one finding", f)
+    assert res["map_stale"] is stale, ("map_stale", res["map_stale"], stale)
+
+
 def o06(row, res, opts):
     f = res["findings"]
     if row in ("06a", "06d", "06a-unmapped-file", "06a-id-pattern"):
@@ -1176,21 +1335,42 @@ def o06(row, res, opts):
         assert f["missing_known_bad"] == ["C-ACME-02"] and not res["map_stale"], (f, res["map_stale"])
     elif row == "06f":
         assert f["unknown_ids"] == {"C-ACME-07": [FIXTURES + "/C-ACME-07.json"]} and res["map_stale"], f
+    elif row == "06f-rebuilt":
+        assert f["unknown_ids"] == {"C-ACME-07": [FIXTURES + "/C-ACME-07.json"]}, f
+        only06(res, "unknown_ids")
     elif row == "06g":
         assert [e["path"] for e in f["source_drift"]] == ["acme-spec.md"] and res["map_stale"], f
+    elif row == "06g-rebuilt":
+        assert [e["path"] for e in f["source_drift"]] == ["acme-spec.md"], f
+        only06(res, "source_drift")
+    elif row == "06i":
+        assert f["orphan_tests"] == [EXTRA], f
+        only06(res, "orphan_tests", stale=True)
+    elif row == "06j":
+        assert f["duplicate_ids"] == ["C-ACME-02"], f
+        only06(res, "duplicate_ids")
+    elif row == "06k":
+        assert f["malformed_ids"] == {"C-ACME-XX": [TESTS]}, f
+        only06(res, "malformed_ids")
+    elif row == "06l":
+        assert f["malformed_pins"] == [{"claims_file": CLAIMS, "line": 4, "text": PIN_BAD}], f
+        only06(res, "malformed_pins")
 
 
 W06 = {"06a": w06_clean, "06a-unmapped-file": w06_unmapped_file, "06a-id-pattern": w06_id_pattern,
        "06b": w06_citation_removed, "06c-emptied-hash-kept": w06_emptied_hash_kept,
        "06c-dup-hash-kept": w06_dup_hash_kept, "06c-dup-hash-recomputed": w06_dup_hash_recomputed,
-       "06d": w06_reindented, "06e": w06_known_bad_removed, "06f": w06_unknown_fixture, "06g": w06_spec_edited}
+       "06d": w06_reindented, "06e": w06_known_bad_removed, "06f": w06_unknown_fixture, "06g": w06_spec_edited,
+       "06f-rebuilt": rebuilt(w06_unknown_fixture), "06g-rebuilt": rebuilt(w06_spec_edited), "06i": w06_orphan_test,
+       "06j": rebuilt(w06_duplicate_header), "06k": rebuilt(w06_malformed_id), "06l": rebuilt(w06_malformed_pin)}
 
 
 @pytest.mark.parametrize("row", sorted(W06))
 def test_C_TRUTH_06_test_gate_part_one_reports_claims_check_findings_and_a_stale_map(w, row):
-    """@claim C-TRUTH-06 · 06a-06g: each non-empty one of the eight claims_check findings equals what the doc's command
-    (run by the test) prints; map_stale iff the regenerated map differs from the committed one as parsed JSON; part
-    two still runs (06e: counts and both id lists present); exit 0 iff neither part has a finding."""
+    """@claim C-TRUTH-06 · 06a-06g, 06i-06l: each non-empty one of the eight claims_check findings equals what the
+    doc's command (run by the test) prints; map_stale iff the regenerated map differs from the committed one as parsed
+    JSON; part two still runs (06e: counts and both id lists present); exit 0 iff neither part has a finding; the rows
+    that rebuild the map (06f, 06g again, 06j-06l) leave one finding to fail the row, and 06i reads stale with it."""
     cid = "C-TRUTH-06"
     case = case_of(cid, row)
     opts = W06[row](w)
@@ -1224,13 +1404,64 @@ def test_C_TRUTH_06_h_claims_doc_missing_is_claims_check_failed(w):
     judge_test(run_tg(w, tg_test_argv(w, CMD)), exp)
 
 
+SPY_CLAIMS_CHECK = '''import json
+import os
+import subprocess
+import sys
+
+LOG = %r
+REAL = %r
+with open(LOG, "a", encoding="utf-8") as f:
+    f.write(json.dumps({"argv": sys.argv[1:], "cwd": os.getcwd()}) + "\\n")
+p = subprocess.run([sys.executable, REAL] + sys.argv[1:], capture_output=True)
+sys.stdout.buffer.write(p.stdout)
+sys.stderr.buffer.write(p.stderr)
+sys.exit(p.returncode)
+'''
+
+
+def test_C_TRUTH_06_m_one_claims_check_run_with_the_map_named_files_sorted_and_a_map_out_under_t(w):
+    """@claim C-TRUTH-06 · 06m: `tests/test_beta.py` and `tests/test_zeta.py` mapped beside `test_acme.py`, a layout
+    copy whose claims_check logs its argv and then runs the real one: ONE run, `--root R`, `--claims <abs C>`, a
+    `--tests <abs file>` per mapped file in sorted order, `--fixtures <abs F>`, a `--map-out` file under T, no flag
+    beyond those, exit 0, `counts` over the three files."""
+    cid = "C-TRUTH-06"
+    exp = dict(case_of(cid, "06m")["expect"])
+    w06_three_files(w)
+    log = os.path.join(w.fresh("spy"), "claims-check-calls.jsonl")
+    script, fake = layout_copy(w, SPY_CLAIMS_CHECK % (log, CLAIMS_CHECK))
+    res = cc_test(w)
+    assert res["exit"] == 0 and not res["map_stale"] and not any(res["findings"][k] for k in EIGHT), res
+    m = measure(w, CMD3, oracle_copy(w))
+    assert m["ids"] == exp["collected"] and m["failing"] == exp["failing"], ("measured by the test", m["ids"], m["failing"])
+    assert exp["counts"] == {"collected": len(m["ids"]), "failing": len(m["failing"])}, exp["counts"]
+    files = sorted({i.split("::", 1)[0] for i in m["ids"]})
+    assert files == exp["calls"]["tests"] == [TESTS, BETA, ZETA], files
+    scratch_map = os.path.join(w.T, "tmp-doc-conforming", "map.json")
+    argv = ["--root", w.R, "--claims", w.p(CLAIMS)]
+    for n in files:
+        argv += ["--tests", w.p(n)]
+    argv += ["--fixtures", w.p(FIXTURES), "--map-out", scratch_map]
+    assert len(argv) == 14, "the known-bad call logs of the fixture address this argv by index"
+    exp["calls"] = dict(exp["calls"], R=w.R, C=w.p(CLAIMS), F=w.p(FIXTURES), T=w.T)
+    exp["part_one"] = part_one(res)
+    values = {"$R": w.R, "$T": w.T, "$C": w.p(CLAIMS), "$F": w.p(FIXTURES), "$M": scratch_map}
+    prove(cid, "06m", judge_test, good_test(exp, {"calls": [{"argv": argv, "cwd": w.R}]}), exp, values)
+    obs = run_tg(w, tg_test_argv(w, CMD3), script=script)
+    obs["calls"] = read_log(log)
+    judge_test(obs, exp)
+
+
 # =================================================================================================================
 # C-TRUTH-07 · the runner rule, the exact pytest calls, measured ids, the cut
 # =================================================================================================================
-@pytest.mark.parametrize("row", ["07a-node", "07a-c-flag", "07a-unittest", "07a-script", "07a-bash", "07a-handoff-node"])
+@pytest.mark.parametrize("row", ["07a-node", "07a-c-flag", "07a-unittest", "07a-script", "07a-bash", "07a-handoff-node",
+                                 "07a-handoff-c-flag", "07a-handoff-unittest", "07a-handoff-script",
+                                 "07a-handoff-bash"])
 def test_C_TRUTH_07_a_unsupported_runner_names_the_first_word_breaking_the_rule(w, row):
     """@claim C-TRUTH-07 · 07a: `node x.js`, `python3 -c pass`, `python3 -m unittest`, `python3 tests/test_acme.py` and
-    `bash -c pytest` each exit 2 `unsupported_runner: <the first word breaking the rule>`, through test and handoff."""
+    `bash -c pytest` each exit 2 `unsupported_runner: <the first word breaking the rule>`, through test and through
+    handoff (R-TRUTH-08 runs the same steps: the exit 2 stands, whatever else the handoff holds)."""
     cid = "C-TRUTH-07"
     exp = dict(case_of(cid, row)["expect"])
     assert breaking_word(kept_words(exp["cmd"])) == exp["word"], ("the doc's rule names this word", exp)
@@ -1250,11 +1481,13 @@ def accepted_runners(w):
 
 
 @pytest.mark.parametrize("row", ["07a-accepts-py.test", "07a-accepts-python", "07a-accepts-python3.N",
-                                 "07a-accepts-flags"])
+                                 "07a-accepts-flags", "07a-handoff-accepts-py.test", "07a-handoff-accepts-python",
+                                 "07a-handoff-accepts-python3.N", "07a-handoff-accepts-flags"])
 def test_C_TRUTH_07_a_every_runner_the_rule_accepts_runs(w, row):
     """@claim C-TRUTH-07 · 07a, the accepting side: `py.test`, `python -m pytest`, `python3.N -m pytest` and
     interpreter flags other than -c before `-m pytest` pass the rule, so G reads as in 06a: exit 0, both ids collected
-    and failing. A rule narrower than the doc's reads red here."""
+    and failing. A rule narrower than the doc's reads red here. Through handoff the same runs measure G's two ids and
+    the handoff holds another command, so `test_command_mismatch` is the row's only finding (no `ids_differ`)."""
     cid = "C-TRUTH-07"
     exp = dict(case_of(cid, row)["expect"])
     assert breaking_word(kept_words(exp["cmd"])) is None, ("the doc's rule accepts this runner", exp["cmd"])
@@ -1262,8 +1495,11 @@ def test_C_TRUTH_07_a_every_runner_the_rule_accepts_runs(w, row):
     m = measure(w, exp["cmd"], oracle_copy(w), first=first)
     assert m["collect_exit"] == 0 and m["ids"] == [ID1, ID2] == m["failing"] and m["run_exit"] == 1, (
         "the form runs G's two failing tests", m)
+    if exp.get("sub") == "handoff":
+        assert exp["cmd"].strip() != CMD, ("G's handoff holds another command, so the mismatch is a finding", exp["cmd"])
     prove(cid, row, judge_test, good_test(exp), exp)
-    judge_test(run_tg(w, tg_test_argv(w, exp["cmd"]), first=first), exp)
+    argv = handoff_argv(w, exp["cmd"]) if exp.get("sub") == "handoff" else tg_test_argv(w, exp["cmd"])
+    judge_test(run_tg(w, argv, first=first), exp)
 
 
 SHIM_PY = '''import json
@@ -1336,6 +1572,12 @@ def test_x_long():
 BROKEN_TEST = "def test_broken(:\n    pass\n"
 EMPTY_TEST = "VALUE = 1\n"
 INTERRUPT_CONFTEST = "def pytest_runtest_setup(item):\n    raise KeyboardInterrupt\n"
+# pytest's own way to set an exit status (`session.exitstatus` in `pytest_sessionfinish`): the collect-only call exits 3
+# with every id printed (07i), or the run exits 3 with every FAILED line printed (07j); the other call is untouched
+COLLECT_EXIT_CONFTEST = ("def pytest_sessionfinish(session, exitstatus):\n"
+                         "    if session.config.getoption(\"collectonly\"):\n        session.exitstatus = 3\n")
+RUN_EXIT_CONFTEST = ("def pytest_sessionfinish(session, exitstatus):\n"
+                     "    if not session.config.getoption(\"collectonly\"):\n        session.exitstatus = 3\n")
 MANY_TEST = '''import pytest
 
 
@@ -1343,6 +1585,17 @@ MANY_TEST = '''import pytest
 def test_many(i):
     assert False
 '''
+# two ids that a single FAILED line continues with: `test_p[a]` (passing) and `test_p[a] - [b]` (failing); pytest prints
+# `FAILED tests/test_p.py::test_p[a] - [b] - assert 0`
+DASH_TEST = '''import pytest
+
+
+@pytest.mark.parametrize("v", [pytest.param(1, id="a"), pytest.param(0, id="a] - [b")])
+def test_p(v):
+    assert v
+'''
+DASH_PASSING = "tests/test_p.py::test_p[a]"
+DASH_FAILING = "tests/test_p.py::test_p[a] - [b]"
 
 
 def many_id(i):
@@ -1350,6 +1603,7 @@ def many_id(i):
 
 
 def w07(w, row):
+    row = row.split("-")[0]  # `07i-test` and `07i-handoff` build one world
     if row == "07c":
         w.write("tests/test_x.py", X_TEST.lstrip("\n"))
     elif row == "07d":
@@ -1360,10 +1614,17 @@ def w07(w, row):
         w.write("tests/conftest.py", INTERRUPT_CONFTEST)
     elif row == "07g":
         w.write("tests/test_many.py", MANY_TEST)
+    elif row == "07h":
+        w.write("tests/test_p.py", DASH_TEST)
+    elif row == "07i":
+        w.write("tests/conftest.py", COLLECT_EXIT_CONFTEST)
+    elif row == "07j":
+        w.write("tests/conftest.py", RUN_EXIT_CONFTEST)
 
 
 def o07(row, m):
     """What pytest itself does on the row's world, measured by the test: the world is the bad world the row names."""
+    row = row.split("-")[0]
     if row == "07c":
         assert m["ids"] == ["tests/test_x.py::test_x", "tests/test_x.py::test_x_long"], m["ids"]
         assert m["failing"] == ["tests/test_x.py::test_x_long"], m["failing"]
@@ -1376,13 +1637,26 @@ def o07(row, m):
         assert m["collect_exit"] == 0 and m["ids"] == [ID1, ID2] and m["run_exit"] not in (0, 1), m
     elif row == "07g":
         assert m["ids"] == [many_id(i) for i in range(120)] == sorted(m["ids"]) and m["failing"] == m["ids"], len(m["ids"])
+    elif row == "07h":
+        assert m["ids"] == [DASH_PASSING, DASH_FAILING], m["ids"]
+        lines = [x for x in m["run_stdout"].splitlines() if x.startswith("FAILED ")]
+        assert len(lines) == 1 and lines[0].startswith("FAILED " + DASH_FAILING), lines  # one line, both ids begin it
+        assert m["failing"] == [DASH_FAILING], m["failing"]
+    elif row == "07i":  # the collect exits 3 with both ids printed, the run reports both tests failed and exits 1
+        assert m["collect_exit"] == 3 and m["ids"] == [ID1, ID2] == m["failing"] and m["run_exit"] == 1, m
+    elif row == "07j":  # the collect is clean, the run reports both tests failed and exits 3
+        assert m["collect_exit"] == 0 and m["ids"] == [ID1, ID2] == m["failing"] and m["run_exit"] == 3, m
 
 
-@pytest.mark.parametrize("row", ["07c", "07d", "07e", "07f", "07g"])
+@pytest.mark.parametrize("row", ["07c", "07d", "07e", "07f", "07g", "07h", "07i-test", "07i-handoff", "07j-test",
+                                 "07j-handoff"])
 def test_C_TRUTH_07_measured_ids_and_findings_of_the_run(w, row):
-    """@claim C-TRUTH-07 · 07c-07g: failing takes the longest id a FAILED/ERROR line continues with alone or with ` - `;
+    """@claim C-TRUTH-07 · 07c-07j: failing takes the longest id a FAILED/ERROR line continues with alone or with ` - `
+    (07c: `test_x_long` is no `test_x`; 07h: `test_p[a] - [b]` fails, its prefix id `test_p[a]` passes);
     a failed collect is `collect_failed`, zero ids `no_tests_collected` (exit 1), a run exit outside {0, 1}
-    `run_failed`; a list of over 50 ids holds its first 50 then `…[+K]`, after findings and counts."""
+    `run_failed`; a list of over 50 ids holds its first 50 then `…[+K]`, after findings and counts; 07i and 07j (a
+    conftest that sets pytest's own exit status, through test and through handoff): `collect_failed` alone and
+    `run_failed` alone each fail the row, with every id still collected and both tests still failing."""
     cid = "C-TRUTH-07"
     exp = dict(case_of(cid, row)["expect"])
     w07(w, row)
@@ -1391,8 +1665,11 @@ def test_C_TRUTH_07_measured_ids_and_findings_of_the_run(w, row):
     if row == "07g":
         cut = [many_id(i) for i in range(50)] + ["…[+70]"]
         exp.update(failing=cut, collected=cut)
+    if exp.get("sub") == "handoff":  # the handoff of G holds this very command: no `test_command_mismatch` joins the row
+        assert exp["cmd"].strip() == CMD, ("G's handoff holds this test command", exp["cmd"], CMD)
     prove(cid, row, judge_test, good_test(exp), exp, values)
-    judge_test(run_tg(w, tg_test_argv(w, exp["cmd"])), exp)
+    argv = handoff_argv(w, exp["cmd"]) if exp.get("sub") == "handoff" else tg_test_argv(w, exp["cmd"])
+    judge_test(run_tg(w, argv), exp)
 
 
 # =================================================================================================================
@@ -1462,46 +1739,86 @@ def test_probe_08g_rootdir_under_tmpdir(pytestconfig):
     """@claim C-ACME-01"""
     for d in (str(pytestconfig.rootpath), ROOT):
         assert os.path.realpath(d).startswith(os.path.realpath(T) + os.sep)
+
+
+def test_probe_08i_deleted_tracked_file_absent():
+    """@claim C-ACME-01"""
+    assert not os.path.lexists(os.path.join(ROOT, "docs", "gone.md"))
+
+
+def test_probe_08j_tracked_file_under_an_ignored_folder_present():
+    """@claim C-ACME-01"""
+    assert _sha(os.path.join(ROOT, "build", "keep.txt")) == {keep!r}
+
+
+def test_probe_08k_names_with_a_space_and_an_accent_present():
+    """@claim C-ACME-01"""
+    assert _sha(os.path.join(ROOT, *{odd_tracked!r}.split("/"))) == {odd_tracked_sha!r}
+    assert _sha(os.path.join(ROOT, *{odd_untracked!r}.split("/"))) == {odd_untracked_sha!r}
 '''
 PROBES = ["test_probe_08a_no_git_under_the_rootdir", "test_probe_08b_no_truth_folder",
           "test_probe_08c_ignored_file_absent", "test_probe_08d_untracked_file_present",
           "test_probe_08e_uncommitted_spec_edit_present", "test_probe_08f_link_inside_present",
-          "test_probe_08f_link_outside_absent", "test_probe_08g_rootdir_is_not_r", "test_probe_08g_rootdir_under_tmpdir"]
-TRACKED_08 = [SPEC, CLAIMS, MAP, FACTS, HANDOFF, TESTS, FIXTURES + "/C-ACME-01.json", FIXTURES + "/C-ACME-02.json"]
-UNTRACKED_08 = [".gitignore", "notes/new.txt", PROBE, "docs/in.md"]
+          "test_probe_08f_link_outside_absent", "test_probe_08g_rootdir_is_not_r", "test_probe_08g_rootdir_under_tmpdir",
+          "test_probe_08i_deleted_tracked_file_absent", "test_probe_08j_tracked_file_under_an_ignored_folder_present",
+          "test_probe_08k_names_with_a_space_and_an_accent_present"]
+# 08i-08k: files the copy must treat each in its own way. GONE is tracked and deleted from the working tree (unstaged);
+# KEEP is tracked though its folder matches an ignore rule; the two odd names hold a space and a non-ASCII letter.
+GONE = "docs/gone.md"
+KEEP = "build/keep.txt"
+ODD_TRACKED = "docs/caf\u00e9 notes.md"
+ODD_UNTRACKED = "notes/na\u00efve idea.txt"
+TRACKED_08 = [SPEC, CLAIMS, MAP, FACTS, HANDOFF, TESTS, FIXTURES + "/C-ACME-01.json", FIXTURES + "/C-ACME-02.json",
+              KEEP, ODD_TRACKED]
+UNTRACKED_08 = [".gitignore", "notes/new.txt", PROBE, "docs/in.md", ODD_UNTRACKED]
 CMD_TESTS = "python3 -m pytest -q tests"
 
 
 def build_08(R, T, case, env, committed):
-    """G + tests/test_probe.py (map rebuilt, each probe citing C-ACME-01 by docstring) + the row's changes: the
-    ignored build/out.txt, the untracked notes/new.txt, an uncommitted spec edit, docs/in.md (a link inside R) and
-    docs/out.md (a link outside R)."""
+    """G + tests/test_probe.py (map rebuilt, each probe citing C-ACME-01 by docstring) + the row's changes: three tracked
+    files committed first (docs/gone.md, build/keep.txt, a name with a space and an accent), then the ignored
+    build/out.txt, the untracked notes/new.txt and notes/naïve idea.txt, an uncommitted spec edit, docs/gone.md deleted
+    from the working tree, docs/in.md (a link inside R) and docs/out.md (a link outside R)."""
     edited = SPEC_TEXT + "An uncommitted edit of the spec.\n"
     notes = "a note git has never seen\n"
+    keep = "tracked, though its folder is ignored\n"
+    odd_tracked = "a tracked name with a space and an accent\n"
+    odd_untracked = "an untracked name with a space and an accent\n"
     outside = os.path.join(case, "outside", "out-target.md")
     write_file(outside, "a file outside R\n")
+    for rel, text in ((GONE, "tracked, then deleted from the working tree\n"), (KEEP, keep), (ODD_TRACKED, odd_tracked)):
+        write_file(os.path.join(R, rel), text)
+    git(R, env, "add", "-f", GONE, KEEP, ODD_TRACKED)
+    git(R, env, "commit", "-q", "-m", "acme: tracked files the copy treats each its own way")
     write_file(os.path.join(R, PROBE), PROBE_TEXT.format(
         R=R, T=T, notes=sha256_bytes(notes.encode()), spec=sha256_bytes(edited.encode()),
-        inside=sha256_path(os.path.join(R, CLAIMS))))
+        inside=sha256_path(os.path.join(R, CLAIMS)), keep=sha256_bytes(keep.encode()),
+        odd_tracked=ODD_TRACKED, odd_tracked_sha=sha256_bytes(odd_tracked.encode()),
+        odd_untracked=ODD_UNTRACKED, odd_untracked_sha=sha256_bytes(odd_untracked.encode())))
     build_map(R, env, case, tests=(TESTS, PROBE))
     if committed:
         git(R, env, "add", PROBE, MAP)
         git(R, env, "commit", "-q", "-m", "acme: probes")
     write_file(os.path.join(R, SPEC), edited)
     write_file(os.path.join(R, "notes", "new.txt"), notes)
+    write_file(os.path.join(R, ODD_UNTRACKED), odd_untracked)
     write_file(os.path.join(R, ".gitignore"), "build/\n")
     write_file(os.path.join(R, "build", "out.txt"), "ignored output\n")
+    os.remove(os.path.join(R, GONE))
     os.symlink("specs/acme-claims.md", os.path.join(R, "docs", "in.md"))
     os.symlink(outside, os.path.join(R, "docs", "out.md"))
     tracked = TRACKED_08 + ([PROBE] if committed else [])
     untracked = [x for x in UNTRACKED_08 if committed is False or x != PROBE]
 
-    def ls(*args):
-        return sorted(git(R, env, "ls-files", *args).stdout.decode().splitlines())
-    assert ls() == sorted(tracked), ls()
+    def ls(*args):  # -z: git quotes a name with a non-ASCII letter otherwise
+        out = git(R, env, "ls-files", "-z", *args).stdout.decode("utf-8")
+        return sorted(x for x in out.split("\0") if x)
+    assert ls() == sorted(tracked + [GONE]), ls()
     assert ls("--others", "--exclude-standard") == sorted(untracked + [".truth/.gitignore", "docs/out.md"]), ls("--others", "--exclude-standard")
     assert ls("--others", "--ignored", "--exclude-standard") == [".truth/ledger.db", "build/out.txt"], "git ignores these two"
-    assert ls("--modified") == sorted([SPEC] + ([] if committed else [MAP])), ls("--modified")
+    assert ls("--modified") == sorted([SPEC, GONE] + ([] if committed else [MAP])), ls("--modified")
+    assert ls("--deleted") == [GONE], ls("--deleted")
+    assert git(R, env, "check-ignore", "--no-index", "-q", KEEP, check=False).returncode == 0, "KEEP matches an ignore rule"
     return tracked, untracked
 
 
@@ -1539,8 +1856,10 @@ def probe_self_check(w, template, fx_case):
     assert probes_failing(run_env, good) == [], "every probe passes in a correct copy"
     m = measure(w, CMD_TESTS, good)
     assert m["ids"] == [ID1, ID2] + [PROBE + "::" + n for n in PROBES] and m["failing"] == [ID1, ID2], m
-    head = make_copy(R, os.path.join(T, "head"), tracked, head_env=env)
+    head = make_copy(R, os.path.join(T, "head"), tracked + [GONE], head_env=env)
     make_copy(R, head, [PROBE])  # the instrument itself, so the probes can name what HEAD lacks
+    gone = make_copy(R, os.path.join(T, "gone"), tracked + untracked)
+    make_copy(R, gone, [GONE], head_env=env)  # the deleted file put back from HEAD
     faulty = {
         "in_R": R,
         "tracked_only": make_copy(R, os.path.join(T, "tracked"), tracked + [PROBE]),
@@ -1550,7 +1869,11 @@ def probe_self_check(w, template, fx_case):
         "with_git": make_copy(R, os.path.join(T, "git"), tracked + untracked + [".git"]),
         "outside_link": make_copy(R, os.path.join(T, "outlink"), tracked + untracked + ["docs/out.md"]),
         "outside_tmpdir": make_copy(R, os.path.join(case, "elsewhere"), tracked + untracked),
+        "gone_restored": gone,
     }
+    for name, left_out in (("keep_dropped", KEEP), ("odd_tracked_dropped", ODD_TRACKED),
+                           ("odd_untracked_dropped", ODD_UNTRACKED)):
+        faulty[name] = make_copy(R, os.path.join(T, name), [x for x in tracked + untracked if x != left_out])
     assert sorted(faulty) == sorted(fx_case["expect"]["faulty_copies"]), sorted(faulty)
     for name, root in faulty.items():
         assert probes_failing(run_env, root) == sorted(fx_case["expect"]["faulty_copies"][name]), name
@@ -1558,9 +1881,11 @@ def probe_self_check(w, template, fx_case):
 
 @pytest.mark.parametrize("row", ["08-uncommitted", "08-committed"])
 def test_C_TRUTH_08_probes_find_the_working_tree_as_git_sees_it_and_nothing_else(w, g_template, row):
-    """@claim C-TRUTH-08 · 08a-08g: in the copy test makes, no .git, no .truth, no ignored file; the untracked file
-    and the uncommitted spec edit present with R's bytes; a link inside R present, one outside R absent; the rootdir
-    is not R and lies under TMPDIR. Required: no probe in `failing`; R's snapshot unchanged."""
+    """@claim C-TRUTH-08 · 08a-08g, 08i-08k: in the copy test makes, no .git, no .truth, no ignored file; the untracked
+    file and the uncommitted spec edit present with R's bytes; a link inside R present, one outside R absent; the
+    rootdir is not R and lies under TMPDIR; a tracked file deleted from the working tree absent, a tracked file under
+    an ignored folder present, names with a space and a non-ASCII letter present. Required: no probe in `failing`;
+    R's snapshot unchanged."""
     cid = "C-TRUTH-08"
     case = case_of(cid, row)
     exp = dict(case["expect"])
@@ -1643,6 +1968,7 @@ def test_alpha():
 ''',
 }
 T09E_OTHER = "def test_C_ACME_02_x():\n    assert False\n"
+T09G_EXTRA = "def test_x():\n    assert True\n"
 
 
 def w09(w, row):
@@ -1671,13 +1997,16 @@ def w09(w, row):
         cmd = CMD_TESTS
     elif row == "09f":
         w.write(FIXTURES + "/C-ACME-01.json", VERDICT_PASS)
+    elif row == "09g":
+        w.write("tests/test_extra.py", T09G_EXTRA)
+        cmd = CMD_TESTS
     return pattern, cmd
 
 
 @pytest.mark.parametrize("row", ["09a", "09b", "09c", "09d-function", "09d-method", "09d-param", "09d-suffix", "09e",
-                                 "09f"])
+                                 "09f", "09g"])
 def test_C_TRUTH_09_red_per_claim_from_measured_ids_that_cite_it(w, row):
-    """@claim C-TRUTH-09 · 09a-09f: red(c) iff a failing measured id cites c (by name, any case, `-` or `_`, whole id;
+    """@claim C-TRUTH-09 · 09a-09g: red(c) iff a failing measured id cites c (by name, any case, `-` or `_`, whole id;
     or by an `@claim c` docstring tag, methods and parameters included) and its file is one of c's mapped tests;
     unattributed_claims, no_red_test and unmapped_test_files as the doc defines them; no id from the handoff."""
     cid = "C-TRUTH-09"
