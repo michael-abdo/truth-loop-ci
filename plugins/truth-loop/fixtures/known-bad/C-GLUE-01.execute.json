@@ -2,7 +2,7 @@
  "claim": "C-GLUE-01",
  "doc": "docs/specs/loop-glue-claims.md",
  "lane": "execute",
- "what": "An earlier unit's builder, fixer and lens prompts gain one rule line naming exactly the later units' ids. Ids read tests/test_acme.py::test_<x>; the test compares each prompt with EX0's for the same label (Insert of 0.1) and every other part of the record with EX0's. Rows 01a-01i; every row of the other two claims that runs a unit with later ids gets the same check (the sweep).",
+ "what": "An earlier unit's builder, fixer and lens prompts gain one rule line naming exactly the later units' ids. Ids read tests/test_acme.py::test_<x>; the test compares each prompt with EX0's for the same label, or for the same position when a row repeats a unit key (Insert of 0.1) and every other part of the record with EX0's. Rows 01a-01j; every row of the other two claims that runs a unit with later ids gets the same check (the sweep).",
  "cases": [
   {
    "name": "01a",
@@ -920,6 +920,70 @@
     }
    },
    "today": "observed on EX0: 31 calls, all six verified; no `Later units:` line"
+  },
+  {
+   "name": "01j",
+   "why": "a repeated unit key: u1 [a1], u1 [b1], u2 [c1]; L_i goes by the position of u_i (0.1), so L by position = [b1, c1], [c1], []: the second u1's four calls gain RULE([c1]) and never hear their own id b1 (green wins); the first u1's four gain RULE([b1, c1]); u2's stay EX0's. EX0 takes the repeated key (its labels repeat); the stub record keeps calls in order, so each call pairs with EX0's call at the same place",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u1",
+      "spec": "stub unit u1 again: touch only src/u1b/",
+      "test_ids": [
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_c1"
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "implement:u2",
+     "guard:impl:u2",
+     "verify:spec:u2",
+     "verify:rules:u2",
+     "verify:tests:u2"
+    ],
+    "later_by_position": [
+     [
+      "tests/test_acme.py::test_b1",
+      "tests/test_acme.py::test_c1"
+     ],
+     [
+      "tests/test_acme.py::test_c1"
+     ],
+     []
+    ],
+    "five_kinds": {
+     "u1": 8,
+     "u2": 4
+    }
+   },
+   "today": "observed on EX0: 16 calls, all three units verified, the labels of the two u1 units repeat; no prompt holds a `Later units:` line"
   }
  ],
  "mutants": [
@@ -934,7 +998,8 @@
     "01f",
     "01g",
     "01h",
-    "01i"
+    "01i",
+    "01j"
    ],
    "edits": [],
    "problem_contains": "is not today's prompt plus exactly the one rule line",
@@ -1533,6 +1598,19 @@
     {
      "find": "(summary: ${JSON.stringify(summary)})",
      "replace": "(summary: ${JSON.stringify(LATER[ui].some((id) => String(summary.notes).includes(id)) ? { ...summary, notes: '' } : summary)})"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "later-found-by-the-unit-key",
+   "rows": [
+    "01j"
+   ],
+   "edits": [
+    {
+     "find": "for (const [ui, u] of args.units.entries()) {\n  phase(u.key)",
+     "replace": "for (const u of args.units) {\n  const ui = args.units.findIndex((v) => v.key === u.key)\n  phase(u.key)"
     }
    ],
    "problem_contains": "is not today's prompt plus exactly the one rule line"

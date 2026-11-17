@@ -58,7 +58,7 @@ NODE_TIMEOUT = 60  # seconds per stub run (0.4)
 
 C01, C02, C03 = "C-GLUE-01", "C-GLUE-02", "C-GLUE-03"
 ROWS = {  # the doc's rows (rows-listed guard, R10): a row the descriptor lacks reads red, so does a row it adds
-    C01: ["01a", "01b", "01c", "01d", "01e", "01f", "01g", "01h", "01i"],
+    C01: ["01a", "01b", "01c", "01d", "01e", "01f", "01g", "01h", "01i", "01j"],
     C02: ["02a", "02b", "02c", "02d", "02e"],
     C03: ["03a", "03b", "03c", "03d", "03e", "03f", "03g"],
 }
@@ -199,6 +199,21 @@ def later_lists(units):
                 if x not in green and x not in later:
                     later.append(x)
         out[u["key"]] = later
+    return out
+
+
+def later_by_position(units):
+    """L_i of 0.1 for each position i, as a list (a repeated unit key gives two positions; later_lists, keyed by the
+    unit key, serves the rows whose keys differ)."""
+    out = []
+    for i in range(len(units)):
+        green = {x for v in units[: i + 1] for x in v.get("test_ids", [])}
+        later = []
+        for v in units[i + 1:]:
+            for x in v.get("test_ids", []):
+                if x not in green and x not in later:
+                    later.append(x)
+        out.append(later)
     return out
 
 
@@ -567,6 +582,16 @@ def by_label(rec):
     return out
 
 
+def paired(rec, rec0):
+    """(call, EX0's call) pairs. Same labels in the same order (the stub record keeps calls in order): call n pairs with
+    EX0's call n, so a repeated unit key (01j) never pairs a call with the first call of its label. Other label lists
+    (floor_problems says so): each call pairs with EX0's first call of its label, None when EX0 made none."""
+    if labels(rec) == labels(rec0):
+        return list(zip(rec["calls"], rec0["calls"]))
+    t0 = by_label(rec0)
+    return [(c, t0.get(c["label"])) for c in rec["calls"]]
+
+
 def floor_problems(exp, rec, rec0):
     """Both texts make the row's calls: the same labels in the same order, the row's own list (T2)."""
     p = []
@@ -580,9 +605,8 @@ def floor_problems(exp, rec, rec0):
 
 
 def opts_problems(rec, rec0):
-    p, t0 = [], by_label(rec0)
-    for c in rec["calls"]:
-        c0 = t0.get(c["label"])
+    p = []
+    for c, c0 in paired(rec, rec0):
         if c0 is not None and c["opts"] != c0["opts"]:
             keys = sorted(k for k in set(c["opts"]) | set(c0["opts"]) if c["opts"].get(k) != c0["opts"].get(k))
             p.append(f"{c['label']}: {P_OPTS}: keys {keys}: "
@@ -614,21 +638,26 @@ def problems_01(case, rec, rec0, text, tmpf, oracle):
     record equals today's (0.4: whole values, exactly the change the claim names)."""
     exp, units = case["expect"], case["setup"]["units"]
     p = []
-    by_def = later_lists(units)
-    if by_def != exp["later"]:
-        p.append(f"descriptor: the row's later lists {exp['later']} differ from 0.1's definition: {by_def}")
-    later = dict(exp["later"], **oracle.get("later", {}))
+    by_pos = "later_by_position" in exp  # a repeated unit key (01j): the lists go by the unit's position, not its key
+    if by_pos:
+        by_def, want = later_by_position(units), exp["later_by_position"]
+    else:
+        by_def, want = later_lists(units), exp["later"]
+    if by_def != want:
+        p.append(f"descriptor: the row's later lists {want} differ from 0.1's definition: {by_def}")
+    later = want if by_pos else dict(exp["later"], **oracle.get("later", {}))
     p += floor_problems(exp, rec, rec0)
-    t0, counts = by_label(rec0), {u["key"]: 0 for u in units}
-    for c in rec["calls"]:
+    counts, at = {u["key"]: 0 for u in units}, -1  # at: the position of the unit a call belongs to (implement opens each)
+    for c, c0 in paired(rec, rec0):
         kind, key = kind_of(c["label"])
-        c0 = t0.get(c["label"])
+        at += c["label"].startswith("implement:")
         if c0 is None:
             continue
         if kind == "five":
             counts[key] = counts.get(key, 0) + 1
-        if kind == "five" and later.get(key):
-            x = rule(later[key], oracle)
+        ids = (later[at] if 0 <= at < len(later) else []) if by_pos else later.get(key)
+        if kind == "five" and ids:
+            x = rule(ids, oracle)
             if not inserted(c0["prompt"], c["prompt"], x):
                 p.append(f"{c['label']}: {P_RULE} {short(x, 200)}: {change_detail(c0['prompt'], c['prompt'], x)}")
         elif c["prompt"] != c0["prompt"]:
@@ -647,12 +676,11 @@ def problems_02(case, rec, rec0, text, tmpf, oracle):
     by_def = later_lists(units)
     if scope == "all" and any(by_def.values()) or scope.startswith("unit:") and by_def.get(scope[5:]) != []:
         p.append(f"descriptor: scope {scope} holds a unit whose later list is not empty: {by_def}")
-    t0, n = by_label(rec0), 0
-    for c in rec["calls"]:
+    n = 0
+    for c, c0 in paired(rec, rec0):
         kind, key = kind_of(c["label"])
         if not (scope == "all" or scope == "relay" and kind == "relay" or scope == f"unit:{key}"):
             continue
-        c0 = t0.get(c["label"])
         if c0 is None:
             continue
         n += 1
@@ -737,10 +765,9 @@ def sweep_02(case, rec, rec0):
     """C-GLUE-02 on any row: the labels equal today's; each relay call and each call of a unit with L_i = [] equals
     today's prompt byte for byte (the five-kind calls of a unit with later ids are C-GLUE-01's)."""
     p = [] if labels(rec) == labels(rec0) else [f"{P_LABELS}: {short(labels(rec), 900)} vs {short(labels(rec0), 900)}"]
-    later, t0 = later_lists(case["setup"]["units"]), by_label(rec0)
-    for c in rec["calls"]:
+    later = later_lists(case["setup"]["units"])
+    for c, c0 in paired(rec, rec0):
         kind, key = kind_of(c["label"])
-        c0 = t0.get(c["label"])
         if c0 is not None and (kind != "five" or not later.get(key)) and c["prompt"] != c0["prompt"]:
             p.append(f"{c['label']}: {P_SAME}: {change_detail(c0['prompt'], c['prompt'])}")
     return p
@@ -759,10 +786,9 @@ def sweep_01(case, rec, rec0):
     unit with L_i != [] is Insert(T, P, RULE(L_i)) on the row's own units (the verdicts a lens answers, the fix prompts'
     blocking and minor lists and the re-verify text included); a row with no such call reads red (T2)."""
     p = [] if labels(rec) == labels(rec0) else [f"{P_LABELS}: {short(labels(rec), 900)} vs {short(labels(rec0), 900)}"]
-    later, t0, n = later_lists(case["setup"]["units"]), by_label(rec0), 0
-    for c in rec["calls"]:
+    later, n = later_lists(case["setup"]["units"]), 0
+    for c, c0 in paired(rec, rec0):
         kind, key = kind_of(c["label"])
-        c0 = t0.get(c["label"])
         if c0 is None or kind != "five" or not later.get(key):
             continue
         n += 1
@@ -897,10 +923,11 @@ def assert_clean(problems):
 # ---- tests -----------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("row", ROWS[C01])
 def test_C_GLUE_01_earlier_units_prompts_gain_one_rule_line_naming_the_later_ids(row, tmp_path_factory):
-    """@claim C-GLUE-01 · rows 01a-01i: for each unit u_i with L_i != [] every implement, fix and lens prompt (every
+    """@claim C-GLUE-01 · rows 01a-01j: for each unit u_i with L_i != [] every implement, fix and lens prompt (every
     round) is EX0's prompt for the same label with exactly one more line, RULE(L_i), L_i exact and in order (green
     wins, every later unit, J escaping, a repeat inside one unit, ids that prefix or case-differ from each other, 120
-    ids); the label lists of both texts match the row's (01b: 16 calls, 12 of the five kinds) and every other part of
+    ids); a repeated unit key (01j) takes its list by position (the second u1 never hears its own id, calls paired by
+    position); the label lists of both texts match the row's (01b: 16 calls, 12 of the five kinds) and every other part of
     the record equals EX0's (01f: with model, reviewModel, trailer and build_commands set, so each lens's model, the
     trailer clause and the gates text stay today's)."""
     assert_clean(real_problems(C01, row, tmp_path_factory))
@@ -922,7 +949,8 @@ def test_C_GLUE_01_mutants_turn_their_rows_red(name, tmp_path_factory):
     oracle), and each fault the doc lists (one prompt kind left out, round 0 only, every or own or next ids, sorted,
     repeats, an earlier id, `, ` joins, the rule inside the Done line, the line twice) plus a verdict filter in the fix
     or re-verify text, a dropped trailer clause, gates or model hard-coded in one lens, an id repeated inside one unit,
-    prefix, substring and case-folded id matches, and a cap on the list turn their rows red."""
+    prefix, substring and case-folded id matches, a cap on the list, and the later ids found by the unit key, not the
+    position (01j), turn their rows red."""
     check_mutant(C01, name, tmp_path_factory)
 
 
