@@ -1,0 +1,361 @@
+{
+ "claim": "C-GLB-04",
+ "doc": "docs/specs/loop-glue-b-claims.md",
+ "lane": "child-judge",
+ "what": "B_f record of the round-mode judge schema: each row on TL0 (EQUIV_SCHEMA without the two insertions) reads red, and so does each fault planted in the sample",
+ "lanes": {
+  "ab": {
+   "test_units": [
+    {
+     "key": "lane-a",
+     "claim_ids": [
+      "C-ACME-01"
+     ],
+     "brief": "the first claim",
+     "new_test_file": "tests/test_lane_a.py"
+    },
+    {
+     "key": "lane-b",
+     "claim_ids": [
+      "C-ACME-02"
+     ],
+     "brief": "the second claim",
+     "new_test_file": "tests/test_lane_b.py"
+    }
+   ],
+   "units_test_files": [
+    "tests/test_old.py"
+   ]
+  },
+  "ba": {
+   "test_units": [
+    {
+     "key": "lane-b",
+     "claim_ids": [
+      "C-ACME-02"
+     ],
+     "brief": "the second claim",
+     "new_test_file": "tests/test_lane_b.py"
+    },
+    {
+     "key": "lane-a",
+     "claim_ids": [
+      "C-ACME-01"
+     ],
+     "brief": "the first claim",
+     "new_test_file": "tests/test_lane_a.py"
+    }
+   ],
+   "units_test_files": [
+    "tests/test_old.py"
+   ]
+  }
+ },
+ "rows": {
+  "04a": {
+   "why": "plain, R 1: the one judge call takes J(SB); every other call keeps TL0's schema",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1
+    }
+   },
+   "today": "red: TL0's judge call takes EQUIV_SCHEMA (no fail, no coverage)"
+  },
+  "04b": {
+   "why": "lanes, R 2: lane mode changes no schema but the judge's",
+   "setup": {
+    "mode": "plain",
+    "lanes": "ab",
+    "args": {
+     "judge_round": 2,
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1,
+     "review:lane-a": 1,
+     "review-merge": 1
+    }
+   },
+   "today": "red: TL0's judge call takes EQUIV_SCHEMA (no fail, no coverage)"
+  },
+  "04c": {
+   "why": "the judge's first model answers nothing: both judge calls take J(SB)",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/runs"
+    },
+    "judge": {
+     "model-c": null,
+     "opus": "clean"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 2
+    }
+   },
+   "today": "red: TL0's judge calls take EQUIV_SCHEMA (no fail, no coverage)"
+  },
+  "04d": {
+   "why": "gate, R 3, C 3: the facts reads and writes keep TL0's schemas",
+   "setup": {
+    "mode": "gate",
+    "args": {
+     "judge_round": 3,
+     "judge_cap": 3,
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "labels": {
+     "facts-base": 1,
+     "facts-write": 2,
+     "facts-commit": 2,
+     "equivalents-judge": 1
+    }
+   },
+   "today": "red: TL0's judge call takes EQUIV_SCHEMA (no fail, no coverage)"
+  }
+ },
+ "mutants": [
+  {
+   "name": "fail-insertion-missing",
+   "why": "insertion (i) missing: survivors carry no fail tag",
+   "rows": [
+    "04a",
+    "04b"
+   ],
+   "edits": [
+    {
+     "find": "SB.properties.survivors.items.properties.fail = { type: 'string', enum: ['open', 'closed'] }\nSB.properties.survivors.items.required.push('fail')\n",
+     "replace": ""
+    }
+   ],
+   "problem_contains": "the schema is not J(SB)"
+  },
+  {
+   "name": "coverage-insertion-missing",
+   "why": "insertion (ii) missing: no coverage list",
+   "rows": [
+    "04a",
+    "04d"
+   ],
+   "edits": [
+    {
+     "find": "SB.properties.coverage = { type: 'array', items: { type: 'object', properties: { lane: { type: 'string' }, planted: { type: 'integer' }, run: { type: 'integer' }, unrun: { type: 'integer' }, why: { type: 'string' } }, required: ['lane', 'planted', 'run', 'unrun', 'why'] } }\nSB.required.push('coverage')\n",
+     "replace": ""
+    }
+   ],
+   "problem_contains": "the schema is not J(SB)"
+  },
+  {
+   "name": "fail-not-required",
+   "why": "fail present but not required",
+   "rows": [
+    "04a"
+   ],
+   "edits": [
+    {
+     "find": "SB.properties.survivors.items.required.push('fail')\n",
+     "replace": ""
+    }
+   ],
+   "problem_contains": "the schema is not J(SB)"
+  },
+  {
+   "name": "coverage-not-required",
+   "why": "coverage present but not required",
+   "rows": [
+    "04b"
+   ],
+   "edits": [
+    {
+     "find": "SB.required.push('coverage')\n",
+     "replace": ""
+    }
+   ],
+   "problem_contains": "the schema is not J(SB)"
+  },
+  {
+   "name": "counts-typed-number",
+   "why": "planted, run and unrun typed number, not integer",
+   "rows": [
+    "04a"
+   ],
+   "edits": [
+    {
+     "find": "planted: { type: 'integer' }, run: { type: 'integer' }, unrun: { type: 'integer' }",
+     "replace": "planted: { type: 'number' }, run: { type: 'number' }, unrun: { type: 'number' }"
+    }
+   ],
+   "problem_contains": "the schema is not J(SB)"
+  },
+  {
+   "name": "enum-upper-cased",
+   "why": "the enum ['OPEN', 'CLOSED']",
+   "rows": [
+    "04d"
+   ],
+   "edits": [
+    {
+     "find": "enum: ['open', 'closed']",
+     "replace": "enum: ['OPEN', 'CLOSED']"
+    }
+   ],
+   "problem_contains": "the schema is not J(SB)"
+  },
+  {
+   "name": "coverage-before-summary",
+   "why": "coverage inserted before summary (same keys, another order)",
+   "rows": [
+    "04a"
+   ],
+   "edits": [
+    {
+     "find": "SB.required.push('coverage')\n",
+     "replace": "SB.required.push('coverage')\n{ const { summary, ...rest } = SB.properties; SB.properties = { ...rest, summary } }\n"
+    }
+   ],
+   "problem_contains": "the schema is not J(SB)"
+  },
+  {
+   "name": "why-dropped",
+   "why": "the coverage entry without why",
+   "rows": [
+    "04b"
+   ],
+   "edits": [
+    {
+     "find": ", why: { type: 'string' } }, required: ['lane', 'planted', 'run', 'unrun', 'why']",
+     "replace": " }, required: ['lane', 'planted', 'run', 'unrun']"
+    }
+   ],
+   "problem_contains": "the schema is not J(SB)"
+  },
+  {
+   "name": "round-key-added",
+   "why": "a further top-level key round",
+   "rows": [
+    "04d"
+   ],
+   "edits": [
+    {
+     "find": "SB.required.push('coverage')\n",
+     "replace": "SB.required.push('coverage')\nSB.properties.round = { type: 'integer' }\n"
+    }
+   ],
+   "problem_contains": "the schema is not J(SB)"
+  },
+  {
+   "name": "fallback-schema-left-narrow",
+   "why": "the fallback judge call keeps TL0's EQUIV_SCHEMA",
+   "rows": [
+    "04c"
+   ],
+   "edits": [
+    {
+     "find": "model: recheckAlt, effort: 'high', schema: ROUND ? SB : EQUIV_SCHEMA })",
+     "replace": "model: recheckAlt, effort: 'high', schema: EQUIV_SCHEMA })"
+    }
+   ],
+   "problem_contains": "the schema is not J(SB)"
+  },
+  {
+   "name": "coverage-inside-the-survivor-item",
+   "why": "coverage placed inside the survivor item, not at the top level",
+   "rows": [
+    "04a"
+   ],
+   "edits": [
+    {
+     "find": "SB.properties.coverage = { type: 'array', items: { type: 'object', properties: { lane: { type: 'string' }, planted: { type: 'integer' }, run: { type: 'integer' }, unrun: { type: 'integer' }, why: { type: 'string' } }, required: ['lane', 'planted', 'run', 'unrun', 'why'] } }\nSB.required.push('coverage')\n",
+     "replace": "SB.properties.survivors.items.properties.coverage = { type: 'array', items: { type: 'object', properties: { lane: { type: 'string' }, planted: { type: 'integer' }, run: { type: 'integer' }, unrun: { type: 'integer' }, why: { type: 'string' } }, required: ['lane', 'planted', 'run', 'unrun', 'why'] } }\nSB.properties.survivors.items.required.push('coverage')\n"
+    }
+   ],
+   "problem_contains": "the schema is not J(SB)"
+  },
+  {
+   "name": "enum-reordered",
+   "why": "the enum ['closed', 'open']",
+   "rows": [
+    "04b"
+   ],
+   "edits": [
+    {
+     "find": "enum: ['open', 'closed']",
+     "replace": "enum: ['closed', 'open']"
+    }
+   ],
+   "problem_contains": "the schema is not J(SB)"
+  },
+  {
+   "name": "enum-widened",
+   "why": "the enum widened with a third value",
+   "rows": [
+    "04c"
+   ],
+   "edits": [
+    {
+     "find": "enum: ['open', 'closed']",
+     "replace": "enum: ['open', 'closed', 'unknown']"
+    }
+   ],
+   "problem_contains": "the schema is not J(SB)"
+  },
+  {
+   "name": "another-call-widened",
+   "why": "round mode also changes another call's schema (facts-write requires a round key)",
+   "rows": [
+    "04d"
+   ],
+   "edits": [
+    {
+     "find": "schema: FACTS_ECHO_SCHEMA })",
+     "replace": "schema: A.judge_round !== undefined ? { ...FACTS_ECHO_SCHEMA, required: ['ok', 'exit', 'round'] } : FACTS_ECHO_SCHEMA })"
+    }
+   ],
+   "problem_contains": "the schema differs from TL0's"
+  },
+  {
+   "name": "null-target-base",
+   "why": "B_f: the rows on TL0 itself (its schema lacks both insertions) read red",
+   "rows": [
+    "04a",
+    "04b",
+    "04c",
+    "04d"
+   ],
+   "target": "base",
+   "problem_contains": "the schema is not J(SB)"
+  },
+  {
+   "name": "oracle-sb-enum",
+   "why": "null-oracle: the expected fail enum perturbed",
+   "rows": [
+    "04a"
+   ],
+   "oracle": {
+    "sb_enum": [
+     "open",
+     "shut"
+    ]
+   },
+   "problem_contains": "the schema is not J(SB)"
+  }
+ ]
+}

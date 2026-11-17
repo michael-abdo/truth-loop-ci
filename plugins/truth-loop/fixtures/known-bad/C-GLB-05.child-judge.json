@@ -1,0 +1,624 @@
+{
+ "claim": "C-GLB-05",
+ "doc": "docs/specs/loop-glue-b-claims.md",
+ "lane": "child-judge",
+ "what": "B_f record of the count relay: each row on TL0 (no relay) reads red except 05d, which holds today and pairs with 05a; each fault planted in the sample turns its rows red",
+ "lanes": {
+  "ab": {
+   "test_units": [
+    {
+     "key": "lane-a",
+     "claim_ids": [
+      "C-ACME-01"
+     ],
+     "brief": "the first claim",
+     "new_test_file": "tests/test_lane_a.py"
+    },
+    {
+     "key": "lane-b",
+     "claim_ids": [
+      "C-ACME-02"
+     ],
+     "brief": "the second claim",
+     "new_test_file": "tests/test_lane_b.py"
+    }
+   ],
+   "units_test_files": [
+    "tests/test_old.py"
+   ]
+  },
+  "ba": {
+   "test_units": [
+    {
+     "key": "lane-b",
+     "claim_ids": [
+      "C-ACME-02"
+     ],
+     "brief": "the second claim",
+     "new_test_file": "tests/test_lane_b.py"
+    },
+    {
+     "key": "lane-a",
+     "claim_ids": [
+      "C-ACME-01"
+     ],
+     "brief": "the first claim",
+     "new_test_file": "tests/test_lane_a.py"
+    }
+   ],
+   "units_test_files": [
+    "tests/test_old.py"
+   ]
+  }
+ },
+ "rows": {
+  "05a": {
+   "why": "plain, R 1, D @OUT@/runs: one relay right after the judge; the stub's fill of CS reads report unreadable and the judge gives no coverage, so S = one lane survivor and the run throws after the relay",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1,
+     "handoff": 1
+    },
+    "s_mutants": [
+     "lane all unchecked: no coverage entry; saved runs not counted (report unreadable)"
+    ]
+   },
+   "today": "red: TL0 is the child today and makes no judge-runs-check call"
+  },
+  "05b": {
+   "why": "gate, R 1: the relay sits before the second facts-write, whose J holds S",
+   "setup": {
+    "mode": "gate",
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "labels": {
+     "facts-write": 2,
+     "facts-commit": 2,
+     "equivalents-judge": 1
+    },
+    "s_mutants": [
+     "lane all unchecked: no coverage entry; saved runs not counted (report unreadable)"
+    ]
+   },
+   "today": "red: TL0 is the child today and makes no judge-runs-check call"
+  },
+  "05c": {
+   "why": "the judge's first model answers nothing: the relay follows the second (fallback) judge call",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/runs"
+    },
+    "judge": {
+     "model-c": null,
+     "opus": "clean"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 2
+    },
+    "s_mutants": [
+     "lane all unchecked: no coverage entry; saved runs not counted (report unreadable)"
+    ]
+   },
+   "today": "red: TL0 is the child today and makes no judge-runs-check call"
+  },
+  "05d": {
+   "why": "no judge model answers: TL0's no-model throw, no relay (holds today; paired with 05a)",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/runs"
+    },
+    "judge": {
+     "model-c": null,
+     "opus": null
+    }
+   },
+   "pair": "05a",
+   "expect": {
+    "labels": {
+     "equivalents-judge": 2
+    },
+    "throws": true,
+    "throw_has": [
+     "equivalents-judge: no model answered"
+    ]
+   },
+   "today": "holds today (TL0 throws and makes no relay); paired with 05a: red"
+  },
+  "05e": {
+   "why": "kill_sha def5678 and kill_note acme (R 1): RC ends with Kx = \\nKILL def5678 acme",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/runs",
+     "kill_sha": "def5678",
+     "kill_note": "acme"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1
+    },
+    "rc_ends": "\nKILL def5678 acme",
+    "s_mutants": [
+     "lane all unchecked: no coverage entry; saved runs not counted (report unreadable)"
+    ]
+   },
+   "today": "red: TL0 is the child today and makes no judge-runs-check call"
+  },
+  "05f": {
+   "why": "D @OUT@/it's-r2: RC's command line holds Q(D), one quoted shell word",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/it's-r2"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1
+    },
+    "rc_has": [
+     "/judge_runs_check.py '@OUT@/it'\\''s-r2'\n"
+    ],
+    "s_mutants": [
+     "lane all unchecked: no coverage entry; saved runs not counted (report unreadable)"
+    ]
+   },
+   "today": "red: TL0 is the child today and makes no judge-runs-check call"
+  },
+  "05g": {
+   "why": "scripts_dir acme-tools/truth: the command line names that folder's judge_runs_check.py",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/runs",
+     "scripts_dir": "acme-tools/truth"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1
+    },
+    "rc_has": [
+     "\npython3 -I acme-tools/truth/judge_runs_check.py '@OUT@/runs'\n"
+    ],
+    "s_mutants": [
+     "lane all unchecked: no coverage entry; saved runs not counted (report unreadable)"
+    ]
+   },
+   "today": "red: TL0 is the child today and makes no judge-runs-check call"
+  },
+  "05h": {
+   "why": "S empty (the coverage checks out: planted 2, run 2, unrun 0; the relay counts 2 pairs): the handoff call follows the relay and equals TL0's",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/runs"
+    },
+    "judge": {
+     "model-c": {
+      "checked": 2,
+      "survivors": [],
+      "equivalent": [
+       {
+        "mutant": "M2",
+        "reason": "no input the claims allow tells them apart"
+       }
+      ],
+      "summary": "two checked, none survives",
+      "coverage": [
+       {
+        "lane": "all",
+        "planted": 2,
+        "run": 2,
+        "unrun": 0,
+        "why": ""
+       }
+      ]
+     }
+    },
+    "answers": {
+     "judge-runs-check": {
+      "ok": true,
+      "exit": 0,
+      "report": "{\"ok\":true,\"lanes\":{\"all\":{\"pairs\":[\"f1\",\"g1\"],\"patch_only\":[],\"out_only\":[],\"no_result\":[]}}}"
+     }
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1,
+     "handoff": 1
+    },
+    "s_mutants": []
+   },
+   "today": "red: TL0 is the child today and makes no judge-runs-check call"
+  },
+  "05i": {
+   "why": "lanes, R 2: one relay; S holds one survivor per lane, in LANES order",
+   "setup": {
+    "mode": "plain",
+    "lanes": "ab",
+    "args": {
+     "judge_round": 2,
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1,
+     "review-merge": 1
+    },
+    "s_mutants": [
+     "lane lane-a unchecked: no coverage entry; saved runs not counted (report unreadable)",
+     "lane lane-b unchecked: no coverage entry; saved runs not counted (report unreadable)"
+    ]
+   },
+   "today": "red: TL0 is the child today and makes no judge-runs-check call"
+  }
+ },
+ "mutants": [
+  {
+   "name": "no-relay",
+   "why": "no relay call at all",
+   "rows": [
+    "05a",
+    "05h",
+    "05i"
+   ],
+   "edits": [
+    {
+     "find": "const a = await agent(RC, { label: 'judge-runs-check'",
+     "replace": "const a = null && agent(RC, { label: 'judge-runs-check'"
+    }
+   ],
+   "problem_contains": "judge-runs-check calls (exactly one expected"
+  },
+  {
+   "name": "relay-before-the-judge",
+   "why": "the relay runs before the first judge call",
+   "rows": [
+    "05a"
+   ],
+   "edits": [
+    {
+     "find": "let equiv = await agent(equivPrompt, { label: 'equivalents-judge', phase: 'Review', model: recheckModel",
+     "replace": "const JEARLY = ROUND ? await agent(RC, { label: 'judge-runs-check', phase: 'Review', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA }) : null\nlet equiv = await agent(equivPrompt, { label: 'equivalents-judge', phase: 'Review', model: recheckModel"
+    },
+    {
+     "find": "const a = await agent(RC, { label: 'judge-runs-check'",
+     "replace": "const a = JEARLY || await agent(RC, { label: 'judge-runs-check'"
+    }
+   ],
+   "problem_contains": "the relay sits at call"
+  },
+  {
+   "name": "relay-after-facts-write",
+   "why": "the relay runs after the second facts write (and its commit)",
+   "rows": [
+    "05b"
+   ],
+   "edits": [
+    {
+     "find": "let JSURV = ROUND ? await jSurvivors(equiv) : null\n",
+     "replace": "let JSURV = null\n"
+    },
+    {
+     "find": "if (GATE) await writeFacts(JSURV ? { ...equiv, survivors: JSURV } : equiv, equivBy)\n",
+     "replace": "if (GATE) await writeFacts(equiv, equivBy)\nif (ROUND) JSURV = await jSurvivors(equiv)\n"
+    }
+   ],
+   "problem_contains": "the relay sits at call"
+  },
+  {
+   "name": "relay-after-the-first-judge-call",
+   "why": "the relay runs right after the first judge call even when it answered nothing",
+   "rows": [
+    "05c"
+   ],
+   "edits": [
+    {
+     "find": "let equivBy = recheckModel\n",
+     "replace": "let equivBy = recheckModel\nconst JEARLY = ROUND ? await agent(RC, { label: 'judge-runs-check', phase: 'Review', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA }) : null\n"
+    },
+    {
+     "find": "const a = await agent(RC, { label: 'judge-runs-check'",
+     "replace": "const a = JEARLY || await agent(RC, { label: 'judge-runs-check'"
+    }
+   ],
+   "problem_contains": "the relay sits at call"
+  },
+  {
+   "name": "relay-on-the-no-answer-branch",
+   "why": "a relay although no judge model answered",
+   "rows": [
+    "05d"
+   ],
+   "edits": [
+    {
+     "find": "if (!equiv) throw Fail('equivalents-judge: no model answered",
+     "replace": "if (!equiv && ROUND) await agent(RC, { label: 'judge-runs-check', phase: 'Review', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })\nif (!equiv) throw Fail('equivalents-judge: no model answered"
+    }
+   ],
+   "problem_contains": "judge-runs-check calls when no judge model answered"
+  },
+  {
+   "name": "python3-without-isolation",
+   "why": "python3 without -I",
+   "rows": [
+    "05a"
+   ],
+   "edits": [
+    {
+     "find": "python3 -I ${scriptDirEarly}/judge_runs_check.py",
+     "replace": "python3 ${scriptDirEarly}/judge_runs_check.py"
+    }
+   ],
+   "problem_contains": "the relay's prompt is not RC"
+  },
+  {
+   "name": "runs-folder-unquoted",
+   "why": "D unquoted on the command line",
+   "rows": [
+    "05f"
+   ],
+   "edits": [
+    {
+     "find": "judge_runs_check.py ${shq(JD)}",
+     "replace": "judge_runs_check.py ${JD}"
+    }
+   ],
+   "problem_contains": "the relay's prompt is not RC"
+  },
+  {
+   "name": "kill-line-missing",
+   "why": "RC without Kx while kill_sha is present",
+   "rows": [
+    "05e"
+   ],
+   "edits": [
+    {
+     "find": "${SAFETY}${KILL}` // the count relay's prompt",
+     "replace": "${SAFETY}` // the count relay's prompt"
+    }
+   ],
+   "problem_contains": "the relay's prompt is not RC"
+  },
+  {
+   "name": "effort-medium",
+   "why": "the relay at effort medium",
+   "rows": [
+    "05a"
+   ],
+   "edits": [
+    {
+     "find": "const a = await agent(RC, { label: 'judge-runs-check', phase: 'Review', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })",
+     "replace": "const a = await agent(RC, { label: 'judge-runs-check', phase: 'Review', model: 'sonnet', effort: 'medium', schema: CHECK_SCHEMA })"
+    }
+   ],
+   "problem_contains": "the relay's effort is"
+  },
+  {
+   "name": "schema-recheck",
+   "why": "the relay takes RECHECK_SCHEMA",
+   "rows": [
+    "05a"
+   ],
+   "edits": [
+    {
+     "find": "const a = await agent(RC, { label: 'judge-runs-check', phase: 'Review', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })",
+     "replace": "const a = await agent(RC, { label: 'judge-runs-check', phase: 'Review', model: 'sonnet', effort: 'low', schema: RECHECK_SCHEMA })"
+    }
+   ],
+   "problem_contains": "the relay's schema is not J(CS)"
+  },
+  {
+   "name": "script-folder-hard-coded",
+   "why": "the script folder hard-coded instead of SD",
+   "rows": [
+    "05g"
+   ],
+   "edits": [
+    {
+     "find": "python3 -I ${scriptDirEarly}/judge_runs_check.py",
+     "replace": "python3 -I skills/truth-telling/scripts/judge_runs_check.py"
+    }
+   ],
+   "problem_contains": "the relay's prompt is not RC"
+  },
+  {
+   "name": "relay-prompt-names-the-review-worktree",
+   "why": "the relay prompt sends the agent into the review worktree",
+   "rows": [
+    "05a"
+   ],
+   "edits": [
+    {
+     "find": "Run EXACTLY:\npython3 -I ${scriptDirEarly}/judge_runs_check.py",
+     "replace": "In the review worktree ${WT('review')} (branch ${review.branch}), run EXACTLY:\npython3 -I ${scriptDirEarly}/judge_runs_check.py"
+    }
+   ],
+   "problem_contains": "the relay's prompt is not RC"
+  },
+  {
+   "name": "two-relays",
+   "why": "the relay runs twice",
+   "rows": [
+    "05a"
+   ],
+   "edits": [
+    {
+     "find": "const a = await agent(RC, { label: 'judge-runs-check', phase: 'Review', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })",
+     "replace": "const a = await agent(RC, { label: 'judge-runs-check', phase: 'Review', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })\n  await agent(RC, { label: 'judge-runs-check', phase: 'Review', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })"
+    }
+   ],
+   "problem_contains": "2 judge-runs-check calls (exactly one expected"
+  },
+  {
+   "name": "relay-on-another-model",
+   "why": "the relay on opus",
+   "rows": [
+    "05a"
+   ],
+   "edits": [
+    {
+     "find": "const a = await agent(RC, { label: 'judge-runs-check', phase: 'Review', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })",
+     "replace": "const a = await agent(RC, { label: 'judge-runs-check', phase: 'Review', model: 'opus', effort: 'low', schema: CHECK_SCHEMA })"
+    }
+   ],
+   "problem_contains": "the relay's model is"
+  },
+  {
+   "name": "relay-labelled-otherwise",
+   "why": "the relay under another label",
+   "rows": [
+    "05a"
+   ],
+   "edits": [
+    {
+     "find": "const a = await agent(RC, { label: 'judge-runs-check', phase: 'Review', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })",
+     "replace": "const a = await agent(RC, { label: 'judge-runs', phase: 'Review', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })"
+    }
+   ],
+   "problem_contains": "judge-runs-check calls (exactly one expected"
+  },
+  {
+   "name": "relay-in-another-phase",
+   "why": "the relay's options name the Handoff phase",
+   "rows": [
+    "05a"
+   ],
+   "edits": [
+    {
+     "find": "const a = await agent(RC, { label: 'judge-runs-check', phase: 'Review', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })",
+     "replace": "const a = await agent(RC, { label: 'judge-runs-check', phase: 'Handoff', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })"
+    }
+   ],
+   "problem_contains": "the relay's opts_phase is"
+  },
+  {
+   "name": "call-between-the-judge-calls",
+   "why": "extra: round mode makes another call between the first judge call and the fallback",
+   "rows": [
+    "05c"
+   ],
+   "edits": [
+    {
+     "find": "if (!equiv && recheckAlt) {\n  equiv = await agent(",
+     "replace": "if (!equiv && recheckAlt) {\n  if (ROUND) await agent('note the first judge', { label: 'judge-note', phase: 'Review', model: 'sonnet', effort: 'low' })\n  equiv = await agent("
+    }
+   ],
+   "problem_contains": "a call sits between the judge calls"
+  },
+  {
+   "name": "round-mode-always-throws",
+   "why": "extra: round mode throws even with S empty, so no handoff call follows the relay",
+   "rows": [
+    "05h"
+   ],
+   "edits": [
+    {
+     "find": "if (JSURV) jEnd(JSURV)\n",
+     "replace": "if (JSURV) { jEnd(JSURV); throw Fail('equivalents-judge: round mode stops here') }\n"
+    }
+   ],
+   "problem_contains": "the calls after the relay differ from TL0(row, S)'s"
+  },
+  {
+   "name": "calls-before-the-judge-changed",
+   "why": "extra: round mode also edits a call before the judge (the re-check prompt)",
+   "rows": [
+    "05a",
+    "05i"
+   ],
+   "edits": [
+    {
+     "find": "${SAFETY}${KILL}`\nlet recheck = await agent(",
+     "replace": "${SAFETY}${A.judge_round !== undefined ? '\\nround ' + A.judge_round : ''}${KILL}`\nlet recheck = await agent("
+    }
+   ],
+   "problem_contains": "the calls before the first judge call differ from TL0's"
+  },
+  {
+   "name": "facts-write-without-lane-survivors",
+   "why": "extra: the facts write after the relay holds the judge's survivors, not S",
+   "rows": [
+    "05b"
+   ],
+   "edits": [
+    {
+     "find": "if (GATE) await writeFacts(JSURV ? { ...equiv, survivors: JSURV } : equiv, equivBy)\n",
+     "replace": "if (GATE) await writeFacts(equiv, equivBy)\n"
+    }
+   ],
+   "problem_contains": "the calls after the relay differ from TL0(row, S)'s"
+  },
+  {
+   "name": "null-target-base",
+   "why": "B_f: the rows on TL0 itself (no relay) read red; 05d holds today and is left out",
+   "rows": [
+    "05a",
+    "05b",
+    "05c",
+    "05e",
+    "05f",
+    "05g",
+    "05h",
+    "05i"
+   ],
+   "target": "base",
+   "problem_contains": "judge-runs-check calls (exactly one expected"
+  },
+  {
+   "name": "oracle-rc-word",
+   "why": "null-oracle: one word of RC perturbed in the expected prompt",
+   "rows": [
+    "05a"
+   ],
+   "oracle": {
+    "rc_word": {
+     "find": "Run EXACTLY:",
+     "replace": "Run exactly:"
+    }
+   },
+   "problem_contains": "the relay's prompt is not RC"
+  },
+  {
+   "name": "oracle-reason-word",
+   "why": "null-oracle: one word of a reason in the expected S perturbed (the facts write must hold S)",
+   "rows": [
+    "05b"
+   ],
+   "oracle": {
+    "reason_word": {
+     "find": "no coverage entry",
+     "replace": "no coverage entries"
+    }
+   },
+   "problem_contains": "the calls after the relay differ from TL0(row, S)'s"
+  }
+ ]
+}
