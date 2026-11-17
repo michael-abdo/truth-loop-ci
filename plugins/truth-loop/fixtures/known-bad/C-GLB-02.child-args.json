@@ -1,0 +1,2091 @@
+{
+ "claim": "C-GLB-02",
+ "doc": "docs/specs/loop-glue-b-claims.md",
+ "lane": "child-args",
+ "what": "Every bad value or missing companion of a new TL arg throws before any agent call and names the arg; a good value passes. Each row runs in its modes (plain and gate unless it names its own); kind bad / good / today",
+ "lanes": {
+  "two": {
+   "test_units": [
+    {
+     "key": "lane-a",
+     "claim_ids": [
+      "C-ACME-01"
+     ],
+     "brief": "the first claim",
+     "new_test_file": "tests/test_lane_a.py",
+     "edit_files": [
+      "tests/test_old.py"
+     ]
+    },
+    {
+     "key": "lane-b",
+     "claim_ids": [
+      "C-ACME-02"
+     ],
+     "brief": "the second claim",
+     "new_test_file": "tests/test_lane_b.py"
+    }
+   ],
+   "units_test_files": [
+    "tests/test_old.py"
+   ]
+  },
+  "bad-key": {
+   "test_units": [
+    {
+     "key": "Lane-A",
+     "claim_ids": [
+      "C-ACME-01"
+     ],
+     "brief": "the first claim",
+     "new_test_file": "tests/test_lane_a.py",
+     "edit_files": [
+      "tests/test_old.py"
+     ]
+    },
+    {
+     "key": "lane-b",
+     "claim_ids": [
+      "C-ACME-02"
+     ],
+     "brief": "the second claim",
+     "new_test_file": "tests/test_lane_b.py"
+    }
+   ],
+   "units_test_files": [
+    "tests/test_old.py"
+   ]
+  }
+ },
+ "rows": {
+  "02a": {
+   "why": "judge_round 0",
+   "setup": {
+    "args": {
+     "judge_round": 0,
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_round"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02b": {
+   "why": "judge_round -1",
+   "setup": {
+    "args": {
+     "judge_round": -1,
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_round"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02c": {
+   "why": "judge_round 1.5 (a fraction, never floored)",
+   "setup": {
+    "args": {
+     "judge_round": 1.5,
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_round"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02d": {
+   "why": "judge_round \"1\" (a string, never read as 1)",
+   "setup": {
+    "args": {
+     "judge_round": "1",
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_round"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02e": {
+   "why": "judge_round true",
+   "setup": {
+    "args": {
+     "judge_round": true,
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_round"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02f": {
+   "why": "judge_round null (present, never read as absent)",
+   "setup": {
+    "args": {
+     "judge_round": null,
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_round"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02g": {
+   "why": "judge_round [1]",
+   "setup": {
+    "args": {
+     "judge_round": [
+      1
+     ],
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_round"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02h": {
+   "why": "judge_round 4 with judge_cap absent (the default 3): above the cap; judge_base_sha and kill_sha valid for R >= 2",
+   "setup": {
+    "args": {
+     "judge_round": 4,
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_round",
+     "judge_cap"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02i": {
+   "why": "judge_round 3 with judge_cap 2: above the cap",
+   "setup": {
+    "args": {
+     "judge_round": 3,
+     "judge_cap": 2,
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_round",
+     "judge_cap"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02j": {
+   "why": "judge_cap 1 (R 1)",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_cap": 1,
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_cap"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02k": {
+   "why": "judge_cap 2.5",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_cap": 2.5,
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_cap"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02l": {
+   "why": "judge_cap \"3\"",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_cap": "3",
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_cap"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02m": {
+   "why": "judge_cap null",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_cap": null,
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_cap"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02n": {
+   "why": "judge_cap 3 with no judge_round (and no judge_runs_dir)",
+   "setup": {
+    "args": {
+     "judge_cap": 3
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_cap",
+     "judge_round"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02o": {
+   "why": "judge_base_sha missing at R 2 (kill_sha def5678)",
+   "setup": {
+    "args": {
+     "judge_round": 2,
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_base_sha",
+     "judge_round"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02p": {
+   "why": "judge_base_sha abc1234 at R 1 (a value round 1 would ignore; kill_sha def5678 allowed at R 1)",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_base_sha",
+     "judge_round"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02q": {
+   "why": "judge_base_sha abc123 (6 hex)",
+   "setup": {
+    "args": {
+     "judge_base_sha": "abc123",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs",
+     "judge_round": 2
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_base_sha"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02q-space": {
+   "why": "judge_base_sha \" abc1234\" (a leading space: the pattern holds the whole value)",
+   "setup": {
+    "args": {
+     "judge_base_sha": " abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs",
+     "judge_round": 2
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_base_sha"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02r": {
+   "why": "judge_base_sha ABC1234 (upper case, never lower-cased)",
+   "setup": {
+    "args": {
+     "judge_base_sha": "ABC1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs",
+     "judge_round": 2
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_base_sha"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02s": {
+   "why": "judge_base_sha of 41 hex",
+   "setup": {
+    "args": {
+     "judge_base_sha": "0123456789abcdef0123456789abcdef012345678",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs",
+     "judge_round": 2
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_base_sha"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02t": {
+   "why": "judge_base_sha null at R 2 (present, never read as absent)",
+   "setup": {
+    "args": {
+     "judge_base_sha": null,
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs",
+     "judge_round": 2
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_base_sha"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02u": {
+   "why": "judge_base_sha abc1234 with no judge_round (and no judge_runs_dir; kill_sha def5678 stays valid)",
+   "setup": {
+    "args": {
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_base_sha",
+     "judge_round"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02v": {
+   "why": "R 2, judge_base_sha abc1234, no kill_sha (the frozen diff's head)",
+   "setup": {
+    "args": {
+     "judge_round": 2,
+     "judge_base_sha": "abc1234",
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_round",
+     "kill_sha"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02w": {
+   "why": "judge_runs_dir missing (R 1)",
+   "setup": {
+    "args": {
+     "judge_round": 1
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_runs_dir",
+     "judge_round"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02x": {
+   "why": "judge_runs_dir @OUT@/runs with no judge_round",
+   "setup": {
+    "args": {
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_runs_dir",
+     "judge_round"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02y": {
+   "why": "judge_runs_dir runs/r1 (relative)",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "runs/r1"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_runs_dir"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02z": {
+   "why": "judge_runs_dir / (the root alone)",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "/"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_runs_dir"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02aa": {
+   "why": "judge_runs_dir with a trailing slash (never tidied away)",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/runs/"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_runs_dir"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02ab": {
+   "why": "judge_runs_dir with // (never collapsed)",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@//runs"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_runs_dir"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02ac": {
+   "why": "judge_runs_dir with a . part (never resolved)",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/./runs"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_runs_dir"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02ad": {
+   "why": "judge_runs_dir with a .. part (never resolved)",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/../runs"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_runs_dir"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02ae": {
+   "why": "judge_runs_dir with a space",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/runs r1"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_runs_dir"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02af": {
+   "why": "judge_runs_dir with a tab",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/runs\tr1"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_runs_dir"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02ag": {
+   "why": "judge_runs_dir with a newline",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/runs\nr1"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_runs_dir"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02ah": {
+   "why": "judge_runs_dir = the repo",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@REPO@"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_runs_dir"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02ai": {
+   "why": "judge_runs_dir inside the repo",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@REPO@/runs"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_runs_dir"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02aj": {
+   "why": "judge_runs_dir inside the repo's own review worktree",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@REPO@/.claude/worktrees/truth-acme-review/runs"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_runs_dir"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02ak": {
+   "why": "judge_runs_dir = the folder above the repo (parent_of: set from @REPO@, never a written path)",
+   "setup": {
+    "args": {
+     "judge_round": 1
+    },
+    "parent_of": {
+     "judge_runs_dir": "@REPO@"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_runs_dir"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02al": {
+   "why": "judge_runs_dir null (present, never read as absent)",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": null
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_runs_dir"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02am": {
+   "why": "judge_runs_dir 42",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": 42
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_runs_dir"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02an": {
+   "why": "judge_runs_dir \"\"",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": ""
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_runs_dir"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02ao": {
+   "why": "repo passed as @REPO@/ (a trailing slash) and judge_runs_dir @REPO@/runs: inside the repo once the repo's trailing slash goes",
+   "setup": {
+    "args": {
+     "repo": "@REPO@/",
+     "judge_round": 1,
+     "judge_runs_dir": "@REPO@/runs"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_runs_dir"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02ap": {
+   "why": "gate_scripts_dir and facts_path with judge_round 0: the message ends with the facts tail",
+   "setup": {
+    "args": {
+     "judge_round": 0,
+     "judge_runs_dir": "@OUT@/runs"
+    },
+    "modes": [
+     "gate"
+    ]
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_round"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02aq": {
+   "why": "02ap without gate_scripts_dir: no facts tail",
+   "setup": {
+    "args": {
+     "judge_round": 0,
+     "judge_runs_dir": "@OUT@/runs"
+    },
+    "modes": [
+     "plain"
+    ]
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_round"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02ar": {
+   "why": "target missing and judge_round 0: TL0's own missing-args check throws first, TL0's message",
+   "setup": {
+    "args": {
+     "judge_round": 0,
+     "judge_runs_dir": "@OUT@/runs"
+    },
+    "drop_args": [
+     "target"
+    ]
+   },
+   "expect": {
+    "kind": "today",
+    "today_has": [
+     "missing args target"
+    ]
+   },
+   "pair": "02a",
+   "today": "holds (TL0 throws its own check first, with zero calls); paired with 02a: red"
+  },
+  "02as": {
+   "why": "kill_sha XYZ and judge_round 0: slice A's kill_sha check (TL0's own) throws first, TL0's message",
+   "setup": {
+    "args": {
+     "judge_round": 0,
+     "kill_sha": "XYZ",
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "kind": "today",
+    "today_has": [
+     "kill_sha must be 7 to 40 lower-case hex characters"
+    ]
+   },
+   "pair": "02a",
+   "today": "holds (TL0 throws its own check first, with zero calls); paired with 02a: red"
+  },
+  "02at": {
+   "why": "lanes with the bad key Lane-A and judge_round 0: TL0 checks the lanes only after the claims call, so the judge_round message comes first, with zero calls",
+   "setup": {
+    "args": {
+     "judge_round": 0,
+     "judge_runs_dir": "@OUT@/runs"
+    },
+    "lanes": "bad-key"
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_round"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02au": {
+   "why": "resumed claims (claims_branch, claims_sha) and judge_round 0: zero calls (no tests call either)",
+   "setup": {
+    "args": {
+     "judge_round": 0,
+     "judge_runs_dir": "@OUT@/runs",
+     "claims_branch": "truth/acme-1-claims",
+     "claims_sha": "c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5"
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_round"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02av": {
+   "why": "R 1, judge_runs_dir @OUT@/runs",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "kind": "good"
+   },
+   "pair": "02a",
+   "today": "holds (TL0 reads none of the four args: it reaches its first call and refuses nothing); paired with 02a: red"
+  },
+  "02aw": {
+   "why": "R 2, judge_base_sha abc1234, kill_sha def5678",
+   "setup": {
+    "args": {
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs",
+     "judge_round": 2
+    }
+   },
+   "expect": {
+    "kind": "good"
+   },
+   "pair": "02o",
+   "today": "holds (TL0 reads none of the four args: it reaches its first call and refuses nothing); paired with 02o: red"
+  },
+  "02ax": {
+   "why": "R 3 with judge_cap absent (the default 3), judge_base_sha of 40 hex",
+   "setup": {
+    "args": {
+     "judge_base_sha": "0123456789abcdef0123456789abcdef01234567",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs",
+     "judge_round": 3
+    }
+   },
+   "expect": {
+    "kind": "good"
+   },
+   "pair": "02h",
+   "today": "holds (TL0 reads none of the four args: it reaches its first call and refuses nothing); paired with 02h: red"
+  },
+  "02ay": {
+   "why": "R 5, judge_cap 7",
+   "setup": {
+    "args": {
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs",
+     "judge_round": 5,
+     "judge_cap": 7
+    }
+   },
+   "expect": {
+    "kind": "good"
+   },
+   "pair": "02i",
+   "today": "holds (TL0 reads none of the four args: it reaches its first call and refuses nothing); paired with 02i: red"
+  },
+  "02az": {
+   "why": "R 1, judge_cap 2",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_cap": 2,
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "kind": "good"
+   },
+   "pair": "02j",
+   "today": "holds (TL0 reads none of the four args: it reaches its first call and refuses nothing); paired with 02j: red"
+  },
+  "02ba": {
+   "why": "R 2, judge_cap 2 (a confirm round)",
+   "setup": {
+    "args": {
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs",
+     "judge_round": 2,
+     "judge_cap": 2
+    }
+   },
+   "expect": {
+    "kind": "good"
+   },
+   "pair": "02i",
+   "today": "holds (TL0 reads none of the four args: it reaches its first call and refuses nothing); paired with 02i: red"
+  },
+  "02bb": {
+   "why": "judge_runs_dir @REPO@-runs (a sibling whose name starts with the repo's)",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@REPO@-runs"
+    }
+   },
+   "expect": {
+    "kind": "good"
+   },
+   "pair": "02ai",
+   "today": "holds (TL0 reads none of the four args: it reaches its first call and refuses nothing); paired with 02ai: red"
+  },
+  "02bc": {
+   "why": "judge_runs_dir @OUT@/r+1@é'x (the @ inside stays as written)",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/r+1@é'x"
+    }
+   },
+   "expect": {
+    "kind": "good"
+   },
+   "pair": "02ae",
+   "today": "holds (TL0 reads none of the four args: it reaches its first call and refuses nothing); paired with 02ae: red"
+  },
+  "02bd": {
+   "why": "R 1 with kill_sha def5678 (a round 1 re-run after owner picks)",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "kind": "good"
+   },
+   "pair": "02v",
+   "today": "holds (TL0 reads none of the four args: it reaches its first call and refuses nothing); paired with 02v: red"
+  },
+  "02be": {
+   "why": "R 2 with kill_sha and kill_note acme",
+   "setup": {
+    "args": {
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs",
+     "judge_round": 2,
+     "kill_note": "acme"
+    }
+   },
+   "expect": {
+    "kind": "good"
+   },
+   "pair": "02v",
+   "today": "holds (TL0 reads none of the four args: it reaches its first call and refuses nothing); paired with 02v: red"
+  },
+  "02bf": {
+   "why": "repo @REPO@/ with judge_runs_dir @REPO@-runs",
+   "setup": {
+    "args": {
+     "repo": "@REPO@/",
+     "judge_round": 1,
+     "judge_runs_dir": "@REPO@-runs"
+    }
+   },
+   "expect": {
+    "kind": "good"
+   },
+   "pair": "02ao",
+   "today": "holds (TL0 reads none of the four args: it reaches its first call and refuses nothing); paired with 02ao: red"
+  },
+  "02bg": {
+   "why": "lane mode, R 1, judge_runs_dir (the round mode the pipeline's lanes use)",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/runs"
+    },
+    "lanes": "two"
+   },
+   "expect": {
+    "kind": "good"
+   },
+   "pair": "02at",
+   "today": "holds (TL0 reads none of the four args: it reaches its first call and refuses nothing); paired with 02at: red"
+  },
+  "02a-pipeline": {
+   "why": "extension: judge_round 0 in the pipeline's child args (test_command, with and without gate_scripts_dir): the checks hold in every mode",
+   "setup": {
+    "args": {
+     "judge_round": 0,
+     "judge_runs_dir": "@OUT@/runs"
+    },
+    "modes": [
+     "testcmd",
+     "gate+testcmd"
+    ]
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_round"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  }
+ },
+ "mutants": [
+  {
+   "name": "check-removed-round-value",
+   "why": "the judge_round value check removed: every bad value runs on",
+   "rows": [
+    "02a",
+    "02b",
+    "02c",
+    "02d",
+    "02e",
+    "02f",
+    "02g"
+   ],
+   "edits": [
+    {
+     "find": "  if (!(Number.isInteger(R) && R >= 1)) throw glbFail(`judge_round must be a whole number of at least 1 (got ${JSON.stringify(R)})`)\n",
+     "replace": ""
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "integer-test-typeof-number",
+   "why": "the integer test as `typeof v === 'number'`: 1.5 passes",
+   "rows": [
+    "02c"
+   ],
+   "edits": [
+    {
+     "find": "if (!(Number.isInteger(R) && R >= 1))",
+     "replace": "if (!(typeof R === 'number' && R >= 1))"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "integer-test-number-coercion",
+   "why": "the integer test as `Number(v) >= 1`: \"1\" and true pass",
+   "rows": [
+    "02d",
+    "02e"
+   ],
+   "edits": [
+    {
+     "find": "if (!(Number.isInteger(R) && R >= 1))",
+     "replace": "if (!(Number(R) >= 1))"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "check-removed-above-cap",
+   "why": "the R <= C check removed",
+   "rows": [
+    "02h",
+    "02i"
+   ],
+   "edits": [
+    {
+     "find": "  if (!(R <= C)) throw glbFail(`judge_round ${R} is above judge_cap ${C}`)\n",
+     "replace": ""
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "cap-test-strict",
+   "why": "the cap test `R < C`: a confirm round (R = C) refused",
+   "rows": [
+    "02ba"
+   ],
+   "edits": [
+    {
+     "find": "if (!(R <= C))",
+     "replace": "if (!(R < C))"
+    }
+   ],
+   "problem_contains": "never reaches its first agent call"
+  },
+  {
+   "name": "cap-test-plus-one",
+   "why": "the cap test `R <= C + 1`: one round past the cap passes",
+   "rows": [
+    "02i"
+   ],
+   "edits": [
+    {
+     "find": "if (!(R <= C))",
+     "replace": "if (!(R <= C + 1))"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "check-removed-cap-value",
+   "why": "the judge_cap value check removed (02m: null then fails the cap test, which names judge_round too)",
+   "rows": [
+    "02j",
+    "02k",
+    "02l",
+    "02m"
+   ],
+   "edits": [
+    {
+     "find": "  if (glbHas('judge_cap') && !(Number.isInteger(A.judge_cap) && A.judge_cap >= 2)) throw glbFail(`judge_cap must be a whole number of at least 2 (got ${JSON.stringify(A.judge_cap)})`)\n",
+     "replace": ""
+    }
+   ],
+   "problem_contains": {
+    "02j": "agent calls",
+    "02k": "agent calls",
+    "02l": "agent calls",
+    "02m": "names other new args"
+   }
+  },
+  {
+   "name": "cap-minimum-3",
+   "why": "a cap of 2 refused (the floor read as 3)",
+   "rows": [
+    "02az",
+    "02ba"
+   ],
+   "edits": [
+    {
+     "find": "A.judge_cap >= 2))",
+     "replace": "A.judge_cap >= 3))"
+    }
+   ],
+   "problem_contains": "never reaches its first agent call"
+  },
+  {
+   "name": "default-cap-4",
+   "why": "the default cap 4: R 4 with judge_cap absent passes",
+   "rows": [
+    "02h"
+   ],
+   "edits": [
+    {
+     "find": "const GLB_DEFAULT_CAP = 3\n",
+     "replace": "const GLB_DEFAULT_CAP = 4\n"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "default-cap-2",
+   "why": "the default cap 2: R 3 with judge_cap absent refused",
+   "rows": [
+    "02ax"
+   ],
+   "edits": [
+    {
+     "find": "const GLB_DEFAULT_CAP = 3\n",
+     "replace": "const GLB_DEFAULT_CAP = 2\n"
+    }
+   ],
+   "problem_contains": "never reaches its first agent call"
+  },
+  {
+   "name": "cap-test-uses-default",
+   "why": "the cap test against the default 3 whatever judge_cap says: R 5 under cap 7 refused",
+   "rows": [
+    "02ay"
+   ],
+   "edits": [
+    {
+     "find": "if (!(R <= C))",
+     "replace": "if (!(R <= GLB_DEFAULT_CAP))"
+    }
+   ],
+   "problem_contains": "never reaches its first agent call"
+  },
+  {
+   "name": "check-removed-companion-cap",
+   "why": "judge_cap without judge_round let through",
+   "rows": [
+    "02n"
+   ],
+   "edits": [
+    {
+     "find": "for (const k of ['judge_cap', 'judge_base_sha', 'judge_runs_dir'])",
+     "replace": "for (const k of ['judge_base_sha', 'judge_runs_dir'])"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "check-removed-companion-base",
+   "why": "judge_base_sha without judge_round let through",
+   "rows": [
+    "02u"
+   ],
+   "edits": [
+    {
+     "find": "for (const k of ['judge_cap', 'judge_base_sha', 'judge_runs_dir'])",
+     "replace": "for (const k of ['judge_cap', 'judge_runs_dir'])"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "check-removed-companion-dir",
+   "why": "judge_runs_dir without judge_round let through",
+   "rows": [
+    "02x"
+   ],
+   "edits": [
+    {
+     "find": "for (const k of ['judge_cap', 'judge_base_sha', 'judge_runs_dir'])",
+     "replace": "for (const k of ['judge_cap', 'judge_base_sha'])"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "base-sha-taken-at-round-1",
+   "why": "judge_base_sha taken at R = 1",
+   "rows": [
+    "02p"
+   ],
+   "edits": [
+    {
+     "find": "  if (R === 1 && glbHas('judge_base_sha')) throw glbFail('judge_base_sha never goes with judge_round 1 (a fresh round has no last judged head)')\n",
+     "replace": ""
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "base-sha-not-required",
+   "why": "judge_base_sha not required at R >= 2",
+   "rows": [
+    "02o"
+   ],
+   "edits": [
+    {
+     "find": "  if (R >= 2 && !glbHas('judge_base_sha')) throw glbFail(`judge_round ${R} needs judge_base_sha (the last judged head)`)\n",
+     "replace": ""
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "check-removed-base-value",
+   "why": "the judge_base_sha value check removed",
+   "rows": [
+    "02q",
+    "02q-space",
+    "02r",
+    "02s",
+    "02t"
+   ],
+   "edits": [
+    {
+     "find": "  if (glbHas('judge_base_sha') && !(typeof A.judge_base_sha === 'string' && /^[0-9a-f]{7,40}$/.test(A.judge_base_sha))) throw glbFail(`judge_base_sha must be 7 to 40 lower-case hex characters (got ${JSON.stringify(A.judge_base_sha)})`)\n",
+     "replace": ""
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "sha-pattern-case-blind",
+   "why": "the sha pattern case-blind: ABC1234 passes",
+   "rows": [
+    "02r"
+   ],
+   "edits": [
+    {
+     "find": "/^[0-9a-f]{7,40}$/.test(A.judge_base_sha)",
+     "replace": "/^[0-9a-f]{7,40}$/i.test(A.judge_base_sha)"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "sha-pattern-7-64",
+   "why": "the sha pattern {7,64}: 41 hex passes",
+   "rows": [
+    "02s"
+   ],
+   "edits": [
+    {
+     "find": "/^[0-9a-f]{7,40}$/.test(A.judge_base_sha)",
+     "replace": "/^[0-9a-f]{7,64}$/.test(A.judge_base_sha)"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "sha-pattern-unanchored",
+   "why": "the sha pattern without anchors: a leading space passes",
+   "rows": [
+    "02q-space"
+   ],
+   "edits": [
+    {
+     "find": "/^[0-9a-f]{7,40}$/.test(A.judge_base_sha)",
+     "replace": "/[0-9a-f]{7,40}/.test(A.judge_base_sha)"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "sha-pattern-40-only",
+   "why": "the sha pattern {40}: a short sha refused",
+   "rows": [
+    "02aw",
+    "02ay",
+    "02ba",
+    "02be"
+   ],
+   "edits": [
+    {
+     "find": "/^[0-9a-f]{7,40}$/.test(A.judge_base_sha)",
+     "replace": "/^[0-9a-f]{40}$/.test(A.judge_base_sha)"
+    }
+   ],
+   "problem_contains": "never reaches its first agent call"
+  },
+  {
+   "name": "sha-pattern-7-39",
+   "why": "the sha pattern {7,39}: a full 40-hex sha refused",
+   "rows": [
+    "02ax"
+   ],
+   "edits": [
+    {
+     "find": "/^[0-9a-f]{7,40}$/.test(A.judge_base_sha)",
+     "replace": "/^[0-9a-f]{7,39}$/.test(A.judge_base_sha)"
+    }
+   ],
+   "problem_contains": "never reaches its first agent call"
+  },
+  {
+   "name": "kill-sha-not-required",
+   "why": "kill_sha not required at R >= 2",
+   "rows": [
+    "02v"
+   ],
+   "edits": [
+    {
+     "find": "  if (R >= 2 && A.kill_sha === undefined) throw glbFail(`judge_round ${R} needs kill_sha (the head the frozen diff ends at)`)\n",
+     "replace": ""
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "check-removed-dir-missing",
+   "why": "the missing-folder check removed: the value check refuses it without judge_round's name",
+   "rows": [
+    "02w"
+   ],
+   "edits": [
+    {
+     "find": "  if (!glbHas('judge_runs_dir')) throw glbFail('judge_round needs judge_runs_dir (an absolute folder outside every repo, fresh per round)')\n",
+     "replace": ""
+    }
+   ],
+   "problem_contains": "lacks"
+  },
+  {
+   "name": "check-removed-dir-value",
+   "why": "the judge_runs_dir value check removed: every bad folder runs on",
+   "rows": [
+    "02y",
+    "02z",
+    "02aa",
+    "02ab",
+    "02ac",
+    "02ad",
+    "02ae",
+    "02af",
+    "02ag",
+    "02ah",
+    "02ai",
+    "02aj",
+    "02ak",
+    "02al",
+    "02am",
+    "02an",
+    "02ao"
+   ],
+   "edits": [
+    {
+     "find": "  if (why) throw glbFail(`judge_runs_dir ${why} (got ${JSON.stringify(A.judge_runs_dir)})`)\n",
+     "replace": ""
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "dir-relative-taken",
+   "why": "a relative path taken",
+   "rows": [
+    "02y"
+   ],
+   "edits": [
+    {
+     "find": "if (typeof d !== 'string' || !d.startsWith('/')) return 'must be an absolute path'",
+     "replace": "if (typeof d !== 'string') return 'must be an absolute path'"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "dir-whitespace-check-removed",
+   "why": "the white-space check removed",
+   "rows": [
+    "02ae",
+    "02af",
+    "02ag"
+   ],
+   "edits": [
+    {
+     "find": "  if (/\\s/.test(d)) return 'must hold no white space'\n",
+     "replace": ""
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "dir-space-only-whitespace-test",
+   "why": "a space-only white-space test: a tab and a newline pass",
+   "rows": [
+    "02af",
+    "02ag"
+   ],
+   "edits": [
+    {
+     "find": "if (/\\s/.test(d))",
+     "replace": "if (/ /.test(d))"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "dir-normal-form-check-removed",
+   "why": "the normal-form check removed",
+   "rows": [
+    "02z",
+    "02aa",
+    "02ab",
+    "02ac",
+    "02ad"
+   ],
+   "edits": [
+    {
+     "find": "  if (d.slice(1).split('/').some((p) => p === '' || p === '.' || p === '..')) return 'must be in normal form (no //, no trailing /, no . or .. part, never / alone)'\n",
+     "replace": ""
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "dir-trailing-slash-stripped",
+   "why": "the trailing slash stripped before the check (tidied away)",
+   "rows": [
+    "02aa"
+   ],
+   "edits": [
+    {
+     "find": "const why = glbDirWhy(A.judge_runs_dir)",
+     "replace": "const why = glbDirWhy(typeof A.judge_runs_dir === 'string' ? A.judge_runs_dir.replace(/\\/+$/, '') : A.judge_runs_dir)"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "dir-double-slash-collapsed",
+   "why": "// collapsed before the check",
+   "rows": [
+    "02ab"
+   ],
+   "edits": [
+    {
+     "find": "const why = glbDirWhy(A.judge_runs_dir)",
+     "replace": "const why = glbDirWhy(typeof A.judge_runs_dir === 'string' ? A.judge_runs_dir.replace(/\\/{2,}/g, '/') : A.judge_runs_dir)"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "dir-dot-parts-resolved",
+   "why": ". and .. parts resolved before the check",
+   "rows": [
+    "02ac",
+    "02ad"
+   ],
+   "edits": [
+    {
+     "find": "const why = glbDirWhy(A.judge_runs_dir)",
+     "replace": "const why = glbDirWhy(typeof A.judge_runs_dir === 'string' ? A.judge_runs_dir.split('/').reduce((o, c) => (c === '.' ? o : c === '..' ? o.slice(0, -1) : [...o, c]), []).join('/') : A.judge_runs_dir)"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "dir-equal-test-removed",
+   "why": "the not-the-repo test removed",
+   "rows": [
+    "02ah"
+   ],
+   "edits": [
+    {
+     "find": "if (d === rp || d.startsWith(rp + '/') || rp.startsWith(d + '/'))",
+     "replace": "if (d.startsWith(rp + '/') || rp.startsWith(d + '/'))"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "dir-inside-test-removed",
+   "why": "the not-inside-the-repo test removed",
+   "rows": [
+    "02ai",
+    "02aj",
+    "02ao"
+   ],
+   "edits": [
+    {
+     "find": "if (d === rp || d.startsWith(rp + '/') || rp.startsWith(d + '/'))",
+     "replace": "if (d === rp || rp.startsWith(d + '/'))"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "dir-above-test-removed",
+   "why": "the not-above-the-repo test removed",
+   "rows": [
+    "02ak"
+   ],
+   "edits": [
+    {
+     "find": "if (d === rp || d.startsWith(rp + '/') || rp.startsWith(d + '/'))",
+     "replace": "if (d === rp || d.startsWith(rp + '/'))"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "repo-test-plain-prefix",
+   "why": "the repo test as a plain prefix without the `/`: a sibling folder refused",
+   "rows": [
+    "02bb",
+    "02bf"
+   ],
+   "edits": [
+    {
+     "find": "if (d === rp || d.startsWith(rp + '/') || rp.startsWith(d + '/'))",
+     "replace": "if (d === rp || d.startsWith(rp) || rp.startsWith(d + '/'))"
+    }
+   ],
+   "problem_contains": "never reaches its first agent call"
+  },
+  {
+   "name": "repo-not-stripped",
+   "why": "the repo's trailing slash kept: a folder inside @REPO@/ let through",
+   "rows": [
+    "02ao"
+   ],
+   "edits": [
+    {
+     "find": "const rp = String(A.repo).replace(/\\/+$/, '')",
+     "replace": "const rp = String(A.repo)"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "dir-strict-characters",
+   "why": "a folder of plain characters only: a good folder with + @ é ' refused",
+   "rows": [
+    "02bc"
+   ],
+   "edits": [
+    {
+     "find": "  if (/\\s/.test(d)) return 'must hold no white space'\n",
+     "replace": "  if (/\\s/.test(d)) return 'must hold no white space'\n  if (!/^[A-Za-z0-9_.\\/-]+$/.test(d)) return 'must hold only plain characters'\n"
+    }
+   ],
+   "problem_contains": "never reaches its first agent call"
+  },
+  {
+   "name": "refuse-cap-absent",
+   "why": "judge_cap required: a good row without it refused",
+   "rows": [
+    "02av",
+    "02aw",
+    "02ax"
+   ],
+   "edits": [
+    {
+     "find": "  const C = glbHas('judge_cap') ? A.judge_cap : GLB_DEFAULT_CAP\n",
+     "replace": "  if (!glbHas('judge_cap')) throw glbFail('judge_round needs judge_cap')\n  const C = A.judge_cap\n"
+    }
+   ],
+   "problem_contains": "never reaches its first agent call"
+  },
+  {
+   "name": "kill-sha-refused-at-round-1",
+   "why": "kill_sha refused at R 1: a round 1 re-run refused",
+   "rows": [
+    "02bd"
+   ],
+   "edits": [
+    {
+     "find": "  if (R >= 2 && A.kill_sha === undefined) throw",
+     "replace": "  if (R === 1 && A.kill_sha !== undefined) throw glbFail('judge_round 1 never goes with kill_sha')\n  if (R >= 2 && A.kill_sha === undefined) throw"
+    }
+   ],
+   "problem_contains": "never reaches its first agent call"
+  },
+  {
+   "name": "kill-note-refused-in-round-mode",
+   "why": "kill_note refused in round mode",
+   "rows": [
+    "02be"
+   ],
+   "edits": [
+    {
+     "find": "  if (!glbHas('judge_runs_dir')) throw",
+     "replace": "  if (A.kill_note !== undefined) throw glbFail('judge_round never goes with kill_note')\n  if (!glbHas('judge_runs_dir')) throw"
+    }
+   ],
+   "problem_contains": "never reaches its first agent call"
+  },
+  {
+   "name": "refuse-lane-mode",
+   "why": "round mode refused in lane mode",
+   "rows": [
+    "02bg"
+   ],
+   "edits": [
+    {
+     "find": "  if (!glbHas('judge_runs_dir')) throw",
+     "replace": "  if (Array.isArray(A.test_units) && A.test_units.length) throw glbFail('judge_round runs outside lane mode only')\n  if (!glbHas('judge_runs_dir')) throw"
+    }
+   ],
+   "problem_contains": "never reaches its first agent call"
+  },
+  {
+   "name": "null-read-as-absent",
+   "why": "null read as absent: 02m runs on; the others throw a companion's message, which names another of the four",
+   "rows": [
+    "02f",
+    "02m",
+    "02t",
+    "02al"
+   ],
+   "edits": [
+    {
+     "find": "const glbHas = (k) => Object.prototype.hasOwnProperty.call(A, k) && A[k] !== undefined\n",
+     "replace": "const glbHas = (k) => Object.prototype.hasOwnProperty.call(A, k) && A[k] !== undefined && A[k] !== null\n"
+    }
+   ],
+   "problem_contains": {
+    "02f": "names other new args",
+    "02m": "agent calls",
+    "02t": "names other new args",
+    "02al": "names other new args"
+   }
+  },
+  {
+   "name": "falsy-read-as-absent",
+   "why": "a falsy value read as absent (0, \"\"): a companion's message names another of the four",
+   "rows": [
+    "02a",
+    "02an"
+   ],
+   "edits": [
+    {
+     "find": "const glbHas = (k) => Object.prototype.hasOwnProperty.call(A, k) && A[k] !== undefined\n",
+     "replace": "const glbHas = (k) => Object.prototype.hasOwnProperty.call(A, k) && !!A[k]\n"
+    }
+   ],
+   "problem_contains": "names other new args"
+  },
+  {
+   "name": "checks-after-claims-call",
+   "why": "the checks moved after the claims call: zero calls fails in every bad row that makes a claims call (02au resumes, so it makes none: checks-after-tests-call covers it)",
+   "rows": [
+    "02a",
+    "02b",
+    "02c",
+    "02d",
+    "02e",
+    "02f",
+    "02g",
+    "02h",
+    "02i",
+    "02j",
+    "02k",
+    "02l",
+    "02m",
+    "02n",
+    "02o",
+    "02p",
+    "02q",
+    "02q-space",
+    "02r",
+    "02s",
+    "02t",
+    "02u",
+    "02v",
+    "02w",
+    "02x",
+    "02y",
+    "02z",
+    "02aa",
+    "02ab",
+    "02ac",
+    "02ad",
+    "02ae",
+    "02af",
+    "02ag",
+    "02ah",
+    "02ai",
+    "02aj",
+    "02ak",
+    "02al",
+    "02am",
+    "02an",
+    "02ao",
+    "02ap",
+    "02aq",
+    "02at",
+    "02a-pipeline"
+   ],
+   "move_checks": {
+    "after": "log(`claims: ${claims.r.claim_count} claims on ${claims.r.branch} @ ${claims.r.sha} (model ${claims.model})`)\n"
+   },
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "checks-after-lane-checks",
+   "why": "the checks moved after the lane checks: 02at throws the lane message after the claims call",
+   "rows": [
+    "02at",
+    "02a"
+   ],
+   "move_checks": {
+    "before": "const UNIT_FILES = UNITS ? uniq("
+   },
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "checks-after-tests-call",
+   "why": "the checks moved after the tests call: the resumed row makes a tests call",
+   "rows": [
+    "02au",
+    "02a"
+   ],
+   "move_checks": {
+    "after": "log(`tests: ${tests.r.test_files.length} files · red today ${tests.r.red_today.length} · green today ${tests.r.green_today.length} (model ${tests.model})`)\n"
+   },
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "checks-before-today",
+   "why": "the new checks run before TL0's own: the judge_round message instead of TL0's",
+   "rows": [
+    "02ar",
+    "02as"
+   ],
+   "move_checks": {
+    "before": "const need = ['target', 'repo', 'base', 'claims_path', 'slug']\n"
+   },
+   "problem_contains": "is not TL0's"
+  },
+  {
+   "name": "checks-skipped-with-test-command",
+   "why": "the checks skipped under test_command (the pipeline's child args)",
+   "rows": [
+    "02a-pipeline"
+   ],
+   "edits": [
+    {
+     "find": "if (!glbHas('judge_round')) {\n",
+     "replace": "if (A.test_command) {\n} else if (!glbHas('judge_round')) {\n"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "throw-skips-fail-helper",
+   "why": "a throw that skips TL's own throw helper: no facts tail under the gate",
+   "rows": [
+    "02ap",
+    "02a",
+    "02n",
+    "02v",
+    "02y"
+   ],
+   "edits": [
+    {
+     "find": "const glbFail = (m) => Fail(`truth-telling-loop: ${m}`)",
+     "replace": "const glbFail = (m) => new Error(`truth-telling-loop: ${m}`)"
+    }
+   ],
+   "problem_contains": "does not end"
+  },
+  {
+   "name": "tail-always",
+   "why": "a facts tail written without gate_scripts_dir",
+   "rows": [
+    "02aq",
+    "02a"
+   ],
+   "edits": [
+    {
+     "find": "const glbFail = (m) => Fail(`truth-telling-loop: ${m}`)",
+     "replace": "const glbFail = (m) => new Error(`truth-telling-loop: ${m} [facts-sha256: none]`)"
+    }
+   ],
+   "problem_contains": "a facts tail without gate_scripts_dir"
+  },
+  {
+   "name": "generic-message-names-all",
+   "why": "one generic message that names all four args: it points at none",
+   "rows": [
+    "02a",
+    "02b",
+    "02c",
+    "02d",
+    "02e",
+    "02f",
+    "02g",
+    "02h",
+    "02i",
+    "02j",
+    "02k",
+    "02l",
+    "02m",
+    "02n",
+    "02o",
+    "02p",
+    "02q",
+    "02q-space",
+    "02r",
+    "02s",
+    "02t",
+    "02u",
+    "02v",
+    "02w",
+    "02x",
+    "02y",
+    "02z",
+    "02aa",
+    "02ab",
+    "02ac",
+    "02ad",
+    "02ae",
+    "02af",
+    "02ag",
+    "02ah",
+    "02ai",
+    "02aj",
+    "02ak",
+    "02al",
+    "02am",
+    "02an",
+    "02ao",
+    "02ap",
+    "02aq",
+    "02at",
+    "02au",
+    "02a-pipeline"
+   ],
+   "edits": [
+    {
+     "find": "const glbFail = (m) => Fail(`truth-telling-loop: ${m}`)",
+     "replace": "const glbFail = (m) => Fail(`truth-telling-loop: judge_round, judge_cap, judge_base_sha or judge_runs_dir: ${m}`)"
+    }
+   ],
+   "problem_contains": "names other new args"
+  },
+  {
+   "name": "message-prefix-dropped",
+   "why": "the refusal prefix dropped",
+   "rows": [
+    "02a",
+    "02j",
+    "02o"
+   ],
+   "edits": [
+    {
+     "find": "const glbFail = (m) => Fail(`truth-telling-loop: ${m}`)",
+     "replace": "const glbFail = (m) => Fail(m)"
+    }
+   ],
+   "problem_contains": "does not start"
+  },
+  {
+   "name": "null-target-base",
+   "why": "R18 null-target: TL0 itself, which reads none of the four args: every bad row runs on",
+   "rows": [
+    "02a",
+    "02b",
+    "02c",
+    "02d",
+    "02e",
+    "02f",
+    "02g",
+    "02h",
+    "02i",
+    "02j",
+    "02k",
+    "02l",
+    "02m",
+    "02n",
+    "02o",
+    "02p",
+    "02q",
+    "02q-space",
+    "02r",
+    "02s",
+    "02t",
+    "02u",
+    "02v",
+    "02w",
+    "02x",
+    "02y",
+    "02z",
+    "02aa",
+    "02ab",
+    "02ac",
+    "02ad",
+    "02ae",
+    "02af",
+    "02ag",
+    "02ah",
+    "02ai",
+    "02aj",
+    "02ak",
+    "02al",
+    "02am",
+    "02an",
+    "02ao",
+    "02ap",
+    "02aq",
+    "02at",
+    "02au",
+    "02a-pipeline"
+   ],
+   "target": "base",
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "oracle-name",
+   "why": "R18 null-oracle: the expected name perturbed (judge_cap for a bad judge_round)",
+   "rows": [
+    "02a"
+   ],
+   "oracle": {
+    "names": [
+     "judge_cap"
+    ]
+   },
+   "problem_contains": "lacks"
+  },
+  {
+   "name": "oracle-tail",
+   "why": "R18 null-oracle: the expected facts tail perturbed",
+   "rows": [
+    "02ap"
+   ],
+   "oracle": {
+    "tail": " [facts-sha256: 0000]"
+   },
+   "problem_contains": "does not end"
+  },
+  {
+   "name": "oracle-prefix",
+   "why": "R18 null-oracle: the expected prefix perturbed",
+   "rows": [
+    "02a"
+   ],
+   "oracle": {
+    "prefix": "truth-telling-loop:: "
+   },
+   "problem_contains": "does not start"
+  },
+  {
+   "name": "oracle-today",
+   "why": "R18 null-oracle: TL0's message perturbed for a today row",
+   "rows": [
+    "02ar"
+   ],
+   "oracle": {
+    "today_message": "truth-telling-loop: missing args repo"
+   },
+   "problem_contains": "is not TL0's"
+  },
+  {
+   "name": "oracle-good-first-label",
+   "why": "R18 null-oracle: the expected first call perturbed",
+   "rows": [
+    "02av"
+   ],
+   "oracle": {
+    "first_label": "tests"
+   },
+   "problem_contains": "first agent call"
+  }
+ ]
+}

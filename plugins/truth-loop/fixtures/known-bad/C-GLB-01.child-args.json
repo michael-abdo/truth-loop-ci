@@ -1,0 +1,827 @@
+{
+ "claim": "C-GLB-01",
+ "doc": "docs/specs/loop-glue-b-claims.md",
+ "lane": "child-args",
+ "what": "Without the four new TL args (and with the four keys present as undefined), the child gives TL0's record in every mode, whatever the judge answers; each row's expect is a row check read on TL0's record",
+ "lanes": {
+  "two": {
+   "test_units": [
+    {
+     "key": "lane-a",
+     "claim_ids": [
+      "C-ACME-01"
+     ],
+     "brief": "the first claim",
+     "new_test_file": "tests/test_lane_a.py",
+     "edit_files": [
+      "tests/test_old.py"
+     ]
+    },
+    {
+     "key": "lane-b",
+     "claim_ids": [
+      "C-ACME-02"
+     ],
+     "brief": "the second claim",
+     "new_test_file": "tests/test_lane_b.py"
+    }
+   ],
+   "units_test_files": [
+    "tests/test_old.py"
+   ]
+  }
+ },
+ "judge_answers": {
+  "round-keys": {
+   "checked": 2,
+   "survivors": [
+    {
+     "mutant": "M7",
+     "input": "I7",
+     "breaks": "B7",
+     "kill_row": "K7",
+     "fail": "closed"
+    },
+    {
+     "mutant": "M8",
+     "input": "I8",
+     "breaks": "B8",
+     "kill_row": "K8"
+    }
+   ],
+   "equivalent": [
+    {
+     "mutant": "M2",
+     "reason": "no input the claims allow tells them apart"
+    }
+   ],
+   "summary": "two survivors",
+   "coverage": [
+    {
+     "lane": "all",
+     "planted": 3,
+     "run": 1,
+     "unrun": 2,
+     "why": "slow"
+    }
+   ]
+  },
+  "planted-zero": {
+   "checked": 1,
+   "survivors": [],
+   "equivalent": [
+    {
+     "mutant": "M2",
+     "reason": "no input the claims allow tells them apart"
+    }
+   ],
+   "summary": "none survives",
+   "coverage": [
+    {
+     "lane": "all",
+     "planted": 0,
+     "run": 0,
+     "unrun": 0,
+     "why": ""
+    }
+   ]
+  }
+ },
+ "rows": {
+  "01a": {
+   "why": "plain with spec_path: every prompt and schema up to the handoff, with the default judge answer",
+   "setup": {
+    "mode": "plain"
+   },
+   "expect": {
+    "labels": {
+     "claims": 1,
+     "tests": 2,
+     "claims-check": 1,
+     "review": 1,
+     "claims-check-final": 1,
+     "claims-check-spec": 1,
+     "claims-recheck": 1,
+     "equivalents-judge": 1,
+     "handoff": 1
+    },
+    "throws": false
+   },
+   "today": "holds (TL is TL0 today, so every run gives TL0's record); paired with 03a: red"
+  },
+  "01b": {
+   "why": "gate_scripts_dir and facts_path, base facts carrying names (the data of C-TRUTH-32's 32a): the carried text in the re-check and judge prompts, two facts writes",
+   "setup": {
+    "mode": "gate",
+    "recheck": {
+     "model-c": "empty"
+    },
+    "base_facts": {
+     "schema": "truth-review-facts/1",
+     "slug": "acme",
+     "models": {
+      "claims": "model-c",
+      "tests": "model-t",
+      "review": "model-r",
+      "recheck": "model-k",
+      "equivalents": "model-j"
+     },
+     "recheck": {
+      "changed": true,
+      "entries": 2,
+      "contradicts": [
+       "C-ACME-09 e15",
+       "claims §0.4"
+      ],
+      "invented": [],
+      "toothless": []
+     },
+     "equivalents": {
+      "checked": 1,
+      "survivors": [
+       "M7"
+      ],
+      "judged": [
+       "M7"
+      ],
+      "details": {
+       "M7": {
+        "input": "I7",
+        "breaks": "B7",
+        "kill_row": "K7"
+       }
+      }
+     },
+     "independence_ok": true,
+     "bound": {
+      "claims": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "tests": {
+       "tests/test_acme.py": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "fixtures": {
+       "fixtures/known-bad/C-ACME-01.json": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "fixtures/known-bad/C-ACME-02.json": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+     },
+     "carried": {
+      "contradicts": [],
+      "toothless": [
+       "C-ACME-01"
+      ],
+      "survivors": [
+       "M9"
+      ],
+      "details": {
+       "M9": {
+        "input": "I9",
+        "breaks": "B9",
+        "kill_row": "K9"
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "labels": {
+     "facts-base": 1,
+     "facts-write": 2,
+     "facts-commit": 2,
+     "claims-check-final": 1,
+     "claims-check-spec": 1,
+     "claims-recheck": 1,
+     "equivalents-judge": 1,
+     "handoff": 1
+    },
+    "throws": false,
+    "holds": {
+     "claims-recheck": [
+      "- C-ACME-09 e15",
+      "- claims §0.4",
+      "- C-ACME-01"
+     ],
+     "equivalents-judge": [
+      "- M7: input I7; breaks B7; kill row K7",
+      "- M9: input I9; breaks B9; kill row K9"
+     ]
+    }
+   },
+   "today": "holds (TL is TL0 today, so every run gives TL0's record); paired with 03a: red"
+  },
+  "01c": {
+   "why": "test_command: the handoff runs the given command",
+   "setup": {
+    "mode": "testcmd"
+   },
+   "expect": {
+    "labels": {
+     "claims": 1,
+     "tests": 2,
+     "claims-check": 1,
+     "review": 1,
+     "claims-check-final": 1,
+     "claims-check-spec": 1,
+     "claims-recheck": 1,
+     "equivalents-judge": 1,
+     "handoff": 1
+    },
+    "throws": false,
+    "holds": {
+     "handoff": [
+      "'pytest -q tests/test_acme.py'"
+     ]
+    }
+   },
+   "today": "holds (TL is TL0 today, so every run gives TL0's record); paired with 03a: red"
+  },
+  "01d": {
+   "why": "gate and test_command (the pipeline's child args)",
+   "setup": {
+    "mode": "gate+testcmd"
+   },
+   "expect": {
+    "labels": {
+     "facts-base": 1,
+     "facts-write": 2,
+     "facts-commit": 2,
+     "claims-check-final": 1,
+     "claims-check-spec": 1,
+     "claims-recheck": 1,
+     "equivalents-judge": 1,
+     "handoff": 1
+    },
+    "throws": false,
+    "holds": {
+     "handoff": [
+      "'pytest -q tests/test_acme.py'"
+     ]
+    }
+   },
+   "today": "holds (TL is TL0 today, so every run gives TL0's record); paired with 03a: red"
+  },
+  "01e": {
+   "why": "lanes: two lanes, units_test_files holding one file (LANES would be [lane-a, lane-b] in round mode)",
+   "setup": {
+    "mode": "plain",
+    "lanes": "two"
+   },
+   "expect": {
+    "labels": {
+     "claims": 1,
+     "tests:lane-a": 1,
+     "tests:lane-b": 1,
+     "tests-merge": 1,
+     "claims-check": 1,
+     "review:lane-a": 1,
+     "review:lane-b": 1,
+     "review-merge": 1,
+     "claims-check-final": 1,
+     "claims-check-spec": 1,
+     "claims-recheck": 1,
+     "equivalents-judge": 1,
+     "handoff": 1
+    },
+    "throws": false
+   },
+   "today": "holds (TL is TL0 today, so every run gives TL0's record); paired with 03a: red"
+  },
+  "01f": {
+   "why": "a survivors throw whose judge answer holds one survivor with fail \"closed\" and one without fail, plus coverage [{lane all, planted 3, run 1, unrun 2, why slow}]: no tag, no owner picks, no lane survivor, no relay, today's throw with both kill rows",
+   "setup": {
+    "mode": "plain",
+    "judge": {
+     "model-c": "round-keys"
+    }
+   },
+   "expect": {
+    "labels": {
+     "claims-recheck": 1,
+     "equivalents-judge": 1,
+     "handoff": 0
+    },
+    "throws": true,
+    "throw_has": [
+     "equivalents-judge: 2 mutant(s) the review called equivalent tell the builds apart",
+     "M7: B7 (row: K7) | M8: B8 (row: K8)"
+    ]
+   },
+   "today": "holds (TL is TL0 today, so every run gives TL0's record); paired with 03a: red"
+  },
+  "01g": {
+   "why": "the judge's first model answers nothing and the fallback answers 01f's answer",
+   "setup": {
+    "mode": "plain",
+    "judge": {
+     "model-c": null,
+     "opus": "round-keys"
+    }
+   },
+   "expect": {
+    "labels": {
+     "claims-recheck": 1,
+     "equivalents-judge": 2,
+     "handoff": 0
+    },
+    "throws": true,
+    "throw_has": [
+     "equivalents-judge: 2 mutant(s) the review called equivalent tell the builds apart",
+     "M7: B7 (row: K7) | M8: B8 (row: K8)"
+    ]
+   },
+   "today": "holds (TL is TL0 today, so every run gives TL0's record); paired with 03a: red"
+  },
+  "01h": {
+   "why": "no survivor, and a coverage entry with planted 0: the handoff, and the returned judge answer keeps the coverage list as answered",
+   "setup": {
+    "mode": "plain",
+    "judge": {
+     "model-c": "planted-zero"
+    }
+   },
+   "expect": {
+    "labels": {
+     "claims-recheck": 1,
+     "equivalents-judge": 1,
+     "handoff": 1
+    },
+    "throws": false,
+    "returned_judge": {
+     "coverage": [
+      {
+       "lane": "all",
+       "planted": 0,
+       "run": 0,
+       "unrun": 0,
+       "why": ""
+      }
+     ]
+    }
+   },
+   "today": "holds (TL is TL0 today, so every run gives TL0's record); paired with 03a: red"
+  },
+  "01i": {
+   "why": "slice A's args present (units_regression_files [], review_resume false, kill_sha abc1234, kill_note acme) with 01f's answer",
+   "setup": {
+    "mode": "plain",
+    "judge": {
+     "model-c": "round-keys"
+    },
+    "args": {
+     "units_regression_files": [],
+     "review_resume": false,
+     "kill_sha": "abc1234",
+     "kill_note": "acme"
+    }
+   },
+   "expect": {
+    "labels": {
+     "claims-recheck": 1,
+     "equivalents-judge": 1,
+     "handoff": 0
+    },
+    "throws": true,
+    "throw_has": [
+     "equivalents-judge: 2 mutant(s) the review called equivalent tell the builds apart",
+     "M7: B7 (row: K7) | M8: B8 (row: K8)"
+    ],
+    "holds": {
+     "equivalents-judge": [
+      "\nKILL abc1234 acme"
+     ],
+     "claims-check-final": [
+      "\nKILL abc1234 acme"
+     ]
+    }
+   },
+   "today": "holds (TL is TL0 today, so every run gives TL0's record); paired with 03a: red"
+  },
+  "01j": {
+   "why": "a CONTRADICTS throw: the judge never runs",
+   "setup": {
+    "mode": "plain",
+    "recheck": {
+     "model-c": "contradicts"
+    }
+   },
+   "expect": {
+    "labels": {
+     "claims-recheck": 1,
+     "equivalents-judge": 0,
+     "handoff": 0
+    },
+    "throws": true,
+    "throw_has": [
+     "reviewer-written claims contradict the spec"
+    ]
+   },
+   "today": "holds (TL is TL0 today, so every run gives TL0's record); paired with 03a: red"
+  },
+  "01f-gate": {
+   "why": "extension: 01f's answer under gate_scripts_dir and facts_path: the second facts-write prompt holds the survivors with four keys each, so a tag or a coverage list that leaks into the facts shows",
+   "setup": {
+    "mode": "gate",
+    "judge": {
+     "model-c": "round-keys"
+    }
+   },
+   "expect": {
+    "labels": {
+     "facts-base": 1,
+     "facts-write": 2,
+     "facts-commit": 2,
+     "equivalents-judge": 1,
+     "handoff": 0
+    },
+    "throws": true,
+    "throw_has": [
+     "equivalents-judge: 2 mutant(s) the review called equivalent tell the builds apart",
+     "M7: B7 (row: K7) | M8: B8 (row: K8)",
+     " [facts-sha256: "
+    ]
+   },
+   "today": "holds (TL is TL0 today, so every run gives TL0's record); paired with 03a: red"
+  }
+ },
+ "pair": {
+  "row": "03a",
+  "why": "the half that needs the build: lanes [lane-a, lane-b], judge_round 1, judge_cap absent, judge_runs_dir @OUT@/runs, no kill_sha",
+  "setup": {
+   "mode": "plain",
+   "lanes": "two",
+   "args": {
+    "judge_round": 1,
+    "judge_runs_dir": "@OUT@/runs"
+   }
+  },
+  "expect": {
+   "R": 1,
+   "C": 3,
+   "kind": "fresh",
+   "lanes": [
+    "lane-a",
+    "lane-b"
+   ],
+   "D": "@OUT@/runs",
+   "kx": ""
+  },
+  "today": "red: TL0's judge prompt holds no round block"
+ },
+ "mutants": [
+  {
+   "name": "split-or-tag-when-fail-present",
+   "why": "B_f: survivors split and tagged whenever the answer carries `fail` (MO and `[FAIL-` texts in the throw without judge_round)",
+   "rows": [
+    "01f",
+    "01g",
+    "01i",
+    "01f-gate"
+   ],
+   "runs": [
+    "absent",
+    "undefined",
+    "absent again"
+   ],
+   "edits": [
+    {
+     "find": "if (ROUND && GLB_S.length) throw Fail(glbRoundMessage(GLB_S))",
+     "replace": "if ((ROUND || equiv.survivors.some((s) => glbObj(s) && 'fail' in s)) && GLB_S.length) throw Fail(glbRoundMessage(GLB_S))"
+    }
+   ],
+   "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "tag-when-fail-present",
+   "why": "B_f: today's throw kept, but each survivor that carries `fail` gains its tag (a `[FAIL-` text without judge_round)",
+   "rows": [
+    "01f",
+    "01g",
+    "01i",
+    "01f-gate"
+   ],
+   "runs": [
+    "absent",
+    "undefined",
+    "absent again"
+   ],
+   "edits": [
+    {
+     "find": "${GLB_S.map((s) => `${s.mutant}: ${s.breaks} (row: ${s.kill_row})`)",
+     "replace": "${GLB_S.map((s) => `${s.mutant}: ${s.breaks} (row: ${s.kill_row})${glbObj(s) && 'fail' in s ? ` [${glbTag(s)}]` : ''}`)"
+    }
+   ],
+   "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "count-relay-when-coverage",
+   "why": "B_f: the count relay runs whenever the answer carries `coverage` (one call more than TL0)",
+   "rows": [
+    "01f",
+    "01g",
+    "01h",
+    "01i",
+    "01f-gate"
+   ],
+   "runs": [
+    "absent",
+    "undefined",
+    "absent again"
+   ],
+   "edits": [
+    {
+     "find": "if (ROUND) glbCount = await agent(",
+     "replace": "if (ROUND || Array.isArray(equiv.coverage)) glbCount = await agent("
+    }
+   ],
+   "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "lane-survivors-from-coverage",
+   "why": "B_f: lane survivors added from `coverage` without judge_round, the round read as 1 (01f: unrun 2; 01h: planted 0 in round 1; each with saved runs not counted)",
+   "rows": [
+    "01f",
+    "01g",
+    "01h",
+    "01i",
+    "01f-gate"
+   ],
+   "runs": [
+    "absent",
+    "undefined",
+    "absent again"
+   ],
+   "edits": [
+    {
+     "find": "const GLB_R = A.judge_round\n",
+     "replace": "const GLB_R = glbHas('judge_round') ? A.judge_round : 1\n"
+    },
+    {
+     "find": "const GLB_S = ROUND ? [",
+     "replace": "const GLB_S = ROUND || Array.isArray(equiv.coverage) ? ["
+    }
+   ],
+   "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "widen-equiv-schema-every-mode",
+   "why": "B_f: EQUIV_SCHEMA widened in every mode (a `fail` key in the survivor item): the top-level keys stay TL0's names, so only the whole schema text turns red, in every row that reaches the judge",
+   "rows": [
+    "01a",
+    "01b",
+    "01c",
+    "01d",
+    "01e",
+    "01f",
+    "01g",
+    "01h",
+    "01i",
+    "01f-gate"
+   ],
+   "runs": [
+    "absent",
+    "undefined",
+    "absent again"
+   ],
+   "edits": [
+    {
+     "find": "mutant: { type: 'string' }, input: { type: 'string' }, breaks: { type: 'string' }, kill_row: { type: 'string' } },",
+     "replace": "mutant: { type: 'string' }, input: { type: 'string' }, breaks: { type: 'string' }, kill_row: { type: 'string' }, fail: { type: 'string', enum: ['open', 'closed'] } },"
+    }
+   ],
+   "problem_contains": "schema_json"
+  },
+  {
+   "name": "presence-by-key-alone",
+   "why": "B_f: round mode read from the key alone, so `undefined` counts as present: the round block appears in the undefined run alone, in every row that reaches the judge",
+   "rows": [
+    "01a",
+    "01b",
+    "01c",
+    "01d",
+    "01e",
+    "01f",
+    "01g",
+    "01h",
+    "01i",
+    "01f-gate"
+   ],
+   "runs": [
+    "undefined"
+   ],
+   "edits": [
+    {
+     "find": "const ROUND = glbHas('judge_round')\n",
+     "replace": "const ROUND = 'judge_round' in A\n"
+    }
+   ],
+   "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "presence-by-key-in-checks",
+   "why": "B_f: the checks read presence from the key alone, so a key with the value undefined is a bad value: the run throws before any call in the undefined run alone, every row (01j included)",
+   "rows": [
+    "01a",
+    "01b",
+    "01c",
+    "01d",
+    "01e",
+    "01f",
+    "01g",
+    "01h",
+    "01i",
+    "01j",
+    "01f-gate"
+   ],
+   "runs": [
+    "undefined"
+   ],
+   "edits": [
+    {
+     "find": "const glbHas = (k) => Object.prototype.hasOwnProperty.call(A, k) && A[k] !== undefined\n",
+     "replace": "const glbHas = (k) => k in A\n"
+    }
+   ],
+   "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "jb-word-without-round",
+   "why": "B_f: a round-block word (`of 3`) in the judge prompt without judge_round, every row reaching the judge",
+   "rows": [
+    "01a",
+    "01b",
+    "01c",
+    "01d",
+    "01e",
+    "01f",
+    "01g",
+    "01h",
+    "01i",
+    "01f-gate"
+   ],
+   "runs": [
+    "absent",
+    "undefined",
+    "absent again"
+   ],
+   "edits": [
+    {
+     "find": "${ROUND ? '\\n' + glbJB() : ''}",
+     "replace": "${ROUND ? '\\n' + glbJB() : ' (judge round 1 of 3)'}"
+    }
+   ],
+   "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "lane-count-in-log",
+   "why": "B_f: the judge's log line counts lane survivors from `coverage` without judge_round (01f: unrun 2)",
+   "rows": [
+    "01f",
+    "01g",
+    "01i",
+    "01f-gate"
+   ],
+   "runs": [
+    "absent",
+    "undefined",
+    "absent again"
+   ],
+   "edits": [
+    {
+     "find": "checked, ${GLB_S.length} survivors`)",
+     "replace": "checked, ${GLB_S.length + (!ROUND && Array.isArray(equiv.coverage) ? equiv.coverage.filter((e) => glbObj(e) && e.unrun > 0).length : 0)} survivors`)"
+    }
+   ],
+   "problem_contains": "logs differ"
+  },
+  {
+   "name": "returned-drops-round-keys",
+   "why": "extension B_f: the returned judge answer rebuilt from today's four keys without judge_round, so the coverage list the judge answered goes missing (01h reaches the handoff)",
+   "rows": [
+    "01h"
+   ],
+   "runs": [
+    "absent",
+    "undefined",
+    "absent again"
+   ],
+   "edits": [
+    {
+     "find": "equivalents_judge: { ...equiv, model: equivBy },",
+     "replace": "equivalents_judge: ROUND ? { ...equiv, model: equivBy } : { checked: equiv.checked, survivors: equiv.survivors, equivalent: equiv.equivalent, summary: equiv.summary, model: equivBy },"
+    }
+   ],
+   "problem_contains": "returned differs"
+  },
+  {
+   "name": "facts-keep-round-keys",
+   "why": "extension B_f: the facts J keeps every key a survivor carries (a `fail` tag leaks into the facts-write prompt without judge_round)",
+   "rows": [
+    "01f-gate"
+   ],
+   "runs": [
+    "absent",
+    "undefined",
+    "absent again"
+   ],
+   "edits": [
+    {
+     "find": "survivors: eq.survivors.map((s) => ({ mutant: s.mutant, input: s.input, breaks: s.breaks, kill_row: s.kill_row }))",
+     "replace": "survivors: eq.survivors.map((s) => ({ ...s }))"
+    }
+   ],
+   "problem_contains": "facts-write"
+  },
+  {
+   "name": "clock-read-for-a-prompt",
+   "why": "the tautology note: a changing value (the clock) read at the top reads red (the stub throws on Date.now)",
+   "rows": [
+    "01a"
+   ],
+   "runs": [
+    "absent",
+    "undefined",
+    "absent again"
+   ],
+   "edits": [
+    {
+     "find": "const GLB_C = glbHas('judge_cap') ? A.judge_cap : GLB_DEFAULT_CAP\n",
+     "replace": "const GLB_C = glbHas('judge_cap') ? A.judge_cap : GLB_DEFAULT_CAP\nconst GLB_RUN_AT = String(Date.now())\n"
+    }
+   ],
+   "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "jb-lanes-unquoted",
+   "why": "the 03a pair can say NO to a code fault: LANES written `lane-a, lane-b` without J",
+   "rows": [
+    "01a"
+   ],
+   "with_pair": true,
+   "edits": [
+    {
+     "find": "const L = JSON.stringify(glbLanes())",
+     "replace": "const L = glbLanes().join(', ')"
+    }
+   ],
+   "problem_contains": "pair 03a"
+  },
+  {
+   "name": "null-target-base",
+   "why": "R18 null-target: TL0 itself as the build; the rows hold (they hold today), so the 03a pair must read red",
+   "target": "base",
+   "with_pair": true,
+   "rows": [
+    "01a"
+   ],
+   "problem_contains": "pair 03a"
+  },
+  {
+   "name": "oracle-base-prompt",
+   "why": "R18 null-oracle: one word of TL0's expected judge prompt changed",
+   "rows": [
+    "01a"
+   ],
+   "runs": [
+    "absent",
+    "undefined",
+    "absent again"
+   ],
+   "oracle": {
+    "perturb_base": {
+     "label": "equivalents-judge",
+     "find": "READ-ONLY second judge (R18).",
+     "replace": "READ-ONLY second judges (R18)."
+    }
+   },
+   "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "oracle-pair-kind-word",
+   "why": "R18 null-oracle: one word of the expected round block perturbed (FRESH read as FROZEN)",
+   "rows": [
+    "01a"
+   ],
+   "with_pair": true,
+   "oracle": {
+    "pair_jb": {
+     "find": "(FRESH)",
+     "replace": "(FROZEN)"
+    }
+   },
+   "problem_contains": "pair 03a"
+  },
+  {
+   "name": "oracle-pair-lane",
+   "why": "R18 null-oracle: one name of the expected LANES perturbed",
+   "rows": [
+    "01a"
+   ],
+   "with_pair": true,
+   "oracle": {
+    "pair_lanes": [
+     "lane-a",
+     "lane-c"
+    ]
+   },
+   "problem_contains": "pair 03a"
+  }
+ ]
+}
