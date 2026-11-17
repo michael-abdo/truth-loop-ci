@@ -181,6 +181,61 @@
    "today": "red: TL0's handoff locks and runs tests/test_old.py",
    "bf_contains": "(a) CFG' parsed differs"
   },
+  "07c-slash": {
+   "why": "extension of 07c-dot for the other two spellings of claims 0.1, on the handoff: the review list holds tests/test_old.py, tests//test_old.py (a doubled slash) and tests/./test_old.py (an inner /./) beside tests/test_acme.py, S = {tests/test_old.py}; rel strips only TL's four prefixes, so only the plain entry goes: CFG' and RUN' keep the other two spellings (a build that normalizes only a doubled slash, or only an inner /./, before the match drops one of them)",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    },
+    "final_test_files": [
+     "tests/test_old.py",
+     "tests//test_old.py",
+     "tests/./test_old.py",
+     "tests/test_acme.py"
+    ]
+   },
+   "expect": {
+    "kind": "handoff",
+    "cfg_test_files": [
+     "tests//test_old.py",
+     "tests/./test_old.py",
+     "tests/test_acme.py"
+    ],
+    "run": "python3 -m pytest -q tests//test_old.py tests/./test_old.py tests/test_acme.py"
+   },
+   "today": "red: TL0's handoff locks and runs tests/test_old.py",
+   "bf_contains": "(a) CFG' parsed differs"
+  },
+  "07c-fallback": {
+   "why": "extension of 07c, the fallback arm of the handoff's test files (spec item 2: the branch that takes no test_command): the review lists no test file (final_test_files []), so TL0 hands the handoff the tests answer's list [tests/test_acme.py, tests/test_old.py]; S = {tests/test_old.py} → CFG' and RUN' hold tests/test_acme.py only (a build that leaves that last arm unfiltered locks the listed file in CFG')",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    },
+    "patch": {
+     "tests.by_model.model-t.test_files": [
+      "tests/test_acme.py",
+      "tests/test_old.py"
+     ]
+    },
+    "final_test_files": []
+   },
+   "expect": {
+    "kind": "handoff",
+    "cfg_test_files": [
+     "tests/test_acme.py"
+    ],
+    "run": "python3 -m pytest -q tests/test_acme.py"
+   },
+   "today": "red: TL0's handoff locks and runs tests/test_old.py",
+   "bf_contains": "(a) CFG' parsed differs"
+  },
   "07d": {
    "why": "C-TRUTH-31's 31b-files review list with test_command: the second test file goes, the JS test stays",
    "setup": {
@@ -573,6 +628,48 @@
     {
      "find": "const dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(rel(f))) : xs)",
      "replace": "const normP = (s) => String(s).replace(/\\/+/g, '/').replace(/^(\\.\\/)+/, '').replace(/\\/(\\.\\/)+/g, '/')\nconst dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(normP(rel(f)))) : xs)"
+    }
+   ],
+   "problem_contains": "(a) CFG' parsed differs"
+  },
+  {
+   "name": "list-entries-slash-normalized",
+   "why": "extension, the letter of claims 0.1: the filter also normalizes a doubled slash (and only that) in each list entry before the match, so tests//test_old.py leaves CFG' and RUN' although rel(x) is not in S (07c-slash lists it beside the plain entry)",
+   "rows": [
+    "07c-slash"
+   ],
+   "edits": [
+    {
+     "find": "const dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(rel(f))) : xs)",
+     "replace": "const normP = (s) => String(s).replace(/\\/+/g, '/')\nconst dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(normP(rel(f)))) : xs)"
+    }
+   ],
+   "problem_contains": "(a) CFG' parsed differs"
+  },
+  {
+   "name": "list-entries-inner-dot-normalized",
+   "why": "extension, the letter of claims 0.1: the filter also normalizes an inner /./ (and only that) in each list entry before the match, so tests/./test_old.py leaves CFG' and RUN' although rel(x) is not in S (07c-slash lists it beside the plain entry)",
+   "rows": [
+    "07c-slash"
+   ],
+   "edits": [
+    {
+     "find": "const dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(rel(f))) : xs)",
+     "replace": "const normP = (s) => String(s).replace(/\\/(\\.\\/)+/g, '/')\nconst dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(normP(rel(f)))) : xs)"
+    }
+   ],
+   "problem_contains": "(a) CFG' parsed differs"
+  },
+  {
+   "name": "handoff-fallback-unfiltered",
+   "why": "extension: the handoff's test files, on the branch that takes no test_command and finds no review list, keep the unfiltered tests answer's list (07c-fallback: CFG' still locks the listed file)",
+   "rows": [
+    "07c-fallback"
+   ],
+   "edits": [
+    {
+     "find": "const handoffTestFiles = A.test_command ? relTestFiles : dropReg((review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).map(rel))",
+     "replace": "const handoffTestFiles = A.test_command ? relTestFiles : (review.final_test_files && review.final_test_files.length ? dropReg(review.final_test_files.map(rel)) : relTestFiles0)"
     }
    ],
    "problem_contains": "(a) CFG' parsed differs"

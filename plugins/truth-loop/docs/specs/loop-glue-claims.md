@@ -498,8 +498,13 @@ that throw is not pinned.
   - 06e-dot = 06e's pair partner for the letter of §0.1: non-lane, S = {tests/test_old.py}, the tests answer
     `test_files` [tests/test_acme.py, ./tests/test_old.py], the review's `final_test_files` [./tests/test_old.py,
     tests/test_acme.py, tests/test_more.py] → rel strips only its four prefixes, so no entry's rel sits in S and the
-    record equals TL₀'s whole; no throw. A build that also normalizes each list entry (a doubled slash, a leading
-    `./`) before the match drops a pair for a file outside S.
+    record equals TL₀'s whole; no throw. A build that also strips a leading `./` from each list entry before the
+    match drops a pair for a file outside S.
+  - 06e-slash = 06e-dot's shape for the other two spellings: the tests answer `test_files` [tests/test_acme.py,
+    tests//test_old.py, tests/./test_old.py], the review's `final_test_files` [tests//test_old.py,
+    tests/./test_old.py, tests/test_acme.py, tests/test_more.py], S = {tests/test_old.py} → no entry's rel sits in S,
+    so the record equals TL₀'s whole; no throw. A build that normalizes only a doubled slash, or only an inner `/./`,
+    before the match drops a pair for a file outside S.
   - 06d-prefixes = the other two prefixes of rel: the tests answer [`<repo>/tests/test_old.py`,
     `<WT('claims')>/tests/test_old.py`, tests/test_acme.py] and the review's list [`<WT('claims')>/tests/test_old.py`,
     `<repo>/tests/test_old.py`, tests/test_acme.py] → all three checks name [tests/test_acme.py] (both entries match
@@ -509,8 +514,8 @@ that throw is not pinned.
 in either direction); a pair left for a file in S (a match before the prefix strip, on any of the three lists, or a
 strip that knows fewer than rel's four prefixes); the order or the repeats changed; a claims check, a spec check or the
 handoff run with no `--tests` (a list the filter emptied that does not stop the run).
-**B_f.** Rows 06a–06d, 06f–06h and the extension rows on TL₀ → red, each for the reason its row names (06e and 06e-dot
-hold on TL₀ and pair with 06a).
+**B_f.** Rows 06a–06d, 06f–06h and the extension rows on TL₀ → red, each for the reason its row names (06e, 06e-dot and
+06e-slash hold on TL₀ and pair with 06a).
 **Mutants.** only claims-check-final filtered (06a); claims-check unfiltered (06a, 06b, 06d; 06g sees it as a check
 run on the listed file); claims-check-spec unfiltered (06a–06c); claims-check-final unfiltered (06a–06c); a base-name
 match (06c, 06c-short); a suffix match (06c; the other direction 06c-short); a substring match on the stem
@@ -518,16 +523,16 @@ match (06c, 06c-short); a suffix match (06c; the other direction 06c-short); a s
 review and tests worktrees (06d-prefixes); the list sorted after the filter (06c, 06c-short: 06a's kept files already
 sort that way); the check lines also deduped (06b-repeats); only the review's own list filtered (06b-fallback); the
 no-file check read before the filter (06g); the emptied-list throw removed, or made after the first final check (06h);
-a repeat refused instead of counted once (06f); a prompt outside the three naming the listed files (06e); each list entry normalized before the match (06e-dot).
+a repeat refused instead of counted once (06f); a prompt outside the three naming the listed files (06e); each list entry normalized before the match (06e-dot, 06e-slash), or only for a doubled slash, or only for an inner `/./` (06e-slash).
 Null-oracles: one file of S, one file of 06a's list, TL₀'s result perturbed (06a, 06e).
 **Tautology.** T comes from TL₀. The S file sits in the middle of 06a's list, so a filter that cuts the first or the
-last file reads red; 06e shows that an S matching nothing changes nothing, and 06e-dot that a ./ spelling of the listed file matches nothing
-either (the letter of §0.1; the owners' other reading is §4's pick); 06d-prefixes lists the file under the repo
+last file reads red; 06e shows that an S matching nothing changes nothing, 06e-dot that a ./ spelling of the listed file matches nothing
+either, and 06e-slash the same for a doubled slash and an inner /./ (the letter of §0.1; the owners' other reading is §4's pick); 06d-prefixes lists the file under the repo
 root and under the claims worktree in both answers, so a strip short of either prefix leaves a pair. 06h takes the
 calls and the log lines before the throw from TL₀'s own record up to its first `claims-check-final`, so a throw
 placed earlier (a call missing) or later (a final check made) reads red.
 **Today.** TL₀ keeps every pair, and for 06g and 06h it runs the checks (and the handoff) over the listed file and
-goes on: 06a–06d, 06f–06h and every extension row but 06e-dot red; 06e and 06e-dot hold today and pair with 06a.
+goes on: 06a–06d, 06f–06h and every extension row but 06e-dot and 06e-slash red; 06e, 06e-dot and 06e-slash hold today and pair with 06a (the descriptor guard needs that pair: a holds-today row names a pair that reads red today, §0.4).
 
 #### C-GLUE-07 · A listed regression file drops out of the handoff's test files and its derived run command; test_command, the lanes and the returned lists stay today's
 
@@ -572,6 +577,16 @@ handoff line).
     ./tests/test_old.py, tests/test_acme.py], S = {tests/test_old.py} → only the plain entry goes: CFG′.test_files
     [./tests/test_old.py, tests/test_acme.py]; RUN′ `python3 -m pytest -q ./tests/test_old.py tests/test_acme.py`
     (rel strips only its four prefixes; a build that also normalizes each list entry before the match drops both).
+  - 07c-slash = 07c-dot's shape for the other two spellings: the review list [tests/test_old.py, tests//test_old.py,
+    tests/./test_old.py, tests/test_acme.py], S = {tests/test_old.py} → only the plain entry goes: CFG′.test_files
+    [tests//test_old.py, tests/./test_old.py, tests/test_acme.py]; RUN′ `python3 -m pytest -q tests//test_old.py
+    tests/./test_old.py tests/test_acme.py` (a build that normalizes only a doubled slash, or only an inner `/./`,
+    before the match drops one of them).
+  - 07c-fallback = 07c on the fallback arm of the handoff's test files (no test_command, the review lists no file:
+    `final_test_files` []): the tests answer `test_files` [tests/test_acme.py, tests/test_old.py], S =
+    {tests/test_old.py} → TL₀ hands the handoff the tests answer's list; CFG′.test_files [tests/test_acme.py]; RUN′
+    `python3 -m pytest -q tests/test_acme.py` (a build that filters the review's list but leaves this arm whole locks
+    the listed file; (a) covers the arm through CFG.test_files, whichever list TL₀ fills it from).
   - 07e-fallback = the else arm of (b): the tests author's run_command `pytest -q tests/test_acme.py tests/test_old.py
     && npx jest web/acme.test.js`, no test_command, final_test_files [acme, old, web/acme.test.js], S =
     {tests/test_old.py} → a kept file ends `.js`, so RUN′ = RUN = that command byte for byte (it still names test_old:
@@ -581,7 +596,7 @@ handoff line).
 lanes' run command loses the file; the returned lists filtered; another CFG key moved or added; the filter also
 dedupes, matches before the prefix strip or strips fewer than rel's four prefixes; the run-command log or the handoff
 line changes beyond RUN′ and CFG′.
-**B_f.** Rows 07a–07e and the extension rows on TL₀ → red (07c-dot included: TL₀ locks and runs tests/test_old.py).
+**B_f.** Rows 07a–07e and the extension rows on TL₀ → red (07c-dot, 07c-slash and 07c-fallback included: TL₀ locks and runs tests/test_old.py).
 **Mutants.** the no-test_command branch unfiltered (07a, 07c); the test_command branch unfiltered (07b, 07d, 07a-pipe);
 RUN derived from the unfiltered list (07a, 07c, 07e); RUN derived even where TL₀ falls back to the author's command
 (07e-fallback); test_command rebuilt without the S file (07b); the lanes' file list filtered (07a: the lane prompts
@@ -589,7 +604,7 @@ change); the returned lists filtered (07a); CFG keys reordered (07a); a CFG key 
 (07c-repeats); the handoff's list also sorted, or cut to its test files, after the filter (07c, 07c-repeats: 07a's kept
 files already sort that way and all are tests); the match before the prefix strip on the handoff's list (07c-abs); a
 strip that knows only the review and tests worktrees (07c-prefixes); the run-command log from the unfiltered command
-(07a); a word added to the handoff line (07a); each list entry normalized before the match (07c-dot). Null-oracles: one file of S, of the doc's run command or of its CFG′
+(07a); a word added to the handoff line (07a); each list entry normalized before the match (07c-dot, 07c-slash), or only for a doubled slash, or only for an inner `/./` (07c-slash); the fallback arm of the handoff's list left unfiltered (07c-fallback). Null-oracles: one file of S, of the doc's run command or of its CFG′
 list (07a, 07c).
 **Tautology.** CFG and RUN come from shell words, never from a substring search, so an S path inside another word
 cannot fake a drop; CFG gets compared both parsed and as J text. 07c keeps a fixture behind a test file, so a handoff

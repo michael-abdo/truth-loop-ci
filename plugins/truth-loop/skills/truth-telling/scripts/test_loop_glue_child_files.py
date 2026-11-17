@@ -13,9 +13,9 @@ a workflow text under node in a fresh vm context whose globals form the Workflow
 agent() answers by label from the row (stub_row), lane labels schema-filled. Rows come from
 fixtures/known-bad/C-GLUE-06.child-files.json and C-GLUE-07.child-files.json: the doc's rows with their expected values,
 plus extension rows with a `-` suffix (06b-repeats, 06b-fallback, 06c-short, 06d-review, 06d-prefixes, 06e-dot,
-07a-pipe, 07c-repeats, 07c-abs, 07c-prefixes, 07e-fallback, 07c-dot: repeats, the fallback list, the other direction of
+07a-pipe, 07c-repeats, 07c-abs, 07c-prefixes, 07e-fallback, 07c-dot, 07c-slash, 07c-fallback (06e-slash too): repeats, the fallback list, the other direction of
 a near name, an absolute entry of the review's list, the repo and claims-worktree prefixes, a ./ spelling of a listed
-file (the letter of claims 0.1: rel strips only four prefixes), the pipeline's child args, the else arm of RUN'). ROWS and MUTANTS below are the rows-listed guard (R10): a row or mutant the list lacks, or a listed one the
+file, a doubled slash, an inner /./ (the letter of claims 0.1: rel strips only four prefixes), the handoff's fallback list (no review list), the pipeline's child args, the else arm of RUN'). ROWS and MUTANTS below are the rows-listed guard (R10): a row or mutant the list lacks, or a listed one the
 descriptor lacks, reads red in its own test.
 
 Oracles (R17): TL0 = the child at base 09ee981b, read by `git show` and checked against the full sha256 the claims pin
@@ -34,7 +34,7 @@ still parses and turns its rows red for the reason it names; an `oracle` entry p
 the real child, so it reads red until the build. write_sample(path) writes the sample out.
 
 Red today by design: TL0 reads no units_regression_files, so each B_f row reads red on the child (= TL0 today). Rows 06e
-(S matches nothing) and 06e-dot (S matches nothing under rel) hold today and pair with 06a; 06f's own drop predicate is 06a's; 06g and 06h read red on TL0
+(S matches nothing) 06e-dot and 06e-slash (S matches nothing under rel) hold today and pair with 06a; 06f's own drop predicate is 06a's; 06g and 06h read red on TL0
 because TL0 runs the checks (and the handoff) over the listed file instead of throwing.
 """
 import functools
@@ -67,9 +67,9 @@ BASE_SHA256 = "c4fc69e97b61b1728b35235d810b123bcbc5c1d870ea319cbc129b0307e19a3b"
 C06, C07 = "C-GLUE-06", "C-GLUE-07"
 ROWS = {  # the doc's rows, then the extensions (`-` suffix)
     C06: ["06a", "06b", "06c", "06d", "06e", "06f", "06g", "06h", "06c-short", "06d-review", "06d-prefixes",
-          "06b-repeats", "06b-fallback", "06e-dot"],
+          "06b-repeats", "06b-fallback", "06e-dot", "06e-slash"],
     C07: ["07a", "07b", "07c", "07d", "07e", "07a-pipe", "07c-repeats", "07c-abs", "07c-prefixes", "07e-fallback",
-          "07c-dot"],
+          "07c-dot", "07c-slash", "07c-fallback"],
 }
 MUTANTS = {
     C06: ["only-final-filtered", "claims-check-unfiltered", "claims-check-unfiltered-no-file",
@@ -77,12 +77,15 @@ MUTANTS = {
           "suffix-match-short", "substring-match", "match-before-prefix-strip", "match-before-prefix-strip-final",
           "own-prefix-strip", "sorted-after-filter", "dedupe-on-filter-checks", "fallback-list-unfiltered",
           "no-file-throw-before-filter", "final-guard-removed", "final-guard-late", "repeat-refused",
-          "prompt-names-the-list", "list-entries-normalized", "oracle-S", "oracle-doc-list", "oracle-tl0-result"],
+          "prompt-names-the-list", "list-entries-normalized", "list-entries-slash-normalized",
+          "list-entries-inner-dot-normalized", "oracle-S", "oracle-doc-list", "oracle-tl0-result"],
     C07: ["no-command-branch-unfiltered", "test-command-branch-unfiltered", "run-from-unfiltered-list",
           "derive-ignores-fallback", "test-command-rebuilt", "lanes-list-filtered", "returned-lists-filtered",
           "cfg-keys-reordered", "cfg-extra-key", "dedupe-on-filter", "sorted-handoff-list",
           "handoff-list-test-files-only", "match-before-prefix-strip-handoff", "own-prefix-strip-handoff",
-          "list-entries-normalized", "log-from-unfiltered-list", "handoff-line-extra-word", "oracle-S", "oracle-run", "oracle-cfg-files"],
+          "list-entries-normalized", "list-entries-slash-normalized", "list-entries-inner-dot-normalized",
+          "handoff-fallback-unfiltered", "log-from-unfiltered-list", "handoff-line-extra-word", "oracle-S", "oracle-run",
+          "oracle-cfg-files"],
 }
 # the doc: 07a = 06a, 07c-abs = 06d-review, 07c-prefixes = 06d-prefixes
 SAME_SETUP = {(C07, "07a"): (C06, "06a"), (C07, "07c-abs"): (C06, "06d-review"),
@@ -574,8 +577,8 @@ CHECKS = {C06: problems_06, C07: problems_07}
 # ---- one row ---------------------------------------------------------------------------------------------------------
 def descriptor_row_problems(cid, name):
     """The rows-listed guard (R10) and the descriptor shape (claims 5): a row the list lacks, a listed row the
-    descriptor lacks, a row without why/setup/expect/today, a red row without its B_f reason, a copied row that
-    drifted from its source."""
+    descriptor lacks, a row without why/setup/expect/today, a red row without its B_f reason, a holds-today row
+    without a pair that reads red today, a copied row that drifted from its source."""
     rows = fixture(cid).get("rows", {})
     if name not in ROWS[cid]:
         return [f"{cid} row {name}: the rows list lacks it (rows-listed guard)"]
@@ -590,6 +593,10 @@ def descriptor_row_problems(cid, name):
         p.append(f"{cid} row {name}: today must start `red: ` or `holds: `, not {short(today, 60)!r}")
     if today.startswith("red: ") and not row.get("bf_contains"):
         p.append(f"{cid} row {name}: a red-today row needs bf_contains (the reason TL0 fails it)")
+    if today.startswith("holds: "):  # claims 0.4: a half that holds today pairs with a half that reads red today
+        pair_row = rows.get(row.get("pair")) or {}
+        if not str(pair_row.get("today", "")).startswith("red: "):
+            p.append(f"{cid} row {name}: a holds-today row needs a pair that reads red today (claims 0.4)")
     if (cid, name) in SAME_SETUP:
         src = SAME_SETUP[(cid, name)]
         if src[1] not in fixture(src[0]).get("rows", {}) or resolve_setup(cid, name) != resolve_setup(*src):
@@ -732,10 +739,10 @@ def check_mutant(cid, name, tmp_path):
 @pytest.mark.parametrize("name", row_params(C06))
 def test_C_GLUE_06_listed_file_drops_out_of_all_three_claims_checks(tmp_path, name):
     """@claim C-GLUE-06 · rows 06a-06h and the extensions 06b-repeats, 06b-fallback, 06c-short, 06d-review,
-    06d-prefixes, 06e-dot: with S != {}, each check prompt (claims-check, claims-check-final, claims-check-spec; equal counts,
+    06d-prefixes, 06e-dot, 06e-slash: with S != {}, each check prompt (claims-check, claims-check-final, claims-check-spec; equal counts,
     at least one) is TL0's with each adjacent (--tests, <wt>/<f>) pair of an f in S removed, the rest of the line in
-    order (repeats kept) and every other line equal; 06e (S matches nothing) and 06e-dot (the listed file spelled ./tests/test_old.py: rel
-    strips only four prefixes, so S matches nothing) equal TL0 whole; 06f (S twice) equals
+    order (repeats kept) and every other line equal; 06e (S matches nothing) and 06e-dot and 06e-slash (the listed file spelled ./tests/test_old.py,
+    tests//test_old.py or tests/./test_old.py: rel strips only four prefixes, so S matches nothing) equal TL0 whole; 06f (S twice) equals
     06a; 06g throws the child's no-file throw before any claims check; 06h (the filter empties the review's list)
     throws before the first claims-check-final, with no final check, spec check or handoff. Each red-today row also
     reads red on TL0 itself for the reason it names (B_f, the null-target)."""
@@ -757,7 +764,7 @@ def test_C_GLUE_06_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
 @pytest.mark.parametrize("name", row_params(C07))
 def test_C_GLUE_07_listed_file_drops_out_of_the_handoff_files_and_derived_run_command(tmp_path, name):
     """@claim C-GLUE-07 · rows 07a-07e and the extensions 07a-pipe, 07c-repeats, 07c-abs, 07c-prefixes, 07e-fallback,
-    07c-dot (a ./ spelling of the listed file stays, the letter of claims 0.1): (a) CFG' = J(CFG with test_files = drop(test_files)), keys in TL0's order; (b) RUN' = test_command byte for byte,
+    07c-dot, 07c-slash (a ./, // or /./ spelling of the listed file stays, the letter of claims 0.1), 07c-fallback (no review list: the tests answer's list feeds the handoff): (a) CFG' = J(CFG with test_files = drop(test_files)), keys in TL0's order; (b) RUN' = test_command byte for byte,
     else derived from drop(relF0) (all .py), else TL0's RUN; (c) the handoff line's other words and every other
     handoff line equal TL0's; (d) the run log reads RUN', every other log equal; (e) every other call equals TL0's
     (the lanes still run the file; the check prompts follow the drop predicate); (f) returned equals TL0's whole (an
