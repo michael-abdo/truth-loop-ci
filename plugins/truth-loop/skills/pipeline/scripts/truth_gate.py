@@ -1262,6 +1262,8 @@ def do_adopt(a):
         raise Refuse("usage", "--facts and --facts-sha come as a pair")
     if "facts-sha" in a and a["facts-sha"].strip() == "":
         raise Refuse("usage", "--facts-sha is blank")
+    if "facts" in a and not real_in(root, os.path.join(root, a["facts"])):
+        raise Refuse("inputs_outside", a["facts"])
     if not is_git_tree(root):
         raise Refuse("not_a_repo", root)
     branch = a["branch"]
@@ -1392,6 +1394,8 @@ def do_drive(argv):
         if mode == "checker":
             facts = None
             full = os.path.join(root, a["facts"])
+            if not real_in(root, full):
+                raise Refuse("inputs_outside", a["facts"])
             if os.path.isfile(full):
                 try:
                     with open(full, "rb") as fh:
