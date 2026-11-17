@@ -205,3 +205,5 @@
 {"at": "2026-11-17T12:38:43", "decision_id": "DESIGN-loop-glue-b-eb2e29e", "element_id": "E-GLUEB-03", "id": 14, "op": "signoff", "owner": "owner", "slug": "loop-glue-b", "verdict": "yes"}
 {"at": "2026-11-17T12:38:43", "decision_id": "DESIGN-loop-glue-b-eb2e29e", "element_id": "E-GLUEB-04", "id": 15, "op": "signoff", "owner": "owner", "slug": "loop-glue-b", "verdict": "yes"}
 {"at": "2026-11-17T12:38:43", "decision_id": "DESIGN-loop-glue-b-eb2e29e", "element_id": "E-GLUEB-05", "id": 16, "op": "signoff", "owner": "owner", "slug": "loop-glue-b", "verdict": "yes"}
+{"at": "2026-11-17T12:51:35", "decision_id": "DESIGN-loop-glue-b-de322f8-resign", "element_id": "E-GLUEB-01", "id": 17, "op": "signoff", "owner": "owner", "slug": "loop-glue-b", "verdict": "yes"}
+{"at": "2026-11-17T12:51:35", "decision_id": "DESIGN-loop-glue-b-de322f8-resign", "element_id": "E-GLUEB-06", "id": 18, "op": "signoff", "owner": "owner", "slug": "loop-glue-b", "verdict": "yes"}
