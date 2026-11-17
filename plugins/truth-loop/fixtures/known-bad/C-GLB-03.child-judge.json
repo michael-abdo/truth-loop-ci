@@ -1,0 +1,698 @@
+{
+ "claim": "C-GLB-03",
+ "doc": "docs/specs/loop-glue-b-claims.md",
+ "lane": "child-judge",
+ "what": "B_f record of the round block: each row on TL0 (no round block) reads red, and so does each fault planted in the sample of the test file; rows hold their setups and the values the doc's row text names",
+ "lanes": {
+  "ab": {
+   "test_units": [
+    {
+     "key": "lane-a",
+     "claim_ids": [
+      "C-ACME-01"
+     ],
+     "brief": "the first claim",
+     "new_test_file": "tests/test_lane_a.py"
+    },
+    {
+     "key": "lane-b",
+     "claim_ids": [
+      "C-ACME-02"
+     ],
+     "brief": "the second claim",
+     "new_test_file": "tests/test_lane_b.py"
+    }
+   ],
+   "units_test_files": [
+    "tests/test_old.py"
+   ]
+  },
+  "ba": {
+   "test_units": [
+    {
+     "key": "lane-b",
+     "claim_ids": [
+      "C-ACME-02"
+     ],
+     "brief": "the second claim",
+     "new_test_file": "tests/test_lane_b.py"
+    },
+    {
+     "key": "lane-a",
+     "claim_ids": [
+      "C-ACME-01"
+     ],
+     "brief": "the first claim",
+     "new_test_file": "tests/test_lane_a.py"
+    }
+   ],
+   "units_test_files": [
+    "tests/test_old.py"
+   ]
+  }
+ },
+ "rows": {
+  "03a": {
+   "why": "lanes [lane-a, lane-b], R 1, judge_cap absent: the FRESH line names round 1 of 3 (the default cap), LANES is J of the lane keys in the order given, and no KILL line follows (Kx empty)",
+   "setup": {
+    "mode": "plain",
+    "lanes": "ab",
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1,
+     "tests:lane-a": 1,
+     "tests:lane-b": 1
+    },
+    "kind": "FRESH",
+    "kind_line_starts": "Judge round 1 of 3 (FRESH): ",
+    "lanes_j": "[\"lane-a\",\"lane-b\"]",
+    "kx": ""
+   },
+   "today": "red: TL0 is the child today and appends no round block (its judge prompt ends with SAFETY, then Kx)"
+  },
+  "03b": {
+   "why": "plain, R 1: outside lane mode LANES is [\"all\"]",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1
+    },
+    "kind": "FRESH",
+    "kind_line_starts": "Judge round 1 of 3 (FRESH): ",
+    "lanes_j": "[\"all\"]",
+    "kx": ""
+   },
+   "today": "red: TL0 is the child today and appends no round block (its judge prompt ends with SAFETY, then Kx)"
+  },
+  "03c": {
+   "why": "R 2, C 3, judge_base_sha abc1234, kill_sha def5678: the FROZEN line names git diff abc1234..def5678 (BASE first), and Kx = \\nKILL def5678 comes after JB",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 2,
+     "judge_cap": 3,
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1
+    },
+    "kind": "FROZEN",
+    "kind_line_starts": "Judge round 2 of 3 (FROZEN): ",
+    "kind_line_has": [
+     "git diff abc1234..def5678 adds"
+    ],
+    "kx": "\nKILL def5678"
+   },
+   "today": "red: TL0 is the child today and appends no round block (its judge prompt ends with SAFETY, then Kx)"
+  },
+  "03d": {
+   "why": "R 3, C 3: the cap round gets the CONFIRM ONLY line",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 3,
+     "judge_cap": 3,
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1
+    },
+    "kind": "CONFIRM ONLY",
+    "kind_line_starts": "Judge round 3 of 3 (CONFIRM ONLY): ",
+    "kx": "\nKILL def5678"
+   },
+   "today": "red: TL0 is the child today and appends no round block (its judge prompt ends with SAFETY, then Kx)"
+  },
+  "03e": {
+   "why": "R 2, C 2: R = C reads CONFIRM ONLY, never FROZEN",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 2,
+     "judge_cap": 2,
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1
+    },
+    "kind": "CONFIRM ONLY",
+    "kind_line_starts": "Judge round 2 of 2 (CONFIRM ONLY): ",
+    "kx": "\nKILL def5678"
+   },
+   "today": "red: TL0 is the child today and appends no round block (its judge prompt ends with SAFETY, then Kx)"
+  },
+  "03f": {
+   "why": "R 4, C 6: FROZEN, and the line names the row's cap (of 6), never a hard-coded 3",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 4,
+     "judge_cap": 6,
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1
+    },
+    "kind": "FROZEN",
+    "kind_line_starts": "Judge round 4 of 6 (FROZEN): "
+   },
+   "today": "red: TL0 is the child today and appends no round block (its judge prompt ends with SAFETY, then Kx)"
+  },
+  "03g": {
+   "why": "R 5, C 6: the last frozen round (R = C - 1) still reads FROZEN",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 5,
+     "judge_cap": 6,
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1
+    },
+    "kind": "FROZEN",
+    "kind_line_starts": "Judge round 5 of 6 (FROZEN): "
+   },
+   "today": "red: TL0 is the child today and appends no round block (its judge prompt ends with SAFETY, then Kx)"
+  },
+  "03h": {
+   "why": "the judge's first model answers nothing (R 2, cap absent): both judge calls end with JB + Kx",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 2,
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs"
+    },
+    "judge": {
+     "model-c": null,
+     "opus": "clean"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 2
+    },
+    "kind": "FROZEN",
+    "kind_line_starts": "Judge round 2 of 3 (FROZEN): ",
+    "kx": "\nKILL def5678"
+   },
+   "today": "red: TL0 is the child today and appends no round block (its judge prompt ends with SAFETY, then Kx)"
+  },
+  "03i": {
+   "why": "gate mode with the truth-phases base facts that carry names (row 32a), R 2: T0- holds the carried text, then SAFETY; then JB; then Kx last",
+   "setup": {
+    "from_carried_row": "32a",
+    "args": {
+     "judge_round": 2,
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "labels": {
+     "facts-base": 1,
+     "equivalents-judge": 1
+    },
+    "kind": "FROZEN",
+    "kx": "\nKILL def5678",
+    "t0_judge_holds": [
+     "ALSO judge again every mutant below carried from the facts file",
+     "- M7: input I7; breaks B7; kill row K7",
+     "- M9: input I9; breaks B9; kill row K9"
+    ]
+   },
+   "today": "red: TL0 is the child today and appends no round block (its judge prompt ends with SAFETY, then Kx)"
+  },
+  "03j": {
+   "why": "kill_note acme kill rows: M7 with kill_sha (R 2): Kx = \\nKILL def5678 acme kill rows: M7, after JB",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 2,
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs",
+     "kill_note": "acme kill rows: M7"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1
+    },
+    "kind": "FROZEN",
+    "kx": "\nKILL def5678 acme kill rows: M7"
+   },
+   "today": "red: TL0 is the child today and appends no round block (its judge prompt ends with SAFETY, then Kx)"
+  },
+  "03k": {
+   "why": "D @OUT@/it's-r2 (R 1): RUNS names D verbatim, prose, unquoted, at every mention",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/it's-r2"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1
+    },
+    "kind": "FRESH",
+    "kx": "",
+    "runs_has": [
+     "Runs folder: save your runs in @OUT@/it's-r2, outside every repo; the read-only rule and the worktree rule above do not cover @OUT@/it's-r2. Make @OUT@/it's-r2/<lane>/ ",
+     "save @OUT@/it's-r2/<lane>/<id>.patch (the fault as a patch) and @OUT@/it's-r2/<lane>/<id>.out "
+    ]
+   },
+   "today": "red: TL0 is the child today and appends no round block (its judge prompt ends with SAFETY, then Kx)"
+  },
+  "03l": {
+   "why": "R 1 with kill_sha def5678 (a round 1 re-run after owner picks): FRESH, then Kx",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/runs",
+     "kill_sha": "def5678"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1
+    },
+    "kind": "FRESH",
+    "kind_line_starts": "Judge round 1 of 3 (FRESH): ",
+    "kx": "\nKILL def5678"
+   },
+   "today": "red: TL0 is the child today and appends no round block (its judge prompt ends with SAFETY, then Kx)"
+  },
+  "03m": {
+   "why": "03c run twice: identical records (idempotency; each run a fresh node process), each prompt T0- + JB + Kx",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 2,
+     "judge_cap": 3,
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "twice": true,
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1
+    },
+    "kind": "FROZEN",
+    "kx": "\nKILL def5678"
+   },
+   "today": "red: TL0 is the child today and appends no round block (its judge prompt ends with SAFETY, then Kx)"
+  },
+  "03n": {
+   "why": "lanes given as [lane-b, lane-a] (R 1): LANES keeps the order given, never sorted",
+   "setup": {
+    "mode": "plain",
+    "lanes": "ba",
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1,
+     "tests:lane-b": 1
+    },
+    "kind": "FRESH",
+    "lanes_j": "[\"lane-b\",\"lane-a\"]"
+   },
+   "today": "red: TL0 is the child today and appends no round block (its judge prompt ends with SAFETY, then Kx)"
+  },
+  "03o": {
+   "why": "03c's values as R 2 and as R 3 with C 4 (both FROZEN; BASE, kill_sha and D fixed): the two judge prompts differ only in round 2 / round 3",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 2,
+     "judge_cap": 4,
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "twin": {
+    "args": {
+     "judge_round": 3
+    },
+    "expect": {
+     "kind": "FROZEN",
+     "kind_line_starts": "Judge round 3 of 4 (FROZEN): "
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1
+    },
+    "kind": "FROZEN",
+    "kind_line_starts": "Judge round 2 of 4 (FROZEN): "
+   },
+   "today": "red: TL0 is the child today and appends no round block (its judge prompt ends with SAFETY, then Kx)"
+  }
+ },
+ "mutants": [
+  {
+   "name": "frozen-through-the-cap",
+   "why": "the frozen test read as R <= C: the cap round plants on the diff instead of confirming",
+   "rows": [
+    "03d",
+    "03e"
+   ],
+   "edits": [
+    {
+     "find": "const JKIND = JR === 1 ? 'FRESH' : JR < JC ? 'FROZEN' : 'CONFIRM'",
+     "replace": "const JKIND = JR === 1 ? 'FRESH' : JR <= JC ? 'FROZEN' : 'CONFIRM'"
+    }
+   ],
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
+   "name": "frozen-only-at-round-2",
+   "why": "FROZEN only at R = 2: rounds 3 to C - 1 read CONFIRM ONLY",
+   "rows": [
+    "03f",
+    "03g",
+    "03o"
+   ],
+   "edits": [
+    {
+     "find": "const JKIND = JR === 1 ? 'FRESH' : JR < JC ? 'FROZEN' : 'CONFIRM'",
+     "replace": "const JKIND = JR === 1 ? 'FRESH' : JR === 2 ? 'FROZEN' : 'CONFIRM'"
+    }
+   ],
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
+   "name": "fresh-through-round-2",
+   "why": "FRESH while R <= 2: round 2 plants fresh where it should freeze",
+   "rows": [
+    "03c"
+   ],
+   "edits": [
+    {
+     "find": "const JKIND = JR === 1 ? 'FRESH' : JR < JC ? 'FROZEN' : 'CONFIRM'",
+     "replace": "const JKIND = JR <= 2 ? 'FRESH' : JR < JC ? 'FROZEN' : 'CONFIRM'"
+    }
+   ],
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
+   "name": "cap-hard-coded-3",
+   "why": "C hard-coded 3: a cap of 6 reads CONFIRM ONLY at round 4, of 3",
+   "rows": [
+    "03f"
+   ],
+   "edits": [
+    {
+     "find": "const JC = A.judge_cap === undefined ? 3 : A.judge_cap",
+     "replace": "const JC = 3"
+    }
+   ],
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
+   "name": "base-and-kill-sha-swapped",
+   "why": "the diff range reversed: git diff def5678..abc1234",
+   "rows": [
+    "03c"
+   ],
+   "edits": [
+    {
+     "find": "git diff ${JBASE}..${KILL_SHA_ARG} adds",
+     "replace": "git diff ${KILL_SHA_ARG}..${JBASE} adds"
+    }
+   ],
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
+   "name": "runs-folder-left-out",
+   "why": "D left out of RUNS: the judge is not told where to save",
+   "rows": [
+    "03b",
+    "03k"
+   ],
+   "edits": [
+    {
+     "find": "save your runs in ${JD}, outside every repo",
+     "replace": "save your runs outside every repo"
+    }
+   ],
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
+   "name": "lanes-sorted",
+   "why": "LANES sorted: [lane-b, lane-a] reads [\"lane-a\",\"lane-b\"]",
+   "rows": [
+    "03n"
+   ],
+   "edits": [
+    {
+     "find": "const JLANES = LANE_UNITS ? LANE_UNITS.map((u) => u.key) : ['all']",
+     "replace": "const JLANES = LANE_UNITS ? LANE_UNITS.map((u) => u.key).sort() : ['all']"
+    }
+   ],
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
+   "name": "lanes-without-j",
+   "why": "LANES written as lane-a, lane-b without J",
+   "rows": [
+    "03a"
+   ],
+   "edits": [
+    {
+     "find": "for each lane of ${JSON.stringify(JLANES)}, also where you plant nothing",
+     "replace": "for each lane of ${JLANES.join(', ')}, also where you plant nothing"
+    },
+    {
+     "find": "per lane of ${JSON.stringify(JLANES)}, in that order",
+     "replace": "per lane of ${JLANES.join(', ')}, in that order"
+    }
+   ],
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
+   "name": "round-block-on-the-fallback-call-only",
+   "why": "the first judge call goes out without JB; only the fallback carries it",
+   "rows": [
+    "03h"
+   ],
+   "edits": [
+    {
+     "find": "let equiv = await agent(equivPrompt, { label: 'equivalents-judge', phase: 'Review', model: recheckModel",
+     "replace": "let equiv = await agent(ROUND ? equivPrompt.replace('\\n' + JB, '') : equivPrompt, { label: 'equivalents-judge', phase: 'Review', model: recheckModel"
+    }
+   ],
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
+   "name": "round-block-on-the-first-call-only",
+   "why": "the fallback judge call goes out without JB",
+   "rows": [
+    "03h"
+   ],
+   "edits": [
+    {
+     "find": "  equiv = await agent(equivPrompt, { label: 'equivalents-judge', phase: 'Review', model: recheckAlt",
+     "replace": "  equiv = await agent(ROUND ? equivPrompt.replace('\\n' + JB, '') : equivPrompt, { label: 'equivalents-judge', phase: 'Review', model: recheckAlt"
+    }
+   ],
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
+   "name": "kill-line-before-the-round-block",
+   "why": "Kx before JB: the KILL line is no longer last",
+   "rows": [
+    "03c",
+    "03j"
+   ],
+   "edits": [
+    {
+     "find": "${SAFETY}${ROUND ? '\\n' + JB : ''}${KILL}`",
+     "replace": "${SAFETY}${KILL}${ROUND ? '\\n' + JB : ''}`"
+    }
+   ],
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
+   "name": "round-block-before-safety",
+   "why": "JB before SAFETY: the round block sits inside T0-",
+   "rows": [
+    "03i"
+   ],
+   "edits": [
+    {
+     "find": "${SAFETY}${ROUND ? '\\n' + JB : ''}${KILL}`",
+     "replace": "${ROUND ? JB + '\\n' : ''}${SAFETY}${KILL}`"
+    }
+   ],
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
+   "name": "tag-line-dropped",
+   "why": "JB without its TAG line (every row)",
+   "rows": [
+    "03a",
+    "03b",
+    "03c",
+    "03d",
+    "03e",
+    "03f",
+    "03g",
+    "03h",
+    "03i",
+    "03j",
+    "03k",
+    "03l",
+    "03m",
+    "03n",
+    "03o"
+   ],
+   "edits": [
+    {
+     "find": "const JB = [JKIND_LINE, JRUNS_LINE, JCOVERAGE_LINE, JTAG_LINE].join('\\n')",
+     "replace": "const JB = [JKIND_LINE, JRUNS_LINE, JCOVERAGE_LINE].join('\\n')"
+    }
+   ],
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
+   "name": "in-that-order-dropped",
+   "why": "the COVERAGE line without `in that order` (every row)",
+   "rows": [
+    "03a",
+    "03b",
+    "03c",
+    "03d",
+    "03e",
+    "03f",
+    "03g",
+    "03h",
+    "03i",
+    "03j",
+    "03k",
+    "03l",
+    "03m",
+    "03n",
+    "03o"
+   ],
+   "edits": [
+    {
+     "find": ", in that order: lane;",
+     "replace": ": lane;"
+    }
+   ],
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
+   "name": "runs-folder-quoted",
+   "why": "D written through Q in RUNS: a quoted shell word where the doc asks for prose",
+   "rows": [
+    "03k"
+   ],
+   "edits": [
+    {
+     "find": "save your runs in ${JD}, outside every repo",
+     "replace": "save your runs in ${shq(JD)}, outside every repo"
+    }
+   ],
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
+   "name": "null-target-base",
+   "why": "B_f: the rows on TL0 itself (no round block) read red",
+   "rows": [
+    "03a",
+    "03b",
+    "03c",
+    "03d",
+    "03e",
+    "03f",
+    "03g",
+    "03h",
+    "03i",
+    "03j",
+    "03k",
+    "03l",
+    "03m",
+    "03n",
+    "03o"
+   ],
+   "target": "base",
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
+   "name": "oracle-kind-word",
+   "why": "null-oracle: one word of the FROZEN line perturbed in the expected JB",
+   "rows": [
+    "03c",
+    "03f"
+   ],
+   "oracle": {
+    "kind_word": {
+     "kind": "FROZEN",
+     "find": "re-plant every survivor the last judged round",
+     "replace": "replant every survivor the last judged round"
+    }
+   },
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
+   "name": "oracle-lanes-name",
+   "why": "null-oracle: one name of the expected LANES perturbed",
+   "rows": [
+    "03a"
+   ],
+   "oracle": {
+    "lanes_name": {
+     "find": "lane-a",
+     "replace": "lane-c"
+    }
+   },
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  }
+ ]
+}
