@@ -396,8 +396,9 @@ match (06c, 06c-short); a suffix match (06c; the other direction 06c-short); a s
 (06c-short); the match before the prefix strip (06d; on the review's list 06d-review); the list sorted after the
 filter (06c, 06c-short: 06a's kept files already sort that way); the check lines also deduped (06b-repeats); only the
 review's own list filtered (06b-fallback); the no-file check read before the filter (06g); the emptied-list throw
-removed (06h); a repeat refused instead of counted once (06f); a prompt outside the three naming the listed files
-(06e). Null-oracles: one file of S, one file of 06a's list, TL₀'s result perturbed (06a, 06e).
+removed, or made after the first final check (06h); a repeat refused instead of counted once (06f); a prompt outside
+the three naming the listed files (06e). Null-oracles: one file of S, one file of 06a's list, TL₀'s result perturbed
+(06a, 06e).
 **Tautology.** T comes from TL₀. The S file sits in the middle of 06a's list, so a filter that cuts the first or the
 last file reads red; 06e shows that an S matching nothing changes nothing. 06h takes the calls and the log lines
 before the throw from TL₀'s own record up to its first `claims-check-final`, so a throw placed earlier (a call
@@ -454,11 +455,13 @@ dedupes, or matches before the prefix strip; the run-command log or the handoff 
 RUN derived from the unfiltered list (07a, 07c, 07e); RUN derived even where TL₀ falls back to the author's command
 (07e-fallback); test_command rebuilt without the S file (07b); the lanes' file list filtered (07a: the lane prompts
 change); the returned lists filtered (07a); CFG keys reordered (07a); a CFG key added (07a); the filter also dedupes
-(07c-repeats); the match before the prefix strip on the handoff's list (07c-abs); the run-command log from the
-unfiltered command (07a); a word added to the handoff line (07a). Null-oracles: one file of S, of the doc's run
-command or of its CFG′ list (07a, 07c).
+(07c-repeats); the handoff's list also sorted, or cut to its test files, after the filter (07c, 07c-repeats: 07a's kept
+files already sort that way and all are tests); the match before the prefix strip on the handoff's list (07c-abs); the
+run-command log from the unfiltered command (07a); a word added to the handoff line (07a). Null-oracles: one file of S,
+of the doc's run command or of its CFG′ list (07a, 07c).
 **Tautology.** CFG and RUN come from shell words, never from a substring search, so an S path inside another word
-cannot fake a drop; CFG gets compared both parsed and as J text. 07a-pipe and 07e-fallback keep the listed file in
+cannot fake a drop; CFG gets compared both parsed and as J text. 07c keeps a fixture behind a test file, so a handoff
+list sorted or cut to its test files reads red. 07a-pipe and 07e-fallback keep the listed file in
 RUN′ on purpose (R5 and its twin), so only CFG′ may lose it there; a build that also cuts RUN′ reads red.
 **Today.** TL₀ keeps S's files: every row red.
 

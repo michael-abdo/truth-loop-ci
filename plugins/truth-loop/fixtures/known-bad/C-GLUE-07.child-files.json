@@ -444,6 +444,36 @@
    ]
   },
   {
+   "name": "sorted-handoff-list",
+   "why": "extension: the handoff's list sorted after the filter (drop keeps the other entries' order); 07a's kept files already sort that way, 07c and 07c-repeats keep a fixture that sorts first",
+   "rows": [
+    "07c",
+    "07c-repeats"
+   ],
+   "edits": [
+    {
+     "find": "dropReg((review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).map(rel))",
+     "replace": "dropReg((review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).map(rel)).slice().sort()"
+    }
+   ],
+   "problem_contains": "(a) CFG' parsed differs"
+  },
+  {
+   "name": "handoff-list-test-files-only",
+   "why": "extension: the no-test_command branch keeps only test files after the filter, so the fixture that branch keeps as today leaves CFG'.test_files (only S may go)",
+   "rows": [
+    "07c",
+    "07c-repeats"
+   ],
+   "edits": [
+    {
+     "find": "dropReg((review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).map(rel))",
+     "replace": "dropReg((review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).map(rel)).filter(isTestFile)"
+    }
+   ],
+   "problem_contains": "(a) CFG' parsed differs"
+  },
+  {
    "name": "match-before-prefix-strip-handoff",
    "why": "extension of the doc's fault, on the handoff's list: the no-test_command branch matches the review answer before the prefix strip, so the absolute entry of the listed file stays in CFG'.test_files (07c cannot see it)",
    "rows": [

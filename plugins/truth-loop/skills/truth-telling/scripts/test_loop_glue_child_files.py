@@ -13,9 +13,9 @@ a workflow text under node in a fresh vm context whose globals form the Workflow
 agent() answers by label from the row (stub_row), lane labels schema-filled. Rows come from
 fixtures/known-bad/C-GLUE-06.child-files.json and C-GLUE-07.child-files.json: the doc's rows with their expected values,
 plus extension rows with a `-` suffix (06b-repeats, 06b-fallback, 06c-short, 06d-review, 07a-pipe, 07c-repeats,
-07c-abs, 07e-fallback: repeats, the fallback list, the other direction of a near name, an absolute entry of the review's
-list, the pipeline's child args, the else arm of RUN'). ROWS and MUTANTS below are the rows-listed guard (R10): a row or mutant the list
-lacks, or a listed one the descriptor lacks, reads red in its own test.
+07c-abs, 07e-fallback: repeats, the fallback list, the other direction of a near name, an absolute entry of the
+review's list, the pipeline's child args, the else arm of RUN'). ROWS and MUTANTS below are the rows-listed guard
+(R10): a row or mutant the list lacks, or a listed one the descriptor lacks, reads red in its own test.
 
 Oracles (R17): TL0 = the child at base 09ee981b, read by `git show` and checked against the full sha256 the claims pin
 (0.1); the doc's definitions (rel, drop, relF0, the check prompts' command line and its words, the handoff line's POSIX
@@ -74,12 +74,13 @@ MUTANTS = {
           "claims-check-spec-unfiltered", "claims-check-final-unfiltered", "base-name-match", "suffix-match",
           "suffix-match-short", "substring-match", "match-before-prefix-strip", "match-before-prefix-strip-final",
           "sorted-after-filter", "dedupe-on-filter-checks", "fallback-list-unfiltered", "no-file-throw-before-filter",
-          "final-guard-removed", "repeat-refused", "prompt-names-the-list", "oracle-S", "oracle-doc-list",
-          "oracle-tl0-result"],
+          "final-guard-removed", "final-guard-late", "repeat-refused", "prompt-names-the-list", "oracle-S",
+          "oracle-doc-list", "oracle-tl0-result"],
     C07: ["no-command-branch-unfiltered", "test-command-branch-unfiltered", "run-from-unfiltered-list",
           "derive-ignores-fallback", "test-command-rebuilt", "lanes-list-filtered", "returned-lists-filtered",
-          "cfg-keys-reordered", "cfg-extra-key", "dedupe-on-filter", "match-before-prefix-strip-handoff",
-          "log-from-unfiltered-list", "handoff-line-extra-word", "oracle-S", "oracle-run", "oracle-cfg-files"],
+          "cfg-keys-reordered", "cfg-extra-key", "dedupe-on-filter", "sorted-handoff-list",
+          "handoff-list-test-files-only", "match-before-prefix-strip-handoff", "log-from-unfiltered-list",
+          "handoff-line-extra-word", "oracle-S", "oracle-run", "oracle-cfg-files"],
 }
 SAME_SETUP = {(C07, "07a"): (C06, "06a"), (C07, "07c-abs"): (C06, "06d-review")}  # the doc: 07a = 06a, 07c-abs = 06d-review
 SAME_LIST = {(C07, "07d"): ("C-TRUTH-31.changes.json", "31b-files", "final_test_files")}  # the doc: C-TRUTH-31's list
@@ -740,8 +741,8 @@ def test_C_GLUE_06_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
     """@claim C-GLUE-06 · R18: each fault the doc names (one check left unfiltered, a base-name, suffix or substring
     match, the match before the prefix strip, the list sorted after the filter) and each extension fault (the other
     suffix direction, the match before the strip on the review's list, a dedupe, the fallback list left whole, the
-    emptied-list guard removed), planted in the sample, turns its rows red for its reason; each null-oracle (one file
-    of S, one file of a row) does too."""
+    emptied-list guard removed or made after the first final check), planted in the sample, turns its rows red for its
+    reason; each null-oracle (one file of S, one file of a row) does too."""
     check_mutant(C06, name, tmp_path)
 
 
@@ -761,6 +762,7 @@ def test_C_GLUE_07_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
     """@claim C-GLUE-07 · R18: each fault the doc names (the no-test_command branch unfiltered, RUN from the unfiltered
     list, test_command rebuilt, the lanes' list filtered, the returned lists filtered, CFG keys reordered) and each
     extension fault (the test_command branch unfiltered, an extra CFG key, a dedupe, the match before the prefix strip
-    on the handoff's list, the log or the handoff line changed, RUN derived where TL0 falls back), planted in the
-    sample, turns its rows red for its reason; each null-oracle does too."""
+    on the handoff's list, the handoff's list sorted or cut to test files, the log or the handoff line changed, RUN
+    derived where TL0 falls back), planted in the sample, turns its rows red for its reason; each null-oracle does
+    too."""
     check_mutant(C07, name, tmp_path)

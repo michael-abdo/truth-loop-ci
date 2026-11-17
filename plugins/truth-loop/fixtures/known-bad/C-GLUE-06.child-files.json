@@ -664,6 +664,24 @@
    "problem_contains": "the run did not throw"
   },
   {
+   "name": "final-guard-late",
+   "why": "extension: the emptied-list throw sits after the first claims-check-final call instead of before it, so that final check runs with no --tests (the violation) before the run stops",
+   "rows": [
+    "06h"
+   ],
+   "edits": [
+    {
+     "find": "if (relTestFiles0.length && !relTestFiles.length) throw Fail(`claims-check: units_regression_files leaves the review no test file (got ${JSON.stringify(relTestFiles0)}) — nothing to check, no handoff`)\n",
+     "replace": ""
+    },
+    {
+     "find": "let specCheck = null\n",
+     "replace": "if (relTestFiles0.length && !relTestFiles.length) throw Fail(`claims-check: units_regression_files leaves the review no test file (got ${JSON.stringify(relTestFiles0)}) — nothing to check, no handoff`)\nlet specCheck = null\n"
+    }
+   ],
+   "problem_contains": "calls after the filter emptied the list"
+  },
+  {
    "name": "repeat-refused",
    "why": "extension: a repeat throws instead of counting once (06f)",
    "rows": [
