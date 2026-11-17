@@ -57,7 +57,7 @@ Rules the script enforces:
 | Rule | How |
 |---|---|
 | Test files READ-ONLY | builder and fixer prompts forbid edits; after every implement and every fix the guard compares the handoff's three copies and HEAD's line with the anchor and runs `check_handoff.py` isolated; any change, a missing or garbled answer, or a marker that does not fit the anchored version fails the unit as `failed_test_tamper` (the row names `guard.reason`, plus `anchor` and `fixtures`) and stops the run |
-| Done = every id green | builder must run `test_command` and show it; the tests lens re-runs it and checks each id appears green (absent = not green) |
+| Done = every id green | builder must run `test_command` and show it; the tests lens re-runs it and checks each id appears green (absent = not green). While a unit runs, ids that only later units list may read red; its own ids and every earlier unit's ids must read green, and after the last unit every id reads green |
 | Three adversarial lenses | spec (Opus), rules (Sonnet), tests (Opus); default `passed=false`; a lens that returns nothing counts as a block |
 | Max 2 fix rounds | then the unit is `blocked` and the run stops |
 | Agents commit, never push | one commit per unit, no `--no-verify`, no amend |
