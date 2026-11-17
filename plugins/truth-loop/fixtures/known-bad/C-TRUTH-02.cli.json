@@ -1441,6 +1441,558 @@
      ]
     }
    ]
+  },
+  "02j.claim.spec": {
+   "row": "02j",
+   "why": "`inputs claim` without --spec (a flag IL(claim) needs): exit 2, usage, never a shortened list at exit 0",
+   "runs": [
+    {
+     "why": "inputs claim on G with --spec and its value dropped",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "claim",
+      "--root",
+      "{R}",
+      "--claims",
+      "docs/specs/acme-claims.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the list built without docs/specs/acme-spec.md: a shortened list, exit 0",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"claim\", \"inputs\": [\"docs/specs/acme-claims.md\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02j.claim.claims": {
+   "row": "02j",
+   "why": "`inputs claim` without --claims (a flag IL(claim) needs): exit 2, usage, never a shortened list at exit 0",
+   "runs": [
+    {
+     "why": "inputs claim on G with --claims and its value dropped",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "claim",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the list built without docs/specs/acme-claims.md: a shortened list, exit 0",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"claim\", \"inputs\": [\"docs/specs/acme-spec.md\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02j.test.spec": {
+   "row": "02j",
+   "why": "`inputs test` without --spec (a flag IL(test) needs): exit 2, usage, never a shortened list at exit 0",
+   "runs": [
+    {
+     "why": "inputs test on G with --spec and its value dropped",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "test",
+      "--root",
+      "{R}",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the list built without docs/specs/acme-spec.md: a shortened list, exit 0",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"test\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02j.test.claims": {
+   "row": "02j",
+   "why": "`inputs test` without --claims (a flag IL(test) needs): exit 2, usage, never a shortened list at exit 0",
+   "runs": [
+    {
+     "why": "inputs test on G with --claims and its value dropped",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the list built without docs/specs/acme-claims.md: a shortened list, exit 0",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"test\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02j.test.map": {
+   "row": "02j",
+   "why": "`inputs test` without --map (a flag IL(test) needs): exit 2, usage, never a shortened list at exit 0",
+   "runs": [
+    {
+     "why": "inputs test on G with --map and its value dropped",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "test",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--fixtures",
+      "fixtures/known-bad"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the list built without docs/specs/acme-claims-map.json: a shortened list, exit 0",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"test\", \"inputs\": [\"docs/specs/acme-claims.md\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02j.review.spec": {
+   "row": "02j",
+   "why": "`inputs review` without --spec (a flag IL(review) needs): exit 2, usage, never a shortened list at exit 0",
+   "runs": [
+    {
+     "why": "inputs review on G with --spec and its value dropped",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "review",
+      "--root",
+      "{R}",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the list built without docs/specs/acme-spec.md: a shortened list, exit 0",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"review\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-review-facts.json\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02j.review.claims": {
+   "row": "02j",
+   "why": "`inputs review` without --claims (a flag IL(review) needs): exit 2, usage, never a shortened list at exit 0",
+   "runs": [
+    {
+     "why": "inputs review on G with --claims and its value dropped",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the list built without docs/specs/acme-claims.md: a shortened list, exit 0",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"review\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-review-facts.json\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02j.review.map": {
+   "row": "02j",
+   "why": "`inputs review` without --map (a flag IL(review) needs): exit 2, usage, never a shortened list at exit 0",
+   "runs": [
+    {
+     "why": "inputs review on G with --map and its value dropped",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the list built without docs/specs/acme-claims-map.json: a shortened list, exit 0",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"review\", \"inputs\": [\"docs/specs/acme-claims.md\", \"docs/specs/acme-review-facts.json\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02j.review.facts": {
+   "row": "02j",
+   "why": "`inputs review` without --facts (a flag IL(review) needs): exit 2, usage, never a shortened list at exit 0",
+   "runs": [
+    {
+     "why": "inputs review on G with --facts and its value dropped",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "review",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the list built without docs/specs/acme-review-facts.json: a shortened list, exit 0",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"review\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02j.handoff.spec": {
+   "row": "02j",
+   "why": "`inputs handoff` without --spec (a flag IL(handoff) needs): exit 2, usage, never a shortened list at exit 0",
+   "runs": [
+    {
+     "why": "inputs handoff on G with --spec and its value dropped",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "handoff",
+      "--root",
+      "{R}",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the list built without docs/specs/acme-spec.md: a shortened list, exit 0",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"handoff\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-handoff.json\", \"docs/specs/acme-review-facts.json\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02j.handoff.claims": {
+   "row": "02j",
+   "why": "`inputs handoff` without --claims (a flag IL(handoff) needs): exit 2, usage, never a shortened list at exit 0",
+   "runs": [
+    {
+     "why": "inputs handoff on G with --claims and its value dropped",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the list built without docs/specs/acme-claims.md: a shortened list, exit 0",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"handoff\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-handoff.json\", \"docs/specs/acme-review-facts.json\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02j.handoff.map": {
+   "row": "02j",
+   "why": "`inputs handoff` without --map (a flag IL(handoff) needs): exit 2, usage, never a shortened list at exit 0",
+   "runs": [
+    {
+     "why": "inputs handoff on G with --map and its value dropped",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json",
+      "--handoff",
+      "docs/specs/acme-handoff.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the list built without docs/specs/acme-claims-map.json: a shortened list, exit 0",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"handoff\", \"inputs\": [\"docs/specs/acme-claims.md\", \"docs/specs/acme-handoff.json\", \"docs/specs/acme-review-facts.json\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02j.handoff.facts": {
+   "row": "02j",
+   "why": "`inputs handoff` without --facts (a flag IL(handoff) needs): exit 2, usage, never a shortened list at exit 0",
+   "runs": [
+    {
+     "why": "inputs handoff on G with --facts and its value dropped",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--handoff",
+      "docs/specs/acme-handoff.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the list built without docs/specs/acme-review-facts.json: a shortened list, exit 0",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"handoff\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-handoff.json\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
+  },
+  "02j.handoff.handoff": {
+   "row": "02j",
+   "why": "`inputs handoff` without --handoff (a flag IL(handoff) needs): exit 2, usage, never a shortened list at exit 0",
+   "runs": [
+    {
+     "why": "inputs handoff on G with --handoff and its value dropped",
+     "world": [],
+     "tg": "real",
+     "argv": [
+      "inputs",
+      "handoff",
+      "--root",
+      "{R}",
+      "--spec",
+      "docs/specs/acme-spec.md",
+      "--claims",
+      "docs/specs/acme-claims.md",
+      "--map",
+      "docs/specs/acme-claims-map.json",
+      "--fixtures",
+      "fixtures/known-bad",
+      "--facts",
+      "docs/specs/acme-review-facts.json"
+     ],
+     "expect": {
+      "exit": 2,
+      "phase": "inputs",
+      "error": {
+       "token": "usage",
+       "paths": null
+      }
+     },
+     "known_bad": [
+      {
+       "why": "the list built without docs/specs/acme-handoff.json: a shortened list, exit 0",
+       "exit": 0,
+       "stdout": "{\"ok\": true, \"exit\": 0, \"phase\": \"inputs\", \"for\": \"handoff\", \"inputs\": [\"docs/specs/acme-claims-map.json\", \"docs/specs/acme-claims.md\", \"docs/specs/acme-review-facts.json\", \"docs/specs/acme-spec.md\", \"fixtures/known-bad/C-ACME-01.json\", \"fixtures/known-bad/C-ACME-02.json\", \"tests/test_acme.py\"]}"
+      }
+     ]
+    }
+   ]
   }
  },
  "special": {

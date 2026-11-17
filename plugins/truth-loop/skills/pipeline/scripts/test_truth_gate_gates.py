@@ -86,9 +86,10 @@ EIGHT = ("orphan_claims", "orphan_tests", "unknown_ids", "missing_known_bad", "d
 ERROR_TOKEN = re.compile(r"^[a-z][a-z_]*: ")
 TEST_ID = re.compile(r"^\S+::\S")
 DOC_ROWS = {  # the rows section 1 of the doc lists per claim (08: the probes 08a..08g and 08i..08k share one run)
-    "C-TRUTH-05": {"05a", "05b", "05c", "05d", "05e", "05f", "05g", "05h", "05i", "05j", "05k", "bo"},
+    "C-TRUTH-05": {"05a", "05b", "05c", "05d", "05e", "05f", "05g", "05h", "05i", "05j", "05k", "05l", "bo"},
     "C-TRUTH-06": {"06a", "06b", "06c", "06d", "06e", "06f", "06g", "06h", "06i", "06j", "06k", "06l", "06m"},
-    "C-TRUTH-07": {"07a", "07b", "07c", "07d", "07e", "07f", "07g", "07h", "07i", "07j"},
+    "C-TRUTH-07": {"07a", "07b", "07c", "07d", "07e", "07f", "07g", "07h", "07i", "07j", "07k", "07l", "07m", "07n",
+                  "07o", "07p"},
     "C-TRUTH-08": {"08", "08h"},
     "C-TRUTH-09": {"09a", "09b", "09c", "09d", "09e", "09f", "09g"},
 }
@@ -442,16 +443,31 @@ def kept_words(cmd):
 
 
 def breaking_word(words):
-    """The first word that breaks C-TRUTH-07 (a)'s runner rule, or None for a pytest runner (cross-check only)."""
+    """The first word that breaks C-TRUTH-07 (a)'s runner rule, or None for a pytest runner (cross-check only).
+    Interpreter flags are read as Python reads them (07k to 07m): a word of letters after one `-`, where `c` ends the
+    word and takes the program (the word breaks the rule, whatever letters come before it), and `W` or `X` take a value
+    (the rest of the word, else the next word), so no later letter of that word is a flag; `-` and `--` are no flags.
+    A bundled `m` is left open by the claims: no row uses one, and the oracle refuses to guess."""
     if words[0] in ("pytest", "py.test"):
         return None
     if not re.fullmatch(r"python(?:3(?:\.[0-9]+)?)?", words[0]):
         return words[0]
     i = 1
     while i < len(words) and words[i].startswith("-") and words[i] != "-m":
-        if words[i] == "-c":
-            return "-c"
+        word = words[i]
+        if word in ("-", "--"):
+            return word
         i += 1
+        if word.startswith("--"):
+            continue
+        for j, letter in enumerate(word[1:], 1):
+            if letter == "c":
+                return word
+            assert letter != "m", ("the claims leave a bundled -m open", word)
+            if letter in "WX":
+                if j == len(word) - 1:
+                    i += 1  # the value is the next word
+                break
     if i >= len(words) or words[i] != "-m":
         return words[i] if i < len(words) else words[-1]
     if i + 1 >= len(words) or words[i + 1] != "pytest":
@@ -1114,13 +1130,36 @@ def layout_copy(w, fake_claims_check):
     return os.path.join(scripts, "truth_gate.py"), os.path.join(top, "skills", "truth-telling", "scripts", "claims_check.py")
 
 
+# 05l: objects whose `findings` is no object (or is absent): the four keys are missing, so nothing defaults them
+FAKE_TOOLS_SHAPE = {
+    "05l-empty-object": 'import sys\nsys.stdout.write("{}\\n")\nsys.exit(0)\n',
+    "05l-findings-list": ('import json, sys\nprint(json.dumps({"ok": True, "exit": 0, "findings": []}))\n'
+                          'sys.exit(0)\n'),
+    "05l-findings-string": ('import json, sys\nprint(json.dumps({"ok": True, "exit": 0, "findings": "none"}))\n'
+                            'sys.exit(0)\n'),
+    "05l-findings-null": ('import json, sys\nprint(json.dumps({"ok": True, "exit": 0, "findings": None}))\n'
+                          'sys.exit(0)\n'),
+}
+
+
 @pytest.mark.parametrize("row", sorted(FAKE_TOOLS))
 def test_C_TRUTH_05_h_tool_output_that_is_no_findings_object_is_claims_check_failed(w, row):
     """@claim C-TRUTH-05 · 05h: a layout copy whose claims_check prints `oops` (exit 0 or 1), a list, or an object whose
     findings lack one of the four keys: exit 2 `claims_check_failed:`, never read as clean or as findings."""
+    fake_claims_check_is_claims_check_failed(w, row, FAKE_TOOLS[row])
+
+
+@pytest.mark.parametrize("row", sorted(FAKE_TOOLS_SHAPE))
+def test_C_TRUTH_05_l_findings_that_is_no_object_is_claims_check_failed(w, row):
+    """@claim C-TRUTH-05 · 05l: a layout copy whose claims_check prints `{}` (exit 0), or an object whose `findings` is
+    a list, a string or null: exit 2 `claims_check_failed:`, never four empty keys (a clean pass that shows nothing)."""
+    fake_claims_check_is_claims_check_failed(w, row, FAKE_TOOLS_SHAPE[row])
+
+
+def fake_claims_check_is_claims_check_failed(w, row, source):
     cid = "C-TRUTH-05"
     exp = case_of(cid, row)["expect"]
-    script, fake = layout_copy(w, FAKE_TOOLS[row])
+    script, fake = layout_copy(w, source)
     p = tool(fake, ["--root", w.R], w.oracle_env(), w.cwd)
     try:
         printed = json.loads(p.stdout.decode("utf-8"))
@@ -1462,12 +1501,37 @@ def test_C_TRUTH_07_a_unsupported_runner_names_the_first_word_breaking_the_rule(
     """@claim C-TRUTH-07 · 07a: `node x.js`, `python3 -c pass`, `python3 -m unittest`, `python3 tests/test_acme.py` and
     `bash -c pytest` each exit 2 `unsupported_runner: <the first word breaking the rule>`, through test and through
     handoff (R-TRUTH-08 runs the same steps: the exit 2 stands, whatever else the handoff holds)."""
+    refused_with_the_word(w, row)
+
+
+def refused_with_the_word(w, row):
     cid = "C-TRUTH-07"
     exp = dict(case_of(cid, row)["expect"])
     assert breaking_word(kept_words(exp["cmd"])) == exp["word"], ("the doc's rule names this word", exp)
     prove(cid, row, judge_test, good_test(exp), exp)
     argv = handoff_argv(w, exp["cmd"]) if exp.get("sub") == "handoff" else tg_test_argv(w, exp["cmd"])
     judge_test(run_tg(w, argv), exp)
+
+
+K_ROWS = ["07k-cpass", "07k-Bc", "07k-qc"]
+M_ROWS = ["07m-dash", "07m-dashdash"]
+
+
+@pytest.mark.parametrize("row", K_ROWS + [r.replace("-", "-handoff-", 1) for r in K_ROWS])
+def test_C_TRUTH_07_k_a_c_inside_a_bundled_flag_word_is_unsupported_runner(w, row):
+    """@claim C-TRUTH-07 · 07k: `python3 -cpass -m pytest -q tests/test_acme.py`, `python3 -Bc pass -m pytest …` and
+    `python3 -qc pass -m pytest …` each exit 2 `unsupported_runner: <that flag word>` (`-cpass`, `-Bc`, `-qc`): Python
+    reads a `-c` inside a bundled word as `-c`, and a `-c` program can print made-up ids and FAILED lines, so a rule
+    that refuses the exact word `-c` alone, or a word starting `-c` alone, runs it. Through test and through handoff."""
+    refused_with_the_word(w, row)
+
+
+@pytest.mark.parametrize("row", M_ROWS + [r.replace("-", "-handoff-", 1) for r in M_ROWS])
+def test_C_TRUTH_07_m_a_bare_dash_or_double_dash_is_unsupported_runner(w, row):
+    """@claim C-TRUTH-07 · 07m: `python3 - -m pytest -q tests/test_acme.py` exits 2 `unsupported_runner: -` and
+    `python3 -- -m pytest …` exits 2 `unsupported_runner: --`: neither word is an interpreter flag (a bare `-` reads
+    the program from stdin), so the runner rule never passes it on. Through test and through handoff."""
+    refused_with_the_word(w, row)
 
 
 @pytest.mark.parametrize("row", ["07a-python2", "07a-pythonw", "07a-python3-intel64", "07a-python3.11.2",
@@ -1505,6 +1569,23 @@ def test_C_TRUTH_07_a_every_runner_the_rule_accepts_runs(w, row):
     interpreter flags other than -c before `-m pytest` pass the rule, so G reads as in 06a: exit 0, both ids collected
     and failing. A rule narrower than the doc's reads red here. Through handoff the same runs measure G's two ids and
     the handoff holds another command, so `test_command_mismatch` is the row's only finding (no `ids_differ`)."""
+    accepted_and_run(w, row)
+
+
+L_ROWS = ["07l-accepts-Wonce", "07l-accepts-Xtracemalloc", "07l-accepts-W-once", "07l-accepts-X-dev"]
+
+
+@pytest.mark.parametrize("row", L_ROWS + [r.replace("-", "-handoff-", 1) for r in L_ROWS])
+def test_C_TRUTH_07_l_a_value_of_dash_W_or_dash_X_is_no_c_flag(w, row):
+    """@claim C-TRUTH-07 · 07l: `python3 -Wonce -m pytest -q tests/test_acme.py`, `-Xtracemalloc`, `-W once` and
+    `-X dev` before `-m pytest` pass the rule (a `-W` or `-X` takes a value, the rest of its word or the next word, so
+    a `c` inside the value is no `-c`): G reads as in 06a, exit 0, both ids collected and failing. A rule that reads a
+    `c` in the value as `-c`, or the value word as the module, refuses a runner the doc names. Through test and
+    through handoff (`test_command_mismatch` the only finding)."""
+    accepted_and_run(w, row)
+
+
+def accepted_and_run(w, row):
     cid = "C-TRUTH-07"
     exp = dict(case_of(cid, row)["expect"])
     assert breaking_word(kept_words(exp["cmd"])) is None, ("the doc's rule accepts this runner", exp["cmd"])
@@ -1586,6 +1667,50 @@ def test_x():
 def test_x_long():
     assert 1 == 2, "the long one fails"
 '''
+# 07n..07p: the same ids as 07c and 07h, but the long one ERRORs in its fixture instead of failing (pytest -rfE prints
+# `ERROR <id> - RuntimeError: boom`, and a bare `ERROR <id>` when the id leaves no room for the message at width 80)
+BOOM_FIXTURE = '''import pytest
+
+
+@pytest.fixture
+def boom():
+    raise RuntimeError("boom")
+'''
+X_ERR_TEST = BOOM_FIXTURE + '''
+
+def test_x():
+    pass
+
+
+def test_x_long(boom):
+    pass
+'''
+LONG_NAME = "test_a_name_long_enough_that_pytest_has_no_room_left_for_the_message"
+BARE_ERR_TEST = BOOM_FIXTURE + '''
+
+def %s():
+    pass
+
+
+def %s_b(boom):
+    pass
+''' % (LONG_NAME, LONG_NAME)
+BARE_PASSING = "tests/test_l.py::" + LONG_NAME
+BARE_FAILING = BARE_PASSING + "_b"
+# the failing id holds ` - `, as 07h does; the parametrized fixture raises for that param only
+DASH_ERR_TEST = '''import pytest
+
+
+@pytest.fixture(params=[pytest.param(1, id="a"), pytest.param(0, id="a] - [b")])
+def v(request):
+    if not request.param:
+        raise RuntimeError("boom")
+    return request.param
+
+
+def test_p(v):
+    pass
+'''
 BROKEN_TEST = "def test_broken(:\n    pass\n"
 EMPTY_TEST = "VALUE = 1\n"
 INTERRUPT_CONFTEST = "def pytest_runtest_setup(item):\n    raise KeyboardInterrupt\n"
@@ -1633,6 +1758,12 @@ def w07(w, row):
         w.write("tests/test_many.py", MANY_TEST)
     elif row == "07h":
         w.write("tests/test_p.py", DASH_TEST)
+    elif row == "07n":
+        w.write("tests/test_x.py", X_ERR_TEST)
+    elif row == "07o":
+        w.write("tests/test_l.py", BARE_ERR_TEST)
+    elif row == "07p":
+        w.write("tests/test_p.py", DASH_ERR_TEST)
     elif row == "07i":
         w.write("tests/conftest.py", COLLECT_EXIT_CONFTEST)
     elif row == "07j":
@@ -1659,6 +1790,24 @@ def o07(row, m):
         lines = [x for x in m["run_stdout"].splitlines() if x.startswith("FAILED ")]
         assert len(lines) == 1 and lines[0].startswith("FAILED " + DASH_FAILING), lines  # one line, both ids begin it
         assert m["failing"] == [DASH_FAILING], m["failing"]
+    elif row == "07n":
+        assert m["ids"] == ["tests/test_x.py::test_x", "tests/test_x.py::test_x_long"], m["ids"]
+        assert m["failing"] == ["tests/test_x.py::test_x_long"], m["failing"]
+        lines = [x for x in m["run_stdout"].splitlines() if x.startswith("ERROR ")]
+        assert lines == ["ERROR tests/test_x.py::test_x_long - RuntimeError: boom"], lines  # an ERROR line, no FAILED one
+        assert not any(x.startswith("FAILED ") for x in m["run_stdout"].splitlines()), m["run_stdout"]
+    elif row == "07o":
+        assert m["ids"] == [BARE_PASSING, BARE_FAILING], m["ids"]
+        assert m["failing"] == [BARE_FAILING], m["failing"]
+        lines = [x for x in m["run_stdout"].splitlines() if x.startswith("ERROR ")]
+        assert lines == ["ERROR " + BARE_FAILING], lines  # the bare line: no ` - ` and no message
+        assert not any(x.startswith("FAILED ") for x in m["run_stdout"].splitlines()), m["run_stdout"]
+    elif row == "07p":
+        assert m["ids"] == [DASH_PASSING, DASH_FAILING], m["ids"]
+        lines = [x for x in m["run_stdout"].splitlines() if x.startswith("ERROR ")]
+        assert len(lines) == 1 and lines[0].startswith("ERROR " + DASH_FAILING), lines  # one line, both ids begin it
+        assert not any(x.startswith("FAILED ") for x in m["run_stdout"].splitlines()), m["run_stdout"]
+        assert m["failing"] == [DASH_FAILING], m["failing"]
     elif row == "07i":  # the collect exits 3 with both ids printed, the run reports both tests failed and exits 1
         assert m["collect_exit"] == 3 and m["ids"] == [ID1, ID2] == m["failing"] and m["run_exit"] == 1, m
     elif row == "07j":  # the collect is clean, the run reports both tests failed and exits 3
@@ -1666,9 +1815,12 @@ def o07(row, m):
 
 
 @pytest.mark.parametrize("row", ["07c", "07d", "07e", "07f", "07g", "07h", "07i-test", "07i-handoff", "07j-test",
-                                 "07j-handoff"])
+                                 "07j-handoff", "07n", "07o", "07p"])
 def test_C_TRUTH_07_measured_ids_and_findings_of_the_run(w, row):
-    """@claim C-TRUTH-07 · 07c-07j: failing takes the longest id a FAILED/ERROR line continues with alone or with ` - `
+    """@claim C-TRUTH-07 · 07c-07j, 07n-07p: failing takes the longest id a FAILED/ERROR line continues with alone or
+    with ` - ` (07n: `ERROR …::test_x_long - RuntimeError: boom` fails `test_x_long` and not `test_x`; 07o: a bare
+    `ERROR <id>` line, with no ` - ` at all, fails that id; 07p: `ERROR …::test_p[a] - [b] - RuntimeError: boom` fails
+    `test_p[a] - [b]` and not its prefix id);
     (07c: `test_x_long` is no `test_x`; 07h: `test_p[a] - [b]` fails, its prefix id `test_p[a]` passes);
     a failed collect is `collect_failed`, zero ids `no_tests_collected` (exit 1), a run exit outside {0, 1}
     `run_failed`; a list of over 50 ids holds its first 50 then `…[+K]`, after findings and counts; 07i and 07j (a
