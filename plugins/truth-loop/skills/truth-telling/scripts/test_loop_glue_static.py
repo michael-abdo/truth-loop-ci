@@ -1144,14 +1144,18 @@ def test_C_GLUE_11_added_is_the_new_side_of_every_insert_and_replace_opcode():
 
 
 def test_C_GLUE_11_a_quote_alone_in_a_regex_literal_starts_no_path_and_a_root_starts_one():
-    """@claim C-GLUE-11 · (d): a quote after a slash that follows no operand opens a regex literal and starts nothing; a
-    quote after an operand and a slash does start a path; the fourteen roots, ~/, a quote before / and a letter each
-    start one token that runs to the next space or quote; a root after a word character, a dot or a } starts none. Ends
-    with the row on the real files. today: RED (the last half needs the build)."""
+    """@claim C-GLUE-11 · (d): a quote after a slash that follows no operand opens a regex literal and starts nothing
+    (every printable character but a letter, a digit, _, $, ), ] and } before that slash reads as no operand, a quote
+    mark among them); a quote after an operand and a slash does start a path; the fourteen roots, ~/, a quote before /
+    and a letter each start one token that runs to the next space or quote; a root after a word character, a dot or a }
+    starts none. Ends with the row on the real files. today: RED (the last half needs the build)."""
     assert regex_quote("/'/g", 1) and regex_quote("(/'/g", 2) and regex_quote("= /'/", 3)
     assert not regex_quote("'", 0) and not regex_quote("x = '", 4)
-    for before in "a$)]}":
-        assert not regex_quote(before + "/'", 2), before
+    operand = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_$)]}"
+    for code in range(32, 127):
+        before = chr(code)
+        assert regex_quote(before + "/'", 2) == (before not in operand), before
+    assert not regex_quote("é/'", 2)
     assert path_hits("x = '/acme/run'") == ["/acme/run"]
     assert path_hits('x = "/acme/run"') == ["/acme/run"]
     assert path_hits("x = `/acme/run`") == ["/acme/run"]
