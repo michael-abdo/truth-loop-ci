@@ -512,6 +512,9 @@
     "kind": "bad",
     "names": [
      "kill_note"
+    ],
+    "also": [
+     "kill_sha"
     ]
    },
    "today": "red: TL0 reads none of the four args, so the row runs to its end"
@@ -528,6 +531,9 @@
     "kind": "bad",
     "names": [
      "kill_note"
+    ],
+    "also": [
+     "kill_sha"
     ]
    },
    "today": "red: TL0 reads none of the four args, so the row runs to its end"
@@ -544,6 +550,9 @@
     "kind": "bad",
     "names": [
      "kill_note"
+    ],
+    "also": [
+     "kill_sha"
     ]
    },
    "today": "red: TL0 reads none of the four args, so the row runs to its end"
@@ -560,6 +569,9 @@
     "kind": "bad",
     "names": [
      "kill_note"
+    ],
+    "also": [
+     "kill_sha"
     ]
    },
    "today": "red: TL0 reads none of the four args, so the row runs to its end"
@@ -576,6 +588,9 @@
     "kind": "bad",
     "names": [
      "kill_note"
+    ],
+    "also": [
+     "kill_sha"
     ]
    },
    "today": "red: TL0 reads none of the four args, so the row runs to its end"
@@ -904,6 +919,209 @@
    },
    "pair": "05r",
    "today": "holds (TL0 ignores the arg: it reaches its first call and ends as itself); paired with 05r: red"
+  },
+  "05f-mid": {
+   "why": "extension: a mid-path `.` part: in no other way wrong, so only the normal-form rule refuses it (05f holds a leading ./ and 05g a //; a check of just those two lets this through)",
+   "setup": {
+    "args": {
+     "units_regression_files": [
+      "tests/./test_old.py"
+     ]
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "units_regression_files"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs to its end"
+  },
+  "05h-tab": {
+   "why": "extension: a tab inside a name that starts test_, so only the whitespace rule refuses it",
+   "setup": {
+    "args": {
+     "units_regression_files": [
+      "tests/test_old\tx.py"
+     ]
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "units_regression_files"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs to its end"
+  },
+  "05h-newline": {
+   "why": "extension: a line break inside a name that starts test_ (it would split the claims_check command line in a prompt), so only the whitespace rule refuses it",
+   "setup": {
+    "args": {
+     "units_regression_files": [
+      "tests/test_old\nx.py"
+     ]
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "units_regression_files"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs to its end"
+  },
+  "05h-open": {
+   "why": "extension: one `(` inside a name that starts test_, so only the parenthesis rule refuses it",
+   "setup": {
+    "args": {
+     "units_regression_files": [
+      "tests/test_old(1.py"
+     ]
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "units_regression_files"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs to its end"
+  },
+  "05h-close": {
+   "why": "extension: one `)` inside a name that starts test_, so only the parenthesis rule refuses it",
+   "setup": {
+    "args": {
+     "units_regression_files": [
+      "tests/test_old1).py"
+     ]
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "units_regression_files"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs to its end"
+  },
+  "05i-prefix": {
+   "why": "extension: test_ not at the start of the file name (the test-file rule's (^|/) anchor)",
+   "setup": {
+    "args": {
+     "units_regression_files": [
+      "tests/mytest_old.py"
+     ]
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "units_regression_files"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs to its end"
+  },
+  "05i-suffix": {
+   "why": "extension: .py not at the end of the name (the test-file rule's first $ anchor)",
+   "setup": {
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py.bak"
+     ]
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "units_regression_files"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs to its end"
+  },
+  "05i-tsx": {
+   "why": "extension: .test.ts followed by one more letter (the test-file rule's second $ anchor)",
+   "setup": {
+    "args": {
+     "units_regression_files": [
+      "web/acme.test.tsx"
+     ]
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "units_regression_files"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs to its end"
+  },
+  "05s-pipeline": {
+   "why": "extension: a short kill_sha in the pipeline's child args (test_command, with and without gate_scripts_dir): the check holds in every mode",
+   "setup": {
+    "args": {
+     "kill_sha": "abc123"
+    },
+    "modes": [
+     "testcmd",
+     "gate+testcmd"
+    ]
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "kill_sha"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs to its end"
+  },
+  "05an-chars": {
+   "why": "extension: a test-file name with + [ ] @ and a letter outside ASCII (§0.2 refuses only whitespace and parentheses)",
+   "setup": {
+    "args": {
+     "units_regression_files": [
+      "tests/test_a+b[1]@é.py"
+     ]
+    }
+   },
+   "expect": {
+    "kind": "good"
+   },
+   "pair": "05h-paren",
+   "today": "holds (TL0 ignores the arg: it reaches its first call and ends as itself); paired with 05h-paren: red"
+  },
+  "05au-blank": {
+   "why": "extension: a kill_note of spaces only (non-empty is not non-blank) with kill_sha",
+   "setup": {
+    "args": {
+     "kill_sha": "abc1234",
+     "kill_note": "   "
+    }
+   },
+   "expect": {
+    "kind": "good"
+   },
+   "pair": "05ad",
+   "today": "holds (TL0 ignores the arg: it reaches its first call and ends as itself); paired with 05ad: red"
+  },
+  "05au-combined": {
+   "why": "extension: all four args valid together in lane mode (the real kill re-run: a list, review_resume false, kill_sha and kill_note)",
+   "setup": {
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py"
+     ],
+     "review_resume": false,
+     "kill_sha": "abc1234",
+     "kill_note": "acme"
+    },
+    "lanes": true
+   },
+   "expect": {
+    "kind": "good"
+   },
+   "pair": "05r",
+   "today": "holds (TL0 ignores the arg: it reaches its first call and ends as itself); paired with 05r: red"
   }
  },
  "mutants": [
@@ -940,7 +1158,11 @@
    "why": "one check removed: if (/[\\s()]/.test(e)) throw bad('holds whitespace or a parenthesis')",
    "rows": [
     "05h-space",
-    "05h-paren"
+    "05h-paren",
+    "05h-tab",
+    "05h-newline",
+    "05h-open",
+    "05h-close"
    ],
    "edits": [
     {
@@ -984,7 +1206,8 @@
    "why": "one check removed: if (normpath(e) !== e) throw bad('is not in normal form')",
    "rows": [
     "05f",
-    "05g"
+    "05g",
+    "05f-mid"
    ],
    "edits": [
     {
@@ -998,7 +1221,10 @@
    "name": "check-removed-urf-test-file",
    "why": "one check removed: if (!/(^|\\/)test_[^/]*\\.py$|\\.(test|spec)\\.(ts|js)$/.test(e)) throw bad('is not a test file')",
    "rows": [
-    "05i"
+    "05i",
+    "05i-prefix",
+    "05i-suffix",
+    "05i-tsx"
    ],
    "edits": [
     {
@@ -1203,7 +1429,16 @@
     "05aj",
     "05h-space",
     "05h-paren",
-    "05q-empty"
+    "05q-empty",
+    "05f-mid",
+    "05h-tab",
+    "05h-newline",
+    "05h-open",
+    "05h-close",
+    "05i-prefix",
+    "05i-suffix",
+    "05i-tsx",
+    "05s-pipeline"
    ],
    "move_checks": {
     "after": "log(`claims: ${claims.r.claim_count} claims on ${claims.r.branch} @ ${claims.r.sha} (model ${claims.model})`)\n"
@@ -1407,7 +1642,10 @@
     "05at",
     "05au",
     "05an-ts",
-    "05aq-kill"
+    "05aq-kill",
+    "05an-chars",
+    "05au-blank",
+    "05au-combined"
    ],
    "edits": [
     {
@@ -1605,7 +1843,16 @@
     "05al",
     "05h-space",
     "05h-paren",
-    "05q-empty"
+    "05q-empty",
+    "05f-mid",
+    "05h-tab",
+    "05h-newline",
+    "05h-open",
+    "05h-close",
+    "05i-prefix",
+    "05i-suffix",
+    "05i-tsx",
+    "05s-pipeline"
    ],
    "problem_contains": "agent calls"
   },
@@ -1665,6 +1912,168 @@
     "first_label": "tests"
    },
    "problem_contains": "first agent call"
+  },
+  {
+   "name": "generic-message-names-all",
+   "why": "T8: one message that lists every new arg for every bad value names the arg (every name present) but not the bad one: the message must hold the bad arg's name and no other new arg's",
+   "rows": [
+    "05a",
+    "05n",
+    "05s",
+    "05ad"
+   ],
+   "edits": [
+    {
+     "find": "const glueFail = (m) => Fail(`truth-telling-loop: ${m}`)",
+     "replace": "const glueFail = (m) => Fail('truth-telling-loop: a bad value in units_regression_files, review_resume, kill_sha or kill_note')"
+    }
+   ],
+   "problem_contains": "names other new args"
+  },
+  {
+   "name": "normal-form-weakened",
+   "why": "a hand-rolled normal-form check of just a leading ./ and a //: a mid-path `.` part gets through",
+   "rows": [
+    "05f-mid"
+   ],
+   "edits": [
+    {
+     "find": "    if (normpath(e) !== e) throw bad('is not in normal form')\n",
+     "replace": "    if (e.startsWith('./') || e.includes('//')) throw bad('is not in normal form')\n"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "urf-space-only",
+   "why": "the whitespace and parenthesis check narrowed to a space: a tab, a line break and a parenthesis get through",
+   "rows": [
+    "05h-tab",
+    "05h-newline",
+    "05h-open",
+    "05h-close",
+    "05h-paren"
+   ],
+   "edits": [
+    {
+     "find": "/[\\s()]/",
+     "replace": "/ /"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "urf-no-close-paren",
+   "why": "the parenthesis check forgets the closing one",
+   "rows": [
+    "05h-close"
+   ],
+   "edits": [
+    {
+     "find": "/[\\s()]/",
+     "replace": "/[\\s(]/"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "urf-no-open-paren",
+   "why": "the parenthesis check forgets the opening one",
+   "rows": [
+    "05h-open"
+   ],
+   "edits": [
+    {
+     "find": "/[\\s()]/",
+     "replace": "/[\\s)]/"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "test-file-rule-no-start-anchor",
+   "why": "the test-file rule without (^|/): test_ anywhere in the name counts",
+   "rows": [
+    "05i-prefix"
+   ],
+   "edits": [
+    {
+     "find": "if (!/(^|\\/)test_[^/]*\\.py$|\\.(test|spec)\\.(ts|js)$/.test(e))",
+     "replace": "if (!/test_[^/]*\\.py$|\\.(test|spec)\\.(ts|js)$/.test(e))"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "test-file-rule-no-end-anchor",
+   "why": "the test-file rule without its two $ anchors: a longer name counts",
+   "rows": [
+    "05i-suffix",
+    "05i-tsx"
+   ],
+   "edits": [
+    {
+     "find": "if (!/(^|\\/)test_[^/]*\\.py$|\\.(test|spec)\\.(ts|js)$/.test(e))",
+     "replace": "if (!/(^|\\/)test_[^/]*\\.py|\\.(test|spec)\\.(ts|js)/.test(e))"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "refuse-blank-note",
+   "why": "a good value refused: a note of spaces only (§0.2 says non-empty, not non-blank)",
+   "rows": [
+    "05au-blank"
+   ],
+   "edits": [
+    {
+     "find": "  if (/[\\n\\r]/.test(A.kill_note)) throw glueFail('kill_note must hold no line break')\n",
+     "replace": "  if (/[\\n\\r]/.test(A.kill_note)) throw glueFail('kill_note must hold no line break')\n  if (!A.kill_note.trim()) throw glueFail('kill_note is blank')\n"
+    }
+   ],
+   "problem_contains": "never reaches"
+  },
+  {
+   "name": "refuse-path-characters",
+   "why": "a good value refused: a name outside a safe-character whitelist (§0.2 refuses only whitespace and parentheses)",
+   "rows": [
+    "05an-chars"
+   ],
+   "edits": [
+    {
+     "find": "    if (/[\\s()]/.test(e)) throw bad('holds whitespace or a parenthesis')\n",
+     "replace": "    if (/[\\s()]/.test(e)) throw bad('holds whitespace or a parenthesis')\n    if (!/^[\\w./-]+$/.test(e)) throw bad('holds a character outside the safe set')\n"
+    }
+   ],
+   "problem_contains": "never reaches"
+  },
+  {
+   "name": "checks-skipped-with-test-command",
+   "why": "the sha check skipped when test_command is given (the pipeline's child args): the check must hold in every mode",
+   "rows": [
+    "05s-pipeline"
+   ],
+   "edits": [
+    {
+     "find": "if (!/^[0-9a-f]{7,40}$/.test(A.kill_sha)) throw glueFail(",
+     "replace": "if (!A.test_command && !/^[0-9a-f]{7,40}$/.test(A.kill_sha)) throw glueFail("
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "refuse-combination",
+   "why": "a good value refused: kill_sha together with a non-empty units_regression_files (the real kill re-run)",
+   "rows": [
+    "05au-combined"
+   ],
+   "edits": [
+    {
+     "find": "const RESUME = A.review_resume === true\n",
+     "replace": "if (glueHas('kill_sha') && REG.length) throw glueFail('kill_sha and units_regression_files together')\nconst RESUME = A.review_resume === true\n"
+    }
+   ],
+   "problem_contains": "never reaches"
   }
  ]
 }

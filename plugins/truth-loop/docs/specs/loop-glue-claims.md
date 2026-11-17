@@ -338,9 +338,13 @@ follows (R10).
 
 #### C-GLUE-04 · Without the new args, or with `[]` and `false`, the child runs exactly as today in every mode
 
-**Predicate.** For each row, TL run with the new args absent, again with the neutral values, and once more absent,
-gives three records, each equal to TL₀'s record for the same row, whole: calls (label, model, effort, phase, prompt,
-schema keys), threw and threw_name, logs, returned.
+**Predicate.** For each row, TL run four times gives four records, each equal to TL₀'s record for the same row,
+whole: calls (label, model, effort, phase, prompt, the whole schema text), threw and threw_name, logs, returned. The
+schema goes in whole, not by its top-level keys (§0.1 lets a record carry the keys alone): TL₀'s TESTS_SCHEMA holds a
+nested `pattern` (the 2026-11-10 fix) that a build must not touch while the new args stay absent. The four runs:
+`absent` (none of the four new args); `neutral` (`units_regression_files: []`, `review_resume: false`); `absent again`
+(the first run's args); `undefined` (all four keys present, each with the value `undefined`, which §0.1 counts as
+absent).
 **Scope** TL, every mode. **Evidence** E3 + E1 (TL₀ as the oracle).
 **Rows.** 04a plain with spec_path; 04b gate_scripts_dir and facts_path, base facts holding carried names (C-TRUTH-32's
 32a); 04c test_command; 04d gate_scripts_dir and test_command (the pipeline's child args); 04e lanes (two lanes,
@@ -348,25 +352,41 @@ units_test_files holding one existing file, one lane with edit_files); 04f resum
 claims_sha); 04g a CONTRADICTS throw; 04h a survivors throw; 04i the re-check's and the judge's first models answer
 nothing (fallback); 04j no test_command, final_test_files [tests/test_acme.py, tests/test_acme.py,
 fixtures/known-bad/C-ACME-01.json]; 04k no spec_path.
-**Violation.** Any difference in any of the three runs.
-**B_f.** Samples that: dedupe a file list while they filter (04j red under `[]`); append `\nKILL undefined` or a bare
-`\n` without kill_sha (04a); set the claims commit from kill_sha alone, so J drops the key (04a); read `false` as
-resume (04e); default units_regression_files to a pasted list (04e).
-**Tautology.** TL₀ comes by git show at the pinned digest. The repeat run shows that the same args give the same
-prompts, the key the workflow cache uses: a build that puts any changing value in a prompt reads red (the stub also
-throws on the clock and on random numbers). C-TRUTH-34's rows (§0.6) stay green beside these. The rows hold today, so
-each test pairs with 06a.
+**Violation.** Any difference in any of the four runs.
+**B_f.** Samples that: dedupe a file list while they filter (04j, every run); dedupe only while the arg is listed, as
+`[]` is (04j, the neutral run alone); sort the list while they filter (04j); append `\nKILL undefined` or a bare `\n`
+without kill_sha (04a, and every other row: all eleven reach a claims-check prompt); set the claims commit from
+kill_sha alone, so J drops the key (04a, and every row that reaches the handoff: all but 04g and 04h, which throw
+first); read `false` as resume (04e, the neutral run alone: only it holds `false`); default units_regression_files to
+a pasted list (04e, every run but the neutral one: its `[]` overrides the default); read an arg's presence from its
+key alone, so `undefined` counts as present (every row, the undefined run alone); read the clock for a prompt (04a);
+drop the nested `pattern` of TESTS_SCHEMA's test_files items, which leaves the top-level keys as they were (every
+row, every run: only the whole schema text turns red); and three faults bound to one mode, each a catch the plain row
+04a lacks: `KILL undefined` in the one prompt only the gate runs, facts-write (04b, 04d); `KILL undefined` on the
+fallback calls of the re-check and the judge only (04i); the glue prefix on the CONTRADICTS and the survivors throw
+messages (04g, 04h). A sample that names runs turns its rows red in exactly those runs and in no other. Every row
+stands in at least one sample's list (the rows-covered guard): a row no planted fault names has never shown it can
+say NO.
+**Tautology.** TL₀ comes by git show at the pinned digest. The stub starts a fresh node process per run and throws on
+the clock and on random numbers, so a changing value in a prompt reads red in every run, and the `absent again` run
+equals the first by construction: it adds no catch of its own and stays as a cheap guard against state a build keeps
+outside the process. The `neutral` and `undefined` runs carry the weight: a build that reads `[]`, `false` or a bare
+key as a value differs from TL₀ only there, which the run-bound samples above prove. C-TRUTH-34's rows (§0.6) stay
+green beside these. The rows hold today, so each test pairs with 06a.
 **Today.** Holds; paired with 06a.
 
 #### C-GLUE-05 · Every bad value of a new arg throws before any agent call and names the arg; nothing bad gets dropped, coerced or guessed
 
 **Predicate.** A row valid in every other way, with one value from outside §0.2: the run throws a deliberate Error
 (`threw_name` none of ParseError, Unsettled, TypeError, ReferenceError, SyntaxError, RangeError); the message starts
-`truth-telling-loop: ` and holds the bad arg's name (for a forbidden pair, both names); the record holds zero calls.
-With gate_scripts_dir and facts_path the message ends ` [facts-sha256: none]` (C-TRUTH-33's rule); without
-gate_scripts_dir it holds no `[facts-sha256:`. A row that also fails one of today's checks that run before the first
-agent call (missing args, gate_scripts_dir without facts_path, no doctrine) throws today's message, as TL₀ throws it
-for that row. Each value §0.2 accepts passes these checks: the run reaches its first agent call.
+`truth-telling-loop: ` and holds the bad arg's name (for a forbidden pair, both names) and no other new arg's name (a
+bad kill_note may also name kill_sha, which it rides on); the record holds zero calls. With gate_scripts_dir and
+facts_path the message ends ` [facts-sha256: none]` (C-TRUTH-33's rule); without gate_scripts_dir it holds no
+`[facts-sha256:`. A row that also fails one of today's checks that run before the first agent call (missing args,
+gate_scripts_dir without facts_path, no doctrine) throws today's message, as TL₀ throws it for that row. Each value
+§0.2 accepts passes these checks: the run reaches its first agent call. A bad row holds exactly one bad value, so the
+order of the new checks never decides which name the message holds; the `today` rows (05ak and its two siblings) hold
+two failures on purpose, one bad value and one of today's.
 **Scope** TL. **Evidence** E1 + E3.
 **Rows (bad).** units_regression_files: 05a `"tests/test_old.py"` (a string); 05b `[""]`;
 05c `["/acme/tests/test_old.py"]`; 05d `["~/tests/test_old.py"]`; 05e `["../tests/test_old.py"]`;
@@ -383,18 +403,43 @@ Order and tail: 05ai kill_sha `"XYZ"` with gate_scripts_dir and facts_path → t
 `["tests/test_old.py"]`; 05ao lanes, an entry of units_test_files that a lane also names in edit_files; 05ap one entry
 twice; 05aq `review_resume: false` in a non-lane row; 05ar `review_resume: true` with lanes; 05as kill_sha
 `abc1234`; 05at kill_sha 40 hex; 05au kill_note `acme rows: M7 'x' "y" $z ü` with kill_sha.
+**Rows (extensions).** Each holds one bad value and isolates one check, so a check removed or narrowed turns exactly
+its row red. Bad, units_regression_files: 05f-mid `["tests/./test_old.py"]` (a `.` part inside the path: 05f holds a
+leading `./` and 05g a `//`, so a hand-rolled check of those two lets it through); 05h-space `["tests/test_old two.py"]`,
+05h-tab `["tests/test_old\tx.py"]`, 05h-newline `["tests/test_old\nx.py"]`, 05h-paren `["tests/test_old(1).py"]`,
+05h-open `["tests/test_old(1.py"]`, 05h-close `["tests/test_old1).py"]` (each a name that starts `test_` and ends
+`.py`, so only the whitespace and parenthesis check refuses it; 05h also fails the test-file check); 05i-prefix
+`["tests/mytest_old.py"]` (`test_` not at the start of the file name), 05i-suffix `["tests/test_old.py.bak"]` (`.py`
+not at the end), 05i-tsx `["web/acme.test.tsx"]` (`.test.ts` plus one more letter): one anchor of the test-file rule
+each. Bad, review_resume: 05q-empty `test_units: []` with `true` (an empty list is no lane mode). Bad, kill_sha:
+05s-pipeline `"abc123"` in the pipeline's child args (test_command, with and without gate_scripts_dir): the check holds
+in every mode. Today rows, paired as 05ak: 05ak-facts (gate_scripts_dir without facts_path) and 05ak-doctrine (no
+doctrine, no scripts_dir), each with kill_sha `"XYZ"` → TL₀'s message for that failure. Good: 05an-ts
+`["web/acme.test.ts"]`; 05an-chars `["tests/test_a+b[1]@é.py"]` (§0.2 refuses whitespace and parentheses only);
+05aq-kill `review_resume: false` with kill_sha `abc1234` in a non-lane row; 05au-blank kill_sha `abc1234` with
+kill_note `"   "` (non-empty is not non-blank); 05au-combined, lane mode: `["tests/test_old.py"]`,
+`review_resume: false`, kill_sha `abc1234`, kill_note `acme` (all four args valid together: the real kill re-run).
 **Violation.** A bad value that reaches an agent call, gets ignored, coerced (`"true"` read as true, a trimmed or
 lower-cased sha, a string split into a list, `null` read as absent) or refused only after an agent call; a message
-without the name, or without the tail under the gate; a good value refused.
+without the name, with another new arg's name beside it, or without the tail under the gate; a good value refused.
 **B_f.** The bad rows; a sample with one check removed per check.
-**Mutants.** each check removed (one mutant per check); the checks moved after the claims call (zero calls fails in
-every bad row); the sha pattern without anchors, case-blind, or `{7,64}`; a throw that skips TL's own throw helper (no
-tail: 05ai).
+**Mutants.** each check removed (one mutant per check; the normal-form, whitespace, parenthesis and test-file checks
+also lose one part each, so each part has its own row: a hand-rolled normal-form check that misses a mid-path `.`; a
+space-only whitespace check; no `(`; no `)`; the test-file rule without its start anchor, without its end anchors); the
+checks moved after the claims call (zero calls fails in every bad row) or after the tests call; the sha pattern without
+anchors, case-blind, `{7,64}`, `{8,40}` or `{7,39}`; the sha check skipped when test_command is given; a throw that
+skips TL's own throw helper (no tail: 05ai); one generic message that lists every new arg for every bad value; a sample
+that refuses a good value (every new arg, a repeat, an edit file, a note's characters, a blank note, a path with
+`+ [ ] @ é`, an empty list, `false` with kill_sha or outside lanes, the four args together).
 **Tautology.** Zero calls separates "before any agent" from "later": a check placed after the claims call reads red.
 Each bad row differs from a good row by one value, so a check that throws on everything reads red in the good rows
 (T1). A silently ignored kill_sha would let the re-run replay every cached answer and ship stale verdicts (T8): the
-reason a bad value throws instead of reading as absent.
-**Today.** TL₀ reads none of the four args: every bad row runs to its end → red; the good rows hold.
+reason a bad value throws instead of reading as absent. The same T8 lens bars one message for every bad value: a
+message that lists all four arg names holds the bad arg's name too, and points at none, so the name check also bars
+every other new arg's name. Each extension row turns red under the one mutant that removes or narrows its own check
+(the reference sample's other checks let the row through), so no extension row leans on a second check to refuse it.
+**Today.** TL₀ reads none of the four args: every bad row runs to its end → red; the good rows hold, each paired with
+a bad row of the same check.
 
 #### C-GLUE-06 · A listed regression file drops out of all three claims_check calls, word pair by word pair
 
