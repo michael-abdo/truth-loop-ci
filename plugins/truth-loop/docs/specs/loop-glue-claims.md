@@ -345,9 +345,15 @@ reason a bad value throws instead of reading as absent.
 
 #### C-GLUE-06 · A listed regression file drops out of all three claims_check calls, word pair by word pair
 
-**Predicate.** With S ≠ ∅, for each check prompt (equal counts on both sides): P's command line = T's command line
-with each adjacent word pair (`--tests`, `<wt>/<f>`) removed where f ∈ S, <wt> being the worktree the line names;
-every other line of P equals T's. The pairs left keep their order.
+**Predicate.** With S ≠ ∅, for each check prompt a run reaches (equal counts on both sides): P's command line = T's
+command line with each adjacent word pair (`--tests`, `<wt>/<f>`) removed where f ∈ S, <wt> being the worktree the
+line names; every other line of P equals T's. The pairs left keep their order and their repeats. A drop that leaves a
+check no file stops the run instead, because claims_check.py requires `--tests` and a run that goes on would die only
+after the whole review phase: the tests answer's list emptied → the child's existing no-file throw, before any claims
+check (06g); the review's final list emptied while the first check kept a file → a deliberate throw before the first
+`claims-check-final` call (06h): no final check, no spec check, no handoff and no result, the calls before it and the
+log lines before it TL₀'s (the run-command line aside), the first check's line following the drop. The wording of
+that throw is not pinned.
 **Scope** TL, the three check prompts. **Evidence** E3.
 **Rows.**
 - 06a lanes: units_test_files [tests/test_base.py, tests/test_old.py], lane-a (new file tests/test_lane_a.py), lane-b
@@ -366,25 +372,49 @@ every other line of P equals T's. The pairs left keep their order.
 - 06g non-lane, the tests answer `test_files` [tests/test_old.py] only, S = {tests/test_old.py} → the run throws the
   child's existing no-file throw (its message starts `claims-check: the Tests agent returned no test file path`) with
   no claims-check call: no claims check over zero files.
+- 06h non-lane, the tests answer `test_files` [tests/test_acme.py, tests/test_old.py], the review answers
+  `final_test_files` [tests/test_old.py], S = {tests/test_old.py} → claims-check names [test_acme]; the run throws
+  before any `claims-check-final` call: no final check, no spec check, no handoff, no result.
+- Extension rows (a `-` in the fixture id; each adds a case the rows above cannot see):
+  - 06b-repeats = 06b with repeats and a review list out of sort order: the tests answer [acme, old, acme], the review
+    [more, old, acme, more] → claims-check [acme, acme]; the other two [more, acme, more].
+  - 06b-fallback: the review answers no file (`final_test_files` []), so TL₀ hands the final and spec checks the tests
+    answer's list [acme, old] → all three checks name [acme].
+  - 06c-short = 06c with S = {tests/test_old.py}: tests/test_old.py goes; pkg/tests/test_old.py and
+    tests/test_old_two.py stay (the other direction of a near name).
+  - 06d-review = 06d on the review's list: it holds `<WT('review')>/tests/test_old.py` and tests/test_acme.py →
+    claims-check-final and claims-check-spec lose the pair.
 
-**Violation.** A pair left in one check; a pair removed for a file outside S (a base-name, suffix or substring match;
-a match before the prefix strip); the order changed; a claims check run with no `--tests`.
-**B_f.** Rows 06a–06d and 06g on TL₀ → red.
-**Mutants.** only claims-check-final filtered; claims-check unfiltered; claims-check-spec unfiltered; a base-name match
-(06c); a suffix match (06c); the match before the prefix strip (06d); the list sorted after the filter (06a).
+**Violation.** A pair left in one check; a pair removed for a file outside S (a base-name, suffix or substring match,
+in either direction; a match before the prefix strip, on any of the three lists); the order or the repeats changed; a
+claims check, a spec check or the handoff run with no `--tests` (a list the filter emptied that does not stop the run).
+**B_f.** Rows 06a–06d, 06f–06h and the extension rows on TL₀ → red, each for the reason its row names (06e holds
+on TL₀ and pairs with 06a).
+**Mutants.** only claims-check-final filtered (06a); claims-check unfiltered (06a, 06b, 06d; 06g sees it as a check
+run on the listed file); claims-check-spec unfiltered (06a–06c); claims-check-final unfiltered (06a–06c); a base-name
+match (06c, 06c-short); a suffix match (06c; the other direction 06c-short); a substring match on the stem
+(06c-short); the match before the prefix strip (06d; on the review's list 06d-review); the list sorted after the
+filter (06c, 06c-short: 06a's kept files already sort that way); the check lines also deduped (06b-repeats); only the
+review's own list filtered (06b-fallback); the no-file check read before the filter (06g); the emptied-list throw
+removed (06h); a repeat refused instead of counted once (06f); a prompt outside the three naming the listed files
+(06e). Null-oracles: one file of S, one file of 06a's list, TL₀'s result perturbed (06a, 06e).
 **Tautology.** T comes from TL₀. The S file sits in the middle of 06a's list, so a filter that cuts the first or the
-last file reads red; 06e shows that an S matching nothing changes nothing.
-**Today.** TL₀ keeps every pair (06g: TL₀ runs the claims check on test_old): 06a–06d and 06g red.
+last file reads red; 06e shows that an S matching nothing changes nothing. 06h takes the calls and the log lines
+before the throw from TL₀'s own record up to its first `claims-check-final`, so a throw placed earlier (a call
+missing) or later (a final check made) reads red.
+**Today.** TL₀ keeps every pair, and for 06g and 06h it runs the checks (and the handoff) over the listed file and
+goes on: 06a–06d, 06f–06h and every extension row red; 06e holds today and pairs with 06a.
 
 #### C-GLUE-07 · A listed regression file drops out of the handoff's test files and its derived run command; test_command, the lanes and the returned lists stay today's
 
-**Predicate.** With S ≠ ∅: (a) CFG′, parsed, equals CFG, parsed, except `test_files` = drop(CFG.test_files); the keys
-keep TL₀'s order and CFG′ = J of that object; (b) RUN′ = test_command byte for byte when the row gives one; without
-one, RUN′ = `python3 -m pytest -q ` followed by drop(relF₀) joined by single spaces when drop(relF₀) is non-empty and
-every entry ends `.py`, else RUN′ = RUN; (c) the handoff line's other words and every other line of the handoff prompt
-equal TL₀'s; (d) the log line starting `run command (repo root): ` reads that prefix plus RUN′, and every other log line
-equals TL₀'s; (e) every call other than the three check prompts and `handoff` equals TL₀'s; (f) `returned` equals
-TL₀'s whole (`tests.test_files` and `review.final_test_files` keep S's files).
+**Predicate.** With S ≠ ∅, for a run that reaches the handoff (06g and 06h stop earlier): (a) CFG′, parsed, equals
+CFG, parsed, except `test_files` = drop(CFG.test_files); the keys keep TL₀'s order and CFG′ = J of that object; (b)
+RUN′ = test_command byte for byte when the row gives one; without one, RUN′ = `python3 -m pytest -q ` followed by
+drop(relF₀) joined by single spaces when drop(relF₀) is non-empty and every entry ends `.py`, else RUN′ = RUN (an
+empty drop(relF₀) never gets here: 06h throws); (c) the handoff line's other words and every other line of the
+handoff prompt equal TL₀'s; (d) the log line starting `run command (repo root): ` reads that prefix plus RUN′, and
+every other log line equals TL₀'s; (e) every call other than the three check prompts and `handoff` equals TL₀'s;
+(f) `returned` equals TL₀'s whole (`tests.test_files` and `review.final_test_files` keep S's files).
 **Scope** TL, the handoff step and every call around it. **Evidence** E3 (CFG and RUN read as POSIX shell words of the
 handoff line).
 **Rows.**
@@ -403,16 +433,34 @@ handoff line).
 - 07e non-lane, no test_command, the tests author's run_command `npm test`, final_test_files [tests/test_acme.py,
   web/acme.test.js], S = {web/acme.test.js} → TL₀'s RUN = `npm test` (the fallback: not every file ends `.py`); TL's
   RUN′ = `python3 -m pytest -q tests/test_acme.py` and CFG′.test_files [tests/test_acme.py].
+- Extension rows (a `-` in the fixture id):
+  - 07a-pipe = 07a under the pipeline's child args (`gate_scripts_dir`, `facts_path`, a given test_command naming all
+    four files) → CFG′.test_files [test_base, test_lane_a, test_lane_b]; RUN′ = the given command byte for byte (it
+    still runs test_old: R5); the facts writes and the commits equal TL₀'s.
+  - 07c-repeats = 07c with the review list [acme, acme, old, C-ACME-01.json] → CFG′.test_files [acme, acme,
+    C-ACME-01.json]; RUN′ `python3 -m pytest -q tests/test_acme.py tests/test_acme.py` (drop keeps repeats).
+  - 07c-abs = 07c with the review list [`<WT('review')>/tests/test_old.py`, tests/test_acme.py] → CFG′.test_files
+    [tests/test_acme.py]; RUN′ `python3 -m pytest -q tests/test_acme.py` (the file leaves after TL's prefix strip).
+  - 07e-fallback = the else arm of (b): the tests author's run_command `pytest -q tests/test_acme.py tests/test_old.py
+    && npx jest web/acme.test.js`, no test_command, final_test_files [acme, old, web/acme.test.js], S =
+    {tests/test_old.py} → a kept file ends `.js`, so RUN′ = RUN = that command byte for byte (it still names test_old:
+    R5's twin for the fallback command); CFG′.test_files [tests/test_acme.py, web/acme.test.js].
 
 **Violation.** CFG′ keeps an S file; RUN′ keeps one where TL derives it; test_command changed; a lane prompt or the
-lanes' run command loses the file; the returned lists filtered; another CFG key moved.
-**B_f.** Rows 07a–07e on TL₀ → red.
-**Mutants.** the no-test_command branch unfiltered (07a, 07c); RUN derived from the unfiltered list (07a); test_command
-rebuilt without the S file (07b); the lanes' file list filtered (07a: the lane prompts change); the returned lists
-filtered (07a); CFG keys reordered (07a).
+lanes' run command loses the file; the returned lists filtered; another CFG key moved or added; the filter also
+dedupes, or matches before the prefix strip; the run-command log or the handoff line changes beyond RUN′ and CFG′.
+**B_f.** Rows 07a–07e and the extension rows on TL₀ → red.
+**Mutants.** the no-test_command branch unfiltered (07a, 07c); the test_command branch unfiltered (07b, 07d, 07a-pipe);
+RUN derived from the unfiltered list (07a, 07c, 07e); RUN derived even where TL₀ falls back to the author's command
+(07e-fallback); test_command rebuilt without the S file (07b); the lanes' file list filtered (07a: the lane prompts
+change); the returned lists filtered (07a); CFG keys reordered (07a); a CFG key added (07a); the filter also dedupes
+(07c-repeats); the match before the prefix strip on the handoff's list (07c-abs); the run-command log from the
+unfiltered command (07a); a word added to the handoff line (07a). Null-oracles: one file of S, of the doc's run
+command or of its CFG′ list (07a, 07c).
 **Tautology.** CFG and RUN come from shell words, never from a substring search, so an S path inside another word
-cannot fake a drop; CFG gets compared both parsed and as J text.
-**Today.** TL₀ keeps S's files: red.
+cannot fake a drop; CFG gets compared both parsed and as J text. 07a-pipe and 07e-fallback keep the listed file in
+RUN′ on purpose (R5 and its twin), so only CFG′ may lose it there; a build that also cuts RUN′ reads red.
+**Today.** TL₀ keeps S's files: every row red.
 
 #### C-GLUE-08 · review_resume swaps each lane's Worktree line for the resume line, in place, and changes nothing else
 

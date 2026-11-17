@@ -3,13 +3,18 @@
 TL = truth-loop.workflow.js beside this file (TRUTH_CHILD_WORKFLOW=<path to a scratch copy> points every test at another
 text, the house pattern). Its new arg units_regression_files = S: each listed file leaves the test files TL hands to the
 three claims_check calls (C-GLUE-06) and the handoff's test files and derived run command (C-GLUE-07), while a given
-test_command, the lanes and the returned lists stay today's.
+test_command, the lanes and the returned lists stay today's. Where the filter empties a list, the run stops instead:
+06g (the tests answer's list: the child's existing no-file throw before any claims check) and 06h (the review's final
+list while the first check kept a file: a deliberate throw before the first claims-check-final call, so no check and
+no handoff runs with no --tests, which claims_check.py requires).
 
 Runtime: the C-stub of test_truth_child_changes.py (claims 0.3), imported, never copied: run_child() runs a temp copy of
 a workflow text under node in a fresh vm context whose globals form the Workflow script API (clock and random throw);
 agent() answers by label from the row (stub_row), lane labels schema-filled. Rows come from
 fixtures/known-bad/C-GLUE-06.child-files.json and C-GLUE-07.child-files.json: the doc's rows with their expected values,
-plus extension rows with a `-` suffix. ROWS and MUTANTS below are the rows-listed guard (R10): a row or mutant the list
+plus extension rows with a `-` suffix (06b-repeats, 06b-fallback, 06c-short, 06d-review, 07a-pipe, 07c-repeats,
+07c-abs, 07e-fallback: repeats, the fallback list, the other direction of a near name, an absolute entry of the review's
+list, the pipeline's child args, the else arm of RUN'). ROWS and MUTANTS below are the rows-listed guard (R10): a row or mutant the list
 lacks, or a listed one the descriptor lacks, reads red in its own test.
 
 Oracles (R17): TL0 = the child at base 09ee981b, read by `git show` and checked against the full sha256 the claims pin
@@ -19,8 +24,8 @@ shell words, J) and its rows' literal lists and commands; the args each row chos
 expected comes from the build's output, except row 06f, which compares the build with itself (S once, S twice) beside
 its own drop predicate against TL0.
 
-Can say NO (R6, R18): every B_f row (`bf_contains`: 06a-06d, 06g, 07a-07e and the extensions) also reads red on TL0
-itself, the null-target, for the reason it names; that half holds today, the child half needs the build (claims 0.4).
+Can say NO (R6, R18): every B_f row (`bf_contains`: 06a-06d, 06f-06h, 07a-07e and the extensions) also reads red on
+TL0 itself, the null-target, for the reason it names; that half holds today, the child half needs the build (claims 0.4).
 The doc's faults (`mutants` in each descriptor) are planted in SAMPLE, a reference build written here from the doc as
 patches over TL0 (test-only, never shipped; house pattern SAMPLE_PATCHES): the sample meets every named row, each fault
 still parses and turns its rows red for the reason it names; an `oracle` entry perturbs one expected value instead
@@ -28,7 +33,8 @@ still parses and turns its rows red for the reason it names; an `oracle` entry p
 the real child, so it reads red until the build. write_sample(path) writes the sample out.
 
 Red today by design: TL0 reads no units_regression_files, so each B_f row reads red on the child (= TL0 today). Row 06e
-(S matches nothing) holds today and pairs with 06a; 06f's own drop predicate is 06a's.
+(S matches nothing) holds today and pairs with 06a; 06f's own drop predicate is 06a's; 06g and 06h read red on TL0
+because TL0 runs the checks (and the handoff) over the listed file instead of throwing.
 """
 import functools
 import hashlib
@@ -719,29 +725,34 @@ def check_mutant(cid, name, tmp_path):
 # ---- tests -----------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("name", row_params(C06))
 def test_C_GLUE_06_listed_file_drops_out_of_all_three_claims_checks(tmp_path, name):
-    """@claim C-GLUE-06 · rows 06a-06g and the extension 06c-short: with S != {}, each check prompt (claims-check,
-    claims-check-final, claims-check-spec; equal counts, at least one) is TL0's with each adjacent (--tests, <wt>/<f>)
-    pair of an f in S removed, the rest of the line in order and every other line equal; 06e (S matches nothing) equals
-    TL0 whole; 06f (S twice) equals 06a; 06g throws the child's no-file throw before any claims check. Each red-today
-    row also reads red on TL0 itself for the reason it names (B_f, the null-target)."""
+    """@claim C-GLUE-06 · rows 06a-06h and the extensions 06b-repeats, 06b-fallback, 06c-short, 06d-review: with S != {},
+    each check prompt (claims-check, claims-check-final, claims-check-spec; equal counts, at least one) is TL0's with
+    each adjacent (--tests, <wt>/<f>) pair of an f in S removed, the rest of the line in order (repeats kept) and every
+    other line equal; 06e (S matches nothing) equals TL0 whole; 06f (S twice) equals 06a; 06g throws the child's
+    no-file throw before any claims check; 06h (the filter empties the review's list) throws before the first
+    claims-check-final, with no final check, spec check or handoff. Each red-today row also reads red on TL0 itself
+    for the reason it names (B_f, the null-target)."""
     assert_row(C06, name, tmp_path)
 
 
 @pytest.mark.parametrize("name", mutant_params(C06))
 def test_C_GLUE_06_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
     """@claim C-GLUE-06 · R18: each fault the doc names (one check left unfiltered, a base-name, suffix or substring
-    match, the match before the prefix strip, the list sorted after the filter) and each extension fault, planted in
-    the sample, turns its rows red for its reason; each null-oracle (one file of S, one file of a row) does too."""
+    match, the match before the prefix strip, the list sorted after the filter) and each extension fault (the other
+    suffix direction, the match before the strip on the review's list, a dedupe, the fallback list left whole, the
+    emptied-list guard removed), planted in the sample, turns its rows red for its reason; each null-oracle (one file
+    of S, one file of a row) does too."""
     check_mutant(C06, name, tmp_path)
 
 
 @pytest.mark.parametrize("name", row_params(C07))
 def test_C_GLUE_07_listed_file_drops_out_of_the_handoff_files_and_derived_run_command(tmp_path, name):
-    """@claim C-GLUE-07 · rows 07a-07e and the extensions 07a-pipe, 07c-repeats: (a) CFG' = J(CFG with test_files =
-    drop(test_files)), keys in TL0's order; (b) RUN' = test_command byte for byte, else derived from drop(relF0) (all
-    .py), else TL0's RUN; (c) the handoff line's other words and every other handoff line equal TL0's; (d) the run log
-    reads RUN', every other log equal; (e) every other call equals TL0's (the lanes still run the file; the check
-    prompts follow the drop predicate); (f) returned equals TL0's whole. Each row also reads red on TL0 itself."""
+    """@claim C-GLUE-07 · rows 07a-07e and the extensions 07a-pipe, 07c-repeats, 07c-abs, 07e-fallback: (a) CFG' =
+    J(CFG with test_files = drop(test_files)), keys in TL0's order; (b) RUN' = test_command byte for byte, else derived
+    from drop(relF0) (all .py), else TL0's RUN; (c) the handoff line's other words and every other handoff line equal
+    TL0's; (d) the run log reads RUN', every other log equal; (e) every other call equals TL0's (the lanes still run
+    the file; the check prompts follow the drop predicate); (f) returned equals TL0's whole (an absolute entry counts
+    as the file it names). Each row also reads red on TL0 itself."""
     assert_row(C07, name, tmp_path)
 
 
@@ -749,5 +760,7 @@ def test_C_GLUE_07_listed_file_drops_out_of_the_handoff_files_and_derived_run_co
 def test_C_GLUE_07_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
     """@claim C-GLUE-07 · R18: each fault the doc names (the no-test_command branch unfiltered, RUN from the unfiltered
     list, test_command rebuilt, the lanes' list filtered, the returned lists filtered, CFG keys reordered) and each
-    extension fault, planted in the sample, turns its rows red for its reason; each null-oracle does too."""
+    extension fault (the test_command branch unfiltered, an extra CFG key, a dedupe, the match before the prefix strip
+    on the handoff's list, the log or the handoff line changed, RUN derived where TL0 falls back), planted in the
+    sample, turns its rows red for its reason; each null-oracle does too."""
     check_mutant(C07, name, tmp_path)
