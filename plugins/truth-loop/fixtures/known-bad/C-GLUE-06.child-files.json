@@ -312,6 +312,45 @@
    "today": "red: TL0 keeps the tests/test_old.py pair in claims-check-final and claims-check-spec",
    "bf_contains": "the command line is not TL0's minus the S pairs"
   },
+  "06d-prefixes": {
+   "why": "extension of 06d and 06d-review: the other two prefixes of TL's own strip (the doc's rel names four: the review, tests and claims worktrees and the repo root). Both answers list the file under the repo root and under the claims worktree; each entry matches after the full strip, so a hand-rolled strip that knows fewer prefixes leaves a pair in",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    },
+    "patch": {
+     "tests.by_model.model-t.test_files": [
+      "$REPO/tests/test_old.py",
+      "$WT(claims)/tests/test_old.py",
+      "tests/test_acme.py"
+     ]
+    },
+    "final_test_files": [
+     "$WT(claims)/tests/test_old.py",
+     "$REPO/tests/test_old.py",
+     "tests/test_acme.py"
+    ]
+   },
+   "expect": {
+    "kind": "drop",
+    "tests": {
+     "claims-check": [
+      "tests/test_acme.py"
+     ],
+     "claims-check-final": [
+      "tests/test_acme.py"
+     ],
+     "claims-check-spec": [
+      "tests/test_acme.py"
+     ]
+    }
+   },
+   "today": "red: TL0 keeps the tests/test_old.py pair (twice) in all three checks",
+   "bf_contains": "the command line is not TL0's minus the S pairs"
+  },
   "06e": {
    "why": "S names a file no list holds (non-lane): nothing changes and nothing throws",
    "setup": {
@@ -584,6 +623,31 @@
     }
    ],
    "problem_contains": "claims-check-final #1: the command line is not TL0's minus the S pairs"
+  },
+  {
+   "name": "own-prefix-strip",
+   "why": "extension of the match-before-strip faults: a hand-rolled strip that knows only the review and tests worktrees (TL's own rel also strips the claims worktree and the repo root), so an entry under the repo root or the claims worktree keeps its pair in all three checks (06d and 06d-review plant only the two prefixes it knows)",
+   "rows": [
+    "06d-prefixes"
+   ],
+   "edits": [
+    {
+     "find": "const dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(rel(f))) : xs)",
+     "replace": "const dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(rel(f))) : xs)\nconst relTwo = (f) => { let s = String(f); for (const p of [WT('review'), WT('tests')]) { if (s.startsWith(p + '/')) s = s.slice(p.length + 1) } return s }"
+    },
+    {
+     "find": "const testFiles1 = dropReg((tests.r.test_files || []).map(rel).filter(isTestFile))",
+     "replace": "const testFiles1 = (tests.r.test_files || []).filter((f) => !REG.has(relTwo(f))).map(rel).filter(isTestFile)"
+    },
+    {
+     "find": "const relTestFiles = dropReg(relTestFiles0)",
+     "replace": "const relTestFiles = ((review.final_test_files && review.final_test_files.length ? review.final_test_files : tests.r.test_files) || []).filter((f) => !REG.has(relTwo(f))).map(rel).filter(isTestFile)"
+    }
+   ],
+   "problem_contains": [
+    "claims-check #1: the command line is not TL0's minus the S pairs",
+    "claims-check-final #1: the command line is not TL0's minus the S pairs"
+   ]
   },
   {
    "name": "sorted-after-filter",

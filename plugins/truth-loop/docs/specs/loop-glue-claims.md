@@ -384,25 +384,31 @@ that throw is not pinned.
     tests/test_old_two.py stay (the other direction of a near name).
   - 06d-review = 06d on the review's list: it holds `<WT('review')>/tests/test_old.py` and tests/test_acme.py →
     claims-check-final and claims-check-spec lose the pair.
+  - 06d-prefixes = the other two prefixes of rel: the tests answer [`<repo>/tests/test_old.py`,
+    `<WT('claims')>/tests/test_old.py`, tests/test_acme.py] and the review's list [`<WT('claims')>/tests/test_old.py`,
+    `<repo>/tests/test_old.py`, tests/test_acme.py] → all three checks name [tests/test_acme.py] (both entries match
+    after the full strip).
 
 **Violation.** A pair left in one check; a pair removed for a file outside S (a base-name, suffix or substring match,
-in either direction; a match before the prefix strip, on any of the three lists); the order or the repeats changed; a
-claims check, a spec check or the handoff run with no `--tests` (a list the filter emptied that does not stop the run).
+in either direction); a pair left for a file in S (a match before the prefix strip, on any of the three lists, or a
+strip that knows fewer than rel's four prefixes); the order or the repeats changed; a claims check, a spec check or the
+handoff run with no `--tests` (a list the filter emptied that does not stop the run).
 **B_f.** Rows 06a–06d, 06f–06h and the extension rows on TL₀ → red, each for the reason its row names (06e holds
 on TL₀ and pairs with 06a).
 **Mutants.** only claims-check-final filtered (06a); claims-check unfiltered (06a, 06b, 06d; 06g sees it as a check
 run on the listed file); claims-check-spec unfiltered (06a–06c); claims-check-final unfiltered (06a–06c); a base-name
 match (06c, 06c-short); a suffix match (06c; the other direction 06c-short); a substring match on the stem
-(06c-short); the match before the prefix strip (06d; on the review's list 06d-review); the list sorted after the
-filter (06c, 06c-short: 06a's kept files already sort that way); the check lines also deduped (06b-repeats); only the
-review's own list filtered (06b-fallback); the no-file check read before the filter (06g); the emptied-list throw
-removed, or made after the first final check (06h); a repeat refused instead of counted once (06f); a prompt outside
-the three naming the listed files (06e). Null-oracles: one file of S, one file of 06a's list, TL₀'s result perturbed
-(06a, 06e).
+(06c-short); the match before the prefix strip (06d; on the review's list 06d-review); a strip that knows only the
+review and tests worktrees (06d-prefixes); the list sorted after the filter (06c, 06c-short: 06a's kept files already
+sort that way); the check lines also deduped (06b-repeats); only the review's own list filtered (06b-fallback); the
+no-file check read before the filter (06g); the emptied-list throw removed, or made after the first final check (06h);
+a repeat refused instead of counted once (06f); a prompt outside the three naming the listed files (06e).
+Null-oracles: one file of S, one file of 06a's list, TL₀'s result perturbed (06a, 06e).
 **Tautology.** T comes from TL₀. The S file sits in the middle of 06a's list, so a filter that cuts the first or the
-last file reads red; 06e shows that an S matching nothing changes nothing. 06h takes the calls and the log lines
-before the throw from TL₀'s own record up to its first `claims-check-final`, so a throw placed earlier (a call
-missing) or later (a final check made) reads red.
+last file reads red; 06e shows that an S matching nothing changes nothing; 06d-prefixes lists the file under the repo
+root and under the claims worktree in both answers, so a strip short of either prefix leaves a pair. 06h takes the
+calls and the log lines before the throw from TL₀'s own record up to its first `claims-check-final`, so a throw
+placed earlier (a call missing) or later (a final check made) reads red.
 **Today.** TL₀ keeps every pair, and for 06g and 06h it runs the checks (and the handoff) over the listed file and
 goes on: 06a–06d, 06f–06h and every extension row red; 06e holds today and pairs with 06a.
 
@@ -442,6 +448,9 @@ handoff line).
     C-ACME-01.json]; RUN′ `python3 -m pytest -q tests/test_acme.py tests/test_acme.py` (drop keeps repeats).
   - 07c-abs = 07c with the review list [`<WT('review')>/tests/test_old.py`, tests/test_acme.py] → CFG′.test_files
     [tests/test_acme.py]; RUN′ `python3 -m pytest -q tests/test_acme.py` (the file leaves after TL's prefix strip).
+  - 07c-prefixes = 07c-abs with the other two prefixes of rel (= 06d-prefixes: the review's list holds
+    `<WT('claims')>/tests/test_old.py` and `<repo>/tests/test_old.py` beside tests/test_acme.py) → CFG′.test_files
+    [tests/test_acme.py]; RUN′ `python3 -m pytest -q tests/test_acme.py`.
   - 07e-fallback = the else arm of (b): the tests author's run_command `pytest -q tests/test_acme.py tests/test_old.py
     && npx jest web/acme.test.js`, no test_command, final_test_files [acme, old, web/acme.test.js], S =
     {tests/test_old.py} → a kept file ends `.js`, so RUN′ = RUN = that command byte for byte (it still names test_old:
@@ -449,20 +458,23 @@ handoff line).
 
 **Violation.** CFG′ keeps an S file; RUN′ keeps one where TL derives it; test_command changed; a lane prompt or the
 lanes' run command loses the file; the returned lists filtered; another CFG key moved or added; the filter also
-dedupes, or matches before the prefix strip; the run-command log or the handoff line changes beyond RUN′ and CFG′.
+dedupes, matches before the prefix strip or strips fewer than rel's four prefixes; the run-command log or the handoff
+line changes beyond RUN′ and CFG′.
 **B_f.** Rows 07a–07e and the extension rows on TL₀ → red.
 **Mutants.** the no-test_command branch unfiltered (07a, 07c); the test_command branch unfiltered (07b, 07d, 07a-pipe);
 RUN derived from the unfiltered list (07a, 07c, 07e); RUN derived even where TL₀ falls back to the author's command
 (07e-fallback); test_command rebuilt without the S file (07b); the lanes' file list filtered (07a: the lane prompts
 change); the returned lists filtered (07a); CFG keys reordered (07a); a CFG key added (07a); the filter also dedupes
 (07c-repeats); the handoff's list also sorted, or cut to its test files, after the filter (07c, 07c-repeats: 07a's kept
-files already sort that way and all are tests); the match before the prefix strip on the handoff's list (07c-abs); the
-run-command log from the unfiltered command (07a); a word added to the handoff line (07a). Null-oracles: one file of S,
-of the doc's run command or of its CFG′ list (07a, 07c).
+files already sort that way and all are tests); the match before the prefix strip on the handoff's list (07c-abs); a
+strip that knows only the review and tests worktrees (07c-prefixes); the run-command log from the unfiltered command
+(07a); a word added to the handoff line (07a). Null-oracles: one file of S, of the doc's run command or of its CFG′
+list (07a, 07c).
 **Tautology.** CFG and RUN come from shell words, never from a substring search, so an S path inside another word
 cannot fake a drop; CFG gets compared both parsed and as J text. 07c keeps a fixture behind a test file, so a handoff
-list sorted or cut to its test files reads red. 07a-pipe and 07e-fallback keep the listed file in
-RUN′ on purpose (R5 and its twin), so only CFG′ may lose it there; a build that also cuts RUN′ reads red.
+list sorted or cut to its test files reads red; 07c-prefixes lists the file under the repo root and under the claims
+worktree, so a strip short of either prefix reads red. 07a-pipe and 07e-fallback keep the listed file in RUN′ on
+purpose (R5 and its twin), so only CFG′ may lose it there; a build that also cuts RUN′ reads red.
 **Today.** TL₀ keeps S's files: every row red.
 
 #### C-GLUE-08 · review_resume swaps each lane's Worktree line for the resume line, in place, and changes nothing else

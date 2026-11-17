@@ -123,6 +123,38 @@
    "today": "red: TL0's handoff locks and runs tests/test_old.py",
    "bf_contains": "(a) CFG' parsed differs"
   },
+  "07c-prefixes": {
+   "why": "extension of 07c-abs = 06d-review, with the other two prefixes of TL's own strip (= 06d-prefixes): the review answer lists the file under the repo root and under the claims worktree, so CFG' and RUN' drop it after the full strip, and a hand-rolled strip that knows fewer prefixes leaves it in",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    },
+    "patch": {
+     "tests.by_model.model-t.test_files": [
+      "$REPO/tests/test_old.py",
+      "$WT(claims)/tests/test_old.py",
+      "tests/test_acme.py"
+     ]
+    },
+    "final_test_files": [
+     "$WT(claims)/tests/test_old.py",
+     "$REPO/tests/test_old.py",
+     "tests/test_acme.py"
+    ]
+   },
+   "expect": {
+    "kind": "handoff",
+    "cfg_test_files": [
+     "tests/test_acme.py"
+    ],
+    "run": "python3 -m pytest -q tests/test_acme.py"
+   },
+   "today": "red: TL0's handoff locks and runs tests/test_old.py",
+   "bf_contains": "(a) CFG' parsed differs"
+  },
   "07d": {
    "why": "C-TRUTH-31's 31b-files review list with test_command: the second test file goes, the JS test stays",
    "setup": {
@@ -483,6 +515,24 @@
     {
      "find": "dropReg((review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).map(rel))",
      "replace": "(review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).filter((f) => !REG.has(f)).map(rel)"
+    }
+   ],
+   "problem_contains": "(a) CFG' parsed differs"
+  },
+  {
+   "name": "own-prefix-strip-handoff",
+   "why": "extension of the match-before-strip fault on the handoff's list: a hand-rolled strip that knows only the review and tests worktrees, so an entry under the repo root or the claims worktree stays in CFG'.test_files (07c-abs plants only the review prefix)",
+   "rows": [
+    "07c-prefixes"
+   ],
+   "edits": [
+    {
+     "find": "const dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(rel(f))) : xs)",
+     "replace": "const dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(rel(f))) : xs)\nconst relTwo = (f) => { let s = String(f); for (const p of [WT('review'), WT('tests')]) { if (s.startsWith(p + '/')) s = s.slice(p.length + 1) } return s }"
+    },
+    {
+     "find": "dropReg((review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).map(rel))",
+     "replace": "(review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).filter((f) => !REG.has(relTwo(f))).map(rel)"
     }
    ],
    "problem_contains": "(a) CFG' parsed differs"
