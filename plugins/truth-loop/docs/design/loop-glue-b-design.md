@@ -69,7 +69,12 @@ hand has worked twice. What (b) costs: the owner route stays a human step the co
 What (a) costs: a second family of locked tests changes, and a new facts slot needs its own truth
 round. Pass/fail (b): a cap-round answer with one FAIL-CLOSED survivor throws a message that names it
 under `owner picks:` and names no kill row; a round-2 answer with one FAIL-OPEN survivor throws
-today's message plus its tag.
+today's message plus its tag. How a run ends under (b): after a cap-round throw, the orchestrator
+records each owner pick in the claims doc's section 4 with its default, then re-runs the same
+`judge_round` with a new `kill_sha`; the judge reads section 4, so a recorded pick reads equivalent and
+the run reaches its handoff (slice 2 ended this way: its round-5 leftovers became section 4 items 7 to
+10, and round 6 confirmed 0 survivors). Option (a) needs its own design and sign-off, since it
+re-opens locked gate tests.
 
 #### E-GLUEB-04 · A blind spec lens in the build loop (the sample-copy gap)
 Cites D-PIPE-INVARIANTS (independent checks) and two runs: the slice 2 truth step copied 67 of 130
@@ -107,9 +112,22 @@ C-GLUE-03. Pass/fail: the SKILL.md line exists in the section that lists the sta
 1. **Where an owner pick goes (E-GLUEB-03):** (a) facts slot + review gate, or (b) child only, routed
    by hand? Default: (b) now; (a) as its own later slice.
 2. **Round cap default (E-GLUEB-02):** `judge_cap` 3 (slice A's shape: frozen at round 2, confirm at
-   3), or 6 (slice 2's shape)? Default: 3; a run may pass its own.
-3. **Blind lens (E-GLUEB-04):** an opt-in arg the pipeline passes, or on by default? Default: opt-in
-   (on by default would change today's three-lens run and its locked labels).
+   3), or larger? Default: 3; a run may pass its own. Slice 2 does not fit either number: it planted
+   fresh in rounds 1 to 4, froze in round 5 and confirmed in round 6, because the cap rule arrived
+   mid-run; a cap of 6 under this design freezes from round 2. Settled without a pick: the default
+   applies only when a run leaves the arg out, and a low cap fails closed (more picks reach the
+   owner, never a silent pass).
+3. **Blind lens (E-GLUEB-04):** an opt-in arg the pipeline passes, or on by default? Default: opt-in.
+   Settled by C-HAN-09 (b)/(c) and C-GLUE-03: a run keeps three lenses, today's labels and the four
+   statuses, so on-by-default turns locked tests red. The build of E-GLUEB-04 also updates the execute
+   SKILL.md lines that say "three adversarial lenses", and its added SKILL.md lines get the
+   quoted-path hand scan (loop-glue claims section 4 item 13(b)).
 4. **Spec gaps the blind reviews found** (slice 2: phase list, `skipped` after `plan_failed`, null
    error, entry order; slice A: which message wins for a bad lane plus a bad new arg, "whitespace",
    mixed-type ids): fold into the next revision of each claims doc, not into this slice. Default: yes.
+   Settled by the I2 severity rule: wording gaps never block; each goes in as an open question with a
+   default.
+5. **Q1 settled the same way:** the owner's rule fixes what happens to a leftover (fail-closed goes to
+   the owner as a pick with a default; the last round only confirms); only the storage place stays
+   open, and (b) fails closed (the child still stops). So the one owner act left: the sign-off of
+   E-GLUEB-01..05.
