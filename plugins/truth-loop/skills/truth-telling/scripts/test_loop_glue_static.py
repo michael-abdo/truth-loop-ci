@@ -73,7 +73,7 @@ each fault must turn its helper red for its own named reason. HARNESS_11 and HAR
 entry or in a sample, and the runner must refuse and name the reason (a class the doc does not name, a fault or sample
 that does not parse, an edit that changes nothing, an exemption that acts on nothing, a sample that misses its row, a
 null target that survives, an expect that differs, a probe deny list that reads clean, a pinned digest refused for
-another reason, a wrong hit length, an entry with no fault, a control that moves the result); a failure output that
+another reason, a wrong hit length, a hit beyond the changed line, an entry with no fault, a control that moves the result); a failure output that
 leaks a matched text is refused by its own test. DOC_FAULTS edits the doc so that a pin must trip, in order (a row
 renamed, a glob or a root dropped or changed, a class pattern, the hex range, the operand-end set, a planted line, a hit
 length, the class letters of a row, the quote-rule words, the family and file names unticked, a word added or unticked
@@ -84,10 +84,12 @@ masking, the agnostic reader (exit 2, hits, no entry or text printed), the name 
 and the row runners their own cases. Every doc constant of this file (rows, plants and their lengths, roots, globs,
 patterns, bounds, the class letters of each row) has a pin against the doc's text (R10).
 The sweep ran offline, with its script outside the repo: some 270 planted faults in this file's own code, each run on
-the four samples, and a fault counts as killed when some test turns red. All but six turn one red. Those six change no
-behaviour: a token never spans a line break, a token fixes its class, a `~/` start in the quote rule equals the
-separate `~/` rule, the base text's return-code check sits behind the sha256 pin, the pin holds the digest and not the
-commit, and a stray-line check sits behind two assertions that already catch it. On the real files every test stays
+the four samples, and a fault counts as killed when some test turns red. All but four turn one red. Those four change no
+behaviour: a token fixes its class, a `~/` start in the quote rule equals the separate `~/` rule, the base text's
+return-code check sits behind the sha256 pin, and the pin holds the digest and not the commit. (Two more first read as
+equal and a second-model judge broke them: old lines joined by a space in ADD, which passes a base name that holds a
+space, now read red in the glue11 test; the stray-line check of the mutant runner, now read red by the HARNESS_11 case
+hit-beyond-the-changed-line.) On the real files every test stays
 red, so there only the real-row halves can move the set of red tests; the sweep planted a fault in each of them and
 each fault moved the set.
 
@@ -961,6 +963,9 @@ def cases(table, cid):
     return [pytest.param(*row[1:], id=row[1]) for row in table if row[0] == cid]
 
 
+HOME_LINE = "const scriptDirEarly = A.scripts_dir || '~/.claude/skills/truth-telling/scripts'"  # a TL line with its own ~/ path
+HOME_NOTE = " // the default home of the skill"
+NEXT_LINE = "const FIXTURES = A.fixtures_dir || 'fixtures/known-bad'"  # the TL line right below it
 # C-GLUE-11's mutant runner: a changed descriptor entry or sample must stop it, for the reason the check names
 HARNESS_11 = {  # case: (the mutant it starts from, a change to its entry m and to the sample texts g, the refusal)
     "class-not-the-docs": ("plant-claim-id", lambda m, g: put(m, ["expect", "classes"], ["b"]), "is not the doc's"),
@@ -998,6 +1003,11 @@ HARNESS_11 = {  # case: (the mutant it starts from, a change to its entry m and 
     "plant-expect-differs": ("plant-run-id-in-ex", lambda m, g: put(m, ["expect", "classes"], ["a"]),
                              "want {'empty': [], 'classes': ['a']}"),
     "entry-without-a-fault": ("plant-claim-id", lambda m, g: m.pop("plant"), "no plant, edit, each, swap, oracle or deny"),
+    "hit-beyond-the-changed-line": ("edit-keeps-old-hit", lambda m, g: (  # the sample keeps its old hit; the edit moves it
+        g.update(tl=g["tl"].replace(HOME_LINE + "\n", HOME_LINE + HOME_NOTE + "\n")),
+        put(m, ["edit", "find"], HOME_LINE + HOME_NOTE + "\n" + NEXT_LINE + "\n"),
+        put(m, ["edit", "replace"], NEXT_LINE + "\n" + HOME_LINE + HOME_NOTE + "\n"),
+        put(m, ["expect", "classes"], ["d"]), m.pop("exempts")), "hits beyond the changed line"),
 }
 # C-GLUE-12's mutant runner
 HARNESS_12 = {
@@ -1298,6 +1308,9 @@ def test_C_GLUE_11_glue11_counts_empty_adds_and_hits_and_spares_the_old_hit_of_a
     names = ("acme-claims.md",)
     named = glue11({"ex": "k\n// acme-claims.md", "tl": "k\nq"}, {"ex": "k", "tl": "k"}, names, "11a")
     assert named == {"empty": [], "hits": [["ex", 2, "e", 14]]}
+    spaced = ("test_a b.py",)  # a name that holds a space: old lines read one by one, never joined into one line
+    split = glue11({"ex": "k\nz test_a b.py", "tl": "k\nq"}, {"ex": "k\nx test_a\nb.py y", "tl": "k"}, spaced, "11a")
+    assert split == {"empty": [], "hits": [["ex", 2, "e", 11]]}
     today_11("11a")
 
 
