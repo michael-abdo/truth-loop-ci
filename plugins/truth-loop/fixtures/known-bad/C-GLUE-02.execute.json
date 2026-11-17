@@ -1,0 +1,380 @@
+{
+ "claim": "C-GLUE-02",
+ "doc": "docs/specs/loop-glue-claims.md",
+ "lane": "execute",
+ "what": "With no later id to name, every execute call stays byte for byte today's: each call of a unit with an empty later list and each relay call (anchor:start, guard:<tag>:<key>) equals EX0's prompt for the same label; the label lists of both texts match the row's.",
+ "cases": [
+  {
+   "name": "02a",
+   "why": "the handoff-anchor 09b shape: the house unit alone, verify:spec blocks in all three rounds, 16 calls; every prompt and the whole record equal EX0's",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit: touch only src/",
+      "test_ids": [
+       "tests/test_x.py::test_one"
+      ]
+     }
+    ],
+    "block": [
+     "verify:spec:u1",
+     "verify:spec:u1:r1",
+     "verify:spec:u1:r2"
+    ]
+   },
+   "expect": {
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2"
+    ],
+    "scope": "all",
+    "scope_calls": 16
+   },
+   "today": "holds today (EX0 against EX0): 16 calls, u1 blocked, every prompt the same"
+  },
+  {
+   "name": "02b",
+   "why": "01a's u3 calls (the last unit): implement, guard and three lens prompts equal EX0's",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_b2",
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "u3",
+      "spec": "stub unit u3: touch only src/u3/",
+      "test_ids": [
+       "tests/test_acme.py::test_c1"
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "implement:u2",
+     "guard:impl:u2",
+     "verify:spec:u2",
+     "verify:rules:u2",
+     "verify:tests:u2",
+     "implement:u3",
+     "guard:impl:u3",
+     "verify:spec:u3",
+     "verify:rules:u3",
+     "verify:tests:u3"
+    ],
+    "scope": "unit:u3",
+    "scope_calls": 5
+   },
+   "today": "holds today: u3's five prompts the same"
+  },
+  {
+   "name": "02c",
+   "why": "later units list only own or earlier ids: L_0 = L_1 = L_2 = []; every call and the whole record equal EX0's (no rule that names nothing)",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1",
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "u3",
+      "spec": "stub unit u3: touch only src/u3/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "implement:u2",
+     "guard:impl:u2",
+     "verify:spec:u2",
+     "verify:rules:u2",
+     "verify:tests:u2",
+     "implement:u3",
+     "guard:impl:u3",
+     "verify:spec:u3",
+     "verify:rules:u3",
+     "verify:tests:u3"
+    ],
+    "scope": "all",
+    "scope_calls": 16
+   },
+   "today": "holds today: 16 calls, every prompt the same"
+  },
+  {
+   "name": "02d",
+   "why": "01b's four relay calls (anchor:start, guard:impl:u1, guard:fix1:u1, guard:fix2:u1) equal EX0's while u1's own prompts gain the rule",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_b2",
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "u3",
+      "spec": "stub unit u3: touch only src/u3/",
+      "test_ids": [
+       "tests/test_acme.py::test_c1"
+      ]
+     }
+    ],
+    "block": [
+     "verify:spec:u1",
+     "verify:spec:u1:r1",
+     "verify:spec:u1:r2"
+    ]
+   },
+   "expect": {
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2"
+    ],
+    "scope": "relay",
+    "scope_calls": 4
+   },
+   "today": "holds today: the four relay prompts the same"
+  },
+  {
+   "name": "02e",
+   "why": "01e's u4 calls (the last of four units) equal EX0's",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "u3",
+      "spec": "stub unit u3: touch only src/u3/",
+      "test_ids": [
+       "tests/test_acme.py::test_c1"
+      ]
+     },
+     {
+      "key": "u4",
+      "spec": "stub unit u4: touch only src/u4/",
+      "test_ids": [
+       "tests/test_acme.py::test_d1"
+      ]
+     }
+    ],
+    "block": [
+     "verify:tests:u2"
+    ]
+   },
+   "expect": {
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "implement:u2",
+     "guard:impl:u2",
+     "verify:spec:u2",
+     "verify:rules:u2",
+     "verify:tests:u2",
+     "fix:u2:r1",
+     "guard:fix1:u2",
+     "verify:spec:u2:r1",
+     "verify:rules:u2:r1",
+     "verify:tests:u2:r1",
+     "implement:u3",
+     "guard:impl:u3",
+     "verify:spec:u3",
+     "verify:rules:u3",
+     "verify:tests:u3",
+     "implement:u4",
+     "guard:impl:u4",
+     "verify:spec:u4",
+     "verify:rules:u4",
+     "verify:tests:u4"
+    ],
+    "scope": "unit:u4",
+    "scope_calls": 5
+   },
+   "today": "holds today: u4's five prompts the same"
+  }
+ ],
+ "mutants": [
+  {
+   "name": "rule-with-an-empty-list-for-every-unit",
+   "rows": [
+    "02a",
+    "02b",
+    "02c"
+   ],
+   "edits": [
+    {
+     "find": "(LATER[i].length ? `",
+     "replace": "(true ? `"
+    }
+   ],
+   "problem_contains": "differs from today's prompt"
+  },
+  {
+   "name": "rule-with-an-empty-list-for-the-last-unit",
+   "rows": [
+    "02a",
+    "02b",
+    "02e"
+   ],
+   "edits": [
+    {
+     "find": "(LATER[i].length ? `",
+     "replace": "(LATER[i].length || i === LATER.length - 1 ? `"
+    }
+   ],
+   "problem_contains": "differs from today's prompt",
+   "sweep_rows": [
+    "01a",
+    "01e"
+   ]
+  },
+  {
+   "name": "rule-in-guard-prompts",
+   "rows": [
+    "02d"
+   ],
+   "edits": [
+    {
+     "find": "const a = await agent(relayPrompt(ANCHOR.commit, ANCHOR.path), {",
+     "replace": "const a = await agent(relayPrompt(ANCHOR.commit, ANCHOR.path) + laterRule(args.units.indexOf(u)), {"
+    }
+   ],
+   "problem_contains": "differs from today's prompt",
+   "sweep_rows": [
+    "01b",
+    "03d"
+   ]
+  },
+  {
+   "name": "builder-text-leading-newline-dropped",
+   "rows": [
+    "02a"
+   ],
+   "edits": [
+    {
+     "find": "const COMMON = `\nYou are implementing",
+     "replace": "const COMMON = `You are implementing"
+    }
+   ],
+   "problem_contains": "differs from today's prompt",
+   "sweep_rows": [
+    "01a"
+   ]
+  },
+  {
+   "name": "builder-text-rebuilt-with-one-blank-changed",
+   "rows": [
+    "02a"
+   ],
+   "edits": [
+    {
+     "find": "let summary = await agent(`${COMMON}",
+     "replace": "let summary = await agent(`${COMMON.replace('Hard rules for this unit:', 'Hard rules for this unit: ')}"
+    }
+   ],
+   "problem_contains": "differs from today's prompt"
+  },
+  {
+   "name": "null-oracle-expected-prompt-perturbed",
+   "rows": [
+    "02a"
+   ],
+   "edits": [],
+   "problem_contains": "differs from today's prompt",
+   "oracle": {
+    "perturb": "implement:u1"
+   }
+  }
+ ]
+}
