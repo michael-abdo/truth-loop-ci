@@ -1,0 +1,631 @@
+{
+ "claim": "C-GLUE-01",
+ "doc": "docs/specs/loop-glue-claims.md",
+ "lane": "execute",
+ "what": "An earlier unit's builder, fixer and lens prompts gain one rule line naming exactly the later units' ids. Ids read tests/test_acme.py::test_<x>; the test compares each prompt with EX0's for the same label (Insert of 0.1) and every other part of the record with EX0's.",
+ "cases": [
+  {
+   "name": "01a",
+   "why": "three units, no block: u1's implement and three lens prompts gain RULE([b2, b1, c1]), u2's four gain RULE([c1]), u3's stay EX0's; the build-step-7 shape (an earlier unit read blocked on a later unit's ids)",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_b2",
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "u3",
+      "spec": "stub unit u3: touch only src/u3/",
+      "test_ids": [
+       "tests/test_acme.py::test_c1"
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "implement:u2",
+     "guard:impl:u2",
+     "verify:spec:u2",
+     "verify:rules:u2",
+     "verify:tests:u2",
+     "implement:u3",
+     "guard:impl:u3",
+     "verify:spec:u3",
+     "verify:rules:u3",
+     "verify:tests:u3"
+    ],
+    "later": {
+     "u1": [
+      "tests/test_acme.py::test_b2",
+      "tests/test_acme.py::test_b1",
+      "tests/test_acme.py::test_c1"
+     ],
+     "u2": [
+      "tests/test_acme.py::test_c1"
+     ],
+     "u3": []
+    },
+    "five_kinds": {
+     "u1": 4,
+     "u2": 4,
+     "u3": 4
+    }
+   },
+   "today": "observed on EX0: 16 calls, u1, u2 and u3 verified; no prompt holds a `Later units:` line, and u1's prompts name no id of u2 or u3"
+  },
+  {
+   "name": "01b",
+   "why": "01a with verify:spec blocking in every round: all 12 u1 calls of the five kinds (implement, fix r1, fix r2, nine lens calls) gain RULE(L_0); u1 ends blocked; no u2 or u3 call",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_b2",
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "u3",
+      "spec": "stub unit u3: touch only src/u3/",
+      "test_ids": [
+       "tests/test_acme.py::test_c1"
+      ]
+     }
+    ],
+    "block": [
+     "verify:spec:u1",
+     "verify:spec:u1:r1",
+     "verify:spec:u1:r2"
+    ]
+   },
+   "expect": {
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2"
+    ],
+    "later": {
+     "u1": [
+      "tests/test_acme.py::test_b2",
+      "tests/test_acme.py::test_b1",
+      "tests/test_acme.py::test_c1"
+     ],
+     "u2": [
+      "tests/test_acme.py::test_c1"
+     ],
+     "u3": []
+    },
+    "five_kinds": {
+     "u1": 12,
+     "u2": 0,
+     "u3": 0
+    }
+   },
+   "today": "observed on EX0: 16 calls, u1 blocked after two fix rounds, no u2 or u3 call; none of u1's 12 builder, fixer and lens prompts holds a `Later units:` line"
+  },
+  {
+   "name": "01c",
+   "why": "green wins: an id u1 or an earlier unit lists never joins a later list; repeats count once: L_0 = [b1, c1], L_1 = [c1], u3 stays EX0's",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1",
+       "tests/test_acme.py::test_s1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_s1",
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "u3",
+      "spec": "stub unit u3: touch only src/u3/",
+      "test_ids": [
+       "tests/test_acme.py::test_b1",
+       "tests/test_acme.py::test_a1",
+       "tests/test_acme.py::test_c1"
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "implement:u2",
+     "guard:impl:u2",
+     "verify:spec:u2",
+     "verify:rules:u2",
+     "verify:tests:u2",
+     "implement:u3",
+     "guard:impl:u3",
+     "verify:spec:u3",
+     "verify:rules:u3",
+     "verify:tests:u3"
+    ],
+    "later": {
+     "u1": [
+      "tests/test_acme.py::test_b1",
+      "tests/test_acme.py::test_c1"
+     ],
+     "u2": [
+      "tests/test_acme.py::test_c1"
+     ],
+     "u3": []
+    },
+    "five_kinds": {
+     "u1": 4,
+     "u2": 4,
+     "u3": 4
+    }
+   },
+   "today": "observed on EX0: 16 calls, all verified; no `Later units:` line"
+  },
+  {
+   "name": "01d",
+   "why": "J: u1's line holds JSON.stringify of u2's three ids exactly (the quote and the backslash escaped, the u-umlaut kept)",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_q.py::test_x[a\"b]",
+       "tests/test_q.py::test_y[c\\d]",
+       "tests/test_q.py::test_ü"
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "implement:u2",
+     "guard:impl:u2",
+     "verify:spec:u2",
+     "verify:rules:u2",
+     "verify:tests:u2"
+    ],
+    "later": {
+     "u1": [
+      "tests/test_q.py::test_x[a\"b]",
+      "tests/test_q.py::test_y[c\\d]",
+      "tests/test_q.py::test_ü"
+     ],
+     "u2": []
+    },
+    "five_kinds": {
+     "u1": 4,
+     "u2": 4
+    }
+   },
+   "today": "observed on EX0: 11 calls, both verified; u1's prompts name no id of u2"
+  },
+  {
+   "name": "01e",
+   "why": "four units, verify:tests:u2 blocks in round 0: u1's four gain RULE([b1, c1, d1]); u2's implement, fix r1 and six lens calls gain RULE([c1, d1]) (every later unit, not only the next); u3's four gain RULE([d1]); u4's stay EX0's",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "u3",
+      "spec": "stub unit u3: touch only src/u3/",
+      "test_ids": [
+       "tests/test_acme.py::test_c1"
+      ]
+     },
+     {
+      "key": "u4",
+      "spec": "stub unit u4: touch only src/u4/",
+      "test_ids": [
+       "tests/test_acme.py::test_d1"
+      ]
+     }
+    ],
+    "block": [
+     "verify:tests:u2"
+    ]
+   },
+   "expect": {
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "implement:u2",
+     "guard:impl:u2",
+     "verify:spec:u2",
+     "verify:rules:u2",
+     "verify:tests:u2",
+     "fix:u2:r1",
+     "guard:fix1:u2",
+     "verify:spec:u2:r1",
+     "verify:rules:u2:r1",
+     "verify:tests:u2:r1",
+     "implement:u3",
+     "guard:impl:u3",
+     "verify:spec:u3",
+     "verify:rules:u3",
+     "verify:tests:u3",
+     "implement:u4",
+     "guard:impl:u4",
+     "verify:spec:u4",
+     "verify:rules:u4",
+     "verify:tests:u4"
+    ],
+    "later": {
+     "u1": [
+      "tests/test_acme.py::test_b1",
+      "tests/test_acme.py::test_c1",
+      "tests/test_acme.py::test_d1"
+     ],
+     "u2": [
+      "tests/test_acme.py::test_c1",
+      "tests/test_acme.py::test_d1"
+     ],
+     "u3": [
+      "tests/test_acme.py::test_d1"
+     ],
+     "u4": []
+    },
+    "five_kinds": {
+     "u1": 4,
+     "u2": 8,
+     "u3": 4,
+     "u4": 4
+    }
+   },
+   "today": "observed on EX0: 26 calls (u2 one fix round), all four verified; no `Later units:` line"
+  }
+ ],
+ "mutants": [
+  {
+   "name": "null-target-ex0",
+   "rows": [
+    "01a",
+    "01b",
+    "01c",
+    "01d",
+    "01e"
+   ],
+   "edits": [],
+   "problem_contains": "is not today's prompt plus exactly the one rule line",
+   "target": "base"
+  },
+  {
+   "name": "null-oracle-l0-drops-b1",
+   "rows": [
+    "01a"
+   ],
+   "edits": [],
+   "problem_contains": "is not today's prompt plus exactly the one rule line",
+   "oracle": {
+    "later": {
+     "u1": [
+      "tests/test_acme.py::test_b2",
+      "tests/test_acme.py::test_c1"
+     ]
+    }
+   }
+  },
+  {
+   "name": "null-oracle-rule-word-changed",
+   "rows": [
+    "01a"
+   ],
+   "edits": [],
+   "problem_contains": "is not today's prompt plus exactly the one rule line",
+   "oracle": {
+    "rule_word": [
+     [
+      "Neither",
+      "Never"
+     ]
+    ]
+   }
+  },
+  {
+   "name": "line-in-the-implementer-prompt-only",
+   "rows": [
+    "01a",
+    "01b"
+   ],
+   "edits": [
+    {
+     "find": "const v = await agent(l.prompt(u, summary) + laterRule(ui) + scoped, {",
+     "replace": "const v = await agent(l.prompt(u, summary) + scoped, {"
+    },
+    {
+     "find": "${JSON.stringify(u.test_ids)}${laterRule(ui)}\\n\\nYour predecessor",
+     "replace": "${JSON.stringify(u.test_ids)}\\n\\nYour predecessor"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "no-line-in-fix-prompts",
+   "rows": [
+    "01b"
+   ],
+   "edits": [
+    {
+     "find": "${JSON.stringify(u.test_ids)}${laterRule(ui)}\\n\\nYour predecessor",
+     "replace": "${JSON.stringify(u.test_ids)}\\n\\nYour predecessor"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "no-line-in-the-spec-lens",
+   "rows": [
+    "01a"
+   ],
+   "edits": [
+    {
+     "find": "const v = await agent(l.prompt(u, summary) + laterRule(ui) + scoped, {",
+     "replace": "const v = await agent(l.prompt(u, summary) + (l.id === 'spec' ? '' : laterRule(ui)) + scoped, {"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "no-line-in-the-rules-lens",
+   "rows": [
+    "01a"
+   ],
+   "edits": [
+    {
+     "find": "const v = await agent(l.prompt(u, summary) + laterRule(ui) + scoped, {",
+     "replace": "const v = await agent(l.prompt(u, summary) + (l.id === 'rules' ? '' : laterRule(ui)) + scoped, {"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "no-line-in-the-tests-lens",
+   "rows": [
+    "01a"
+   ],
+   "edits": [
+    {
+     "find": "const v = await agent(l.prompt(u, summary) + laterRule(ui) + scoped, {",
+     "replace": "const v = await agent(l.prompt(u, summary) + (l.id === 'tests' ? '' : laterRule(ui)) + scoped, {"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "no-line-from-round-1-on",
+   "rows": [
+    "01b"
+   ],
+   "edits": [
+    {
+     "find": "const v = await agent(l.prompt(u, summary) + laterRule(ui) + scoped, {",
+     "replace": "const v = await agent(l.prompt(u, summary) + (round ? '' : laterRule(ui)) + scoped, {"
+    },
+    {
+     "find": "${JSON.stringify(u.test_ids)}${laterRule(ui)}\\n\\nYour predecessor",
+     "replace": "${JSON.stringify(u.test_ids)}\\n\\nYour predecessor"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "later-is-every-units-ids",
+   "rows": [
+    "01a"
+   ],
+   "edits": [
+    {
+     "find": "const green = new Set(args.units.slice(0, i + 1).flatMap((v) => v.test_ids))",
+     "replace": "const green = new Set()"
+    },
+    {
+     "find": "for (const v of args.units.slice(i + 1)) for",
+     "replace": "for (const v of args.units) for"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "later-is-own-and-later-ids",
+   "rows": [
+    "01a"
+   ],
+   "edits": [
+    {
+     "find": "const green = new Set(args.units.slice(0, i + 1).flatMap((v) => v.test_ids))",
+     "replace": "const green = new Set(args.units.slice(0, i).flatMap((v) => v.test_ids))"
+    },
+    {
+     "find": "for (const v of args.units.slice(i + 1)) for",
+     "replace": "for (const v of args.units.slice(i)) for"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "later-is-the-next-units-ids-only",
+   "rows": [
+    "01e"
+   ],
+   "edits": [
+    {
+     "find": "for (const v of args.units.slice(i + 1)) for",
+     "replace": "for (const v of args.units.slice(i + 1, i + 2)) for"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "later-sorted",
+   "rows": [
+    "01a"
+   ],
+   "edits": [
+    {
+     "find": "  return later\n})",
+     "replace": "  return later.sort()\n})"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "later-keeps-repeats",
+   "rows": [
+    "01c"
+   ],
+   "edits": [
+    {
+     "find": "if (!green.has(id) && !later.includes(id)) later.push(id)",
+     "replace": "if (!green.has(id)) later.push(id)"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "later-keeps-an-earlier-units-id",
+   "rows": [
+    "01c"
+   ],
+   "edits": [
+    {
+     "find": "const green = new Set(args.units.slice(0, i + 1).flatMap((v) => v.test_ids))",
+     "replace": "const green = new Set(args.units.slice(i, i + 1).flatMap((v) => v.test_ids))"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "ids-joined-with-comma-space",
+   "rows": [
+    "01d"
+   ],
+   "edits": [
+    {
+     "find": "${JSON.stringify(LATER[i])}",
+     "replace": "[${LATER[i].map((x) => JSON.stringify(x)).join(', ')}]"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "rule-written-into-the-done-line",
+   "rows": [
+    "01a"
+   ],
+   "edits": [
+    {
+     "find": "agent(`${COMMON}\\n\\nUNIT ${u.key}\\n${u.spec}\\nTest ids that must be green: ${JSON.stringify(u.test_ids)}${laterRule(ui)}`, { label: `implement:",
+     "replace": "agent(`${LATER[ui].length ? COMMON.replace('Show the run.', 'Show the run. ' + laterRule(ui).slice(1)) : COMMON}\\n\\nUNIT ${u.key}\\n${u.spec}\\nTest ids that must be green: ${JSON.stringify(u.test_ids)}`, { label: `implement:"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "rule-line-twice",
+   "rows": [
+    "01a"
+   ],
+   "edits": [
+    {
+     "find": "${JSON.stringify(u.test_ids)}${laterRule(ui)}`, { label: `implement:",
+     "replace": "${JSON.stringify(u.test_ids)}${laterRule(ui)}${laterRule(ui)}`, { label: `implement:"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "rule-word-changed-in-the-code",
+   "rows": [
+    "01a"
+   ],
+   "edits": [
+    {
+     "find": "Neither fix them nor block on them.",
+     "replace": "Never fix them nor block on them."
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  }
+ ]
+}
