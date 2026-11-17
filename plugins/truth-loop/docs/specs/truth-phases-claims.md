@@ -927,7 +927,7 @@ not, outside `.truth/` and `docs/inspections/<S>-spec-inspection.md`; untracked 
 It writes nothing (C-TRUTH-04). **Scope** `plan`. **Evidence** E3, E4.
 **Rows.** 24a G (facts name `model-c`), no claim row → `acme-1`, null; 24b a passing `drive claim` row → `model-c`,
 though the facts name another; another slug's row (`acme-1`) → null; 24c claims or spec edited and committed after
-the pass → null, restored byte for byte → `model-c`; 24d a later failing row, a blank-model pass (a null model, `""`, a space, a tab; the last three
+the pass → null, restored byte for byte → `model-c`; 24d a later failing row (also one written with a model name, `ledger.py gate --status fail --model`, alone and after a `model-c` pass), a blank-model pass (a null model, `""`, a space, a tab; the last three
 written by `ledger.py gate --model`, also after a `model-c` pass), a latest row on other bytes → null; 24e taken branch or folder names → the next free n; 24f twice in a row → equal answers, ledger
 bytes kept; 24g detached HEAD; `src/x.py` modified (alone, beside a changed ledger or report, staged), the report
 of another slug (`docs/inspections/acme-1-spec-inspection.md`), another file under `docs/inspections/`,
@@ -1025,7 +1025,9 @@ with facts added at B, sha ≠ S → `facts_changed`; sha = S, `none` with equal
 24g's tree states, but the report of another slug (`docs/inspections/other-spec-inspection.md`, dirty) is exempt too
 → adopted (adopt names no slug); 26h half a pair, a blank S → `usage`; 26i remote refs equal; 26j B changes a
 tracked file that holds an uncommitted local edit adopt ignores (`.truth/x.txt`, the inspection report) → exit 2
-(any `<token>: <detail>`), HEAD, refs and the file's bytes as before.
+(any `<token>: <detail>`), HEAD, refs and the file's bytes as before; 26k B adds a path that exists locally as an
+ignored file (an ignore rule hides it) or as an untracked one → exit 2 (any `<token>: <detail>`), HEAD, refs and the
+local bytes as before, never `adopted: true` (the predicate's "untracked files kept"; §4 item 8(d)).
 **Tautology.** Each refusal checks HEAD unchanged; a merge, reset, moved ref, push or lost edit reads red. The sweep
 after the build plants what a scratch TG cannot show: a rename read by its new path alone (26b move-out); the first
 or the last of two repeated flags winning (26b, 26d); a name match that crosses `/` or finds `test` anywhere (26b:
