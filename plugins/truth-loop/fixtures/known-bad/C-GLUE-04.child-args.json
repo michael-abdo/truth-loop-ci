@@ -1,0 +1,605 @@
+{
+ "claim": "C-GLUE-04",
+ "doc": "docs/specs/loop-glue-claims.md",
+ "lane": "child-args",
+ "what": "Without the new args, or with [] and false (and with the four keys present as undefined), the child gives TL0's record in every mode; each row's expect is a row check read on TL0's record",
+ "lanes": {
+  "test_units": [
+   {
+    "key": "lane-a",
+    "claim_ids": [
+     "C-ACME-01"
+    ],
+    "brief": "the first claim",
+    "new_test_file": "tests/test_lane_a.py",
+    "edit_files": [
+     "tests/test_old.py"
+    ]
+   },
+   {
+    "key": "lane-b",
+    "claim_ids": [
+     "C-ACME-02"
+    ],
+    "brief": "the second claim",
+    "new_test_file": "tests/test_lane_b.py"
+   }
+  ],
+  "units_test_files": [
+   "tests/test_old.py"
+  ]
+ },
+ "rows": {
+  "04a": {
+   "why": "plain with spec_path: all four kill prompts and the handoff run, so a stray KILL line, a bare newline or a claims commit that J drops shows in the record",
+   "setup": {
+    "mode": "plain"
+   },
+   "expect": {
+    "labels": {
+     "claims": 1,
+     "tests": 2,
+     "claims-check": 1,
+     "review": 1,
+     "claims-check-final": 1,
+     "claims-check-spec": 1,
+     "claims-recheck": 1,
+     "equivalents-judge": 1,
+     "handoff": 1
+    },
+    "throws": false,
+    "holds": {
+     "handoff": [
+      "\"claims_commit\":\"c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3\""
+     ]
+    }
+   },
+   "today": "holds (TL is TL0 today, so every run gives TL0's record); paired with 06a: red"
+  },
+  "04b": {
+   "why": "gate_scripts_dir and facts_path, base facts holding carried names (the data of C-TRUTH-32's 32a): the re-check and judge prompts end with carried text, where a KILL line would follow",
+   "setup": {
+    "mode": "gate",
+    "recheck": {
+     "model-c": "empty"
+    },
+    "base_facts": {
+     "schema": "truth-review-facts/1",
+     "slug": "acme",
+     "models": {
+      "claims": "model-c",
+      "tests": "model-t",
+      "review": "model-r",
+      "recheck": "model-k",
+      "equivalents": "model-j"
+     },
+     "recheck": {
+      "changed": true,
+      "entries": 2,
+      "contradicts": [
+       "C-ACME-09 e15",
+       "claims §0.4"
+      ],
+      "invented": [],
+      "toothless": []
+     },
+     "equivalents": {
+      "checked": 1,
+      "survivors": [
+       "M7"
+      ],
+      "judged": [
+       "M7"
+      ],
+      "details": {
+       "M7": {
+        "input": "I7",
+        "breaks": "B7",
+        "kill_row": "K7"
+       }
+      }
+     },
+     "independence_ok": true,
+     "bound": {
+      "claims": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "tests": {
+       "tests/test_acme.py": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+      },
+      "fixtures": {
+       "fixtures/known-bad/C-ACME-01.json": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+       "fixtures/known-bad/C-ACME-02.json": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+      }
+     },
+     "carried": {
+      "contradicts": [],
+      "toothless": [
+       "C-ACME-01"
+      ],
+      "survivors": [
+       "M9"
+      ],
+      "details": {
+       "M9": {
+        "input": "I9",
+        "breaks": "B9",
+        "kill_row": "K9"
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "labels": {
+     "facts-base": 1,
+     "facts-write": 2,
+     "facts-commit": 2,
+     "claims-check-final": 1,
+     "claims-check-spec": 1,
+     "claims-recheck": 1,
+     "equivalents-judge": 1,
+     "handoff": 1
+    },
+    "throws": false,
+    "holds": {
+     "claims-recheck": [
+      "- C-ACME-09 e15",
+      "- claims §0.4",
+      "- C-ACME-01"
+     ],
+     "equivalents-judge": [
+      "- M7: input I7; breaks B7; kill row K7",
+      "- M9: input I9; breaks B9; kill row K9"
+     ]
+    }
+   },
+   "today": "holds (TL is TL0 today, so every run gives TL0's record); paired with 06a: red"
+  },
+  "04c": {
+   "why": "test_command given: the handoff takes it byte for byte and locks the claims_check list",
+   "setup": {
+    "mode": "testcmd"
+   },
+   "expect": {
+    "labels": {
+     "claims": 1,
+     "tests": 2,
+     "claims-check": 1,
+     "review": 1,
+     "claims-check-final": 1,
+     "claims-check-spec": 1,
+     "claims-recheck": 1,
+     "equivalents-judge": 1,
+     "handoff": 1
+    },
+    "throws": false,
+    "holds": {
+     "handoff": [
+      "'pytest -q tests/test_acme.py'"
+     ]
+    }
+   },
+   "today": "holds (TL is TL0 today, so every run gives TL0's record); paired with 06a: red"
+  },
+  "04d": {
+   "why": "gate_scripts_dir and test_command together: the pipeline's child args",
+   "setup": {
+    "mode": "gate+testcmd"
+   },
+   "expect": {
+    "labels": {
+     "facts-base": 1,
+     "facts-write": 2,
+     "facts-commit": 2,
+     "claims-check-final": 1,
+     "claims-check-spec": 1,
+     "claims-recheck": 1,
+     "equivalents-judge": 1,
+     "handoff": 1
+    },
+    "throws": false,
+    "holds": {
+     "handoff": [
+      "'pytest -q tests/test_acme.py'"
+     ]
+    }
+   },
+   "today": "holds (TL is TL0 today, so every run gives TL0's record); paired with 06a: red"
+  },
+  "04e": {
+   "why": "lanes: two lanes, units_test_files holding one existing file, lane-a with edit_files; the lane Worktree lines (the resume swap's place) and tests/test_old.py in every check (a pasted default list's target) both show",
+   "setup": {
+    "mode": "plain",
+    "lanes": true
+   },
+   "expect": {
+    "labels": {
+     "claims": 1,
+     "tests:lane-a": 1,
+     "tests:lane-b": 1,
+     "tests-merge": 1,
+     "claims-check": 1,
+     "review:lane-a": 1,
+     "review:lane-b": 1,
+     "review-merge": 1,
+     "claims-check-final": 1,
+     "claims-check-spec": 1,
+     "claims-recheck": 1,
+     "equivalents-judge": 1,
+     "handoff": 1
+    },
+    "throws": false,
+    "holds": {
+     "review:lane-a": [
+      "worktree add -b truth/acme-1-review-lane-a "
+     ],
+     "review:lane-b": [
+      "worktree add -b truth/acme-1-review-lane-b "
+     ],
+     "claims-check": [
+      "/tests/test_old.py "
+     ],
+     "claims-check-final": [
+      "/tests/test_old.py "
+     ],
+     "claims-check-spec": [
+      "/tests/test_old.py "
+     ],
+     "handoff": [
+      "tests/test_old.py"
+     ]
+    }
+   },
+   "today": "holds (TL is TL0 today, so every run gives TL0's record); paired with 06a: red"
+  },
+  "04f": {
+   "why": "resumed claims (claims_branch, claims_sha): no claims call; the re-check and judge model is fable",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "claims_branch": "truth/acme-0-claims",
+     "claims_sha": "c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5"
+    },
+    "recheck": {
+     "fable": "clean"
+    },
+    "judge": {
+     "fable": "clean"
+    }
+   },
+   "expect": {
+    "labels": {
+     "claims": 0,
+     "tests": 2,
+     "claims-check": 1,
+     "claims-recheck": 1,
+     "equivalents-judge": 1,
+     "handoff": 1
+    },
+    "throws": false
+   },
+   "today": "holds (TL is TL0 today, so every run gives TL0's record); paired with 06a: red"
+  },
+  "04g": {
+   "why": "a CONTRADICTS throw: the run stops after the re-check, before the judge and the handoff",
+   "setup": {
+    "mode": "plain",
+    "recheck": {
+     "model-c": "contradicts"
+    }
+   },
+   "expect": {
+    "labels": {
+     "claims-recheck": 1,
+     "equivalents-judge": 0,
+     "handoff": 0
+    },
+    "throws": true,
+    "throw_has": [
+     "reviewer-written claims contradict the spec"
+    ]
+   },
+   "today": "holds (TL is TL0 today, so every run gives TL0's record); paired with 06a: red"
+  },
+  "04h": {
+   "why": "a survivors throw: the run stops after the judge, before the handoff",
+   "setup": {
+    "mode": "plain",
+    "judge": {
+     "model-c": "survivors"
+    }
+   },
+   "expect": {
+    "labels": {
+     "claims-recheck": 1,
+     "equivalents-judge": 1,
+     "handoff": 0
+    },
+    "throws": true,
+    "throw_has": [
+     "mutant(s) the review called equivalent tell the builds apart"
+    ]
+   },
+   "today": "holds (TL is TL0 today, so every run gives TL0's record); paired with 06a: red"
+  },
+  "04i": {
+   "why": "the re-check's and the judge's first models answer nothing: each prompt goes out twice (fallback)",
+   "setup": {
+    "mode": "plain",
+    "recheck": {
+     "model-c": null,
+     "opus": "clean"
+    },
+    "judge": {
+     "model-c": null,
+     "opus": "clean"
+    }
+   },
+   "expect": {
+    "labels": {
+     "claims-recheck": 2,
+     "equivalents-judge": 2,
+     "handoff": 1
+    },
+    "throws": false
+   },
+   "today": "holds (TL is TL0 today, so every run gives TL0's record); paired with 06a: red"
+  },
+  "04j": {
+   "why": "no test_command, final_test_files with a repeat and a fixture: TL0 keeps the repeat in the final and spec checks and all three files in the handoff, so a filter that dedupes shows",
+   "setup": {
+    "mode": "plain",
+    "final_test_files": [
+     "tests/test_acme.py",
+     "tests/test_acme.py",
+     "fixtures/known-bad/C-ACME-01.json"
+    ]
+   },
+   "expect": {
+    "labels": {
+     "claims": 1,
+     "tests": 2,
+     "claims-check": 1,
+     "review": 1,
+     "claims-check-final": 1,
+     "claims-check-spec": 1,
+     "claims-recheck": 1,
+     "equivalents-judge": 1,
+     "handoff": 1
+    },
+    "throws": false,
+    "count": {
+     "claims-check-final": {
+      "/tests/test_acme.py": 2
+     },
+     "claims-check-spec": {
+      "/tests/test_acme.py": 2
+     }
+    },
+    "holds": {
+     "handoff": [
+      "fixtures/known-bad/C-ACME-01.json"
+     ]
+    }
+   },
+   "today": "holds (TL is TL0 today, so every run gives TL0's record); paired with 06a: red"
+  },
+  "04k": {
+   "why": "no spec_path: no spec check runs",
+   "setup": {
+    "mode": "plain",
+    "drop_args": [
+     "spec_path"
+    ]
+   },
+   "expect": {
+    "labels": {
+     "claims-check-final": 1,
+     "claims-check-spec": 0,
+     "claims-recheck": 1,
+     "equivalents-judge": 1,
+     "handoff": 1
+    },
+    "throws": false
+   },
+   "today": "holds (TL is TL0 today, so every run gives TL0's record); paired with 06a: red"
+  }
+ },
+ "pair": {
+  "row": "06a",
+  "why": "the half that needs the build (C-GLUE-04's tautology note): lanes with units_test_files [tests/test_base.py, tests/test_old.py], S = {tests/test_old.py}",
+  "setup": {
+   "mode": "plain",
+   "args": {
+    "test_units": [
+     {
+      "key": "lane-a",
+      "claim_ids": [
+       "C-ACME-01"
+      ],
+      "brief": "the first claim",
+      "new_test_file": "tests/test_lane_a.py"
+     },
+     {
+      "key": "lane-b",
+      "claim_ids": [
+       "C-ACME-02"
+      ],
+      "brief": "the second claim",
+      "new_test_file": "tests/test_lane_b.py"
+     }
+    ],
+    "units_test_files": [
+     "tests/test_base.py",
+     "tests/test_old.py"
+    ],
+    "units_regression_files": [
+     "tests/test_old.py"
+    ]
+   }
+  },
+  "expect": {
+   "S": [
+    "tests/test_old.py"
+   ],
+   "kept": [
+    "tests/test_base.py",
+    "tests/test_lane_a.py",
+    "tests/test_lane_b.py"
+   ]
+  },
+  "today": "red: TL0 keeps every pair in the three check prompts"
+ },
+ "mutants": [
+  {
+   "name": "dedupe-while-filtering",
+   "why": "B_f: a sample that dedupes a file list while it filters",
+   "rows": [
+    "04j"
+   ],
+   "edits": [
+    {
+     "find": "const dropReg = (xs) => xs.filter((f) => !REGSET.has(rel(f)))",
+     "replace": "const dropReg = (xs) => uniq(xs.filter((f) => !REGSET.has(rel(f))))"
+    }
+   ],
+   "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "kill-undefined-without-kill-sha",
+   "why": "B_f: `\\nKILL undefined` appended without kill_sha",
+   "rows": [
+    "04a"
+   ],
+   "edits": [
+    {
+     "find": "const KILL = glueHas('kill_sha') ? `\\nKILL ${A.kill_sha}${glueHas('kill_note') ? ' ' + A.kill_note : ''}` : ''\n",
+     "replace": "const KILL = `\\nKILL ${A.kill_sha}${glueHas('kill_note') ? ' ' + A.kill_note : ''}`\n"
+    }
+   ],
+   "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "bare-newline-without-kill-sha",
+   "why": "B_f: a bare newline appended without kill_sha",
+   "rows": [
+    "04a"
+   ],
+   "edits": [
+    {
+     "find": "const KILL = glueHas('kill_sha') ? `\\nKILL ${A.kill_sha}${glueHas('kill_note') ? ' ' + A.kill_note : ''}` : ''\n",
+     "replace": "const KILL = '\\n' + (glueHas('kill_sha') ? `KILL ${A.kill_sha}${glueHas('kill_note') ? ' ' + A.kill_note : ''}` : '')\n"
+    }
+   ],
+   "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "claims-commit-from-kill-sha-alone",
+   "why": "B_f: the claims commit set from kill_sha alone, so J drops the key when kill_sha is absent",
+   "rows": [
+    "04a"
+   ],
+   "edits": [
+    {
+     "find": "claims_commit: review.sha || claims.r.sha",
+     "replace": "claims_commit: A.kill_sha"
+    }
+   ],
+   "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "false-read-as-resume",
+   "why": "B_f: review_resume false read as resume (presence, not the value)",
+   "rows": [
+    "04e"
+   ],
+   "edits": [
+    {
+     "find": "const RESUME = A.review_resume === true",
+     "replace": "const RESUME = glueHas('review_resume')"
+    }
+   ],
+   "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "pasted-default-regression-list",
+   "why": "B_f: units_regression_files defaults to a pasted list",
+   "rows": [
+    "04e"
+   ],
+   "edits": [
+    {
+     "find": "let REG = []",
+     "replace": "let REG = ['tests/test_old.py']"
+    }
+   ],
+   "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "presence-by-key-alone",
+   "why": "claims 0.1: a key whose value is undefined counts as absent; a sample that reads presence from the key alone refuses it",
+   "rows": [
+    "04a"
+   ],
+   "edits": [
+    {
+     "find": "const glueHas = (k) => Object.prototype.hasOwnProperty.call(A, k) && A[k] !== undefined\n",
+     "replace": "const glueHas = (k) => k in A\n"
+    }
+   ],
+   "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "clock-read-for-a-prompt",
+   "why": "the tautology note: a build that puts a changing value (the clock) in a prompt reads red (the stub throws on Date.now)",
+   "rows": [
+    "04a"
+   ],
+   "edits": [
+    {
+     "find": "const RESUME = A.review_resume === true\n",
+     "replace": "const RESUME = A.review_resume === true\nconst GLUE_RUN_AT = String(Date.now())\n"
+    }
+   ],
+   "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "null-target-base",
+   "why": "R18 null-target: TL0 itself as the build; the rows hold, so the 06a pair must read red",
+   "target": "base",
+   "with_pair": true,
+   "rows": [
+    "04a"
+   ],
+   "problem_contains": "pair 06a"
+  },
+  {
+   "name": "oracle-base-prompt",
+   "why": "R18 null-oracle: one word of TL0's expected record changed",
+   "rows": [
+    "04a"
+   ],
+   "oracle": {
+    "perturb_base": {
+     "label": "claims-check-final",
+     "find": "Mechanical task, no judgment.",
+     "replace": "Mechanical task, no judgement."
+    }
+   },
+   "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "oracle-pair-file",
+   "why": "R18 null-oracle: one file of S perturbed in the pair's expected value",
+   "rows": [
+    "04a"
+   ],
+   "with_pair": true,
+   "oracle": {
+    "pair_S": [
+     "tests/test_base.py"
+    ]
+   },
+   "problem_contains": "pair 06a"
+  }
+ ]
+}
