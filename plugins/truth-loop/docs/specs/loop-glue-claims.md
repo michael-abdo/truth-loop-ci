@@ -572,8 +572,10 @@ list); a hex word in capitals or glued to an underscore is no whole word of (c);
 folder outside the fourteen roots escapes (d), and in a SKILL.md a quoted one escapes too (no quote rule there, by
 design: the prose quotes placeholders); a regex literal spelled like a root (`/tmp/g`) reads as a path (a false red,
 never a false pass); (a) reads letter families only and flags the plugin's own families too (a false red); (e) reads a
-base name as a substring, so a line that merely holds one reads red (a false red); the register rows 14 and 16 stay
-shared and this claim only reads the lines.
+base name as a substring, so a line that merely holds one reads red (a false red); a base line that the build moves to
+another place counts as added, so a moved line that already holds a hit reads red (a false red: the exemption covers a
+rewrite, never a move; today's TL holds such lines); the register rows 14 and 16 stay shared and this claim only reads
+the lines.
 **Today.** ADD empty in all four files: red.
 
 #### C-GLUE-12 · Both SKILL.md files name the change where their args sit
