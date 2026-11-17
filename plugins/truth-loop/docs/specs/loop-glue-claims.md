@@ -492,8 +492,9 @@ cannot hold by chance.
 `splitlines()`; f₀ as §0.1 reads it). A replaced line counts whole, except a hit that the old lines it replaces already
 held (same class, same matched text): a rewritten base line keeps its old text. Row 11a reads f = EX and TL. Row 11b
 reads f = `skills/truth-telling/SKILL.md` and `skills/execute/SKILL.md` (register row 14: run data stays out of the
-plugin) and drops class (d), because their prose holds placeholders such as `/path/to/the/repo`. Each ADD set of the row
-holds at least one line, and no line of any holds: (a) a claim id other than `C-GLUE-<digits>`: a match of
+plugin) and reads class (d) without its quote rule (the form that starts at a quote), because their prose quotes
+placeholders such as `/path/to/the/repo` and `/loop`. Each ADD set of the row holds at least one line, and no line of
+any holds: (a) a claim id other than `C-GLUE-<digits>`: a match of
 `\bC-[A-Z]+-[0-9]+\b` outside that family; (b) a run id `\bwf_[0-9a-f]{6,}`; (c) a commit-like word: a whole word (a
 maximal run of word characters) of 7–64 characters from `[0-9a-f]` with at least one digit and one letter; (d) a path
 of this machine: a quote (`'`, `"` or a backtick) directly followed by `/` and a letter, or by `~/` (read wide, so a
@@ -513,8 +514,10 @@ line.
 **Scope** the build's EX and TL text (11a) and the two SKILL.md files (11b). **Evidence** E3 (file bytes, git); the
 agnostic check adds E1 (its own process).
 **Rows.**
-- 11a EX and TL: both ADD sets hold a line, no hit of the classes (a) to (e), and the agnostic check exits 0.
-- 11b the two SKILL.md files: both ADD sets hold a line, no hit of the classes (a), (b), (c) and (e).
+- 11a EX and TL: both ADD sets hold a line, no hit of the classes (a), (b), (c), (d) and (e), and the agnostic check
+  exits 0.
+- 11b the two SKILL.md files: both ADD sets hold a line, no hit of the classes (a), (b), (c), (d) without its quote
+  rule and (e).
 
 **Violation.** An empty ADD set (the build added nothing to that file, and a check over zero lines proves nothing, T2); a
 line of an ADD set that holds a hit of a class its row reads; the agnostic check exiting with any code but 0.

@@ -19,7 +19,7 @@
    "today": "observed 2026-11-17: red; ADD(EX) and ADD(TL) hold no line (both files equal their base texts), no class hit, the agnostic check exits 0"
   },
   "11b": {
-   "why": "The build's SKILL.md changes hold no run's data either (register row 14: into the plugin): ADD of the truth-telling and the execute SKILL.md holds at least one line each and no class (a), (b), (c) or (e) hit; class (d) skips the SKILL.md files, whose prose holds placeholders such as /path/to/the/repo.",
+   "why": "The build's SKILL.md changes hold no run's data either (register row 14: into the plugin): ADD of the truth-telling and the execute SKILL.md holds at least one line each and no class (a), (b), (c) or (e) hit and no class (d) hit read without its quote rule: a ~/ path or a path under a machine root counts; a quoted path alone starts nothing, because the SKILL.md prose quotes placeholders such as /path/to/the/repo and /loop.",
    "setup": {
     "truth": "build",
     "execute": "build",
@@ -328,17 +328,126 @@
   {
    "name": "control-skill-path-text",
    "row": "11b",
-   "why": "Control (stays green): (d) skips the SKILL.md files, whose prose holds placeholders such as /path/to/the/repo.",
+   "why": "Control (stays green): row 11b reads (d) without its quote rule, so the SKILL.md prose that quotes placeholders such as /path/to/the/repo and /loop (single, double or backtick quotes) is no hit.",
    "plant": {
     "file": "truth",
     "after": "## Step 1 — Run the loop",
-    "line": "Run it in /path/to/the/repo or in '/path/to/the/repo' as a quoted path."
+    "line": "Run it in /path/to/the/repo or in '/path/to/the/repo', \"/path/to/the/repo\" or `/path/to/the/repo`; `/loop` repeats it."
    },
    "expect": {
     "empty": [],
     "classes": []
    },
    "today": "observed 2026-11-17: on the sample, classes [] at the changed line only; then 11b on the real files reads red (ADD of both SKILL.md files holds no line)"
+  },
+  {
+   "name": "skill-plant-home-path",
+   "row": "11b",
+   "why": "(d) in the truth-telling SKILL.md: a ~/ path in an added line (a hit although the row reads (d) without its quote rule).",
+   "plant": {
+    "file": "truth",
+    "after": "## Step 1 — Run the loop",
+    "line": "Keep the notes of a run in ~/acme/run before you start."
+   },
+   "expect": {
+    "empty": [],
+    "classes": [
+     "d"
+    ]
+   },
+   "today": "observed 2026-11-17: on the sample, classes ['d'] at the changed line only; then 11b on the real files reads red (ADD of both SKILL.md files holds no line)"
+  },
+  {
+   "name": "skill-plant-root-path",
+   "row": "11b",
+   "why": "(d) in the execute SKILL.md: an unquoted path under a machine root in an added line (a hit although the row reads (d) without its quote rule).",
+   "plant": {
+    "file": "execute",
+    "after": "## Step 1 — Split into units (you)",
+    "line": "Write the log of a run to {root:tmp}acme/run.log first."
+   },
+   "expect": {
+    "empty": [],
+    "classes": [
+     "d"
+    ]
+   },
+   "today": "observed 2026-11-17: on the sample, classes ['d'] at the changed line only; then 11b on the real files reads red (ADD of both SKILL.md files holds no line)"
+  },
+  {
+   "name": "skill-plant-quoted-root-path",
+   "row": "11b",
+   "why": "(d) in the execute SKILL.md: a quoted path under a machine root in an added line (a quote before a root does not hide it).",
+   "plant": {
+    "file": "execute",
+    "after": "## Step 1 — Split into units (you)",
+    "line": "Write the log of a run to '{root:Users}acme/run.log' first."
+   },
+   "expect": {
+    "empty": [],
+    "classes": [
+     "d"
+    ]
+   },
+   "today": "observed 2026-11-17: on the sample, classes ['d'] at the changed line only; then 11b on the real files reads red (ADD of both SKILL.md files holds no line)"
+  },
+  {
+   "name": "each-skill-path-rules",
+   "row": "11b",
+   "why": "(d) without its quote rule: a quoted path alone starts nothing (a quote of any kind, a letter or a slash after it), a ~/ path and a path under a machine root still start one, and a root right after a quote counts once.",
+   "each": [
+    {
+     "line": "see '/acme/x'",
+     "hits": []
+    },
+    {
+     "line": "see \"/acme/x\" and `/loop`",
+     "hits": []
+    },
+    {
+     "line": "see '/acme/x' ~/y",
+     "hits": [
+      [
+       "d",
+       3
+      ]
+     ]
+    },
+    {
+     "line": "x '~/y'",
+     "hits": [
+      [
+       "d",
+       3
+      ]
+     ]
+    },
+    {
+     "line": "see {root:tmp}x y",
+     "hits": [
+      [
+       "d",
+       6
+      ]
+     ]
+    },
+    {
+     "line": "see '{root:Users}acme'",
+     "hits": [
+      [
+       "d",
+       11
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "empty": [],
+    "classes": [
+     "d"
+    ]
+   },
+   "today": "observed 2026-11-17: each synthetic line gives exactly its listed hits (class, length) read as row 11b reads them; then 11b on the real files reads red (ADD of both SKILL.md files holds no line)"
   },
   {
    "name": "null-target-truth",

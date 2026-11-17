@@ -6,10 +6,10 @@ held (a rewritten base line keeps its old text). Row 11a reads EX (skills/execut
 (skills/truth-telling/scripts/truth-loop.workflow.js); row 11b reads the two SKILL.md files. Each ADD set holds a line,
 and no ADD line holds (a) a match of \bC-[A-Z]+-[0-9]+\b outside the C-GLUE-<digits> family; (b) a match of
 \bwf_[0-9a-f]{6,}; (c) a whole word (a maximal \w+ run) of 7 to 64 characters from [0-9a-f] with a digit and a letter;
-(d) a path of this machine (11a only: SKILL.md prose holds placeholders such as /path/to/the/repo): a quote (' " or a
-backtick) directly followed by / and a letter or by ~/ (read wide: a closing quote counts too; a quote alone in a regex
-literal such as /'/g starts nothing), or ~/ or one of the doc's fourteen machine roots anywhere (not after a word
-character, a dot or a }); (e) the base name of a file that `git ls-files` lists under the plugin and that one of the
+(d) a path of this machine (row 11b reads it without its quote rule: SKILL.md prose quotes placeholders such as
+/path/to/the/repo and /loop): a quote (' " or a backtick) directly followed by / and a letter or by ~/ (read wide: a
+closing quote counts too; a quote alone in a regex literal such as /'/g starts nothing), or ~/ or one of the doc's
+fourteen machine roots anywhere (not after a word character, a dot or a }); (e) the base name of a file that `git ls-files` lists under the plugin and that one of the
 doc's ten globs matches, the doc's own name excepted. Row 11a also runs the agnostic check from the plugin root as the
 plugin gate runs it with the user's deny list: it exits 0 with no hit. A missing deny list exits 2 and reads red, never
 a skip. A failure shows file, line, class and length of a hit, never the matched text, an entry or a line's text.
@@ -101,7 +101,8 @@ DOC = os.path.join(PLUGIN, DOC_REL)
 
 ROWS = {C11: ["11a", "11b"], C12: ["12a", "12b", "12c"]}  # the doc's rows (rows-listed guard, R10)
 ROW_FILES = {"11a": ("ex", "tl"), "11b": ("truth", "execute")}  # the files whose ADD a C-GLUE-11 row reads
-ROW_CLASSES = {"11a": "abcde", "11b": "abce"}  # (d) skips the SKILL.md files: their prose holds /path/to/the/repo
+# D = class (d) without its quote rule: the SKILL.md prose quotes placeholders such as /path/to/the/repo and /loop
+ROW_CLASSES = {"11a": "abcde", "11b": "abcDe"}
 ROW11_EXPECT = {"11a": {"empty": [], "hits": [], "agnostic_exit": 0}, "11b": {"empty": [], "hits": []}}
 DOC_MUTANTS = {  # the doc's B_f and mutants plus 0.4's null-target and null-oracle (the same guard)
     C11: ["plant-claim-id", "plant-run-id", "plant-commit-word", "plant-quoted-path", "plant-test-file-name",
@@ -225,9 +226,12 @@ def regex_quote(line, i):
     return i >= 1 and line[i - 1] == "/" and not (i >= 2 and OPERAND_END.fullmatch(line[i - 2]))
 
 
-def path_hits(line):
-    """(d): the path tokens `line` starts, one per start index (a token runs to the next space or quote)."""
-    starts = {m.start() + 1 for m in QUOTE_PATH.finditer(line) if not regex_quote(line, m.start())}
+def path_hits(line, quoted=True):
+    """(d): the path tokens `line` starts, one per start index (a token runs to the next space or quote). `quoted`
+    False drops the quote rule: only ~/ and the machine roots start a token."""
+    starts = set()
+    if quoted:
+        starts = {m.start() + 1 for m in QUOTE_PATH.finditer(line) if not regex_quote(line, m.start())}
     starts |= {m.start() for m in HOME_PATH.finditer(line)} | {m.start() for m in ROOT_PATH.finditer(line)}
     out = []
     for i in sorted(starts):
@@ -237,7 +241,8 @@ def path_hits(line):
 
 
 def line_hits(line, names, classes="abcde"):
-    """Every (class, text) the doc's classes find in `line`; the text stays inside the test, nothing prints it."""
+    """Every (class, text) the doc's classes find in `line`; the text stays inside the test, nothing prints it. `D`
+    reads class (d) without its quote rule and reports it as (d)."""
     hits = []
     if "a" in classes:
         hits += [("a", m.group(0)) for m in CLASS_A.finditer(line) if not OWN_FAMILY.fullmatch(m.group(0))]
@@ -246,8 +251,8 @@ def line_hits(line, names, classes="abcde"):
     if "c" in classes:
         hits += [("c", w) for w in WORD.findall(line)
                  if HEX_WORD.fullmatch(w) and re.search(r"[0-9]", w) and re.search(r"[a-f]", w)]
-    if "d" in classes:
-        hits += [("d", t) for t in path_hits(line)]
+    if "d" in classes or "D" in classes:
+        hits += [("d", t) for t in path_hits(line, quoted="d" in classes)]
     if "e" in classes:
         hits += [("e", n) for n in names if n in line]
     return hits
@@ -451,6 +456,11 @@ def plant_line(cid, name):
     return got[0].get("plant", {}).get("line") if len(got) == 1 else None
 
 
+def row_bullets(rows):
+    """{row: its bullet's text} of the one-line Rows paragraph."""
+    return {m.group(1): m.group(2) for m in re.finditer(r"- (\d\d[a-z]) (.*?)(?= - \d\d[a-z] |\Z)", rows)}
+
+
 def doc_problems(cid, text=None):
     """The test's constants against the doc's own text (or `text`, an edited copy a harness test hands in): a doc edit
     the test does not follow reads red (R10)."""
@@ -463,6 +473,13 @@ def doc_problems(cid, text=None):
     if named != ROWS[cid]:
         p.append(f"{DOC_REL}: the Rows of {cid} name {named}; the test lists {ROWS[cid]}")
     if cid == C11:
+        for r, bullet in row_bullets(rows).items():
+            letters, quote_off = "".join(re.findall(r"\(([a-e])\)", bullet)), "without its quote rule" in bullet
+            if r in ROW_CLASSES and (letters != ROW_CLASSES[r].lower() or quote_off != ("D" in ROW_CLASSES[r])):
+                p.append(f"{DOC_REL}: row {r} reads the classes ({letters}{', no quote rule' if quote_off else ''}) in the "
+                         f"doc; the test reads {ROW_CLASSES[r]}")
+        if ("without its quote rule" in pred) != any("D" in c for c in ROW_CLASSES.values()):
+            p.append(f"{DOC_REL}: the Predicate and the test disagree on whether a row reads (d) without its quote rule")
         if sorted(g for g in t if "*" in g) != sorted(NAME_GLOBS):
             p.append(f"{DOC_REL}: the globs of (e) are {sorted(g for g in t if '*' in g)}; the test lists {sorted(NAME_GLOBS)}")
         for rx in (CLASS_A, CLASS_B):
@@ -964,6 +981,14 @@ DOC_FAULTS = [  # (claim, name, anchor (once in the section), what replaces it, 
     (C11, "glob-changed", "`*-design.md`", "`*-design.mdx`", ("the globs of (e)",)),
     (C11, "class-a-pattern", "`\\bC-[A-Z]+-[0-9]+\\b`", "`\\bC-[A-Z]+-[0-9]\\b`", ("does not spell the pattern",)),
     (C11, "class-b-pattern", "`\\bwf_[0-9a-f]{6,}`", "`\\bwf_[0-9a-f]{5,}`", ("does not spell the pattern",)),
+    (C11, "row-11b-quote-rule-unsaid", "(d) without its quote\n  rule and (e)", "(d) and (e)", ("row 11b reads the classes",)),
+    (C11, "row-11b-class-dropped", "(c), (d) without its quote\n  rule", "(c) without its quote\n  rule", ("row 11b reads the classes",)),
+    (C11, "row-11a-class-dropped", "(c), (d) and (e), and the agnostic check", "(c) and (e), and the agnostic check",
+     ("row 11a reads the classes",)),
+    (C11, "row-11a-quote-rule-said", "(c), (d) and (e), and the agnostic check",
+     "(c), (d) without its quote rule and (e), and the agnostic check", ("row 11a reads the classes",)),
+    (C11, "predicate-quote-rule-unsaid", "reads class (d) without its quote rule (the form that starts at a quote)",
+     "reads class (d) (the form that starts at a quote)", ("the Predicate and the test disagree",)),
     (C11, "root-dropped", "`srv`, ", "", ("the machine roots of (d)",)),
     (C11, "root-changed", "`Applications`", "`Application`", ("the machine roots of (d)",)),
     (C11, "hex-range", "7–64 characters", "7–65 characters", ("the commit-like word range of (c)",)),
@@ -1049,9 +1074,9 @@ def test_C_GLUE_11_the_lines_the_build_adds_hold_no_run_data(name):
     """@claim C-GLUE-11 · 11a: against EX0 and TL0 (git show at base 09ee981b, full sha256 checked), ADD(EX) and
     ADD(TL) each hold a line and no ADD line holds a claim id outside C-GLUE-<digits>, a run id, a commit-like word, a
     path of this machine or a listed test, claims, map, handoff, spec or design file name; the agnostic check exits 0
-    from the plugin root. 11b: the same without the path class for the two SKILL.md files. A hit prints file, line,
-    class and length, never its text. today: RED (EX, TL and both SKILL.md files equal their base texts: every ADD set
-    is empty)."""
+    from the plugin root. 11b: the same for the two SKILL.md files, the path class without its quote rule. A hit prints
+    file, line, class and length, never its text. today: RED (EX, TL and both SKILL.md files equal their base texts:
+    every ADD set is empty)."""
     run_row_11(name)
 
 
@@ -1162,8 +1187,12 @@ def test_C_GLUE_11_a_quote_alone_in_a_regex_literal_starts_no_path_and_a_root_st
     assert path_hits("x = '~/a b'") == ["~/a"]
     assert path_hits("see ~/a/b") == ["~/a/b"]
     assert path_hits("/'/g") == [] and path_hits("'a/b'") == [] and path_hits("x = '/9/y'") == []
+    for line in ("x = '/acme/run'", 'x = "/acme/run"', "x = `/acme/run`", "run `/loop` or '/9/y'"):
+        assert path_hits(line, quoted=False) == [], line  # no quote rule: a quoted placeholder starts nothing
+    assert path_hits("x = '~/a b'", quoted=False) == ["~/a"] and path_hits("see ~/a/b", quoted=False) == ["~/a/b"]
+    assert path_hits("x '" + root("Users") + "a'", quoted=False) == [root("Users") + "a"] == path_hits("x '" + root("Users") + "a'")
     for r in ROOTS:
-        assert path_hits("cd " + root(r) + "x y") == [root(r) + "x"], r
+        assert path_hits("cd " + root(r) + "x y") == [root(r) + "x"] == path_hits("cd " + root(r) + "x y", quoted=False), r
         assert path_hits("cd " + SLASH + r) == [], r
         for before in "a.}":
             assert path_hits(before + root(r) + "x") == [], (r, before)
@@ -1172,8 +1201,9 @@ def test_C_GLUE_11_a_quote_alone_in_a_regex_literal_starts_no_path_and_a_root_st
 
 def test_C_GLUE_11_line_hits_finds_each_class_and_reads_only_the_classes_it_is_given():
     """@claim C-GLUE-11 · the five classes on one line each: an id outside the own family (the own family's id passes), a
-    run id, a commit-like word (not a run id's tail), a path, a listed name; a class not asked for finds nothing. Ends
-    with the row on the real files. today: RED (the last half needs the build)."""
+    run id, a commit-like word (not a run id's tail), a path, a listed name; a class not asked for finds nothing; D
+    finds a path without its quote rule (a quoted /acme/y stays no hit, ~/ and a root still count). Ends with the row
+    on the real files. today: RED (the last half needs the build)."""
     other, own, run, word = "C-" + "ACME" + "-12", C11[:-2] + "205", "wf_" + "0a1b2c3d", "0a1b2c3d"
     assert line_hits(f"see {other} and {own}", ()) == [("a", other)]
     assert line_hits("x " + run, ()) == [("b", run)]
@@ -1185,13 +1215,18 @@ def test_C_GLUE_11_line_hits_finds_each_class_and_reads_only_the_classes_it_is_g
     for cls in "abcde":
         assert [c for c, _ in line_hits(mixed, ("acme-claims.md",), cls)] == [cls], cls
     assert [c for c, _ in line_hits(mixed, ("acme-claims.md",), "abce")] == ["a", "b", "c", "e"]
+    assert [c for c, _ in line_hits(mixed, ("acme-claims.md",), "abcDe")] == ["a", "b", "c", "e"]  # D: no quote rule
+    assert line_hits("`/acme/y` and ~/y and " + root("tmp") + "z", (), "D") == [("d", "~/y"), ("d", root("tmp") + "z")]
+    assert line_hits("x '/acme/y'", (), "D") == [] and line_hits("x '/acme/y'", (), "dD") == [("d", "/acme/y")]
+    assert line_hits("x '/acme/y' ~/y", (), "d") == [("d", "/acme/y"), ("d", "~/y")] and line_hits("x ~/y", (), "abce") == []
     today_11("11a")
 
 
 def test_C_GLUE_11_glue11_counts_empty_adds_and_hits_and_spares_the_old_hit_of_a_rewritten_line():
     """@claim C-GLUE-11 · the row reader on synthetic texts: an ADD with no line reads empty; a hit reads [file, line,
-    class, length]; row 11b skips (d) and row 11a does not; a rewritten line keeps a hit its old line held and counts
-    a new one. Ends with the row on the real files. today: RED (the last half needs the build)."""
+    class, length]; row 11b reads (d) without its quote rule (a quoted path stays green, a ~/ path and a root path read
+    red) and row 11a reads it whole; a rewritten line keeps a hit its old line held and counts a new one. Ends with
+    the row on the real files. today: RED (the last half needs the build)."""
     run = "wf_" + "0a1b2c3d"
     one = glue11({"ex": "a\nb\n" + run, "tl": "a\nb"}, {"ex": "a\nb", "tl": "a\nb"}, (), "11a")
     assert one == {"empty": ["tl"], "hits": [["ex", 3, "b", 11]]}
@@ -1199,6 +1234,9 @@ def test_C_GLUE_11_glue11_counts_empty_adds_and_hits_and_spares_the_old_hit_of_a
     r11a = glue11({"ex": "z\n" + path, "tl": "z\nq"}, {"ex": "z", "tl": "z"}, (), "11a")
     r11b = glue11({"truth": "z\n" + path, "execute": "z\nq"}, {"truth": "z", "execute": "z"}, (), "11b")
     assert r11a == {"empty": [], "hits": [["ex", 2, "d", 7]]} and r11b == {"empty": [], "hits": []}
+    for line, length in (("see ~/acme/x", 8), ("see " + root("tmp") + "x", 6), ("see '" + root("Users") + "x'", 8)):
+        r11 = glue11({"truth": "z\n" + line, "execute": "z\nq"}, {"truth": "z", "execute": "z"}, (), "11b")
+        assert r11 == {"empty": [], "hits": [["truth", 2, "d", length]]}, line
     old = "k\nx = '~/a'"
     rewritten = glue11({"ex": "k\nx = '~/a' // " + run, "tl": "k\nq"}, {"ex": old, "tl": "k"}, (), "11a")
     assert rewritten == {"empty": [], "hits": [["ex", 2, "b", 11]]}
