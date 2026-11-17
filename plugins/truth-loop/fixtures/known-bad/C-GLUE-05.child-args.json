@@ -253,6 +253,44 @@
    },
    "today": "red: TL0 reads none of the four args, so the row runs to its end"
   },
+  "05m-absent": {
+   "why": "extension, lanes: units_test_files absent altogether (the key left out, not null) with an entry listed: 05m holds a present list that lacks the entry, so a guard that reads only a present list lets this row through",
+   "setup": {
+    "args": {
+     "test_units": [
+      {
+       "key": "lane-a",
+       "claim_ids": [
+        "C-ACME-01"
+       ],
+       "brief": "the first claim",
+       "new_test_file": "tests/test_lane_a.py",
+       "edit_files": [
+        "tests/test_old.py"
+       ]
+      },
+      {
+       "key": "lane-b",
+       "claim_ids": [
+        "C-ACME-02"
+       ],
+       "brief": "the second claim",
+       "new_test_file": "tests/test_lane_b.py"
+      }
+     ],
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "units_regression_files"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args; it runs its claims call, then throws its own check `test_units needs units_test_files` (a check that runs after the first agent call)"
+  },
   "05n": {
    "why": "the string \"true\" (lanes, where true itself is allowed)",
    "setup": {
@@ -1258,6 +1296,20 @@
     {
      "find": "    if (LANES && !(Array.isArray(A.units_test_files) && A.units_test_files.includes(e))) throw bad('is not in units_test_files')\n",
      "replace": ""
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "urf-member-only-when-present",
+   "why": "the member check kept only for a present list: if (LANES && Array.isArray(A.units_test_files) && !A.units_test_files.includes(e)) throw bad('is not in units_test_files'); with units_test_files absent the entry passes, the claims agent runs and today's later check throws a message that does not name units_regression_files",
+   "rows": [
+    "05m-absent"
+   ],
+   "edits": [
+    {
+     "find": "    if (LANES && !(Array.isArray(A.units_test_files) && A.units_test_files.includes(e))) throw bad('is not in units_test_files')\n",
+     "replace": "    if (LANES && Array.isArray(A.units_test_files) && !A.units_test_files.includes(e)) throw bad('is not in units_test_files')\n"
     }
    ],
    "problem_contains": "agent calls"

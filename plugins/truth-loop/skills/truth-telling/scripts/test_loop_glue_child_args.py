@@ -105,8 +105,8 @@ ROWS = {  # the doc's rows plus listed extensions (rows-listed guard, R10)
     C04: ["04a", "04b", "04c", "04d", "04e", "04f", "04g", "04h", "04i", "04j", "04k"],
     C05: [f"05{x}" for x in "abcdefghijklmnopqrstuvwxyz"] + [f"05a{x}" for x in "abcdefghijklmnopqrstu"]
     + ["05f-mid", "05h-space", "05h-tab", "05h-newline", "05h-paren", "05h-open", "05h-close", "05i-prefix",
-       "05i-suffix", "05i-tsx", "05q-empty", "05s-pipeline", "05ak-facts", "05ak-doctrine", "05an-ts", "05an-chars",
-       "05aq-kill", "05au-blank", "05au-combined"],
+       "05i-suffix", "05i-tsx", "05m-absent", "05q-empty", "05s-pipeline", "05ak-facts", "05ak-doctrine", "05an-ts",
+       "05an-chars", "05aq-kill", "05au-blank", "05au-combined"],
 }
 MUTANTS = {  # the faults each claim names, plus listed extras (mutants-listed guard)
     C04: ["dedupe-while-filtering", "kill-undefined-without-kill-sha", "bare-newline-without-kill-sha",
@@ -117,7 +117,8 @@ MUTANTS = {  # the faults each claim names, plus listed extras (mutants-listed g
           "null-target-base", "oracle-base-prompt", "oracle-pair-file"],
     C05: ["check-removed-urf-array", "check-removed-urf-string", "check-removed-urf-space", "check-removed-urf-root",
           "check-removed-urf-dotdot", "check-removed-urf-normal", "check-removed-urf-test-file",
-          "check-removed-urf-new-test-file", "check-removed-urf-member", "check-removed-rr-boolean",
+          "check-removed-urf-new-test-file", "check-removed-urf-member", "urf-member-only-when-present",
+          "check-removed-rr-boolean",
           "check-removed-rr-lanes", "check-removed-rr-kill", "check-removed-ks-string", "check-removed-ks-pattern",
           "check-removed-kn-needs-sha", "check-removed-kn-string", "check-removed-kn-breaks",
           "checks-after-claims-call", "checks-after-tests-call", "checks-before-today",

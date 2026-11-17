@@ -424,7 +424,10 @@ leading `./` and 05g a `//`, so a hand-rolled check of those two lets it through
 `.py`, so only the whitespace and parenthesis check refuses it; 05h also fails the test-file check); 05i-prefix
 `["tests/mytest_old.py"]` (`test_` not at the start of the file name), 05i-suffix `["tests/test_old.py.bak"]` (`.py`
 not at the end), 05i-tsx `["web/acme.test.tsx"]` (`.test.ts` plus one more letter): one anchor of the test-file rule
-each. Bad, review_resume: 05q-empty `test_units: []` with `true` (an empty list is no lane mode). Bad, kill_sha:
+each. Bad, units_regression_files in lane mode: 05m-absent `["tests/test_old.py"]` with units_test_files absent (05m
+holds a present list that lacks the entry; this row holds no list at all, so a member check that reads only a present
+list lets it through). Bad, review_resume: 05q-empty `test_units: []` with `true` (an empty list is no lane mode).
+Bad, kill_sha:
 05s-pipeline `"abc123"` in the pipeline's child args (test_command, with and without gate_scripts_dir): the check holds
 in every mode. Today rows, paired as 05ak: 05ak-facts (gate_scripts_dir without facts_path) and 05ak-doctrine (no
 doctrine, no scripts_dir), each with kill_sha `"XYZ"` → TL₀'s message for that failure. Good: 05an-ts
@@ -440,8 +443,8 @@ without the name, with another new arg's name beside it, or without the tail und
 also lose one part each, so each part has its own row: a hand-rolled normal-form check that misses a mid-path `.`; a
 space-only whitespace check; no `(`; no `)`; the test-file rule without its start anchor, without its end anchors); the
 checks moved after the claims call (zero calls fails in every bad row) or after the tests call; the sha pattern without
-anchors, case-blind, `{7,64}`, `{8,40}` or `{7,39}`; the sha check skipped when test_command is given; a throw that
-skips TL's own throw helper (no tail: 05ai); one generic message that lists every new arg for every bad value; a sample
+anchors, case-blind, `{7,64}`, `{8,40}` or `{7,39}`; the sha check skipped when test_command is given; the member check read only while units_test_files
+is present (05m-absent); a throw that skips TL's own throw helper (no tail: 05ai); one generic message that lists every new arg for every bad value; a sample
 that refuses a good value (every new arg, a repeat, an edit file, a note's characters, a blank note, a path with
 `+ [ ] @ é`, an empty list, `false` with kill_sha or outside lanes, the four args together).
 **Tautology.** Zero calls separates "before any agent" from "later": a check placed after the claims call reads red.
