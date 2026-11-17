@@ -930,6 +930,12 @@ the rows named.
     (a false pass; a path under the fourteen roots still reads red, and the agnostic check still scans the tree
     against the deny list), or the quote rule reads a SKILL.md too, with a placeholder exemption? Default: no quote
     rule in a SKILL.md.
+13. **Owner picks after the truth loop** (2026-11-17: the owner picked items 6 and 12 in one selector, with a
+    before/after example each; both picks equal the defaults above, so no row changes): (a) item 6, the letter: an
+    answer entry spelled `./x`, `x//y` or `x/./y` stays in the list (rows 06e-dot, 06e-slash, 07c-dot, 07c-slash);
+    (b) item 12, no quote rule in a SKILL.md, plus a hand scan of each build's added SKILL.md lines for a quoted
+    absolute path before the build ships. Items 1 to 5 and 7 to 11 keep their defaults without a pick: the change
+    request, a loophole line or a row settles each one, or its fail side holds no false pass.
 
 Review choices that stand as defaults, listed for the owner, who may reopen any (the re-check marked them INVENTED;
 each fails closed): a run reads from a unit only key, spec and test_ids, a copy or spread included (C-GLUE-03 (e)); a
