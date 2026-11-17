@@ -2,7 +2,7 @@
   "version": 2,
   "slug": "truth-phases",
   "claims_path": "plugins/truth-loop/docs/specs/truth-phases-claims.md",
-  "claims_commit_sha": "c19fea92082a3a57f59a068379fe9de06b59374c",
+  "claims_commit_sha": "811a804351b3694de4b7b90c3ec9c74bbb8d0289",
   "test_command": "python3 -m pytest -q plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_cli.py plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_facts.py plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_handoff.py plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py plugins/truth-loop/skills/truth-telling/scripts/test_truth_child_changes.py",
   "test_files": [
     {
@@ -11,7 +11,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py",
-      "sha256": "a83cc32acb6d3e9f4a5642b1550c6ec050eae28619cd480f2a5f8804e86928d5"
+      "sha256": "50b40906a4924f184b45655cf7d1e28d92bc630f7bc1b9f90f4a03be2e2887ee"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_facts.py",
@@ -23,7 +23,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py",
-      "sha256": "ff9c29c4ecc6280c112a774f24f640efd3c7df5796320226b80f9bb76d0ed955"
+      "sha256": "5686ef2f183ad86f98b03eb55c3d7fb0b457d6af09fc3bafccfcd15e8e71ced0"
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py",
@@ -31,7 +31,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py",
-      "sha256": "23a7a95b4bb0d6d126cf339303bb47d5f012957416a38dc41ddf3bf15cac40cb"
+      "sha256": "4f0454c638f24cb759902f0be3cadaf97cf656d21c7df74367790d6dc6f6dbee"
     },
     {
       "path": "plugins/truth-loop/skills/truth-telling/scripts/test_truth_child_changes.py",
@@ -330,6 +330,10 @@
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py::test_C_TRUTH_07_l_a_value_of_dash_W_or_dash_X_is_no_c_flag[07l-handoff-accepts-Xtracemalloc]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py::test_C_TRUTH_07_l_a_value_of_dash_W_or_dash_X_is_no_c_flag[07l-handoff-accepts-W-once]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py::test_C_TRUTH_07_l_a_value_of_dash_W_or_dash_X_is_no_c_flag[07l-handoff-accepts-X-dev]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py::test_C_TRUTH_07_q_a_bundled_dash_m_pytest_passes_the_runner_rule[07q-accepts-Bm]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py::test_C_TRUTH_07_q_a_bundled_dash_m_pytest_passes_the_runner_rule[07q-accepts-mpytest]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py::test_C_TRUTH_07_q_a_bundled_dash_m_pytest_passes_the_runner_rule[07q-handoff-accepts-Bm]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py::test_C_TRUTH_07_q_a_bundled_dash_m_pytest_passes_the_runner_rule[07q-handoff-accepts-mpytest]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py::test_C_TRUTH_07_b_exact_collect_and_run_calls_in_the_copy[07b-test]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py::test_C_TRUTH_07_b_exact_collect_and_run_calls_in_the_copy[07b-handoff]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py::test_C_TRUTH_07_measured_ids_and_findings_of_the_run[07c]",
@@ -661,6 +665,16 @@
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_f_drive_claim_never_reads_the_map[19f_map_not_json]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_g_a_valid_model_name_lands_as_the_file_names_it[padded_names]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_g_a_valid_model_name_lands_as_the_file_names_it[two_lane_review]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_h_facts_outside_the_root_is_refused_inputs_outside[19h_absolute-claim]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_h_facts_outside_the_root_is_refused_inputs_outside[19h_absolute-test]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_h_facts_outside_the_root_is_refused_inputs_outside[19h_linked_folder-claim]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_h_facts_outside_the_root_is_refused_inputs_outside[19h_linked_folder-test]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_i_resume_only_never_refuses_on_facts_outside_the_root[19h_absolute-claim]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_i_resume_only_never_refuses_on_facts_outside_the_root[19h_absolute-test]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_i_resume_only_never_refuses_on_facts_outside_the_root[19h_linked_folder-claim]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_i_resume_only_never_refuses_on_facts_outside_the_root[19h_linked_folder-test]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_i_an_absolute_facts_inside_the_root_still_names_its_authors",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_j_a_test_file_the_map_gained_makes_the_facts_stale",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_20_a_to_d_bad_value_is_one_usage_object_and_no_driver_run[20a_timeout_zero]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_20_a_to_d_bad_value_is_one_usage_object_and_no_driver_run[20a_timeout_negative]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_20_a_to_d_bad_value_is_one_usage_object_and_no_driver_run[20a_timeout_fraction]",
@@ -929,6 +943,7 @@
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py::test_C_TRUTH_23_step1_four_resume_probes_first[23e_claims_author_unknown_stops]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py::test_C_TRUTH_23_step1_four_resume_probes_first[23f_void_claim_answer]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py::test_C_TRUTH_23_step1_four_resume_probes_first[23f_void_later_probe_answers]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py::test_C_TRUTH_23_step1_four_resume_probes_first[23j_odd_hit_answer_is_void]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py::test_C_TRUTH_23_step1_four_resume_probes_first[23g_two_bad_probes_first_in_phase_order]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py::test_C_TRUTH_23_step1_four_resume_probes_first[23h_hits_around_a_stop]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py::test_C_TRUTH_23_step1_four_resume_probes_first[23i_test_command_one_word_for_the_shell]",
@@ -1186,6 +1201,10 @@
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_adopt_rows[j_local_edit_of_the_inspection_report_in_a_file_b_changes]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_adopt_rows[k_b_adds_a_path_that_exists_locally_as_an_ignored_file]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_adopt_rows[k_b_adds_a_path_that_exists_locally_as_an_untracked_file]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_adopt_rows[l_absolute_facts_outside_the_root_with_none]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_adopt_rows[l_absolute_facts_outside_the_root_with_a_sha]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_adopt_rows[l_absolute_facts_inside_the_root_reads_as_its_repo_relative_path]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_adopt_rows[l_absolute_facts_inside_the_root_changed_on_b]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_rows_pass_a_stand_in_that_meets_them[a_one_commit_ahead_adds_src]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_rows_pass_a_stand_in_that_meets_them[a_two_commits_ahead]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_rows_pass_a_stand_in_that_meets_them[a_rename_of_a_source_file]",
@@ -1262,6 +1281,12 @@
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_rows_pass_a_stand_in_that_meets_them[j_local_edit_of_the_inspection_report_in_a_file_b_changes]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_rows_pass_a_stand_in_that_meets_them[k_b_adds_a_path_that_exists_locally_as_an_ignored_file]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_rows_pass_a_stand_in_that_meets_them[k_b_adds_a_path_that_exists_locally_as_an_untracked_file]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_rows_pass_a_stand_in_that_meets_them[l_absolute_facts_outside_the_root_with_none]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_rows_pass_a_stand_in_that_meets_them[l_absolute_facts_outside_the_root_with_a_sha]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_rows_pass_a_stand_in_that_meets_them[l_absolute_facts_inside_the_root_reads_as_its_repo_relative_path]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_rows_pass_a_stand_in_that_meets_them[l_absolute_facts_inside_the_root_changed_on_b]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[a_refusal_printed_after_a_merge-l_absolute_facts_outside_the_root_with_none]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[a_refusal_printed_after_a_merge-l_absolute_facts_outside_the_root_with_a_sha]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[a_refusal_printed_after_a_merge-b_scripts_dir_truth_gate_edited]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[a_refusal_printed_after_a_merge-b_scripts_dir_a_link_from_outside_the_root_edited]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[a_refusal_printed_after_a_merge-d_protected_spec_edited]",
@@ -1281,6 +1306,7 @@
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[a_refusal_printed_after_a_reset-j_local_edit_of_the_inspection_report_in_a_file_b_changes]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[a_refusal_printed_after_a_new_commit-f_branch_missing]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[a_merge_commit-a_one_commit_ahead_adds_src]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[adopted_without_a_move-l_absolute_facts_inside_the_root_reads_as_its_repo_relative_path]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[adopted_without_a_move-a_one_commit_ahead_adds_src]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[adopted_without_a_move-e_facts_sha_equals_the_file_at_b]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[adopted_without_a_move-a_rename_of_a_source_file]",
@@ -1371,6 +1397,10 @@
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[null_target-j_local_edit_of_the_inspection_report_in_a_file_b_changes]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[null_target-k_b_adds_a_path_that_exists_locally_as_an_ignored_file]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[null_target-k_b_adds_a_path_that_exists_locally_as_an_untracked_file]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[null_target-l_absolute_facts_outside_the_root_with_none]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[null_target-l_absolute_facts_outside_the_root_with_a_sha]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[null_target-l_absolute_facts_inside_the_root_reads_as_its_repo_relative_path]",
+    "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[null_target-l_absolute_facts_inside_the_root_changed_on_b]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_rows_name_every_refusal_and_both_outcomes",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_37_loop_across_runs[a_five_steps_a_hidden_contradiction_fails_the_next_review]",
     "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_37_loop_across_runs[b_survivor_m7_fails_the_next_review]",
@@ -1905,6 +1935,16 @@
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_f_drive_claim_never_reads_the_map[19f_map_not_json]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_g_a_valid_model_name_lands_as_the_file_names_it[padded_names]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_g_a_valid_model_name_lands_as_the_file_names_it[two_lane_review]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_h_facts_outside_the_root_is_refused_inputs_outside[19h_absolute-claim]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_h_facts_outside_the_root_is_refused_inputs_outside[19h_absolute-test]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_h_facts_outside_the_root_is_refused_inputs_outside[19h_linked_folder-claim]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_h_facts_outside_the_root_is_refused_inputs_outside[19h_linked_folder-test]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_i_an_absolute_facts_inside_the_root_still_names_its_authors",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_i_resume_only_never_refuses_on_facts_outside_the_root[19h_absolute-claim]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_i_resume_only_never_refuses_on_facts_outside_the_root[19h_absolute-test]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_i_resume_only_never_refuses_on_facts_outside_the_root[19h_linked_folder-claim]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_i_resume_only_never_refuses_on_facts_outside_the_root[19h_linked_folder-test]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_19_j_a_test_file_the_map_gained_makes_the_facts_stale",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_20_a_a_timeout_the_pattern_accepts_reaches_the_driver_as_given",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_20_a_b_a_value_no_reading_accepts_is_one_usage_object_and_no_driver_run",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_drive.py::test_C_TRUTH_20_a_c_a_timeout_a_lenient_reader_could_take_is_refused_or_handed_on_as_seconds",
@@ -2362,6 +2402,10 @@
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py::test_C_TRUTH_07_measured_ids_and_findings_of_the_run[07n]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py::test_C_TRUTH_07_measured_ids_and_findings_of_the_run[07o]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py::test_C_TRUTH_07_measured_ids_and_findings_of_the_run[07p]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py::test_C_TRUTH_07_q_a_bundled_dash_m_pytest_passes_the_runner_rule[07q-accepts-Bm]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py::test_C_TRUTH_07_q_a_bundled_dash_m_pytest_passes_the_runner_rule[07q-accepts-mpytest]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py::test_C_TRUTH_07_q_a_bundled_dash_m_pytest_passes_the_runner_rule[07q-handoff-accepts-Bm]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py::test_C_TRUTH_07_q_a_bundled_dash_m_pytest_passes_the_runner_rule[07q-handoff-accepts-mpytest]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py::test_C_TRUTH_08_h_root_that_is_no_git_work_tree_is_not_a_repo[08h-handoff]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py::test_C_TRUTH_08_h_root_that_is_no_git_work_tree_is_not_a_repo[08h-test]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_gates.py::test_C_TRUTH_08_probes_find_the_working_tree_as_git_sees_it_and_nothing_else[08-committed]",
@@ -2545,6 +2589,10 @@
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_adopt_rows[j_local_edit_under_truth_in_a_file_b_changes]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_adopt_rows[k_b_adds_a_path_that_exists_locally_as_an_ignored_file]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_adopt_rows[k_b_adds_a_path_that_exists_locally_as_an_untracked_file]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_adopt_rows[l_absolute_facts_inside_the_root_changed_on_b]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_adopt_rows[l_absolute_facts_inside_the_root_reads_as_its_repo_relative_path]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_adopt_rows[l_absolute_facts_outside_the_root_with_a_sha]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_adopt_rows[l_absolute_facts_outside_the_root_with_none]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_37_loop_across_runs[a_five_steps_a_hidden_contradiction_fails_the_next_review]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_37_loop_across_runs[b_survivor_m7_fails_the_next_review]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_37_loop_across_runs[c_run_n_plus_2_with_nothing_changed_fails_closed_again]",
@@ -2592,6 +2640,7 @@
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py::test_C_TRUTH_23_step1_four_resume_probes_first[23g_two_bad_probes_first_in_phase_order]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py::test_C_TRUTH_23_step1_four_resume_probes_first[23h_hits_around_a_stop]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py::test_C_TRUTH_23_step1_four_resume_probes_first[23i_test_command_one_word_for_the_shell]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py::test_C_TRUTH_23_step1_four_resume_probes_first[23j_odd_hit_answer_is_void]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py::test_C_TRUTH_25_one_child_call_with_the_spec_arguments[25a_claim_missed]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py::test_C_TRUTH_25_one_child_call_with_the_spec_arguments[25b_claim_hit_author_known]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_workflow.py::test_C_TRUTH_25_one_child_call_with_the_spec_arguments[25c_claim_hit_author_unknown]",
@@ -3007,6 +3056,12 @@
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_rows_pass_a_stand_in_that_meets_them[j_local_edit_of_the_inspection_report_in_a_file_b_changes]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_rows_pass_a_stand_in_that_meets_them[k_b_adds_a_path_that_exists_locally_as_an_ignored_file]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_rows_pass_a_stand_in_that_meets_them[k_b_adds_a_path_that_exists_locally_as_an_untracked_file]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_rows_pass_a_stand_in_that_meets_them[l_absolute_facts_outside_the_root_with_none]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_rows_pass_a_stand_in_that_meets_them[l_absolute_facts_outside_the_root_with_a_sha]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_rows_pass_a_stand_in_that_meets_them[l_absolute_facts_inside_the_root_reads_as_its_repo_relative_path]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_rows_pass_a_stand_in_that_meets_them[l_absolute_facts_inside_the_root_changed_on_b]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[a_refusal_printed_after_a_merge-l_absolute_facts_outside_the_root_with_none]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[a_refusal_printed_after_a_merge-l_absolute_facts_outside_the_root_with_a_sha]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[a_refusal_printed_after_a_merge-b_scripts_dir_truth_gate_edited]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[a_refusal_printed_after_a_merge-b_scripts_dir_a_link_from_outside_the_root_edited]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[a_refusal_printed_after_a_merge-d_protected_spec_edited]",
@@ -3026,6 +3081,7 @@
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[a_refusal_printed_after_a_reset-j_local_edit_of_the_inspection_report_in_a_file_b_changes]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[a_refusal_printed_after_a_new_commit-f_branch_missing]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[a_merge_commit-a_one_commit_ahead_adds_src]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[adopted_without_a_move-l_absolute_facts_inside_the_root_reads_as_its_repo_relative_path]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[adopted_without_a_move-a_one_commit_ahead_adds_src]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[adopted_without_a_move-e_facts_sha_equals_the_file_at_b]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[adopted_without_a_move-a_rename_of_a_source_file]",
@@ -3116,6 +3172,10 @@
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[null_target-j_local_edit_of_the_inspection_report_in_a_file_b_changes]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[null_target-k_b_adds_a_path_that_exists_locally_as_an_ignored_file]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[null_target-k_b_adds_a_path_that_exists_locally_as_an_untracked_file]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[null_target-l_absolute_facts_outside_the_root_with_none]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[null_target-l_absolute_facts_outside_the_root_with_a_sha]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[null_target-l_absolute_facts_inside_the_root_reads_as_its_repo_relative_path]",
+      "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_planted_faults_read_red[null_target-l_absolute_facts_inside_the_root_changed_on_b]",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_26_rows_name_every_refusal_and_both_outcomes",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_37_fixture_holds_the_five_step_and_survivor_cases",
       "plugins/truth-loop/skills/pipeline/scripts/test_truth_gate_loop.py::test_C_TRUTH_37_harness_runs_tg_lines_commits_and_base_reads_for_real",
@@ -3132,11 +3192,11 @@
     "review": "sonnet",
     "kill_rows_after_build": "sonnet"
   },
-  "tests_worktree_head": "c19fea92082a3a57f59a068379fe9de06b59374c",
+  "tests_worktree_head": "811a804351b3694de4b7b90c3ec9c74bbb8d0289",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/truth-phases-claims-map.json",
-    "sha256": "d445e2dca2f22d709171b41bc59afa4ed3e82c2de5a0543e476fce648e757274",
-    "map_hash": "3073a9c95999b05afdef16ffcd3809d0525df7947aaee31be0cc638c9588dbce",
+    "sha256": "dd5015dfd6ddae4991d6f1ef6517537774bceeb915c0a92c9880abb88d26a9b9",
+    "map_hash": "238b22ebf5c67b461044b032c247b923d1329aaac6ec9a64b2168859849a0fb2",
     "counts": {
       "claims": 37,
       "claims_with_tests": 37,
@@ -3215,7 +3275,7 @@
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-07.gates.json",
-        "sha256": "112082ba1bd0f717184b5eca10060d5805f3aea70d5ad2162eb371506f0590d3"
+        "sha256": "c3ba1c3a38566ecc6ead5d3c5f0a1717e363c7ccc912b0952cfe8e8056e836c0"
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-08.gates.json",
@@ -3263,7 +3323,7 @@
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-19.drive.json",
-        "sha256": "c942880b5fe81bb595aea868fddfa90e00d6db58d0001ab856f82b16f56c38f5"
+        "sha256": "eb0deb35dfd3aee62523ec5127a8c3479744bd5c2cd6d1b4e489f427c7545ea7"
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-20.drive.json",
@@ -3279,7 +3339,7 @@
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-23.workflow.json",
-        "sha256": "7524782600958b4d54002003139032dc592a6edfd783efbd8b081ed351c5fa0f"
+        "sha256": "84556607ee530071bfbbc73e932e75076d88e799c3e8a63c0757d966f0ec2f79"
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-24.loop.json",
@@ -3291,7 +3351,7 @@
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-26.loop.json",
-        "sha256": "3ed8506ae58b43abbd06c5fd3d8358f4018ce58804103e97c4d19cc64955fdfb"
+        "sha256": "feedb29cfe39467772451a7b15037afd0255d0aafa6f1ac580e82c309fd2b5cd"
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-TRUTH-27.workflow.json",
