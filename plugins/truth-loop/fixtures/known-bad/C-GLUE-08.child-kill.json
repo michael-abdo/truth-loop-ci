@@ -256,6 +256,29 @@
       "why": "review_resume reaches the lane review prompts only; a tests:<k> prompt stays TL0's"
     },
     {
+      "name": "resume-on-false",
+      "doc": "RESUME on `false` (C-GLUE-04's 04e)",
+      "rows": [
+        "08a"
+      ],
+      "neutral": true,
+      "args": {
+        "review_resume": false
+      },
+      "see": {
+        "claim": "C-GLUE-04",
+        "row": "04e"
+      },
+      "edits": [
+        {
+          "find": "const RESUME_ON = A.review_resume === true",
+          "replace": "const RESUME_ON = A.review_resume !== undefined"
+        }
+      ],
+      "problem_contains": "is not TL0's prompt",
+      "why": "the doc hands this fault to C-GLUE-04's row 04e (the neutral values must give TL0's record); every row here sets review_resume true, so none can see it. Row 08a's neutral twin (review_resume false) must give TL0's whole record, and a build that reads false as resume swaps the lane lines and reads red"
+    },
+    {
       "name": "resume-lane-found-by-key-prefix",
       "doc": "a lane found by key prefix (08c)",
       "rows": [
@@ -301,14 +324,6 @@
       },
       "problem_contains": "swapped for RESUME_lane-a",
       "why": "null-oracle (claims 0.4): one word of the expected RESUME_k changed turns the row red on the sample"
-    }
-  ],
-  "mutants_elsewhere": [
-    {
-      "doc_starts": "RESUME on `false`",
-      "row": "04e",
-      "lane": "child-args",
-      "why": "every row here sets review_resume true, so a build that resumes on false behaves the same on them; the doc names the neutral-values run of row 04e (review_resume false must give TL0's record) as its kill"
     }
   ]
 }

@@ -26,7 +26,10 @@ the glue written here from the doc as patches over TL0 (test-only, never shipped
 sample meets the named rows, the fault turns each named row red for its named reason and still parses; an `oracle`
 entry perturbs one expected value instead (null-oracle: one word of RESUME_k or K, one character of kill_sha). A doc
 mutant with no fixture entry gets a test of its own that reads red. Each mutant test ends with its first row on the
-real TL, so it reads red until the build. write_sample(path) writes the sample out.
+real TL, so it reads red until the build. write_sample(path) writes the sample out. A `neutral` mutant (RESUME on
+`false`) runs its row's neutral twin instead: the same setup with review_resume false, which must give TL0's whole
+record (TL0 meets it, so it is a mutant check, never a row). A row's note may be generated ({"each", "times"}) so a
+200,000-character note stays out of the fixture file.
 
 Red today by design: TL0 reads none of the new args, so every row reads red; each pairs a half that holds today
 (every call, line, log or key the claim leaves alone equals TL0's) with a half that needs the build.
@@ -58,10 +61,11 @@ LANE = "child-kill"
 TL0_COMMIT = "09ee981b3116bc5b6eb94227a89be8586c3dd5c4"  # the doc's Today: base 09ee981b of truth-loop/v2
 TL0_SHA256 = "c4fc69e97b61b1728b35235d810b123bcbc5c1d870ea319cbc129b0307e19a3b"  # the doc's digest of TL0
 C08, C09, C10 = "C-GLUE-08", "C-GLUE-09", "C-GLUE-10"
-# this file's extension rows, beyond the doc's (a `-` suffix): 09g-padded holds a note with edge spaces (the doc names a
-# trimmed note a violation, and no doc row could see a trim); 10d-unsorted puts 10d's kept files out of sorted order
-# (10d's are already sorted, so a sort would pass it)
-EXT_ROWS = {C08: [], C09: ["09g-padded"], C10: ["10d-unsorted"]}
+# this file's extension rows, beyond the doc's (a `-` suffix): none now. The two it once held became the doc's own rows
+# (09m, a note with edge spaces: the doc names a trimmed note a violation; 10f, 10d's kept files out of sorted order:
+# 10d's are already sorted, so a sort would pass it), so the doc and this file agree on every row. A row the doc lacks
+# but this file needs goes in a list here, named with a `-` suffix
+EXT_ROWS = {C08: [], C09: [], C10: []}
 CARRIED_ROW = "32a"  # the truth-phases row whose base facts carry names (the doc's 09c)
 HANDOFF_END = "<<'PY'"
 RUN_LOG = "run command (repo root): "  # the log line the doc's handoff rules name
@@ -153,15 +157,19 @@ def perturbed(text, swap, what):
     return text.replace(old, new, 1)
 
 
+PLACEHOLDER = re.compile(r"\$\{[^}]*\}")
+
+
 def fill(template, subs, what):
-    left = template
+    """The doc's text with every `${...}` placeholder filled in ONE pass: a value that holds `${...}` text (a note that
+    says `${kill_sha}`) stays as written, whatever order `subs` lists. A key the text lacks, or a placeholder `subs` does
+    not fill, fails loud."""
     for k in subs:
         assert k in template, f"{what}: the doc's text lacks {k}"
-        left = left.replace(k, "")
-    assert "${" not in left, f"{what}: the doc's text holds a placeholder this test does not fill: {template}"
-    for k, v in subs.items():
-        template = template.replace(k, v)
-    return template
+    unfilled = [x for x in PLACEHOLDER.findall(template) if x not in subs]
+    assert not unfilled and "${" not in PLACEHOLDER.sub("", template), \
+        f"{what}: the doc's text holds a placeholder this test does not fill: {unfilled or template}"
+    return PLACEHOLDER.sub(lambda m: subs[m.group(0)], template)
 
 
 def wtline(args, k):
@@ -241,19 +249,26 @@ def row_params(cid):
     return sorted(set(doc_rows(cid)) | set(EXT_ROWS[cid]) | set(my_fixture(cid).get("rows", {})))
 
 
+NUMBER_WORDS = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8, "nine": 9,
+                "ten": 10}
+
+
 def mutant_word_count(item):
+    """How many mutants a doc item names: `(four mutants)` says four, no such words say one. A count this test cannot
+    read (`(a few mutants)`) gives None, which no fixture can cover, so the item reads red rather than counting as one."""
     m = re.search(r"\((\w+) mutants\)", item)
-    return {"two": 2, "three": 3, "four": 4}.get(m.group(1), 1) if m else 1
+    if not m:
+        return 1
+    return NUMBER_WORDS.get(m.group(1)) or (int(m.group(1)) if m.group(1).isdigit() else None)
 
 
 def mutant_covered(cid, item):
-    """A doc mutant counts as covered by its fixture entries (as many as the item says), or by a `mutants_elsewhere`
-    entry whose row the doc's own item names as the kill (the item starts with its `doc_starts`)."""
-    fx = my_fixture(cid)
-    n = len([m for m in fx.get("mutants", []) if m.get("doc") == item])
-    elsewhere = [e for e in fx.get("mutants_elsewhere", []) if e.get("doc_starts") and item.startswith(e["doc_starts"])
-                 and e.get("row") and re.search(rf"\b{re.escape(e['row'])}\b", item)]
-    return n >= mutant_word_count(item) or bool(elsewhere)
+    """A doc mutant counts as covered by its fixture entries, as many as the item says (each entry carries the doc's
+    own words in `doc`). The one mutant the doc hands to another claim's row (RESUME on `false`, 04e) has an entry of
+    its own here too: a neutral twin of row 08a (see neutral_problems)."""
+    n = len([m for m in my_fixture(cid).get("mutants", []) if m.get("doc") == item])
+    want = mutant_word_count(item)
+    return want is not None and n >= want
 
 
 def mutant_params(cid):
@@ -278,16 +293,31 @@ def guard_problems(cid, name):
     return p
 
 
-def resolved_setup(cid, name):
-    """The row's setup for stub_row; `from_carried_row` starts from that truth-phases row's own setup."""
+def expand(x):
+    """A generated string in a setup: {"each": "M%06d,", "times": 25000} stands for the 200,000 characters
+    "M000000,M000001,..." (a long note stays out of the fixture file). Every other value passes through as written."""
+    if isinstance(x, dict) and set(x) == {"each", "times"}:
+        return "".join(x["each"] % i for i in range(x["times"]))
+    if isinstance(x, dict):
+        return {k: expand(v) for k, v in x.items()}
+    if isinstance(x, list):
+        return [expand(v) for v in x]
+    return x
+
+
+def resolved_setup(cid, name, override=None):
+    """The row's setup for stub_row; `from_carried_row` starts from that truth-phases row's own setup; `override` puts
+    other arg values on top (a neutral twin); generated strings are expanded last."""
     setup = copy.deepcopy(my_fixture(cid)["rows"][name]["setup"])
     src = setup.pop("from_carried_row", None)
     if src is None:
-        return setup
-    out = copy.deepcopy(changes_fixture(C32)["rows"][src]["setup"])
-    out.setdefault("args", {}).update(setup.pop("args", {}))
-    out.update(setup)
-    return out
+        out = setup
+    else:
+        out = copy.deepcopy(changes_fixture(C32)["rows"][src]["setup"])
+        out.setdefault("args", {}).update(setup.pop("args", {}))
+        out.update(setup)
+    out.setdefault("args", {}).update(override or {})
+    return expand(out)
 
 
 def labelled(rec, label):
@@ -298,11 +328,16 @@ def labelled(rec, label):
 FIELDS = ("label", "model", "effort", "phase", "schema_keys")
 
 
-def first_diff(got, want):
+def first_diff(got, want, ctx=40):
+    """Where two prompts first differ: the line, the character, both lengths and a window around that character (a
+    difference deep inside a long line, such as a note cut at 200 characters, shows, never hides behind the head)."""
     g, w = got.split("\n"), want.split("\n")
     for i, (a, b) in enumerate(zip(g, w)):
         if a != b:
-            return f"line {i}: {short(a, 160)!r} vs {short(b, 160)!r}"
+            at = len(os.path.commonprefix([a, b]))
+            lo = max(0, at - ctx)
+            return (f"line {i}, character {at} (lengths {len(a)} vs {len(b)}): ...{a[lo: at + ctx]!r} vs "
+                    f"...{b[lo: at + ctx]!r}")
     return f"{len(g)} lines vs {len(w)}: {short(g[len(w):], 160)!r} vs {short(w[len(g):], 160)!r}"
 
 
@@ -644,6 +679,18 @@ CHECKS = {C08: problems_08, C09: problems_09, C10: problems_10}
 
 
 # ---- one row -------------------------------------------------------------------------------------------------------
+def run_pair(cid, name, text, tmp_path, override=None):
+    """TL0 and `text` on one row: the same args (the row's, `override` on top) and the same stub answers, each run in a
+    fresh folder. (TL0's record, the build's record, the stub row, the row's folder)."""
+    work = tempfile.mkdtemp(prefix=f"{name}-", dir=str(tmp_path))
+    repo = os.path.realpath(os.path.join(work, "repo"))
+    os.makedirs(repo)
+    row = stub_row(resolved_setup(cid, name, override), repo)
+    base = run_child(os.path.join(work, "tl0"), tl0_text(), row)
+    build = run_child(os.path.join(work, "build"), text, row)
+    return base, build, row, work
+
+
 def row_problems(cid, name, text, tmp_path, oracle=None):
     """(the ways `text` misses row `name`, the ways TL0 itself misses it: the null target, which must not be empty).
     Both runs get the same args and the same stub answers; each run gets a fresh folder."""
@@ -651,12 +698,7 @@ def row_problems(cid, name, text, tmp_path, oracle=None):
     if guard:
         return guard, ["the row is not well formed, so no run"]
     exp = my_fixture(cid)["rows"][name]["expect"]
-    work = tempfile.mkdtemp(prefix=f"{name}-", dir=str(tmp_path))
-    repo = os.path.realpath(os.path.join(work, "repo"))
-    os.makedirs(repo)
-    row = stub_row(resolved_setup(cid, name), repo)
-    base = run_child(os.path.join(work, "tl0"), tl0_text(), row)
-    build = run_child(os.path.join(work, "build"), text, row)
+    base, build, row, work = run_pair(cid, name, text, tmp_path)
     got = CHECKS[cid](base, build, exp, row["args"], oracle)
     if exp.get("repeat"):  # 09i: the same row run again gives the identical record (the workflow cache's key)
         again = run_child(os.path.join(work, "build-again"), text, row)
@@ -670,6 +712,31 @@ def assert_row(cid, name, tmp_path):
     probs, null = row_problems(cid, name, child_text(), tmp_path)
     assert null, f"{name}: TL0 itself meets this row, so the row cannot say no (null target, B_f)"
     assert not probs, "\n".join(probs)
+
+
+def neutral_problems(cid, name, text, tmp_path, override):
+    """The neutral twin of row `name` (C-GLUE-08's row 08a): its setup with the `override` args on top, here
+    review_resume false. A neutral value changes nothing, so every call, the logs, the throw and `returned` equal TL0's
+    whole record for the same row, with the row's own equal counts (at least one review call a lane) and, so the twin
+    cannot pass by an empty swap, WTLINE_k in each of TL0's lane prompts (asserted on T). TL0 meets the twin, so it
+    is no row and has no null target: it can say NO because a planted fault that reads `false` as resume turns it red."""
+    guard = guard_problems(cid, name)
+    if guard:
+        return guard
+    exp = my_fixture(cid)["rows"][name]["expect"]
+    base, build, row, _ = run_pair(cid, name, text, tmp_path, override)
+    p = count_problems(base, build, {f"review:{k}": n for k, n in exp["review_calls"].items()})
+    for k in exp["review_calls"]:
+        want = wtline(row["args"], k)
+        for t in labelled(base, f"review:{k}"):
+            n = t["prompt"].split("\n").count(want)
+            if n != 1:
+                p.append(f"TL0's review:{k} prompt holds WTLINE_{k} {n} times (asserted on T: want exactly once)")
+    p += calls_problems(base, build, lambda t: (t["prompt"], "TL0's prompt"))
+    p += throw_problems(base, build, {})
+    p += logs_problems(build, base["logs"])
+    p += returned_problems(base, build)
+    return [f"{name} with {override}: {x}" for x in p]
 
 
 # ---- the sample of the glue (test-only; written from the doc's section 0.1 as patches over TL0) ---------------------
@@ -713,21 +780,41 @@ def write_sample(path):
         f.write(sample_text())
 
 
+def mutant_run(cid, m, row, text, tmp_path, oracle=None):
+    """The problems `text` has on the entry's row: the row itself, or, for a `neutral` entry, the row's neutral twin
+    (the row's setup with the entry's `args` on top)."""
+    if m.get("neutral"):
+        return neutral_problems(cid, row, text, tmp_path, m["args"])
+    return row_problems(cid, row, text, tmp_path, oracle=oracle)[0]
+
+
 def check_mutant(cid, name, tmp_path):
     """A mutant entry: every named row holds on the sample, turns red on the planted fault (or the perturbed oracle)
     for the named reason, and (red today by design) the first named row holds on the real TL."""
     fx = my_fixture(cid)
     found = [m for m in fx.get("mutants", []) if m["name"] == name]
-    assert len(found) == 1, f"{cid} {name}: a mutant the doc names has no fixture entry (or the name repeats); " \
-                            f"the doc's mutants: {doc_mutants(cid)}"
+    assert len(found) == 1, f"{cid} {name}: a mutant the doc names has no fixture entry (or the name repeats, or the " \
+                            f"doc's count word reads as none); the doc's mutants: {doc_mutants(cid)}"
     m = found[0]
     if "doc" in m:
         assert m["doc"] in doc_mutants(cid), f"{name}: the doc phrase {m['doc']!r} is not one of the doc's {cid} " \
                                              f"mutants"
+        n = cid.rsplit("-", 1)[1]
+        named = set(re.findall(rf"\b{n}[a-z]\b", m["doc"]))
+        assert named <= set(m.get("rows", [])), f"{name}: the doc's item names rows {sorted(named)}, the entry runs " \
+                                                f"{m.get('rows')}"
     assert m.get("rows"), f"{name}: no rows named"
+    assert m.get("problem_contains"), f"{name}: no problem_contains (an empty text sits in every problem, so any " \
+                                      f"reason for the red would do)"
+    if m.get("neutral"):
+        assert m.get("args"), f"{name}: a neutral entry needs the args of its twin"
+    see = m.get("see")  # the doc hands the mutant to another claim's row: that row must exist in the doc
+    if see:
+        assert f"{see['claim']}'s {see['row']}" in m.get("doc", ""), f"{name}: the doc item does not name {see}"
+        assert see["row"] in doc_rows(see["claim"]), f"{name}: the doc's {see['claim']} Rows do not list {see['row']}"
     sample = sample_text()
     for r in m["rows"]:
-        good, _ = row_problems(cid, r, sample, tmp_path)
+        good = mutant_run(cid, m, r, sample, tmp_path)
         assert not good, f"the sample misses row {r} (a row no build could meet?): {good}"
     edits = [(e["find"], e["replace"]) for e in m.get("edits", [])]
     assert edits or m.get("oracle"), f"{name}: neither a planted fault nor a perturbed oracle"
@@ -736,7 +823,7 @@ def check_mutant(cid, name, tmp_path):
         ok, err = parses(bad, tempfile.mkdtemp(prefix="parse-", dir=str(tmp_path)))
         assert ok, f"{name} does not parse (a syntax error never counts as the kill): {err}"
     for r in m["rows"]:
-        probs, _ = row_problems(cid, r, bad, tmp_path, oracle=m.get("oracle"))
+        probs = mutant_run(cid, m, r, bad, tmp_path, oracle=m.get("oracle"))
         assert probs, f"{name} survives row {r} (UNKNOWN: the row cannot say no to this fault)"
         assert any(m["problem_contains"] in x for x in probs), f"{name} turns row {r} red for another reason: {probs}"
     today, _ = row_problems(cid, m["rows"][0], child_text(), tmp_path)
@@ -757,41 +844,46 @@ def test_C_GLUE_08_review_resume_swaps_each_lane_worktree_line_in_place(tmp_path
 def test_C_GLUE_08_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
     """@claim C-GLUE-08 · can say NO: each fault the doc names (kept beside, the merged review's worktree, the first
     lane only, stash allowed, the line in tests lanes, a lane found by key prefix), the line moved, and one perturbed
-    word of RESUME_k turn their rows red; `RESUME on false` gets killed by the neutral-values row the doc names for
-    it (another lane's row; every row here sets review_resume true)."""
+    word of RESUME_k turn their rows red. `RESUME on false` (the doc hands it to C-GLUE-04's 04e, whose row is listed
+    in the doc) gets a kill here too: row 08a's neutral twin, review_resume false, must give TL0's whole record."""
     check_mutant(C08, name, tmp_path)
 
 
 @pytest.mark.parametrize("name", row_params(C09))
 def test_C_GLUE_09_kill_sha_ends_exactly_the_four_kill_prompts_with_K(tmp_path, name):
-    """@claim C-GLUE-09 · rows 09a-09j and the extension 09g-padded: with kill_sha present, each call to the four kill
-    prompts (fallback calls included; equal counts on both sides, as the row wants) is TL0's prompt + a line break + K
-    (the doc's K, the note verbatim); every other call but `handoff` equals TL0's; the logs equal TL0's; a throw equals
-    TL0's. 09c: the carried text, then the hard rules, then K last. 09i: a repeat run gives the identical record."""
+    """@claim C-GLUE-09 · rows 09a-09m: with kill_sha present, each call to the four kill prompts (fallback calls
+    included; equal counts on both sides, as the row wants) is TL0's prompt + a line break + K (the doc's K, the note
+    verbatim: 09g quotes, 09j 200,000 characters, 09k tab, double spaces, backslash, `$` patterns, `${kill_sha}`,
+    combining accent, ligature, escape and U+2028, 09l one space, 09m edge spaces); every other call but `handoff`
+    equals TL0's; the logs equal TL0's; a throw equals TL0's. 09c: the carried text, then the hard rules, then K
+    last. 09i: a repeat run gives the identical record."""
     assert_row(C09, name, tmp_path)
 
 
 @pytest.mark.parametrize("name", mutant_params(C09))
 def test_C_GLUE_09_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
     """@claim C-GLUE-09 · can say NO: each kill prompt without K, K before the hard rules, K on the base-read prompt,
-    K twice on a fallback call, the note cut or escaped, plus K before the carried text, K on other prompts, K twice,
-    the note first, trimmed, built in or `undefined`, a clock stamp, and one perturbed word of K turn their rows red."""
+    K twice on a fallback call, the note cut (at 200, 65,536 or 100,000 characters), escaped, trimmed, tidied (a tab,
+    double spaces, a backslash and `n`, `$` patterns, Unicode form, control characters, U+2028, `${kill_sha}` filled)
+    or a blank note read as none, plus K before the carried text, K on other prompts, K twice, the note first, built
+    in or `undefined`, a clock stamp, and one perturbed word of K turn their rows red."""
     check_mutant(C09, name, tmp_path)
 
 
 @pytest.mark.parametrize("name", row_params(C10))
 def test_C_GLUE_10_kill_sha_becomes_the_claims_commit_and_review_sha(tmp_path, name):
-    """@claim C-GLUE-10 · rows 10a-10d and the extension 10d-unsorted: with kill_sha present, CFG' (the handoff line's
-    last shell word, read as JSON) equals TL0's CFG except claims_commit = kill_sha, same keys in the same order, and
-    CFG' = J of it; RUN' and the other words and lines of the handoff prompt equal TL0's; returned.review.sha =
-    kill_sha and the rest of `returned` equals TL0's whole. 10d adds a listed regression file: CFG' holds both changes,
-    RUN' drops the file, and the three check prompts lose its pair (two of them then end with K)."""
+    """@claim C-GLUE-10 · rows 10a-10f: with kill_sha present, CFG' (the handoff line's last shell word, read as JSON)
+    equals TL0's CFG except claims_commit = kill_sha, same keys in the same order, and CFG' = J of it; RUN' and the
+    other words and lines of the handoff prompt equal TL0's; returned.review.sha = kill_sha and the rest of
+    `returned` equals TL0's whole. 10e: a 40-character kill_sha stays whole. 10d and 10f add a listed regression file:
+    CFG' holds both changes (10f: with the kept files out of sorted order), RUN' drops the file, and the three check
+    prompts lose its pair (two of them then end with K)."""
     assert_row(C10, name, tmp_path)
 
 
 @pytest.mark.parametrize("name", mutant_params(C10))
 def test_C_GLUE_10_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
     """@claim C-GLUE-10 · can say NO: the claims commit untouched, only CFG changed, kill_sha only when review.sha
-    is empty, test_files reordered or sorted, a moved or added CFG key, RUN changed, K on the handoff prompt, one
-    perturbed character of kill_sha and one perturbed file of S each turn their rows red."""
+    is empty, kill_sha cut to 7 characters, test_files reordered or sorted, a moved or added CFG key, RUN changed, K on
+    the handoff prompt, one perturbed character of kill_sha and one perturbed file of S each turn their rows red."""
     check_mutant(C10, name, tmp_path)

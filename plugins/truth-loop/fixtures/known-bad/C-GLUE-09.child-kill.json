@@ -189,26 +189,6 @@
       },
       "today": "red: no K"
     },
-    "09g-padded": {
-      "why": "extension of 09g: a note with two leading and two trailing spaces rides verbatim, so a trimmed note reads red (no doc row has edge spaces, and the doc names a trimmed note a violation)",
-      "setup": {
-        "mode": "plain",
-        "args": {
-          "kill_sha": "abc1234",
-          "kill_note": "  acme note, padded  "
-        }
-      },
-      "expect": {
-        "kill_calls": {
-          "claims-check-final": 1,
-          "claims-check-spec": 1,
-          "claims-recheck": 1,
-          "equivalents-judge": 1
-        },
-        "throw": false
-      },
-      "today": "red: no K"
-    },
     "09h": {
       "why": "the final claims check answers findings: the throw equals TL0's and that one prompt ends with K",
       "setup": {
@@ -260,12 +240,15 @@
       "today": "red: the 09a half (the repeat half holds today)"
     },
     "09j": {
-      "why": "a note of 600 characters rides verbatim, uncut",
+      "why": "a note of 200,000 characters rides verbatim, uncut (the doc names no maximum length): a cap at 200, 65,536 or 100,000 characters reads red",
       "setup": {
         "mode": "plain",
         "args": {
           "kill_sha": "abc1234",
-          "kill_note": "M000,M001,M002,M003,M004,M005,M006,M007,M008,M009,M010,M011,M012,M013,M014,M015,M016,M017,M018,M019,M020,M021,M022,M023,M024,M025,M026,M027,M028,M029,M030,M031,M032,M033,M034,M035,M036,M037,M038,M039,M040,M041,M042,M043,M044,M045,M046,M047,M048,M049,M050,M051,M052,M053,M054,M055,M056,M057,M058,M059,M060,M061,M062,M063,M064,M065,M066,M067,M068,M069,M070,M071,M072,M073,M074,M075,M076,M077,M078,M079,M080,M081,M082,M083,M084,M085,M086,M087,M088,M089,M090,M091,M092,M093,M094,M095,M096,M097,M098,M099,M100,M101,M102,M103,M104,M105,M106,M107,M108,M109,M110,M111,M112,M113,M114,M115,M116,M117,M118,M119,"
+          "kill_note": {
+            "each": "M%06d,",
+            "times": 25000
+          }
         }
       },
       "expect": {
@@ -276,7 +259,67 @@
           "equivalents-judge": 1
         },
         "throw": false,
-        "note_len": 600
+        "note_len": 200000
+      },
+      "today": "red: no K"
+    },
+    "09k": {
+      "why": "a note of odd characters rides verbatim: a tab, two spaces in a row, a backslash then n, $& and $$ (and the two other $ patterns), the text ${kill_sha}, an e with a combining accent (U+0301), the ligature U+FB01, an escape (U+001B) and a line separator (U+2028); a build that tidies any of them reads red",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "kill_sha": "abc1234",
+          "kill_note": "tab:\there|two  spaces|back\\slash n: \\n|$& $$ $` $'|${kill_sha}|e\u0301|\ufb01|esc:\u001b|sep:\u2028|end"
+        }
+      },
+      "expect": {
+        "kill_calls": {
+          "claims-check-final": 1,
+          "claims-check-spec": 1,
+          "claims-recheck": 1,
+          "equivalents-judge": 1
+        },
+        "throw": false
+      },
+      "today": "red: no K"
+    },
+    "09l": {
+      "why": "a note of one space is a note (the doc's value rule: a non-empty string): K is KILL, the sha, one space and that space; a build that reads a blank note as none reads red",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "kill_sha": "abc1234",
+          "kill_note": " "
+        }
+      },
+      "expect": {
+        "kill_calls": {
+          "claims-check-final": 1,
+          "claims-check-spec": 1,
+          "claims-recheck": 1,
+          "equivalents-judge": 1
+        },
+        "throw": false
+      },
+      "today": "red: no K"
+    },
+    "09m": {
+      "why": "a note with two leading and two trailing spaces rides verbatim, so a trimmed note reads red (the doc names a trimmed note a violation)",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "kill_sha": "abc1234",
+          "kill_note": "  acme note, padded  "
+        }
+      },
+      "expect": {
+        "kill_calls": {
+          "claims-check-final": 1,
+          "claims-check-spec": 1,
+          "claims-recheck": 1,
+          "equivalents-judge": 1
+        },
+        "throw": false
       },
       "today": "red: no K"
     }
@@ -382,7 +425,7 @@
     {
       "name": "note-trimmed",
       "rows": [
-        "09g-padded"
+        "09m"
       ],
       "edits": [
         {
@@ -391,7 +434,8 @@
         }
       ],
       "problem_contains": "then K",
-      "why": "violation: a note trimmed (the note rides verbatim)"
+      "why": "violation: a note trimmed (the note rides verbatim)",
+      "doc": "the note trimmed (09m)"
     },
     {
       "name": "kill-line-on-the-base-read-prompt",
@@ -456,6 +500,186 @@
       ],
       "problem_contains": "then K",
       "why": "the note rides verbatim; 09a's plain note escapes to itself, so only 09g's quotes catch this"
+    },
+    {
+      "name": "note-cut-at-65536-characters",
+      "doc": "the note cut at 65,536 characters (09j)",
+      "rows": [
+        "09j"
+      ],
+      "edits": [
+        {
+          "find": "` ${A.kill_note}`",
+          "replace": "` ${String(A.kill_note).slice(0, 65536)}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "a cap at the size of a GitHub comment: the note rides uncut, however long"
+    },
+    {
+      "name": "note-cut-at-100000-characters",
+      "doc": "the note cut at 100,000 characters (09j)",
+      "rows": [
+        "09j"
+      ],
+      "edits": [
+        {
+          "find": "` ${A.kill_note}`",
+          "replace": "` ${String(A.kill_note).slice(0, 100000)}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "a round cap just under the row's 200,000 characters"
+    },
+    {
+      "name": "note-tab-changed-to-a-space",
+      "doc": "a tab turned into a space (09k)",
+      "rows": [
+        "09k"
+      ],
+      "edits": [
+        {
+          "find": "` ${A.kill_note}`",
+          "replace": "` ${String(A.kill_note).replace(/\\t/g, ' ')}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "violation: the note changed in one character"
+    },
+    {
+      "name": "note-spaces-squeezed",
+      "doc": "two spaces in a row squeezed to one (09k)",
+      "rows": [
+        "09k"
+      ],
+      "edits": [
+        {
+          "find": "` ${A.kill_note}`",
+          "replace": "` ${String(A.kill_note).replace(/ {2,}/g, ' ')}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "violation: whitespace tidied inside the note"
+    },
+    {
+      "name": "note-backslash-n-turned-into-a-line-break",
+      "doc": "a backslash and `n` turned into a line break (09k)",
+      "rows": [
+        "09k"
+      ],
+      "edits": [
+        {
+          "find": "` ${A.kill_note}`",
+          "replace": "` ${String(A.kill_note).replace(/\\\\n/g, '\\n')}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "violation: an escape read back in: the note would span two lines, so K no longer ends the prompt"
+    },
+    {
+      "name": "note-passed-through-string-replace",
+      "doc": "the note passed through `String.replace`, so `$&` and `$$` expand (09k)",
+      "rows": [
+        "09k"
+      ],
+      "edits": [
+        {
+          "find": "` ${A.kill_note}`",
+          "replace": "`${' {note}'.replace('{note}', A.kill_note)}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "a note used as a replacement string: $&, $$ and the other $ patterns expand"
+    },
+    {
+      "name": "note-normalized-to-NFC",
+      "doc": "the note normalized to NFC (09k)",
+      "rows": [
+        "09k"
+      ],
+      "edits": [
+        {
+          "find": "` ${A.kill_note}`",
+          "replace": "` ${String(A.kill_note).normalize('NFC')}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "violation: the note changed (e plus U+0301 composes to one letter)"
+    },
+    {
+      "name": "note-normalized-to-NFKC",
+      "doc": "the note normalized to NFKC (09k)",
+      "rows": [
+        "09k"
+      ],
+      "edits": [
+        {
+          "find": "` ${A.kill_note}`",
+          "replace": "` ${String(A.kill_note).normalize('NFKC')}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "violation: the note changed (the ligature becomes two letters)"
+    },
+    {
+      "name": "note-control-characters-stripped",
+      "doc": "control characters other than the tab stripped (09k)",
+      "rows": [
+        "09k"
+      ],
+      "edits": [
+        {
+          "find": "` ${A.kill_note}`",
+          "replace": "` ${String(A.kill_note).replace(/[\\u0000-\\u0008\\u000b-\\u001f\\u007f]/g, '')}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "violation: the escape character leaves the note (the tab stays, so only the escape reads red)"
+    },
+    {
+      "name": "note-line-separator-stripped",
+      "doc": "the line separator U+2028 stripped (09k)",
+      "rows": [
+        "09k"
+      ],
+      "edits": [
+        {
+          "find": "` ${A.kill_note}`",
+          "replace": "` ${String(A.kill_note).replace(/\\u2028/g, '')}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "violation: the line separator leaves the note"
+    },
+    {
+      "name": "note-placeholder-filled-with-the-sha",
+      "doc": "`${kill_sha}` inside the note filled with the sha (09k)",
+      "rows": [
+        "09k"
+      ],
+      "edits": [
+        {
+          "find": "`\\nKILL ${A.kill_sha}${A.kill_note === undefined ? '' : ` ${A.kill_note}`}`",
+          "replace": "`\\n${'KILL ${kill_sha}${kill_note}'.replace('${kill_note}', () => A.kill_note === undefined ? '' : ' ' + A.kill_note).replaceAll('${kill_sha}', A.kill_sha)}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "K filled from a template, the note first and the sha after: the note's own ${kill_sha} text gets filled too"
+    },
+    {
+      "name": "blank-note-read-as-no-note",
+      "doc": "a note of one space read as no note (09l)",
+      "rows": [
+        "09l"
+      ],
+      "edits": [
+        {
+          "find": "${A.kill_note === undefined ? '' : ` ${A.kill_note}`}",
+          "replace": "${A.kill_note === undefined || String(A.kill_note).trim() === '' ? '' : ` ${A.kill_note}`}"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "a one-space note is a valid note (a non-empty string): K keeps its two spaces after the sha"
     },
     {
       "name": "kill-line-on-claims-check",
