@@ -883,6 +883,30 @@ execute table row "Done = every id green" sits outside the checked region and ma
 5. **kill_sha against git:** check it against the review worktree's HEAD with one more mechanical relay before the
    handoff? Default: not now; it adds a call, and R4 stays open.
 
+Items 6 to 11 come from the review and the first equivalents judge: each names a choice the change request leaves
+open. Each default below stands in these claims and goes to the owner as a pick; a pick other than the default flips
+the rows named.
+
+6. **A `./` spelling of a listed file:** an agent answer that spells a listed file `./tests/test_old.py` keeps it in
+   the three checks and the handoff (the letter of §0.1: rel strips only TL's four prefixes), so claims_check then
+   flags that file and the run stops; or the filter also normalizes each answer entry and drops it? Default: the letter
+   (06e-dot, 07c-dot; the other reading flips both to drops).
+7. **The review's final list emptied by the filter:** a deliberate throw before the first final check (06h), or a
+   fall-back to the tests answer's filtered list? Default: the throw.
+8. **A kill_note of spaces only:** passes, and K ends in those spaces (§0.2 asks only for a non-empty string; 05au-blank,
+   09l), or throws like an empty note? Default: passes.
+9. **kill_note length:** no cap (09j carries 200,000 characters on four prompts), or a cap? Default: no cap.
+10. **A moved base line (C-GLUE-11):** counts as added, so a moved line that already holds a hit reads red (a false red,
+    never a false pass), or the old-hit exemption also covers a move? Default: counts as added.
+11. **The execute SKILL.md table row "Done = every id green" (C-GLUE-12):** stays outside the checked region, so it may
+    keep today's text, or the check reads it too? Default: outside.
+
+Review choices that stand as defaults, listed for the owner, who may reopen any (the re-check marked them INVENTED;
+each fails closed): a run reads from a unit only key, spec and test_ids, a copy or spread included (C-GLUE-03 (e)); a refusal names
+the bad arg and no other new arg (C-GLUE-05); class (d)'s fourteen roots and the SKILL.md no-quote carve-out, the
+rewrite exemption, and no matched text in a failure output (C-GLUE-11); one Step 1 and one Step 2 section, whole-word
+names (C-GLUE-12).
+
 ---
 
 ## 5 · Tests, fixtures and the claims map
