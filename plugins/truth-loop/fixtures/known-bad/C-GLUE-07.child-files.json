@@ -1,0 +1,430 @@
+{
+ "claim": "C-GLUE-07",
+ "doc": "docs/specs/loop-glue-claims.md, C-GLUE-07",
+ "lane": "child-files",
+ "what": "a listed regression file drops out of the handoff's test files and its derived run command; test_command, the lanes and the returned lists stay today's",
+ "rows": {
+  "07a": {
+   "why": "07a = 06a (lanes, no test_command): the handoff locks and runs the three other files; the lane, merge and review prompts equal TL0's (the lanes still run test_old)",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "test_units": [
+      {
+       "key": "lane-a",
+       "claim_ids": [
+        "C-ACME-01"
+       ],
+       "brief": "the first acme claim",
+       "new_test_file": "tests/test_lane_a.py"
+      },
+      {
+       "key": "lane-b",
+       "claim_ids": [
+        "C-ACME-02"
+       ],
+       "brief": "the second acme claim",
+       "new_test_file": "tests/test_lane_b.py"
+      }
+     ],
+     "units_test_files": [
+      "tests/test_base.py",
+      "tests/test_old.py"
+     ],
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    }
+   },
+   "expect": {
+    "kind": "handoff",
+    "cfg_test_files": [
+     "tests/test_base.py",
+     "tests/test_lane_a.py",
+     "tests/test_lane_b.py"
+    ],
+    "run": "python3 -m pytest -q tests/test_base.py tests/test_lane_a.py tests/test_lane_b.py"
+   },
+   "today": "red: TL0's handoff locks and runs tests/test_old.py",
+   "bf_contains": "(a) CFG' parsed differs"
+  },
+  "07b": {
+   "why": "non-lane with test_command: RUN' = test_command byte for byte, while the handoff's files follow the claims_check list without the file",
+   "setup": {
+    "mode": "testcmd",
+    "args": {
+     "test_command": "pytest -q tests/test_acme.py tests/test_old.py",
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    },
+    "final_test_files": [
+     "tests/test_acme.py",
+     "tests/test_old.py"
+    ]
+   },
+   "expect": {
+    "kind": "handoff",
+    "cfg_test_files": [
+     "tests/test_acme.py"
+    ],
+    "run": "pytest -q tests/test_acme.py tests/test_old.py"
+   },
+   "today": "red: TL0's handoff locks tests/test_old.py",
+   "bf_contains": "(a) CFG' parsed differs"
+  },
+  "07c": {
+   "why": "non-lane, no test_command: that branch keeps the fixture as today, only S goes; the derived run command loses the file",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    },
+    "final_test_files": [
+     "tests/test_acme.py",
+     "tests/test_old.py",
+     "fixtures/known-bad/C-ACME-01.json"
+    ]
+   },
+   "expect": {
+    "kind": "handoff",
+    "cfg_test_files": [
+     "tests/test_acme.py",
+     "fixtures/known-bad/C-ACME-01.json"
+    ],
+    "run": "python3 -m pytest -q tests/test_acme.py"
+   },
+   "today": "red: TL0's handoff locks and runs tests/test_old.py",
+   "bf_contains": "(a) CFG' parsed differs"
+  },
+  "07d": {
+   "why": "C-TRUTH-31's 31b-files review list with test_command: the second test file goes, the JS test stays",
+   "setup": {
+    "mode": "testcmd",
+    "args": {
+     "units_regression_files": [
+      "tests/test_review.py"
+     ]
+    },
+    "final_test_files": [
+     "tests/test_acme.py",
+     "tests/conftest.py",
+     "tests/helper.py",
+     "tests/test_review.py",
+     "web/acme.test.js",
+     "docs/specs/acme-claims.md",
+     "fixtures/known-bad/C-ACME-01.json"
+    ]
+   },
+   "expect": {
+    "kind": "handoff",
+    "cfg_test_files": [
+     "tests/test_acme.py",
+     "web/acme.test.js"
+    ]
+   },
+   "today": "red: TL0's handoff locks tests/test_review.py",
+   "bf_contains": "(a) CFG' parsed differs"
+  },
+  "07e": {
+   "why": "non-lane, no test_command, the tests author's run_command npm test: TL0 falls back to it (not every file ends .py); with the JS file listed every kept file ends .py, so TL derives RUN'",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "web/acme.test.js"
+     ]
+    },
+    "patch": {
+     "tests.by_model.model-t.run_command": "npm test"
+    },
+    "final_test_files": [
+     "tests/test_acme.py",
+     "web/acme.test.js"
+    ]
+   },
+   "expect": {
+    "kind": "handoff",
+    "cfg_test_files": [
+     "tests/test_acme.py"
+    ],
+    "run": "python3 -m pytest -q tests/test_acme.py",
+    "base_run": "npm test"
+   },
+   "today": "red: TL0's handoff locks web/acme.test.js and runs npm test",
+   "bf_contains": "(a) CFG' parsed differs"
+  },
+  "07a-pipe": {
+   "why": "extension: 07a under the pipeline's child args (gate_scripts_dir, facts_path, test_command) and lanes; a given command runs every file (residual R5) while the handoff's files lose the listed one; the facts writes and commits stay TL0's",
+   "setup": {
+    "mode": "gate+testcmd",
+    "args": {
+     "test_units": [
+      {
+       "key": "lane-a",
+       "claim_ids": [
+        "C-ACME-01"
+       ],
+       "brief": "the first acme claim",
+       "new_test_file": "tests/test_lane_a.py"
+      },
+      {
+       "key": "lane-b",
+       "claim_ids": [
+        "C-ACME-02"
+       ],
+       "brief": "the second acme claim",
+       "new_test_file": "tests/test_lane_b.py"
+      }
+     ],
+     "units_test_files": [
+      "tests/test_base.py",
+      "tests/test_old.py"
+     ],
+     "units_regression_files": [
+      "tests/test_old.py"
+     ],
+     "test_command": "python3 -m pytest -q tests/test_base.py tests/test_old.py tests/test_lane_a.py tests/test_lane_b.py"
+    }
+   },
+   "expect": {
+    "kind": "handoff",
+    "cfg_test_files": [
+     "tests/test_base.py",
+     "tests/test_lane_a.py",
+     "tests/test_lane_b.py"
+    ],
+    "run": "python3 -m pytest -q tests/test_base.py tests/test_old.py tests/test_lane_a.py tests/test_lane_b.py"
+   },
+   "today": "red: TL0's handoff locks tests/test_old.py",
+   "bf_contains": "(a) CFG' parsed differs"
+  },
+  "07c-repeats": {
+   "why": "extension: drop keeps the other entries' repeats (claims 0.1), so a filter that also dedupes reads red in CFG', RUN' and the check lines",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    },
+    "final_test_files": [
+     "tests/test_acme.py",
+     "tests/test_acme.py",
+     "tests/test_old.py",
+     "fixtures/known-bad/C-ACME-01.json"
+    ]
+   },
+   "expect": {
+    "kind": "handoff",
+    "cfg_test_files": [
+     "tests/test_acme.py",
+     "tests/test_acme.py",
+     "fixtures/known-bad/C-ACME-01.json"
+    ],
+    "run": "python3 -m pytest -q tests/test_acme.py tests/test_acme.py"
+   },
+   "today": "red: TL0's handoff locks and runs tests/test_old.py",
+   "bf_contains": "(a) CFG' parsed differs"
+  }
+ },
+ "mutants": [
+  {
+   "name": "no-command-branch-unfiltered",
+   "why": "the doc's fault: the no-test_command branch unfiltered",
+   "rows": [
+    "07a",
+    "07c"
+   ],
+   "edits": [
+    {
+     "find": "const handoffTestFiles = A.test_command ? relTestFiles : dropReg((review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).map(rel))",
+     "replace": "const handoffTestFiles = A.test_command ? relTestFiles : (review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).map(rel)"
+    }
+   ],
+   "problem_contains": "(a) CFG' parsed differs"
+  },
+  {
+   "name": "test-command-branch-unfiltered",
+   "why": "extension: the test_command branch unfiltered (Q4: the files leave the handoff on both branches)",
+   "rows": [
+    "07b",
+    "07d",
+    "07a-pipe"
+   ],
+   "edits": [
+    {
+     "find": "const handoffTestFiles = A.test_command ? relTestFiles :",
+     "replace": "const handoffTestFiles = A.test_command ? ((review.final_test_files && review.final_test_files.length ? review.final_test_files : tests.r.test_files) || []).map(rel).filter(isTestFile) :"
+    }
+   ],
+   "problem_contains": "(a) CFG' parsed differs"
+  },
+  {
+   "name": "run-from-unfiltered-list",
+   "why": "the doc's fault: RUN derived from the unfiltered list",
+   "rows": [
+    "07a",
+    "07c",
+    "07e"
+   ],
+   "edits": [
+    {
+     "find": "? `python3 -m pytest -q ${relTestFiles.join(' ')}`",
+     "replace": "? `python3 -m pytest -q ${((review.final_test_files && review.final_test_files.length ? review.final_test_files : tests.r.test_files) || []).map(rel).filter(isTestFile).join(' ')}`"
+    }
+   ],
+   "problem_contains": "(b) RUN'"
+  },
+  {
+   "name": "test-command-rebuilt",
+   "why": "the doc's fault: test_command rebuilt without the S file",
+   "rows": [
+    "07b"
+   ],
+   "edits": [
+    {
+     "find": "const runCmd = A.test_command ? String(A.test_command) :",
+     "replace": "const runCmd = A.test_command ? String(A.test_command).split(' ').filter((w) => !REG.has(w)).join(' ') :"
+    }
+   ],
+   "problem_contains": "(b) RUN'"
+  },
+  {
+   "name": "lanes-list-filtered",
+   "why": "the doc's fault: the lanes' file list filtered (the lane prompts change)",
+   "rows": [
+    "07a"
+   ],
+   "edits": [
+    {
+     "find": "const UNIT_FILES = UNITS ? uniq([...A.units_test_files, ...UNITS.map((u) => u.new_test_file)]) : []",
+     "replace": "const UNIT_FILES = UNITS ? uniq([...A.units_test_files, ...UNITS.map((u) => u.new_test_file)]).filter((f) => !(A.units_regression_files || []).includes(f)) : []"
+    }
+   ],
+   "problem_contains": [
+    "(e) call",
+    "(f) returned"
+   ]
+  },
+  {
+   "name": "returned-lists-filtered",
+   "why": "the doc's fault: the returned lists filtered",
+   "rows": [
+    "07a"
+   ],
+   "edits": [
+    {
+     "find": "  tests: tests.r,\n  review,\n",
+     "replace": "  tests: { ...tests.r, test_files: dropReg(tests.r.test_files) },\n  review: { ...review, final_test_files: dropReg(review.final_test_files) },\n"
+    }
+   ],
+   "problem_contains": "(f) returned"
+  },
+  {
+   "name": "cfg-keys-reordered",
+   "why": "the doc's fault: CFG keys reordered (parsed equal, J text not)",
+   "rows": [
+    "07a"
+   ],
+   "edits": [
+    {
+     "find": "  test_files: handoffTestFiles, authored_by: authoredBy,",
+     "replace": "  authored_by: authoredBy,"
+    },
+    {
+     "find": "review_red: review.final_red_today || [],\n}",
+     "replace": "review_red: review.final_red_today || [], test_files: handoffTestFiles,\n}"
+    }
+   ],
+   "problem_contains": [
+    "(a) CFG' keys",
+    "(a) CFG' is not J"
+   ]
+  },
+  {
+   "name": "dedupe-on-filter",
+   "why": "extension: the filter also dedupes (drop keeps repeats)",
+   "rows": [
+    "07c-repeats"
+   ],
+   "edits": [
+    {
+     "find": "const dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(rel(f))) : xs)",
+     "replace": "const dropReg = (xs) => (REG.size ? uniq(xs.filter((f) => !REG.has(rel(f)))) : xs)"
+    }
+   ],
+   "problem_contains": [
+    "(a) CFG' parsed differs",
+    "(b) RUN'"
+   ]
+  },
+  {
+   "name": "log-from-unfiltered-list",
+   "why": "extension: the run-command log keeps the unfiltered command (d)",
+   "rows": [
+    "07a"
+   ],
+   "edits": [
+    {
+     "find": "log(`run command (repo root): ${runCmd}`)",
+     "replace": "log(`run command (repo root): ${A.test_command ? String(A.test_command) : `python3 -m pytest -q ${((review.final_test_files && review.final_test_files.length ? review.final_test_files : tests.r.test_files) || []).map(rel).filter(isTestFile).join(' ')}`}`)"
+    }
+   ],
+   "problem_contains": "(d) the log reads"
+  },
+  {
+   "name": "handoff-line-extra-word",
+   "why": "extension: the handoff line gains a word naming the list (c)",
+   "rows": [
+    "07a"
+   ],
+   "edits": [
+    {
+     "find": "${shq(JSON.stringify(handoffCfg))} <<'PY'",
+     "replace": "${shq(JSON.stringify(handoffCfg))} ${shq([...REG].join(' '))} <<'PY'"
+    }
+   ],
+   "problem_contains": "(c) the handoff line splits into 9 shell words"
+  },
+  {
+   "name": "oracle-S",
+   "why": "null-oracle: one file of S swapped in the expected value",
+   "rows": [
+    "07a"
+   ],
+   "oracle": {
+    "S": [
+     "tests/test_base.py"
+    ]
+   },
+   "problem_contains": "(a) CFG' parsed differs"
+  },
+  {
+   "name": "oracle-run",
+   "why": "null-oracle: one file of the doc's run command swapped",
+   "rows": [
+    "07a"
+   ],
+   "oracle": {
+    "run": "python3 -m pytest -q tests/test_base.py tests/test_old.py tests/test_lane_b.py"
+   },
+   "problem_contains": "(the doc's row)"
+  },
+  {
+   "name": "oracle-cfg-files",
+   "why": "null-oracle: the doc's CFG' list without the fixture the branch keeps",
+   "rows": [
+    "07c"
+   ],
+   "oracle": {
+    "cfg_test_files": [
+     "tests/test_acme.py"
+    ]
+   },
+   "problem_contains": "(the doc's row)"
+  }
+ ]
+}

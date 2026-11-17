@@ -1,0 +1,548 @@
+{
+ "claim": "C-GLUE-06",
+ "doc": "docs/specs/loop-glue-claims.md, C-GLUE-06",
+ "lane": "child-files",
+ "what": "a listed regression file drops out of all three claims_check calls, word pair by word pair",
+ "rows": {
+  "06a": {
+   "why": "lanes: the listed file sits in the middle of the round's list, so a filter that cuts the first or the last file reads red; the three command lines keep test_base, test_lane_a, test_lane_b in order",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "test_units": [
+      {
+       "key": "lane-a",
+       "claim_ids": [
+        "C-ACME-01"
+       ],
+       "brief": "the first acme claim",
+       "new_test_file": "tests/test_lane_a.py"
+      },
+      {
+       "key": "lane-b",
+       "claim_ids": [
+        "C-ACME-02"
+       ],
+       "brief": "the second acme claim",
+       "new_test_file": "tests/test_lane_b.py"
+      }
+     ],
+     "units_test_files": [
+      "tests/test_base.py",
+      "tests/test_old.py"
+     ],
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    }
+   },
+   "expect": {
+    "kind": "drop",
+    "tests": {
+     "claims-check": [
+      "tests/test_base.py",
+      "tests/test_lane_a.py",
+      "tests/test_lane_b.py"
+     ],
+     "claims-check-final": [
+      "tests/test_base.py",
+      "tests/test_lane_a.py",
+      "tests/test_lane_b.py"
+     ],
+     "claims-check-spec": [
+      "tests/test_base.py",
+      "tests/test_lane_a.py",
+      "tests/test_lane_b.py"
+     ]
+    }
+   },
+   "today": "red: TL0 keeps the --tests pair of tests/test_old.py in all three check prompts",
+   "bf_contains": "the command line is not TL0's minus the S pairs"
+  },
+  "06b": {
+   "why": "non-lane: the tests answer and the review answer both list the file; the prompts also equal TL0's for the same row with the file left out of both answers",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    },
+    "patch": {
+     "tests.by_model.model-t.test_files": [
+      "tests/test_acme.py",
+      "tests/test_old.py"
+     ]
+    },
+    "final_test_files": [
+     "tests/test_old.py",
+     "tests/test_acme.py",
+     "tests/test_more.py"
+    ]
+   },
+   "expect": {
+    "kind": "drop",
+    "tests": {
+     "claims-check": [
+      "tests/test_acme.py"
+     ],
+     "claims-check-final": [
+      "tests/test_acme.py",
+      "tests/test_more.py"
+     ],
+     "claims-check-spec": [
+      "tests/test_acme.py",
+      "tests/test_more.py"
+     ]
+    },
+    "same_as_base": {
+     "patch": {
+      "tests.by_model.model-t.test_files": [
+       "tests/test_acme.py"
+      ]
+     },
+     "final_test_files": [
+      "tests/test_acme.py",
+      "tests/test_more.py"
+     ]
+    }
+   },
+   "today": "red: TL0 names tests/test_old.py in all three check prompts",
+   "bf_contains": "the command line is not TL0's minus the S pairs"
+  },
+  "06c": {
+   "why": "near names: only the listed path goes; the same base name, the short suffix and the longer base name stay (a base-name or suffix match reads red)",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "pkg/tests/test_old.py"
+     ]
+    },
+    "final_test_files": [
+     "tests/test_old.py",
+     "pkg/tests/test_old.py",
+     "tests/test_old_two.py",
+     "tests/test_acme.py"
+    ]
+   },
+   "expect": {
+    "kind": "drop",
+    "tests": {
+     "claims-check-final": [
+      "tests/test_old.py",
+      "tests/test_old_two.py",
+      "tests/test_acme.py"
+     ],
+     "claims-check-spec": [
+      "tests/test_old.py",
+      "tests/test_old_two.py",
+      "tests/test_acme.py"
+     ]
+    }
+   },
+   "today": "red: TL0 keeps the pkg/tests/test_old.py pair in claims-check-final and claims-check-spec",
+   "bf_contains": "the command line is not TL0's minus the S pairs"
+  },
+  "06c-short": {
+   "why": "extension of 06c, the other direction: S names the short path, so a listed file that ends with an S entry (pkg/tests/test_old.py) or holds its stem (tests/test_old_two.py) must stay; kills the suffix and substring matches 06c cannot see, and a sort (the kept files are out of sort order)",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    },
+    "final_test_files": [
+     "tests/test_old.py",
+     "pkg/tests/test_old.py",
+     "tests/test_old_two.py",
+     "tests/test_acme.py"
+    ]
+   },
+   "expect": {
+    "kind": "drop",
+    "tests": {
+     "claims-check-final": [
+      "pkg/tests/test_old.py",
+      "tests/test_old_two.py",
+      "tests/test_acme.py"
+     ],
+     "claims-check-spec": [
+      "pkg/tests/test_old.py",
+      "tests/test_old_two.py",
+      "tests/test_acme.py"
+     ]
+    }
+   },
+   "today": "red: TL0 keeps the tests/test_old.py pair in claims-check-final and claims-check-spec",
+   "bf_contains": "the command line is not TL0's minus the S pairs"
+  },
+  "06d": {
+   "why": "an absolute answer: the tests author returns the file under the tests worktree; it matches after TL's own prefix strip, never before",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    },
+    "patch": {
+     "tests.by_model.model-t.test_files": [
+      "$WT(tests)/tests/test_old.py",
+      "tests/test_acme.py"
+     ]
+    }
+   },
+   "expect": {
+    "kind": "drop",
+    "tests": {
+     "claims-check": [
+      "tests/test_acme.py"
+     ]
+    }
+   },
+   "today": "red: TL0's claims-check keeps the tests/test_old.py pair",
+   "bf_contains": "the command line is not TL0's minus the S pairs"
+  },
+  "06e": {
+   "why": "S names a file no list holds (non-lane): nothing changes and nothing throws",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "tests/test_gone.py"
+     ]
+    }
+   },
+   "expect": {
+    "kind": "unchanged"
+   },
+   "today": "holds: TL0 reads no units_regression_files; paired with 06a",
+   "pair": "06a"
+  },
+  "06f": {
+   "why": "a repeat counts once: S twice gives 06a's record, and its own drop holds",
+   "setup": {
+    "setup_from": "06a",
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py",
+      "tests/test_old.py"
+     ]
+    }
+   },
+   "expect": {
+    "kind": "repeat",
+    "same_record_as": "06a",
+    "tests": {
+     "claims-check": [
+      "tests/test_base.py",
+      "tests/test_lane_a.py",
+      "tests/test_lane_b.py"
+     ],
+     "claims-check-final": [
+      "tests/test_base.py",
+      "tests/test_lane_a.py",
+      "tests/test_lane_b.py"
+     ],
+     "claims-check-spec": [
+      "tests/test_base.py",
+      "tests/test_lane_a.py",
+      "tests/test_lane_b.py"
+     ]
+    }
+   },
+   "today": "red: TL0 keeps the tests/test_old.py pair (06a's own reason)",
+   "bf_contains": "the command line is not TL0's minus the S pairs"
+  },
+  "06g": {
+   "why": "the filter leaves the tests answer no file: the child's existing no-file throw, no claims check over zero files",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    },
+    "patch": {
+     "tests.by_model.model-t.test_files": [
+      "tests/test_old.py"
+     ]
+    }
+   },
+   "expect": {
+    "kind": "no-file",
+    "throw_starts": "claims-check: the Tests agent returned no test file path"
+   },
+   "today": "red: TL0 runs the claims check on tests/test_old.py and goes on",
+   "bf_contains": "the run did not throw"
+  }
+ },
+ "mutants": [
+  {
+   "name": "only-final-filtered",
+   "why": "the doc's fault: only claims-check-final filtered",
+   "rows": [
+    "06a"
+   ],
+   "edits": [
+    {
+     "find": "const testFiles1 = dropReg((tests.r.test_files || []).map(rel).filter(isTestFile))",
+     "replace": "const testFiles1 = (tests.r.test_files || []).map(rel).filter(isTestFile)"
+    },
+    {
+     "find": "${relTestFiles.map((f) => `--tests ${WT('review')}/${f}`).join(' ')}",
+     "replace": "${((review.final_test_files && review.final_test_files.length ? review.final_test_files : tests.r.test_files) || []).map(rel).filter(isTestFile).map((f) => `--tests ${WT('review')}/${f}`).join(' ')}"
+    }
+   ],
+   "problem_contains": [
+    "claims-check #1: the command line is not TL0's minus the S pairs",
+    "claims-check-spec #1: the command line is not TL0's minus the S pairs"
+   ]
+  },
+  {
+   "name": "claims-check-unfiltered",
+   "why": "the doc's fault: claims-check unfiltered",
+   "rows": [
+    "06a",
+    "06b",
+    "06d"
+   ],
+   "edits": [
+    {
+     "find": "const testFiles1 = dropReg((tests.r.test_files || []).map(rel).filter(isTestFile))",
+     "replace": "const testFiles1 = (tests.r.test_files || []).map(rel).filter(isTestFile)"
+    }
+   ],
+   "problem_contains": "claims-check #1: the command line is not TL0's minus the S pairs"
+  },
+  {
+   "name": "claims-check-unfiltered-no-file",
+   "why": "the same fault seen from 06g: a claims check runs on the listed file instead of the no-file throw",
+   "rows": [
+    "06g"
+   ],
+   "edits": [
+    {
+     "find": "const testFiles1 = dropReg((tests.r.test_files || []).map(rel).filter(isTestFile))",
+     "replace": "const testFiles1 = (tests.r.test_files || []).map(rel).filter(isTestFile)"
+    }
+   ],
+   "problem_contains": "the run did not throw"
+  },
+  {
+   "name": "claims-check-spec-unfiltered",
+   "why": "the doc's fault: claims-check-spec unfiltered",
+   "rows": [
+    "06a",
+    "06b",
+    "06c"
+   ],
+   "edits": [
+    {
+     "find": "${relTestFiles.map((f) => `--tests ${WT('review')}/${f}`).join(' ')}",
+     "replace": "${((review.final_test_files && review.final_test_files.length ? review.final_test_files : tests.r.test_files) || []).map(rel).filter(isTestFile).map((f) => `--tests ${WT('review')}/${f}`).join(' ')}"
+    }
+   ],
+   "problem_contains": "claims-check-spec #1: the command line is not TL0's minus the S pairs"
+  },
+  {
+   "name": "claims-check-final-unfiltered",
+   "why": "extension, the third of the three: claims-check-final unfiltered while the spec check and the handoff filter",
+   "rows": [
+    "06a",
+    "06b",
+    "06c"
+   ],
+   "edits": [
+    {
+     "find": "${relTestFiles.map((f) => `--tests ${wt}/${f}`).join(' ')}",
+     "replace": "${((review.final_test_files && review.final_test_files.length ? review.final_test_files : tests.r.test_files) || []).map(rel).filter(isTestFile).map((f) => `--tests ${wt}/${f}`).join(' ')}"
+    }
+   ],
+   "problem_contains": "claims-check-final #1: the command line is not TL0's minus the S pairs"
+  },
+  {
+   "name": "base-name-match",
+   "why": "the doc's fault: a base-name match drops tests/test_old.py beside pkg/tests/test_old.py",
+   "rows": [
+    "06c",
+    "06c-short"
+   ],
+   "edits": [
+    {
+     "find": "const dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(rel(f))) : xs)",
+     "replace": "const dropReg = (xs) => (REG.size ? xs.filter((f) => ![...REG].some((s) => s.split('/').pop() === rel(f).split('/').pop())) : xs)"
+    }
+   ],
+   "problem_contains": "claims-check-final #1: the command line is not TL0's minus the S pairs"
+  },
+  {
+   "name": "suffix-match",
+   "why": "the doc's fault: a suffix match (an S entry that ends with the listed file)",
+   "rows": [
+    "06c"
+   ],
+   "edits": [
+    {
+     "find": "const dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(rel(f))) : xs)",
+     "replace": "const dropReg = (xs) => (REG.size ? xs.filter((f) => ![...REG].some((s) => s.endsWith(rel(f)))) : xs)"
+    }
+   ],
+   "problem_contains": "claims-check-final #1: the command line is not TL0's minus the S pairs"
+  },
+  {
+   "name": "suffix-match-short",
+   "why": "extension: the other suffix direction (a listed file that ends with an S entry); 06c cannot see it",
+   "rows": [
+    "06c-short"
+   ],
+   "edits": [
+    {
+     "find": "const dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(rel(f))) : xs)",
+     "replace": "const dropReg = (xs) => (REG.size ? xs.filter((f) => ![...REG].some((s) => rel(f).endsWith(s))) : xs)"
+    }
+   ],
+   "problem_contains": "claims-check-final #1: the command line is not TL0's minus the S pairs"
+  },
+  {
+   "name": "substring-match",
+   "why": "extension: a substring match on the stem (the violation names it); 06c cannot see it",
+   "rows": [
+    "06c-short"
+   ],
+   "edits": [
+    {
+     "find": "const dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(rel(f))) : xs)",
+     "replace": "const dropReg = (xs) => (REG.size ? xs.filter((f) => ![...REG].some((s) => rel(f).includes(s.replace(/\\.py$/, '')))) : xs)"
+    }
+   ],
+   "problem_contains": "claims-check-final #1: the command line is not TL0's minus the S pairs"
+  },
+  {
+   "name": "match-before-prefix-strip",
+   "why": "the doc's fault: the match runs before TL's own prefix strip",
+   "rows": [
+    "06d"
+   ],
+   "edits": [
+    {
+     "find": "const testFiles1 = dropReg((tests.r.test_files || []).map(rel).filter(isTestFile))",
+     "replace": "const testFiles1 = (tests.r.test_files || []).filter((f) => !REG.has(f)).map(rel).filter(isTestFile)"
+    }
+   ],
+   "problem_contains": "claims-check #1: the command line is not TL0's minus the S pairs"
+  },
+  {
+   "name": "sorted-after-filter",
+   "why": "the doc's fault, named there with 06a; 06a's kept files already sort in that order (test_base < test_lane_a < test_lane_b), so a sort cannot show there: 06c and 06c-short keep files out of sort order",
+   "rows": [
+    "06c",
+    "06c-short"
+   ],
+   "edits": [
+    {
+     "find": "const dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(rel(f))) : xs)",
+     "replace": "const dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(rel(f))).sort() : xs)"
+    }
+   ],
+   "problem_contains": "claims-check-final #1: the command line is not TL0's minus the S pairs"
+  },
+  {
+   "name": "no-file-throw-before-filter",
+   "why": "extension: the no-file check reads the list before the filter, so a claims check runs with no --tests (the violation)",
+   "rows": [
+    "06g"
+   ],
+   "edits": [
+    {
+     "find": "const testFiles1 = dropReg((tests.r.test_files || []).map(rel).filter(isTestFile))\nif (!testFiles1.length)",
+     "replace": "const testFiles1Raw = (tests.r.test_files || []).map(rel).filter(isTestFile)\nconst testFiles1 = dropReg(testFiles1Raw)\nif (!testFiles1Raw.length)"
+    }
+   ],
+   "problem_contains": "claims_check calls (want none: no claims check over zero files)"
+  },
+  {
+   "name": "repeat-refused",
+   "why": "extension: a repeat throws instead of counting once (06f)",
+   "rows": [
+    "06f"
+   ],
+   "edits": [
+    {
+     "find": "const A = args || {}\n",
+     "replace": "const A = args || {}\nif (Array.isArray(A.units_regression_files) && new Set(A.units_regression_files).size !== A.units_regression_files.length) throw new Error('truth-telling-loop: units_regression_files repeats an entry')\n"
+    }
+   ],
+   "problem_contains": "vs row 06a on the same text"
+  },
+  {
+   "name": "prompt-names-the-list",
+   "why": "extension: a prompt outside the three checks names the listed files, so an S that matches nothing still changes the record (06e)",
+   "rows": [
+    "06e"
+   ],
+   "edits": [
+    {
+     "find": "Return the structured result, including the exact command to run the tests.`",
+     "replace": "Return the structured result, including the exact command to run the tests.${(A.units_regression_files || []).length ? ' Regression files: ' + A.units_regression_files.join(' ') : ''}`"
+    }
+   ],
+   "problem_contains": "vs TL0: calls differ"
+  },
+  {
+   "name": "oracle-S",
+   "why": "null-oracle: one file of S swapped in the expected value",
+   "rows": [
+    "06a"
+   ],
+   "oracle": {
+    "S": [
+     "tests/test_base.py"
+    ]
+   },
+   "problem_contains": "the command line is not TL0's minus the S pairs"
+  },
+  {
+   "name": "oracle-doc-list",
+   "why": "null-oracle: one file of the doc's row list swapped",
+   "rows": [
+    "06a"
+   ],
+   "oracle": {
+    "tests": {
+     "claims-check": [
+      "tests/test_base.py",
+      "tests/test_old.py",
+      "tests/test_lane_b.py"
+     ],
+     "claims-check-final": [
+      "tests/test_base.py",
+      "tests/test_lane_a.py",
+      "tests/test_lane_b.py"
+     ],
+     "claims-check-spec": [
+      "tests/test_base.py",
+      "tests/test_lane_a.py",
+      "tests/test_lane_b.py"
+     ]
+    }
+   },
+   "problem_contains": "(the doc's row)"
+  },
+  {
+   "name": "oracle-tl0-result",
+   "why": "null-oracle: TL0's result perturbed in 06e's whole-record compare",
+   "rows": [
+    "06e"
+   ],
+   "oracle": {
+    "perturb_tl0_returned": {
+     "target": "another target"
+    }
+   },
+   "problem_contains": "returned differs"
+  }
+ ]
+}
