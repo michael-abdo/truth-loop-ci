@@ -2,7 +2,7 @@
   "version": 2,
   "slug": "loop-glue",
   "claims_path": "plugins/truth-loop/docs/specs/loop-glue-claims.md",
-  "claims_commit_sha": "7a95ab5b3c175461ea91c6d402b86e9e11d3c487",
+  "claims_commit_sha": "d02cc089a01a0f87b839bbc693231de6d0ef24b5",
   "test_command": "python3 -m pytest -q plugins/truth-loop/skills/execute/scripts/test_loop_glue_execute.py plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_files.py plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_kill.py plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_static.py",
   "test_files": [
     {
@@ -11,7 +11,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py",
-      "sha256": "87060d3358b6e8379991fd143d914257ccff35df0710b443cad047422f88d803"
+      "sha256": "e8419dafd0c6873f3a6b180cc0581dbadaaca99fd7a7c0dc32b1eb0bf2fb8a32"
     },
     {
       "path": "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_files.py",
@@ -257,6 +257,7 @@
     "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_every_bad_value_throws_before_any_agent_and_names_the_arg[05i-prefix]",
     "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_every_bad_value_throws_before_any_agent_and_names_the_arg[05i-suffix]",
     "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_every_bad_value_throws_before_any_agent_and_names_the_arg[05i-tsx]",
+    "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_every_bad_value_throws_before_any_agent_and_names_the_arg[05m-absent]",
     "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_every_bad_value_throws_before_any_agent_and_names_the_arg[05q-empty]",
     "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_every_bad_value_throws_before_any_agent_and_names_the_arg[05s-pipeline]",
     "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_every_bad_value_throws_before_any_agent_and_names_the_arg[05ak-facts]",
@@ -275,6 +276,7 @@
     "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_mutants_of_the_sample_turn_their_rows_red[check-removed-urf-test-file]",
     "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_mutants_of_the_sample_turn_their_rows_red[check-removed-urf-new-test-file]",
     "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_mutants_of_the_sample_turn_their_rows_red[check-removed-urf-member]",
+    "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_mutants_of_the_sample_turn_their_rows_red[urf-member-only-when-present]",
     "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_mutants_of_the_sample_turn_their_rows_red[check-removed-rr-boolean]",
     "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_mutants_of_the_sample_turn_their_rows_red[check-removed-rr-lanes]",
     "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_mutants_of_the_sample_turn_their_rows_red[check-removed-rr-kill]",
@@ -900,6 +902,7 @@
       "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_every_bad_value_throws_before_any_agent_and_names_the_arg[05j]",
       "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_every_bad_value_throws_before_any_agent_and_names_the_arg[05k]",
       "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_every_bad_value_throws_before_any_agent_and_names_the_arg[05l]",
+      "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_every_bad_value_throws_before_any_agent_and_names_the_arg[05m-absent]",
       "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_every_bad_value_throws_before_any_agent_and_names_the_arg[05m]",
       "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_every_bad_value_throws_before_any_agent_and_names_the_arg[05n]",
       "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_every_bad_value_throws_before_any_agent_and_names_the_arg[05o]",
@@ -971,6 +974,7 @@
       "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_mutants_of_the_sample_turn_their_rows_red[test-file-rule-py-only]",
       "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_mutants_of_the_sample_turn_their_rows_red[throw-skips-fail-helper]",
       "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_mutants_of_the_sample_turn_their_rows_red[true-string-read-as-true]",
+      "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_mutants_of_the_sample_turn_their_rows_red[urf-member-only-when-present]",
       "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_mutants_of_the_sample_turn_their_rows_red[urf-no-close-paren]",
       "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_mutants_of_the_sample_turn_their_rows_red[urf-no-open-paren]",
       "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py::test_C_GLUE_05_mutants_of_the_sample_turn_their_rows_red[urf-space-only]",
@@ -1330,13 +1334,14 @@
   "authored_by": {
     "claims": "opus",
     "tests": "opus",
-    "review": "sonnet"
+    "review": "sonnet",
+    "kill_rows_after_build": "sonnet"
   },
-  "tests_worktree_head": "7a95ab5b3c175461ea91c6d402b86e9e11d3c487",
+  "tests_worktree_head": "d02cc089a01a0f87b839bbc693231de6d0ef24b5",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/loop-glue-claims-map.json",
-    "sha256": "1a49e6ed7cab2f5315fa9b0277b4a817fdb6976c7a512b030a0f9c8849a403e1",
-    "map_hash": "3f87179ebb12d706204cca030442d579d78471e9ddb9fe26f3a12172466d1449",
+    "sha256": "b94f72737e28df3151fbba474c2f87f88995771b03d8477514b85803f424252b",
+    "map_hash": "a5055560887dadbf73f07f434224fd3758dfd922e157e0396831399ad5334061",
     "counts": {
       "claims": 12,
       "claims_with_tests": 12,
@@ -1382,7 +1387,7 @@
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-GLUE-05.child-args.json",
-        "sha256": "9929a5c71f721757089f2c8fa55721ed7782ed5d4062b3b3067d21a7f7e9b8be"
+        "sha256": "14fa844fe7d6c9658470af3944228a07f2c697045c5f3fc4fa0f25dbab0942fd"
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-GLUE-06.child-files.json",
