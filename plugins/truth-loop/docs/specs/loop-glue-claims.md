@@ -498,10 +498,12 @@ holds at least one line, and no line of any holds: (a) a claim id other than `C-
 maximal run of word characters) of 7–64 characters from `[0-9a-f]` with at least one digit and one letter; (d) a path
 of this machine: a quote (`'`, `"` or a backtick) directly followed by `/` and a letter, or by `~/` (read wide, so a
 closing quote counts too; a quote alone in a regex literal such as `/'/g` starts nothing: the character before the
-quote is `/`, and the one before that slash is absent or no operand end), or `~/` anywhere, or one of the fourteen
+quote is `/`, and the one before that slash is absent or no operand end, an operand end being a word character, a dollar sign or a
+closing bracket: `[\w$)\]}]`), or `~/` anywhere, or one of the fourteen
 machine roots (a first folder name between two slashes: `Users`, `home`, `root`, `Volumes`, `private`, `tmp`, `var`,
 `opt`, `etc`, `usr`, `mnt`, `srv`, `Library` and `Applications`) anywhere except right after a word character, a dot
-or `}`; each path start counts one hit; (e) the base name of a file that `git ls-files` lists under the plugin and that matches
+or `}`; each path start counts one hit, and a hit's length runs from the first character of its match to the last (a
+path: to the next space, quote or backtick, or the line's end); (e) the base name of a file that `git ls-files` lists under the plugin and that matches
 `test_*.py`, `*.test.js`, `*.test.ts`, `*.spec.js`, `*.spec.ts`, `*-claims.md`, `*-claims-map.json`, `*-handoff.json`,
 `*-spec.md` or `*-design.md`, this doc's own name `loop-glue-claims.md` excepted (like a `C-GLUE` id, a comment may
 cite this build's own spec). Row 11a also runs the agnostic check (`agnostic_check.py --root . --deny <the user's
@@ -518,8 +520,8 @@ agnostic check adds E1 (its own process).
 line of an ADD set that holds a hit of a class its row reads; the agnostic check exiting with any code but 0.
 **B_f.** Scratch copies of TL with one planted added line each → each red: `// carried from run wf_0a1b2c3d-4e5` (b);
 `const KILL_DEFAULT = '0badc0de1'` (c); `units_regression_files: ['skills/execute/scripts/test_handoff_anchor.py']`
-(e); `// keeps the C-TRUTH-32 order` (a); `const R = '/acme/home/run'` (d). The lines of (a), (b), (c) and (e) planted in
-a scratch copy of a SKILL.md → the SKILL.md row red. EX₀, TL₀ and both SKILL.md files at base (ADD empty) → red.
+(e); `// keeps the C-TRUTH-32 order` (a); `const R = '/acme/home/run'` (d). Each of the five lines gives exactly one hit, of 10 (a), 11 (b), 9 (c), 14 (d) and
+22 (e) characters. The lines of (a), (b), (c) and (e) planted in a scratch copy of a SKILL.md → the SKILL.md row red. EX₀, TL₀ and both SKILL.md files at base (ADD empty) → red.
 **Mutants.** the five planted lines above; the same four classes in a SKILL.md (four mutants); a run id planted in EX;
 (c) at its bounds (a 7-character and a 64-character word); (d) in each form (`~/` in double quotes, a backtick quote, a
 double quote, a capital after the slash, an unquoted `~/`, an unquoted path under the first root and one under the `tmp` root, each in a comment);
