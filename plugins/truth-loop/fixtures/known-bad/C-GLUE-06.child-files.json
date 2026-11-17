@@ -367,6 +367,33 @@
    "today": "holds: TL0 reads no units_regression_files; paired with 06a",
    "pair": "06a"
   },
+  "06e-dot": {
+   "why": "extension of 06e, pins the letter of claims 0.1: both answers spell the listed file ./tests/test_old.py and S = {tests/test_old.py}; rel strips only TL's four prefixes, so no entry's rel sits in S, no pair goes and the record equals TL0's whole (a build that also normalizes each list entry, a doubled slash or a leading ./, before the match drops a pair for a file outside S)",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    },
+    "patch": {
+     "tests.by_model.model-t.test_files": [
+      "tests/test_acme.py",
+      "./tests/test_old.py"
+     ]
+    },
+    "final_test_files": [
+     "./tests/test_old.py",
+     "tests/test_acme.py",
+     "tests/test_more.py"
+    ]
+   },
+   "expect": {
+    "kind": "unchanged"
+   },
+   "today": "holds: TL0 reads no units_regression_files; paired with 06a",
+   "pair": "06a"
+  },
   "06f": {
    "why": "a repeat counts once: S twice gives 06a's record, and its own drop holds",
    "setup": {
@@ -769,6 +796,20 @@
     {
      "find": "Return the structured result, including the exact command to run the tests.`",
      "replace": "Return the structured result, including the exact command to run the tests.${(A.units_regression_files || []).length ? ' Regression files: ' + A.units_regression_files.join(' ') : ''}`"
+    }
+   ],
+   "problem_contains": "vs TL0: calls differ"
+  },
+  {
+   "name": "list-entries-normalized",
+   "why": "extension, the letter of claims 0.1: the filter also normalizes each list entry (doubled slashes, a leading ./) before the match, so ./tests/test_old.py leaves the checks although rel(x) is not in S; 06e-dot's whole-record compare with TL0 reads the lost pair",
+   "rows": [
+    "06e-dot"
+   ],
+   "edits": [
+    {
+     "find": "const dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(rel(f))) : xs)",
+     "replace": "const normP = (s) => String(s).replace(/\\/+/g, '/').replace(/^(\\.\\/)+/, '').replace(/\\/(\\.\\/)+/g, '/')\nconst dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(normP(rel(f)))) : xs)"
     }
    ],
    "problem_contains": "vs TL0: calls differ"
