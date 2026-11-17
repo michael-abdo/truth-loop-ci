@@ -2,7 +2,7 @@
  "claim": "C-GLUE-01",
  "doc": "docs/specs/loop-glue-claims.md",
  "lane": "execute",
- "what": "An earlier unit's builder, fixer and lens prompts gain one rule line naming exactly the later units' ids. Ids read tests/test_acme.py::test_<x>; the test compares each prompt with EX0's for the same label (Insert of 0.1) and every other part of the record with EX0's.",
+ "what": "An earlier unit's builder, fixer and lens prompts gain one rule line naming exactly the later units' ids. Ids read tests/test_acme.py::test_<x>; the test compares each prompt with EX0's for the same label (Insert of 0.1) and every other part of the record with EX0's. Rows 01a-01i; every row of the other two claims that runs a unit with later ids gets the same check (the sweep).",
  "cases": [
   {
    "name": "01a",
@@ -354,6 +354,572 @@
     }
    },
    "today": "observed on EX0: 26 calls (u2 one fix round), all four verified; no `Later units:` line"
+  },
+  {
+   "name": "01f",
+   "why": "01a with args model, reviewModel, trailer and build_commands set and verify:spec blocking in round 0: u1's eight and u2's four five-kind calls gain RULE (L_0 = [b2, b1, c1], L_1 = [c1]), u3's stay EX0's, and the trailer clause, the gates text and every call's model stay EX0's (the rule line is the only change; nothing the args set moves)",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_b2",
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "u3",
+      "spec": "stub unit u3: touch only src/u3/",
+      "test_ids": [
+       "tests/test_acme.py::test_c1"
+      ]
+     }
+    ],
+    "args": {
+     "model": "acme-small",
+     "reviewModel": "acme-large",
+     "trailer": "Co-authored-by: Acme Bot <bot@acme.test>",
+     "build_commands": "make acme-check"
+    },
+    "block": [
+     "verify:spec:u1"
+    ]
+   },
+   "expect": {
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "implement:u2",
+     "guard:impl:u2",
+     "verify:spec:u2",
+     "verify:rules:u2",
+     "verify:tests:u2",
+     "implement:u3",
+     "guard:impl:u3",
+     "verify:spec:u3",
+     "verify:rules:u3",
+     "verify:tests:u3"
+    ],
+    "later": {
+     "u1": [
+      "tests/test_acme.py::test_b2",
+      "tests/test_acme.py::test_b1",
+      "tests/test_acme.py::test_c1"
+     ],
+     "u2": [
+      "tests/test_acme.py::test_c1"
+     ],
+     "u3": []
+    },
+    "five_kinds": {
+     "u1": 8,
+     "u2": 4,
+     "u3": 4
+    }
+   },
+   "today": "observed on EX0: 21 calls (u1 one fix round), all three verified; the builder and fixer prompts end with the trailer clause, the tests lens holds `make acme-check`, the call options hold acme-small and acme-large; no prompt holds a `Later units:` line"
+  },
+  {
+   "name": "01g",
+   "why": "u1 [a1], u2 [a10, a, a10], u3 [a, b, A10, a100]: L_0 = [a10, a, b, A10, a100] (the repeat inside u2 and u3's repeat of a go; a10, a, A10 and a100 stay four ids that prefix, contain or case-differ from each other; a1 is green for u1 only) and L_1 = [b, A10, a100]; u3's calls stay EX0's",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_a10",
+       "tests/test_acme.py::test_a",
+       "tests/test_acme.py::test_a10"
+      ]
+     },
+     {
+      "key": "u3",
+      "spec": "stub unit u3: touch only src/u3/",
+      "test_ids": [
+       "tests/test_acme.py::test_a",
+       "tests/test_acme.py::test_b",
+       "tests/test_acme.py::test_A10",
+       "tests/test_acme.py::test_a100"
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "implement:u2",
+     "guard:impl:u2",
+     "verify:spec:u2",
+     "verify:rules:u2",
+     "verify:tests:u2",
+     "implement:u3",
+     "guard:impl:u3",
+     "verify:spec:u3",
+     "verify:rules:u3",
+     "verify:tests:u3"
+    ],
+    "later": {
+     "u1": [
+      "tests/test_acme.py::test_a10",
+      "tests/test_acme.py::test_a",
+      "tests/test_acme.py::test_b",
+      "tests/test_acme.py::test_A10",
+      "tests/test_acme.py::test_a100"
+     ],
+     "u2": [
+      "tests/test_acme.py::test_b",
+      "tests/test_acme.py::test_A10",
+      "tests/test_acme.py::test_a100"
+     ],
+     "u3": []
+    },
+    "five_kinds": {
+     "u1": 4,
+     "u2": 4,
+     "u3": 4
+    }
+   },
+   "today": "observed on EX0: 16 calls, all three verified; no `Later units:` line"
+  },
+  {
+   "name": "01h",
+   "why": "u1 [a1], u2 [t001 .. t120]: u1's four prompts gain RULE with all 120 ids, in order (no cap on the list, no cut of the line); u2's stay EX0's",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_t001",
+       "tests/test_acme.py::test_t002",
+       "tests/test_acme.py::test_t003",
+       "tests/test_acme.py::test_t004",
+       "tests/test_acme.py::test_t005",
+       "tests/test_acme.py::test_t006",
+       "tests/test_acme.py::test_t007",
+       "tests/test_acme.py::test_t008",
+       "tests/test_acme.py::test_t009",
+       "tests/test_acme.py::test_t010",
+       "tests/test_acme.py::test_t011",
+       "tests/test_acme.py::test_t012",
+       "tests/test_acme.py::test_t013",
+       "tests/test_acme.py::test_t014",
+       "tests/test_acme.py::test_t015",
+       "tests/test_acme.py::test_t016",
+       "tests/test_acme.py::test_t017",
+       "tests/test_acme.py::test_t018",
+       "tests/test_acme.py::test_t019",
+       "tests/test_acme.py::test_t020",
+       "tests/test_acme.py::test_t021",
+       "tests/test_acme.py::test_t022",
+       "tests/test_acme.py::test_t023",
+       "tests/test_acme.py::test_t024",
+       "tests/test_acme.py::test_t025",
+       "tests/test_acme.py::test_t026",
+       "tests/test_acme.py::test_t027",
+       "tests/test_acme.py::test_t028",
+       "tests/test_acme.py::test_t029",
+       "tests/test_acme.py::test_t030",
+       "tests/test_acme.py::test_t031",
+       "tests/test_acme.py::test_t032",
+       "tests/test_acme.py::test_t033",
+       "tests/test_acme.py::test_t034",
+       "tests/test_acme.py::test_t035",
+       "tests/test_acme.py::test_t036",
+       "tests/test_acme.py::test_t037",
+       "tests/test_acme.py::test_t038",
+       "tests/test_acme.py::test_t039",
+       "tests/test_acme.py::test_t040",
+       "tests/test_acme.py::test_t041",
+       "tests/test_acme.py::test_t042",
+       "tests/test_acme.py::test_t043",
+       "tests/test_acme.py::test_t044",
+       "tests/test_acme.py::test_t045",
+       "tests/test_acme.py::test_t046",
+       "tests/test_acme.py::test_t047",
+       "tests/test_acme.py::test_t048",
+       "tests/test_acme.py::test_t049",
+       "tests/test_acme.py::test_t050",
+       "tests/test_acme.py::test_t051",
+       "tests/test_acme.py::test_t052",
+       "tests/test_acme.py::test_t053",
+       "tests/test_acme.py::test_t054",
+       "tests/test_acme.py::test_t055",
+       "tests/test_acme.py::test_t056",
+       "tests/test_acme.py::test_t057",
+       "tests/test_acme.py::test_t058",
+       "tests/test_acme.py::test_t059",
+       "tests/test_acme.py::test_t060",
+       "tests/test_acme.py::test_t061",
+       "tests/test_acme.py::test_t062",
+       "tests/test_acme.py::test_t063",
+       "tests/test_acme.py::test_t064",
+       "tests/test_acme.py::test_t065",
+       "tests/test_acme.py::test_t066",
+       "tests/test_acme.py::test_t067",
+       "tests/test_acme.py::test_t068",
+       "tests/test_acme.py::test_t069",
+       "tests/test_acme.py::test_t070",
+       "tests/test_acme.py::test_t071",
+       "tests/test_acme.py::test_t072",
+       "tests/test_acme.py::test_t073",
+       "tests/test_acme.py::test_t074",
+       "tests/test_acme.py::test_t075",
+       "tests/test_acme.py::test_t076",
+       "tests/test_acme.py::test_t077",
+       "tests/test_acme.py::test_t078",
+       "tests/test_acme.py::test_t079",
+       "tests/test_acme.py::test_t080",
+       "tests/test_acme.py::test_t081",
+       "tests/test_acme.py::test_t082",
+       "tests/test_acme.py::test_t083",
+       "tests/test_acme.py::test_t084",
+       "tests/test_acme.py::test_t085",
+       "tests/test_acme.py::test_t086",
+       "tests/test_acme.py::test_t087",
+       "tests/test_acme.py::test_t088",
+       "tests/test_acme.py::test_t089",
+       "tests/test_acme.py::test_t090",
+       "tests/test_acme.py::test_t091",
+       "tests/test_acme.py::test_t092",
+       "tests/test_acme.py::test_t093",
+       "tests/test_acme.py::test_t094",
+       "tests/test_acme.py::test_t095",
+       "tests/test_acme.py::test_t096",
+       "tests/test_acme.py::test_t097",
+       "tests/test_acme.py::test_t098",
+       "tests/test_acme.py::test_t099",
+       "tests/test_acme.py::test_t100",
+       "tests/test_acme.py::test_t101",
+       "tests/test_acme.py::test_t102",
+       "tests/test_acme.py::test_t103",
+       "tests/test_acme.py::test_t104",
+       "tests/test_acme.py::test_t105",
+       "tests/test_acme.py::test_t106",
+       "tests/test_acme.py::test_t107",
+       "tests/test_acme.py::test_t108",
+       "tests/test_acme.py::test_t109",
+       "tests/test_acme.py::test_t110",
+       "tests/test_acme.py::test_t111",
+       "tests/test_acme.py::test_t112",
+       "tests/test_acme.py::test_t113",
+       "tests/test_acme.py::test_t114",
+       "tests/test_acme.py::test_t115",
+       "tests/test_acme.py::test_t116",
+       "tests/test_acme.py::test_t117",
+       "tests/test_acme.py::test_t118",
+       "tests/test_acme.py::test_t119",
+       "tests/test_acme.py::test_t120"
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "implement:u2",
+     "guard:impl:u2",
+     "verify:spec:u2",
+     "verify:rules:u2",
+     "verify:tests:u2"
+    ],
+    "later": {
+     "u1": [
+      "tests/test_acme.py::test_t001",
+      "tests/test_acme.py::test_t002",
+      "tests/test_acme.py::test_t003",
+      "tests/test_acme.py::test_t004",
+      "tests/test_acme.py::test_t005",
+      "tests/test_acme.py::test_t006",
+      "tests/test_acme.py::test_t007",
+      "tests/test_acme.py::test_t008",
+      "tests/test_acme.py::test_t009",
+      "tests/test_acme.py::test_t010",
+      "tests/test_acme.py::test_t011",
+      "tests/test_acme.py::test_t012",
+      "tests/test_acme.py::test_t013",
+      "tests/test_acme.py::test_t014",
+      "tests/test_acme.py::test_t015",
+      "tests/test_acme.py::test_t016",
+      "tests/test_acme.py::test_t017",
+      "tests/test_acme.py::test_t018",
+      "tests/test_acme.py::test_t019",
+      "tests/test_acme.py::test_t020",
+      "tests/test_acme.py::test_t021",
+      "tests/test_acme.py::test_t022",
+      "tests/test_acme.py::test_t023",
+      "tests/test_acme.py::test_t024",
+      "tests/test_acme.py::test_t025",
+      "tests/test_acme.py::test_t026",
+      "tests/test_acme.py::test_t027",
+      "tests/test_acme.py::test_t028",
+      "tests/test_acme.py::test_t029",
+      "tests/test_acme.py::test_t030",
+      "tests/test_acme.py::test_t031",
+      "tests/test_acme.py::test_t032",
+      "tests/test_acme.py::test_t033",
+      "tests/test_acme.py::test_t034",
+      "tests/test_acme.py::test_t035",
+      "tests/test_acme.py::test_t036",
+      "tests/test_acme.py::test_t037",
+      "tests/test_acme.py::test_t038",
+      "tests/test_acme.py::test_t039",
+      "tests/test_acme.py::test_t040",
+      "tests/test_acme.py::test_t041",
+      "tests/test_acme.py::test_t042",
+      "tests/test_acme.py::test_t043",
+      "tests/test_acme.py::test_t044",
+      "tests/test_acme.py::test_t045",
+      "tests/test_acme.py::test_t046",
+      "tests/test_acme.py::test_t047",
+      "tests/test_acme.py::test_t048",
+      "tests/test_acme.py::test_t049",
+      "tests/test_acme.py::test_t050",
+      "tests/test_acme.py::test_t051",
+      "tests/test_acme.py::test_t052",
+      "tests/test_acme.py::test_t053",
+      "tests/test_acme.py::test_t054",
+      "tests/test_acme.py::test_t055",
+      "tests/test_acme.py::test_t056",
+      "tests/test_acme.py::test_t057",
+      "tests/test_acme.py::test_t058",
+      "tests/test_acme.py::test_t059",
+      "tests/test_acme.py::test_t060",
+      "tests/test_acme.py::test_t061",
+      "tests/test_acme.py::test_t062",
+      "tests/test_acme.py::test_t063",
+      "tests/test_acme.py::test_t064",
+      "tests/test_acme.py::test_t065",
+      "tests/test_acme.py::test_t066",
+      "tests/test_acme.py::test_t067",
+      "tests/test_acme.py::test_t068",
+      "tests/test_acme.py::test_t069",
+      "tests/test_acme.py::test_t070",
+      "tests/test_acme.py::test_t071",
+      "tests/test_acme.py::test_t072",
+      "tests/test_acme.py::test_t073",
+      "tests/test_acme.py::test_t074",
+      "tests/test_acme.py::test_t075",
+      "tests/test_acme.py::test_t076",
+      "tests/test_acme.py::test_t077",
+      "tests/test_acme.py::test_t078",
+      "tests/test_acme.py::test_t079",
+      "tests/test_acme.py::test_t080",
+      "tests/test_acme.py::test_t081",
+      "tests/test_acme.py::test_t082",
+      "tests/test_acme.py::test_t083",
+      "tests/test_acme.py::test_t084",
+      "tests/test_acme.py::test_t085",
+      "tests/test_acme.py::test_t086",
+      "tests/test_acme.py::test_t087",
+      "tests/test_acme.py::test_t088",
+      "tests/test_acme.py::test_t089",
+      "tests/test_acme.py::test_t090",
+      "tests/test_acme.py::test_t091",
+      "tests/test_acme.py::test_t092",
+      "tests/test_acme.py::test_t093",
+      "tests/test_acme.py::test_t094",
+      "tests/test_acme.py::test_t095",
+      "tests/test_acme.py::test_t096",
+      "tests/test_acme.py::test_t097",
+      "tests/test_acme.py::test_t098",
+      "tests/test_acme.py::test_t099",
+      "tests/test_acme.py::test_t100",
+      "tests/test_acme.py::test_t101",
+      "tests/test_acme.py::test_t102",
+      "tests/test_acme.py::test_t103",
+      "tests/test_acme.py::test_t104",
+      "tests/test_acme.py::test_t105",
+      "tests/test_acme.py::test_t106",
+      "tests/test_acme.py::test_t107",
+      "tests/test_acme.py::test_t108",
+      "tests/test_acme.py::test_t109",
+      "tests/test_acme.py::test_t110",
+      "tests/test_acme.py::test_t111",
+      "tests/test_acme.py::test_t112",
+      "tests/test_acme.py::test_t113",
+      "tests/test_acme.py::test_t114",
+      "tests/test_acme.py::test_t115",
+      "tests/test_acme.py::test_t116",
+      "tests/test_acme.py::test_t117",
+      "tests/test_acme.py::test_t118",
+      "tests/test_acme.py::test_t119",
+      "tests/test_acme.py::test_t120"
+     ],
+     "u2": []
+    },
+    "five_kinds": {
+     "u1": 4,
+     "u2": 4
+    }
+   },
+   "today": "observed on EX0: 11 calls, both verified; no `Later units:` line"
+  },
+  {
+   "name": "01i",
+   "why": "six units, keys s9, s10, s2, s11, s3, s12 (in no sorted order) and ids [a1], [b1], [c1], [d1], [e1], [a1, b1, f1]: the units run in array order, so L_0 = [b1, c1, d1, e1, f1] (it reaches five units ahead; b1 keeps its first place although the last unit repeats it; a1 is green), L_1 = [c1, d1, e1, f1], L_2 = [d1, e1, f1], L_3 = [e1, f1], L_4 = [f1] (the last unit repeats ids of units up to four back: they are green), L_5 = []",
+   "setup": {
+    "units": [
+     {
+      "key": "s9",
+      "spec": "stub unit s9: touch only src/s9/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "s10",
+      "spec": "stub unit s10: touch only src/s10/",
+      "test_ids": [
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "s2",
+      "spec": "stub unit s2: touch only src/s2/",
+      "test_ids": [
+       "tests/test_acme.py::test_c1"
+      ]
+     },
+     {
+      "key": "s11",
+      "spec": "stub unit s11: touch only src/s11/",
+      "test_ids": [
+       "tests/test_acme.py::test_d1"
+      ]
+     },
+     {
+      "key": "s3",
+      "spec": "stub unit s3: touch only src/s3/",
+      "test_ids": [
+       "tests/test_acme.py::test_e1"
+      ]
+     },
+     {
+      "key": "s12",
+      "spec": "stub unit s12: touch only src/s12/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1",
+       "tests/test_acme.py::test_b1",
+       "tests/test_acme.py::test_f1"
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "labels": [
+     "anchor:start",
+     "implement:s9",
+     "guard:impl:s9",
+     "verify:spec:s9",
+     "verify:rules:s9",
+     "verify:tests:s9",
+     "implement:s10",
+     "guard:impl:s10",
+     "verify:spec:s10",
+     "verify:rules:s10",
+     "verify:tests:s10",
+     "implement:s2",
+     "guard:impl:s2",
+     "verify:spec:s2",
+     "verify:rules:s2",
+     "verify:tests:s2",
+     "implement:s11",
+     "guard:impl:s11",
+     "verify:spec:s11",
+     "verify:rules:s11",
+     "verify:tests:s11",
+     "implement:s3",
+     "guard:impl:s3",
+     "verify:spec:s3",
+     "verify:rules:s3",
+     "verify:tests:s3",
+     "implement:s12",
+     "guard:impl:s12",
+     "verify:spec:s12",
+     "verify:rules:s12",
+     "verify:tests:s12"
+    ],
+    "later": {
+     "s9": [
+      "tests/test_acme.py::test_b1",
+      "tests/test_acme.py::test_c1",
+      "tests/test_acme.py::test_d1",
+      "tests/test_acme.py::test_e1",
+      "tests/test_acme.py::test_f1"
+     ],
+     "s10": [
+      "tests/test_acme.py::test_c1",
+      "tests/test_acme.py::test_d1",
+      "tests/test_acme.py::test_e1",
+      "tests/test_acme.py::test_f1"
+     ],
+     "s2": [
+      "tests/test_acme.py::test_d1",
+      "tests/test_acme.py::test_e1",
+      "tests/test_acme.py::test_f1"
+     ],
+     "s11": [
+      "tests/test_acme.py::test_e1",
+      "tests/test_acme.py::test_f1"
+     ],
+     "s3": [
+      "tests/test_acme.py::test_f1"
+     ],
+     "s12": []
+    },
+    "five_kinds": {
+     "s9": 4,
+     "s10": 4,
+     "s2": 4,
+     "s11": 4,
+     "s3": 4,
+     "s12": 4
+    }
+   },
+   "today": "observed on EX0: 31 calls, all six verified; no `Later units:` line"
   }
  ],
  "mutants": [
@@ -364,7 +930,11 @@
     "01b",
     "01c",
     "01d",
-    "01e"
+    "01e",
+    "01f",
+    "01g",
+    "01h",
+    "01i"
    ],
    "edits": [],
    "problem_contains": "is not today's prompt plus exactly the one rule line",
@@ -636,6 +1206,333 @@
     {
      "find": "Neither fix them nor block on them.",
      "replace": "Never fix them nor block on them."
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "fix-prompt-drops-blocking-items-naming-later-ids",
+   "sweep_rows": [
+    "03b"
+   ],
+   "edits": [
+    {
+     "find": "Adversarial reviewers found these BLOCKING problems:\\n${JSON.stringify(blocking, null, 2)}",
+     "replace": "Adversarial reviewers found these BLOCKING problems:\\n${JSON.stringify(blocking.filter(b => !LATER[ui].some(id => String(b.problem).includes(id))), null, 2)}"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "re-verify-text-drops-prior-blocking-items-naming-later-ids",
+   "sweep_rows": [
+    "03b"
+   ],
+   "edits": [
+    {
+     "find": "rescope(round, fixCommits, prior[l.id])",
+     "replace": "rescope(round, fixCommits, { ...prior[l.id], blocking: (prior[l.id].blocking || []).filter(b => !LATER[ui].some(id => String(b.problem).includes(id))) })"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "fix-prompt-drops-minor-notes-naming-later-ids",
+   "sweep_rows": [
+    "03b"
+   ],
+   "edits": [
+    {
+     "find": "Minor notes (fix if cheap): ${JSON.stringify(verdicts.flatMap(v => v.minor || []))}",
+     "replace": "Minor notes (fix if cheap): ${JSON.stringify(verdicts.flatMap(v => v.minor || []).filter(m => !LATER[ui].some(id => String(m).includes(id))))}"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "trailer-clause-dropped-from-the-builder-and-fixer-prompts",
+   "rows": [
+    "01f"
+   ],
+   "edits": [
+    {
+     "find": "${TRAILER ? `Commit message ends with exactly this trailer: ${TRAILER}` : \"Follow the repo's commit conventions.\"}",
+     "replace": "Follow the repo's commit conventions."
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "trailer-clause-dropped-from-the-rules-lens",
+   "rows": [
+    "01f"
+   ],
+   "edits": [
+    {
+     "find": "commit shape${TRAILER ? ` and the trailer ${TRAILER}` : ''}",
+     "replace": "commit shape"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "gates-text-hard-coded-in-the-builder-and-fixer-prompts",
+   "rows": [
+    "01f"
+   ],
+   "edits": [
+    {
+     "find": "Show the run. Also run ${GATES}.",
+     "replace": "Show the run. Also run the repo's typecheck, test and build commands (find them in CLAUDE.md / package.json / Makefile / pyproject)."
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "gates-text-hard-coded-in-the-tests-lens",
+   "rows": [
+    "01f"
+   ],
+   "edits": [
+    {
+     "find": "Also run ${GATES}; paste only",
+     "replace": "Also run the repo's typecheck, test and build commands (find them in CLAUDE.md / package.json / Makefile / pyproject); paste only"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "repeat-inside-one-unit-kept",
+   "rows": [
+    "01g"
+   ],
+   "edits": [
+    {
+     "find": "for (const v of args.units.slice(i + 1)) for (const id of v.test_ids) if (!green.has(id) && !later.includes(id)) later.push(id)",
+     "replace": "for (const v of args.units.slice(i + 1)) { const seen = new Set(later); for (const id of v.test_ids) if (!green.has(id) && !seen.has(id)) later.push(id) }"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "green-ids-matched-as-text-substrings",
+   "rows": [
+    "01g"
+   ],
+   "edits": [
+    {
+     "find": "!green.has(id) && !later.includes(id)",
+     "replace": "![...green].join('\\n').includes(id) && !later.includes(id)"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "later-ids-matched-as-text-substrings",
+   "rows": [
+    "01g"
+   ],
+   "edits": [
+    {
+     "find": "!green.has(id) && !later.includes(id)",
+     "replace": "!green.has(id) && !later.join('\\n').includes(id)"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "green-ids-matched-by-prefix-in-both-directions",
+   "rows": [
+    "01g"
+   ],
+   "edits": [
+    {
+     "find": "!green.has(id) && !later.includes(id)",
+     "replace": "![...green].some((g) => g.startsWith(id) || id.startsWith(g)) && !later.includes(id)"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "new-id-dropped-when-it-contains-a-kept-id",
+   "rows": [
+    "01g"
+   ],
+   "edits": [
+    {
+     "find": "!green.has(id) && !later.includes(id)",
+     "replace": "!green.has(id) && !later.some((l) => id.includes(l))"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "ids-compared-without-case",
+   "rows": [
+    "01g"
+   ],
+   "edits": [
+    {
+     "find": "!green.has(id) && !later.includes(id)",
+     "replace": "![...green].some((g) => g.toLowerCase() === id.toLowerCase()) && !later.some((l) => l.toLowerCase() === id.toLowerCase())"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "list-capped-at-100-ids",
+   "rows": [
+    "01h"
+   ],
+   "edits": [
+    {
+     "find": "  return later\n})",
+     "replace": "  return later.slice(0, 100)\n})"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "rule-line-cut-at-2000-characters",
+   "rows": [
+    "01h"
+   ],
+   "edits": [
+    {
+     "find": "Every test id of this unit and of every earlier unit must stay green.` : '')",
+     "replace": "Every test id of this unit and of every earlier unit must stay green.`.slice(0, 2000) : '')"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "null-oracle-doc-row-dropped",
+   "rows": [
+    "01a"
+   ],
+   "edits": [],
+   "oracle": {
+    "doc_rows_drop": "01e"
+   },
+   "problem_contains": "differ from the doc's rows"
+  },
+  {
+   "name": "null-oracle-doc-row-made-up",
+   "rows": [
+    "01a"
+   ],
+   "edits": [],
+   "oracle": {
+    "doc_rows_add": "01z"
+   },
+   "problem_contains": "differ from the doc's rows"
+  },
+  {
+   "name": "null-oracle-swept-row-dropped",
+   "rows": [
+    "01a"
+   ],
+   "edits": [],
+   "oracle": {
+    "sweep_drop": "03b"
+   },
+   "problem_contains": "sits in no every-row sweep"
+  },
+  {
+   "name": "green-ids-reach-back-one-unit-only",
+   "rows": [
+    "01i"
+   ],
+   "edits": [
+    {
+     "find": "const green = new Set(args.units.slice(0, i + 1).flatMap((v) => v.test_ids))",
+     "replace": "const green = new Set(args.units.slice(Math.max(0, i - 1), i + 1).flatMap((v) => v.test_ids))"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "later-units-looked-at-three-ahead-only",
+   "rows": [
+    "01i"
+   ],
+   "edits": [
+    {
+     "find": "for (const v of args.units.slice(i + 1)) for (const id of v.test_ids) if (!green.has(id) && !later.includes(id)) later.push(id)",
+     "replace": "for (const v of args.units.slice(i + 1, i + 4)) for (const id of v.test_ids) if (!green.has(id) && !later.includes(id)) later.push(id)"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "later-decided-by-the-string-order-of-the-keys",
+   "rows": [
+    "01i"
+   ],
+   "edits": [
+    {
+     "find": "const green = new Set(args.units.slice(0, i + 1).flatMap((v) => v.test_ids))",
+     "replace": "const green = new Set(args.units.filter((v) => v.key <= u.key).flatMap((v) => v.test_ids))"
+    },
+    {
+     "find": "for (const v of args.units.slice(i + 1)) for (const id of v.test_ids) if (!green.has(id) && !later.includes(id)) later.push(id)",
+     "replace": "for (const v of args.units.filter((v) => v.key > u.key)) for (const id of v.test_ids) if (!green.has(id) && !later.includes(id)) later.push(id)"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "later-decided-by-the-natural-order-of-the-keys",
+   "rows": [
+    "01i"
+   ],
+   "edits": [
+    {
+     "find": "const green = new Set(args.units.slice(0, i + 1).flatMap((v) => v.test_ids))",
+     "replace": "const green = new Set(args.units.filter((v) => v.key.localeCompare(u.key, undefined, { numeric: true }) <= 0).flatMap((v) => v.test_ids))"
+    },
+    {
+     "find": "for (const v of args.units.slice(i + 1)) for (const id of v.test_ids) if (!green.has(id) && !later.includes(id)) later.push(id)",
+     "replace": "for (const v of args.units.filter((v) => v.key.localeCompare(u.key, undefined, { numeric: true }) > 0)) for (const id of v.test_ids) if (!green.has(id) && !later.includes(id)) later.push(id)"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "repeat-moves-to-its-last-place",
+   "rows": [
+    "01i"
+   ],
+   "edits": [
+    {
+     "find": "if (!green.has(id) && !later.includes(id)) later.push(id)",
+     "replace": "if (!green.has(id)) { const k = later.indexOf(id); if (k >= 0) later.splice(k, 1); later.push(id) }"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "lens-prompts-drop-implementer-notes-naming-later-ids",
+   "sweep_rows": [
+    "03b"
+   ],
+   "edits": [
+    {
+     "find": "agent(l.prompt(u, summary) + laterRule(ui)",
+     "replace": "agent(l.prompt(u, LATER[ui].some((id) => String(summary.notes).includes(id)) ? { ...summary, notes: '' } : summary) + laterRule(ui)"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
+   "name": "fix-prompt-drops-summary-notes-naming-later-ids",
+   "sweep_rows": [
+    "03b"
+   ],
+   "edits": [
+    {
+     "find": "(summary: ${JSON.stringify(summary)})",
+     "replace": "(summary: ${JSON.stringify(LATER[ui].some((id) => String(summary.notes).includes(id)) ? { ...summary, notes: '' } : summary)})"
     }
    ],
    "problem_contains": "is not today's prompt plus exactly the one rule line"

@@ -375,6 +375,17 @@
    "oracle": {
     "perturb": "implement:u1"
    }
+  },
+  {
+   "name": "null-oracle-doc-row-dropped",
+   "rows": [
+    "02a"
+   ],
+   "edits": [],
+   "oracle": {
+    "doc_rows_drop": "02e"
+   },
+   "problem_contains": "differ from the doc's rows"
   }
  ]
 }

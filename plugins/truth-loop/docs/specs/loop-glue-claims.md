@@ -206,8 +206,11 @@ leaves no file stops the run before any claims check (06g).
 
 **Predicate.** For every unit u_i with L_i ≠ ∅ and every call c of u_i of the five kinds (every round, every fix):
 Insert(T_c, P_c, RULE(L_i)), where T_c = EX₀'s prompt for the call with the same label in the same row and P_c = EX's.
-**Scope** EX, rows with two or more units. **Evidence** E3 (the prompts).
-**Rows.** Ids read `tests/test_acme.py::test_<x>`; a row names only `<x>`.
+**Scope** EX, rows with two or more units: 01a–01i, and the same Insert on every row of C-GLUE-02 and C-GLUE-03 that
+runs a unit with later ids (03b–03e, 03g: the fix and re-verify prompts there carry verdicts and summaries that name
+later ids, and the unit keys and args there differ from 01a's). **Evidence** E3 (the prompts).
+**Rows.** Ids read `tests/test_acme.py::test_<x>`; a row names only `<x>`. Every row uses distinct unit keys (EX₀
+takes a repeated key, but its labels then collide, so no row could tell the calls apart).
 - 01a: u1 [a1], u2 [b2, b1], u3 [c1], no block → u1's implement call and three lens calls gain RULE([b2, b1, c1]);
   u2's four gain RULE([c1]); u3's stay EX₀'s (C-GLUE-02).
 - 01b: 01a with block `verify:spec:u1`, `verify:spec:u1:r1`, `verify:spec:u1:r2` → all 12 u1 calls of the five kinds
@@ -218,23 +221,54 @@ Insert(T_c, P_c, RULE(L_i)), where T_c = EX₀'s prompt for the call with the sa
 - 01e: u1 [a1], u2 [b1], u3 [c1], u4 [d1], block `verify:tests:u2` → u1's four gain RULE([b1, c1, d1]); u2's
   implement, fix r1 and six lens calls gain RULE([c1, d1]) (every later unit, not only the next); u3's gain
   RULE([d1]); u4's stay.
+- 01f: 01a with args `model: "acme-small"`, `reviewModel: "acme-large"`, `trailer: "Co-authored-by: Acme Bot
+  <bot@acme.test>"`, `build_commands: "make acme-check"` and block `verify:spec:u1` (round 0 only) → 21 calls; u1's
+  eight and u2's four calls of the five kinds gain RULE([b2, b1, c1]) and RULE([c1]); the trailer clause, the gates text
+  and every call's model stay EX₀'s, so the line stays the only change.
+- 01g: u1 [a1], u2 [a10, a, a10], u3 [a, b, A10, a100] → L_0 = [a10, a, b, A10, a100] (a repeat inside u2 goes, u3's
+  `a` goes, ids that prefix, contain or case-differ from each other stay apart); L_1 = [b, A10, a100]; u3's stay EX₀'s.
+- 01h: u1 [a1], u2 [t001 … t120] → u1's four calls gain RULE with all 120 ids, in order (no cap on the list, no cut of
+  the line); u2's stay EX₀'s.
+- 01i: six units with the keys s9, s10, s2, s11, s3, s12 (the units run in array order, whatever their keys) and the ids
+  [a1], [b1], [c1], [d1], [e1], [a1, b1, f1] → L_0 = [b1, c1, d1, e1, f1] (b1 keeps its first place although the last
+  unit repeats it); L_1 = [c1, d1, e1, f1]; L_2 = [d1, e1, f1]; L_3 = [e1, f1]; L_4 = [f1] (the last unit's a1 and b1
+  sit four and three units back and stay green); the last unit's calls stay EX₀'s.
 
-**Violation.** A five-kind prompt of u_i without the line; a line whose list holds an own or earlier id, misses a later
-id, changes the order, repeats an id or joins ids without J; the line twice; a line of T_c changed or gone.
-**B_f.** Rows 01a–01e on EX₀ (the null-target: no RULE line anywhere) → red. Null-oracle: one id dropped from the
-expected L_0, or one word of RULE changed → red.
+**Violation.** A five-kind prompt of u_i without the line; a line whose list holds an own or earlier id (however far
+back), misses a later id (however far ahead), changes the order (a repeat keeps its first place), repeats an id (also a
+repeat inside one unit) or joins ids without J; a list decided by the order of the unit keys, not the order of the
+units; an id read as text (a prefix, a part of another id, another case) so it goes or stays wrongly; a cap on the list
+or a cut of the line; the line twice; a line of T_c changed or gone (also the trailer clause, the gates text or a call's
+model); a verdict item, or a note of the implementer or a fixer, left out of a prompt because it names a later id.
+**B_f.** Rows 01a–01i on EX₀ (the null-target: no RULE line anywhere) → red. Null-oracle: one id dropped from the
+expected L_0, or one word of RULE changed, or one row dropped from (or made up in) the row list this claim's test holds,
+or one swept row dropped from its sweep list → red.
 **B_o.** None live (a lens makes an LLM call; no test runs one). The fault class comes from a real run: in build step 7
 slice 2 the child unit read blocked only on ids of the later pipeline unit (PIPELINE.md step 7); 01a has that shape.
 **Mutants.** the line in the implementer prompt only; no line in fix prompts; no line in one lens (spec, rules, tests:
-three mutants); no line from round 1 on; L_i = every unit's ids; L_i = own and later ids; L_i = the next unit's ids
-only (01e); L_i sorted (01a); repeats kept (01c); an earlier unit's id kept when a later unit repeats it (01c); ids
-joined with `, ` (01d); the rule written into COMMON's `Done means` line instead of beside it (Insert fails); the line
-twice.
+three mutants); no line from round 1 on; L_i = every unit's ids; L_i = own and later ids; L_i = the next unit's ids only
+(01e); L_i sorted (01a); repeats kept (01c); a repeat inside one unit kept (01g); an earlier unit's id kept when a later
+unit repeats it (01c); ids matched as text: a green id found inside a longer one, a later id found inside a kept one, a
+prefix match in both directions, a match without case, a new id dropped because it contains a kept id (01g); L_i capped
+at 100 ids and the line cut at 2,000 characters (01h); the earlier ids reaching back one unit only, the later units
+looked at three ahead only, L_i decided by the string order or the natural order of the keys, a repeat that moves to its
+last place (01i); ids joined with `, ` (01d); the rule written into COMMON's `Done means` line instead of beside it
+(Insert fails); the line twice; the trailer clause dropped from the builder and fixer prompts or from the rules lens,
+the gates text hard-coded in the builder and fixer prompts or in the tests lens (01f); a fix prompt that leaves out the
+blocking items, the minor notes or the implementer's notes that name a later id, a lens prompt that leaves out the
+implementer's notes that name one, and a re-verify text that leaves out the prior blocking items that name one (the
+sweep on 03b).
 **Tautology.** T_c comes from EX₀ by git show, never from EX, so the build cannot set its own baseline (T10). Each row
-first asserts equal label lists on both sides (01b: 16 calls, 12 of the five kinds), so a missing call reads red (T2).
-A "contains the ids" check would pass a line with extra or wrong ids (T3); Insert needs the exact line. L_i comes
-from args, never from a lens or the builder, so nobody picks which ids may read red (T14).
-**Today.** EX₀ adds no line: 01a–01e red.
+first asserts equal label lists on both sides (01b: 16 calls, 12 of the five kinds), so a missing call reads red (T2). A
+"contains the ids" check would pass a line with extra or wrong ids (T3); Insert needs the exact line. L_i comes from
+args, never from a lens or the builder, so nobody picks which ids may read red (T14). The sweep runs the same Insert on
+the rows whose lens verdicts and summaries name later ids and whose args and unit keys differ from 01a's, so a build
+that filters what the fix and re-verify prompts carry cannot hide in rows with no such verdict (T14), and a registry
+check makes every row of the other two claims that runs a unit with later ids either sit in the sweep or repeat a setup
+of 01a–01i (R10). Row 01f sets the four args that reach the prompts, so a hard-coded trailer clause, gates text or model
+reads red (R9). The test reads this claim's row list from this section, so a row added or dropped here reads red until
+the test follows (R10).
+**Today.** EX₀ adds no line: 01a–01i red, and so does the sweep on 03b–03e and 03g.
 
 #### C-GLUE-02 · With no later id to name, every execute call stays byte for byte today's
 
@@ -250,37 +284,56 @@ a relay prompt.
 **B_f.** A sample that adds RULE([]) for every unit → red in 02a, 02b, 02c; one that rebuilds the shared builder text
 per unit with one blank changed → red in 02a.
 **Mutants.** RULE([]) for the last unit; RULE in guard prompts (02d); the leading newline of the shared builder text
-dropped.
+dropped; one row dropped from the row list this claim's test holds (null-oracle).
 **Tautology.** These halves hold today (EX₀ against EX₀), so each test pairs them with 01a (red today). Metric honesty:
-an empty later list means no rule at all, never a rule that names nothing.
+an empty later list means no rule at all, never a rule that names nothing. The test reads this claim's row list from
+this section, so a row added or dropped here reads red until the test follows (R10).
 **Today.** Holds; paired with 01a.
 
 #### C-GLUE-03 · Execute statuses, labels, order, options, rows, logs and refusals stay today's; no verdict gets filtered and no new arg gets read
 
 **Predicate.** For every row: (a) the labels in order, and each call's model, effort, phase and schema, equal EX₀'s;
 (b) `returned` equals EX₀'s whole: statuses only `implementer_failed`, `failed_test_tamper`, `blocked`, `verified`,
-today's keys, the `blocking` and `minor` lists whole, also when an item names an id of L_i; (c) `logs` equal EX₀'s;
-(d) a throw equals EX₀'s message (C-HAN-09 (a)); (e) EX's text reads from `args` only `repo`, `handoff`,
-`check_script`, `units`, `legacy_handoff`, `model`, `reviewModel`, `trailer` and `build_commands` (each `args.<name>`
-or `args[<quoted name>]`; no destructuring of `args`), and extra keys in `args` or in a unit change no part of the
-record.
+today's keys, the `blocking` and `minor` lists whole, also when an item names an id of L_i; (c) `logs` and the titles
+passed to `phase()` equal EX₀'s; (d) a throw equals EX₀'s message (C-HAN-09 (a)); (e) EX's text reads from `args` only
+`repo`, `handoff`, `check_script`, `units`, `legacy_handoff`, `model`, `reviewModel`, `trailer` and `build_commands`
+(each `args.<name>` or `args[<quoted name>]`; no destructuring of `args`), a run reads from a unit only `key`, `spec`
+and `test_ids` (a read of any other key, a copy or a spread of a unit counts as a read), and extra keys in `args` or
+in a unit change no part of the record.
 **Scope** EX. **Evidence** E3 + E1; (e) also the text.
 **Rows.** 03a = 01b. 03b: 01a, every `verify:tests:u1` round answers `{passed: false, blocking: [{file: "-", problem:
-"<b2's id> reads red", required_fix: "make it green"}], minor: [], evidence: "stub"}` → u1 `blocked` with that item in
-`blocking`, and the run stops after u1, as on EX₀. 03c: 01a, `implement:u1` answers null → `implementer_failed`, the
-run stops. 03d: 01a, `guard:impl:u1` answers another worktree digest → `failed_test_tamper`, the run stops. 03e: 01a
-plus args `expected_red: ["<b2's id>"]`, `allow_red: true`, `override_status: "verified"` and the unit key
-`later_red: true` on u1 → the record equals 01a's on EX, prompts included. 03f: args without `repo` → today's text;
-units [u1, u2 with `test_ids: []`] → `unit u2: needs key, spec and a non-empty test_ids list`; zero calls, on both.
-**Violation.** A fifth status; a blocking item dropped or edited; a run that goes on after `blocked`; a changed label,
-model, effort, phase or schema; a log line added; a new key read.
-**B_f.** 03b on a sample that drops blocking items naming an L_i id → `verified` → red; 03e on a sample that reads
-`args.allow_red` → red.
+"<b2's id> reads red", required_fix: "make it green"}], minor: ["<c1's id> is not wired yet"], evidence: "stub"}`, and
+`implement:u1`, `fix:u1:r1` and `fix:u1:r2` answer summaries whose `notes` name a later id each (b2, c1, b1) → u1
+`blocked` with that item in `blocking`, that note in `minor` and the three notes in `notes`, joined as EX₀ joins them,
+and the run stops after u1, as on EX₀. 03c: 01a, `implement:u1` answers null → `implementer_failed`, the run stops. 03d:
+01a, `guard:impl:u1` answers another worktree digest → `failed_test_tamper`, the run stops. 03e: 01a plus args
+`expected_red: ["<b2's id>"]`, `allow_red: true`, `override_status: "verified"` and, on every unit, the keys `files`,
+`later_red`, `depends_on`, `later` and `ids` → the record equals 01a's on EX, prompts included, and the run reads from a
+unit only `key`, `spec` and `test_ids`. 03f: args without `repo` → today's text; units [u1, u2 with `test_ids: []`] →
+`unit u2: needs key, spec and a non-empty test_ids list`; zero calls, on both. 03g: 01a, every `verify:rules:u1` round
+answers null → the fail-closed item `rules reviewer returned nothing` counts as blocking: u1 ends `blocked` after two
+fix rounds and the run stops, as on EX₀ (a null verdict never reads as a pass).
+**Violation.** A fifth status; a blocking item, a minor note or a note of the implementer or a fixer dropped or edited;
+a run that goes on after `blocked`; a null verdict read as a pass; a changed label, model, effort, phase, schema or
+`phase()` title; a log line added; a new key read (from `args` or from a unit, also read and dropped, copied or spread).
+**B_f.** 03b on a sample that drops blocking items naming an L_i id → `verified` → red; 03b on a sample that drops the
+notes naming an L_i id from `returned` → red; 03e on a sample that reads `args.allow_red` → red; 03e on a sample that
+reads a unit's `files` (used or not), copies a unit or writes its `files` into a prompt → red; 03g on a sample that
+reads a null verdict as a pass → red; 01f on a sample that hard-codes a call's model → red. Null-oracle: one status of
+the expected row changed, or one row dropped from the row list this claim's test holds → red.
 **Mutants.** that filter; a status `blocked_on_later`; the stop after `blocked` removed; the tests lens on `sonnet`; a
-read of `args.expected_red`; one new log line.
-**Tautology.** (a)–(d) hold today, so they pair with 01a. 03b's item names a later id on purpose: a build that "helps"
-the rule by filtering verdicts would turn a real block into a pass, the false positive this change must never cause
-(A7). The rule lives in the prompts only; the workflow judges nothing about ids.
+read of `args.expected_red`; one new log line; a null verdict read as a pass (03g); the returned `minor` list filtered
+(03b); the returned `notes` text dropped when it names a later id (03b); a unit key read and never used, a unit copied
+by spread or through JSON, a unit's `files` written into the builder prompt (03e); a changed `phase()` title (03a); the
+builder, fixer, spec lens or tests lens model hard-coded (01f, swept).
+**Tautology.** (a)–(d) hold today, so they pair with 01a. 03b's item, its note and the three summary notes name later
+ids on purpose: a build that "helps" the rule by filtering verdicts would turn a real block into a pass, the false
+positive this change must never cause (A7), and one that filters summaries drops what the implementer said (a summary
+reaches the lens prompts, the fix prompt and `returned.notes`). The rule lives in the prompts only; the workflow judges
+nothing about ids. 03e puts the extra keys on every unit and the run records each read of a unit (get, has, descriptor,
+the `toJSON` read of a JSON copy), so a read that changes nothing still reads red (T14: not one invented key on one
+unit). The test reads this claim's row list from this section, so a row added or dropped here reads red until the test
+follows (R10).
 **Today.** Holds; paired with 01a.
 
 #### C-GLUE-04 · Without the new args, or with `[]` and `false`, the child runs exactly as today in every mode
