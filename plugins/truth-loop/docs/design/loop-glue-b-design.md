@@ -41,7 +41,7 @@ re-plants the last round's survivors and plants new faults only on lines the kil
 survivor, plant nothing new, a fresh idea goes in `summary` as an owner note. The prompt words come
 from the code by round, so the orchestrator's `kill_note` carries only the round's facts (paths,
 shas), never the rules. The round number never enters the review-facts file (`truth_gate.py facts`
-refuses unknown slots, C-TRUTH-11/13). Why this one: the cap number belongs to the run, not to the
+builds it in a fixed shape from the review answer; C-TRUTH-11/13 pin that shape). Why this one: the cap number belongs to the run, not to the
 plugin (slice 2 froze at round 5, slice A at round 2). What the other costs: a fixed cap in code
 fits one run's size. What this one costs: the orchestrator still counts rounds and passes the number;
 a wrong number shows only in the prompt text. Pass/fail: `judge_round: 3, judge_cap: 3` gives the
