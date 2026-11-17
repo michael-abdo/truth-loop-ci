@@ -38,7 +38,7 @@ const urfWhy = (e) => {
   if (e.split('/').some((w) => w === '' || w === '.' || w === '..')) return 'must be a plain relative path (no ./, //, trailing /, . or .. part)'
   if (!TEST_PATH.test(e)) return 'must name a test file'
   if (LANE_UNITS && LANE_UNITS.some((u) => u && u.new_test_file === e)) return 'must not be the new_test_file of a test_units entry'
-  if (LANE_UNITS && Array.isArray(A.units_test_files) && !A.units_test_files.includes(e)) return 'must be one of units_test_files in lane mode'
+  if (LANE_UNITS && !(Array.isArray(A.units_test_files) && A.units_test_files.includes(e))) return 'must be one of units_test_files in lane mode'
   return ''
 }
 if (URF_ARG !== undefined) {
@@ -259,7 +259,7 @@ const CHECK_SCHEMA = { type: 'object', properties: { ok: { type: 'boolean' }, ex
 // Paths the authors return may be absolute (any worktree prefix) and may list non-test files; both checks
 // use the same repo-relative, test-file-only list (fix 2026-11-10: check1 used the raw list before).
 const rel = (f) => { let s = String(f); for (const p of [WT('review'), WT('tests'), WT('claims'), A.repo]) { if (s.startsWith(p + '/')) s = s.slice(p.length + 1) } return s }
-const isTestFile = (f) => /(^|\/)test_[^/]*\.py$|\.(test|spec)\.(ts|js)$/.test(f)
+const isTestFile = (f) => TEST_PATH.test(f)
 const shq = (s) => "'" + String(s).replace(/'/g, "'\\''") + "'" // one POSIX shell word, whatever the text holds
 // Fix 2026-11-10 (run wf_5a413cc2-13b): the Claims agent returned its claims_path ABSOLUTE (claims-worktree prefix),
 // both claims-check commands glued `${wt}/` in front of it (a doubled path, exit 2) and the round died at the handoff.
