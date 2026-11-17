@@ -867,6 +867,19 @@ def author_refusal_problems(obs, _expect=None):
     return p
 
 
+def facts_outside_problems(obs, expect):
+    """C-TRUTH-19 (19h, section 4 item 11(b)): drive claim or drive test in checker mode on a --facts whose real path
+    lies outside the root: drive's own refusal `inputs_outside: <the name as given>` (token, slug, stage, mode as
+    drive_refusal_problems reads them), no driver run, nothing written, the record's bytes kept."""
+    p = drive_refusal_problems(obs, expect)
+    a = one_object(obs["stdout"])
+    if a is not None and "error" in a and isinstance(a["error"], str):
+        _token, _sep, detail = a["error"].partition(": ")
+        if expect["name"] not in detail:
+            p.append(f"error {a['error'][:160]!r} does not name the --facts as given ({expect['name']!r})")
+    return p
+
+
 def gp_resume_problems(obs, expect):
     """C-TRUTH-19 (19b-19d): drive <phase> --resume-only hands back the driver's own probe answer on IL(phase), whatever
     the facts file holds (expect: stage, il, sha, digest)."""
@@ -894,7 +907,8 @@ PRED = {"gp_row": gp_row_problems, "gp_refusal": gp_refusal_problems, "gp_skip":
         "drive_line": line_problems, "pass_through": pass_through_problems, "e2e_rows": e2e_rows_problems,
         "skip_round": skip_round_problems, "model_rows": model_rows_problems,
         "author_refusal": author_refusal_problems, "gp_resume": gp_resume_problems,
-        "drive_refusal": drive_refusal_problems, "seconds": seconds_problems}
+        "drive_refusal": drive_refusal_problems, "seconds": seconds_problems,
+        "facts_outside": facts_outside_problems}
 
 
 # ---- known-bad observations: good ones built from the doc, bad ones = good + the fixture's edits ----------------
@@ -1015,6 +1029,8 @@ def bf_build(predicate, c):
         return apply_edits(_good_gp_resume(phase), edits), _resume_expect(phase)
     if predicate == "drive_refusal":
         return _printed(apply_edits(_good_refusal_obs(c["expect"]), edits)), c["expect"]
+    if predicate == "facts_outside":
+        return _printed(apply_edits(_good_refusal_obs(c["expect"], detail=c["expect"]["name"]), edits)), c["expect"]
     if predicate == "seconds":
         return (c["observed"] if "observed" in c else c["good"]), c["expect"]
     raise AssertionError(predicate)
@@ -1637,6 +1653,113 @@ def test_C_TRUTH_19_g_a_valid_model_name_lands_as_the_file_names_it(tmp_path, ca
     procs, rows, recs = drive_rows(g, ("claim", "test", "review"))
     assert [p.returncode for p in procs] == [0, 0, 0], [p.stdout[:200] for p in procs]
     assert_models(rows, recs, [["claim", want[0], "pass"], ["test", want[1], "pass"], ["review", want[2], "pass"]])
+
+
+# ---- C-TRUTH-19 · section 4 item 11 (b) and (d): the owner's picks ---------------------------------------------------
+LINK_DIR = "linked"  # the in-root folder the `link` shape points outside
+
+
+def facts_outside_name(g, shape):
+    """G's facts file (valid and fresh: byte for byte the file G holds) copied outside R; the --facts name as given:
+    `absolute` is the absolute path of the copy, `link` a relative name through an in-root folder that links to the
+    folder holding the copy (a name that looks inside R and whose real path lies outside it)."""
+    shutil.copyfile(g.path(FACTS), os.path.join(g.outside, "facts.json"))
+    if shape == "absolute":
+        return os.path.join(g.outside, "facts.json")
+    assert shape == "link", shape
+    os.symlink(g.outside, g.path(LINK_DIR))
+    return f"{LINK_DIR}/facts.json"
+
+
+def facts_flags(g, phase, name):
+    """G's drive flags for `phase`, with --facts set to `name`."""
+    return edit_flags(g.flags(phase), {"--facts": name}, [])
+
+
+@pytest.mark.parametrize("phase", ("claim", "test"))
+@pytest.mark.parametrize("case", F19["facts_outside"], ids=lambda c: c["id"])
+def test_C_TRUTH_19_h_facts_outside_the_root_is_refused_inputs_outside(tmp_path, case, phase):
+    """@claim C-TRUTH-19 · 19h. §4 item 11(b). Checker-mode drive claim and drive test with a --facts whose real path
+    lies outside the root, in two shapes (an absolute path outside it; a relative name through an in-root folder that
+    links outside): exit 2, one object {ok false, exit 2, phase drive, slug, stage, mode checker, error
+    'inputs_outside: <the name as given>'}, the driver never runs (DS log empty), nothing written under R, the
+    record's bytes (`.truth/ledger.jsonl`) kept. EXPECTED RED on the build: the build reads the outside facts and
+    runs the driver. Today RED: truth_gate.py does not exist."""
+    bf_guard(F19, "facts_outside")
+    g = G(tmp_path)
+    seed_row(g)
+    canned = ds_canned()
+    tg, log = make_ds(g.top, canned, 0)
+    name = facts_outside_name(g, case["shape"])
+    flags = facts_flags(g, phase, name)
+    tree0, jsonl0 = snapshot(g.root), base.jsonl_bytes(g.root)
+    p, ds = run_value(g, tg, log, phase, (), flags=flags)
+    obs = refusal_obs(g, p, ds, tree0, jsonl0)
+    expect = {"token": "inputs_outside", "slug": SLUG, "stage": phase, "mode": "checker", "name": name}
+    found = facts_outside_problems(obs, expect)
+    assert found == [], (case["why"], found, f"answer {obs['stdout'][:200]!r}, driver runs {len(ds)}")
+
+
+@pytest.mark.parametrize("phase", ("claim", "test"))
+@pytest.mark.parametrize("case", F19["facts_outside"], ids=lambda c: c["id"])
+def test_C_TRUTH_19_i_resume_only_never_refuses_on_facts_outside_the_root(tmp_path, case, phase):
+    """@claim C-TRUTH-19 · 19i. §4 item 11(b) twin. The same outside --facts under --resume-only (drive claim, drive
+    test): resume-only never refuses on facts, so drive reaches the driver once (a resume-only line for the phase)
+    and passes the driver's bytes and exit through, as before the pick. Today RED: truth_gate.py does not exist."""
+    g = G(tmp_path)
+    seed_row(g)
+    canned = ds_canned()
+    tg, log = make_ds(g.top, canned, 0)
+    name = facts_outside_name(g, case["shape"])
+    tree0 = snapshot(g.root)
+    p, lines = run_value(g, tg, log, phase, ["--resume-only"], flags=facts_flags(g, phase, name))
+    assert len(lines) == 1, f"{len(lines)} driver runs (stdout {p.stdout[:300]!r})"
+    head, _tail, dashed = split_line(lines[0])
+    hm, _ = flag_pairs(head, HEAD_SWITCHES)
+    assert hm["--stage"] == [phase] and "--resume-only" in hm and not dashed, lines[0]
+    assert pass_through_problems({"stdout": p.stdout, "exit": p.returncode}, {"stdout": canned, "exit": 0}) == []
+    assert snapshot(g.root) == tree0, "a file under R changed"
+
+
+def test_C_TRUTH_19_i_an_absolute_facts_inside_the_root_still_names_its_authors(tmp_path):
+    """@claim C-TRUTH-19 · 19i. §4 item 11(b) twin. An absolute --facts INSIDE the root reads as its repo-relative path
+    (as before the pick): the real driver, checker mode: drive claim writes a row naming model-c and drive test a row
+    naming model-t, each passing. Today RED: truth_gate.py does not exist."""
+    bf_guard(F19, "model_rows")
+    g = G(tmp_path)
+    require_tg()
+    name = g.path(FACTS)
+    assert os.path.isabs(name) and os.path.realpath(name).startswith(g.root + os.sep), name
+    s0 = store(g)
+    procs = [drive(TG, g, ph, (), flags=facts_flags(g, ph, name)) for ph in ("claim", "test")]
+    s1 = store(g)
+    assert [p.returncode for p in procs] == [0, 0], [p.stdout[:300] for p in procs]
+    assert_models(new_log_rows(s0, s1), new_jsonl_rows(s0, s1), [["claim", "model-c", "pass"],
+                                                                 ["test", "model-t", "pass"]])
+
+
+def test_C_TRUTH_19_j_a_test_file_the_map_gained_makes_the_facts_stale(tmp_path):
+    """@claim C-TRUTH-19 · 19j. §4 item 11(d). Facts that bind every file correctly, then the map gains a new test
+    file (named in the map, present on disk, absent from `bound.tests`): every resume-only probe still answers (first);
+    drive claim still writes its row naming model-c (it never reads the map); drive test writes a row naming no model
+    (the facts are stale: section 0.1 'fresh' asks every map-named test file in `bound.tests`). Today RED:
+    truth_gate.py does not exist."""
+    for predicate in ("model_rows", "gp_resume"):
+        bf_guard(F19, predicate)
+    g = G(tmp_path)
+    seed_row(g)
+    more = "checks/test_more.py"
+    bound0 = json.loads(g.read_bytes(FACTS))["bound"]["tests"]
+    g.write(more, 'def test_C_ACME_02_also_reads_red():\n    """@claim C-ACME-02"""\n    assert False\n')
+    g.build_map(tests=(TEST_FILE, more))  # the facts stay as they were: bound to the old list only
+    assert more in g.map_names()[0] and os.path.isfile(g.path(more)), g.map_names()
+    assert more not in bound0 and json.loads(g.read_bytes(FACTS))["bound"]["tests"] == bound0
+    require_tg()
+    assert_probes_answered(g, ("claim", "test"))
+    _procs, rows, recs = drive_rows(g, ("claim",))
+    assert_models(rows, recs, [["claim", "model-c", "pass"]])
+    _procs, rows, recs = drive_rows(g, ("test",))
+    assert_models(rows, recs, [["test", None, None]])
 
 
 # ---- C-TRUTH-20 · drive answers every fault itself with one object ------------------------------------------------

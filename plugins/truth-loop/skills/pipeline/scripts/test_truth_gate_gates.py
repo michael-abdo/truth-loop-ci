@@ -89,7 +89,7 @@ DOC_ROWS = {  # the rows section 1 of the doc lists per claim (08: the probes 08
     "C-TRUTH-05": {"05a", "05b", "05c", "05d", "05e", "05f", "05g", "05h", "05i", "05j", "05k", "05l", "bo"},
     "C-TRUTH-06": {"06a", "06b", "06c", "06d", "06e", "06f", "06g", "06h", "06i", "06j", "06k", "06l", "06m"},
     "C-TRUTH-07": {"07a", "07b", "07c", "07d", "07e", "07f", "07g", "07h", "07i", "07j", "07k", "07l", "07m", "07n",
-                  "07o", "07p"},
+                  "07o", "07p", "07q"},
     "C-TRUTH-08": {"08", "08h"},
     "C-TRUTH-09": {"09a", "09b", "09c", "09d", "09e", "09f", "09g"},
 }
@@ -444,16 +444,18 @@ def kept_words(cmd):
 
 def breaking_word(words):
     """The first word that breaks C-TRUTH-07 (a)'s runner rule, or None for a pytest runner (cross-check only).
-    Interpreter flags are read as Python reads them (07k to 07m): a word of letters after one `-`, where `c` ends the
-    word and takes the program (the word breaks the rule, whatever letters come before it), and `W` or `X` take a value
-    (the rest of the word, else the next word), so no later letter of that word is a flag; `-` and `--` are no flags.
-    A bundled `m` is left open by the claims: no row uses one, and the oracle refuses to guess."""
+    Interpreter flags are read as Python reads them (07k to 07m, 07q): a word of letters after one `-`, where `c` ends
+    the word and takes the program (the word breaks the rule, whatever letters come before it), `W` or `X` take a
+    value (the rest of the word, else the next word), so no later letter of that word is a flag, and `m` takes the
+    module (the rest of the word, else the next word): `-m pytest`, `-Bm pytest` and `-mpytest` all run pytest
+    (§4 item 11(a)); `-` and `--` are no flags."""
     if words[0] in ("pytest", "py.test"):
         return None
     if not re.fullmatch(r"python(?:3(?:\.[0-9]+)?)?", words[0]):
         return words[0]
     i = 1
-    while i < len(words) and words[i].startswith("-") and words[i] != "-m":
+    module = None
+    while i < len(words) and words[i].startswith("-") and module is None:
         word = words[i]
         if word in ("-", "--"):
             return word
@@ -463,16 +465,22 @@ def breaking_word(words):
         for j, letter in enumerate(word[1:], 1):
             if letter == "c":
                 return word
-            assert letter != "m", ("the claims leave a bundled -m open", word)
             if letter in "WX":
                 if j == len(word) - 1:
                     i += 1  # the value is the next word
                 break
-    if i >= len(words) or words[i] != "-m":
+            if letter == "m":
+                if word[j + 1:]:
+                    module = word[j + 1:]
+                elif i < len(words):
+                    module = words[i]
+                    i += 1
+                else:
+                    return "-m"
+                break
+    if module is None:
         return words[i] if i < len(words) else words[-1]
-    if i + 1 >= len(words) or words[i + 1] != "pytest":
-        return words[i + 1] if i + 1 < len(words) else "-m"
-    return None
+    return None if module == "pytest" else module
 
 
 def collected_ids(stdout):
@@ -1582,6 +1590,20 @@ def test_C_TRUTH_07_l_a_value_of_dash_W_or_dash_X_is_no_c_flag(w, row):
     a `c` inside the value is no `-c`): G reads as in 06a, exit 0, both ids collected and failing. A rule that reads a
     `c` in the value as `-c`, or the value word as the module, refuses a runner the doc names. Through test and
     through handoff (`test_command_mismatch` the only finding)."""
+    accepted_and_run(w, row)
+
+
+Q_ROWS = ["07q-accepts-Bm", "07q-accepts-mpytest"]
+
+
+@pytest.mark.parametrize("row", Q_ROWS + [r.replace("-", "-handoff-", 1) for r in Q_ROWS])
+def test_C_TRUTH_07_q_a_bundled_dash_m_pytest_passes_the_runner_rule(w, row):
+    """@claim C-TRUTH-07 · 07q (§4 item 11(a)): `python3 -Bm pytest -q tests/test_acme.py` and
+    `python3 -mpytest -q tests/test_acme.py` pass the rule, as `-m pytest` does (Python reads a bundled `m` as `-m`,
+    its module the rest of the word or the next word): the test gate goes on to measure, G reads as in 06a, exit 0,
+    both ids collected and failing, never `unsupported_runner`. A rule that refuses a flag word holding `m` after its
+    first letter reads red here; 07k's `c` bundles stay refused. Through test and through handoff
+    (`test_command_mismatch` the only finding)."""
     accepted_and_run(w, row)
 
 

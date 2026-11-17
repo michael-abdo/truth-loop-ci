@@ -27,6 +27,10 @@
     {"id": "19f_map_a_list", "text": "[]\n", "why": "an invalid map changes nothing for drive claim"},
     {"id": "19f_map_not_json", "text": "{not json\n", "why": "an unreadable map changes nothing for drive claim"}
   ],
+  "facts_outside": [
+    {"id": "19h_absolute", "shape": "absolute", "why": "19h: an absolute --facts whose real path lies outside the root"},
+    {"id": "19h_linked_folder", "shape": "link", "why": "19h: a relative --facts name through an in-root folder linked outside"}
+  ],
   "bad_observations": [
     {"id": "bf_rows_stale_tests_author", "predicate": "model_rows", "expect": [["claim", "model-c", "pass"], ["test", null, "pass"]], "observed": [["claim", "model-c", "pass"], ["test", "model-t", "pass"]], "why": "19b: a stale facts file names the tests author (loophole 9)"},
     {"id": "bf_rows_claims_author_missing", "predicate": "model_rows", "expect": [["claim", "model-c", "pass"]], "observed": [["claim", null, "pass"]], "why": "19a: a claim row with no author"},
@@ -52,6 +56,13 @@
     {"id": "bf_resume_handoff_wrote_row", "predicate": "gp_resume", "phase": "handoff", "edits": [["new_log", [{"id": 4, "slug": "acme", "stage": "handoff", "status": "pass", "model": null}]]], "why": "19d: a probe writes nothing"},
     {"id": "bf_rows_review_names_model_when_invalid", "predicate": "model_rows", "expect": [["review", null, "fail"]], "observed": [["review", "model-r", "fail"]], "why": "19d: an invalid facts file names no review author"},
     {"id": "bf_rows_two_lane_cut", "predicate": "model_rows", "expect": [["review", "model-r+model-x", "pass"]], "observed": [["review", "model-r", "pass"]], "why": "19g: a two-lane review names both lanes"},
-    {"id": "bf_rows_claim_row_on_stale_claims_doc", "predicate": "model_rows", "expect": [["test", null, null], ["review", null, "fail"]], "observed": [["claim", "model-c", "pass"], ["test", null, "pass"], ["review", null, "fail"]], "why": "19b: a claim row written though the claims doc changed after the facts"}
+    {"id": "bf_rows_claim_row_on_stale_claims_doc", "predicate": "model_rows", "expect": [["test", null, null], ["review", null, "fail"]], "observed": [["claim", "model-c", "pass"], ["test", null, "pass"], ["review", null, "fail"]], "why": "19b: a claim row written though the claims doc changed after the facts"},
+    {"id": "bf_outside_driver_ran", "predicate": "facts_outside", "expect": {"token": "inputs_outside", "slug": "acme", "stage": "claim", "mode": "checker", "name": "outside/facts.json"}, "edits": [["ds_log", [["--stage", "claim"]]]], "why": "19h: the driver ran on facts outside the root"},
+    {"id": "bf_outside_exit_zero", "predicate": "facts_outside", "expect": {"token": "inputs_outside", "slug": "acme", "stage": "claim", "mode": "checker", "name": "outside/facts.json"}, "edits": [["answer.exit", 0], ["proc_exit", 0]], "why": "19h: the outside facts passed with exit 0"},
+    {"id": "bf_outside_other_token", "predicate": "facts_outside", "expect": {"token": "inputs_outside", "slug": "acme", "stage": "test", "mode": "checker", "name": "linked/facts.json"}, "edits": [["answer.error", "inputs_missing: linked/facts.json"]], "why": "19h: another refusal token"},
+    {"id": "bf_outside_names_real_path", "predicate": "facts_outside", "expect": {"token": "inputs_outside", "slug": "acme", "stage": "test", "mode": "checker", "name": "linked/facts.json"}, "edits": [["answer.error", "inputs_outside: outside/facts.json"]], "why": "19h: the error names the real path, not the name as given"},
+    {"id": "bf_outside_no_name", "predicate": "facts_outside", "expect": {"token": "inputs_outside", "slug": "acme", "stage": "claim", "mode": "checker", "name": "outside/facts.json"}, "edits": [["answer.error", "inputs_outside: "]], "why": "19h: the error names nothing"},
+    {"id": "bf_outside_row_written", "predicate": "facts_outside", "expect": {"token": "inputs_outside", "slug": "acme", "stage": "claim", "mode": "checker", "name": "outside/facts.json"}, "edits": [["jsonl_same", false]], "why": "19h: the record's bytes changed"},
+    {"id": "bf_outside_file_written", "predicate": "facts_outside", "expect": {"token": "inputs_outside", "slug": "acme", "stage": "claim", "mode": "checker", "name": "outside/facts.json"}, "edits": [["tree_same", false]], "why": "19h: a file under the root changed"}
   ]
 }
