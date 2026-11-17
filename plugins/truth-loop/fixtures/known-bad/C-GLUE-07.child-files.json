@@ -99,6 +99,30 @@
    "today": "red: TL0's handoff locks and runs tests/test_old.py",
    "bf_contains": "(a) CFG' parsed differs"
   },
+  "07c-abs": {
+   "why": "extension of 07c = 06d-review, on the handoff: the review answer lists the file absolute under the review worktree, so CFG' and RUN' drop it after TL's own prefix strip, never before (07c has only relative entries)",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    },
+    "final_test_files": [
+     "$WT(review)/tests/test_old.py",
+     "tests/test_acme.py"
+    ]
+   },
+   "expect": {
+    "kind": "handoff",
+    "cfg_test_files": [
+     "tests/test_acme.py"
+    ],
+    "run": "python3 -m pytest -q tests/test_acme.py"
+   },
+   "today": "red: TL0's handoff locks and runs tests/test_old.py",
+   "bf_contains": "(a) CFG' parsed differs"
+  },
   "07d": {
    "why": "C-TRUTH-31's 31b-files review list with test_command: the second test file goes, the JS test stays",
    "setup": {
@@ -345,6 +369,20 @@
    ]
   },
   {
+   "name": "cfg-extra-key",
+   "why": "extension: CFG' gains a key naming the list (CFG' parsed must equal CFG parsed with test_files replaced, no other change)",
+   "rows": [
+    "07a"
+   ],
+   "edits": [
+    {
+     "find": "review_red: review.final_red_today || [],\n}",
+     "replace": "review_red: review.final_red_today || [], regression_files: [...REG],\n}"
+    }
+   ],
+   "problem_contains": "(a) CFG' parsed differs"
+  },
+  {
    "name": "dedupe-on-filter",
    "why": "extension: the filter also dedupes (drop keeps repeats)",
    "rows": [
@@ -360,6 +398,20 @@
     "(a) CFG' parsed differs",
     "(b) RUN'"
    ]
+  },
+  {
+   "name": "match-before-prefix-strip-handoff",
+   "why": "extension of the doc's fault, on the handoff's list: the no-test_command branch matches the review answer before the prefix strip, so the absolute entry of the listed file stays in CFG'.test_files (07c cannot see it)",
+   "rows": [
+    "07c-abs"
+   ],
+   "edits": [
+    {
+     "find": "dropReg((review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).map(rel))",
+     "replace": "(review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).filter((f) => !REG.has(f)).map(rel)"
+    }
+   ],
+   "problem_contains": "(a) CFG' parsed differs"
   },
   {
    "name": "log-from-unfiltered-list",

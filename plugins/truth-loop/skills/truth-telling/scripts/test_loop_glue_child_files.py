@@ -59,20 +59,21 @@ BASE_SHA256 = "c4fc69e97b61b1728b35235d810b123bcbc5c1d870ea319cbc129b0307e19a3b"
 
 C06, C07 = "C-GLUE-06", "C-GLUE-07"
 ROWS = {  # the doc's rows, then the extensions (`-` suffix)
-    C06: ["06a", "06b", "06c", "06d", "06e", "06f", "06g", "06c-short"],
-    C07: ["07a", "07b", "07c", "07d", "07e", "07a-pipe", "07c-repeats"],
+    C06: ["06a", "06b", "06c", "06d", "06e", "06f", "06g", "06h", "06c-short", "06d-review", "06b-repeats"],
+    C07: ["07a", "07b", "07c", "07d", "07e", "07a-pipe", "07c-repeats", "07c-abs"],
 }
 MUTANTS = {
     C06: ["only-final-filtered", "claims-check-unfiltered", "claims-check-unfiltered-no-file",
           "claims-check-spec-unfiltered", "claims-check-final-unfiltered", "base-name-match", "suffix-match", "suffix-match-short", "substring-match",
-          "match-before-prefix-strip", "sorted-after-filter", "no-file-throw-before-filter", "repeat-refused",
+          "match-before-prefix-strip", "match-before-prefix-strip-final", "sorted-after-filter",
+          "dedupe-on-filter-checks", "no-file-throw-before-filter", "final-guard-removed", "repeat-refused",
           "prompt-names-the-list", "oracle-S", "oracle-doc-list", "oracle-tl0-result"],
     C07: ["no-command-branch-unfiltered", "test-command-branch-unfiltered", "run-from-unfiltered-list",
           "test-command-rebuilt", "lanes-list-filtered", "returned-lists-filtered", "cfg-keys-reordered",
-          "dedupe-on-filter", "log-from-unfiltered-list", "handoff-line-extra-word", "oracle-S", "oracle-run",
-          "oracle-cfg-files"],
+          "cfg-extra-key", "dedupe-on-filter", "match-before-prefix-strip-handoff", "log-from-unfiltered-list",
+          "handoff-line-extra-word", "oracle-S", "oracle-run", "oracle-cfg-files"],
 }
-SAME_SETUP = {(C07, "07a"): (C06, "06a")}  # the doc: 07a = 06a
+SAME_SETUP = {(C07, "07a"): (C06, "06a"), (C07, "07c-abs"): (C06, "06d-review")}  # the doc: 07a = 06a, 07c-abs = 06d-review
 SAME_LIST = {(C07, "07d"): ("C-TRUTH-31.changes.json", "31b-files", "final_test_files")}  # the doc: C-TRUTH-31's list
 CHECK_LABELS = ("claims-check", "claims-check-final", "claims-check-spec")
 CHECK_STEP = {"claims-check": "tests", "claims-check-final": "review", "claims-check-spec": "review"}
@@ -259,12 +260,13 @@ def record_problems(P, Q, what):
     return p
 
 
-def check_prompt_problems(P, T, S, exp):
-    """C-GLUE-06's predicate over the three check prompts: equal counts on both sides, at least one; P's command line =
-    T's with each (--tests, <wt>/<f>) pair of an f in S removed, <wt> the worktree the line names (--root); every other
-    line of P equal to T's; the call's other fields equal; and the row's literal lists where the doc names them."""
+def check_prompt_problems(P, T, S, exp, labels=CHECK_LABELS):
+    """C-GLUE-06's predicate over the check prompts (the three, or the `labels` a row that stops early still makes):
+    equal counts on both sides, at least one; P's command line = T's with each (--tests, <wt>/<f>) pair of an f in S
+    removed, <wt> the worktree the line names (--root); every other line of P equal to T's; the call's other fields
+    equal; and the row's literal lists where the doc names them."""
     p = []
-    for label in CHECK_LABELS:
+    for label in labels:
         pc, tc = P.labelled(label), T.labelled(label)
         if len(pc) != len(tc) or not tc:
             p.append(f"{label}: {len(pc)} calls on the text under test, {len(tc)} on TL0 (want equal, at least one)")
@@ -352,6 +354,46 @@ def no_file_problems(P, T, exp):
     return p
 
 
+def no_final_file_problems(P, T, S, exp):
+    """06h: the filter leaves the review's final list no file (the first check kept one): a deliberate throw before the
+    first claims-check-final call, so no final check, no spec check and no handoff runs with no `--tests` (claims_check.py
+    requires one). The calls before that point are TL0's (the first check's prompt follows the drop predicate), the logs
+    before TL0's final-check log are TL0's (the run-command line aside: where a build logs it is its own), no result."""
+    if T.threw is not None:
+        return [f"TL0 throws on this row ({short(T.threw)}): the oracle needs a full run"]
+    p = []
+    if P.threw is None:
+        p.append("the run did not throw: claims-check-final ran over a list the filter emptied (TL0 keeps the listed file)")
+    elif P.threw_name in NOT_A_DELIBERATE_THROW:
+        p.append(f"not a deliberate throw: {P.threw_name}: {short(P.threw)}")
+    late = [c["label"] for c in P.calls if c["label"] in ("claims-check-final", "claims-check-spec", "handoff")]
+    if late:
+        p.append(f"{len(late)} calls after the filter emptied the list {late} (want none: no check over zero files)")
+    labels = [c["label"] for c in T.calls]
+    if "claims-check-final" not in labels:
+        return p + ["TL0's record holds no claims-check-final call (the oracle)"]
+    k = labels.index("claims-check-final")
+    if len(P.calls) != k:
+        p.append(f"{len(P.calls)} calls {[c['label'] for c in P.calls]}, TL0 makes {k} before its claims-check-final")
+    for i, (x, y) in enumerate(zip(P.calls[:k], T.calls[:k])):
+        keys = [c for c in CALL_KEYS if not (c == "prompt" and y["label"] == "claims-check")]
+        diff = [c for c in keys if x.get(c) != y.get(c)]
+        if diff:
+            p.append(f"call {i} ({y['label']}) differs from TL0's in {diff}")
+    p += check_prompt_problems(P, T, S, exp, ("claims-check",))
+    lk = next((i for i, x in enumerate(T.logs) if x.startswith("claims-check after review: ")), None)
+    if lk is None:
+        p.append("TL0 logs no final claims check (the oracle)")
+    else:
+        want = [x for x in T.logs[:lk] if not x.startswith(RUN_LOG)]
+        got = [x for x in P.logs if not x.startswith(RUN_LOG)]
+        if got != want:
+            p.append(f"the logs are not TL0's logs before its final claims check: {short(got, 300)}")
+    if P.returned is not None:
+        p.append(f"a result next to the throw: {short(P.returned, 120)}")
+    return p
+
+
 def problems_06(P, T, exp, ctx):
     S = s_of(T.args, exp)
     kind = exp.get("kind")
@@ -382,6 +424,8 @@ def problems_06(P, T, exp, ctx):
         return p + record_problems(P, once, f"vs row {ref} on the same text")
     if kind == "no-file":
         return no_file_problems(P, T, exp)
+    if kind == "no-final-file":
+        return no_final_file_problems(P, T, S, exp)
     return [f"unknown expect kind {kind!r} (a descriptor typo would check nothing)"]
 
 
@@ -497,8 +541,9 @@ def problems_07(P, T, exp, ctx):
             p.append(f"(f) returned differs from TL0's: {short(P.returned, 120)}")
     had_any = False
     for key, field in (("tests", "test_files"), ("review", "final_test_files")):
-        t_list = ((T.returned or {}).get(key) or {}).get(field) or []
-        p_list = ((P.returned or {}).get(key) or {}).get(field) or [] if isinstance(P.returned, dict) else []
+        t_list = [rel(x, args) for x in ((T.returned or {}).get(key) or {}).get(field) or []]  # S names rel(x), so a
+        p_list = [rel(x, args) for x in  # returned absolute entry (07c-abs) counts as the file it names
+                  (((P.returned or {}).get(key) or {}).get(field) or [] if isinstance(P.returned, dict) else [])]
         had = [s for s in sorted(S) if s in t_list]
         had_any = had_any or bool(had)
         lost = [s for s in had if s not in p_list]
@@ -615,8 +660,11 @@ SAMPLE_PATCHES = [
      "const testFiles1 = dropReg((tests.r.test_files || []).map(rel).filter(isTestFile))\n"),
     ("const relTestFiles = ((review.final_test_files && review.final_test_files.length ? review.final_test_files : "
      "tests.r.test_files) || []).map(rel).filter(isTestFile)\n",
-     "const relTestFiles = dropReg(((review.final_test_files && review.final_test_files.length ? "
-     "review.final_test_files : tests.r.test_files) || []).map(rel).filter(isTestFile))\n"),
+     "const relTestFiles0 = ((review.final_test_files && review.final_test_files.length ? "
+     "review.final_test_files : tests.r.test_files) || []).map(rel).filter(isTestFile)\n"
+     "const relTestFiles = dropReg(relTestFiles0)\n"
+     "if (relTestFiles0.length && !relTestFiles.length) throw Fail(`claims-check: units_regression_files leaves the "
+     "review no test file (got ${JSON.stringify(relTestFiles0)}) — nothing to check, no handoff`)\n"),
     ("const handoffTestFiles = A.test_command ? relTestFiles : (review.final_test_files && "
      "review.final_test_files.length ? review.final_test_files : relTestFiles).map(rel)\n",
      "const handoffTestFiles = A.test_command ? relTestFiles : dropReg((review.final_test_files && "
