@@ -23,6 +23,42 @@ if (GATE && !A.facts_path) throw Fail('truth-telling-loop: gate_scripts_dir need
 // doctrine ships with the skill at references/TRUTH-TELLING-DESIGN.md; no home-directory default
 const DOCTRINE = A.doctrine || (A.scripts_dir ? `${A.scripts_dir}/../references/TRUTH-TELLING-DESIGN.md` : null)
 if (!DOCTRINE) throw Fail('truth-telling-loop: pass doctrine (a path) or scripts_dir (this skill\'s scripts/ folder)')
+// ---- loop-glue args: all four optional, all checked here, before any agent call. A bad value throws and names the
+// arg; nothing bad gets dropped, coerced or guessed (a silently ignored kill_sha would replay every cached verdict).
+// Absent = the key missing or its value undefined; null and '' count as present and must pass.
+// Lane mode is read here by the same rule UNITS uses below; the lane list itself stays checked where it was.
+const LANE_UNITS = Array.isArray(A.test_units) && A.test_units.length ? A.test_units : null
+const URF_ARG = A.units_regression_files, RESUME_ARG = A.review_resume, KILL_SHA_ARG = A.kill_sha, KILL_NOTE_ARG = A.kill_note
+const BAD = (m) => Fail(`truth-telling-loop: ${m}`)
+const TEST_PATH = /(^|\/)test_[^/]*\.py$|\.(test|spec)\.(ts|js)$/
+const urfWhy = (e) => {
+  if (typeof e !== 'string' || !e) return 'must be a non-empty string'
+  if (/[\s()]/.test(e)) return 'must hold no whitespace and no parenthesis'
+  if (e.startsWith('/') || e.startsWith('~')) return 'must be repo-relative'
+  if (e.split('/').some((w) => w === '' || w === '.' || w === '..')) return 'must be a plain relative path (no ./, //, trailing /, . or .. part)'
+  if (!TEST_PATH.test(e)) return 'must name a test file'
+  if (LANE_UNITS && LANE_UNITS.some((u) => u && u.new_test_file === e)) return 'must not be the new_test_file of a test_units entry'
+  if (LANE_UNITS && !(Array.isArray(A.units_test_files) && A.units_test_files.includes(e))) return 'must be one of units_test_files in lane mode'
+  return ''
+}
+if (URF_ARG !== undefined) {
+  if (!Array.isArray(URF_ARG)) throw BAD(`units_regression_files must be an array of test file paths (got ${JSON.stringify(URF_ARG)})`)
+  for (const e of URF_ARG) { const why = urfWhy(e); if (why) throw BAD(`units_regression_files entry ${JSON.stringify(e)} ${why}`) }
+}
+if (RESUME_ARG !== undefined) {
+  if (typeof RESUME_ARG !== 'boolean') throw BAD(`review_resume must be true or false (got ${JSON.stringify(RESUME_ARG)})`)
+  if (RESUME_ARG && !LANE_UNITS) throw BAD('review_resume true needs lane mode (test_units, a non-empty array)')
+  if (RESUME_ARG && KILL_SHA_ARG !== undefined) throw BAD('review_resume true and kill_sha cannot go together: a kill re-run starts the review again')
+}
+if (KILL_SHA_ARG !== undefined && !(typeof KILL_SHA_ARG === 'string' && /^[0-9a-f]{7,40}$/.test(KILL_SHA_ARG))) throw BAD(`kill_sha must be 7 to 40 lower-case hex characters (got ${JSON.stringify(KILL_SHA_ARG)})`)
+if (KILL_NOTE_ARG !== undefined) {
+  if (KILL_SHA_ARG === undefined) throw BAD('kill_note rides on kill_sha: pass kill_sha too')
+  if (typeof KILL_NOTE_ARG !== 'string' || !KILL_NOTE_ARG || /[\r\n]/.test(KILL_NOTE_ARG)) throw BAD('kill_note must be a non-empty string on one line (no line break)')
+}
+const URF = new Set(URF_ARG || [])
+const dropURF = (xs) => (URF.size ? xs.filter((x) => !URF.has(x)) : xs) // rel() already ran; no dedupe, no sort, no normalising
+// K ends the four kill prompts (final check, spec check, re-check, judge) so those answers never replay from the cache
+const KILL = KILL_SHA_ARG === undefined ? '' : `\nKILL ${KILL_SHA_ARG}${KILL_NOTE_ARG === undefined ? '' : ` ${KILL_NOTE_ARG}`}`
 const CTX = (A.context_paths || []).map((p) => `  - ${p}`).join('\n') || '  - (find the relevant code yourself)'
 const CONSTRAINTS = A.constraints || '(read the repo CLAUDE.md files; they bind)'
 const TEST_HINT = A.test_hint || "(use the repo's existing test runner and conventions)"
@@ -223,14 +259,14 @@ const CHECK_SCHEMA = { type: 'object', properties: { ok: { type: 'boolean' }, ex
 // Paths the authors return may be absolute (any worktree prefix) and may list non-test files; both checks
 // use the same repo-relative, test-file-only list (fix 2026-11-10: check1 used the raw list before).
 const rel = (f) => { let s = String(f); for (const p of [WT('review'), WT('tests'), WT('claims'), A.repo]) { if (s.startsWith(p + '/')) s = s.slice(p.length + 1) } return s }
-const isTestFile = (f) => /(^|\/)test_[^/]*\.py$|\.(test|spec)\.(ts|js)$/.test(f)
+const isTestFile = (f) => TEST_PATH.test(f)
 const shq = (s) => "'" + String(s).replace(/'/g, "'\\''") + "'" // one POSIX shell word, whatever the text holds
 // Fix 2026-11-10 (run wf_5a413cc2-13b): the Claims agent returned its claims_path ABSOLUTE (claims-worktree prefix),
 // both claims-check commands glued `${wt}/` in front of it (a doubled path, exit 2) and the round died at the handoff.
 // The claims path is the orchestrator's arg; the agent's copy only confirms it.
 const CLAIMS_REL = rel(claims.r.claims_path || A.claims_path)
 const idPattern = A.id_pattern ? ` --id-pattern '${A.id_pattern}'` : ''
-const testFiles1 = (tests.r.test_files || []).map(rel).filter(isTestFile)
+const testFiles1 = dropURF((tests.r.test_files || []).map(rel).filter(isTestFile))
 if (!testFiles1.length) throw Fail(`claims-check: the Tests agent returned no test file path (got ${JSON.stringify(tests.r.test_files)}) — nothing to check, no review`)
 const claimsCheckPrompt = (wt, branch) => `Mechanical task, no judgment. In the worktree ${wt} (branch ${branch}), run EXACTLY:
 python3 ${scriptDirEarly}/claims_check.py --root ${wt} --claims ${wt}/${CLAIMS_REL} ${testFiles1.map((f) => `--tests ${wt}/${f}`).join(' ')} --fixtures ${wt}/${FIXTURES}${idPattern} --map-out ${wt}/${MAP}
@@ -295,7 +331,7 @@ ${check1.report}
 CHECK for your claims: predicate + scope + evidence class + violation + B_f; each test can say NO (run its B_f and one code mutant yourself); vacuity (empty-set ∀, guarded asserts, retries, mocks of the unit under test); red/green matches reality; loopholes your claims miss.
 READ ONLY WHAT YOUR LANE NEEDS (grep -n, then Read with offset/limit).
 ${laneWrites(u).replace('- ' + u.new_test_file, `- Your claims' own sections in ${A.claims_path} (never a shared section).\n- ${u.new_test_file}`)}
-Worktree: git -C ${A.repo} worktree add -b ${BR('review-' + u.key)} ${WT('review-' + u.key)} ${tests.r.branch}
+${RESUME_ARG === true ? `Worktree (resume): ${WT('review-' + u.key)} on branch ${BR('review-' + u.key)} already exists from a review that stopped part way. Do not recreate or reset the worktree or the branch. First read its commits since ${tests.r.branch} and its uncommitted diff. Keep the good commits; finish and commit the good edits; restore the rest with \`git checkout -- <file>\` (never stash). Then finish the whole review.` : `Worktree: git -C ${A.repo} worktree add -b ${BR('review-' + u.key)} ${WT('review-' + u.key)} ${tests.r.branch}`}
 ${SAFETY}
 Return the structured result: every problem (area, problem, fix, fixed?), final_test_files = files you changed, final red/green ids for your lane, a one-line verdict.`, `review:${u.key}`)))
   const lost = UNITS.filter((u, i) => !lanes[i]).map((u) => u.key)
@@ -322,7 +358,11 @@ Return the structured result: every problem (area, problem, fix, fixed?), final_
 // Fix 2026-11-09: authors may return absolute paths and a `cd <abs> &&` run command; check1's prompt stays as it
 // was (cached), check2 and the handoff use repo-relative paths, a test-file filter, and the slug's id pattern so
 // other claim families' fixtures never read as unknown ids.
-const relTestFiles = ((review.final_test_files && review.final_test_files.length ? review.final_test_files : tests.r.test_files) || []).map(rel).filter(isTestFile)
+const relTestFilesAll = ((review.final_test_files && review.final_test_files.length ? review.final_test_files : tests.r.test_files) || []).map(rel).filter(isTestFile)
+const relTestFiles = dropURF(relTestFilesAll)
+// a drop that leaves the final and spec checks no file stops here: claims_check.py needs --tests, and a run that went on
+// would die only after the whole review phase
+if (relTestFilesAll.length && !relTestFiles.length) throw Fail('units_regression_files: the final claims check would keep no test file — nothing left to check, no handoff')
 // Fix 2026-11-13 (run wf_5d9f0ee6-0fa): the tests author returned `cd plugins/truth-loop && … pytest -q skills/…`;
 // dropping the `cd` left paths that only hold inside that folder, collect-only found no ids from the repo root and
 // the round died at the handoff. The run command now runs from the repo root: a relative (or in-worktree absolute)
@@ -350,7 +390,7 @@ log(`run command (repo root): ${runCmd}`)
 const claimsCheckPromptFixed = (wt, branch) => `Mechanical task, no judgment. In the worktree ${wt} (branch ${branch}), run EXACTLY:
 python3 ${scriptDirEarly}/claims_check.py --root ${wt} --claims ${wt}/${CLAIMS_REL} ${relTestFiles.map((f) => `--tests ${wt}/${f}`).join(' ')} --fixtures ${wt}/${FIXTURES}${idPattern} --map-out ${wt}/${MAP}
 Return ok (true only when the exit code is 0), exit, and the printed JSON verbatim in report. Do not edit any file.
-${SAFETY}`
+${SAFETY}${KILL}`
 const check2 = await agent(claimsCheckPromptFixed(WT('review'), review.branch), { label: 'claims-check-final', phase: 'Review', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })
 if (!check2) throw Fail('claims-check: agent failed to run claims_check.py after review')
 log(`claims-check after review: ${check2.ok ? 'ok' : 'FINDINGS'} — ${check2.report.slice(0, 400)}`)
@@ -364,7 +404,7 @@ if (A.spec_path) {
   specCheck = await agent(`Mechanical task, no judgment. In the worktree ${WT('review')} (branch ${review.branch}), run EXACTLY:
 ${specCmd}
 Return ok (true only when the exit code is 0), exit, and the printed JSON verbatim in report. Do not edit any file.
-${SAFETY}`, { label: 'claims-check-spec', phase: 'Review', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })
+${SAFETY}${KILL}`, { label: 'claims-check-spec', phase: 'Review', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })
   if (!specCheck) throw Fail('claims-check --spec: agent failed to run it after review')
   log(`claims-check --spec (M1): ${specCheck.ok ? 'ok' : 'FINDINGS'} — ${specCheck.report.slice(0, 400)}`)
   if (!specCheck.ok) throw Fail(`claims-check --spec reports findings (M1: a requirement with no claim, a Covers id the spec lacks, a claim with no Covers line, or no pin to the spec) — no handoff. Report: ${specCheck.report.slice(0, 1500)}`)
@@ -455,7 +495,7 @@ const recheckPrompt = `READ-ONLY independent audit. Write no file in any repo; n
 In ${A.repo}, run: git diff --stat ${tests.r.branch} ${review.branch} -- ${CLAIMS_REL}
 If it prints nothing, return changed=false, entries [] and stop. Otherwise the reviewer (model ${reviewModelUsed}) changed the claims doc AND wrote the tests for its own changes, so no second model has checked those parts. Check ONLY those hunks (git diff ${tests.r.branch} ${review.branch} -- ${CLAIMS_REL}, read in pieces) against the spec, the source of truth: find it in the claims doc header or in these context paths: ${(A.context_paths || []).join('; ') || '(see the claims doc header)'}.
 For each claim entry or case the reviewer ADDED or whose MEANING it changed: verdict SUPPORTED (the spec says it or it follows directly), INVENTED (the spec is silent; the reviewer chose a behaviour) or CONTRADICTS (the spec says otherwise), with the spec line quoted ('none' if silent); then read its test and fixture rows (git diff --stat ${tests.r.branch} ${review.branch}) and say whether the test asserts the entry and can say NO. Count wording-only hunks instead of listing them. For INVENTED, say in note whether it is a sensible default or a risk an owner should decide.${CARRIED_CLAIMS_TEXT}
-${SAFETY}`
+${SAFETY}${KILL}`
 let recheck = await agent(recheckPrompt, { label: 'claims-recheck', phase: 'Review', model: recheckModel, effort: 'high', schema: RECHECK_SCHEMA })
 let recheckBy = recheckModel
 const recheckAlt = recheckModel !== 'opus' && !reviewModels.includes('opus') ? 'opus' : null
@@ -486,7 +526,7 @@ const EQUIV_SCHEMA = { type: 'object', properties: {
 const equivPrompt = `READ-ONLY second judge (R18). Write no file in any repo; no git command that changes state; scratch work only in a fresh temp folder.
 In the review worktree ${WT('review')} (branch ${review.branch}), read the mutation-sweep section of ${CLAIMS_REL} (grep -n 'Mutation sweep\\|equivalent\\|stay green\\|survivor' first; read by line range) and the review's own record: ${String(review.verdict || '').slice(0, 1500)}
 List EVERY planted fault the doc or the review leaves green (called equivalent, kept on purpose, a no-op control, a survivor left as is). For each, judge on your own: EQUIVALENT (no input the claims allow tells the two builds apart; give the reason in your own words) or SURVIVOR (name the input, what each build does, which claim or definition it breaks, and the smallest test row that would kill it, in the descriptor shape the doc uses). Where a cheap run settles it, plant the fault in a scratch COPY of whatever reference build the review left (the doc or the review names it) and run the rows that matter with nice -n 19. A no-op control counts as EQUIVALENT by design. Never take the reviewer's reason as given: today's run found 8 of 20 such calls wrong.${CARRIED_MUTANTS_TEXT}
-${SAFETY}`
+${SAFETY}${KILL}`
 let equiv = await agent(equivPrompt, { label: 'equivalents-judge', phase: 'Review', model: recheckModel, effort: 'high', schema: EQUIV_SCHEMA })
 let equivBy = recheckModel
 if (!equiv && recheckAlt) {
@@ -507,7 +547,7 @@ const authoredBy = { claims: claims.model, tests: tests.model, review: reviewMod
 // the review agent's summary (two rounds died here: a tightening round listed only its new ids, and bare, without
 // `file::`). The Python below builds write_handoff.py's argv as a list, so no shell ever sees the ids. The review's
 // own red list is reported beside the measured one for the record; the measured one is what the handoff pins.
-const handoffTestFiles = A.test_command ? relTestFiles : (review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).map(rel)
+const handoffTestFiles = A.test_command ? relTestFiles : dropURF((review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).map(rel))
 const PY = String.raw`import json, os, re, shlex, subprocess, sys
 root = sys.argv[1]; run_cmd = sys.argv[2]; cfg = json.loads(sys.argv[3])
 import tempfile
@@ -552,8 +592,10 @@ print(json.dumps({"collected": len(ids), "failing": len(failing), "write_handoff
 sys.exit(w.returncode)`
 const ROOTDIR = (s) => s.split('argv + ["--collect-only"').join('argv + ["--rootdir", root, "--collect-only"').split('argv + ["--tb=no"').join('argv + ["--rootdir", root, "--tb=no"')
 const PY_RUN = A.test_command ? ROOTDIR(PY) : PY
+// a kill re-run pins the handoff to the kill commit, whatever the review answered
+const CLAIMS_COMMIT = KILL_SHA_ARG !== undefined ? KILL_SHA_ARG : review.sha || claims.r.sha
 const handoffCfg = {
-  script: `${scriptDir}/write_handoff.py`, slug: A.slug, claims_path: CLAIMS_REL, claims_commit: review.sha || claims.r.sha,
+  script: `${scriptDir}/write_handoff.py`, slug: A.slug, claims_path: CLAIMS_REL, claims_commit: CLAIMS_COMMIT,
   test_files: handoffTestFiles, authored_by: authoredBy, map: MAP, fixtures: FIXTURES, out: `${WT('review')}/${HANDOFF}`, review_red: review.final_red_today || [],
 }
 const handoffPrompt = `Mechanical task, no judgment. In the review worktree ${WT('review')} (branch ${review.branch}), run EXACTLY the command below, copied byte for byte into ONE Bash call: the heredoc included, the quoted PY delimiters included. Never retype or shorten it, never move the ids into shell words: zsh expands unquoted [...] and drops parametrized ids (observed: 115 ids became 12). The script collects the test ids itself, runs the tests once, and refuses the file unless every collected id is well formed.
@@ -576,6 +618,6 @@ return {
   equivalents_judge: { ...equiv, model: equivBy },
   claims: claims.r,
   tests: tests.r,
-  review,
+  review: KILL_SHA_ARG !== undefined ? { ...review, sha: KILL_SHA_ARG } : review,
   claims_check: { after_tests: check1.ok, after_review: check2.ok, final_report: check2.report, spec: specCheck ? { ok: specCheck.ok, report: specCheck.report } : 'no spec_path: M1 not checked' },
 }
