@@ -110,6 +110,85 @@
    "today": "red: TL0 names tests/test_old.py in all three check prompts",
    "bf_contains": "the command line is not TL0's minus the S pairs"
   },
+  "06b-repeats": {
+   "why": "extension of 06b: the kept files repeat in both answers and the review's list is out of sort order, so a filter that also dedupes the check lines (drop keeps the other entries' order and repeats, claims 0.1) reads red here, not only in C-GLUE-07's 07c-repeats",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    },
+    "patch": {
+     "tests.by_model.model-t.test_files": [
+      "tests/test_acme.py",
+      "tests/test_old.py",
+      "tests/test_acme.py"
+     ]
+    },
+    "final_test_files": [
+     "tests/test_more.py",
+     "tests/test_old.py",
+     "tests/test_acme.py",
+     "tests/test_more.py"
+    ]
+   },
+   "expect": {
+    "kind": "drop",
+    "tests": {
+     "claims-check": [
+      "tests/test_acme.py",
+      "tests/test_acme.py"
+     ],
+     "claims-check-final": [
+      "tests/test_more.py",
+      "tests/test_acme.py",
+      "tests/test_more.py"
+     ],
+     "claims-check-spec": [
+      "tests/test_more.py",
+      "tests/test_acme.py",
+      "tests/test_more.py"
+     ]
+    }
+   },
+   "today": "red: TL0 keeps the tests/test_old.py pair in all three check prompts",
+   "bf_contains": "the command line is not TL0's minus the S pairs"
+  },
+  "06b-fallback": {
+   "why": "extension of 06b: the review lists no test file, so TL0 hands claims-check-final and claims-check-spec the tests answer's list; the listed file leaves that list too (a build that filters only the review's own list reads red)",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    },
+    "patch": {
+     "tests.by_model.model-t.test_files": [
+      "tests/test_acme.py",
+      "tests/test_old.py"
+     ]
+    },
+    "final_test_files": []
+   },
+   "expect": {
+    "kind": "drop",
+    "tests": {
+     "claims-check": [
+      "tests/test_acme.py"
+     ],
+     "claims-check-final": [
+      "tests/test_acme.py"
+     ],
+     "claims-check-spec": [
+      "tests/test_acme.py"
+     ]
+    }
+   },
+   "today": "red: TL0 keeps the tests/test_old.py pair in all three check prompts",
+   "bf_contains": "the command line is not TL0's minus the S pairs"
+  },
   "06c": {
    "why": "near names: only the listed path goes; the same base name, the short suffix and the longer base name stay (a base-name or suffix match reads red)",
    "setup": {
@@ -205,6 +284,73 @@
    "today": "red: TL0's claims-check keeps the tests/test_old.py pair",
    "bf_contains": "the command line is not TL0's minus the S pairs"
   },
+  "06d-review": {
+   "why": "extension of 06d on the review's list: the review answer lists the file absolute under the review worktree, so claims-check-final and claims-check-spec match it after TL's own prefix strip, never before (06d plants the absolute path in the tests answer only)",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    },
+    "final_test_files": [
+     "$WT(review)/tests/test_old.py",
+     "tests/test_acme.py"
+    ]
+   },
+   "expect": {
+    "kind": "drop",
+    "tests": {
+     "claims-check-final": [
+      "tests/test_acme.py"
+     ],
+     "claims-check-spec": [
+      "tests/test_acme.py"
+     ]
+    }
+   },
+   "today": "red: TL0 keeps the tests/test_old.py pair in claims-check-final and claims-check-spec",
+   "bf_contains": "the command line is not TL0's minus the S pairs"
+  },
+  "06d-prefixes": {
+   "why": "extension of 06d and 06d-review: the other two prefixes of TL's own strip (the doc's rel names four: the review, tests and claims worktrees and the repo root). Both answers list the file under the repo root and under the claims worktree; each entry matches after the full strip, so a hand-rolled strip that knows fewer prefixes leaves a pair in",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    },
+    "patch": {
+     "tests.by_model.model-t.test_files": [
+      "$REPO/tests/test_old.py",
+      "$WT(claims)/tests/test_old.py",
+      "tests/test_acme.py"
+     ]
+    },
+    "final_test_files": [
+     "$WT(claims)/tests/test_old.py",
+     "$REPO/tests/test_old.py",
+     "tests/test_acme.py"
+    ]
+   },
+   "expect": {
+    "kind": "drop",
+    "tests": {
+     "claims-check": [
+      "tests/test_acme.py"
+     ],
+     "claims-check-final": [
+      "tests/test_acme.py"
+     ],
+     "claims-check-spec": [
+      "tests/test_acme.py"
+     ]
+    }
+   },
+   "today": "red: TL0 keeps the tests/test_old.py pair (twice) in all three checks",
+   "bf_contains": "the command line is not TL0's minus the S pairs"
+  },
   "06e": {
    "why": "S names a file no list holds (non-lane): nothing changes and nothing throws",
    "setup": {
@@ -276,6 +422,36 @@
     "throw_starts": "claims-check: the Tests agent returned no test file path"
    },
    "today": "red: TL0 runs the claims check on tests/test_old.py and goes on",
+   "bf_contains": "the run did not throw"
+  },
+  "06h": {
+   "why": "the filter leaves the review's final list no file while the tests answer keeps one: the run throws deliberately before the first claims-check-final call, so no final check, no spec check and no handoff runs with no --tests (claims_check.py requires one); the first check's line is 06a's drop",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    },
+    "patch": {
+     "tests.by_model.model-t.test_files": [
+      "tests/test_acme.py",
+      "tests/test_old.py"
+     ]
+    },
+    "final_test_files": [
+     "tests/test_old.py"
+    ]
+   },
+   "expect": {
+    "kind": "no-final-file",
+    "tests": {
+     "claims-check": [
+      "tests/test_acme.py"
+     ]
+    }
+   },
+   "today": "red: TL0 runs claims-check-final, claims-check-spec and the handoff over tests/test_old.py",
    "bf_contains": "the run did not throw"
   }
  },
@@ -435,6 +611,45 @@
    "problem_contains": "claims-check #1: the command line is not TL0's minus the S pairs"
   },
   {
+   "name": "match-before-prefix-strip-final",
+   "why": "extension of the doc's fault, on the review's list: the match runs before the prefix strip, so the absolute entry of the listed file stays in claims-check-final and claims-check-spec (06d cannot see it: it plants the absolute path in the tests answer)",
+   "rows": [
+    "06d-review"
+   ],
+   "edits": [
+    {
+     "find": "const relTestFiles = dropReg(relTestFiles0)",
+     "replace": "const relTestFiles = ((review.final_test_files && review.final_test_files.length ? review.final_test_files : tests.r.test_files) || []).filter((f) => !REG.has(f)).map(rel).filter(isTestFile)"
+    }
+   ],
+   "problem_contains": "claims-check-final #1: the command line is not TL0's minus the S pairs"
+  },
+  {
+   "name": "own-prefix-strip",
+   "why": "extension of the match-before-strip faults: a hand-rolled strip that knows only the review and tests worktrees (TL's own rel also strips the claims worktree and the repo root), so an entry under the repo root or the claims worktree keeps its pair in all three checks (06d and 06d-review plant only the two prefixes it knows)",
+   "rows": [
+    "06d-prefixes"
+   ],
+   "edits": [
+    {
+     "find": "const dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(rel(f))) : xs)",
+     "replace": "const dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(rel(f))) : xs)\nconst relTwo = (f) => { let s = String(f); for (const p of [WT('review'), WT('tests')]) { if (s.startsWith(p + '/')) s = s.slice(p.length + 1) } return s }"
+    },
+    {
+     "find": "const testFiles1 = dropReg((tests.r.test_files || []).map(rel).filter(isTestFile))",
+     "replace": "const testFiles1 = (tests.r.test_files || []).filter((f) => !REG.has(relTwo(f))).map(rel).filter(isTestFile)"
+    },
+    {
+     "find": "const relTestFiles = dropReg(relTestFiles0)",
+     "replace": "const relTestFiles = ((review.final_test_files && review.final_test_files.length ? review.final_test_files : tests.r.test_files) || []).filter((f) => !REG.has(relTwo(f))).map(rel).filter(isTestFile)"
+    }
+   ],
+   "problem_contains": [
+    "claims-check #1: the command line is not TL0's minus the S pairs",
+    "claims-check-final #1: the command line is not TL0's minus the S pairs"
+   ]
+  },
+  {
    "name": "sorted-after-filter",
    "why": "the doc's fault, named there with 06a; 06a's kept files already sort in that order (test_base < test_lane_a < test_lane_b), so a sort cannot show there: 06c and 06c-short keep files out of sort order",
    "rows": [
@@ -445,6 +660,41 @@
     {
      "find": "const dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(rel(f))) : xs)",
      "replace": "const dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(rel(f))).sort() : xs)"
+    }
+   ],
+   "problem_contains": "claims-check-final #1: the command line is not TL0's minus the S pairs"
+  },
+  {
+   "name": "dedupe-on-filter-checks",
+   "why": "extension: the two check lists also dedupe (drop keeps the other entries' order and repeats); the handoff list stays, so C-GLUE-07's 07c-repeats is not the only row that can see it",
+   "rows": [
+    "06b-repeats"
+   ],
+   "edits": [
+    {
+     "find": "const testFiles1 = dropReg((tests.r.test_files || []).map(rel).filter(isTestFile))",
+     "replace": "const testFiles1 = uniq(dropReg((tests.r.test_files || []).map(rel).filter(isTestFile)))"
+    },
+    {
+     "find": "const relTestFiles = dropReg(relTestFiles0)",
+     "replace": "const relTestFiles = uniq(dropReg(relTestFiles0))"
+    }
+   ],
+   "problem_contains": [
+    "claims-check #1: the command line is not TL0's minus the S pairs",
+    "claims-check-final #1: the command line is not TL0's minus the S pairs"
+   ]
+  },
+  {
+   "name": "fallback-list-unfiltered",
+   "why": "extension: only the review's own list is filtered; the tests answer's list that the final and spec checks fall back to (the review lists no file) stays whole",
+   "rows": [
+    "06b-fallback"
+   ],
+   "edits": [
+    {
+     "find": "const relTestFiles = dropReg(relTestFiles0)",
+     "replace": "const relTestFiles = (review.final_test_files && review.final_test_files.length) ? dropReg(relTestFiles0) : relTestFiles0"
     }
    ],
    "problem_contains": "claims-check-final #1: the command line is not TL0's minus the S pairs"
@@ -462,6 +712,38 @@
     }
    ],
    "problem_contains": "claims_check calls (want none: no claims check over zero files)"
+  },
+  {
+   "name": "final-guard-removed",
+   "why": "extension: nothing stops the run when the filter empties the review's list, so claims-check-final, claims-check-spec and the handoff run with no --tests (the violation)",
+   "rows": [
+    "06h"
+   ],
+   "edits": [
+    {
+     "find": "if (relTestFiles0.length && !relTestFiles.length) throw Fail(",
+     "replace": "if (false) throw Fail("
+    }
+   ],
+   "problem_contains": "the run did not throw"
+  },
+  {
+   "name": "final-guard-late",
+   "why": "extension: the emptied-list throw sits after the first claims-check-final call instead of before it, so that final check runs with no --tests (the violation) before the run stops",
+   "rows": [
+    "06h"
+   ],
+   "edits": [
+    {
+     "find": "if (relTestFiles0.length && !relTestFiles.length) throw Fail(`claims-check: units_regression_files leaves the review no test file (got ${JSON.stringify(relTestFiles0)}) — nothing to check, no handoff`)\n",
+     "replace": ""
+    },
+    {
+     "find": "let specCheck = null\n",
+     "replace": "if (relTestFiles0.length && !relTestFiles.length) throw Fail(`claims-check: units_regression_files leaves the review no test file (got ${JSON.stringify(relTestFiles0)}) — nothing to check, no handoff`)\nlet specCheck = null\n"
+    }
+   ],
+   "problem_contains": "calls after the filter emptied the list"
   },
   {
    "name": "repeat-refused",

@@ -99,6 +99,62 @@
    "today": "red: TL0's handoff locks and runs tests/test_old.py",
    "bf_contains": "(a) CFG' parsed differs"
   },
+  "07c-abs": {
+   "why": "extension of 07c = 06d-review, on the handoff: the review answer lists the file absolute under the review worktree, so CFG' and RUN' drop it after TL's own prefix strip, never before (07c has only relative entries)",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    },
+    "final_test_files": [
+     "$WT(review)/tests/test_old.py",
+     "tests/test_acme.py"
+    ]
+   },
+   "expect": {
+    "kind": "handoff",
+    "cfg_test_files": [
+     "tests/test_acme.py"
+    ],
+    "run": "python3 -m pytest -q tests/test_acme.py"
+   },
+   "today": "red: TL0's handoff locks and runs tests/test_old.py",
+   "bf_contains": "(a) CFG' parsed differs"
+  },
+  "07c-prefixes": {
+   "why": "extension of 07c-abs = 06d-review, with the other two prefixes of TL's own strip (= 06d-prefixes): the review answer lists the file under the repo root and under the claims worktree, so CFG' and RUN' drop it after the full strip, and a hand-rolled strip that knows fewer prefixes leaves it in",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    },
+    "patch": {
+     "tests.by_model.model-t.test_files": [
+      "$REPO/tests/test_old.py",
+      "$WT(claims)/tests/test_old.py",
+      "tests/test_acme.py"
+     ]
+    },
+    "final_test_files": [
+     "$WT(claims)/tests/test_old.py",
+     "$REPO/tests/test_old.py",
+     "tests/test_acme.py"
+    ]
+   },
+   "expect": {
+    "kind": "handoff",
+    "cfg_test_files": [
+     "tests/test_acme.py"
+    ],
+    "run": "python3 -m pytest -q tests/test_acme.py"
+   },
+   "today": "red: TL0's handoff locks and runs tests/test_old.py",
+   "bf_contains": "(a) CFG' parsed differs"
+  },
   "07d": {
    "why": "C-TRUTH-31's 31b-files review list with test_command: the second test file goes, the JS test stays",
    "setup": {
@@ -154,6 +210,36 @@
     "base_run": "npm test"
    },
    "today": "red: TL0's handoff locks web/acme.test.js and runs npm test",
+   "bf_contains": "(a) CFG' parsed differs"
+  },
+  "07e-fallback": {
+   "why": "extension of 07e, the else arm of (b): a kept file is not .py (the .js test stays), so RUN' = RUN, the tests author's own command byte for byte, which still names the listed file (R5's twin: only the handoff's files lose it)",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    },
+    "patch": {
+     "tests.by_model.model-t.run_command": "pytest -q tests/test_acme.py tests/test_old.py && npx jest web/acme.test.js"
+    },
+    "final_test_files": [
+     "tests/test_acme.py",
+     "tests/test_old.py",
+     "web/acme.test.js"
+    ]
+   },
+   "expect": {
+    "kind": "handoff",
+    "cfg_test_files": [
+     "tests/test_acme.py",
+     "web/acme.test.js"
+    ],
+    "run": "pytest -q tests/test_acme.py tests/test_old.py && npx jest web/acme.test.js",
+    "base_run": "pytest -q tests/test_acme.py tests/test_old.py && npx jest web/acme.test.js"
+   },
+   "today": "red: TL0's handoff locks tests/test_old.py",
    "bf_contains": "(a) CFG' parsed differs"
   },
   "07a-pipe": {
@@ -279,6 +365,20 @@
    "problem_contains": "(b) RUN'"
   },
   {
+   "name": "derive-ignores-fallback",
+   "why": "extension: RUN' is derived from the kept files whenever any is left, so a kept .js test no longer sends the run to the tests author's own command",
+   "rows": [
+    "07e-fallback"
+   ],
+   "edits": [
+    {
+     "find": "relTestFiles.length && relTestFiles.every((f) => /\\.py$/.test(f))",
+     "replace": "relTestFiles.length"
+    }
+   ],
+   "problem_contains": "(b) RUN'"
+  },
+  {
    "name": "test-command-rebuilt",
    "why": "the doc's fault: test_command rebuilt without the S file",
    "rows": [
@@ -345,6 +445,20 @@
    ]
   },
   {
+   "name": "cfg-extra-key",
+   "why": "extension: CFG' gains a key naming the list (CFG' parsed must equal CFG parsed with test_files replaced, no other change)",
+   "rows": [
+    "07a"
+   ],
+   "edits": [
+    {
+     "find": "review_red: review.final_red_today || [],\n}",
+     "replace": "review_red: review.final_red_today || [], regression_files: [...REG],\n}"
+    }
+   ],
+   "problem_contains": "(a) CFG' parsed differs"
+  },
+  {
    "name": "dedupe-on-filter",
    "why": "extension: the filter also dedupes (drop keeps repeats)",
    "rows": [
@@ -360,6 +474,68 @@
     "(a) CFG' parsed differs",
     "(b) RUN'"
    ]
+  },
+  {
+   "name": "sorted-handoff-list",
+   "why": "extension: the handoff's list sorted after the filter (drop keeps the other entries' order); 07a's kept files already sort that way, 07c and 07c-repeats keep a fixture that sorts first",
+   "rows": [
+    "07c",
+    "07c-repeats"
+   ],
+   "edits": [
+    {
+     "find": "dropReg((review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).map(rel))",
+     "replace": "dropReg((review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).map(rel)).slice().sort()"
+    }
+   ],
+   "problem_contains": "(a) CFG' parsed differs"
+  },
+  {
+   "name": "handoff-list-test-files-only",
+   "why": "extension: the no-test_command branch keeps only test files after the filter, so the fixture that branch keeps as today leaves CFG'.test_files (only S may go)",
+   "rows": [
+    "07c",
+    "07c-repeats"
+   ],
+   "edits": [
+    {
+     "find": "dropReg((review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).map(rel))",
+     "replace": "dropReg((review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).map(rel)).filter(isTestFile)"
+    }
+   ],
+   "problem_contains": "(a) CFG' parsed differs"
+  },
+  {
+   "name": "match-before-prefix-strip-handoff",
+   "why": "extension of the doc's fault, on the handoff's list: the no-test_command branch matches the review answer before the prefix strip, so the absolute entry of the listed file stays in CFG'.test_files (07c cannot see it)",
+   "rows": [
+    "07c-abs"
+   ],
+   "edits": [
+    {
+     "find": "dropReg((review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).map(rel))",
+     "replace": "(review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).filter((f) => !REG.has(f)).map(rel)"
+    }
+   ],
+   "problem_contains": "(a) CFG' parsed differs"
+  },
+  {
+   "name": "own-prefix-strip-handoff",
+   "why": "extension of the match-before-strip fault on the handoff's list: a hand-rolled strip that knows only the review and tests worktrees, so an entry under the repo root or the claims worktree stays in CFG'.test_files (07c-abs plants only the review prefix)",
+   "rows": [
+    "07c-prefixes"
+   ],
+   "edits": [
+    {
+     "find": "const dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(rel(f))) : xs)",
+     "replace": "const dropReg = (xs) => (REG.size ? xs.filter((f) => !REG.has(rel(f))) : xs)\nconst relTwo = (f) => { let s = String(f); for (const p of [WT('review'), WT('tests')]) { if (s.startsWith(p + '/')) s = s.slice(p.length + 1) } return s }"
+    },
+    {
+     "find": "dropReg((review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).map(rel))",
+     "replace": "(review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).filter((f) => !REG.has(relTwo(f))).map(rel)"
+    }
+   ],
+   "problem_contains": "(a) CFG' parsed differs"
   },
   {
    "name": "log-from-unfiltered-list",

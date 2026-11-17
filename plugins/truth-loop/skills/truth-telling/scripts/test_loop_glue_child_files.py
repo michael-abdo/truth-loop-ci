@@ -3,14 +3,20 @@
 TL = truth-loop.workflow.js beside this file (TRUTH_CHILD_WORKFLOW=<path to a scratch copy> points every test at another
 text, the house pattern). Its new arg units_regression_files = S: each listed file leaves the test files TL hands to the
 three claims_check calls (C-GLUE-06) and the handoff's test files and derived run command (C-GLUE-07), while a given
-test_command, the lanes and the returned lists stay today's.
+test_command, the lanes and the returned lists stay today's. Where the filter empties a list, the run stops instead:
+06g (the tests answer's list: the child's existing no-file throw before any claims check) and 06h (the review's final
+list while the first check kept a file: a deliberate throw before the first claims-check-final call, so no check and
+no handoff runs with no --tests, which claims_check.py requires).
 
 Runtime: the C-stub of test_truth_child_changes.py (claims 0.3), imported, never copied: run_child() runs a temp copy of
 a workflow text under node in a fresh vm context whose globals form the Workflow script API (clock and random throw);
 agent() answers by label from the row (stub_row), lane labels schema-filled. Rows come from
 fixtures/known-bad/C-GLUE-06.child-files.json and C-GLUE-07.child-files.json: the doc's rows with their expected values,
-plus extension rows with a `-` suffix. ROWS and MUTANTS below are the rows-listed guard (R10): a row or mutant the list
-lacks, or a listed one the descriptor lacks, reads red in its own test.
+plus extension rows with a `-` suffix (06b-repeats, 06b-fallback, 06c-short, 06d-review, 06d-prefixes, 07a-pipe,
+07c-repeats, 07c-abs, 07c-prefixes, 07e-fallback: repeats, the fallback list, the other direction of a near name, an
+absolute entry of the review's list, the repo and claims-worktree prefixes, the pipeline's child args, the else arm of
+RUN'). ROWS and MUTANTS below are the rows-listed guard (R10): a row or mutant the list lacks, or a listed one the
+descriptor lacks, reads red in its own test.
 
 Oracles (R17): TL0 = the child at base 09ee981b, read by `git show` and checked against the full sha256 the claims pin
 (0.1); the doc's definitions (rel, drop, relF0, the check prompts' command line and its words, the handoff line's POSIX
@@ -19,8 +25,8 @@ shell words, J) and its rows' literal lists and commands; the args each row chos
 expected comes from the build's output, except row 06f, which compares the build with itself (S once, S twice) beside
 its own drop predicate against TL0.
 
-Can say NO (R6, R18): every B_f row (`bf_contains`: 06a-06d, 06g, 07a-07e and the extensions) also reads red on TL0
-itself, the null-target, for the reason it names; that half holds today, the child half needs the build (claims 0.4).
+Can say NO (R6, R18): every B_f row (`bf_contains`: 06a-06d, 06f-06h, 07a-07e and the extensions) also reads red on
+TL0 itself, the null-target, for the reason it names; that half holds today, the child half needs the build (claims 0.4).
 The doc's faults (`mutants` in each descriptor) are planted in SAMPLE, a reference build written here from the doc as
 patches over TL0 (test-only, never shipped; house pattern SAMPLE_PATCHES): the sample meets every named row, each fault
 still parses and turns its rows red for the reason it names; an `oracle` entry perturbs one expected value instead
@@ -28,7 +34,8 @@ still parses and turns its rows red for the reason it names; an `oracle` entry p
 the real child, so it reads red until the build. write_sample(path) writes the sample out.
 
 Red today by design: TL0 reads no units_regression_files, so each B_f row reads red on the child (= TL0 today). Row 06e
-(S matches nothing) holds today and pairs with 06a; 06f's own drop predicate is 06a's.
+(S matches nothing) holds today and pairs with 06a; 06f's own drop predicate is 06a's; 06g and 06h read red on TL0
+because TL0 runs the checks (and the handoff) over the listed file instead of throwing.
 """
 import functools
 import hashlib
@@ -59,20 +66,26 @@ BASE_SHA256 = "c4fc69e97b61b1728b35235d810b123bcbc5c1d870ea319cbc129b0307e19a3b"
 
 C06, C07 = "C-GLUE-06", "C-GLUE-07"
 ROWS = {  # the doc's rows, then the extensions (`-` suffix)
-    C06: ["06a", "06b", "06c", "06d", "06e", "06f", "06g", "06c-short"],
-    C07: ["07a", "07b", "07c", "07d", "07e", "07a-pipe", "07c-repeats"],
+    C06: ["06a", "06b", "06c", "06d", "06e", "06f", "06g", "06h", "06c-short", "06d-review", "06d-prefixes",
+          "06b-repeats", "06b-fallback"],
+    C07: ["07a", "07b", "07c", "07d", "07e", "07a-pipe", "07c-repeats", "07c-abs", "07c-prefixes", "07e-fallback"],
 }
 MUTANTS = {
     C06: ["only-final-filtered", "claims-check-unfiltered", "claims-check-unfiltered-no-file",
-          "claims-check-spec-unfiltered", "claims-check-final-unfiltered", "base-name-match", "suffix-match", "suffix-match-short", "substring-match",
-          "match-before-prefix-strip", "sorted-after-filter", "no-file-throw-before-filter", "repeat-refused",
+          "claims-check-spec-unfiltered", "claims-check-final-unfiltered", "base-name-match", "suffix-match",
+          "suffix-match-short", "substring-match", "match-before-prefix-strip", "match-before-prefix-strip-final",
+          "own-prefix-strip", "sorted-after-filter", "dedupe-on-filter-checks", "fallback-list-unfiltered",
+          "no-file-throw-before-filter", "final-guard-removed", "final-guard-late", "repeat-refused",
           "prompt-names-the-list", "oracle-S", "oracle-doc-list", "oracle-tl0-result"],
     C07: ["no-command-branch-unfiltered", "test-command-branch-unfiltered", "run-from-unfiltered-list",
-          "test-command-rebuilt", "lanes-list-filtered", "returned-lists-filtered", "cfg-keys-reordered",
-          "dedupe-on-filter", "log-from-unfiltered-list", "handoff-line-extra-word", "oracle-S", "oracle-run",
-          "oracle-cfg-files"],
+          "derive-ignores-fallback", "test-command-rebuilt", "lanes-list-filtered", "returned-lists-filtered",
+          "cfg-keys-reordered", "cfg-extra-key", "dedupe-on-filter", "sorted-handoff-list",
+          "handoff-list-test-files-only", "match-before-prefix-strip-handoff", "own-prefix-strip-handoff",
+          "log-from-unfiltered-list", "handoff-line-extra-word", "oracle-S", "oracle-run", "oracle-cfg-files"],
 }
-SAME_SETUP = {(C07, "07a"): (C06, "06a")}  # the doc: 07a = 06a
+# the doc: 07a = 06a, 07c-abs = 06d-review, 07c-prefixes = 06d-prefixes
+SAME_SETUP = {(C07, "07a"): (C06, "06a"), (C07, "07c-abs"): (C06, "06d-review"),
+              (C07, "07c-prefixes"): (C06, "06d-prefixes")}
 SAME_LIST = {(C07, "07d"): ("C-TRUTH-31.changes.json", "31b-files", "final_test_files")}  # the doc: C-TRUTH-31's list
 CHECK_LABELS = ("claims-check", "claims-check-final", "claims-check-spec")
 CHECK_STEP = {"claims-check": "tests", "claims-check-final": "review", "claims-check-spec": "review"}
@@ -147,11 +160,12 @@ def resolve_setup(cid, name, seen=()):
 
 
 def expand(obj, args):
-    """`$WT(<step>)` -> TL's own worktree path for that step (WT(s) of claims 0.1), in every string of a row."""
+    """`$WT(<step>)` -> TL's own worktree path for that step (WT(s) of claims 0.1), `$REPO` -> the repo root, in every
+    string of a row."""
     if isinstance(obj, str):
         for step in ("review", "tests", "claims"):
             obj = obj.replace(f"$WT({step})", wt(args, step))
-        return obj
+        return obj.replace("$REPO", args["repo"])
     if isinstance(obj, list):
         return [expand(x, args) for x in obj]
     if isinstance(obj, dict):
@@ -259,12 +273,13 @@ def record_problems(P, Q, what):
     return p
 
 
-def check_prompt_problems(P, T, S, exp):
-    """C-GLUE-06's predicate over the three check prompts: equal counts on both sides, at least one; P's command line =
-    T's with each (--tests, <wt>/<f>) pair of an f in S removed, <wt> the worktree the line names (--root); every other
-    line of P equal to T's; the call's other fields equal; and the row's literal lists where the doc names them."""
+def check_prompt_problems(P, T, S, exp, labels=CHECK_LABELS):
+    """C-GLUE-06's predicate over the check prompts (the three, or the `labels` a row that stops early still makes):
+    equal counts on both sides, at least one; P's command line = T's with each (--tests, <wt>/<f>) pair of an f in S
+    removed, <wt> the worktree the line names (--root); every other line of P equal to T's; the call's other fields
+    equal; and the row's literal lists where the doc names them."""
     p = []
-    for label in CHECK_LABELS:
+    for label in labels:
         pc, tc = P.labelled(label), T.labelled(label)
         if len(pc) != len(tc) or not tc:
             p.append(f"{label}: {len(pc)} calls on the text under test, {len(tc)} on TL0 (want equal, at least one)")
@@ -352,6 +367,46 @@ def no_file_problems(P, T, exp):
     return p
 
 
+def no_final_file_problems(P, T, S, exp):
+    """06h: the filter leaves the review's final list no file (the first check kept one): a deliberate throw before the
+    first claims-check-final call, so no final check, no spec check and no handoff runs with no `--tests` (claims_check.py
+    requires one). The calls before that point are TL0's (the first check's prompt follows the drop predicate), the logs
+    before TL0's final-check log are TL0's (the run-command line aside: where a build logs it is its own), no result."""
+    if T.threw is not None:
+        return [f"TL0 throws on this row ({short(T.threw)}): the oracle needs a full run"]
+    p = []
+    if P.threw is None:
+        p.append("the run did not throw: claims-check-final ran over a list the filter emptied (TL0 keeps the listed file)")
+    elif P.threw_name in NOT_A_DELIBERATE_THROW:
+        p.append(f"not a deliberate throw: {P.threw_name}: {short(P.threw)}")
+    late = [c["label"] for c in P.calls if c["label"] in ("claims-check-final", "claims-check-spec", "handoff")]
+    if late:
+        p.append(f"{len(late)} calls after the filter emptied the list {late} (want none: no check over zero files)")
+    labels = [c["label"] for c in T.calls]
+    if "claims-check-final" not in labels:
+        return p + ["TL0's record holds no claims-check-final call (the oracle)"]
+    k = labels.index("claims-check-final")
+    if len(P.calls) != k:
+        p.append(f"{len(P.calls)} calls {[c['label'] for c in P.calls]}, TL0 makes {k} before its claims-check-final")
+    for i, (x, y) in enumerate(zip(P.calls[:k], T.calls[:k])):
+        keys = [c for c in CALL_KEYS if not (c == "prompt" and y["label"] == "claims-check")]
+        diff = [c for c in keys if x.get(c) != y.get(c)]
+        if diff:
+            p.append(f"call {i} ({y['label']}) differs from TL0's in {diff}")
+    p += check_prompt_problems(P, T, S, exp, ("claims-check",))
+    lk = next((i for i, x in enumerate(T.logs) if x.startswith("claims-check after review: ")), None)
+    if lk is None:
+        p.append("TL0 logs no final claims check (the oracle)")
+    else:
+        want = [x for x in T.logs[:lk] if not x.startswith(RUN_LOG)]
+        got = [x for x in P.logs if not x.startswith(RUN_LOG)]
+        if got != want:
+            p.append(f"the logs are not TL0's logs before its final claims check: {short(got, 300)}")
+    if P.returned is not None:
+        p.append(f"a result next to the throw: {short(P.returned, 120)}")
+    return p
+
+
 def problems_06(P, T, exp, ctx):
     S = s_of(T.args, exp)
     kind = exp.get("kind")
@@ -382,6 +437,8 @@ def problems_06(P, T, exp, ctx):
         return p + record_problems(P, once, f"vs row {ref} on the same text")
     if kind == "no-file":
         return no_file_problems(P, T, exp)
+    if kind == "no-final-file":
+        return no_final_file_problems(P, T, S, exp)
     return [f"unknown expect kind {kind!r} (a descriptor typo would check nothing)"]
 
 
@@ -497,8 +554,9 @@ def problems_07(P, T, exp, ctx):
             p.append(f"(f) returned differs from TL0's: {short(P.returned, 120)}")
     had_any = False
     for key, field in (("tests", "test_files"), ("review", "final_test_files")):
-        t_list = ((T.returned or {}).get(key) or {}).get(field) or []
-        p_list = ((P.returned or {}).get(key) or {}).get(field) or [] if isinstance(P.returned, dict) else []
+        t_list = [rel(x, args) for x in ((T.returned or {}).get(key) or {}).get(field) or []]  # S names rel(x), so a
+        p_list = [rel(x, args) for x in  # returned absolute entry (07c-abs) counts as the file it names
+                  (((P.returned or {}).get(key) or {}).get(field) or [] if isinstance(P.returned, dict) else [])]
         had = [s for s in sorted(S) if s in t_list]
         had_any = had_any or bool(had)
         lost = [s for s in had if s not in p_list]
@@ -615,8 +673,11 @@ SAMPLE_PATCHES = [
      "const testFiles1 = dropReg((tests.r.test_files || []).map(rel).filter(isTestFile))\n"),
     ("const relTestFiles = ((review.final_test_files && review.final_test_files.length ? review.final_test_files : "
      "tests.r.test_files) || []).map(rel).filter(isTestFile)\n",
-     "const relTestFiles = dropReg(((review.final_test_files && review.final_test_files.length ? "
-     "review.final_test_files : tests.r.test_files) || []).map(rel).filter(isTestFile))\n"),
+     "const relTestFiles0 = ((review.final_test_files && review.final_test_files.length ? "
+     "review.final_test_files : tests.r.test_files) || []).map(rel).filter(isTestFile)\n"
+     "const relTestFiles = dropReg(relTestFiles0)\n"
+     "if (relTestFiles0.length && !relTestFiles.length) throw Fail(`claims-check: units_regression_files leaves the "
+     "review no test file (got ${JSON.stringify(relTestFiles0)}) — nothing to check, no handoff`)\n"),
     ("const handoffTestFiles = A.test_command ? relTestFiles : (review.final_test_files && "
      "review.final_test_files.length ? review.final_test_files : relTestFiles).map(rel)\n",
      "const handoffTestFiles = A.test_command ? relTestFiles : dropReg((review.final_test_files && "
@@ -669,29 +730,35 @@ def check_mutant(cid, name, tmp_path):
 # ---- tests -----------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("name", row_params(C06))
 def test_C_GLUE_06_listed_file_drops_out_of_all_three_claims_checks(tmp_path, name):
-    """@claim C-GLUE-06 · rows 06a-06g and the extension 06c-short: with S != {}, each check prompt (claims-check,
-    claims-check-final, claims-check-spec; equal counts, at least one) is TL0's with each adjacent (--tests, <wt>/<f>)
-    pair of an f in S removed, the rest of the line in order and every other line equal; 06e (S matches nothing) equals
-    TL0 whole; 06f (S twice) equals 06a; 06g throws the child's no-file throw before any claims check. Each red-today
-    row also reads red on TL0 itself for the reason it names (B_f, the null-target)."""
+    """@claim C-GLUE-06 · rows 06a-06h and the extensions 06b-repeats, 06b-fallback, 06c-short, 06d-review,
+    06d-prefixes: with S != {}, each check prompt (claims-check, claims-check-final, claims-check-spec; equal counts,
+    at least one) is TL0's with each adjacent (--tests, <wt>/<f>) pair of an f in S removed, the rest of the line in
+    order (repeats kept) and every other line equal; 06e (S matches nothing) equals TL0 whole; 06f (S twice) equals
+    06a; 06g throws the child's no-file throw before any claims check; 06h (the filter empties the review's list)
+    throws before the first claims-check-final, with no final check, spec check or handoff. Each red-today row also
+    reads red on TL0 itself for the reason it names (B_f, the null-target)."""
     assert_row(C06, name, tmp_path)
 
 
 @pytest.mark.parametrize("name", mutant_params(C06))
 def test_C_GLUE_06_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
     """@claim C-GLUE-06 · R18: each fault the doc names (one check left unfiltered, a base-name, suffix or substring
-    match, the match before the prefix strip, the list sorted after the filter) and each extension fault, planted in
-    the sample, turns its rows red for its reason; each null-oracle (one file of S, one file of a row) does too."""
+    match, the match before the prefix strip, the list sorted after the filter) and each extension fault (the other
+    suffix direction, the match before the strip on the review's list, a strip that knows two of the four prefixes, a
+    dedupe, the fallback list left whole, the emptied-list guard removed or made after the first final check),
+    planted in the sample, turns its rows red for its reason; each null-oracle (one file of S, one file of a row)
+    does too."""
     check_mutant(C06, name, tmp_path)
 
 
 @pytest.mark.parametrize("name", row_params(C07))
 def test_C_GLUE_07_listed_file_drops_out_of_the_handoff_files_and_derived_run_command(tmp_path, name):
-    """@claim C-GLUE-07 · rows 07a-07e and the extensions 07a-pipe, 07c-repeats: (a) CFG' = J(CFG with test_files =
-    drop(test_files)), keys in TL0's order; (b) RUN' = test_command byte for byte, else derived from drop(relF0) (all
-    .py), else TL0's RUN; (c) the handoff line's other words and every other handoff line equal TL0's; (d) the run log
-    reads RUN', every other log equal; (e) every other call equals TL0's (the lanes still run the file; the check
-    prompts follow the drop predicate); (f) returned equals TL0's whole. Each row also reads red on TL0 itself."""
+    """@claim C-GLUE-07 · rows 07a-07e and the extensions 07a-pipe, 07c-repeats, 07c-abs, 07c-prefixes, 07e-fallback:
+    (a) CFG' = J(CFG with test_files = drop(test_files)), keys in TL0's order; (b) RUN' = test_command byte for byte,
+    else derived from drop(relF0) (all .py), else TL0's RUN; (c) the handoff line's other words and every other
+    handoff line equal TL0's; (d) the run log reads RUN', every other log equal; (e) every other call equals TL0's
+    (the lanes still run the file; the check prompts follow the drop predicate); (f) returned equals TL0's whole (an
+    absolute entry counts as the file it names). Each row also reads red on TL0 itself."""
     assert_row(C07, name, tmp_path)
 
 
@@ -699,5 +766,8 @@ def test_C_GLUE_07_listed_file_drops_out_of_the_handoff_files_and_derived_run_co
 def test_C_GLUE_07_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
     """@claim C-GLUE-07 · R18: each fault the doc names (the no-test_command branch unfiltered, RUN from the unfiltered
     list, test_command rebuilt, the lanes' list filtered, the returned lists filtered, CFG keys reordered) and each
-    extension fault, planted in the sample, turns its rows red for its reason; each null-oracle does too."""
+    extension fault (the test_command branch unfiltered, an extra CFG key, a dedupe, the match before the prefix strip
+    on the handoff's list, a strip that knows two of the four prefixes, the handoff's list sorted or cut to test
+    files, the log or the handoff line changed, RUN derived where TL0 falls back), planted in the sample, turns its
+    rows red for its reason; each null-oracle does too."""
     check_mutant(C07, name, tmp_path)
