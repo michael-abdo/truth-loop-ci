@@ -179,7 +179,7 @@
   {
    "name": "null-oracle-diff-engine",
    "row": "11a",
-   "why": "Extension of the null oracle: the diff itself. A long run of one repeated base line next to an edit must not hide the edit (autojunk off: the edit stays one line, not the whole run), and a form feed stays inside its line (lines split on newline only).",
+   "why": "Extension of the null oracle: the diff itself. A long run of one repeated base line next to an edit must not hide the edit (autojunk off: the edit stays one line, not the whole run; the sandwich pair has the run on both sides of the edit, where a diff with autojunk on turns the right part into one 101-line replace), a form feed stays inside its line (lines split on newline only), and each added line carries its 1-based line number in the new text.",
    "oracle": {
     "diff": [
      {
@@ -203,20 +203,43 @@
        "b",
        "new\ftail"
       ]
+     },
+     {
+      "repeat": "same",
+      "times": 100,
+      "base_tail": [
+       "X"
+      ],
+      "new_tail": [
+       "Y"
+      ],
+      "after": 100
      }
     ]
    },
    "expect": {
     "added": [
      [
-      "new one"
+      [
+       251,
+       "new one"
+      ]
      ],
      [
-      "new\ftail"
+      [
+       3,
+       "new\ftail"
+      ]
+     ],
+     [
+      [
+       101,
+       "Y"
+      ]
      ]
     ]
    },
-   "today": "observed 2026-11-17: both synthetic pairs give exactly the expected added lines; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+   "today": "observed 2026-11-17: the three synthetic pairs give exactly the expected [line number, line] pairs; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
   },
   {
    "name": "agnostic-probe",
@@ -699,15 +722,18 @@
   {
    "name": "control-regex-quote-at-line-start",
    "row": "11a",
-   "why": "Control (stays green): a regex literal that opens a line has no character before its slash (probe on a line of its own; no workflow around it).",
-   "probe": [
-    "/'/g.test(s)"
+   "why": "Control (stays green): a regex literal that opens a line has no character before its slash (a line of its own; no workflow around it).",
+   "each": [
+    {
+     "line": "/'/g.test(s)",
+     "hits": []
+    }
    ],
    "expect": {
     "empty": [],
     "classes": []
    },
-   "today": "observed 2026-11-17: the probe line holds no class hit; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+   "today": "observed 2026-11-17: the line holds no class hit; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
   },
   {
    "name": "control-own-family-id",
@@ -1003,6 +1029,439 @@
     ]
    },
    "today": "observed 2026-11-17: on the sample, classes ['e'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "each-fourteen-roots",
+   "row": "11a",
+   "why": "(d): each of the fourteen machine roots starts a path hit when a space comes before it and a name after it (the hit runs from the root's slash to the next space, so its length reads the root name plus three); a root name in lower case, or a name with no closing slash, starts none.",
+   "each": [
+    {
+     "line": "x {root:Users}a y",
+     "hits": [
+      [
+       "d",
+       8
+      ]
+     ]
+    },
+    {
+     "line": "x {root:home}a y",
+     "hits": [
+      [
+       "d",
+       7
+      ]
+     ]
+    },
+    {
+     "line": "x {root:root}a y",
+     "hits": [
+      [
+       "d",
+       7
+      ]
+     ]
+    },
+    {
+     "line": "x {root:Volumes}a y",
+     "hits": [
+      [
+       "d",
+       10
+      ]
+     ]
+    },
+    {
+     "line": "x {root:private}a y",
+     "hits": [
+      [
+       "d",
+       10
+      ]
+     ]
+    },
+    {
+     "line": "x {root:tmp}a y",
+     "hits": [
+      [
+       "d",
+       6
+      ]
+     ]
+    },
+    {
+     "line": "x {root:var}a y",
+     "hits": [
+      [
+       "d",
+       6
+      ]
+     ]
+    },
+    {
+     "line": "x {root:opt}a y",
+     "hits": [
+      [
+       "d",
+       6
+      ]
+     ]
+    },
+    {
+     "line": "x {root:etc}a y",
+     "hits": [
+      [
+       "d",
+       6
+      ]
+     ]
+    },
+    {
+     "line": "x {root:usr}a y",
+     "hits": [
+      [
+       "d",
+       6
+      ]
+     ]
+    },
+    {
+     "line": "x {root:mnt}a y",
+     "hits": [
+      [
+       "d",
+       6
+      ]
+     ]
+    },
+    {
+     "line": "x {root:srv}a y",
+     "hits": [
+      [
+       "d",
+       6
+      ]
+     ]
+    },
+    {
+     "line": "x {root:Library}a y",
+     "hits": [
+      [
+       "d",
+       10
+      ]
+     ]
+    },
+    {
+     "line": "x {root:Applications}a y",
+     "hits": [
+      [
+       "d",
+       15
+      ]
+     ]
+    },
+    {
+     "line": "x /tmpfile y",
+     "hits": []
+    },
+    {
+     "line": "x {root:users}a y",
+     "hits": []
+    }
+   ],
+   "expect": {
+    "empty": [],
+    "classes": [
+     "d"
+    ]
+   },
+   "today": "observed 2026-11-17: each synthetic line gives exactly its listed hits (class, length); then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "each-quote-lookahead",
+   "row": "11a",
+   "why": "(d): a quote starts a path only when a slash and a letter follow it (or ~/): a slash and a digit, or a slash and an underscore, start none; a slash and two letters give a hit of three characters.",
+   "each": [
+    {
+     "line": "'/9 of 10'",
+     "hits": []
+    },
+    {
+     "line": "'/_x'",
+     "hits": []
+    },
+    {
+     "line": "'/ab'",
+     "hits": [
+      [
+       "d",
+       3
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "empty": [],
+    "classes": [
+     "d"
+    ]
+   },
+   "today": "observed 2026-11-17: each synthetic line gives exactly its listed hits (class, length); then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "each-regex-literal-operands",
+   "row": "11a",
+   "why": "(d): a quote right after a slash belongs to a regex literal when the character before that slash cannot end an operand (a space, an opening bracket, =, a comma, a double quote); a word character, $, ) , ] or } there makes the slash a division and the quote a real quote.",
+   "each": [
+    {
+     "line": "'/acme/run/",
+     "hits": [
+      [
+       "d",
+       10
+      ]
+     ]
+    },
+    {
+     "line": "n/'/acme/run'",
+     "hits": [
+      [
+       "d",
+       9
+      ]
+     ]
+    },
+    {
+     "line": "$/'/acme/run'",
+     "hits": [
+      [
+       "d",
+       9
+      ]
+     ]
+    },
+    {
+     "line": ")/'/acme/run'",
+     "hits": [
+      [
+       "d",
+       9
+      ]
+     ]
+    },
+    {
+     "line": "]/'/acme/run'",
+     "hits": [
+      [
+       "d",
+       9
+      ]
+     ]
+    },
+    {
+     "line": "}/'/acme/run'",
+     "hits": [
+      [
+       "d",
+       9
+      ]
+     ]
+    },
+    {
+     "line": " /'/acme/run'",
+     "hits": []
+    },
+    {
+     "line": "(/'/acme/run'",
+     "hits": []
+    },
+    {
+     "line": "=/'/acme/run'",
+     "hits": []
+    },
+    {
+     "line": ",/'/acme/run'",
+     "hits": []
+    },
+    {
+     "line": "[/'/acme/run'",
+     "hits": []
+    },
+    {
+     "line": "{/'/acme/run'",
+     "hits": []
+    },
+    {
+     "line": "\"/'/acme/run'",
+     "hits": []
+    }
+   ],
+   "expect": {
+    "empty": [],
+    "classes": [
+     "d"
+    ]
+   },
+   "today": "observed 2026-11-17: each synthetic line gives exactly its listed hits (class, length); then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "each-token-ends",
+   "row": "11a",
+   "why": "(d): a path token ends at the next space or quote of any kind (single, double, backtick) or at the line's end; a quoted token starts after its quote, a `~/` one at the tilde, a root one at its slash.",
+   "each": [
+    {
+     "line": "'/acme/run'",
+     "hits": [
+      [
+       "d",
+       9
+      ]
+     ]
+    },
+    {
+     "line": "\"/acme/run\"",
+     "hits": [
+      [
+       "d",
+       9
+      ]
+     ]
+    },
+    {
+     "line": "`/acme/run`",
+     "hits": [
+      [
+       "d",
+       9
+      ]
+     ]
+    },
+    {
+     "line": "'~/x'",
+     "hits": [
+      [
+       "d",
+       3
+      ]
+     ]
+    },
+    {
+     "line": "'{root:Users}acme'",
+     "hits": [
+      [
+       "d",
+       11
+      ]
+     ]
+    },
+    {
+     "line": "see {root:tmp}x",
+     "hits": [
+      [
+       "d",
+       6
+      ]
+     ]
+    },
+    {
+     "line": "see {root:tmp}x y",
+     "hits": [
+      [
+       "d",
+       6
+      ]
+     ]
+    }
+   ],
+   "expect": {
+    "empty": [],
+    "classes": [
+     "d"
+    ]
+   },
+   "today": "observed 2026-11-17: each synthetic line gives exactly its listed hits (class, length); then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "plant-lookalike-family-id",
+   "row": "11a",
+   "why": "Extension (a): a family name that only starts like the own one (a letter after the own family's word) is another family's id and counts; only the own family with digits after it stays allowed.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "// keeps the C-GLUEX-12 order"
+   },
+   "expect": {
+    "empty": [],
+    "classes": [
+     "a"
+    ]
+   },
+   "today": "observed 2026-11-17: on the sample, classes ['a'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "control-own-family-id-205",
+   "row": "11a",
+   "why": "Control (stays green): the own family holds any digits (a narrower own-family pattern would flag this id).",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "// keeps the {own:205} order"
+   },
+   "expect": {
+    "empty": [],
+    "classes": []
+   },
+   "today": "observed 2026-11-17: on the sample, classes [] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "control-hex-with-capitals",
+   "row": "11a",
+   "why": "Control (stays green): (c) reads lower case only, so a word with capitals among its hex letters is no hit (a case-blind hex class would flag it).",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "const S = '0BADc0de1'"
+   },
+   "expect": {
+    "empty": [],
+    "classes": []
+   },
+   "today": "observed 2026-11-17: on the sample, classes [] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "control-name-in-capitals-test-py",
+   "row": "11a",
+   "why": "Control (stays green): (e) reads a name as the glob matches it, case included; the synthetic name in capitals matches no glob, so it is no listed name.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "// see {name}"
+   },
+   "glob": "test_*.py",
+   "upper": true,
+   "expect": {
+    "empty": [],
+    "classes": []
+   },
+   "today": "observed 2026-11-17: on the sample, classes [] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "control-name-in-capitals-claims-md",
+   "row": "11a",
+   "why": "Control (stays green): the same for the `*-claims.md` glob.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "// see {name}"
+   },
+   "glob": "*-claims.md",
+   "upper": true,
+   "expect": {
+    "empty": [],
+    "classes": []
+   },
+   "today": "observed 2026-11-17: on the sample, classes [] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
   }
  ]
 }

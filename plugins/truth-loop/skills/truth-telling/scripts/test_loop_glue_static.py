@@ -113,6 +113,8 @@ DOC_MUTANTS = {  # the doc's B_f and mutants plus 0.4's null-target and null-ora
 DOC_PLANTS = ["plant-claim-id", "plant-run-id", "plant-commit-word", "plant-quoted-path", "plant-test-file-name"]
 PLANT_CLASS = {"plant-claim-id": ["a"], "plant-run-id": ["b"], "plant-commit-word": ["c"], "plant-quoted-path": ["d"],
                "plant-test-file-name": ["e"]}  # the class each of the doc's five lines must turn up
+PLANT_LEN = {"plant-claim-id": 10, "plant-run-id": 11, "plant-commit-word": 9, "plant-quoted-path": 14,
+             "plant-test-file-name": 22}  # and the length of the one hit each gives (a hit prints class and length)
 
 # ---- the doc's oracle: C-GLUE-11's five classes, fourteen roots and ten globs, C-GLUE-12's word lists -------------------
 CLASS_A = re.compile(r"\bC-[A-Z]+-[0-9]+\b")
@@ -304,8 +306,7 @@ def row11_problems(name):
     keys = ROW_FILES[name]
     texts, bases = {k: live(k) for k in keys}, {k: base_text(RELS[k]) for k in keys}
     res = glue11(texts, bases, listed_names(), name)
-    want = {"empty": ROW11_EXPECT[name]["empty"], "hits": ROW11_EXPECT[name]["hits"]}
-    p = [] if res == want else (glue11_problems(res) or [f"got {short(res)}, want {short(want)}"])
+    p = glue11_problems(res)  # a clean row has no empty ADD and no hit: ROW11_EXPECT says the same, the descriptor mirrors it
     if name == "11a":
         p += agnostic_problems(*live_agnostic())
     return [f"{name}: {x}" for x in p]
@@ -523,7 +524,7 @@ def fixture_problems(cid):
         if cid == C11 and m.get("row") not in ROW_FILES:
             p.append(f"mutant {m.get('name')}: row {m.get('row')!r} is no row of the doc")
     if cid == C11:
-        globs = sorted(m["glob"] for m in d.get("mutants", []) if "glob" in m)
+        globs = sorted(m["glob"] for m in d.get("mutants", []) if "glob" in m and not m.get("upper"))
         if globs != sorted(NAME_GLOBS):
             p.append(f"the glob mutants plant {globs}; the doc's ten globs are {sorted(NAME_GLOBS)}")
     return p + doc_problems(cid)
@@ -638,19 +639,28 @@ def class_set(res):
     return sorted({h[2] for h in res["hits"]})
 
 
+def synthetic(m):
+    """The synthetic name a glob mutant plants: one its glob matches (`upper`: the same name in capitals, which no glob
+    matches, so a name read without its case would catch it and the control would turn red)."""
+    name = glob_name(m["glob"])
+    return name.upper() if m.get("upper") else name
+
+
 def mutant_names(m):
     """(e)'s names for a mutant: the listed ones, plus one synthetic name the mutant's glob matches (four of the ten
     globs match no listed file today, so a name planted per glob has to come from the glob itself)."""
     if "glob" in m:
-        return select_names(tracked_files() + ("skills/acme/" + glob_name(m["glob"]),))
+        return select_names(tracked_files() + ("skills/acme/" + synthetic(m),))
     return listed_names()
 
 
 def expand(line, m=None):
-    """A descriptor line's tokens: {name} = a synthetic name the mutant's glob matches; {root:Name} = /Name/ (the user's
+    """A descriptor line's tokens: {name} = a synthetic name the mutant's glob matches; {own:N} = the own family's id
+    with the digits N (a descriptor never spells another id of the family, section 5); {root:Name} = /Name/ (the user's
     deny list blocks a machine root spelled out in any plugin file, so a descriptor spells one in two pieces)."""
     if m is not None and "glob" in m:
-        line = line.replace("{name}", glob_name(m["glob"]))
+        line = line.replace("{name}", synthetic(m))
+    line = re.sub(r"\{own:([0-9]+)\}", lambda r: "C-GLUE-" + r.group(1), line)
     return re.sub(r"\{root:([A-Za-z]+)\}", lambda r: "/" + r.group(1) + "/", line)
 
 
@@ -666,27 +676,55 @@ def fault(good, m):
 
 
 def diff_pair(p):
-    """A synthetic (base, new) pair of a diff-engine mutant: a long run of one repeated line with an edit behind it, or
-    explicit lines."""
+    """A synthetic (base, new) pair of a diff-engine mutant: a run of one repeated line before the edit and, when `after`
+    says so, behind it too (a long run on both sides of the edit), or explicit lines."""
     if "repeat" in p:
         pre = [p["repeat"]] * p["times"]
-        return "\n".join(pre + p["base_tail"]), "\n".join(pre + p["new_tail"])
+        post = [p["repeat"]] * p.get("after", 0)
+        return "\n".join(pre + p["base_tail"] + post), "\n".join(pre + p["new_tail"] + post)
     return "\n".join(p["base_lines"]), "\n".join(p["new_lines"])
 
 
-def check_mutant_11(name, tmp_path):
+def today_11(row):
+    """The last half of every C-GLUE-11 mutant test: the row on the real files, red today by design."""
+    today = row11_problems(row)
+    assert not today, "red today by design (the build is not there):\n" + "\n".join(today)
+
+
+def today_12(row="12a"):
+    """The last half of every C-GLUE-12 mutant test: the row on the real files, red today by design."""
+    today = row12_problems(row)
+    assert not today, "red today by design (the build is not there):\n" + "\n".join(today)
+
+
+def masked(name, res, leaks):
+    """A row's failure output holds no run data: every hit reads [file key, line, class, length] by type, every hit and
+    every empty ADD gives one problem line, and no matched text of five characters or more appears in those lines."""
+    for h in res["hits"]:
+        kinds = [type(x).__name__ for x in h]
+        assert kinds == ["str", "int", "str", "int"], f"{name}: a hit reads {kinds}, want [str, int, str, int]"
+    out = glue11_problems(res)
+    assert len(out) == len(res["hits"]) + len(res["empty"]), (
+        f"{name}: {len(out)} problem lines for {len(res['hits'])} hits and {len(res['empty'])} empty ADD sets")
+    text = "\n".join(out)
+    assert not [t for t in leaks if len(t) > 4 and t in text], f"{name}: the failure output holds a matched text"
+
+
+def check_mutant_11(name, tmp_path, m=None, good=None):
     """One fault on the sample: the sample meets the mutant's row, the fault turns the row red for exactly its named
-    reason (the full result must equal the descriptor's expect, no hit beyond the changed line), a planted workflow
-    still parses; then the row on the real files (red today by design: the build is not there)."""
+    reason (the full result must equal the descriptor's expect, no hit beyond the changed line, one hit of the doc's
+    length for each of the doc's five lines, no matched text in the output), a planted workflow still parses; then the
+    row on the real files (red today by design: the build is not there). `m` and `good`: a harness test hands in a
+    changed descriptor entry or a changed sample, and the checks below must refuse it."""
     fp = fixture_problems(C11)
     assert not fp, "\n".join(fp)
-    m = mutant(C11, name)
+    m = m or mutant(C11, name)
     row, exp, names = m["row"], m["expect"], mutant_names(m)
     if name in PLANT_CLASS:  # the doc's five planted lines read as the doc names them, never as a descriptor says
         assert exp == {"empty": [], "classes": PLANT_CLASS[name]}, f"{name}: the descriptor's expect {exp} is not the doc's"
     keys = ROW_FILES[row]
     bases = {k: base_text(RELS[k]) for k in keys}
-    good = {k: sample(k) for k in keys}
+    good = good or {k: sample(k) for k in keys}
     for k in keys:
         if k in ("ex", "tl"):
             parse_ok(good[k], tmp_path, f"the {k.upper()} sample")
@@ -699,6 +737,9 @@ def check_mutant_11(name, tmp_path):
         res = glue11(bad, bases, names, row)
         got = {"empty": res["empty"], "classes": class_set(res)}
         assert got == exp, f"{name}: got {got}, want {exp}: {glue11_problems(res)}"
+        if name in PLANT_LEN:  # one hit, as long as the doc's line makes it
+            assert [h[2:] for h in res["hits"]] == [[PLANT_CLASS[name][0], PLANT_LEN[name]]], (
+                f"{name}: the hits read {[h[2:] for h in res['hits']]}, want one of {PLANT_LEN[name]} characters")
         changed = {n for n, _, _ in added(good[k], bad[k])}
         assert changed, f"{name}: the fault changed nothing"
         stray = [h for h in res["hits"] if h[0] != k or h[1] not in changed]
@@ -708,21 +749,25 @@ def check_mutant_11(name, tmp_path):
                       for n, line, _ in added(bases[k], bad[k]) if n in changed)
             assert raw > len([h for h in res["hits"] if h[0] == k]), (
                 f"{name}: no hit of the rewritten line came from its old text: the exemption acts on nothing")
-    elif "probe" in m:  # a synthetic line on its own (a regex literal at a line's start has no workflow around it)
-        found = [line_hits(expand(line, m), names, ROW_CLASSES[row]) for line in m["probe"]]
-        got = {"empty": [], "classes": sorted({c for hs in found for c, _ in hs})}
+        masked(name, res, {t for _, line, _ in added(good[k], bad[k]) for _, t in line_hits(line, names, ROW_CLASSES[row])})
+    elif "each" in m:  # synthetic lines on their own (no workflow around them): each line's hits by class and length
+        found = []
+        for case in m["each"]:
+            hits = [[c, len(t)] for c, t in line_hits(expand(case["line"], m), names, ROW_CLASSES[row])]
+            assert hits == case["hits"], f"{name}: line {case['line']!r}: got {hits}, want {case['hits']}"
+            found += hits
+        got = {"empty": [], "classes": sorted({c for c, _ in found})}
         assert got == exp, f"{name}: got {got}, want {exp}"
     elif "swap" in m:
         bad = dict(good, **{k: bases[k] for k in m["swap"]})
         res = glue11(bad, bases, names, row)
+        assert glue11_problems(res), f"{name}: the null target survives {row}"
         got = {"empty": res["empty"], "classes": class_set(res)}
         assert got == exp, f"{name}: got {got}, want {exp}"
-        assert glue11_problems(res), f"{name}: the null target survives {row}"
-    elif m.get("oracle", {}).get("base") == "build":
+    elif m.get("oracle", {}).get("base") == "build":  # the build taken as its own base: every ADD set comes out empty
         res = glue11(good, good, names, row)
         got = {"empty": res["empty"], "classes": class_set(res)}
         assert got == exp, f"{name}: got {got}, want {exp}"
-        assert glue11_problems(res), f"{name}: the build taken as its own base survives {row}"
     elif "digest" in m.get("oracle", {}):
         rel = RELS[m["oracle"]["digest"]]
         pinned = BASE_SHA256[rel]
@@ -731,7 +776,7 @@ def check_mutant_11(name, tmp_path):
             base_text(rel, wrong)
         assert exp["refused"] in str(e.value), f"{name}: the base read refused for another reason: {e.value}"
     elif "diff" in m.get("oracle", {}):
-        got = [[line for _, line, _ in added(*diff_pair(p))] for p in m["oracle"]["diff"]]
+        got = [[[n, line] for n, line, _ in added(*diff_pair(p))] for p in m["oracle"]["diff"]]
         assert got == exp["added"], f"{name}: got {short(got)}, want {short(exp['added'])}"
     elif "deny" in m:
         deny = os.path.join(str(tmp_path), "probe-deny.txt")  # outside the plugin tree, as the check demands
@@ -743,18 +788,17 @@ def check_mutant_11(name, tmp_path):
         assert code == exp["agnostic_exit"] and set(exp["hit_files"]) <= set(files), (
             f"{name}: exit {code}; the scan must hit {exp['hit_files']} (the build's files among the files scanned)")
     else:
-        raise AssertionError(f"{name}: no plant, edit, swap, oracle or deny in the descriptor")
-    today = row11_problems(row)
-    assert not today, "red today by design (the build is not there):\n" + "\n".join(today)
+        raise AssertionError(f"{name}: no plant, edit, each, swap, oracle or deny in the descriptor")
+    today_11(row)
 
 
-def check_mutant_12(name):
+def check_mutant_12(name, m=None, good=None):
     """One fault on the sample SKILL.md files: the sample meets 12a, the fault gives exactly its expect (whole values,
-    both files); then 12a on the real files (red today by design)."""
+    both files); then 12a on the real files (red today by design). `m` and `good`: as for check_mutant_11."""
     fp = fixture_problems(C12)
     assert not fp, "\n".join(fp)
-    m = mutant(C12, name)
-    good = {k: sample(k) for k in ("truth", "execute")}
+    m = m or mutant(C12, name)
+    good = good or {k: sample(k) for k in ("truth", "execute")}
     clean = row12_problems("12a", good)
     assert not clean, f"the sample misses 12a (a row no build could meet?): {clean}"
     bad = dict(good)
@@ -770,8 +814,7 @@ def check_mutant_12(name):
     if not m.get("control"):  # a control keeps the sample's result by design; every fault must move it
         assert got != {"truth": truth_check(good["truth"]), "execute": execute_check(good["execute"])}, (
             f"{name}: survives 12a (UNKNOWN: the row cannot say no to this fault)")
-    today = row12_problems("12a")
-    assert not today, "red today by design (the build is not there):\n" + "\n".join(today)
+    today_12()
 
 
 # ---- tests -------------------------------------------------------------------------------------------------------------

@@ -535,6 +535,427 @@
     }
    },
    "today": "observed 2026-11-17: on the sample, the line still counts; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "from-args-whole-block",
+   "why": "Extension (args start): the four names only in a comment line above the args: line, inside the same block; the lines read from the first args: line on, so the comment never counts.",
+   "edits": [
+    {
+     "file": "truth",
+     "find": "scripts_dir: \"<this skill dir>/scripts\",\n          units_regression_files?, review_resume?, kill_sha?, kill_note? }",
+     "replace": "scripts_dir: \"<this skill dir>/scripts\" }"
+    },
+    {
+     "file": "truth",
+     "find": "  args: { target, repo, base,",
+     "replace": "  // optional: units_regression_files, review_resume, kill_sha, kill_note\n  args: { target, repo, base,"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [
+      "units_regression_files",
+      "review_resume",
+      "kill_sha",
+      "kill_note"
+     ],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, all four missing from the args lines (they sit in a comment above them); then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "control-args-text-after-the-args-line",
+   "why": "Control (stays green): a later line of the same block that holds `args:` too does not move the start; the first args: line counts.",
+   "control": true,
+   "edits": [
+    {
+     "file": "truth",
+     "find": "kill_note? }\n})",
+     "replace": "kill_note? }\n  // the args: above\n})"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, the later args: line changes nothing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "control-second-block-with-the-workflow-name",
+   "why": "Control (stays green): a second fenced block that names the workflow file does not replace the first one; the first such block counts.",
+   "control": true,
+   "edits": [
+    {
+     "file": "truth",
+     "find": "It runs the three phases in order",
+     "replace": "```\n// again truth-loop.workflow.js\n```\n\nIt runs the three phases in order"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, the second block changes nothing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "first-block-without-args-line",
+   "why": "Extension (block scope): the first block that names the workflow has no args: line while a later block names the workflow and all thirteen args; the first block is the one that counts, so the row reads red.",
+   "edits": [
+    {
+     "file": "truth",
+     "find": "  args: { target, repo,",
+     "replace": "  argv: { target, repo,"
+    },
+    {
+     "file": "truth",
+     "find": "It runs the three phases in order",
+     "replace": "```\n// truth-loop.workflow.js\nargs: { target, repo, base, context_paths, claims_path, test_hint, constraints, slug, scripts_dir, units_regression_files?, review_resume?, kill_sha?, kill_note? }\n```\n\nIt runs the three phases in order"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": "the first such block holds no args: line",
+     "missing_new": null,
+     "missing_old": null
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, the first block holds no args: line, so the scope says so; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "control-block-without-the-workflow-name-first",
+   "why": "Control (stays green): a fenced block of Step 1 that does not name the workflow file sits before the real one; only blocks that name it count.",
+   "control": true,
+   "edits": [
+    {
+     "file": "truth",
+     "find": "## Step 1 — Run the loop\n\n**Preferred:",
+     "replace": "## Step 1 — Run the loop\n\n```\ngit worktree list\n```\n\n**Preferred:"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, the block that does not name the workflow changes nothing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "two-sections-start-step-1-truth",
+   "why": "Extension (one section): a second heading that starts `## Step 1` makes the section ambiguous, so the check says it cannot pick one.",
+   "edits": [
+    {
+     "file": "truth",
+     "find": "## Step 2 — Verify before you report (you)",
+     "replace": "## Step 1 — Verify before you report (you)"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": "2 sections start `## Step 1`; want one",
+     "missing_new": null,
+     "missing_old": null
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, the scope names two sections; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "no-section-starts-step-1-truth",
+   "why": "Extension (one section): no heading starts `## Step 1`, so the check says there is none.",
+   "edits": [
+    {
+     "file": "truth",
+     "find": "## Step 1 — Run the loop",
+     "replace": "## First — Run the loop"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": "0 sections start `## Step 1`; want one",
+     "missing_new": null,
+     "missing_old": null
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, the scope names no section; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "two-sections-start-step-2-execute",
+   "why": "Extension (one section each): a second heading that starts `## Step 2` in the execute SKILL.md.",
+   "edits": [
+    {
+     "file": "execute",
+     "find": "## Step 3 — Orchestrator validation (you, never delegated)",
+     "replace": "## Step 2 — Orchestrator validation (you, never delegated)"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": "1 `## Step 1` and 2 `## Step 2` sections; want one each",
+     "line": null,
+     "missing_names": null
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, the scope names two Step 2 sections; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "no-section-starts-step-1-execute",
+   "why": "Extension (one section each): no heading starts `## Step 1` in the execute SKILL.md.",
+   "edits": [
+    {
+     "file": "execute",
+     "find": "## Step 1 — Split into units (you)",
+     "replace": "## First — Split into units (you)"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": "0 `## Step 1` and 1 `## Step 2` sections; want one each",
+     "line": null,
+     "missing_names": null
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, the scope names no Step 1 section; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "control-step-10-heading-truth",
+   "why": "Control (stays green): `## Step 10` does not start `## Step 1`; a digit after the 1 ends the match.",
+   "control": true,
+   "edits": [
+    {
+     "file": "truth",
+     "find": "## Step 3 — Report to Mike",
+     "replace": "## Step 10 — Appendix\n\nA note.\n\n## Step 3 — Report to Mike"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, the Step 10 heading changes nothing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "control-step-10-heading-execute",
+   "why": "Control (stays green): the same in the execute SKILL.md.",
+   "control": true,
+   "edits": [
+    {
+     "file": "execute",
+     "find": "## Blocked or failed units",
+     "replace": "## Step 10 — Appendix\n\nA note.\n\n## Blocked or failed units"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, the Step 10 heading changes nothing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "control-step-20-heading-execute",
+   "why": "Control (stays green): `## Step 20` does not start `## Step 2`.",
+   "control": true,
+   "edits": [
+    {
+     "file": "execute",
+     "find": "## Blocked or failed units",
+     "replace": "## Step 20 — Appendix\n\nA note.\n\n## Blocked or failed units"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, the Step 20 heading changes nothing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "control-line-in-the-step-2-block",
+   "why": "Control (stays green): the later/red/unit line may sit in the Step 2 block's lines from args: on instead of ## Step 1.",
+   "control": true,
+   "edits": [
+    {
+     "file": "execute",
+     "find": "While a unit runs, the test ids of later units may read red by design (their code does not exist yet): the builder and every lens neither fix nor block on them, and every id of this unit and of every earlier unit stays green.\n",
+     "replace": ""
+    },
+    {
+     "file": "execute",
+     "find": "trailer?, build_commands? }\n})",
+     "replace": "trailer?, build_commands? }\n  // later units may read red; every unit before stays green\n})"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, the line in the block counts as well; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "execute-key-dropped-from-the-args-lines",
+   "why": "Extension (names scope): `key` dropped from the args lines while the Step 1 prose still names it; the names read from the args lines, never from the whole file.",
+   "edits": [
+    {
+     "file": "execute",
+     "find": "units: [{ key, spec, test_ids }]",
+     "replace": "units: [{ spec, test_ids }]"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": [
+      "key"
+     ]
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, exactly key missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "control-decoy-block-after-the-step-2-block",
+   "why": "Control (stays green): a second fenced block of Step 2 does not replace the first one; the first block counts.",
+   "control": true,
+   "edits": [
+    {
+     "file": "execute",
+     "find": "Rules the script enforces:\n",
+     "replace": "```\nnot an args line\n```\n\nRules the script enforces:\n"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, the second block changes nothing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "rename-every-occurrence",
+   "why": "Extension (row 12c's rename): kill_note also sits in prose before the block; the rename takes every whole-word occurrence, so the block's copy changes too.",
+   "rename": {
+    "file": "truth",
+    "from": "kill_note",
+    "to": "kill_notes"
+   },
+   "edits": [
+    {
+     "file": "truth",
+     "find": "different-model reviewer). Invoking",
+     "replace": "different-model reviewer; optional arg kill_note). Invoking"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [
+      "kill_note"
+     ],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, exactly kill_note missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
   }
  ]
 }
