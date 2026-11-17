@@ -602,6 +602,19 @@
    "problem_contains": "is not today's prompt plus exactly the one rule line"
   },
   {
+   "name": "non-ascii-escaped-in-the-list",
+   "rows": [
+    "01d"
+   ],
+   "edits": [
+    {
+     "find": "${JSON.stringify(LATER[i])}",
+     "replace": "${JSON.stringify(LATER[i]).replace(/[\\u0080-\\uffff]/g, (c) => '\\\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'))}"
+    }
+   ],
+   "problem_contains": "is not today's prompt plus exactly the one rule line"
+  },
+  {
    "name": "rule-line-twice",
    "rows": [
     "01a"

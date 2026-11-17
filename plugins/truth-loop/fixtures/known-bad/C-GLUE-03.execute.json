@@ -642,7 +642,11 @@
      "replace": "stopping for the orchestrator`) }"
     }
    ],
-   "problem_contains": "labels differ from today's"
+   "problem_contains": "labels differ from today's",
+   "sweep_rows": [
+    "01b",
+    "02d"
+   ]
   },
   {
    "name": "tests-lens-on-sonnet",
@@ -655,7 +659,11 @@
      "replace": "{ id: 'tests', model: 'sonnet',"
     }
    ],
-   "problem_contains": "options differ from today's"
+   "problem_contains": "options differ from today's",
+   "sweep_rows": [
+    "01a",
+    "02c"
+   ]
   },
   {
    "name": "reads-args-expected-red",
@@ -668,7 +676,10 @@
      "replace": "const EXPECTED_RED = args.expected_red || []\nconst LATER = args.units.map((u, i) => {"
     }
    ],
-   "problem_contains": "reads args outside today's keys"
+   "problem_contains": "reads args outside today's keys",
+   "sweep_rows": [
+    "02a"
+   ]
   },
   {
    "name": "reads-args-allow-red",
@@ -759,7 +770,10 @@
      "replace": "log(`${u.key}: implementing on ${MODEL}`)\n  if (LATER[ui].length) log(`${u.key}: ${LATER[ui].length} later test ids may read red`)"
     }
    ],
-   "problem_contains": "logs differ from today's"
+   "problem_contains": "logs differ from today's",
+   "sweep_rows": [
+    "01e"
+   ]
   },
   {
    "name": "later-lists-computed-before-todays-checks",

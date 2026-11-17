@@ -20,6 +20,9 @@ claims doc's section 0.1 at test time; L_i by the doc's definition and as each r
 checked); the rows, texts and statuses of the descriptors fixtures/known-bad/<claim id>.execute.json, one per claim.
 Nothing expected comes from EX's own output.
 
+Every row: C-GLUE-02 and C-GLUE-03 hold "in every row", so beside their own rows each also runs its predicate on the
+rows of the other two claims (sweep_problems; a mutant's `sweep_rows` shows that half can say no too).
+
 Can say NO (R6, R18): each row is a B_f; on EX0 (the null-target) every 01 row reads red. The faults in each
 descriptor's `mutants` are planted in a sample of the change written here from the doc as patches over EX0
 (SAMPLE_PATCHES; test-only, never shipped, never the build): the sample meets every named row, each fault turns its
@@ -527,6 +530,12 @@ def rest_problems(rec, rec0):
     return p
 
 
+def status_problems(rec):
+    rows = rec["returned"] if isinstance(rec["returned"], list) else []
+    return [f"{P_RETURNED}: a row with status {r.get('status') if isinstance(r, dict) else r!r}" for r in rows
+            if not isinstance(r, dict) or r.get("status") not in STATUSES]
+
+
 def problems_01(case, rec, rec0, text, tmpf, oracle):
     """C-GLUE-01 on one row: every five-kind call of a unit with L_i != [] is Insert(T, P, RULE(L_i)); the rest of the
     record equals today's (0.4: whole values, exactly the change the claim names)."""
@@ -596,10 +605,7 @@ def problems_03(case, rec, rec0, text, tmpf, oracle):
             p.append(f"descriptor: today's throw {rec0['threw']!r} differs from the row's {exp['throws']!r}")
         if rec["threw"] != exp["throws"]:
             p.append(f"{P_THREW}: {rec['threw']!r}; the row (today's text) says {exp['throws']!r}")
-    p += floor_problems(exp, rec, rec0) + opts_problems(rec, rec0)
-    for r in rec["returned"] if isinstance(rec["returned"], list) else []:
-        if not isinstance(r, dict) or r.get("status") not in STATUSES:
-            p.append(f"{P_RETURNED}: a row with status {r.get('status') if isinstance(r, dict) else r!r}")
+    p += floor_problems(exp, rec, rec0) + opts_problems(rec, rec0) + status_problems(rec)
     if "returned" in exp:
         want = expand(exp["returned"], TOKENS)
         if rec0["returned"] != want:
@@ -643,11 +649,58 @@ def row_problems(cid, row, text, tmpf, oracle=None):
     return p
 
 
+def pair_problems(tmpf):
+    return [f"pair {PAIR[1]}: {x}" for x in row_problems(PAIR[0], PAIR[1], ex_text(), tmpf)]
+
+
 def real_problems(cid, row, tmpf):
     """`row` on EX, plus row 01a when the row's half holds today (0.4: each test can read red today)."""
-    p = row_problems(cid, row, ex_text(), tmpf)
-    if cid != PAIR[0]:
-        p += [f"pair {PAIR[1]}: {x}" for x in row_problems(PAIR[0], PAIR[1], ex_text(), tmpf)]
+    return row_problems(cid, row, ex_text(), tmpf) + (pair_problems(tmpf) if cid != PAIR[0] else [])
+
+
+# ---- every row: C-GLUE-02 and C-GLUE-03 hold on the rows of the other two claims too (their scope: every row) -------
+def sweep_02(case, rec, rec0):
+    """C-GLUE-02 on any row: the labels equal today's; each relay call and each call of a unit with L_i = [] equals
+    today's prompt byte for byte (the five-kind calls of a unit with later ids are C-GLUE-01's)."""
+    p = [] if labels(rec) == labels(rec0) else [f"{P_LABELS}: {short(labels(rec), 900)} vs {short(labels(rec0), 900)}"]
+    later, t0 = later_lists(case["setup"]["units"]), by_label(rec0)
+    for c in rec["calls"]:
+        kind, key = kind_of(c["label"])
+        c0 = t0.get(c["label"])
+        if c0 is not None and (kind != "five" or not later.get(key)) and c["prompt"] != c0["prompt"]:
+            p.append(f"{c['label']}: {P_SAME}: {change_detail(c0['prompt'], c['prompt'])}")
+    return p
+
+
+def sweep_03(case, rec, rec0):
+    """C-GLUE-03 (a)-(d) and the run half of (e) on any row: labels, opts, statuses, returned, logs and throw equal
+    today's, and the run reads only today's args keys."""
+    p = [] if labels(rec) == labels(rec0) else [f"{P_LABELS}: {short(labels(rec), 900)} vs {short(labels(rec0), 900)}"]
+    return p + opts_problems(rec, rec0) + status_problems(rec) + rest_problems(rec, rec0) + read_problems(rec, "EX")
+
+
+SWEEP = {C02: sweep_02, C03: sweep_03}
+SWEEP_ROWS = {C02: ROWS[C01] + ROWS[C03], C03: ROWS[C01] + ROWS[C02]}  # the rows of the other two claims
+
+
+def sweep_problems(claim, row, text, tmpf):
+    """`claim`'s every-row predicate on each case of `row` (a row of another claim), `text` against EX0."""
+    cid = claim_of(row)
+    p = descriptor_problems(cid)
+    got = cases_of(cid, row)
+    if not got:
+        return p + [f"{cid} row {row}: no case in fixtures/known-bad/{cid}.execute.json (rows-listed guard, R10)"]
+    calls = 0
+    for i, case in enumerate(got):
+        rec, err = run(text, case["setup"], tmpf)
+        rec0, err0 = run(base_text(), case["setup"], tmpf)
+        if err or err0:
+            p.append(f"{row}#{i}: {err or err0}")
+            continue
+        calls += len(rec0["calls"])
+        p += [f"{row}#{i} ({claim}, every row): {x}" for x in SWEEP[claim](case, rec, rec0)]
+    if calls == 0:
+        p.append(f"{row}: no call to compare (T2: never a check over no call)")
     return p
 
 
@@ -726,6 +779,13 @@ def check_mutant(cid, name, tmpf):
         probs = row_problems(claim_of(r), r, bad, tmpf, oracle=m.get("oracle"))
         assert probs, f"{name} survives row {r} (UNKNOWN: the row cannot say no to this fault)"
         assert any(m["problem_contains"] in x for x in probs), f"{name} turns row {r} red for another reason: {probs}"
+    for r in m.get("sweep_rows", []):  # the claim's every-row test on a row of another claim
+        assert r in SWEEP_ROWS.get(cid, []), f"{name}: {r} is no every-row target of {cid}"
+        good = sweep_problems(cid, r, sample, tmpf)
+        assert not good, f"the sample misses {cid}'s every-row check on {r}: " + "\n".join(good)
+        probs = sweep_problems(cid, r, bad, tmpf)
+        assert probs, f"{name} survives {cid}'s every-row check on {r} (UNKNOWN)"
+        assert any(m["problem_contains"] in x for x in probs), f"{name} turns {r} red for another reason: {probs}"
     today = real_problems(claim_of(m["rows"][0]), m["rows"][0], tmpf)
     assert not today, "red today by design (EX is not built yet):\n" + "\n".join(today)
 
@@ -760,6 +820,14 @@ def test_C_GLUE_02_calls_with_no_later_id_stay_byte_for_byte(row, tmp_path_facto
     assert_clean(real_problems(C02, row, tmp_path_factory))
 
 
+@pytest.mark.parametrize("row", SWEEP_ROWS[C02])
+def test_C_GLUE_02_every_other_row_keeps_relay_and_no_later_id_prompts(row, tmp_path_factory):
+    """@claim C-GLUE-02 · every row (its scope): on each row of the other two claims, each relay call and each call of
+    a unit with L_i = [] equals EX0's prompt byte for byte, with the same labels in the same order; paired with row
+    01a (red today)."""
+    assert_clean(sweep_problems(C02, row, ex_text(), tmp_path_factory) + pair_problems(tmp_path_factory))
+
+
 @pytest.mark.parametrize("name", mutant_names(C02))
 def test_C_GLUE_02_mutants_turn_their_rows_red(name, tmp_path_factory):
     """@claim C-GLUE-02 · can say NO: RULE([]) for every unit or the last unit, RULE in guard prompts, the builder
@@ -774,6 +842,14 @@ def test_C_GLUE_03_statuses_labels_options_logs_and_refusals_stay_todays(row, tm
     text; EX reads only today's nine args keys (text and run), and extra args or unit keys change no part of the
     record; paired with row 01a (red today)."""
     assert_clean(real_problems(C03, row, tmp_path_factory))
+
+
+@pytest.mark.parametrize("row", SWEEP_ROWS[C03])
+def test_C_GLUE_03_every_other_row_keeps_todays_labels_options_rows_logs_and_reads(row, tmp_path_factory):
+    """@claim C-GLUE-03 · every row: on each row of the other two claims, the labels and each call's opts, the
+    returned rows (today's four statuses), the logs and any throw equal EX0's, and the run reads only today's nine
+    args keys; paired with row 01a (red today)."""
+    assert_clean(sweep_problems(C03, row, ex_text(), tmp_path_factory) + pair_problems(tmp_path_factory))
 
 
 @pytest.mark.parametrize("name", mutant_names(C03))

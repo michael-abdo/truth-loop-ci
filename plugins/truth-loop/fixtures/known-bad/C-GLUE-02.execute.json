@@ -313,7 +313,11 @@
      "replace": "(LATER[i].length || i === LATER.length - 1 ? `"
     }
    ],
-   "problem_contains": "differs from today's prompt"
+   "problem_contains": "differs from today's prompt",
+   "sweep_rows": [
+    "01a",
+    "01e"
+   ]
   },
   {
    "name": "rule-in-guard-prompts",
@@ -326,7 +330,11 @@
      "replace": "const a = await agent(relayPrompt(ANCHOR.commit, ANCHOR.path) + laterRule(args.units.indexOf(u)), {"
     }
    ],
-   "problem_contains": "differs from today's prompt"
+   "problem_contains": "differs from today's prompt",
+   "sweep_rows": [
+    "01b",
+    "03d"
+   ]
   },
   {
    "name": "builder-text-leading-newline-dropped",
@@ -339,7 +347,10 @@
      "replace": "const COMMON = `You are implementing"
     }
    ],
-   "problem_contains": "differs from today's prompt"
+   "problem_contains": "differs from today's prompt",
+   "sweep_rows": [
+    "01a"
+   ]
   },
   {
    "name": "builder-text-rebuilt-with-one-blank-changed",
