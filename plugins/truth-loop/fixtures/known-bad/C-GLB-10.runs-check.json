@@ -1,0 +1,1294 @@
+{
+ "claim": "C-GLB-10",
+ "lane": "runs-check",
+ "doc": "docs/specs/loop-glue-b-claims.md",
+ "what": "judge_runs_check.py refuses a folder it cannot count with exit 2, and only reads (rows 10a-10o, mutants, null target, null oracle)",
+ "rows": {
+  "10a": {
+   "why": "(a) no argument: exit 2, one JSON line, token usage, no Traceback.",
+   "setup": {
+    "tree": [],
+    "args": []
+   },
+   "expect": {
+    "exit": 2,
+    "token": "usage"
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
+  },
+  "10b": {
+   "why": "(a) two arguments, both a good folder: exit 2, token usage.",
+   "setup": {
+    "tree": [
+     [
+      "file",
+      "runs/x/f1.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/f1.out",
+      "3 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/f2.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/f2.out",
+      "3 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/f3.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/f3.out",
+      "3 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/f4.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ]
+    ],
+    "args": [
+     "@OUT@/runs",
+     "@OUT@/runs"
+    ]
+   },
+   "expect": {
+    "exit": 2,
+    "token": "usage"
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
+  },
+  "10c": {
+   "why": "(b) <dir> missing: exit 2, token no_dir.",
+   "setup": {
+    "tree": [],
+    "args": [
+     "@OUT@/runs"
+    ]
+   },
+   "expect": {
+    "exit": 2,
+    "token": "no_dir"
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
+  },
+  "10d": {
+   "why": "(b) <dir> a file: exit 2, token no_dir.",
+   "setup": {
+    "tree": [
+     [
+      "file",
+      "runs",
+      "3 passed\n"
+     ]
+    ],
+    "args": [
+     "@OUT@/runs"
+    ]
+   },
+   "expect": {
+    "exit": 2,
+    "token": "no_dir"
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
+  },
+  "10e": {
+   "why": "(c) <dir> empty: exit 2, token no_lane.",
+   "setup": {
+    "tree": [
+     [
+      "dir",
+      "runs"
+     ]
+    ],
+    "args": [
+     "@OUT@/runs"
+    ]
+   },
+   "expect": {
+    "exit": 2,
+    "token": "no_lane"
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
+  },
+  "10f": {
+   "why": "(c) <dir> holding only a file, a dot folder and a symbolic link to a folder: exit 2, token no_lane.",
+   "setup": {
+    "tree": [
+     [
+      "file",
+      "runs/readme",
+      "3 passed\n"
+     ],
+     [
+      "file",
+      "runs/.cache/c1.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/.cache/c1.out",
+      "3 passed\n"
+     ],
+     [
+      "file",
+      "elsewhere/lane-s/s1.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "elsewhere/lane-s/s1.out",
+      "3 passed\n"
+     ],
+     [
+      "link",
+      "runs/lane-s",
+      "elsewhere/lane-s"
+     ]
+    ],
+    "args": [
+     "@OUT@/runs"
+    ]
+   },
+   "expect": {
+    "exit": 2,
+    "token": "no_lane"
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
+  },
+  "10g": {
+   "why": "(b) <dir> with mode 000 (restored after; a user mode 000 does not shut out reads red, never a skip): exit 2, token no_dir.",
+   "setup": {
+    "tree": [
+     [
+      "file",
+      "runs/x/f1.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/f1.out",
+      "3 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/f2.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/f2.out",
+      "3 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/f3.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/f3.out",
+      "3 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/f4.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ]
+    ],
+    "args": [
+     "@OUT@/runs"
+    ],
+    "mode_000": [
+     "runs"
+    ]
+   },
+   "expect": {
+    "exit": 2,
+    "token": "no_dir"
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
+  },
+  "10h": {
+   "why": "(d) lane x with mode 000 beside lane y (restored after; same note): exit 2, token unreadable_lane.",
+   "setup": {
+    "tree": [
+     [
+      "file",
+      "runs/x/f1.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/f1.out",
+      "3 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/f2.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/f2.out",
+      "3 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/f3.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/f3.out",
+      "3 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/f4.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/y/y1.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/y/y1.out",
+      "3 passed\n"
+     ]
+    ],
+    "args": [
+     "@OUT@/runs"
+    ],
+    "mode_000": [
+     "runs/x"
+    ]
+   },
+   "expect": {
+    "exit": 2,
+    "token": "unreadable_lane"
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
+  },
+  "10i": {
+   "why": "(e) 09a's folder: exit 0, stderr empty, one stdout line.",
+   "setup": {
+    "from": "09a"
+   },
+   "expect": {
+    "exit": 0,
+    "lines": 1,
+    "stderr": ""
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
+  },
+  "10j": {
+   "why": "Each refusal row 10a-10h gives its own token, a detail, exit 2 and no Traceback on either stream.",
+   "setup": {
+    "rows": [
+     "10a",
+     "10b",
+     "10c",
+     "10d",
+     "10e",
+     "10f",
+     "10g",
+     "10h"
+    ]
+   },
+   "expect": {
+    "tokens": {
+     "10a": "usage",
+     "10b": "usage",
+     "10c": "no_dir",
+     "10d": "no_dir",
+     "10e": "no_lane",
+     "10f": "no_lane",
+     "10g": "no_dir",
+     "10h": "unreadable_lane"
+    },
+    "exits": {
+     "10a": 2,
+     "10b": 2,
+     "10c": 2,
+     "10d": 2,
+     "10e": 2,
+     "10f": 2,
+     "10g": 2,
+     "10h": 2
+    },
+    "traceback": [],
+    "nodetail": []
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
+  },
+  "10k": {
+   "why": "(f) The tree, the cwd and HOME before and after 09a and 10h keep type, size, mode, mtime and bytes; no path appears; each run did its job (09a exit 0 with ok true, 10h exit 2 with unreadable_lane).",
+   "setup": {
+    "rows": [
+     "09a",
+     "10h"
+    ],
+    "roots": [
+     "tree",
+     "cwd",
+     "home"
+    ]
+   },
+   "expect": {
+    "09a": {
+     "exit": 0,
+     "ok": true,
+     "appeared": [],
+     "vanished": [],
+     "changed": []
+    },
+    "10h": {
+     "exit": 2,
+     "token": "unreadable_lane",
+     "appeared": [],
+     "vanished": [],
+     "changed": []
+    }
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
+  },
+  "10l": {
+   "why": "(g) 09a twice, same cwd: the same exit, stdout and stderr bytes; both runs exit 0 with ok true.",
+   "setup": {
+    "from": "09a",
+    "cwds": 1
+   },
+   "expect": {
+    "runs": [
+     [
+      0,
+      1,
+      true
+     ],
+     [
+      0,
+      1,
+      true
+     ]
+    ],
+    "same": true
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
+  },
+  "10m": {
+   "why": "(g) 09a from two cwds (the second a decoy holding lane-like files): the same bytes; both runs count.",
+   "setup": {
+    "from": "09a",
+    "cwds": 2,
+    "decoy": [
+     [
+      "file",
+      "x/q1.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "x/q1.out",
+      "1 failed\n"
+     ],
+     [
+      "file",
+      "runs/x/q2.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/q2.out",
+      "1 failed\n"
+     ]
+    ]
+   },
+   "expect": {
+    "runs": [
+     [
+      0,
+      1,
+      true
+     ],
+     [
+      0,
+      1,
+      true
+     ]
+    ],
+    "same": true
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
+  },
+  "10n": {
+   "why": "(h) The text imports only sys.stdlib_module_names, names no process starter and no write call, and opens no file with a w, a, x or + mode.",
+   "setup": {
+    "text": "judge_runs_check.py"
+   },
+   "expect": {
+    "labels": []
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so there is no text to read (the sample meets the row)"
+  },
+  "10o": {
+   "why": "(i) No line holds slice A's classes (a) to (e) with the C-GLB family and this doc's name spared; the agnostic check exits 0 with the user's deny list.",
+   "setup": {
+    "text": "judge_runs_check.py"
+   },
+   "expect": {
+    "hits": [],
+    "agnostic_exit": 0
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so there is no text to read (the sample meets the row)"
+  }
+ },
+ "mutants": [
+  {
+   "name": "empty-dir-reads-ok",
+   "rows": [
+    "10e",
+    "10f"
+   ],
+   "why": "The doc's mutant: a folder with no lane prints ok true with no lanes and exit 0.",
+   "edits": [
+    {
+     "find": "    if not lanes:\n        refuse(\"no_lane\", \"no lane folder in \" + top)\n",
+     "replace": ""
+    }
+   ],
+   "expect": {
+    "10e": {
+     "exit": 0,
+     "lines": 1,
+     "json": {
+      "ok": true,
+      "lanes": {}
+     },
+     "token": null,
+     "traceback": false,
+     "stderr": ""
+    },
+    "10f": {
+     "exit": 0,
+     "lines": 1,
+     "json": {
+      "ok": true,
+      "lanes": {}
+     },
+     "token": null,
+     "traceback": false,
+     "stderr": ""
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "usage-exit-1",
+   "rows": [
+    "10a",
+    "10b"
+   ],
+   "why": "The doc's mutant: exit 1 on a usage error.",
+   "edits": [
+    {
+     "find": "        refuse(\"usage\", \"judge_runs_check.py <dir>\")\n",
+     "replace": "        print(json.dumps({\"ok\": False, \"error\": \"usage: judge_runs_check.py <dir>\"}))\n        sys.exit(1)\n"
+    }
+   ],
+   "expect": {
+    "10a": {
+     "exit": 1,
+     "lines": 1,
+     "json": {
+      "ok": false,
+      "error": "usage: judge_runs_check.py <dir>"
+     },
+     "token": "usage",
+     "detail": true,
+     "traceback": false,
+     "stderr": ""
+    },
+    "10b": {
+     "exit": 1,
+     "lines": 1,
+     "json": {
+      "ok": false,
+      "error": "usage: judge_runs_check.py <dir>"
+     },
+     "token": "usage",
+     "detail": true,
+     "traceback": false,
+     "stderr": ""
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "unreadable-lane-uncaught",
+   "rows": [
+    "10h"
+   ],
+   "why": "The doc's mutant: the lane folder it cannot list raises, uncaught: a traceback and exit 1.",
+   "edits": [
+    {
+     "find": "    try:\n        names = os.listdir(path)\n    except PermissionError:\n        refuse(\"unreadable_lane\", \"cannot list \" + path)\n",
+     "replace": "    names = os.listdir(path)\n"
+    }
+   ],
+   "expect": {
+    "10h": {
+     "exit": 1,
+     "lines": 0,
+     "json": null,
+     "token": null,
+     "traceback": true
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "folder-test-by-exists",
+   "rows": [
+    "10d"
+   ],
+   "same": [
+    "10c"
+   ],
+   "why": "The doc's mutant: the folder test by exists alone, so a file passes it and its listing raises (a missing folder still reads no_dir, so 10c stays green).",
+   "edits": [
+    {
+     "find": "if not os.path.isdir(top):",
+     "replace": "if not os.path.exists(top):"
+    }
+   ],
+   "expect": {
+    "10d": {
+     "exit": 1,
+     "lines": 0,
+     "json": null,
+     "token": null,
+     "traceback": true
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "run-log-next-to-dir",
+   "rows": [
+    "10k"
+   ],
+   "same": [
+    "10n"
+   ],
+   "why": "The doc's mutant: a run log written next to <dir>, by a call the text rules do not list (io.FileIO), so only the snapshot sees it.",
+   "edits": [
+    {
+     "find": "import json\n",
+     "replace": "import io\nimport json\n"
+    },
+    {
+     "find": "    print(json.dumps({\"ok\": True,",
+     "replace": "    io.FileIO(os.path.join(os.path.dirname(os.path.abspath(top)), \"judge-runs.log\"), \"w\").close()\n    print(json.dumps({\"ok\": True,"
+    }
+   ],
+   "expect": {
+    "10k": {
+     "09a": {
+      "exit": 0,
+      "ok": true,
+      "appeared": [
+       "tree/judge-runs.log"
+      ],
+      "vanished": [],
+      "changed": [
+       "tree"
+      ]
+     },
+     "10h": {
+      "exit": 2,
+      "token": "unreadable_lane",
+      "appeared": [
+       "tree/judge-runs.log"
+      ],
+      "vanished": [],
+      "changed": [
+       "tree"
+      ]
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "subprocess-import",
+   "rows": [
+    "10n"
+   ],
+   "why": "The doc's mutant: a subprocess import.",
+   "edits": [
+    {
+     "find": "import sys\n",
+     "replace": "import subprocess\nimport sys\n"
+    }
+   ],
+   "expect": {
+    "10n": {
+     "labels": [
+      "subprocess"
+     ]
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "plant-run-id",
+   "rows": [
+    "10o"
+   ],
+   "why": "The doc's mutant: a run id planted in a comment.",
+   "edits": [
+    {
+     "find": "import json\n",
+     "replace": "import json\n# carried from run wf_0a1b2c3d4e5\n"
+    }
+   ],
+   "expect": {
+    "10o": {
+     "hits": [
+      [
+       "b",
+       14
+      ]
+     ],
+     "agnostic_exit": null
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "plant-commit-word",
+   "rows": [
+    "10o"
+   ],
+   "why": "The doc's mutant: a commit-like default planted.",
+   "edits": [
+    {
+     "find": "import json\n",
+     "replace": "import json\nKILL_DEFAULT = \"0badc0de1\"\n"
+    }
+   ],
+   "expect": {
+    "10o": {
+     "hits": [
+      [
+       "c",
+       9
+      ]
+     ],
+     "agnostic_exit": null
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "plant-machine-path",
+   "rows": [
+    "10o"
+   ],
+   "why": "The doc's mutant: a machine path planted (the root is filled in by the test from pieces).",
+   "edits": [
+    {
+     "find": "import json\n",
+     "replace": "import json\nRUNS_HOME = \"@MACHINE_ROOT@acme/runs\"\n"
+    }
+   ],
+   "expect": {
+    "10o": {
+     "hits": [
+      [
+       "d",
+       15
+      ]
+     ],
+     "agnostic_exit": null
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "null-oracle-token",
+   "kind": "oracle",
+   "rows": [
+    "10c"
+   ],
+   "why": "Section 0.4's null oracle: one token perturbed (no_dir to no_dirs) must turn the sample's 10c red.",
+   "oracle": {
+    "token": "no_dirs"
+   },
+   "expect": {
+    "10c": {
+     "problem_contains": "want 'no_dirs'"
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "null-target-no-script",
+   "kind": "null-target",
+   "rows": [
+    "10a",
+    "10b",
+    "10c",
+    "10d",
+    "10e",
+    "10f",
+    "10g",
+    "10h",
+    "10i",
+    "10j",
+    "10k",
+    "10l",
+    "10m",
+    "10n",
+    "10o"
+   ],
+   "why": "The doc's B_f: every row with the script absent reads red (python3 exits 2 with a traceback-free can't open file message, so 10a to 10h read red on the missing JSON line; 10n and 10o find no text).",
+   "expect": {
+    "10a": {
+     "exit": 2,
+     "lines": 0,
+     "json": null,
+     "traceback": false,
+     "token": null
+    },
+    "10b": {
+     "exit": 2,
+     "lines": 0,
+     "json": null,
+     "traceback": false,
+     "token": null
+    },
+    "10c": {
+     "exit": 2,
+     "lines": 0,
+     "json": null,
+     "traceback": false,
+     "token": null
+    },
+    "10d": {
+     "exit": 2,
+     "lines": 0,
+     "json": null,
+     "traceback": false,
+     "token": null
+    },
+    "10e": {
+     "exit": 2,
+     "lines": 0,
+     "json": null,
+     "traceback": false,
+     "token": null
+    },
+    "10f": {
+     "exit": 2,
+     "lines": 0,
+     "json": null,
+     "traceback": false,
+     "token": null
+    },
+    "10g": {
+     "exit": 2,
+     "lines": 0,
+     "json": null,
+     "traceback": false,
+     "token": null
+    },
+    "10h": {
+     "exit": 2,
+     "lines": 0,
+     "json": null,
+     "traceback": false,
+     "token": null
+    },
+    "10i": {
+     "exit": 2,
+     "lines": 0
+    },
+    "10j": {
+     "tokens": {
+      "10a": null,
+      "10b": null,
+      "10c": null,
+      "10d": null,
+      "10e": null,
+      "10f": null,
+      "10g": null,
+      "10h": null
+     },
+     "exits": {
+      "10a": 2,
+      "10b": 2,
+      "10c": 2,
+      "10d": 2,
+      "10e": 2,
+      "10f": 2,
+      "10g": 2,
+      "10h": 2
+     },
+     "traceback": [],
+     "nodetail": [
+      "10a",
+      "10b",
+      "10c",
+      "10d",
+      "10e",
+      "10f",
+      "10g",
+      "10h"
+     ]
+    },
+    "10k": {
+     "09a": {
+      "exit": 2,
+      "ok": false,
+      "appeared": [],
+      "vanished": [],
+      "changed": []
+     },
+     "10h": {
+      "exit": 2,
+      "token": null,
+      "appeared": [],
+      "vanished": [],
+      "changed": []
+     }
+    },
+    "10l": {
+     "runs": [
+      [
+       2,
+       0,
+       false
+      ],
+      [
+       2,
+       0,
+       false
+      ]
+     ],
+     "same": true
+    },
+    "10m": {
+     "runs": [
+      [
+       2,
+       0,
+       false
+      ],
+      [
+       2,
+       0,
+       false
+      ]
+     ],
+     "same": true
+    },
+    "10n": {
+     "labels": [
+      "no script"
+     ]
+    },
+    "10o": {
+     "lines": 0,
+     "hits": []
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "link-lane-counted",
+   "rows": [
+    "10f"
+   ],
+   "why": "A fault of this file: a symbolic link to a folder counted as a lane, so 10f prints ok.",
+   "edits": [
+    {
+     "find": "e.is_dir(follow_symlinks=False)",
+     "replace": "e.is_dir()"
+    }
+   ],
+   "expect": {
+    "10f": {
+     "exit": 0,
+     "lines": 1,
+     "json": {
+      "ok": true,
+      "lanes": {
+       "lane-s": {
+        "pairs": [
+         "s1"
+        ],
+        "patch_only": [],
+        "out_only": [],
+        "no_result": []
+       }
+      }
+     },
+     "token": null,
+     "traceback": false,
+     "stderr": ""
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "dot-lane-counted",
+   "rows": [
+    "10f"
+   ],
+   "why": "A fault of this file: a dot folder counted as a lane, so 10f prints ok.",
+   "edits": [
+    {
+     "find": "if not e.name.startswith(\".\") and e.is_dir",
+     "replace": "if e.is_dir"
+    }
+   ],
+   "expect": {
+    "10f": {
+     "exit": 0,
+     "lines": 1,
+     "json": {
+      "ok": true,
+      "lanes": {
+       ".cache": {
+        "pairs": [
+         "c1"
+        ],
+        "patch_only": [],
+        "out_only": [],
+        "no_result": []
+       }
+      }
+     },
+     "token": null,
+     "traceback": false,
+     "stderr": ""
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "unreadable-dir-uncaught",
+   "rows": [
+    "10g"
+   ],
+   "why": "A fault of this file: the <dir> it cannot list raises, uncaught.",
+   "edits": [
+    {
+     "find": "    try:\n        entries = list(os.scandir(top))\n    except PermissionError:\n        refuse(\"no_dir\", \"cannot list \" + top)\n",
+     "replace": "    entries = list(os.scandir(top))\n"
+    }
+   ],
+   "expect": {
+    "10g": {
+     "exit": 1,
+     "lines": 0,
+     "json": null,
+     "token": null,
+     "traceback": true
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "stderr-chatter",
+   "rows": [
+    "10i"
+   ],
+   "why": "A fault of this file: a note on stderr after a good count.",
+   "edits": [
+    {
+     "find": "    return 0\n",
+     "replace": "    print(\"counted\", file=sys.stderr)\n    return 0\n"
+    }
+   ],
+   "expect": {
+    "10i": {
+     "exit": 0,
+     "lines": 1,
+     "stderr": "counted\n"
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "indented-json",
+   "rows": [
+    "10i"
+   ],
+   "why": "A fault of this file: the JSON printed over many lines.",
+   "edits": [
+    {
+     "find": "for k in lanes}}))",
+     "replace": "for k in lanes}}, indent=1))"
+    }
+   ],
+   "expect": {
+    "10i": {
+     "exit": 0,
+     "lines": 17,
+     "stderr": ""
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "generic-token",
+   "rows": [
+    "10a",
+    "10b",
+    "10e",
+    "10f",
+    "10h"
+   ],
+   "same": [
+    "10c",
+    "10d",
+    "10g"
+   ],
+   "why": "A fault of this file: one token for every refusal (section 2's one generic code), so only the rows whose token is no_dir stay green.",
+   "edits": [
+    {
+     "find": "print(json.dumps({\"ok\": False, \"error\": token + \": \" + detail}))",
+     "replace": "print(json.dumps({\"ok\": False, \"error\": \"no_dir: \" + detail}))"
+    }
+   ],
+   "expect": {
+    "10a": {
+     "exit": 2,
+     "lines": 1,
+     "token": "no_dir",
+     "detail": true,
+     "traceback": false,
+     "stderr": ""
+    },
+    "10b": {
+     "exit": 2,
+     "lines": 1,
+     "token": "no_dir",
+     "detail": true,
+     "traceback": false,
+     "stderr": ""
+    },
+    "10e": {
+     "exit": 2,
+     "lines": 1,
+     "token": "no_dir",
+     "detail": true,
+     "traceback": false,
+     "stderr": ""
+    },
+    "10f": {
+     "exit": 2,
+     "lines": 1,
+     "token": "no_dir",
+     "detail": true,
+     "traceback": false,
+     "stderr": ""
+    },
+    "10h": {
+     "exit": 2,
+     "lines": 1,
+     "token": "no_dir",
+     "detail": true,
+     "traceback": false,
+     "stderr": ""
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "traceback-text-on-refusal",
+   "rows": [
+    "10j"
+   ],
+   "why": "A fault of this file: a Traceback line on stderr beside every refusal.",
+   "edits": [
+    {
+     "find": "def refuse(token, detail):\n",
+     "replace": "def refuse(token, detail):\n    print(\"Traceback (most recent call last): none\", file=sys.stderr)\n"
+    }
+   ],
+   "expect": {
+    "10j": {
+     "tokens": {
+      "10a": "usage",
+      "10b": "usage",
+      "10c": "no_dir",
+      "10d": "no_dir",
+      "10e": "no_lane",
+      "10f": "no_lane",
+      "10g": "no_dir",
+      "10h": "unreadable_lane"
+     },
+     "exits": {
+      "10a": 2,
+      "10b": 2,
+      "10c": 2,
+      "10d": 2,
+      "10e": 2,
+      "10f": 2,
+      "10g": 2,
+      "10h": 2
+     },
+     "traceback": [
+      "10a",
+      "10b",
+      "10c",
+      "10d",
+      "10e",
+      "10f",
+      "10g",
+      "10h"
+     ],
+     "nodetail": []
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "mtime-touch-on-refusal",
+   "rows": [
+    "10k"
+   ],
+   "same": [
+    "10n"
+   ],
+   "why": "A fault of this file: the refusal touches <dir> (os.utime, a call the text rules do not list): the bytes stay, the mtime moves, and only the snapshot sees it.",
+   "edits": [
+    {
+     "find": "        refuse(\"unreadable_lane\", \"cannot list \" + path)\n",
+     "replace": "        os.utime(os.path.dirname(path))\n        refuse(\"unreadable_lane\", \"cannot list \" + path)\n"
+    }
+   ],
+   "expect": {
+    "10k": {
+     "09a": {
+      "exit": 0,
+      "ok": true,
+      "appeared": [],
+      "vanished": [],
+      "changed": []
+     },
+     "10h": {
+      "exit": 2,
+      "token": "unreadable_lane",
+      "appeared": [],
+      "vanished": [],
+      "changed": [
+       "tree/runs"
+      ]
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "output-names-the-cwd",
+   "rows": [
+    "10m"
+   ],
+   "same": [
+    "10l"
+   ],
+   "why": "A fault of this file: the output names the cwd, so two cwds differ (two runs from one cwd do not).",
+   "edits": [
+    {
+     "find": "for k in lanes}}))",
+     "replace": "for k in lanes}, \"cwd\": os.getcwd()}))"
+    }
+   ],
+   "expect": {
+    "10m": {
+     "runs": [
+      [
+       0,
+       1,
+       true
+      ],
+      [
+       0,
+       1,
+       true
+      ]
+     ],
+     "same": false
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "output-carries-a-clock",
+   "rows": [
+    "10l",
+    "10m"
+   ],
+   "why": "A fault of this file: the output carries a clock, so no two runs print the same bytes.",
+   "edits": [
+    {
+     "find": "import json\n",
+     "replace": "import json\nimport time\n"
+    },
+    {
+     "find": "for k in lanes}}))",
+     "replace": "for k in lanes}, \"at\": time.time_ns()}))"
+    }
+   ],
+   "expect": {
+    "10l": {
+     "runs": [
+      [
+       0,
+       1,
+       true
+      ],
+      [
+       0,
+       1,
+       true
+      ]
+     ],
+     "same": false
+    },
+    "10m": {
+     "runs": [
+      [
+       0,
+       1,
+       true
+      ],
+      [
+       0,
+       1,
+       true
+      ]
+     ],
+     "same": false
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  }
+ ]
+}
