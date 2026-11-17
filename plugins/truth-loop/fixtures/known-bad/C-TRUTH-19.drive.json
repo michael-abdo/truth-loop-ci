@@ -31,6 +31,10 @@
     {"id": "19h_absolute", "shape": "absolute", "why": "19h: an absolute --facts whose real path lies outside the root"},
     {"id": "19h_linked_folder", "shape": "link", "why": "19h: a relative --facts name through an in-root folder linked outside"}
   ],
+  "facts_sibling": [
+    {"id": "19k_sibling_absolute", "shape": "sibling_absolute", "why": "19k: an absolute --facts in a sibling folder whose name starts with the root's name (<root>-x/facts.json)"},
+    {"id": "19k_sibling_dotdot", "shape": "sibling_dotdot", "why": "19k: a relative --facts that climbs out of the root into that sibling folder (../<rootname>-x/facts.json)"}
+  ],
   "bad_observations": [
     {"id": "bf_rows_stale_tests_author", "predicate": "model_rows", "expect": [["claim", "model-c", "pass"], ["test", null, "pass"]], "observed": [["claim", "model-c", "pass"], ["test", "model-t", "pass"]], "why": "19b: a stale facts file names the tests author (loophole 9)"},
     {"id": "bf_rows_claims_author_missing", "predicate": "model_rows", "expect": [["claim", "model-c", "pass"]], "observed": [["claim", null, "pass"]], "why": "19a: a claim row with no author"},
