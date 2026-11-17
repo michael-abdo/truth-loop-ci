@@ -206,12 +206,12 @@ leaves no file stops the run before any claims check (06g).
 
 **Predicate.** For every unit u_i with L_i ≠ ∅ and every call c of u_i of the five kinds (every round, every fix):
 Insert(T_c, P_c, RULE(L_i)), where T_c = EX₀'s prompt for the call with the same label in the same row and P_c = EX's.
-**Scope** EX, rows with two or more units: 01a–01j, and the same Insert on every row of C-GLUE-02 and C-GLUE-03 that
+**Scope** EX, rows with two or more units: 01a–01k, and the same Insert on every row of C-GLUE-02 and C-GLUE-03 that
 runs a unit with later ids (03b–03e, 03g: the fix and re-verify prompts there carry verdicts and summaries that name
 later ids, and the unit keys and args there differ from 01a's). **Evidence** E3 (the prompts).
-**Rows.** Ids read `tests/test_acme.py::test_<x>`; a row names only `<x>`. Every row but 01j uses distinct unit keys;
-01j repeats one (EX₀ takes a repeated key and its labels then repeat, but the stub record keeps the calls in order, so
-01j pairs the n-th call of EX with the n-th call of EX₀, not call to call by label).
+**Rows.** Ids read `tests/test_acme.py::test_<x>`; a row names only `<x>`. Every row but 01j and 01k uses distinct unit keys;
+01j and 01k repeat one (EX₀ takes a repeated key and its labels then repeat, but the stub record keeps the calls in order, so
+they pair the n-th call of EX with the n-th call of EX₀, not call to call by label).
 - 01a: u1 [a1], u2 [b2, b1], u3 [c1], no block → u1's implement call and three lens calls gain RULE([b2, b1, c1]);
   u2's four gain RULE([c1]); u3's stay EX₀'s (C-GLUE-02).
 - 01b: 01a with block `verify:spec:u1`, `verify:spec:u1:r1`, `verify:spec:u1:r2` → all 12 u1 calls of the five kinds
@@ -234,10 +234,16 @@ later ids, and the unit keys and args there differ from 01a's). **Evidence** E3 
   [a1], [b1], [c1], [d1], [e1], [a1, b1, f1] → L_0 = [b1, c1, d1, e1, f1] (b1 keeps its first place although the last
   unit repeats it); L_1 = [c1, d1, e1, f1]; L_2 = [d1, e1, f1]; L_3 = [e1, f1]; L_4 = [f1] (the last unit's a1 and b1
   sit four and three units back and stay green); the last unit's calls stay EX₀'s.
-- 01j: a repeated unit key: u1 [a1], u1 [b1], u2 [c1] (EX₀ takes it: 16 calls, all three units verified) → L by
-  position = [b1, c1], [c1], []; the first u1's four calls gain RULE([b1, c1]), the second u1's four gain RULE([c1])
+- 01j: a repeated unit key: u1 [a1], u1 [b1], u2 [c1, a1] (EX₀ takes it: 16 calls, all three units verified) → L by
+  position = [b1, c1], [c1], [] (u2's a1 sits in the first u1 too: green wins, so it stays out of both lists); the first
+  u1's four calls gain RULE([b1, c1]), the second u1's four gain RULE([c1])
   (its own id b1 stays green, so never RULE([b1, c1])), u2's four stay EX₀'s; L_i goes by the position of u_i, never by
   the first unit that holds its key.
+- 01k: 01j with block `verify:spec:u1` (both u1 units block once in round 0 and pass at r1; EX₀ takes it: 26 calls, all
+  three units verified) → the same L by position; each u1's eight five-kind calls (implement, three lens calls, the fix
+  call, three re-verify lens calls) gain the rule of its own position, so the first u1's gain RULE([b1, c1]) and the
+  second u1's, its fix call included, gain RULE([c1]) (the fixer never hears that its own id b1 may stay red); u2's four
+  stay EX₀'s.
 
 **Violation.** A five-kind prompt of u_i without the line; a line whose list holds an own or earlier id (however far
 back), misses a later id (however far ahead), changes the order (a repeat keeps its first place), repeats an id (also a
@@ -245,7 +251,7 @@ repeat inside one unit) or joins ids without J; a list decided by the order of t
 units, or found by the unit key, not the position (a repeated key); an id read as text (a prefix, a part of another id, another case) so it goes or stays wrongly; a cap on the list
 or a cut of the line; the line twice; a line of T_c changed or gone (also the trailer clause, the gates text or a call's
 model); a verdict item, or a note of the implementer or a fixer, left out of a prompt because it names a later id.
-**B_f.** Rows 01a–01j on EX₀ (the null-target: no RULE line anywhere) → red. Null-oracle: one id dropped from the
+**B_f.** Rows 01a–01k on EX₀ (the null-target: no RULE line anywhere) → red. Null-oracle: one id dropped from the
 expected L_0, or one word of RULE changed, or one row dropped from (or made up in) the row list this claim's test holds,
 or one swept row dropped from its sweep list → red.
 **B_o.** None live (a lens makes an LLM call; no test runs one). The fault class comes from a real run: in build step 7
@@ -257,7 +263,7 @@ unit repeats it (01c); ids matched as text: a green id found inside a longer one
 prefix match in both directions, a match without case, a new id dropped because it contains a kept id (01g); L_i capped
 at 100 ids and the line cut at 2,000 characters (01h); the earlier ids reaching back one unit only, the later units
 looked at three ahead only, L_i decided by the string order or the natural order of the keys, a repeat that moves to its
-last place (01i); the later ids found by the unit key, not the position (01j); ids joined with `, ` (01d); the rule written into COMMON's `Done means` line instead of beside it
+last place (01i); the later ids found by the unit key, not the position (01j), and in the fix prompt only (01k); ids joined with `, ` (01d); the rule written into COMMON's `Done means` line instead of beside it
 (Insert fails); the line twice; the trailer clause dropped from the builder and fixer prompts or from the rules lens,
 the gates text hard-coded in the builder and fixer prompts or in the tests lens (01f); a fix prompt that leaves out the
 blocking items, the minor notes or the implementer's notes that name a later id, a lens prompt that leaves out the
@@ -272,10 +278,10 @@ args, never from a lens or the builder, so nobody picks which ids may read red (
 the rows whose lens verdicts and summaries name later ids and whose args and unit keys differ from 01a's, so a build
 that filters what the fix and re-verify prompts carry cannot hide in rows with no such verdict (T14), and a registry
 check makes every row of the other two claims that runs a unit with later ids either sit in the sweep or repeat a setup
-of 01a–01j (R10). Row 01f sets the four args that reach the prompts, so a hard-coded trailer clause, gates text or model
+of 01a–01k (R10). Row 01f sets the four args that reach the prompts, so a hard-coded trailer clause, gates text or model
 reads red (R9). The test reads this claim's row list from this section, so a row added or dropped here reads red until
 the test follows (R10).
-**Today.** EX₀ adds no line: 01a–01j red, and so does the sweep on 03b–03e and 03g.
+**Today.** EX₀ adds no line: 01a–01k red, and so does the sweep on 03b–03e and 03g.
 
 #### C-GLUE-02 · With no later id to name, every execute call stays byte for byte today's
 

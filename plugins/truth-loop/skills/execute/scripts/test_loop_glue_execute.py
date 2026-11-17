@@ -58,7 +58,7 @@ NODE_TIMEOUT = 60  # seconds per stub run (0.4)
 
 C01, C02, C03 = "C-GLUE-01", "C-GLUE-02", "C-GLUE-03"
 ROWS = {  # the doc's rows (rows-listed guard, R10): a row the descriptor lacks reads red, so does a row it adds
-    C01: ["01a", "01b", "01c", "01d", "01e", "01f", "01g", "01h", "01i", "01j"],
+    C01: ["01a", "01b", "01c", "01d", "01e", "01f", "01g", "01h", "01i", "01j", "01k"],
     C02: ["02a", "02b", "02c", "02d", "02e"],
     C03: ["03a", "03b", "03c", "03d", "03e", "03f", "03g"],
 }
@@ -923,11 +923,11 @@ def assert_clean(problems):
 # ---- tests -----------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("row", ROWS[C01])
 def test_C_GLUE_01_earlier_units_prompts_gain_one_rule_line_naming_the_later_ids(row, tmp_path_factory):
-    """@claim C-GLUE-01 · rows 01a-01j: for each unit u_i with L_i != [] every implement, fix and lens prompt (every
+    """@claim C-GLUE-01 · rows 01a-01k: for each unit u_i with L_i != [] every implement, fix and lens prompt (every
     round) is EX0's prompt for the same label with exactly one more line, RULE(L_i), L_i exact and in order (green
     wins, every later unit, J escaping, a repeat inside one unit, ids that prefix or case-differ from each other, 120
-    ids); a repeated unit key (01j) takes its list by position (the second u1 never hears its own id, calls paired by
-    position); the label lists of both texts match the row's (01b: 16 calls, 12 of the five kinds) and every other part of
+    ids); a repeated unit key (01j, 01k) takes its list by position (the second u1 never hears its own id, in the fix
+    prompt too, calls paired by position); the label lists of both texts match the row's (01b: 16 calls, 12 of the five kinds) and every other part of
     the record equals EX0's (01f: with model, reviewModel, trailer and build_commands set, so each lens's model, the
     trailer clause and the gates text stay today's)."""
     assert_clean(real_problems(C01, row, tmp_path_factory))
@@ -950,7 +950,7 @@ def test_C_GLUE_01_mutants_turn_their_rows_red(name, tmp_path_factory):
     repeats, an earlier id, `, ` joins, the rule inside the Done line, the line twice) plus a verdict filter in the fix
     or re-verify text, a dropped trailer clause, gates or model hard-coded in one lens, an id repeated inside one unit,
     prefix, substring and case-folded id matches, a cap on the list, and the later ids found by the unit key, not the
-    position (01j), turn their rows red."""
+    position (01j) or in the fix prompt only (01k), turn their rows red."""
     check_mutant(C01, name, tmp_path_factory)
 
 
