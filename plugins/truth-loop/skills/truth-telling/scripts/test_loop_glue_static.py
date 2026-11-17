@@ -4,15 +4,21 @@ C-GLUE-11. ADD(f) = the new side of every `insert` and `replace` opcode of diffl
 lines, autojunk=False), lines = the text split on "\n". A replaced line counts whole, except a hit its old lines already
 held (a rewritten base line keeps its old text). Row 11a reads EX (skills/execute/scripts/execute.workflow.js) and TL
 (skills/truth-telling/scripts/truth-loop.workflow.js); row 11b reads the two SKILL.md files. Each ADD set holds a line,
-and no ADD line holds (a) a match of \bC-[A-Z]+-[0-9]+\b outside the C-GLUE-<digits> family; (b) a match of
-\bwf_[0-9a-f]{6,}; (c) a whole word (a maximal \w+ run) of 7 to 64 characters from [0-9a-f] with a digit and a letter;
-(d) a path of this machine (row 11b reads it without its quote rule: SKILL.md prose quotes placeholders such as
-/path/to/the/repo and /loop): a quote (' " or a backtick) directly followed by / and a letter or by ~/ (read wide: a
-closing quote counts too; a quote alone in a regex literal such as /'/g starts nothing), or ~/ or one of the doc's
-fourteen machine roots anywhere (not after a word character, a dot or a }); (e) the base name of a file that `git ls-files` lists under the plugin and that one of the
-doc's ten globs matches, the doc's own name excepted. Row 11a also runs the agnostic check from the plugin root as the
-plugin gate runs it with the user's deny list: it exits 0 with no hit. A missing deny list exits 2 and reads red, never
-a skip. A failure shows file, line, class and length of a hit, never the matched text, an entry or a line's text.
+and no ADD line holds
+  (a) a match of \bC-[A-Z]+-[0-9]+\b outside the C-GLUE-<digits> family;
+  (b) a match of \bwf_[0-9a-f]{6,};
+  (c) a whole word (a maximal \w+ run) of 7 to 64 characters from [0-9a-f] with a digit and a letter;
+  (d) a path of this machine, found by three rules: the quote rule (a quote, ' " or a backtick, directly followed by /
+      and a letter or by ~/; read wide, so a closing quote counts too; a quote alone in a regex literal such as /'/g
+      starts nothing), the home rule (~/ anywhere) and the root rule (one of the doc's fourteen machine roots between
+      two slashes, anywhere except after a word character, a dot or a }). Row 11b reads (d) without the quote rule,
+      because SKILL.md prose quotes placeholders such as /path/to/the/repo and /loop; a home path or a root path there
+      still reads red;
+  (e) the base name of a file that `git ls-files` lists under the plugin and that one of the doc's ten globs matches,
+      the doc's own name excepted.
+Row 11a also runs the agnostic check from the plugin root as the plugin gate runs it, with the user's deny list: it
+exits 0 with no hit. A missing deny list exits 2 and reads red, never a skip. A failure shows the file, line, class and
+length of a hit, never the matched text, a deny-list entry or a line's text.
 
 C-GLUE-12. In skills/truth-telling/SKILL.md, the first fenced block of the one `## Step 1` section that holds
 truth-loop.workflow.js names, on its lines from the first one holding `args:` to the block's end, the four new args and
@@ -31,18 +37,66 @@ test_truth_child_changes.py), TRUTH_TELLING_SKILL_MD and EXECUTE_SKILL_MD point 
 sweep). TRUTH_AGNOSTIC_DENY points the agnostic check at another deny list (the house variable of
 test_agnostic_check.py). The agnostic half always scans the plugin tree beside these tests, never a scratch copy.
 
-Can say NO (R6, R18): fixtures/known-bad/C-GLUE-11.static.json and C-GLUE-12.static.json hold the doc's rows (ROWS below
-is the rows-listed guard, R10) and its mutants (DOC_MUTANTS is the same guard for them). Each mutant plants one fault in
-a sample written here from the doc's text as patches over the base texts (house pattern SAMPLE_PATCHES; test-only, never
-shipped, never the build): the sample meets the rows, the fault turns its row red for exactly its named reason (whole
-values: the full result must equal the mutant's expect, and no hit may sit beyond the changed line), a planted workflow
-still parses under node, and then the row runs on the real files. A fault is a planted line, an edited line (the replace
-branch), a planted name per glob, or a planted path form. Null-target: EX0, TL0 or a SKILL.md at base; null-oracle: the
-base taken from the build's own text, a perturbed pinned digest, one perturbed expected name or word, and the diff
-itself (a repeated base line next to an edit never lands in ADD). Controls (an own-family id, the doc's own name, hex
-words just outside the bounds, a relative path, a URL, a regex literal, a rewritten base line that keeps its old hit;
-the later/red/unit line in capitals) must stay green, so the checks never read wider than the doc. write_samples(folder)
-writes the four samples out; run this file on them with the four variables above and every test reads green.
+Can say NO (R6, R18): fixtures/known-bad/C-GLUE-11.static.json (71 mutants) and C-GLUE-12.static.json (34 mutants) hold
+the doc's rows (ROWS below is the rows-listed guard, R10) and its mutants (DOC_MUTANTS is the same guard for the names
+the doc lists). Each mutant plants one fault in a sample written here from the doc's text as patches over the base texts
+(house pattern SAMPLE_PATCHES; test-only, never shipped, never the build): the sample meets the rows, the fault turns
+its row red for exactly its named reason (whole values: the full result must equal the mutant's expect, and no hit may
+sit beyond the changed line), a planted workflow still parses under node, and then the row runs on the real files.
+  C-GLUE-11 mutants: one planted line per class in TL (five, each with its exact hit length) and the lines of (a), (b),
+  (c) and (e) in a SKILL.md; a home path, an unquoted root path and a quoted root path in a SKILL.md (each red, class
+  (d) alone); a run id in EX; a lookalike family id (red) and an own-family id (green); (c) at 7 and 64 characters; (d)
+  in each form of its three rules; (e) one synthetic name per glob (four of the ten globs match no tracked file, so
+  names taken from the listing alone would leave them unchecked); the replace branch (an existing line rewritten with a
+  run id, with a new path, with a run id after its old path, with its old path changed); null target (EX0, TL0 and each
+  SKILL.md at base: ADD empty); null oracle (the base taken from the build's own text, a perturbed pinned digest, and
+  the diff itself: a line repeated 250 times beside an edit, a pair of 100 repeated lines on both sides of an edit,
+  which gives one added line with autojunk off and 101 with it on, a form feed inside a line, the 1-based line numbers);
+  a probe deny list that must make the agnostic check exit 1 with hits in EX and TL; five exact case lists (the fourteen
+  roots, the quote rule's lookahead, the character before a regex literal's slash, where a path token ends, and row
+  11b's path rules without the quote rule); and the controls that must stay green (an own-family id, the doc's own name,
+  hex words just outside the bounds, a hex word with no digit, none with a letter, one with capitals, a relative path, a
+  URL, a template and a `..` path, a quote in a regex literal, a name in capitals that no glob matches, a SKILL.md line
+  that quotes a placeholder path in each quote style beside a slash command, a rewritten base line that keeps its old
+  hit).
+  C-GLUE-12 mutants: each of the four names missing; the execute line without a word, or with a word only inside a
+  longer one; a plural; the names only outside the block or only in a comment above its first args line; an old name
+  dropped; the first block that names the workflow holding no args line; a second `## Step 1` heading or none, a second
+  `## Step 2` heading; the rename of row 12c; one perturbed expected name or word; and the controls (the line in
+  capitals, a later args line, a second block, `## Step 10`).
+Each bound and each exemption has a control beside it that stays green, so no class reads wider or narrower than
+the doc. write_samples(folder) writes the four samples out; run this file on them with the four variables above and
+every test reads green.
+
+The meta layer (R18 on this file): the helpers that judge a mutant must say NO too. Each has faults planted in it, and
+each fault must turn its helper red for its own named reason. HARNESS_11 and HARNESS_12 change one thing in a mutant's
+entry or in a sample, and the runner must refuse and name the reason (a class the doc does not name, a fault or sample
+that does not parse, an edit that changes nothing, an exemption that acts on nothing, a sample that misses its row, a
+null target that survives, an expect that differs, a probe deny list that reads clean, a pinned digest refused for
+another reason, a wrong hit length, an entry with no fault, a control that moves the result); a failure output that
+leaks a matched text is refused by its own test. DOC_FAULTS edits the doc so that a pin must trip, in order (a row
+renamed, a glob or a root dropped or changed, a class pattern, the hex range, the operand-end set, a planted line, a hit
+length, the class letters of a row, the quote-rule words, the family and file names unticked, a word added or unticked
+in C-GLUE-12). DESCRIPTOR_FAULTS edits a descriptor against section 5 (another claim's id, an absolute path of this
+machine, a row or mutant that lacks its why or today, an expect, setup or pair that differs from the test's, a mutant
+that names no row, a dropped glob mutant). The reader tests feed the diff reader, the path rules, the class reader, the
+masking, the agnostic reader (exit 2, hits, no entry or text printed), the name lister, the section and fence readers
+and the row runners their own cases. Every doc constant of this file (rows, plants and their lengths, roots, globs,
+patterns, bounds, the class letters of each row) has a pin against the doc's text (R10).
+The sweep ran offline, with its script outside the repo: some 270 planted faults in this file's own code, each run on
+the four samples, and a fault counts as killed when some test turns red. All but six turn one red. Those six change no
+behaviour: a token never spans a line break, a token fixes its class, a `~/` start in the quote rule equals the
+separate `~/` rule, the base text's return-code check sits behind the sha256 pin, the pin holds the digest and not the
+commit, and a stray-line check sits behind two assertions that already catch it. On the real files every test stays
+red, so there only the real-row halves can move the set of red tests; the sweep planted a fault in each of them and
+each fault moved the set.
+
+Not caught here (the doc's Residual paragraphs): a file the build adds reaches only the agnostic check; a hex word in
+capitals or glued to an underscore; an unquoted path under a root outside the fourteen, and in a SKILL.md a quoted one;
+a regex literal spelled like a root reads as a path, (a) reads other families of the plugin and (e) reads a substring
+(false red only); the shared register rows 14 and 16; the meaning of the execute line (three words prove none); a kill
+note's text (C-GLUE-09's 09b covers a built-in note); an earlier fenced block that names the workflow ahead of the real
+call block; the execute table row "Done = every id green".
 
 Red today by design: EX, TL and both SKILL.md files equal their base texts, so ADD is empty (11a, 11b) and neither
 SKILL.md names the change (12a, 12c). Each test pairs a half that holds today (the base, the sample, the planted faults)
