@@ -21,30 +21,39 @@ facts tail, the arg names, row 06a's kept files); the args each row chose.
 C-GLUE-04 (rows 04a-04k): per row, TL runs four times (the new args absent, the neutral values, absent again, and the
 four keys present with the value undefined) and each record (calls: label, model, effort, phase, prompt, schema keys;
 threw and threw_name; logs; returned) must equal TL0's record for the row, whole. TL0 also runs once with the neutral
-values and must give the same record (the oracle check that TL0 reads none of the args). A row check on TL0's record
-(its `expect`: label counts, throw, prompt substrings) proves the row runs what it says, so no row passes over zero
-calls (T2). The rows hold today, so each test pairs with row 06a (the child-files lane's claim): with
-units_regression_files [tests/test_old.py] in lane mode, each of the three claims_check prompts must be TL0's with the
-(`--tests`, `<wt>/tests/test_old.py`) word pair cut and every other line kept, the kept files test_base, test_lane_a,
-test_lane_b in that order. That half needs the build.
+values and must give the same record (the oracle check that TL0 reads none of the args). The `absent again` run equals
+the first under this stub (a fresh node process per run; the clock and random numbers throw): it adds no catch of its
+own, so the neutral and undefined runs carry the weight, and a run-bound mutant (`runs` in its entry: false read as
+resume, a pasted default list, presence by key alone, dedupe only while listed) must turn its rows red in exactly those
+runs. A row check on TL0's record (its `expect`: label counts, throw, prompt substrings) proves the row runs what it
+says, so no row passes over zero calls (T2). The rows hold today, so each test pairs with row 06a (the child-files
+lane's claim): with units_regression_files [tests/test_old.py] in lane mode, each of the three claims_check prompts
+must be TL0's with the (`--tests`, `<wt>/tests/test_old.py`) word pair cut and every other line kept, the kept files
+test_base, test_lane_a, test_lane_b in that order. That half needs the build.
 
-C-GLUE-05 (rows 05a-05au and extensions): a bad row runs in each of its modes (plain and gate unless the row names
-one) and must throw a deliberate Error before any agent call (zero calls), the message starting
-`truth-telling-loop: `, holding each name the row lists (both names for a forbidden pair), ending ` [facts-sha256:
-none]` under gate_scripts_dir and facts_path, holding no `[facts-sha256:` without them. A today row (it also fails one
-of today's three checks) must throw TL0's message for the same row, with zero calls. A good row must reach TL0's first
+C-GLUE-05 (rows 05a-05au and extensions): a bad row holds one bad value and runs in each of its modes (plain and gate
+unless the row names one, the pipeline's test_command modes for 05s-pipeline). It must throw a deliberate Error before
+any agent call (zero calls), the message starting `truth-telling-loop: `, holding each name the row lists (both names
+for a forbidden pair) and no other new arg's name (T8: one message that lists all four names points at none; the row's
+`also` allows a kill_note message to name kill_sha), ending ` [facts-sha256: none]` under gate_scripts_dir and
+facts_path, holding no `[facts-sha256:` without them. A today row (it also fails one of today's three checks: 05ak,
+05ak-facts, 05ak-doctrine) must throw TL0's message for the same row, with zero calls. A good row must reach TL0's first
 agent call and end as TL0 ends (a throw TL0 lacks = a good value refused); good and today rows hold today, so each
 pairs with a bad row (`pair`), which needs the build. Forbidden pairs (both names): 05r (review_resume true with
 kill_sha) and 05ac (kill_note without kill_sha), the two rules of claims 0.2 that tie one new arg to another; every
 other bad row names its own arg (05q too: test_units is absent there). Lane-mode type rows (05n-05p) run with lanes,
 where true itself passes, so only the type rule can refuse them; 05l lists lane-a's file in units_test_files too, so
-only the new_test_file rule refuses it.
+only the new_test_file rule refuses it. The extension rows isolate one check each: 05f-mid (a mid-path `.`), 05h-space,
+-tab, -newline, -paren, -open, -close (whitespace, each parenthesis), 05i-prefix, -suffix, -tsx (each anchor of the
+test-file rule), 05q-empty, 05s-pipeline; the good extensions are 05an-ts, 05an-chars, 05aq-kill, 05au-blank and
+05au-combined (all four args valid together).
 
 Can say NO (R6, R18): the code faults (`mutants` in each fixture) are planted in a sample of the four args written
 here from the doc's text as patches over TL0 (SAMPLE_PATCHES; test-only, never shipped, never the build). The sample
 meets every named row; each fault turns its named rows red for its named reason and still parses; `target: base` runs
 TL0 itself (the null-target); an `oracle` entry perturbs one expected value instead (the null-oracle). Each mutant
-test ends with its first row, and that row's pair, on the real child, so it reads red until the build.
+test ends with its first row, and that row's pair, on the real child, so it reads red until the build. A fixture mutant
+that MUTANTS lacks reads red (the mutants-listed guard), as does a `runs` entry outside the RUNS_04 labels.
 
 Red today by design: TL0 reads none of the four args, so every bad row runs to its end, and row 06a keeps every pair;
 every row test and every mutant test reads red today, and none reads green.
@@ -53,6 +62,7 @@ import functools
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -88,13 +98,15 @@ RUNS_04 = (("absent", None), ("neutral", NEUTRAL), ("absent again", None), ("und
 ROWS = {  # the doc's rows plus listed extensions (rows-listed guard, R10)
     C04: ["04a", "04b", "04c", "04d", "04e", "04f", "04g", "04h", "04i", "04j", "04k"],
     C05: [f"05{x}" for x in "abcdefghijklmnopqrstuvwxyz"] + [f"05a{x}" for x in "abcdefghijklmnopqrstu"]
-    + ["05h-space", "05h-paren", "05q-empty", "05ak-facts", "05ak-doctrine", "05an-ts", "05aq-kill"],
+    + ["05f-mid", "05h-space", "05h-tab", "05h-newline", "05h-paren", "05h-open", "05h-close", "05i-prefix",
+       "05i-suffix", "05i-tsx", "05q-empty", "05s-pipeline", "05ak-facts", "05ak-doctrine", "05an-ts", "05an-chars",
+       "05aq-kill", "05au-blank", "05au-combined"],
 }
 MUTANTS = {  # the faults each claim names, plus listed extras (mutants-listed guard)
     C04: ["dedupe-while-filtering", "kill-undefined-without-kill-sha", "bare-newline-without-kill-sha",
           "claims-commit-from-kill-sha-alone", "false-read-as-resume", "pasted-default-regression-list",
-          "presence-by-key-alone", "clock-read-for-a-prompt", "null-target-base", "oracle-base-prompt",
-          "oracle-pair-file"],
+          "presence-by-key-alone", "clock-read-for-a-prompt", "dedupe-only-when-listed", "sort-while-filtering",
+          "null-target-base", "oracle-base-prompt", "oracle-pair-file"],
     C05: ["check-removed-urf-array", "check-removed-urf-string", "check-removed-urf-space", "check-removed-urf-root",
           "check-removed-urf-dotdot", "check-removed-urf-normal", "check-removed-urf-test-file",
           "check-removed-urf-new-test-file", "check-removed-urf-member", "check-removed-rr-boolean",
@@ -106,8 +118,10 @@ MUTANTS = {  # the faults each claim names, plus listed extras (mutants-listed g
           "null-read-as-absent", "falsy-read-as-absent", "refuse-every-new-arg", "sha-pattern-8-40",
           "sha-pattern-7-39", "refuse-repeat", "refuse-edit-file", "refuse-outside-lanes",
           "refuse-false-outside-lanes", "refuse-note-characters", "refuse-empty-list", "test-file-rule-py-only",
-          "refuse-false-with-kill", "null-target-base", "oracle-name", "oracle-tail", "oracle-prefix",
-          "oracle-today", "oracle-good-first-label"],
+          "refuse-false-with-kill", "generic-message-names-all", "normal-form-weakened", "urf-space-only",
+          "urf-no-close-paren", "urf-no-open-paren", "test-file-rule-no-start-anchor", "test-file-rule-no-end-anchor",
+          "checks-skipped-with-test-command", "refuse-blank-note", "refuse-path-characters", "refuse-combination",
+          "null-target-base", "oracle-name", "oracle-tail", "oracle-prefix", "oracle-today", "oracle-good-first-label"],
 }
 
 
@@ -395,6 +409,10 @@ def bad_problems(run, exp, gate):
     lacks = [n for n in exp.get("names", []) if n not in msg]
     if lacks:
         q.append(f"the message lacks {lacks}: {short(msg, 200)!r}")
+    others = [n for n in NEW_ARGS if n in msg and n not in exp.get("names", []) and n not in exp.get("also", [])]
+    if others:  # T8: one message that lists every new arg would name each bad arg and point at none
+        q.append(f"the message names other new args {others} (the bad arg's name alone, plus the row's `also`): "
+                 f"{short(msg, 200)!r}")
     if gate:
         tail = exp.get("tail", TAIL)
         if not msg.endswith(tail):
@@ -603,14 +621,25 @@ def mutate(text, m):
     return out
 
 
+def flagged_runs(probs):
+    """The labels of RUNS_04 a C-GLUE-04 problem list names: `<row> (<label>): differs from TL0: ...`."""
+    return {g.group(1) for x in probs for g in [re.match(r"^\S+ \(([^)]+)\): differs from TL0", x)] if g}
+
+
 def check_mutant(cid, name, tmp_path):
     """A mutant entry: every named row holds on the sample, turns red on the planted fault (TL0 itself for
     `target: base`, or the perturbed oracle) for the named reason, and (red today by design) the first named row and
-    its pair hold on the real child."""
+    its pair hold on the real child. A C-GLUE-04 entry that names `runs` turns each row red in exactly those runs
+    (RUNS_04 labels): a run that stops saying NO shows."""
+    assert name in MUTANTS[cid], f"{cid} mutant {name}: a fixture entry MUTANTS does not list (mutants-listed guard)"
     entries = [m for m in fixture(cid).get("mutants", []) if m["name"] == name]
     assert len(entries) == 1, f"{cid} mutant {name}: {len(entries)} entries in the fixture (mutants-listed guard)"
     m = entries[0]
     assert m.get("rows") and m.get("problem_contains"), f"{name}: no rows or no problem_contains (it proves nothing)"
+    runs = m.get("runs")
+    if runs is not None:
+        labels = [label for label, _ in RUNS_04]
+        assert cid == C04 and runs and set(runs) <= set(labels), f"{name}: runs {runs!r} must name some of {labels}"
     with_pair = bool(m.get("with_pair"))
     sample = sample_text()
     for r in m["rows"]:
@@ -627,6 +656,9 @@ def check_mutant(cid, name, tmp_path):
         probs = row_problems(cid, r, bad, tmp_path, oracle=m.get("oracle"), with_pair=with_pair)
         assert probs, f"{name} survives row {r} (UNKNOWN: the row cannot say no to this fault)"
         assert any(m["problem_contains"] in x for x in probs), f"{name} turns row {r} red for another reason: {probs}"
+        if runs is not None:
+            got = flagged_runs(probs)
+            assert got == set(runs), f"{name} turns row {r} red in runs {sorted(got)}, the entry says {sorted(runs)}"
     today = child_row_problems(cid, m["rows"][0], tmp_path)
     assert not today, "red today by design (the child is not built): " + "\n".join(today)
 
@@ -643,9 +675,10 @@ def test_C_GLUE_04_without_the_new_args_the_child_runs_exactly_as_today_in_every
 
 @pytest.mark.parametrize("name", mutant_params(C04))
 def test_C_GLUE_04_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
-    """@claim C-GLUE-04 · can say NO: each planted fault (a deduping filter, `KILL undefined`, a bare newline, a
-    claims commit from kill_sha alone, false read as resume, a pasted default list, presence by key alone), TL0 as
-    the null-target and each perturbed expected value turns its rows red."""
+    """@claim C-GLUE-04 · can say NO: each planted fault (a deduping filter, a dedupe only while listed, a sorting
+    filter, `KILL undefined`, a bare newline, a claims commit from kill_sha alone, false read as resume, a pasted
+    default list, presence by key alone, the clock in a prompt), TL0 as the null-target and each perturbed expected
+    value turns its rows red; a fault that names `runs` turns each row red in exactly those runs."""
     check_mutant(C04, name, tmp_path)
 
 
@@ -653,14 +686,17 @@ def test_C_GLUE_04_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
 def test_C_GLUE_05_every_bad_value_throws_before_any_agent_and_names_the_arg(tmp_path, name):
     """@claim C-GLUE-05 · rows 05a-05au and extensions: a value outside claims 0.2 throws a deliberate Error with zero
     agent calls, the message starting `truth-telling-loop: `, holding the arg's name (both for a forbidden pair) and
-    the facts tail exactly under gate_scripts_dir; a row that also fails one of today's three checks throws TL0's
-    message; a value 0.2 accepts reaches TL0's first agent call and is not refused (each paired with a bad row)."""
+    no other new arg's name, and the facts tail exactly under gate_scripts_dir; a row that also fails one of today's
+    three checks throws TL0's message; a value 0.2 accepts reaches TL0's first agent call and is not refused (each
+    paired with a bad row)."""
     assert_row(C05, name, tmp_path)
 
 
 @pytest.mark.parametrize("name", mutant_params(C05))
 def test_C_GLUE_05_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
-    """@claim C-GLUE-05 · can say NO: each check removed, the checks moved after the claims call (or the tests call,
-    or before today's checks), the sha pattern unanchored, case-blind or {7,64}, a throw past Fail, each coercion
-    and each refusal of a good value, TL0 as the null-target and each perturbed expected value turns its rows red."""
+    """@claim C-GLUE-05 · can say NO: each check removed (and each part of the normal-form, whitespace, parenthesis and
+    test-file checks narrowed), the checks moved after the claims call (or the tests call, or before today's checks),
+    the sha pattern unanchored, case-blind, {7,64}, {8,40} or {7,39}, the sha check skipped under test_command, a
+    throw past Fail, one generic message for every bad value, each coercion and each refusal of a good value, TL0 as
+    the null-target and each perturbed expected value turns its rows red."""
     check_mutant(C05, name, tmp_path)

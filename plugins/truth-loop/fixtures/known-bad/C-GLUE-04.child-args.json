@@ -508,7 +508,7 @@
   },
   {
    "name": "false-read-as-resume",
-   "why": "B_f: review_resume false read as resume (presence, not the value)",
+   "why": "B_f: review_resume false read as resume (presence, not the value); red in the neutral run alone, the only one that holds `false`",
    "rows": [
     "04e"
    ],
@@ -518,11 +518,14 @@
      "replace": "const RESUME = glueHas('review_resume')"
     }
    ],
+   "runs": [
+    "neutral"
+   ],
    "problem_contains": "differs from TL0"
   },
   {
    "name": "pasted-default-regression-list",
-   "why": "B_f: units_regression_files defaults to a pasted list",
+   "why": "B_f: units_regression_files defaults to a pasted list; red in every run but the neutral one (its [] overrides the default)",
    "rows": [
     "04e"
    ],
@@ -532,11 +535,16 @@
      "replace": "let REG = ['tests/test_old.py']"
     }
    ],
+   "runs": [
+    "absent",
+    "absent again",
+    "undefined"
+   ],
    "problem_contains": "differs from TL0"
   },
   {
    "name": "presence-by-key-alone",
-   "why": "claims 0.1: a key whose value is undefined counts as absent; a sample that reads presence from the key alone refuses it",
+   "why": "claims 0.1: a key whose value is undefined counts as absent; a sample that reads presence from the key alone refuses it; red in the undefined run alone, the only one that holds the keys with no value",
    "rows": [
     "04a"
    ],
@@ -545,6 +553,9 @@
      "find": "const glueHas = (k) => Object.prototype.hasOwnProperty.call(A, k) && A[k] !== undefined\n",
      "replace": "const glueHas = (k) => k in A\n"
     }
+   ],
+   "runs": [
+    "undefined"
    ],
    "problem_contains": "differs from TL0"
   },
@@ -558,6 +569,37 @@
     {
      "find": "const RESUME = A.review_resume === true\n",
      "replace": "const RESUME = A.review_resume === true\nconst GLUE_RUN_AT = String(Date.now())\n"
+    }
+   ],
+   "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "dedupe-only-when-listed",
+   "why": "B_f: a filter that dedupes only while units_regression_files is listed (as [] is): red in the neutral run alone (04j)",
+   "rows": [
+    "04j"
+   ],
+   "edits": [
+    {
+     "find": "const dropReg = (xs) => xs.filter((f) => !REGSET.has(rel(f)))",
+     "replace": "const dropReg = (xs) => { const kept = xs.filter((f) => !REGSET.has(rel(f))); return glueHas('units_regression_files') ? uniq(kept) : kept }"
+    }
+   ],
+   "runs": [
+    "neutral"
+   ],
+   "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "sort-while-filtering",
+   "why": "B_f: a filter that also sorts: the handoff's file order changes (04j)",
+   "rows": [
+    "04j"
+   ],
+   "edits": [
+    {
+     "find": "const dropReg = (xs) => xs.filter((f) => !REGSET.has(rel(f)))",
+     "replace": "const dropReg = (xs) => xs.filter((f) => !REGSET.has(rel(f))).sort()"
     }
    ],
    "problem_contains": "differs from TL0"
