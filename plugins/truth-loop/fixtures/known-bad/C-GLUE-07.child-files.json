@@ -180,6 +180,36 @@
    "today": "red: TL0's handoff locks web/acme.test.js and runs npm test",
    "bf_contains": "(a) CFG' parsed differs"
   },
+  "07e-fallback": {
+   "why": "extension of 07e, the else arm of (b): a kept file is not .py (the .js test stays), so RUN' = RUN, the tests author's own command byte for byte, which still names the listed file (R5's twin: only the handoff's files lose it)",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    },
+    "patch": {
+     "tests.by_model.model-t.run_command": "pytest -q tests/test_acme.py tests/test_old.py && npx jest web/acme.test.js"
+    },
+    "final_test_files": [
+     "tests/test_acme.py",
+     "tests/test_old.py",
+     "web/acme.test.js"
+    ]
+   },
+   "expect": {
+    "kind": "handoff",
+    "cfg_test_files": [
+     "tests/test_acme.py",
+     "web/acme.test.js"
+    ],
+    "run": "pytest -q tests/test_acme.py tests/test_old.py && npx jest web/acme.test.js",
+    "base_run": "pytest -q tests/test_acme.py tests/test_old.py && npx jest web/acme.test.js"
+   },
+   "today": "red: TL0's handoff locks tests/test_old.py",
+   "bf_contains": "(a) CFG' parsed differs"
+  },
   "07a-pipe": {
    "why": "extension: 07a under the pipeline's child args (gate_scripts_dir, facts_path, test_command) and lanes; a given command runs every file (residual R5) while the handoff's files lose the listed one; the facts writes and commits stay TL0's",
    "setup": {
@@ -298,6 +328,20 @@
     {
      "find": "? `python3 -m pytest -q ${relTestFiles.join(' ')}`",
      "replace": "? `python3 -m pytest -q ${((review.final_test_files && review.final_test_files.length ? review.final_test_files : tests.r.test_files) || []).map(rel).filter(isTestFile).join(' ')}`"
+    }
+   ],
+   "problem_contains": "(b) RUN'"
+  },
+  {
+   "name": "derive-ignores-fallback",
+   "why": "extension: RUN' is derived from the kept files whenever any is left, so a kept .js test no longer sends the run to the tests author's own command",
+   "rows": [
+    "07e-fallback"
+   ],
+   "edits": [
+    {
+     "find": "relTestFiles.length && relTestFiles.every((f) => /\\.py$/.test(f))",
+     "replace": "relTestFiles.length"
     }
    ],
    "problem_contains": "(b) RUN'"

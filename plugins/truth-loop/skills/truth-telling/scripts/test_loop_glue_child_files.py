@@ -59,19 +59,21 @@ BASE_SHA256 = "c4fc69e97b61b1728b35235d810b123bcbc5c1d870ea319cbc129b0307e19a3b"
 
 C06, C07 = "C-GLUE-06", "C-GLUE-07"
 ROWS = {  # the doc's rows, then the extensions (`-` suffix)
-    C06: ["06a", "06b", "06c", "06d", "06e", "06f", "06g", "06h", "06c-short", "06d-review", "06b-repeats"],
-    C07: ["07a", "07b", "07c", "07d", "07e", "07a-pipe", "07c-repeats", "07c-abs"],
+    C06: ["06a", "06b", "06c", "06d", "06e", "06f", "06g", "06h", "06c-short", "06d-review", "06b-repeats",
+          "06b-fallback"],
+    C07: ["07a", "07b", "07c", "07d", "07e", "07a-pipe", "07c-repeats", "07c-abs", "07e-fallback"],
 }
 MUTANTS = {
     C06: ["only-final-filtered", "claims-check-unfiltered", "claims-check-unfiltered-no-file",
-          "claims-check-spec-unfiltered", "claims-check-final-unfiltered", "base-name-match", "suffix-match", "suffix-match-short", "substring-match",
-          "match-before-prefix-strip", "match-before-prefix-strip-final", "sorted-after-filter",
-          "dedupe-on-filter-checks", "no-file-throw-before-filter", "final-guard-removed", "repeat-refused",
-          "prompt-names-the-list", "oracle-S", "oracle-doc-list", "oracle-tl0-result"],
+          "claims-check-spec-unfiltered", "claims-check-final-unfiltered", "base-name-match", "suffix-match",
+          "suffix-match-short", "substring-match", "match-before-prefix-strip", "match-before-prefix-strip-final",
+          "sorted-after-filter", "dedupe-on-filter-checks", "fallback-list-unfiltered", "no-file-throw-before-filter",
+          "final-guard-removed", "repeat-refused", "prompt-names-the-list", "oracle-S", "oracle-doc-list",
+          "oracle-tl0-result"],
     C07: ["no-command-branch-unfiltered", "test-command-branch-unfiltered", "run-from-unfiltered-list",
-          "test-command-rebuilt", "lanes-list-filtered", "returned-lists-filtered", "cfg-keys-reordered",
-          "cfg-extra-key", "dedupe-on-filter", "match-before-prefix-strip-handoff", "log-from-unfiltered-list",
-          "handoff-line-extra-word", "oracle-S", "oracle-run", "oracle-cfg-files"],
+          "derive-ignores-fallback", "test-command-rebuilt", "lanes-list-filtered", "returned-lists-filtered",
+          "cfg-keys-reordered", "cfg-extra-key", "dedupe-on-filter", "match-before-prefix-strip-handoff",
+          "log-from-unfiltered-list", "handoff-line-extra-word", "oracle-S", "oracle-run", "oracle-cfg-files"],
 }
 SAME_SETUP = {(C07, "07a"): (C06, "06a"), (C07, "07c-abs"): (C06, "06d-review")}  # the doc: 07a = 06a, 07c-abs = 06d-review
 SAME_LIST = {(C07, "07d"): ("C-TRUTH-31.changes.json", "31b-files", "final_test_files")}  # the doc: C-TRUTH-31's list

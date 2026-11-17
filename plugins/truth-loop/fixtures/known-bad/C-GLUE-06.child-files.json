@@ -155,6 +155,40 @@
    "today": "red: TL0 keeps the tests/test_old.py pair in all three check prompts",
    "bf_contains": "the command line is not TL0's minus the S pairs"
   },
+  "06b-fallback": {
+   "why": "extension of 06b: the review lists no test file, so TL0 hands claims-check-final and claims-check-spec the tests answer's list; the listed file leaves that list too (a build that filters only the review's own list reads red)",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "units_regression_files": [
+      "tests/test_old.py"
+     ]
+    },
+    "patch": {
+     "tests.by_model.model-t.test_files": [
+      "tests/test_acme.py",
+      "tests/test_old.py"
+     ]
+    },
+    "final_test_files": []
+   },
+   "expect": {
+    "kind": "drop",
+    "tests": {
+     "claims-check": [
+      "tests/test_acme.py"
+     ],
+     "claims-check-final": [
+      "tests/test_acme.py"
+     ],
+     "claims-check-spec": [
+      "tests/test_acme.py"
+     ]
+    }
+   },
+   "today": "red: TL0 keeps the tests/test_old.py pair in all three check prompts",
+   "bf_contains": "the command line is not TL0's minus the S pairs"
+  },
   "06c": {
    "why": "near names: only the listed path goes; the same base name, the short suffix and the longer base name stay (a base-name or suffix match reads red)",
    "setup": {
@@ -586,6 +620,20 @@
     "claims-check #1: the command line is not TL0's minus the S pairs",
     "claims-check-final #1: the command line is not TL0's minus the S pairs"
    ]
+  },
+  {
+   "name": "fallback-list-unfiltered",
+   "why": "extension: only the review's own list is filtered; the tests answer's list that the final and spec checks fall back to (the review lists no file) stays whole",
+   "rows": [
+    "06b-fallback"
+   ],
+   "edits": [
+    {
+     "find": "const relTestFiles = dropReg(relTestFiles0)",
+     "replace": "const relTestFiles = (review.final_test_files && review.final_test_files.length) ? dropReg(relTestFiles0) : relTestFiles0"
+    }
+   ],
+   "problem_contains": "claims-check-final #1: the command line is not TL0's minus the S pairs"
   },
   {
    "name": "no-file-throw-before-filter",
