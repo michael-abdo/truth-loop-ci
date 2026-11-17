@@ -17,20 +17,32 @@ Every element below hangs on a new optional arg. With every new arg absent, each
 label, log line, throw and result stays byte for byte today's (the C-TRUTH-34 and C-GLUE-04 rule),
 and `truth_gate.py` keeps its bytes unless E-GLUEB-03's option (a) wins.
 
-#### E-GLUEB-01 · Per-lane coverage, counted in code
+#### E-GLUEB-01 · Per-lane coverage, counted in code from saved runs
+Amended 2026-11-17 (owner pick B). The first sign-off question overstated the first text: as first
+signed, a judge that skipped a lane and reported it as run, or reported `planted 0`, read clean. The
+owner then picked a check that reads the judge's saved runs. Re-sign below.
 Cites D-PIPE-ROUNDCAP (the judge reports planted / run / unrun per lane; a lane with unrun faults
 counts as a survivor). Decision: with the new arg `judge_round` present, the judge schema gains a
 required `coverage` list, one entry per lane (`lane`, `planted`, `run`, `unrun`, `why`; one entry
-`lane: "all"` outside lane mode). After the judge answers, the code (not the judge) adds one survivor
-per lane whose `unrun` exceeds 0, and one per lane the list leaves out, with mutant text `lane <key>
-unchecked: <n> planted faults unrun (<why>)`, tag FAIL-OPEN. A `run` larger than `planted`, or a
-negative count, counts as a lane left out. Why this one: today the rule sits in a note and the judge
-must add its own survivor; a model that skips a lane and says nothing reads clean. What the other
-costs: a prompt-only port repeats the run copy's trust in the judge. What this one costs: a judge
-that miscounts `run` still reads clean (the count stays its word; E-GLUEB-04's blind lens on the
-build side does not cover it). Pass/fail: a judge answer with `unrun: 2` on lane `x` and no survivor
-ends the run with one survivor naming lane `x`; the same answer with `judge_round` absent ends as
-today.
+`lane: "all"` outside lane mode), and a second new arg, `judge_runs_dir` (required with
+`judge_round`: an absolute path outside every repo, fresh per round), names where the judge saves its
+runs: per planted fault, one patch file and one file holding the output of the run of that fault's
+rows, under `<judge_runs_dir>/<lane>/` (names in E-GLUEB-06). The judge prompt's read-only and
+worktree rules exempt that folder by name. After the judge answers, a mechanical relay step runs the
+counting script (E-GLUEB-06) on the folder and answers with the JSON it printed; the code reads the
+relay's answer back (the pattern `writeFacts` uses for its echo) and adds one survivor, tag FAIL-OPEN,
+mutant text `lane <key> unchecked: <why>`, for each lane where: the judge reports `unrun` above 0;
+the coverage list leaves the lane out; a count reads negative, or `run` above `planted`; the script's
+count of complete pairs differs from the judge's `run`; or, in round 1 only, `planted` reads 0 (a
+frozen round may plant 0 new faults). A relay answer that does not parse, or a script exit other
+than 0, counts as every lane unchecked. Why this one: a judge that skips a lane quietly now leaves a
+folder short of its own count. What the other costs: trusting the judge's counts (the first text)
+lets a quiet skip read clean; re-running every fault by script catches faked files too but adds the
+faults' run time to every round, unmeasured. What this one costs: a judge that writes fake patch and
+output files still reads clean, and a judge that plants too few faults in round 1 (at least 1 per
+lane) still passes; one new script and one relay call per judged round. Pass/fail: a judge answer
+with `planted 25, run 25` for lane `x` and an empty `<dir>/x/` ends the run with one survivor naming
+lane `x`; with `judge_round` absent the run makes no relay call and ends as today.
 
 #### E-GLUEB-02 · The round cap as args
 Cites D-PIPE-ROUNDCAP. Decision: two args, `judge_round` (integer ≥ 1) and `judge_cap` (integer ≥ 2,
@@ -102,6 +114,19 @@ item names the test author goes to a test-author round, then a relock, then the 
 run; the build stays as committed. A new status or a skipped fix round would break C-HAN-09 and
 C-GLUE-03. Pass/fail: the SKILL.md line exists in the section that lists the statuses.
 
+#### E-GLUEB-06 · The counting script
+Added 2026-11-17 (owner pick B for E-GLUEB-01). Decision: a new script
+`skills/truth-telling/scripts/judge_runs_check.py <dir>`, stdlib Python, read-only. For each lane
+folder under `<dir>` it counts the fault ids that have both `<id>.patch` (not empty) and `<id>.out`
+(not empty, and holding a result line the project's test command prints: a count of passed or failed
+tests; the claims define that line without one runner's words), and prints one JSON object naming,
+per lane, the complete pairs, a patch without its output, an output without its patch, and an output
+with no result line. Exit 0 on a readable folder; exit 2 when the folder does not exist or holds no
+lane. It never runs a test and never writes. It arrives through this slice's truth round (claims,
+tests, review, handoff), as the plugin's CLAUDE.md §2 requires for a new script. Pass/fail: a folder
+whose lane `x` holds 3 complete pairs and 1 patch alone prints 3 pairs and 1 patch-only entry for
+`x`, exit 0.
+
 ## Non-goals
 - No change to slice A's args or to the KILL line.
 - No round counter kept by the plugin across runs; the orchestrator passes the round.
@@ -130,4 +155,7 @@ C-GLUE-03. Pass/fail: the SKILL.md line exists in the section that lists the sta
 5. **Q1 settled the same way:** the owner's rule fixes what happens to a leftover (fail-closed goes to
    the owner as a pick with a default; the last round only confirms); only the storage place stays
    open, and (b) fails closed (the child still stops). So the one owner act left: the sign-off of
-   E-GLUEB-01..05.
+   E-GLUEB-01..05 (signed 2026-11-17).
+6. **How E-GLUEB-01 checks the judge's counts** (asked 2026-11-17 after the sign-off question
+   overstated the first text): (A) trust the counts, (B) count saved runs by script, or (C) re-run
+   each fault by script? Owner picked B; E-GLUEB-01 amended and E-GLUEB-06 added, both re-signed.
