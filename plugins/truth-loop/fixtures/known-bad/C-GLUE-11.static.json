@@ -4,7 +4,7 @@
  "doc": "docs/specs/loop-glue-claims.md",
  "rows": {
   "11a": {
-   "why": "The build's EX and TL hold no run's data: ADD(f), the new side of every insert or replace of a difflib line diff against f0 (git show at base 09ee981b, full sha256 checked), holds at least one line for EX and for TL; no ADD line holds a class (a) to (e) hit; and the agnostic check exits 0 from the plugin root with the user's deny list.",
+   "why": "The build's EX and TL hold no run's data: ADD(f), the new side of every insert or replace of a difflib line diff against f0 (git show at base 09ee981b, full sha256 checked; a hit the replaced old lines already held does not count), holds at least one line for EX and for TL; no ADD line holds a class (a) to (e) hit; and the agnostic check exits 0 from the plugin root with the user's deny list.",
    "setup": {
     "ex": "build",
     "tl": "build",
@@ -16,12 +16,26 @@
     "hits": [],
     "agnostic_exit": 0
    },
-   "today": "observed 2026-11-16: red; ADD(EX) and ADD(TL) hold no line (both files equal their base texts), no class hit, the agnostic check exits 0"
+   "today": "observed 2026-11-17: red; ADD(EX) and ADD(TL) hold no line (both files equal their base texts), no class hit, the agnostic check exits 0"
+  },
+  "11b": {
+   "why": "The build's SKILL.md changes hold no run's data either (register row 14: into the plugin): ADD of the truth-telling and the execute SKILL.md holds at least one line each and no class (a), (b), (c) or (e) hit; class (d) skips the SKILL.md files, whose prose holds placeholders such as /path/to/the/repo.",
+   "setup": {
+    "truth": "build",
+    "execute": "build",
+    "base_commit": "09ee981b3116bc5b6eb94227a89be8586c3dd5c4"
+   },
+   "expect": {
+    "empty": [],
+    "hits": []
+   },
+   "today": "observed 2026-11-17: red; ADD of both SKILL.md files holds no line (both equal their base texts)"
   }
  },
  "mutants": [
   {
    "name": "plant-claim-id",
+   "row": "11a",
    "why": "The doc's B_f (a): a claim id of another family in an added comment.",
    "plant": {
     "file": "tl",
@@ -34,10 +48,11 @@
      "a"
     ]
    },
-   "today": "observed 2026-11-16: on the sample, classes ['a'] at the planted line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+   "today": "observed 2026-11-17: on the sample, classes ['a'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
   },
   {
    "name": "plant-run-id",
+   "row": "11a",
    "why": "The doc's B_f (b): a run id carried into an added comment.",
    "plant": {
     "file": "tl",
@@ -50,10 +65,11 @@
      "b"
     ]
    },
-   "today": "observed 2026-11-16: on the sample, classes ['b'] at the planted line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+   "today": "observed 2026-11-17: on the sample, classes ['b'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
   },
   {
    "name": "plant-commit-word",
+   "row": "11a",
    "why": "The doc's B_f (c): a commit-like default in an added line.",
    "plant": {
     "file": "tl",
@@ -66,10 +82,11 @@
      "c"
     ]
    },
-   "today": "observed 2026-11-16: on the sample, classes ['c'] at the planted line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+   "today": "observed 2026-11-17: on the sample, classes ['c'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
   },
   {
    "name": "plant-quoted-path",
+   "row": "11a",
    "why": "The doc's B_f (d): a quoted absolute path in an added line.",
    "plant": {
     "file": "tl",
@@ -82,10 +99,11 @@
      "d"
     ]
    },
-   "today": "observed 2026-11-16: on the sample, classes ['d'] at the planted line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+   "today": "observed 2026-11-17: on the sample, classes ['d'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
   },
   {
    "name": "plant-test-file-name",
+   "row": "11a",
    "why": "The doc's B_f (e): a pasted run arg naming a listed test file.",
    "plant": {
     "file": "tl",
@@ -98,10 +116,11 @@
      "e"
     ]
    },
-   "today": "observed 2026-11-16: on the sample, classes ['e'] at the planted line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+   "today": "observed 2026-11-17: on the sample, classes ['e'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
   },
   {
    "name": "null-target-ex",
+   "row": "11a",
    "why": "The doc's B_f and 0.4's null target: EX0 itself, so ADD(EX) holds no line.",
    "swap": [
     "ex"
@@ -112,10 +131,11 @@
     ],
     "classes": []
    },
-   "today": "observed 2026-11-16: ADD(EX) empty with the TL sample clean; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+   "today": "observed 2026-11-17: ADD(EX) empty with the TL sample clean; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
   },
   {
    "name": "null-target-tl",
+   "row": "11a",
    "why": "The doc's B_f and 0.4's null target: TL0 itself, so ADD(TL) holds no line.",
    "swap": [
     "tl"
@@ -126,10 +146,11 @@
     ],
     "classes": []
    },
-   "today": "observed 2026-11-16: ADD(TL) empty with the EX sample clean; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+   "today": "observed 2026-11-17: ADD(TL) empty with the EX sample clean; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
   },
   {
    "name": "null-oracle-base-is-build",
+   "row": "11a",
    "why": "0.4's null oracle (T10): the base taken from the build's own text instead of git show, so both ADD sets come out empty and the row must read red.",
    "oracle": {
     "base": "build"
@@ -141,11 +162,320 @@
     ],
     "classes": []
    },
-   "today": "observed 2026-11-16: both ADD sets empty; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+   "today": "observed 2026-11-17: both ADD sets empty; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "null-oracle-digest",
+   "row": "11a",
+   "why": "Extension of the null oracle: a pinned digest perturbed by one digit, so the git show text no longer matches and the base read refuses before use.",
+   "oracle": {
+    "digest": "tl"
+   },
+   "expect": {
+    "refused": "sha256"
+   },
+   "today": "observed 2026-11-17: the base read refuses (sha256 mismatch); then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "null-oracle-diff-engine",
+   "row": "11a",
+   "why": "Extension of the null oracle: the diff itself. A long run of one repeated base line next to an edit must not hide the edit (autojunk off: the edit stays one line, not the whole run), and a form feed stays inside its line (lines split on newline only).",
+   "oracle": {
+    "diff": [
+     {
+      "repeat": "}",
+      "times": 250,
+      "base_tail": [
+       "tail"
+      ],
+      "new_tail": [
+       "new one",
+       "tail"
+      ]
+     },
+     {
+      "base_lines": [
+       "a",
+       "b"
+      ],
+      "new_lines": [
+       "a",
+       "b",
+       "new\ftail"
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "added": [
+     [
+      "new one"
+     ],
+     [
+      "new\ftail"
+     ]
+    ]
+   },
+   "today": "observed 2026-11-17: both synthetic pairs give exactly the expected added lines; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "agnostic-probe",
+   "row": "11a",
+   "why": "Extension: the agnostic half can say NO, and EX and TL sit among the files it scans: a probe deny list outside the tree naming `agent` exits 1 with hits in both.",
+   "deny": [
+    "agent"
+   ],
+   "expect": {
+    "agnostic_exit": 1,
+    "hit_files": [
+     "skills/execute/scripts/execute.workflow.js",
+     "skills/truth-telling/scripts/truth-loop.workflow.js"
+    ]
+   },
+   "today": "observed 2026-11-17: exit 1, hits in EX and TL; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "skill-plant-claim-id",
+   "row": "11b",
+   "why": "(a) in the truth-telling SKILL.md: a claim id of another family in an added line.",
+   "plant": {
+    "file": "truth",
+    "after": "## Step 1 — Run the loop",
+    "line": "// keeps the C-TRUTH-32 order"
+   },
+   "expect": {
+    "empty": [],
+    "classes": [
+     "a"
+    ]
+   },
+   "today": "observed 2026-11-17: on the sample, classes ['a'] at the changed line only; then 11b on the real files reads red (ADD of both SKILL.md files holds no line)"
+  },
+  {
+   "name": "skill-plant-run-id",
+   "row": "11b",
+   "why": "(b) in the execute SKILL.md: a run id carried into an added line.",
+   "plant": {
+    "file": "execute",
+    "after": "## Step 1 — Split into units (you)",
+    "line": "// carried from run wf_0a1b2c3d-4e5"
+   },
+   "expect": {
+    "empty": [],
+    "classes": [
+     "b"
+    ]
+   },
+   "today": "observed 2026-11-17: on the sample, classes ['b'] at the changed line only; then 11b on the real files reads red (ADD of both SKILL.md files holds no line)"
+  },
+  {
+   "name": "skill-plant-commit-word",
+   "row": "11b",
+   "why": "(c) in the truth-telling SKILL.md: a commit-like default in an added line.",
+   "plant": {
+    "file": "truth",
+    "after": "## Step 1 — Run the loop",
+    "line": "const KILL_DEFAULT = '0badc0de1'"
+   },
+   "expect": {
+    "empty": [],
+    "classes": [
+     "c"
+    ]
+   },
+   "today": "observed 2026-11-17: on the sample, classes ['c'] at the changed line only; then 11b on the real files reads red (ADD of both SKILL.md files holds no line)"
+  },
+  {
+   "name": "skill-plant-test-file-name",
+   "row": "11b",
+   "why": "(e) in the execute SKILL.md: a pasted run arg naming a listed test file.",
+   "plant": {
+    "file": "execute",
+    "after": "## Step 1 — Split into units (you)",
+    "line": "units_regression_files: ['skills/execute/scripts/test_handoff_anchor.py']"
+   },
+   "expect": {
+    "empty": [],
+    "classes": [
+     "e"
+    ]
+   },
+   "today": "observed 2026-11-17: on the sample, classes ['e'] at the changed line only; then 11b on the real files reads red (ADD of both SKILL.md files holds no line)"
+  },
+  {
+   "name": "control-skill-path-text",
+   "row": "11b",
+   "why": "Control (stays green): (d) skips the SKILL.md files, whose prose holds placeholders such as /path/to/the/repo.",
+   "plant": {
+    "file": "truth",
+    "after": "## Step 1 — Run the loop",
+    "line": "Run it in /path/to/the/repo or in '/path/to/the/repo' as a quoted path."
+   },
+   "expect": {
+    "empty": [],
+    "classes": []
+   },
+   "today": "observed 2026-11-17: on the sample, classes [] at the changed line only; then 11b on the real files reads red (ADD of both SKILL.md files holds no line)"
+  },
+  {
+   "name": "null-target-truth",
+   "row": "11b",
+   "why": "Null target for 11b: the truth-telling SKILL.md at base, so its ADD holds no line.",
+   "swap": [
+    "truth"
+   ],
+   "expect": {
+    "empty": [
+     "truth"
+    ],
+    "classes": []
+   },
+   "today": "observed 2026-11-17: ADD(truth-telling SKILL.md) empty with the execute sample clean; then 11b on the real files reads red (ADD of both SKILL.md files holds no line)"
+  },
+  {
+   "name": "null-target-execute",
+   "row": "11b",
+   "why": "Null target for 11b: the execute SKILL.md at base, so its ADD holds no line.",
+   "swap": [
+    "execute"
+   ],
+   "expect": {
+    "empty": [
+     "execute"
+    ],
+    "classes": []
+   },
+   "today": "observed 2026-11-17: ADD(execute SKILL.md) empty with the truth-telling sample clean; then 11b on the real files reads red (ADD of both SKILL.md files holds no line)"
+  },
+  {
+   "name": "null-oracle-base-is-build-skills",
+   "row": "11b",
+   "why": "Null oracle for 11b: the base taken from the build's own text, so both ADD sets come out empty and the row must read red.",
+   "oracle": {
+    "base": "build"
+   },
+   "expect": {
+    "empty": [
+     "truth",
+     "execute"
+    ],
+    "classes": []
+   },
+   "today": "observed 2026-11-17: both ADD sets empty; then 11b on the real files reads red (ADD of both SKILL.md files holds no line)"
+  },
+  {
+   "name": "plant-commit-word-7",
+   "row": "11a",
+   "why": "(c) at its lower bound: a 7-character word with a digit and a letter.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "const KILL_DEFAULT = 'abc1234'"
+   },
+   "expect": {
+    "empty": [],
+    "classes": [
+     "c"
+    ]
+   },
+   "today": "observed 2026-11-17: on the sample, classes ['c'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "plant-commit-word-64",
+   "row": "11a",
+   "why": "(c) at its upper bound: a 64-character word with digits and letters.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "const KILL_DEFAULT = '0badc0de10badc0de10badc0de10badc0de10badc0de10badc0de10badc0de10'"
+   },
+   "expect": {
+    "empty": [],
+    "classes": [
+     "c"
+    ]
+   },
+   "today": "observed 2026-11-17: on the sample, classes ['c'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "control-hex-65",
+   "row": "11a",
+   "why": "Control (stays green): a 65-character hex word sits above the 64-character ceiling of (c).",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "const KILL_DEFAULT = '0badc0de10badc0de10badc0de10badc0de10badc0de10badc0de10badc0de10b'"
+   },
+   "expect": {
+    "empty": [],
+    "classes": []
+   },
+   "today": "observed 2026-11-17: on the sample, classes [] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "control-short-hex",
+   "row": "11a",
+   "why": "Control (stays green): a 6-character hex word sits below the 7-character floor of (c).",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "const S = 'abc123'"
+   },
+   "expect": {
+    "empty": [],
+    "classes": []
+   },
+   "today": "observed 2026-11-17: on the sample, classes [] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "control-letters-only-word",
+   "row": "11a",
+   "why": "Control (stays green): a hex word without a digit is plain English (defaced).",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "const S = 'defaced'"
+   },
+   "expect": {
+    "empty": [],
+    "classes": []
+   },
+   "today": "observed 2026-11-17: on the sample, classes [] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "control-digits-only-word",
+   "row": "11a",
+   "why": "Control (stays green): a word of digits only holds no hex letter.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "const S = '1234567'"
+   },
+   "expect": {
+    "empty": [],
+    "classes": []
+   },
+   "today": "observed 2026-11-17: on the sample, classes [] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "control-hex-inside-longer-word",
+   "row": "11a",
+   "why": "Control (stays green): a hex run inside a longer word is no whole word of (c).",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "const S = 'x0badc0de1y'"
+   },
+   "expect": {
+    "empty": [],
+    "classes": []
+   },
+   "today": "observed 2026-11-17: on the sample, classes [] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
   },
   {
    "name": "plant-home-path",
-   "why": "Extension of (d): the ~/ branch, in double quotes.",
+   "row": "11a",
+   "why": "(d): the ~/ branch, in double quotes.",
    "plant": {
     "file": "tl",
     "after": "const TEST_HINT = ",
@@ -157,11 +487,12 @@
      "d"
     ]
    },
-   "today": "observed 2026-11-16: on the sample, classes ['d'] at the planted line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+   "today": "observed 2026-11-17: on the sample, classes ['d'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
   },
   {
    "name": "plant-backtick-path",
-   "why": "Extension of (d): the backtick quote.",
+   "row": "11a",
+   "why": "(d): the backtick quote.",
    "plant": {
     "file": "tl",
     "after": "const TEST_HINT = ",
@@ -173,10 +504,244 @@
      "d"
     ]
    },
-   "today": "observed 2026-11-16: on the sample, classes ['d'] at the planted line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+   "today": "observed 2026-11-17: on the sample, classes ['d'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "plant-double-quote-path",
+   "row": "11a",
+   "why": "(d): the double quote before an absolute path.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "const U = \"/acme/run\""
+   },
+   "expect": {
+    "empty": [],
+    "classes": [
+     "d"
+    ]
+   },
+   "today": "observed 2026-11-17: on the sample, classes ['d'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "plant-capital-path",
+   "row": "11a",
+   "why": "(d): a path whose first letter is a capital.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "const U = '/Acme/home/run'"
+   },
+   "expect": {
+    "empty": [],
+    "classes": [
+     "d"
+    ]
+   },
+   "today": "observed 2026-11-17: on the sample, classes ['d'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "plant-unquoted-home",
+   "row": "11a",
+   "why": "(d): an unquoted ~/ path in a comment.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "// reads ~/acme/run"
+   },
+   "expect": {
+    "empty": [],
+    "classes": [
+     "d"
+    ]
+   },
+   "today": "observed 2026-11-17: on the sample, classes ['d'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "plant-unquoted-root",
+   "row": "11a",
+   "why": "(d): an unquoted path under one of the machine roots, in a comment.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "// copy of {root:Users}acme/run"
+   },
+   "expect": {
+    "empty": [],
+    "classes": [
+     "d"
+    ]
+   },
+   "today": "observed 2026-11-17: on the sample, classes ['d'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "plant-unquoted-tmp",
+   "row": "11a",
+   "why": "(d): an unquoted /tmp path, in a comment.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "// scratch in /tmp/acme"
+   },
+   "expect": {
+    "empty": [],
+    "classes": [
+     "d"
+    ]
+   },
+   "today": "observed 2026-11-17: on the sample, classes ['d'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "control-relative-path",
+   "row": "11a",
+   "why": "Control (stays green): a quoted relative path is no absolute or home path.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "const P = 'skills/acme/run'"
+   },
+   "expect": {
+    "empty": [],
+    "classes": []
+   },
+   "today": "observed 2026-11-17: on the sample, classes [] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "control-url",
+   "row": "11a",
+   "why": "Control (stays green): a URL holds /tmp/ after a word character, not at a path start.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "const U = 'https://example.org/tmp/x'"
+   },
+   "expect": {
+    "empty": [],
+    "classes": []
+   },
+   "today": "observed 2026-11-17: on the sample, classes [] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "control-template-root",
+   "row": "11a",
+   "why": "Control (stays green): a template whose /tmp/ follows ${...} starts no machine path.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "const D = `${A.repo}/tmp/run`"
+   },
+   "expect": {
+    "empty": [],
+    "classes": []
+   },
+   "today": "observed 2026-11-17: on the sample, classes [] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "control-dotdot-path",
+   "row": "11a",
+   "why": "Control (stays green): a relative ../tmp/ path starts no machine path.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "const P = '../tmp/x'"
+   },
+   "expect": {
+    "empty": [],
+    "classes": []
+   },
+   "today": "observed 2026-11-17: on the sample, classes [] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "control-nested-root-name",
+   "row": "11a",
+   "why": "Control (stays green): a relative path holding /tmp/ below another folder.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "const P = 'skills/tmp/notes'"
+   },
+   "expect": {
+    "empty": [],
+    "classes": []
+   },
+   "today": "observed 2026-11-17: on the sample, classes [] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "control-regex-quote",
+   "row": "11a",
+   "why": "Control (stays green): a quote alone in a regex literal starts no quoted text (TL0's shell-quote helper uses one).",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "const Q = (s) => String(s).replace(/'/g, '')"
+   },
+   "expect": {
+    "empty": [],
+    "classes": []
+   },
+   "today": "observed 2026-11-17: on the sample, classes [] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "control-regex-quote-after-space",
+   "row": "11a",
+   "why": "Control (stays green): the same regex literal after a space.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "const Q = (s) => String(s).replace( /'/g, '')"
+   },
+   "expect": {
+    "empty": [],
+    "classes": []
+   },
+   "today": "observed 2026-11-17: on the sample, classes [] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "control-regex-quote-at-line-start",
+   "row": "11a",
+   "why": "Control (stays green): a regex literal that opens a line has no character before its slash (probe on a line of its own; no workflow around it).",
+   "probe": [
+    "/'/g.test(s)"
+   ],
+   "expect": {
+    "empty": [],
+    "classes": []
+   },
+   "today": "observed 2026-11-17: the probe line holds no class hit; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "control-own-family-id",
+   "row": "11a",
+   "why": "Control (stays green): a comment may cite an id of this build's own family.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "// keeps the C-GLUE-11 order"
+   },
+   "expect": {
+    "empty": [],
+    "classes": []
+   },
+   "today": "observed 2026-11-17: on the sample, classes [] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "control-own-doc-name",
+   "row": "11a",
+   "why": "Control (stays green): the doc's own name stays allowed under (e).",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "// see docs/specs/loop-glue-claims.md"
+   },
+   "expect": {
+    "empty": [],
+    "classes": []
+   },
+   "today": "observed 2026-11-17: on the sample, classes [] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
   },
   {
    "name": "plant-run-id-in-ex",
+   "row": "11a",
    "why": "Extension: the same check guards EX (the doc's planted lines all sit in TL).",
    "plant": {
     "file": "ex",
@@ -189,103 +754,255 @@
      "b"
     ]
    },
-   "today": "observed 2026-11-16: on the sample, classes ['b'] at the planted line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+   "today": "observed 2026-11-17: on the sample, classes ['b'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
   },
   {
-   "name": "null-oracle-digest",
-   "why": "Extension of the null oracle: a pinned digest perturbed by one digit, so the git show text no longer matches and the base read refuses before use.",
-   "oracle": {
-    "digest": "tl"
+   "name": "edit-run-id-on-replaced-line",
+   "row": "11a",
+   "why": "The replace branch of ADD: an existing EX line rewritten with a run id on it counts whole.",
+   "edit": {
+    "file": "ex",
+    "find": "const MAX_FIX_ROUNDS = 2\n",
+    "replace": "const MAX_FIX_ROUNDS = 2 // carried from run wf_0a1b2c3d-4e5\n"
    },
    "expect": {
-    "refused": "sha256"
-   },
-   "today": "observed 2026-11-16: the base read refuses (sha256 mismatch); then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
-  },
-  {
-   "name": "agnostic-probe",
-   "why": "Extension: the agnostic half can say NO, and EX and TL sit among the files it scans: a probe deny list outside the tree naming `agent` exits 1 with hits in both.",
-   "deny": [
-    "agent"
-   ],
-   "expect": {
-    "agnostic_exit": 1,
-    "hit_files": [
-     "skills/execute/scripts/execute.workflow.js",
-     "skills/truth-telling/scripts/truth-loop.workflow.js"
+    "empty": [],
+    "classes": [
+     "b"
     ]
    },
-   "today": "observed 2026-11-16: exit 1, hits in EX and TL; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+   "today": "observed 2026-11-17: on the sample, classes ['b'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
   },
   {
-   "name": "control-own-family-id",
-   "why": "Control (stays green): a comment may cite an id of this build's own family.",
-   "plant": {
+   "name": "edit-keeps-old-hit",
+   "row": "11a",
+   "why": "Control (stays green): TL0's line with its own ~/ path gets a harmless comment; the path hit comes from the old text of the replaced line and does not count again.",
+   "edit": {
     "file": "tl",
-    "after": "const TEST_HINT = ",
-    "line": "// keeps the C-GLUE-11 order"
+    "find": "const scriptDirEarly = A.scripts_dir || '~/.claude/skills/truth-telling/scripts'\n",
+    "replace": "const scriptDirEarly = A.scripts_dir || '~/.claude/skills/truth-telling/scripts' // the default home of the skill\n"
    },
+   "exempts": true,
    "expect": {
     "empty": [],
     "classes": []
    },
-   "today": "observed 2026-11-16: on the sample, classes [] at the planted line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+   "today": "observed 2026-11-17: on the sample, classes [] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
   },
   {
-   "name": "control-own-doc-name",
-   "why": "Control (stays green): the doc's own name stays allowed under (e).",
-   "plant": {
+   "name": "edit-new-run-id-on-old-hit-line",
+   "row": "11a",
+   "why": "The replace branch with an old hit: the same line gets a run id; only the new hit counts (class b, not the old class d path).",
+   "edit": {
     "file": "tl",
-    "after": "const TEST_HINT = ",
-    "line": "// see docs/specs/loop-glue-claims.md"
+    "find": "const scriptDirEarly = A.scripts_dir || '~/.claude/skills/truth-telling/scripts'\n",
+    "replace": "const scriptDirEarly = A.scripts_dir || '~/.claude/skills/truth-telling/scripts' // wf_0a1b2c3d-4e5\n"
+   },
+   "exempts": true,
+   "expect": {
+    "empty": [],
+    "classes": [
+     "b"
+    ]
+   },
+   "today": "observed 2026-11-17: on the sample, classes ['b'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "edit-changes-the-old-path",
+   "row": "11a",
+   "why": "The replace branch with a new path: the line keeps a ~/ path but a different one; the new token is not the old one and counts.",
+   "edit": {
+    "file": "tl",
+    "find": "const scriptDirEarly = A.scripts_dir || '~/.claude/skills/truth-telling/scripts'\n",
+    "replace": "const scriptDirEarly = A.scripts_dir || '~/.acme/skills/truth-telling/scripts'\n"
    },
    "expect": {
     "empty": [],
-    "classes": []
+    "classes": [
+     "d"
+    ]
    },
-   "today": "observed 2026-11-16: on the sample, classes [] at the planted line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+   "today": "observed 2026-11-17: on the sample, classes ['d'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
   },
   {
-   "name": "control-short-hex",
-   "why": "Control (stays green): a 6-character hex word sits below the 7-character floor of (c).",
+   "name": "plant-name-test-py",
+   "row": "11a",
+   "why": "(e): a synthetic name the glob `test_*.py` matches (four of the ten globs match no listed file today), in an added comment.",
    "plant": {
     "file": "tl",
     "after": "const TEST_HINT = ",
-    "line": "const S = 'abc123'"
+    "line": "// see {name}"
    },
+   "glob": "test_*.py",
    "expect": {
     "empty": [],
-    "classes": []
+    "classes": [
+     "e"
+    ]
    },
-   "today": "observed 2026-11-16: on the sample, classes [] at the planted line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+   "today": "observed 2026-11-17: on the sample, classes ['e'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
   },
   {
-   "name": "control-relative-path",
-   "why": "Control (stays green): a quoted relative path is no absolute or home path.",
+   "name": "plant-name-test-js",
+   "row": "11a",
+   "why": "(e): a synthetic name the glob `*.test.js` matches (four of the ten globs match no listed file today), in an added comment.",
    "plant": {
     "file": "tl",
     "after": "const TEST_HINT = ",
-    "line": "const P = 'skills/acme/run'"
+    "line": "// see {name}"
    },
+   "glob": "*.test.js",
    "expect": {
     "empty": [],
-    "classes": []
+    "classes": [
+     "e"
+    ]
    },
-   "today": "observed 2026-11-16: on the sample, classes [] at the planted line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+   "today": "observed 2026-11-17: on the sample, classes ['e'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
   },
   {
-   "name": "control-regex-quote",
-   "why": "Control (stays green): a quote alone in a regex literal starts no quoted text (TL0's shell-quote helper uses one).",
+   "name": "plant-name-test-ts",
+   "row": "11a",
+   "why": "(e): a synthetic name the glob `*.test.ts` matches (four of the ten globs match no listed file today), in an added comment.",
    "plant": {
     "file": "tl",
     "after": "const TEST_HINT = ",
-    "line": "const Q = (s) => String(s).replace(/'/g, '')"
+    "line": "// see {name}"
    },
+   "glob": "*.test.ts",
    "expect": {
     "empty": [],
-    "classes": []
+    "classes": [
+     "e"
+    ]
    },
-   "today": "observed 2026-11-16: on the sample, classes [] at the planted line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+   "today": "observed 2026-11-17: on the sample, classes ['e'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "plant-name-spec-js",
+   "row": "11a",
+   "why": "(e): a synthetic name the glob `*.spec.js` matches (four of the ten globs match no listed file today), in an added comment.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "// see {name}"
+   },
+   "glob": "*.spec.js",
+   "expect": {
+    "empty": [],
+    "classes": [
+     "e"
+    ]
+   },
+   "today": "observed 2026-11-17: on the sample, classes ['e'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "plant-name-spec-ts",
+   "row": "11a",
+   "why": "(e): a synthetic name the glob `*.spec.ts` matches (four of the ten globs match no listed file today), in an added comment.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "// see {name}"
+   },
+   "glob": "*.spec.ts",
+   "expect": {
+    "empty": [],
+    "classes": [
+     "e"
+    ]
+   },
+   "today": "observed 2026-11-17: on the sample, classes ['e'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "plant-name-claims-md",
+   "row": "11a",
+   "why": "(e): a synthetic name the glob `*-claims.md` matches (four of the ten globs match no listed file today), in an added comment.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "// see {name}"
+   },
+   "glob": "*-claims.md",
+   "expect": {
+    "empty": [],
+    "classes": [
+     "e"
+    ]
+   },
+   "today": "observed 2026-11-17: on the sample, classes ['e'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "plant-name-claims-map-json",
+   "row": "11a",
+   "why": "(e): a synthetic name the glob `*-claims-map.json` matches (four of the ten globs match no listed file today), in an added comment.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "// see {name}"
+   },
+   "glob": "*-claims-map.json",
+   "expect": {
+    "empty": [],
+    "classes": [
+     "e"
+    ]
+   },
+   "today": "observed 2026-11-17: on the sample, classes ['e'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "plant-name-handoff-json",
+   "row": "11a",
+   "why": "(e): a synthetic name the glob `*-handoff.json` matches (four of the ten globs match no listed file today), in an added comment.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "// see {name}"
+   },
+   "glob": "*-handoff.json",
+   "expect": {
+    "empty": [],
+    "classes": [
+     "e"
+    ]
+   },
+   "today": "observed 2026-11-17: on the sample, classes ['e'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "plant-name-spec-md",
+   "row": "11a",
+   "why": "(e): a synthetic name the glob `*-spec.md` matches (four of the ten globs match no listed file today), in an added comment.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "// see {name}"
+   },
+   "glob": "*-spec.md",
+   "expect": {
+    "empty": [],
+    "classes": [
+     "e"
+    ]
+   },
+   "today": "observed 2026-11-17: on the sample, classes ['e'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
+  },
+  {
+   "name": "plant-name-design-md",
+   "row": "11a",
+   "why": "(e): a synthetic name the glob `*-design.md` matches (four of the ten globs match no listed file today), in an added comment.",
+   "plant": {
+    "file": "tl",
+    "after": "const TEST_HINT = ",
+    "line": "// see {name}"
+   },
+   "glob": "*-design.md",
+   "expect": {
+    "empty": [],
+    "classes": [
+     "e"
+    ]
+   },
+   "today": "observed 2026-11-17: on the sample, classes ['e'] at the changed line only; then 11a on the real files reads red (ADD(EX) and ADD(TL) hold no line)"
   }
  ]
 }

@@ -487,42 +487,100 @@ cannot hold by chance.
 
 #### C-GLUE-11 · The lines the build adds hold no run's data
 
-**Predicate.** ADD(f) = the lines of f that a line diff (`difflib`) against f₀ marks new (insert or replace, new side),
-for f = EX and TL. Both ADD sets hold at least one line, and no line of either holds: (a) a claim id other than
-`C-GLUE-<digits>`: a match of `\bC-[A-Z]+-[0-9]+\b` outside that family; (b) a run id `\bwf_[0-9a-f]{6,}`; (c) a
-commit-like word: a whole word of 7–64 characters from `[0-9a-f]` with at least one digit and one letter; (d) a quoted
-string (`'`, `"` or a backtick) whose text starts with `/` and a letter, or with `~/`; (e) the base name of a file
-that `git ls-files plugins/truth-loop` lists and that matches `test_*.py`, `*.test.js`, `*.test.ts`, `*.spec.js`,
-`*.spec.ts`, `*-claims.md`, `*-claims-map.json`, `*-handoff.json`, `*-spec.md` or `*-design.md`, this doc's own
-name `loop-glue-claims.md` excepted (like a `C-GLUE` id, a comment may cite this build's own spec). The agnostic check
-(`agnostic_check.py --root . --deny <the user's list>`) exits 0 on the plugin.
-**Scope** the build's EX and TL text. **Evidence** E3 (file bytes, git).
-**Rows.** 11a the build's files.
+**Predicate.** ADD(f) = the lines of f on the new side of every `insert` and `replace` opcode of
+`difflib.SequenceMatcher(None, f₀ lines, f lines, autojunk=False)` (a line = the text split on `\n` only, never
+`splitlines()`; f₀ as §0.1 reads it). A replaced line counts whole, except a hit that the old lines it replaces already
+held (same class, same matched text): a rewritten base line keeps its old text. Row 11a reads f = EX and TL. Row 11b
+reads f = `skills/truth-telling/SKILL.md` and `skills/execute/SKILL.md` (register row 14: run data stays out of the
+plugin) and drops class (d), because their prose holds placeholders such as `/path/to/the/repo`. Each ADD set of the row
+holds at least one line, and no line of any holds: (a) a claim id other than `C-GLUE-<digits>`: a match of
+`\bC-[A-Z]+-[0-9]+\b` outside that family; (b) a run id `\bwf_[0-9a-f]{6,}`; (c) a commit-like word: a whole word (a
+maximal run of word characters) of 7–64 characters from `[0-9a-f]` with at least one digit and one letter; (d) a path
+of this machine: a quote (`'`, `"` or a backtick) directly followed by `/` and a letter, or by `~/` (read wide, so a
+closing quote counts too; a quote alone in a regex literal such as `/'/g` starts nothing: the character before the
+quote is `/`, and the one before that slash is absent or no operand end), or `~/` anywhere, or one of the fourteen
+machine roots (a first folder name between two slashes: `Users`, `home`, `root`, `Volumes`, `private`, `tmp`, `var`,
+`opt`, `etc`, `usr`, `mnt`, `srv`, `Library` and `Applications`) anywhere except right after a word character, a dot
+or `}`; each path start counts one hit; (e) the base name of a file that `git ls-files` lists under the plugin and that matches
+`test_*.py`, `*.test.js`, `*.test.ts`, `*.spec.js`, `*.spec.ts`, `*-claims.md`, `*-claims-map.json`, `*-handoff.json`,
+`*-spec.md` or `*-design.md`, this doc's own name `loop-glue-claims.md` excepted (like a `C-GLUE` id, a comment may
+cite this build's own spec). Row 11a also runs the agnostic check (`agnostic_check.py --root . --deny <the user's
+list>`, from the plugin root, as the plugin gate runs it): exit 0 with no hit; a missing list exits 2 and reads red,
+never a skip. A failure names the file, line, class and length of a hit, never the matched text, a deny-list entry or a
+line.
+**Scope** the build's EX and TL text (11a) and the two SKILL.md files (11b). **Evidence** E3 (file bytes, git); the
+agnostic check adds E1 (its own process).
+**Rows.**
+- 11a EX and TL: both ADD sets hold a line, no hit of the classes (a) to (e), and the agnostic check exits 0.
+- 11b the two SKILL.md files: both ADD sets hold a line, no hit of the classes (a), (b), (c) and (e).
+
+**Violation.** An empty ADD set (the build added nothing to that file, and a check over zero lines proves nothing, T2); a
+line of an ADD set that holds a hit of a class its row reads; the agnostic check exiting with any code but 0.
 **B_f.** Scratch copies of TL with one planted added line each → each red: `// carried from run wf_0a1b2c3d-4e5` (b);
 `const KILL_DEFAULT = '0badc0de1'` (c); `units_regression_files: ['skills/execute/scripts/test_handoff_anchor.py']`
-(e); `// keeps the C-TRUTH-32 order` (a); `const R = '/acme/home/run'` (d). EX₀ and TL₀ themselves (ADD empty) → red.
-**Mutants.** each planted line above.
-**Tautology.** A non-empty ADD keeps the check from passing over zero lines today (T2); each pattern class has its own
-planted line. A pasted kill note has no shape a pattern can catch: C-GLUE-09's 09b (K holds nothing after the sha when
-the note stays absent) catches a built-in note.
-**Today.** ADD empty: red.
+(e); `// keeps the C-TRUTH-32 order` (a); `const R = '/acme/home/run'` (d). The lines of (a), (b), (c) and (e) planted in
+a scratch copy of a SKILL.md → the SKILL.md row red. EX₀, TL₀ and both SKILL.md files at base (ADD empty) → red.
+**Mutants.** the five planted lines above; the same four classes in a SKILL.md (four mutants); a run id planted in EX;
+(c) at its bounds (a 7-character and a 64-character word); (d) in each form (`~/` in double quotes, a backtick quote, a
+double quote, a capital after the slash, an unquoted `~/`, an unquoted path under the first root and one under the `tmp` root, each in a comment);
+(e) one synthetic name per glob (ten mutants); the replace branch (an existing EX line rewritten with a run id; an
+existing TL line rewritten with a new `~/` path; the same TL line given a run id after its old path, where only the new
+hit counts); null target (EX₀, TL₀, each SKILL.md at base); null oracle (the base taken from the build's own text, a
+pinned digest perturbed by one digit, the diff itself: one repeated line 250 times beside an inserted line, and a form
+feed inside a line); a probe deny list that must make the agnostic check exit 1 with hits in EX and TL. Controls, each
+green: an id of this family, this doc's own name, a 6-character and a 65-character hex word, a hex word without a
+digit, one without a letter, a hex run inside a longer word, a relative path, a URL, a `${…}/tmp/` template, `../tmp/`,
+`skills/tmp/notes`, a quote in a regex literal (inline, after a space, at a line's start), a SKILL.md line holding
+`/path/to/the/repo`, and a rewritten TL line that keeps its old `~/` path.
+**Tautology.** A non-empty ADD keeps the check from passing over zero lines today (T2); each class has its own planted
+line, and each glob its own synthetic name (four of the ten match no listed file today, so names taken from the listing
+alone would leave them unchecked). Each bound and each exemption has a control that stays green beside a neighbour that
+goes red, so no class reads wider or narrower than this text; the replace exemption has a control whose old text really
+holds the hit (the test asserts that the exemption acts), so it cannot pass by matching nothing. The base text comes
+from `git show` at the pinned digest, never from the build, and the diff engine has its own probe. A hit prints as
+file, line, class and length, so a failing run never copies run data into a log. A pasted kill note has no shape a
+pattern can catch: C-GLUE-09's 09b (K holds nothing after the sha when the note stays absent) catches a built-in note.
+**Residual (open).** A file the build adds reaches only the agnostic check (it scans the plugin tree against the user's
+list); a hex word in capitals or glued to an underscore is no whole word of (c); an unquoted absolute path under a
+folder outside the fourteen roots escapes (d); a regex literal spelled like a root (`/tmp/g`) reads as a path (a false
+red, never a false pass); (a) reads letter families only.
+**Today.** ADD empty in all four files: red.
 
 #### C-GLUE-12 · Both SKILL.md files name the change where their args sit
 
-**Predicate.** (a) In `skills/truth-telling/SKILL.md`, in the section from `## Step 1` to the next `## ` heading, the
-first fenced block that holds `truth-loop.workflow.js` holds, on its lines from the one holding `args:` to the block's
-end, each of `units_regression_files`, `review_resume`, `kill_sha` and `kill_note` as a whole word, and still each
+**Predicate.** (a) In `skills/truth-telling/SKILL.md`, in the one section from `## Step 1` to the next `## ` heading
+(none or two such sections read red), the first fenced block that holds `truth-loop.workflow.js` holds, on its lines
+from the first one holding `args:` to the block's end, each of `units_regression_files`, `review_resume`, `kill_sha` and
+`kill_note` as a whole word (no word character on either side, so kill_sha never passes on kill_shas), and still each
 word today's args line names (target, repo, base, context_paths, claims_path, test_hint, constraints, slug,
-scripts_dir). (b) In `skills/execute/SKILL.md`, one line of the `## Step 1` section, or of the Step 2 fenced block's
-lines from `args:` to the block's end, holds `later`, `red` and `unit` (any case), and those args lines still name
-repo, handoff, check_script, units, key, spec, test_ids, legacy_handoff, model, reviewModel, trailer and
-build_commands.
+scripts_dir). (b) In `skills/execute/SKILL.md`, one line of the one `## Step 1` section, or of the first fenced block of
+the one `## Step 2` section from its first `args:` line to the block's end, holds `later`, `red` and `unit` as whole
+words in any case (units counts as unit, so red never passes on required, unit on community or later on laterals), and
+those args lines still name repo, handoff, check_script, units, key, spec, test_ids, legacy_handoff, model, reviewModel,
+trailer and build_commands.
 **Scope** the two SKILL.md files. **Evidence** E3.
-**Rows.** 12a the live files after the build; 12b today's files (git show at the base) → red; 12c a copy of the built
-truth-telling SKILL.md with `kill_note` renamed `kill_notes` → red.
-**Mutants.** one name missing (four mutants); the execute line without `red`.
-**Tautology.** A whole-word match, so `kill_sha` never passes on `kill_shas`; the block scope keeps a name in another
-section from counting. C-HAN-10 (§0.6) keeps the execute words it pins.
+**Rows.**
+- 12a the live files after the build: (a) and (b) both hold.
+- 12b today's files (`git show` at the base, full sha256 checked): the checks say NO for exactly the four names and the
+  line missing, every old name present. It holds today, so it pairs with the live-files row and reads red until that
+  row holds.
+- 12c a copy of the built truth-telling SKILL.md with `kill_note` renamed `kill_notes` (whole word, every occurrence):
+  the built file passes (a), the copy misses exactly `kill_note`.
+
+**Violation.** A new name missing from the block's args lines, or only in the prose around them; an old name dropped;
+the line of three words missing, outside its sections, or holding one of them only inside a longer word; a second
+`## Step 1` section.
+**B_f.** The rows on today's files → red (the four names and the line missing, every old name present).
+**Mutants.** each of the four names missing (four mutants); the execute line without `red`, without `later`, with `red`
+only inside required, with `unit` only inside community, with `later` only inside laterals; a plural (kill_shas); the
+four names only outside the block; the line moved to the `## Step 3` section; an old name dropped from each file's args
+lines; the rename of the third row; null oracle: one expected name or word perturbed (kill_notez, laterz). Control,
+green: the line written in capitals.
+**Tautology.** A whole-word match, so `kill_sha` never passes on kill_shas nor `red` on required; the block scope keeps
+a name in another section or in the prose from counting. C-HAN-10 (§0.6) keeps the execute words it pins.
+**Residual (open).** An earlier fenced block that holds `truth-loop.workflow.js` and the four names, ahead of the real
+call block, passes (the first such block is the one read); three words in one line prove no meaning (E4, §3); the
+execute table row "Done = every id green" sits outside the checked region and may keep today's text.
 **Today.** red.
 
 ---

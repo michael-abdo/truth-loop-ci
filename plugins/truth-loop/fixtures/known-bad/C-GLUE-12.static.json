@@ -4,7 +4,7 @@
  "doc": "docs/specs/loop-glue-claims.md",
  "rows": {
   "12a": {
-   "why": "The live files after the build: in skills/truth-telling/SKILL.md the first fenced block of the one ## Step 1 section that holds truth-loop.workflow.js names units_regression_files, review_resume, kill_sha and kill_note as whole words on its lines from the first args: line to the block's end, beside today's nine words; in skills/execute/SKILL.md one line of ## Step 1, or of the Step 2 fenced block's lines from args: on, holds later, red and unit (any case), and those args lines still name the twelve args.",
+   "why": "The live files after the build: in skills/truth-telling/SKILL.md the first fenced block of the one ## Step 1 section that holds truth-loop.workflow.js names units_regression_files, review_resume, kill_sha and kill_note as whole words on its lines from the first args: line to the block's end, beside today's nine words; in skills/execute/SKILL.md one line of ## Step 1, or of the Step 2 fenced block's lines from args: on, holds later, red and unit as whole words (any case), and those args lines still name the twelve args.",
    "setup": {
     "truth": "build",
     "execute": "build"
@@ -21,7 +21,7 @@
      "missing_names": []
     }
    },
-   "today": "observed 2026-11-16: red; the truth-telling args lines miss all four names (today's nine present); no execute line holds later, red and unit (the twelve names present)"
+   "today": "observed 2026-11-17: red; the truth-telling args lines miss all four names (today's nine present); no execute line holds later, red and unit (the twelve names present)"
   },
   "12b": {
    "why": "Today's files (git show at base 09ee981b, full sha256 checked): the check says NO for exactly the named reason (the four names and the later/red/unit line missing) while every old name still reads present. Paired with 12a, a half that needs the build.",
@@ -47,7 +47,7 @@
     }
    },
    "pair": "12a",
-   "today": "observed 2026-11-16: the base half holds (exactly the four names and the line missing, every old name present); its pair 12a reads red"
+   "today": "observed 2026-11-17: the base half holds (exactly the four names and the line missing, every old name present); its pair 12a reads red"
   },
   "12c": {
    "why": "A copy of the built truth-telling SKILL.md with kill_note renamed kill_notes (whole word, every occurrence): the built file passes (a), the copy misses exactly kill_note.",
@@ -72,7 +72,7 @@
      "missing_old": []
     }
    },
-   "today": "observed 2026-11-16: red; the live file misses all four names before the rename, so the copy misses four, not only kill_note"
+   "today": "observed 2026-11-17: red; the live file misses all four names before the rename, so the copy misses four, not only kill_note"
   }
  },
  "mutants": [
@@ -100,7 +100,7 @@
      "missing_names": []
     }
    },
-   "today": "observed 2026-11-16: on the sample, exactly units_regression_files missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+   "today": "observed 2026-11-17: on the sample, exactly units_regression_files missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
   },
   {
    "name": "no-review_resume",
@@ -126,7 +126,7 @@
      "missing_names": []
     }
    },
-   "today": "observed 2026-11-16: on the sample, exactly review_resume missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+   "today": "observed 2026-11-17: on the sample, exactly review_resume missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
   },
   {
    "name": "no-kill_sha",
@@ -152,7 +152,7 @@
      "missing_names": []
     }
    },
-   "today": "observed 2026-11-16: on the sample, exactly kill_sha missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+   "today": "observed 2026-11-17: on the sample, exactly kill_sha missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
   },
   {
    "name": "no-kill_note",
@@ -178,7 +178,7 @@
      "missing_names": []
     }
    },
-   "today": "observed 2026-11-16: on the sample, exactly kill_note missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+   "today": "observed 2026-11-17: on the sample, exactly kill_note missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
   },
   {
    "name": "execute-line-without-red",
@@ -202,7 +202,79 @@
      "missing_names": []
     }
    },
-   "today": "observed 2026-11-16: on the sample, no line holds later, red and unit; then 12a on the real files reads red (no new name, no later/red/unit line)"
+   "today": "observed 2026-11-17: on the sample, no line holds later, red and unit; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "execute-red-only-inside-a-longer-word",
+   "why": "The doc's whole-word rule: `red` only inside `required` (a substring check would pass it).",
+   "edits": [
+    {
+     "file": "execute",
+     "find": "may read red by design",
+     "replace": "may read required by design"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": false,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, no line holds later, red and unit as whole words (red sits only inside required); then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "execute-unit-only-inside-a-longer-word",
+   "why": "The doc's whole-word rule: `unit` only inside `community` (a substring check would pass it).",
+   "edits": [
+    {
+     "file": "execute",
+     "find": "While a unit runs, the test ids of later units may read red by design (their code does not exist yet): the builder and every lens neither fix nor block on them, and every id of this unit and of every earlier unit stays green.\n",
+     "replace": "While the community runs, the test ids of later ones may read red by design (their code does not exist yet): the builder and every lens neither fix nor block on them, and every id of this one and of every earlier one stays green.\n"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": false,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, no line holds later, red and unit as whole words (unit sits only inside community); then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "execute-later-only-inside-a-longer-word",
+   "why": "The whole-word rule for `later`: it sits only inside `laterals`.",
+   "edits": [
+    {
+     "file": "execute",
+     "find": "of later units may",
+     "replace": "of laterals units may"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": false,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, no line holds later, red and unit as whole words (later sits only inside laterals); then 12a on the real files reads red (no new name, no later/red/unit line)"
   },
   {
    "name": "null-oracle-expected-name",
@@ -229,7 +301,31 @@
      "missing_names": []
     }
    },
-   "today": "observed 2026-11-16: on the sample, exactly kill_notez missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+   "today": "observed 2026-11-17: on the sample, exactly kill_notez missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "null-oracle-expected-word",
+   "why": "0.4's null oracle for (b): one expected word perturbed (later read as laterz) on the unchanged sample must read red.",
+   "oracle": {
+    "execute_words": [
+     "laterz",
+     "red",
+     "unit"
+    ]
+   },
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": false,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, no line holds laterz, red and unit; then 12a on the real files reads red (no new name, no later/red/unit line)"
   },
   {
    "name": "rename-kill_note",
@@ -253,7 +349,7 @@
      "missing_names": []
     }
    },
-   "today": "observed 2026-11-16: on the sample, exactly kill_note missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+   "today": "observed 2026-11-17: on the sample, exactly kill_note missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
   },
   {
    "name": "kill_sha-plural",
@@ -279,7 +375,7 @@
      "missing_names": []
     }
    },
-   "today": "observed 2026-11-16: on the sample, exactly kill_sha missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+   "today": "observed 2026-11-17: on the sample, exactly kill_sha missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
   },
   {
    "name": "names-outside-the-block",
@@ -308,7 +404,7 @@
      "missing_names": []
     }
    },
-   "today": "observed 2026-11-16: on the sample, all four missing from the args lines; then 12a on the real files reads red (no new name, no later/red/unit line)"
+   "today": "observed 2026-11-17: on the sample, all four missing from the args lines; then 12a on the real files reads red (no new name, no later/red/unit line)"
   },
   {
    "name": "execute-line-in-step-3",
@@ -337,7 +433,7 @@
      "missing_names": []
     }
    },
-   "today": "observed 2026-11-16: on the sample, no line of the scope holds later, red and unit; then 12a on the real files reads red (no new name, no later/red/unit line)"
+   "today": "observed 2026-11-17: on the sample, no line of the scope holds later, red and unit; then 12a on the real files reads red (no new name, no later/red/unit line)"
   },
   {
    "name": "execute-line-without-later",
@@ -361,7 +457,7 @@
      "missing_names": []
     }
    },
-   "today": "observed 2026-11-16: on the sample, no line holds later, red and unit; then 12a on the real files reads red (no new name, no later/red/unit line)"
+   "today": "observed 2026-11-17: on the sample, no line holds later, red and unit; then 12a on the real files reads red (no new name, no later/red/unit line)"
   },
   {
    "name": "truth-args-without-scripts_dir",
@@ -387,7 +483,7 @@
      "missing_names": []
     }
    },
-   "today": "observed 2026-11-16: on the sample, exactly scripts_dir missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+   "today": "observed 2026-11-17: on the sample, exactly scripts_dir missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
   },
   {
    "name": "execute-args-without-build_commands",
@@ -413,7 +509,7 @@
      ]
     }
    },
-   "today": "observed 2026-11-16: on the sample, exactly build_commands missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+   "today": "observed 2026-11-17: on the sample, exactly build_commands missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
   },
   {
    "name": "control-any-case",
@@ -438,7 +534,7 @@
      "missing_names": []
     }
    },
-   "today": "observed 2026-11-16: on the sample, the line still counts; then 12a on the real files reads red"
+   "today": "observed 2026-11-17: on the sample, the line still counts; then 12a on the real files reads red (no new name, no later/red/unit line)"
   }
  ]
 }
