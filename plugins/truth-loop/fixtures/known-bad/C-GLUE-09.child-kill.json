@@ -1,0 +1,811 @@
+{
+  "claim": "C-GLUE-09",
+  "doc": "docs/specs/loop-glue-claims.md",
+  "lane": "child-kill",
+  "what": "kill_sha (with kill_note) ends each call to the four kill prompts with a line break and K; every other call but the handoff, the logs and any throw stay TL0's. Rows run TL0 and TL under the TL stub.",
+  "rows": {
+    "09a": {
+      "why": "plain with spec_path, kill_sha and a note: the four prompts end with the KILL line, sha then note",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "kill_sha": "abc1234",
+          "kill_note": "acme kill rows: M7, M9"
+        }
+      },
+      "expect": {
+        "kill_calls": {
+          "claims-check-final": 1,
+          "claims-check-spec": 1,
+          "claims-recheck": 1,
+          "equivalents-judge": 1
+        },
+        "throw": false
+      },
+      "today": "red: TL0 adds no KILL line"
+    },
+    "09b": {
+      "why": "a 40-hex kill_sha and no note: each ends `KILL ` plus that sha and nothing after (a built-in or `undefined` note reads red); the base arg moves off the stub's default, which equals this sha, so no build can pass by naming the base",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "kill_sha": "0123456789abcdef0123456789abcdef01234567",
+          "base": "fedcba9876543210fedcba9876543210fedcba98"
+        }
+      },
+      "expect": {
+        "kill_calls": {
+          "claims-check-final": 1,
+          "claims-check-spec": 1,
+          "claims-recheck": 1,
+          "equivalents-judge": 1
+        },
+        "throw": false
+      },
+      "today": "red: TL0 adds no KILL line"
+    },
+    "09c": {
+      "why": "gate mode with the truth-phases row 32a's base facts (carried names): the re-check and judge prompts hold the carried text, then the hard rules, then K as the last line; the base-read prompt stays TL0's",
+      "setup": {
+        "from_carried_row": "32a",
+        "args": {
+          "kill_sha": "abc1234",
+          "kill_note": "acme kill rows: row-a, row-b"
+        }
+      },
+      "expect": {
+        "kill_calls": {
+          "claims-check-final": 1,
+          "claims-check-spec": 1,
+          "claims-recheck": 1,
+          "equivalents-judge": 1
+        },
+        "throw": false,
+        "carried": true,
+        "need_labels": [
+          "facts-base"
+        ]
+      },
+      "today": "red: the prompts end with the hard rules, no K"
+    },
+    "09d": {
+      "why": "the re-check's and the judge's first model (model-c) answer nothing, so opus answers each on a fallback call: each of the two calls per label ends with exactly one K",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "kill_sha": "abc1234",
+          "kill_note": "acme kill rows: M7, M9"
+        },
+        "recheck": {
+          "model-c": null,
+          "opus": "clean"
+        },
+        "judge": {
+          "model-c": null,
+          "opus": "clean"
+        }
+      },
+      "expect": {
+        "kill_calls": {
+          "claims-check-final": 1,
+          "claims-check-spec": 1,
+          "claims-recheck": 2,
+          "equivalents-judge": 2
+        },
+        "throw": false
+      },
+      "today": "red: no K on any of the six calls"
+    },
+    "09e": {
+      "why": "no spec_path: three prompts end with K and no claims-check-spec call exists on either side",
+      "setup": {
+        "mode": "plain",
+        "drop_args": [
+          "spec_path"
+        ],
+        "args": {
+          "kill_sha": "abc1234",
+          "kill_note": "acme kill rows: M7, M9"
+        }
+      },
+      "expect": {
+        "kill_calls": {
+          "claims-check-final": 1,
+          "claims-check-spec": 0,
+          "claims-recheck": 1,
+          "equivalents-judge": 1
+        },
+        "throw": false
+      },
+      "today": "red: no K"
+    },
+    "09f": {
+      "why": "lane mode: claims-check, the tests lanes, tests-merge, the review lanes and review-merge stay TL0's (a kill re-run replays the review and never rewrites the merged kill rows)",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "test_units": [
+            {
+              "key": "lane-a",
+              "claim_ids": [
+                "C-ACME-01"
+              ],
+              "brief": "the first acme claim",
+              "new_test_file": "tests/test_lane_a.py"
+            },
+            {
+              "key": "lane-b",
+              "claim_ids": [
+                "C-ACME-02"
+              ],
+              "brief": "the second acme claim",
+              "new_test_file": "tests/test_lane_b.py"
+            }
+          ],
+          "units_test_files": [
+            "tests/test_base.py"
+          ],
+          "kill_sha": "abc1234",
+          "kill_note": "acme kill rows: M7, M9"
+        }
+      },
+      "expect": {
+        "kill_calls": {
+          "claims-check-final": 1,
+          "claims-check-spec": 1,
+          "claims-recheck": 1,
+          "equivalents-judge": 1
+        },
+        "throw": false,
+        "need_labels": [
+          "claims-check",
+          "tests:lane-a",
+          "tests:lane-b",
+          "tests-merge",
+          "review:lane-a",
+          "review:lane-b",
+          "review-merge"
+        ]
+      },
+      "today": "red: no K"
+    },
+    "09g": {
+      "why": "a note with quotes, a dollar, backticks and a non-ASCII letter rides verbatim (an escape reads red)",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "kill_sha": "abc1234",
+          "kill_note": "it's \"quoted\" $HOME `x` ü"
+        }
+      },
+      "expect": {
+        "kill_calls": {
+          "claims-check-final": 1,
+          "claims-check-spec": 1,
+          "claims-recheck": 1,
+          "equivalents-judge": 1
+        },
+        "throw": false
+      },
+      "today": "red: no K"
+    },
+    "09h": {
+      "why": "the final claims check answers findings: the throw equals TL0's and that one prompt ends with K",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "kill_sha": "abc1234",
+          "kill_note": "acme kill rows: M7, M9"
+        },
+        "answers": {
+          "claims-check-final": {
+            "ok": false,
+            "exit": 1,
+            "report": "{\"ok\": false, \"exit\": 1, \"counts\": {\"claims\": 2}, \"orphan_claims\": [\"C-ACME-02\"]}"
+          }
+        }
+      },
+      "expect": {
+        "kill_calls": {
+          "claims-check-final": 1,
+          "claims-check-spec": 0,
+          "claims-recheck": 0,
+          "equivalents-judge": 0
+        },
+        "throw": {
+          "starts": "claims-check still reports findings after review"
+        }
+      },
+      "today": "red: the final check prompt has no K (the throw itself holds today)"
+    },
+    "09i": {
+      "why": "09a run twice gives identical records: the same args give the same prompts, the workflow cache's key",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "kill_sha": "abc1234",
+          "kill_note": "acme kill rows: M7, M9"
+        }
+      },
+      "expect": {
+        "kill_calls": {
+          "claims-check-final": 1,
+          "claims-check-spec": 1,
+          "claims-recheck": 1,
+          "equivalents-judge": 1
+        },
+        "throw": false,
+        "repeat": true
+      },
+      "today": "red: the 09a half (the repeat half holds today)"
+    },
+    "09j": {
+      "why": "a note of 200,000 characters rides verbatim, uncut (the doc names no maximum length): a cap at 200, 65,536 or 100,000 characters reads red",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "kill_sha": "abc1234",
+          "kill_note": {
+            "each": "M%06d,",
+            "times": 25000
+          }
+        }
+      },
+      "expect": {
+        "kill_calls": {
+          "claims-check-final": 1,
+          "claims-check-spec": 1,
+          "claims-recheck": 1,
+          "equivalents-judge": 1
+        },
+        "throw": false,
+        "note_len": 200000
+      },
+      "today": "red: no K"
+    },
+    "09k": {
+      "why": "a note of odd characters rides verbatim: a tab, two spaces in a row, a backslash then n, $& and $$ (and the two other $ patterns), the text ${kill_sha}, an e with a combining accent (U+0301), the ligature U+FB01, an escape (U+001B) and a line separator (U+2028); a build that tidies any of them reads red",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "kill_sha": "abc1234",
+          "kill_note": "tab:\there|two  spaces|back\\slash n: \\n|$& $$ $` $'|${kill_sha}|e\u0301|\ufb01|esc:\u001b|sep:\u2028|end"
+        }
+      },
+      "expect": {
+        "kill_calls": {
+          "claims-check-final": 1,
+          "claims-check-spec": 1,
+          "claims-recheck": 1,
+          "equivalents-judge": 1
+        },
+        "throw": false
+      },
+      "today": "red: no K"
+    },
+    "09l": {
+      "why": "a note of one space is a note (the doc's value rule: a non-empty string): K is KILL, the sha, one space and that space; a build that reads a blank note as none reads red",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "kill_sha": "abc1234",
+          "kill_note": " "
+        }
+      },
+      "expect": {
+        "kill_calls": {
+          "claims-check-final": 1,
+          "claims-check-spec": 1,
+          "claims-recheck": 1,
+          "equivalents-judge": 1
+        },
+        "throw": false
+      },
+      "today": "red: no K"
+    },
+    "09m": {
+      "why": "a note with two leading and two trailing spaces rides verbatim, so a trimmed note reads red (the doc names a trimmed note a violation)",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "kill_sha": "abc1234",
+          "kill_note": "  acme note, padded  "
+        }
+      },
+      "expect": {
+        "kill_calls": {
+          "claims-check-final": 1,
+          "claims-check-spec": 1,
+          "claims-recheck": 1,
+          "equivalents-judge": 1
+        },
+        "throw": false
+      },
+      "today": "red: no K"
+    }
+  },
+  "mutants": [
+    {
+      "name": "no-kill-line-on-claims-check-final",
+      "doc": "each of the four without K (four mutants)",
+      "rows": [
+        "09a"
+      ],
+      "edits": [
+        {
+          "find": "claimsCheckPromptFixed(WT('review'), review.branch) + KILL_LINE, {",
+          "replace": "claimsCheckPromptFixed(WT('review'), review.branch), {"
+        }
+      ],
+      "problem_contains": "(claims-check-final): the prompt is not TL0's prompt, a line break, then K",
+      "why": "a cached final check would stand in for a live one (T8)"
+    },
+    {
+      "name": "no-kill-line-on-claims-check-spec",
+      "doc": "each of the four without K (four mutants)",
+      "rows": [
+        "09a"
+      ],
+      "edits": [
+        {
+          "find": "${SAFETY}${KILL_LINE}`, { label: 'claims-check-spec',",
+          "replace": "${SAFETY}`, { label: 'claims-check-spec',"
+        }
+      ],
+      "problem_contains": "(claims-check-spec): the prompt is not TL0's prompt, a line break, then K",
+      "why": "a cached spec check would stand in for a live one"
+    },
+    {
+      "name": "no-kill-line-on-claims-recheck",
+      "doc": "each of the four without K (four mutants)",
+      "rows": [
+        "09a"
+      ],
+      "edits": [
+        {
+          "find": "${CARRIED_CLAIMS_TEXT}\n${SAFETY}${KILL_LINE}`",
+          "replace": "${CARRIED_CLAIMS_TEXT}\n${SAFETY}`"
+        }
+      ],
+      "problem_contains": "(claims-recheck): the prompt is not TL0's prompt, a line break, then K",
+      "why": "a cached re-check verdict would stand in for a live one"
+    },
+    {
+      "name": "no-kill-line-on-equivalents-judge",
+      "doc": "each of the four without K (four mutants)",
+      "rows": [
+        "09a"
+      ],
+      "edits": [
+        {
+          "find": "${CARRIED_MUTANTS_TEXT}\n${SAFETY}${KILL_LINE}`",
+          "replace": "${CARRIED_MUTANTS_TEXT}\n${SAFETY}`"
+        }
+      ],
+      "problem_contains": "(equivalents-judge): the prompt is not TL0's prompt, a line break, then K",
+      "why": "a cached judge verdict would stand in for a live one"
+    },
+    {
+      "name": "kill-line-before-the-hard-rules",
+      "doc": "K before the hard rules (09c)",
+      "rows": [
+        "09c"
+      ],
+      "edits": [
+        {
+          "find": "${CARRIED_CLAIMS_TEXT}\n${SAFETY}${KILL_LINE}`",
+          "replace": "${CARRIED_CLAIMS_TEXT}${KILL_LINE}\n${SAFETY}`"
+        },
+        {
+          "find": "${CARRIED_MUTANTS_TEXT}\n${SAFETY}${KILL_LINE}`",
+          "replace": "${CARRIED_MUTANTS_TEXT}${KILL_LINE}\n${SAFETY}`"
+        }
+      ],
+      "problem_contains": "then the hard rules, then K as the last line",
+      "why": "K must sit after the carried text and the hard rules (the carried-names order)"
+    },
+    {
+      "name": "kill-line-before-the-carried-text",
+      "rows": [
+        "09c"
+      ],
+      "edits": [
+        {
+          "find": "${CARRIED_CLAIMS_TEXT}\n${SAFETY}${KILL_LINE}`",
+          "replace": "${KILL_LINE}${CARRIED_CLAIMS_TEXT}\n${SAFETY}`"
+        },
+        {
+          "find": "${CARRIED_MUTANTS_TEXT}\n${SAFETY}${KILL_LINE}`",
+          "replace": "${KILL_LINE}${CARRIED_MUTANTS_TEXT}\n${SAFETY}`"
+        }
+      ],
+      "problem_contains": "then the hard rules, then K as the last line",
+      "why": "violation: K before the carried text"
+    },
+    {
+      "name": "note-trimmed",
+      "rows": [
+        "09m"
+      ],
+      "edits": [
+        {
+          "find": "` ${A.kill_note}`",
+          "replace": "` ${String(A.kill_note).trim()}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "violation: a note trimmed (the note rides verbatim)",
+      "doc": "the note trimmed (09m)"
+    },
+    {
+      "name": "kill-line-on-the-base-read-prompt",
+      "doc": "K on the base-read prompt",
+      "rows": [
+        "09c"
+      ],
+      "edits": [
+        {
+          "find": "${SAFETY}`, { label: 'facts-base',",
+          "replace": "${SAFETY}${KILL_LINE}`, { label: 'facts-base',"
+        }
+      ],
+      "problem_contains": "(facts-base): the prompt is not TL0's prompt (",
+      "why": "K reaches only the four kill prompts"
+    },
+    {
+      "name": "kill-line-twice-on-the-fallback-call",
+      "doc": "K added inside the fallback, so twice on the second call (09d)",
+      "rows": [
+        "09d"
+      ],
+      "edits": [
+        {
+          "find": "recheck = await agent(recheckPrompt, { label: 'claims-recheck', phase: 'Review', model: recheckAlt,",
+          "replace": "recheck = await agent(recheckPrompt + KILL_LINE, { label: 'claims-recheck', phase: 'Review', model: recheckAlt,"
+        },
+        {
+          "find": "equiv = await agent(equivPrompt, { label: 'equivalents-judge', phase: 'Review', model: recheckAlt,",
+          "replace": "equiv = await agent(equivPrompt + KILL_LINE, { label: 'equivalents-judge', phase: 'Review', model: recheckAlt,"
+        }
+      ],
+      "problem_contains": "(claims-recheck): the prompt is not TL0's prompt, a line break, then K",
+      "why": "each call ends with one K, the fallback call too"
+    },
+    {
+      "name": "note-cut-at-200-characters",
+      "doc": "the note cut at 200 characters (09j)",
+      "rows": [
+        "09j"
+      ],
+      "edits": [
+        {
+          "find": "` ${A.kill_note}`",
+          "replace": "` ${String(A.kill_note).slice(0, 200)}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "the note rides verbatim, uncut"
+    },
+    {
+      "name": "note-escaped-through-J",
+      "doc": "the note escaped through J (09g)",
+      "rows": [
+        "09g"
+      ],
+      "edits": [
+        {
+          "find": "` ${A.kill_note}`",
+          "replace": "` ${JSON.stringify(A.kill_note).slice(1, -1)}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "the note rides verbatim; 09a's plain note escapes to itself, so only 09g's quotes catch this"
+    },
+    {
+      "name": "note-cut-at-65536-characters",
+      "doc": "the note cut at 65,536 characters (09j)",
+      "rows": [
+        "09j"
+      ],
+      "edits": [
+        {
+          "find": "` ${A.kill_note}`",
+          "replace": "` ${String(A.kill_note).slice(0, 65536)}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "a cap at the size of a GitHub comment: the note rides uncut, however long"
+    },
+    {
+      "name": "note-cut-at-100000-characters",
+      "doc": "the note cut at 100,000 characters (09j)",
+      "rows": [
+        "09j"
+      ],
+      "edits": [
+        {
+          "find": "` ${A.kill_note}`",
+          "replace": "` ${String(A.kill_note).slice(0, 100000)}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "a round cap just under the row's 200,000 characters"
+    },
+    {
+      "name": "note-tab-changed-to-a-space",
+      "doc": "a tab turned into a space (09k)",
+      "rows": [
+        "09k"
+      ],
+      "edits": [
+        {
+          "find": "` ${A.kill_note}`",
+          "replace": "` ${String(A.kill_note).replace(/\\t/g, ' ')}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "violation: the note changed in one character"
+    },
+    {
+      "name": "note-spaces-squeezed",
+      "doc": "two spaces in a row squeezed to one (09k)",
+      "rows": [
+        "09k"
+      ],
+      "edits": [
+        {
+          "find": "` ${A.kill_note}`",
+          "replace": "` ${String(A.kill_note).replace(/ {2,}/g, ' ')}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "violation: whitespace tidied inside the note"
+    },
+    {
+      "name": "note-backslash-n-turned-into-a-line-break",
+      "doc": "a backslash and `n` turned into a line break (09k)",
+      "rows": [
+        "09k"
+      ],
+      "edits": [
+        {
+          "find": "` ${A.kill_note}`",
+          "replace": "` ${String(A.kill_note).replace(/\\\\n/g, '\\n')}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "violation: an escape read back in: the note would span two lines, so K no longer ends the prompt"
+    },
+    {
+      "name": "note-passed-through-string-replace",
+      "doc": "the note passed through `String.replace`, so `$&` and `$$` expand (09k)",
+      "rows": [
+        "09k"
+      ],
+      "edits": [
+        {
+          "find": "` ${A.kill_note}`",
+          "replace": "`${' {note}'.replace('{note}', A.kill_note)}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "a note used as a replacement string: $&, $$ and the other $ patterns expand"
+    },
+    {
+      "name": "note-normalized-to-NFC",
+      "doc": "the note normalized to NFC (09k)",
+      "rows": [
+        "09k"
+      ],
+      "edits": [
+        {
+          "find": "` ${A.kill_note}`",
+          "replace": "` ${String(A.kill_note).normalize('NFC')}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "violation: the note changed (e plus U+0301 composes to one letter)"
+    },
+    {
+      "name": "note-normalized-to-NFKC",
+      "doc": "the note normalized to NFKC (09k)",
+      "rows": [
+        "09k"
+      ],
+      "edits": [
+        {
+          "find": "` ${A.kill_note}`",
+          "replace": "` ${String(A.kill_note).normalize('NFKC')}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "violation: the note changed (the ligature becomes two letters)"
+    },
+    {
+      "name": "note-control-characters-stripped",
+      "doc": "control characters other than the tab stripped (09k)",
+      "rows": [
+        "09k"
+      ],
+      "edits": [
+        {
+          "find": "` ${A.kill_note}`",
+          "replace": "` ${String(A.kill_note).replace(/[\\u0000-\\u0008\\u000b-\\u001f\\u007f]/g, '')}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "violation: the escape character leaves the note (the tab stays, so only the escape reads red)"
+    },
+    {
+      "name": "note-line-separator-stripped",
+      "doc": "the line separator U+2028 stripped (09k)",
+      "rows": [
+        "09k"
+      ],
+      "edits": [
+        {
+          "find": "` ${A.kill_note}`",
+          "replace": "` ${String(A.kill_note).replace(/\\u2028/g, '')}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "violation: the line separator leaves the note"
+    },
+    {
+      "name": "note-placeholder-filled-with-the-sha",
+      "doc": "`${kill_sha}` inside the note filled with the sha (09k)",
+      "rows": [
+        "09k"
+      ],
+      "edits": [
+        {
+          "find": "`\\nKILL ${A.kill_sha}${A.kill_note === undefined ? '' : ` ${A.kill_note}`}`",
+          "replace": "`\\n${'KILL ${kill_sha}${kill_note}'.replace('${kill_note}', () => A.kill_note === undefined ? '' : ' ' + A.kill_note).replaceAll('${kill_sha}', A.kill_sha)}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "K filled from a template, the note first and the sha after: the note's own ${kill_sha} text gets filled too"
+    },
+    {
+      "name": "blank-note-read-as-no-note",
+      "doc": "a note of one space read as no note (09l)",
+      "rows": [
+        "09l"
+      ],
+      "edits": [
+        {
+          "find": "${A.kill_note === undefined ? '' : ` ${A.kill_note}`}",
+          "replace": "${A.kill_note === undefined || String(A.kill_note).trim() === '' ? '' : ` ${A.kill_note}`}"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "a one-space note is a valid note (a non-empty string): K keeps its two spaces after the sha"
+    },
+    {
+      "name": "kill-line-on-claims-check",
+      "rows": [
+        "09a"
+      ],
+      "edits": [
+        {
+          "find": "const check1 = await agent(claimsCheckPrompt(WT('tests'), tests.r.branch), {",
+          "replace": "const check1 = await agent(claimsCheckPrompt(WT('tests'), tests.r.branch) + KILL_LINE, {"
+        }
+      ],
+      "problem_contains": "(claims-check): the prompt is not TL0's prompt (",
+      "why": "violation: K in claims-check (the first check replays from the cache)"
+    },
+    {
+      "name": "kill-line-on-the-review-prompt",
+      "rows": [
+        "09a"
+      ],
+      "edits": [
+        {
+          "find": "const one = await reviewOnce(reviewPrompt, 'review')",
+          "replace": "const one = await reviewOnce(reviewPrompt + KILL_LINE, 'review')"
+        }
+      ],
+      "problem_contains": "(review): the prompt is not TL0's prompt (",
+      "why": "violation: K in a review prompt re-runs the review, which could rewrite the merged kill rows (loophole 7)"
+    },
+    {
+      "name": "kill-line-on-the-lane-review-prompts",
+      "rows": [
+        "09f"
+      ],
+      "edits": [
+        {
+          "find": "`, `review:${u.key}`)))",
+          "replace": "` + KILL_LINE, `review:${u.key}`)))"
+        }
+      ],
+      "problem_contains": "(review:lane-a): the prompt is not TL0's prompt (",
+      "why": "violation: K in a lane review prompt (loophole 7, lane mode)"
+    },
+    {
+      "name": "note-before-the-sha",
+      "rows": [
+        "09a"
+      ],
+      "edits": [
+        {
+          "find": "`\\nKILL ${A.kill_sha}${A.kill_note === undefined ? '' : ` ${A.kill_note}`}`",
+          "replace": "`\\nKILL ${A.kill_note === undefined ? '' : `${A.kill_note} `}${A.kill_sha}`"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "violation: the note before the sha"
+    },
+    {
+      "name": "built-in-note-when-absent",
+      "rows": [
+        "09b"
+      ],
+      "edits": [
+        {
+          "find": "${A.kill_note === undefined ? '' : ` ${A.kill_note}`}",
+          "replace": "${A.kill_note === undefined ? ' acme kill rows' : ` ${A.kill_note}`}"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "K holds nothing after the sha when the note stays absent (a pasted note reads red)"
+    },
+    {
+      "name": "undefined-note-when-absent",
+      "rows": [
+        "09b"
+      ],
+      "edits": [
+        {
+          "find": "${A.kill_note === undefined ? '' : ` ${A.kill_note}`}",
+          "replace": "${` ${A.kill_note}`}"
+        }
+      ],
+      "problem_contains": "then K",
+      "why": "KILL <sha> undefined when the note stays absent"
+    },
+    {
+      "name": "kill-line-twice",
+      "rows": [
+        "09a"
+      ],
+      "edits": [
+        {
+          "find": "claimsCheckPromptFixed(WT('review'), review.branch) + KILL_LINE, {",
+          "replace": "claimsCheckPromptFixed(WT('review'), review.branch) + KILL_LINE + KILL_LINE, {"
+        }
+      ],
+      "problem_contains": "(claims-check-final): the prompt is not TL0's prompt, a line break, then K",
+      "why": "violation: K twice"
+    },
+    {
+      "name": "clock-stamp-on-the-handoff-prompt",
+      "rows": [
+        "09i"
+      ],
+      "edits": [
+        {
+          "find": "const handoff = await agent(handoffPrompt, {",
+          "replace": "const handoff = await agent(handoffPrompt + '\\n' + new Intl.DateTimeFormat('en-US', { hour: 'numeric', minute: 'numeric', second: 'numeric', fractionalSecondDigits: 3, hour12: false }).format(), {"
+        }
+      ],
+      "problem_contains": "a repeat run of the same row gives another record",
+      "why": "a changing value in a prompt the 09a half does not read (the handoff's) still reads red: the repeat run differs (the stub throws on Date.now and Math.random, not on Intl's clock)"
+    },
+    {
+      "name": "oracle-k-one-word",
+      "rows": [
+        "09a"
+      ],
+      "oracle": {
+        "k_replace": [
+          "KILL ",
+          "KILLS "
+        ]
+      },
+      "problem_contains": "then K",
+      "why": "null-oracle (claims 0.4): one word of the expected K changed turns the row red on the sample"
+    }
+  ]
+}

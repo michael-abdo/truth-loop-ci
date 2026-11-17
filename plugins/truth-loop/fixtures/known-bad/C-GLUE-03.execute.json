@@ -1,0 +1,1150 @@
+{
+ "claim": "C-GLUE-03",
+ "doc": "docs/specs/loop-glue-claims.md",
+ "lane": "execute",
+ "what": "Execute statuses, labels, order, options, rows, logs, phase titles and refusals stay today's; no verdict gets filtered and no new arg or unit key gets read. Each row compares with EX0 (the same args and stub answers) and with the doc's row; 03e also scans EX's text for its args reads and the run records every read of a unit.",
+ "cases": [
+  {
+   "name": "03a",
+   "why": "= 01b: labels and order, each call's model, effort, phase and schema, u1's blocked row whole, the logs: all EX0's; the run stops after u1",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_b2",
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "u3",
+      "spec": "stub unit u3: touch only src/u3/",
+      "test_ids": [
+       "tests/test_acme.py::test_c1"
+      ]
+     }
+    ],
+    "block": [
+     "verify:spec:u1",
+     "verify:spec:u1:r1",
+     "verify:spec:u1:r2"
+    ]
+   },
+   "expect": {
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2"
+    ],
+    "returned": [
+     {
+      "unit": "u1",
+      "status": "blocked",
+      "commits": [
+       "stub",
+       "stub",
+       "stub"
+      ],
+      "notes": "stub\n--- fix round 1: stub\n--- fix round 2: stub",
+      "blocking": [
+       {
+        "file": "-",
+        "problem": "stub",
+        "required_fix": "stub"
+       }
+      ],
+      "minor": [],
+      "anchor": {
+       "commit": "@COMMIT@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@DIGEST@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "holds today: 16 calls, u1 blocked, the run stops"
+  },
+  {
+   "name": "03b",
+   "why": "01a, every verify:tests:u1 round names b2's id (a later id) as blocking and c1's id (another later id) in a minor note, and the implementer and both fixers answer summaries whose notes name b2, c1 and b1 (later ids): u1 stays blocked with that blocking item, that minor note and the three notes, whole and joined as EX0 joins them, and the run stops after u1, as on EX0 (no filter turns a real block into a pass or drops a note, a verdict item or a summary text from a prompt or from the row)",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_b2",
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "u3",
+      "spec": "stub unit u3: touch only src/u3/",
+      "test_ids": [
+       "tests/test_acme.py::test_c1"
+      ]
+     }
+    ],
+    "answers": {
+     "implement:u1": {
+      "commits": [
+       "stub"
+      ],
+      "files": [],
+      "unit_tests_green": true,
+      "gates_passed": true,
+      "notes": "built; tests/test_acme.py::test_b2 stays red until u2 lands"
+     },
+     "fix:u1:r1": {
+      "commits": [
+       "stub"
+      ],
+      "files": [],
+      "unit_tests_green": true,
+      "gates_passed": true,
+      "notes": "left tests/test_acme.py::test_c1 for u3"
+     },
+     "fix:u1:r2": {
+      "commits": [
+       "stub"
+      ],
+      "files": [],
+      "unit_tests_green": true,
+      "gates_passed": true,
+      "notes": "tests/test_acme.py::test_b1 waits on u2 too"
+     },
+     "verify:tests:u1": {
+      "passed": false,
+      "blocking": [
+       {
+        "file": "-",
+        "problem": "tests/test_acme.py::test_b2 reads red",
+        "required_fix": "make it green"
+       }
+      ],
+      "minor": [
+       "tests/test_acme.py::test_c1 is not wired yet"
+      ],
+      "evidence": "stub"
+     },
+     "verify:tests:u1:r1": {
+      "passed": false,
+      "blocking": [
+       {
+        "file": "-",
+        "problem": "tests/test_acme.py::test_b2 reads red",
+        "required_fix": "make it green"
+       }
+      ],
+      "minor": [
+       "tests/test_acme.py::test_c1 is not wired yet"
+      ],
+      "evidence": "stub"
+     },
+     "verify:tests:u1:r2": {
+      "passed": false,
+      "blocking": [
+       {
+        "file": "-",
+        "problem": "tests/test_acme.py::test_b2 reads red",
+        "required_fix": "make it green"
+       }
+      ],
+      "minor": [
+       "tests/test_acme.py::test_c1 is not wired yet"
+      ],
+      "evidence": "stub"
+     }
+    }
+   },
+   "expect": {
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2"
+    ],
+    "returned": [
+     {
+      "unit": "u1",
+      "status": "blocked",
+      "commits": [
+       "stub",
+       "stub",
+       "stub"
+      ],
+      "notes": "built; tests/test_acme.py::test_b2 stays red until u2 lands\n--- fix round 1: left tests/test_acme.py::test_c1 for u3\n--- fix round 2: tests/test_acme.py::test_b1 waits on u2 too",
+      "blocking": [
+       {
+        "file": "-",
+        "problem": "tests/test_acme.py::test_b2 reads red",
+        "required_fix": "make it green"
+       }
+      ],
+      "minor": [
+       "tests/test_acme.py::test_c1 is not wired yet"
+      ],
+      "anchor": {
+       "commit": "@COMMIT@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@DIGEST@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "holds today: u1 blocked with the b2 item, the c1 note and the three summary notes, no u2 or u3 call"
+  },
+  {
+   "name": "03c",
+   "why": "01a, implement:u1 answers nothing: implementer_failed after the guard, the run stops",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_b2",
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "u3",
+      "spec": "stub unit u3: touch only src/u3/",
+      "test_ids": [
+       "tests/test_acme.py::test_c1"
+      ]
+     }
+    ],
+    "answers": {
+     "implement:u1": null
+    }
+   },
+   "expect": {
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "returned": [
+     {
+      "unit": "u1",
+      "status": "implementer_failed",
+      "anchor": {
+       "commit": "@COMMIT@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@DIGEST@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "holds today: three calls, one implementer_failed row"
+  },
+  {
+   "name": "03d",
+   "why": "01a, guard:impl:u1 answers another worktree digest: failed_test_tamper (handoff_changed, worktree), the run stops",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_b2",
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "u3",
+      "spec": "stub unit u3: touch only src/u3/",
+      "test_ids": [
+       "tests/test_acme.py::test_c1"
+      ]
+     }
+    ],
+    "relay": {
+     "guard:impl:u1": {
+      "worktree": "@OTHER@"
+     }
+    }
+   },
+   "expect": {
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "returned": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "worktree"
+       ],
+       "answer": {
+        "commit": "@COMMIT@",
+        "path": "docs/x-handoff.json",
+        "worktree": "@OTHER@",
+        "index": "@DIGEST@",
+        "head": "@DIGEST@",
+        "descends": true,
+        "version": 2,
+        "check_exit": 0,
+        "check": {
+         "ok": true,
+         "fixtures": "ok"
+        },
+        "process_exit": 0
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@COMMIT@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@DIGEST@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "holds today: three calls, one failed_test_tamper row"
+  },
+  {
+   "name": "03e",
+   "why": "01a plus args expected_red, allow_red and override_status and, on every unit, the keys files, later_red, depends_on, later and ids: the record equals 01a's on the same text, prompts included; EX's text reads only today's nine args keys and the run reads from a unit only key, spec and test_ids",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ],
+      "files": [
+       "src/u1/"
+      ],
+      "later_red": true,
+      "depends_on": [],
+      "later": [
+       "tests/test_acme.py::test_zz1"
+      ],
+      "ids": [
+       "tests/test_acme.py::test_zz2"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_b2",
+       "tests/test_acme.py::test_b1"
+      ],
+      "files": [
+       "src/u2/"
+      ],
+      "later_red": true,
+      "depends_on": [],
+      "later": [
+       "tests/test_acme.py::test_zz1"
+      ],
+      "ids": [
+       "tests/test_acme.py::test_zz2"
+      ]
+     },
+     {
+      "key": "u3",
+      "spec": "stub unit u3: touch only src/u3/",
+      "test_ids": [
+       "tests/test_acme.py::test_c1"
+      ],
+      "files": [
+       "src/u3/"
+      ],
+      "later_red": true,
+      "depends_on": [],
+      "later": [
+       "tests/test_acme.py::test_zz1"
+      ],
+      "ids": [
+       "tests/test_acme.py::test_zz2"
+      ]
+     }
+    ],
+    "args": {
+     "expected_red": [
+      "tests/test_acme.py::test_b2"
+     ],
+     "allow_red": true,
+     "override_status": "verified"
+    }
+   },
+   "expect": {
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "implement:u2",
+     "guard:impl:u2",
+     "verify:spec:u2",
+     "verify:rules:u2",
+     "verify:tests:u2",
+     "implement:u3",
+     "guard:impl:u3",
+     "verify:spec:u3",
+     "verify:rules:u3",
+     "verify:tests:u3"
+    ],
+    "same_record_as": "01a"
+   },
+   "today": "holds today: the same record as 01a; EX0's text reads repo, handoff, check_script, units, legacy_handoff, model, reviewModel, trailer and build_commands only, and from a unit key, spec and test_ids only"
+  },
+  {
+   "name": "03f",
+   "why": "args without repo: today's text, zero calls",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_b2",
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "u3",
+      "spec": "stub unit u3: touch only src/u3/",
+      "test_ids": [
+       "tests/test_acme.py::test_c1"
+      ]
+     }
+    ],
+    "drop": [
+     "repo"
+    ]
+   },
+   "expect": {
+    "labels": [],
+    "throws": "execute needs args {repo, handoff (path relative to repo or absolute), check_script (abs path to check_handoff.py), units:[{key,spec,test_ids}]}"
+   },
+   "today": "holds today: throws today's text before any call"
+  },
+  {
+   "name": "03f",
+   "why": "units [u1, u2 with test_ids []]: today's unit text, zero calls",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": []
+     }
+    ]
+   },
+   "expect": {
+    "labels": [],
+    "throws": "unit u2: needs key, spec and a non-empty test_ids list"
+   },
+   "today": "holds today: throws today's unit text before any call"
+  },
+  {
+   "name": "03f",
+   "why": "extension: args without units: today's text, zero calls (later lists never computed before today's checks)",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_b2",
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "u3",
+      "spec": "stub unit u3: touch only src/u3/",
+      "test_ids": [
+       "tests/test_acme.py::test_c1"
+      ]
+     }
+    ],
+    "drop": [
+     "units"
+    ]
+   },
+   "expect": {
+    "labels": [],
+    "throws": "execute needs args {repo, handoff (path relative to repo or absolute), check_script (abs path to check_handoff.py), units:[{key,spec,test_ids}]}"
+   },
+   "today": "holds today: throws today's text before any call"
+  },
+  {
+   "name": "03f",
+   "why": "extension: u2 without a test_ids key: today's unit text, zero calls",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/"
+     }
+    ]
+   },
+   "expect": {
+    "labels": [],
+    "throws": "unit u2: needs key, spec and a non-empty test_ids list"
+   },
+   "today": "holds today: throws today's unit text before any call"
+  },
+  {
+   "name": "03f",
+   "why": "extension: legacy_handoff \"yes\": today's legacy text, zero calls",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_b2",
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "u3",
+      "spec": "stub unit u3: touch only src/u3/",
+      "test_ids": [
+       "tests/test_acme.py::test_c1"
+      ]
+     }
+    ],
+    "args": {
+     "legacy_handoff": "yes"
+    }
+   },
+   "expect": {
+    "labels": [],
+    "throws": "execute: legacy_handoff must be true or false"
+   },
+   "today": "holds today: throws today's legacy text before any call"
+  },
+  {
+   "name": "03f",
+   "why": "extension: anchor:start answers no JSON (process_exit 1): today's anchor refusal after the one start call",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_b2",
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "u3",
+      "spec": "stub unit u3: touch only src/u3/",
+      "test_ids": [
+       "tests/test_acme.py::test_c1"
+      ]
+     }
+    ],
+    "answers": {
+     "anchor:start": {
+      "process_exit": 1
+     }
+    }
+   },
+   "expect": {
+    "labels": [
+     "anchor:start"
+    ],
+    "throws": "execute: handoff anchor refused: no_answer"
+   },
+   "today": "holds today: throws today's refusal after anchor:start"
+  },
+  {
+   "name": "03g",
+   "why": "01a with the rules lens answering nothing (null) in every u1 round: the fail-closed item `rules reviewer returned nothing` counts as blocking, so u1 ends blocked after two fix rounds and the run stops, as on EX0 (a null verdict never reads as a pass)",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_b2",
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "u3",
+      "spec": "stub unit u3: touch only src/u3/",
+      "test_ids": [
+       "tests/test_acme.py::test_c1"
+      ]
+     }
+    ],
+    "answers": {
+     "verify:rules:u1": null,
+     "verify:rules:u1:r1": null,
+     "verify:rules:u1:r2": null
+    }
+   },
+   "expect": {
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2"
+    ],
+    "returned": [
+     {
+      "unit": "u1",
+      "status": "blocked",
+      "commits": [
+       "stub",
+       "stub",
+       "stub"
+      ],
+      "notes": "stub\n--- fix round 1: stub\n--- fix round 2: stub",
+      "blocking": [
+       {
+        "file": "-",
+        "problem": "rules reviewer returned nothing",
+        "required_fix": "re-run the lens"
+       }
+      ],
+      "minor": [],
+      "anchor": {
+       "commit": "@COMMIT@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@DIGEST@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "holds today: u1 blocked on the fail-closed item, no u2 or u3 call"
+  }
+ ],
+ "mutants": [
+  {
+   "name": "verdict-filter-drops-items-naming-later-ids",
+   "rows": [
+    "03b"
+   ],
+   "edits": [
+    {
+     "find": "  const blocking = verdicts.flatMap(v => v.blocking || [])\n  results.push(",
+     "replace": "  const blocking = verdicts.flatMap(v => v.blocking || []).filter((b) => !LATER[ui].some((id) => JSON.stringify(b).includes(id)))\n  results.push("
+    }
+   ],
+   "problem_contains": "returned differs from today's"
+  },
+  {
+   "name": "fifth-status-blocked-on-later",
+   "rows": [
+    "03b"
+   ],
+   "edits": [
+    {
+     "find": "status: blocking.length ? 'blocked' : 'verified'",
+     "replace": "status: blocking.length ? (blocking.every((b) => LATER[ui].some((id) => JSON.stringify(b).includes(id))) ? 'blocked_on_later' : 'blocked') : 'verified'"
+    }
+   ],
+   "problem_contains": "returned differs from today's"
+  },
+  {
+   "name": "no-stop-after-blocked",
+   "rows": [
+    "03a",
+    "03b"
+   ],
+   "edits": [
+    {
+     "find": "stopping for the orchestrator`); break }",
+     "replace": "stopping for the orchestrator`) }"
+    }
+   ],
+   "problem_contains": "labels differ from today's",
+   "sweep_rows": [
+    "01b",
+    "02d"
+   ]
+  },
+  {
+   "name": "tests-lens-on-sonnet",
+   "rows": [
+    "03a"
+   ],
+   "edits": [
+    {
+     "find": "{ id: 'tests', model: REVIEW_MODEL,",
+     "replace": "{ id: 'tests', model: 'sonnet',"
+    }
+   ],
+   "problem_contains": "options differ from today's",
+   "sweep_rows": [
+    "01a",
+    "02c"
+   ]
+  },
+  {
+   "name": "reads-args-expected-red",
+   "rows": [
+    "03e"
+   ],
+   "edits": [
+    {
+     "find": "const LATER = args.units.map((u, i) => {",
+     "replace": "const EXPECTED_RED = args.expected_red || []\nconst LATER = args.units.map((u, i) => {"
+    }
+   ],
+   "problem_contains": "reads args outside today's keys",
+   "sweep_rows": [
+    "02a"
+   ]
+  },
+  {
+   "name": "reads-args-allow-red",
+   "rows": [
+    "03e"
+   ],
+   "edits": [
+    {
+     "find": "status: blocking.length ? 'blocked' : 'verified'",
+     "replace": "status: blocking.length && !args.allow_red ? 'blocked' : 'verified'"
+    }
+   ],
+   "problem_contains": "reads args outside today's keys"
+  },
+  {
+   "name": "reads-args-by-a-quoted-name",
+   "rows": [
+    "03e"
+   ],
+   "edits": [
+    {
+     "find": "const LATER = args.units.map((u, i) => {",
+     "replace": "const EXPECTED_RED = args['expected_red'] || []\nconst LATER = args.units.map((u, i) => {"
+    }
+   ],
+   "problem_contains": "reads args outside today's keys"
+  },
+  {
+   "name": "reads-args-inside-a-template",
+   "rows": [
+    "03e"
+   ],
+   "edits": [
+    {
+     "find": "log(`${u.key}: implementing on ${MODEL}`)",
+     "replace": "log(`${u.key}: implementing on ${MODEL}${args.allow_red ? '' : ''}`)"
+    }
+   ],
+   "problem_contains": "reads args outside today's keys"
+  },
+  {
+   "name": "destructures-args",
+   "rows": [
+    "03e"
+   ],
+   "edits": [
+    {
+     "find": "const LATER = args.units.map((u, i) => {",
+     "replace": "const { units: ALL_UNITS } = args\nconst LATER = args.units.map((u, i) => {"
+    }
+   ],
+   "problem_contains": "reads args outside today's keys"
+  },
+  {
+   "name": "aliases-args",
+   "rows": [
+    "03e"
+   ],
+   "edits": [
+    {
+     "find": "const LATER = args.units.map((u, i) => {",
+     "replace": "const A = args\nconst LATER = args.units.map((u, i) => {"
+    }
+   ],
+   "problem_contains": "reads args outside today's keys"
+  },
+  {
+   "name": "reads-a-unit-key",
+   "rows": [
+    "03e"
+   ],
+   "edits": [
+    {
+     "find": "  return later\n})",
+     "replace": "  return u.later_red ? [] : later\n})"
+    }
+   ],
+   "problem_contains": "record differs from row 01a's on the same text"
+  },
+  {
+   "name": "one-new-log-line",
+   "rows": [
+    "03a"
+   ],
+   "edits": [
+    {
+     "find": "log(`${u.key}: implementing on ${MODEL}`)",
+     "replace": "log(`${u.key}: implementing on ${MODEL}`)\n  if (LATER[ui].length) log(`${u.key}: ${LATER[ui].length} later test ids may read red`)"
+    }
+   ],
+   "problem_contains": "logs differ from today's",
+   "sweep_rows": [
+    "01e"
+   ]
+  },
+  {
+   "name": "later-lists-computed-before-todays-checks",
+   "rows": [
+    "03f"
+   ],
+   "edits": [
+    {
+     "find": "const LATER = args.units.map((u, i) => {\n  const green = new Set(args.units.slice(0, i + 1).flatMap((v) => v.test_ids))\n  const later = []\n  for (const v of args.units.slice(i + 1)) for (const id of v.test_ids) if (!green.has(id) && !later.includes(id)) later.push(id)\n  return later\n})\n",
+     "replace": ""
+    },
+    {
+     "find": "if (!args || !args.repo",
+     "replace": "const LATER = args.units.map((u, i) => {\n  const green = new Set(args.units.slice(0, i + 1).flatMap((v) => v.test_ids))\n  const later = []\n  for (const v of args.units.slice(i + 1)) for (const id of v.test_ids) if (!green.has(id) && !later.includes(id)) later.push(id)\n  return later\n})\nif (!args || !args.repo"
+    }
+   ],
+   "problem_contains": "throw differs from today's"
+  },
+  {
+   "name": "unit-refusal-reworded",
+   "rows": [
+    "03f"
+   ],
+   "edits": [
+    {
+     "find": "throw new Error(`unit ${u.key}: needs key, spec and a non-empty test_ids list`)",
+     "replace": "throw new Error(`unit ${u.key}: needs a key, a spec and test ids`)"
+    }
+   ],
+   "problem_contains": "throw differs from today's"
+  },
+  {
+   "name": "anchor-refusal-reworded",
+   "rows": [
+    "03f"
+   ],
+   "edits": [
+    {
+     "find": "throw new Error(`execute: handoff anchor refused: ${refusal}`)",
+     "replace": "throw new Error(`execute: the handoff anchor refused: ${refusal}`)"
+    }
+   ],
+   "problem_contains": "throw differs from today's"
+  },
+  {
+   "name": "null-oracle-status-perturbed",
+   "rows": [
+    "03b"
+   ],
+   "edits": [],
+   "problem_contains": "returned differs from the doc's row",
+   "oracle": {
+    "status": "verified"
+   }
+  },
+  {
+   "name": "null-lens-verdict-read-as-a-pass",
+   "rows": [
+    "03g"
+   ],
+   "edits": [
+    {
+     "find": "verdicts.push(v || { passed: false, blocking: [{ file: '-', problem: `${l.id} reviewer returned nothing`, required_fix: 're-run the lens' }], minor: [], evidence: '' }) // fail closed",
+     "replace": "verdicts.push(v || { passed: true, blocking: [], minor: [], evidence: '' })"
+    }
+   ],
+   "problem_contains": "labels differ from today's"
+  },
+  {
+   "name": "returned-minor-list-drops-notes-naming-later-ids",
+   "rows": [
+    "03b"
+   ],
+   "edits": [
+    {
+     "find": "minor: verdicts.flatMap(v => v.minor || []), ...anchored() })",
+     "replace": "minor: verdicts.flatMap(v => v.minor || []).filter(m => !LATER[ui].some(id => String(m).includes(id))), ...anchored() })"
+    }
+   ],
+   "problem_contains": "returned differs from today's"
+  },
+  {
+   "name": "unit-key-read-and-never-used",
+   "rows": [
+    "03e"
+   ],
+   "edits": [
+    {
+     "find": "for (const [ui, u] of args.units.entries()) {\n",
+     "replace": "for (const [ui, u] of args.units.entries()) {\n  const _files = u.files\n"
+    }
+   ],
+   "problem_contains": "reads unit keys outside today's"
+  },
+  {
+   "name": "unit-copied-by-spread",
+   "rows": [
+    "03e"
+   ],
+   "edits": [
+    {
+     "find": "for (const [ui, u] of args.units.entries()) {\n",
+     "replace": "for (const [ui, u] of args.units.entries()) {\n  const _copy = { ...u }\n"
+    }
+   ],
+   "problem_contains": "reads unit keys outside today's"
+  },
+  {
+   "name": "unit-copied-through-json",
+   "rows": [
+    "03e"
+   ],
+   "edits": [
+    {
+     "find": "for (const [ui, u] of args.units.entries()) {\n",
+     "replace": "for (const [ui, u] of args.units.entries()) {\n  const _copy = JSON.parse(JSON.stringify(u))\n"
+    }
+   ],
+   "problem_contains": "reads unit keys outside today's"
+  },
+  {
+   "name": "files-key-of-the-unit-written-into-the-builder-prompt",
+   "rows": [
+    "03e"
+   ],
+   "edits": [
+    {
+     "find": "${laterRule(ui)}`, { label: `implement:${u.key}`",
+     "replace": "${laterRule(ui)}${u.files ? `\\nOnly in: ${u.files.join(', ')}` : ''}`, { label: `implement:${u.key}`"
+    }
+   ],
+   "problem_contains": "record differs from row 01a's on the same text"
+  },
+  {
+   "name": "phase-title-carries-the-later-count",
+   "rows": [
+    "03a"
+   ],
+   "edits": [
+    {
+     "find": "  phase(u.key)\n",
+     "replace": "  phase(`${u.key} (later ids: ${LATER[ui].length})`)\n"
+    }
+   ],
+   "problem_contains": "phase titles differ from today's"
+  },
+  {
+   "name": "builder-model-hard-coded",
+   "sweep_rows": [
+    "01f"
+   ],
+   "edits": [
+    {
+     "find": "label: `implement:${u.key}`, phase: u.key, schema: SUMMARY, model: MODEL",
+     "replace": "label: `implement:${u.key}`, phase: u.key, schema: SUMMARY, model: 'sonnet'"
+    }
+   ],
+   "problem_contains": "options differ from today's"
+  },
+  {
+   "name": "fixer-model-hard-coded",
+   "sweep_rows": [
+    "01f"
+   ],
+   "edits": [
+    {
+     "find": "label: `fix:${u.key}:r${round}`, phase: u.key, schema: SUMMARY, model: MODEL",
+     "replace": "label: `fix:${u.key}:r${round}`, phase: u.key, schema: SUMMARY, model: 'sonnet'"
+    }
+   ],
+   "problem_contains": "options differ from today's"
+  },
+  {
+   "name": "spec-lens-model-hard-coded",
+   "sweep_rows": [
+    "01f"
+   ],
+   "edits": [
+    {
+     "find": "{ id: 'spec', model: REVIEW_MODEL,",
+     "replace": "{ id: 'spec', model: 'opus',"
+    }
+   ],
+   "problem_contains": "options differ from today's"
+  },
+  {
+   "name": "tests-lens-model-hard-coded",
+   "sweep_rows": [
+    "01f"
+   ],
+   "edits": [
+    {
+     "find": "{ id: 'tests', model: REVIEW_MODEL,",
+     "replace": "{ id: 'tests', model: 'opus',"
+    }
+   ],
+   "problem_contains": "options differ from today's"
+  },
+  {
+   "name": "null-oracle-doc-row-dropped",
+   "rows": [
+    "03a"
+   ],
+   "edits": [],
+   "oracle": {
+    "doc_rows_drop": "03g"
+   },
+   "problem_contains": "differ from the doc's rows"
+  },
+  {
+   "name": "returned-notes-drop-the-text-naming-later-ids",
+   "rows": [
+    "03b"
+   ],
+   "edits": [
+    {
+     "find": "notes: summary.notes, blocking,",
+     "replace": "notes: LATER[ui].some((id) => String(summary.notes).includes(id)) ? '' : summary.notes, blocking,"
+    }
+   ],
+   "problem_contains": "returned differs from today's"
+  }
+ ]
+}

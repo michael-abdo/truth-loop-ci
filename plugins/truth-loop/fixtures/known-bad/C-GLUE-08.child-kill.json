@@ -1,0 +1,329 @@
+{
+  "claim": "C-GLUE-08",
+  "doc": "docs/specs/loop-glue-claims.md",
+  "lane": "child-kill",
+  "what": "review_resume swaps each lane review's Worktree line (WTLINE_k) for RESUME_k in place; every other call, the logs, the throw and the result stay TL0's. Rows run TL0 and TL under the TL stub with the same args.",
+  "rows": {
+    "08a": {
+      "why": "two lanes: each review:<k> prompt must say RESUME_k where TL0 says WTLINE_k, and nothing else moves",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "test_units": [
+            {
+              "key": "lane-a",
+              "claim_ids": [
+                "C-ACME-01"
+              ],
+              "brief": "the first acme claim",
+              "new_test_file": "tests/test_lane_a.py"
+            },
+            {
+              "key": "lane-b",
+              "claim_ids": [
+                "C-ACME-02"
+              ],
+              "brief": "the second acme claim",
+              "new_test_file": "tests/test_lane_b.py"
+            }
+          ],
+          "units_test_files": [
+            "tests/test_base.py"
+          ],
+          "review_resume": true
+        }
+      },
+      "expect": {
+        "review_calls": {
+          "lane-a": 1,
+          "lane-b": 1
+        },
+        "throw": false
+      },
+      "today": "red: TL0 ignores review_resume, so each lane prompt still says `worktree add -b`"
+    },
+    "08b": {
+      "why": "lane-a's first review model (model-r) answers nothing, so lane-a gets a fallback call (fable): both lane-a calls must carry RESUME_lane-a, lane-b's one call RESUME_lane-b",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "test_units": [
+            {
+              "key": "lane-a",
+              "claim_ids": [
+                "C-ACME-01"
+              ],
+              "brief": "the first acme claim",
+              "new_test_file": "tests/test_lane_a.py"
+            },
+            {
+              "key": "lane-b",
+              "claim_ids": [
+                "C-ACME-02"
+              ],
+              "brief": "the second acme claim",
+              "new_test_file": "tests/test_lane_b.py"
+            }
+          ],
+          "units_test_files": [
+            "tests/test_base.py"
+          ],
+          "review_resume": true
+        },
+        "answers": {
+          "review:lane-a": {
+            "by_model": {
+              "fable": {
+                "sha": "c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6c6",
+                "branch": "truth/acme-1-review-lane-a",
+                "problems": [],
+                "final_test_files": [
+                  "tests/test_lane_a.py"
+                ],
+                "final_red_today": [],
+                "final_green_today": [],
+                "verdict": "lane-a holds"
+              }
+            }
+          }
+        }
+      },
+      "expect": {
+        "review_calls": {
+          "lane-a": 2,
+          "lane-b": 1
+        },
+        "throw": false
+      },
+      "today": "red: both lane-a calls and the lane-b call still say `worktree add -b`"
+    },
+    "08c": {
+      "why": "lane keys lane-a and lane-ab (one a prefix of the other): each prompt holds its own RESUME line exactly, so a lane found by key prefix reads red",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "test_units": [
+            {
+              "key": "lane-a",
+              "claim_ids": [
+                "C-ACME-01"
+              ],
+              "brief": "the first acme claim",
+              "new_test_file": "tests/test_lane_a.py"
+            },
+            {
+              "key": "lane-ab",
+              "claim_ids": [
+                "C-ACME-02"
+              ],
+              "brief": "the second acme claim",
+              "new_test_file": "tests/test_lane_ab.py"
+            }
+          ],
+          "units_test_files": [
+            "tests/test_base.py"
+          ],
+          "review_resume": true
+        }
+      },
+      "expect": {
+        "review_calls": {
+          "lane-a": 1,
+          "lane-ab": 1
+        },
+        "throw": false
+      },
+      "today": "red: TL0 keeps both WTLINE lines"
+    },
+    "08d": {
+      "why": "08a with gate_scripts_dir and facts_path: the facts prompts (base read, two writes, two commits) must equal TL0's beside the swapped lane lines",
+      "setup": {
+        "mode": "gate",
+        "args": {
+          "test_units": [
+            {
+              "key": "lane-a",
+              "claim_ids": [
+                "C-ACME-01"
+              ],
+              "brief": "the first acme claim",
+              "new_test_file": "tests/test_lane_a.py"
+            },
+            {
+              "key": "lane-b",
+              "claim_ids": [
+                "C-ACME-02"
+              ],
+              "brief": "the second acme claim",
+              "new_test_file": "tests/test_lane_b.py"
+            }
+          ],
+          "units_test_files": [
+            "tests/test_base.py"
+          ],
+          "review_resume": true
+        }
+      },
+      "expect": {
+        "review_calls": {
+          "lane-a": 1,
+          "lane-b": 1
+        },
+        "throw": false,
+        "need_labels": [
+          "facts-base",
+          "facts-write",
+          "facts-commit"
+        ]
+      },
+      "today": "red: the lane prompts keep WTLINE_k"
+    }
+  },
+  "mutants": [
+    {
+      "name": "resume-kept-beside-the-worktree-line",
+      "doc": "RESUME_k added after WTLINE_k (kept)",
+      "rows": [
+        "08a"
+      ],
+      "edits": [
+        {
+          "find": "${RESUME_ON ? resumeLine(u.key, tests.r.branch) : `Worktree: git -C ${A.repo} worktree add -b ${BR('review-' + u.key)} ${WT('review-' + u.key)} ${tests.r.branch}`}\n",
+          "replace": "Worktree: git -C ${A.repo} worktree add -b ${BR('review-' + u.key)} ${WT('review-' + u.key)} ${tests.r.branch}${RESUME_ON ? '\\n' + resumeLine(u.key, tests.r.branch) : ''}\n"
+        }
+      ],
+      "problem_contains": "swapped for RESUME_lane-a",
+      "why": "a reviewer told both lines may still recreate or reset the worktree and lose the dead reviewer's work"
+    },
+    {
+      "name": "resume-names-the-merged-review-worktree",
+      "doc": "WT('review') for WT('review-k')",
+      "rows": [
+        "08a"
+      ],
+      "edits": [
+        {
+          "find": "const resumeLine = (k, tb) => `Worktree (resume): ${WT('review-' + k)} on branch",
+          "replace": "const resumeLine = (k, tb) => `Worktree (resume): ${WT('review')} on branch"
+        }
+      ],
+      "problem_contains": "swapped for RESUME_lane-a",
+      "why": "the resume line must name lane k's own worktree, never the merged review's"
+    },
+    {
+      "name": "resume-on-the-first-lane-only",
+      "doc": "the first lane only",
+      "rows": [
+        "08a"
+      ],
+      "edits": [
+        {
+          "find": "${RESUME_ON ? resumeLine(u.key, tests.r.branch) :",
+          "replace": "${RESUME_ON && u === UNITS[0] ? resumeLine(u.key, tests.r.branch) :"
+        }
+      ],
+      "problem_contains": "swapped for RESUME_lane-b",
+      "why": "every lane, not the first one only"
+    },
+    {
+      "name": "resume-allows-stash",
+      "doc": "`(never stash)` read `(stash if you must)`",
+      "rows": [
+        "08a"
+      ],
+      "edits": [
+        {
+          "find": "(never stash). Then finish the whole review.`",
+          "replace": "(stash if you must). Then finish the whole review.`"
+        }
+      ],
+      "problem_contains": "swapped for RESUME_lane-a",
+      "why": "a stash hides edits and the review 'finishes' on a clean tree (loophole 13)"
+    },
+    {
+      "name": "resume-line-in-the-tests-lanes",
+      "doc": "the resume line in `tests:<k>` prompts",
+      "rows": [
+        "08a"
+      ],
+      "edits": [
+        {
+          "find": "Worktree: git -C ${A.repo} worktree add -b ${BR('tests-' + u.key)} ${WT('tests-' + u.key)} ${claims.r.branch}\n",
+          "replace": "${RESUME_ON ? resumeLine(u.key, claims.r.branch) : `Worktree: git -C ${A.repo} worktree add -b ${BR('tests-' + u.key)} ${WT('tests-' + u.key)} ${claims.r.branch}`}\n"
+        }
+      ],
+      "problem_contains": "(tests:lane-a): the prompt is not TL0's prompt (",
+      "why": "review_resume reaches the lane review prompts only; a tests:<k> prompt stays TL0's"
+    },
+    {
+      "name": "resume-on-false",
+      "doc": "RESUME on `false` (C-GLUE-04's 04e)",
+      "rows": [
+        "08a"
+      ],
+      "neutral": true,
+      "args": {
+        "review_resume": false
+      },
+      "see": {
+        "claim": "C-GLUE-04",
+        "row": "04e"
+      },
+      "edits": [
+        {
+          "find": "const RESUME_ON = A.review_resume === true",
+          "replace": "const RESUME_ON = A.review_resume !== undefined"
+        }
+      ],
+      "problem_contains": "is not TL0's prompt",
+      "why": "the doc hands this fault to C-GLUE-04's row 04e (the neutral values must give TL0's record); every row here sets review_resume true, so none can see it. Row 08a's neutral twin (review_resume false) must give TL0's whole record, and a build that reads false as resume swaps the lane lines and reads red"
+    },
+    {
+      "name": "resume-lane-found-by-key-prefix",
+      "doc": "a lane found by key prefix (08c)",
+      "rows": [
+        "08c"
+      ],
+      "edits": [
+        {
+          "find": "${RESUME_ON ? resumeLine(u.key, tests.r.branch) :",
+          "replace": "${RESUME_ON ? resumeLine(UNITS.find((x) => u.key.startsWith(x.key)).key, tests.r.branch) :"
+        }
+      ],
+      "problem_contains": "swapped for RESUME_lane-ab",
+      "why": "lane-ab's prompt would name lane-a's worktree and branch (isolation: a lane's line names only its own)"
+    },
+    {
+      "name": "resume-line-moved-to-the-top",
+      "rows": [
+        "08a"
+      ],
+      "edits": [
+        {
+          "find": "${RESUME_ON ? resumeLine(u.key, tests.r.branch) : `Worktree: git -C ${A.repo} worktree add -b ${BR('review-' + u.key)} ${WT('review-' + u.key)} ${tests.r.branch}`}\n",
+          "replace": "${RESUME_ON ? '' : `Worktree: git -C ${A.repo} worktree add -b ${BR('review-' + u.key)} ${WT('review-' + u.key)} ${tests.r.branch}\\n`}"
+        },
+        {
+          "find": "() => reviewOnce(`Use your maximum reasoning depth.\n",
+          "replace": "() => reviewOnce(`${RESUME_ON ? resumeLine(u.key, tests.r.branch) + '\\n' : ''}Use your maximum reasoning depth.\n"
+        }
+      ],
+      "problem_contains": "swapped for RESUME_lane-a",
+      "why": "violation: the line moved (RESUME_k sits at WTLINE_k's index, nowhere else)"
+    },
+    {
+      "name": "oracle-resume-one-word",
+      "rows": [
+        "08a"
+      ],
+      "oracle": {
+        "resume_replace": [
+          "(never stash)",
+          "(never stage)"
+        ]
+      },
+      "problem_contains": "swapped for RESUME_lane-a",
+      "why": "null-oracle (claims 0.4): one word of the expected RESUME_k changed turns the row red on the sample"
+    }
+  ]
+}
