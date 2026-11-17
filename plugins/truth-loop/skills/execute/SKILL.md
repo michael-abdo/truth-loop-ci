@@ -40,6 +40,7 @@ fixtures: the workflow refuses it unless the orchestrator passes `legacy_handoff
 
 Each unit: `key`, `spec` (files it may touch, claim ids it cites), `test_ids` (a non-empty subset of
 the handoff's `test_ids`). Together the units cover every id in `baseline.failing`. Units run in order.
+The test command runs every id, so a later unit's ids read red while an earlier unit runs: each prompt of unit i gets one rule line naming the ids only later units list, and the unit must keep its own and every earlier unit's ids green.
 
 ## Step 2 — Run the workflow
 

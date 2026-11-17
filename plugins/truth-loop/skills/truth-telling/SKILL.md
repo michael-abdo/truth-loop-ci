@@ -60,9 +60,19 @@ different-model reviewer). Invoking this skill is the opt-in for it:
 ```
 Workflow({
   scriptPath: "<this skill dir>/scripts/truth-loop.workflow.js",   // absolute path of this skill's scripts/
-  args: { target, repo, base, context_paths, claims_path, test_hint, constraints, slug, scripts_dir: "<this skill dir>/scripts" }
+  args: { target, repo, base, context_paths, claims_path, test_hint, constraints, slug, scripts_dir: "<this skill dir>/scripts",
+          units_regression_files?, review_resume?, kill_sha?, kill_note? }
 })
 ```
+
+Four optional args serve re-runs and later-unit rounds. Absent, `[]` or `false` leaves every prompt and result as before; a bad value throws before any agent call and names the arg.
+
+| Arg | Value | Effect |
+|---|---|---|
+| `units_regression_files` | array of repo-relative test file paths (lane mode: each also in `units_test_files`, never a lane's `new_test_file`) | The files drop out of the three `claims_check` calls, the handoff's `test_files` and the run command the handoff derives. The lanes, a given `test_command` and the returned lists keep them. |
+| `review_resume` | `true` (lane mode only, never with `kill_sha`) or `false` | Each lane's review prompt swaps its worktree-creation line for a line that resumes the lane's existing worktree and branch. |
+| `kill_sha` | 7 to 40 lower-case hex characters | Ends the final claims check, the spec check, the claims re-check and the equivalents judge with one `KILL` line, so a re-run never replays their cached answers. The handoff's claims commit and the returned `review.sha` take this value. |
+| `kill_note` | one line of text, only with `kill_sha` | Follows the sha on that `KILL` line, verbatim. |
 
 It runs the three phases in order (each waits for the previous), then a Handoff step, and returns a JSON summary.
 

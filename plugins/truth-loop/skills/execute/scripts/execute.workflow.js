@@ -18,6 +18,17 @@ for (const u of args.units) if (!u.key || !u.spec || !Array.isArray(u.test_ids) 
 if (args.legacy_handoff !== undefined && args.legacy_handoff !== true && args.legacy_handoff !== false) throw new Error("execute: legacy_handoff must be true or false")
 const LEGACY = args.legacy_handoff === true
 
+// Units run in order and the handoff's test command runs every test id, so while unit i runs the ids that only later
+// units list read red by design. LATER[i] = those ids, by position in args.units, each once in first-seen order; an id
+// that unit i or an earlier unit lists stays must-be-green and never joins. An empty list prints no rule line at all.
+const UNIT_IDS = args.units.map((u) => u.test_ids)
+const LATER = UNIT_IDS.map((_, i) => {
+  const held = new Set(UNIT_IDS.slice(0, i + 1).flat()), out = []
+  for (const ids of UNIT_IDS.slice(i + 1)) for (const id of ids) if (!held.has(id)) { held.add(id); out.push(id) }
+  return out
+})
+const laterRule = (i) => (LATER[i].length ? `\nLater units: these test ids belong to units that run after this one, so they may read red now: ${JSON.stringify(LATER[i])}. Neither fix them nor block on them. Every test id of this unit and of every earlier unit must stay green.` : '')
+
 const COMMON = `
 You are implementing one unit in ${REPO} (git repo). Run \`git log --oneline | head -20\` and read what exists first. Read the repo's CLAUDE.md files; they bind.
 The locked contract is ${HANDOFF} (read it): it lists the test files (with sha256), the test command, and the test ids. The tests were written by other agents BEFORE the code and are READ-ONLY for you.
@@ -201,10 +212,12 @@ const LENSES = [
 const rescope = (round, fixCommits, prior) => `\n\nRE-VERIFY ROUND ${round}. The fixer committed: ${fixCommits.join(', ') || '(none listed: run git log -5)'}. Read \`git show\` of exactly those commits. Your previous verdict was: ${JSON.stringify(prior)}. Re-run your FULL checklist on every touched file, re-check each blocking item you raised, and say whether it is fixed. Untouched files keep your earlier verdict.`
 
 const results = []
-for (const u of args.units) {
+for (let i = 0; i < args.units.length; i++) {
+  const u = args.units[i]
+  const later = laterRule(i)
   phase(u.key)
   log(`${u.key}: implementing on ${MODEL}`)
-  let summary = await agent(`${COMMON}\n\nUNIT ${u.key}\n${u.spec}\nTest ids that must be green: ${JSON.stringify(u.test_ids)}`, { label: `implement:${u.key}`, phase: u.key, schema: SUMMARY, model: MODEL, effort: 'high' })
+  let summary = await agent(`${COMMON}\n\nUNIT ${u.key}\n${u.spec}\nTest ids that must be green: ${JSON.stringify(u.test_ids)}${later}`, { label: `implement:${u.key}`, phase: u.key, schema: SUMMARY, model: MODEL, effort: 'high' })
   let g = await guard(u, 'impl')
   if (!g.ok) { results.push({ unit: u.key, status: 'failed_test_tamper', guard: g.detail, commits: summary ? summary.commits : [], ...anchored() }); log(`${u.key}: TEST FILES CHANGED — unit failed`); break }
   if (!summary) { results.push({ unit: u.key, status: 'implementer_failed', ...anchored() }); break }
@@ -215,7 +228,7 @@ for (const u of args.units) {
     verdicts = []
     for (const l of LENSES) {
       const scoped = round > 0 && prior[l.id] ? rescope(round, fixCommits, prior[l.id]) : ''
-      const v = await agent(l.prompt(u, summary) + scoped, { label: `verify:${l.id}:${u.key}${round ? `:r${round}` : ''}`, phase: u.key, schema: VERDICT, model: l.model, effort: l.effort })
+      const v = await agent(l.prompt(u, summary) + later + scoped, { label: `verify:${l.id}:${u.key}${round ? `:r${round}` : ''}`, phase: u.key, schema: VERDICT, model: l.model, effort: l.effort })
       verdicts.push(v || { passed: false, blocking: [{ file: '-', problem: `${l.id} reviewer returned nothing`, required_fix: 're-run the lens' }], minor: [], evidence: '' }) // fail closed
       if (v) prior[l.id] = v
     }
@@ -223,7 +236,7 @@ for (const u of args.units) {
     log(`${u.key}: round ${round} — ${verdicts.length} verdicts, ${blocking.length} blocking`)
     if (blocking.length === 0 || round >= MAX_FIX_ROUNDS) break
     round++
-    const fix = await agent(`${COMMON}\n\nUNIT ${u.key}\n${u.spec}\nTest ids that must be green: ${JSON.stringify(u.test_ids)}\n\nYour predecessor implemented this unit (summary: ${JSON.stringify(summary)}). Adversarial reviewers found these BLOCKING problems:\n${JSON.stringify(blocking, null, 2)}\nMinor notes (fix if cheap): ${JSON.stringify(verdicts.flatMap(v => v.minor || []))}\nVerify each claim against the code first; if a finding is wrong or asks you to touch a locked test, say so in notes with evidence instead. Fix real problems in CODE ONLY, run the test command and gates, commit as a new commit.`, { label: `fix:${u.key}:r${round}`, phase: u.key, schema: SUMMARY, model: MODEL, effort: 'high' })
+    const fix = await agent(`${COMMON}\n\nUNIT ${u.key}\n${u.spec}\nTest ids that must be green: ${JSON.stringify(u.test_ids)}\n\nYour predecessor implemented this unit (summary: ${JSON.stringify(summary)}). Adversarial reviewers found these BLOCKING problems:\n${JSON.stringify(blocking, null, 2)}\nMinor notes (fix if cheap): ${JSON.stringify(verdicts.flatMap(v => v.minor || []))}\nVerify each claim against the code first; if a finding is wrong or asks you to touch a locked test, say so in notes with evidence instead. Fix real problems in CODE ONLY, run the test command and gates, commit as a new commit.${later}`, { label: `fix:${u.key}:r${round}`, phase: u.key, schema: SUMMARY, model: MODEL, effort: 'high' })
     if (fix) {
       fixCommits = fix.commits || []
       summary = { ...fix, commits: [...(summary.commits || []), ...(fix.commits || [])], notes: `${summary.notes}\n--- fix round ${round}: ${fix.notes}` }
