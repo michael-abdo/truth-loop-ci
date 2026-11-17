@@ -687,6 +687,157 @@
    ]
   },
   {
+   "name": "23j_odd_hit_answer_is_void",
+   "row": "23j",
+   "why": "§4 item 11(c): a probe answer with exit 0, skipped true and every other field a hit's, but ok false, is void (a hit needs ok true): the run stops at that phase with no_driver_answer, all four probes issued, no plan, adopt, child or checker line",
+   "variants": [
+    {
+     "label": "claim_hit_with_ok_false",
+     "tg": {
+      "drive:claim:resume-only": {
+       "outcome": "hit",
+       "merge": {
+        "ok": false
+       }
+      }
+     },
+     "expect": {
+      "none": [
+       "plan",
+       "adopt",
+       "workflow",
+       "checker"
+      ],
+      "last_tg": "probe:handoff",
+      "probes": true,
+      "result": {
+       "stopped_at": "claim"
+      },
+      "entries": [
+       {
+        "phase": "claim",
+        "error": "no_driver_answer",
+        "skipped": false,
+        "row_id": null,
+        "status": null
+       }
+      ],
+      "entry_phases": [
+       "claim"
+      ]
+     }
+    },
+    {
+     "label": "test_hit_with_ok_false",
+     "tg": {
+      "drive:test:resume-only": {
+       "outcome": "hit",
+       "merge": {
+        "ok": false
+       }
+      }
+     },
+     "expect": {
+      "none": [
+       "plan",
+       "adopt",
+       "workflow",
+       "checker"
+      ],
+      "last_tg": "probe:handoff",
+      "probes": true,
+      "result": {
+       "stopped_at": "test"
+      },
+      "entries": [
+       {
+        "phase": "test",
+        "error": "no_driver_answer",
+        "skipped": false,
+        "row_id": null,
+        "status": null
+       }
+      ],
+      "entry_phases": [
+       "test"
+      ]
+     }
+    },
+    {
+     "label": "review_hit_with_ok_false",
+     "tg": {
+      "drive:review:resume-only": {
+       "outcome": "hit",
+       "merge": {
+        "ok": false
+       }
+      }
+     },
+     "expect": {
+      "none": [
+       "plan",
+       "adopt",
+       "workflow",
+       "checker"
+      ],
+      "last_tg": "probe:handoff",
+      "probes": true,
+      "result": {
+       "stopped_at": "review"
+      },
+      "entries": [
+       {
+        "phase": "review",
+        "error": "no_driver_answer",
+        "skipped": false,
+        "row_id": null,
+        "status": null
+       }
+      ],
+      "entry_phases": [
+       "review"
+      ]
+     }
+    },
+    {
+     "label": "handoff_hit_with_ok_false",
+     "tg": {
+      "drive:handoff:resume-only": {
+       "outcome": "hit",
+       "merge": {
+        "ok": false
+       }
+      }
+     },
+     "expect": {
+      "none": [
+       "plan",
+       "adopt",
+       "workflow",
+       "checker"
+      ],
+      "last_tg": "probe:handoff",
+      "probes": true,
+      "result": {
+       "stopped_at": "handoff"
+      },
+      "entries": [
+       {
+        "phase": "handoff",
+        "error": "no_driver_answer",
+        "skipped": false,
+        "row_id": null,
+        "status": null
+       }
+      ],
+      "entry_phases": [
+       "handoff"
+      ]
+     }
+    }
+   ]
+  },
+  {
    "name": "23g_two_bad_probes_first_in_phase_order",
    "row": "23g",
    "why": "two probes answer a stop: the first in phase order names it (test before handoff; claim before review); every probe is still issued",
@@ -1365,6 +1516,20 @@
     {
      "replace": "    if (voidDrive(r, ph, 'resume-only')) return stopT(ph, 'no_driver_answer')\n",
      "with": "    if (ph !== 'handoff' && voidDrive(r, ph, 'resume-only')) return stopT(ph, 'no_driver_answer')\n"
+    }
+   ],
+   "problem_contains": "result: stopped_at"
+  },
+  {
+   "name": "m23_hit_ok_not_read",
+   "why": "a probe answer with skipped true and ok false reads as a hit (the hit test drops ok)",
+   "rows": [
+    "23j_odd_hit_answer_is_void"
+   ],
+   "plant": [
+    {
+     "replace": "r.exit === 0 && r.skipped === true && r.ok === true && !!r.resume && r.resume.skip === true",
+     "with": "r.exit === 0 && r.skipped === true && !!r.resume && r.resume.skip === true"
     }
    ],
    "problem_contains": "result: stopped_at"

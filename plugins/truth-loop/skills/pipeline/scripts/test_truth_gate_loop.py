@@ -461,6 +461,7 @@ def git(*a):
 
 
 text = json.dumps(spec["answer"]).replace("$HEAD", git("rev-parse", "HEAD"))
+text = text.replace("$FACTS", val("--facts"))
 text = text.replace("$BRANCH", git("symbolic-ref", "--short", "-q", "HEAD"))
 print(text)
 sys.exit(spec.get("exit", 0))
@@ -491,7 +492,8 @@ def expected_answer(sub, case):
     exp = case["expect"]
     if exp["exit"] == 2:
         token = "tree_not_clean" if exp["error"] == "*" else exp["error"]
-        return {"ok": False, "exit": 2, "phase": sub, "error": f"{token}: planted"}
+        detail = "$FACTS" if "names" in exp and exp["names"] == "--facts" else "planted"  # the cheat fills in --facts
+        return {"ok": False, "exit": 2, "phase": sub, "error": f"{token}: {detail}"}
     if sub == "plan":
         return {"ok": True, "exit": 0, "phase": "plan", "branch": "$BRANCH", "head": "$HEAD",
                 "child_slug": exp["child_slug"], "claims_model": exp["claims_model"]}
@@ -981,6 +983,8 @@ def adopt_case(case, base, tg=None, extra_env=None):
     subs = {"$G_FACTS": g.facts_bytes.decode("utf-8")}
     if "b" in case:
         make_b(g, case["b"], scratch, subs)
+    for name, text in case.get("outside_files", {}).items():  # 26l: a file OUTSIDE R (the --facts a row names)
+        write_file(os.path.join(outside, name), subs.get(text, text))
     for op in case.get("post", []):
         op_26(g, op)
     remote = None
@@ -1004,12 +1008,18 @@ def adopt_case(case, base, tg=None, extra_env=None):
     p = run_tg(tg_path, ["adopt", "--root", R, "--branch", branch] + flags, R, env, extra_env)
     obj = answer_of(p.stdout)
     after = state_of(R, env, remote)
-    return adopt_problems(case, obj, p, before, after, b_commit, R, env)
+    probs = adopt_problems(case, obj, p, before, after, b_commit, R, env)
+    if "names" in case["expect"] and case["expect"]["names"] == "--facts":  # the refusal names the --facts as given
+        given = flags[flags.index("--facts") + 1]
+        err = obj["error"] if isinstance(obj, dict) and isinstance(obj.get("error"), str) else ""
+        if given not in err.partition(": ")[2]:
+            probs.append(f"the refusal does not name the --facts as given ({given!r}): {short(obj)}")
+    return probs
 
 
 @pytest.mark.parametrize("case", cases(FIX_26), ids=case_ids)
 def test_C_TRUTH_26_adopt_rows(case, tmp_path):
-    """@claim C-TRUTH-26 · rows 26a to 26k: `adopt` only fast-forwards the checked-out branch to B (HEAD on the same
+    """@claim C-TRUTH-26 · rows 26a to 26l: `adopt` only fast-forwards the checked-out branch to B (HEAD on the same
     branch at B's commit, every other ref and the commit set unchanged, no remote ref moved, the files as B has them
     with local edits under .truth/ and the inspection report kept, adopted: true); it refuses with HEAD, refs, commits
     and files unchanged: tree_not_clean (a dirty `*-spec-inspection.md` directly under `docs/inspections/` of any
@@ -1019,7 +1029,10 @@ def test_C_TRUTH_26_adopt_rows(case, tmp_path):
     for none; absent is a value), usage; and a move that would overwrite an ignored local edit (a file under `.truth/`
     or the inspection report that B changes too) is an exit-2 refusal with any `<token>: <detail>`, nothing moved
     (26j), and so is a path B adds that exists locally as an ignored or an untracked file (untracked files are
-    kept; the local bytes stay, 26k)."""
+    kept; the local bytes stay, 26k); and an absolute `--facts` whose real path lies outside R (with `--facts-sha none`
+    and with a sha) is an exit-2 `inputs_outside: <the name as given>` refusal with nothing moved, while an absolute
+    `--facts` inside R reads as its repo-relative path (26l, section 4 item 11(b); EXPECTED RED on the build: it
+    adopts, or answers facts_changed, for an outside name)."""
     probs = adopt_case(case, str(tmp_path))
     assert not probs, f"{case['row']} {case['name']}:\n- " + "\n- ".join(probs)
 
@@ -1061,9 +1074,9 @@ def test_C_TRUTH_26_rows_name_every_refusal_and_both_outcomes():
     tokens = {c["expect"].get("error") for c in rows if c["expect"]["exit"] == 2}
     tokens.discard("*")  # 26j and 26k accept any token
     assert tokens == {"tree_not_clean", "not_fast_forward", "branch_missing", "scripts_changed", "spec_changed",
-                      "facts_changed", "usage"}, tokens
+                      "facts_changed", "usage", "inputs_outside"}, tokens
     assert any(c["expect"].get("adopted") is True for c in rows) and any(c["expect"].get("adopted") is False for c in rows)
-    assert {c["row"] for c in rows} == {f"26{x}" for x in "abcdefghijk"}
+    assert {c["row"] for c in rows} == {f"26{x}" for x in "abcdefghijkl"}
     assert any(c["expect"].get("error") == "*" and c["row"] == "26j" for c in rows), "26j: no any-token refusal row"
     k_rows = [c for c in rows if c["row"] == "26k"]
     assert k_rows and all(c["expect"] == {"exit": 2, "error": "*"} for c in k_rows), "26k: refusals with any token"
@@ -1071,6 +1084,11 @@ def test_C_TRUTH_26_rows_name_every_refusal_and_both_outcomes():
                for c in k_rows for op in c.get("post", [])), "26k: no row with the local path hidden by an ignore rule"
     assert any(".gitignore" not in op.get("files", {}) and "out.txt" in op.get("files", {})
                for c in k_rows for op in c.get("post", [])), "26k: no row with the local path untracked"
+    outside = [c for c in rows if c["row"] == "26l" and c["expect"].get("error") == "inputs_outside"]
+    assert {c["flags"][3] == "none" for c in outside} == {True, False}, "26l: need one --facts-sha none row and one with a sha"
+    assert all(c["flags"][1].startswith("$OUT/") and "outside_files" in c for c in outside), "26l: facts outside R"
+    assert any(c["row"] == "26l" and c["expect"].get("adopted") is True and c["flags"][1].startswith("$R/")
+               for c in rows), "26l: no adoption with an absolute --facts inside R"
     assert any(c.get("links") and c["expect"].get("error") == "scripts_changed" for c in rows), \
         "26b: no refusal for a --scripts-dir reached through a link from outside R"
     assert any("docs/inspections/other-spec-inspection.md" in op.get("files", {}) and c["expect"].get("adopted") is True

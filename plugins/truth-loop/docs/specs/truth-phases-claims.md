@@ -374,7 +374,8 @@ failing = [`…::test_x_long`]; 07o `…::test_L` passing and `…::test_L_b` er
 line as a bare `ERROR …::test_L_b` with no ` - ` → failing = [`…::test_L_b`]; 07p `…::test_p[a]` passing and
 `…::test_p[a] - [b]` erroring in its fixture (`ERROR …::test_p[a] - [b] - RuntimeError: boom`) → failing =
 [`…::test_p[a] - [b]`]. 07k to 07m run as `handoff` too (the same word, exit 2; 07l: `test_command_mismatch` the only
-finding).
+finding); 07q `python3 -Bm pytest t.py` and `python3 -mpytest t.py` → the runner rule passes (no `unsupported_runner`;
+the gate goes on to measure), as `test` and as `handoff` (§4 item 11(a); the `c` bundles of 07k stay refused).
 **Tautology.** The four `python` look-alikes of 07a kill a runner test of the prefix `python` alone (`python.*`): the
 word runs as an interpreter, or crashes the gate, in place of the refusal. 07e: zero ids never read clean (T2); 07c
 kills a bare-prefix match (every id a line starts with, or the shortest of them); 07h a shortest match among the ids a
@@ -772,7 +773,13 @@ list, a blank, number or line-broken model, no `bound`, a null equivalent rule, 
 as text) → probes answer, claim refused, test and review rows blank; 19e the claims doc edited after the facts →
 claim refused, no row (spec line); bytes put back → row `model-c`; edited again, facts rebound → a second row; 19f the
 map deleted, a list or not JSON → `drive claim` exit 0, row `model-c`; 19g ` model-c `, `  model-t`, `model-r  ` →
-trimmed names; `model-r+model-x` whole.
+trimmed names; `model-r+model-x` whole; 19h checker `drive claim` and `drive test` with a `--facts` whose real path
+lies outside the root (an absolute path; a relative name through a link inside the root that points outside) → exit 2,
+one object, `error` starting `inputs_outside:` naming the name as given, no driver run, `ledger.jsonl` byte length
+kept (§4 item 11(b)); 19i twins that stay as today: the same outside facts with `--resume-only` (no refusal on
+facts), and an absolute `--facts` inside the root (claim row `model-c`, test row `model-t`); 19j facts that bind every
+file correctly, then the map gains a test file (on disk, in the map, absent from `bound.tests`) → `drive test` adds
+no `--model` and its row is blank, `drive claim` still `model-c` (§4 item 11(d)).
 **Tautology.** 19b and 19e change bytes the facts bind: a drive that skips `bound` names a stale author and reads red.
 
 #### C-TRUTH-20 · `drive` answers every fault itself with one object; no empty stdout reaches a relay
@@ -904,7 +911,9 @@ review `inputs_outside:` → `'claim'`, a void test with a review stop → `'tes
 review a hit → `stopped_at: 'test'`, entries for claim (skipped) and test only; also a void test, and a lookalike
 `map_invalid_not:` at review after two hits; 23i `test_command` `python3 -m pytest -q tests/test_acme.py -k "a or b's"`, and
 one holding `$(id)`, backticks, `$HOME`, a backslash, `;`, `|`, `>`, `&&`, `*` → each test and handoff line holds
-`--test-command` once and splits back to the value.
+`--test-command` once and splits back to the value; 23j at each probe phase (claim, test, review, handoff) an answer
+with `exit` 0, `skipped: true`, `ok: false` and every other field a hit's → void: the run stops there with
+`no_driver_answer` (§4 item 11(c)).
 **Tautology.** 23a asserts zero `workflow()` calls: a discarded child call reads red; 23f asserts one agent per
 probe: a retry of a void answer reads red. The sweep after the build also plants: the last bad probe naming the stop
 (23g); hits after the stop kept, or hits before it dropped (23h); the command in plain double quotes, in single
@@ -1029,7 +1038,10 @@ with facts added at B, sha ≠ S → `facts_changed`; sha = S, `none` with equal
 tracked file that holds an uncommitted local edit adopt ignores (`.truth/x.txt`, the inspection report) → exit 2
 (any `<token>: <detail>`), HEAD, refs and the file's bytes as before; 26k B adds a path that exists locally as an
 ignored file (an ignore rule hides it) or as an untracked one → exit 2 (any `<token>: <detail>`), HEAD, refs and the
-local bytes as before, never `adopted: true` (the predicate's "untracked files kept"; §4 item 8(d)).
+local bytes as before, never `adopted: true` (the predicate's "untracked files kept"; §4 item 8(d)); 26l an absolute
+`--facts` whose real path lies outside R, once with `--facts-sha none` and once with a sha → exit 2, `error` starting
+`inputs_outside:` naming it as given, HEAD, refs and the worktree bytes as before; an absolute `--facts` inside R
+reads as its repo-relative path (adopted; `facts_changed` when B changed it) (§4 item 11(b)).
 **Tautology.** Each refusal checks HEAD unchanged; a merge, reset, moved ref, push or lost edit reads red. The sweep
 after the build plants what a scratch TG cannot show: a rename read by its new path alone (26b move-out); the first
 or the last of two repeated flags winning (26b, 26d); a name match that crosses `/` or finds `test` anywhere (26b:
