@@ -1,0 +1,1055 @@
+{
+ "claim": "C-GLB-14",
+ "lane": "static",
+ "doc": "docs/specs/loop-glue-b-claims.md",
+ "rows": {
+  "14a": {
+   "why": "The live files after the build: (a) the truth-telling Step 1 Workflow block names the four new args from its args: line on; (b1) the execute Step 2 block names blind_lens from its args: line on; (b2) a Step 2 table row holds blind_lens and a word starting lens; (c) one line of the one ## Blocked section holds blocked, blocking, test author, relock and orchestrator (whole words, any case).",
+   "setup": {
+    "truth": "build",
+    "execute": "build"
+   },
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": []
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": true
+    },
+    "blocked": {
+     "scope": null,
+     "line": true
+    }
+   },
+   "today": "observed 2026-11-17: red; both live SKILL.md files equal SK0, so (a) misses the four names, (b1) and (b2) read false and (c) finds no route line"
+  },
+  "14b": {
+   "why": "SK0 (git show at base f9a7988a, full sha256 checked): the checks say NO for exactly the four names, blind_lens twice and the line, and every word C-GLUE-12 and C-HAN-10 read stays. Paired with 14a.",
+   "setup": {
+    "truth": "base",
+    "execute": "base"
+   },
+   "pair": "14a",
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": [
+      "judge_round",
+      "judge_cap",
+      "judge_base_sha",
+      "judge_runs_dir"
+     ]
+    },
+    "execute": {
+     "scope": null,
+     "block": false,
+     "row": false
+    },
+    "blocked": {
+     "scope": null,
+     "line": false
+    }
+   },
+   "kept": {
+    "glue12": {
+     "truth": {
+      "scope": null,
+      "missing_new": [],
+      "missing_old": []
+     },
+     "execute": {
+      "scope": null,
+      "line": true,
+      "missing_names": []
+     }
+    },
+    "han10": []
+   },
+   "today": "observed 2026-11-17: the base half holds (exactly the four names, blind_lens twice and the line; C-GLUE-12's two checks and C-HAN-10's four parts clean); red through its pair 14a"
+  },
+  "14c": {
+   "why": "A copy of the built truth-telling SKILL.md with judge_runs_dir renamed judge_runs_dirs (every occurrence): the built file passes (a), the copy misses exactly judge_runs_dir.",
+   "setup": {
+    "truth": "build",
+    "rename": [
+     "judge_runs_dir",
+     "judge_runs_dirs"
+    ]
+   },
+   "expect": {
+    "truth_before": {
+     "scope": null,
+     "missing": []
+    },
+    "truth": {
+     "scope": null,
+     "missing": [
+      "judge_runs_dir"
+     ]
+    }
+   },
+   "today": "observed 2026-11-17: red; the live file misses all four names before the rename, so the copy misses four, not only judge_runs_dir"
+  }
+ },
+ "mutants": [
+  {
+   "name": "no-judge_round",
+   "why": "The doc's mutant: judge_round missing from the truth-telling args lines (still named in the args table).",
+   "edits": [
+    {
+     "file": "truth",
+     "find": "          judge_round?, judge_cap?, judge_base_sha?, judge_runs_dir? }",
+     "replace": "          judge_cap?, judge_base_sha?, judge_runs_dir? }"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": [
+      "judge_round"
+     ]
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": true
+    },
+    "blocked": {
+     "scope": null,
+     "line": true
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (a) misses exactly judge_round; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "no-judge_cap",
+   "why": "The doc's mutant: judge_cap missing from the truth-telling args lines (still named in the args table).",
+   "edits": [
+    {
+     "file": "truth",
+     "find": "          judge_round?, judge_cap?, judge_base_sha?, judge_runs_dir? }",
+     "replace": "          judge_round?, judge_base_sha?, judge_runs_dir? }"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": [
+      "judge_cap"
+     ]
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": true
+    },
+    "blocked": {
+     "scope": null,
+     "line": true
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (a) misses exactly judge_cap; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "no-judge_base_sha",
+   "why": "The doc's mutant: judge_base_sha missing from the truth-telling args lines (still named in the args table).",
+   "edits": [
+    {
+     "file": "truth",
+     "find": "          judge_round?, judge_cap?, judge_base_sha?, judge_runs_dir? }",
+     "replace": "          judge_round?, judge_cap?, judge_runs_dir? }"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": [
+      "judge_base_sha"
+     ]
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": true
+    },
+    "blocked": {
+     "scope": null,
+     "line": true
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (a) misses exactly judge_base_sha; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "no-judge_runs_dir",
+   "why": "The doc's mutant: judge_runs_dir missing from the truth-telling args lines (still named in the args table).",
+   "edits": [
+    {
+     "file": "truth",
+     "find": "          judge_round?, judge_cap?, judge_base_sha?, judge_runs_dir? }",
+     "replace": "          judge_round?, judge_cap?, judge_base_sha? }"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": [
+      "judge_runs_dir"
+     ]
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": true
+    },
+    "blocked": {
+     "scope": null,
+     "line": true
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (a) misses exactly judge_runs_dir; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "no-blind_lens-in-the-block",
+   "why": "The doc's mutant: blind_lens missing from the Step 2 block's args lines (only the table names it).",
+   "edits": [
+    {
+     "file": "execute",
+     "find": "build_commands?, blind_lens? }",
+     "replace": "build_commands? }"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": []
+    },
+    "execute": {
+     "scope": null,
+     "block": false,
+     "row": true
+    },
+    "blocked": {
+     "scope": null,
+     "line": true
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (b1) false, (b2) true; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "no-blind_lens-in-the-table",
+   "why": "The doc's mutant: blind_lens missing from the table (only the args line names it).",
+   "edits": [
+    {
+     "file": "execute",
+     "find": "| Blind lens (`blind_lens: true`) |",
+     "replace": "| Blind lens (on when true) |"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": []
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": false
+    },
+    "blocked": {
+     "scope": null,
+     "line": true
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (b1) true, (b2) false; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "route-line-without-relock",
+   "why": "The doc's mutant: the route line without relock.",
+   "edits": [
+    {
+     "file": "execute",
+     "find": "then a relock of the handoff, then the orchestrator's",
+     "replace": "then the orchestrator's"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": []
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": true
+    },
+    "blocked": {
+     "scope": null,
+     "line": false
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (c) false; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "route-line-without-orchestrator",
+   "why": "The doc's mutant: the route line without orchestrator.",
+   "edits": [
+    {
+     "file": "execute",
+     "find": "then the orchestrator's own run",
+     "replace": "then your own run"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": []
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": true
+    },
+    "blocked": {
+     "scope": null,
+     "line": false
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (c) false; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "route-line-moved-to-step-3",
+   "why": "The doc's mutant: the route line moved from ## Blocked to ## Step 3.",
+   "edits": [
+    {
+     "file": "execute",
+     "find": "\n- A `blocked` unit whose every blocking item names the test author (a gap only a test author may close) goes to a test-author round, then a relock of the handoff, then the orchestrator's own run (Step 3); the build stays as committed and no new status appears.\n",
+     "replace": "\n"
+    },
+    {
+     "file": "execute",
+     "find": "3. `git status --porcelain` is empty.\n",
+     "replace": "3. `git status --porcelain` is empty.\n- A `blocked` unit whose every blocking item names the test author (a gap only a test author may close) goes to a test-author round, then a relock of the handoff, then the orchestrator's own run (Step 3); the build stays as committed and no new status appears.\n"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": []
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": true
+    },
+    "blocked": {
+     "scope": null,
+     "line": false
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (c) false; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "plural-judge_caps",
+   "why": "The doc's mutant: a plural, judge_caps in place of judge_cap in the args lines.",
+   "edits": [
+    {
+     "file": "truth",
+     "find": "judge_cap?, judge_base_sha?",
+     "replace": "judge_caps?, judge_base_sha?"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": [
+      "judge_cap"
+     ]
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": true
+    },
+    "blocked": {
+     "scope": null,
+     "line": true
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (a) misses exactly judge_cap; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "null-oracle-expected-name",
+   "why": "The doc's null oracle: one expected name perturbed (judge_rounds for judge_round); the sample stays as it is.",
+   "oracle": {
+    "names": [
+     "judge_rounds",
+     "judge_cap",
+     "judge_base_sha",
+     "judge_runs_dir"
+    ]
+   },
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": [
+      "judge_rounds"
+     ]
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": true
+    },
+    "blocked": {
+     "scope": null,
+     "line": true
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (a) misses exactly judge_rounds; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "control-route-line-in-capitals",
+   "why": "The doc's control: the route line in capitals (the words read in any case).",
+   "control": true,
+   "edits": [
+    {
+     "file": "execute",
+     "find": "- A `blocked` unit whose every blocking item names the test author (a gap only a test author may close) goes to a test-author round, then a relock of the handoff, then the orchestrator's own run (Step 3); the build stays as committed and no new status appears.",
+     "replace": "- A `BLOCKED` UNIT WHOSE EVERY BLOCKING ITEM NAMES THE TEST AUTHOR (A GAP ONLY A TEST AUTHOR MAY CLOSE) GOES TO A TEST-AUTHOR ROUND, THEN A RELOCK OF THE HANDOFF, THEN THE ORCHESTRATOR'S OWN RUN (STEP 3); THE BUILD STAYS AS COMMITTED AND NO NEW STATUS APPEARS."
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": []
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": true
+    },
+    "blocked": {
+     "scope": null,
+     "line": true
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, 14a stays green ((c) true); then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "control-re-lock-and-test-author-spellings",
+   "why": "The doc's control: the route line spells only re-lock and test-author.",
+   "control": true,
+   "edits": [
+    {
+     "file": "execute",
+     "find": "- A `blocked` unit whose every blocking item names the test author (a gap only a test author may close) goes to a test-author round, then a relock of the handoff, then the orchestrator's own run (Step 3); the build stays as committed and no new status appears.",
+     "replace": "- A `blocked` unit whose every blocking item names its test-author goes to a test-author round, then a re-lock of the handoff, then the orchestrator's own run (Step 3); the build stays as committed and no new status appears."
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": []
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": true
+    },
+    "blocked": {
+     "scope": null,
+     "line": true
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, 14a stays green ((c) true); then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "control-lenses-in-the-row",
+   "why": "The doc's control: the blind_lens row holds lenses and no lens.",
+   "control": true,
+   "edits": [
+    {
+     "file": "execute",
+     "find": "| Blind lens (`blind_lens: true`) | a fourth lens after the three, on a model the handoff's `authored_by` does not name for tests: it reads the claims doc and the diff, never a test or fixture file before its findings sit in a scratch file, probes the build with its own stubs and tags each finding FAIL-OPEN, FAIL-CLOSED or GAP; a FAIL-OPEN finding blocks like any lens, GAP findings go to the minor notes; absent or `false` keeps the three lenses and today's labels |",
+     "replace": "| Four lenses (`blind_lens: true`) | the three lenses, then a blind one on a model the handoff's `authored_by` does not name for tests; a FAIL-OPEN finding of it blocks like those of the other lenses, GAP findings go to the minor notes |"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": []
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": true
+    },
+    "blocked": {
+     "scope": null,
+     "line": true
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, 14a stays green ((b2) true); then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "null-target-sk0",
+   "why": "Section 0.4's null target and the doc's B_o: SK0 itself in place of both samples (every part red).",
+   "swap": [
+    "truth",
+    "execute"
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": [
+      "judge_round",
+      "judge_cap",
+      "judge_base_sha",
+      "judge_runs_dir"
+     ]
+    },
+    "execute": {
+     "scope": null,
+     "block": false,
+     "row": false
+    },
+    "blocked": {
+     "scope": null,
+     "line": false
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (a) misses the four names, (b1) and (b2) false, (c) false; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "names-only-in-the-table",
+   "why": "A name only in prose: the four names leave the args lines and stay in the args table.",
+   "edits": [
+    {
+     "file": "truth",
+     "find": "kill_note?,\n          judge_round?, judge_cap?, judge_base_sha?, judge_runs_dir? }",
+     "replace": "kill_note? }"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": [
+      "judge_round",
+      "judge_cap",
+      "judge_base_sha",
+      "judge_runs_dir"
+     ]
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": true
+    },
+    "blocked": {
+     "scope": null,
+     "line": true
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (a) misses all four; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "names-in-a-second-block",
+   "why": "A name only in another block: a second fenced block of ## Step 1 that names the workflow holds the four.",
+   "edits": [
+    {
+     "file": "truth",
+     "find": "kill_note?,\n          judge_round?, judge_cap?, judge_base_sha?, judge_runs_dir? }",
+     "replace": "kill_note? }"
+    },
+    {
+     "file": "truth",
+     "find": "\nFour optional args serve re-runs",
+     "replace": "\n```\nWorkflow({ scriptPath: \"<this skill dir>/scripts/truth-loop.workflow.js\",\n  args: { judge_round, judge_cap, judge_base_sha, judge_runs_dir } })\n```\n\nFour optional args serve re-runs"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": [
+      "judge_round",
+      "judge_cap",
+      "judge_base_sha",
+      "judge_runs_dir"
+     ]
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": true
+    },
+    "blocked": {
+     "scope": null,
+     "line": true
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (a) misses all four; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "names-above-the-args-line",
+   "why": "The four names in the first block, on a line above its args: line.",
+   "edits": [
+    {
+     "file": "truth",
+     "find": "kill_note?,\n          judge_round?, judge_cap?, judge_base_sha?, judge_runs_dir? }",
+     "replace": "kill_note? }"
+    },
+    {
+     "file": "truth",
+     "find": "// absolute path of this skill's scripts/\n",
+     "replace": "// absolute path of this skill's scripts/\n  // judge_round?, judge_cap?, judge_base_sha?, judge_runs_dir?\n"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": [
+      "judge_round",
+      "judge_cap",
+      "judge_base_sha",
+      "judge_runs_dir"
+     ]
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": true
+    },
+    "blocked": {
+     "scope": null,
+     "line": true
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (a) misses all four; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "a-second-step-1-section",
+   "why": "A second section of a name: two sections start ## Step 1.",
+   "edits": [
+    {
+     "file": "truth",
+     "find": "## Step 2 — Verify before you report (you)",
+     "replace": "## Step 1 — again\n\nThe same run.\n\n## Step 2 — Verify before you report (you)"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": "2 sections start `## Step 1`; want one",
+     "missing": null
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": true
+    },
+    "blocked": {
+     "scope": null,
+     "line": true
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (a) reads no args lines (2 sections); then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "blind_lens-in-a-later-block",
+   "why": "blind_lens only in a later fenced block of ## Step 2, not in the first.",
+   "edits": [
+    {
+     "file": "execute",
+     "find": "build_commands?, blind_lens? }",
+     "replace": "build_commands? }"
+    },
+    {
+     "file": "execute",
+     "find": "\nRules the script enforces:\n",
+     "replace": "\n```\nWorkflow({ args: { blind_lens: true } })\n```\n\nRules the script enforces:\n"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": []
+    },
+    "execute": {
+     "scope": null,
+     "block": false,
+     "row": true
+    },
+    "blocked": {
+     "scope": null,
+     "line": true
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (b1) false, (b2) true; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "blind_lens-above-the-args-line",
+   "why": "blind_lens in the first block, on a line above its args: line.",
+   "edits": [
+    {
+     "file": "execute",
+     "find": "build_commands?, blind_lens? }",
+     "replace": "build_commands? }"
+    },
+    {
+     "file": "execute",
+     "find": "  scriptPath: \"<this skill dir>/scripts/execute.workflow.js\",\n",
+     "replace": "  scriptPath: \"<this skill dir>/scripts/execute.workflow.js\",\n  // blind_lens?\n"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": []
+    },
+    "execute": {
+     "scope": null,
+     "block": false,
+     "row": true
+    },
+    "blocked": {
+     "scope": null,
+     "line": true
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (b1) false, (b2) true; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "blind_lens-only-inside-a-longer-word",
+   "why": "blind_lens only inside blind_lenses, in the block and in the row.",
+   "edits": [
+    {
+     "file": "execute",
+     "find": "build_commands?, blind_lens? }",
+     "replace": "build_commands?, blind_lenses? }"
+    },
+    {
+     "file": "execute",
+     "find": "(`blind_lens: true`)",
+     "replace": "(`blind_lenses: true`)"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": []
+    },
+    "execute": {
+     "scope": null,
+     "block": false,
+     "row": false
+    },
+    "blocked": {
+     "scope": null,
+     "line": true
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (b1) false, (b2) false; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "blind_lens-row-without-a-lens-word",
+   "why": "The blind_lens row holds no word starting lens (blind_lens itself never supplies one).",
+   "edits": [
+    {
+     "file": "execute",
+     "find": "| Blind lens (`blind_lens: true`) | a fourth lens after the three, on a model the handoff's `authored_by` does not name for tests: it reads the claims doc and the diff, never a test or fixture file before its findings sit in a scratch file, probes the build with its own stubs and tags each finding FAIL-OPEN, FAIL-CLOSED or GAP; a FAIL-OPEN finding blocks like any lens, GAP findings go to the minor notes; absent or `false` keeps the three lenses and today's labels |",
+     "replace": "| Blind check (`blind_lens: true`) | a fourth check after the other three, on a model the handoff's `authored_by` does not name for tests |"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": []
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": false
+    },
+    "blocked": {
+     "scope": null,
+     "line": true
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (b2) false; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "blind_lens-only-in-a-bullet",
+   "why": "blind_lens and lens on a bullet line, not on a table row.",
+   "edits": [
+    {
+     "file": "execute",
+     "find": "| Blind lens (`blind_lens: true`) | a fourth lens after the three, on a model the handoff's `authored_by` does not name for tests: it reads the claims doc and the diff, never a test or fixture file before its findings sit in a scratch file, probes the build with its own stubs and tags each finding FAIL-OPEN, FAIL-CLOSED or GAP; a FAIL-OPEN finding blocks like any lens, GAP findings go to the minor notes; absent or `false` keeps the three lenses and today's labels |",
+     "replace": "- Blind lens (`blind_lens: true`): a fourth lens after the three, on a model the handoff's `authored_by` does not name for tests"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": []
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": false
+    },
+    "blocked": {
+     "scope": null,
+     "line": true
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (b2) false; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "a-second-step-2-section",
+   "why": "A second section of a name: two sections start ## Step 2.",
+   "edits": [
+    {
+     "file": "execute",
+     "find": "## Step 3 — Orchestrator validation (you, never delegated)",
+     "replace": "## Step 2 — again\n\nThe same run.\n\n## Step 3 — Orchestrator validation (you, never delegated)"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": []
+    },
+    "execute": {
+     "scope": "2 sections start `## Step 2`; want one",
+     "block": null,
+     "row": null
+    },
+    "blocked": {
+     "scope": null,
+     "line": true
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (b) reads no section (2 sections); then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "route-line-split-over-two-lines",
+   "why": "The route line split over two lines (no one line holds every word).",
+   "edits": [
+    {
+     "file": "execute",
+     "find": "goes to a test-author round, then a relock",
+     "replace": "goes to a test-author round,\n  then a relock"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": []
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": true
+    },
+    "blocked": {
+     "scope": null,
+     "line": false
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (c) false; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "route-word-only-inside-a-longer-word",
+   "why": "relock only inside relocking.",
+   "edits": [
+    {
+     "file": "execute",
+     "find": "then a relock of",
+     "replace": "then a relocking of"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": []
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": true
+    },
+    "blocked": {
+     "scope": null,
+     "line": false
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (c) false; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "a-second-blocked-section",
+   "why": "A second section of a name: two sections start ## Blocked.",
+   "edits": [
+    {
+     "file": "execute",
+     "find": "## Report to ",
+     "replace": "## Blocked again\n\nThe same list.\n\n## Report to "
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": []
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": true
+    },
+    "blocked": {
+     "scope": "2 sections start `## Blocked`; want one",
+     "line": null
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (c) reads no section (2 sections); then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "null-target-truth",
+   "why": "Section 0.4's null target on one file: SK0's truth-telling SKILL.md beside the execute sample.",
+   "swap": [
+    "truth"
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": [
+      "judge_round",
+      "judge_cap",
+      "judge_base_sha",
+      "judge_runs_dir"
+     ]
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": true
+    },
+    "blocked": {
+     "scope": null,
+     "line": true
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (a) misses the four names; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "null-target-execute",
+   "why": "Section 0.4's null target on one file: SK0's execute SKILL.md beside the truth-telling sample.",
+   "swap": [
+    "execute"
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": []
+    },
+    "execute": {
+     "scope": null,
+     "block": false,
+     "row": false
+    },
+    "blocked": {
+     "scope": null,
+     "line": false
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (b1), (b2) and (c) false; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "null-oracle-blind",
+   "why": "Null oracle: the expected blind_lens perturbed (blind_lenz).",
+   "oracle": {
+    "blind": "blind_lenz"
+   },
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": []
+    },
+    "execute": {
+     "scope": null,
+     "block": false,
+     "row": false
+    },
+    "blocked": {
+     "scope": null,
+     "line": true
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (b1) and (b2) false; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "null-oracle-route-word",
+   "why": "Null oracle: one route word perturbed (orchestrater).",
+   "oracle": {
+    "route": [
+     [
+      "blocked"
+     ],
+     [
+      "blocking"
+     ],
+     [
+      "test author",
+      "test-author"
+     ],
+     [
+      "relock",
+      "re-lock"
+     ],
+     [
+      "orchestrater"
+     ]
+    ]
+   },
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing": []
+    },
+    "execute": {
+     "scope": null,
+     "block": true,
+     "row": true
+    },
+    "blocked": {
+     "scope": null,
+     "line": false
+    }
+   },
+   "today": "observed 2026-11-17: on the sample, (c) false; then 14a on the real files reads red (the build is not there)"
+  },
+  {
+   "name": "null-oracle-digest-truth",
+   "why": "Null oracle on the base: a perturbed pin of SK0's truth-telling SKILL.md stops the read.",
+   "oracle": {
+    "digest": "truth"
+   },
+   "expect": {
+    "refused": "is not the pinned"
+   },
+   "today": "observed 2026-11-17: the base read refuses (sha256 is not the pinned); then 14a on the real files reads red"
+  },
+  {
+   "name": "null-oracle-digest-execute",
+   "why": "Null oracle on the base: a perturbed pin of SK0's execute SKILL.md stops the read.",
+   "oracle": {
+    "digest": "execute"
+   },
+   "expect": {
+    "refused": "is not the pinned"
+   },
+   "today": "observed 2026-11-17: the base read refuses (sha256 is not the pinned); then 14a on the real files reads red"
+  }
+ ]
+}
