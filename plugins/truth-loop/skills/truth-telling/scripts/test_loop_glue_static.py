@@ -93,10 +93,11 @@ each fault moved the set.
 
 Not caught here (the doc's Residual paragraphs): a file the build adds reaches only the agnostic check; a hex word in
 capitals or glued to an underscore; an unquoted path under a root outside the fourteen, and in a SKILL.md a quoted one;
-a regex literal spelled like a root reads as a path, (a) reads other families of the plugin and (e) reads a substring
-(false red only); the shared register rows 14 and 16; the meaning of the execute line (three words prove none); a kill
-note's text (C-GLUE-09's 09b covers a built-in note); an earlier fenced block that names the workflow ahead of the real
-call block; the execute table row "Done = every id green".
+a regex literal spelled like a root reads as a path, (a) reads other families of the plugin, (e) reads a substring and
+a base line that the build moves counts as added (false red only); the shared register rows 14 and 16; the meaning of
+the execute line (three words prove none); a kill note's text (the row 09b of the kill-prompt claim covers a built-in
+note); an earlier fenced block that names the workflow ahead of the real call block; the execute table row "Done =
+every id green".
 
 Red today by design: EX, TL and both SKILL.md files equal their base texts, so ADD is empty (11a, 11b) and neither
 SKILL.md names the change (12a, 12c). Each test pairs a half that holds today (the base, the sample, the planted faults)
