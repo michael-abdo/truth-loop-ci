@@ -1,0 +1,340 @@
+{
+  "claim": "C-GLUE-10",
+  "doc": "docs/specs/loop-glue-claims.md",
+  "lane": "child-kill",
+  "what": "kill_sha becomes the handoff's claims commit (CFG', read as JSON from the handoff line's last shell word) and the returned review.sha; every other CFG key, RUN, the other handoff words and lines and the rest of the result stay TL0's. Rows run TL0 and TL under the TL stub.",
+  "rows": {
+    "10a": {
+      "why": "= 09a: the review answers sha c3 x 20, so TL0's claims commit differs from kill_sha",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "kill_sha": "abc1234",
+          "kill_note": "acme kill rows: M7, M9"
+        }
+      },
+      "expect": {
+        "throw": false
+      },
+      "today": "red: TL0 pins review.sha (c3 x 20) and returns it"
+    },
+    "10b": {
+      "why": "the review answers sha \"\", so TL0 falls back to the claims sha (c1 x 20): the claims commit and review.sha must still be kill_sha",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "kill_sha": "abc1234"
+        },
+        "patch": {
+          "review.sha": ""
+        }
+      },
+      "expect": {
+        "throw": false
+      },
+      "today": "red: TL0 pins the claims sha and returns review.sha \"\""
+    },
+    "10c": {
+      "why": "lane mode: TL0 takes the review merge's sha (c5 x 20); the build takes kill_sha",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "test_units": [
+            {
+              "key": "lane-a",
+              "claim_ids": [
+                "C-ACME-01"
+              ],
+              "brief": "the first acme claim",
+              "new_test_file": "tests/test_lane_a.py"
+            },
+            {
+              "key": "lane-b",
+              "claim_ids": [
+                "C-ACME-02"
+              ],
+              "brief": "the second acme claim",
+              "new_test_file": "tests/test_lane_b.py"
+            }
+          ],
+          "units_test_files": [
+            "tests/test_base.py"
+          ],
+          "kill_sha": "abc1234"
+        },
+        "answers": {
+          "review-merge": {
+            "sha": "c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5c5",
+            "merged": [
+              "truth/acme-1-review-lane-a",
+              "truth/acme-1-review-lane-b"
+            ],
+            "conflicts": [],
+            "red_today": [],
+            "passed": 3
+          }
+        }
+      },
+      "expect": {
+        "throw": false
+      },
+      "today": "red: TL0 pins the merge sha"
+    },
+    "10d": {
+      "why": "kill_sha with the lane row 06a's listed regression file (tests/test_old.py, the middle of units_test_files): CFG' holds both changes (claims_commit = kill_sha, test_files without it), RUN' drops it; claims-check loses its pair; claims-check-final and claims-check-spec lose the pair, then end with K; the re-check and judge end with K",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "test_units": [
+            {
+              "key": "lane-a",
+              "claim_ids": [
+                "C-ACME-01"
+              ],
+              "brief": "the first acme claim",
+              "new_test_file": "tests/test_lane_a.py"
+            },
+            {
+              "key": "lane-b",
+              "claim_ids": [
+                "C-ACME-02"
+              ],
+              "brief": "the second acme claim",
+              "new_test_file": "tests/test_lane_b.py"
+            }
+          ],
+          "units_test_files": [
+            "tests/test_base.py",
+            "tests/test_old.py"
+          ],
+          "units_regression_files": [
+            "tests/test_old.py"
+          ],
+          "kill_sha": "abc1234"
+        }
+      },
+      "expect": {
+        "throw": false,
+        "kill_calls": {
+          "claims-check-final": 1,
+          "claims-check-spec": 1,
+          "claims-recheck": 1,
+          "equivalents-judge": 1
+        }
+      },
+      "today": "red: TL0 keeps the pair, the old claims commit and adds no K"
+    },
+    "10d-unsorted": {
+      "why": "extension of 10d: 06a's kept files are already in sorted order, so a sort would pass 10d; here the first file sorts last (tests/test_zed.py), so a sorted test_files list reads red",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "test_units": [
+            {
+              "key": "lane-a",
+              "claim_ids": [
+                "C-ACME-01"
+              ],
+              "brief": "the first acme claim",
+              "new_test_file": "tests/test_lane_a.py"
+            },
+            {
+              "key": "lane-b",
+              "claim_ids": [
+                "C-ACME-02"
+              ],
+              "brief": "the second acme claim",
+              "new_test_file": "tests/test_lane_b.py"
+            }
+          ],
+          "units_test_files": [
+            "tests/test_zed.py",
+            "tests/test_old.py"
+          ],
+          "units_regression_files": [
+            "tests/test_old.py"
+          ],
+          "kill_sha": "abc1234"
+        }
+      },
+      "expect": {
+        "throw": false,
+        "kill_calls": {
+          "claims-check-final": 1,
+          "claims-check-spec": 1,
+          "claims-recheck": 1,
+          "equivalents-judge": 1
+        }
+      },
+      "today": "red: as 10d"
+    }
+  },
+  "mutants": [
+    {
+      "name": "claims-commit-untouched",
+      "doc": "the claims commit untouched",
+      "rows": [
+        "10a"
+      ],
+      "edits": [
+        {
+          "find": "\nif (A.kill_sha !== undefined) review.sha = A.kill_sha\n",
+          "replace": "\n"
+        },
+        {
+          "find": "review_red: review.final_red_today || [],\n}\n",
+          "replace": "review_red: review.final_red_today || [],\n}\nif (A.kill_sha !== undefined) review.sha = A.kill_sha\n"
+        }
+      ],
+      "problem_contains": "CFG' differs from the expected object in ['claims_commit']",
+      "why": "the handoff would pin the pre-kill head: the execute loop works from claims without the kill rows (loophole 8)"
+    },
+    {
+      "name": "returned-review-sha-untouched",
+      "doc": "only CFG changed, `returned.review.sha` untouched",
+      "rows": [
+        "10a"
+      ],
+      "edits": [
+        {
+          "find": "\nif (A.kill_sha !== undefined) review.sha = A.kill_sha\n",
+          "replace": "\n"
+        },
+        {
+          "find": "claims_commit: review.sha || claims.r.sha,",
+          "replace": "claims_commit: A.kill_sha !== undefined ? A.kill_sha : review.sha || claims.r.sha,"
+        }
+      ],
+      "problem_contains": "returned.review.sha",
+      "why": "the result must report the commit the handoff pins"
+    },
+    {
+      "name": "kill-sha-only-when-review-sha-is-empty",
+      "doc": "kill_sha used only when review.sha holds nothing (10a)",
+      "rows": [
+        "10a"
+      ],
+      "edits": [
+        {
+          "find": "if (A.kill_sha !== undefined) review.sha = A.kill_sha",
+          "replace": "if (A.kill_sha !== undefined && !review.sha) review.sha = A.kill_sha"
+        }
+      ],
+      "problem_contains": "CFG' differs from the expected object in ['claims_commit']",
+      "why": "10b alone would pass this; 10a's review sha is not empty"
+    },
+    {
+      "name": "test-files-reordered",
+      "doc": "test_files reordered (10d)",
+      "rows": [
+        "10d"
+      ],
+      "edits": [
+        {
+          "find": ".map(rel)).filter(keepFile)\n",
+          "replace": ".map(rel)).filter(keepFile).reverse()\n"
+        }
+      ],
+      "problem_contains": "CFG' differs from the expected object in ['test_files']",
+      "why": "drop keeps the other entries' order"
+    },
+    {
+      "name": "test-files-sorted",
+      "rows": [
+        "10d-unsorted"
+      ],
+      "edits": [
+        {
+          "find": ".map(rel)).filter(keepFile)\n",
+          "replace": ".map(rel)).filter(keepFile).sort()\n"
+        }
+      ],
+      "problem_contains": "CFG' differs from the expected object in ['test_files']",
+      "why": "a sort is a reorder too; 10d's kept files are already sorted, so only the extension row sees it"
+    },
+    {
+      "name": "claims-commit-key-moved-last",
+      "rows": [
+        "10a"
+      ],
+      "edits": [
+        {
+          "find": "const handoffPrompt = `Mechanical task",
+          "replace": "if (A.kill_sha !== undefined) { delete handoffCfg.claims_commit; handoffCfg.claims_commit = A.kill_sha }\nconst handoffPrompt = `Mechanical task"
+        }
+      ],
+      "problem_contains": "are not TL0's keys in TL0's order",
+      "why": "violation: another CFG key moved (same keys, same order)"
+    },
+    {
+      "name": "cfg-gains-a-key",
+      "rows": [
+        "10a"
+      ],
+      "edits": [
+        {
+          "find": "const handoffPrompt = `Mechanical task",
+          "replace": "if (A.kill_sha !== undefined) handoffCfg.kill_sha = A.kill_sha\nconst handoffPrompt = `Mechanical task"
+        }
+      ],
+      "problem_contains": "are not TL0's keys in TL0's order",
+      "why": "violation: another CFG key changed"
+    },
+    {
+      "name": "run-command-changed",
+      "rows": [
+        "10a"
+      ],
+      "edits": [
+        {
+          "find": "${shq(runCmd)} ${shq(JSON.stringify(handoffCfg))}",
+          "replace": "${shq(A.kill_sha !== undefined ? runCmd + ' -x' : runCmd)} ${shq(JSON.stringify(handoffCfg))}"
+        }
+      ],
+      "problem_contains": "RUN' ",
+      "why": "violation: RUN changed"
+    },
+    {
+      "name": "kill-line-on-the-handoff-prompt",
+      "rows": [
+        "10a"
+      ],
+      "edits": [
+        {
+          "find": "const handoff = await agent(handoffPrompt, {",
+          "replace": "const handoff = await agent(handoffPrompt + KILL_LINE, {"
+        }
+      ],
+      "problem_contains": "the handoff prompt's lines moved",
+      "why": "nothing else in the handoff prompt moves: K rides the four kill prompts only"
+    },
+    {
+      "name": "oracle-one-listed-file",
+      "rows": [
+        "10d"
+      ],
+      "oracle": {
+        "s_replace": [
+          "tests/test_old.py",
+          "tests/test_base.py"
+        ]
+      },
+      "problem_contains": "CFG' differs from the expected object in ['test_files']",
+      "why": "null-oracle (claims 0.4): one file of S changed in the expected value turns the row red on the sample"
+    },
+    {
+      "name": "oracle-kill-sha-one-character",
+      "rows": [
+        "10a"
+      ],
+      "oracle": {
+        "kill_replace": [
+          "abc1234",
+          "abc1235"
+        ]
+      },
+      "problem_contains": "CFG' differs from the expected object in ['claims_commit']",
+      "why": "null-oracle (claims 0.4): one character of the expected kill_sha changed turns the row red on the sample"
+    }
+  ]
+}
