@@ -1,0 +1,444 @@
+{
+ "claim": "C-GLUE-12",
+ "lane": "static",
+ "doc": "docs/specs/loop-glue-claims.md",
+ "rows": {
+  "12a": {
+   "why": "The live files after the build: in skills/truth-telling/SKILL.md the first fenced block of the one ## Step 1 section that holds truth-loop.workflow.js names units_regression_files, review_resume, kill_sha and kill_note as whole words on its lines from the first args: line to the block's end, beside today's nine words; in skills/execute/SKILL.md one line of ## Step 1, or of the Step 2 fenced block's lines from args: on, holds later, red and unit (any case), and those args lines still name the twelve args.",
+   "setup": {
+    "truth": "build",
+    "execute": "build"
+   },
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-16: red; the truth-telling args lines miss all four names (today's nine present); no execute line holds later, red and unit (the twelve names present)"
+  },
+  "12b": {
+   "why": "Today's files (git show at base 09ee981b, full sha256 checked): the check says NO for exactly the named reason (the four names and the later/red/unit line missing) while every old name still reads present. Paired with 12a, a half that needs the build.",
+   "setup": {
+    "truth": "base",
+    "execute": "base"
+   },
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [
+      "units_regression_files",
+      "review_resume",
+      "kill_sha",
+      "kill_note"
+     ],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": false,
+     "missing_names": []
+    }
+   },
+   "pair": "12a",
+   "today": "observed 2026-11-16: the base half holds (exactly the four names and the line missing, every old name present); its pair 12a reads red"
+  },
+  "12c": {
+   "why": "A copy of the built truth-telling SKILL.md with kill_note renamed kill_notes (whole word, every occurrence): the built file passes (a), the copy misses exactly kill_note.",
+   "setup": {
+    "truth": "build",
+    "rename": [
+     "kill_note",
+     "kill_notes"
+    ]
+   },
+   "expect": {
+    "truth_before": {
+     "scope": null,
+     "missing_new": [],
+     "missing_old": []
+    },
+    "truth": {
+     "scope": null,
+     "missing_new": [
+      "kill_note"
+     ],
+     "missing_old": []
+    }
+   },
+   "today": "observed 2026-11-16: red; the live file misses all four names before the rename, so the copy misses four, not only kill_note"
+  }
+ },
+ "mutants": [
+  {
+   "name": "no-units_regression_files",
+   "why": "The doc's mutant: units_regression_files missing from the truth-telling args lines.",
+   "edits": [
+    {
+     "file": "truth",
+     "find": "          units_regression_files?, review_resume?, kill_sha?, kill_note? }",
+     "replace": "          review_resume?, kill_sha?, kill_note? }"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [
+      "units_regression_files"
+     ],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-16: on the sample, exactly units_regression_files missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "no-review_resume",
+   "why": "The doc's mutant: review_resume missing from the truth-telling args lines.",
+   "edits": [
+    {
+     "file": "truth",
+     "find": "          units_regression_files?, review_resume?, kill_sha?, kill_note? }",
+     "replace": "          units_regression_files?, kill_sha?, kill_note? }"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [
+      "review_resume"
+     ],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-16: on the sample, exactly review_resume missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "no-kill_sha",
+   "why": "The doc's mutant: kill_sha missing from the truth-telling args lines.",
+   "edits": [
+    {
+     "file": "truth",
+     "find": "          units_regression_files?, review_resume?, kill_sha?, kill_note? }",
+     "replace": "          units_regression_files?, review_resume?, kill_note? }"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [
+      "kill_sha"
+     ],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-16: on the sample, exactly kill_sha missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "no-kill_note",
+   "why": "The doc's mutant: kill_note missing from the truth-telling args lines.",
+   "edits": [
+    {
+     "file": "truth",
+     "find": "          units_regression_files?, review_resume?, kill_sha?, kill_note? }",
+     "replace": "          units_regression_files?, review_resume?, kill_sha? }"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [
+      "kill_note"
+     ],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-16: on the sample, exactly kill_note missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "execute-line-without-red",
+   "why": "The doc's mutant: the execute SKILL.md line without `red`.",
+   "edits": [
+    {
+     "file": "execute",
+     "find": "may read red by design",
+     "replace": "may read by design"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": false,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-16: on the sample, no line holds later, red and unit; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "null-oracle-expected-name",
+   "why": "0.4's null oracle: one expected name perturbed (kill_note read as kill_notez) on the unchanged sample must read red.",
+   "oracle": {
+    "truth_new": [
+     "units_regression_files",
+     "review_resume",
+     "kill_sha",
+     "kill_notez"
+    ]
+   },
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [
+      "kill_notez"
+     ],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-16: on the sample, exactly kill_notez missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "rename-kill_note",
+   "why": "Extension: row 12c's rename on the sample (kill_note to kill_notes, whole word, every occurrence).",
+   "rename": {
+    "file": "truth",
+    "from": "kill_note",
+    "to": "kill_notes"
+   },
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [
+      "kill_note"
+     ],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-16: on the sample, exactly kill_note missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "kill_sha-plural",
+   "why": "Extension (the tautology note): kill_sha written kill_shas in the args line never passes as kill_sha.",
+   "edits": [
+    {
+     "file": "truth",
+     "find": "kill_sha?, kill_note? }",
+     "replace": "kill_shas?, kill_note? }"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [
+      "kill_sha"
+     ],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-16: on the sample, exactly kill_sha missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "names-outside-the-block",
+   "why": "Extension (block scope): the four names only in the Step 1 prose, out of the Workflow block's args lines.",
+   "edits": [
+    {
+     "file": "truth",
+     "find": "scripts_dir: \"<this skill dir>/scripts\",\n          units_regression_files?, review_resume?, kill_sha?, kill_note? }",
+     "replace": "scripts_dir: \"<this skill dir>/scripts\" }"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [
+      "units_regression_files",
+      "review_resume",
+      "kill_sha",
+      "kill_note"
+     ],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-16: on the sample, all four missing from the args lines; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "execute-line-in-step-3",
+   "why": "Extension (section scope): the later/red/unit line moved from ## Step 1 to ## Step 3.",
+   "edits": [
+    {
+     "file": "execute",
+     "find": "While a unit runs, the test ids of later units may read red by design (their code does not exist yet): the builder and every lens neither fix nor block on them, and every id of this unit and of every earlier unit stays green.\n",
+     "replace": ""
+    },
+    {
+     "file": "execute",
+     "find": "A subagent's \"done\" is a claim. Before reporting green:\n",
+     "replace": "While a unit runs, the test ids of later units may read red by design (their code does not exist yet): the builder and every lens neither fix nor block on them, and every id of this unit and of every earlier unit stays green.\nA subagent's \"done\" is a claim. Before reporting green:\n"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": false,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-16: on the sample, no line of the scope holds later, red and unit; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "execute-line-without-later",
+   "why": "Extension: the execute line without `later`.",
+   "edits": [
+    {
+     "file": "execute",
+     "find": "of later units may",
+     "replace": "of the next units may"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": false,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-16: on the sample, no line holds later, red and unit; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "truth-args-without-scripts_dir",
+   "why": "Extension (the \"still\" half): an old name dropped from today's args line.",
+   "edits": [
+    {
+     "file": "truth",
+     "find": "slug, scripts_dir: \"<this skill dir>/scripts\",",
+     "replace": "slug,"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [],
+     "missing_old": [
+      "scripts_dir"
+     ]
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-16: on the sample, exactly scripts_dir missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "execute-args-without-build_commands",
+   "why": "Extension (the \"still\" half): an old name dropped from the execute args lines.",
+   "edits": [
+    {
+     "file": "execute",
+     "find": "trailer?, build_commands? }",
+     "replace": "trailer? }"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": [
+      "build_commands"
+     ]
+    }
+   },
+   "today": "observed 2026-11-16: on the sample, exactly build_commands missing; then 12a on the real files reads red (no new name, no later/red/unit line)"
+  },
+  {
+   "name": "control-any-case",
+   "why": "Control (stays green): the line reads in any case, so LATER, RED and UNITS still count.",
+   "control": true,
+   "edits": [
+    {
+     "file": "execute",
+     "find": "of later units may read red by design",
+     "replace": "of LATER UNITS may read RED by design"
+    }
+   ],
+   "expect": {
+    "truth": {
+     "scope": null,
+     "missing_new": [],
+     "missing_old": []
+    },
+    "execute": {
+     "scope": null,
+     "line": true,
+     "missing_names": []
+    }
+   },
+   "today": "observed 2026-11-16: on the sample, the line still counts; then 12a on the real files reads red"
+  }
+ ]
+}
