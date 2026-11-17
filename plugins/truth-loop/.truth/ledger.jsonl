@@ -200,3 +200,8 @@
 {"at": "2026-11-14T20:34:41", "decision_id": "DESIGN-truth-phases-31c9b2e-resign", "element_id": "E-TRUTH-02", "id": 9, "op": "signoff", "owner": "owner", "slug": "truth-phases", "verdict": "yes"}
 {"at": "2026-11-14T20:34:42", "decision_id": "DESIGN-truth-phases-31c9b2e-resign", "element_id": "E-TRUTH-03", "id": 10, "op": "signoff", "owner": "owner", "slug": "truth-phases", "verdict": "yes"}
 {"at": "2026-11-14T20:34:42", "decision_id": "DESIGN-truth-phases-31c9b2e-resign", "element_id": "E-TRUTH-06", "id": 11, "op": "signoff", "owner": "owner", "slug": "truth-phases", "verdict": "yes"}
+{"at": "2026-11-17T12:38:43", "decision_id": "DESIGN-loop-glue-b-eb2e29e", "element_id": "E-GLUEB-01", "id": 12, "op": "signoff", "owner": "owner", "slug": "loop-glue-b", "verdict": "yes"}
+{"at": "2026-11-17T12:38:43", "decision_id": "DESIGN-loop-glue-b-eb2e29e", "element_id": "E-GLUEB-02", "id": 13, "op": "signoff", "owner": "owner", "slug": "loop-glue-b", "verdict": "yes"}
+{"at": "2026-11-17T12:38:43", "decision_id": "DESIGN-loop-glue-b-eb2e29e", "element_id": "E-GLUEB-03", "id": 14, "op": "signoff", "owner": "owner", "slug": "loop-glue-b", "verdict": "yes"}
+{"at": "2026-11-17T12:38:43", "decision_id": "DESIGN-loop-glue-b-eb2e29e", "element_id": "E-GLUEB-04", "id": 15, "op": "signoff", "owner": "owner", "slug": "loop-glue-b", "verdict": "yes"}
+{"at": "2026-11-17T12:38:43", "decision_id": "DESIGN-loop-glue-b-eb2e29e", "element_id": "E-GLUEB-05", "id": 16, "op": "signoff", "owner": "owner", "slug": "loop-glue-b", "verdict": "yes"}
