@@ -419,7 +419,7 @@ cannot fake a drop; CFG gets compared both parsed and as J text.
 **Predicate.** With review_resume true (lane mode), for every call labelled `review:<k>` (each lane, each fallback
 call; equal counts on both sides): T holds WTLINE_k exactly once (asserted on T), and P = T with that line replaced by
 RESUME_k at the same index. Every other call, the logs, the throw and `returned` equal TL₀'s.
-**Scope** TL, lane mode. **Evidence** E3.
+**Scope** TL, lane mode. **Evidence** E3 + E1.
 **Rows.** 08a two lanes, lane-a and lane-b; 08b lane-a's first review model answers nothing (the row names
 `review:lane-a` with a by-model answer) → both lane-a calls carry RESUME_lane-a; 08c lanes `lane-a` and `lane-ab`
 (one key a prefix of the other) → each prompt holds its own RESUME line exactly; 08d 08a with gate_scripts_dir and
@@ -441,7 +441,7 @@ branch.
 included): P = T + `\n` + K. Every other call except `handoff` (C-GLUE-10) equals TL₀'s, so every call up to the
 review's end (`review`, or `review-merge` in lane mode) and `claims-check` replays from the workflow cache. The logs
 equal TL₀'s; a throw equals TL₀'s message.
-**Scope** TL. **Evidence** E3.
+**Scope** TL. **Evidence** E3 + E1.
 **Rows.**
 - 09a plain with spec_path, kill_sha `abc1234`, kill_note `acme kill rows: M7, M9` → the four prompts end
   `\nKILL abc1234 acme kill rows: M7, M9`.
@@ -454,14 +454,25 @@ equal TL₀'s; a throw equals TL₀'s message.
 - 09g note ``it's "quoted" $HOME `x` ü`` → verbatim.
 - 09h the final claims check answers findings → the throw equals TL₀'s; that prompt ends with K.
 - 09i 09a run twice → identical records.
-- 09j a note of 600 characters → verbatim, uncut.
+- 09j a note of 200,000 characters → verbatim, uncut (§0.2 sets no maximum length).
+- 09k a note holding a tab, two spaces in a row, a backslash and `n`, the four `$` patterns (`$&`, `$$`, ``$` ``,
+  `$'`), the text `${kill_sha}`, `e` followed by U+0301, U+FB01, U+001B and U+2028 → verbatim.
+- 09l a note of one space → K is `KILL abc1234` + two spaces (§0.2: a non-empty string).
+- 09m a note with two leading and two trailing spaces → verbatim, untrimmed.
 
 **Violation.** K missing in one of the four; K before the carried text or before the hard rules; K twice; K in
-claims-check or a review prompt; the note before the sha; a note trimmed, escaped or cut.
+claims-check or a review prompt; the note before the sha; a note trimmed, escaped, cut at any length, tidied (a tab,
+runs of spaces, a backslash and `n`, a `$` pattern, a Unicode form, a control character or a line separator) or read as
+none because it holds only a space; a placeholder in the note filled.
 **B_f.** The rows on TL₀ → red.
 **Mutants.** each of the four without K (four mutants); K before the hard rules (09c); K on the base-read prompt; K
-added inside the fallback, so twice on the second call (09d); the note cut at 200 characters (09j); the note escaped
-through J (09g).
+added inside the fallback, so twice on the second call (09d); the note cut at 200 characters (09j); the note cut at
+65,536 characters (09j); the note cut at 100,000 characters (09j); the note escaped through J (09g); the note trimmed
+(09m); a tab turned into a space (09k); two spaces in a row squeezed to one (09k); a backslash and `n` turned into a
+line break (09k); the note passed through `String.replace`, so `$&` and `$$` expand (09k); the note normalized to NFC
+(09k); the note normalized to NFKC (09k); control characters other than the tab stripped (09k); the line separator
+U+2028 stripped (09k); `${kill_sha}` inside the note filled with the sha (09k); a note of one space read as no note
+(09l).
 **Tautology.** T comes from TL₀. A suffix test, not "contains", so K anywhere else reads red; 09c fills the carried
 names, so "after the carried text" gets tested where carried text exists. K on fewer prompts would let a cached
 verdict stand in for a live one (T8).
@@ -476,11 +487,16 @@ equal TL₀'s; `returned.review.sha` = kill_sha, and every other part of `return
 **Rows.** 10a = 09a (the review answers sha `c3`×20, so TL₀'s claims commit differs from kill_sha); 10b the review
 answers sha `""` (TL₀ falls back to the claims sha) → claims commit = kill_sha; 10c lanes (TL₀ takes the review
 merge's sha) → kill_sha; 10d kill_sha with 06a's S → CFG′ holds both changes; the check prompts: claims-check minus
-the pair; claims-check-final and claims-check-spec minus the pair, then K.
-**Violation.** The claims commit left as review.sha; review.sha left in `returned`; another CFG key or RUN changed.
+the pair; claims-check-final and claims-check-spec minus the pair, then K; 10e a kill_sha of 40 characters
+(`9f8e7d6c5b4a39281706f5e4d3c2b1a098765432`), no note → the claims commit and `returned.review.sha` hold all 40; 10f
+10d with the kept files out of sorted order (`tests/test_zed.py` first, though it sorts after `tests/test_lane_a.py`) →
+`test_files` keeps TL₀'s order.
+**Violation.** The claims commit left as review.sha; review.sha left in `returned`; another CFG key or RUN changed;
+kill_sha cut or changed on the way in; `test_files` reordered.
 **B_f.** The rows on TL₀ → red.
 **Mutants.** the claims commit untouched; only CFG changed, `returned.review.sha` untouched; kill_sha used only when
-review.sha holds nothing (10a); test_files reordered (10d).
+review.sha holds nothing (10a); kill_sha cut to its first 7 characters (10e); test_files reordered (10d); test_files
+sorted (10f).
 **Tautology.** CFG gets read as JSON from its shell word; review.sha and kill_sha differ in every row, so equality
 cannot hold by chance.
 **Today.** red.

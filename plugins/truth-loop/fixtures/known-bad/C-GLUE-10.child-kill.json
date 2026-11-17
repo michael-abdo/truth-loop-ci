@@ -124,8 +124,21 @@
       },
       "today": "red: TL0 keeps the pair, the old claims commit and adds no K"
     },
-    "10d-unsorted": {
-      "why": "extension of 10d: 06a's kept files are already in sorted order, so a sort would pass 10d; here the first file sorts last (tests/test_zed.py), so a sorted test_files list reads red",
+    "10e": {
+      "why": "a 40-hex kill_sha and no note: the claims commit and review.sha hold all 40 characters (every other row uses the 7-character abc1234, so a cut to 7 reads red only here)",
+      "setup": {
+        "mode": "plain",
+        "args": {
+          "kill_sha": "9f8e7d6c5b4a39281706f5e4d3c2b1a098765432"
+        }
+      },
+      "expect": {
+        "throw": false
+      },
+      "today": "red: TL0 pins review.sha (c3 x 20) and returns it"
+    },
+    "10f": {
+      "why": "10d with the kept files out of sorted order: 06a's kept files are already sorted, so a sort would pass 10d; here the first file sorts last (tests/test_zed.py), so a sorted test_files list reads red",
       "setup": {
         "mode": "plain",
         "args": {
@@ -224,6 +237,21 @@
       "why": "10b alone would pass this; 10a's review sha is not empty"
     },
     {
+      "name": "sha-cut-to-7-characters",
+      "doc": "kill_sha cut to its first 7 characters (10e)",
+      "rows": [
+        "10e"
+      ],
+      "edits": [
+        {
+          "find": "if (A.kill_sha !== undefined) review.sha = A.kill_sha",
+          "replace": "if (A.kill_sha !== undefined) review.sha = A.kill_sha.slice(0, 7)"
+        }
+      ],
+      "problem_contains": "CFG' differs from the expected object in ['claims_commit']",
+      "why": "every other row's kill_sha has 7 characters, so only the 40-character row sees a cut"
+    },
+    {
       "name": "test-files-reordered",
       "doc": "test_files reordered (10d)",
       "rows": [
@@ -241,7 +269,7 @@
     {
       "name": "test-files-sorted",
       "rows": [
-        "10d-unsorted"
+        "10f"
       ],
       "edits": [
         {
@@ -250,7 +278,8 @@
         }
       ],
       "problem_contains": "CFG' differs from the expected object in ['test_files']",
-      "why": "a sort is a reorder too; 10d's kept files are already sorted, so only the extension row sees it"
+      "why": "a sort is a reorder too; 10d's kept files are already sorted, so only 10f sees it",
+      "doc": "test_files sorted (10f)"
     },
     {
       "name": "claims-commit-key-moved-last",
