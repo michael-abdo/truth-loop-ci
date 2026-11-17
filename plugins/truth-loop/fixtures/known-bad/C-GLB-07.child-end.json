@@ -1,0 +1,900 @@
+{
+ "claim": "C-GLB-07",
+ "doc": "docs/specs/loop-glue-b-claims.md",
+ "lane": "child-end",
+ "what": "The end of a round-mode review splits S into kill rows (MB) and owner picks (MO), and the child throws while any survivor remains. Base: C-GLB-06's setup with a clean count.",
+ "base": {
+  "lanes": [
+   "lane-a",
+   "lane-b"
+  ],
+  "round": {
+   "judge_round": 2,
+   "judge_cap": 3,
+   "judge_base_sha": "abc1234",
+   "kill_sha": "def5678",
+   "judge_runs_dir": "@OUT@/runs"
+  },
+  "checked": 3,
+  "survivors": [],
+  "equivalent": [],
+  "summary": "stub",
+  "coverage": [
+   {
+    "lane": "lane-a",
+    "planted": 3,
+    "run": 3,
+    "unrun": 0,
+    "why": ""
+   },
+   {
+    "lane": "lane-b",
+    "planted": 2,
+    "run": 2,
+    "unrun": 0,
+    "why": ""
+   }
+  ],
+  "v": {
+   "lane-a": {
+    "pairs": [
+     "f1",
+     "f2",
+     "f3"
+    ]
+   },
+   "lane-b": {
+    "pairs": [
+     "g1",
+     "g2"
+    ]
+   }
+  }
+ },
+ "survivors": {
+  "A": {
+   "mutant": "M-open drops the last row",
+   "input": "a two-row answer",
+   "breaks": "C-ACME-01 a: every row counts",
+   "kill_row": "01x: a two-row answer reads red",
+   "fail": "open"
+  },
+  "A2": {
+   "mutant": "M-open2 skips the empty check",
+   "input": "an empty list",
+   "breaks": "C-ACME-02 b: nothing passes unchecked",
+   "kill_row": "02y: an empty list reads red",
+   "fail": "open"
+  },
+  "Cl": {
+   "mutant": "M-strict refuses a blank line",
+   "input": "a blank line",
+   "breaks": "C-ACME-01 a: a blank line passes",
+   "kill_row": "01z: a blank line passes",
+   "fail": "closed"
+  },
+  "Bar": {
+   "mutant": "M-bar keeps a pick",
+   "input": "a pick with a bar",
+   "breaks": "owner picks: x | y",
+   "kill_row": "01w: a pick with a bar",
+   "fail": "open"
+  }
+ },
+ "rows": {
+  "07a": {
+   "why": "R 2 of 3, one open survivor: today's message plus its tag, no owner part",
+   "setup": {
+    "survivors": [
+     "A"
+    ]
+   },
+   "expect": {
+    "kind": "MB",
+    "message": "equivalents-judge: 1 mutant(s) the review called equivalent tell the builds apart — no handoff; add the kill rows, then resume: M-open drops the last row: C-ACME-01 a: every row counts (row: 01x: a two-row answer reads red) [FAIL-OPEN]",
+    "lacks": [
+     "owner picks"
+    ]
+   },
+   "today": "red (TL0's throw carries no tag)"
+  },
+  "07b": {
+   "why": "R 2 of 3, one closed survivor: MO, no kill row, the round to re-run is 2",
+   "setup": {
+    "survivors": [
+     "Cl"
+    ]
+   },
+   "expect": {
+    "kind": "MO",
+    "message": "equivalents-judge: 1 owner pick(s) — no handoff; record each pick with its default in the claims doc's section 4, then re-run judge round 2 with a new kill_sha: owner picks: M-strict refuses a blank line: C-ACME-01 a: a blank line passes [FAIL-CLOSED]",
+    "lacks": [
+     "(row: ",
+     "add the kill rows"
+    ]
+   },
+   "today": "red (TL0's throw names a kill row for every survivor and has no owner part)"
+  },
+  "07c": {
+   "why": "R 2 of 3, open, closed, open: two kill rows, then the closed one under ` · owner picks: `",
+   "setup": {
+    "survivors": [
+     "A",
+     "Cl",
+     "A2"
+    ]
+   },
+   "expect": {
+    "kind": "MB",
+    "message": "equivalents-judge: 2 mutant(s) the review called equivalent tell the builds apart — no handoff; add the kill rows, then resume: M-open drops the last row: C-ACME-01 a: every row counts (row: 01x: a two-row answer reads red) [FAIL-OPEN] | M-open2 skips the empty check: C-ACME-02 b: nothing passes unchecked (row: 02y: an empty list reads red) [FAIL-OPEN] · owner picks: M-strict refuses a blank line: C-ACME-01 a: a blank line passes [FAIL-CLOSED]"
+   },
+   "today": "red (TL0's throw names a kill row for every survivor and has no owner part)"
+  },
+  "07d": {
+   "why": "the cap (R 3 of 3), one open survivor: MO, its tag FAIL-OPEN, the round 3",
+   "setup": {
+    "round": {
+     "judge_round": 3,
+     "judge_cap": 3,
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs"
+    },
+    "survivors": [
+     "A"
+    ]
+   },
+   "expect": {
+    "kind": "MO",
+    "message": "equivalents-judge: 1 owner pick(s) — no handoff; record each pick with its default in the claims doc's section 4, then re-run judge round 3 with a new kill_sha: owner picks: M-open drops the last row: C-ACME-01 a: every row counts [FAIL-OPEN]",
+    "lacks": [
+     "(row: "
+    ]
+   },
+   "today": "red (TL0's throw names a kill row for every survivor and has no owner part)"
+  },
+  "07e": {
+   "why": "the cap, open then closed: MO with both in S order",
+   "setup": {
+    "round": {
+     "judge_round": 3,
+     "judge_cap": 3,
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs"
+    },
+    "survivors": [
+     "A",
+     "Cl"
+    ]
+   },
+   "expect": {
+    "kind": "MO",
+    "message": "equivalents-judge: 2 owner pick(s) — no handoff; record each pick with its default in the claims doc's section 4, then re-run judge round 3 with a new kill_sha: owner picks: M-open drops the last row: C-ACME-01 a: every row counts [FAIL-OPEN] | M-strict refuses a blank line: C-ACME-01 a: a blank line passes [FAIL-CLOSED]",
+    "lacks": [
+     "(row: "
+    ]
+   },
+   "today": "red (TL0's throw names a kill row for every survivor and has no owner part)"
+  },
+  "07f": {
+   "why": "R 2, a lane survivor only (06b's lane-a): MB whose LB is the doc's literal text",
+   "setup": {
+    "coverage": [
+     {
+      "lane": "lane-a",
+      "planted": 3,
+      "run": 2,
+      "unrun": 1,
+      "why": "the run timed out"
+     },
+     {
+      "lane": "lane-b",
+      "planted": 2,
+      "run": 2,
+      "unrun": 0,
+      "why": ""
+     }
+    ],
+    "v": {
+     "lane-a": {
+      "pairs": [
+       "f1",
+       "f2"
+      ]
+     },
+     "lane-b": {
+      "pairs": [
+       "g1",
+       "g2"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "kind": "MB",
+    "reasons": {
+     "lane-a": [
+      "1 planted faults unrun (the run timed out)"
+     ]
+    },
+    "lb": "lane lane-a unchecked: 1 planted faults unrun (the run timed out): the judge must run and save every fault it plants (row: none: re-run the judge with every planted fault of lane lane-a run and saved) [FAIL-OPEN]"
+   },
+   "today": "red (TL0 adds no lane survivor and hands off)"
+  },
+  "07g": {
+   "why": "the cap, a lane survivor only: MO holding its itemO, no kill row",
+   "setup": {
+    "round": {
+     "judge_round": 3,
+     "judge_cap": 3,
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs"
+    },
+    "coverage": [
+     {
+      "lane": "lane-a",
+      "planted": 3,
+      "run": 2,
+      "unrun": 1,
+      "why": "the run timed out"
+     },
+     {
+      "lane": "lane-b",
+      "planted": 2,
+      "run": 2,
+      "unrun": 0,
+      "why": ""
+     }
+    ],
+    "v": {
+     "lane-a": {
+      "pairs": [
+       "f1",
+       "f2"
+      ]
+     },
+     "lane-b": {
+      "pairs": [
+       "g1",
+       "g2"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "kind": "MO",
+    "reasons": {
+     "lane-a": [
+      "1 planted faults unrun (the run timed out)"
+     ]
+    },
+    "has": [
+     "owner picks: lane lane-a unchecked: 1 planted faults unrun (the run timed out): the judge must run and save every fault it plants [FAIL-OPEN]"
+    ],
+    "lacks": [
+     "(row: "
+    ]
+   },
+   "today": "red (TL0 adds no lane survivor and hands off)"
+  },
+  "07h": {
+   "why": "tags at R 2: fail missing, \"CLOSED\", \"\", \"closed \", null and true each read FAIL-OPEN (in B)",
+   "setup": {
+    "survivors": [
+     {
+      "mutant": "M-h1 no tag",
+      "input": "i1",
+      "breaks": "b1",
+      "kill_row": "k1"
+     },
+     {
+      "mutant": "M-h2 upper case",
+      "input": "i2",
+      "breaks": "b2",
+      "kill_row": "k2",
+      "fail": "CLOSED"
+     },
+     {
+      "mutant": "M-h3 empty",
+      "input": "i3",
+      "breaks": "b3",
+      "kill_row": "k3",
+      "fail": ""
+     },
+     {
+      "mutant": "M-h4 padded",
+      "input": "i4",
+      "breaks": "b4",
+      "kill_row": "k4",
+      "fail": "closed "
+     },
+     {
+      "mutant": "M-h5 null",
+      "input": "i5",
+      "breaks": "b5",
+      "kill_row": "k5",
+      "fail": null
+     },
+     {
+      "mutant": "M-h6 true",
+      "input": "i6",
+      "breaks": "b6",
+      "kill_row": "k6",
+      "fail": true
+     }
+    ]
+   },
+   "expect": {
+    "kind": "MB",
+    "has": [
+     "6 mutant(s)"
+    ],
+    "lacks": [
+     "owner picks",
+     "FAIL-CLOSED"
+    ]
+   },
+   "today": "red (TL0's throw carries no tag)"
+  },
+  "07i": {
+   "why": "S empty: no throw, the handoff runs",
+   "setup": {},
+   "expect": {
+    "kind": "none"
+   },
+   "today": "holds (S is empty: TL0 hands off too); paired with 07b: red",
+   "pair": "07b"
+  },
+  "07j": {
+   "why": "gate, 07c: MB plus TL's facts tail, the same tail as TL0(row, S)'s",
+   "setup": {
+    "modes": [
+     "gate"
+    ],
+    "survivors": [
+     "A",
+     "Cl",
+     "A2"
+    ]
+   },
+   "expect": {
+    "kind": "MB",
+    "message": "equivalents-judge: 2 mutant(s) the review called equivalent tell the builds apart — no handoff; add the kill rows, then resume: M-open drops the last row: C-ACME-01 a: every row counts (row: 01x: a two-row answer reads red) [FAIL-OPEN] | M-open2 skips the empty check: C-ACME-02 b: nothing passes unchecked (row: 02y: an empty list reads red) [FAIL-OPEN] · owner picks: M-strict refuses a blank line: C-ACME-01 a: a blank line passes [FAIL-CLOSED]"
+   },
+   "today": "red (TL0's throw names a kill row for every survivor and has no owner part)"
+  },
+  "07k": {
+   "why": "R 2: 30 open and 30 closed survivors of 120-character texts, alternating: LB and LO each cut at 2,500 characters",
+   "setup": {
+    "survivors_gen": {
+     "open": 30,
+     "closed": 30,
+     "len": 120
+    }
+   },
+   "expect": {
+    "kind": "MB",
+    "lb_len": 2500,
+    "lo_len": 2500,
+    "has": [
+     " · owner picks: closed 01 mutant "
+    ]
+   },
+   "today": "red (TL0's throw names a kill row for every survivor and has no owner part)"
+  },
+  "07l": {
+   "why": "R 1 of 2, one closed survivor: MO, the round to re-run is 1",
+   "setup": {
+    "round": {
+     "judge_round": 1,
+     "judge_cap": 2,
+     "judge_runs_dir": "@OUT@/runs"
+    },
+    "survivors": [
+     "Cl"
+    ]
+   },
+   "expect": {
+    "kind": "MO",
+    "message": "equivalents-judge: 1 owner pick(s) — no handoff; record each pick with its default in the claims doc's section 4, then re-run judge round 1 with a new kill_sha: owner picks: M-strict refuses a blank line: C-ACME-01 a: a blank line passes [FAIL-CLOSED]"
+   },
+   "today": "red (TL0's throw names a kill row for every survivor and has no owner part)"
+  },
+  "07m": {
+   "why": "R 2 of 2 (the cap), one open survivor: MO",
+   "setup": {
+    "round": {
+     "judge_round": 2,
+     "judge_cap": 2,
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs"
+    },
+    "survivors": [
+     "A"
+    ]
+   },
+   "expect": {
+    "kind": "MO",
+    "message": "equivalents-judge: 1 owner pick(s) — no handoff; record each pick with its default in the claims doc's section 4, then re-run judge round 2 with a new kill_sha: owner picks: M-open drops the last row: C-ACME-01 a: every row counts [FAIL-OPEN]"
+   },
+   "today": "red (TL0's throw names a kill row for every survivor and has no owner part)"
+  },
+  "07n": {
+   "why": "R 1 of 3, an open survivor and a lane survivor: MB, the judge's item first",
+   "setup": {
+    "round": {
+     "judge_round": 1,
+     "judge_cap": 3,
+     "judge_runs_dir": "@OUT@/runs"
+    },
+    "survivors": [
+     "A"
+    ],
+    "coverage": [
+     {
+      "lane": "lane-a",
+      "planted": 3,
+      "run": 2,
+      "unrun": 1,
+      "why": "the run timed out"
+     },
+     {
+      "lane": "lane-b",
+      "planted": 2,
+      "run": 2,
+      "unrun": 0,
+      "why": ""
+     }
+    ],
+    "v": {
+     "lane-a": {
+      "pairs": [
+       "f1",
+       "f2"
+      ]
+     },
+     "lane-b": {
+      "pairs": [
+       "g1",
+       "g2"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "kind": "MB",
+    "reasons": {
+     "lane-a": [
+      "1 planted faults unrun (the run timed out)"
+     ]
+    },
+    "message": "equivalents-judge: 2 mutant(s) the review called equivalent tell the builds apart — no handoff; add the kill rows, then resume: M-open drops the last row: C-ACME-01 a: every row counts (row: 01x: a two-row answer reads red) [FAIL-OPEN] | lane lane-a unchecked: 1 planted faults unrun (the run timed out): the judge must run and save every fault it plants (row: none: re-run the judge with every planted fault of lane lane-a run and saved) [FAIL-OPEN]"
+   },
+   "today": "red (TL0 adds no lane survivor: it hands off, or throws without it, where S holds one)"
+  },
+  "07o": {
+   "why": "a survivor whose breaks reads `owner picks: x | y`: verbatim inside its item, no escaping",
+   "setup": {
+    "survivors": [
+     "Bar"
+    ]
+   },
+   "expect": {
+    "kind": "MB",
+    "has": [
+     "M-bar keeps a pick: owner picks: x | y (row: 01w: a pick with a bar) [FAIL-OPEN]"
+    ],
+    "lacks": [
+     " · owner picks: "
+    ]
+   },
+   "today": "red (TL0's throw carries no tag)"
+  },
+  "07j-mo": {
+   "why": "extension (each throw goes through TL's helper): gate, 07b: MO plus the same facts tail",
+   "setup": {
+    "modes": [
+     "gate"
+    ],
+    "survivors": [
+     "Cl"
+    ]
+   },
+   "expect": {
+    "kind": "MO",
+    "message": "equivalents-judge: 1 owner pick(s) — no handoff; record each pick with its default in the claims doc's section 4, then re-run judge round 2 with a new kill_sha: owner picks: M-strict refuses a blank line: C-ACME-01 a: a blank line passes [FAIL-CLOSED]"
+   },
+   "today": "red (TL0's throw names a kill row for every survivor and has no owner part)"
+  }
+ },
+ "mutants": [
+  {
+   "name": "null-target-base",
+   "why": "TL0 itself: today's throw names a kill row for every survivor",
+   "rows": [
+    "07b",
+    "07d",
+    "07e"
+   ],
+   "problem_contains": "the throw is not the doc's message",
+   "target": "base"
+  },
+  {
+   "name": "cap-test-wide",
+   "why": "the cap test R >= C - 1",
+   "rows": [
+    "07a"
+   ],
+   "problem_contains": "the throw is not the doc's message",
+   "edits": [
+    {
+     "find": "const gbCap = ROUND === CAP",
+     "replace": "const gbCap = ROUND >= CAP - 1"
+    }
+   ]
+  },
+  {
+   "name": "cap-test-strict",
+   "why": "the cap test R > C: the cap round reads as a kill round",
+   "rows": [
+    "07d",
+    "07m"
+   ],
+   "problem_contains": "the throw is not the doc's message",
+   "edits": [
+    {
+     "find": "const gbCap = ROUND === CAP",
+     "replace": "const gbCap = ROUND > CAP"
+    }
+   ]
+  },
+  {
+   "name": "closed-among-kill-rows",
+   "why": "closed survivors among the kill rows before the cap",
+   "rows": [
+    "07b",
+    "07l"
+   ],
+   "problem_contains": "the throw is not the doc's message",
+   "edits": [
+    {
+     "find": "const gbB = gbCap ? [] : GB_S.filter((s) => gbTag(s) === 'FAIL-OPEN')",
+     "replace": "const gbB = gbCap ? [] : GB_S"
+    },
+    {
+     "find": "const gbO = gbCap ? GB_S : GB_S.filter((s) => gbTag(s) === 'FAIL-CLOSED')",
+     "replace": "const gbO = gbCap ? GB_S : []"
+    }
+   ]
+  },
+  {
+   "name": "cap-round-kill-rows",
+   "why": "the cap round still asking for kill rows",
+   "rows": [
+    "07d"
+   ],
+   "problem_contains": "the throw is not the doc's message",
+   "edits": [
+    {
+     "find": "const gbB = gbCap ? [] : GB_S.filter((s) => gbTag(s) === 'FAIL-OPEN')",
+     "replace": "const gbB = GB_S.filter((s) => gbTag(s) === 'FAIL-OPEN')"
+    },
+    {
+     "find": "const gbO = gbCap ? GB_S : GB_S.filter((s) => gbTag(s) === 'FAIL-CLOSED')",
+     "replace": "const gbO = GB_S.filter((s) => gbTag(s) === 'FAIL-CLOSED')"
+    }
+   ]
+  },
+  {
+   "name": "handoff-at-cap",
+   "why": "a handoff at the cap with the picks in the result (option (a) built by mistake)",
+   "rows": [
+    "07d",
+    "07e"
+   ],
+   "problem_contains": "no throw while S holds",
+   "edits": [
+    {
+     "find": "} else if (GB_S.length) {",
+     "replace": "} else if (GB_S.length && ROUND !== CAP) {"
+    },
+    {
+     "find": "  equivalents_judge: { ...equiv, model: equivBy },\n",
+     "replace": "  equivalents_judge: { ...equiv, model: equivBy },\n  owner_picks: ROUND === CAP ? GB_S : [],\n"
+    }
+   ]
+  },
+  {
+   "name": "fail-not-open-read-closed",
+   "why": "fail !== 'open' read as closed: a missing tag reads closed",
+   "rows": [
+    "07h"
+   ],
+   "problem_contains": "the throw is not the doc's message",
+   "edits": [
+    {
+     "find": "const gbTag = (s) => (s && s.fail === 'closed' ? 'FAIL-CLOSED' : 'FAIL-OPEN')",
+     "replace": "const gbTag = (s) => (s && s.fail !== 'open' ? 'FAIL-CLOSED' : 'FAIL-OPEN')"
+    }
+   ]
+  },
+  {
+   "name": "fail-lower-cased",
+   "why": "the tag lower-cased: \"CLOSED\" reads closed",
+   "rows": [
+    "07h"
+   ],
+   "problem_contains": "the throw is not the doc's message",
+   "edits": [
+    {
+     "find": "const gbTag = (s) => (s && s.fail === 'closed' ? 'FAIL-CLOSED' : 'FAIL-OPEN')",
+     "replace": "const gbTag = (s) => (s && String(s.fail).toLowerCase() === 'closed' ? 'FAIL-CLOSED' : 'FAIL-OPEN')"
+    }
+   ]
+  },
+  {
+   "name": "fail-trimmed",
+   "why": "the tag trimmed: \"closed \" reads closed",
+   "rows": [
+    "07h"
+   ],
+   "problem_contains": "the throw is not the doc's message",
+   "edits": [
+    {
+     "find": "const gbTag = (s) => (s && s.fail === 'closed' ? 'FAIL-CLOSED' : 'FAIL-OPEN')",
+     "replace": "const gbTag = (s) => (s && String(s.fail).trim() === 'closed' ? 'FAIL-CLOSED' : 'FAIL-OPEN')"
+    }
+   ]
+  },
+  {
+   "name": "count-as-all-of-s",
+   "why": "the count in MB as |S|",
+   "rows": [
+    "07c"
+   ],
+   "problem_contains": "the throw is not the doc's message",
+   "edits": [
+    {
+     "find": "throw Fail(`equivalents-judge: ${gbB.length} mutant(s)",
+     "replace": "throw Fail(`equivalents-judge: ${GB_S.length} mutant(s)"
+    }
+   ]
+  },
+  {
+   "name": "no-cut",
+   "why": "no cut",
+   "rows": [
+    "07k"
+   ],
+   "problem_contains": "the throw is not the doc's message",
+   "edits": [
+    {
+     "find": "  const gbLB = gbB.map((s) => `${s.mutant}: ${s.breaks} (row: ${s.kill_row}) [${gbTag(s)}]`).join(' | ').slice(0, 2500)\n",
+     "replace": "  const gbLB = gbB.map((s) => `${s.mutant}: ${s.breaks} (row: ${s.kill_row}) [${gbTag(s)}]`).join(' | ')\n"
+    },
+    {
+     "find": "  const gbLO = gbO.map((s) => `${s.mutant}: ${s.breaks} [${gbTag(s)}]`).join(' | ').slice(0, 2500)\n",
+     "replace": "  const gbLO = gbO.map((s) => `${s.mutant}: ${s.breaks} [${gbTag(s)}]`).join(' | ')\n"
+    }
+   ]
+  },
+  {
+   "name": "cut-at-1500",
+   "why": "a cut at 1,500",
+   "rows": [
+    "07k"
+   ],
+   "problem_contains": "the throw is not the doc's message",
+   "edits": [
+    {
+     "find": "  const gbLB = gbB.map((s) => `${s.mutant}: ${s.breaks} (row: ${s.kill_row}) [${gbTag(s)}]`).join(' | ').slice(0, 2500)\n",
+     "replace": "  const gbLB = gbB.map((s) => `${s.mutant}: ${s.breaks} (row: ${s.kill_row}) [${gbTag(s)}]`).join(' | ').slice(0, 1500)\n"
+    },
+    {
+     "find": "  const gbLO = gbO.map((s) => `${s.mutant}: ${s.breaks} [${gbTag(s)}]`).join(' | ').slice(0, 2500)\n",
+     "replace": "  const gbLO = gbO.map((s) => `${s.mutant}: ${s.breaks} [${gbTag(s)}]`).join(' | ').slice(0, 1500)\n"
+    }
+   ]
+  },
+  {
+   "name": "one-cut-over-both-lists",
+   "why": "one cut over LB and the owner part together instead of one per list",
+   "rows": [
+    "07k"
+   ],
+   "problem_contains": "the throw is not the doc's message",
+   "edits": [
+    {
+     "find": "  const gbLB = gbB.map((s) => `${s.mutant}: ${s.breaks} (row: ${s.kill_row}) [${gbTag(s)}]`).join(' | ').slice(0, 2500)\n",
+     "replace": "  const gbLB = gbB.map((s) => `${s.mutant}: ${s.breaks} (row: ${s.kill_row}) [${gbTag(s)}]`).join(' | ')\n"
+    },
+    {
+     "find": "  const gbLO = gbO.map((s) => `${s.mutant}: ${s.breaks} [${gbTag(s)}]`).join(' | ').slice(0, 2500)\n",
+     "replace": "  const gbLO = gbO.map((s) => `${s.mutant}: ${s.breaks} [${gbTag(s)}]`).join(' | ')\n"
+    },
+    {
+     "find": "${gbLB}${gbO.length ? ` · owner picks: ${gbLO}` : ''}`)",
+     "replace": "${(gbLB + (gbO.length ? ` · owner picks: ${gbLO}` : '')).slice(0, 2500)}`)"
+    }
+   ]
+  },
+  {
+   "name": "round-from-cap",
+   "why": "the round number from judge_cap",
+   "rows": [
+    "07b",
+    "07l"
+   ],
+   "problem_contains": "the throw is not the doc's message",
+   "edits": [
+    {
+     "find": "re-run judge round ${ROUND} with a new kill_sha",
+     "replace": "re-run judge round ${CAP} with a new kill_sha"
+    }
+   ]
+  },
+  {
+   "name": "new-error-for-kill-rows",
+   "why": "MB built with new Error instead of TL's throw helper: no facts tail",
+   "rows": [
+    "07j"
+   ],
+   "problem_contains": "differs from TL0(row, S)'s",
+   "edits": [
+    {
+     "find": "  if (gbB.length) throw Fail(`",
+     "replace": "  if (gbB.length) throw new Error(`"
+    }
+   ]
+  },
+  {
+   "name": "new-error-for-owner-picks",
+   "why": "MO built with new Error instead of TL's throw helper: no facts tail",
+   "rows": [
+    "07j-mo"
+   ],
+   "problem_contains": "differs from TL0(row, S)'s",
+   "edits": [
+    {
+     "find": "  throw Fail(`equivalents-judge: ${gbO.length} owner pick(s)",
+     "replace": "  throw new Error(`equivalents-judge: ${gbO.length} owner pick(s)"
+    }
+   ]
+  },
+  {
+   "name": "owner-picks-from-item-b",
+   "why": "LO built from itemB: a kill row shows",
+   "rows": [
+    "07b"
+   ],
+   "problem_contains": "the throw is not the doc's message",
+   "edits": [
+    {
+     "find": "const gbLO = gbO.map((s) => `${s.mutant}: ${s.breaks} [${gbTag(s)}]`)",
+     "replace": "const gbLO = gbO.map((s) => `${s.mutant}: ${s.breaks} (row: ${s.kill_row}) [${gbTag(s)}]`)"
+    }
+   ]
+  },
+  {
+   "name": "lane-survivors-tagged-closed",
+   "why": "a lane survivor tagged closed: it becomes an owner pick",
+   "rows": [
+    "07f"
+   ],
+   "problem_contains": "the throw is not the doc's message",
+   "edits": [
+    {
+     "find": "run and saved`, fail: 'open' })",
+     "replace": "run and saved`, fail: 'closed' })"
+    }
+   ]
+  },
+  {
+   "name": "lane-survivors-block-at-cap",
+   "why": "lane survivors kept as kill rows at the cap",
+   "rows": [
+    "07g"
+   ],
+   "problem_contains": "the throw is not the doc's message",
+   "edits": [
+    {
+     "find": "const gbB = gbCap ? [] : GB_S.filter(",
+     "replace": "const gbB = gbCap ? GB_S.filter((s) => s.kill_row.startsWith('none: ')) : GB_S.filter("
+    },
+    {
+     "find": "const gbO = gbCap ? GB_S : GB_S.filter(",
+     "replace": "const gbO = gbCap ? GB_S.filter((s) => !s.kill_row.startsWith('none: ')) : GB_S.filter("
+    }
+   ]
+  },
+  {
+   "name": "lane-survivors-first",
+   "why": "lane survivors ahead of the judge's",
+   "rows": [
+    "07n"
+   ],
+   "problem_contains": "the throw is not the doc's message",
+   "edits": [
+    {
+     "find": "GB_S = [...equiv.survivors, ...gbLaneSurvivors(equiv, GB_COUNT)]",
+     "replace": "GB_S = [...gbLaneSurvivors(equiv, GB_COUNT), ...equiv.survivors]"
+    }
+   ]
+  },
+  {
+   "name": "throw-on-empty",
+   "why": "a throw with S empty",
+   "rows": [
+    "07i"
+   ],
+   "problem_contains": "a throw while S is empty",
+   "edits": [
+    {
+     "find": "} else if (GB_S.length) {",
+     "replace": "} else {"
+    }
+   ]
+  },
+  {
+   "name": "bars-escaped",
+   "why": "a bar inside an item escaped",
+   "rows": [
+    "07o"
+   ],
+   "problem_contains": "the throw is not the doc's message",
+   "edits": [
+    {
+     "find": "const gbLB = gbB.map((s) => `${s.mutant}: ${s.breaks} (row:",
+     "replace": "const gbLB = gbB.map((s) => `${s.mutant}: ${String(s.breaks).split('|').join('/')} (row:"
+    }
+   ]
+  },
+  {
+   "name": "owner-separator-changed",
+   "why": "another separator",
+   "rows": [
+    "07c"
+   ],
+   "problem_contains": "the throw is not the doc's message",
+   "edits": [
+    {
+     "find": "` · owner picks: ${gbLO}`",
+     "replace": "` | owner picks: ${gbLO}`"
+    }
+   ]
+  },
+  {
+   "name": "oracle-mb-word",
+   "why": "null-oracle: one word of MB perturbed",
+   "rows": [
+    "07a"
+   ],
+   "problem_contains": "the throw is not the doc's message",
+   "oracle": {
+    "perturb_message": {
+     "row": "07a",
+     "find": "add the kill rows",
+     "replace": "add the kill row"
+    }
+   }
+  },
+  {
+   "name": "oracle-mo-word",
+   "why": "null-oracle: one word of MO perturbed",
+   "rows": [
+    "07b"
+   ],
+   "problem_contains": "the throw is not the doc's message",
+   "oracle": {
+    "perturb_message": {
+     "row": "07b",
+     "find": "owner pick(s)",
+     "replace": "owner picks(s)"
+    }
+   }
+  }
+ ]
+}
