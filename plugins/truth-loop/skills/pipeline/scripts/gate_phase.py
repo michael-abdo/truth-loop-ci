@@ -2,7 +2,7 @@
 """gate_phase.py - the phase driver: run one checker, write one gate row, answer in one JSON object.
 
   gate_phase.py --repo R --slug S --stage ST --input P [--input P ...] [--pin-input SPEC ...] [--timeout N] [--force]
-                -- CHECKER [ARGS ...]
+                [--model M] -- CHECKER [ARGS ...]
   gate_phase.py --repo R --slug S --stage ST-inspection --input P [--input P ...]
                 --inspection --model M --independent-of A --status pass|fail --report-file F
                 --expect-input-hash H --expect-input-stamp S
@@ -12,6 +12,8 @@ Checker mode: the driver asks the ledger whether the stage may be skipped (lates
 these input bytes). If so it prints the skip answer and starts nothing. Otherwise it runs the checker once,
 with no shell, in the repo, under --timeout (default 600 seconds), and records ONE row through ledger.py.
 The row status follows the checker's exit code and nothing else: 0 = pass, anything else = fail.
+--model M records the model that ran the checker's phase on the row (stripped; one line; never changes the
+status); without it the row's model stays blank.
 --pin-input reads a spec's pull pin itself and adds the pinned pull record to the input set.
 
 Inspection mode (stages that end in -inspection): no checker runs and resume is never consulted. A reader
@@ -72,7 +74,7 @@ INSPECTION_SUFFIX = "-inspection"
 INT64 = 2 ** 63
 USAGE = (
     "usage: gate_phase.py --repo R --slug S --stage ST --input P [--input P ...] [--pin-input SPEC ...]\n"
-    "         [--timeout N] [--force] -- CHECKER [ARGS ...]\n"
+    "         [--timeout N] [--force] [--model M] -- CHECKER [ARGS ...]\n"
     "       gate_phase.py --repo R --slug S --stage ST-inspection --input P [--input P ...]\n"
     "         --inspection --model M --independent-of A --status pass|fail --report-file F\n"
     "         --expect-input-hash H --expect-input-stamp S\n"
@@ -88,7 +90,7 @@ HELP = USAGE + (
     f"  --timeout N           checker timeout in seconds, greater than 0 (default {DEFAULT_TIMEOUT})\n"
     "  --force               run again although the ledger says the stage already passed\n"
     "  --inspection          record a reader's verdict instead of running a checker\n"
-    "  --model M             the reader's model (inspection)\n"
+    "  --model M             the reader's model (inspection), or the model recorded on a checker row\n"
     "  --independent-of A    the artifact author's model (inspection)\n"
     "  --status pass|fail    the reader's verdict (inspection)\n"
     "  --report-file F       the reader's written report (inspection)\n"
@@ -179,6 +181,9 @@ INSPECTION_FLAGS = ("model", "independent_of", "status", "report_file", "expect_
 INSPECTION_NAMES = "--model, --independent-of, --status, --report-file, --expect-input-hash and --expect-input-stamp"
 
 
+INSPECTION_NAMES_OTHER = "--independent-of, --status, --report-file, --expect-input-hash and --expect-input-stamp"
+
+
 def one_line(name):
     """True when a trimmed name holds a line break (any character str.splitlines() splits at)."""
     return "".join(name.splitlines()) != name
@@ -233,8 +238,13 @@ def parse(argv):
     else:
         if not tail:
             refuse("a checker run needs -- followed by the checker command")
-        if inspection_given:
-            refuse(f"{INSPECTION_NAMES} belong to --inspection")
+        other = [n for n in inspection_given if n != "model"]
+        if other:
+            refuse(f"{INSPECTION_NAMES_OTHER} belong to --inspection")
+        if a.model is not None:
+            a.model = a.model.strip()
+            if not a.model or one_line(a.model):
+                refuse("--model must name one model: not empty, no line break")
         if a.stage.endswith(INSPECTION_SUFFIX):
             refuse(f"a checker run never writes a stage that ends in {INSPECTION_SUFFIX}: {a.stage}")
         if a.timeout is None:
@@ -772,7 +782,7 @@ def run(a, tail, repo, real_repo, st):
     else:
         code, out_n, err_n, secs, report = run_checker(tail, repo, a.timeout)
         name = checker_name(tail)
-        status, model = ("pass" if code == 0 else "fail"), None
+        status, model = ("pass" if code == 0 else "fail"), a.model
         st["checker"] = {"name": name, "argv": tail, "exit": code, "stdout_bytes": out_n, "stderr_bytes": err_n,
                          "seconds": round(secs, 3)}
 

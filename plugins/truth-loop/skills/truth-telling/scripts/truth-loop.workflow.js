@@ -12,12 +12,17 @@ export const meta = {
 
 // ---- inputs ------------------------------------------------------------------------------------
 const A = args || {}
+// R-TRUTH-12 change 5: with gate_scripts_dir, every throw names the facts file the last write committed
+const GATE = A.gate_scripts_dir || null
+let factsSha = null
+const Fail = (m) => new Error(m + (GATE ? ` [facts-sha256: ${factsSha || 'none'}]` : ''))
 const need = ['target', 'repo', 'base', 'claims_path', 'slug']
 const missing = need.filter((k) => !A[k])
-if (missing.length) throw new Error(`truth-telling-loop: missing args ${missing.join(', ')}`)
+if (missing.length) throw Fail(`truth-telling-loop: missing args ${missing.join(', ')}`)
+if (GATE && !A.facts_path) throw Fail('truth-telling-loop: gate_scripts_dir needs facts_path (R-TRUTH-12 change 1)')
 // doctrine ships with the skill at references/TRUTH-TELLING-DESIGN.md; no home-directory default
 const DOCTRINE = A.doctrine || (A.scripts_dir ? `${A.scripts_dir}/../references/TRUTH-TELLING-DESIGN.md` : null)
-if (!DOCTRINE) throw new Error('truth-telling-loop: pass doctrine (a path) or scripts_dir (this skill\'s scripts/ folder)')
+if (!DOCTRINE) throw Fail('truth-telling-loop: pass doctrine (a path) or scripts_dir (this skill\'s scripts/ folder)')
 const CTX = (A.context_paths || []).map((p) => `  - ${p}`).join('\n') || '  - (find the relevant code yourself)'
 const CONSTRAINTS = A.constraints || '(read the repo CLAUDE.md files; they bind)'
 const TEST_HINT = A.test_hint || "(use the repo's existing test runner and conventions)"
@@ -82,7 +87,7 @@ async function authored(prompt, opts) {
     if (r) return { r, model }
     log(`${opts.label}: ${model} unavailable (quota/credits/error)`)
   }
-  throw new Error(`${opts.label}: every author model failed (${AUTHOR_MODELS.join(', ')}) — stop and tell Mike`)
+  throw Fail(`${opts.label}: every author model failed (${AUTHOR_MODELS.join(', ')}) — stop and tell Mike`)
 }
 
 // ---- 1. Claims ----------------------------------------------------------------------------------
@@ -148,13 +153,13 @@ const uniq = (xs) => [...new Set(xs)]
 if (UNITS) {
   const keys = new Set(), ids = new Set(), files = new Set()
   for (const u of UNITS) {
-    if (!/^[a-z0-9][a-z0-9-]*$/.test(u.key || '') || keys.has(u.key)) throw new Error(`test_units: bad or duplicate key ${JSON.stringify(u.key)}`)
-    if (!/(^|\/)test_[^/\s]*\.py$|\.(test|spec)\.(ts|js)$/.test(u.new_test_file || '') || files.has(u.new_test_file)) throw new Error(`test_units ${u.key}: new_test_file must be a unique test file path`)
-    if (!Array.isArray(u.claim_ids) || !u.claim_ids.length) throw new Error(`test_units ${u.key}: claim_ids empty`)
-    for (const i of u.claim_ids) { if (ids.has(i)) throw new Error(`test_units: claim ${i} sits in two lanes`); ids.add(i) }
+    if (!/^[a-z0-9][a-z0-9-]*$/.test(u.key || '') || keys.has(u.key)) throw Fail(`test_units: bad or duplicate key ${JSON.stringify(u.key)}`)
+    if (!/(^|\/)test_[^/\s]*\.py$|\.(test|spec)\.(ts|js)$/.test(u.new_test_file || '') || files.has(u.new_test_file)) throw Fail(`test_units ${u.key}: new_test_file must be a unique test file path`)
+    if (!Array.isArray(u.claim_ids) || !u.claim_ids.length) throw Fail(`test_units ${u.key}: claim_ids empty`)
+    for (const i of u.claim_ids) { if (ids.has(i)) throw Fail(`test_units: claim ${i} sits in two lanes`); ids.add(i) }
     keys.add(u.key); files.add(u.new_test_file)
   }
-  if (!Array.isArray(A.units_test_files)) throw new Error('test_units needs units_test_files (the existing test files the round covers)')
+  if (!Array.isArray(A.units_test_files)) throw Fail('test_units needs units_test_files (the existing test files the round covers)')
 }
 const UNIT_FILES = UNITS ? uniq([...A.units_test_files, ...UNITS.map((u) => u.new_test_file)]) : []
 const UNIT_RUN = UNITS ? `${A.units_runner || 'python3 -m pytest -q'} ${UNIT_FILES.join(' ')}` : ''
@@ -191,12 +196,12 @@ Worktree: git -C ${A.repo} worktree add -b ${BR('tests-' + u.key)} ${WT('tests-'
 ${SAFETY}
 Return the structured result; test_files = only files you wrote or edited; run_command = the command that runs your lane's tests.`, { label: `tests:${u.key}`, phase: 'Tests', schema: TESTS_SCHEMA })))
   const lost = UNITS.filter((u, i) => !lanes[i]).map((u) => u.key)
-  if (lost.length) throw new Error(`tests lanes failed: ${lost.join(', ')} — resume after fixing`)
+  if (lost.length) throw Fail(`tests lanes failed: ${lost.join(', ')} — resume after fixing`)
   const m = await agent(mergePrompt(claims.r.branch, 'tests', UNITS.map((u) => BR('tests-' + u.key))), { label: 'tests-merge', phase: 'Tests', model: 'sonnet', effort: 'low', schema: MERGE_SCHEMA })
-  if (!m) throw new Error('tests-merge: agent failed')
+  if (!m) throw Fail('tests-merge: agent failed')
   // Fix 2026-11-13: a merge agent may put a 'NOTE: …' line in conflicts (gate-phase-r5: "none of the four merges conflicted"); notes never block.
   const testsConflicts = (m.conflicts || []).filter((c) => !/^\s*(NOTE:\s*)?(none of the \w+ merges conflicted|no conflicts?|0 conflicts)\b/i.test(c))
-  if (testsConflicts.length) throw new Error(`tests-merge conflicts: ${testsConflicts.join('; ')} — fix by hand, then resume`)
+  if (testsConflicts.length) throw Fail(`tests-merge conflicts: ${testsConflicts.join('; ')} — fix by hand, then resume`)
   return {
     model: lanes.some((l) => l.model === 'opus') ? 'opus' : 'fable',
     r: {
@@ -226,22 +231,22 @@ const shq = (s) => "'" + String(s).replace(/'/g, "'\\''") + "'" // one POSIX she
 const CLAIMS_REL = rel(claims.r.claims_path || A.claims_path)
 const idPattern = A.id_pattern ? ` --id-pattern '${A.id_pattern}'` : ''
 const testFiles1 = (tests.r.test_files || []).map(rel).filter(isTestFile)
-if (!testFiles1.length) throw new Error(`claims-check: the Tests agent returned no test file path (got ${JSON.stringify(tests.r.test_files)}) — nothing to check, no review`)
+if (!testFiles1.length) throw Fail(`claims-check: the Tests agent returned no test file path (got ${JSON.stringify(tests.r.test_files)}) — nothing to check, no review`)
 const claimsCheckPrompt = (wt, branch) => `Mechanical task, no judgment. In the worktree ${wt} (branch ${branch}), run EXACTLY:
 python3 ${scriptDirEarly}/claims_check.py --root ${wt} --claims ${wt}/${CLAIMS_REL} ${testFiles1.map((f) => `--tests ${wt}/${f}`).join(' ')} --fixtures ${wt}/${FIXTURES}${idPattern} --map-out ${wt}/${MAP}
 Return ok (true only when the exit code is 0), exit, and the printed JSON verbatim in report. Do not edit any file.
 ${SAFETY}`
 const check1 = await agent(claimsCheckPrompt(WT('tests'), tests.r.branch), { label: 'claims-check', phase: 'Tests', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })
-if (!check1) throw new Error('claims-check: agent failed to run claims_check.py after the tests phase')
+if (!check1) throw Fail('claims-check: agent failed to run claims_check.py after the tests phase')
 log(`claims-check after tests: ${check1.ok ? 'ok' : 'FINDINGS'} — ${check1.report.slice(0, 400)}`)
 // Exit 1 = findings: real input for the reviewer, who must fix them. Exit 2 (or anything else) = the tool
 // never ran (usage error, missing file): the review would start blind, so stop here (fix 2026-11-10: a run
 // once went on to Review after "unrecognized arguments").
-if (!check1.ok && check1.exit !== 1) throw new Error(`claims-check did not run (exit ${check1.exit}) — fix the command, no review. Report: ${check1.report.slice(0, 1200)}`)
+if (!check1.ok && check1.exit !== 1) throw Fail(`claims-check did not run (exit ${check1.exit}) — fix the command, no review. Report: ${check1.report.slice(0, 1200)}`)
 // Fix 2026-11-12 (claims-check-pins): the claims author named its ids C-PIN-nn while id_pattern said C-CCK-nn, so
 // claims_check counted 0 claims and the round only died after review, hours later. Zero claims = stop here.
 const check1Claims = (() => { try { return JSON.parse(check1.report).counts.claims } catch (e) { return null } })()
-if (check1Claims === 0) throw new Error(`claims-check counted 0 claims${A.id_pattern ? ` matching id_pattern ${A.id_pattern}` : ''} — the claims ids and the pattern disagree; fix the args or the ids, no review`)
+if (check1Claims === 0) throw Fail(`claims-check counted 0 claims${A.id_pattern ? ` matching id_pattern ${A.id_pattern}` : ''} — the claims ids and the pattern disagree; fix the args or the ids, no review`)
 
 // ---- 3. Review + fix on a DIFFERENT model -----------------------------------------------------
 phase('Review')
@@ -275,7 +280,7 @@ async function reviewOnce(prompt, label) {
   log(`${label}: ${reviewerModel} unavailable — falling back to ${alt}${alt === claims.model || alt === tests.model ? ' (same model as an author: weaker independence, flagged)' : ''}`)
   r = await agent(prompt, { label, phase: 'Review', model: alt, effort: 'max', schema: REVIEW_SCHEMA })
   if (r) return { r, model: alt }
-  throw new Error(`${label}: no model answered — stop and tell Mike`)
+  throw Fail(`${label}: no model answered — stop and tell Mike`)
 }
 let review, reviewModelUsed
 if (UNITS) {
@@ -294,12 +299,12 @@ Worktree: git -C ${A.repo} worktree add -b ${BR('review-' + u.key)} ${WT('review
 ${SAFETY}
 Return the structured result: every problem (area, problem, fix, fixed?), final_test_files = files you changed, final red/green ids for your lane, a one-line verdict.`, `review:${u.key}`)))
   const lost = UNITS.filter((u, i) => !lanes[i]).map((u) => u.key)
-  if (lost.length) throw new Error(`review lanes failed: ${lost.join(', ')} — resume after fixing`)
+  if (lost.length) throw Fail(`review lanes failed: ${lost.join(', ')} — resume after fixing`)
   const m = await agent(mergePrompt(tests.r.branch, 'review', UNITS.map((u) => BR('review-' + u.key))), { label: 'review-merge', phase: 'Review', model: 'sonnet', effort: 'low', schema: MERGE_SCHEMA })
-  if (!m) throw new Error('review-merge: agent failed')
+  if (!m) throw Fail('review-merge: agent failed')
   // Fix 2026-11-13: a merge agent may put a 'NOTE: …' line in conflicts (gate-phase-r5: "none of the four merges conflicted"); notes never block.
   const reviewConflicts = (m.conflicts || []).filter((c) => !/^\s*(NOTE:\s*)?(none of the \w+ merges conflicted|no conflicts?|0 conflicts)\b/i.test(c))
-  if (reviewConflicts.length) throw new Error(`review-merge conflicts: ${reviewConflicts.join('; ')} — fix by hand, then resume`)
+  if (reviewConflicts.length) throw Fail(`review-merge conflicts: ${reviewConflicts.join('; ')} — fix by hand, then resume`)
   const used = uniq(lanes.map((l) => l.model))
   reviewModelUsed = used.length === 1 ? used[0] : used.join('+')
   review = {
@@ -331,14 +336,14 @@ const repoRunCmd = (raw) => {
   if ([WT('review'), WT('tests'), WT('claims'), A.repo].includes(dir)) dir = ''
   else dir = rel(dir).replace(/^\.\//, '')
   if (dir === '.' || !dir) return s
-  if (/^[\/~]/.test(dir)) throw new Error(`run command cds outside every worktree (${m[1]}); give a repo-relative command`)
+  if (/^[\/~]/.test(dir)) throw Fail(`run command cds outside every worktree (${m[1]}); give a repo-relative command`)
   return s.split(' ').map((w) => (/^[A-Za-z0-9_.][\w.\/-]*(\.(py|ts|js)(::\S*)?)?$/.test(w) && (w.includes('/') || /\.(py|ts|js)(::|$)/.test(w)) && !w.startsWith(dir + '/') ? `${dir}/${w}` : w)).join(' ')
 }
 // Fix 2026-11-14 (run wf_6502ef7f-1e8): the tests author ended its run command with a bracketed note
 // "(run from the repo root, …)", which no comment rule strips, and every word of it would reach pytest. When every
 // test file is a pytest file, the handoff command now comes from the file list alone (the shape every committed
 // handoff carries); an agent's own string stays the fallback for other runners.
-const runCmd = relTestFiles.length && relTestFiles.every((f) => /\.py$/.test(f))
+const runCmd = A.test_command ? String(A.test_command) : relTestFiles.length && relTestFiles.every((f) => /\.py$/.test(f))
   ? `python3 -m pytest -q ${relTestFiles.join(' ')}`
   : repoRunCmd(tests.r.run_command)
 log(`run command (repo root): ${runCmd}`)
@@ -347,9 +352,9 @@ python3 ${scriptDirEarly}/claims_check.py --root ${wt} --claims ${wt}/${CLAIMS_R
 Return ok (true only when the exit code is 0), exit, and the printed JSON verbatim in report. Do not edit any file.
 ${SAFETY}`
 const check2 = await agent(claimsCheckPromptFixed(WT('review'), review.branch), { label: 'claims-check-final', phase: 'Review', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })
-if (!check2) throw new Error('claims-check: agent failed to run claims_check.py after review')
+if (!check2) throw Fail('claims-check: agent failed to run claims_check.py after review')
 log(`claims-check after review: ${check2.ok ? 'ok' : 'FINDINGS'} — ${check2.report.slice(0, 400)}`)
-if (!check2.ok) throw new Error(`claims-check still reports findings after review — no handoff. Report: ${check2.report.slice(0, 1500)}`)
+if (!check2.ok) throw Fail(`claims-check still reports findings after review — no handoff. Report: ${check2.report.slice(0, 1500)}`)
 // Fix 2026-11-14 (PIPELINE build step 3 "built, not wired"): a round that names its spec (`spec_path`, repo-relative,
 // e.g. a *-spec.md) gets the M1 gate: claims_check --spec on the reviewed tree, no map written, every requirement
 // covered by a claim and every Covers id defined, or no handoff. A round without spec_path runs as before.
@@ -360,9 +365,9 @@ if (A.spec_path) {
 ${specCmd}
 Return ok (true only when the exit code is 0), exit, and the printed JSON verbatim in report. Do not edit any file.
 ${SAFETY}`, { label: 'claims-check-spec', phase: 'Review', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })
-  if (!specCheck) throw new Error('claims-check --spec: agent failed to run it after review')
+  if (!specCheck) throw Fail('claims-check --spec: agent failed to run it after review')
   log(`claims-check --spec (M1): ${specCheck.ok ? 'ok' : 'FINDINGS'} — ${specCheck.report.slice(0, 400)}`)
-  if (!specCheck.ok) throw new Error(`claims-check --spec reports findings (M1: a requirement with no claim, a Covers id the spec lacks, a claim with no Covers line, or no pin to the spec) — no handoff. Report: ${specCheck.report.slice(0, 1500)}`)
+  if (!specCheck.ok) throw Fail(`claims-check --spec reports findings (M1: a requirement with no claim, a Covers id the spec lacks, a claim with no Covers line, or no pin to the spec) — no handoff. Report: ${specCheck.report.slice(0, 1500)}`)
 }
 
 // ---- 3c. Reviewer-written claims get a second model (fix 2026-11-11) ------------------------------
@@ -372,6 +377,70 @@ ${SAFETY}`, { label: 'claims-check-spec', phase: 'Review', model: 'sonnet', effo
 // nor the test author audits ONLY those hunks against the spec. CONTRADICTS blocks the handoff; INVENTED entries
 // travel in the result as owner decisions; independence_ok accounts for this step.
 const reviewModels = String(reviewModelUsed).split('+')
+// change 4: the facts file at the base commit, never the branch's copy; absent means none
+let BASEF = null
+if (GATE) {
+  const got = await agent(`Mechanical task, no judgment. In ${A.repo}, run: git show ${A.base}:${A.facts_path}
+Return its stdout verbatim in text, or an empty text when that path does not exist at that commit. Do not edit any file.
+${SAFETY}`, { label: 'facts-base', phase: 'Review', model: 'sonnet', effort: 'low', schema: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] } })
+  if (!got || typeof got.text !== 'string') throw Fail('facts: the base facts read answered nothing')
+  const raw = got.text.trim()
+  if (raw) { try { BASEF = JSON.parse(raw) } catch (e) { throw Fail('facts: the base facts file does not parse') } }
+}
+const listAt = (o, a, b) => (o && o[a] && Array.isArray(o[a][b]) ? o[a][b] : [])
+const detailAt = (o, a, n) => (o && o[a] && o[a].details && o[a].details[n]) || {}
+const CARRIED_CLAIMS = uniq([...listAt(BASEF, 'recheck', 'contradicts'), ...listAt(BASEF, 'recheck', 'toothless'), ...listAt(BASEF, 'carried', 'contradicts'), ...listAt(BASEF, 'carried', 'toothless')])
+const CARRIED_MUTANTS = [...listAt(BASEF, 'equivalents', 'survivors').map((n) => [n, detailAt(BASEF, 'equivalents', n)]), ...listAt(BASEF, 'carried', 'survivors').map((n) => [n, detailAt(BASEF, 'carried', n)])]
+const CARRIED_CLAIMS_TEXT = CARRIED_CLAIMS.length ? `\nALSO judge again, as entries, every name below carried from the facts file at ${A.base}, also when the diff prints nothing (then on these names alone):\n${CARRIED_CLAIMS.map((n) => `- ${n}`).join('\n')}` : ''
+const CARRIED_MUTANTS_TEXT = CARRIED_MUTANTS.length ? `\nALSO judge again every mutant below carried from the facts file at ${A.base}, also when nothing is kept green (then on these alone):\n${CARRIED_MUTANTS.map(([n, d]) => `- ${n}: input ${d.input}; breaks ${d.breaks}; kill row ${d.kill_row}`).join('\n')}` : ''
+// change 1: the writer's echo must match the child's own models and lists, before any commit
+function echoDiff(echo, J, eq) {
+  const listOf = (x) => (Array.isArray(x) ? JSON.stringify(x.map(String).sort()) : 'missing')
+  const own = {
+    contradicts: J.recheck.entries.filter((e) => e.verdict === 'CONTRADICTS').map((e) => e.claim),
+    invented: J.recheck.entries.filter((e) => e.verdict === 'INVENTED').map((e) => e.claim),
+    toothless: J.recheck.entries.filter((e) => e.test_can_say_no === false).map((e) => e.claim),
+    survivors: eq ? eq.survivors.map((s) => s.mutant) : [],
+  }
+  for (const k of Object.keys(own)) if (listOf(echo[k]) !== listOf(own[k])) return `the writer's ${k} differ from the child's`
+  const m = echo.models && typeof echo.models === 'object' ? echo.models : {}
+  if (JSON.stringify(Object.keys(m).sort()) !== JSON.stringify(Object.keys(J.models).sort()) || Object.keys(J.models).some((k) => m[k] !== J.models[k])) return "the writer's models differ from the child's"
+  return ''
+}
+const FACTS_ECHO_SCHEMA = {
+  type: 'object',
+  properties: {
+    ok: { type: 'boolean' }, exit: { type: 'number' }, phase: { type: 'string' }, path: { type: 'string' }, error: { type: 'string' },
+    models: { type: 'object' },
+    contradicts: { type: 'array', items: { type: 'string' } }, invented: { type: 'array', items: { type: 'string' } },
+    toothless: { type: 'array', items: { type: 'string' } }, survivors: { type: 'array', items: { type: 'string' } },
+    sha256: { type: 'string' },
+  },
+  required: ['ok', 'exit'],
+}
+async function writeFacts(eq, eqBy) {
+  const J = {
+    models: { claims: claims.model, tests: tests.model, review: reviewModelUsed, recheck: recheckBy, equivalents: eq ? eqBy : null },
+    independence_ok: independenceOk,
+    recheck: { changed: recheck.changed, entries: recheck.entries.map((e) => ({ claim: e.claim, verdict: e.verdict, test_can_say_no: e.test_can_say_no })) },
+    equivalents: eq ? { checked: eq.checked, survivors: eq.survivors.map((s) => ({ mutant: s.mutant, input: s.input, breaks: s.breaks, kill_row: s.kill_row })), equivalent: eq.equivalent.map((e) => ({ mutant: e.mutant })) } : null,
+  }
+  const w = await agent(`Mechanical task, no judgment. In the review worktree ${WT('review')} (branch ${review.branch}), run EXACTLY:
+python3 -I ${GATE}/truth_gate.py facts --root ${WT('review')} --facts ${A.facts_path} --slug ${A.slug} --claims ${CLAIMS_REL} --map ${MAP} --base ${A.base} --facts-json ${shq(JSON.stringify(J))}
+Copy the printed JSON's fields into the answer as they stand, and the process exit code into exit. Do not edit any file.
+${SAFETY}`, { label: 'facts-write', phase: 'Review', model: 'sonnet', effort: 'low', schema: FACTS_ECHO_SCHEMA })
+  const echo = w && typeof w === 'object' ? w : null
+  const bad = !w ? 'the writer relay answered nothing'
+    : (w.exit !== 0) ? `the writer failed (exit ${w.exit}): ${String(echo.error || '').slice(0, 300)}`
+    : echoDiff(echo, J, eq)
+  if (bad) throw Fail(`facts: ${bad}`)
+  const c = await agent(`Mechanical task, no judgment. In the review worktree ${WT('review')} (branch ${review.branch}), run:
+git -C ${WT('review')} add ${A.facts_path} && git -C ${WT('review')} commit -m "docs: review facts for ${A.slug}"
+Return facts_sha256: the sha256 of ${A.facts_path} as committed. No push.
+${SAFETY}`, { label: 'facts-commit', phase: 'Review', model: 'sonnet', effort: 'low', schema: { type: 'object', properties: { facts_sha256: { type: 'string' } }, required: ['facts_sha256'] } })
+  if (!c || c.facts_sha256 !== echo.sha256) throw Fail('facts: the commit did not confirm the file the writer wrote')
+  factsSha = echo.sha256
+}
 const recheckModel = [claims.model, 'fable', 'opus'].find((m) => !reviewModels.includes(m) && m !== tests.model) ||
   [claims.model, 'fable', 'opus'].find((m) => !reviewModels.includes(m))
 const RECHECK_SCHEMA = { type: 'object', properties: {
@@ -385,19 +454,23 @@ const RECHECK_SCHEMA = { type: 'object', properties: {
 const recheckPrompt = `READ-ONLY independent audit. Write no file in any repo; no git command that changes state.
 In ${A.repo}, run: git diff --stat ${tests.r.branch} ${review.branch} -- ${CLAIMS_REL}
 If it prints nothing, return changed=false, entries [] and stop. Otherwise the reviewer (model ${reviewModelUsed}) changed the claims doc AND wrote the tests for its own changes, so no second model has checked those parts. Check ONLY those hunks (git diff ${tests.r.branch} ${review.branch} -- ${CLAIMS_REL}, read in pieces) against the spec, the source of truth: find it in the claims doc header or in these context paths: ${(A.context_paths || []).join('; ') || '(see the claims doc header)'}.
-For each claim entry or case the reviewer ADDED or whose MEANING it changed: verdict SUPPORTED (the spec says it or it follows directly), INVENTED (the spec is silent; the reviewer chose a behaviour) or CONTRADICTS (the spec says otherwise), with the spec line quoted ('none' if silent); then read its test and fixture rows (git diff --stat ${tests.r.branch} ${review.branch}) and say whether the test asserts the entry and can say NO. Count wording-only hunks instead of listing them. For INVENTED, say in note whether it is a sensible default or a risk an owner should decide.
+For each claim entry or case the reviewer ADDED or whose MEANING it changed: verdict SUPPORTED (the spec says it or it follows directly), INVENTED (the spec is silent; the reviewer chose a behaviour) or CONTRADICTS (the spec says otherwise), with the spec line quoted ('none' if silent); then read its test and fixture rows (git diff --stat ${tests.r.branch} ${review.branch}) and say whether the test asserts the entry and can say NO. Count wording-only hunks instead of listing them. For INVENTED, say in note whether it is a sensible default or a risk an owner should decide.${CARRIED_CLAIMS_TEXT}
 ${SAFETY}`
 let recheck = await agent(recheckPrompt, { label: 'claims-recheck', phase: 'Review', model: recheckModel, effort: 'high', schema: RECHECK_SCHEMA })
+let recheckBy = recheckModel
 const recheckAlt = recheckModel !== 'opus' && !reviewModels.includes('opus') ? 'opus' : null
 if (!recheck && recheckAlt) {
   log(`claims-recheck: ${recheckModel} unavailable — falling back to ${recheckAlt}`)
   recheck = await agent(recheckPrompt, { label: 'claims-recheck', phase: 'Review', model: recheckAlt, effort: 'high', schema: RECHECK_SCHEMA })
+  if (recheck) recheckBy = recheckAlt
 }
-if (!recheck) throw new Error(`claims-recheck: no model answered — reviewer-written claims unchecked; stop and tell Mike`)
+if (!recheck) throw Fail(`claims-recheck: no model answered — reviewer-written claims unchecked; stop and tell Mike`)
 const contradicts = recheck.entries.filter((e) => e.verdict === 'CONTRADICTS')
 const toothless = recheck.entries.filter((e) => !e.test_can_say_no)
-log(`claims-recheck (${recheckModel}): ${recheck.changed ? `${recheck.entries.length} entries, ${contradicts.length} contradict, ${toothless.length} toothless` : 'claims doc unchanged by review'}`)
-if (contradicts.length) throw new Error(`claims-recheck: reviewer-written claims contradict the spec — no handoff: ${contradicts.map((e) => `${e.claim}: ${e.note}`).join(' | ').slice(0, 1500)}`)
+log(`claims-recheck (${recheckBy}): ${recheck.changed ? `${recheck.entries.length} entries, ${contradicts.length} contradict, ${toothless.length} toothless` : 'claims doc unchanged by review'}`)
+const independenceOk = !reviewModels.includes(claims.model) && !reviewModels.includes(tests.model) && toothless.length === 0
+if (GATE) await writeFacts(null, null)
+if (contradicts.length) throw Fail(`claims-recheck: reviewer-written claims contradict the spec — no handoff: ${contradicts.map((e) => `${e.claim}: ${e.note}`).join(' | ').slice(0, 1500)}`)
 
 // ---- 3d. A second judge for the mutants the reviewer kept green (fix 2026-11-14, run wf_5ad5a095-dd0) ----------
 // R18 asks for a second judge on every planted fault called equivalent. The reviewer judged its own 20; a second model
@@ -412,13 +485,18 @@ const EQUIV_SCHEMA = { type: 'object', properties: {
   summary: { type: 'string' } }, required: ['checked', 'survivors', 'equivalent', 'summary'] }
 const equivPrompt = `READ-ONLY second judge (R18). Write no file in any repo; no git command that changes state; scratch work only in a fresh temp folder.
 In the review worktree ${WT('review')} (branch ${review.branch}), read the mutation-sweep section of ${CLAIMS_REL} (grep -n 'Mutation sweep\\|equivalent\\|stay green\\|survivor' first; read by line range) and the review's own record: ${String(review.verdict || '').slice(0, 1500)}
-List EVERY planted fault the doc or the review leaves green (called equivalent, kept on purpose, a no-op control, a survivor left as is). For each, judge on your own: EQUIVALENT (no input the claims allow tells the two builds apart; give the reason in your own words) or SURVIVOR (name the input, what each build does, which claim or definition it breaks, and the smallest test row that would kill it, in the descriptor shape the doc uses). Where a cheap run settles it, plant the fault in a scratch COPY of whatever reference build the review left (the doc or the review names it) and run the rows that matter with nice -n 19. A no-op control counts as EQUIVALENT by design. Never take the reviewer's reason as given: today's run found 8 of 20 such calls wrong.
+List EVERY planted fault the doc or the review leaves green (called equivalent, kept on purpose, a no-op control, a survivor left as is). For each, judge on your own: EQUIVALENT (no input the claims allow tells the two builds apart; give the reason in your own words) or SURVIVOR (name the input, what each build does, which claim or definition it breaks, and the smallest test row that would kill it, in the descriptor shape the doc uses). Where a cheap run settles it, plant the fault in a scratch COPY of whatever reference build the review left (the doc or the review names it) and run the rows that matter with nice -n 19. A no-op control counts as EQUIVALENT by design. Never take the reviewer's reason as given: today's run found 8 of 20 such calls wrong.${CARRIED_MUTANTS_TEXT}
 ${SAFETY}`
 let equiv = await agent(equivPrompt, { label: 'equivalents-judge', phase: 'Review', model: recheckModel, effort: 'high', schema: EQUIV_SCHEMA })
-if (!equiv && recheckAlt) equiv = await agent(equivPrompt, { label: 'equivalents-judge', phase: 'Review', model: recheckAlt, effort: 'high', schema: EQUIV_SCHEMA })
-if (!equiv) throw new Error('equivalents-judge: no model answered — the mutants the review kept green stay unjudged; stop and tell Mike')
-log(`equivalents-judge (${recheckModel}): ${equiv.checked} checked, ${equiv.survivors.length} survivors`)
-if (equiv.survivors.length) throw new Error(`equivalents-judge: ${equiv.survivors.length} mutant(s) the review called equivalent tell the builds apart — no handoff; add the kill rows, then resume: ${equiv.survivors.map((s) => `${s.mutant}: ${s.breaks} (row: ${s.kill_row})`).join(' | ').slice(0, 2500)}`)
+let equivBy = recheckModel
+if (!equiv && recheckAlt) {
+  equiv = await agent(equivPrompt, { label: 'equivalents-judge', phase: 'Review', model: recheckAlt, effort: 'high', schema: EQUIV_SCHEMA })
+  if (equiv) equivBy = recheckAlt
+}
+if (!equiv) throw Fail('equivalents-judge: no model answered — the mutants the review kept green stay unjudged; stop and tell Mike')
+log(`equivalents-judge (${equivBy}): ${equiv.checked} checked, ${equiv.survivors.length} survivors`)
+if (GATE) await writeFacts(equiv, equivBy)
+if (equiv.survivors.length) throw Fail(`equivalents-judge: ${equiv.survivors.length} mutant(s) the review called equivalent tell the builds apart — no handoff; add the kill rows, then resume: ${equiv.survivors.map((s) => `${s.mutant}: ${s.breaks} (row: ${s.kill_row})`).join(' | ').slice(0, 2500)}`)
 
 // ---- 4. Handoff file (the contract the `execute` skill runs against) ---------------------------
 phase('Handoff')
@@ -429,7 +507,7 @@ const authoredBy = { claims: claims.model, tests: tests.model, review: reviewMod
 // the review agent's summary (two rounds died here: a tightening round listed only its new ids, and bare, without
 // `file::`). The Python below builds write_handoff.py's argv as a list, so no shell ever sees the ids. The review's
 // own red list is reported beside the measured one for the record; the measured one is what the handoff pins.
-const handoffTestFiles = (review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).map(rel)
+const handoffTestFiles = A.test_command ? relTestFiles : (review.final_test_files && review.final_test_files.length ? review.final_test_files : relTestFiles).map(rel)
 const PY = String.raw`import json, os, re, shlex, subprocess, sys
 root = sys.argv[1]; run_cmd = sys.argv[2]; cfg = json.loads(sys.argv[3])
 import tempfile
@@ -472,28 +550,30 @@ rk, fk = {_k(i) for i in review_red}, {_k(i) for i in failing}
 print(json.dumps({"collected": len(ids), "failing": len(failing), "write_handoff_exit": w.returncode,
                   "review_red_not_failing": sorted(rk - fk), "failing_not_in_review_red": sorted(fk - rk)}))
 sys.exit(w.returncode)`
+const ROOTDIR = (s) => s.split('argv + ["--collect-only"').join('argv + ["--rootdir", root, "--collect-only"').split('argv + ["--tb=no"').join('argv + ["--rootdir", root, "--tb=no"')
+const PY_RUN = A.test_command ? ROOTDIR(PY) : PY
 const handoffCfg = {
   script: `${scriptDir}/write_handoff.py`, slug: A.slug, claims_path: CLAIMS_REL, claims_commit: review.sha || claims.r.sha,
   test_files: handoffTestFiles, authored_by: authoredBy, map: MAP, fixtures: FIXTURES, out: `${WT('review')}/${HANDOFF}`, review_red: review.final_red_today || [],
 }
 const handoffPrompt = `Mechanical task, no judgment. In the review worktree ${WT('review')} (branch ${review.branch}), run EXACTLY the command below, copied byte for byte into ONE Bash call: the heredoc included, the quoted PY delimiters included. Never retype or shorten it, never move the ids into shell words: zsh expands unquoted [...] and drops parametrized ids (observed: 115 ids became 12). The script collects the test ids itself, runs the tests once, and refuses the file unless every collected id is well formed.
 cd ${WT('review')} && python3 - ${shq(WT('review'))} ${shq(runCmd)} ${shq(JSON.stringify(handoffCfg))} <<'PY'
-${PY}
+${PY_RUN}
 PY
 The last stdout line is a JSON summary (collected, failing, write_handoff_exit, review_red_not_failing, failing_not_in_review_red). Copy review_red_not_failing and failing_not_in_review_red into mismatch (empty lists = "none"). Exit 0 = the handoff file exists at ${WT('review')}/${HANDOFF}; then git add ${HANDOFF} ${MAP} and commit both ("docs: truth-loop handoff + claims map for ${A.slug}"). No push. A non-zero exit = report its stderr in mismatch and commit nothing.
 ${SAFETY}
 Return the structured result.`
 const handoff = await agent(handoffPrompt, { label: 'handoff', phase: 'Handoff', model: 'sonnet', effort: 'medium', schema: { type: 'object', properties: { sha: { type: 'string' }, handoff_path: { type: 'string' }, mismatch: { type: 'string' } }, required: ['sha', 'handoff_path', 'mismatch'] } })
-if (!handoff) throw new Error('handoff: agent failed — write the file by hand with write_handoff.py')
+if (!handoff) throw Fail('handoff: agent failed — write the file by hand with write_handoff.py')
 
 return {
   handoff,
   target: A.target,
   models: { claims: claims.model, tests: tests.model, review: reviewModelUsed },
   // role-level: no reviewer model wrote claims or tests; line-level: reviewer-written claims passed a second model
-  independence_ok: !reviewModels.includes(claims.model) && !reviewModels.includes(tests.model) && toothless.length === 0,
-  claims_recheck: { model: recheckModel, ...recheck, owner_decisions: recheck.entries.filter((e) => e.verdict === 'INVENTED') },
-  equivalents_judge: equiv,
+  independence_ok: independenceOk,
+  claims_recheck: { model: recheckBy, ...recheck, owner_decisions: recheck.entries.filter((e) => e.verdict === 'INVENTED') },
+  equivalents_judge: { ...equiv, model: equivBy },
   claims: claims.r,
   tests: tests.r,
   review,
