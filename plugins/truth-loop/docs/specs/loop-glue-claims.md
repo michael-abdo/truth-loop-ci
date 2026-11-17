@@ -494,23 +494,23 @@ held (same class, same matched text): a rewritten base line keeps its old text. 
 reads f = `skills/truth-telling/SKILL.md` and `skills/execute/SKILL.md` (register row 14: run data stays out of the
 plugin) and reads class (d) without its quote rule (the form that starts at a quote), because their prose quotes
 placeholders such as `/path/to/the/repo` and `/loop`. Each ADD set of the row holds at least one line, and no line of
-any holds: (a) a claim id other than `C-GLUE-<digits>`: a match of
-`\bC-[A-Z]+-[0-9]+\b` outside that family; (b) a run id `\bwf_[0-9a-f]{6,}`; (c) a commit-like word: a whole word (a
-maximal run of word characters) of 7–64 characters from `[0-9a-f]` with at least one digit and one letter; (d) a path
-of this machine: a quote (`'`, `"` or a backtick) directly followed by `/` and a letter, or by `~/` (read wide, so a
-closing quote counts too; a quote alone in a regex literal such as `/'/g` starts nothing: the character before the
-quote is `/`, and the one before that slash is absent or no operand end, an operand end being a word character, a dollar sign or a
-closing bracket: `[\w$)\]}]`), or `~/` anywhere, or one of the fourteen
-machine roots (a first folder name between two slashes: `Users`, `home`, `root`, `Volumes`, `private`, `tmp`, `var`,
-`opt`, `etc`, `usr`, `mnt`, `srv`, `Library` and `Applications`) anywhere except right after a word character, a dot
-or `}`; each path start counts one hit, and a hit's length runs from the first character of its match to the last (a
-path: to the next space, quote or backtick, or the line's end); (e) the base name of a file that `git ls-files` lists under the plugin and that matches
+any holds: (a) a claim id other than `C-GLUE-<digits>`: a match of `\bC-[A-Z]+-[0-9]+\b` outside that family; (b) a run
+id `\bwf_[0-9a-f]{6,}`; (c) a commit-like word: a whole word (a maximal run of word characters) of 7–64 characters from
+`[0-9a-f]` with at least one digit and one letter; (d) a path of this machine, found by three rules. The quote rule: a
+quote (`'`, `"` or a backtick) directly followed by `/` and a letter, or by `~/` (read wide, so a closing quote counts
+too; a quote alone in a regex literal such as `/'/g` starts nothing: the character before the quote is `/`, and the one
+before that slash is absent or no operand end, an operand end being a word character, a dollar sign or a closing
+bracket: `[\w$)\]}]`). The home rule: `~/` anywhere. The root rule: one of the fourteen machine roots (a first folder
+name between two slashes: `Users`, `home`, `root`, `Volumes`, `private`, `tmp`, `var`, `opt`, `etc`, `usr`, `mnt`,
+`srv`, `Library` and `Applications`) anywhere except right after a word character, a dot or `}`. Each path start counts
+one hit, and a hit's length runs from the first character of its match to the last (a path: to the next space, quote or
+backtick, or the line's end); (e) the base name of a file that `git ls-files` lists under the plugin and that matches
 `test_*.py`, `*.test.js`, `*.test.ts`, `*.spec.js`, `*.spec.ts`, `*-claims.md`, `*-claims-map.json`, `*-handoff.json`,
 `*-spec.md` or `*-design.md`, this doc's own name `loop-glue-claims.md` excepted (like a `C-GLUE` id, a comment may
-cite this build's own spec). Row 11a also runs the agnostic check (`agnostic_check.py --root . --deny <the user's
-list>`, from the plugin root, as the plugin gate runs it): exit 0 with no hit; a missing list exits 2 and reads red,
-never a skip. A failure names the file, line, class and length of a hit, never the matched text, a deny-list entry or a
-line.
+cite this build's own spec). Row 11a also runs the agnostic check
+(`agnostic_check.py --root . --deny <the user's list>`, from the plugin root, as the plugin gate runs it): exit 0 with
+no hit; a missing list exits 2 and reads red, never a skip. A failure names the file, line, class and length of a hit,
+never the matched text, a deny-list entry or a line.
 **Scope** the build's EX and TL text (11a) and the two SKILL.md files (11b). **Evidence** E3 (file bytes, git); the
 agnostic check adds E1 (its own process).
 **Rows.**
@@ -522,33 +522,58 @@ agnostic check adds E1 (its own process).
 **Violation.** An empty ADD set (the build added nothing to that file, and a check over zero lines proves nothing, T2); a
 line of an ADD set that holds a hit of a class its row reads; the agnostic check exiting with any code but 0.
 **B_f.** Scratch copies of TL with one planted added line each → each red: `// carried from run wf_0a1b2c3d-4e5` (b);
-`const KILL_DEFAULT = '0badc0de1'` (c); `units_regression_files: ['skills/execute/scripts/test_handoff_anchor.py']`
-(e); `// keeps the C-TRUTH-32 order` (a); `const R = '/acme/home/run'` (d). Each of the five lines gives exactly one hit, of 10 (a), 11 (b), 9 (c), 14 (d) and
-22 (e) characters. The lines of (a), (b), (c) and (e) planted in a scratch copy of a SKILL.md → the SKILL.md row red. EX₀, TL₀ and both SKILL.md files at base (ADD empty) → red.
-**Mutants.** the five planted lines above; the same four classes in a SKILL.md (four mutants); a run id planted in EX;
-(c) at its bounds (a 7-character and a 64-character word); (d) in each form (`~/` in double quotes, a backtick quote, a
-double quote, a capital after the slash, an unquoted `~/`, an unquoted path under the first root and one under the `tmp` root, each in a comment);
-(e) one synthetic name per glob (ten mutants); the replace branch (an existing EX line rewritten with a run id; an
-existing TL line rewritten with a new `~/` path; the same TL line given a run id after its old path, where only the new
-hit counts); null target (EX₀, TL₀, each SKILL.md at base); null oracle (the base taken from the build's own text, a
-pinned digest perturbed by one digit, the diff itself: one repeated line 250 times beside an inserted line, and a form
-feed inside a line); a probe deny list that must make the agnostic check exit 1 with hits in EX and TL. Controls, each
+`const KILL_DEFAULT = '0badc0de1'` (c); `units_regression_files: ['skills/execute/scripts/test_handoff_anchor.py']` (e);
+`// keeps the C-TRUTH-32 order` (a); `const R = '/acme/home/run'` (d). Each of the five lines gives exactly one hit, of
+10 (a), 11 (b), 9 (c), 14 (d) and 22 (e) characters. The lines of (a), (b), (c) and (e) planted in a scratch copy of a
+SKILL.md → the SKILL.md row red. A home path, an unquoted root path and a quoted root path planted there → the SKILL.md
+row red, class (d) only; a quoted placeholder path there (single, double or back quotes) and a slash command stay
+green. EX₀, TL₀ and both SKILL.md files at base (ADD empty) → red.
+**Mutants.** the five planted lines above; the same four classes in a SKILL.md (four mutants); in a SKILL.md a home
+path, an unquoted root path and a quoted root path (three mutants, each red as class (d) alone); a run id planted in
+EX; (a) a lookalike family id (red) and an own-family id of three digits (green); (c) at its bounds (a 7-character and
+a 64-character word); (d) in each form (`~/` in double quotes, a backtick quote, a double quote, a capital after the
+slash, an unquoted `~/`, an unquoted path under the first root and one under the `tmp` root, each in a comment); (e) one
+synthetic name per glob (ten mutants); the replace branch (an existing EX line rewritten with a run id; an existing TL
+line rewritten with a new `~/` path; the same TL line given a run id after its old path, where only the new hit counts;
+the same line with its old path changed to another, which counts); null target (EX₀, TL₀, each SKILL.md at base); null
+oracle (the base taken from the build's own text, for EX and TL and for the two SKILL.md files; a pinned digest
+perturbed by one digit; the diff itself: one repeated line 250 times beside an inserted line, a pair of 100 repeated
+lines on both sides of an edit, which gives one added line with autojunk off and 101 with it on, a form feed inside a
+line, and each hit's 1-based line number); a probe deny list that must make the agnostic check exit 1 with hits in EX
+and TL. Five case lists, each exact down to the class and length of every hit: the fourteen roots (a lower-case root
+name, or one with no closing slash, starts none); the quote rule's lookahead (a slash with a digit or an underscore
+after it starts none); the character before a regex literal's slash (a space, an opening bracket, an equals sign, a
+comma or a double quote makes a literal; a word character, a dollar sign or a closing bracket makes a division, so the
+quote starts a path); where a path token ends; and for a SKILL.md the path rules without the quote rule. Controls, each
 green: an id of this family, this doc's own name, a 6-character and a 65-character hex word, a hex word without a
-digit, one without a letter, a hex run inside a longer word, a relative path, a URL, a `${…}/tmp/` template, `../tmp/`,
-`skills/tmp/notes`, a quote in a regex literal (inline, after a space, at a line's start), a SKILL.md line holding
-`/path/to/the/repo`, and a rewritten TL line that keeps its old `~/` path.
+digit, one without a letter, one with capitals, a hex run inside a longer word, a relative path, a URL, a `${…}/tmp/`
+template, `../tmp/`, `skills/tmp/notes`, a quote in a regex literal (inline, after a space, at a line's start), a base
+name in capitals that no glob matches, a SKILL.md line that quotes `/path/to/the/repo` in single, double and back
+quotes beside a `/loop` command, and a rewritten TL line that keeps its old `~/` path. The helpers that judge these
+mutants have mutants of their own (see Tautology).
 **Tautology.** A non-empty ADD keeps the check from passing over zero lines today (T2); each class has its own planted
 line, and each glob its own synthetic name (four of the ten match no listed file today, so names taken from the listing
 alone would leave them unchecked). Each bound and each exemption has a control that stays green beside a neighbour that
 goes red, so no class reads wider or narrower than this text; the replace exemption has a control whose old text really
 holds the hit (the test asserts that the exemption acts), so it cannot pass by matching nothing. The base text comes
-from `git show` at the pinned digest, never from the build, and the diff engine has its own probe. A hit prints as
-file, line, class and length, so a failing run never copies run data into a log. A pasted kill note has no shape a
-pattern can catch: C-GLUE-09's 09b (K holds nothing after the sha when the note stays absent) catches a built-in note.
+from `git show` at the pinned digest, never from the build; the diff engine has its own probe (the pair of 100 repeated
+lines on both sides of an edit). A hit prints as file, line, class and length, so a failing run never copies run data
+into a log, and a runner refuses a failure output that holds a matched text. Row 11b reads the path class without its
+quote rule, so a home or root path in a SKILL.md reads red while the quoted placeholders of its prose stay green. The
+constants of this test (rows, plant lines and their lengths, roots, globs, class patterns, word range, the class letters
+of each row) each have a pin against this section, so a doc edit the test does not follow reads red (R10). The helpers
+that judge a mutant (the two runners, the diff reader, the name lister, the doc and descriptor readers) have faults
+planted in them, and each fault must turn its helper red for its own named reason: a runner refuses a mutant that
+changes nothing, one that fails for another reason, a changed entry or sample, and a dirty original. A pasted kill note
+has no shape a pattern can catch: C-GLUE-09's 09b (K holds nothing after the sha when the note stays absent) catches a
+built-in note.
 **Residual (open).** A file the build adds reaches only the agnostic check (it scans the plugin tree against the user's
 list); a hex word in capitals or glued to an underscore is no whole word of (c); an unquoted absolute path under a
-folder outside the fourteen roots escapes (d); a regex literal spelled like a root (`/tmp/g`) reads as a path (a false
-red, never a false pass); (a) reads letter families only.
+folder outside the fourteen roots escapes (d), and in a SKILL.md a quoted one escapes too (no quote rule there, by
+design: the prose quotes placeholders); a regex literal spelled like a root (`/tmp/g`) reads as a path (a false red,
+never a false pass); (a) reads letter families only and flags the plugin's own families too (a false red); (e) reads a
+base name as a substring, so a line that merely holds one reads red (a false red); the register rows 14 and 16 stay
+shared and this claim only reads the lines.
 **Today.** ADD empty in all four files: red.
 
 #### C-GLUE-12 · Both SKILL.md files name the change where their args sit
@@ -578,11 +603,24 @@ the line of three words missing, outside its sections, or holding one of them on
 **B_f.** The rows on today's files → red (the four names and the line missing, every old name present).
 **Mutants.** each of the four names missing (four mutants); the execute line without `red`, without `later`, with `red`
 only inside required, with `unit` only inside community, with `later` only inside laterals; a plural (kill_shas); the
-four names only outside the block; the line moved to the `## Step 3` section; an old name dropped from each file's args
-lines; the rename of the third row; null oracle: one expected name or word perturbed (kill_notez, laterz). Control,
-green: the line written in capitals.
+four names only outside the block, and only in a comment line above the first `args:` line of the block; the line moved
+to the `## Step 3` section; an old name dropped from each file's args lines (scripts_dir, build_commands), and `key`
+dropped from the execute args lines while the Step 1 prose still names it; the first block that names the workflow
+holding no `args:` line while a later block holds every name (red: the first such block is the one read); a second
+`## Step 1` heading, or none, in the truth-telling file, and a second `## Step 2` heading, or no `## Step 1`, in the
+execute file (each reads red, never a pick); the rename of the third row, and the same rename with the name also in
+prose before the block (every whole-word occurrence changes); null oracle: one expected name or word perturbed
+(kill_notez, laterz). Controls, each green: the line written in capitals; a later `args:` line in the same block; a
+second block that names the workflow after the first; a block that does not name the workflow before it; `## Step 10`
+and `## Step 20` headings (a digit after the number ends the match); the line in the Step 2 block instead of Step 1; a
+second block of Step 2 after the first.
 **Tautology.** A whole-word match, so `kill_sha` never passes on kill_shas nor `red` on required; the block scope keeps
-a name in another section or in the prose from counting. C-HAN-10 (§0.6) keeps the execute words it pins.
+a name in another section or in the prose from counting, and the names are read from the args lines, never from the
+whole file. The sections and the fenced blocks come from test_handoff_anchor.py's own readers (imported, never
+copied). The row on today's files (12b) holds today, so it pairs with the row on the live files (12a) and reads red
+until 12a holds. Each name, each word, each old name and each section rule has a mutant that turns the row red for
+exactly its own reason (the full result must equal the mutant's expect) and a control beside it that stays green.
+C-HAN-10 (§0.6) keeps the execute words it pins.
 **Residual (open).** An earlier fenced block that holds `truth-loop.workflow.js` and the four names, ahead of the real
 call block, passes (the first such block is the one read); three words in one line prove no meaning (E4, §3); the
 execute table row "Done = every id green" sits outside the checked region and may keep today's text.
