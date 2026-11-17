@@ -77,7 +77,9 @@ names (`R-ACME-01`, `C-ACME-01`; models `model-c`, `model-t`, `model-r`, `model-
 - **Canonical bytes**: `json.dumps(obj, sort_keys=True, indent=2) + "\n"` (fixture strings stay ASCII).
 - **Fresh facts**: valid, `bound.claims` = the claims doc's sha256 on disk, and every `bound.tests` and
   `bound.fixtures` entry = its file's sha256 on disk (an absent file differs: a deleted claims doc, test file or
-  fixture makes the facts stale and `review` names its path). **Stale**: valid and not fresh.
+  fixture makes the facts stale and `review` names its path); where a phase reads the map, every test file the map
+  names also sits in `bound.tests` (a test file the map gained after the facts makes them stale, as C-TRUTH-13's
+  `facts_stale` reads it; §4 item 11(d)). **Stale**: valid and not fresh.
 
 ### 0.2 Scratch repos
 - **G**, the clean repo (each lane builds it in its own file from these words): a temp folder outside any repo
@@ -1527,6 +1529,20 @@ the carried finding turns a step green.
    and flag set; the owner picked a generated sweep beside them (2026-11-16): one 20d test feeds `drive` a generated
    list of near-miss words per phase (case, padding, cuts, suffixes, punctuation) and each must answer usage, exit 2,
    no driver run; it lands as its own step after the slice-2 build, and the samples stand until it does (20d).
+11. **Owner picks after the build** (2026-11-16: the build review and the test author left these open; the owner
+   picked each default in one selector, with a before/after example each; each row pins the pick): (a) a test command
+   may bundle `-m` into an interpreter flag word, read the way Python reads it: `python3 -Bm pytest t.py` and
+   `python3 -mpytest t.py` pass the runner rule of C-TRUTH-07(a); a `c` inside a bundle still refuses (07k);
+   (b) `--facts` stays inside the root for `drive claim`, `drive test` and `adopt`, as it already does for `review`
+   and `handoff` through the input list: in checker mode a `--facts` whose real path lies outside the root (an
+   absolute path outside it, or a relative name through a link that leaves it) answers exit 2 `inputs_outside: <the
+   name as given>`, with no driver run and no ledger row (`drive`), and nothing merged (`adopt`); resume-only still
+   never refuses on facts (C-TRUTH-19); an absolute `--facts` inside the root reads as its repo-relative path, as
+   before (C-TRUTH-19, -26); (c) a resume probe answer with `exit` 0, `skipped: true` and `ok: false` (every other
+   field a hit's) counts as void, so the run ends with `no_driver_answer` there (C-TRUTH-23); (d) section 0.1's
+   "fresh" also asks that every map-named test file sit in `bound.tests`, the reading C-TRUTH-13's `facts_stale`
+   already gives: a test file the map gained after the facts makes `drive test` add no `--model`, its row blank
+   (C-TRUTH-19).
 
 ## 5 · Tests, fixtures and the claims map
 Test ids cite their claim in the id after the file part (`test_C_TRUTH_05_b_one_covers_line_deleted`) and in a
