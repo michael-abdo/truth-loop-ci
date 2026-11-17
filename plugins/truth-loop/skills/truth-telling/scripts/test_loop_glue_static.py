@@ -923,6 +923,9 @@ HARNESS_11 = {  # case: (the mutant it starts from, a change to its entry m and 
                                    "null-oracle-diff-engine: got"),
     "plant-length": ("plant-run-id", lambda m, g: put(m, ["plant", "line"], "// carried from run wf_0a1b2c3d4e5f6"),
                      "want one of 11 characters"),
+    "plant-expect-differs": ("plant-run-id-in-ex", lambda m, g: put(m, ["expect", "classes"], ["a"]),
+                             "want {'empty': [], 'classes': ['a']}"),
+    "entry-without-a-fault": ("plant-claim-id", lambda m, g: m.pop("plant"), "no plant, edit, each, swap, oracle or deny"),
 }
 # C-GLUE-12's mutant runner
 HARNESS_12 = {
@@ -1123,6 +1126,8 @@ def test_C_GLUE_11_a_problem_with_the_descriptor_or_the_doc_stops_every_runner(t
     with patched(fixture_problems=lambda cid: [f"a planted problem of {cid}"]):
         refused(lambda: run_row_11("11a"), "a planted problem of " + C11)
         refused(lambda: check_mutant_11("plant-claim-id", tmp_path), "a planted problem of " + C11)
+    with patched(row11_problems=lambda row: ["a planted problem of the row"]):
+        refused(lambda: run_row_11("11a"), "a planted problem of the row")
     today_11("11a")
 
 
@@ -1322,6 +1327,10 @@ def test_C_GLUE_11_names_by_glob_come_from_the_ten_globs_and_the_listing(tmp_pat
     assert set(mutant_names({"glob": "*-spec.md", "upper": True})) == set(listed_names())
     with patched(tracked_files=lambda: ()):
         refused(lambda: listed_names.__wrapped__(), "names no test")
+    with pytest.MonkeyPatch.context() as mp:  # a file system that folds case must not widen the doc's globs
+        mp.setattr(os.path, "normcase", lambda s: s.lower())
+        for g in NAME_GLOBS:
+            assert select_names(["skills/acme/" + synthetic({"glob": g, "upper": True})]) == (), g
     parse_ok("const a = 1;", tmp_path, "a probe")
     refused(lambda: parse_ok("const = ;", tmp_path, "a probe"), "a probe does not parse")
     today_11("11a")
@@ -1339,6 +1348,12 @@ def test_C_GLUE_11_the_descriptor_tokens_and_the_fault_builders_read_as_the_doc_
     assert plant_after("a\nb\nc", "b", "X") == "a\nb\nX\nc"
     refused(lambda: plant_after("a\nb", "zz", "X"), "must start exactly one line")
     refused(lambda: plant_after("a1\na2", "a", "X"), "must start exactly one line")
+    edited, key = fault({"tl": "one\ntwo\nthree"}, {"name": "acme", "edit": {
+        "file": "tl", "find": "two", "replace": "two {own:7} {root:Users}"}})
+    assert key == "tl" and edited == {"tl": f"one\ntwo {C11[:-2]}7 {root('Users')}\nthree"}
+    planted, key = fault({"ex": "one\ntwo"}, {"name": "acme", "glob": "*-spec.md", "plant": {
+        "file": "ex", "after": "one", "line": "// {name} {own:7}"}})
+    assert key == "ex" and planted == {"ex": f"one\n// acme-spec.md {C11[:-2]}7\ntwo"}
     same = {"repeat": "same", "times": 2, "base_tail": ["X"], "new_tail": ["Y"]}
     assert diff_pair(same) == ("same\nsame\nX", "same\nsame\nY")
     assert diff_pair(dict(same, after=1)) == ("same\nsame\nX\nsame", "same\nsame\nY\nsame")
@@ -1428,6 +1443,8 @@ def test_C_GLUE_12_a_problem_with_the_descriptor_or_the_doc_stops_every_runner()
     with patched(fixture_problems=lambda cid: [f"a planted problem of {cid}"]):
         refused(lambda: run_row_12("12a"), "a planted problem of " + C12)
         refused(lambda: check_mutant_12("no-kill_sha"), "a planted problem of " + C12)
+    with patched(row12_problems=lambda row, texts=None: ["a planted problem of the row"]):
+        refused(lambda: run_row_12("12a"), "a planted problem of the row")
     today_12()
 
 
@@ -1504,6 +1521,104 @@ def test_C_GLUE_12_today_12_refuses_a_row_that_holds_and_passes_one_that_reads_r
         today_12()
     with patched(row12_problems=lambda row: ["a planted problem"]):
         refused(lambda: today_12(), "red today by design")
+    today_12()
+
+
+def test_C_GLUE_11_the_runner_refuses_a_failure_output_that_leaks_a_matched_text(tmp_path):
+    """@claim C-GLUE-11 · what a failure prints, inside the runner: a problem line that holds the matched text of a hit
+    stops check_mutant_11 (the wiring of masked(), not masked() alone). Ends with the row on the real files. today: RED
+    (the last half needs the build)."""
+    leak = "wf_" + "0a1b2c3d"  # the matched text of the plant, built here
+    with patched(glue11_problems=lambda r: [f"hit {leak}"] * (len(r["hits"]) + len(r["empty"]))):
+        refused(lambda: check_mutant_11("plant-run-id", tmp_path), "holds a matched text")
+    today_11("11a")
+
+
+def test_C_GLUE_11_the_harness_helpers_refuse_a_call_that_passes_or_fails_for_another_reason():
+    """@claim C-GLUE-11 · the helpers the meta tests stand on say NO too: refused() fails a call that raises nothing and
+    a call that raises another reason; put() sets one value on a path and nothing else; cases() keeps the rows of one
+    claim, each named by its second field; patched() swaps a module name for the block and restores it, also after an
+    error. Ends with the row on the real files. today: RED (the last half needs the build)."""
+
+    def passes():
+        return None
+
+    def fails():
+        assert False, "the first reason"
+
+    refused(fails, "the first reason")
+    with pytest.raises(pytest.fail.Exception):  # a call that raises nothing
+        refused(passes, "the first reason")
+    with pytest.raises(AssertionError):  # a call that raises another reason
+        refused(fails, "the second reason")
+    d = {"a": {"b": [1, {"c": 2}]}, "z": 0}
+    put(d, ["a", "b", 1, "c"], 9)
+    put(d, ["z"], 5)
+    assert d == {"a": {"b": [1, {"c": 9}]}, "z": 5}
+    table = [("k1", "n1", 1), ("k2", "n2", 2), ("k1", "n3", 3)]
+    got = cases(table, "k1")
+    assert [p.id for p in got] == ["n1", "n3"] and [p.values for p in got] == [("n1", 1), ("n3", 3)]
+    assert cases(table, "k9") == []
+    assert root("acme") == SLASH + "acme" + SLASH and len(root("acme")) == len("acme") + 2
+    with patched(SLASH="x", zz_new_name=5):
+        assert SLASH == "x" and globals()["zz_new_name"] == 5
+    assert SLASH == "/" and "zz_new_name" not in globals()
+    with pytest.raises(KeyError):
+        with patched(SLASH="x"):
+            raise KeyError("boom")
+    assert SLASH == "/"
+    today_11("11a")
+
+
+def test_C_GLUE_11_the_fault_helpers_refuse_a_moved_pin_a_wrong_count_and_a_dirty_original():
+    """@claim C-GLUE-11 · doc_fault() and descriptor_fault() say NO to their own faults: a doc edit that gives another
+    problem or another count, one that moves the other claim's pins, an unedited doc or descriptor that reads dirty, a
+    descriptor change that gives no problem, two problems or another one. Ends with the row on the real files. today:
+    RED (the last half needs the build)."""
+    cid, _, find, replace, phrases = next(r for r in DOC_FAULTS if r[0] == C11)
+    doc_fault(cid, find, replace, phrases)
+    refused(lambda: doc_fault(cid, find, replace, phrases + ("a second problem",)), "want")
+    refused(lambda: doc_fault(cid, find, replace, ("a problem of another kind",)), "want")
+    real_doc = doc_problems
+    with patched(doc_problems=lambda c, text=None: ["a planted pin"] if c == C12 and text is not None else real_doc(c, text)):
+        refused(lambda: doc_fault(cid, find, replace, phrases), "moved the pins of")
+    with patched(doc_problems=lambda c, text=None: ["a planted pin"] if text is None else real_doc(c, text)):
+        refused(lambda: doc_fault(cid, find, replace, phrases), "the unedited doc must pass")
+    dcid, _, change, phrase = next(r for r in DESCRIPTOR_FAULTS if r[0] == C11)
+    descriptor_fault(dcid, change, phrase)
+    refused(lambda: descriptor_fault(dcid, change, "a problem of another kind"), "want one problem with")
+    refused(lambda: descriptor_fault(dcid, lambda d, raw: raw, phrase), "want one problem with")
+    refused(lambda: descriptor_fault(dcid, lambda d, raw: raw + OTHER11 + os.path.expanduser("~"), "another id of this family"),
+            "want one problem with")
+    real_desc = descriptor_problems
+    raw0 = raw_fixture(dcid)
+    with patched(descriptor_problems=lambda c, d, raw: ["a planted problem"] if raw == raw0 else real_desc(c, d, raw)):
+        refused(lambda: descriptor_fault(dcid, change, phrase), "the unedited descriptor must pass section 5")
+    today_11("11a")
+
+
+def test_C_GLUE_12_the_fault_helpers_refuse_a_moved_pin_a_wrong_count_and_a_dirty_original():
+    """@claim C-GLUE-12 · doc_fault() and descriptor_fault() on this claim's own rows: a doc edit that gives another
+    problem or another count, one that moves the other claim's pins, an unedited doc or descriptor that reads dirty, a
+    descriptor change that gives no problem or another one. Ends with 12a on the real files. today: RED (the last half
+    needs the build)."""
+    cid, _, find, replace, phrases = next(r for r in DOC_FAULTS if r[0] == C12)
+    doc_fault(cid, find, replace, phrases)
+    refused(lambda: doc_fault(cid, find, replace, phrases + ("a second problem",)), "want")
+    refused(lambda: doc_fault(cid, find, replace, ("a problem of another kind",)), "want")
+    real_doc = doc_problems
+    with patched(doc_problems=lambda c, text=None: ["a planted pin"] if c == C11 and text is not None else real_doc(c, text)):
+        refused(lambda: doc_fault(cid, find, replace, phrases), "moved the pins of")
+    with patched(doc_problems=lambda c, text=None: ["a planted pin"] if text is None else real_doc(c, text)):
+        refused(lambda: doc_fault(cid, find, replace, phrases), "the unedited doc must pass")
+    dcid, _, change, phrase = next(r for r in DESCRIPTOR_FAULTS if r[0] == C12)
+    descriptor_fault(dcid, change, phrase)
+    refused(lambda: descriptor_fault(dcid, change, "a problem of another kind"), "want one problem with")
+    refused(lambda: descriptor_fault(dcid, lambda d, raw: raw, phrase), "want one problem with")
+    real_desc = descriptor_problems
+    raw0 = raw_fixture(dcid)
+    with patched(descriptor_problems=lambda c, d, raw: ["a planted problem"] if raw == raw0 else real_desc(c, d, raw)):
+        refused(lambda: descriptor_fault(dcid, change, phrase), "the unedited descriptor must pass section 5")
     today_12()
 
 
