@@ -466,9 +466,19 @@
   },
   {
    "name": "kill-undefined-without-kill-sha",
-   "why": "B_f: `\\nKILL undefined` appended without kill_sha",
+   "why": "B_f: `\\nKILL undefined` appended without kill_sha (every row reaches the claims-check-final prompt, so all eleven turn red, in every run)",
    "rows": [
-    "04a"
+    "04a",
+    "04b",
+    "04c",
+    "04d",
+    "04e",
+    "04f",
+    "04g",
+    "04h",
+    "04i",
+    "04j",
+    "04k"
    ],
    "edits": [
     {
@@ -494,9 +504,17 @@
   },
   {
    "name": "claims-commit-from-kill-sha-alone",
-   "why": "B_f: the claims commit set from kill_sha alone, so J drops the key when kill_sha is absent",
+   "why": "B_f: the claims commit set from kill_sha alone, so J drops the key when kill_sha is absent (every row that reaches the handoff turns red; 04g and 04h throw before it)",
    "rows": [
-    "04a"
+    "04a",
+    "04b",
+    "04c",
+    "04d",
+    "04e",
+    "04f",
+    "04i",
+    "04j",
+    "04k"
    ],
    "edits": [
     {
@@ -544,9 +562,19 @@
   },
   {
    "name": "presence-by-key-alone",
-   "why": "claims 0.1: a key whose value is undefined counts as absent; a sample that reads presence from the key alone refuses it; red in the undefined run alone, the only one that holds the keys with no value",
+   "why": "claims 0.1: a key whose value is undefined counts as absent; a sample that reads presence from the key alone refuses it; red in the undefined run alone, the only one that holds the keys with no value (every row: the undefined run alone)",
    "rows": [
-    "04a"
+    "04a",
+    "04b",
+    "04c",
+    "04d",
+    "04e",
+    "04f",
+    "04g",
+    "04h",
+    "04i",
+    "04j",
+    "04k"
    ],
    "edits": [
     {
@@ -600,6 +628,58 @@
     {
      "find": "const dropReg = (xs) => xs.filter((f) => !REGSET.has(rel(f)))",
      "replace": "const dropReg = (xs) => xs.filter((f) => !REGSET.has(rel(f))).sort()"
+    }
+   ],
+   "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "kill-undefined-in-facts-prompt",
+   "why": "B_f: a prompt only the gate runs (facts-write) names `KILL undefined` while kill_sha is absent: the plain row 04a never reaches that prompt, so only a gate row (04b, 04d) turns red",
+   "rows": [
+    "04b",
+    "04d"
+   ],
+   "edits": [
+    {
+     "find": "${SAFETY}`, { label: 'facts-write'",
+     "replace": "${SAFETY}\nKILL ${A.kill_sha}`, { label: 'facts-write'"
+    }
+   ],
+   "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "kill-undefined-on-fallback-calls",
+   "why": "B_f: the unguarded `KILL undefined` line lands on the fallback calls of the re-check and of the judge only (their first calls stay TL0's): only 04i, where both first models answer nothing, reaches them",
+   "rows": [
+    "04i"
+   ],
+   "edits": [
+    {
+     "find": "recheck = await agent(recheckPrompt, { label: 'claims-recheck', phase: 'Review', model: recheckAlt,",
+     "replace": "recheck = await agent(recheckPrompt + '\\nKILL ' + A.kill_sha, { label: 'claims-recheck', phase: 'Review', model: recheckAlt,"
+    },
+    {
+     "find": "equiv = await agent(equivPrompt, { label: 'equivalents-judge', phase: 'Review', model: recheckAlt,",
+     "replace": "equiv = await agent(equivPrompt + '\\nKILL ' + A.kill_sha, { label: 'equivalents-judge', phase: 'Review', model: recheckAlt,"
+    }
+   ],
+   "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "throw-messages-edited",
+   "why": "B_f: the CONTRADICTS and the survivors throw gain the glue prefix `truth-telling-loop: ` (a build that reuses its own refusal helper there): only the rows that throw see it, each for its own throw (04g for the first, 04h for the second)",
+   "rows": [
+    "04g",
+    "04h"
+   ],
+   "edits": [
+    {
+     "find": "throw Fail(`claims-recheck: reviewer-written claims contradict the spec",
+     "replace": "throw glueFail(`claims-recheck: reviewer-written claims contradict the spec"
+    },
+    {
+     "find": "throw Fail(`equivalents-judge: ${equiv.survivors.length} mutant(s)",
+     "replace": "throw glueFail(`equivalents-judge: ${equiv.survivors.length} mutant(s)"
     }
    ],
    "problem_contains": "differs from TL0"
