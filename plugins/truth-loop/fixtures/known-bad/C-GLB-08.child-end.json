@@ -1,0 +1,530 @@
+{
+ "claim": "C-GLB-08",
+ "doc": "docs/specs/loop-glue-b-claims.md",
+ "lane": "child-end",
+ "what": "The facts file keeps today's shape and holds S; the round never enters it; the logs and the result stay today's. Base: C-GLB-06's setup, gate mode.",
+ "base": {
+  "lanes": [
+   "lane-a",
+   "lane-b"
+  ],
+  "round": {
+   "judge_round": 2,
+   "judge_cap": 3,
+   "judge_base_sha": "abc1234",
+   "kill_sha": "def5678",
+   "judge_runs_dir": "@OUT@/runs"
+  },
+  "checked": 3,
+  "survivors": [],
+  "equivalent": [],
+  "summary": "stub",
+  "coverage": [
+   {
+    "lane": "lane-a",
+    "planted": 3,
+    "run": 3,
+    "unrun": 0,
+    "why": ""
+   },
+   {
+    "lane": "lane-b",
+    "planted": 2,
+    "run": 2,
+    "unrun": 0,
+    "why": ""
+   }
+  ],
+  "v": {
+   "lane-a": {
+    "pairs": [
+     "f1",
+     "f2",
+     "f3"
+    ]
+   },
+   "lane-b": {
+    "pairs": [
+     "g1",
+     "g2"
+    ]
+   }
+  },
+  "modes": [
+   "gate"
+  ]
+ },
+ "survivors": {
+  "A": {
+   "mutant": "M-open drops the last row",
+   "input": "a two-row answer",
+   "breaks": "C-ACME-01 a: every row counts",
+   "kill_row": "01x: a two-row answer reads red",
+   "fail": "open"
+  },
+  "A2": {
+   "mutant": "M-open2 skips the empty check",
+   "input": "an empty list",
+   "breaks": "C-ACME-02 b: nothing passes unchecked",
+   "kill_row": "02y: an empty list reads red",
+   "fail": "open"
+  },
+  "Cl": {
+   "mutant": "M-strict refuses a blank line",
+   "input": "a blank line",
+   "breaks": "C-ACME-01 a: a blank line passes",
+   "kill_row": "01z: a blank line passes",
+   "fail": "closed"
+  },
+  "Bar": {
+   "mutant": "M-bar keeps a pick",
+   "input": "a pick with a bar",
+   "breaks": "owner picks: x | y",
+   "kill_row": "01w: a pick with a bar",
+   "fail": "open"
+  }
+ },
+ "rows": {
+  "08a": {
+   "why": "gate, R 2 of 3: survivors open and closed, lane-b left out of coverage (06d): the facts hold S = [A, Cl, LS lane-b], four keys each; the log counts 3",
+   "setup": {
+    "survivors": [
+     "A",
+     "Cl"
+    ],
+    "coverage": [
+     {
+      "lane": "lane-a",
+      "planted": 3,
+      "run": 3,
+      "unrun": 0,
+      "why": ""
+     }
+    ]
+   },
+   "expect": {
+    "reasons": {
+     "lane-b": [
+      "no coverage entry"
+     ]
+    },
+    "parts": [
+     "a",
+     "b",
+     "d"
+    ]
+   },
+   "today": "red (TL0 makes no relay call, so no facts write or log line follows one; its facts hold the judge's survivors only)"
+  },
+  "08b": {
+   "why": "gate, S empty: the facts writes, the file and the logs equal TL0's for the same answer; `returned` too",
+   "setup": {},
+   "expect": {
+    "reasons": {},
+    "parts": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ]
+   },
+   "today": "red (TL0 makes no relay call, so no facts write or log line follows one; its facts hold the judge's survivors only)"
+  },
+  "08c": {
+   "why": "gate, one row as R 2 and as R 3 of 4, and as R 1 of 4 (no judge_base_sha), the same answers: identical facts-write prompts and files",
+   "setup": {
+    "rounds": [
+     {
+      "judge_round": 2,
+      "judge_cap": 4,
+      "judge_base_sha": "abc1234",
+      "kill_sha": "def5678",
+      "judge_runs_dir": "@OUT@/runs"
+     },
+     {
+      "judge_round": 3,
+      "judge_cap": 4,
+      "judge_base_sha": "abc1234",
+      "kill_sha": "def5678",
+      "judge_runs_dir": "@OUT@/runs"
+     },
+     {
+      "judge_round": 1,
+      "judge_cap": 4,
+      "judge_runs_dir": "@OUT@/runs"
+     }
+    ],
+    "survivors": [
+     "A",
+     "Cl"
+    ],
+    "coverage": [
+     {
+      "lane": "lane-a",
+      "planted": 3,
+      "run": 2,
+      "unrun": 1,
+      "why": "the run timed out"
+     },
+     {
+      "lane": "lane-b",
+      "planted": 2,
+      "run": 2,
+      "unrun": 0,
+      "why": ""
+     }
+    ],
+    "v": {
+     "lane-a": {
+      "pairs": [
+       "f1",
+       "f2"
+      ]
+     },
+     "lane-b": {
+      "pairs": [
+       "g1",
+       "g2"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "reasons": {
+     "lane-a": [
+      "1 planted faults unrun (the run timed out)"
+     ]
+    },
+    "parts": [
+     "a",
+     "b",
+     "d",
+     "rounds"
+    ]
+   },
+   "today": "red (TL0 makes no relay call, so no facts write or log line follows one; its facts hold the judge's survivors only)"
+  },
+  "08d": {
+   "why": "plain, R 2, 07c's answer: the logs equal TL0(row, S)'s, the judge's line after the relay call",
+   "setup": {
+    "modes": [
+     "plain"
+    ],
+    "survivors": [
+     "A",
+     "Cl",
+     "A2"
+    ]
+   },
+   "expect": {
+    "reasons": {},
+    "parts": [
+     "b"
+    ]
+   },
+   "today": "red (TL0 makes no relay call, so no facts write or log line follows one; its facts hold the judge's survivors only)"
+  },
+  "08e": {
+   "why": "06a (S empty), plain and gate: `returned` equals TL0's whole (equivalents_judge spreads the answer, coverage included, plus the model)",
+   "setup": {
+    "modes": [
+     "plain",
+     "gate"
+    ]
+   },
+   "expect": {
+    "reasons": {},
+    "parts": [
+     "b",
+     "c"
+    ]
+   },
+   "today": "red (TL0 makes no relay call, so no facts write or log line follows one; its facts hold the judge's survivors only)"
+  },
+  "08f": {
+   "why": "08a's first facts write (before the judge) equals TL0's, and so does the file it leaves",
+   "setup": {
+    "like": "08a"
+   },
+   "expect": {
+    "reasons": {
+     "lane-b": [
+      "no coverage entry"
+     ]
+    },
+    "parts": [
+     "a",
+     "b",
+     "d",
+     "first"
+    ]
+   },
+   "today": "red (TL0 makes no relay call, so no facts write or log line follows one; its facts hold the judge's survivors only)"
+  },
+  "08g": {
+   "why": "a long why on a lane with unrun 0 and a tag of \"closed\": no facts-write prompt holds either",
+   "setup": {
+    "survivors": [
+     "Cl"
+    ],
+    "coverage": [
+     {
+      "lane": "lane-a",
+      "planted": 3,
+      "run": 3,
+      "unrun": 0,
+      "why": "the acme lane kept a long note on every planted fault it ran and saved, the acme lane kept a long note on every planted fault it ran and saved, the acme lane kept a long note on every planted fault it ran and saved, the acme lane kept a long note on every planted fault it ran and saved, the acme lane kept a long note on every planted fault it ran and saved, the acme lane kept a long note on every planted fault it ran and saved,"
+     },
+     {
+      "lane": "lane-b",
+      "planted": 2,
+      "run": 2,
+      "unrun": 0,
+      "why": ""
+     }
+    ]
+   },
+   "expect": {
+    "reasons": {},
+    "parts": [
+     "a",
+     "b",
+     "d"
+    ],
+    "neither": [
+     "the acme lane kept a long note on every planted fault it ran and saved, the acme lane kept a long note on every planted fault it ran and saved, the acme lane kept a long note on every planted fault it ran and saved, the acme lane kept a long note on every planted fault it ran and saved, the acme lane kept a long note on every planted fault it ran and saved, the acme lane kept a long note on every planted fault it ran and saved,",
+     "closed"
+    ]
+   },
+   "today": "red (TL0 makes no relay call, so no facts write or log line follows one; its facts hold the judge's survivors only)"
+  },
+  "08h": {
+   "why": "08a run twice: identical records and the same facts sha256",
+   "setup": {
+    "like": "08a"
+   },
+   "expect": {
+    "reasons": {
+     "lane-b": [
+      "no coverage entry"
+     ]
+    },
+    "parts": [
+     "a",
+     "b",
+     "d",
+     "twice"
+    ]
+   },
+   "today": "red (TL0 makes no relay call, so no facts write or log line follows one; its facts hold the judge's survivors only)"
+  },
+  "08a-fallback": {
+   "why": "extension: 08a with the judge's first model answering nothing: the fallback's answer, its model in J and in the log line",
+   "setup": {
+    "survivors": [
+     "A",
+     "Cl"
+    ],
+    "coverage": [
+     {
+      "lane": "lane-a",
+      "planted": 3,
+      "run": 3,
+      "unrun": 0,
+      "why": ""
+     }
+    ],
+    "first_answers": false
+   },
+   "expect": {
+    "reasons": {
+     "lane-b": [
+      "no coverage entry"
+     ]
+    },
+    "parts": [
+     "a",
+     "b",
+     "d"
+    ]
+   },
+   "today": "red (TL0 makes no relay call, so no facts write or log line follows one; its facts hold the judge's survivors only)"
+  }
+ },
+ "mutants": [
+  {
+   "name": "null-target-base",
+   "why": "TL0 itself: its facts hold the judge's two survivors only",
+   "rows": [
+    "08a"
+   ],
+   "problem_contains": "is not S with four keys",
+   "target": "base"
+  },
+  {
+   "name": "fail-in-facts",
+   "why": "fail written into each survivor of the facts",
+   "rows": [
+    "08a",
+    "08g"
+   ],
+   "problem_contains": "differs from TL0(row, S)'s",
+   "edits": [
+    {
+     "find": "survivors: eq.survivors.map((s) => ({ mutant: s.mutant, input: s.input, breaks: s.breaks, kill_row: s.kill_row }))",
+     "replace": "survivors: eq.survivors.map((s) => ({ mutant: s.mutant, input: s.input, breaks: s.breaks, kill_row: s.kill_row, ...(s.fail === undefined ? {} : { fail: s.fail }) }))"
+    }
+   ]
+  },
+  {
+   "name": "round-slot-in-facts",
+   "why": "a round slot in the facts",
+   "rows": [
+    "08b",
+    "08c"
+   ],
+   "problem_contains": "differs from TL0(row, S)'s",
+   "edits": [
+    {
+     "find": "    independence_ok: independenceOk,\n    recheck: { changed: recheck.changed,",
+     "replace": "    independence_ok: independenceOk,\n    ...(ROUND === undefined ? {} : { round: ROUND }),\n    recheck: { changed: recheck.changed,"
+    }
+   ]
+  },
+  {
+   "name": "lane-survivors-left-out-of-facts",
+   "why": "LS dropped from the facts: the review gate would pass judge_survivors beside a throw",
+   "rows": [
+    "08a",
+    "08h"
+   ],
+   "problem_contains": "is not S with four keys",
+   "edits": [
+    {
+     "find": "if (GATE) await writeFacts(ROUND === undefined ? equiv : { ...equiv, survivors: GB_S }, equivBy)",
+     "replace": "if (GATE) await writeFacts(equiv, equivBy)"
+    }
+   ]
+  },
+  {
+   "name": "log-counts-the-judge-only",
+   "why": "the log counts the judge's survivors only (2 survivors)",
+   "rows": [
+    "08a"
+   ],
+   "problem_contains": "the judge's log line",
+   "edits": [
+    {
+     "find": "log(`equivalents-judge (${equivBy}): ${equiv.checked} checked, ${GB_S.length} survivors`)",
+     "replace": "log(`equivalents-judge (${equivBy}): ${equiv.checked} checked, ${equiv.survivors.length} survivors`)"
+    }
+   ]
+  },
+  {
+   "name": "log-before-relay",
+   "why": "the judge's log line before the relay call",
+   "rows": [
+    "08d"
+   ],
+   "problem_contains": "comes before the relay call",
+   "edits": [
+    {
+     "find": "log(`equivalents-judge (${equivBy}): ${equiv.checked} checked, ${GB_S.length} survivors`)\n",
+     "replace": ""
+    },
+    {
+     "find": "let GB_COUNT = null\n",
+     "replace": "log(`equivalents-judge (${equivBy}): ${equiv.checked} checked, ${equiv.survivors.length} survivors`)\nlet GB_COUNT = null\n"
+    }
+   ]
+  },
+  {
+   "name": "relay-logs-a-line",
+   "why": "an extra log line for the relay",
+   "rows": [
+    "08d"
+   ],
+   "problem_contains": "logs differ from TL0(row, S)'s",
+   "edits": [
+    {
+     "find": "  GB_S = [...equiv.survivors, ...gbLaneSurvivors(equiv, GB_COUNT)]\n",
+     "replace": "  log(`judge-runs-check: ${JSON.stringify(GB_COUNT).slice(0, 80)}`)\n  GB_S = [...equiv.survivors, ...gbLaneSurvivors(equiv, GB_COUNT)]\n"
+    }
+   ]
+  },
+  {
+   "name": "returned-adds-the-count",
+   "why": "the count relay's answer added to returned",
+   "rows": [
+    "08e"
+   ],
+   "problem_contains": "returned differs from TL0's",
+   "edits": [
+    {
+     "find": "  equivalents_judge: { ...equiv, model: equivBy },\n",
+     "replace": "  equivalents_judge: { ...equiv, model: equivBy },\n  judge_runs_check: GB_COUNT,\n"
+    }
+   ]
+  },
+  {
+   "name": "first-write-after-relay",
+   "why": "the first facts write moved after the relay",
+   "rows": [
+    "08f"
+   ],
+   "problem_contains": "the first facts write",
+   "edits": [
+    {
+     "find": "if (GATE) await writeFacts(null, null)\n",
+     "replace": ""
+    },
+    {
+     "find": "  GB_S = [...equiv.survivors, ...gbLaneSurvivors(equiv, GB_COUNT)]\n",
+     "replace": "  if (GATE) await writeFacts(null, null)\n  GB_S = [...equiv.survivors, ...gbLaneSurvivors(equiv, GB_COUNT)]\n"
+    }
+   ]
+  },
+  {
+   "name": "coverage-in-facts",
+   "why": "the coverage list in the facts",
+   "rows": [
+    "08g"
+   ],
+   "problem_contains": "a facts-write prompt holds",
+   "edits": [
+    {
+     "find": "equivalent: eq.equivalent.map((e) => ({ mutant: e.mutant })) } : null,",
+     "replace": "equivalent: eq.equivalent.map((e) => ({ mutant: e.mutant })), ...(eq.coverage === undefined ? {} : { coverage: eq.coverage }) } : null,"
+    }
+   ]
+  },
+  {
+   "name": "facts-model-first-choice",
+   "why": "the facts name the first-choice judge model after a fallback answered",
+   "rows": [
+    "08a-fallback"
+   ],
+   "problem_contains": "differs from TL0(row, S)'s",
+   "edits": [
+    {
+     "find": "if (GATE) await writeFacts(ROUND === undefined ? equiv : { ...equiv, survivors: GB_S }, equivBy)",
+     "replace": "if (GATE) await writeFacts(ROUND === undefined ? equiv : { ...equiv, survivors: GB_S }, recheckModel)"
+    }
+   ]
+  },
+  {
+   "name": "oracle-survivor-dropped",
+   "why": "null-oracle: one survivor of the expected S dropped",
+   "rows": [
+    "08a"
+   ],
+   "problem_contains": "is not S with four keys",
+   "oracle": {
+    "drop_survivor": {
+     "row": "08a",
+     "index": 2
+    }
+   }
+  }
+ ]
+}
