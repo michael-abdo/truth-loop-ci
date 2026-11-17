@@ -286,7 +286,9 @@ the rule by filtering verdicts would turn a real block into a pass, the false po
 #### C-GLUE-04 · Without the new args, or with `[]` and `false`, the child runs exactly as today in every mode
 
 **Predicate.** For each row, TL run four times gives four records, each equal to TL₀'s record for the same row,
-whole: calls (label, model, effort, phase, prompt, schema keys), threw and threw_name, logs, returned. The four runs:
+whole: calls (label, model, effort, phase, prompt, the whole schema text), threw and threw_name, logs, returned. The
+schema goes in whole, not by its top-level keys (§0.1 lets a record carry the keys alone): TL₀'s TESTS_SCHEMA holds a
+nested `pattern` (the 2026-11-10 fix) that a build must not touch while the new args stay absent. The four runs:
 `absent` (none of the four new args); `neutral` (`units_regression_files: []`, `review_resume: false`); `absent again`
 (the first run's args); `undefined` (all four keys present, each with the value `undefined`, which §0.1 counts as
 absent).
@@ -305,11 +307,13 @@ kill_sha alone, so J drops the key (04a, and every row that reaches the handoff:
 first); read `false` as resume (04e, the neutral run alone: only it holds `false`); default units_regression_files to
 a pasted list (04e, every run but the neutral one: its `[]` overrides the default); read an arg's presence from its
 key alone, so `undefined` counts as present (every row, the undefined run alone); read the clock for a prompt (04a);
-and three faults bound to one mode, each a catch the plain row 04a lacks: `KILL undefined` in the one prompt only the
-gate runs, facts-write (04b, 04d); `KILL undefined` on the fallback calls of the re-check and the judge only (04i);
-the glue prefix on the CONTRADICTS and the survivors throw messages (04g, 04h). A sample that names runs turns its rows
-red in exactly those runs and in no other. Every row stands in at least one sample's list (the rows-covered guard): a
-row no planted fault names has never shown it can say NO.
+drop the nested `pattern` of TESTS_SCHEMA's test_files items, which leaves the top-level keys as they were (every
+row, every run: only the whole schema text turns red); and three faults bound to one mode, each a catch the plain row
+04a lacks: `KILL undefined` in the one prompt only the gate runs, facts-write (04b, 04d); `KILL undefined` on the
+fallback calls of the re-check and the judge only (04i); the glue prefix on the CONTRADICTS and the survivors throw
+messages (04g, 04h). A sample that names runs turns its rows red in exactly those runs and in no other. Every row
+stands in at least one sample's list (the rows-covered guard): a row no planted fault names has never shown it can
+say NO.
 **Tautology.** TL₀ comes by git show at the pinned digest. The stub starts a fresh node process per run and throws on
 the clock and on random numbers, so a changing value in a prompt reads red in every run, and the `absent again` run
 equals the first by construction: it adds no catch of its own and stays as a cheap guard against state a build keeps

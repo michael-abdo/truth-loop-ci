@@ -8,19 +8,21 @@ C-GLUE-05.child-args.json: the doc's rows with their setups and expected values,
 ROWS below is the rows-listed guard both ways (R10): a listed row the fixture lacks, or a fixture row ROWS lacks, reads
 red. MUTANTS is the same guard for the mutants each claim names.
 
-Stub (claims 0.3): the C-stub of test_truth_child_changes.py, imported (never copied) and patched at one anchor that
-occurs once (`ctx.args = ...`): a row may name `undefined_args`, keys the stub then sets to undefined inside the
+Stub (claims 0.3): the C-stub of test_truth_child_changes.py, imported (never copied) and patched at two anchors that
+each occur once. At `ctx.args = ...` a row may name `undefined_args`, keys the stub then sets to undefined inside the
 workflow's realm, because JSON cannot carry undefined and claims 0.1 counts a key whose value is undefined as absent.
-Each stub run gets its own temp folder and 60 s; a timeout reads red, never a retry (R13); node or git absent reads
-red, never a skip (R1).
+At `schema_keys: ...` each call also records `schema_json`, its whole schema text: claims 0.1 lets a record carry the
+top-level keys only, but TL0's TESTS_SCHEMA holds a nested `pattern` (the 2026-11-10 fix), so C-GLUE-04 compares the
+whole text. Each stub run gets its own temp folder and 60 s; a timeout reads red, never a retry (R13); node or git
+absent reads red, never a skip (R1).
 
 Oracles (R17): TL0 = the child at base 09ee981b, read by `git show` and checked against the full sha256 the claims
 header pins (never the build's own output); the doc's own definitions (the neutral values, the message prefix, the
 facts tail, the arg names, row 06a's kept files); the args each row chose.
 
 C-GLUE-04 (rows 04a-04k): per row, TL runs four times (the new args absent, the neutral values, absent again, and the
-four keys present with the value undefined) and each record (calls: label, model, effort, phase, prompt, schema keys;
-threw and threw_name; logs; returned) must equal TL0's record for the row, whole. TL0 also runs once with the neutral
+four keys present with the value undefined) and each record (calls: label, model, effort, phase, prompt, the whole
+schema text; threw and threw_name; logs; returned) must equal TL0's record for the row, whole. TL0 also runs once with the neutral
 values and must give the same record (the oracle check that TL0 reads none of the args). The `absent again` run equals
 the first under this stub (a fresh node process per run; the clock and random numbers throw): it adds no catch of its
 own, so the neutral and undefined runs carry the weight, and a run-bound mutant (`runs` in its entry: false read as
@@ -96,7 +98,7 @@ TAIL = " [facts-sha256: none]"  # C-GLUE-05 (C-TRUTH-33's rule): with gate_scrip
 TAIL_MARK = "[facts-sha256:"  # without gate_scripts_dir no message holds it
 DOC_NOT_DELIBERATE = ("ParseError", "Unsettled", "TypeError", "ReferenceError", "SyntaxError", "RangeError")
 CHECK_LABELS = ("claims-check", "claims-check-final", "claims-check-spec")  # claims 0.1: the check prompts
-CALL_KEYS = ("label", "model", "effort", "phase", "prompt", "schema_keys")  # claims 0.1: a record's call
+CALL_KEYS = ("label", "model", "effort", "phase", "prompt", "schema_keys", "schema_json")  # claims 0.1 + C-GLUE-04: a call
 RUNS_04 = (("absent", None), ("neutral", NEUTRAL), ("absent again", None), ("undefined", "undefined"))
 
 ROWS = {  # the doc's rows plus listed extensions (rows-listed guard, R10)
@@ -111,6 +113,7 @@ MUTANTS = {  # the faults each claim names, plus listed extras (mutants-listed g
           "claims-commit-from-kill-sha-alone", "false-read-as-resume", "pasted-default-regression-list",
           "presence-by-key-alone", "clock-read-for-a-prompt", "dedupe-only-when-listed", "sort-while-filtering",
           "kill-undefined-in-facts-prompt", "kill-undefined-on-fallback-calls", "throw-messages-edited",
+          "nested-schema-pattern-dropped",
           "null-target-base", "oracle-base-prompt", "oracle-pair-file"],
     C05: ["check-removed-urf-array", "check-removed-urf-string", "check-removed-urf-space", "check-removed-urf-root",
           "check-removed-urf-dotdot", "check-removed-urf-normal", "check-removed-urf-test-file",
@@ -130,16 +133,21 @@ MUTANTS = {  # the faults each claim names, plus listed extras (mutants-listed g
 }
 
 
-# ---- the stub: the house C-stub, patched at one anchor so a row can make a key present with the value undefined ----
+# ---- the stub: the house C-stub, patched at two anchors: a row can make a key present with the value undefined, ----
+# ---- and each call records its whole schema text beside the top-level keys ------------------------------------------
 ARGS_ANCHOR = "ctx.args = sc.args_absent ? undefined : innerParse(JSON.stringify(sc.args))\n"
 UNDEFINED_ARGS_JS = "if (ctx.args && Array.isArray(sc.undefined_args)) for (const k of sc.undefined_args) ctx.args[k] = undefined\n"
+SCHEMA_ANCHOR = "schema_keys: o.schema && o.schema.properties ? Object.keys(o.schema.properties) : null,"
+SCHEMA_JSON_JS = " schema_json: o.schema === undefined ? null : JSON.stringify(o.schema),"
 
 
 @functools.lru_cache(maxsize=None)
 def glue_stub_js():
     js = cstub_js()
-    assert js.count(ARGS_ANCHOR) == 1, "the C-stub's args anchor must occur exactly once"
-    return js.replace(ARGS_ANCHOR, ARGS_ANCHOR + UNDEFINED_ARGS_JS)
+    for anchor in (ARGS_ANCHOR, SCHEMA_ANCHOR):
+        assert js.count(anchor) == 1, f"the C-stub's anchor must occur exactly once: {anchor!r}"
+    js = js.replace(ARGS_ANCHOR, ARGS_ANCHOR + UNDEFINED_ARGS_JS)
+    return js.replace(SCHEMA_ANCHOR, SCHEMA_ANCHOR + SCHEMA_JSON_JS)
 
 
 def run_glue(work, text, row):
@@ -253,7 +261,8 @@ def record_diff(got, want):
     for i, (a, b) in enumerate(zip(g, w)):
         if a != b:
             keys = [k for k in CALL_KEYS if a.get(k) != b.get(k)]
-            how = line_diff(a["prompt"], b["prompt"]) if "prompt" in keys else short({k: (a.get(k), b.get(k)) for k in keys}, 200)
+            text = next((k for k in ("prompt", "schema_json") if k in keys), None)
+            how = line_diff(a[text], b[text]) if text else short({k: (a.get(k), b.get(k)) for k in keys}, 200)
             out.append(f"call {i + 1} ({b['label']}) differs in {keys}: {how}")
             break
     for k in ("threw", "threw_name"):
@@ -681,7 +690,8 @@ def check_mutant(cid, name, tmp_path):
 def test_C_GLUE_04_without_the_new_args_the_child_runs_exactly_as_today_in_every_mode(tmp_path, name):
     """@claim C-GLUE-04 · rows 04a-04k: the new args absent, the neutral values ([] and false), absent again, and the
     four keys present with the value undefined each give TL0's record for the row, whole (calls with label, model,
-    effort, phase, prompt and schema keys; threw and threw_name; logs; returned); TL0 itself reads none of them.
+    effort, phase, prompt and the whole schema text; threw and threw_name; logs; returned); TL0 itself reads none of
+    them.
     Paired with row 06a (red today: the three check prompts lose the listed file's pair)."""
     assert_row(C04, name, tmp_path)
 
@@ -691,9 +701,9 @@ def test_C_GLUE_04_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
     """@claim C-GLUE-04 · can say NO: each planted fault (a deduping filter, a dedupe only while listed, a sorting
     filter, `KILL undefined` (in every prompt, in the gate-only facts-write prompt, on the fallback calls only), a bare
     newline, a claims commit from kill_sha alone, edited throw messages, false read as resume, a pasted default list,
-    presence by key alone, the clock in a prompt), TL0 as the null-target and each perturbed expected value turns its
-    rows red; a fault that names `runs` turns each row red in exactly those runs. Every row 04a-04k stands in some
-    fault's rows."""
+    presence by key alone, a nested schema member dropped, the clock in a prompt), TL0 as the null-target and each
+    perturbed expected value turns its rows red; a fault that names `runs` turns each row red in exactly those runs.
+    Every row 04a-04k stands in some fault's rows."""
     check_mutant(C04, name, tmp_path)
 
 

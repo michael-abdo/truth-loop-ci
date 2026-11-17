@@ -685,6 +685,30 @@
    "problem_contains": "differs from TL0"
   },
   {
+   "name": "nested-schema-pattern-dropped",
+   "why": "B_f: the nested `pattern` of TESTS_SCHEMA's test_files items (the 2026-11-10 fix: one path per item, no spaces or parentheses) dropped while the new args stay absent: the schema's top-level keys stay TL0's, so a record of the keys alone reads green; only the whole schema text turns red, in every row that reaches a tests call",
+   "rows": [
+    "04a",
+    "04b",
+    "04c",
+    "04d",
+    "04e",
+    "04f",
+    "04g",
+    "04h",
+    "04i",
+    "04j",
+    "04k"
+   ],
+   "edits": [
+    {
+     "find": "items: { type: 'string', pattern: '^[^\\\\s()]+$' }, description:",
+     "replace": "items: { type: 'string' }, description:"
+    }
+   ],
+   "problem_contains": "schema_json"
+  },
+  {
    "name": "null-target-base",
    "why": "R18 null-target: TL0 itself as the build; the rows hold, so the 06a pair must read red",
    "target": "base",
