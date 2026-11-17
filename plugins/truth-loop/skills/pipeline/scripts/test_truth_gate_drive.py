@@ -1700,6 +1700,46 @@ def test_C_TRUTH_19_h_facts_outside_the_root_is_refused_inputs_outside(tmp_path,
     assert found == [], (case["why"], found, f"answer {obs['stdout'][:200]!r}, driver runs {len(ds)}")
 
 
+def facts_sibling_name(g, shape):
+    """G's facts file (valid and fresh) copied into a SIBLING folder of R whose name starts with R's name
+    (`<R>-x`, beside the test's own root): its real path lies outside R although the path text starts with R's path.
+    The --facts name as given: `sibling_absolute` the absolute path of the copy, `sibling_dotdot` the relative name
+    `../<rootname>-x/facts.json`, which the gate reads against R."""
+    sib = g.root + "-x"
+    os.makedirs(sib)
+    shutil.copyfile(g.path(FACTS), os.path.join(sib, "facts.json"))
+    real_sib, real_root = os.path.realpath(sib), os.path.realpath(g.root)
+    assert real_sib.startswith(real_root) and not real_sib.startswith(real_root + os.sep), (real_sib, real_root)
+    if shape == "sibling_absolute":
+        return os.path.join(sib, "facts.json")
+    assert shape == "sibling_dotdot", shape
+    return f"../{os.path.basename(g.root)}-x/facts.json"
+
+
+@pytest.mark.parametrize("phase", ("claim", "test"))
+@pytest.mark.parametrize("case", F19["facts_sibling"], ids=lambda c: c["id"])
+def test_C_TRUTH_19_k_facts_in_a_sibling_folder_sharing_the_roots_name_prefix_is_refused(tmp_path, case, phase):
+    """@claim C-TRUTH-19 · 19k. §4 item 11(b). Checker-mode drive claim and drive test with a --facts in a SIBLING
+    folder of the root whose name starts with the root's name (`<R>-x/facts.json`, once as an absolute path and once as
+    `../<rootname>-x/facts.json`): its real path lies outside the root, so exit 2, one object {ok false, exit 2, phase
+    drive, slug, stage, mode checker, error 'inputs_outside: <the name as given>'}, the driver never runs (DS log
+    empty), nothing written under R, the record's bytes kept. Kills a path-prefix test that drops the separator
+    (`startswith(root)` for `startswith(root + os.sep)`)."""
+    bf_guard(F19, "facts_outside")
+    g = G(tmp_path)
+    seed_row(g)
+    canned = ds_canned()
+    tg, log = make_ds(g.top, canned, 0)
+    name = facts_sibling_name(g, case["shape"])
+    flags = facts_flags(g, phase, name)
+    tree0, jsonl0 = snapshot(g.root), base.jsonl_bytes(g.root)
+    p, ds = run_value(g, tg, log, phase, (), flags=flags)
+    obs = refusal_obs(g, p, ds, tree0, jsonl0)
+    expect = {"token": "inputs_outside", "slug": SLUG, "stage": phase, "mode": "checker", "name": name}
+    found = facts_outside_problems(obs, expect)
+    assert found == [], (case["why"], found, f"answer {obs['stdout'][:200]!r}, driver runs {len(ds)}")
+
+
 @pytest.mark.parametrize("phase", ("claim", "test"))
 @pytest.mark.parametrize("case", F19["facts_outside"], ids=lambda c: c["id"])
 def test_C_TRUTH_19_i_resume_only_never_refuses_on_facts_outside_the_root(tmp_path, case, phase):

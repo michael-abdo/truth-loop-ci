@@ -779,7 +779,10 @@ one object, `error` starting `inputs_outside:` naming the name as given, no driv
 kept (§4 item 11(b)); 19i twins that stay as today: the same outside facts with `--resume-only` (no refusal on
 facts), and an absolute `--facts` inside the root (claim row `model-c`, test row `model-t`); 19j facts that bind every
 file correctly, then the map gains a test file (on disk, in the map, absent from `bound.tests`) → `drive test` adds
-no `--model` and its row is blank, `drive claim` still `model-c` (§4 item 11(d)).
+no `--model` and its row is blank, `drive claim` still `model-c` (§4 item 11(d)); 19k checker `drive claim` and
+`drive test` with a `--facts` in a sibling folder of the root whose name starts with the root's name (`<root>-x/facts.json`,
+as an absolute path and as `../<rootname>-x/facts.json`) → exit 2, one object, `error` starting `inputs_outside:` naming
+the name as given, no driver run, `ledger.jsonl` byte length kept (a sibling folder lies outside the root; §4 item 11(b)).
 **Tautology.** 19b and 19e change bytes the facts bind: a drive that skips `bound` names a stale author and reads red.
 
 #### C-TRUTH-20 · `drive` answers every fault itself with one object; no empty stdout reaches a relay
@@ -1041,7 +1044,12 @@ ignored file (an ignore rule hides it) or as an untracked one → exit 2 (any `<
 local bytes as before, never `adopted: true` (the predicate's "untracked files kept"; §4 item 8(d)); 26l an absolute
 `--facts` whose real path lies outside R, once with `--facts-sha none` and once with a sha → exit 2, `error` starting
 `inputs_outside:` naming it as given, HEAD, refs and the worktree bytes as before; an absolute `--facts` inside R
-reads as its repo-relative path (adopted; `facts_changed` when B changed it) (§4 item 11(b)).
+reads as its repo-relative path (adopted; `facts_changed` when B changed it) (§4 item 11(b)); 26m a `--facts` in a
+sibling folder of R whose name starts with R's name (an absolute path with `--facts-sha none`; `../<rootname>-x/facts.json`
+with a sha) → exit 2, `error` starting `inputs_outside:` naming it as given, HEAD, refs and the worktree bytes as before;
+26n a relative `--facts` through a link inside R (committed, the tree clean) to a folder outside R, once with `--facts-sha
+none` and once with a sha → the same refusal, so a link that leaves the root counts for `adopt` as for `drive` (§4
+item 11(b)).
 **Tautology.** Each refusal checks HEAD unchanged; a merge, reset, moved ref, push or lost edit reads red. The sweep
 after the build plants what a scratch TG cannot show: a rename read by its new path alone (26b move-out); the first
 or the last of two repeated flags winning (26b, 26d); a name match that crosses `/` or finds `test` anywhere (26b:

@@ -979,12 +979,18 @@ def adopt_case(case, base, tg=None, extra_env=None):
     for name, target in case.get("links", {}).items():  # a link OUTSIDE R to a folder inside R (R-TRUTH-11: a
         links[f"$LINK:{name}"] = os.path.join(outside, name)  # --scripts-dir folder is read by its real path)
         os.symlink(os.path.join(R, target), links[f"$LINK:{name}"])
+    if case.get("in_root_link"):  # 26n: a link INSIDE R (committed, so the tree stays clean) to the folder outside R
+        os.symlink(outside, os.path.join(R, case["in_root_link"]))
+        commit_all(g.top, env, "setup: a link inside R to a folder outside it")
     branch = case.get("branch") or case["b"]["name"]
     subs = {"$G_FACTS": g.facts_bytes.decode("utf-8")}
     if "b" in case:
         make_b(g, case["b"], scratch, subs)
     for name, text in case.get("outside_files", {}).items():  # 26l: a file OUTSIDE R (the --facts a row names)
         write_file(os.path.join(outside, name), subs.get(text, text))
+    sibling = R + "-x"  # 26m: a SIBLING folder of R whose name starts with R's name (beside R, never inside it)
+    for name, text in case.get("sibling_files", {}).items():
+        write_file(os.path.join(sibling, name), subs.get(text, text))
     for op in case.get("post", []):
         op_26(g, op)
     remote = None
@@ -995,7 +1001,7 @@ def adopt_case(case, base, tg=None, extra_env=None):
         git(R, env, "push", "-q", "origin", FEATURE, branch)
         git(R, env, "branch", "-q", f"--set-upstream-to=origin/{FEATURE}", FEATURE)
     b_facts = git_bytes(R, env, f"{branch}:{FACTS}") if rev(R, env, branch) else None
-    flag_subs = {**links, "$R": R, "$OUT": outside, "$SHA_G_FACTS": sha256_bytes(g.facts_bytes),
+    flag_subs = {**links, "$SIBLING": sibling, "$ROOT_NAME": os.path.basename(R), "$R": R, "$OUT": outside, "$SHA_G_FACTS": sha256_bytes(g.facts_bytes),
                  "$SHA_B_FACTS": sha256_bytes(b_facts) if b_facts is not None else "$SHA_B_FACTS"}
     flags = []
     for x in case["flags"]:
@@ -1019,7 +1025,7 @@ def adopt_case(case, base, tg=None, extra_env=None):
 
 @pytest.mark.parametrize("case", cases(FIX_26), ids=case_ids)
 def test_C_TRUTH_26_adopt_rows(case, tmp_path):
-    """@claim C-TRUTH-26 · rows 26a to 26l: `adopt` only fast-forwards the checked-out branch to B (HEAD on the same
+    """@claim C-TRUTH-26 · rows 26a to 26n: `adopt` only fast-forwards the checked-out branch to B (HEAD on the same
     branch at B's commit, every other ref and the commit set unchanged, no remote ref moved, the files as B has them
     with local edits under .truth/ and the inspection report kept, adopted: true); it refuses with HEAD, refs, commits
     and files unchanged: tree_not_clean (a dirty `*-spec-inspection.md` directly under `docs/inspections/` of any
@@ -1032,7 +1038,9 @@ def test_C_TRUTH_26_adopt_rows(case, tmp_path):
     kept; the local bytes stay, 26k); and an absolute `--facts` whose real path lies outside R (with `--facts-sha none`
     and with a sha) is an exit-2 `inputs_outside: <the name as given>` refusal with nothing moved, while an absolute
     `--facts` inside R reads as its repo-relative path (26l, section 4 item 11(b); EXPECTED RED on the build: it
-    adopts, or answers facts_changed, for an outside name)."""
+    adopts, or answers facts_changed, for an outside name); the same refusal for a --facts in a sibling folder whose
+    name starts with R's name (an absolute path, or `../<rootname>-x/facts.json`; 26m) and for a relative --facts
+    through a link inside R to a folder outside it (26n)."""
     probs = adopt_case(case, str(tmp_path))
     assert not probs, f"{case['row']} {case['name']}:\n- " + "\n- ".join(probs)
 
@@ -1076,7 +1084,7 @@ def test_C_TRUTH_26_rows_name_every_refusal_and_both_outcomes():
     assert tokens == {"tree_not_clean", "not_fast_forward", "branch_missing", "scripts_changed", "spec_changed",
                       "facts_changed", "usage", "inputs_outside"}, tokens
     assert any(c["expect"].get("adopted") is True for c in rows) and any(c["expect"].get("adopted") is False for c in rows)
-    assert {c["row"] for c in rows} == {f"26{x}" for x in "abcdefghijkl"}
+    assert {c["row"] for c in rows} == {f"26{x}" for x in "abcdefghijklmn"}
     assert any(c["expect"].get("error") == "*" and c["row"] == "26j" for c in rows), "26j: no any-token refusal row"
     k_rows = [c for c in rows if c["row"] == "26k"]
     assert k_rows and all(c["expect"] == {"exit": 2, "error": "*"} for c in k_rows), "26k: refusals with any token"
@@ -1089,6 +1097,17 @@ def test_C_TRUTH_26_rows_name_every_refusal_and_both_outcomes():
     assert all(c["flags"][1].startswith("$OUT/") and "outside_files" in c for c in outside), "26l: facts outside R"
     assert any(c["row"] == "26l" and c["expect"].get("adopted") is True and c["flags"][1].startswith("$R/")
                for c in rows), "26l: no adoption with an absolute --facts inside R"
+    sibling = [c for c in rows if c["row"] == "26m"]
+    assert all(c["expect"] == {"exit": 2, "error": "inputs_outside", "names": "--facts"} and "sibling_files" in c
+               for c in sibling), "26m: refusals naming the --facts, the file in a sibling folder of R"
+    assert {c["flags"][1].startswith("$SIBLING/") for c in sibling} == {True, False} and \
+        any(c["flags"][1].startswith("../$ROOT_NAME-x/") for c in sibling), \
+        "26m: need an absolute sibling --facts and a `../<rootname>-x/` one"
+    linked = [c for c in rows if c["row"] == "26n"]
+    assert linked and all(c["expect"] == {"exit": 2, "error": "inputs_outside", "names": "--facts"}
+                          and c.get("in_root_link") and "outside_files" in c
+                          and c["flags"][1].startswith(c["in_root_link"] + "/") for c in linked), \
+        "26n: a relative --facts through a link inside R to a folder outside it"
     assert any(c.get("links") and c["expect"].get("error") == "scripts_changed" for c in rows), \
         "26b: no refusal for a --scripts-dir reached through a link from outside R"
     assert any("docs/inspections/other-spec-inspection.md" in op.get("files", {}) and c["expect"].get("adopted") is True
