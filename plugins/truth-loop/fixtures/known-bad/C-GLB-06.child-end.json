@@ -1345,6 +1345,496 @@
     }
    },
    "today": "red (TL0 makes no relay call and adds no lane survivor: every lane it should read unchecked reads clean)"
+  },
+  "06s-one": {
+   "why": "variant of 06s (COUNT_OK: ok exactly true): ok 1 with exit 0 and a readable report; 1 is not true, so WHAT reads `ok 1`",
+   "setup": {
+    "relay": {
+     "ok": 1,
+     "exit": 0,
+     "report": "{\"ok\":true,\"lanes\":{\"lane-a\":{\"pairs\":[\"f1\",\"f2\",\"f3\"],\"patch_only\":[],\"out_only\":[],\"no_result\":[]},\"lane-b\":{\"pairs\":[\"g1\",\"g2\"],\"patch_only\":[],\"out_only\":[],\"no_result\":[]}}}"
+    }
+   },
+   "expect": {
+    "reasons": {
+     "lane-a": [
+      "saved runs not counted (ok 1)"
+     ],
+     "lane-b": [
+      "saved runs not counted (ok 1)"
+     ]
+    }
+   },
+   "today": "red (TL0 makes no relay call and adds no lane survivor: every lane it should read unchecked reads clean)"
+  },
+  "06s-string": {
+   "why": "variant of 06s (WHAT prints ok through J*): ok the string \"true\" reads `ok \"true\"`, quotes kept",
+   "setup": {
+    "relay": {
+     "ok": "true",
+     "exit": 0,
+     "report": "{\"ok\":true,\"lanes\":{\"lane-a\":{\"pairs\":[\"f1\",\"f2\",\"f3\"],\"patch_only\":[],\"out_only\":[],\"no_result\":[]},\"lane-b\":{\"pairs\":[\"g1\",\"g2\"],\"patch_only\":[],\"out_only\":[],\"no_result\":[]}}}"
+    }
+   },
+   "expect": {
+    "reasons": {
+     "lane-a": [
+      "saved runs not counted (ok \"true\")"
+     ],
+     "lane-b": [
+      "saved runs not counted (ok \"true\")"
+     ]
+    }
+   },
+   "today": "red (TL0 makes no relay call and adds no lane survivor: every lane it should read unchecked reads clean)"
+  },
+  "06s-missing": {
+   "why": "variant of 06s (an absent ok is not true): the answer has no ok key, WHAT reads `ok undefined`",
+   "setup": {
+    "relay": {
+     "exit": 0,
+     "report": "{\"ok\":true,\"lanes\":{\"lane-a\":{\"pairs\":[\"f1\",\"f2\",\"f3\"],\"patch_only\":[],\"out_only\":[],\"no_result\":[]},\"lane-b\":{\"pairs\":[\"g1\",\"g2\"],\"patch_only\":[],\"out_only\":[],\"no_result\":[]}}}"
+    }
+   },
+   "expect": {
+    "reasons": {
+     "lane-a": [
+      "saved runs not counted (ok undefined)"
+     ],
+     "lane-b": [
+      "saved runs not counted (ok undefined)"
+     ]
+    }
+   },
+   "today": "red (TL0 makes no relay call and adds no lane survivor: every lane it should read unchecked reads clean)"
+  },
+  "06r-string": {
+   "why": "variant of 06r (COUNT_OK: exit exactly the number 0): exit the string \"0\" reads `exit \"0\"`",
+   "setup": {
+    "relay": {
+     "ok": true,
+     "exit": "0",
+     "report": "{\"ok\":true,\"lanes\":{\"lane-a\":{\"pairs\":[\"f1\",\"f2\",\"f3\"],\"patch_only\":[],\"out_only\":[],\"no_result\":[]},\"lane-b\":{\"pairs\":[\"g1\",\"g2\"],\"patch_only\":[],\"out_only\":[],\"no_result\":[]}}}"
+    }
+   },
+   "expect": {
+    "reasons": {
+     "lane-a": [
+      "saved runs not counted (exit \"0\")"
+     ],
+     "lane-b": [
+      "saved runs not counted (exit \"0\")"
+     ]
+    }
+   },
+   "today": "red (TL0 makes no relay call and adds no lane survivor: every lane it should read unchecked reads clean)"
+  },
+  "06r-missing": {
+   "why": "variant of 06r (an absent exit is not 0): the answer has no exit key, WHAT reads `exit undefined`",
+   "setup": {
+    "relay": {
+     "ok": true,
+     "report": "{\"ok\":true,\"lanes\":{\"lane-a\":{\"pairs\":[\"f1\",\"f2\",\"f3\"],\"patch_only\":[],\"out_only\":[],\"no_result\":[]},\"lane-b\":{\"pairs\":[\"g1\",\"g2\"],\"patch_only\":[],\"out_only\":[],\"no_result\":[]}}}"
+    }
+   },
+   "expect": {
+    "reasons": {
+     "lane-a": [
+      "saved runs not counted (exit undefined)"
+     ],
+     "lane-b": [
+      "saved runs not counted (exit undefined)"
+     ]
+    }
+   },
+   "today": "red (TL0 makes no relay call and adds no lane survivor: every lane it should read unchecked reads clean)"
+  },
+  "06q-array": {
+   "why": "variant of 06q (COUNT_OK: a an object, not an array): the relay answers [], WHAT reads `no answer`",
+   "setup": {
+    "relay": []
+   },
+   "expect": {
+    "reasons": {
+     "lane-a": [
+      "saved runs not counted (no answer)"
+     ],
+     "lane-b": [
+      "saved runs not counted (no answer)"
+     ]
+    }
+   },
+   "today": "red (TL0 makes no relay call and adds no lane survivor: every lane it should read unchecked reads clean)"
+  },
+  "06u-array": {
+   "why": "variant of 06u (COUNT_OK: V.lanes an object, not an array): a report whose lanes is [] reads unreadable",
+   "setup": {
+    "relay": {
+     "ok": true,
+     "exit": 0,
+     "report": "{\"ok\":true,\"lanes\":[]}"
+    }
+   },
+   "expect": {
+    "reasons": {
+     "lane-a": [
+      "saved runs not counted (report unreadable)"
+     ],
+     "lane-b": [
+      "saved runs not counted (report unreadable)"
+     ]
+    }
+   },
+   "today": "red (TL0 makes no relay call and adds no lane survivor: every lane it should read unchecked reads clean)"
+  },
+  "06w-one": {
+   "why": "variant of 06w (COUNT_OK: V.ok exactly true): the report's own ok is 1, with valid lanes",
+   "setup": {
+    "relay": {
+     "ok": true,
+     "exit": 0,
+     "report": "{\"ok\":1,\"lanes\":{\"lane-a\":{\"pairs\":[\"f1\",\"f2\",\"f3\"],\"patch_only\":[],\"out_only\":[],\"no_result\":[]},\"lane-b\":{\"pairs\":[\"g1\",\"g2\"],\"patch_only\":[],\"out_only\":[],\"no_result\":[]}}}"
+    }
+   },
+   "expect": {
+    "reasons": {
+     "lane-a": [
+      "saved runs not counted (report unreadable)"
+     ],
+     "lane-b": [
+      "saved runs not counted (report unreadable)"
+     ]
+    }
+   },
+   "today": "red (TL0 makes no relay call and adds no lane survivor: every lane it should read unchecked reads clean)"
+  },
+  "06v-patch": {
+   "why": "variant of 06v (COUNT_OK: all four lists arrays of strings): lane-a's patch_only is the string \"f4\"",
+   "setup": {
+    "v": {
+     "lane-a": {
+      "pairs": [
+       "f1",
+       "f2",
+       "f3"
+      ],
+      "patch_only": "f4"
+     },
+     "lane-b": {
+      "pairs": [
+       "g1",
+       "g2"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "reasons": {
+     "lane-a": [
+      "saved runs not counted (report unreadable)"
+     ],
+     "lane-b": [
+      "saved runs not counted (report unreadable)"
+     ]
+    }
+   },
+   "today": "red (TL0 makes no relay call and adds no lane survivor: every lane it should read unchecked reads clean)"
+  },
+  "06v-out": {
+   "why": "variant of 06v (all four lists): lane-a's out_only is the number 5",
+   "setup": {
+    "v": {
+     "lane-a": {
+      "pairs": [
+       "f1",
+       "f2",
+       "f3"
+      ],
+      "out_only": 5
+     },
+     "lane-b": {
+      "pairs": [
+       "g1",
+       "g2"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "reasons": {
+     "lane-a": [
+      "saved runs not counted (report unreadable)"
+     ],
+     "lane-b": [
+      "saved runs not counted (report unreadable)"
+     ]
+    }
+   },
+   "today": "red (TL0 makes no relay call and adds no lane survivor: every lane it should read unchecked reads clean)"
+  },
+  "06v-nores": {
+   "why": "variant of 06v (all four lists): lane-a's no_result is null",
+   "setup": {
+    "v": {
+     "lane-a": {
+      "pairs": [
+       "f1",
+       "f2",
+       "f3"
+      ],
+      "no_result": null
+     },
+     "lane-b": {
+      "pairs": [
+       "g1",
+       "g2"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "reasons": {
+     "lane-a": [
+      "saved runs not counted (report unreadable)"
+     ],
+     "lane-b": [
+      "saved runs not counted (report unreadable)"
+     ]
+    }
+   },
+   "today": "red (TL0 makes no relay call and adds no lane survivor: every lane it should read unchecked reads clean)"
+  },
+  "06v-second": {
+   "why": "variant of 06v-items (every item a string, not only the first): lane-a's pairs hold two strings and a number",
+   "setup": {
+    "v": {
+     "lane-a": {
+      "pairs": [
+       "f1",
+       "f2",
+       3
+      ]
+     },
+     "lane-b": {
+      "pairs": [
+       "g1",
+       "g2"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "reasons": {
+     "lane-a": [
+      "saved runs not counted (report unreadable)"
+     ],
+     "lane-b": [
+      "saved runs not counted (report unreadable)"
+     ]
+    }
+   },
+   "today": "red (TL0 makes no relay call and adds no lane survivor: every lane it should read unchecked reads clean)"
+  },
+  "06v-last": {
+   "why": "variant of 06v (COUNT_OK reads every lane of LANES, the last too): lane-b's pairs is the string \"g1 g2\"",
+   "setup": {
+    "v": {
+     "lane-a": {
+      "pairs": [
+       "f1",
+       "f2",
+       "f3"
+      ]
+     },
+     "lane-b": {
+      "pairs": "g1 g2"
+     }
+    }
+   },
+   "expect": {
+    "reasons": {
+     "lane-a": [
+      "saved runs not counted (report unreadable)"
+     ],
+     "lane-b": [
+      "saved runs not counted (report unreadable)"
+     ]
+    }
+   },
+   "today": "red (TL0 makes no relay call and adds no lane survivor: every lane it should read unchecked reads clean)"
+  },
+  "06e-three": {
+   "why": "variant of 06e (r2 counts every entry; none is taken): three different entries for lane-a, the first reading 1 unrun, the last 2 unrun",
+   "setup": {
+    "coverage": [
+     {
+      "lane": "lane-a",
+      "planted": 3,
+      "run": 2,
+      "unrun": 1,
+      "why": "slow"
+     },
+     {
+      "lane": "lane-a",
+      "planted": 3,
+      "run": 3,
+      "unrun": 0,
+      "why": ""
+     },
+     {
+      "lane": "lane-a",
+      "planted": 3,
+      "run": 1,
+      "unrun": 2,
+      "why": "late"
+     },
+     {
+      "lane": "lane-b",
+      "planted": 2,
+      "run": 2,
+      "unrun": 0,
+      "why": ""
+     }
+    ]
+   },
+   "expect": {
+    "reasons": {
+     "lane-a": [
+      "3 coverage entries"
+     ]
+    }
+   },
+   "today": "red (TL0 adds no lane survivor: it hands off, or throws without it, where S holds one)"
+  },
+  "06n-impossible": {
+   "why": "variant of 06n (the round-1 floor needs possible counts): at R 1 lane-b reports planted 0, run 0, unrun 1; only r3 holds",
+   "setup": {
+    "like": "06n",
+    "coverage": [
+     {
+      "lane": "lane-a",
+      "planted": 3,
+      "run": 3,
+      "unrun": 0,
+      "why": ""
+     },
+     {
+      "lane": "lane-b",
+      "planted": 0,
+      "run": 0,
+      "unrun": 1,
+      "why": ""
+     }
+    ]
+   },
+   "expect": {
+    "reasons": {
+     "lane-b": [
+      "impossible counts (planted 0, run 0, unrun 1)"
+     ]
+    }
+   },
+   "today": "red (TL0 adds no lane survivor: it hands off, or throws without it, where S holds one)"
+  },
+  "06d-near": {
+   "why": "variant of 06d (an entry belongs to lane k only when its lane is exactly the string k): entries for `Lane-A`, `lane-b ` (a trailing space), `lane-a2` and the list [\"lane-b\"] match no lane",
+   "setup": {
+    "coverage": [
+     {
+      "lane": "Lane-A",
+      "planted": 3,
+      "run": 3,
+      "unrun": 0,
+      "why": ""
+     },
+     {
+      "lane": "lane-b ",
+      "planted": 2,
+      "run": 2,
+      "unrun": 0,
+      "why": ""
+     },
+     {
+      "lane": "lane-a2",
+      "planted": 3,
+      "run": 3,
+      "unrun": 0,
+      "why": ""
+     },
+     {
+      "lane": [
+       "lane-b"
+      ],
+      "planted": 2,
+      "run": 2,
+      "unrun": 0,
+      "why": ""
+     }
+    ]
+   },
+   "expect": {
+    "reasons": {
+     "lane-a": [
+      "no coverage entry"
+     ],
+     "lane-b": [
+      "no coverage entry"
+     ]
+    }
+   },
+   "today": "red (TL0 adds no lane survivor: it hands off, or throws without it, where S holds one)"
+  },
+  "06m-absent": {
+   "why": "variant of 06m (pairs_k is 0 when V.lanes lacks k): the report holds lane-a only while lane-b reports run 2",
+   "setup": {
+    "v": {
+     "lane-a": {
+      "pairs": [
+       "f1",
+       "f2",
+       "f3"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "reasons": {
+     "lane-b": [
+      "0 saved runs counted, 2 reported run"
+     ]
+    }
+   },
+   "today": "red (TL0 adds no lane survivor: it hands off, or throws without it, where S holds one)"
+  },
+  "06c-ws": {
+   "why": "variant of 06c (a why with no non-white-space character reads `no why given`; white space as JS `\\s` reads it): a tab, a no-break space, an ideographic space, a byte order mark and a newline",
+   "setup": {
+    "like": "06c",
+    "coverage": [
+     {
+      "lane": "lane-a",
+      "planted": 3,
+      "run": 2,
+      "unrun": 1,
+      "why": "\t\u00a0\u3000\ufeff\n"
+     },
+     {
+      "lane": "lane-b",
+      "planted": 2,
+      "run": 2,
+      "unrun": 0,
+      "why": ""
+     }
+    ]
+   },
+   "expect": {
+    "reasons": {
+     "lane-a": [
+      "1 planted faults unrun (no why given)"
+     ]
+    }
+   },
+   "today": "red (TL0 adds no lane survivor: it hands off, or throws without it, where S holds one)"
   }
  },
  "mutants": [
@@ -2093,6 +2583,384 @@
      "to": "lane-a"
     }
    }
+  },
+  {
+   "name": "ok-truthy",
+   "why": "the relay's ok tested for truth, not for exactly true (ok 1 passes)",
+   "rows": [
+    "06s-one"
+   ],
+   "problem_contains": "no throw while S holds",
+   "edits": [
+    {
+     "find": "if (a.ok !== true) return { bad: `ok ${gbJ(a.ok)}` }",
+     "replace": "if (!a.ok) return { bad: `ok ${gbJ(a.ok)}` }"
+    }
+   ]
+  },
+  {
+   "name": "ok-raw-print",
+   "why": "WHAT prints ok without J* (ok \"true\" prints as `ok true`)",
+   "rows": [
+    "06s-string"
+   ],
+   "problem_contains": "the throw is not the doc's message for S",
+   "edits": [
+    {
+     "find": "if (a.ok !== true) return { bad: `ok ${gbJ(a.ok)}` }",
+     "replace": "if (a.ok !== true) return { bad: `ok ${a.ok}` }"
+    }
+   ]
+  },
+  {
+   "name": "ok-nullish-ok",
+   "why": "an absent ok read as true",
+   "rows": [
+    "06s-missing"
+   ],
+   "problem_contains": "no throw while S holds",
+   "edits": [
+    {
+     "find": "if (a.ok !== true) return { bad: `ok ${gbJ(a.ok)}` }",
+     "replace": "if ((a.ok ?? true) !== true) return { bad: `ok ${gbJ(a.ok)}` }"
+    }
+   ]
+  },
+  {
+   "name": "exit-loose",
+   "why": "exit tested with != 0 (the string \"0\" passes)",
+   "rows": [
+    "06r-string"
+   ],
+   "problem_contains": "no throw while S holds",
+   "edits": [
+    {
+     "find": "if (a.exit !== 0) return { bad: `exit ${gbJ(a.exit)}` }",
+     "replace": "if (a.exit != 0) return { bad: `exit ${gbJ(a.exit)}` }"
+    }
+   ]
+  },
+  {
+   "name": "exit-number",
+   "why": "exit coerced with Number() (the string \"0\" passes)",
+   "rows": [
+    "06r-string"
+   ],
+   "problem_contains": "no throw while S holds",
+   "edits": [
+    {
+     "find": "if (a.exit !== 0) return { bad: `exit ${gbJ(a.exit)}` }",
+     "replace": "if (Number(a.exit) !== 0) return { bad: `exit ${gbJ(a.exit)}` }"
+    }
+   ]
+  },
+  {
+   "name": "exit-raw-print",
+   "why": "WHAT prints exit without J* (exit \"0\" prints as `exit 0`)",
+   "rows": [
+    "06r-string"
+   ],
+   "problem_contains": "the throw is not the doc's message for S",
+   "edits": [
+    {
+     "find": "if (a.exit !== 0) return { bad: `exit ${gbJ(a.exit)}` }",
+     "replace": "if (a.exit !== 0) return { bad: `exit ${a.exit}` }"
+    }
+   ]
+  },
+  {
+   "name": "exit-nullish-ok",
+   "why": "an absent exit read as 0",
+   "rows": [
+    "06r-missing"
+   ],
+   "problem_contains": "no throw while S holds",
+   "edits": [
+    {
+     "find": "if (a.exit !== 0) return { bad: `exit ${gbJ(a.exit)}` }",
+     "replace": "if ((a.exit ?? 0) !== 0) return { bad: `exit ${gbJ(a.exit)}` }"
+    }
+   ]
+  },
+  {
+   "name": "answer-falsy",
+   "why": "the answer tested for falsy only: an array answer passes the first test",
+   "rows": [
+    "06q-array"
+   ],
+   "problem_contains": "the throw is not the doc's message for S",
+   "edits": [
+    {
+     "find": "if (!gbObj(a)) return { bad: 'no answer' }",
+     "replace": "if (!a) return { bad: 'no answer' }"
+    }
+   ]
+  },
+  {
+   "name": "vok-truthy",
+   "why": "the report's ok tested for truth (ok 1 passes)",
+   "rows": [
+    "06w-one"
+   ],
+   "problem_contains": "no throw while S holds",
+   "edits": [
+    {
+     "find": "if (V.ok !== true) return { bad: 'report unreadable' }",
+     "replace": "if (!V.ok) return { bad: 'report unreadable' }"
+    }
+   ]
+  },
+  {
+   "name": "lanes-array-ok",
+   "why": "V.lanes tested as `typeof object`: an array passes",
+   "rows": [
+    "06u-array"
+   ],
+   "problem_contains": "the throw is not the doc's message for S",
+   "edits": [
+    {
+     "find": "if (!gbObj(V.lanes)) return { bad: 'report unreadable' }",
+     "replace": "if (!V.lanes || typeof V.lanes !== 'object') return { bad: 'report unreadable' }"
+    }
+   ]
+  },
+  {
+   "name": "lists-no-patch",
+   "why": "patch_only left out of the list test",
+   "rows": [
+    "06v-patch"
+   ],
+   "problem_contains": "the throw is not the doc's message for S",
+   "edits": [
+    {
+     "find": "if (![L.pairs, L.patch_only, L.out_only, L.no_result].every(gbStrs)) return { bad: 'report unreadable' }",
+     "replace": "if (![L.pairs, L.out_only, L.no_result].every(gbStrs)) return { bad: 'report unreadable' }"
+    }
+   ]
+  },
+  {
+   "name": "lists-no-out",
+   "why": "out_only left out of the list test",
+   "rows": [
+    "06v-out"
+   ],
+   "problem_contains": "no throw while S holds",
+   "edits": [
+    {
+     "find": "if (![L.pairs, L.patch_only, L.out_only, L.no_result].every(gbStrs)) return { bad: 'report unreadable' }",
+     "replace": "if (![L.pairs, L.patch_only, L.no_result].every(gbStrs)) return { bad: 'report unreadable' }"
+    }
+   ]
+  },
+  {
+   "name": "lists-no-nores",
+   "why": "no_result left out of the list test",
+   "rows": [
+    "06v-nores"
+   ],
+   "problem_contains": "not a deliberate throw",
+   "edits": [
+    {
+     "find": "if (![L.pairs, L.patch_only, L.out_only, L.no_result].every(gbStrs)) return { bad: 'report unreadable' }",
+     "replace": "if (![L.pairs, L.patch_only, L.out_only].every(gbStrs)) return { bad: 'report unreadable' }"
+    }
+   ]
+  },
+  {
+   "name": "items-first-only",
+   "why": "only the first item of a list tested for a string",
+   "rows": [
+    "06v-second"
+   ],
+   "problem_contains": "no throw while S holds",
+   "edits": [
+    {
+     "find": "const gbStrs = (x) => Array.isArray(x) && x.every((s) => typeof s === 'string')",
+     "replace": "const gbStrs = (x) => Array.isArray(x) && (x.length === 0 || typeof x[0] === 'string')"
+    }
+   ]
+  },
+  {
+   "name": "count-first-lane-only",
+   "why": "COUNT_OK reads the first lane of LANES only",
+   "rows": [
+    "06v-last"
+   ],
+   "problem_contains": "the throw is not the doc's message for S",
+   "edits": [
+    {
+     "find": "  for (const lk of GB_LANES) {\n    if (!gbOwn(V.lanes, lk)) continue",
+     "replace": "  for (const lk of GB_LANES.slice(0, 1)) {\n    if (!gbOwn(V.lanes, lk)) continue"
+    }
+   ]
+  },
+  {
+   "name": "r2-exactly-two",
+   "why": "r2 only for exactly two entries (three read as no reason)",
+   "rows": [
+    "06e-three"
+   ],
+   "problem_contains": "no throw while S holds",
+   "edits": [
+    {
+     "find": "if (E.length >= 2) why.push(`${E.length} coverage entries`)",
+     "replace": "if (E.length === 2) why.push(`${E.length} coverage entries`)"
+    }
+   ]
+  },
+  {
+   "name": "r2-count-two",
+   "why": "r2 prints 2 for every count of entries",
+   "rows": [
+    "06e-three"
+   ],
+   "problem_contains": "the throw is not the doc's message for S",
+   "edits": [
+    {
+     "find": "if (E.length >= 2) why.push(`${E.length} coverage entries`)",
+     "replace": "if (E.length >= 2) why.push(`2 coverage entries`)"
+    }
+   ]
+  },
+  {
+   "name": "ent-first",
+   "why": "the first entry taken when there are several",
+   "rows": [
+    "06e-three"
+   ],
+   "problem_contains": "the throw is not the doc's message for S",
+   "edits": [
+    {
+     "find": "const ent = E.length === 1 ? E[0] : null",
+     "replace": "const ent = E.length >= 1 ? E[0] : null"
+    }
+   ]
+  },
+  {
+   "name": "ent-last",
+   "why": "the last entry taken when there are several",
+   "rows": [
+    "06e-three"
+   ],
+   "problem_contains": "the throw is not the doc's message for S",
+   "edits": [
+    {
+     "find": "const ent = E.length === 1 ? E[0] : null",
+     "replace": "const ent = E.length >= 1 ? E[E.length - 1] : null"
+    }
+   ]
+  },
+  {
+   "name": "r5-no-possible",
+   "why": "r5 without the possible-counts test",
+   "rows": [
+    "06n-impossible"
+   ],
+   "problem_contains": "the throw is not the doc's message for S",
+   "edits": [
+    {
+     "find": "if (possible && ROUND === 1 && p === 0) why.push('planted 0 in round 1')",
+     "replace": "if (ROUND === 1 && p === 0) why.push('planted 0 in round 1')"
+    }
+   ]
+  },
+  {
+   "name": "cov-lane-trim",
+   "why": "the entry's lane trimmed before the match",
+   "rows": [
+    "06d-near"
+   ],
+   "problem_contains": "the throw is not the doc's message for S",
+   "edits": [
+    {
+     "find": "const E = cov.filter((x) => gbObj(x) && x.lane === k)",
+     "replace": "const E = cov.filter((x) => gbObj(x) && typeof x.lane === 'string' && x.lane.trim() === k)"
+    }
+   ]
+  },
+  {
+   "name": "cov-lane-case",
+   "why": "the entry's lane matched without case",
+   "rows": [
+    "06d-near"
+   ],
+   "problem_contains": "the throw is not the doc's message for S",
+   "edits": [
+    {
+     "find": "const E = cov.filter((x) => gbObj(x) && x.lane === k)",
+     "replace": "const E = cov.filter((x) => gbObj(x) && typeof x.lane === 'string' && x.lane.toLowerCase() === k.toLowerCase())"
+    }
+   ]
+  },
+  {
+   "name": "cov-lane-includes",
+   "why": "the entry's lane matched as a substring",
+   "rows": [
+    "06d-near"
+   ],
+   "problem_contains": "no throw while S holds",
+   "edits": [
+    {
+     "find": "const E = cov.filter((x) => gbObj(x) && x.lane === k)",
+     "replace": "const E = cov.filter((x) => gbObj(x) && typeof x.lane === 'string' && x.lane.includes(k))"
+    }
+   ]
+  },
+  {
+   "name": "cov-lane-startswith",
+   "why": "the entry's lane matched as a prefix",
+   "rows": [
+    "06d-near"
+   ],
+   "problem_contains": "no throw while S holds",
+   "edits": [
+    {
+     "find": "const E = cov.filter((x) => gbObj(x) && x.lane === k)",
+     "replace": "const E = cov.filter((x) => gbObj(x) && typeof x.lane === 'string' && x.lane.startsWith(k))"
+    }
+   ]
+  },
+  {
+   "name": "cov-lane-loose-eq",
+   "why": "the entry's lane matched with == (a one-item list equals its string)",
+   "rows": [
+    "06d-near"
+   ],
+   "problem_contains": "the throw is not the doc's message for S",
+   "edits": [
+    {
+     "find": "const E = cov.filter((x) => gbObj(x) && x.lane === k)",
+     "replace": "const E = cov.filter((x) => gbObj(x) && x.lane == k)"
+    }
+   ]
+  },
+  {
+   "name": "missing-lane-pairs-as-run",
+   "why": "a lane the report lacks counted as its reported run",
+   "rows": [
+    "06m-absent"
+   ],
+   "problem_contains": "no throw while S holds",
+   "edits": [
+    {
+     "find": "const pairs = L ? L.pairs.length : 0",
+     "replace": "const pairs = L ? L.pairs.length : r"
+    }
+   ]
+  },
+  {
+   "name": "why-narrow",
+   "why": "a why counts as text when it holds any character but the space",
+   "rows": [
+    "06c-ws"
+   ],
+   "problem_contains": "the throw is not the doc's message for S",
+   "edits": [
+    {
+     "find": "/\\S/.test(ent.why)",
+     "replace": "/[^ ]/.test(ent.why)"
+    }
+   ]
   }
  ]
 }

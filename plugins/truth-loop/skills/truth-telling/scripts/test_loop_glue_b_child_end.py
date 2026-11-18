@@ -20,6 +20,9 @@ by hand from MB and MO); the doc's definitions restated here (LS_k, tag, B and O
 a fixture row whose listed reasons or literal message disagree with the restated definitions reads red, so a typo in a
 fixture cannot pass); TL0 by `git show` at the digest the claims header pins, run on the same row and on the S-row (the
 facts writes, the logs, the tail, `returned`); truth_gate.py's facts file from each command. Never the build's output.
+Where JS and Python read a text differently the oracle follows JS: white space is the set a JS regex white-space
+class matches (JS_SPACE, never Python's isspace; row 06c-ws) and a cut of n characters counts UTF-16 code units
+(js_slice; row 07k-astral).
 
 C-GLB-06: each row runs plain and gate. S = the judge's survivors, then LS_k for each lane with reasons, in LANES
 order; it must show in the throw (MB or MO, whole; under the gate with the second write's facts tail), in the judge's
@@ -87,10 +90,13 @@ ROWS = {  # the doc's rows plus the extensions below (rows-listed guard, R10: do
     C06: ["06a", "06b", "06b-pad", "06c", "06d", "06e", "06f", "06g", "06h", "06i", "06j", "06k", "06l", "06m", "06n",
           "06o", "06p", "06q", "06r", "06s", "06t", "06u", "06v", "06w", "06x", "06y", "06z", "06aa", "06ab",
           "06ab-bad", "06ac", "06ad", "06ad-lane", "06ae", "06af", "06ag", "06ah",
-          "06ac-order", "06af-lists", "06t-null", "06t-array", "06v-null", "06v-items"],
+          "06ac-order", "06af-lists", "06t-null", "06t-array", "06v-null", "06v-items",
+          "06s-one", "06s-string", "06s-missing", "06r-string", "06r-missing", "06q-array", "06u-array", "06w-one",
+          "06v-patch", "06v-out", "06v-nores", "06v-second", "06v-last", "06e-three", "06n-impossible", "06d-near",
+          "06m-absent", "06c-ws"],
     C07: ["07a", "07b", "07c", "07d", "07e", "07f", "07g", "07h", "07i", "07j", "07k", "07l", "07m", "07n", "07o",
-          "07j-mo"],
-    C08: ["08a", "08b", "08c", "08d", "08e", "08f", "08g", "08h", "08a-fallback"],
+          "07j-mo", "07h-array", "07k-mo", "07a-default", "07d-default", "07k-astral"],
+    C08: ["08a", "08b", "08c", "08d", "08e", "08f", "08g", "08h", "08a-fallback", "08i", "08j"],
 }
 EXTENSIONS = {  # rows this file adds to the doc's, each to show one listed part of a predicate can say NO
     C06: ["06ac-order", "06af-lists", "06t-null", "06t-array", "06v-null", "06v-items"],
@@ -109,16 +115,25 @@ MUTANTS = {  # the faults each claim names, plus listed extras (mutants-listed g
           "r1-removed", "r2-removed", "r3-removed", "r4-removed", "r4-wider", "r6-removed", "r7-removed",
           "r8-removed", "r8-patch-only", "reasons-reordered", "r6-first", "why-trimmed", "why-blank-read-as-given",
           "no-lane-outside-lane-mode", "coverage-without-array-test", "entries-without-object-test",
-          "oracle-reason", "oracle-lane"],
+          "oracle-reason", "oracle-lane",
+          "ok-truthy", "ok-raw-print", "ok-nullish-ok", "exit-loose", "exit-number", "exit-raw-print",
+          "exit-nullish-ok", "answer-falsy", "vok-truthy", "lanes-array-ok", "lists-no-patch", "lists-no-out",
+          "lists-no-nores", "items-first-only", "count-first-lane-only", "r2-exactly-two", "r2-count-two",
+          "ent-first", "ent-last", "r5-no-possible", "cov-lane-trim", "cov-lane-case", "cov-lane-includes",
+          "cov-lane-startswith", "cov-lane-loose-eq", "missing-lane-pairs-as-run", "why-narrow"],
     C07: ["null-target-base", "cap-test-wide", "cap-test-strict", "closed-among-kill-rows", "cap-round-kill-rows",
           "handoff-at-cap", "fail-not-open-read-closed", "fail-lower-cased", "fail-trimmed", "count-as-all-of-s",
           "no-cut", "cut-at-1500", "one-cut-over-both-lists", "round-from-cap", "new-error-for-kill-rows",
           "new-error-for-owner-picks", "owner-picks-from-item-b", "lane-survivors-tagged-closed",
           "lane-survivors-block-at-cap", "lane-survivors-first", "throw-on-empty", "bars-escaped",
-          "owner-separator-changed", "oracle-mb-word", "oracle-mo-word"],
+          "owner-separator-changed", "oracle-mb-word", "oracle-mo-word",
+          "fail-loose-eq", "fail-string", "fail-array-first", "mo-list-uncut", "mo-list-cut-2000", "cap-default-2",
+          "cap-default-4", "cap-default-5", "lb-join-comma", "lo-join-comma", "lb-cut-code-points",
+          "lo-cut-code-points"],
     C08: ["null-target-base", "fail-in-facts", "round-slot-in-facts", "lane-survivors-left-out-of-facts",
           "log-counts-the-judge-only", "log-before-relay", "relay-logs-a-line", "returned-adds-the-count",
-          "first-write-after-relay", "coverage-in-facts", "facts-model-first-choice", "oracle-survivor-dropped"],
+          "first-write-after-relay", "coverage-in-facts", "facts-model-first-choice", "oracle-survivor-dropped",
+          "facts-equivalent-keep-reason", "facts-drop-equivalent"],
 }
 
 
@@ -213,7 +228,7 @@ MB_HEAD = ("equivalents-judge: {n} mutant(s) the review called equivalent tell t
 OWNER_PART = " · owner picks: "
 MO_TEXT = ("equivalents-judge: {n} owner pick(s) — no handoff; record each pick with its default in the claims "
            "doc's section 4, then re-run judge round {r} with a new kill_sha: owner picks: {lo}")
-CUT = 2500
+CUT = 2500  # characters of a list: UTF-16 code units, as JS `slice(0, 2500)` counts them (js_slice)
 
 
 def jstar(x):
@@ -241,8 +256,19 @@ def str_list(x):
     return isinstance(x, list) and all(isinstance(s, str) for s in x)
 
 
-def has_text(w):  # a string holding a non white-space character
-    return isinstance(w, str) and any(not c.isspace() for c in w)
+# JS white space, the set `\s`, `trim()` and `/\S/` share (ES2015 WhiteSpace and LineTerminator). Python's isspace differs:
+# it holds U+001C-001F and U+0085 (JS does not) and lacks U+FEFF (JS has it), so a row's oracle never calls it.
+JS_SPACE = frozenset("\t\n\v\f\r \u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a"
+                     "\u2028\u2029\u202f\u205f\u3000\ufeff")
+
+
+def has_text(w):  # a string holding a non white-space character (JS `/\S/`)
+    return isinstance(w, str) and any(c not in JS_SPACE for c in w)
+
+
+def js_slice(text, n):
+    """JS `text.slice(0, n)`: the first n UTF-16 code units (a half of a pair at the cut stays, as JS keeps it)."""
+    return text.encode("utf-16-le", "surrogatepass")[:2 * n].decode("utf-16-le", "surrogatepass")
 
 
 def js_parse(text):
@@ -343,7 +369,7 @@ def split(s_list, r_round, cap):
 
 def lists(s_list, r_round, cap):
     b, o = split(s_list, r_round, cap)
-    return b, o, " | ".join(item_b(s) for s in b)[:CUT], " | ".join(item_o(s) for s in o)[:CUT]
+    return b, o, js_slice(" | ".join(item_b(s) for s in b), CUT), js_slice(" | ".join(item_o(s) for s in o), CUT)
 
 
 def message(s_list, r_round, cap):
@@ -412,12 +438,17 @@ def fill(v, repo, out):
     return v
 
 
+def repeated(v):
+    """{"rep": text, "n": count} stands for text repeated count times (07k-astral: a long run a fixture need not spell)."""
+    return v["rep"] * v["n"] if isinstance(v, dict) and set(v) == {"rep", "n"} else v
+
+
 def survivor(cid, s):
     if isinstance(s, str):
         table = fixture(cid).get("survivors", {})
         assert s in table, f"{cid}: survivor {s!r} is not in the fixture's survivors table"
-        return copy(table[s])
-    return copy(s)
+        s = table[s]
+    return {k: repeated(v) for k, v in copy(s).items()} if isinstance(s, dict) else copy(s)
 
 
 def generated(gen):
@@ -1133,7 +1164,9 @@ def check_mutant(cid, name, tmp_path):
 # ---- tests ----------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("name", row_params(C06))
 def test_C_GLB_06_round_mode_adds_one_open_survivor_per_unchecked_lane_with_every_reason_in_order(tmp_path, name):
-    """@claim C-GLB-06 · rows 06a-06ah and extensions, each plain and gate: S = the judge's survivors as answered, then
+    """@claim C-GLB-06 · rows 06a-06ah, the review's variants (06c-ws, 06d-near, 06e-three, 06m-absent, 06n-impossible,
+    06q-array, 06r-string, 06r-missing, 06s-one, 06s-string, 06s-missing, 06u-array, 06v-patch, 06v-out, 06v-nores,
+    06v-second, 06v-last, 06w-one) and extensions, each plain and gate: S = the judge's survivors as answered, then
     one open lane survivor per lane whose coverage or saved runs do not check out, its mutant text naming every reason
     r1-r8 in order, in LANES order; S shows whole in the throw (MB or MO), in the judge's log count and under the gate
     in the second facts write's J. The reasons each row lists must equal REASONS_k restated from claims 0.1.
@@ -1144,19 +1177,25 @@ def test_C_GLB_06_round_mode_adds_one_open_survivor_per_unchecked_lane_with_ever
 @pytest.mark.parametrize("name", mutant_params(C06))
 def test_C_GLB_06_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
     """@claim C-GLB-06 · can say NO: the judge's counts trusted, r7 against planted, the round-1 floor in every round or
-    never, the first of two entries, a fraction floored, `"3"` read as 3, the sum test skipped, exit 0 with ok false,
-    a lenient report, each reason test (r1-r8) removed or widened, each COUNT_OK part removed, the own-key test,
-    lanes outside LANES, S or LS sorted, LS first, r8 dropped, the why trimmed; TL0 as the null-target and each
+    never or without the possible-counts test, the first or the last of several entries, r2 stopped at exactly two, a
+    fraction floored, `"3"` read as 3, the sum test skipped, exit 0 with ok false, a lenient report, each reason test
+    (r1-r8) removed or widened, each COUNT_OK part removed or loosened (ok truthy or absent, exit read with `!=` or
+    `Number()` or absent, an array as the answer or as V.lanes, the report's ok truthy, one list or the items past
+    the first or the last lane unchecked), ok or exit printed without J*, a lane matched by trim, case, `includes`,
+    `startsWith` or `==`, a lane V lacks counted as its reported run, the own-key test, lanes outside LANES, S or LS
+    sorted, LS first, r8 dropped, the why trimmed or cut to the space as white space; TL0 as the null-target and each
     perturbed expected value turn their rows red."""
     check_mutant(C06, name, tmp_path)
 
 
 @pytest.mark.parametrize("name", row_params(C07))
 def test_C_GLB_07_the_review_end_splits_survivors_into_kill_rows_and_owner_picks_and_throws(tmp_path, name):
-    """@claim C-GLB-07 · rows 07a-07o and 07j-mo: before the cap FAIL-OPEN survivors throw MB with their kill rows and
-    tags, FAIL-CLOSED ones follow under ` · owner picks: `; at the cap, or with only closed ones, MO names no kill row
-    and the round to re-run; a tag other than the exact string `closed` reads FAIL-OPEN; each list cut at 2,500
-    characters; no handoff after a throw, the handoff when S is empty; under the gate TL0(row, S)'s facts tail.
+    """@claim C-GLB-07 · rows 07a-07o, 07j-mo and the review's 07h-array, 07k-mo, 07k-astral, 07a-default and
+    07d-default: before the cap FAIL-OPEN survivors throw MB with their kill rows and tags, FAIL-CLOSED ones follow
+    under ` · owner picks: `; at the cap, or with only closed ones, MO names no kill row and the round to re-run (C is
+    3 when judge_cap is absent); a tag other than the exact string `closed` reads FAIL-OPEN, a list that holds it too;
+    each list cut at 2,500 characters (UTF-16 code units, as `slice(0, 2500)` counts them); no handoff after a throw,
+    the handoff when S is empty; under the gate TL0(row, S)'s facts tail.
     Row 07i (holds today) pairs with 07b (red today: TL0 names a kill row for every survivor)."""
     assert_row(C07, name, tmp_path)
 
@@ -1164,17 +1203,20 @@ def test_C_GLB_07_the_review_end_splits_survivors_into_kill_rows_and_owner_picks
 @pytest.mark.parametrize("name", mutant_params(C07))
 def test_C_GLB_07_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
     """@claim C-GLB-07 · can say NO: the cap test `R >= C - 1` or `R > C`, closed survivors among the kill rows, kill
-    rows at the cap, a handoff at the cap, a missing or mis-cased or padded tag read as closed, |S| as the count, no
-    cut or another cut, the round from judge_cap, a throw past TL's helper, owner picks with kill rows, lane survivors
-    tagged closed or blocking at the cap, a throw with S empty, escaped bars, another separator; TL0 as the
-    null-target and each perturbed expected value turn their rows red."""
+    rows at the cap, a handoff at the cap, a missing or mis-cased or padded tag read as closed, the tag read with `==`
+    or `String()` or from the first item of a list, |S| as the count, no cut or another cut (1,500; 2,000 for the
+    owner-pick list of the cap message; a cut by code points), C defaulted to 2, 4 or 5, the round from judge_cap, a
+    throw past TL's helper, owner picks with kill rows, lane survivors tagged closed or blocking at the cap, a throw
+    with S empty, escaped bars, another separator (a comma too); TL0 as the null-target and each perturbed expected
+    value turn their rows red."""
     check_mutant(C07, name, tmp_path)
 
 
 @pytest.mark.parametrize("name", row_params(C08))
 def test_C_GLB_08_the_facts_keep_todays_shape_and_hold_s_and_the_logs_and_result_stay_todays(tmp_path, name):
-    """@claim C-GLB-08 · rows 08a-08h and 08a-fallback: under the gate the facts write after the relay equals
-    TL0(row, S)'s (J survivors = S with four keys) and truth_gate.py leaves the same facts file from both; the first
+    """@claim C-GLB-08 · rows 08a-08j and 08a-fallback: under the gate the facts write after the relay equals
+    TL0(row, S)'s (J survivors = S with four keys; an equivalent entry keeps TL0's `equivalent: [{mutant}]` shape, rows
+    08i and 08j) and truth_gate.py leaves the same facts file from both; the first
     write equals TL0's, before the judge; the judge's log line counts |S| after the relay call and the logs equal
     TL0(row, S)'s; with S empty `returned` equals TL0's; no round value, folder, lane list, coverage key, tag or relay
     answer in any facts-write prompt; three rounds give the same facts writes; two runs give the same records and
@@ -1188,5 +1230,6 @@ def test_C_GLB_08_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
     """@claim C-GLB-08 · can say NO: `fail` written into each survivor, a round slot, the lane survivors left out of the
     facts, the judge's own count logged, the log line before the relay, an extra log line, the count answer added to
     `returned`, the first facts write moved after the relay, the coverage list in the facts, the first-choice model
-    named after a fallback; TL0 as the null-target and a dropped expected survivor turn their rows red."""
+    named after a fallback, an equivalent entry's reason kept in the facts or its list dropped (08i, 08j); TL0 as the
+    null-target and a dropped expected survivor turn their rows red."""
     check_mutant(C08, name, tmp_path)

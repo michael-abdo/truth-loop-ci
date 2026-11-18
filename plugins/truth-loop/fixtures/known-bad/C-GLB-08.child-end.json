@@ -349,6 +349,52 @@
     ]
    },
    "today": "red (TL0 makes no relay call, so no facts write or log line follows one; its facts hold the judge's survivors only)"
+  },
+  "08i": {
+   "why": "gate, S empty, the judge calls one mutant equivalent: the facts keep `equivalent: [{mutant}]` (the reason dropped, as TL0's writer drops it); the file, the logs and `returned` equal TL0's",
+   "setup": {
+    "equivalent": [
+     {
+      "mutant": "M-eq renames a variable",
+      "reason": "same output on every input"
+     }
+    ]
+   },
+   "expect": {
+    "reasons": {},
+    "parts": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ]
+   },
+   "today": "red (TL0 makes no relay call, so no facts write or log line follows one; its facts hold the judge's survivors only)"
+  },
+  "08j": {
+   "why": "08a with the same equivalent entry: S holds the lane-b survivor, and the facts keep `equivalent: [{mutant}]` beside it",
+   "setup": {
+    "like": "08a",
+    "equivalent": [
+     {
+      "mutant": "M-eq renames a variable",
+      "reason": "same output on every input"
+     }
+    ]
+   },
+   "expect": {
+    "reasons": {
+     "lane-b": [
+      "no coverage entry"
+     ]
+    },
+    "parts": [
+     "a",
+     "b",
+     "d"
+    ]
+   },
+   "today": "red (TL0 makes no relay call, so no facts write or log line follows one; its facts hold the judge's survivors only)"
   }
  },
  "mutants": [
@@ -525,6 +571,36 @@
      "index": 2
     }
    }
+  },
+  {
+   "name": "facts-equivalent-keep-reason",
+   "why": "the facts keep each equivalent entry's reason (TL0's writer drops it)",
+   "rows": [
+    "08i",
+    "08j"
+   ],
+   "problem_contains": "differs from TL0(row, S)'s",
+   "edits": [
+    {
+     "find": "equivalent: eq.equivalent.map((e) => ({ mutant: e.mutant })) } : null,",
+     "replace": "equivalent: eq.equivalent } : null,"
+    }
+   ]
+  },
+  {
+   "name": "facts-drop-equivalent",
+   "why": "the facts lose the judge's equivalent list in round mode",
+   "rows": [
+    "08i",
+    "08j"
+   ],
+   "problem_contains": "differs from TL0(row, S)'s",
+   "edits": [
+    {
+     "find": "if (GATE) await writeFacts(ROUND === undefined ? equiv : { ...equiv, survivors: GB_S }, equivBy)",
+     "replace": "if (GATE) await writeFacts(ROUND === undefined ? equiv : { ...equiv, equivalent: [], survivors: GB_S }, equivBy)"
+    }
+   ]
   }
  ]
 }
