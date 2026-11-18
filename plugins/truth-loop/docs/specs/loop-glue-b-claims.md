@@ -1305,13 +1305,14 @@ args (the change request says three; the amended design adds judge_runs_dir); a 
 the authors relay runs once per run; review counts as no test author. Review choices the re-check marked INVENTED, each
 with a planted fault that can say NO, also stand as defaults: white space in a `why` reads as the JS `\s` set (06c-ws);
 a bad `blind_lens` refuses with zero calls and no log line (C-GLB-11 (b)); when several blind refusals hold, the first
-listed wins, in the order no_answer, no_authors, no_model (C-GLB-12).
+listed wins, in the order no_answer, no_authors, no_model (C-GLB-12); a blind refusal throws exactly an Error, never a
+string, another error type or a look-alike object (C-GLB-12, kill rounds 1 and 2).
 
 6. **Stale SKILL.md lines (C-GLB-14 Residual):** the execute SKILL.md says "three adversarial lenses" and the
    truth-telling SKILL.md says "Four optional args"; no row checks that the build updates them (design open question 3
    gives the builder that update), so a build can ship green with both lines unchanged (a false pass on prose only; no
    run reads them). A row in the static lane that reads both lines, or no rule, with a hand scan of the build's SKILL.md
-   lines before it ships? Default: the hand scan (as slice A's item 12(b)); wording gaps stay open questions under the
+   lines before it ships? Default: the hand scan (as slice A's item 13(b)); wording gaps stay open questions under the
    I2 severity rule.
 
 ---
