@@ -55,6 +55,28 @@ if (KILL_NOTE_ARG !== undefined) {
   if (KILL_SHA_ARG === undefined) throw BAD('kill_note rides on kill_sha: pass kill_sha too')
   if (typeof KILL_NOTE_ARG !== 'string' || !KILL_NOTE_ARG || /[\r\n]/.test(KILL_NOTE_ARG)) throw BAD('kill_note must be a non-empty string on one line (no line break)')
 }
+// ---- judge-round args: round mode = judge_round present. All four args are checked here, before any agent call, and a
+// bad value names its arg. Absent = the key missing or its value undefined; null and '' count as present and must pass.
+const JR_ARG = A.judge_round, JC_ARG = A.judge_cap, JBS_ARG = A.judge_base_sha, JD_ARG = A.judge_runs_dir
+const ROUND_MODE = JR_ARG !== undefined
+const JCAP = JC_ARG === undefined ? 3 : JC_ARG
+if (ROUND_MODE) {
+  if (!(Number.isInteger(JR_ARG) && JR_ARG >= 1)) throw BAD(`judge_round must be a whole number of 1 or more (got ${JSON.stringify(JR_ARG)})`)
+  if (JC_ARG !== undefined && !(Number.isInteger(JC_ARG) && JC_ARG >= 2)) throw BAD(`judge_cap must be a whole number of 2 or more (got ${JSON.stringify(JC_ARG)})`)
+  if (JR_ARG > JCAP) throw BAD(`judge_round ${JR_ARG} is above judge_cap ${JCAP} (judge_cap is 3 when absent)`)
+  if (JR_ARG >= 2 && JBS_ARG === undefined) throw BAD(`judge_base_sha is required from judge_round 2 (judge_round ${JR_ARG} was given without it)`)
+  if (JR_ARG === 1 && JBS_ARG !== undefined) throw BAD('judge_base_sha must be absent in judge_round 1: round 1 plants fresh and reads no diff')
+  if (JBS_ARG !== undefined && !(typeof JBS_ARG === 'string' && /^[0-9a-f]{7,40}$/.test(JBS_ARG))) throw BAD(`judge_base_sha must be 7 to 40 lower-case hex characters (got ${JSON.stringify(JBS_ARG)})`)
+  if (JR_ARG >= 2 && KILL_SHA_ARG === undefined) throw BAD(`judge_round ${JR_ARG} needs kill_sha: the frozen diff ends at it`)
+  if (JD_ARG === undefined) throw BAD('judge_runs_dir is required with judge_round')
+  const rp = String(A.repo).replace(/\/+$/, '')
+  if (typeof JD_ARG !== 'string' || !JD_ARG.startsWith('/') || /\s/.test(JD_ARG) || JD_ARG.slice(1).split('/').some((w) => w === '' || w === '.' || w === '..')) throw BAD(`judge_runs_dir must be an absolute path with no white space and no empty, . or .. part (got ${JSON.stringify(JD_ARG)})`)
+  if (JD_ARG === rp || JD_ARG.startsWith(rp + '/') || rp.startsWith(JD_ARG + '/')) throw BAD(`judge_runs_dir must sit outside the repo, neither the repo, inside it nor above it (got ${JSON.stringify(JD_ARG)})`)
+} else {
+  if (JC_ARG !== undefined) throw BAD('judge_cap needs judge_round')
+  if (JBS_ARG !== undefined) throw BAD('judge_base_sha needs judge_round')
+  if (JD_ARG !== undefined) throw BAD('judge_runs_dir needs judge_round')
+}
 const URF = new Set(URF_ARG || [])
 const dropURF = (xs) => (URF.size ? xs.filter((x) => !URF.has(x)) : xs) // rel() already ran; no dedupe, no sort, no normalising
 // K ends the four kill prompts (final check, spec check, re-check, judge) so those answers never replay from the cache
@@ -523,20 +545,97 @@ const EQUIV_SCHEMA = { type: 'object', properties: {
     required: ['mutant', 'input', 'breaks', 'kill_row'] } },
   equivalent: { type: 'array', items: { type: 'object', properties: { mutant: { type: 'string' }, reason: { type: 'string' } }, required: ['mutant', 'reason'] } },
   summary: { type: 'string' } }, required: ['checked', 'survivors', 'equivalent', 'summary'] }
+// Round mode adds a coverage list and a fail tag on each survivor; every other judge call keeps the schema above.
+const EQUIV_ROUND_SCHEMA = { ...EQUIV_SCHEMA, properties: { ...EQUIV_SCHEMA.properties,
+  survivors: { ...EQUIV_SCHEMA.properties.survivors, items: { ...EQUIV_SCHEMA.properties.survivors.items,
+    properties: { ...EQUIV_SCHEMA.properties.survivors.items.properties, fail: { type: 'string', enum: ['open', 'closed'] } },
+    required: [...EQUIV_SCHEMA.properties.survivors.items.required, 'fail'] } },
+  coverage: { type: 'array', items: { type: 'object', properties: { lane: { type: 'string' }, planted: { type: 'integer' }, run: { type: 'integer' }, unrun: { type: 'integer' }, why: { type: 'string' } }, required: ['lane', 'planted', 'run', 'unrun', 'why'] } } },
+  required: [...EQUIV_SCHEMA.required, 'coverage'] }
+const LANES = UNITS ? UNITS.map((u) => u.key) : ['all']
+// The round block: the round kind comes from the round number and the cap alone.
+const ROUND_BLOCK = !ROUND_MODE ? '' : '\n' + [
+  JR_ARG === 1 ? `Judge round ${JR_ARG} of ${JCAP} (FRESH): beyond the faults listed above, plant fresh faults of your own where the claims say a build can go wrong, at least one per lane.`
+    : JR_ARG < JCAP ? `Judge round ${JR_ARG} of ${JCAP} (FROZEN): re-plant every survivor the last judged round reported, and plant new faults only on the lines that git diff ${JBS_ARG}..${KILL_SHA_ARG} adds, nowhere else.`
+    : `Judge round ${JR_ARG} of ${JCAP} (CONFIRM ONLY): re-plant every survivor of every earlier round and plant nothing new; put any fresh fault idea in summary as an owner note, never in survivors.`,
+  `Runs folder: save your runs in ${JD_ARG}, outside every repo; the read-only rule and the worktree rule above do not cover ${JD_ARG}. Make ${JD_ARG}/<lane>/ for each lane of ${JSON.stringify(LANES)}, also where you plant nothing. For each fault you plant, pick an id of letters, digits, dots, dashes or underscores that starts with a letter or digit, and save ${JD_ARG}/<lane>/<id>.patch (the fault as a patch) and ${JD_ARG}/<lane>/<id>.out (the whole output of the run of that fault's rows, the test command's result line included).`,
+  `In coverage give one entry per lane of ${JSON.stringify(LANES)}, in that order: lane; planted, the faults you planted there this round; run, those whose rows you ran with both files saved; unrun, planted minus run; why, the reason any planted fault stayed unrun ("" when none did).`,
+  'Give each survivor fail "open" when its fault lets a wrong build pass, skip or record a verdict the claims forbid (it needs a kill row), or fail "closed" when it can only make a build refuse or read red more often than the claims ask (an owner pick with a default).',
+].join('\n')
 const equivPrompt = `READ-ONLY second judge (R18). Write no file in any repo; no git command that changes state; scratch work only in a fresh temp folder.
 In the review worktree ${WT('review')} (branch ${review.branch}), read the mutation-sweep section of ${CLAIMS_REL} (grep -n 'Mutation sweep\\|equivalent\\|stay green\\|survivor' first; read by line range) and the review's own record: ${String(review.verdict || '').slice(0, 1500)}
 List EVERY planted fault the doc or the review leaves green (called equivalent, kept on purpose, a no-op control, a survivor left as is). For each, judge on your own: EQUIVALENT (no input the claims allow tells the two builds apart; give the reason in your own words) or SURVIVOR (name the input, what each build does, which claim or definition it breaks, and the smallest test row that would kill it, in the descriptor shape the doc uses). Where a cheap run settles it, plant the fault in a scratch COPY of whatever reference build the review left (the doc or the review names it) and run the rows that matter with nice -n 19. A no-op control counts as EQUIVALENT by design. Never take the reviewer's reason as given: today's run found 8 of 20 such calls wrong.${CARRIED_MUTANTS_TEXT}
-${SAFETY}${KILL}`
-let equiv = await agent(equivPrompt, { label: 'equivalents-judge', phase: 'Review', model: recheckModel, effort: 'high', schema: EQUIV_SCHEMA })
+${SAFETY}${ROUND_BLOCK}${KILL}`
+const EQUIV_USED = ROUND_MODE ? EQUIV_ROUND_SCHEMA : EQUIV_SCHEMA
+let equiv = await agent(equivPrompt, { label: 'equivalents-judge', phase: 'Review', model: recheckModel, effort: 'high', schema: EQUIV_USED })
 let equivBy = recheckModel
 if (!equiv && recheckAlt) {
-  equiv = await agent(equivPrompt, { label: 'equivalents-judge', phase: 'Review', model: recheckAlt, effort: 'high', schema: EQUIV_SCHEMA })
+  equiv = await agent(equivPrompt, { label: 'equivalents-judge', phase: 'Review', model: recheckAlt, effort: 'high', schema: EQUIV_USED })
   if (equiv) equivBy = recheckAlt
 }
 if (!equiv) throw Fail('equivalents-judge: no model answered — the mutants the review kept green stay unjudged; stop and tell Mike')
-log(`equivalents-judge (${equivBy}): ${equiv.checked} checked, ${equiv.survivors.length} survivors`)
-if (GATE) await writeFacts(equiv, equivBy)
-if (equiv.survivors.length) throw Fail(`equivalents-judge: ${equiv.survivors.length} mutant(s) the review called equivalent tell the builds apart — no handoff; add the kill rows, then resume: ${equiv.survivors.map((s) => `${s.mutant}: ${s.breaks} (row: ${s.kill_row})`).join(' | ').slice(0, 2500)}`)
+// Round mode: one count relay right after the answering judge, then the code's own survivors per unchecked lane.
+// SURV = the judge's survivors, then one open survivor per lane whose coverage or saved runs do not check out.
+const isObj = (x) => x !== null && typeof x === 'object' && !Array.isArray(x)
+const ownKey = (o, k) => Object.prototype.hasOwnProperty.call(o, k)
+const strList = (x) => Array.isArray(x) && x.every((t) => typeof t === 'string')
+let SURV = equiv.survivors
+if (ROUND_MODE) {
+  const countAnswer = await agent(`Mechanical task, no judgment. Run EXACTLY:
+python3 -I ${scriptDirEarly}/judge_runs_check.py ${shq(JD_ARG)}
+Return ok (true only when the exit code is 0), exit, and the printed JSON verbatim in report. Do not edit any file.
+${SAFETY}${KILL}`, { label: 'judge-runs-check', phase: 'Review', model: 'sonnet', effort: 'low', schema: CHECK_SCHEMA })
+  let counted = null, notCounted = ''
+  if (!isObj(countAnswer)) notCounted = 'no answer'
+  else if (countAnswer.exit !== 0) notCounted = `exit ${JSON.stringify(countAnswer.exit)}`
+  else if (countAnswer.ok !== true) notCounted = `ok ${JSON.stringify(countAnswer.ok)}`
+  else {
+    let v = null
+    try { v = typeof countAnswer.report === 'string' ? JSON.parse(countAnswer.report) : null } catch (e) { v = null }
+    const laneOk = (k) => !ownKey(v.lanes, k) || (isObj(v.lanes[k]) && ['pairs', 'patch_only', 'out_only', 'no_result'].every((f) => strList(v.lanes[k][f])))
+    if (isObj(v) && v.ok === true && isObj(v.lanes) && LANES.every(laneOk)) counted = v.lanes
+    else notCounted = 'report unreadable'
+  }
+  const laneSurvivors = []
+  for (const k of LANES) {
+    const entries = (Array.isArray(equiv.coverage) ? equiv.coverage : []).filter((e) => isObj(e) && e.lane === k)
+    const why = []
+    if (entries.length === 0) why.push('no coverage entry')
+    if (entries.length >= 2) why.push(`${entries.length} coverage entries`)
+    let possible = false, p, r, u
+    if (entries.length === 1) {
+      ;({ planted: p, run: r, unrun: u } = entries[0])
+      possible = [p, r, u].every((n) => Number.isInteger(n) && n >= 0) && r <= p && r + u === p
+      if (!possible) why.push(`impossible counts (planted ${JSON.stringify(p)}, run ${JSON.stringify(r)}, unrun ${JSON.stringify(u)})`)
+      else if (u > 0) why.push(`${u} planted faults unrun (${typeof entries[0].why === 'string' && /\S/.test(entries[0].why) ? entries[0].why : 'no why given'})`)
+      if (possible && JR_ARG === 1 && p === 0) why.push('planted 0 in round 1')
+    }
+    if (!counted) why.push(`saved runs not counted (${notCounted})`)
+    else {
+      const lane = ownKey(counted, k) ? counted[k] : null
+      const pairs = lane ? lane.pairs.length : 0
+      const missing = lane ? lane.patch_only.length + lane.out_only.length + lane.no_result.length : 0
+      if (entries.length === 1 && possible && pairs !== r) why.push(`${pairs} saved runs counted, ${r} reported run`)
+      if (missing > 0) why.push(`${missing} saved faults without a complete run`)
+    }
+    if (why.length) laneSurvivors.push({ mutant: `lane ${k} unchecked: ${why.join('; ')}`, input: `lane ${k}`, breaks: 'the judge must run and save every fault it plants', kill_row: `none: re-run the judge with every planted fault of lane ${k} run and saved`, fail: 'open' })
+  }
+  SURV = [...equiv.survivors, ...laneSurvivors]
+}
+log(`equivalents-judge (${equivBy}): ${equiv.checked} checked, ${SURV.length} survivors`)
+if (GATE) await writeFacts(ROUND_MODE ? { ...equiv, survivors: SURV } : equiv, equivBy)
+if (!ROUND_MODE) {
+  if (equiv.survivors.length) throw Fail(`equivalents-judge: ${equiv.survivors.length} mutant(s) the review called equivalent tell the builds apart — no handoff; add the kill rows, then resume: ${equiv.survivors.map((s) => `${s.mutant}: ${s.breaks} (row: ${s.kill_row})`).join(' | ').slice(0, 2500)}`)
+} else if (SURV.length) {
+  // Before the cap a fail-open survivor needs a kill row and a fail-closed one is an owner pick; at the cap every survivor is a pick.
+  const tag = (s) => (s.fail === 'closed' ? 'FAIL-CLOSED' : 'FAIL-OPEN')
+  const atCap = JR_ARG === JCAP
+  const kill = atCap ? [] : SURV.filter((s) => tag(s) === 'FAIL-OPEN')
+  const picks = atCap ? SURV : SURV.filter((s) => tag(s) === 'FAIL-CLOSED')
+  const picksText = picks.map((s) => `${s.mutant}: ${s.breaks} [${tag(s)}]`).join(' | ').slice(0, 2500)
+  if (kill.length) throw Fail(`equivalents-judge: ${kill.length} mutant(s) the review called equivalent tell the builds apart — no handoff; add the kill rows, then resume: ${kill.map((s) => `${s.mutant}: ${s.breaks} (row: ${s.kill_row}) [${tag(s)}]`).join(' | ').slice(0, 2500)}${picks.length ? ` · owner picks: ${picksText}` : ''}`)
+  throw Fail(`equivalents-judge: ${picks.length} owner pick(s) — no handoff; record each pick with its default in the claims doc's section 4, then re-run judge round ${JR_ARG} with a new kill_sha: owner picks: ${picksText}`)
+}
 
 // ---- 4. Handoff file (the contract the `execute` skill runs against) ---------------------------
 phase('Handoff')
