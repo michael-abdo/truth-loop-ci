@@ -680,6 +680,15 @@ Variant rows added in review, each beside a rule that a looser reading would sti
   an id (C-GLB-09: each list "without repeats"), but the relay agent hands the child whatever text it returns and
   COUNT_OK reads no id, so a repeated id can reach the child only through a relay that did not return the script's
   output verbatim; the row defends that edge (a build that counted distinct ids would read lane-a as checked).
+- 06l-dupmany lane-a {3,3,0,""}, lane-b {2,2,0,""}, V lane-a pairs [f1,f2,f2,f3], lane-b pairs [g1,g1,g2] → lane-a [`4
+  saved runs counted, 3 reported run`], lane-b [`3 saved runs counted, 2 reported run`]: the length of the list in every
+  lane, not in the first lane alone; 06l-dupall the single-lane shape (LANES `["all"]`, entry all {3,3,0,""}, V all pairs
+  [f1,f2,f2,f3]) → all [`4 saved runs counted, 3 reported run`]: the length of the list in single-lane mode too.
+- 06z-dup m_k is the summed lengths of the three lists, never a count of distinct ids: in each of lane-a and lane-b
+  (pairs as 06a's, entries {3,3,0,""}), `patch_only` is [x4,x4], `out_only` [x5,x5,x4] (x = f, g) and `no_result`
+  [x6,x6] → each lane [`7 saved faults without a complete run`] alone (a list counted as a set reads 6, the three lists
+  as one set read 3); 06z-dupall the single-lane shape (LANES `["all"]`, entry all {3,3,0,""}, V all pairs [f1,f2,f3]
+  and the same three lists with f) → all [`7 saved faults without a complete run`]. The relay edge of 06l-dup holds here too.
 - 06c-ws 06c with a why of a tab, a no-break space, an ideographic space, a byte order mark and a newline →
   [`1 planted faults unrun (no why given)`]. White space reads as JS `\s` reads it: U+0009 to U+000D, U+0020, U+00A0,
   U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000 and U+FEFF.
@@ -698,15 +707,20 @@ counts only the space as white space (06c-ws); a count part loosened: ok truthy 
 answer (06q-array) or as V.lanes (06u-array), the report's ok truthy (06w-one); one list left unchecked (06v-patch,
 06v-out, 06v-nores), the items past the first (06v-second) or the last lane (06v-last); WHAT printing ok or exit without
 J* (06s-string, 06r-string); a lane matched by trim, case, `includes`, `startsWith` or `==` (06d-near); a lane V lacks
-counted as its reported run (06m-absent); the pairs counted as a set of distinct ids (06l-dup).
+counted as its reported run (06m-absent); the pairs counted as a set of distinct ids (06l-dup), in the lanes after the first (06l-dupmany) or in single-lane mode
+(06l-dupall); m_k counted with one list, or all three together, as a set (06z-dup, 06z-dupall), in the lanes after the first
+(06z-dup) or in single-lane mode (06z-dupall).
 **Mutants.** the samples above, one per reason test (r1 to r8 each removed) and one per COUNT_OK part (each removed
-and each loosened as listed); null-oracle: one reason text perturbed.
+and each loosened as listed); null-oracle: one reason text perturbed; the pairs counted as a set in the lanes after the first or in single-lane
+mode; m_k with each of the three lists counted as a set, with the three together, in the lanes after the first and in
+single-lane mode.
 **Tautology.** Each reason has a row where it alone fires and a row where a near neighbour does not (06n and 06o; 06l and
 06a; 06y and 06a), so a wider or narrower test reads red; 06ah reads the script's real output, so the code and the
 script cannot agree on a private format; 06x proves the stub's schema fill never reads as counted. Each COUNT_OK part
 has a row where only it fails (06q-array, 06r-string, 06r-missing, 06s-one, 06s-missing, 06u-array, 06v-patch, 06v-out,
 06v-nores, 06v-second, 06v-last, 06w-one), and a row with a near-miss lane (06d-near), a hidden white-space why (06c-ws),
-three entries (06e-three), an absent lane (06m-absent) and a repeated id (06l-dup) shows what an exact match changes.
+three entries (06e-three), an absent lane (06m-absent) and a repeated id (06l-dup, 06l-dupmany, 06l-dupall, 06z-dup,
+06z-dupall) shows what an exact match changes.
 Metric honesty: an unread count is UNKNOWN and reads unchecked in every lane, never "0 of 0".
 **Today.** red (no lane survivor exists).
 

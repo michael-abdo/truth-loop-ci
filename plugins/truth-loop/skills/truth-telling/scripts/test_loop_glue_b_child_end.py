@@ -93,7 +93,7 @@ ROWS = {  # the doc's rows plus the extensions below (rows-listed guard, R10: do
           "06ac-order", "06af-lists", "06t-null", "06t-array", "06v-null", "06v-items",
           "06s-one", "06s-string", "06s-missing", "06r-string", "06r-missing", "06q-array", "06u-array", "06w-one",
           "06v-patch", "06v-out", "06v-nores", "06v-second", "06v-last", "06e-three", "06n-impossible", "06d-near",
-          "06m-absent", "06c-ws", "06l-dup"],
+          "06m-absent", "06c-ws", "06l-dup", "06l-dupmany", "06l-dupall", "06z-dup", "06z-dupall"],
     C07: ["07a", "07b", "07c", "07d", "07e", "07f", "07g", "07h", "07i", "07j", "07k", "07l", "07m", "07n", "07o",
           "07j-mo", "07h-array", "07k-mo", "07a-default", "07d-default", "07k-astral"],
     C08: ["08a", "08b", "08c", "08d", "08e", "08f", "08g", "08h", "08a-fallback", "08i", "08j"],
@@ -121,7 +121,9 @@ MUTANTS = {  # the faults each claim names, plus listed extras (mutants-listed g
           "lists-no-nores", "items-first-only", "count-first-lane-only", "r2-exactly-two", "r2-count-two",
           "ent-first", "ent-last", "r5-no-possible", "cov-lane-trim", "cov-lane-case", "cov-lane-includes",
           "cov-lane-startswith", "cov-lane-loose-eq", "missing-lane-pairs-as-run", "why-narrow",
-          "pairs-counted-as-a-set"],
+          "pairs-counted-as-a-set", "pairs-set-in-later-lanes", "pairs-set-in-single-lane-mode",
+          "m-patch-only-as-a-set", "m-out-only-as-a-set", "m-no-result-as-a-set", "m-union-as-a-set",
+          "m-set-in-later-lanes", "m-set-in-single-lane-mode"],
     C07: ["null-target-base", "cap-test-wide", "cap-test-strict", "closed-among-kill-rows", "cap-round-kill-rows",
           "handoff-at-cap", "fail-not-open-read-closed", "fail-lower-cased", "fail-trimmed", "count-as-all-of-s",
           "no-cut", "cut-at-1500", "one-cut-over-both-lists", "round-from-cap", "new-error-for-kill-rows",
@@ -1166,7 +1168,7 @@ def check_mutant(cid, name, tmp_path):
 @pytest.mark.parametrize("name", row_params(C06))
 def test_C_GLB_06_round_mode_adds_one_open_survivor_per_unchecked_lane_with_every_reason_in_order(tmp_path, name):
     """@claim C-GLB-06 · rows 06a-06ah, the review's variants (06c-ws, 06d-near, 06e-three, 06m-absent, 06l-dup,
-    06n-impossible, 06q-array, 06r-string, 06r-missing, 06s-one, 06s-string, 06s-missing, 06u-array, 06v-patch, 06v-out,
+    06l-dupmany, 06l-dupall, 06z-dup, 06z-dupall, 06n-impossible, 06q-array, 06r-string, 06r-missing, 06s-one, 06s-string, 06s-missing, 06u-array, 06v-patch, 06v-out,
     06v-nores, 06v-second, 06v-last, 06w-one) and extensions, each plain and gate: S = the judge's survivors as answered, then
     one open lane survivor per lane whose coverage or saved runs do not check out, its mutant text naming every reason
     r1-r8 in order, in LANES order; S shows whole in the throw (MB or MO), in the judge's log count and under the gate
@@ -1183,7 +1185,8 @@ def test_C_GLB_06_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
     (r1-r8) removed or widened, each COUNT_OK part removed or loosened (ok truthy or absent, exit read with `!=` or
     `Number()` or absent, an array as the answer or as V.lanes, the report's ok truthy, one list or the items past
     the first or the last lane unchecked), ok or exit printed without J*, a lane matched by trim, case, `includes`,
-    `startsWith` or `==`, a lane V lacks counted as its reported run, the pairs counted as a set of distinct ids, the
+    `startsWith` or `==`, a lane V lacks counted as its reported run, the pairs or the incomplete lists counted as a set of distinct ids (in every lane, by lane
+    position or in single-lane mode), the
     own-key test, lanes outside LANES, S or LS sorted, LS first, r8 dropped, the why trimmed or cut to the space as white space; TL0 as the null-target and each
     perturbed expected value turn their rows red."""
     check_mutant(C06, name, tmp_path)
