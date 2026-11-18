@@ -1667,7 +1667,7 @@ ESC_CASES = [  # (the doc's spelling of a tick, the text it names)
 ]
 
 
-@pytest.mark.parametrize("spelled, text", ESC_CASES, ids=[repr(c[0]) for c in ESC_CASES])
+@pytest.mark.parametrize("spelled, text", ESC_CASES, ids=[repr(c[0]).replace(" ", "_") for c in ESC_CASES])  # no space: runner ids hold none
 def test_C_GLB_09_a_tick_spelled_with_a_backslash_reads_back_as_the_text_it_names(spelled, text):
     """@claim C-GLB-09 · R10: the doc spells a control or non-ASCII character with a backslash (a letter for newline,
     return, tab, form feed and vertical tab; x and two hex digits; u and four); esc and unescape give each other back
