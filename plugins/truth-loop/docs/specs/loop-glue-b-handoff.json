@@ -2,7 +2,7 @@
   "version": 2,
   "slug": "loop-glue-b",
   "claims_path": "plugins/truth-loop/docs/specs/loop-glue-b-claims.md",
-  "claims_commit_sha": "8e59d556fef2aacc5cd902293be7939978b3dd72",
+  "claims_commit_sha": "44d5413882c6e537a308e5187c685fe3641785c0",
   "test_command": "python3 -m pytest -q plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_child_args.py plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_child_judge.py plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_child_end.py plugins/truth-loop/skills/truth-telling/scripts/test_judge_runs_check.py plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_static.py",
   "test_files": [
     {
@@ -2307,11 +2307,11 @@
     "tests": "opus",
     "review": "sonnet"
   },
-  "tests_worktree_head": "95aec2a136741180907278d672f7fa9421153951",
+  "tests_worktree_head": "44d5413882c6e537a308e5187c685fe3641785c0",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/loop-glue-b-claims-map.json",
-    "sha256": "0d1c977e0e964563b60af609a0397955247e789623031edd4a0325e1ff87de13",
-    "map_hash": "ff259db98b2d2d2f12ef3f1fc53dfa865c966dabeef47aaf30d9e924d2f872c3",
+    "sha256": "29168e07d939c8164595df11132c3c0c13be0e70eaf5c1f1a1d888c61220fbd8",
+    "map_hash": "da8f1ddfe43303da9a6d9e5047b21ac3b3eb9f634cf29f98e3f47e9b96a814bd",
     "counts": {
       "claims": 14,
       "claims_with_tests": 14,
