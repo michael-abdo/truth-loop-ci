@@ -10,8 +10,8 @@ red. MUTANTS is the same guard for the faults each claim names.
 
 Stub (claims 0.3): the C-stub of test_truth_child_changes.py with slice A's two patches (each call records its whole
 schema text; a row may name `undefined_args`, keys the stub sets to undefined inside the workflow's realm, or
-`infinite_args`, keys it sets to Infinity there: the stub's JSON round trip turns an Infinity in `args` into null, and
-the one added line is this file's own), all imported, never pasted. No row names `judge-runs-check`, so a count relay, wherever one runs, gets the stub's schema
+`infinite_args` or `nan_args`, keys it sets to Infinity or NaN there: the stub's JSON round trip turns either in `args`
+into null, and the two added lines are this file's own), all imported, never pasted. No row names `judge-runs-check`, so a count relay, wherever one runs, gets the stub's schema
 fill. Fixtures write the tokens @REPO@ (the row's repo arg, a temp folder) and @OUT@ (a fresh temp folder beside it,
 outside it); a test fills each by an exact replace of the whole token, so any other `@` stays as written (02bc);
 `parent_of` sets an arg to the folder above a filled value (02ak: the folder above @REPO@, never a written path). Each
@@ -39,11 +39,17 @@ block (FRESH, `of 3`, D, the lanes as JSON) + Kx (`` here). That half needs the 
 
 C-GLB-02 (rows 02a-02bg, extensions 02a-pipeline and 19 rows with a `-` suffix: 02k-r2 02o-undef 02q-number
 02q-newline 02q-word 02w-r3 02w-undef 02aa-r2 02ae-nbsp 02ao-double 02av-undef 02av-pipeline 02av-resumed 02bb-above
-02bb-dots 02bd-note, and the equivalents judge's 02q-dash 02j-inf 02c-inf): a bad row holds one value from outside claims 0.2 and runs in each of its modes (plain and gate
+02bb-dots 02bd-note, the equivalents judge's 02q-dash 02j-inf 02c-inf, and kill round 2's 02j-nan 02c-nan and four
+generated sweeps 02q-in 02q-end 02as-in 02as-end): a bad row holds one value from outside claims 0.2 and runs in each of its modes (plain and gate
 unless the row names its modes: an extension of the doc's plain rows, since the tail rule binds every refusal; 02ap and
 02aq name one mode each). A row may name `undefined_args` (02o-undef, 02w-undef, 02av-undef): build_row carries them,
 so the key stands present with the value undefined, which claims 0.1 reads as absent; or `infinite_args` (02j-inf,
-02c-inf): the key stands present with the value Infinity, which §0.2's "an integer" refuses. It must throw a deliberate Error
+02c-inf) or `nan_args` (02j-nan, 02c-nan): the key stands present with the value Infinity or NaN, which §0.2's "an
+integer" refuses. A row may name a `sweep` ({arg, at: inside|tail}): the row is the whole family, one value per
+printable ASCII character outside 0-9a-f put inside the sha (`abc` + the character + `1234`) or at its tail (`abc1234`
++ the character), every value run on its own and held to the row's expectation (02q-in, 02q-end: judge_base_sha, a bad
+row; 02as-in, 02as-end: kill_sha, TL0's own check, a today row), so the class of the sha pattern closes, not four
+samples of it. It must throw a deliberate Error
 before any agent call (zero calls), the message starting `truth-telling-loop: `, holding as whole words each name the
 row lists and no other of
 the four names, ending ` [facts-sha256: none]` under gate_scripts_dir and facts_path, holding no `[facts-sha256:`
@@ -109,7 +115,8 @@ ROWS = {  # the doc's rows plus listed extensions (rows-listed guard, R10)
     + ["02k-r2", "02o-undef", "02q-number", "02q-newline", "02q-word", "02w-r3", "02w-undef", "02aa-r2", "02ae-nbsp",
        "02ao-double", "02av-undef", "02av-pipeline", "02av-resumed", "02bb-above", "02bb-dots",
        "02bd-note"]  # the review's rows
-    + ["02q-dash", "02j-inf", "02c-inf"],  # kill1: the judge's three survivors (a dashed sha, an Infinity cap or round)
+    + ["02q-dash", "02j-inf", "02c-inf"]  # kill1: the judge's three survivors (a dashed sha, an Infinity cap or round)
+    + ["02j-nan", "02c-nan", "02q-in", "02q-end", "02as-in", "02as-end"],  # kill2: a NaN cap or round; the sha class swept
 }
 MUTANTS = {  # the faults each claim names, plus listed extras (mutants-listed guard)
     C01: ["split-or-tag-when-fail-present", "tag-when-fail-present", "count-relay-when-coverage",
@@ -118,7 +125,7 @@ MUTANTS = {  # the faults each claim names, plus listed extras (mutants-listed g
           "jb-word-without-round", "lane-count-in-log", "returned-drops-round-keys", "facts-keep-round-keys",
           "clock-read-for-a-prompt", "jb-lanes-unquoted", "null-target-base", "oracle-base-prompt",
           "oracle-pair-kind-word", "oracle-pair-lane", "lane-survivors-from-coverage-in-lane-mode",
-          "count-relay-in-lane-mode"],
+          "count-relay-in-lane-mode", "null-oracle-doc-row-dropped"],
     C02: ["check-removed-round-value", "integer-test-typeof-number", "integer-test-number-coercion",
           "check-removed-above-cap", "cap-test-strict", "cap-test-plus-one", "check-removed-cap-value",
           "cap-minimum-3", "default-cap-4", "default-cap-2", "cap-test-uses-default", "check-removed-companion-cap",
@@ -141,7 +148,11 @@ MUTANTS = {  # the faults each claim names, plus listed extras (mutants-listed g
           "repo-one-trailing-slash-stripped", "cap-test-by-key", "base-round-1-test-by-key",
           "round-refused-with-test-command", "round-refused-with-resumed-claims", "dir-above-test-plain-prefix",
           "dir-dot-part-refused", "dir-two-dot-part-refused", "kill-note-refused-at-round-1",  # the 18: the review's
-          "sha-class-takes-a-dash", "cap-integer-test-by-floor", "round-integer-test-without-isInteger"],  # kill1
+          "sha-class-takes-a-dash", "cap-integer-test-by-floor", "round-integer-test-without-isInteger",  # kill1
+          "sha-class-takes-an-underscore", "sha-class-a-to-g", "sha-class-takes-a-dot", "sha-takes-a-git-suffix",
+          "kill-sha-class-takes-an-underscore", "kill-sha-class-a-to-g", "kill-sha-class-takes-a-dot",
+          "kill-sha-takes-a-git-suffix", "cap-integer-test-by-modulo", "round-integer-test-by-modulo",
+          "null-oracle-doc-row-dropped"],  # kill2
 }
 
 # ---- the round block (claims 0.1 JB): four lines, word for word from the doc; template_problems checks each against
@@ -199,21 +210,23 @@ def template_problems():
                  for x in lines if f"\n  {x}\n" not in doc)
 
 
-# ---- the stub: slice A's patched stub plus one more line: a row can make a key hold Infinity (the stub's own -----------
-# ---- JSON round trip turns Infinity into null, so a row cannot carry it in `args`) ----------------------------------
+# ---- the stub: slice A's patched stub plus two more lines: a row can make a key hold Infinity or NaN (the stub's own --
+# ---- JSON round trip turns either into null, so a row cannot carry it in `args`) -----------------------------------
 INFINITE_ARGS_JS = ("if (ctx.args && Array.isArray(sc.infinite_args)) "
                     "for (const k of sc.infinite_args) ctx.args[k] = Infinity\n")
+NAN_ARGS_JS = ("if (ctx.args && Array.isArray(sc.nan_args)) "
+               "for (const k of sc.nan_args) ctx.args[k] = NaN\n")  # NaN reaches the child when a caller passes a JS object
 
 
 @functools.lru_cache(maxsize=None)
 def glue_b_stub_js():
     js = glue_stub_js()
     assert js.count(UNDEFINED_ARGS_JS) == 1, f"slice A's undefined-args line must occur exactly once: {UNDEFINED_ARGS_JS!r}"
-    return js.replace(UNDEFINED_ARGS_JS, UNDEFINED_ARGS_JS + INFINITE_ARGS_JS)
+    return js.replace(UNDEFINED_ARGS_JS, UNDEFINED_ARGS_JS + INFINITE_ARGS_JS + NAN_ARGS_JS)
 
 
 def run_glue(work, text, row):
-    """Slice A's run_glue on the stub above (a row without `infinite_args` runs as it did)."""
+    """Slice A's run_glue on the stub above (a row without `infinite_args` or `nan_args` runs as it did)."""
     node = need("node")
     os.makedirs(work)
     stub, body, rowf = (os.path.join(work, n) for n in ("cstub.cjs", "body.js", "row.json"))
@@ -252,8 +265,35 @@ def fixture(cid):
         return json.load(f)
 
 
+@functools.lru_cache(maxsize=None)
+def doc_rows(cid):
+    """The row ids the claim's own section of the claims doc names (its own two-digit prefix only: 02a, 02q-dash,
+    02k-r2; a doc that cannot be read gives none, so every row reads red)."""
+    try:
+        with open(CLAIMS_DOC, encoding="utf-8") as f:
+            text = f.read()
+    except OSError:
+        return ()
+    start = text.find(f"\n#### {cid} ")
+    if start < 0:
+        return ()
+    end = text.find("\n#### ", start + 1)
+    section = text[start:end if end >= 0 else len(text)]
+    return tuple(sorted(set(re.findall(rf"\b{cid[-2:]}[a-z]{{1,2}}(?:-[a-z0-9]+)?\b", section))))
+
+
+def doc_tie_problems(cid, name, drop=None):
+    """Rows-listed guard, the doc's side (R10): ROWS[cid] and the ids the doc's claim section names stand equal, both
+    ways: a row the doc's list lacks reads red here; a doc row ROWS lacks reads red as an extra test (row_params)."""
+    if name in [r for r in doc_rows(cid) if r != drop]:
+        return []
+    return [f"{name}: the doc defines no row {name} in its {cid} section (rows-listed guard: list the row in "
+            f"{os.path.basename(CLAIMS_DOC)})"]
+
+
 def row_params(cid):
-    return ROWS[cid] + [r for r in fixture(cid).get("rows", {}) if r not in ROWS[cid]]
+    listed = ROWS[cid] + [r for r in fixture(cid).get("rows", {}) if r not in ROWS[cid]]
+    return listed + [r for r in doc_rows(cid) if r not in listed]
 
 
 def mutant_params(cid):
@@ -288,7 +328,8 @@ def build_row(cid, setup, mode, repo, out):
     """The house row (stub_row) for one mode of a fixture row: named lanes and judge answers, args, tokens filled."""
     fx = fixture(cid)
     house = {k: copy(v) for k, v in setup.items()
-             if k not in ("modes", "lanes", "args", "mode", "parent_of", "judge", "undefined_args", "infinite_args")}
+             if k not in ("modes", "lanes", "args", "mode", "parent_of", "judge", "undefined_args", "infinite_args",
+                         "nan_args", "sweep")}
     house["mode"] = mode
     if "judge" in setup:
         named = fx.get("judge_answers", {})
@@ -311,6 +352,10 @@ def build_row(cid, setup, mode, repo, out):
         assert all(k in N and k in row["args"] for k in setup["infinite_args"]), (
             f"{cid}: infinite_args names a key outside {list(N)} or one the row's args lacks")
         row["infinite_args"] = list(setup["infinite_args"])
+    if setup.get("nan_args"):  # keys the stub sets to NaN inside the workflow's realm (a JS object passed in process)
+        assert all(k in N and k in row["args"] for k in setup["nan_args"]), (
+            f"{cid}: nan_args names a key outside {list(N)} or one the row's args lacks")
+        row["nan_args"] = list(setup["nan_args"])
     return row
 
 
@@ -353,7 +398,7 @@ def returned_problems(rec, exp):
 def problems_01(name, text, tmp_path, oracle=None):
     rows = fixture(C01).get("rows", {})
     if name not in ROWS[C01]:
-        return [f"{name}: a fixture row ROWS does not list (rows-listed guard)"]
+        return [f"{name}: a fixture or doc row ROWS does not list (rows-listed guard)"]
     if name not in rows:
         return [f"{C01} row {name}: missing from fixtures/known-bad/{C01}.{LANE}.json (rows-listed guard)"]
     setup, exp = rows[name]["setup"], rows[name].get("expect", {})
@@ -414,6 +459,29 @@ def pair_03a_problems(text, tmp_path, oracle=None):
 
 
 # ---- C-GLB-02: a bad value throws before any agent; a good value passes ---------------------------------------------
+SWEEP_CHARS = [c for c in map(chr, range(32, 127)) if c not in "0123456789abcdef"]  # printable ASCII outside 0-9a-f
+assert len(SWEEP_CHARS) == 79, "printable ASCII (95) minus the 16 hex digits"
+
+
+def sweep_cases(name, setup):
+    """A row without `sweep` is one case. A row with `sweep` ({arg, at}) is the whole family: one case per character of
+    SWEEP_CHARS, put inside the arg's value (`abc` + the character + `1234`) or at its tail (`abc1234` + the character),
+    so a class that takes one more character reads red whichever character it is."""
+    sw = setup.get("sweep")
+    if not sw:
+        return [("", setup)]
+    arg, at = sw.get("arg"), sw.get("at")
+    assert arg in ("judge_base_sha", "kill_sha") and at in ("inside", "tail"), f"{name}: a sweep names {arg!r}/{at!r}"
+    base = setup["args"][arg]
+    assert re.fullmatch(r"[0-9a-f]{7}", base), f"{name}: a sweep starts from 7 hex digits, got {base!r}"
+    cases = []
+    for ch in SWEEP_CHARS:
+        case = copy(setup)
+        case["args"][arg] = base[:3] + ch + base[3:] if at == "inside" else base + ch
+        cases.append((f" {arg} {case['args'][arg]!r}", case))
+    return cases
+
+
 def bad_problems(run, exp, gate):
     q = []
     lost = [n for n in DOC_NOT_DELIBERATE if n not in NOT_A_DELIBERATE_THROW]
@@ -467,7 +535,7 @@ def good_problems(run, base, exp):
 def problems_02(name, text, tmp_path, oracle=None):
     rows = fixture(C02).get("rows", {})
     if name not in ROWS[C02]:
-        return [f"{name}: a fixture row ROWS does not list (rows-listed guard)"]
+        return [f"{name}: a fixture or doc row ROWS does not list (rows-listed guard)"]
     if name not in rows:
         return [f"{C02} row {name}: missing from fixtures/known-bad/{C02}.{LANE}.json (rows-listed guard)"]
     setup, exp = rows[name]["setup"], dict(rows[name].get("expect", {}))
@@ -482,15 +550,16 @@ def problems_02(name, text, tmp_path, oracle=None):
         return [f"{name}: a row that holds today needs a bad pair row (claims 0.4); got {pair!r}"]
     p = rows_covered_problems(C02, name)
     for mode in setup.get("modes", MODES_02):
-        work, repo, out = fresh(tmp_path, f"{name}-{mode}")
-        row = build_row(C02, setup, mode, repo, out)
-        run = Run(run_glue(os.path.join(work, "stub"), text, row), row, text)
-        if kind == "bad":
-            got = bad_problems(run, exp, is_gate(row))
-        else:
-            base = Run(run_glue(os.path.join(work, "tl0"), base_text(), row), row, base_text())
-            got = today_problems(run, base, exp) if kind == "today" else good_problems(run, base, exp)
-        p += [f"{name} [{mode}]: {x}" for x in got]
+        for label, case in sweep_cases(name, setup):
+            work, repo, out = fresh(tmp_path, f"{name}-{mode}")
+            row = build_row(C02, case, mode, repo, out)
+            run = Run(run_glue(os.path.join(work, "stub"), text, row), row, text)
+            if kind == "bad":
+                got = bad_problems(run, exp, is_gate(row))
+            else:
+                base = Run(run_glue(os.path.join(work, "tl0"), base_text(), row), row, base_text())
+                got = today_problems(run, base, exp) if kind == "today" else good_problems(run, base, exp)
+            p += [f"{name} [{mode}]{label}: {x}" for x in got]
     return p
 
 
@@ -498,7 +567,9 @@ PROBLEMS = {C01: problems_01, C02: problems_02}
 
 
 def row_problems(cid, name, text, tmp_path, oracle=None, with_pair=False):
-    p = PROBLEMS[cid](name, text, tmp_path, oracle)
+    oracle = dict(oracle or {})
+    p = doc_tie_problems(cid, name, oracle.pop("doc_rows_drop", None))  # null-oracle: the doc's list read without a row
+    p += PROBLEMS[cid](name, text, tmp_path, oracle)
     if with_pair:
         p += pair_03a_problems(text, tmp_path, oracle)
     return p

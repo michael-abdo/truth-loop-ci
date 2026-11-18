@@ -930,6 +930,17 @@
     }
    ],
    "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "null-oracle-doc-row-dropped",
+   "why": "R18 null-oracle: the doc's row list read without 01a, so the row the claims doc names reads as one the doc lacks (the rows-listed guard, doc side)",
+   "rows": [
+    "01a"
+   ],
+   "oracle": {
+    "doc_rows_drop": "01a"
+   },
+   "problem_contains": "the doc defines"
   }
  ]
 }
