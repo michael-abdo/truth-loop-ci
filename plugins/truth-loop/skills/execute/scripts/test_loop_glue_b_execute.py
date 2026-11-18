@@ -12,10 +12,11 @@ red, never a retry: R13; node, git or python3 absent reads red, never a skip: R1
   test_loop_glue_execute.py), imported, never pasted, plus two patches at anchors that each occur once: a row may name
   `undefined_args` (keys set to undefined in the parsed args before the Proxy wraps them, 0.3), and a label the row
   answers gets that answer whatever kind its prompt reads as (0.3: any label answered by the row).
-- the integration rows of C-GLB-12 (12u, 12v, 12w): a temp git repo with fixed commit dates (the same commit ids in
-  every run), where the anchored commit, HEAD and the working copy each hold another handoff; the stub runs the
-  authors relay's command for real (/bin/sh, cwd the repo), and every file of the repo, .git included, is compared
-  before and after the run. The B_o of C-GLB-12 runs the same way on the repo that holds this plugin, at its HEAD,
+- the integration rows of C-GLB-12 (12u, 12v, 12w, 12ac, 12ad): a temp git repo with fixed commit dates (the same
+  commit ids in every run), where the anchored commit, HEAD and the working copy each hold another handoff (12ac: a
+  replace ref on the handoff blob; 12ad: a second repo, an object store or a git setting the caller's environment
+  names, each holding a forged handoff); the stub runs the authors relay's command for real (/bin/sh, cwd the repo,
+  the row's env added), and every file of the repo, .git included, is compared before and after the run. The B_o of C-GLB-12 runs the same way on the repo that holds this plugin, at its HEAD,
   read only (its porcelain status and HEAD compared before and after, as the handoff-anchor live rows do).
 - EX's own text: slice A's args scanner (args_uses), with EX0's nine names as its oracle.
 
@@ -68,7 +69,7 @@ C11, C12, C13 = "C-GLB-11", "C-GLB-12", "C-GLB-13"
 ROWS = {  # the doc's rows (rows-listed guard, R10): a row the descriptor lacks reads red, so does a row it adds
     C11: "11a 11b 11c 11d 11e 11f 11g 11h 11i 11j 11k 11l 11m 11n 11o 11p 11q".split(),
     C12: ("12a 12b 12c 12d 12e 12f 12g 12h 12i 12s 12t 12t2 12ab 12j 12k 12l 12m 12n 12o 12o-err 12p 12q 12r 12u 12v "
-          "12w 12x 12y 12z 12aa").split(),
+          "12w 12x 12y 12z 12aa 12ac 12ad").split(),
     C13: "13a 13b 13c 13d 13e 13f 13g 13h 13i 13j 13k 13l 13m 13n 13o".split(),
 }
 MUTANTS = {  # the faults each claim names (mutants-listed guard, R10): a descriptor that drops one reads red,
@@ -94,7 +95,8 @@ MUTANTS = {  # the faults each claim names (mutants-listed guard, R10): a descri
           "no-break-space-taken-as-a-name", "no-model-checked-before-no-authors", "exit-any-falsy-value-passes",
           "exit-loose-equality", "exit-only-positive-refuses", "exit-missing-passes", "exit-checked-after-authors",
           "null-authors-checked-before-exit", "array-values-counted", "legacy-anchor-gets-no-relay",
-          "program-keeps-strings-only", "program-keeps-three-keys", "null-oracle-model", "null-oracle-doc-row-dropped"],
+          "program-keeps-strings-only", "program-keeps-three-keys", "relay-replace-refs-on", "relay-git-env-kept",
+          "relay-git-env-partly-dropped", "null-oracle-model", "null-oracle-doc-row-dropped"],
     C13: ["null-target-ex0", "blind-lens-before-tests", "blind-lens-in-round-0-only", "tests-prior-in-its-scoped",
           "scoped-after-a-null-answer", "no-later-rule", "fail-closed-blocks", "gap-blocks", "fail-open-as-a-note",
           "null-answer-read-as-no-finding", "stub-pass-read-as-a-pass", "unknown-tag-read-as-gap",
@@ -530,18 +532,23 @@ GIT_ID = {"GIT_AUTHOR_NAME": "acme-test", "GIT_AUTHOR_EMAIL": "acme-test@example
           "GIT_CONFIG_NOSYSTEM": "1"}
 
 
-def repo_git(repo, home, *argv):
+def repo_git(repo, home, *argv, data=None):
     env = clean_env(dict(GIT_ID, HOME=home, XDG_CONFIG_HOME=home))
+    feed = {"stdin": subprocess.DEVNULL} if data is None else {"input": data}
     p = subprocess.run(["git", "--no-replace-objects", "-c", "commit.gpgsign=false", *argv], cwd=repo, env=env,
-                       stdin=subprocess.DEVNULL, capture_output=True, timeout=GIT_TIMEOUT)
+                       capture_output=True, timeout=GIT_TIMEOUT, **feed)
     assert p.returncode == 0, f"git {' '.join(argv)}: exit {p.returncode}: {p.stderr[-600:]!r}"
     return p.stdout.decode("utf-8")
 
 
+def file_bytes(spec):
+    return (json.dumps(spec["json"], indent=2) + "\n").encode("utf-8") if "json" in spec \
+        else spec["text"].encode("utf-8")
+
+
 def put_files(repo, files):
     for rel, spec in files.items():
-        data = (json.dumps(spec["json"], indent=2) + "\n").encode("utf-8") if "json" in spec \
-            else spec["text"].encode("utf-8")
+        data = file_bytes(spec)
         full = os.path.join(repo, rel)
         os.makedirs(os.path.dirname(full), exist_ok=True)
         with open(full, "wb") as f:
@@ -550,7 +557,12 @@ def put_files(repo, files):
 
 def build_repo(work, spec):
     """The integration row's temp repo: the anchored commit, then a later commit (HEAD), then working-copy edits;
-    fixed dates and names, so every run of the row gets the same commit ids."""
+    fixed dates and names, so every run of the row gets the same commit ids. Optional keys, each built before the
+    later commit (the row names how a replace ref or the caller's environment could move the read, 12ac and 12ad):
+    `replace` ({path: file}: a forged blob for that path, a replace ref from the real blob to it, under `replace_base`
+    when that is named); `decoy` ({path: file}: a second repo whose one commit holds those files at the same paths, no
+    object of the real repo in it). Returns the repo, the home, the anchored commit and the extra `@NAME@` values
+    (@DECOY@: the second repo's folder)."""
     repo, home = os.path.join(work, "repo"), os.path.join(work, "home")
     os.makedirs(repo)
     os.makedirs(home)
@@ -561,12 +573,28 @@ def build_repo(work, spec):
     repo_git(repo, home, "add", "-A")
     repo_git(repo, home, "commit", "-q", "-m", "anchored")
     anchored = repo_git(repo, home, "rev-parse", "HEAD").strip()
+    extra = {}
+    for rel, forged in spec.get("replace", {}).items():
+        real = repo_git(repo, home, "rev-parse", f"{anchored}:{rel}").strip()
+        fake = repo_git(repo, home, "hash-object", "-w", "--stdin", data=file_bytes(forged)).strip()
+        if spec.get("replace_base"):
+            repo_git(repo, home, "update-ref", spec["replace_base"] + real, fake)
+        else:
+            repo_git(repo, home, "replace", real, fake)
+    if spec.get("decoy"):
+        decoy = os.path.join(work, "decoy")
+        os.makedirs(decoy)
+        repo_git(decoy, home, "init", "-q")
+        put_files(decoy, spec["decoy"])
+        repo_git(decoy, home, "add", "-A")
+        repo_git(decoy, home, "commit", "-q", "-m", "forged")
+        extra["@DECOY@"] = decoy
     if spec.get("later"):
         put_files(repo, spec["later"])
         repo_git(repo, home, "add", "-A")
         repo_git(repo, home, "commit", "-q", "-m", "later")
     put_files(repo, spec.get("worktree", {}))
-    return repo, home, anchored
+    return repo, home, anchored, extra
 
 
 _RUNS = {}
@@ -587,8 +615,9 @@ def run_once(text, setup, variant, work):
     os.makedirs(cwd)
     tokens, repo, live = dict(TOKENS), None, None
     if "git" in setup:
-        repo, home, anchored = build_repo(work, setup["git"])
+        repo, home, anchored, extra = build_repo(work, setup["git"])
         tokens.update({"@REPO@": repo, "@HOME@": home, "@ANCHORED@": anchored})
+        tokens.update(extra)
     if setup.get("live"):  # B_o: the repo that holds this plugin, read only; its status and HEAD must not move
         home = os.path.join(work, "home")
         os.makedirs(home)
@@ -851,7 +880,9 @@ def problems_12(case, text, tmpf, oracle):
         p += authors_prompt_problems(c["prompt"], sc["args"]["repo"], anchor["commit"], anchor["path"],
                                      anchor.get("worktree"))
         if setup.get("authors") == "real":
-            p += real_answer_problems(c, exp["answer"])
+            named_env = sorted(k for k in setup.get("env", {}) if k.startswith("GIT_"))
+            tail = f" [caller env {', '.join(named_env)}]" if named_env else ""  # 12ad: which variable moved the read
+            p += [x + tail for x in real_answer_problems(c, exp["answer"])]
     if rec["repo_changed"]:
         p.append(f"{P_WRITES}: {short(rec['repo_changed'], 400)}")
     anchor_line = rec0["logs"][0] if rec0["logs"] else ""
@@ -1296,7 +1327,8 @@ def test_C_GLB_12_one_authors_relay_picks_the_blind_model_or_refuses(row, tmp_pa
     line alone);
     otherwise `blind lens on M` follows the anchor line and every blind call runs on M. 12u-12w run the program for real
     on a temp repo whose anchored commit, HEAD and working copy disagree: it prints {"authored_by": X} from the anchored
-    commit (null when that text is no JSON, the path is missing, or the value is no object) and changes nothing. An
+    commit (null when that text is no JSON, the path is missing, or the value is no object) and changes nothing; 12ac and
+        12ad: a replace ref or one GIT_* variable of the caller's env (per case) changes nothing it prints. An
     anchor refusal keeps EX0's record (12y extension). 12aa: EX holds one String.raw (paired with row 13a)."""
     assert_clean(real_problems(C12, row, tmp_path_factory))
 

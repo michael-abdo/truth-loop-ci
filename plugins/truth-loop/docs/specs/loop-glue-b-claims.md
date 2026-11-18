@@ -1037,8 +1037,8 @@ Error with `execute: blind lens refused: no_model`. When several refusals hold, 
 line alone). Otherwise the logs gain `blind lens on ${M}` right after `handoff anchored: …`, and every blind call runs on
 M (C-GLB-13). An anchor refusal throws EX₀'s message and runs no authors relay. A legacy v1 anchor under
 `legacy_handoff: true` holds like a v2 anchor: it gets the relay and the lens, and its anchor line keeps EX₀'s legacy
-suffix.
-**Scope** EX. **Evidence** E3 + E1; 12u to 12w also E1 from git.
+suffix. The program reads as EX₀'s anchor reads (replace refs off, every `GIT_*` variable dropped from its env), so a replace ref or a caller's `GIT_*` variable changes nothing it prints.
+**Scope** EX. **Evidence** E3 + E1; 12u to 12w, 12ac and 12ad also E1 from git.
 **Rows.** The row answers `blind:authors` with `{authored_by: X, process_exit: 0}` unless noted.
 - 12a X {claims opus, tests opus, review sonnet} → M fable; 12b {claims fable, tests fable, review opus} → opus; 12c 12a
   plus `kill_rows_after_build: "sonnet"` → fable; 12d tests `"claude-opus-5-5"` → fable; 12e tests opus,
@@ -1063,7 +1063,14 @@ suffix.
   relay for real): 12u the commit holds the handoff with 12a's authored_by → the answer {authored_by: 12a's object,
   process_exit: 0}, M fable; 12u also with kill_rows_after_build fable and a `notes` object added → the whole object
   comes back, every key and the object included, M sonnet; 12v the handoff at that commit holds text that is no JSON →
-  authored_by null → no_authors; 12w anchor:start names a path that does not exist at that commit → null → no_authors.
+  authored_by null → no_authors; 12w anchor:start names a path that does not exist at that commit → null → no_authors;
+  12ac the repo holds a replace ref from the committed handoff's blob to a forged one (tests fable, so the pick would
+  change) → 12u's answer, 12a's authored_by, M fable; 12ad the caller's environment holds one `GIT_*` variable per case
+  (the answer stays 12a's authored_by, M fable, in each): `GIT_DIR` with `GIT_WORK_TREE` (a second repo holding a
+  forged handoff at the same path and none of the real repo's objects), `GIT_OBJECT_DIRECTORY` (that repo's store),
+  `GIT_ALTERNATE_OBJECT_DIRECTORIES` (that store added), `GIT_INDEX_FILE`, `GIT_NAMESPACE`, `GIT_CONFIG_PARAMETERS`
+  and `GIT_CONFIG_COUNT` (each turning replace refs on, with a replace ref in the repo),
+  `GIT_REPLACE_REF_BASE` (the replace ref under that base).
 - 12x position and opts (12a) → labels `anchor:start`, `blind:authors`, `implement:u1`, …; 12x also a legacy v1 anchor
   (`legacy_handoff: true`) → the same labels, the anchor line with its legacy suffix; 12y a refusal (12f) → two calls,
   zero builder calls, the anchor log alone; 12z the log line `blind lens on fable` right after the anchor line (12a);
@@ -1075,7 +1082,7 @@ review or claims counted as a test author; a key whose value is no string (a lis
 that differs from the rule's at an edge (a part inside a name, an empty part, a character the split keeps or cuts); a
 process_exit check looser than the number 0; a refusal thrown as no Error (a bare string, a TypeError, a plain object that only names itself
 Error: a caller reads `e.message` off an Error); no relay for a legacy v1 anchor; a program that drops a key of the
-committed authored_by; an anchor digest in the relay prompt; a second `String.raw`.
+committed authored_by; a program that reads through a replace ref or a caller's `GIT_*` variable; an anchor digest in the relay prompt; a second `String.raw`.
 **B_f.** The rows on EX₀ (no relay, three lenses) → red; samples with each fault.
 **Mutants.** the candidates as fable, opus, sonnet (12ab: fable instead of opus) or as sonnet, opus, fable (12a: sonnet
 instead of fable); exact-name matching (12d, 12g: opus picked); the review key counted (12h: sonnet instead of fable);
@@ -1090,12 +1097,15 @@ alone (12g); a blank test that counts a no-break space or an em space as text, a
 no_authors check (12j); a process_exit check that reads any falsy value, a loose zero, a positive number alone or a
 missing key as passing, and the no_authors or the no_answer check run in another place in the order (12p); a list value
 counted as a part (12t); no relay for a legacy v1 anchor (12x); a program that keeps string values only, or only claims,
-tests and review (12u).
+tests and review (12u); a program whose git call lets replace refs on (12ac), one that keeps the caller's `GIT_*`
+variables (12ad), one that drops only some of them (12ad: `GIT_OBJECT_DIRECTORY` stays).
 **B_o.** The plugin's own committed handoffs, read at HEAD by the program the build writes:
 `docs/specs/loop-glue-handoff.json` (tests opus, kill_rows_after_build sonnet) → M fable;
 `docs/specs/pipeline-config-handoff.json` (tests fable) → M opus.
 **Tautology.** Each candidate wins in some row and loses in another; each refusal code has rows that reach it and no
-other; the integration rows read a real git object, so the program cannot fake its read. Every refusal row checks the kind of thing thrown too (the Error: the name and an `instanceof Error` test, not the
+other; the integration rows read a real git object, so the program cannot fake its read; 12ac and 12ad plant the forged
+copy where a program that trusts a replace ref or a caller variable would read it, with a pick that differs from 12a's.
+Every refusal row checks the kind of thing thrown too (the Error: the name and an `instanceof Error` test, not the
 text alone), so a build that throws the right text as a string, a TypeError or a look-alike object reads red in it;
 the test file lists the mutants by name (a descriptor that drops one reads red). Each edge row (a part inside a
 name, an empty part, a kept or cut character, a process_exit value, a pair of refusals, a list value, a legacy anchor,
