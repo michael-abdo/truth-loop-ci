@@ -35,9 +35,9 @@ so each test pairs with row 03a: lanes [lane-a, lane-b], judge_round 1, judge_ca
 each equivalents-judge prompt (equal counts, at least one) must be TL0's prompt for the row + a newline + the round
 block (FRESH, `of 3`, D, the lanes as JSON) + Kx (`` here). That half needs the build.
 
-C-GLB-02 (rows 02a-02bg, extensions 02a-pipeline and 15 rows with a `-` suffix: 02k-r2 02o-undef 02q-number
+C-GLB-02 (rows 02a-02bg, extensions 02a-pipeline and 16 rows with a `-` suffix: 02k-r2 02o-undef 02q-number
 02q-newline 02q-word 02w-r3 02w-undef 02aa-r2 02ae-nbsp 02ao-double 02av-undef 02av-pipeline 02av-resumed 02bb-above
-02bb-dots): a bad row holds one value from outside claims 0.2 and runs in each of its modes (plain and gate unless the
+02bb-dots 02bd-note): a bad row holds one value from outside claims 0.2 and runs in each of its modes (plain and gate unless the
 row names its modes: an extension of the doc's plain rows, since the tail rule binds every refusal; 02ap and 02aq name
 one mode each). A row may name `undefined_args` (02o-undef, 02w-undef, 02av-undef): build_row carries them, so the
 key stands present with the value undefined, which claims 0.1 reads as absent. It must throw a deliberate Error before any agent call (zero
@@ -102,7 +102,7 @@ ROWS = {  # the doc's rows plus listed extensions (rows-listed guard, R10)
     C02: [f"02{x}" for x in "abcdefghijklmnopq"] + ["02q-space"] + [f"02{x}" for x in "rstuvwxyz"]
     + [f"02a{x}" for x in "abcdefghijklmnopqrstuvwxyz"] + [f"02b{x}" for x in "abcdefg"] + ["02a-pipeline"]
     + ["02k-r2", "02o-undef", "02q-number", "02q-newline", "02q-word", "02w-r3", "02w-undef", "02aa-r2", "02ae-nbsp",
-       "02ao-double", "02av-undef", "02av-pipeline", "02av-resumed", "02bb-above", "02bb-dots"],  # the review's rows
+       "02ao-double", "02av-undef", "02av-pipeline", "02av-resumed", "02bb-above", "02bb-dots", "02bd-note"],  # the review's rows
 }
 MUTANTS = {  # the faults each claim names, plus listed extras (mutants-listed guard)
     C01: ["split-or-tag-when-fail-present", "tag-when-fail-present", "count-relay-when-coverage",
@@ -133,7 +133,7 @@ MUTANTS = {  # the faults each claim names, plus listed extras (mutants-listed g
           "dir-missing-test-by-key", "dir-checks-round-1-only", "dir-ascii-white-space-test",
           "repo-one-trailing-slash-stripped", "cap-test-by-key", "base-round-1-test-by-key",
           "round-refused-with-test-command", "round-refused-with-resumed-claims", "dir-above-test-plain-prefix",
-          "dir-dot-part-refused", "dir-two-dot-part-refused"],  # the last 17: the review's
+          "dir-dot-part-refused", "dir-two-dot-part-refused", "kill-note-refused-at-round-1"],  # the last 18: the review's
 }
 
 # ---- the round block (claims 0.1 JB): four lines, word for word from the doc; template_problems checks each against
@@ -718,7 +718,7 @@ def test_C_GLB_01_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
 
 @pytest.mark.parametrize("name", row_params(C02))
 def test_C_GLB_02_every_bad_value_throws_before_any_agent_and_names_the_arg(tmp_path, name):
-    """@claim C-GLB-02 · rows 02a-02bg, 02a-pipeline and the review's 15 extension rows: a value outside claims 0.2 (a bad value, a forbidden or a
+    """@claim C-GLB-02 · rows 02a-02bg, 02a-pipeline and the review's 16 extension rows: a value outside claims 0.2 (a bad value, a forbidden or a
     missing companion) throws a deliberate Error with zero agent calls, the message starting `truth-telling-loop: `,
     holding as whole words the names its rule names and no other of the four, ending ` [facts-sha256: none]` exactly
     under gate_scripts_dir; a row that also fails one of TL0's own checks throws TL0's message; a value 0.2 accepts

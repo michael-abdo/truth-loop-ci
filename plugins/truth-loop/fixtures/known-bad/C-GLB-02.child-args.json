@@ -1276,6 +1276,22 @@
    "pair": "02v",
    "today": "holds (TL0 reads none of the four args: it reaches its first call and refuses nothing); paired with 02v: red"
   },
+  "02bd-note": {
+   "why": "extension: round 1 with kill_sha and kill_note acme (a round 1 re-run after owner picks, with its note): kill_note belongs to kill_sha in every round",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "kill_sha": "def5678",
+     "kill_note": "acme",
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "kind": "good"
+   },
+   "pair": "02v",
+   "today": "holds (TL0 reads none of the four args: it reaches its first call and refuses nothing); paired with 02v: red"
+  },
   "02be": {
    "why": "R 2 with kill_sha and kill_note acme",
    "setup": {
@@ -2584,6 +2600,20 @@
     {
      "find": "p === '' || p === '.' || p === '..'",
      "replace": "p === '' || p === '.' || p.includes('..')"
+    }
+   ],
+   "problem_contains": "never reaches its first agent call"
+  },
+  {
+   "name": "kill-note-refused-at-round-1",
+   "why": "kill_note refused at R 1: a round 1 re-run with its note refused",
+   "rows": [
+    "02bd-note"
+   ],
+   "edits": [
+    {
+     "find": "  if (R >= 2 && A.kill_sha === undefined) throw",
+     "replace": "  if (R === 1 && A.kill_note !== undefined) throw glbFail('judge_round 1 never goes with kill_note')\n  if (R >= 2 && A.kill_sha === undefined) throw"
     }
    ],
    "problem_contains": "never reaches its first agent call"
