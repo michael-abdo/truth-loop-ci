@@ -10,9 +10,13 @@ with ".", is ignored). P: <id>.patch is a regular file (lstat) the script can re
 is not blank (str.strip); O: the same for <id>.out; Rl: O, and the .out text holds a result line (a count >= 1 of ASCII
 digits next to one of twelve outcome words, any case, as `N W`, `W: N` or `W=N`, or `W N`, neither glued to a letter, a
 digit or _ on its outer side). pairs = P and Rl; no_result = O without Rl; patch_only = P without O; out_only = Rl
-without P. Rows 09a-09o. Row 09g adds two lines the doc's sketch can hide: `0 failed, 2 passed` (missed by a build
+without P. Rows 09a-09x. Row 09g adds two lines the doc's sketch can hide: `0 failed, 2 passed` (missed by a build
 that reads the first match alone) and `0 failed 2` (missed by one that checks each match of a non-overlapping scan, as
-the zero count uses up the word); each holds a count >= 1 next to a word, so each makes a pair.
+the zero count uses up the word); each holds a count >= 1 next to a word, so each makes a pair. Rows 09p-09x close
+what the first fifteen leave open: an id with neither file lands in no list (09p); a file the script cannot read
+counts as absent (09q); a folder named like a file is no file (09r); ids and lane names sort by code point, never by
+file name, case-blind or natural order (09s, 09t); each outer-side guard and each separator rule, by side and form
+(09u, 09v); what blank means and how bytes decode (09w); an id cut by its suffix alone (09x).
 
 C-GLB-10. (a) no argument or more than one, (b) <dir> missing, not a folder or not readable, (c) <dir> with no lane,
 (d) a lane folder it cannot list: exit 2 and one stdout line {"ok": false, "error": "<token>: <detail>"} with the tokens
@@ -20,8 +24,9 @@ usage, no_dir, no_lane and unreadable_lane; no other exit code on these rows, no
 empty. (f) It only reads: every path under the tree, the cwd and HOME keeps its type, size, mode, mtime and bytes, and
 no path appears. (g) Two runs, and runs from two cwds, print the same bytes. (h) Its text imports only standard-library
 modules, names no process starter and calls no write. (i) Its lines hold no run data (slice A's classes (a) to (e),
-read with the C-GLB-<digits> family and this doc's own name as the two exceptions), and the agnostic check exits 0.
-Rows 10a-10o.
+read with the C-GLB-<digits> family and this doc's own name as the two exceptions), and the agnostic check exits 0;
+a shebang line reads as a machine path, so the script has none. Rows 10a-10q: 10p reads every 09 row that exits 0
+for an empty stderr and one stdout line, 10q runs each refusal row twice, from two cwds, for the same bytes.
 
 How (h) and (i) read, by the doc's letter: a name of (h) counts anywhere in the text, a comment or docstring included
 (a docstring that says "never starts a subprocess" reads red; `pty` stands as a whole word, so `empty` does not); a
@@ -56,15 +61,17 @@ reader, the doc pins, the descriptor check and the mutant runner each get known-
 for the named reason, beside controls that must stay quiet (lookalike names such as `empty` and `pos.replace(`, a read
 mode, this doc's own name, an own-family id).
 
-The sweep (R18 on the build half) ran offline, with its script outside the repo: each of the 40 edit mutants of the two
-descriptors planted in a scratch copy of SAMPLE, the row tests run on it through JUDGE_RUNS_CHECK; all 40 turn every row
-they name red (several turn more: an indented JSON line turns every 09 row red as well as 10i). write_samples(folder)
-writes the sample out; run this file with JUDGE_RUNS_CHECK=<folder>/judge_runs_check.py and every test reads green.
+The sweep (R18 on the build half) ran offline, with its script outside the repo: each of the 81 edit mutants of the two
+descriptors (58 and 23) planted in a scratch copy of SAMPLE, the named rows run on it as the real-script half runs
+them (SCRIPT set to the copy). All 81 turn every row they name red, and a row a mutant lists as same stays green
+(several mutants turn more rows red: an indented JSON line turns every 09 row red, and 10k, 10l, 10m and 10p, as well
+as 10i). write_samples(folder) writes the sample out; run this file with JUDGE_RUNS_CHECK=<folder>/judge_runs_check.py
+and every test reads green.
 
 Red today: judge_runs_check.py does not exist; `python3` exits 2 with "can't open file" and prints no JSON line, so
-every row test and every mutant test reads red on its last half (74 ids). Green today, by design: the meta tests and the
-two descriptor-and-doc guards (158 ids). None of them runs the real script; each guards this file's own oracle and
-helpers, and its NO is shown by its own fed cases.
+every row test and every mutant test reads red on its last half (126 ids: 24 + 17 rows, 60 + 25 mutants). Green today,
+by design: the meta tests and the two descriptor-and-doc guards (207 ids). None of them runs the real script; each
+guards this file's own oracle and helpers, and its NO is shown by its own fed cases.
 
 Not caught here (the doc's residuals and this file's limits): a judge that writes fake patch and output files (R1); a
 reused runs folder (R2); a runner that prints no count reads no_result (R5); a write outside the tree, the cwd and HOME;
@@ -614,6 +621,8 @@ def doc_problems(cid, text=None):
             p.append(f"{DOC_REL}: the write calls of (h) are not open( with {WRITE_MODES}, then {WRITE_NAMES}")
         if "sys.stdlib_module_names" not in t or "C-GLB-<digits>" not in t or "C-GLUE-<digits>" not in t:
             p.append(f"{DOC_REL}: (h) and (i) no longer name sys.stdlib_module_names and the family swap")
+        if "Class (d) reads a shebang line" not in " ".join(pred.split()):
+            p.append(f"{DOC_REL}: (i) no longer says that class (d) reads a shebang line as a machine path")
     return p
 
 
@@ -1480,7 +1489,7 @@ def check_mutant(cid, name, work, entry=None, sample=None):
 # ---- C-GLB-09 --------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("name", row_params(C09))
 def test_C_GLB_09_the_script_sorts_every_saved_fault_of_every_lane_into_exactly_one_list(name, tmp_path):
-    """@claim C-GLB-09 · rows 09a-09o: exit 0 and one stdout line holding {"ok": true, "lanes": ...}: each lane folder
+    """@claim C-GLB-09 · rows 09a-09x: exit 0 and one stdout line holding {"ok": true, "lanes": ...}: each lane folder
     once in code-point order (no dot name, no link), each lane's four lists in order, each id in exactly the one list
     the rules give (P, O, Rl by lstat, UTF-8 with replacement, str.strip, the runner-neutral result line), lists in
     code-point order without repeats."""
@@ -1505,7 +1514,7 @@ def test_C_GLB_09_the_descriptor_and_the_doc_agree_with_this_file():
 # ---- C-GLB-10 --------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("name", row_params(C10))
 def test_C_GLB_10_the_script_refuses_what_it_cannot_count_with_exit_2_and_only_reads(name, tmp_path):
-    """@claim C-GLB-10 · rows 10a-10o: each refusal exits 2 with one JSON line and its own token, never a traceback;
+    """@claim C-GLB-10 · rows 10a-10q: each refusal exits 2 with one JSON line and its own token, never a traceback;
     exit 0 leaves stderr empty; the tree, the cwd and HOME keep every byte, mode and mtime; two runs and two cwds print
     the same bytes; the text imports only the standard library, starts no process, writes nothing and holds no run
     data; the agnostic check exits 0."""
@@ -1521,7 +1530,8 @@ def test_C_GLB_10_each_planted_fault_turns_its_rows_red(name, tmp_path):
 
 def test_C_GLB_10_the_descriptor_and_the_doc_agree_with_this_file():
     """@claim C-GLB-10 · section 5 and R10: the descriptor holds every row and doc mutant and mirrors this file; the
-    doc still names the tokens, the (h) names and write calls and the (i) family swap this file reads."""
+    doc still names the tokens, the (h) names and write calls, the (i) family swap and the shebang note this file
+    reads."""
     p = fixture_problems(C10)
     assert not p, "\n".join(p)
 
@@ -1562,7 +1572,7 @@ COUNT_CASES = [  # (case, exit, stdout bytes, the phrase its problem must hold; 
 
 @pytest.mark.parametrize("case, code, out, phrase", COUNT_CASES, ids=[c[0] for c in COUNT_CASES])
 def test_C_GLB_09_the_output_judge_refuses_each_wrong_stdout_and_passes_the_right_one(case, code, out, phrase):
-    """@claim C-GLB-09 · the judge of rows 09a-09o reads stdout bytes strictly: one line, one object, ok true, the
+    """@claim C-GLB-09 · the judge of rows 09a-09x reads stdout bytes strictly: one line, one object, ok true, the
     lanes and lists in order, ids as strings; a single other byte of meaning reads red (green today: no script)."""
     p = count_problems(stdout_view(code, out, b""), ROWS09["09a"]["expect"])
     if phrase:
@@ -1647,6 +1657,75 @@ def test_C_GLB_10_the_snapshot_reads_a_shut_folder_by_lstat_and_restores_its_mod
         assert s["tree/runs/x"][4] is None and "tree/runs/x/f1.out" not in s
         assert stat.S_IMODE(os.lstat(lane).st_mode) == 0
     assert stat.S_IMODE(os.lstat(lane).st_mode) == mode
+
+
+ESC_CASES = [  # (the doc's spelling of a tick, the text it names)
+    ("plain", "plain"), ("\\n", "\n"), ("\\r\\n", "\r\n"), ("\\t", "\t"), ("\\f", "\f"), ("\\v", "\v"),
+    ("\\x00", "\x00"), ("\\x1c", "\x1c"), ("\\x1f", "\x1f"), ("\\x7f", "\x7f"), ("\\u0080", "\u0080"),
+    ("\\u0085", "\u0085"), ("\\u00a0", "\u00a0"), ("\\u2003", "\u2003"), ("3\\u00a0passed", "3\u00a0passed"),
+    ("failed 3\\u00e9", "failed 3\u00e9"), ("a\\v\\fb", "a\x0b\x0cb"),
+]
+
+
+@pytest.mark.parametrize("spelled, text", ESC_CASES, ids=[repr(c[0]) for c in ESC_CASES])
+def test_C_GLB_09_a_tick_spelled_with_a_backslash_reads_back_as_the_text_it_names(spelled, text):
+    """@claim C-GLB-09 · R10: the doc spells a control or non-ASCII character with a backslash (a letter for newline,
+    return, tab, form feed and vertical tab; x and two hex digits; u and four); esc and unescape give each other back
+    and esc prints plain ASCII with no raw control (green today: no script)."""
+    assert unescape(spelled) == text
+    assert esc(text) == spelled
+    assert all(32 <= ord(c) < 127 for c in esc(text))
+
+
+@pytest.mark.parametrize("spelled, text", [("\\x0b", "\x0b"), ("\\x0a", "\n"), ("\\x41", "A"), ("\\x4A", "J"),
+                                           ("\\u0041", "A"), ("\\u00A0", "\u00a0")])
+def test_C_GLB_09_a_hex_spelling_reads_back_for_any_character_in_either_case(spelled, text):
+    """@claim C-GLB-09 · R10: x with two hex digits and u with four name a character in upper or lower case, also one
+    that has a letter of its own (green today: no script)."""
+    assert unescape(spelled) == text
+
+
+@pytest.mark.parametrize("text", ["\\q", "\\x4g", "\\x4", "\\u12", "\\u12g4", "\\X41"])
+def test_C_GLB_09_a_backslash_that_names_no_character_stays_as_written(text):
+    """@claim C-GLB-09 · R10: only the five letters, x with two hex digits and u with four stand for a character; any
+    other backslash text stays as the doc wrote it, so a tick never changes by accident (green today: no script)."""
+    assert unescape(text) == text
+
+
+def test_C_GLB_09_the_tick_guard_reads_a_spelled_tick_by_the_text_it_names():
+    """@claim C-GLB-09 · R10: a doc tick that shows nowhere in its row's setup reads red, and a tick spelled with a
+    backslash counts by the text it names, never by its spelling (green today: no script)."""
+    nowhere = lambda p: [x for x in p if "shows nowhere in the row's setup" in x]  # noqa: E731
+    assert not nowhere(guard_problems(C09, "09w")) and not nowhere(guard_problems(C09, "09a"))
+    for row, ticks_, bad in (("09a", ["3 passed", "9 passed"], ["9 passed"]), ("09w", ["\\u00a1"], ["\\u00a1"]),
+                             ("09w", ["\\u00a0", "\\u2003"], []), ("09k", ["zzz/"], ["zzz/"]),
+                             ("09k", ["sub/", "<dir>"], [])):
+        saved = DOC_TICKS[row]
+        DOC_TICKS[row] = ticks_
+        try:
+            got = nowhere(guard_problems(C09, row))
+        finally:
+            DOC_TICKS[row] = saved
+        want = [f"row {row}: the doc's tick {t!r} shows nowhere in the row's setup" for t in bad]
+        assert got == want, f"row {row} ticks {ticks_}: want {want}; got {got}"
+
+
+def test_C_GLB_09_shut_takes_a_file_out_of_reach_and_gives_its_mode_back(tmp_path):
+    """@claim C-GLB-09 · row 09q: mode 000 on a file makes a read fail (else red, never a skip), and the mode comes
+    back after the block, also when the block raises (green today: no script)."""
+    top = build(tmp_path, TREE_09A)
+    path = os.path.join(top, "runs", "x", "f1.out")
+    mode = stat.S_IMODE(os.lstat(path).st_mode)
+    with shut(top, ["runs/x/f1.out"]):
+        assert stat.S_IMODE(os.lstat(path).st_mode) == 0
+        with pytest.raises(PermissionError):
+            open(path, "rb").close()
+    assert stat.S_IMODE(os.lstat(path).st_mode) == mode
+    with pytest.raises(RuntimeError):
+        with shut(top, ["runs/x/f1.out"]):
+            raise RuntimeError("the block fails")
+    assert stat.S_IMODE(os.lstat(path).st_mode) == mode
+    open(path, "rb").close()
 
 
 TEXT_CASES = [  # (case, text, the labels (h) gives)
@@ -1782,6 +1861,8 @@ DOC_FAULTS = [  # (claim, case, find (once in the claim's section), replace, a p
     (C10, "mutant-dropped-stderr", "stderr text on a row that exits 0 (10p); ", "", "stderr-on-bad-bytes"),
     (C10, "mutant-dropped-clock", "a refusal line that carries a clock or the cwd (10q); ", "",
      "refusal-carries-a-clock"),
+    (C10, "shebang-note-dropped", "Class (d) reads a shebang", "Class (d) reads a header",
+     "reads a shebang line as a machine path"),
 ]
 
 

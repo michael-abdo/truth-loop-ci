@@ -777,7 +777,9 @@ names none of `subprocess`, `os.system`, `os.popen`, `os.exec`, `os.spawn`, `pty
 `os.unlink`, `os.rmdir`, `os.mkdir`, `os.makedirs`, `os.rename`, `os.replace`, `.write_text(`, `.write_bytes(`,
 `.unlink(`, `.mkdir(`, `.touch(`). (i) Its lines hold no run data: no hit of C-GLUE-11's classes (a) to (e) (read with
 the family `C-GLB-<digits>` in place of `C-GLUE-<digits>` and this doc's name in place of slice A's), and the agnostic
-check (`agnostic_check.py --root . --deny <the user's list>`, from the plugin root) exits 0.
+check (`agnostic_check.py --root . --deny <the user's list>`, from the plugin root) exits 0. Class (d) reads a shebang
+line (`#!` and the env program under the usr root) as a machine path, so the script carries none; it runs as
+`python3 -I <script>`.
 **Scope** the new script. **Evidence** E1 + E3.
 **Rows.** 10a no argument; 10b two arguments; 10c `<dir>` missing; 10d `<dir>` a file; 10e `<dir>` empty; 10f `<dir>`
 holding only a file, a dot folder and a symbolic link to a folder; 10g `<dir>` with mode 000 (restored after; a user that
