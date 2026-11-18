@@ -568,20 +568,54 @@ a row at R 1 passes no judge_base_sha (C-GLB-02).
   report: stdout}; coverage lane-a {2,2,0,""}, lane-b {1,1,0,""} → LS lane-b [`0 saved runs counted, 1 reported run`,
   `1 saved faults without a complete run`].
 
+Variant rows added in review, each beside a rule that a looser reading would still pass (each runs plain and gate):
+- 06s-one the relay answers ok `1` with exit 0 and a readable report → [`saved runs not counted (ok 1)`] in every lane
+  (ok must be exactly true); 06s-string ok `"true"` → [`saved runs not counted (ok "true")`] (WHAT prints through J*, the
+  quotes kept); 06s-missing no ok key → [`saved runs not counted (ok undefined)`].
+- 06r-string exit `"0"` → [`saved runs not counted (exit "0")`]; 06r-missing no exit key → [`saved runs not counted (exit
+  undefined)`] (exit must be exactly the number 0).
+- 06q-array the relay answers `[]` → [`saved runs not counted (no answer)`] (an array is no answer).
+- 06u-array a report `{"ok": true, "lanes": []}` → [`saved runs not counted (report unreadable)`] (lanes must be an
+  object); 06w-one a report `{"ok": 1, "lanes": …}` over valid lanes → `report unreadable` (the report's own ok must be
+  exactly true).
+- 06v-patch lane-a `patch_only` is the string `"f4"`; 06v-out lane-a `out_only` is the number 5; 06v-nores lane-a
+  `no_result` is null; 06v-second lane-a `pairs` is `["f1", "f2", 3]` (the third item no string); 06v-last lane-b `pairs`
+  is the string `"g1 g2"` (the last lane of LANES) → each [`saved runs not counted (report unreadable)`] in every lane.
+- 06e-three lane-a has three different entries (unrun 1, 0 and 2) → lane-a [`3 coverage entries`] alone: r2 counts every
+  entry, and no entry gets read as the lane's one entry (06e's two entries read alike, so it cannot show that).
+- 06n-impossible R 1, lane-b {0,0,1,""} (planted 0, run 0, unrun 1) → lane-b [`impossible counts (planted 0, run 0,
+  unrun 1)`] only: r5 needs possible counts, so `planted 0 in round 1` stays out.
+- 06d-near coverage entries for `Lane-A`, `lane-b ` (a trailing space), `lane-a2` and the list `["lane-b"]` → both lanes
+  [`no coverage entry`]: an entry belongs to lane k only when its lane is exactly the string k.
+- 06m-absent V lists lane-a only while lane-b reports run 2 → lane-b [`0 saved runs counted, 2 reported run`] (a lane V
+  lacks counts 0 saved runs; it never falls back to the reported run).
+- 06c-ws 06c with a why of a tab, a no-break space, an ideographic space, a byte order mark and a newline →
+  [`1 planted faults unrun (no why given)`]. White space reads as JS `\s` reads it: U+0009 to U+000D, U+0020, U+00A0,
+  U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000 and U+FEFF.
+
 **Violation.** A lane that should read unchecked gets no survivor, or a clean lane gets one; a reason missing, extra,
 reworded or out of order; LS out of LANES order or ahead of the judge's survivors; a lane survivor without its four
 texts or tagged closed; a count answer that fails COUNT_OK read as counted; an inherited value read as a lane.
 **B_f.** The unchecked rows on TL₀ (it adds no lane survivor: 06m, the design's case, ends in a handoff) → red; samples:
 trust the judge's counts and skip the relay (06l, 06m, 06ah); compare pairs with planted instead of run (06ab); the
-floor in every round (06o red: a false survivor) or never (06n); take the first of two entries (06e); floor or round a
-fraction (06i); read `"3"` as 3 (06k); skip r3's sum test (06h); accept exit 0 with ok false (06s); parse the
+floor in every round (06o red: a false survivor) or never (06n), or without the possible-counts test (06n-impossible);
+take the first or the last of several entries, or stop r2 at exactly two (06e-three); floor or round a fraction (06i); read `"3"` as 3 (06k); skip r3's sum test (06h); accept exit 0 with ok false (06s); parse the
 report leniently (06t, 06u, 06v, 06w, 06x); read `V.lanes[k]` without an own-key test (06aa: Object's constructor read as a
-lane); count lanes outside LANES (06af); sort LS (06ac); r8 dropped (06y, 06z); the why trimmed (06b-pad).
-**Mutants.** the samples above, one per reason test (r1 to r8 each removed) and one per COUNT_OK part (each removed);
-null-oracle: one reason text perturbed.
+lane); count lanes outside LANES (06af); sort LS (06ac); r8 dropped (06y, 06z); the why trimmed (06b-pad); a why that
+counts only the space as white space (06c-ws); a count part loosened: ok truthy or absent read as true (06s-one,
+06s-missing), exit read with `!=` or `Number()` or absent read as 0 (06r-string, 06r-missing), an array read as the
+answer (06q-array) or as V.lanes (06u-array), the report's ok truthy (06w-one); one list left unchecked (06v-patch,
+06v-out, 06v-nores), the items past the first (06v-second) or the last lane (06v-last); WHAT printing ok or exit without
+J* (06s-string, 06r-string); a lane matched by trim, case, `includes`, `startsWith` or `==` (06d-near); a lane V lacks
+counted as its reported run (06m-absent).
+**Mutants.** the samples above, one per reason test (r1 to r8 each removed) and one per COUNT_OK part (each removed
+and each loosened as listed); null-oracle: one reason text perturbed.
 **Tautology.** Each reason has a row where it alone fires and a row where a near neighbour does not (06n and 06o; 06l and
 06a; 06y and 06a), so a wider or narrower test reads red; 06ah reads the script's real output, so the code and the
-script cannot agree on a private format; 06x proves the stub's schema fill never reads as counted. Metric honesty: an
+script cannot agree on a private format; 06x proves the stub's schema fill never reads as counted. Each COUNT_OK part
+has a row where only it fails (06q-array, 06r-string, 06r-missing, 06s-one, 06s-missing, 06u-array, 06v-patch, 06v-out,
+06v-nores, 06v-second, 06v-last, 06w-one), and a row with a near-miss lane (06d-near), a hidden white-space why (06c-ws),
+three entries (06e-three) and an absent lane (06m-absent) shows what an exact match changes. Metric honesty: an
 unread count is UNKNOWN and reads unchecked in every lane, never "0 of 0".
 **Today.** red (no lane survivor exists).
 
@@ -611,6 +645,16 @@ with fail `"closed"`.
 - 07l R 1, C 2, [Cl] → MO, `re-run judge round 1`; 07m R 2, C 2, [A] → MO (the cap).
 - 07n R 1, C 3, [A] and a lane survivor → MB, A's item first.
 - 07o a survivor whose breaks reads `owner picks: x | y` → verbatim inside its item (no escaping).
+- 07h-array R 2, two survivors whose fail reads `["closed"]` and `[["closed"]]` → MB with `2 mutant(s)`, each FAIL-OPEN,
+  no owner part (a tag is closed only for the string itself, never for a list that holds it).
+- 07k-mo R 3, C 3, 30 open and 30 closed survivors of 120-character texts → MO whose LO holds 2,500 characters; LB is
+  empty and no `(row: ` shows.
+- 07k-astral R 2, C 3, one open and one closed survivor whose breaks hold 1,400 emoji (U+1F600, two UTF-16 code units
+  each) → MB; LB ends after 1,245 emoji and LO after 1,246. A character here is a UTF-16 code unit, as `slice(0, 2500)`
+  counts it (the cut TL₀'s own equivalents throw makes); a cut by code points reads red. Every other row holds ASCII
+  texts, where both readings agree.
+- 07a-default R 2 with no `judge_cap`, [A] → MB, no owner part; 07d-default R 3 with no `judge_cap`, [A] → MO, `re-run
+  judge round 3` (C is 3 when judge_cap is absent, §0.1; the round is the cap at 3).
 
 **Violation.** A handoff while S is not empty; a kill row named in MO; a FAIL-CLOSED survivor among the kill rows before
 the cap; an open survivor among the kill rows at the cap; an unknown tag read as closed; a count, a tag, an item order,
@@ -619,9 +663,12 @@ the separator, the cut length or the round number off; the throw without TL's ta
 **Mutants.** the cap test `R >= C - 1` (07a red); closed survivors among the kill rows before the cap (07b); the cap
 round still asking for kill rows (07d); a handoff at the cap with picks recorded in the result instead (07d, 07e: option
 (a) built by mistake); `fail !== 'open'` read as closed (07h: missing reads closed); `fail.toLowerCase()` (07h:
-`"CLOSED"`); the count as |S| in MB (07c); no cut (07k) or a cut at 1,500 (07k); the round number from judge_cap (07b);
-the throw built with `new Error` instead of TL's helper (07j); LO built from itemB (07b: a kill row shows); null-oracle:
-one word of MB or MO perturbed.
+`"CLOSED"`); the tag read with `==`, through `String()` or from the first item of a list (07h-array: `["closed"]` reads
+closed); the count as |S| in MB (07c); no cut (07k) or a cut at 1,500 (07k); the owner-pick list of the cap message uncut
+or cut at 2,000 (07k-mo); either list cut by code points, not code units (07k-astral); C taken as 2, 4 or 5 when judge_cap
+is absent (07a-default, 07d-default); either list joined with a comma, not a bar (07c, 07e); the round number from
+judge_cap (07b); the throw built with `new Error` instead of TL's helper (07j); LO built from itemB (07b: a kill row
+shows); null-oracle: one word of MB or MO perturbed.
 **Tautology.** MB and MO come from this doc and S from the row; every tag value outside the one exact string has a row
 (07h), so a lax test cannot pass; the cap and pre-cap rows mirror each other (07a and 07d, 07b and 07l, 07m).
 **Today.** red.
@@ -642,13 +689,17 @@ four keys each; log `3 survivors`. 08b gate, S empty → equal to TL₀'s facts 
 one row as R 2 and as R 3 with C 4, and as R 1 with C 4 (no judge_base_sha), the same answers → identical facts-write
 prompts and files. 08d plain, R 2, 07c → logs equal TL₀(row, S)'s. 08e 06a (S empty) → `returned` equals TL₀'s. 08f the
 first facts write of 08a equals TL₀'s. 08g a long `why` and a tag of `"closed"` in the answer → the facts-write prompt
-holds neither. 08h 08a run twice → identical records and the same facts sha256.
+holds neither. 08h 08a run twice → identical records and the same facts sha256. 08i gate, S empty, the judge's answer
+calls one mutant equivalent (`{mutant, reason}`) → the facts hold `equivalent: [{mutant}]` (TL₀'s writer drops the
+reason), and the file, the logs and `returned` equal TL₀'s. 08j 08a with the same equivalent entry → the facts keep that
+one entry beside S (the round does not reach the equivalent list).
 **Violation.** A round, cap, folder, tag or coverage value in the facts; a survivor with a fifth key or a key missing;
 lane survivors left out of the facts (the review gate would then pass `judge_survivors` beside a throw); the log counting
 only the judge's survivors; a returned key added or dropped.
 **B_f.** 08a on TL₀ (its facts hold the judge's two survivors only) → red; samples that write `fail` into each survivor
 (08a, 08g), add a `round` slot (08c), drop LS from the facts (08a), log the judge's count (08a: `2 survivors`), add the
-count relay's answer to `returned` (08e).
+count relay's answer to `returned` (08e), keep the equivalent entry's reason in the facts (08i, 08j) or drop the
+judge's equivalent list in round mode (08i, 08j).
 **Mutants.** the samples above; the first facts write moved after the relay (08f); null-oracle: one survivor of the
 expected S dropped.
 **Tautology.** The oracle is TL₀ itself on the S-row, so the shape truth_gate.py reads (C-TRUTH-11, -13) and the echo it
