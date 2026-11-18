@@ -1055,7 +1055,8 @@ suffix.
   `["opus"]` → no_authors; 12j also tests holding only a no-break space and an em space → no_authors, and tests `""`
   with kill_rows_after_build `"opus fable sonnet"` (no model left) → no_authors (the first listed refusal wins).
 - 12o the relay answers null → no_answer; 12p process_exit 1 → no_answer; 12q no authored_by key → no_answer; 12r the
-  answer is a list → no_answer; 12p also process_exit `false`, `"0"`, null and no process_exit key (12a's authored_by
+  answer is a list → no_answer; 12o-err 12o's setup read as a thrown value: throws `execute: blind lens refused:
+  no_answer`, `threw_name` Error, the value an instance of Error, labels `anchor:start`, `blind:authors`; 12p also process_exit `false`, `"0"`, null and no process_exit key (12a's authored_by
   each) → no_answer, and process_exit 1 with X null, with tests `""`, or with every candidate taken → no_answer (it
   comes before no_authors and no_model).
 - Integration (the row answers `anchor:start` with a temp git repo's commit and path, and the stub runs the authors
@@ -1072,8 +1073,8 @@ suffix.
 builder call, with another code, in another order than no_answer, no_authors, no_model, or none when the rule says so;
 review or claims counted as a test author; a key whose value is no string (a list included) counted; a match or a split
 that differs from the rule's at an edge (a part inside a name, an empty part, a character the split keeps or cuts); a
-process_exit check looser than the number 0; a refusal thrown as no Error (a bare string, a TypeError: a caller reads
-`e.message`); no relay for a legacy v1 anchor; a program that drops a key of the
+process_exit check looser than the number 0; a refusal thrown as no Error (a bare string, a TypeError, a plain object that only names itself
+Error: a caller reads `e.message` off an Error); no relay for a legacy v1 anchor; a program that drops a key of the
 committed authored_by; an anchor digest in the relay prompt; a second `String.raw`.
 **B_f.** The rows on EX₀ (no relay, three lenses) → red; samples with each fault.
 **Mutants.** the candidates as fable, opus, sonnet (12ab: fable instead of opus) or as sonnet, opus, fable (12a: sonnet
@@ -1081,8 +1082,8 @@ instead of fable); exact-name matching (12d, 12g: opus picked); the review key c
 the claims key counted (12i: sonnet instead of fable); `kill_rows_after_build` ignored (12c: no change, so 12e reads it:
 fable instead of sonnet); a blank tests value taken (12j); a value that is no string read through J (12t2: sonnet
 instead of opus); two refusal codes merged (12o and 12m read alike); the relay run with a phase; the relay after the
-first builder call (12x); a second `String.raw` for the program (12aa); a refusal thrown as a bare string or as a TypeError in place of an
-Error, each of the three codes (12o, 12j, 12f); null-oracle: one expected model perturbed. The
+first builder call (12x); a second `String.raw` for the program (12aa); a refusal thrown as a bare string, as a TypeError or as a plain object named Error in place of an
+Error, each of the three codes (12o-err, 12j, 12f); null-oracle: one expected model perturbed. The
 edges: a match by prefix only or one that keeps empty parts (12d); a split that keeps no dot, no underscore, no dash or
 no digit inside a part, or cuts at white space and a few marks only, at every non-word character, or keeps letters
 alone (12g); a blank test that counts a no-break space or an em space as text, and the no_model check run before the
@@ -1094,8 +1095,9 @@ tests and review (12u).
 `docs/specs/loop-glue-handoff.json` (tests opus, kill_rows_after_build sonnet) → M fable;
 `docs/specs/pipeline-config-handoff.json` (tests fable) → M opus.
 **Tautology.** Each candidate wins in some row and loses in another; each refusal code has rows that reach it and no
-other; the integration rows read a real git object, so the program cannot fake its read. Every refusal row checks the kind of thing thrown too (the Error, not the text alone), so a build that throws the
-right text as a string or a TypeError reads red in it. Each edge row (a part inside a
+other; the integration rows read a real git object, so the program cannot fake its read. Every refusal row checks the kind of thing thrown too (the Error: the name and an `instanceof Error` test, not the
+text alone), so a build that throws the right text as a string, a TypeError or a look-alike object reads red in it;
+the test file lists the mutants by name (a descriptor that drops one reads red). Each edge row (a part inside a
 name, an empty part, a kept or cut character, a process_exit value, a pair of refusals, a list value, a legacy anchor,
 an extra key of authored_by) gives a different answer under the nearest wrong rule, so a build with that rule reads red
 there; the mutants above plant each one.

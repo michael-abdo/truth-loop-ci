@@ -925,6 +925,37 @@
    "today": "observed on EX0: no blind:authors call and no refusal: 6 calls, u1 verified"
   },
   {
+   "name": "12o-err",
+   "why": "12o's setup, the refusal read as a thrown value: the message, an Error (name Error, and an instance of Error), the two calls: a caller reads e.message off an Error",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "blind:authors": null
+    }
+   },
+   "expect": {
+    "refusal": "no_answer",
+    "throws": "execute: blind lens refused: no_answer",
+    "threw_name": "Error",
+    "labels": [
+     "anchor:start",
+     "blind:authors"
+    ]
+   },
+   "today": "observed on EX0: no blind:authors call and no refusal: 6 calls, u1 verified"
+  },
+  {
    "name": "12p",
    "why": "process_exit 1 with 12a's authored_by: no_answer",
    "setup": {
@@ -2159,7 +2190,7 @@
   {
    "name": "refusal-thrown-as-a-string",
    "rows": [
-    "12o",
+    "12o-err",
     "12j",
     "12f"
    ],
@@ -2182,7 +2213,7 @@
   {
    "name": "refusal-thrown-as-a-TypeError",
    "rows": [
-    "12o",
+    "12o-err",
     "12j",
     "12f"
    ],
@@ -2198,6 +2229,29 @@
     {
      "find": "throw new Error('execute: blind lens refused: no_model')",
      "replace": "throw new TypeError('execute: blind lens refused: no_model')"
+    }
+   ],
+   "problem_contains": "the thrown value is no Error"
+  },
+  {
+   "name": "refusal-thrown-as-an-object-named-Error",
+   "rows": [
+    "12o-err",
+    "12j",
+    "12f"
+   ],
+   "edits": [
+    {
+     "find": "throw new Error('execute: blind lens refused: no_answer')",
+     "replace": "throw { name: 'Error', message: 'execute: blind lens refused: no_answer' }"
+    },
+    {
+     "find": "throw new Error('execute: blind lens refused: no_authors')",
+     "replace": "throw { name: 'Error', message: 'execute: blind lens refused: no_authors' }"
+    },
+    {
+     "find": "throw new Error('execute: blind lens refused: no_model')",
+     "replace": "throw { name: 'Error', message: 'execute: blind lens refused: no_model' }"
     }
    ],
    "problem_contains": "the thrown value is no Error"
