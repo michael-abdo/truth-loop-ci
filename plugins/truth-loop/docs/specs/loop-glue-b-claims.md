@@ -393,9 +393,14 @@ judge_runs_dir: 02w missing (R 1); 02x `@OUT@/runs` with no judge_round; 02y `ru
 folder above `@REPO@`; 02al `null`; 02am `42`; 02an `""`; 02ao repo passed as `@REPO@/` (a trailing slash) and D
 `@REPO@/runs`.
 **Rows (bad, extension).** The tests add these (plain and gate, R 1 and D `@OUT@/runs` unless the row says otherwise).
-judge_cap: 02k-r2 `2.5` at R 2. judge_base_sha (R 2, kill_sha `def5678`): 02o-undef present with the value `undefined`;
+judge_cap: 02k-r2 `2.5` at R 2; 02j-inf `Infinity` (R 1; JS reads JSON `1e999` as Infinity, and the stub's JSON round
+trip turns it into null, so the row names `infinite_args`, keys the stub sets to Infinity inside the workflow's realm,
+beside `undefined_args`). judge_round: 02c-inf `Infinity` (the same way) with judge_cap `5`: the message names
+judge_round alone (an Infinity that slips past the round's own test lands on the above-cap rule, which names judge_cap
+too). judge_base_sha (R 2, kill_sha `def5678`): 02o-undef present with the value `undefined`;
 02q-number the number `1234567` (all digits: the pattern matches its text, but the value holds no string); 02q-newline
-`"abc1234\n"` (a git read's raw output); 02q-word `"develop"` (7 lower-case letters, not all hex). judge_runs_dir:
+`"abc1234\n"` (a git read's raw output); 02q-word `"develop"` (7 lower-case letters, not all hex); 02q-dash
+`"abc-1234"` (a dash: the class is the 16 hex digits, nothing else). judge_runs_dir:
 02w-r3 missing at R 3 (judge_base_sha `abc1234`, kill_sha `def5678`); 02w-undef present with the value `undefined` (R 1);
 02aa-r2 `@OUT@/runs/` at R 2; 02ae-nbsp `@OUT@/runs` + U+00A0 + `r1` (white space is `\s`, not the ASCII blanks alone);
 02ao-double repo passed as `@REPO@//` and D `@REPO@/runs` (every trailing slash of the repo goes, not one). 02a-pipeline
@@ -439,8 +444,10 @@ helper (02ap: no tail); one generic message that names all four args (every bad 
 (each good row has one). Extension mutants (the tests add them): the cap check in round 1 alone (02k-r2); a missing
 judge_base_sha or judge_runs_dir read from the key alone, so `undefined` counts as there and the value check answers with
 the wrong names (02o-undef, 02w-undef); the same by-key read of judge_cap and of judge_base_sha at R 1, refusing a good
-row (02av-undef); no type test on judge_base_sha (02q-number); the sha pattern ending `\s*$` (02q-newline) or taking any
-lower-case letter (02q-word); the missing-D check and the folder checks in round 1 alone (02w-r3, 02aa-r2); an ASCII-only
+row (02av-undef); no type test on judge_base_sha (02q-number); the sha pattern ending `\s*$` (02q-newline), taking a dash (02q-dash) or taking any
+lower-case letter (02q-word); the cap's integer test as `Math.floor(v) === v` (02j-inf: an Infinity cap passes, one no
+round reaches); the round's integer test as `typeof R !== 'number' || R < 1 || R % 1` with the cap test `R > C` (02c-inf:
+Infinity gets the above-cap message, which names judge_cap too); the missing-D check and the folder checks in round 1 alone (02w-r3, 02aa-r2); an ASCII-only
 white-space test (02ae-nbsp); one trailing slash of the repo stripped, not every one (02ao-double); the not-above test as
 a plain prefix without the `/` (02bb-above refused); a part refused when it starts with a dot or when it holds two dots
 (02bb-dots refused); a round refused beside test_command (02av-pipeline), beside resumed claims (02av-resumed) or beside
@@ -452,8 +459,9 @@ freeze (T8): the reason a bad value throws instead of reading as absent. The nam
 arg (it holds the bad one too and points at none). Each extension good row differs from a bad row by one value as well
 (02av-undef from 02a, 02av-pipeline from 02a-pipeline, 02av-resumed from 02au, 02bb-above from 02ak, 02bb-dots from
 02ac, 02bd-note from 02v), and a companion given as `undefined` stands on both sides (02o-undef and 02w-undef bad,
-02av-undef good), so a presence test on the key alone fails one side. NaN and Infinity cannot reach the child (the args
-arrive as JSON, which has neither), so no row names them.
+02av-undef good), so a presence test on the key alone fails one side. Infinity can reach the child (JS reads JSON `1e999` as
+Infinity; NaN has no JSON text), so 02j-inf and 02c-inf name it: an integer test that lets it through leaves a cap no
+round reaches or a refusal that names the wrong arg.
 **Today.** TL₀ reads none of N: every bad row runs on → red; the good rows hold, each paired with a bad row of the same
 rule.
 

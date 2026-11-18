@@ -264,6 +264,46 @@
    },
    "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
   },
+  "02j-inf": {
+   "why": "extension: judge_cap Infinity (JSON 1e999 reads as Infinity in a JS realm; the stub sets it there): never an integer, so refused, not a cap no round reaches",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_cap": 1,
+     "judge_runs_dir": "@OUT@/runs"
+    },
+    "infinite_args": [
+     "judge_cap"
+    ]
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_cap"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02c-inf": {
+   "why": "extension: judge_round Infinity with judge_cap 5: refused by the round's own rule (names judge_round alone), never by the above-cap rule (which also names judge_cap)",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_cap": 5,
+     "judge_runs_dir": "@OUT@/runs"
+    },
+    "infinite_args": [
+     "judge_round"
+    ]
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_round"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
   "02l": {
    "why": "judge_cap \"3\"",
    "setup": {
@@ -395,6 +435,24 @@
    "setup": {
     "args": {
      "judge_base_sha": " abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs",
+     "judge_round": 2
+    }
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_base_sha"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02q-dash": {
+   "why": "extension: judge_base_sha \"abc-1234\" (a dash: the sha is hex only, the class holds no dash)",
+   "setup": {
+    "args": {
+     "judge_base_sha": "abc-1234",
      "kill_sha": "def5678",
      "judge_runs_dir": "@OUT@/runs",
      "judge_round": 2
@@ -2617,6 +2675,52 @@
     }
    ],
    "problem_contains": "never reaches its first agent call"
+  },
+  {
+   "name": "sha-class-takes-a-dash",
+   "why": "the sha class `[0-9a-f-]`: a dashed value passes and runs the whole review",
+   "rows": [
+    "02q-dash"
+   ],
+   "edits": [
+    {
+     "find": "/^[0-9a-f]{7,40}$/.test(A.judge_base_sha)",
+     "replace": "/^[0-9a-f-]{7,40}$/.test(A.judge_base_sha)"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "cap-integer-test-by-floor",
+   "why": "the cap's integer test as `Math.floor(v) === v`: Infinity passes, a cap no round ever reaches",
+   "rows": [
+    "02j-inf"
+   ],
+   "edits": [
+    {
+     "find": "!(Number.isInteger(A.judge_cap) && A.judge_cap >= 2)",
+     "replace": "!(Math.floor(A.judge_cap) === A.judge_cap && A.judge_cap >= 2)"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "round-integer-test-without-isInteger",
+   "why": "the round test as `typeof R !== 'number' || R < 1 || R % 1` and `R > C`: Infinity passes the round test (Infinity % 1 is NaN) and is refused by the above-cap rule, which names judge_cap too",
+   "rows": [
+    "02c-inf"
+   ],
+   "edits": [
+    {
+     "find": "if (!(Number.isInteger(R) && R >= 1))",
+     "replace": "if (typeof R !== 'number' || R < 1 || R % 1)"
+    },
+    {
+     "find": "if (!(R <= C))",
+     "replace": "if (R > C)"
+    }
+   ],
+   "problem_contains": "other new args"
   }
  ]
 }
