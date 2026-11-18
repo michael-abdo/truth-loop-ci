@@ -1,0 +1,163 @@
+{
+  "claims": {
+    "C-GLB-01": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GLB-01.child-args.json",
+      "tests": [
+        "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_child_args.py"
+      ],
+      "title": "Without the four new TL args, the child runs exactly as today in every mode, whatever the judge answers"
+    },
+    "C-GLB-02": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GLB-02.child-args.json",
+      "tests": [
+        "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_child_args.py"
+      ],
+      "title": "Every bad value or missing companion of a new TL arg throws before any agent call and names the arg"
+    },
+    "C-GLB-03": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GLB-03.child-judge.json",
+      "tests": [
+        "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_child_judge.py"
+      ],
+      "title": "In round mode, each judge prompt is today's prompt, then the round block chosen by the round kind, then the KILL line"
+    },
+    "C-GLB-04": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GLB-04.child-judge.json",
+      "tests": [
+        "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_child_judge.py"
+      ],
+      "title": "In round mode, the judge schema requires a coverage list and a fail tag on each survivor, and nothing else changes"
+    },
+    "C-GLB-05": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GLB-05.child-judge.json",
+      "tests": [
+        "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_child_judge.py"
+      ],
+      "title": "In round mode, one count relay runs right after the judge answers, with an exact prompt; every other call stays today's"
+    },
+    "C-GLB-06": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GLB-06.child-end.json",
+      "tests": [
+        "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_child_end.py"
+      ],
+      "title": "In round mode, the code adds one open survivor per lane whose coverage or saved runs do not check out, with every reason in order"
+    },
+    "C-GLB-07": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GLB-07.child-end.json",
+      "tests": [
+        "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_child_end.py"
+      ],
+      "title": "The end of a round-mode review splits survivors into kill rows and owner picks, and the child throws while any remains"
+    },
+    "C-GLB-08": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GLB-08.child-end.json",
+      "tests": [
+        "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_child_end.py"
+      ],
+      "title": "The facts file keeps today's shape and holds S; the round never enters it; logs and the result stay today's"
+    },
+    "C-GLB-09": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GLB-09.runs-check.json",
+      "tests": [
+        "plugins/truth-loop/skills/truth-telling/scripts/test_judge_runs_check.py"
+      ],
+      "title": "judge_runs_check.py sorts every saved fault of every lane folder into exactly one list, by a runner-neutral result line"
+    },
+    "C-GLB-10": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GLB-10.runs-check.json",
+      "tests": [
+        "plugins/truth-loop/skills/truth-telling/scripts/test_judge_runs_check.py"
+      ],
+      "title": "judge_runs_check.py refuses a folder it cannot count with exit 2, and only reads"
+    },
+    "C-GLB-11": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GLB-11.execute.json",
+      "tests": [
+        "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py"
+      ],
+      "title": "Without blind_lens, or with false, execute runs exactly as today; a non-boolean throws first; the one new arg is the only new read"
+    },
+    "C-GLB-12": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GLB-12.execute.json",
+      "tests": [
+        "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py"
+      ],
+      "title": "With blind_lens true, one authors relay picks the blind model from the handoff's authored_by, or the run refuses before any builder"
+    },
+    "C-GLB-13": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GLB-13.execute.json",
+      "tests": [
+        "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py"
+      ],
+      "title": "With blind_lens true, a fourth lens runs after the three in every round; its FAIL-OPEN findings block, the rest become notes"
+    },
+    "C-GLB-14": {
+      "known_bad": "plugins/truth-loop/fixtures/known-bad/C-GLB-14.static.json",
+      "tests": [
+        "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_static.py"
+      ],
+      "title": "Both SKILL.md files name the change where their args and lenses sit, and the blocked section names the test-author route"
+    }
+  },
+  "hash": "ff259db98b2d2d2f12ef3f1fc53dfa865c966dabeef47aaf30d9e924d2f872c3",
+  "header": "GENERATED by claims_check.py \u2014 do not edit; a wrong map gets a generator fix",
+  "id_pattern": "C-GLB-[0-9]+",
+  "report": {
+    "counts": {
+      "claims": 14,
+      "claims_with_tests": 14,
+      "known_bad": 14,
+      "source_pins": 11,
+      "table_row_definitions": 0,
+      "test_files": 6
+    },
+    "exit": 0,
+    "findings": {
+      "duplicate_ids": [],
+      "malformed_ids": {},
+      "malformed_pins": [],
+      "missing_known_bad": [],
+      "orphan_claims": [],
+      "orphan_tests": [],
+      "source_drift": [],
+      "unknown_ids": {}
+    },
+    "fixtures_checked": true,
+    "map_hash": "ff259db98b2d2d2f12ef3f1fc53dfa865c966dabeef47aaf30d9e924d2f872c3",
+    "ok": true
+  },
+  "sources": [
+    {
+      "path": "plugins/truth-loop/docs/specs/loop-glue-b-claims.md",
+      "sha256": "e7642c1e64ce5f4eeafa45719acbc2faa1ccf088e1c0a695c9b6f37b2dea5890"
+    }
+  ],
+  "tests": {
+    "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py": [
+      "C-GLB-11",
+      "C-GLB-12",
+      "C-GLB-13"
+    ],
+    "plugins/truth-loop/skills/truth-telling/scripts/test_judge_runs_check.py": [
+      "C-GLB-09",
+      "C-GLB-10"
+    ],
+    "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_child_args.py": [
+      "C-GLB-01",
+      "C-GLB-02"
+    ],
+    "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_child_end.py": [
+      "C-GLB-06",
+      "C-GLB-07",
+      "C-GLB-08"
+    ],
+    "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_child_judge.py": [
+      "C-GLB-03",
+      "C-GLB-04",
+      "C-GLB-05"
+    ],
+    "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_static.py": [
+      "C-GLB-14"
+    ]
+  }
+}
