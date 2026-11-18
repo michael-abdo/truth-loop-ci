@@ -1315,6 +1315,20 @@ string, another error type or a look-alike object (C-GLB-12, kill rounds 1 and 2
    lines before it ships? Default: the hand scan (as slice A's item 13(b)); wording gaps stay open questions under the
    I2 severity rule.
 
+7. **Owner picks after the truth loop** (2026-11-18: three judge rounds under the round cap, 5 → 4 → 0 survivors;
+   the owner picked three questions in one selector, with a before/after example each; every pick equals its
+   default, so no row changes): (a) item 3, the order opus, fable, sonnet stands, and the blind lens runs only on a
+   run that passes `blind_lens`; (b) item 6, a hand scan: before the build ships, the orchestrator greps both SKILL.md
+   files for the two stale strings and shows the output, and no row checks it; (c) the judge's sha note: the sweep
+   rows try printable ASCII only, so a build that took a non-ASCII look-alike (a full-width digit, an accented letter)
+   or a control character other than newline would pass every row; this stays an open gap. Items 1, 2, 4 and 5 keep
+   their defaults without a pick: each fails closed or follows the design's letter, and item 1's retire commit and
+   relock run as a test-author step after the build. Open residuals the last judge named, left as they stand and not
+   picked: the child-args doc tie reads the whole claim section, so a row id cut from Rows but still named in the
+   Mutants or Tautology prose still counts as defined; row 02j-inf keeps the placeholder cap 1 (its mutant test
+   proves the Infinity hook); the list guards have a floor, since a cut that removes a check line, its MUTANTS names
+   and its descriptor entries together reads green, and only a review of the test-file diff catches it.
+
 ---
 
 ## 5 · Tests, fixtures and the claims map
@@ -1330,6 +1344,9 @@ string, another error type or a look-alike object (C-GLB-12, kill rounds 1 and 2
   plugins/truth-loop/fixtures/known-bad --id-pattern 'C-GLB-[0-9]+' --map-out
   plugins/truth-loop/docs/specs/loop-glue-b-claims-map.json`. Before any test exists (an empty `--tests` folder) it
   reports the 14 claims as orphans without known-bad files, 11 pins and no drift (exit 1, expected; run 2026-11-17).
+- **Run note:** the child-end file reads green on its samples only with both `TRUTH_CHILD_WORKFLOW` and
+  `JUDGE_RUNS_CHECK` set (each to its sample); with the first alone, row 06ah reads red, because it runs the counting
+  script itself.
 - **The build edits EX and TL:** the round's execute loop runs from a copy of EX₀ kept outside the repo, and the round's
   truth child from TL₀ (as slice A did), so no builder edit reaches the run that judges it. The round's lanes run the §0.6
   files beside their own; the 52 superseded ids read red on the build until the retire commit.
