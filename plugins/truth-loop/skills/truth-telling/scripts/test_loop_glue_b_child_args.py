@@ -22,22 +22,28 @@ header pins (never the build's own output); the doc's own texts (the round block
 against the claims doc itself, so a copy that drifts reads red; the message prefix; the facts tail; the four names);
 the values each row chose.
 
-C-GLB-01 (rows 01a-01j, extension 01f-gate): per row TL runs three times (no key of the four, the four keys present
+C-GLB-01 (rows 01a-01j, extensions 01f-gate and 01k): per row TL runs three times (no key of the four, the four keys present
 with the value undefined, the first args again) and each record (calls: label, model, effort, phase, prompt, the whole
 schema text; threw and threw_name; logs; returned) must equal TL0's record for the row, whole. TL0 also runs once with
 the four keys undefined and must give the same record (the oracle check that TL0 reads none). The rows whose judge
 answer carries the round-mode keys (a `coverage` list, `fail` on a survivor, `"closed"` included: 01f, 01g, 01h, 01i,
-01f-gate) carry the weight; 01f-gate (the 01f answer under gate_scripts_dir) adds the facts-write prompt, where a tag
-that leaks into the facts shows. A row check on TL0's record (its `expect`: label counts, the throw, prompt text, the
-returned judge answer) proves each row runs what it says, so no row passes over zero calls (T2). The rows hold today,
+01f-gate, 01k) carry the weight; 01f-gate (the 01f answer under gate_scripts_dir) adds the facts-write prompt, where a
+tag that leaks into the facts shows; 01k (a coverage entry per lane, in lane mode with gate_scripts_dir, facts_path and
+test_command) shows a build that reads the answer's round keys in lane mode, not on judge_round. A row check on TL0's
+record (its `expect`: label counts, the throw, prompt text, the returned judge answer) proves each row runs what it
+says, so no row passes over zero calls (T2). The rows hold today,
 so each test pairs with row 03a: lanes [lane-a, lane-b], judge_round 1, judge_cap absent, D @OUT@/runs, no kill_sha;
 each equivalents-judge prompt (equal counts, at least one) must be TL0's prompt for the row + a newline + the round
 block (FRESH, `of 3`, D, the lanes as JSON) + Kx (`` here). That half needs the build.
 
-C-GLB-02 (rows 02a-02bg, extension 02a-pipeline): a bad row holds one value from outside claims 0.2 and runs in each
-of its modes (plain and gate unless the row names its modes: an extension of the doc's plain rows, since the tail rule
-binds every refusal; 02ap and 02aq name one mode each). It must throw a deliberate Error before any agent call (zero
-calls), the message starting `truth-telling-loop: `, holding as whole words each name the row lists and no other of
+C-GLB-02 (rows 02a-02bg, extensions 02a-pipeline and 16 rows with a `-` suffix: 02k-r2 02o-undef 02q-number
+02q-newline 02q-word 02w-r3 02w-undef 02aa-r2 02ae-nbsp 02ao-double 02av-undef 02av-pipeline 02av-resumed 02bb-above
+02bb-dots 02bd-note): a bad row holds one value from outside claims 0.2 and runs in each of its modes (plain and gate
+unless the row names its modes: an extension of the doc's plain rows, since the tail rule binds every refusal; 02ap and
+02aq name one mode each). A row may name `undefined_args` (02o-undef, 02w-undef, 02av-undef): build_row carries them,
+so the key stands present with the value undefined, which claims 0.1 reads as absent. It must throw a deliberate Error
+before any agent call (zero calls), the message starting `truth-telling-loop: `, holding as whole words each name the
+row lists and no other of
 the four names, ending ` [facts-sha256: none]` under gate_scripts_dir and facts_path, holding no `[facts-sha256:`
 without them. A today row (02ar, 02as: it also fails one of TL0's own checks) must throw TL0's message for the same row,
 with zero calls. A good row must reach its first agent call (TL0's first label) and never throw a refusal (a message
@@ -94,9 +100,12 @@ RUNS_01 = (("absent", None), ("undefined", "undefined"), ("absent again", None))
 MODES_02 = ("plain", "gate")  # a C-GLB-02 row's modes unless it names its own
 
 ROWS = {  # the doc's rows plus listed extensions (rows-listed guard, R10)
-    C01: ["01a", "01b", "01c", "01d", "01e", "01f", "01g", "01h", "01i", "01j", "01f-gate"],
+    C01: ["01a", "01b", "01c", "01d", "01e", "01f", "01g", "01h", "01i", "01j", "01f-gate", "01k"],
     C02: [f"02{x}" for x in "abcdefghijklmnopq"] + ["02q-space"] + [f"02{x}" for x in "rstuvwxyz"]
-    + [f"02a{x}" for x in "abcdefghijklmnopqrstuvwxyz"] + [f"02b{x}" for x in "abcdefg"] + ["02a-pipeline"],
+    + [f"02a{x}" for x in "abcdefghijklmnopqrstuvwxyz"] + [f"02b{x}" for x in "abcdefg"] + ["02a-pipeline"]
+    + ["02k-r2", "02o-undef", "02q-number", "02q-newline", "02q-word", "02w-r3", "02w-undef", "02aa-r2", "02ae-nbsp",
+       "02ao-double", "02av-undef", "02av-pipeline", "02av-resumed", "02bb-above", "02bb-dots",
+       "02bd-note"],  # the review's rows
 }
 MUTANTS = {  # the faults each claim names, plus listed extras (mutants-listed guard)
     C01: ["split-or-tag-when-fail-present", "tag-when-fail-present", "count-relay-when-coverage",
@@ -104,7 +113,8 @@ MUTANTS = {  # the faults each claim names, plus listed extras (mutants-listed g
           "widen-equiv-schema-every-mode", "presence-by-key-alone", "presence-by-key-in-checks",
           "jb-word-without-round", "lane-count-in-log", "returned-drops-round-keys", "facts-keep-round-keys",
           "clock-read-for-a-prompt", "jb-lanes-unquoted", "null-target-base", "oracle-base-prompt",
-          "oracle-pair-kind-word", "oracle-pair-lane"],
+          "oracle-pair-kind-word", "oracle-pair-lane", "lane-survivors-from-coverage-in-lane-mode",
+          "count-relay-in-lane-mode"],
     C02: ["check-removed-round-value", "integer-test-typeof-number", "integer-test-number-coercion",
           "check-removed-above-cap", "cap-test-strict", "cap-test-plus-one", "check-removed-cap-value",
           "cap-minimum-3", "default-cap-4", "default-cap-2", "cap-test-uses-default", "check-removed-companion-cap",
@@ -120,7 +130,13 @@ MUTANTS = {  # the faults each claim names, plus listed extras (mutants-listed g
           "checks-after-claims-call", "checks-after-lane-checks", "checks-after-tests-call", "checks-before-today",
           "checks-skipped-with-test-command", "throw-skips-fail-helper", "tail-always", "generic-message-names-all",
           "message-prefix-dropped", "null-target-base", "oracle-name", "oracle-tail", "oracle-prefix",
-          "oracle-today", "oracle-good-first-label"],
+          "oracle-today", "oracle-good-first-label",
+          "cap-check-round-1-only", "base-missing-test-by-key", "base-sha-typeof-removed",
+          "sha-pattern-trailing-white-space", "sha-pattern-any-lower-case-letter", "dir-missing-check-round-1-only",
+          "dir-missing-test-by-key", "dir-checks-round-1-only", "dir-ascii-white-space-test",
+          "repo-one-trailing-slash-stripped", "cap-test-by-key", "base-round-1-test-by-key",
+          "round-refused-with-test-command", "round-refused-with-resumed-claims", "dir-above-test-plain-prefix",
+          "dir-dot-part-refused", "dir-two-dot-part-refused", "kill-note-refused-at-round-1"],  # the last 18: the review's
 }
 
 # ---- the round block (claims 0.1 JB): four lines, word for word from the doc; template_problems checks each against
@@ -240,7 +256,8 @@ def fill(v, repo, out):
 def build_row(cid, setup, mode, repo, out):
     """The house row (stub_row) for one mode of a fixture row: named lanes and judge answers, args, tokens filled."""
     fx = fixture(cid)
-    house = {k: copy(v) for k, v in setup.items() if k not in ("modes", "lanes", "args", "mode", "parent_of", "judge")}
+    house = {k: copy(v) for k, v in setup.items()
+             if k not in ("modes", "lanes", "args", "mode", "parent_of", "judge", "undefined_args")}
     house["mode"] = mode
     if "judge" in setup:
         named = fx.get("judge_answers", {})
@@ -256,6 +273,9 @@ def build_row(cid, setup, mode, repo, out):
     row = stub_row(house, repo)
     for k, v in setup.get("parent_of", {}).items():
         row["args"][k] = os.path.dirname(fill(v, repo, out))
+    if setup.get("undefined_args"):  # keys the stub sets to undefined inside the workflow's realm (0.1: absent)
+        assert all(k in N for k in setup["undefined_args"]), f"{cid}: undefined_args names a key outside {list(N)}"
+        row["undefined_args"] = list(setup["undefined_args"])
     return row
 
 
@@ -679,10 +699,11 @@ def check_mutant(cid, name, tmp_path):
 # ---- tests ----------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("name", row_params(C01))
 def test_C_GLB_01_without_the_four_new_args_the_child_runs_exactly_as_today(tmp_path, name):
-    """@claim C-GLB-01 · rows 01a-01j and 01f-gate: with no key of judge_round, judge_cap, judge_base_sha and
+    """@claim C-GLB-01 · rows 01a-01j, 01f-gate and 01k: with no key of judge_round, judge_cap, judge_base_sha and
     judge_runs_dir, with the four keys present as undefined, and absent again, TL gives TL0's record for the row, whole
     (calls with label, model, effort, phase, prompt and the whole schema text; threw and threw_name; logs; returned),
-    also where the judge's answer carries a coverage list and fail tags (`"closed"` included); TL0 itself reads none.
+    also where the judge's answer carries a coverage list and fail tags (`"closed"` included), in lane mode too (01k);
+    TL0 itself reads none.
     Paired with row 03a (red today: TL0's judge prompt holds no round block)."""
     assert_row(C01, name, tmp_path)
 
@@ -690,9 +711,10 @@ def test_C_GLB_01_without_the_four_new_args_the_child_runs_exactly_as_today(tmp_
 @pytest.mark.parametrize("name", mutant_params(C01))
 def test_C_GLB_01_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
     """@claim C-GLB-01 · can say NO: each planted fault (a split or tag keyed off the answer's `fail`, a count relay or
-    lane survivors keyed off its `coverage`, the judge schema widened in every mode, presence read from the key alone
-    in the mode switch or in the checks, a round-block word without judge_round, lane survivors counted in the log, the
-    returned answer or the facts reshaped, the clock in the text, the lanes unquoted in the round block), TL0 as the
+    lane survivors keyed off its `coverage`, in plain mode or in lane mode, the judge schema widened in every mode,
+    presence read from the key alone in the mode switch or in the checks, a round-block word without judge_round, lane
+    survivors counted in the log, the returned answer or the facts reshaped, the clock in the text, the lanes unquoted
+    in the round block), TL0 as the
     null-target (the 03a pair reads red) and each perturbed expected value turns its rows red; a fault that names
     `runs` turns each row red in exactly those runs. Every row stands in some code fault's rows."""
     check_mutant(C01, name, tmp_path)
@@ -700,8 +722,9 @@ def test_C_GLB_01_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
 
 @pytest.mark.parametrize("name", row_params(C02))
 def test_C_GLB_02_every_bad_value_throws_before_any_agent_and_names_the_arg(tmp_path, name):
-    """@claim C-GLB-02 · rows 02a-02bg and 02a-pipeline: a value outside claims 0.2 (a bad value, a forbidden or a
-    missing companion) throws a deliberate Error with zero agent calls, the message starting `truth-telling-loop: `,
+    """@claim C-GLB-02 · rows 02a-02bg, 02a-pipeline and the review's 16 extension rows: a value outside claims 0.2 (a
+    bad value, a forbidden or a missing companion) throws a deliberate Error with zero agent calls, the message
+    starting `truth-telling-loop: `,
     holding as whole words the names its rule names and no other of the four, ending ` [facts-sha256: none]` exactly
     under gate_scripts_dir; a row that also fails one of TL0's own checks throws TL0's message; a value 0.2 accepts
     reaches TL0's first agent call and is never refused (each paired with a bad row). Every row stands in some code
@@ -714,7 +737,11 @@ def test_C_GLB_02_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
     """@claim C-GLB-02 · can say NO: each check removed (one per rule, and each part of the cap, sha and folder rules
     narrowed or widened), each coercion (a typeof or Number() integer test, null or a falsy value read as absent, a
     tidied folder), the default cap 4 or 2, the cap test strict or one too wide, the sha pattern case-blind, {7,64},
-    unanchored, {40} or {7,39}, the checks moved after the claims call, the lane checks or the tests call, or before
-    TL0's own, skipped under test_command, a throw past Fail, a tail without the gate, one generic message, a dropped
-    prefix, each refusal of a good row, TL0 as the null-target and each perturbed expected value turns its rows red."""
+    unanchored, {40} or {7,39}, taking a trailing newline or any lower-case letter, the sha's type test removed, the
+    cap, sha or folder checks held in round 1 alone, presence read from the key alone (a companion present as
+    undefined), white space limited to ASCII, one trailing slash of the repo stripped, the not-above test a plain
+    prefix, a part with a dot refused, the checks moved after the claims call, the lane checks or the tests call, or
+    before TL0's own, skipped under test_command, a throw past Fail, a tail without the gate, one generic message, a
+    dropped prefix, each refusal of a good row (lane mode, test_command, resumed claims included), TL0 as the
+    null-target and each perturbed expected value turns its rows red."""
     check_mutant(C02, name, tmp_path)

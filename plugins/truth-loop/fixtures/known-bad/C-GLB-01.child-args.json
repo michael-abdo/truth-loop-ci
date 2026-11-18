@@ -85,6 +85,47 @@
      "why": ""
     }
    ]
+  },
+  "round-keys-lanes": {
+   "checked": 2,
+   "survivors": [
+    {
+     "mutant": "M7",
+     "input": "I7",
+     "breaks": "B7",
+     "kill_row": "K7",
+     "fail": "closed"
+    },
+    {
+     "mutant": "M8",
+     "input": "I8",
+     "breaks": "B8",
+     "kill_row": "K8"
+    }
+   ],
+   "equivalent": [
+    {
+     "mutant": "M2",
+     "reason": "no input the claims allow tells them apart"
+    }
+   ],
+   "summary": "two survivors",
+   "coverage": [
+    {
+     "lane": "lane-a",
+     "planted": 3,
+     "run": 1,
+     "unrun": 2,
+     "why": "slow"
+    },
+    {
+     "lane": "lane-b",
+     "planted": 0,
+     "run": 0,
+     "unrun": 0,
+     "why": ""
+    }
+   ]
   }
  },
  "rows": {
@@ -425,6 +466,35 @@
    },
    "expect": {
     "labels": {
+     "facts-base": 1,
+     "facts-write": 2,
+     "facts-commit": 2,
+     "equivalents-judge": 1,
+     "handoff": 0
+    },
+    "throws": true,
+    "throw_has": [
+     "equivalents-judge: 2 mutant(s) the review called equivalent tell the builds apart",
+     "M7: B7 (row: K7) | M8: B8 (row: K8)",
+     " [facts-sha256: "
+    ]
+   },
+   "today": "holds (TL is TL0 today, so every run gives TL0's record); paired with 03a: red"
+  },
+  "01k": {
+   "why": "extension: lane mode in the pipeline's child args (two lanes, gate_scripts_dir and facts_path, test_command) with 01f's answer but a coverage entry per lane (lane-a: planted 3, run 1, unrun 2; lane-b: planted 0): no lane survivor, no tag, no relay, today's throw with both kill rows, the facts holding four keys a survivor",
+   "setup": {
+    "mode": "gate+testcmd",
+    "lanes": "two",
+    "judge": {
+     "model-c": "round-keys-lanes"
+    }
+   },
+   "expect": {
+    "labels": {
+     "tests:lane-a": 1,
+     "tests:lane-b": 1,
+     "tests-merge": 1,
      "facts-base": 1,
      "facts-write": 2,
      "facts-commit": 2,
@@ -822,6 +892,44 @@
     ]
    },
    "problem_contains": "pair 03a"
+  },
+  {
+   "name": "lane-survivors-from-coverage-in-lane-mode",
+   "why": "B_f: lane survivors added from `coverage` in lane mode without judge_round (the answer's lane list read as round mode's, today's throw gets more rows)",
+   "rows": [
+    "01k"
+   ],
+   "runs": [
+    "absent",
+    "undefined",
+    "absent again"
+   ],
+   "edits": [
+    {
+     "find": "const GLB_S = ROUND ? [",
+     "replace": "const GLB_S = (ROUND || (UNITS && Array.isArray(equiv.coverage))) ? ["
+    }
+   ],
+   "problem_contains": "differs from TL0"
+  },
+  {
+   "name": "count-relay-in-lane-mode",
+   "why": "B_f: the count relay runs in lane mode whenever the answer carries a coverage list (one call more than TL0)",
+   "rows": [
+    "01k"
+   ],
+   "runs": [
+    "absent",
+    "undefined",
+    "absent again"
+   ],
+   "edits": [
+    {
+     "find": "if (ROUND) glbCount = await agent(",
+     "replace": "if (ROUND || (UNITS && Array.isArray(equiv.coverage))) glbCount = await agent("
+    }
+   ],
+   "problem_contains": "differs from TL0"
   }
  ]
 }

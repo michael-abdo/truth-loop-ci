@@ -331,7 +331,12 @@ holding one file); 01f a survivors throw whose judge answer holds one survivor w
 `fail`, plus `coverage: [{lane: "all", planted: 3, run: 1, unrun: 2, why: "slow"}]`; 01g the judge's first model
 answers nothing and the fallback answers 01f's answer; 01h no survivor, and a coverage entry with `planted: 0`; 01i
 slice A's args present (units_regression_files `[]`, review_resume `false`, kill_sha `abc1234`, kill_note `acme`) with
-01f's answer; 01j a CONTRADICTS throw (the judge never runs).
+01f's answer; 01j a CONTRADICTS throw (the judge never runs). Extension rows (the tests add them; each is one more case
+of this predicate): 01f-gate 01f's answer under gate_scripts_dir and facts_path (the second facts-write prompt holds the
+survivors with four keys each, so a tag or a coverage list that leaks into the facts shows); 01k lane mode in the
+pipeline's child args (two lanes, gate_scripts_dir, facts_path, test_command) with 01f's answer plus a `coverage` entry
+per lane (lane-a: planted 3, run 1, unrun 2; lane-b: planted 0), the one mode whose answer can carry a per-lane list that
+a build might read as round mode's.
 **Violation.** Any difference in any of the three runs.
 **B_f.** Samples that: split or tag survivors whenever the answer carries `fail` (01f, 01g, 01i: MO or a `[FAIL-` text
 in the throw); run the count relay whenever the answer carries `coverage` (01f, 01g, 01h, 01i); add lane survivors from
@@ -339,14 +344,20 @@ in the throw); run the count relay whenever the answer carries `coverage` (01f, 
 the judge: the schema text differs while its top-level keys stay the same names); read presence from the key alone, so
 `undefined` counts as present (every row, the undefined run alone: JB appears); put `of 3` or another JB word in a
 prompt without judge_round (every row reaching the judge); count lane survivors in the judge's log line without
-judge_round (01f). A sample that names runs turns its rows red in exactly those runs and in no other; every row stands
-in at least one sample's list (the rows-covered guard).
+judge_round (01f); read round mode's keys off the answer in lane mode, not off judge_round (01k: lane survivors added
+from the lane-mode answer's `coverage` entries, or the count relay run there: one call more than TL₀); rebuild the
+returned judge answer from today's four keys (01h: the `coverage` list goes missing); keep every key a survivor carries
+in the facts (01f-gate: a `fail` tag leaks into the facts-write prompt). A sample that names runs turns its rows red in
+exactly those runs and in no other; every row stands in at least one sample's list (the rows-covered guard).
 **Mutants.** the samples above; the null-target is TL₀ itself, which passes every row (these rows hold today).
 **Tautology.** TL₀ comes by git show at the pinned digest; the stub starts a fresh node process per run and throws on the
-clock and on random numbers. The rows whose judge answer carries the round-mode keys (01f, 01g, 01h, 01i) carry the
-weight: a build that keys its behaviour off the answer's shape instead of the arg differs from TL₀ only there. The
-undefined run catches a presence read from the key; `absent again` is a cheap guard against state kept outside the
-process. C-TRUTH-34 and C-GLUE-04 (§0.6) stay green beside these. The rows hold today, so each test pairs with 03a.
+clock and on random numbers. The rows whose judge answer carries the round-mode keys (01f, 01g, 01h, 01i, and the
+extensions 01f-gate and 01k) carry the weight: a build that keys its behaviour off the answer's shape instead of the arg
+differs from TL₀ only there. 01k carries that for lane mode: no other row runs lane mode with a `coverage` entry per
+lane in the answer (01e has lanes and an answer without the round keys; 01f to 01i run plain), so a build that reads that
+list as round mode's passes all of them. The undefined run catches a presence read from the key; `absent again` is a
+cheap guard against state kept outside the process. C-TRUTH-34 and C-GLUE-04 (§0.6) stay green beside these. The rows
+hold today, so each test pairs with 03a.
 **Today.** Holds; paired with 03a.
 
 #### C-GLB-02 · Every bad value or missing companion of a new TL arg throws before any agent call and names the arg
@@ -365,7 +376,11 @@ checks run first, so a row that also fails one of them (missing args, gate_scrip
 and slice A's four arg checks) throws TL₀'s message for that row; the new checks run before the first agent call, so a
 row whose lane list is bad (TL₀ checks it only after the claims call) and whose judge_round is bad throws the
 judge_round message with zero calls. Each value §0.2 accepts passes these checks: the run reaches its first agent call.
-A bad row holds exactly one violation; the order rows hold two on purpose.
+A key present with the value `undefined` reads as absent (§0.1): as a missing companion it throws as a missing one, as a
+forbidden companion it passes. Every rule holds in every round it applies to (the cap, the folder and the missing
+companions at R 2 and R 3 as at R 1), and nothing else makes these args throw: a round beside test_command, resumed
+claims (claims_branch, claims_sha) or kill_note passes. A bad row holds exactly one violation; the order rows hold two on
+purpose.
 **Scope** TL. **Evidence** E1 + E3.
 **Rows (bad).** Plain mode, R 1 and D `@OUT@/runs` unless the row says otherwise. judge_round: 02a `0`; 02b `-1`; 02c
 `1.5`; 02d `"1"`; 02e `true`; 02f `null`; 02g `[1]`; 02h `4` with judge_cap absent; 02i `3` with judge_cap `2`.
@@ -377,6 +392,14 @@ judge_runs_dir: 02w missing (R 1); 02x `@OUT@/runs` with no judge_round; 02y `ru
 `@OUT@/runs\nr1`; 02ah `@REPO@`; 02ai `@REPO@/runs`; 02aj `@REPO@/.claude/worktrees/truth-acme-review/runs`; 02ak the
 folder above `@REPO@`; 02al `null`; 02am `42`; 02an `""`; 02ao repo passed as `@REPO@/` (a trailing slash) and D
 `@REPO@/runs`.
+**Rows (bad, extension).** The tests add these (plain and gate, R 1 and D `@OUT@/runs` unless the row says otherwise).
+judge_cap: 02k-r2 `2.5` at R 2. judge_base_sha (R 2, kill_sha `def5678`): 02o-undef present with the value `undefined`;
+02q-number the number `1234567` (all digits: the pattern matches its text, but the value holds no string); 02q-newline
+`"abc1234\n"` (a git read's raw output); 02q-word `"develop"` (7 lower-case letters, not all hex). judge_runs_dir:
+02w-r3 missing at R 3 (judge_base_sha `abc1234`, kill_sha `def5678`); 02w-undef present with the value `undefined` (R 1);
+02aa-r2 `@OUT@/runs/` at R 2; 02ae-nbsp `@OUT@/runs` + U+00A0 + `r1` (white space is `\s`, not the ASCII blanks alone);
+02ao-double repo passed as `@REPO@//` and D `@REPO@/runs` (every trailing slash of the repo goes, not one). 02a-pipeline
+judge_round `0` in the pipeline's child args (test_command alone, then with gate_scripts_dir and facts_path).
 **Rows (order and tail).** 02ap gate_scripts_dir and facts_path with judge_round `0` → the message ends
 ` [facts-sha256: none]`; 02aq the same without gate_scripts_dir → no tail; 02ar `target` missing and judge_round `0` →
 TL₀'s missing-args message; 02as kill_sha `"XYZ"` and judge_round `0` → TL₀'s kill_sha message; 02at lanes with the bad
@@ -388,10 +411,19 @@ kill_sha; 02az R 1, judge_cap 2; 02ba R 2, judge_cap 2 (a confirm round), judge_
 (a sibling whose name starts with the repo's); 02bc D `@OUT@/r+1@é'x`; 02bd R 1 with kill_sha `def5678` (round 1 re-run
 after owner picks); 02be R 2 with kill_sha and kill_note `acme`; 02bf repo `@REPO@/` with D `@REPO@-runs`; 02bg lane
 mode, R 1, D (the round mode the pipeline's lanes use).
+**Rows (good, extension).** The tests add these. 02av-undef R 1 with judge_cap and judge_base_sha present with the value
+`undefined` (both read as absent); 02av-pipeline R 1 beside test_command (test_command alone, then with gate_scripts_dir
+and facts_path); 02av-resumed R 1 beside resumed claims (claims_branch, claims_sha); 02bb-above repo `@OUT@/runs-keep`
+with D `@OUT@/runs` (D starts the repo's text, not the repo's text + `/`: not above it); 02bb-dots D
+`@OUT@/.hid..den/runs.r1` (a hidden folder, two dots inside a part, a dot inside a name: only a part that is `.` or `..`
+goes); 02bd-note R 1 with kill_sha `def5678` and kill_note `acme`.
 **Violation.** A bad value that reaches an agent call, gets ignored, coerced (`"1"` read as 1, 1.5 floored, `null` read
-as absent, an upper-case sha lower-cased, a trailing slash or a `.` part tidied away) or refused only after an agent
-call; a message without the names its rule names, or with another name of N; a missing tail under the gate; a good value
-refused.
+as absent, an upper-case sha lower-cased, the number 1234567 read as a sha, a trailing slash or a `.` part tidied away),
+let through by a loose test (a trailing newline or a letter past `f` in the sha; a no-break space in D) or refused only
+after an agent call; a rule that holds in round 1 alone (the cap, the folder or a missing companion at R 2 or R 3); a
+companion present as `undefined` that counts as there; a message without the names its rule names, or with another name
+of N; a missing tail under the gate; a good value refused (a round beside test_command, resumed claims or kill_note; a
+repo like `@OUT@/runs-keep` beside D `@OUT@/runs`; a part with dots inside its name; a companion present as `undefined`).
 **B_f.** The bad rows on TL₀ (it reads none of N: each runs on to its end) → red; a sample with one check removed per
 rule.
 **Mutants.** each check removed (one per rule); the integer test as `typeof v === 'number'` (02c) or as `Number(v) >= 1`
@@ -404,12 +436,24 @@ the `/` (02bb refused), without the trailing-slash strip of the repo (02ao let t
 (02ak); the checks placed after the claims call (every bad row: calls ≠ 0) or after the lane checks (02at); the new
 checks run before TL₀'s own (02ar, 02as: the judge_round message instead of TL₀'s); a throw that skips TL's own throw
 helper (02ap: no tail); one generic message that names all four args (every bad row); a sample that refuses a good row
-(each good row has one).
+(each good row has one). Extension mutants (the tests add them): the cap check in round 1 alone (02k-r2); a missing
+judge_base_sha or judge_runs_dir read from the key alone, so `undefined` counts as there and the value check answers with
+the wrong names (02o-undef, 02w-undef); the same by-key read of judge_cap and of judge_base_sha at R 1, refusing a good
+row (02av-undef); no type test on judge_base_sha (02q-number); the sha pattern ending `\s*$` (02q-newline) or taking any
+lower-case letter (02q-word); the missing-D check and the folder checks in round 1 alone (02w-r3, 02aa-r2); an ASCII-only
+white-space test (02ae-nbsp); one trailing slash of the repo stripped, not every one (02ao-double); the not-above test as
+a plain prefix without the `/` (02bb-above refused); a part refused when it starts with a dot or when it holds two dots
+(02bb-dots refused); a round refused beside test_command (02av-pipeline), beside resumed claims (02av-resumed) or beside
+kill_note at R 1 (02bd-note).
 **Tautology.** Zero calls separates "before any agent" from "later". Each bad row differs from a good row by one value,
 so a check that throws on everything reads red in the good rows (T1). A silently ignored judge_round would run a round
 with no rules, no coverage and no count, and a silently ignored judge_base_sha would plant fresh where the round should
 freeze (T8): the reason a bad value throws instead of reading as absent. The name rule bars a message that names every
-arg (it holds the bad one too and points at none).
+arg (it holds the bad one too and points at none). Each extension good row differs from a bad row by one value as well
+(02av-undef from 02a, 02av-pipeline from 02a-pipeline, 02av-resumed from 02au, 02bb-above from 02ak, 02bb-dots from
+02ac, 02bd-note from 02v), and a companion given as `undefined` stands on both sides (02o-undef and 02w-undef bad,
+02av-undef good), so a presence test on the key alone fails one side. NaN and Infinity cannot reach the child (the args
+arrive as JSON, which has neither), so no row names them.
 **Today.** TL₀ reads none of N: every bad row runs on → red; the good rows hold, each paired with a bad row of the same
 rule.
 
