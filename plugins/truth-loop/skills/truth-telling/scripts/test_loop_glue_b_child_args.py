@@ -9,8 +9,9 @@ ROWS below is the rows-listed guard both ways (R10): a listed row the fixture la
 red. MUTANTS is the same guard for the faults each claim names.
 
 Stub (claims 0.3): the C-stub of test_truth_child_changes.py with slice A's two patches (each call records its whole
-schema text; a row may name `undefined_args`, keys the stub sets to undefined inside the workflow's realm), all
-imported, never pasted. No row names `judge-runs-check`, so a count relay, wherever one runs, gets the stub's schema
+schema text; a row may name `undefined_args`, keys the stub sets to undefined inside the workflow's realm, or
+`infinite_args`, keys it sets to Infinity there: the stub's JSON round trip turns an Infinity in `args` into null, and
+the one added line is this file's own), all imported, never pasted. No row names `judge-runs-check`, so a count relay, wherever one runs, gets the stub's schema
 fill. Fixtures write the tokens @REPO@ (the row's repo arg, a temp folder) and @OUT@ (a fresh temp folder beside it,
 outside it); a test fills each by an exact replace of the whole token, so any other `@` stays as written (02bc);
 `parent_of` sets an arg to the folder above a filled value (02ak: the folder above @REPO@, never a written path). Each
@@ -36,12 +37,13 @@ so each test pairs with row 03a: lanes [lane-a, lane-b], judge_round 1, judge_ca
 each equivalents-judge prompt (equal counts, at least one) must be TL0's prompt for the row + a newline + the round
 block (FRESH, `of 3`, D, the lanes as JSON) + Kx (`` here). That half needs the build.
 
-C-GLB-02 (rows 02a-02bg, extensions 02a-pipeline and 16 rows with a `-` suffix: 02k-r2 02o-undef 02q-number
+C-GLB-02 (rows 02a-02bg, extensions 02a-pipeline and 19 rows with a `-` suffix: 02k-r2 02o-undef 02q-number
 02q-newline 02q-word 02w-r3 02w-undef 02aa-r2 02ae-nbsp 02ao-double 02av-undef 02av-pipeline 02av-resumed 02bb-above
-02bb-dots 02bd-note): a bad row holds one value from outside claims 0.2 and runs in each of its modes (plain and gate
+02bb-dots 02bd-note, and the equivalents judge's 02q-dash 02j-inf 02c-inf): a bad row holds one value from outside claims 0.2 and runs in each of its modes (plain and gate
 unless the row names its modes: an extension of the doc's plain rows, since the tail rule binds every refusal; 02ap and
 02aq name one mode each). A row may name `undefined_args` (02o-undef, 02w-undef, 02av-undef): build_row carries them,
-so the key stands present with the value undefined, which claims 0.1 reads as absent. It must throw a deliberate Error
+so the key stands present with the value undefined, which claims 0.1 reads as absent; or `infinite_args` (02j-inf,
+02c-inf): the key stands present with the value Infinity, which §0.2's "an integer" refuses. It must throw a deliberate Error
 before any agent call (zero calls), the message starting `truth-telling-loop: `, holding as whole words each name the
 row lists and no other of
 the four names, ending ` [facts-sha256: none]` under gate_scripts_dir and facts_path, holding no `[facts-sha256:`
@@ -78,9 +80,10 @@ if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
 from test_truth_child_changes import (  # noqa: E402  explicit names only: the house C-stub's row builder, helpers
-    NOT_A_DELIBERATE_THROW, Run, apply_edits, need, parses, short, stub_row)
+    NOT_A_DELIBERATE_THROW, Run, apply_edits, need, parses, short, stub_row, workflow_body)
 from test_loop_glue_child_args import (  # noqa: E402  explicit names only: slice A's patched stub and record helpers
-    copy, is_gate, line_diff, perturb, record, record_diff, row_check_problems, run_glue, today_problems)
+    NODE_TIMEOUT, UNDEFINED_ARGS_JS, copy, glue_stub_js, is_gate, line_diff, perturb, record, record_diff,
+    row_check_problems, today_problems)
 
 CHILD = os.environ.get("TRUTH_CHILD_WORKFLOW") or os.path.join(HERE, "truth-loop.workflow.js")
 FIXTURES = os.path.join(PLUGIN, "fixtures", "known-bad")
@@ -105,7 +108,8 @@ ROWS = {  # the doc's rows plus listed extensions (rows-listed guard, R10)
     + [f"02a{x}" for x in "abcdefghijklmnopqrstuvwxyz"] + [f"02b{x}" for x in "abcdefg"] + ["02a-pipeline"]
     + ["02k-r2", "02o-undef", "02q-number", "02q-newline", "02q-word", "02w-r3", "02w-undef", "02aa-r2", "02ae-nbsp",
        "02ao-double", "02av-undef", "02av-pipeline", "02av-resumed", "02bb-above", "02bb-dots",
-       "02bd-note"],  # the review's rows
+       "02bd-note"]  # the review's rows
+    + ["02q-dash", "02j-inf", "02c-inf"],  # kill1: the judge's three survivors (a dashed sha, an Infinity cap or round)
 }
 MUTANTS = {  # the faults each claim names, plus listed extras (mutants-listed guard)
     C01: ["split-or-tag-when-fail-present", "tag-when-fail-present", "count-relay-when-coverage",
@@ -136,7 +140,8 @@ MUTANTS = {  # the faults each claim names, plus listed extras (mutants-listed g
           "dir-missing-test-by-key", "dir-checks-round-1-only", "dir-ascii-white-space-test",
           "repo-one-trailing-slash-stripped", "cap-test-by-key", "base-round-1-test-by-key",
           "round-refused-with-test-command", "round-refused-with-resumed-claims", "dir-above-test-plain-prefix",
-          "dir-dot-part-refused", "dir-two-dot-part-refused", "kill-note-refused-at-round-1"],  # the last 18: the review's
+          "dir-dot-part-refused", "dir-two-dot-part-refused", "kill-note-refused-at-round-1",  # the 18: the review's
+          "sha-class-takes-a-dash", "cap-integer-test-by-floor", "round-integer-test-without-isInteger"],  # kill1
 }
 
 # ---- the round block (claims 0.1 JB): four lines, word for word from the doc; template_problems checks each against
@@ -192,6 +197,32 @@ def template_problems():
     lines = list(JB_KIND.values()) + [JB_RUNS, JB_COVERAGE, JB_TAG]
     return tuple(f"the round-block line {short(x, 80)!r} is not the claims doc's (a copy that drifted)"
                  for x in lines if f"\n  {x}\n" not in doc)
+
+
+# ---- the stub: slice A's patched stub plus one more line: a row can make a key hold Infinity (the stub's own -----------
+# ---- JSON round trip turns Infinity into null, so a row cannot carry it in `args`) ----------------------------------
+INFINITE_ARGS_JS = ("if (ctx.args && Array.isArray(sc.infinite_args)) "
+                    "for (const k of sc.infinite_args) ctx.args[k] = Infinity\n")
+
+
+@functools.lru_cache(maxsize=None)
+def glue_b_stub_js():
+    js = glue_stub_js()
+    assert js.count(UNDEFINED_ARGS_JS) == 1, f"slice A's undefined-args line must occur exactly once: {UNDEFINED_ARGS_JS!r}"
+    return js.replace(UNDEFINED_ARGS_JS, UNDEFINED_ARGS_JS + INFINITE_ARGS_JS)
+
+
+def run_glue(work, text, row):
+    """Slice A's run_glue on the stub above (a row without `infinite_args` runs as it did)."""
+    node = need("node")
+    os.makedirs(work)
+    stub, body, rowf = (os.path.join(work, n) for n in ("cstub.cjs", "body.js", "row.json"))
+    for path, data in ((stub, glue_b_stub_js()), (body, workflow_body(text)), (rowf, json.dumps(row))):
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(data)
+    p = subprocess.run([node, stub, body, rowf], cwd=work, capture_output=True, text=True, timeout=NODE_TIMEOUT)
+    assert p.returncode == 0, f"the stub itself failed (exit {p.returncode}): {p.stderr[-2000:]}"
+    return json.loads(p.stdout)
 
 
 # ---- texts, fixtures and rows ---------------------------------------------------------------------------------------
@@ -257,7 +288,7 @@ def build_row(cid, setup, mode, repo, out):
     """The house row (stub_row) for one mode of a fixture row: named lanes and judge answers, args, tokens filled."""
     fx = fixture(cid)
     house = {k: copy(v) for k, v in setup.items()
-             if k not in ("modes", "lanes", "args", "mode", "parent_of", "judge", "undefined_args")}
+             if k not in ("modes", "lanes", "args", "mode", "parent_of", "judge", "undefined_args", "infinite_args")}
     house["mode"] = mode
     if "judge" in setup:
         named = fx.get("judge_answers", {})
@@ -276,6 +307,10 @@ def build_row(cid, setup, mode, repo, out):
     if setup.get("undefined_args"):  # keys the stub sets to undefined inside the workflow's realm (0.1: absent)
         assert all(k in N for k in setup["undefined_args"]), f"{cid}: undefined_args names a key outside {list(N)}"
         row["undefined_args"] = list(setup["undefined_args"])
+    if setup.get("infinite_args"):  # keys the stub sets to Infinity inside the workflow's realm (JSON `1e999`)
+        assert all(k in N and k in row["args"] for k in setup["infinite_args"]), (
+            f"{cid}: infinite_args names a key outside {list(N)} or one the row's args lacks")
+        row["infinite_args"] = list(setup["infinite_args"])
     return row
 
 
@@ -722,7 +757,7 @@ def test_C_GLB_01_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
 
 @pytest.mark.parametrize("name", row_params(C02))
 def test_C_GLB_02_every_bad_value_throws_before_any_agent_and_names_the_arg(tmp_path, name):
-    """@claim C-GLB-02 · rows 02a-02bg, 02a-pipeline and the review's 16 extension rows: a value outside claims 0.2 (a
+    """@claim C-GLB-02 · rows 02a-02bg, 02a-pipeline and the review's and the judge's 19 extension rows: a value outside claims 0.2 (a
     bad value, a forbidden or a missing companion) throws a deliberate Error with zero agent calls, the message
     starting `truth-telling-loop: `,
     holding as whole words the names its rule names and no other of the four, ending ` [facts-sha256: none]` exactly
@@ -737,7 +772,8 @@ def test_C_GLB_02_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
     """@claim C-GLB-02 · can say NO: each check removed (one per rule, and each part of the cap, sha and folder rules
     narrowed or widened), each coercion (a typeof or Number() integer test, null or a falsy value read as absent, a
     tidied folder), the default cap 4 or 2, the cap test strict or one too wide, the sha pattern case-blind, {7,64},
-    unanchored, {40} or {7,39}, taking a trailing newline or any lower-case letter, the sha's type test removed, the
+    unanchored, {40} or {7,39}, taking a trailing newline, a dash or any lower-case letter, the sha's type test
+    removed, the cap's integer test by floor or the round's by `% 1` (an Infinity passes), the
     cap, sha or folder checks held in round 1 alone, presence read from the key alone (a companion present as
     undefined), white space limited to ASCII, one trailing slash of the repo stripped, the not-above test a plain
     prefix, a part with a dot refused, the checks moved after the claims call, the lane checks or the tests call, or
