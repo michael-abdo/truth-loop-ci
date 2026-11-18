@@ -29,19 +29,21 @@ the four keys undefined and must give the same record (the oracle check that TL0
 answer carries the round-mode keys (a `coverage` list, `fail` on a survivor, `"closed"` included: 01f, 01g, 01h, 01i,
 01f-gate, 01k) carry the weight; 01f-gate (the 01f answer under gate_scripts_dir) adds the facts-write prompt, where a
 tag that leaks into the facts shows; 01k (a coverage entry per lane, in lane mode with gate_scripts_dir, facts_path and
-test_command) shows a build that reads the answer's round keys in lane mode, not on judge_round. A row check on TL0's record (its `expect`: label counts, the throw, prompt text, the
-returned judge answer) proves each row runs what it says, so no row passes over zero calls (T2). The rows hold today,
+test_command) shows a build that reads the answer's round keys in lane mode, not on judge_round. A row check on TL0's
+record (its `expect`: label counts, the throw, prompt text, the returned judge answer) proves each row runs what it
+says, so no row passes over zero calls (T2). The rows hold today,
 so each test pairs with row 03a: lanes [lane-a, lane-b], judge_round 1, judge_cap absent, D @OUT@/runs, no kill_sha;
 each equivalents-judge prompt (equal counts, at least one) must be TL0's prompt for the row + a newline + the round
 block (FRESH, `of 3`, D, the lanes as JSON) + Kx (`` here). That half needs the build.
 
 C-GLB-02 (rows 02a-02bg, extensions 02a-pipeline and 16 rows with a `-` suffix: 02k-r2 02o-undef 02q-number
 02q-newline 02q-word 02w-r3 02w-undef 02aa-r2 02ae-nbsp 02ao-double 02av-undef 02av-pipeline 02av-resumed 02bb-above
-02bb-dots 02bd-note): a bad row holds one value from outside claims 0.2 and runs in each of its modes (plain and gate unless the
-row names its modes: an extension of the doc's plain rows, since the tail rule binds every refusal; 02ap and 02aq name
-one mode each). A row may name `undefined_args` (02o-undef, 02w-undef, 02av-undef): build_row carries them, so the
-key stands present with the value undefined, which claims 0.1 reads as absent. It must throw a deliberate Error before any agent call (zero
-calls), the message starting `truth-telling-loop: `, holding as whole words each name the row lists and no other of
+02bb-dots 02bd-note): a bad row holds one value from outside claims 0.2 and runs in each of its modes (plain and gate
+unless the row names its modes: an extension of the doc's plain rows, since the tail rule binds every refusal; 02ap and
+02aq name one mode each). A row may name `undefined_args` (02o-undef, 02w-undef, 02av-undef): build_row carries them,
+so the key stands present with the value undefined, which claims 0.1 reads as absent. It must throw a deliberate Error
+before any agent call (zero calls), the message starting `truth-telling-loop: `, holding as whole words each name the
+row lists and no other of
 the four names, ending ` [facts-sha256: none]` under gate_scripts_dir and facts_path, holding no `[facts-sha256:`
 without them. A today row (02ar, 02as: it also fails one of TL0's own checks) must throw TL0's message for the same row,
 with zero calls. A good row must reach its first agent call (TL0's first label) and never throw a refusal (a message
@@ -102,7 +104,8 @@ ROWS = {  # the doc's rows plus listed extensions (rows-listed guard, R10)
     C02: [f"02{x}" for x in "abcdefghijklmnopq"] + ["02q-space"] + [f"02{x}" for x in "rstuvwxyz"]
     + [f"02a{x}" for x in "abcdefghijklmnopqrstuvwxyz"] + [f"02b{x}" for x in "abcdefg"] + ["02a-pipeline"]
     + ["02k-r2", "02o-undef", "02q-number", "02q-newline", "02q-word", "02w-r3", "02w-undef", "02aa-r2", "02ae-nbsp",
-       "02ao-double", "02av-undef", "02av-pipeline", "02av-resumed", "02bb-above", "02bb-dots", "02bd-note"],  # the review's rows
+       "02ao-double", "02av-undef", "02av-pipeline", "02av-resumed", "02bb-above", "02bb-dots",
+       "02bd-note"],  # the review's rows
 }
 MUTANTS = {  # the faults each claim names, plus listed extras (mutants-listed guard)
     C01: ["split-or-tag-when-fail-present", "tag-when-fail-present", "count-relay-when-coverage",
@@ -708,9 +711,10 @@ def test_C_GLB_01_without_the_four_new_args_the_child_runs_exactly_as_today(tmp_
 @pytest.mark.parametrize("name", mutant_params(C01))
 def test_C_GLB_01_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
     """@claim C-GLB-01 · can say NO: each planted fault (a split or tag keyed off the answer's `fail`, a count relay or
-    lane survivors keyed off its `coverage`, in plain mode or in lane mode, the judge schema widened in every mode, presence read from the key alone
-    in the mode switch or in the checks, a round-block word without judge_round, lane survivors counted in the log, the
-    returned answer or the facts reshaped, the clock in the text, the lanes unquoted in the round block), TL0 as the
+    lane survivors keyed off its `coverage`, in plain mode or in lane mode, the judge schema widened in every mode,
+    presence read from the key alone in the mode switch or in the checks, a round-block word without judge_round, lane
+    survivors counted in the log, the returned answer or the facts reshaped, the clock in the text, the lanes unquoted
+    in the round block), TL0 as the
     null-target (the 03a pair reads red) and each perturbed expected value turns its rows red; a fault that names
     `runs` turns each row red in exactly those runs. Every row stands in some code fault's rows."""
     check_mutant(C01, name, tmp_path)
@@ -718,8 +722,9 @@ def test_C_GLB_01_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
 
 @pytest.mark.parametrize("name", row_params(C02))
 def test_C_GLB_02_every_bad_value_throws_before_any_agent_and_names_the_arg(tmp_path, name):
-    """@claim C-GLB-02 · rows 02a-02bg, 02a-pipeline and the review's 16 extension rows: a value outside claims 0.2 (a bad value, a forbidden or a
-    missing companion) throws a deliberate Error with zero agent calls, the message starting `truth-telling-loop: `,
+    """@claim C-GLB-02 · rows 02a-02bg, 02a-pipeline and the review's 16 extension rows: a value outside claims 0.2 (a
+    bad value, a forbidden or a missing companion) throws a deliberate Error with zero agent calls, the message
+    starting `truth-telling-loop: `,
     holding as whole words the names its rule names and no other of the four, ending ` [facts-sha256: none]` exactly
     under gate_scripts_dir; a row that also fails one of TL0's own checks throws TL0's message; a value 0.2 accepts
     reaches TL0's first agent call and is never refused (each paired with a bad row). Every row stands in some code
