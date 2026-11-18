@@ -482,7 +482,9 @@ relay's: J(CS), C-GLB-05).
 **Violation.** The counts typed `number`; the enum widened, reordered or upper-cased; `fail` or `coverage` not required;
 `coverage` placed before `summary`, inside the survivor item, or with `why` dropped; any further key (a `round`); the
 fallback call left with TL₀'s schema; the schema widened without judge_round (C-GLB-01).
-**B_f.** The rows on TL₀ (its schema lacks both insertions) → red.
+**B_f.** The rows on TL₀ (its schema lacks both insertions) → red. **B_o.** The first real round that passes
+judge_round: the judge's answer, read by the orchestrator in its transcript, holds a coverage list (one entry per lane)
+and a fail tag on every survivor.
 **Mutants.** each insertion missing (two); `fail` not required; `coverage` not required; the counts as `number`; the enum
 `['OPEN', 'CLOSED']`, reordered or widened (04c); `coverage` inserted before `summary` or inside the survivor item; `why`
 dropped; a key `round` added; the fallback call's schema left narrow (04c); another call's schema widened (04d); the
@@ -516,7 +518,9 @@ the cap, after round 2, or when the judge lists a survivor; another model, effor
 without `-I`, with D unquoted, or naming another script folder; K missing while kill_sha is present; a relay when no
 judge answered; the second facts-write skipped (S empty, or the cap round); a lane survivor dropped, or the lane
 survivors out of LANES order; a judge call changed in effort, phase, model or label; any other call changed.
-**B_f.** The rows on TL₀ (no relay) → red; samples with each fault.
+**B_f.** The rows on TL₀ (no relay) → red; samples with each fault. **B_o.** The first real round that passes
+judge_round: the orchestrator reads one `judge-runs-check` call right after the judge call in its transcript, with RC as
+its prompt and the printed JSON in its answer.
 **Mutants.** no relay (05a, 05h, 05i) or two; the relay before the judge; the relay after facts-write (05b); the relay
 after the first judge call even when it answered nothing (05c); a relay on the no-answer branch (05d); a relay on another
 model, label or phase; `python3` without `-I`; D unquoted (05f); Kx missing (05e); effort `medium`; schema RECHECK; the
