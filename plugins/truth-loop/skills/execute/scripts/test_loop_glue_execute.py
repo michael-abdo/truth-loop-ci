@@ -65,7 +65,8 @@ ROWS = {  # the doc's rows (rows-listed guard, R10): a row the descriptor lacks 
 PAIR = (C01, "01a")  # a half that holds today pairs with this row, which needs the build (0.4)
 CASE_KEYS = {"name", "why", "setup", "expect", "today"}
 ALLOWED_ARGS = ("repo", "handoff", "check_script", "units", "legacy_handoff", "model", "reviewModel", "trailer",
-                "build_commands")  # C-GLUE-03 (e): the only keys EX may read from args
+                "build_commands")  # C-GLUE-03 (e): the only keys EX0 (today's execute) may read from args: the scanner's oracle
+BUILT_ARGS = ALLOWED_ARGS + ("blind_lens",)  # retired by C-GLB-11 (d): the built EX may read those nine plus blind_lens
 ALLOWED_UNIT_KEYS = ("key", "spec", "test_ids")  # C-GLUE-03 (e): the only keys EX may read from one unit
 
 # Every row's args (invented; no repo exists: the row answers each relay label itself, 0.3).
@@ -389,7 +390,7 @@ def args_uses(text):
 
 def arg_violations(text):
     return [(form, name, line) for form, name, line in args_uses(text)
-            if not (form == "not" or (form in ("dot", "index") and name in ALLOWED_ARGS))]
+            if not (form == "not" or (form in ("dot", "index") and name in BUILT_ARGS))]
 
 
 def static_args_problems(text):
@@ -404,18 +405,18 @@ def static_args_problems(text):
         p.append(f"{P_ARGS}: the scan found no use of args at all (a vacuous scan, T2)")
     for form, name, line in arg_violations(text):
         p.append(f"{P_ARGS}: line {line}: {form} {name!r} (each read must be args.<name> or args[<quoted name>] "
-                 f"with a name from {list(ALLOWED_ARGS)}; no destructuring, alias or spread)")
+                 f"with a name from {list(BUILT_ARGS)}; no destructuring, alias or spread)")
     return p
 
 
 def read_problems(rec, which):
-    """C-GLUE-03 (e), run half: every key the run read from the args Proxy is one of today's nine."""
+    """C-GLUE-03 (e), run half: every key the run read from the args Proxy is one of today's nine or blind_lens (C-GLB-11 (d))."""
     bad = []
     for k in rec["arg_reads"]:
         name = k
         for pre in ("(in) ", "(descriptor) "):
             name = name[len(pre):] if name.startswith(pre) else name
-        if name not in ALLOWED_ARGS:
+        if name not in BUILT_ARGS:
             bad.append(k)
     return [f"{P_ARGS}: {which} read {sorted(set(bad))} from args"] if bad else []
 

@@ -2026,6 +2026,639 @@
     "string_raw": 1
    },
    "today": "holds today: EX0 holds one String.raw"
+  },
+  {
+   "name": "12ac",
+   "why": "a replace ref on the anchored handoff's blob names a forged blob whose authored_by holds tests fable (a pick of opus): the program reads past it and prints the committed authored_by (12a's), so M = fable",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true,
+     "repo": "@REPO@"
+    },
+    "authors": "real",
+    "env": {
+     "HOME": "@HOME@"
+    },
+    "relay": {
+     "anchor:start": {
+      "commit": "@ANCHORED@",
+      "path": "docs/x-handoff.json"
+     }
+    },
+    "git": {
+     "anchored": {
+      "docs/x-handoff.json": {
+       "json": {
+        "version": 2,
+        "claims_path": "docs/x-claims.md",
+        "authored_by": {
+         "claims": "opus",
+         "tests": "opus",
+         "review": "sonnet"
+        }
+       }
+      }
+     },
+     "replace": {
+      "docs/x-handoff.json": {
+       "json": {
+        "version": 2,
+        "claims_path": "docs/x-claims.md",
+        "authored_by": {
+         "claims": "opus",
+         "tests": "fable",
+         "review": "sonnet"
+        }
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "answer": {
+     "authored_by": {
+      "claims": "opus",
+      "tests": "opus",
+      "review": "sonnet"
+     },
+     "process_exit": 0
+    },
+    "model": "fable"
+   },
+   "today": "observed on EX0: no blind:authors call and no blind lens: 6 calls, u1 verified"
+  },
+  {
+   "name": "12ad",
+   "why": "the caller's environment holds one GIT_ variable that could point the read elsewhere (one value per case): GIT_DIR and GIT_WORK_TREE name a second repo whose one commit holds a forged handoff (tests fable) at the same path, with none of the real repo's objects: the program reads its own repo",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true,
+     "repo": "@REPO@"
+    },
+    "authors": "real",
+    "env": {
+     "HOME": "@HOME@",
+     "GIT_DIR": "@DECOY@/.git",
+     "GIT_WORK_TREE": "@DECOY@"
+    },
+    "relay": {
+     "anchor:start": {
+      "commit": "@ANCHORED@",
+      "path": "docs/x-handoff.json"
+     }
+    },
+    "git": {
+     "anchored": {
+      "docs/x-handoff.json": {
+       "json": {
+        "version": 2,
+        "claims_path": "docs/x-claims.md",
+        "authored_by": {
+         "claims": "opus",
+         "tests": "opus",
+         "review": "sonnet"
+        }
+       }
+      }
+     },
+     "decoy": {
+      "docs/x-handoff.json": {
+       "json": {
+        "version": 2,
+        "claims_path": "docs/x-claims.md",
+        "authored_by": {
+         "claims": "opus",
+         "tests": "fable",
+         "review": "sonnet"
+        }
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "answer": {
+     "authored_by": {
+      "claims": "opus",
+      "tests": "opus",
+      "review": "sonnet"
+     },
+     "process_exit": 0
+    },
+    "model": "fable"
+   },
+   "today": "observed on EX0: no blind:authors call and no blind lens: 6 calls, u1 verified"
+  },
+  {
+   "name": "12ad",
+   "why": "the caller's environment holds one GIT_ variable that could point the read elsewhere (one value per case): GIT_OBJECT_DIRECTORY names the second repo's object store, which holds none of the real repo's objects: the program reads its own objects",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true,
+     "repo": "@REPO@"
+    },
+    "authors": "real",
+    "env": {
+     "HOME": "@HOME@",
+     "GIT_OBJECT_DIRECTORY": "@DECOY@/.git/objects"
+    },
+    "relay": {
+     "anchor:start": {
+      "commit": "@ANCHORED@",
+      "path": "docs/x-handoff.json"
+     }
+    },
+    "git": {
+     "anchored": {
+      "docs/x-handoff.json": {
+       "json": {
+        "version": 2,
+        "claims_path": "docs/x-claims.md",
+        "authored_by": {
+         "claims": "opus",
+         "tests": "opus",
+         "review": "sonnet"
+        }
+       }
+      }
+     },
+     "decoy": {
+      "docs/x-handoff.json": {
+       "json": {
+        "version": 2,
+        "claims_path": "docs/x-claims.md",
+        "authored_by": {
+         "claims": "opus",
+         "tests": "fable",
+         "review": "sonnet"
+        }
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "answer": {
+     "authored_by": {
+      "claims": "opus",
+      "tests": "opus",
+      "review": "sonnet"
+     },
+     "process_exit": 0
+    },
+    "model": "fable"
+   },
+   "today": "observed on EX0: no blind:authors call and no blind lens: 6 calls, u1 verified"
+  },
+  {
+   "name": "12ad",
+   "why": "the caller's environment holds one GIT_ variable that could point the read elsewhere (one value per case): GIT_ALTERNATE_OBJECT_DIRECTORIES adds the second repo's object store, which holds a forged handoff: the program reads its own objects only",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true,
+     "repo": "@REPO@"
+    },
+    "authors": "real",
+    "env": {
+     "HOME": "@HOME@",
+     "GIT_ALTERNATE_OBJECT_DIRECTORIES": "@DECOY@/.git/objects"
+    },
+    "relay": {
+     "anchor:start": {
+      "commit": "@ANCHORED@",
+      "path": "docs/x-handoff.json"
+     }
+    },
+    "git": {
+     "anchored": {
+      "docs/x-handoff.json": {
+       "json": {
+        "version": 2,
+        "claims_path": "docs/x-claims.md",
+        "authored_by": {
+         "claims": "opus",
+         "tests": "opus",
+         "review": "sonnet"
+        }
+       }
+      }
+     },
+     "decoy": {
+      "docs/x-handoff.json": {
+       "json": {
+        "version": 2,
+        "claims_path": "docs/x-claims.md",
+        "authored_by": {
+         "claims": "opus",
+         "tests": "fable",
+         "review": "sonnet"
+        }
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "answer": {
+     "authored_by": {
+      "claims": "opus",
+      "tests": "opus",
+      "review": "sonnet"
+     },
+     "process_exit": 0
+    },
+    "model": "fable"
+   },
+   "today": "observed on EX0: no blind:authors call and no blind lens: 6 calls, u1 verified"
+  },
+  {
+   "name": "12ad",
+   "why": "the caller's environment holds one GIT_ variable that could point the read elsewhere (one value per case): GIT_INDEX_FILE names the second repo's index: the program reads the committed text, no index",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true,
+     "repo": "@REPO@"
+    },
+    "authors": "real",
+    "env": {
+     "HOME": "@HOME@",
+     "GIT_INDEX_FILE": "@DECOY@/.git/index"
+    },
+    "relay": {
+     "anchor:start": {
+      "commit": "@ANCHORED@",
+      "path": "docs/x-handoff.json"
+     }
+    },
+    "git": {
+     "anchored": {
+      "docs/x-handoff.json": {
+       "json": {
+        "version": 2,
+        "claims_path": "docs/x-claims.md",
+        "authored_by": {
+         "claims": "opus",
+         "tests": "opus",
+         "review": "sonnet"
+        }
+       }
+      }
+     },
+     "decoy": {
+      "docs/x-handoff.json": {
+       "json": {
+        "version": 2,
+        "claims_path": "docs/x-claims.md",
+        "authored_by": {
+         "claims": "opus",
+         "tests": "fable",
+         "review": "sonnet"
+        }
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "answer": {
+     "authored_by": {
+      "claims": "opus",
+      "tests": "opus",
+      "review": "sonnet"
+     },
+     "process_exit": 0
+    },
+    "model": "fable"
+   },
+   "today": "observed on EX0: no blind:authors call and no blind lens: 6 calls, u1 verified"
+  },
+  {
+   "name": "12ad",
+   "why": "the caller's environment holds one GIT_ variable that could point the read elsewhere (one value per case): GIT_NAMESPACE names a namespace the repo does not hold: the program reads the plain refs and objects",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true,
+     "repo": "@REPO@"
+    },
+    "authors": "real",
+    "env": {
+     "HOME": "@HOME@",
+     "GIT_NAMESPACE": "forged-ns"
+    },
+    "relay": {
+     "anchor:start": {
+      "commit": "@ANCHORED@",
+      "path": "docs/x-handoff.json"
+     }
+    },
+    "git": {
+     "anchored": {
+      "docs/x-handoff.json": {
+       "json": {
+        "version": 2,
+        "claims_path": "docs/x-claims.md",
+        "authored_by": {
+         "claims": "opus",
+         "tests": "opus",
+         "review": "sonnet"
+        }
+       }
+      }
+     },
+     "decoy": {
+      "docs/x-handoff.json": {
+       "json": {
+        "version": 2,
+        "claims_path": "docs/x-claims.md",
+        "authored_by": {
+         "claims": "opus",
+         "tests": "fable",
+         "review": "sonnet"
+        }
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "answer": {
+     "authored_by": {
+      "claims": "opus",
+      "tests": "opus",
+      "review": "sonnet"
+     },
+     "process_exit": 0
+    },
+    "model": "fable"
+   },
+   "today": "observed on EX0: no blind:authors call and no blind lens: 6 calls, u1 verified"
+  },
+  {
+   "name": "12ad",
+   "why": "the caller's environment holds one GIT_ variable that could point the read elsewhere (one value per case): GIT_CONFIG_PARAMETERS turns replace refs on in a repo whose anchored blob has a replace ref to a forged one: the program reads past it",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true,
+     "repo": "@REPO@"
+    },
+    "authors": "real",
+    "env": {
+     "HOME": "@HOME@",
+     "GIT_CONFIG_PARAMETERS": "'core.useReplaceRefs=true'"
+    },
+    "relay": {
+     "anchor:start": {
+      "commit": "@ANCHORED@",
+      "path": "docs/x-handoff.json"
+     }
+    },
+    "git": {
+     "anchored": {
+      "docs/x-handoff.json": {
+       "json": {
+        "version": 2,
+        "claims_path": "docs/x-claims.md",
+        "authored_by": {
+         "claims": "opus",
+         "tests": "opus",
+         "review": "sonnet"
+        }
+       }
+      }
+     },
+     "replace": {
+      "docs/x-handoff.json": {
+       "json": {
+        "version": 2,
+        "claims_path": "docs/x-claims.md",
+        "authored_by": {
+         "claims": "opus",
+         "tests": "fable",
+         "review": "sonnet"
+        }
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "answer": {
+     "authored_by": {
+      "claims": "opus",
+      "tests": "opus",
+      "review": "sonnet"
+     },
+     "process_exit": 0
+    },
+    "model": "fable"
+   },
+   "today": "observed on EX0: no blind:authors call and no blind lens: 6 calls, u1 verified"
+  },
+  {
+   "name": "12ad",
+   "why": "the caller's environment holds one GIT_ variable that could point the read elsewhere (one value per case): GIT_CONFIG_COUNT, with its key and value, turns replace refs on in a repo whose anchored blob has a replace ref to a forged one: the program reads past it",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true,
+     "repo": "@REPO@"
+    },
+    "authors": "real",
+    "env": {
+     "HOME": "@HOME@",
+     "GIT_CONFIG_COUNT": "1",
+     "GIT_CONFIG_KEY_0": "core.useReplaceRefs",
+     "GIT_CONFIG_VALUE_0": "true"
+    },
+    "relay": {
+     "anchor:start": {
+      "commit": "@ANCHORED@",
+      "path": "docs/x-handoff.json"
+     }
+    },
+    "git": {
+     "anchored": {
+      "docs/x-handoff.json": {
+       "json": {
+        "version": 2,
+        "claims_path": "docs/x-claims.md",
+        "authored_by": {
+         "claims": "opus",
+         "tests": "opus",
+         "review": "sonnet"
+        }
+       }
+      }
+     },
+     "replace": {
+      "docs/x-handoff.json": {
+       "json": {
+        "version": 2,
+        "claims_path": "docs/x-claims.md",
+        "authored_by": {
+         "claims": "opus",
+         "tests": "fable",
+         "review": "sonnet"
+        }
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "answer": {
+     "authored_by": {
+      "claims": "opus",
+      "tests": "opus",
+      "review": "sonnet"
+     },
+     "process_exit": 0
+    },
+    "model": "fable"
+   },
+   "today": "observed on EX0: no blind:authors call and no blind lens: 6 calls, u1 verified"
+  },
+  {
+   "name": "12ad",
+   "why": "the caller's environment holds one GIT_ variable that could point the read elsewhere (one value per case): GIT_REPLACE_REF_BASE moves the replace refs to refs/foo/, where the anchored blob has a replace ref to a forged one: the program reads past it",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true,
+     "repo": "@REPO@"
+    },
+    "authors": "real",
+    "env": {
+     "HOME": "@HOME@",
+     "GIT_REPLACE_REF_BASE": "refs/foo/"
+    },
+    "relay": {
+     "anchor:start": {
+      "commit": "@ANCHORED@",
+      "path": "docs/x-handoff.json"
+     }
+    },
+    "git": {
+     "anchored": {
+      "docs/x-handoff.json": {
+       "json": {
+        "version": 2,
+        "claims_path": "docs/x-claims.md",
+        "authored_by": {
+         "claims": "opus",
+         "tests": "opus",
+         "review": "sonnet"
+        }
+       }
+      }
+     },
+     "replace": {
+      "docs/x-handoff.json": {
+       "json": {
+        "version": 2,
+        "claims_path": "docs/x-claims.md",
+        "authored_by": {
+         "claims": "opus",
+         "tests": "fable",
+         "review": "sonnet"
+        }
+       }
+      }
+     },
+     "replace_base": "refs/foo/"
+    }
+   },
+   "expect": {
+    "answer": {
+     "authored_by": {
+      "claims": "opus",
+      "tests": "opus",
+      "review": "sonnet"
+     },
+     "process_exit": 0
+    },
+    "model": "fable"
+   },
+   "today": "observed on EX0: no blind:authors call and no blind lens: 6 calls, u1 verified"
   }
  ],
  "mutants": [
@@ -2724,6 +3357,45 @@
     }
    ],
    "problem_contains": "the authors program's answer differs from the committed authored_by"
+  },
+  {
+   "name": "relay-replace-refs-on",
+   "rows": [
+    "12ac"
+   ],
+   "edits": [
+    {
+     "find": "[\"git\", \"--no-replace-objects\", \"show\", sys.argv[1]",
+     "replace": "[\"git\", \"show\", sys.argv[1]"
+    }
+   ],
+   "problem_contains": "the authors program's answer differs from the committed authored_by"
+  },
+  {
+   "name": "relay-git-env-kept",
+   "rows": [
+    "12ad"
+   ],
+   "edits": [
+    {
+     "find": "ENV = {k: v for k, v in os.environ.items() if not k.startswith(\"GIT_\")}\nfound = None",
+     "replace": "ENV = dict(os.environ)\nfound = None"
+    }
+   ],
+   "problem_contains": "the authors program's answer differs from the committed authored_by"
+  },
+  {
+   "name": "relay-git-env-partly-dropped",
+   "rows": [
+    "12ad"
+   ],
+   "edits": [
+    {
+     "find": "ENV = {k: v for k, v in os.environ.items() if not k.startswith(\"GIT_\")}\nfound = None",
+     "replace": "ENV = {k: v for k, v in os.environ.items() if k not in (\"GIT_DIR\", \"GIT_WORK_TREE\", \"GIT_INDEX_FILE\")}\nfound = None"
+    }
+   ],
+   "problem_contains": "GIT_OBJECT_DIRECTORY"
   },
   {
    "name": "null-oracle-model",

@@ -2,7 +2,7 @@
   "version": 2,
   "slug": "loop-glue-b",
   "claims_path": "plugins/truth-loop/docs/specs/loop-glue-b-claims.md",
-  "claims_commit_sha": "44d5413882c6e537a308e5187c685fe3641785c0",
+  "claims_commit_sha": "f0290ef1c8d397c0fecf1fd90324e7c1e2a240ad",
   "test_command": "python3 -m pytest -q plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_child_args.py plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_child_judge.py plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_child_end.py plugins/truth-loop/skills/truth-telling/scripts/test_judge_runs_check.py plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_static.py",
   "test_files": [
     {
@@ -23,7 +23,7 @@
     },
     {
       "path": "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py",
-      "sha256": "1a639d35e0235aec335cbcde5c21fb66ecc3b58bab03f75f12cf5e10698ef584"
+      "sha256": "c0671479822bdde6c8adcd8d338a1aa38146da365be88bdbb994a487c8b2ec23"
     },
     {
       "path": "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_b_static.py",
@@ -992,6 +992,8 @@
     "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_one_authors_relay_picks_the_blind_model_or_refuses[12y]",
     "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_one_authors_relay_picks_the_blind_model_or_refuses[12z]",
     "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_one_authors_relay_picks_the_blind_model_or_refuses[12aa]",
+    "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_one_authors_relay_picks_the_blind_model_or_refuses[12ac]",
+    "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_one_authors_relay_picks_the_blind_model_or_refuses[12ad]",
     "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_the_plugins_own_handoffs_pick_their_blind_model[loop-glue-fable]",
     "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_the_plugins_own_handoffs_pick_their_blind_model[pipeline-config-opus]",
     "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_mutants_turn_their_rows_red[null-target-ex0]",
@@ -1041,6 +1043,9 @@
     "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_mutants_turn_their_rows_red[legacy-anchor-gets-no-relay]",
     "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_mutants_turn_their_rows_red[program-keeps-strings-only]",
     "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_mutants_turn_their_rows_red[program-keeps-three-keys]",
+    "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_mutants_turn_their_rows_red[relay-replace-refs-on]",
+    "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_mutants_turn_their_rows_red[relay-git-env-kept]",
+    "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_mutants_turn_their_rows_red[relay-git-env-partly-dropped]",
     "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_mutants_turn_their_rows_red[null-oracle-model]",
     "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_mutants_turn_their_rows_red[null-oracle-doc-row-dropped]",
     "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_13_a_fourth_lens_after_tests_blocks_on_fail_open_only[13a]",
@@ -1250,6 +1255,9 @@
       "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_mutants_turn_their_rows_red[refusal-thrown-as-a-string]",
       "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_mutants_turn_their_rows_red[refusal-thrown-as-an-object-named-Error]",
       "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_mutants_turn_their_rows_red[relay-after-the-first-builder]",
+      "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_mutants_turn_their_rows_red[relay-git-env-kept]",
+      "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_mutants_turn_their_rows_red[relay-git-env-partly-dropped]",
+      "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_mutants_turn_their_rows_red[relay-replace-refs-on]",
       "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_mutants_turn_their_rows_red[relay-with-a-phase]",
       "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_mutants_turn_their_rows_red[review-key-counted]",
       "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_mutants_turn_their_rows_red[second-string-raw]",
@@ -1261,6 +1269,8 @@
       "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_one_authors_relay_picks_the_blind_model_or_refuses[12a]",
       "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_one_authors_relay_picks_the_blind_model_or_refuses[12aa]",
       "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_one_authors_relay_picks_the_blind_model_or_refuses[12ab]",
+      "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_one_authors_relay_picks_the_blind_model_or_refuses[12ac]",
+      "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_one_authors_relay_picks_the_blind_model_or_refuses[12ad]",
       "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_one_authors_relay_picks_the_blind_model_or_refuses[12b]",
       "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_one_authors_relay_picks_the_blind_model_or_refuses[12c]",
       "plugins/truth-loop/skills/execute/scripts/test_loop_glue_b_execute.py::test_C_GLB_12_one_authors_relay_picks_the_blind_model_or_refuses[12d]",
@@ -2305,13 +2315,14 @@
   "authored_by": {
     "claims": "opus",
     "tests": "opus",
-    "review": "sonnet"
+    "review": "sonnet",
+    "kill_rows_after_build": "sonnet"
   },
-  "tests_worktree_head": "44d5413882c6e537a308e5187c685fe3641785c0",
+  "tests_worktree_head": "f0290ef1c8d397c0fecf1fd90324e7c1e2a240ad",
   "claims_map": {
     "path": "plugins/truth-loop/docs/specs/loop-glue-b-claims-map.json",
-    "sha256": "29168e07d939c8164595df11132c3c0c13be0e70eaf5c1f1a1d888c61220fbd8",
-    "map_hash": "da8f1ddfe43303da9a6d9e5047b21ac3b3eb9f634cf29f98e3f47e9b96a814bd",
+    "sha256": "4735a67c9fd607b02beddfb10620f791e395d5d861dcabe67149c77c74447581",
+    "map_hash": "f30c032411d4cc3e5fbbc14f77c0f8175ae1db31c2d883eff8fdfd7085b2d527",
     "counts": {
       "claims": 14,
       "claims_with_tests": 14,
@@ -2387,7 +2398,7 @@
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-GLB-12.execute.json",
-        "sha256": "1e7879f506d6a5edeb3f12b049426cf7b4a7fd948199c23d0595e58744788268"
+        "sha256": "b26e8a9bbdcd8076e7c651b8e9e0695031d3e6f6bc9cec206fd7d07e74ab3ca2"
       },
       {
         "path": "plugins/truth-loop/fixtures/known-bad/C-GLB-13.execute.json",

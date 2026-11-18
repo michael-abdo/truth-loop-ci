@@ -7,7 +7,7 @@
   "test_files": [
     {
       "path": "plugins/truth-loop/skills/execute/scripts/test_loop_glue_execute.py",
-      "sha256": "962e4040bb8db76c4b2189a144f668747bcd9db331131ee0816b6b924c74e049"
+      "sha256": "e9bd5399fe941af74d84c4fe0ccdb1de236c3cbc54bc7724f758e3fba1c58f20"
     },
     {
       "path": "plugins/truth-loop/skills/truth-telling/scripts/test_loop_glue_child_args.py",

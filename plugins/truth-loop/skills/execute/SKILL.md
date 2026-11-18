@@ -3,8 +3,8 @@ name: execute
 description: >-
   Execution loop that builds AGAINST locked tests from a truth-telling handoff file
   (docs/specs/<slug>-handoff.json). Per unit: a builder turns the listed test ids green, a script
-  re-hashes the test files (any edit fails the unit), three adversarial lenses (spec, rules, tests)
-  try to refute, a fixer closes blockers (max 2 rounds), then the orchestrator validates
+  re-hashes the test files (any edit fails the unit), three adversarial lenses (spec, rules, tests; a
+  fourth blind lens on request) try to refute, a fixer closes blockers (max 2 rounds), then the orchestrator validates
   independently. Use after `truth-telling` when the user says "execute the handoff", "build against
   the locked tests", "run the execute loop", or "now build it".
 ---
@@ -48,7 +48,7 @@ The test command runs every id, so a later unit's ids read red while an earlier 
 Workflow({
   scriptPath: "<this skill dir>/scripts/execute.workflow.js",
   args: { repo, handoff, check_script: "<this skill dir>/scripts/check_handoff.py",
-          units: [{ key, spec, test_ids }], legacy_handoff?, model?, reviewModel?, trailer?, build_commands? }
+          units: [{ key, spec, test_ids }], legacy_handoff?, model?, reviewModel?, trailer?, build_commands?, blind_lens? }
 })
 ```
 
@@ -58,7 +58,7 @@ Rules the script enforces:
 |---|---|
 | Test files READ-ONLY | builder and fixer prompts forbid edits; after every implement and every fix the guard compares the handoff's three copies and HEAD's line with the anchor and runs `check_handoff.py` isolated; any change, a missing or garbled answer, or a marker that does not fit the anchored version fails the unit as `failed_test_tamper` (the row names `guard.reason`, plus `anchor` and `fixtures`) and stops the run |
 | Done = every id green | builder must run `test_command` and show it; the tests lens re-runs it and checks each id appears green (absent = not green). While a unit runs, ids that only later units list may read red; its own ids and every earlier unit's ids must read green, and after the last unit every id reads green |
-| Three adversarial lenses | spec (Opus), rules (Sonnet), tests (Opus); default `passed=false`; a lens that returns nothing counts as a block |
+| Three adversarial lenses | spec (Opus), rules (Sonnet), tests (Opus); default `passed=false`; a lens that returns nothing counts as a block. With `blind_lens: true` (absent or false keeps three lenses), one relay reads the handoff's `authored_by`, and a fourth lens runs after tests on the first of opus, fable, sonnet that no test author names (a run with none left, with no readable authors, or with no answer from the relay is refused before any builder). It reads the claims doc and the diff, never a test or fixture file before its findings sit in a scratch file, probes the build with its own stubs and tags each finding FAIL-OPEN, FAIL-CLOSED or GAP. A FAIL-OPEN finding blocks like any lens; the other tags become minor notes |
 | Max 2 fix rounds | then the unit is `blocked` and the run stops |
 | Agents commit, never push | one commit per unit, no `--no-verify`, no amend |
 | Never send email | in every builder and fixer prompt; the rules lens checks for it |
@@ -80,6 +80,7 @@ Only then report. Push only if Mike has authorized pushes for this repo.
 ## Blocked or failed units
 
 - `failed_test_tamper`: the agent changed a locked test or the handoff itself. `guard.reason` names why. Restore the handoff from `anchor.commit` (`git checkout <anchor.commit> -- <anchor.path>`) and revert the test change from git, then relaunch the unit. Never re-hash the handoff to match edited tests. If a test truly looks wrong, that returns to `truth-telling` review and Mike confirms.
+- `blocked` after 2 rounds, every blocking item naming the test author (a gap only a test author can close, since the tests stay locked): send it to a test-author round, then a relock of the handoff, then the orchestrator's own run; no new status.
 - `blocked` after 2 rounds: judge it yourself. A design call goes to Mike as one question with a reply word. A real defect: fix inline if small, relaunch if large.
 
 ## Report to Mike
