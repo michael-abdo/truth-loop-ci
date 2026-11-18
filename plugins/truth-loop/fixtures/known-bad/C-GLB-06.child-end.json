@@ -1864,6 +1864,191 @@
     }
    },
    "today": "red (TL0 makes no relay call and adds no lane survivor: every lane it should read unchecked reads clean)"
+  },
+  "06l-dupmany": {
+   "why": "variant of 06l-dup (pairs_k is the length of the list in every lane, never a count of distinct ids): lane-a's pairs repeat f2 and lane-b's pairs repeat g1, so a count by position (the first lane only) reads lane-b as checked",
+   "setup": {
+    "v": {
+     "lane-a": {
+      "pairs": [
+       "f1",
+       "f2",
+       "f2",
+       "f3"
+      ]
+     },
+     "lane-b": {
+      "pairs": [
+       "g1",
+       "g1",
+       "g2"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "reasons": {
+     "lane-a": [
+      "4 saved runs counted, 3 reported run"
+     ],
+     "lane-b": [
+      "3 saved runs counted, 2 reported run"
+     ]
+    }
+   },
+   "today": "red (TL0 makes no relay call and adds no lane survivor: every lane it should read unchecked reads clean)"
+  },
+  "06l-dupall": {
+   "why": "variant of 06l-dup outside lane mode (LANES is [\"all\"]): the lone lane's pairs repeat f2 while the judge reports run 3, so a count by distinct ids in single-lane mode reads it as checked",
+   "setup": {
+    "lanes": null,
+    "coverage": [
+     {
+      "lane": "all",
+      "planted": 3,
+      "run": 3,
+      "unrun": 0,
+      "why": ""
+     }
+    ],
+    "v": {
+     "all": {
+      "pairs": [
+       "f1",
+       "f2",
+       "f2",
+       "f3"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "reasons": {
+     "all": [
+      "4 saved runs counted, 3 reported run"
+     ]
+    }
+   },
+   "today": "red (TL0 makes no relay call and adds no lane survivor: every lane it should read unchecked reads clean)"
+  },
+  "06z-dup": {
+   "why": "variant of 06z (m_k is the summed lengths of the three lists, never a count of distinct ids): in each lane patch_only repeats its id, out_only repeats one and holds one the first list holds, and no_result repeats its id (2 + 3 + 2 = 7, against 6 with one list counted as a set, 3 distinct ids in all)",
+   "setup": {
+    "coverage": [
+     {
+      "lane": "lane-a",
+      "planted": 3,
+      "run": 3,
+      "unrun": 0,
+      "why": ""
+     },
+     {
+      "lane": "lane-b",
+      "planted": 3,
+      "run": 3,
+      "unrun": 0,
+      "why": ""
+     }
+    ],
+    "v": {
+     "lane-a": {
+      "pairs": [
+       "f1",
+       "f2",
+       "f3"
+      ],
+      "patch_only": [
+       "f4",
+       "f4"
+      ],
+      "out_only": [
+       "f5",
+       "f5",
+       "f4"
+      ],
+      "no_result": [
+       "f6",
+       "f6"
+      ]
+     },
+     "lane-b": {
+      "pairs": [
+       "g1",
+       "g2",
+       "g3"
+      ],
+      "patch_only": [
+       "g4",
+       "g4"
+      ],
+      "out_only": [
+       "g5",
+       "g5",
+       "g4"
+      ],
+      "no_result": [
+       "g6",
+       "g6"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "reasons": {
+     "lane-a": [
+      "7 saved faults without a complete run"
+     ],
+     "lane-b": [
+      "7 saved faults without a complete run"
+     ]
+    }
+   },
+   "today": "red (TL0 makes no relay call and adds no lane survivor: every lane it should read unchecked reads clean)"
+  },
+  "06z-dupall": {
+   "why": "variant of 06z-dup outside lane mode (LANES is [\"all\"]): the lone lane repeats ids in all three lists as 06z-dup does",
+   "setup": {
+    "lanes": null,
+    "coverage": [
+     {
+      "lane": "all",
+      "planted": 3,
+      "run": 3,
+      "unrun": 0,
+      "why": ""
+     }
+    ],
+    "v": {
+     "all": {
+      "pairs": [
+       "f1",
+       "f2",
+       "f3"
+      ],
+      "patch_only": [
+       "f4",
+       "f4"
+      ],
+      "out_only": [
+       "f5",
+       "f5",
+       "f4"
+      ],
+      "no_result": [
+       "f6",
+       "f6"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "reasons": {
+     "all": [
+      "7 saved faults without a complete run"
+     ]
+    }
+   },
+   "today": "red (TL0 makes no relay call and adds no lane survivor: every lane it should read unchecked reads clean)"
   }
  },
  "mutants": [
@@ -3002,6 +3187,122 @@
     {
      "find": "const pairs = L ? L.pairs.length : 0",
      "replace": "const pairs = L ? new Set(L.pairs).size : 0"
+    }
+   ]
+  },
+  {
+   "name": "pairs-set-in-later-lanes",
+   "why": "pairs_k counted as distinct ids in every lane after the first",
+   "rows": [
+    "06l-dupmany"
+   ],
+   "problem_contains": "the throw is not the doc's message for S",
+   "edits": [
+    {
+     "find": "const pairs = L ? L.pairs.length : 0",
+     "replace": "const pairs = L ? (k === GB_LANES[0] ? L.pairs.length : new Set(L.pairs).size) : 0"
+    }
+   ]
+  },
+  {
+   "name": "pairs-set-in-single-lane-mode",
+   "why": "pairs_k counted as distinct ids when the run holds no lane units (LANES is [\"all\"])",
+   "rows": [
+    "06l-dupall"
+   ],
+   "problem_contains": "no throw while S holds",
+   "edits": [
+    {
+     "find": "const pairs = L ? L.pairs.length : 0",
+     "replace": "const pairs = L ? (LANE_UNITS ? L.pairs.length : new Set(L.pairs).size) : 0"
+    }
+   ]
+  },
+  {
+   "name": "m-patch-only-as-a-set",
+   "why": "m_k counts patch_only as distinct ids",
+   "rows": [
+    "06z-dup",
+    "06z-dupall"
+   ],
+   "problem_contains": "the throw is not the doc's message for S",
+   "edits": [
+    {
+     "find": "const m = L ? L.patch_only.length + L.out_only.length + L.no_result.length : 0",
+     "replace": "const m = L ? new Set(L.patch_only).size + L.out_only.length + L.no_result.length : 0"
+    }
+   ]
+  },
+  {
+   "name": "m-out-only-as-a-set",
+   "why": "m_k counts out_only as distinct ids",
+   "rows": [
+    "06z-dup",
+    "06z-dupall"
+   ],
+   "problem_contains": "the throw is not the doc's message for S",
+   "edits": [
+    {
+     "find": "const m = L ? L.patch_only.length + L.out_only.length + L.no_result.length : 0",
+     "replace": "const m = L ? L.patch_only.length + new Set(L.out_only).size + L.no_result.length : 0"
+    }
+   ]
+  },
+  {
+   "name": "m-no-result-as-a-set",
+   "why": "m_k counts no_result as distinct ids",
+   "rows": [
+    "06z-dup",
+    "06z-dupall"
+   ],
+   "problem_contains": "the throw is not the doc's message for S",
+   "edits": [
+    {
+     "find": "const m = L ? L.patch_only.length + L.out_only.length + L.no_result.length : 0",
+     "replace": "const m = L ? L.patch_only.length + L.out_only.length + new Set(L.no_result).size : 0"
+    }
+   ]
+  },
+  {
+   "name": "m-union-as-a-set",
+   "why": "m_k counts the distinct ids of the three lists together",
+   "rows": [
+    "06z-dup",
+    "06z-dupall"
+   ],
+   "problem_contains": "the throw is not the doc's message for S",
+   "edits": [
+    {
+     "find": "const m = L ? L.patch_only.length + L.out_only.length + L.no_result.length : 0",
+     "replace": "const m = L ? new Set([...L.patch_only, ...L.out_only, ...L.no_result]).size : 0"
+    }
+   ]
+  },
+  {
+   "name": "m-set-in-later-lanes",
+   "why": "m_k counted as distinct ids in every lane after the first",
+   "rows": [
+    "06z-dup"
+   ],
+   "problem_contains": "the throw is not the doc's message for S",
+   "edits": [
+    {
+     "find": "const m = L ? L.patch_only.length + L.out_only.length + L.no_result.length : 0",
+     "replace": "const m = L ? (k === GB_LANES[0] ? L.patch_only.length + L.out_only.length + L.no_result.length : new Set([...L.patch_only, ...L.out_only, ...L.no_result]).size) : 0"
+    }
+   ]
+  },
+  {
+   "name": "m-set-in-single-lane-mode",
+   "why": "m_k counted as distinct ids when the run holds no lane units (LANES is [\"all\"])",
+   "rows": [
+    "06z-dupall"
+   ],
+   "problem_contains": "the throw is not the doc's message for S",
+   "edits": [
+    {
+     "find": "const m = L ? L.patch_only.length + L.out_only.length + L.no_result.length : 0",
+     "replace": "const m = L ? (LANE_UNITS ? L.patch_only.length + L.out_only.length + L.no_result.length : new Set([...L.patch_only, ...L.out_only, ...L.no_result]).size) : 0"
     }
    ]
   }
