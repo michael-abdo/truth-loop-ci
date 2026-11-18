@@ -1228,7 +1228,10 @@ def test_C_GLB_11_every_row_reads_only_the_ten_args_keys(tmp_path_factory):
 def test_C_GLB_11_mutants_turn_their_rows_red(name, tmp_path_factory):
     """@claim C-GLB-11 · can say NO: EX0 (null-target: every bad value runs on), null read as absent, truthiness, the
     check after anchor:start or before EX0's own checks, a blind relay or a log line for false, a read of args.blindLens
-    or a destructured read, a perturbed status and a dropped doc row each turn their rows red."""
+    or a destructured read, a perturbed status and a dropped doc row each turn their rows red. Edge faults too: another
+    message, a string thrown in place of an Error, a log line before the refusal, true refused, an absent value that
+    runs the lens, the check after the unit check or after the legacy check, a read of a unit key outside the three,
+    the own keys, a spread or an alias of args, and a second new key in a true run."""
     check_mutant(C11, name, tmp_path_factory)
 
 

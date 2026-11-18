@@ -758,8 +758,8 @@ exit code cannot pass.
 **Predicate.** (a) For each row, EX run with blind_lens absent, `false`, or present with the value `undefined` gives a
 record equal to EX₀'s for the same row, whole (labels in order, each call's prompt and opts, threw and threw_name, logs,
 `returned`). (b) blind_lens present and neither `true` nor `false` → the run throws `execute: blind_lens must be true or
-false`, `threw_name` Error, with zero calls; a row that also fails one of EX₀'s checks (missing args, a bad unit, a bad
-legacy_handoff) throws EX₀'s message for that row. (c) `blind_lens: true` passes the check: the first call is
+false`, `threw_name` Error, with zero calls and no log line; a row that also fails one of EX₀'s checks (missing args, a
+bad unit, a bad legacy_handoff) throws EX₀'s message for that row. (c) `blind_lens: true` passes the check: the first call is
 `anchor:start`. (d) Every key a run reads from `args` (the args Proxy) is one of the nine names of C-GLUE-03 (e) or
 `blind_lens`, and from a unit only `key`, `spec` and `test_ids`; EX's text reads `blind_lens` only as `args.blind_lens`
 or `args["blind_lens"]` (or with single quotes), like the nine (no destructuring, alias or spread of args), with slice
@@ -772,12 +772,17 @@ anchor refusal (`no_head`) with `false`. Bad: 11e `null`; 11f `"true"`; 11g `1`;
 EX₀'s unit message; 11o `legacy_handoff: "yes"` and `"x"` → EX₀'s legacy message. Good: 11p `true`. Reads: 11q every row
 of C-GLB-11, -12 and -13.
 **Violation.** Any difference with blind_lens absent or false; a bad value that reaches a call, gets coerced (`"true"` or
-`1` read as true, `null` as absent) or refused after a call; another message; a read of a key outside the ten.
+`1` read as true, `null` as absent) or refused after a call or a log line; another message, or a thrown value that is no
+Error; `true` refused; an absent value that runs the lens; a read of a key outside the ten.
 **B_f.** The bad rows on EX₀ (it reads no blind_lens: each runs on) → red; samples that read `null` as absent (11e), read
 truthiness (11f, 11g), put the check after anchor:start (every bad row), put it before EX₀'s checks (11m, 11n, 11o), add
 a blind call for `false` (11a to 11d), read `args.blindLens` or a second new key (11q).
 **Mutants.** the samples above; a destructured read `const { blind_lens } = args` (the text half); null-oracle: one
-status of 11a's expected row perturbed.
+status of 11a's expected row perturbed. The edges: another message, a string thrown in place of an Error, or a log line
+before the refusal (11e, 11l); `true` refused with the bad values (11p); an absent blind_lens that runs the lens (11a);
+the check after the unit check or after the legacy check, so a row that fails one of EX₀'s checks gets the new message
+(11n, 11o); a read of a unit key outside the three (in every run, or in a `true` run only), the own keys of args, a
+spread or an alias of args, a second new key in a `true` run (11q).
 **Tautology.** The halves of (a) hold today (EX₀ against EX₀), so the test pairs them with 13a (red today). The Proxy
 records an absent key's read too, so a build that reads nothing new for absent rows but more for `true` rows still reads
 red in 11q. This claim replaces C-GLUE-03 (e) for the one new name (the table near the header); C-HAN-09 stays green
