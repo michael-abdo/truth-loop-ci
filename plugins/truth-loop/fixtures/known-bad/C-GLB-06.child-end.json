@@ -1835,6 +1835,35 @@
     }
    },
    "today": "red (TL0 adds no lane survivor: it hands off, or throws without it, where S holds one)"
+  },
+  "06l-dup": {
+   "why": "variant of 06l (pairs_k is the length of the list, never a count of distinct ids): lane-a's pairs repeat f2 while the judge reports run 3",
+   "setup": {
+    "v": {
+     "lane-a": {
+      "pairs": [
+       "f1",
+       "f2",
+       "f2",
+       "f3"
+      ]
+     },
+     "lane-b": {
+      "pairs": [
+       "g1",
+       "g2"
+      ]
+     }
+    }
+   },
+   "expect": {
+    "reasons": {
+     "lane-a": [
+      "4 saved runs counted, 3 reported run"
+     ]
+    }
+   },
+   "today": "red (TL0 makes no relay call and adds no lane survivor: every lane it should read unchecked reads clean)"
   }
  },
  "mutants": [
@@ -2959,6 +2988,20 @@
     {
      "find": "/\\S/.test(ent.why)",
      "replace": "/[^ ]/.test(ent.why)"
+    }
+   ]
+  },
+  {
+   "name": "pairs-counted-as-a-set",
+   "why": "pairs_k taken as the number of distinct ids, not the length of the list",
+   "rows": [
+    "06l-dup"
+   ],
+   "problem_contains": "no throw while S holds",
+   "edits": [
+    {
+     "find": "const pairs = L ? L.pairs.length : 0",
+     "replace": "const pairs = L ? new Set(L.pairs).size : 0"
     }
    ]
   }

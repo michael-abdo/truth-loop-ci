@@ -667,6 +667,11 @@ Variant rows added in review, each beside a rule that a looser reading would sti
   [`no coverage entry`]: an entry belongs to lane k only when its lane is exactly the string k.
 - 06m-absent V lists lane-a only while lane-b reports run 2 → lane-b [`0 saved runs counted, 2 reported run`] (a lane V
   lacks counts 0 saved runs; it never falls back to the reported run).
+- 06l-dup lane-a {3,3,0,""}, V lane-a pairs [f1,f2,f2,f3], lane-b pairs [g1,g2] → lane-a [`4 saved runs counted, 3
+  reported run`] alone: pairs_k is the length of the list, never a count of distinct ids. The real script never repeats
+  an id (C-GLB-09: each list "without repeats"), but the relay agent hands the child whatever text it returns and
+  COUNT_OK reads no id, so a repeated id can reach the child only through a relay that did not return the script's
+  output verbatim; the row defends that edge (a build that counted distinct ids would read lane-a as checked).
 - 06c-ws 06c with a why of a tab, a no-break space, an ideographic space, a byte order mark and a newline →
   [`1 planted faults unrun (no why given)`]. White space reads as JS `\s` reads it: U+0009 to U+000D, U+0020, U+00A0,
   U+1680, U+2000 to U+200A, U+2028, U+2029, U+202F, U+205F, U+3000 and U+FEFF.
@@ -685,7 +690,7 @@ counts only the space as white space (06c-ws); a count part loosened: ok truthy 
 answer (06q-array) or as V.lanes (06u-array), the report's ok truthy (06w-one); one list left unchecked (06v-patch,
 06v-out, 06v-nores), the items past the first (06v-second) or the last lane (06v-last); WHAT printing ok or exit without
 J* (06s-string, 06r-string); a lane matched by trim, case, `includes`, `startsWith` or `==` (06d-near); a lane V lacks
-counted as its reported run (06m-absent).
+counted as its reported run (06m-absent); the pairs counted as a set of distinct ids (06l-dup).
 **Mutants.** the samples above, one per reason test (r1 to r8 each removed) and one per COUNT_OK part (each removed
 and each loosened as listed); null-oracle: one reason text perturbed.
 **Tautology.** Each reason has a row where it alone fires and a row where a near neighbour does not (06n and 06o; 06l and
@@ -693,8 +698,8 @@ and each loosened as listed); null-oracle: one reason text perturbed.
 script cannot agree on a private format; 06x proves the stub's schema fill never reads as counted. Each COUNT_OK part
 has a row where only it fails (06q-array, 06r-string, 06r-missing, 06s-one, 06s-missing, 06u-array, 06v-patch, 06v-out,
 06v-nores, 06v-second, 06v-last, 06w-one), and a row with a near-miss lane (06d-near), a hidden white-space why (06c-ws),
-three entries (06e-three) and an absent lane (06m-absent) shows what an exact match changes. Metric honesty: an
-unread count is UNKNOWN and reads unchecked in every lane, never "0 of 0".
+three entries (06e-three), an absent lane (06m-absent) and a repeated id (06l-dup) shows what an exact match changes.
+Metric honesty: an unread count is UNKNOWN and reads unchecked in every lane, never "0 of 0".
 **Today.** red (no lane survivor exists).
 
 #### C-GLB-07 · The end of a round-mode review splits survivors into kill rows and owner picks, and the child throws while any remains
