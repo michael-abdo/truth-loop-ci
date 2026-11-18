@@ -4,7 +4,7 @@ export const meta = {
   phases: [],
 }
 
-// args: { repo, handoff, check_script, units:[{key, spec, files?, test_ids}], legacy_handoff?, model?, reviewModel?, trailer?, build_commands? }
+// args: { repo, handoff, check_script, units:[{key, spec, files?, test_ids}], legacy_handoff?, model?, reviewModel?, trailer?, build_commands?, blind_lens? }
 if (!args || !args.repo || !args.handoff || !args.check_script || !Array.isArray(args.units) || !args.units.length)
   throw new Error("execute needs args {repo, handoff (path relative to repo or absolute), check_script (abs path to check_handoff.py), units:[{key,spec,test_ids}]}")
 const REPO = args.repo
@@ -17,6 +17,8 @@ const MAX_FIX_ROUNDS = 2
 for (const u of args.units) if (!u.key || !u.spec || !Array.isArray(u.test_ids) || !u.test_ids.length) throw new Error(`unit ${u.key}: needs key, spec and a non-empty test_ids list`)
 if (args.legacy_handoff !== undefined && args.legacy_handoff !== true && args.legacy_handoff !== false) throw new Error("execute: legacy_handoff must be true or false")
 const LEGACY = args.legacy_handoff === true
+if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error("execute: blind_lens must be true or false")
+const BLIND = args.blind_lens === true
 
 // Units run in order and the handoff's test command runs every test id, so while unit i runs the ids that only later
 // units list read red by design. LATER[i] = those ids, by position in args.units, each once in first-seen order; an id
@@ -189,6 +191,40 @@ const FIXTURES = ANCHOR.version === 2 ? 'locked' : 'unlocked'
 const anchored = () => ({ anchor: { ...ANCHOR }, fixtures: FIXTURES })
 log(`handoff anchored: ${ANCHOR.path} at ${ANCHOR.commit}${ANCHOR.version === 1 ? ' (legacy handoff, fixtures unlocked)' : ''}`)
 
+// Blind lens (opt-in): one relay reads the handoff's authored_by from the anchored commit, and the fourth lens runs on a
+// model that no test author names. The program only reads: it prints one JSON line and writes nothing.
+const AUTHORS_SCHEMA = { type: 'object', properties: { authored_by: { type: ['object', 'null'] }, process_exit: { type: 'integer' } }, required: ['process_exit'] }
+const AUTHORS_PY = `import json, os, subprocess, sys
+
+ENV = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+authored = None
+try:
+    p = subprocess.run(["git", "--no-replace-objects", "show", sys.argv[1] + ":" + sys.argv[2]], env=ENV, stdin=subprocess.DEVNULL, capture_output=True, timeout=120)
+    if p.returncode == 0:
+        doc = json.loads(p.stdout.decode("utf-8"))
+        if isinstance(doc, dict) and isinstance(doc.get("authored_by"), dict):
+            authored = doc["authored_by"]
+except (OSError, subprocess.SubprocessError, ValueError, RecursionError):
+    authored = None
+print(json.dumps({"authored_by": authored}))`
+const BLIND_CANDIDATES = ['opus', 'fable', 'sonnet']
+let BLIND_MODEL = null
+if (BLIND) {
+  const a = await agent(`${relayPrompt('-', '-').split('\n\ncd ')[0]}\n\ncd ${REPO} && python3 -I - ${ANCHOR.commit} ${ANCHOR.path} <<'PY'\n${AUTHORS_PY}\nPY`, { label: 'blind:authors', schema: AUTHORS_SCHEMA, model: 'sonnet', effort: 'low' })
+  if (!isObj(a) || a.process_exit !== 0 || !hasKey(a, 'authored_by')) throw new Error('execute: blind lens refused: no_answer')
+  const authored = a.authored_by
+  if (!isObj(authored) || typeof authored.tests !== 'string' || !/\S/.test(authored.tests)) throw new Error('execute: blind lens refused: no_authors')
+  // Every string value except claims and review names a test author; a part matches a candidate when either holds the other.
+  const taken = []
+  for (const k of Object.keys(authored)) {
+    if (k === 'claims' || k === 'review' || typeof authored[k] !== 'string') continue
+    for (const part of authored[k].toLowerCase().split(/[^a-z0-9._-]/)) if (part) taken.push(part)
+  }
+  BLIND_MODEL = BLIND_CANDIDATES.find((c) => !taken.some((part) => part.includes(c) || c.includes(part))) || null
+  if (BLIND_MODEL === null) throw new Error('execute: blind lens refused: no_model')
+  log(`blind lens on ${BLIND_MODEL}`)
+}
+
 // The tamper guard (0.4): a mechanical run of the anchor program, judged here. Fails closed, first item that holds names the reason.
 async function guard(u, tag) {
   if (!ANCHOR) return { ok: false, detail: { reason: 'no_anchor', answer: null } }
@@ -211,6 +247,22 @@ const LENSES = [
 
 const rescope = (round, fixCommits, prior) => `\n\nRE-VERIFY ROUND ${round}. The fixer committed: ${fixCommits.join(', ') || '(none listed: run git log -5)'}. Read \`git show\` of exactly those commits. Your previous verdict was: ${JSON.stringify(prior)}. Re-run your FULL checklist on every touched file, re-check each blocking item you raised, and say whether it is fixed. Untouched files keep your earlier verdict.`
 
+const BLIND_SCHEMA = { type: 'object', properties: { findings: { type: 'array', items: { type: 'object', properties: { tag: { type: 'string', enum: ['FAIL-OPEN', 'FAIL-CLOSED', 'GAP'] }, file: { type: 'string' }, problem: { type: 'string' }, required_fix: { type: 'string' } }, required: ['tag', 'file', 'problem', 'required_fix'] } }, evidence: { type: 'string' } }, required: ['findings', 'evidence'] }
+const BLIND_TAGS = BLIND_SCHEMA.properties.findings.items.properties.tag.enum
+const blindPrompt = (u, s) => `Adversarial reviewer, lens = BLIND SPEC. Unit: ${u.key}. Implementer summary: ${JSON.stringify(s)}. In ${REPO}, read the handoff ${HANDOFF} only for its claims_path and claims_commit_sha, then that claims doc as of that commit (git show, read by line range) and the unit spec:
+${u.spec}
+Then read the unit's commit(s) (git show). Until your findings sit in a scratch file in a fresh temp folder outside the repo, do NOT open, grep or run any test file, fixture or known-bad file, nor any file the handoff lists in test_files; name that scratch file in evidence. Probe the build with stubs and inputs of your own, written in that temp folder only. Judge only what the unit spec and the claims it cites name; behaviour that only later units build is no finding. Tag each finding FAIL-OPEN (the build lets through, passes, skips or records something the claims forbid), FAIL-CLOSED (the build refuses or blocks something the claims allow) or GAP (the claims leave the case open). When unsure between FAIL-OPEN and another tag, use FAIL-OPEN.`
+// One bad entry spoils the whole answer; an answer in the old verdict shape (no findings list) never reads as a pass.
+const blindReadable = (v) => isObj(v) && Array.isArray(v.findings) && v.findings.every((f) => isObj(f) && BLIND_TAGS.includes(f.tag) && typeof f.file === 'string' && typeof f.problem === 'string' && typeof f.required_fix === 'string')
+function blindVerdict(v) {
+  if (v === null || v === undefined || !blindReadable(v)) {
+    const problem = v === null || v === undefined ? 'blind reviewer returned nothing' : 'blind reviewer answer unreadable'
+    return { passed: false, blocking: [{ file: '-', problem, required_fix: 're-run the lens' }], minor: [], evidence: '' }
+  }
+  const blocking = v.findings.filter((f) => f.tag === 'FAIL-OPEN').map((f) => ({ file: f.file, problem: 'FAIL-OPEN: ' + f.problem, required_fix: f.required_fix }))
+  return { passed: blocking.length === 0, blocking, minor: v.findings.filter((f) => f.tag !== 'FAIL-OPEN').map((f) => `${f.tag}: ${f.file}: ${f.problem}`), evidence: '' }
+}
+
 const results = []
 for (let i = 0; i < args.units.length; i++) {
   const u = args.units[i]
@@ -231,6 +283,12 @@ for (let i = 0; i < args.units.length; i++) {
       const v = await agent(l.prompt(u, summary) + later + scoped, { label: `verify:${l.id}:${u.key}${round ? `:r${round}` : ''}`, phase: u.key, schema: VERDICT, model: l.model, effort: l.effort })
       verdicts.push(v || { passed: false, blocking: [{ file: '-', problem: `${l.id} reviewer returned nothing`, required_fix: 're-run the lens' }], minor: [], evidence: '' }) // fail closed
       if (v) prior[l.id] = v
+    }
+    if (BLIND) {
+      const scoped = round > 0 && prior.blind !== undefined ? rescope(round, fixCommits, prior.blind) : ''
+      const v = await agent(blindPrompt(u, summary) + later + scoped, { label: `verify:blind:${u.key}${round ? `:r${round}` : ''}`, phase: u.key, schema: BLIND_SCHEMA, model: BLIND_MODEL, effort: 'high' })
+      verdicts.push(blindVerdict(v))
+      if (v !== null && v !== undefined) prior.blind = v
     }
     const blocking = verdicts.flatMap(v => v.blocking || [])
     log(`${u.key}: round ${round} — ${verdicts.length} verdicts, ${blocking.length} blocking`)

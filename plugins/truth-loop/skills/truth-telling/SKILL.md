@@ -61,11 +61,11 @@ different-model reviewer). Invoking this skill is the opt-in for it:
 Workflow({
   scriptPath: "<this skill dir>/scripts/truth-loop.workflow.js",   // absolute path of this skill's scripts/
   args: { target, repo, base, context_paths, claims_path, test_hint, constraints, slug, scripts_dir: "<this skill dir>/scripts",
-          units_regression_files?, review_resume?, kill_sha?, kill_note? }
+          units_regression_files?, review_resume?, kill_sha?, kill_note?, judge_round?, judge_cap?, judge_base_sha?, judge_runs_dir? }
 })
 ```
 
-Four optional args serve re-runs and later-unit rounds. Absent, `[]` or `false` leaves every prompt and result as before; a bad value throws before any agent call and names the arg.
+Eight optional args serve re-runs, later-unit rounds and judge rounds. Absent, `[]` or `false` leaves every prompt and result as before; a bad value throws before any agent call and names the arg.
 
 | Arg | Value | Effect |
 |---|---|---|
@@ -73,6 +73,12 @@ Four optional args serve re-runs and later-unit rounds. Absent, `[]` or `false` 
 | `review_resume` | `true` (lane mode only, never with `kill_sha`) or `false` | Each lane's review prompt swaps its worktree-creation line for a line that resumes the lane's existing worktree and branch. |
 | `kill_sha` | 7 to 40 lower-case hex characters | Ends the final claims check, the spec check, the claims re-check and the equivalents judge with one `KILL` line, so a re-run never replays their cached answers. The handoff's claims commit and the returned `review.sha` take this value. |
 | `kill_note` | one line of text, only with `kill_sha` | Follows the sha on that `KILL` line, verbatim. |
+| `judge_round` | integer from 1 up to `judge_cap` | Puts the equivalents judge into round mode (the next three rows only work with it). Its prompt gains a block chosen by the round: round 1 plants fresh faults; a middle round re-plants the last round's survivors and plants new faults only on the lines the diff from `judge_base_sha` to `kill_sha` adds; the last round (`judge_cap`) confirms only, re-plants every earlier survivor and plants nothing new. Each survivor carries a `fail` tag, and the judge reports coverage per lane. A relay then counts the saved runs, and a lane whose counts do not check out adds one open survivor. The round number never enters the review-facts file. |
+| `judge_cap` | integer 2 or more, only with `judge_round` (default 3) | The round that confirms only. |
+| `judge_base_sha` | 7 to 40 lower-case hex characters, required from round 2 | The last judged head. `kill_sha` is then required too. |
+| `judge_runs_dir` | absolute path outside every repo, required with `judge_round`, fresh each round | Where the judge saves a patch and a run output for every fault it plants, one folder per lane. |
+
+In round mode the end of the review splits the survivors. Before the cap, an open one throws with its kill row, as before; a closed one, and every survivor at the cap, goes under `owner picks:` with no kill row. Either way the child still throws and writes no handoff while any survivor remains. Record each pick, with its default, in the claims doc's section 4, then re-run the same `judge_round` with a new `kill_sha`.
 
 It runs the three phases in order (each waits for the previous), then a Handoff step, and returns a JSON summary.
 
