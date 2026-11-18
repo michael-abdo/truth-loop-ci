@@ -67,9 +67,44 @@ GIT_TIMEOUT = 60
 C11, C12, C13 = "C-GLB-11", "C-GLB-12", "C-GLB-13"
 ROWS = {  # the doc's rows (rows-listed guard, R10): a row the descriptor lacks reads red, so does a row it adds
     C11: "11a 11b 11c 11d 11e 11f 11g 11h 11i 11j 11k 11l 11m 11n 11o 11p 11q".split(),
-    C12: ("12a 12b 12c 12d 12e 12f 12g 12h 12i 12s 12t 12t2 12ab 12j 12k 12l 12m 12n 12o 12p 12q 12r 12u 12v 12w "
-          "12x 12y 12z 12aa").split(),
+    C12: ("12a 12b 12c 12d 12e 12f 12g 12h 12i 12s 12t 12t2 12ab 12j 12k 12l 12m 12n 12o 12o-err 12p 12q 12r 12u 12v "
+          "12w 12x 12y 12z 12aa").split(),
     C13: "13a 13b 13c 13d 13e 13f 13g 13h 13i 13j 13k 13l 13m 13n 13o".split(),
+}
+MUTANTS = {  # the faults each claim names (mutants-listed guard, R10): a descriptor that drops one reads red,
+    # and so does one that adds an entry this list lacks
+    C11: ["null-target-ex0", "null-read-as-absent", "truthiness-read-as-true", "check-after-anchor-start",
+          "check-before-todays-checks", "in-operator-presence", "blind-relay-for-false",
+          "blind-call-before-the-anchor-for-false", "log-line-for-false", "reads-args-blindLens", "destructured-read",
+          "another-message-for-a-bad-value", "a-string-thrown-for-a-bad-value", "a-log-line-before-the-refusal",
+          "true-refused-like-a-bad-value", "absent-runs-the-lens", "check-before-the-unit-check",
+          "check-before-the-legacy-check", "a-unit-key-read-in-every-run", "a-unit-key-read-in-a-true-run",
+          "own-keys-of-args-read", "args-spread-into-a-copy", "args-aliased-before-the-read",
+          "a-second-new-key-read-in-a-true-run", "null-oracle-status", "null-oracle-doc-row-dropped"],
+    C12: ["null-target-ex0", "candidates-fable-opus-sonnet", "candidates-sonnet-opus-fable", "exact-name-matching",
+          "review-key-counted", "claims-key-counted", "kill-rows-after-build-ignored", "blank-tests-value-taken",
+          "non-string-read-through-J", "two-refusal-codes-merged", "refusal-thrown-as-a-string",
+          "refusal-thrown-as-a-TypeError", "refusal-thrown-as-an-object-named-Error", "no-model-falls-back",
+          "relay-with-a-phase", "relay-after-the-first-builder", "two-relays", "second-string-raw",
+          "anchor-digest-in-the-relay-prompt", "program-reads-head", "program-reads-the-working-copy",
+          "program-writes-in-the-repo", "program-passes-a-non-object", "no-blind-model-log-line",
+          "log-line-before-the-refusal", "blind-lens-on-the-review-model", "prefix-match-only", "empty-parts-kept",
+          "dot-splits-names", "underscore-splits-names", "dash-splits-names", "digit-splits-names",
+          "split-on-space-comma-semicolon-plus", "split-on-word-breaks", "letters-only-parts",
+          "no-break-space-taken-as-a-name", "no-model-checked-before-no-authors", "exit-any-falsy-value-passes",
+          "exit-loose-equality", "exit-only-positive-refuses", "exit-missing-passes", "exit-checked-after-authors",
+          "null-authors-checked-before-exit", "array-values-counted", "legacy-anchor-gets-no-relay",
+          "program-keeps-strings-only", "program-keeps-three-keys", "null-oracle-model", "null-oracle-doc-row-dropped"],
+    C13: ["null-target-ex0", "blind-lens-before-tests", "blind-lens-in-round-0-only", "tests-prior-in-its-scoped",
+          "scoped-after-a-null-answer", "no-later-rule", "fail-closed-blocks", "gap-blocks", "fail-open-as-a-note",
+          "null-answer-read-as-no-finding", "stub-pass-read-as-a-pass", "unknown-tag-read-as-gap",
+          "no-fail-open-prefix", "blind-items-first", "status-blocked-by-blind", "round-line-counts-three",
+          "falsy-answer-read-as-null", "blind-items-merged-into-the-tests-verdict", "blind-lens-on-the-review-model",
+          "blind-effort-medium", "blind-schema-verdict", "blind-call-in-a-failed-unit", "tolerant-tag-case-blocks",
+          "tolerant-tag-case-notes", "extra-keys-read-unreadable", "prior-shared-by-units", "problem-unchecked",
+          "required-fix-unchecked", "finding-object-unchecked", "file-presence-only", "one-readable-finding-enough",
+          "scoped-before-later", "later-rule-in-round-0-only", "prior-keeps-the-first-answer",
+          "null-answer-resets-the-prior", "null-oracle-blind-word", "null-oracle-doc-row-dropped"],
 }
 TEXT_ROWS = {"11q", "12aa"}  # rows that read EX's text, not one run
 HOLDS_TODAY = {"11a", "11b", "11c", "11d", "11m", "11n", "11o", "11p", "11q", "12aa"}  # each pairs with PAIR (0.4)
@@ -121,6 +156,9 @@ STUB_B_PATCHES = (
      "for (const k of sc.undefined_args) parsedArgs[k] = undefined\n"),
     ("  rec.answer = copy(answer)\n",
      "  if (rec.kind === 'other' && own(sc.answers, lab)) answer = copy(sc.answers[lab])\n  rec.answer = copy(answer)\n"),
+    ("threw_name: String((e && e.name) || typeof e),\n",  # a throw's record also says whether the value is an Error
+     "threw_name: String((e && e.name) || typeof e),\n    threw_is_error: e instanceof Error || "
+     "e instanceof vm.runInContext('Error', ctx),\n"),
 )
 
 
@@ -411,7 +449,7 @@ def doc_rows(cid):
     a, b = sec.find("**Rows.**"), sec.find("**Violation.**")
     assert 0 <= a < b, f"claims doc: {cid} has no Rows. before Violation."
     n = re.escape(cid[-2:])
-    return tuple(sorted(set(re.findall(rf"(?<![\w-]){n}[a-z]{{1,2}}[0-9]?(?![\w])", sec[a:b]))))
+    return tuple(sorted(set(re.findall(rf"(?<![\w-]){n}[a-z]{{1,2}}[0-9]?(?:-err)?(?![\w])", sec[a:b]))))
 
 
 def descriptor_problems(cid, oracle=None):
@@ -823,8 +861,11 @@ def problems_12(case, text, tmpf, oracle):
         msg = REFUSED + want[1]
         if (rec["threw"], rec["returned"]) != (msg, None):
             p.append(f"{P_REFUSAL}: threw {rec['threw']!r}, want {msg!r}")
-        if rec["threw_name"] != "Error":  # EX0's own refusals throw `new Error(...)`; a caller reads e.message
+        if rec["threw_name"] != exp.get("threw_name", "Error"):  # EX0's own refusals throw `new Error(...)`
             p.append(f"{P_REFUSAL}: {P_NO_ERROR}: threw a {rec['threw_name']}, want an Error")
+        if rec.get("threw_is_error") is not True:  # a caller reads e.message off an Error, not off a look-alike
+            p.append(f"{P_REFUSAL}: {P_NO_ERROR}: the thrown value (named {rec['threw_name']}) is not an instance of "
+                     "Error")
         if labs != ["anchor:start", "blind:authors"]:
             p.append(f"{P_REFUSAL}: the refusal must end the run before any builder: labels {short(labs, 500)}")
         if rec["logs"] != [anchor_line]:
@@ -843,6 +884,10 @@ def problems_12(case, text, tmpf, oracle):
                 p.append(f"{P_MODEL}: {c['label']} on {c['opts'].get('model')!r}, want {want[1]!r}")
     if "labels" in exp and labs != exp["labels"]:
         p.append(f"{P_RELAY_POS}: labels {short(labs, 700)} vs the row's {short(exp['labels'], 700)}")
+    if "throws" in exp and (want[0] != "refusal" or exp["throws"] != REFUSED + want[1]
+                            or exp.get("threw_name") != "Error"):
+        p.append(f"descriptor: the row's throw {exp['throws']!r} / {exp.get('threw_name')!r} is no Error with the "
+                 "refusal's message")
     if "log" in exp and (want[0] != "model" or exp["log"] != f"blind lens on {exp.get('model')}"):
         p.append(f"descriptor: the row's log line {exp['log']!r} is no `blind lens on <M>` line for its model")
     return p
@@ -1171,14 +1216,16 @@ def write_sample(path):
 
 
 def mutant_names(cid):
-    names = [m.get("name") for m in (descriptor(cid) or {}).get("mutants", [])]
-    return names or ["(no mutants)"]
+    """MUTANTS[cid], then any descriptor entry it lacks (that test reads red: a list that misses an entry)."""
+    return MUTANTS[cid] + [m.get("name") for m in (descriptor(cid) or {}).get("mutants", [])
+                           if m.get("name") not in MUTANTS[cid]]
 
 
 def check_mutant(cid, name, tmpf):
     """A mutant: every named row holds on the sample; the planted fault (or the perturbed oracle, or EX0 itself for
     the null-target) turns each named row red for the named reason; then (red today by design) the first named row
     on EX, with its pair when that row's half holds today."""
+    assert name in MUTANTS[cid], f"{cid} mutant {name}: a descriptor entry MUTANTS does not list (mutants-listed guard)"
     ms = [m for m in (descriptor(cid) or {}).get("mutants", []) if m.get("name") == name]
     assert len(ms) == 1, f"{cid}: descriptor holds no single mutant {name!r} (R18: a claim with no mutant is UNKNOWN)"
     m = ms[0]
@@ -1269,8 +1316,9 @@ def test_C_GLB_12_mutants_turn_their_rows_red(name, tmp_path_factory):
     claims counted, kill_rows_after_build ignored, a blank tests value taken, a non-string read through J, two codes
     merged, a phase on the relay, the relay after the first builder, a second String.raw, an anchor digest in the
     prompt, a program that reads HEAD or the working copy, writes, or passes a non-object, no blind-model log line, the
-    blind lens on the review model, and a perturbed model each turn their rows red, as does a refusal thrown as a string or as a TypeError in place of an
-    Error (12f, 12j, 12o). Edge faults too: a match by prefix
+    blind lens on the review model, and a perturbed model each turn their rows red, as does a refusal thrown as a
+    string, as a TypeError or as a plain object named Error in place of an Error (12f, 12j, 12o-err). MUTANTS lists
+    every mutant by name: a descriptor that drops one, or adds one the list lacks, reads red. Edge faults too: a match by prefix
     only or with empty parts kept, a split that keeps or cuts a wrong character (dot, underscore, dash, digit, white
     space, punctuation), a no-break space taken as text, the refusals checked in another order, a process_exit check
     looser than the number 0, a list value counted as a part, no relay for a legacy v1 anchor, and a program that keeps
