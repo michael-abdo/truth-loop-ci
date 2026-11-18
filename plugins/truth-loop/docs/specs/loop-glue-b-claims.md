@@ -792,8 +792,9 @@ and prints, as its whole stdout, one line holding one JSON object `{"ok": true, 
 entries of `<dir>` that are folders (by `lstat`: a symbolic link is no folder) and whose name does not start with `.`,
 each a key of `lanes`, in code-point order of the names. Each lane's value: `{"pairs": […], "patch_only": […],
 "out_only": […], "no_result": […]}`, keys in that order, each list in code-point order without repeats. Fault ids: the
-names of the lane folder's direct entries that end `.patch` or `.out`, that suffix removed; an id that is empty or starts
-with `.` is ignored, and so is every other entry. For an id: P when `<id>.patch` is a regular file (by `lstat`) the
+names of the lane folder's direct entries that end in a lower-case `.patch` or `.out`, that suffix cut off the end and
+nothing else (`a.out.b.out` gives `a.out.b`); an id that is empty or starts with `.` is ignored, and so is every other
+entry. For an id: P when `<id>.patch` is a regular file (by `lstat`) the
 script can read and whose text is not blank; O the same for `<id>.out`; Rl when O holds and the `.out` text holds a
 result line. Text: the bytes decoded as UTF-8 with replacement; blank: Python's `str.strip()` leaves nothing. pairs = the
 ids with P and Rl; no_result = O without Rl; patch_only = P without O; out_only = Rl without P; an id with neither P nor
@@ -803,9 +804,11 @@ failures, error, errors (ASCII, any case), in one of three forms: N, then spaces
 optional spaces or tabs, `:` or `=`, optional spaces or tabs, then N (`failures=2`, `Failures: 1`); W, then spaces or
 tabs, then N (`# pass 2`); neither N nor W glued to an ASCII letter, digit or `_` on its outer side. (Sketch:
 `(?<![A-Za-z0-9_])(?:(\d+)[ \t]+(W)|(W)[ \t]*[:=][ \t]*(\d+)|(W)[ \t]+(\d+))(?![A-Za-z0-9_])`, W =
-`pass(?:e[sd]|ing)?|fail(?:ed|s|ing|ures?)?|errors?`, ASCII, case-blind, with one count of the match ≥ 1.)
+`pass(?:e[sd]|ing)?|fail(?:ed|s|ing|ures?)?|errors?`, ASCII, case-blind; a match whose count is below 1 counts for
+nothing and uses up no word, so `0 failed 2` holds `failed 2`.)
 **Scope** the new script. **Evidence** E1 (its own process) + E3 (the folder's bytes).
-**Rows.**
+**Rows.** A tick spells a control or non-ASCII character with a backslash and stands for the character it names: `\n`,
+`\r`, `\t`, `\f`, `\v`, `\xNN` (two hex digits), `\uNNNN` (four).
 - 09a the design's case: lane x with f1, f2, f3 complete (each out `3 passed`) and f4.patch alone → x: pairs
   [f1,f2,f3], patch_only [f4], out_only [], no_result []; exit 0.
 - 09b x/g.out `1 failed` alone → out_only [g].
@@ -814,7 +817,8 @@ tabs, then N (`# pass 2`); neither N nor W glued to an ASCII letter, digit or `_
   a tab and newlines → patch_only [k]; 09f the same two cases with files of 0 bytes.
 - 09g result-line forms, one complete fault each (all in pairs): `===== 1 failed, 12 passed in 0.52s =====`, `12 passed`,
   `Tests:       1 failed, 2 passed, 3 total`, `FAILED (failures=2)`, `Failures: 1`, `# pass 2`, `  2 passing (10ms)`,
-  `test result: FAILED. 1 passed; 1 failed; 0 ignored`, `3 examples, 1 failure`, `1 error`, `ERRORS: 3`, `4 Passed`; the
+  `test result: FAILED. 1 passed; 1 failed; 0 ignored`, `3 examples, 1 failure`, `1 error`, `ERRORS: 3`, `4 Passed`,
+  `0 failed, 2 passed`, `0 failed 2` (a count below 1 counts for nothing, and the line still holds a good one); the
   line inside other lines, last without a newline, and with `\r\n` endings.
 - 09h lines that are no result line, one fault each (all in no_result): `0 passed`, `0 failed, 0 passed`, `passed`,
   `failed`, `3passed`, `bypassed 3 checks`, `13 passengers`, `pass_count 3`, `Ran 15 tests in 0.002s` with `OK`,
@@ -828,9 +832,41 @@ tabs, then N (`# pass 2`); neither N nor W glued to an ASCII letter, digit or `_
 - 09m an empty lane folder beside lane x → both reported, the empty one with four empty lists.
 - 09n an `.out` holding invalid UTF-8 bytes and the line `1 failed` → a pair.
 - 09o an id with dots, `C-ACME-01.m2` → that id.
+- 09p ids with neither file readable and non-blank, beside a complete a1: x/z1.patch of spaces and a newline with
+  x/z1.out of two newlines, x/z2.patch of 0 bytes alone, x/z3.out of spaces alone → pairs [a1]; z1, z2 and z3 land in
+  no list.
+- 09q a file the script cannot read counts as absent: mode 000 on `u1.patch` (beside a good `u1.out`) and on `u2.out`
+  (beside a good `u2.patch`), with a complete c1 → pairs [c1], patch_only [u2], out_only [u1] (a user that mode 000 does
+  not shut out, such as root, reads the row red, never a skip).
+- 09r a folder named like a file is no file: `d.patch` a folder beside a good `d.out`, and `e.out` a folder beside a good
+  `e.patch`, with a complete c1 → pairs [c1], patch_only [e], out_only [d].
+- 09s ids in code-point order, whatever the order the files were made or listed in: f2, a, f10 and B complete,
+  `C-ACME-01.m2.patch` and `C-ACME-01.patch` alone (their file names sort the other way), o2 and o1 with `1 failed` and
+  no patch, n2 and n1 with a patch and `nothing here` → pairs [B, a, f10, f2], patch_only [C-ACME-01, C-ACME-01.m2],
+  out_only [o1, o2], no_result [n1, n2].
+- 09t lane folders made as `lane.v2`, `l2`, `l10`, `a`, `B`, each with a complete p1 → keys in the order B, a, l10, l2,
+  lane.v2.
+- 09u more lines that are no result line, one fault each (all in no_result): an underscore, letter or digit glued to a
+  count or a word on its outer side only: `x3 passed`, `_3 passed`, `3 passed_`, `3 passed7`, `xFailures: 1`,
+  `7errors=2`, `_errors=2`, `errors=2x`, `errors=2_`, `7pass 3`, `_pass 3`, `pass 3x`, `pass 3_`; a line break or
+  another white space where the doc allows spaces or tabs only: `12\npassed`, `Failures:\n1`, `3\rpassed`,
+  `3\fpassed`, `3\u00a0passed`; letters or digits outside ASCII: `\u0663 passed` (an Arabic-Indic digit),
+  `1 pa\u017f\u017fed` (long s, no ASCII s); a count of zeros: `000 failed`.
+- 09v more result lines, one complete fault each (all in pairs): leading zeros `007 passed`; a letter outside ASCII,
+  which glues to nothing, `\u00e93 passed`, `failed 3\u00e9`, `1 passed\u00e9`; tabs as separators `12\tpassed`,
+  `failures\t=\t2`, `pass\t\t2`; the outcome words 09g leaves out `2 passes`, `1 fail`, `3 fails`, `1 failing`.
+- 09w what blank means and how bytes read, each fault beside a good partner (a diff or `2 passed`): a patch of
+  `\v\f\u00a0\u2003` and a newline → out_only [w1]; an output of `\r\n\v\f\u00a0` and a newline → patch_only [w2]; a
+  patch of two bytes that are no UTF-8 and a newline (each byte reads as U+FFFD, so the patch holds text) and a patch of
+  plain words, `swap the limit from 1 to 2`, with no diff mark → pairs [w3, w4].
+- 09x ids cut by the suffix alone: `output.out` with `output.patch` → pairs [output]; `a.out.b.out` of `1 failed` alone
+  → out_only [a.out.b]; `c.patch.d.patch` alone → patch_only [c.patch.d]; `q.PATCH` with `q.OUT` (upper case) → in no
+  list.
 
 **Violation.** A fault in two lists or in the wrong one; a blank or result-less output counted as run; a symbolic link,
-a dot name or another file counted; a list unsorted or with repeats; a lane missing or extra; anything else on stdout.
+a dot name or another file counted; a file the script cannot read, or a folder named like a file, counted as a file or
+thrown on; an id cut by anything but its suffix; a list unsorted or with repeats; a lane missing or extra; anything
+else on stdout.
 **B_f.** The rows with the script absent (today) → red; a sample script with each fault below. **B_o.** The first real
 round's runs folder: the orchestrator runs the script on it and checks each lane's pairs against the judge's coverage by
 hand (E4, outside the tests).
@@ -839,7 +875,17 @@ word without a count (09h `passed`), with N ≥ 0 (09h `0 passed`), case-sensiti
 the outer-side tests (09h `3passed`, `bypassed 3 checks`, `13 passengers`, `pass_count 3`), without the third form (09g
 `# pass 2`) or without `:`/`=` (09g `failures=2`); symbolic links followed (09k, 09l); dot names kept (09k, 09l); lists in
 file-system order (09i); lanes unsorted (09j); a strict decode that drops the file (09n); ids cut at the first dot
-(09o); null-oracle: one expected id moved to another list.
+(09o); an id with neither file put in `no_result` or `patch_only` (09p); an uncaught error on an unreadable file (09q);
+an unreadable file read as text (09q); an uncaught error on a folder named like a file (09r); a folder named like a file
+read as a file (09r); ids sorted case-blind (09s); ids in natural order (09s); ids in file-name order (09s); lanes sorted
+case-blind (09t); lanes in natural order (09t); a lane name cut at the first dot (09t); each outer-side test dropped
+alone, by form and side (09u); an outer-side test without `_` (09u); an outer-side test without digits (09u); a
+separator of any white space across lines (09u); a separator of any white space within a line (09u); a separator that
+takes the no-break space (09u); Unicode flags (09u); Unicode digits as a count (09u); a zero run read as a count (09u); a
+separator of spaces only (09v); a count without leading zeros (09v); a shorter outcome-word list (09v); outer sides
+tested with Unicode word characters (09v); blank tested without the other white-space characters (09w); bytes dropped,
+not replaced (09w); bytes read as Latin-1 (09w); a patch that must hold a diff mark (09w); ids cut by `rstrip` (09x); ids
+cut by `replace` (09x); a suffix test blind to case (09x); null-oracle: one expected id moved to another list.
 **Tautology.** The expected lists come from the folder the test built and this section's rules, never from the
 script's output; every form and every near-miss line has its own fault id, so a wider or narrower result-line rule
 moves exactly that id. The result line is a weak signal by design (a fake file passes, R1 of §2); the claim pins what it
@@ -860,15 +906,20 @@ names none of `subprocess`, `os.system`, `os.popen`, `os.exec`, `os.spawn`, `pty
 `os.unlink`, `os.rmdir`, `os.mkdir`, `os.makedirs`, `os.rename`, `os.replace`, `.write_text(`, `.write_bytes(`,
 `.unlink(`, `.mkdir(`, `.touch(`). (i) Its lines hold no run data: no hit of C-GLUE-11's classes (a) to (e) (read with
 the family `C-GLB-<digits>` in place of `C-GLUE-<digits>` and this doc's name in place of slice A's), and the agnostic
-check (`agnostic_check.py --root . --deny <the user's list>`, from the plugin root) exits 0.
+check (`agnostic_check.py --root . --deny <the user's list>`, from the plugin root) exits 0. Class (d) reads a shebang
+line (`#!` and the env program under the usr root) as a machine path, so the script carries none; it runs as
+`python3 -I <script>`.
 **Scope** the new script. **Evidence** E1 + E3.
 **Rows.** 10a no argument; 10b two arguments; 10c `<dir>` missing; 10d `<dir>` a file; 10e `<dir>` empty; 10f `<dir>`
 holding only a file, a dot folder and a symbolic link to a folder; 10g `<dir>` with mode 000 (restored after; a user that
 mode 000 does not shut out, such as root, reads the row red, never a skip); 10h lane x with mode 000 beside lane y
 (restored after; same note); 10i 09a's folder → stderr empty, one stdout line; 10j each refusal row → its token, no
 `Traceback`; 10k the tree, cwd and HOME before and after 09a and 10h → unchanged; 10l 09a twice → the same bytes; 10m
-09a from two cwds → the same bytes; 10n the text rules of (h); 10o the run-data rules of (i).
-**Violation.** Exit 1, a traceback, another token, an exit 0 on a folder it cannot count, any change under the folder,
+09a from two cwds → the same bytes; 10n the text rules of (h); 10o the run-data rules of (i); 10p every row of 09 that
+exits 0 (09a to 09x) → stderr empty, one stdout line; 10q each refusal row (10a to 10h) run twice from two cwds → the
+same bytes.
+**Violation.** Exit 1, a traceback, stderr text on an exit 0, another token, a refusal line that changes between
+runs or cwds, an exit 0 on a folder it cannot count, any change under the folder,
 cwd or HOME, a process started, a non-stdlib import, a write call, a run-data hit, the agnostic check exiting other than
 0 (a missing deny list exits 2: red, never a skip).
 **B_f.** The rows with the script absent → red (`python3` exits 2 with a traceback-free "can't open file" message, so
@@ -876,10 +927,12 @@ cwd or HOME, a process started, a non-stdlib import, a write call, a run-data hi
 **Mutants.** an empty `<dir>` printing `{"ok": true, "lanes": {}}` with exit 0 (10e); exit 1 on usage (10a, 10b); an
 uncaught error on the unreadable lane (10h: a traceback); the folder test by `exists` alone (10d); a run log written next
 to `<dir>` (10k); a `subprocess` import (10n); a planted run id, commit-like word and machine path (10o, one each);
-null-oracle: one token perturbed.
+stderr text on a row that exits 0 (10p); a refusal line that carries a clock or the cwd (10q); null-oracle: one token
+perturbed.
 **Tautology.** The tree snapshot covers bytes and stat data, so a write that restores the bytes still reads red on the
 mtime; the text rules are a proxy (T4) that pairs with the snapshot (E1); each refusal has its own row, so one generic
-exit code cannot pass.
+exit code cannot pass; the quiet rule (e) and the same-bytes rule (g) read over every row that can break them (10p, 10q),
+so a script that stays quiet or steady on 09a alone reads red.
 **Today.** red (no script).
 
 #### C-GLB-11 · Without blind_lens, or with false, execute runs exactly as today; a non-boolean throws first; the one new arg is the only new read

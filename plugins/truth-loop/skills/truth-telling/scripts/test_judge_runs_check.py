@@ -10,9 +10,13 @@ with ".", is ignored). P: <id>.patch is a regular file (lstat) the script can re
 is not blank (str.strip); O: the same for <id>.out; Rl: O, and the .out text holds a result line (a count >= 1 of ASCII
 digits next to one of twelve outcome words, any case, as `N W`, `W: N` or `W=N`, or `W N`, neither glued to a letter, a
 digit or _ on its outer side). pairs = P and Rl; no_result = O without Rl; patch_only = P without O; out_only = Rl
-without P. Rows 09a-09o. Row 09g adds two lines the doc's sketch can hide: `0 failed, 2 passed` (missed by a build
+without P. Rows 09a-09x. Row 09g adds two lines the doc's sketch can hide: `0 failed, 2 passed` (missed by a build
 that reads the first match alone) and `0 failed 2` (missed by one that checks each match of a non-overlapping scan, as
-the zero count uses up the word); each holds a count >= 1 next to a word, so each makes a pair.
+the zero count uses up the word); each holds a count >= 1 next to a word, so each makes a pair. Rows 09p-09x close
+what the first fifteen leave open: an id with neither file lands in no list (09p); a file the script cannot read
+counts as absent (09q); a folder named like a file is no file (09r); ids and lane names sort by code point, never by
+file name, case-blind or natural order (09s, 09t); each outer-side guard and each separator rule, by side and form
+(09u, 09v); what blank means and how bytes decode (09w); an id cut by its suffix alone (09x).
 
 C-GLB-10. (a) no argument or more than one, (b) <dir> missing, not a folder or not readable, (c) <dir> with no lane,
 (d) a lane folder it cannot list: exit 2 and one stdout line {"ok": false, "error": "<token>: <detail>"} with the tokens
@@ -20,8 +24,9 @@ usage, no_dir, no_lane and unreadable_lane; no other exit code on these rows, no
 empty. (f) It only reads: every path under the tree, the cwd and HOME keeps its type, size, mode, mtime and bytes, and
 no path appears. (g) Two runs, and runs from two cwds, print the same bytes. (h) Its text imports only standard-library
 modules, names no process starter and calls no write. (i) Its lines hold no run data (slice A's classes (a) to (e),
-read with the C-GLB-<digits> family and this doc's own name as the two exceptions), and the agnostic check exits 0.
-Rows 10a-10o.
+read with the C-GLB-<digits> family and this doc's own name as the two exceptions), and the agnostic check exits 0;
+a shebang line reads as a machine path, so the script has none. Rows 10a-10q: 10p reads every 09 row that exits 0
+for an empty stderr and one stdout line, 10q runs each refusal row twice, from two cwds, for the same bytes.
 
 How (h) and (i) read, by the doc's letter: a name of (h) counts anywhere in the text, a comment or docstring included
 (a docstring that says "never starts a subprocess" reads red; `pty` stands as a whole word, so `empty` does not); a
@@ -56,15 +61,17 @@ reader, the doc pins, the descriptor check and the mutant runner each get known-
 for the named reason, beside controls that must stay quiet (lookalike names such as `empty` and `pos.replace(`, a read
 mode, this doc's own name, an own-family id).
 
-The sweep (R18 on the build half) ran offline, with its script outside the repo: each of the 40 edit mutants of the two
-descriptors planted in a scratch copy of SAMPLE, the row tests run on it through JUDGE_RUNS_CHECK; all 40 turn every row
-they name red (several turn more: an indented JSON line turns every 09 row red as well as 10i). write_samples(folder)
-writes the sample out; run this file with JUDGE_RUNS_CHECK=<folder>/judge_runs_check.py and every test reads green.
+The sweep (R18 on the build half) ran offline, with its script outside the repo: each of the 81 edit mutants of the two
+descriptors (58 and 23) planted in a scratch copy of SAMPLE, the named rows run on it as the real-script half runs
+them (SCRIPT set to the copy). All 81 turn every row they name red, and a row a mutant lists as same stays green
+(several mutants turn more rows red: an indented JSON line turns every 09 row red, and 10k, 10l, 10m and 10p, as well
+as 10i). write_samples(folder) writes the sample out; run this file with JUDGE_RUNS_CHECK=<folder>/judge_runs_check.py
+and every test reads green.
 
 Red today: judge_runs_check.py does not exist; `python3` exits 2 with "can't open file" and prints no JSON line, so
-every row test and every mutant test reads red on its last half (74 ids). Green today, by design: the meta tests and the
-two descriptor-and-doc guards (158 ids). None of them runs the real script; each guards this file's own oracle and
-helpers, and its NO is shown by its own fed cases.
+every row test and every mutant test reads red on its last half (126 ids: 24 + 17 rows, 60 + 25 mutants). Green today,
+by design: the meta tests and the two descriptor-and-doc guards (207 ids). None of them runs the real script; each
+guards this file's own oracle and helpers, and its NO is shown by its own fed cases.
 
 Not caught here (the doc's residuals and this file's limits): a judge that writes fake patch and output files (R1); a
 reused runs folder (R2); a runner that prints no count reads no_result (R5); a write outside the tree, the cwd and HOME;
@@ -185,6 +192,44 @@ NEAR_OUTS = [  # 09h: every line of the doc that is no result line, one fault ea
     ("n09", "Ran 15 tests in 0.002s\n\nOK\n"),
     ("n10", "ok   acme/pkg   0.01s\n"),
 ]
+NEAR2_OUTS = [  # 09u: more lines of the doc that are no result line (each outer-side test alone, a white space the
+    # separators do not hold, characters outside ASCII, a count of zeros), one fault each, each beside a good patch
+    ("u01", "x3 passed\n"),
+    ("u02", "_3 passed\n"),
+    ("u03", "3 passed_\n"),
+    ("u04", "3 passed7\n"),
+    ("u05", "xFailures: 1\n"),
+    ("u06", "7errors=2\n"),
+    ("u07", "_errors=2\n"),
+    ("u08", "errors=2x\n"),
+    ("u09", "errors=2_\n"),
+    ("u10", "7pass 3\n"),
+    ("u11", "_pass 3\n"),
+    ("u12", "pass 3x\n"),
+    ("u13", "pass 3_\n"),
+    ("u14", "12\npassed\n"),
+    ("u15", "Failures:\n1\n"),
+    ("u16", "3\rpassed\n"),
+    ("u17", "3\fpassed\n"),
+    ("u18", "3\u00a0passed\n"),
+    ("u19", "\u0663 passed\n"),
+    ("u20", "1 pa\u017f\u017fed\n"),
+    ("u21", "000 failed\n"),
+]
+FORMS2_OUTS = [  # 09v: more result lines of the doc, one complete fault each (leading zeros, letters outside ASCII
+    # that glue to nothing, tabs, the outcome words 09g leaves out)
+    ("v01", "007 passed\n"),
+    ("v02", "\u00e93 passed\n"),
+    ("v03", "failed 3\u00e9\n"),
+    ("v04", "1 passed\u00e9\n"),
+    ("v05", "12\tpassed\n"),
+    ("v06", "failures\t=\t2\n"),
+    ("v07", "pass\t\t2\n"),
+    ("v08", "2 passes\n"),
+    ("v09", "1 fail\n"),
+    ("v10", "3 fails\n"),
+    ("v11", "1 failing\n"),
+]
 TREE_09A = pair("x", "f1") + pair("x", "f2") + pair("x", "f3") + [F("runs/x/f4.patch", PATCH)]
 ROWS09 = {
     "09a": {"setup": {"tree": TREE_09A},
@@ -224,22 +269,105 @@ ROWS09 = {
             "expect": counted(("x", lists(pairs=["n"])))},
     "09o": {"setup": {"tree": pair("x", "C-ACME-01.m2", "1 passed\n")},
             "expect": counted(("x", lists(pairs=["C-ACME-01.m2"])))},
+    "09p": {"setup": {"tree": pair("x", "a1") + [F("runs/x/z1.patch", "  \n"), F("runs/x/z1.out", "\n\n"),
+                                                 F("runs/x/z2.patch", ""), F("runs/x/z3.out", "   ")]},
+            "expect": counted(("x", lists(pairs=["a1"])))},
+    "09q": {"setup": {"tree": pair("x", "c1") + [F("runs/x/u1.patch", PATCH), F("runs/x/u1.out", "2 passed\n"),
+                                                 F("runs/x/u2.patch", PATCH), F("runs/x/u2.out", "2 passed\n")],
+                      "mode_000": ["runs/x/u1.patch", "runs/x/u2.out"]},
+            "expect": counted(("x", lists(pairs=["c1"], patch_only=["u2"], out_only=["u1"])))},
+    "09r": {"setup": {"tree": pair("x", "c1") + [F("runs/x/d.out", "2 passed\n"), DIR("runs/x/d.patch"),
+                                                 F("runs/x/e.patch", PATCH), DIR("runs/x/e.out")]},
+            "expect": counted(("x", lists(pairs=["c1"], patch_only=["e"], out_only=["d"])))},
+    "09s": {"setup": {"tree": pair("x", "f2") + pair("x", "a") + pair("x", "f10") + pair("x", "B")  # made out of order
+                      + [F("runs/x/C-ACME-01.m2.patch", PATCH), F("runs/x/C-ACME-01.patch", PATCH),
+                         F("runs/x/o2.out", "1 failed\n"), F("runs/x/o1.out", "1 failed\n"),
+                         F("runs/x/n2.patch", PATCH), F("runs/x/n2.out", "nothing here\n"),
+                         F("runs/x/n1.patch", PATCH), F("runs/x/n1.out", "nothing here\n")]},
+            "expect": counted(("x", lists(pairs=["B", "a", "f10", "f2"], patch_only=["C-ACME-01", "C-ACME-01.m2"],
+                                          out_only=["o1", "o2"], no_result=["n1", "n2"])))},
+    "09t": {"setup": {"tree": pair("lane.v2", "p1") + pair("l2", "p1") + pair("l10", "p1") + pair("a", "p1")
+                      + pair("B", "p1")},
+            "expect": counted(("B", lists(pairs=["p1"])), ("a", lists(pairs=["p1"])), ("l10", lists(pairs=["p1"])),
+                              ("l2", lists(pairs=["p1"])), ("lane.v2", lists(pairs=["p1"])))},
+    "09u": {"setup": {"tree": [e for fid, out in NEAR2_OUTS for e in pair("x", fid, out)]},
+            "expect": counted(("x", lists(no_result=[fid for fid, _ in NEAR2_OUTS])))},
+    "09v": {"setup": {"tree": [e for fid, out in FORMS2_OUTS for e in pair("x", fid, out)]},
+            "expect": counted(("x", lists(pairs=[fid for fid, _ in FORMS2_OUTS])))},
+    "09w": {"setup": {"tree": [F("runs/x/w1.patch", "\x0b\x0c\u00a0\u2003\n"), F("runs/x/w1.out", "2 passed\n"),
+                               F("runs/x/w2.patch", PATCH), F("runs/x/w2.out", "\r\n\x0b\x0c\u00a0\n"),
+                               BYTES("runs/x/w3.patch", b"\xa0\x85\n"), F("runs/x/w3.out", "2 passed\n"),
+                               F("runs/x/w4.patch", "swap the limit from 1 to 2\n"), F("runs/x/w4.out", "2 passed\n")]},
+            "expect": counted(("x", lists(pairs=["w3", "w4"], patch_only=["w2"], out_only=["w1"])))},
+    "09x": {"setup": {"tree": pair("x", "output") + [F("runs/x/a.out.b.out", "1 failed\n"),
+                                                     F("runs/x/c.patch.d.patch", PATCH), F("runs/x/q.PATCH", PATCH),
+                                                     F("runs/x/q.OUT", RAN)]},
+            "expect": counted(("x", lists(pairs=["output"], patch_only=["c.patch.d"], out_only=["a.out.b"])))},
 }
 for _r in ROWS09.values():
     _r["kind"] = "count"
+
+
+UNESC = {"n": "\n", "r": "\r", "t": "\t", "f": "\f", "v": "\v"}
+ESC_RX = re.compile(r"\\(?:[nrtfv]|x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4})")
+
+
+def unescape(text):
+    """A tick of the doc as the text it stands for: the doc spells a control or non-ASCII character with backslash text
+    (a letter of n r t f v, x and two hex digits, u and four), so a tick never holds a raw control character."""
+    def one(m):
+        s = m.group(0)[1:]
+        return UNESC[s] if s in UNESC else chr(int(s[1:], 16))
+    return ESC_RX.sub(one, text)
+
+
+def esc(text):
+    """The doc's spelling of a text, the inverse of unescape: a letter for newline, return, tab, form feed and vertical
+    tab, x and two hex digits for any other control, u and four for each non-ASCII character; a backslash has no
+    spelling here (no row holds one)."""
+    assert "\\" not in text, "a tick text holds no backslash"
+    back = {v: k for k, v in UNESC.items()}
+    out = []
+    for ch in text:
+        c = ord(ch)
+        if ch in back:
+            out.append("\\" + back[ch])
+        elif c < 32 or c == 127:
+            out.append("\\x%02x" % c)
+        elif c > 127:
+            assert c <= 0xFFFF, "a tick spells only the first plane"
+            out.append("\\u%04x" % c)
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+def _first(outs):
+    return [out.split("\n")[0] for _, out in outs]
+
+
 DOC_TICKS = {  # the ticks each 09 row bullet of the doc holds, in order (pinned); each must show in the row's setup
     "09a": ["3 passed"], "09b": ["1 failed"], "09c": ["ran the rows", "nothing here"], "09d": ["2 passed"],
     "09e": ["@@ -1 +1 @@"], "09f": [],
-    "09g": [out.split("\n")[0] for _, out in RESULT_OUTS[:12]] + ["\\r\\n"],
+    "09g": _first(RESULT_OUTS[:12]) + _first(RESULT_OUTS[15:]) + ["\\r\\n"],
     "09h": [out.split("\n")[0] for _, out in NEAR_OUTS[:8]] + ["Ran 15 tests in 0.002s", "OK", "ok   acme/pkg   0.01s"],
     "09i": [], "09j": ["lane-b", "lane-a"],
     "09k": ["notes.txt", ".patch", ".hidden.patch", ".hidden.out", "sub/", "l.patch", "<dir>", "l.out"],
     "09l": ["<dir>", ".cache/", "lane-s", "<dir>", "readme"], "09m": [], "09n": [".out", "1 failed"],
     "09o": ["C-ACME-01.m2"],
+    "09p": [], "09q": ["u1.patch", "u1.out", "u2.out", "u2.patch"], "09r": ["d.patch", "d.out", "e.out", "e.patch"],
+    "09s": ["C-ACME-01.m2.patch", "C-ACME-01.patch", "1 failed", "nothing here"],
+    "09t": ["lane.v2", "l2", "l10", "a", "B"],
+    "09u": [esc(out[:-1]) for _, out in NEAR2_OUTS],
+    "09v": [esc(out[:-1]) for _, out in FORMS2_OUTS],
+    "09w": ["2 passed", esc("\x0b\x0c\u00a0\u2003"), esc("\r\n\x0b\x0c\u00a0"), "swap the limit from 1 to 2"],
+    "09x": ["output.out", "output.patch", "a.out.b.out", "1 failed", "c.patch.d.patch", "q.PATCH", "q.OUT"],
 }
 
 DOC_NAMED = {"09a": LISTS, "09b": ["out_only"], "09c": ["no_result"], "09d": ["out_only"], "09e": ["patch_only"],
-             "09i": ["pairs"], "09k": ["out_only"]}  # the lists each 09 row names in brackets, in order (pinned)
+             "09i": ["pairs"], "09k": ["out_only"], "09p": ["pairs"], "09q": ["pairs", "patch_only", "out_only"],
+             "09r": ["pairs", "patch_only", "out_only"], "09s": LISTS, "09w": ["out_only", "patch_only", "pairs"],
+             "09x": ["pairs", "out_only", "patch_only"]}  # the lists each 09 row names in brackets, in order (pinned)
 
 
 def _ids(lanes):
@@ -260,6 +388,16 @@ DOC_SAYS = {  # the result each 09 row states in words (pinned), and what that p
     "09n": ("→ a pair", lambda r, lanes: len(lanes) == 1 and _ids(lanes) == list(lanes.values())[0]["pairs"]
             and len(_ids(lanes)) == 1),
     "09o": ("→ that id", lambda r, lanes: _ids(lanes) == DOC_TICKS[r][-1:]),
+    "09p": ("land in no list", lambda r, lanes: _ids(lanes) == ["a1"]
+            and tree_ids(ROWS09[r]["setup"]["tree"]) == ["a1", "z1", "z2", "z3"]),
+    "09q": ("mode 000 on `u1.patch` (beside a good `u1.out`) and on `u2.out`",
+            lambda r, lanes: ROWS09[r]["setup"].get("mode_000") == ["runs/x/u1.patch", "runs/x/u2.out"]),
+    "09t": ("keys in the order B, a, l10, l2, lane.v2",
+            lambda r, lanes: list(lanes) == ["B", "a", "l10", "l2", "lane.v2"]),
+    "09u": ("(all in no_result)",
+            lambda r, lanes: lanes == {"x": lists(no_result=tree_ids(ROWS09[r]["setup"]["tree"]))}),
+    "09v": ("(all in pairs)", lambda r, lanes: lanes == {"x": lists(pairs=tree_ids(ROWS09[r]["setup"]["tree"]))}),
+    "09x": ("in no list", lambda r, lanes: "q" not in _ids(lanes) and len(_ids(lanes)) == 3),
 }
 
 OUT = "@OUT@"  # section 0.1's token: the row's fresh temp root (outside every repo), never a path of a machine
@@ -291,6 +429,9 @@ ROWS10 = {
             "expect": {"runs": [[0, 1, True], [0, 1, True]], "same": True}},
     "10n": {"kind": "text-rules", "setup": {"text": SCRIPT_NAME}, "expect": {"labels": []}},
     "10o": {"kind": "run-data", "setup": {"text": SCRIPT_NAME}, "expect": {"hits": [], "agnostic_exit": 0}},
+    "10p": {"kind": "quiet-all", "setup": {"rows": list(ROWS09)}, "expect": {"ran": len(ROWS09), "bad": []}},
+    "10q": {"kind": "refuse-same", "setup": {"rows": list(REFUSALS)},
+            "expect": {"ran": len(REFUSALS), "wrong": [], "differ": []}},
 }
 for _r, _t in REFUSALS.items():
     ROWS10[_r].update(kind="refuse", expect={"exit": 2, "token": _t})
@@ -299,6 +440,9 @@ SPECS = {C09: ROWS09, C10: ROWS10}
 
 # The doc's mutants (section 1) by the name each descriptor entry carries, with a phrase of the doc's Mutants (or B_f)
 # paragraph that names it and the rows the doc names for it: the guard that every doc mutant has its entry (R10).
+_NEITHER = "an id with neither file put in `no_result` or `patch_only` (09p)"
+_SIDES = "each outer-side test dropped alone, by form and side (09u)"
+_BLANK = "blank tested without the other white-space characters (09w)"
 DOC_MUTANTS = {
     C09: {"nonempty-as-size": ("non-empty read as `size > 0`", ["09d", "09e"]),
           "result-any-digit": ("a result line as any digit (09h)", ["09h"]),
@@ -314,6 +458,39 @@ DOC_MUTANTS = {
           "lanes-unsorted": ("lanes unsorted (09j)", ["09j"]),
           "strict-decode": ("a strict decode that drops the file (09n)", ["09n"]),
           "ids-cut-at-first-dot": ("ids cut at the first dot (09o)", ["09o"]),
+          "neither-lands-in-no_result": (_NEITHER, ["09p"]), "neither-lands-in-patch_only": (_NEITHER, ["09p"]),
+          "unreadable-file-uncaught": ("an uncaught error on an unreadable file (09q)", ["09q"]),
+          "unreadable-patch-as-present": ("an unreadable file read as text (09q)", ["09q"]),
+          "dir-as-file-uncaught": ("an uncaught error on a folder named like a file (09r)", ["09r"]),
+          "dir-counted-as-nonblank-file": ("a folder named like a file read as a file (09r)", ["09r"]),
+          "ids-sorted-case-blind": ("ids sorted case-blind (09s)", ["09s"]),
+          "ids-sorted-natural": ("ids in natural order (09s)", ["09s"]),
+          "ids-by-file-name-order": ("ids in file-name order (09s)", ["09s"]),
+          "lanes-sorted-case-blind": ("lanes sorted case-blind (09t)", ["09t"]),
+          "lanes-sorted-natural": ("lanes in natural order (09t)", ["09t"]),
+          "lane-name-cut-at-first-dot": ("a lane name cut at the first dot (09t)", ["09t"]),
+          "count-no-left-guard-form1": (_SIDES, ["09u"]), "count-no-right-guard-forms23": (_SIDES, ["09u"]),
+          "word-no-right-guard-form1": (_SIDES, ["09u"]), "word-no-left-guard-forms23": (_SIDES, ["09u"]),
+          "guard-without-underscore": ("an outer-side test without `_` (09u)", ["09u"]),
+          "guard-without-digits": ("an outer-side test without digits (09u)", ["09u"]),
+          "sep-any-space-across-lines": ("a separator of any white space across lines (09u)", ["09u"]),
+          "sep-any-space-per-line": ("a separator of any white space within a line (09u)", ["09u"]),
+          "separator-nbsp": ("a separator that takes the no-break space (09u)", ["09u"]),
+          "result-unicode-flags": ("Unicode flags (09u)", ["09u"]),
+          "count-unicode-digits": ("Unicode digits as a count (09u)", ["09u"]),
+          "count-zero-run-counts": ("a zero run read as a count (09u)", ["09u"]),
+          "separator-spaces-only": ("a separator of spaces only (09v)", ["09v"]),
+          "count-no-leading-zeros": ("a count without leading zeros (09v)", ["09v"]),
+          "result-words-cut": ("a shorter outcome-word list (09v)", ["09v"]),
+          "outer-side-unicode-word-chars": ("outer sides tested with Unicode word characters (09v)", ["09v"]),
+          "blank-by-strip-ascii": (_BLANK, ["09w"]), "blank-patch-by-strip-ascii": (_BLANK, ["09w"]),
+          "blank-out-by-strip-ascii": (_BLANK, ["09w"]),
+          "decode-ignore": ("bytes dropped, not replaced (09w)", ["09w"]),
+          "decode-latin1": ("bytes read as Latin-1 (09w)", ["09w"]),
+          "patch-needs-diff-marks": ("a patch that must hold a diff mark (09w)", ["09w"]),
+          "ids-cut-by-rstrip": ("ids cut by `rstrip` (09x)", ["09x"]),
+          "ids-cut-by-replace": ("ids cut by `replace` (09x)", ["09x"]),
+          "suffix-case-blind": ("a suffix test blind to case (09x)", ["09x"]),
           "null-oracle-moved-id": ("null-oracle: one expected id moved to another list", []),
           "null-target-no-script": ("The rows with the script absent (today) → red", list(ROWS09))},
     C10: {"empty-dir-reads-ok": ('an empty `<dir>` printing `{"ok": true, "lanes": {}}` with exit 0 (10e)', ["10e"]),
@@ -325,6 +502,10 @@ DOC_MUTANTS = {
           "plant-run-id": ("a planted run id, commit-like word and machine path (10o, one each)", ["10o"]),
           "plant-commit-word": ("a planted run id, commit-like word and machine path (10o, one each)", ["10o"]),
           "plant-machine-path": ("a planted run id, commit-like word and machine path (10o, one each)", ["10o"]),
+          "stderr-on-bad-bytes": ("stderr text on a row that exits 0 (10p)", ["10p"]),
+          "stderr-on-unreadable-file": ("stderr text on a row that exits 0 (10p)", ["10p"]),
+          "refusal-carries-a-clock": ("a refusal line that carries a clock or the cwd (10q)", ["10q"]),
+          "refusal-carries-the-cwd": ("a refusal line that carries a clock or the cwd (10q)", ["10q"]),
           "null-oracle-token": ("null-oracle: one token perturbed", []),
           "null-target-no-script": ("The rows with the script absent → red", list(ROWS10))},
 }
@@ -440,6 +621,8 @@ def doc_problems(cid, text=None):
             p.append(f"{DOC_REL}: the write calls of (h) are not open( with {WRITE_MODES}, then {WRITE_NAMES}")
         if "sys.stdlib_module_names" not in t or "C-GLB-<digits>" not in t or "C-GLUE-<digits>" not in t:
             p.append(f"{DOC_REL}: (h) and (i) no longer name sys.stdlib_module_names and the family swap")
+        if "Class (d) reads a shebang line" not in " ".join(pred.split()):
+            p.append(f"{DOC_REL}: (i) no longer says that class (d) reads a shebang line as a machine path")
     return p
 
 
@@ -540,7 +723,7 @@ def guard_problems(cid, name):
     if cid == C09:
         strings = tree_strings(ROWS09[name]["setup"]["tree"])
         for t in DOC_TICKS[name]:
-            want = t.replace("\\r\\n", "\r\n").rstrip("/")
+            want = unescape(t).rstrip("/")
             if t != "<dir>" and not any(want in s for s in strings):
                 p.append(f"row {name}: the doc's tick {t!r} shows nowhere in the row's setup")
     return p
@@ -617,8 +800,8 @@ def build(work, tree, label="row"):
 
 @contextlib.contextmanager
 def shut(top, rels):
-    """Mode 000 on each folder while the block runs, restored after. A user that mode 000 does not shut out (root)
-    reads the row red, never a skip."""
+    """Mode 000 on each folder or file while the block runs, restored after. A user that mode 000 does not shut out
+    (root) reads the row red, never a skip."""
     saved = []
     try:
         for rel in rels:
@@ -626,7 +809,10 @@ def shut(top, rels):
             saved.append((path, stat.S_IMODE(os.lstat(path).st_mode)))
             os.chmod(path, 0)
             try:
-                os.listdir(path)
+                if os.path.isdir(path):
+                    os.listdir(path)
+                else:
+                    open(path, "rb").close()
             except PermissionError:
                 continue
             raise AssertionError(f"mode 000 does not shut this user out of {rel} (root?): the row reads red, never "
@@ -692,7 +878,8 @@ def listing_ids(lane_path):
 def count_view(script, setup, work):
     top = build(work, setup["tree"])
     runs = os.path.join(top, "runs")
-    v = stdout_view(*run_script(script, [runs], fresh(work, "cwd"), fresh(work, "home")))
+    with shut(top, setup.get("mode_000", [])):
+        v = stdout_view(*run_script(script, [runs], fresh(work, "cwd"), fresh(work, "home")))
     v["listing"] = {e: listing_ids(os.path.join(runs, e)) for e in sorted(os.listdir(runs))
                     if os.path.isdir(os.path.join(runs, e)) and not os.path.islink(os.path.join(runs, e))}
     return v
@@ -785,6 +972,42 @@ def quiet_view(script, work):
 
 def plain_problems(v, want, what):
     return [f"{what}{k}: got {short(v.get(k))}; want {short(w)}" for k, w in want.items() if v.get(k) != w]
+
+
+def quiet_all_view(script, work):
+    """10p: every row of 09 once (each row root built and shut as its row says): how many ran, and which broke (e) by an
+    exit other than 0, other than one stdout line, or a stderr text."""
+    v = {"ran": 0, "bad": []}
+    for r in ROWS09:
+        setup = ROWS09[r]["setup"]
+        top = build(work, setup["tree"], r)
+        with shut(top, setup.get("mode_000", [])):
+            w = stdout_view(*run_script(script, [os.path.join(top, "runs")], fresh(work, "cwd"), fresh(work, "home")))
+        v["ran"] += 1
+        if w["exit"] != 0 or w["lines"] != 1 or w["stderr"] != "":
+            v["bad"].append(r)
+    return v
+
+
+def refuse_same_view(script, work):
+    """10q: every refusal row twice, from two fresh cwds and one HOME: how many ran, which gave another exit or token,
+    and which printed other bytes the second time (g)."""
+    v = {"ran": 0, "wrong": [], "differ": []}
+    for r, token in REFUSALS.items():
+        setup = ROWS10[r]["setup"]
+        top = build(work, setup["tree"], r)
+        args = [a.replace(OUT, top) for a in setup["args"]]
+        home = fresh(work, "home")
+        with shut(top, setup.get("mode_000", [])):
+            a = run_script(script, args, fresh(work, "cwd"), home)
+            b = run_script(script, args, fresh(work, "cwd"), home)
+        v["ran"] += 1
+        rv = refusal_view(*a)
+        if rv["exit"] != 2 or rv["token"] != token:
+            v["wrong"].append(r)
+        if a != b:
+            v["differ"].append(r)
+    return v
 
 
 def tokens_view(script, work):
@@ -1020,6 +1243,10 @@ def view(cid, name, script, work, real=False):
         return quiet_view(script, work)
     if kind == "tokens":
         return tokens_view(script, work)
+    if kind == "quiet-all":
+        return quiet_all_view(script, work)
+    if kind == "refuse-same":
+        return refuse_same_view(script, work)
     if kind == "reads-only":
         return reads_only_view(script, work)
     if kind == "same-bytes":
@@ -1041,6 +1268,10 @@ def problems(cid, name, v, want=None):
         return plain_problems(v, want, "")
     if kind == "tokens":
         return plain_problems(v, want, "refusal rows: ")
+    if kind == "quiet-all":
+        return plain_problems(v, want, "every 09 row: ")
+    if kind == "refuse-same":
+        return plain_problems(v, want, "each refusal row: ")
     if kind == "reads-only":
         return reads_only_problems(v, want)
     if kind == "same-bytes":
@@ -1258,7 +1489,7 @@ def check_mutant(cid, name, work, entry=None, sample=None):
 # ---- C-GLB-09 --------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("name", row_params(C09))
 def test_C_GLB_09_the_script_sorts_every_saved_fault_of_every_lane_into_exactly_one_list(name, tmp_path):
-    """@claim C-GLB-09 · rows 09a-09o: exit 0 and one stdout line holding {"ok": true, "lanes": ...}: each lane folder
+    """@claim C-GLB-09 · rows 09a-09x: exit 0 and one stdout line holding {"ok": true, "lanes": ...}: each lane folder
     once in code-point order (no dot name, no link), each lane's four lists in order, each id in exactly the one list
     the rules give (P, O, Rl by lstat, UTF-8 with replacement, str.strip, the runner-neutral result line), lists in
     code-point order without repeats."""
@@ -1283,7 +1514,7 @@ def test_C_GLB_09_the_descriptor_and_the_doc_agree_with_this_file():
 # ---- C-GLB-10 --------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("name", row_params(C10))
 def test_C_GLB_10_the_script_refuses_what_it_cannot_count_with_exit_2_and_only_reads(name, tmp_path):
-    """@claim C-GLB-10 · rows 10a-10o: each refusal exits 2 with one JSON line and its own token, never a traceback;
+    """@claim C-GLB-10 · rows 10a-10q: each refusal exits 2 with one JSON line and its own token, never a traceback;
     exit 0 leaves stderr empty; the tree, the cwd and HOME keep every byte, mode and mtime; two runs and two cwds print
     the same bytes; the text imports only the standard library, starts no process, writes nothing and holds no run
     data; the agnostic check exits 0."""
@@ -1299,7 +1530,8 @@ def test_C_GLB_10_each_planted_fault_turns_its_rows_red(name, tmp_path):
 
 def test_C_GLB_10_the_descriptor_and_the_doc_agree_with_this_file():
     """@claim C-GLB-10 · section 5 and R10: the descriptor holds every row and doc mutant and mirrors this file; the
-    doc still names the tokens, the (h) names and write calls and the (i) family swap this file reads."""
+    doc still names the tokens, the (h) names and write calls, the (i) family swap and the shebang note this file
+    reads."""
     p = fixture_problems(C10)
     assert not p, "\n".join(p)
 
@@ -1340,7 +1572,7 @@ COUNT_CASES = [  # (case, exit, stdout bytes, the phrase its problem must hold; 
 
 @pytest.mark.parametrize("case, code, out, phrase", COUNT_CASES, ids=[c[0] for c in COUNT_CASES])
 def test_C_GLB_09_the_output_judge_refuses_each_wrong_stdout_and_passes_the_right_one(case, code, out, phrase):
-    """@claim C-GLB-09 · the judge of rows 09a-09o reads stdout bytes strictly: one line, one object, ok true, the
+    """@claim C-GLB-09 · the judge of rows 09a-09x reads stdout bytes strictly: one line, one object, ok true, the
     lanes and lists in order, ids as strings; a single other byte of meaning reads red (green today: no script)."""
     p = count_problems(stdout_view(code, out, b""), ROWS09["09a"]["expect"])
     if phrase:
@@ -1425,6 +1657,75 @@ def test_C_GLB_10_the_snapshot_reads_a_shut_folder_by_lstat_and_restores_its_mod
         assert s["tree/runs/x"][4] is None and "tree/runs/x/f1.out" not in s
         assert stat.S_IMODE(os.lstat(lane).st_mode) == 0
     assert stat.S_IMODE(os.lstat(lane).st_mode) == mode
+
+
+ESC_CASES = [  # (the doc's spelling of a tick, the text it names)
+    ("plain", "plain"), ("\\n", "\n"), ("\\r\\n", "\r\n"), ("\\t", "\t"), ("\\f", "\f"), ("\\v", "\v"),
+    ("\\x00", "\x00"), ("\\x1c", "\x1c"), ("\\x1f", "\x1f"), ("\\x7f", "\x7f"), ("\\u0080", "\u0080"),
+    ("\\u0085", "\u0085"), ("\\u00a0", "\u00a0"), ("\\u2003", "\u2003"), ("3\\u00a0passed", "3\u00a0passed"),
+    ("failed 3\\u00e9", "failed 3\u00e9"), ("a\\v\\fb", "a\x0b\x0cb"),
+]
+
+
+@pytest.mark.parametrize("spelled, text", ESC_CASES, ids=[repr(c[0]) for c in ESC_CASES])
+def test_C_GLB_09_a_tick_spelled_with_a_backslash_reads_back_as_the_text_it_names(spelled, text):
+    """@claim C-GLB-09 · R10: the doc spells a control or non-ASCII character with a backslash (a letter for newline,
+    return, tab, form feed and vertical tab; x and two hex digits; u and four); esc and unescape give each other back
+    and esc prints plain ASCII with no raw control (green today: no script)."""
+    assert unescape(spelled) == text
+    assert esc(text) == spelled
+    assert all(32 <= ord(c) < 127 for c in esc(text))
+
+
+@pytest.mark.parametrize("spelled, text", [("\\x0b", "\x0b"), ("\\x0a", "\n"), ("\\x41", "A"), ("\\x4A", "J"),
+                                           ("\\u0041", "A"), ("\\u00A0", "\u00a0")])
+def test_C_GLB_09_a_hex_spelling_reads_back_for_any_character_in_either_case(spelled, text):
+    """@claim C-GLB-09 · R10: x with two hex digits and u with four name a character in upper or lower case, also one
+    that has a letter of its own (green today: no script)."""
+    assert unescape(spelled) == text
+
+
+@pytest.mark.parametrize("text", ["\\q", "\\x4g", "\\x4", "\\u12", "\\u12g4", "\\X41"])
+def test_C_GLB_09_a_backslash_that_names_no_character_stays_as_written(text):
+    """@claim C-GLB-09 · R10: only the five letters, x with two hex digits and u with four stand for a character; any
+    other backslash text stays as the doc wrote it, so a tick never changes by accident (green today: no script)."""
+    assert unescape(text) == text
+
+
+def test_C_GLB_09_the_tick_guard_reads_a_spelled_tick_by_the_text_it_names():
+    """@claim C-GLB-09 · R10: a doc tick that shows nowhere in its row's setup reads red, and a tick spelled with a
+    backslash counts by the text it names, never by its spelling (green today: no script)."""
+    nowhere = lambda p: [x for x in p if "shows nowhere in the row's setup" in x]  # noqa: E731
+    assert not nowhere(guard_problems(C09, "09w")) and not nowhere(guard_problems(C09, "09a"))
+    for row, ticks_, bad in (("09a", ["3 passed", "9 passed"], ["9 passed"]), ("09w", ["\\u00a1"], ["\\u00a1"]),
+                             ("09w", ["\\u00a0", "\\u2003"], []), ("09k", ["zzz/"], ["zzz/"]),
+                             ("09k", ["sub/", "<dir>"], [])):
+        saved = DOC_TICKS[row]
+        DOC_TICKS[row] = ticks_
+        try:
+            got = nowhere(guard_problems(C09, row))
+        finally:
+            DOC_TICKS[row] = saved
+        want = [f"row {row}: the doc's tick {t!r} shows nowhere in the row's setup" for t in bad]
+        assert got == want, f"row {row} ticks {ticks_}: want {want}; got {got}"
+
+
+def test_C_GLB_09_shut_takes_a_file_out_of_reach_and_gives_its_mode_back(tmp_path):
+    """@claim C-GLB-09 · row 09q: mode 000 on a file makes a read fail (else red, never a skip), and the mode comes
+    back after the block, also when the block raises (green today: no script)."""
+    top = build(tmp_path, TREE_09A)
+    path = os.path.join(top, "runs", "x", "f1.out")
+    mode = stat.S_IMODE(os.lstat(path).st_mode)
+    with shut(top, ["runs/x/f1.out"]):
+        assert stat.S_IMODE(os.lstat(path).st_mode) == 0
+        with pytest.raises(PermissionError):
+            open(path, "rb").close()
+    assert stat.S_IMODE(os.lstat(path).st_mode) == mode
+    with pytest.raises(RuntimeError):
+        with shut(top, ["runs/x/f1.out"]):
+            raise RuntimeError("the block fails")
+    assert stat.S_IMODE(os.lstat(path).st_mode) == mode
+    open(path, "rb").close()
 
 
 TEXT_CASES = [  # (case, text, the labels (h) gives)
@@ -1515,7 +1816,7 @@ def cases(table, cid):
 
 
 DOC_FAULTS = [  # (claim, case, find (once in the claim's section), replace, a phrase of the problem it must give)
-    (C09, "row-renamed", "- 09o an id with dots", "- 09p an id with dots", "the Rows of C-GLB-09 name"),
+    (C09, "row-renamed", "- 09o an id with dots", "- 09y an id with dots", "the Rows of C-GLB-09 name"),
     (C09, "word-dropped", "failures, error, errors (ASCII", "failures, error (ASCII", "the outcome words"),
     (C09, "list-renamed", '"no_result": […]}', '"no_results": […]}', "the four lists"),
     (C09, "tick-changed", "`13 passengers`, `pass_count 3`, `Ran 15", "`13 passenger`, `pass_count 3`, `Ran 15",
@@ -1523,7 +1824,8 @@ DOC_FAULTS = [  # (claim, case, find (once in the claim's section), replace, a p
     (C09, "named-list-changed", "→ pairs [a, m, z]", "→ pairs [a, z, m]", "row 09i names pairs [a, z, m]"),
     (C09, "lane-order-changed", "in the order lane-a, lane-b", "in the order lane-b, lane-a",
      "row 09j no longer says"),
-    (C09, "all-in-changed", "(all in no_result)", "(all in pairs)", "row 09h no longer says"),
+    (C09, "all-in-changed", "09h lines that are no result line, one fault each (all in no_result)",
+     "09h lines that are no result line, one fault each (all in pairs)", "row 09h no longer says"),
     (C09, "pair-changed", "`1 failed` → a pair.", "`1 failed` → no pair.", "row 09n no longer says"),
     (C09, "named-list-dropped", "patch_only [f4], out_only []", "out_only []", "row 09a names the lists"),
     (C09, "named-list-added", "→ out_only [g].", "→ out_only [g], patch_only [g].", "row 09b names the lists"),
@@ -1531,11 +1833,36 @@ DOC_FAULTS = [  # (claim, case, find (once in the claim's section), replace, a p
      "row 09m no longer says"),
     (C09, "id-changed", "`C-ACME-01.m2` → that id.", "`C-ACME-01.m3` → that id.", "the ticks of row 09o"),
     (C09, "mutant-dropped", "lanes unsorted (09j); ", "", "lanes-unsorted"),
+    (C09, "near-all-in-changed", "09u more lines that are no result line, one fault each (all in no_result)",
+     "09u more lines that are no result line, one fault each (all in pairs)", "row 09u no longer says"),
+    (C09, "forms-all-in-changed", "09v more result lines, one complete fault each (all in pairs)",
+     "09v more result lines, one complete fault each (all in no_result)", "row 09v no longer says"),
+    (C09, "no-list-changed", "→ pairs [a1]; z1, z2 and z3 land in", "→ pairs [a1]; z1, z2 and z3 stay in",
+     "row 09p no longer says"),
+    (C09, "mode-changed", "mode 000 on `u1.patch`", "mode 644 on `u1.patch`", "row 09q no longer says"),
+    (C09, "unreadable-lists-swapped", "→ pairs [c1], patch_only [u2], out_only [u1]",
+     "→ pairs [c1], patch_only [u1], out_only [u2]", "row 09q names patch_only [u1]"),
+    (C09, "output-list-changed", "→ pairs [output]", "→ pairs [outputs]", "row 09x names pairs [outputs]"),
+    (C09, "lane-keys-order-changed", "keys in the order B, a, l10, l2,", "keys in the order B, a, l2, l10,",
+     "row 09t no longer says"),
+    (C09, "escape-tick-changed", "`\\v\\f\\u00a0\\u2003`", "`\\v\\f\\u00a0\\u2002`", "the ticks of row 09w"),
+    (C09, "escape-tick-letter-changed", "`failed 3\\u00e9`", "`failed 3\\u00e8`", "the ticks of row 09v"),
+    (C09, "near-miss-dropped", "`_pass 3`, ", "", "the ticks of row 09u"),
+    (C09, "mutant-dropped-unreadable", "an unreadable file read as text (09q); ", "", "unreadable-patch-as-present"),
+    (C09, "mutant-dropped-zero-run", "a zero run read as a count (09u); ", "", "count-zero-run-counts"),
+    (C09, "mutant-dropped-latin1", "bytes read as Latin-1 (09w); ", "", "decode-latin1"),
+    (C09, "mutant-dropped-rstrip", "ids cut by `rstrip` (09x); ", "", "ids-cut-by-rstrip"),
     (C10, "row-dropped", "; 10o the run-data rules of (i)", "", "the Rows of C-GLB-10 name"),
     (C10, "token-renamed", "`no_lane` and", "`no_lanes` and", "the tokens"),
     (C10, "process-name-dropped", "`multiprocessing`, `shutil`,", "`multiprocessing`,", "the process names"),
     (C10, "write-call-dropped", ", `.touch(`", "", "the write calls"),
     (C10, "mutant-dropped", "a `subprocess` import (10n); ", "", "subprocess-import"),
+    (C10, "row-dropped-quiet-all", "; 10p every row of 09 that", "; every row of 09 that", "the Rows of C-GLB-10 name"),
+    (C10, "mutant-dropped-stderr", "stderr text on a row that exits 0 (10p); ", "", "stderr-on-bad-bytes"),
+    (C10, "mutant-dropped-clock", "a refusal line that carries a clock or the cwd (10q); ", "",
+     "refusal-carries-a-clock"),
+    (C10, "shebang-note-dropped", "Class (d) reads a shebang", "Class (d) reads a header",
+     "reads a shebang line as a machine path"),
 ]
 
 

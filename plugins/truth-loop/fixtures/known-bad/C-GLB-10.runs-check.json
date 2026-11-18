@@ -2,7 +2,7 @@
  "claim": "C-GLB-10",
  "lane": "runs-check",
  "doc": "docs/specs/loop-glue-b-claims.md",
- "what": "judge_runs_check.py refuses a folder it cannot count with exit 2, and only reads (rows 10a-10o, mutants, null target, null oracle)",
+ "what": "judge_runs_check.py refuses a folder it cannot count with exit 2, and only reads (rows 10a-10q, mutants, null target, null oracle)",
  "rows": {
   "10a": {
    "why": "(a) no argument: exit 2, one JSON line, token usage, no Traceback.",
@@ -452,6 +452,63 @@
     "agnostic_exit": 0
    },
    "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so there is no text to read (the sample meets the row)"
+  },
+  "10p": {
+   "why": "(e) Every row of 09 that exits 0 (09a to 09x) keeps stderr empty and prints one stdout line.",
+   "setup": {
+    "rows": [
+     "09a",
+     "09b",
+     "09c",
+     "09d",
+     "09e",
+     "09f",
+     "09g",
+     "09h",
+     "09i",
+     "09j",
+     "09k",
+     "09l",
+     "09m",
+     "09n",
+     "09o",
+     "09p",
+     "09q",
+     "09r",
+     "09s",
+     "09t",
+     "09u",
+     "09v",
+     "09w",
+     "09x"
+    ]
+   },
+   "expect": {
+    "ran": 24,
+    "bad": []
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
+  },
+  "10q": {
+   "why": "(g) Each refusal row 10a to 10h run twice from two cwds gives the same bytes, exit 2 and its own token.",
+   "setup": {
+    "rows": [
+     "10a",
+     "10b",
+     "10c",
+     "10d",
+     "10e",
+     "10f",
+     "10g",
+     "10h"
+    ]
+   },
+   "expect": {
+    "ran": 8,
+    "wrong": [],
+    "differ": []
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
   }
  },
  "mutants": [
@@ -762,7 +819,9 @@
     "10l",
     "10m",
     "10n",
-    "10o"
+    "10o",
+    "10p",
+    "10q"
    ],
    "why": "The doc's B_f: every row with the script absent reads red (python3 exits 2 with a traceback-free can't open file message, so 10a to 10h read red on the missing JSON line; 10n and 10o find no text).",
    "expect": {
@@ -913,6 +972,49 @@
     "10o": {
      "lines": 0,
      "hits": []
+    },
+    "10p": {
+     "ran": 24,
+     "bad": [
+      "09a",
+      "09b",
+      "09c",
+      "09d",
+      "09e",
+      "09f",
+      "09g",
+      "09h",
+      "09i",
+      "09j",
+      "09k",
+      "09l",
+      "09m",
+      "09n",
+      "09o",
+      "09p",
+      "09q",
+      "09r",
+      "09s",
+      "09t",
+      "09u",
+      "09v",
+      "09w",
+      "09x"
+     ]
+    },
+    "10q": {
+     "ran": 8,
+     "wrong": [
+      "10a",
+      "10b",
+      "10c",
+      "10d",
+      "10e",
+      "10f",
+      "10g",
+      "10h"
+     ],
+     "differ": []
     }
    },
    "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
@@ -1286,6 +1388,115 @@
       ]
      ],
      "same": false
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "stderr-on-bad-bytes",
+   "rows": [
+    "10p"
+   ],
+   "why": "The doc's mutant: a warning on stderr when a file holds bytes that are no UTF-8; 09a is quiet, so only a read over every row sees it (09n and 09w).",
+   "edits": [
+    {
+     "find": "    return data.decode(\"utf-8\", \"replace\")\n",
+     "replace": "    t = data.decode(\"utf-8\", \"replace\")\n    if \"\\ufffd\" in t:\n        print(\"warning: bad bytes in \" + path, file=sys.stderr)\n    return t\n"
+    }
+   ],
+   "expect": {
+    "10p": {
+     "ran": 24,
+     "bad": [
+      "09n",
+      "09w"
+     ]
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "stderr-on-unreadable-file",
+   "rows": [
+    "10p"
+   ],
+   "why": "The doc's mutant: a warning on stderr when a file cannot be read; 09a is quiet, so only a read over every row sees it (09q).",
+   "edits": [
+    {
+     "find": "    except OSError:\n        return None\n",
+     "replace": "    except PermissionError:\n        print(\"warning: cannot read \" + path, file=sys.stderr)\n        return None\n    except OSError:\n        return None\n"
+    }
+   ],
+   "expect": {
+    "10p": {
+     "ran": 24,
+     "bad": [
+      "09q"
+     ]
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "refusal-carries-a-clock",
+   "rows": [
+    "10q"
+   ],
+   "why": "The doc's mutant: a refusal line that carries the clock, so a second run prints other bytes (every refusal row differs; the tokens stay right).",
+   "edits": [
+    {
+     "find": "import sys\n",
+     "replace": "import sys\nimport time\n"
+    },
+    {
+     "find": "print(json.dumps({\"ok\": False, \"error\": token + \": \" + detail}))",
+     "replace": "print(json.dumps({\"ok\": False, \"error\": token + \": \" + detail + \" at \" + str(time.time())}))"
+    }
+   ],
+   "expect": {
+    "10q": {
+     "ran": 8,
+     "wrong": [],
+     "differ": [
+      "10a",
+      "10b",
+      "10c",
+      "10d",
+      "10e",
+      "10f",
+      "10g",
+      "10h"
+     ]
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "refusal-carries-the-cwd",
+   "rows": [
+    "10q"
+   ],
+   "why": "The doc's mutant: a refusal line that carries the cwd, so a run from another cwd prints other bytes (every refusal row differs; the tokens stay right).",
+   "edits": [
+    {
+     "find": "print(json.dumps({\"ok\": False, \"error\": token + \": \" + detail}))",
+     "replace": "print(json.dumps({\"ok\": False, \"error\": token + \": \" + detail + \" (cwd \" + os.getcwd() + \")\"}))"
+    }
+   ],
+   "expect": {
+    "10q": {
+     "ran": 8,
+     "wrong": [],
+     "differ": [
+      "10a",
+      "10b",
+      "10c",
+      "10d",
+      "10e",
+      "10f",
+      "10g",
+      "10h"
+     ]
     }
    },
    "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
