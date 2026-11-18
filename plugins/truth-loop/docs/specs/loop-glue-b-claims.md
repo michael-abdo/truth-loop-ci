@@ -940,8 +940,8 @@ so a script that stays quiet or steady on 09a alone reads red.
 **Predicate.** (a) For each row, EX run with blind_lens absent, `false`, or present with the value `undefined` gives a
 record equal to EX₀'s for the same row, whole (labels in order, each call's prompt and opts, threw and threw_name, logs,
 `returned`). (b) blind_lens present and neither `true` nor `false` → the run throws `execute: blind_lens must be true or
-false`, `threw_name` Error, with zero calls; a row that also fails one of EX₀'s checks (missing args, a bad unit, a bad
-legacy_handoff) throws EX₀'s message for that row. (c) `blind_lens: true` passes the check: the first call is
+false`, `threw_name` Error, with zero calls and no log line; a row that also fails one of EX₀'s checks (missing args, a
+bad unit, a bad legacy_handoff) throws EX₀'s message for that row. (c) `blind_lens: true` passes the check: the first call is
 `anchor:start`. (d) Every key a run reads from `args` (the args Proxy) is one of the nine names of C-GLUE-03 (e) or
 `blind_lens`, and from a unit only `key`, `spec` and `test_ids`; EX's text reads `blind_lens` only as `args.blind_lens`
 or `args["blind_lens"]` (or with single quotes), like the nine (no destructuring, alias or spread of args), with slice
@@ -954,12 +954,17 @@ anchor refusal (`no_head`) with `false`. Bad: 11e `null`; 11f `"true"`; 11g `1`;
 EX₀'s unit message; 11o `legacy_handoff: "yes"` and `"x"` → EX₀'s legacy message. Good: 11p `true`. Reads: 11q every row
 of C-GLB-11, -12 and -13.
 **Violation.** Any difference with blind_lens absent or false; a bad value that reaches a call, gets coerced (`"true"` or
-`1` read as true, `null` as absent) or refused after a call; another message; a read of a key outside the ten.
+`1` read as true, `null` as absent) or refused after a call or a log line; another message, or a thrown value that is no
+Error; `true` refused; an absent value that runs the lens; a read of a key outside the ten.
 **B_f.** The bad rows on EX₀ (it reads no blind_lens: each runs on) → red; samples that read `null` as absent (11e), read
 truthiness (11f, 11g), put the check after anchor:start (every bad row), put it before EX₀'s checks (11m, 11n, 11o), add
 a blind call for `false` (11a to 11d), read `args.blindLens` or a second new key (11q).
 **Mutants.** the samples above; a destructured read `const { blind_lens } = args` (the text half); null-oracle: one
-status of 11a's expected row perturbed.
+status of 11a's expected row perturbed. The edges: another message, a string thrown in place of an Error, or a log line
+before the refusal (11e, 11l); `true` refused with the bad values (11p); an absent blind_lens that runs the lens (11a);
+the check after the unit check or after the legacy check, so a row that fails one of EX₀'s checks gets the new message
+(11n, 11o); a read of a unit key outside the three (in every run, or in a `true` run only), the own keys of args, a
+spread or an alias of args, a second new key in a `true` run (11q).
 **Tautology.** The halves of (a) hold today (EX₀ against EX₀), so the test pairs them with 13a (red today). The Proxy
 records an absent key's read too, so a build that reads nothing new for absent rows but more for `true` rows still reads
 red in 11q. This claim replaces C-GLUE-03 (e) for the one new name (the table near the header); C-HAN-09 stays green
@@ -972,12 +977,15 @@ pair with 13a.
 **Predicate.** With `blind_lens: true` and an anchor that holds: right after `anchor:start` (and before any builder
 call), the record holds one call labelled `blind:authors`, model `sonnet`, effort `low`, no phase, schema J(AS), prompt
 the authors relay's (§0.1), holding no anchor digest (C-HAN-01 (d)); EX still holds exactly one `String.raw` literal. Then,
-from its answer a: when a is no object, `a.process_exit !== 0` or a holds no own key `authored_by` → the run throws
-`execute: blind lens refused: no_answer`; when AB is no object, or `AB.tests` is no string holding a non white-space
-character → `execute: blind lens refused: no_authors`; when every candidate matches a part of TP → `execute: blind lens
-refused: no_model`. A refusal ends the run before any builder call (the record: `anchor:start`, `blind:authors`; the
-logs: EX₀'s anchor line alone). Otherwise the logs gain `blind lens on ${M}` right after `handoff anchored: …`, and every
-blind call runs on M (C-GLB-13). An anchor refusal throws EX₀'s message and runs no authors relay.
+from its answer a: when a is no object, `a.process_exit !== 0` (strict: `false`, `"0"`, null and a missing key refuse) or
+a holds no own key `authored_by` → the run throws `execute: blind lens refused: no_answer`; when AB is no object, or
+`AB.tests` is no string holding a non white-space character → `execute: blind lens refused: no_authors`; when every
+candidate matches a part of TP → `execute: blind lens refused: no_model`. When several refusals hold, the first listed
+wins. A refusal ends the run before any builder call (the record: `anchor:start`, `blind:authors`; the logs: EX₀'s anchor
+line alone). Otherwise the logs gain `blind lens on ${M}` right after `handoff anchored: …`, and every blind call runs on
+M (C-GLB-13). An anchor refusal throws EX₀'s message and runs no authors relay. A legacy v1 anchor under
+`legacy_handoff: true` holds like a v2 anchor: it gets the relay and the lens, and its anchor line keeps EX₀'s legacy
+suffix.
 **Scope** EX. **Evidence** E3 + E1; 12u to 12w also E1 from git.
 **Rows.** The row answers `blind:authors` with `{authored_by: X, process_exit: 0}` unless noted.
 - 12a X {claims opus, tests opus, review sonnet} → M fable; 12b {claims fable, tests fable, review opus} → opus; 12c 12a
@@ -986,34 +994,56 @@ blind call runs on M (C-GLB-13). An anchor refusal throws EX₀'s message and ru
   `"OPUS"` → fable; 12h tests opus, review fable → fable (review names no test author); 12i claims fable, tests opus →
   fable; 12s tests opus and a key `tests_lane_b: "sonnet"` → fable; 12t tests opus and `notes: {"x": 1}` → fable (a
   value that is no string adds no part); 12t2 {claims opus, tests fable, review sonnet, notes: {"model": "opus"}} →
-  opus; 12ab {claims opus, tests sonnet, review opus} → opus (only sonnet is taken).
+  opus; 12ab {claims opus, tests sonnet, review opus} → opus (only sonnet is taken). Edges of the match and the split,
+  each read the way the rule reads it: 12d also tests `"opu"` → fable (a part inside a name matches too) and `"opus,
+  sonnet"` → fable (the split leaves an empty part, which matches nothing); 12g also tests `"op.us"`, `"op_us"`,
+  `"op-us"` and `"op5us"` → opus (a dot, an underscore, a dash and a digit stay inside a part) and `"opu:s"` → fable (a
+  colon cuts the value); 12t also tests sonnet and `notes: ["opus"]` → opus (a list adds no part either).
 - 12j tests `""` → no_authors; 12k no tests key → no_authors; 12l tests `7` → no_authors; 12m X null → no_authors; 12n X
-  `["opus"]` → no_authors.
+  `["opus"]` → no_authors; 12j also tests holding only a no-break space and an em space → no_authors, and tests `""`
+  with kill_rows_after_build `"opus fable sonnet"` (no model left) → no_authors (the first listed refusal wins).
 - 12o the relay answers null → no_answer; 12p process_exit 1 → no_answer; 12q no authored_by key → no_answer; 12r the
-  answer is a list → no_answer.
+  answer is a list → no_answer; 12p also process_exit `false`, `"0"`, null and no process_exit key (12a's authored_by
+  each) → no_answer, and process_exit 1 with X null, with tests `""`, or with every candidate taken → no_answer (it
+  comes before no_authors and no_model).
 - Integration (the row answers `anchor:start` with a temp git repo's commit and path, and the stub runs the authors
   relay for real): 12u the commit holds the handoff with 12a's authored_by → the answer {authored_by: 12a's object,
-  process_exit: 0}, M fable; 12v the handoff at that commit holds text that is no JSON → authored_by null → no_authors;
-  12w anchor:start names a path that does not exist at that commit → null → no_authors.
-- 12x position and opts (12a) → labels `anchor:start`, `blind:authors`, `implement:u1`, …; 12y a refusal (12f) → two
-  calls, zero builder calls, the anchor log alone; 12z the log line `blind lens on fable` right after the anchor line
-  (12a); 12aa EX's text holds one `String.raw`.
+  process_exit: 0}, M fable; 12u also with kill_rows_after_build fable and a `notes` object added → the whole object
+  comes back, every key and the object included, M sonnet; 12v the handoff at that commit holds text that is no JSON →
+  authored_by null → no_authors; 12w anchor:start names a path that does not exist at that commit → null → no_authors.
+- 12x position and opts (12a) → labels `anchor:start`, `blind:authors`, `implement:u1`, …; 12x also a legacy v1 anchor
+  (`legacy_handoff: true`) → the same labels, the anchor line with its legacy suffix; 12y a refusal (12f) → two calls,
+  zero builder calls, the anchor log alone; 12z the log line `blind lens on fable` right after the anchor line (12a);
+  12aa EX's text holds one `String.raw`.
 
 **Violation.** No relay, two relays, the relay after a builder; the blind model named by a test author; a refusal after a
-builder call, with another code, or none when the rule says so; review or claims counted as a test author; a key whose
-value is no string counted; an anchor digest in the relay prompt; a second `String.raw`.
+builder call, with another code, in another order than no_answer, no_authors, no_model, or none when the rule says so;
+review or claims counted as a test author; a key whose value is no string (a list included) counted; a match or a split
+that differs from the rule's at an edge (a part inside a name, an empty part, a character the split keeps or cuts); a
+process_exit check looser than the number 0; no relay for a legacy v1 anchor; a program that drops a key of the
+committed authored_by; an anchor digest in the relay prompt; a second `String.raw`.
 **B_f.** The rows on EX₀ (no relay, three lenses) → red; samples with each fault.
 **Mutants.** the candidates as fable, opus, sonnet (12ab: fable instead of opus) or as sonnet, opus, fable (12a: sonnet
 instead of fable); exact-name matching (12d, 12g: opus picked); the review key counted (12h: sonnet instead of fable);
 the claims key counted (12i: sonnet instead of fable); `kill_rows_after_build` ignored (12c: no change, so 12e reads it:
 fable instead of sonnet); a blank tests value taken (12j); a value that is no string read through J (12t2: sonnet
 instead of opus); two refusal codes merged (12o and 12m read alike); the relay run with a phase; the relay after the
-first builder call (12x); a second `String.raw` for the program (12aa); null-oracle: one expected model perturbed.
+first builder call (12x); a second `String.raw` for the program (12aa); null-oracle: one expected model perturbed. The
+edges: a match by prefix only or one that keeps empty parts (12d); a split that keeps no dot, no underscore, no dash or
+no digit inside a part, or cuts at white space and a few marks only, at every non-word character, or keeps letters
+alone (12g); a blank test that counts a no-break space or an em space as text, and the no_model check run before the
+no_authors check (12j); a process_exit check that reads any falsy value, a loose zero, a positive number alone or a
+missing key as passing, and the no_authors or the no_answer check run in another place in the order (12p); a list value
+counted as a part (12t); no relay for a legacy v1 anchor (12x); a program that keeps string values only, or only claims,
+tests and review (12u).
 **B_o.** The plugin's own committed handoffs, read at HEAD by the program the build writes:
 `docs/specs/loop-glue-handoff.json` (tests opus, kill_rows_after_build sonnet) → M fable;
 `docs/specs/pipeline-config-handoff.json` (tests fable) → M opus.
 **Tautology.** Each candidate wins in some row and loses in another; each refusal code has rows that reach it and no
-other; the integration rows read a real git object, so the program cannot fake its read.
+other; the integration rows read a real git object, so the program cannot fake its read. Each edge row (a part inside a
+name, an empty part, a kept or cut character, a process_exit value, a pair of refusals, a list value, a legacy anchor,
+an extra key of authored_by) gives a different answer under the nearest wrong rule, so a build with that rule reads red
+there; the mutants above plant each one.
 **Today.** red.
 
 #### C-GLB-13 · With blind_lens true, a fourth lens runs after the three in every round; its FAIL-OPEN findings block, the rest become notes
@@ -1021,8 +1051,9 @@ other; the integration rows read a real git object, so the program cannot fake i
 **Predicate.** With `blind_lens: true` and M chosen (C-GLB-12): (a) in every lens round of every unit, right after the
 `verify:tests:<key>[:r<r>]` call, one call labelled `verify:blind:<key>` plus `:r<r>` when the round r > 0, model M,
 effort `high`, phase the unit's key, schema J(BS), prompt BLIND(u, s_r) + later_i + (when r > 0 and the blind lens
-answered non-null before: SCOPED(r, F_r, the blind lens's last non-null answer, raw)), s_r and F_r being the summary and
-the fixer's commits every lens of that round gets. (b) The blind lens adds V_blind(v) of its answer to the round's
+answered non-null for this unit before: SCOPED(r, F_r, this unit's last non-null blind answer, raw)), s_r and F_r being
+the summary and the fixer's commits every lens of that round gets; later_i comes in every round, before SCOPED. (b) The
+blind lens adds V_blind(v) of its answer to the round's
 blocking and minor lists, after the three lenses' items. (c) Against EX₀(row′): every call other than the authors relay,
 the blind calls and the `verify:tests` calls of rounds r > 0 equals EX₀(row′)'s call of the same label (the `fix:`
 prompts with their blocking and minor lists included); a `verify:tests` prompt of round r > 0 equals EX₀(row′)'s with
@@ -1040,15 +1071,24 @@ answer (M fable) unless noted.
   0 — 4 verdicts, 0 blocking`.
 - 13b blind answers one FAIL-OPEN finding in every round → `blocked` after two fix rounds (twelve lens calls); blocking
   holds `{file, problem: "FAIL-OPEN: …", required_fix}`; each fix prompt equals EX₀(row′)'s.
-- 13c a GAP and a FAIL-CLOSED finding only → `verified`; minor `["GAP: a.py: …", "FAIL-CLOSED: b.py: …"]`.
-- 13d blind answers null in every round → `blocked`; the item `blind reviewer returned nothing`.
+- 13c a GAP and a FAIL-CLOSED finding only → `verified`; minor `["GAP: a.py: …", "FAIL-CLOSED: b.py: …"]`; 13c also an
+  extra key on each finding and on the answer → the same notes, `verified` (an extra key changes nothing).
+- 13d blind answers null in every round → `blocked`; the item `blind reviewer returned nothing`; 13d also two units,
+  u1's blind lens finding nothing and u2's answering null in round 0 → u2's round 1 blind prompt holds no SCOPED (u1's
+  answer never counts as u2's prior).
 - 13e blind answers the stub's PASS verdict (no findings key) → `blind reviewer answer unreadable` (open question 3's
   route: a blind answer in the old shape never reads as a pass).
-- 13f a tag `MAYBE`; 13g a finding without `file`; 13h findings `"none"` → each `blind reviewer answer unreadable`.
+- 13f a tag `MAYBE`; 13g a finding without `file`; 13h findings `"none"` → each `blind reviewer answer unreadable`; 13f
+  also a tag `fail-open` in lower case (a tag matches by its exact string); 13g also a finding without `problem` or
+  without `required_fix` beside a good GAP finding, a null entry beside a good one, and a `file` that holds the number 7
+  → the same item in every round (one bad entry spoils the answer), `blocked`.
 - 13i three units (slice A's 01a: u1 [a1], u2 [b2, b1], u3 [c1]) → u1's blind prompt ends with `\n` + RULE([b2,b1,c1]),
-  u2's with `\n` + RULE([c1]); u3's carries no rule.
+  u2's with `\n` + RULE([c1]); u3's carries no rule; 13i also u1's blind FAIL-OPEN in round 0, then nothing → u1's round
+  1 blind prompt keeps its rule and carries SCOPED after it.
 - 13j blind FAIL-OPEN in round 0, then `{findings: []}` → round 1's blind prompt ends with SCOPED(1, F_1, round 0's raw
-  answer); `verified`.
+  answer); `verified`; 13j also FAIL-OPEN in round 0 and a second, different one in round 1, then nothing → round 2's
+  SCOPED carries round 1's raw answer; FAIL-OPEN in round 0, null in round 1, then nothing → round 2's SCOPED carries
+  round 0's raw answer (a null answer never replaces the prior).
 - 13k `reviewModel: "acme-big"` → the blind model stays M (fable).
 - 13l `implement:u1` answers null → `implementer_failed`, no blind call (the authors relay ran); 13m `guard:impl:u1`
   answers another digest → `failed_test_tamper`, no blind call.
@@ -1065,11 +1105,18 @@ fifth status; the round line counting 3.
 (13i); FAIL-CLOSED blocking (13c); GAP blocking (13c, 13n); FAIL-OPEN as a note (13b); a null answer read as `[]` (13d);
 the stub's PASS read as a pass (13e); an unknown tag read as GAP (13f); the problem without its `FAIL-OPEN: ` prefix
 (13b); the blind items first (13o); a status `blocked_by_blind` (13b); the round line's count taken from the three
-lenses alone (13a: `3 verdicts`); null-oracle: one word of BLIND perturbed.
+lenses alone (13a: `3 verdicts`); null-oracle: one word of BLIND perturbed. The reading and the prior: a tag matched
+without its case, for blocking or for notes alone (13f); an answer with an extra key read as unreadable (13c); a check
+dropped from the readable shape, whether the problem, the fix, the object test of a finding or the type of the file
+(13g); one readable finding taken as enough for the whole list (13g); a prior shared by every unit (13d); the SCOPED
+text placed before the later rule, or the later rule kept to round 0 (13i); a prior that keeps the first non-null
+answer, or one that a null answer resets (13j).
 **Tautology.** EX₀(row′) carries the same flattened lists through EX₀'s own code, so the fix prompts, the rows and the
 statuses come from today's text, never from the build; the one place row′ differs (the tests lens's prior) has its own
 exact rewrite. 13e closes the shape gap: the house stub's default lens answer has no findings, so a build that reads it
-as a pass reads red.
+as a pass reads red. Each edge row (an extra key, a second unit, a lower-case tag, one bad entry in a good list, a
+fix-round prompt with both rules, a prior that changes or goes null) has an answer that differs under the nearest wrong
+rule, so a build with that rule reads red there; the mutants above plant each one.
 **Today.** red.
 
 #### C-GLB-14 · Both SKILL.md files name the change where their args and lenses sit, and the blocked section names the test-author route

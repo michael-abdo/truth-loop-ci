@@ -939,6 +939,185 @@
    "problem_contains": "EX's text reads args outside the ten keys"
   },
   {
+   "name": "another-message-for-a-bad-value",
+   "rows": [
+    "11e",
+    "11l"
+   ],
+   "edits": [
+    {
+     "find": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\n",
+     "replace": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be a boolean\")\n"
+    }
+   ],
+   "problem_contains": "the bad blind_lens was not refused before any call"
+  },
+  {
+   "name": "a-string-thrown-for-a-bad-value",
+   "rows": [
+    "11e"
+   ],
+   "edits": [
+    {
+     "find": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\n",
+     "replace": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw \"execute: blind_lens must be true or false\"\n"
+    }
+   ],
+   "problem_contains": "the bad blind_lens was not refused before any call"
+  },
+  {
+   "name": "a-log-line-before-the-refusal",
+   "rows": [
+    "11e"
+   ],
+   "edits": [
+    {
+     "find": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\n",
+     "replace": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) { log(\"blind_lens refused\"); throw new Error(\"execute: blind_lens must be true or false\") }\n"
+    }
+   ],
+   "problem_contains": "the bad blind_lens was not refused before any call"
+  },
+  {
+   "name": "true-refused-like-a-bad-value",
+   "rows": [
+    "11p"
+   ],
+   "edits": [
+    {
+     "find": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\n",
+     "replace": "if (args.blind_lens !== undefined && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\n"
+    }
+   ],
+   "problem_contains": "the first call is not anchor:start"
+  },
+  {
+   "name": "absent-runs-the-lens",
+   "rows": [
+    "11a"
+   ],
+   "edits": [
+    {
+     "find": "const BLIND = args.blind_lens === true\n",
+     "replace": "const BLIND = args.blind_lens !== false\n"
+    }
+   ],
+   "problem_contains": "record differs from today's on the same row"
+  },
+  {
+   "name": "check-before-the-unit-check",
+   "rows": [
+    "11n",
+    "11o"
+   ],
+   "edits": [
+    {
+     "find": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\n",
+     "replace": ""
+    },
+    {
+     "find": "for (const u of args.units) if (!u.key",
+     "replace": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\nfor (const u of args.units) if (!u.key"
+    }
+   ],
+   "problem_contains": "differs from today's record for this row (today's check speaks first)"
+  },
+  {
+   "name": "check-before-the-legacy-check",
+   "rows": [
+    "11o"
+   ],
+   "edits": [
+    {
+     "find": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\n",
+     "replace": ""
+    },
+    {
+     "find": "if (args.legacy_handoff !== undefined && args.legacy_handoff !== true",
+     "replace": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\nif (args.legacy_handoff !== undefined && args.legacy_handoff !== true"
+    }
+   ],
+   "problem_contains": "differs from today's record for this row (today's check speaks first)"
+  },
+  {
+   "name": "a-unit-key-read-in-every-run",
+   "rows": [
+    "11q"
+   ],
+   "edits": [
+    {
+     "find": "const LEGACY = args.legacy_handoff === true\n",
+     "replace": "const LEGACY = args.legacy_handoff === true\nconst _t = args.units.map((u) => u.title)\n"
+    }
+   ],
+   "problem_contains": "reads unit keys outside today's"
+  },
+  {
+   "name": "a-unit-key-read-in-a-true-run",
+   "rows": [
+    "11q"
+   ],
+   "edits": [
+    {
+     "find": "const BLIND = args.blind_lens === true\n",
+     "replace": "const BLIND = args.blind_lens === true\nconst _t = BLIND ? args.units.map((u) => u.model) : null\n"
+    }
+   ],
+   "problem_contains": "reads unit keys outside today's"
+  },
+  {
+   "name": "own-keys-of-args-read",
+   "rows": [
+    "11q"
+   ],
+   "edits": [
+    {
+     "find": "const BLIND = args.blind_lens === true\n",
+     "replace": "const BLIND = args.blind_lens === true\nconst _k = Object.keys(args)\n"
+    }
+   ],
+   "problem_contains": "reads args outside the ten keys"
+  },
+  {
+   "name": "args-spread-into-a-copy",
+   "rows": [
+    "11q"
+   ],
+   "edits": [
+    {
+     "find": "const BLIND = args.blind_lens === true\n",
+     "replace": "const BLIND = args.blind_lens === true\nconst _c = { ...args }\n"
+    }
+   ],
+   "problem_contains": "reads args outside the ten keys"
+  },
+  {
+   "name": "args-aliased-before-the-read",
+   "rows": [
+    "11q"
+   ],
+   "edits": [
+    {
+     "find": "const BLIND = args.blind_lens === true\n",
+     "replace": "const A = args\nconst BLIND = A.blind_lens === true\n"
+    }
+   ],
+   "problem_contains": "EX's text reads args outside the ten keys"
+  },
+  {
+   "name": "a-second-new-key-read-in-a-true-run",
+   "rows": [
+    "11q"
+   ],
+   "edits": [
+    {
+     "find": "const BLIND = args.blind_lens === true\n",
+     "replace": "const BLIND = args.blind_lens === true\nconst _x = BLIND ? args.blind_model : undefined\n"
+    }
+   ],
+   "problem_contains": "reads args outside the ten keys"
+  },
+  {
    "name": "null-oracle-status",
    "rows": [
     "11a"

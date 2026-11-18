@@ -1228,7 +1228,10 @@ def test_C_GLB_11_every_row_reads_only_the_ten_args_keys(tmp_path_factory):
 def test_C_GLB_11_mutants_turn_their_rows_red(name, tmp_path_factory):
     """@claim C-GLB-11 · can say NO: EX0 (null-target: every bad value runs on), null read as absent, truthiness, the
     check after anchor:start or before EX0's own checks, a blind relay or a log line for false, a read of args.blindLens
-    or a destructured read, a perturbed status and a dropped doc row each turn their rows red."""
+    or a destructured read, a perturbed status and a dropped doc row each turn their rows red. Edge faults too: another
+    message, a string thrown in place of an Error, a log line before the refusal, true refused, an absent value that
+    runs the lens, the check after the unit check or after the legacy check, a read of a unit key outside the three,
+    the own keys, a spread or an alias of args, and a second new key in a true run."""
     check_mutant(C11, name, tmp_path_factory)
 
 
@@ -1262,7 +1265,11 @@ def test_C_GLB_12_mutants_turn_their_rows_red(name, tmp_path_factory):
     claims counted, kill_rows_after_build ignored, a blank tests value taken, a non-string read through J, two codes
     merged, a phase on the relay, the relay after the first builder, a second String.raw, an anchor digest in the
     prompt, a program that reads HEAD or the working copy, writes, or passes a non-object, no blind-model log line, the
-    blind lens on the review model, and a perturbed model each turn their rows red."""
+    blind lens on the review model, and a perturbed model each turn their rows red. Edge faults too: a match by prefix
+    only or with empty parts kept, a split that keeps or cuts a wrong character (dot, underscore, dash, digit, white
+    space, punctuation), a no-break space taken as text, the refusals checked in another order, a process_exit check
+    looser than the number 0, a list value counted as a part, no relay for a legacy v1 anchor, and a program that keeps
+    string values only or only three keys."""
     check_mutant(C12, name, tmp_path_factory)
 
 
@@ -1285,5 +1292,8 @@ def test_C_GLB_13_mutants_turn_their_rows_red(name, tmp_path_factory):
     answer read as no finding, the stub's PASS read as a pass, an unknown tag read as GAP, the blind items first, a
     status blocked_by_blind, the round line counting 3, a falsy answer read as null, the blind items merged into the
     tests verdict, another model, effort or schema, a blind call in a failed unit, and a perturbed BLIND word each turn
-    their rows red."""
+    their rows red. Reading and prior faults too: a tag matched without its case, an extra key read as unreadable, a
+    readable-shape check dropped (problem, fix, finding object, file type) or loosened to one good finding, a prior
+    shared by the units, SCOPED placed before the later rule, the later rule kept to round 0, and a prior that keeps the
+    first answer or resets on a null answer."""
     check_mutant(C13, name, tmp_path_factory)
