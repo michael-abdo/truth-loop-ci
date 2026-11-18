@@ -384,6 +384,40 @@ def tree_ids(tree):
     return sorted({e[1].rsplit("/", 1)[1].rsplit(".", 1)[0] for e in tree if e[1].endswith((".patch", ".out"))})
 
 
+UNESC = {"n": "\n", "r": "\r", "t": "\t", "f": "\f", "v": "\v"}
+ESC_RX = re.compile(r"\\(?:[nrtfv]|x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4})")
+
+
+def unescape(text):
+    """A tick of the doc as the text it stands for: the doc spells a control or non-ASCII character with backslash text
+    (a letter of n r t f v, x and two hex digits, u and four), so a tick never holds a raw control character."""
+    def one(m):
+        s = m.group(0)[1:]
+        return UNESC[s] if s in UNESC else chr(int(s[1:], 16))
+    return ESC_RX.sub(one, text)
+
+
+def esc(text):
+    """The doc's spelling of a text, the inverse of unescape: a letter for newline, return, tab, form feed and vertical
+    tab, x and two hex digits for any other control, u and four for each non-ASCII character; a backslash has no
+    spelling here (no row holds one)."""
+    assert "\\" not in text, "a tick text holds no backslash"
+    back = {v: k for k, v in UNESC.items()}
+    out = []
+    for ch in text:
+        c = ord(ch)
+        if ch in back:
+            out.append("\\" + back[ch])
+        elif c < 32 or c == 127:
+            out.append("\\x%02x" % c)
+        elif c > 127:
+            assert c <= 0xFFFF, "a tick spells only the first plane"
+            out.append("\\u%04x" % c)
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
 def doc_problems(cid, text=None):
     """This file's constants against the doc's own text (or an edited copy a meta test hands in): a doc edit the test
     does not follow reads red (R10)."""
@@ -540,7 +574,7 @@ def guard_problems(cid, name):
     if cid == C09:
         strings = tree_strings(ROWS09[name]["setup"]["tree"])
         for t in DOC_TICKS[name]:
-            want = t.replace("\\r\\n", "\r\n").rstrip("/")
+            want = unescape(t).rstrip("/")
             if t != "<dir>" and not any(want in s for s in strings):
                 p.append(f"row {name}: the doc's tick {t!r} shows nowhere in the row's setup")
     return p
@@ -617,8 +651,8 @@ def build(work, tree, label="row"):
 
 @contextlib.contextmanager
 def shut(top, rels):
-    """Mode 000 on each folder while the block runs, restored after. A user that mode 000 does not shut out (root)
-    reads the row red, never a skip."""
+    """Mode 000 on each folder or file while the block runs, restored after. A user that mode 000 does not shut out
+    (root) reads the row red, never a skip."""
     saved = []
     try:
         for rel in rels:
@@ -626,7 +660,10 @@ def shut(top, rels):
             saved.append((path, stat.S_IMODE(os.lstat(path).st_mode)))
             os.chmod(path, 0)
             try:
-                os.listdir(path)
+                if os.path.isdir(path):
+                    os.listdir(path)
+                else:
+                    open(path, "rb").close()
             except PermissionError:
                 continue
             raise AssertionError(f"mode 000 does not shut this user out of {rel} (root?): the row reads red, never "
@@ -692,7 +729,8 @@ def listing_ids(lane_path):
 def count_view(script, setup, work):
     top = build(work, setup["tree"])
     runs = os.path.join(top, "runs")
-    v = stdout_view(*run_script(script, [runs], fresh(work, "cwd"), fresh(work, "home")))
+    with shut(top, setup.get("mode_000", [])):
+        v = stdout_view(*run_script(script, [runs], fresh(work, "cwd"), fresh(work, "home")))
     v["listing"] = {e: listing_ids(os.path.join(runs, e)) for e in sorted(os.listdir(runs))
                     if os.path.isdir(os.path.join(runs, e)) and not os.path.islink(os.path.join(runs, e))}
     return v
@@ -785,6 +823,42 @@ def quiet_view(script, work):
 
 def plain_problems(v, want, what):
     return [f"{what}{k}: got {short(v.get(k))}; want {short(w)}" for k, w in want.items() if v.get(k) != w]
+
+
+def quiet_all_view(script, work):
+    """10p: every row of 09 once (each row root built and shut as its row says): how many ran, and which broke (e) by an
+    exit other than 0, other than one stdout line, or a stderr text."""
+    v = {"ran": 0, "bad": []}
+    for r in ROWS09:
+        setup = ROWS09[r]["setup"]
+        top = build(work, setup["tree"], r)
+        with shut(top, setup.get("mode_000", [])):
+            w = stdout_view(*run_script(script, [os.path.join(top, "runs")], fresh(work, "cwd"), fresh(work, "home")))
+        v["ran"] += 1
+        if w["exit"] != 0 or w["lines"] != 1 or w["stderr"] != "":
+            v["bad"].append(r)
+    return v
+
+
+def refuse_same_view(script, work):
+    """10q: every refusal row twice, from two fresh cwds and one HOME: how many ran, which gave another exit or token,
+    and which printed other bytes the second time (g)."""
+    v = {"ran": 0, "wrong": [], "differ": []}
+    for r, token in REFUSALS.items():
+        setup = ROWS10[r]["setup"]
+        top = build(work, setup["tree"], r)
+        args = [a.replace(OUT, top) for a in setup["args"]]
+        home = fresh(work, "home")
+        with shut(top, setup.get("mode_000", [])):
+            a = run_script(script, args, fresh(work, "cwd"), home)
+            b = run_script(script, args, fresh(work, "cwd"), home)
+        v["ran"] += 1
+        rv = refusal_view(*a)
+        if rv["exit"] != 2 or rv["token"] != token:
+            v["wrong"].append(r)
+        if a != b:
+            v["differ"].append(r)
+    return v
 
 
 def tokens_view(script, work):
@@ -1020,6 +1094,10 @@ def view(cid, name, script, work, real=False):
         return quiet_view(script, work)
     if kind == "tokens":
         return tokens_view(script, work)
+    if kind == "quiet-all":
+        return quiet_all_view(script, work)
+    if kind == "refuse-same":
+        return refuse_same_view(script, work)
     if kind == "reads-only":
         return reads_only_view(script, work)
     if kind == "same-bytes":
@@ -1041,6 +1119,10 @@ def problems(cid, name, v, want=None):
         return plain_problems(v, want, "")
     if kind == "tokens":
         return plain_problems(v, want, "refusal rows: ")
+    if kind == "quiet-all":
+        return plain_problems(v, want, "every 09 row: ")
+    if kind == "refuse-same":
+        return plain_problems(v, want, "each refusal row: ")
     if kind == "reads-only":
         return reads_only_problems(v, want)
     if kind == "same-bytes":
