@@ -2,7 +2,7 @@
  "claim": "C-GLB-09",
  "lane": "runs-check",
  "doc": "docs/specs/loop-glue-b-claims.md",
- "what": "judge_runs_check.py sorts every saved fault of every lane folder into exactly one list, by a runner-neutral result line (rows 09a-09o, mutants, null target, null oracle)",
+ "what": "judge_runs_check.py sorts every saved fault of every lane folder into exactly one list, by a runner-neutral result line (rows 09a-09x, mutants, null target, null oracle)",
  "rows": {
   "09a": {
    "why": "The design's case: lane x with f1, f2, f3 complete (each out `3 passed`) and f4.patch alone gives pairs [f1, f2, f3], patch_only [f4], out_only [], no_result [], exit 0.",
@@ -895,6 +895,898 @@
     }
    },
    "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
+  },
+  "09p": {
+   "why": "A fault with neither a non-blank patch nor a non-blank output lands in no list: z1 (both blank), z2 (an empty patch alone) and z3 (a blank output alone) beside a complete a1 give pairs [a1] and nothing else.",
+   "setup": {
+    "tree": [
+     [
+      "file",
+      "runs/x/a1.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/a1.out",
+      "3 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/z1.patch",
+      "  \n"
+     ],
+     [
+      "file",
+      "runs/x/z1.out",
+      "\n\n"
+     ],
+     [
+      "file",
+      "runs/x/z2.patch",
+      ""
+     ],
+     [
+      "file",
+      "runs/x/z3.out",
+      "   "
+     ]
+    ]
+   },
+   "expect": {
+    "exit": 0,
+    "lanes": {
+     "x": {
+      "pairs": [
+       "a1"
+      ],
+      "patch_only": [],
+      "out_only": [],
+      "no_result": []
+     }
+    }
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
+  },
+  "09q": {
+   "why": "A file the script cannot read counts as absent: mode 000 on u1.patch (beside a good u1.out) and on u2.out (beside a good u2.patch), with a complete c1, gives pairs [c1], patch_only [u2], out_only [u1] (restored after; a user mode 000 does not shut out reads red, never a skip).",
+   "setup": {
+    "tree": [
+     [
+      "file",
+      "runs/x/c1.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/c1.out",
+      "3 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/u1.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/u1.out",
+      "2 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/u2.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/u2.out",
+      "2 passed\n"
+     ]
+    ],
+    "mode_000": [
+     "runs/x/u1.patch",
+     "runs/x/u2.out"
+    ]
+   },
+   "expect": {
+    "exit": 0,
+    "lanes": {
+     "x": {
+      "pairs": [
+       "c1"
+      ],
+      "patch_only": [
+       "u2"
+      ],
+      "out_only": [
+       "u1"
+      ],
+      "no_result": []
+     }
+    }
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
+  },
+  "09r": {
+   "why": "A folder named like a file is no file: d.patch a folder beside a good d.out, and e.out a folder beside a good e.patch, with a complete c1, give pairs [c1], patch_only [e], out_only [d].",
+   "setup": {
+    "tree": [
+     [
+      "file",
+      "runs/x/c1.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/c1.out",
+      "3 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/d.out",
+      "2 passed\n"
+     ],
+     [
+      "dir",
+      "runs/x/d.patch"
+     ],
+     [
+      "file",
+      "runs/x/e.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "dir",
+      "runs/x/e.out"
+     ]
+    ]
+   },
+   "expect": {
+    "exit": 0,
+    "lanes": {
+     "x": {
+      "pairs": [
+       "c1"
+      ],
+      "patch_only": [
+       "e"
+      ],
+      "out_only": [
+       "d"
+      ],
+      "no_result": []
+     }
+    }
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
+  },
+  "09s": {
+   "why": "Ids come back in code-point order, whatever the order the files were made or listed in: f2, a, f10 and B complete, C-ACME-01.m2.patch and C-ACME-01.patch alone (their file names sort the other way), o2 and o1 with no patch, n2 and n1 with no result line, give pairs [B, a, f10, f2], patch_only [C-ACME-01, C-ACME-01.m2], out_only [o1, o2], no_result [n1, n2].",
+   "setup": {
+    "tree": [
+     [
+      "file",
+      "runs/x/f2.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/f2.out",
+      "3 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/a.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/a.out",
+      "3 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/f10.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/f10.out",
+      "3 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/B.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/B.out",
+      "3 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/C-ACME-01.m2.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/C-ACME-01.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/o2.out",
+      "1 failed\n"
+     ],
+     [
+      "file",
+      "runs/x/o1.out",
+      "1 failed\n"
+     ],
+     [
+      "file",
+      "runs/x/n2.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/n2.out",
+      "nothing here\n"
+     ],
+     [
+      "file",
+      "runs/x/n1.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/n1.out",
+      "nothing here\n"
+     ]
+    ]
+   },
+   "expect": {
+    "exit": 0,
+    "lanes": {
+     "x": {
+      "pairs": [
+       "B",
+       "a",
+       "f10",
+       "f2"
+      ],
+      "patch_only": [
+       "C-ACME-01",
+       "C-ACME-01.m2"
+      ],
+      "out_only": [
+       "o1",
+       "o2"
+      ],
+      "no_result": [
+       "n1",
+       "n2"
+      ]
+     }
+    }
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
+  },
+  "09t": {
+   "why": "Lane folders made as lane.v2, l2, l10, a and B come back as keys in code-point order: B, a, l10, l2, lane.v2.",
+   "setup": {
+    "tree": [
+     [
+      "file",
+      "runs/lane.v2/p1.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/lane.v2/p1.out",
+      "3 passed\n"
+     ],
+     [
+      "file",
+      "runs/l2/p1.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/l2/p1.out",
+      "3 passed\n"
+     ],
+     [
+      "file",
+      "runs/l10/p1.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/l10/p1.out",
+      "3 passed\n"
+     ],
+     [
+      "file",
+      "runs/a/p1.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/a/p1.out",
+      "3 passed\n"
+     ],
+     [
+      "file",
+      "runs/B/p1.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/B/p1.out",
+      "3 passed\n"
+     ]
+    ]
+   },
+   "expect": {
+    "exit": 0,
+    "lanes": {
+     "B": {
+      "pairs": [
+       "p1"
+      ],
+      "patch_only": [],
+      "out_only": [],
+      "no_result": []
+     },
+     "a": {
+      "pairs": [
+       "p1"
+      ],
+      "patch_only": [],
+      "out_only": [],
+      "no_result": []
+     },
+     "l10": {
+      "pairs": [
+       "p1"
+      ],
+      "patch_only": [],
+      "out_only": [],
+      "no_result": []
+     },
+     "l2": {
+      "pairs": [
+       "p1"
+      ],
+      "patch_only": [],
+      "out_only": [],
+      "no_result": []
+     },
+     "lane.v2": {
+      "pairs": [
+       "p1"
+      ],
+      "patch_only": [],
+      "out_only": [],
+      "no_result": []
+     }
+    }
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
+  },
+  "09u": {
+   "why": "More near misses, none a result line: an underscore, letter or digit glued to a count or a word on its outer side only, a line break or another white space where only spaces or tabs fit, letters or digits outside ASCII, and a count of zeros.",
+   "setup": {
+    "tree": [
+     [
+      "file",
+      "runs/x/u01.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/u01.out",
+      "x3 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/u02.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/u02.out",
+      "_3 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/u03.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/u03.out",
+      "3 passed_\n"
+     ],
+     [
+      "file",
+      "runs/x/u04.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/u04.out",
+      "3 passed7\n"
+     ],
+     [
+      "file",
+      "runs/x/u05.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/u05.out",
+      "xFailures: 1\n"
+     ],
+     [
+      "file",
+      "runs/x/u06.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/u06.out",
+      "7errors=2\n"
+     ],
+     [
+      "file",
+      "runs/x/u07.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/u07.out",
+      "_errors=2\n"
+     ],
+     [
+      "file",
+      "runs/x/u08.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/u08.out",
+      "errors=2x\n"
+     ],
+     [
+      "file",
+      "runs/x/u09.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/u09.out",
+      "errors=2_\n"
+     ],
+     [
+      "file",
+      "runs/x/u10.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/u10.out",
+      "7pass 3\n"
+     ],
+     [
+      "file",
+      "runs/x/u11.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/u11.out",
+      "_pass 3\n"
+     ],
+     [
+      "file",
+      "runs/x/u12.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/u12.out",
+      "pass 3x\n"
+     ],
+     [
+      "file",
+      "runs/x/u13.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/u13.out",
+      "pass 3_\n"
+     ],
+     [
+      "file",
+      "runs/x/u14.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/u14.out",
+      "12\npassed\n"
+     ],
+     [
+      "file",
+      "runs/x/u15.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/u15.out",
+      "Failures:\n1\n"
+     ],
+     [
+      "file",
+      "runs/x/u16.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/u16.out",
+      "3\rpassed\n"
+     ],
+     [
+      "file",
+      "runs/x/u17.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/u17.out",
+      "3\fpassed\n"
+     ],
+     [
+      "file",
+      "runs/x/u18.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/u18.out",
+      "3\u00a0passed\n"
+     ],
+     [
+      "file",
+      "runs/x/u19.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/u19.out",
+      "\u0663 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/u20.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/u20.out",
+      "1 pa\u017f\u017fed\n"
+     ],
+     [
+      "file",
+      "runs/x/u21.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/u21.out",
+      "000 failed\n"
+     ]
+    ]
+   },
+   "expect": {
+    "exit": 0,
+    "lanes": {
+     "x": {
+      "pairs": [],
+      "patch_only": [],
+      "out_only": [],
+      "no_result": [
+       "u01",
+       "u02",
+       "u03",
+       "u04",
+       "u05",
+       "u06",
+       "u07",
+       "u08",
+       "u09",
+       "u10",
+       "u11",
+       "u12",
+       "u13",
+       "u14",
+       "u15",
+       "u16",
+       "u17",
+       "u18",
+       "u19",
+       "u20",
+       "u21"
+      ]
+     }
+    }
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
+  },
+  "09v": {
+   "why": "More result lines, each one in pairs: leading zeros, a letter outside ASCII that glues to nothing, tabs as separators, and the outcome words 09g leaves out (passes, fail, fails, failing).",
+   "setup": {
+    "tree": [
+     [
+      "file",
+      "runs/x/v01.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/v01.out",
+      "007 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/v02.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/v02.out",
+      "\u00e93 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/v03.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/v03.out",
+      "failed 3\u00e9\n"
+     ],
+     [
+      "file",
+      "runs/x/v04.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/v04.out",
+      "1 passed\u00e9\n"
+     ],
+     [
+      "file",
+      "runs/x/v05.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/v05.out",
+      "12\tpassed\n"
+     ],
+     [
+      "file",
+      "runs/x/v06.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/v06.out",
+      "failures\t=\t2\n"
+     ],
+     [
+      "file",
+      "runs/x/v07.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/v07.out",
+      "pass\t\t2\n"
+     ],
+     [
+      "file",
+      "runs/x/v08.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/v08.out",
+      "2 passes\n"
+     ],
+     [
+      "file",
+      "runs/x/v09.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/v09.out",
+      "1 fail\n"
+     ],
+     [
+      "file",
+      "runs/x/v10.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/v10.out",
+      "3 fails\n"
+     ],
+     [
+      "file",
+      "runs/x/v11.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/v11.out",
+      "1 failing\n"
+     ]
+    ]
+   },
+   "expect": {
+    "exit": 0,
+    "lanes": {
+     "x": {
+      "pairs": [
+       "v01",
+       "v02",
+       "v03",
+       "v04",
+       "v05",
+       "v06",
+       "v07",
+       "v08",
+       "v09",
+       "v10",
+       "v11"
+      ],
+      "patch_only": [],
+      "out_only": [],
+      "no_result": []
+     }
+    }
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
+  },
+  "09w": {
+   "why": "Blank means Python's str.strip() leaves nothing, and bytes read with replacement: a patch of a vertical tab, a form feed, a no-break space and an em space is blank (w1 out_only), an output of a CRLF, a vertical tab, a form feed and a no-break space is blank (w2 patch_only), a patch of two bytes that are no UTF-8 holds text (w3) and so does a patch of plain words with no diff mark (w4): pairs [w3, w4].",
+   "setup": {
+    "tree": [
+     [
+      "file",
+      "runs/x/w1.patch",
+      "\u000b\f\u00a0\u2003\n"
+     ],
+     [
+      "file",
+      "runs/x/w1.out",
+      "2 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/w2.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/w2.out",
+      "\r\n\u000b\f\u00a0\n"
+     ],
+     [
+      "bytes",
+      "runs/x/w3.patch",
+      "a0850a"
+     ],
+     [
+      "file",
+      "runs/x/w3.out",
+      "2 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/w4.patch",
+      "swap the limit from 1 to 2\n"
+     ],
+     [
+      "file",
+      "runs/x/w4.out",
+      "2 passed\n"
+     ]
+    ]
+   },
+   "expect": {
+    "exit": 0,
+    "lanes": {
+     "x": {
+      "pairs": [
+       "w3",
+       "w4"
+      ],
+      "patch_only": [
+       "w2"
+      ],
+      "out_only": [
+       "w1"
+      ],
+      "no_result": []
+     }
+    }
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
+  },
+  "09x": {
+   "why": "An id loses its suffix and nothing else: output.out with output.patch is output, a.out.b.out is a.out.b, c.patch.d.patch is c.patch.d, and q.PATCH with q.OUT (upper case) is no fault file.",
+   "setup": {
+    "tree": [
+     [
+      "file",
+      "runs/x/output.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/output.out",
+      "3 passed\n"
+     ],
+     [
+      "file",
+      "runs/x/a.out.b.out",
+      "1 failed\n"
+     ],
+     [
+      "file",
+      "runs/x/c.patch.d.patch",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/q.PATCH",
+      "--- a/acme/core.py\n+++ b/acme/core.py\n@@ -1 +1 @@\n-limit = 1\n+limit = 2\n"
+     ],
+     [
+      "file",
+      "runs/x/q.OUT",
+      "3 passed\n"
+     ]
+    ]
+   },
+   "expect": {
+    "exit": 0,
+    "lanes": {
+     "x": {
+      "pairs": [
+       "output"
+      ],
+      "patch_only": [
+       "c.patch.d"
+      ],
+      "out_only": [
+       "a.out.b"
+      ],
+      "no_result": []
+     }
+    }
+   },
+   "today": "observed 2026-11-17: red; judge_runs_check.py does not exist, so python3 exits 2 with can't open file and prints no JSON line (the sample meets the row)"
   }
  },
  "mutants": [
@@ -1322,7 +2214,16 @@
     "09l",
     "09m",
     "09n",
-    "09o"
+    "09o",
+    "09p",
+    "09q",
+    "09r",
+    "09s",
+    "09t",
+    "09u",
+    "09v",
+    "09w",
+    "09x"
    ],
    "why": "The doc's B_f: every row with the script absent (today) reads red: python3 exits 2 and prints no line.",
    "expect": {
@@ -1383,6 +2284,42 @@
      "lines": 0
     },
     "09o": {
+     "exit": 2,
+     "lines": 0
+    },
+    "09p": {
+     "exit": 2,
+     "lines": 0
+    },
+    "09q": {
+     "exit": 2,
+     "lines": 0
+    },
+    "09r": {
+     "exit": 2,
+     "lines": 0
+    },
+    "09s": {
+     "exit": 2,
+     "lines": 0
+    },
+    "09t": {
+     "exit": 2,
+     "lines": 0
+    },
+    "09u": {
+     "exit": 2,
+     "lines": 0
+    },
+    "09v": {
+     "exit": 2,
+     "lines": 0
+    },
+    "09w": {
+     "exit": 2,
+     "lines": 0
+    },
+    "09x": {
      "exit": 2,
      "lines": 0
     }
@@ -1552,6 +2489,1003 @@
     "09g": {
      "moved": {
       "r17": "no_result"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "neither-lands-in-no_result",
+   "rows": [
+    "09p"
+   ],
+   "why": "The doc's mutant: an id with neither file readable and non-blank put in no_result, so z1, z2 and z3 count as faults.",
+   "edits": [
+    {
+     "find": "            out[\"out_only\"].append(fid)\n    return out\n",
+     "replace": "            out[\"out_only\"].append(fid)\n        else:\n            out[\"no_result\"].append(fid)\n    return out\n"
+    }
+   ],
+   "expect": {
+    "09p": {
+     "moved": {
+      "z1": "no_result",
+      "z2": "no_result",
+      "z3": "no_result"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "neither-lands-in-patch_only",
+   "rows": [
+    "09p"
+   ],
+   "why": "The doc's mutant: an id with neither file readable and non-blank put in patch_only, so z1, z2 and z3 count as faults.",
+   "edits": [
+    {
+     "find": "            out[\"out_only\"].append(fid)\n    return out\n",
+     "replace": "            out[\"out_only\"].append(fid)\n        else:\n            out[\"patch_only\"].append(fid)\n    return out\n"
+    }
+   ],
+   "expect": {
+    "09p": {
+     "moved": {
+      "z1": "patch_only",
+      "z2": "patch_only",
+      "z3": "patch_only"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "unreadable-file-uncaught",
+   "rows": [
+    "09q"
+   ],
+   "why": "The doc's mutant: only a missing file caught, so a file the process cannot read throws and the script prints no JSON line.",
+   "edits": [
+    {
+     "find": "    except OSError:\n        return None\n",
+     "replace": "    except FileNotFoundError:\n        return None\n"
+    }
+   ],
+   "expect": {
+    "09q": {
+     "exit": 1,
+     "lines": 0,
+     "json": null,
+     "traceback": true
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "unreadable-patch-as-present",
+   "rows": [
+    "09q"
+   ],
+   "why": "The doc's mutant: a file the process cannot read given some text, so u1.patch reads as a patch and u2.out as an output with no result line.",
+   "edits": [
+    {
+     "find": "    except OSError:\n        return None\n",
+     "replace": "    except PermissionError:\n        return \"(unreadable)\"\n    except OSError:\n        return None\n"
+    }
+   ],
+   "expect": {
+    "09q": {
+     "moved": {
+      "u1": "pairs",
+      "u2": "no_result"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "dir-as-file-uncaught",
+   "rows": [
+    "09r"
+   ],
+   "why": "The doc's mutant: a folder named like a file opened as a file, so the read throws and the script prints no JSON line.",
+   "edits": [
+    {
+     "find": "        if not stat.S_ISREG(os.lstat(path).st_mode):\n",
+     "replace": "        if stat.S_ISLNK(os.lstat(path).st_mode):\n"
+    },
+    {
+     "find": "    except OSError:\n",
+     "replace": "    except (PermissionError, FileNotFoundError):\n"
+    }
+   ],
+   "expect": {
+    "09r": {
+     "exit": 1,
+     "lines": 0,
+     "json": null,
+     "traceback": true
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "dir-counted-as-nonblank-file",
+   "rows": [
+    "09r"
+   ],
+   "why": "The doc's mutant: a folder named like a file read as a file with some text, so d.patch counts as a patch and e.out as an output with no result line.",
+   "edits": [
+    {
+     "find": "        if not stat.S_ISREG(os.lstat(path).st_mode):\n",
+     "replace": "        if os.path.isdir(path):\n            return \"x\"\n        if not stat.S_ISREG(os.lstat(path).st_mode):\n"
+    }
+   ],
+   "expect": {
+    "09r": {
+     "moved": {
+      "d": "pairs",
+      "e": "no_result"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "ids-sorted-case-blind",
+   "rows": [
+    "09s"
+   ],
+   "why": "The doc's mutant: ids sorted without regard to case, so a comes before B.",
+   "edits": [
+    {
+     "find": "    for fid in sorted(ids):\n",
+     "replace": "    for fid in sorted(ids, key=str.lower):\n"
+    }
+   ],
+   "expect": {
+    "09s": {
+     "lanes": {
+      "x": {
+       "pairs": [
+        "a",
+        "B",
+        "f10",
+        "f2"
+       ],
+       "patch_only": [
+        "C-ACME-01",
+        "C-ACME-01.m2"
+       ],
+       "out_only": [
+        "o1",
+        "o2"
+       ],
+       "no_result": [
+        "n1",
+        "n2"
+       ]
+      }
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "ids-sorted-natural",
+   "rows": [
+    "09s"
+   ],
+   "why": "The doc's mutant: ids in natural order, so f2 comes before f10.",
+   "edits": [
+    {
+     "find": "    for fid in sorted(ids):\n",
+     "replace": "    for fid in sorted(ids, key=lambda s: [int(x) if x.isdigit() else x for x in re.split(r\"(\\d+)\", s)]):\n"
+    }
+   ],
+   "expect": {
+    "09s": {
+     "lanes": {
+      "x": {
+       "pairs": [
+        "B",
+        "a",
+        "f2",
+        "f10"
+       ],
+       "patch_only": [
+        "C-ACME-01",
+        "C-ACME-01.m2"
+       ],
+       "out_only": [
+        "o1",
+        "o2"
+       ],
+       "no_result": [
+        "n1",
+        "n2"
+       ]
+      }
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "ids-by-file-name-order",
+   "rows": [
+    "09s"
+   ],
+   "why": "The doc's mutant: the ids taken in the order of the sorted file names, so C-ACME-01.m2 (its file name sorts first) comes before C-ACME-01.",
+   "edits": [
+    {
+     "find": "    for name in names:\n        for suffix",
+     "replace": "    for name in sorted(names):\n        for suffix"
+    },
+    {
+     "find": "    for fid in sorted(ids):\n",
+     "replace": "    for fid in ids:\n"
+    }
+   ],
+   "expect": {
+    "09s": {
+     "lanes": {
+      "x": {
+       "pairs": [
+        "B",
+        "a",
+        "f10",
+        "f2"
+       ],
+       "patch_only": [
+        "C-ACME-01.m2",
+        "C-ACME-01"
+       ],
+       "out_only": [
+        "o1",
+        "o2"
+       ],
+       "no_result": [
+        "n1",
+        "n2"
+       ]
+      }
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "lanes-sorted-case-blind",
+   "rows": [
+    "09t"
+   ],
+   "why": "The doc's mutant: lanes sorted without regard to case, so a comes before B.",
+   "edits": [
+    {
+     "find": "lanes = sorted(e.name for e in entries if not e.name.startswith(\".\") and e.is_dir(follow_symlinks=False))",
+     "replace": "lanes = sorted((e.name for e in entries if not e.name.startswith(\".\") and e.is_dir(follow_symlinks=False)), key=str.lower)"
+    }
+   ],
+   "expect": {
+    "09t": {
+     "lanes": {
+      "a": {
+       "pairs": [
+        "p1"
+       ],
+       "patch_only": [],
+       "out_only": [],
+       "no_result": []
+      },
+      "B": {
+       "pairs": [
+        "p1"
+       ],
+       "patch_only": [],
+       "out_only": [],
+       "no_result": []
+      },
+      "l10": {
+       "pairs": [
+        "p1"
+       ],
+       "patch_only": [],
+       "out_only": [],
+       "no_result": []
+      },
+      "l2": {
+       "pairs": [
+        "p1"
+       ],
+       "patch_only": [],
+       "out_only": [],
+       "no_result": []
+      },
+      "lane.v2": {
+       "pairs": [
+        "p1"
+       ],
+       "patch_only": [],
+       "out_only": [],
+       "no_result": []
+      }
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "lanes-sorted-natural",
+   "rows": [
+    "09t"
+   ],
+   "why": "The doc's mutant: lanes in natural order, so l2 comes before l10.",
+   "edits": [
+    {
+     "find": "lanes = sorted(e.name for e in entries if not e.name.startswith(\".\") and e.is_dir(follow_symlinks=False))",
+     "replace": "lanes = sorted((e.name for e in entries if not e.name.startswith(\".\") and e.is_dir(follow_symlinks=False)), key=lambda s: [int(x) if x.isdigit() else x for x in re.split(r\"(\\d+)\", s)])"
+    }
+   ],
+   "expect": {
+    "09t": {
+     "lanes": {
+      "B": {
+       "pairs": [
+        "p1"
+       ],
+       "patch_only": [],
+       "out_only": [],
+       "no_result": []
+      },
+      "a": {
+       "pairs": [
+        "p1"
+       ],
+       "patch_only": [],
+       "out_only": [],
+       "no_result": []
+      },
+      "l2": {
+       "pairs": [
+        "p1"
+       ],
+       "patch_only": [],
+       "out_only": [],
+       "no_result": []
+      },
+      "l10": {
+       "pairs": [
+        "p1"
+       ],
+       "patch_only": [],
+       "out_only": [],
+       "no_result": []
+      },
+      "lane.v2": {
+       "pairs": [
+        "p1"
+       ],
+       "patch_only": [],
+       "out_only": [],
+       "no_result": []
+      }
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "lane-name-cut-at-first-dot",
+   "rows": [
+    "09t"
+   ],
+   "why": "The doc's mutant: a lane name cut at its first dot, so lane.v2 names no folder and the count throws.",
+   "edits": [
+    {
+     "find": "lanes = sorted(e.name for e",
+     "replace": "lanes = sorted(e.name.split('.')[0] for e"
+    }
+   ],
+   "expect": {
+    "09t": {
+     "exit": 1,
+     "lines": 0,
+     "json": null,
+     "traceback": true
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "count-no-left-guard-form1",
+   "rows": [
+    "09u"
+   ],
+   "why": "The doc's mutant: the outer-side test dropped on the count's left alone (form 1), so x3 passed and _3 passed count.",
+   "edits": [
+    {
+     "find": "RESULT = re.compile(LEFT + \"(?:\" + \"|\".join(FORMS) + \")\" + RIGHT, re.IGNORECASE | re.ASCII)",
+     "replace": "RESULT = re.compile(\"(?:\" + FORMS[0] + \"|\" + LEFT + FORMS[1] + \"|\" + LEFT + FORMS[2] + \")\" + RIGHT, re.IGNORECASE | re.ASCII)"
+    }
+   ],
+   "expect": {
+    "09u": {
+     "moved": {
+      "u01": "pairs",
+      "u02": "pairs"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "count-no-right-guard-forms23",
+   "rows": [
+    "09u"
+   ],
+   "why": "The doc's mutant: the outer-side test dropped on the count's right (forms 2 and 3), so errors=2x, errors=2_, pass 3x and pass 3_ count.",
+   "edits": [
+    {
+     "find": "RESULT = re.compile(LEFT + \"(?:\" + \"|\".join(FORMS) + \")\" + RIGHT, re.IGNORECASE | re.ASCII)",
+     "replace": "RESULT = re.compile(LEFT + \"(?:\" + FORMS[0] + RIGHT + \"|\" + FORMS[1] + \"|\" + FORMS[2] + \")\", re.IGNORECASE | re.ASCII)"
+    }
+   ],
+   "expect": {
+    "09u": {
+     "moved": {
+      "u08": "pairs",
+      "u09": "pairs",
+      "u12": "pairs",
+      "u13": "pairs"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "word-no-right-guard-form1",
+   "rows": [
+    "09u"
+   ],
+   "why": "The doc's mutant: the outer-side test dropped on the word's right alone (form 1), so 3 passed_ and 3 passed7 count.",
+   "edits": [
+    {
+     "find": "RESULT = re.compile(LEFT + \"(?:\" + \"|\".join(FORMS) + \")\" + RIGHT, re.IGNORECASE | re.ASCII)",
+     "replace": "RESULT = re.compile(LEFT + \"(?:\" + FORMS[0] + \"|\" + FORMS[1] + RIGHT + \"|\" + FORMS[2] + RIGHT + \")\", re.IGNORECASE | re.ASCII)"
+    }
+   ],
+   "expect": {
+    "09u": {
+     "moved": {
+      "u03": "pairs",
+      "u04": "pairs"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "word-no-left-guard-forms23",
+   "rows": [
+    "09u"
+   ],
+   "why": "The doc's mutant: the outer-side test dropped on the word's left (forms 2 and 3), so xFailures: 1, 7errors=2, _errors=2, 7pass 3 and _pass 3 count.",
+   "edits": [
+    {
+     "find": "RESULT = re.compile(LEFT + \"(?:\" + \"|\".join(FORMS) + \")\" + RIGHT, re.IGNORECASE | re.ASCII)",
+     "replace": "RESULT = re.compile(\"(?:\" + LEFT + FORMS[0] + \"|\" + FORMS[1] + \"|\" + FORMS[2] + \")\" + RIGHT, re.IGNORECASE | re.ASCII)"
+    }
+   ],
+   "expect": {
+    "09u": {
+     "moved": {
+      "u05": "pairs",
+      "u06": "pairs",
+      "u07": "pairs",
+      "u10": "pairs",
+      "u11": "pairs"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "guard-without-underscore",
+   "rows": [
+    "09u"
+   ],
+   "why": "The doc's mutant: the outer-side test without the underscore, so a count or word glued to `_` counts.",
+   "edits": [
+    {
+     "find": "LEFT = r\"(?<![A-Za-z0-9_])\"",
+     "replace": "LEFT = r\"(?<![A-Za-z0-9])\""
+    },
+    {
+     "find": "RIGHT = r\"(?![A-Za-z0-9_])\"",
+     "replace": "RIGHT = r\"(?![A-Za-z0-9])\""
+    }
+   ],
+   "expect": {
+    "09u": {
+     "moved": {
+      "u02": "pairs",
+      "u03": "pairs",
+      "u07": "pairs",
+      "u09": "pairs",
+      "u11": "pairs",
+      "u13": "pairs"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "guard-without-digits",
+   "rows": [
+    "09u"
+   ],
+   "why": "The doc's mutant: the outer-side test without digits, so a count or word glued to a digit counts.",
+   "edits": [
+    {
+     "find": "LEFT = r\"(?<![A-Za-z0-9_])\"",
+     "replace": "LEFT = r\"(?<![A-Za-z_])\""
+    },
+    {
+     "find": "RIGHT = r\"(?![A-Za-z0-9_])\"",
+     "replace": "RIGHT = r\"(?![A-Za-z_])\""
+    }
+   ],
+   "expect": {
+    "09u": {
+     "moved": {
+      "u04": "pairs",
+      "u06": "pairs",
+      "u10": "pairs"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "sep-any-space-across-lines",
+   "rows": [
+    "09u"
+   ],
+   "why": "The doc's mutant: the separator any white space and the whole text searched at once, so a count and a word on two lines, or split by a CR or form feed, count.",
+   "edits": [
+    {
+     "find": "FORMS = [COUNT + r\"[ \\t]+\" + WORD, WORD + r\"[ \\t]*[:=][ \\t]*\" + COUNT, WORD + r\"[ \\t]+\" + COUNT]",
+     "replace": "FORMS = [COUNT + r\"\\s+\" + WORD, WORD + r\"\\s*[:=]\\s*\" + COUNT, WORD + r\"\\s+\" + COUNT]"
+    },
+    {
+     "find": "    return any(RESULT.search(line) for line in text.split(\"\\n\"))\n",
+     "replace": "    return RESULT.search(text) is not None\n"
+    }
+   ],
+   "expect": {
+    "09u": {
+     "moved": {
+      "u14": "pairs",
+      "u15": "pairs",
+      "u16": "pairs",
+      "u17": "pairs"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "sep-any-space-per-line",
+   "rows": [
+    "09u"
+   ],
+   "why": "The doc's mutant: the separator any white space within a line, so a CR or a form feed between a count and a word counts.",
+   "edits": [
+    {
+     "find": "FORMS = [COUNT + r\"[ \\t]+\" + WORD, WORD + r\"[ \\t]*[:=][ \\t]*\" + COUNT, WORD + r\"[ \\t]+\" + COUNT]",
+     "replace": "FORMS = [COUNT + r\"\\s+\" + WORD, WORD + r\"\\s*[:=]\\s*\" + COUNT, WORD + r\"\\s+\" + COUNT]"
+    }
+   ],
+   "expect": {
+    "09u": {
+     "moved": {
+      "u16": "pairs",
+      "u17": "pairs"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "separator-nbsp",
+   "rows": [
+    "09u"
+   ],
+   "why": "The doc's mutant: the separator takes the no-break space, so `3` NBSP `passed` counts.",
+   "edits": [
+    {
+     "find": "FORMS = [COUNT + r\"[ \\t]+\" + WORD, WORD + r\"[ \\t]*[:=][ \\t]*\" + COUNT, WORD + r\"[ \\t]+\" + COUNT]",
+     "replace": "FORMS = [COUNT + r\"[ \\t\\u00a0]+\" + WORD, WORD + r\"[ \\t\\u00a0]*[:=][ \\t\\u00a0]*\" + COUNT, WORD + r\"[ \\t\\u00a0]+\" + COUNT]"
+    }
+   ],
+   "expect": {
+    "09u": {
+     "moved": {
+      "u18": "pairs"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "result-unicode-flags",
+   "rows": [
+    "09u"
+   ],
+   "why": "The doc's mutant: Unicode flags, so a long s in `passed` counts as an s.",
+   "edits": [
+    {
+     "find": "re.IGNORECASE | re.ASCII",
+     "replace": "re.IGNORECASE"
+    }
+   ],
+   "expect": {
+    "09u": {
+     "moved": {
+      "u20": "pairs"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "count-unicode-digits",
+   "rows": [
+    "09u"
+   ],
+   "why": "The doc's mutant: Unicode digits as a count, so an Arabic-Indic three counts.",
+   "edits": [
+    {
+     "find": "COUNT = r\"0*[1-9][0-9]*\"",
+     "replace": "COUNT = r\"[0\\u0660]*[1-9\\u0661-\\u0669][0-9\\u0660-\\u0669]*\""
+    }
+   ],
+   "expect": {
+    "09u": {
+     "moved": {
+      "u19": "pairs"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "count-zero-run-counts",
+   "rows": [
+    "09u"
+   ],
+   "why": "The doc's mutant: only a lone 0 read as zero, so a run of zeros counts.",
+   "edits": [
+    {
+     "find": "COUNT = r\"0*[1-9][0-9]*\"",
+     "replace": "COUNT = r\"(?!0\\b)[0-9]+\""
+    }
+   ],
+   "expect": {
+    "09u": {
+     "moved": {
+      "u21": "pairs"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "separator-spaces-only",
+   "rows": [
+    "09v"
+   ],
+   "why": "The doc's mutant: the separator spaces alone, so a tab between a count and a word, around `=`, or between a word and a count breaks the line.",
+   "edits": [
+    {
+     "find": "FORMS = [COUNT + r\"[ \\t]+\" + WORD, WORD + r\"[ \\t]*[:=][ \\t]*\" + COUNT, WORD + r\"[ \\t]+\" + COUNT]",
+     "replace": "FORMS = [COUNT + r\"[ ]+\" + WORD, WORD + r\"[ ]*[:=][ ]*\" + COUNT, WORD + r\"[ ]+\" + COUNT]"
+    }
+   ],
+   "expect": {
+    "09v": {
+     "moved": {
+      "v05": "no_result",
+      "v06": "no_result",
+      "v07": "no_result"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "count-no-leading-zeros",
+   "rows": [
+    "09v"
+   ],
+   "why": "The doc's mutant: a count without leading zeros, so 007 passed holds no count.",
+   "edits": [
+    {
+     "find": "COUNT = r\"0*[1-9][0-9]*\"",
+     "replace": "COUNT = r\"[1-9][0-9]*\""
+    }
+   ],
+   "expect": {
+    "09v": {
+     "moved": {
+      "v01": "no_result"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "result-words-cut",
+   "rows": [
+    "09v"
+   ],
+   "why": "The doc's mutant: a shorter outcome-word list, so passes, fail, fails and failing hold no word.",
+   "edits": [
+    {
+     "find": "WORD = r\"(?:pass(?:e[sd]|ing)?|fail(?:ed|s|ing|ures?)?|errors?)\"",
+     "replace": "WORD = r\"(?:pass(?:ed|ing)?|failed|failures?|errors?)\""
+    }
+   ],
+   "expect": {
+    "09v": {
+     "moved": {
+      "v08": "no_result",
+      "v09": "no_result",
+      "v10": "no_result",
+      "v11": "no_result"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "outer-side-unicode-word-chars",
+   "rows": [
+    "09v"
+   ],
+   "why": "The doc's mutant: the outer sides tested with Unicode word characters, so a letter outside ASCII glues to the count or word.",
+   "edits": [
+    {
+     "find": "LEFT = r\"(?<![A-Za-z0-9_])\"",
+     "replace": "LEFT = r\"(?<!\\w)\""
+    },
+    {
+     "find": "RIGHT = r\"(?![A-Za-z0-9_])\"",
+     "replace": "RIGHT = r\"(?!\\w)\""
+    },
+    {
+     "find": "re.IGNORECASE | re.ASCII",
+     "replace": "re.IGNORECASE"
+    }
+   ],
+   "expect": {
+    "09v": {
+     "moved": {
+      "v02": "no_result",
+      "v03": "no_result",
+      "v04": "no_result"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "blank-by-strip-ascii",
+   "rows": [
+    "09w"
+   ],
+   "why": "The doc's mutant: blank tested with spaces, tabs and newlines alone, so w1's patch and w2's output count as text.",
+   "edits": [
+    {
+     "find": "p = patch is not None and patch.strip() != \"\"",
+     "replace": "p = patch is not None and patch.strip(\" \\t\\n\") != \"\""
+    },
+    {
+     "find": "o = run is not None and run.strip() != \"\"",
+     "replace": "o = run is not None and run.strip(\" \\t\\n\") != \"\""
+    }
+   ],
+   "expect": {
+    "09w": {
+     "moved": {
+      "w1": "pairs",
+      "w2": "no_result"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "blank-patch-by-strip-ascii",
+   "rows": [
+    "09w"
+   ],
+   "why": "The doc's mutant: a patch tested blank with spaces, tabs and newlines alone, so w1's patch counts as text.",
+   "edits": [
+    {
+     "find": "p = patch is not None and patch.strip() != \"\"",
+     "replace": "p = patch is not None and patch.strip(\" \\t\\n\") != \"\""
+    }
+   ],
+   "expect": {
+    "09w": {
+     "moved": {
+      "w1": "pairs"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "blank-out-by-strip-ascii",
+   "rows": [
+    "09w"
+   ],
+   "why": "The doc's mutant: an output tested blank with spaces, tabs and newlines alone, so w2's output counts as text.",
+   "edits": [
+    {
+     "find": "o = run is not None and run.strip() != \"\"",
+     "replace": "o = run is not None and run.strip(\" \\t\\n\") != \"\""
+    }
+   ],
+   "expect": {
+    "09w": {
+     "moved": {
+      "w2": "no_result"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "decode-ignore",
+   "rows": [
+    "09w"
+   ],
+   "why": "The doc's mutant: bytes that are no UTF-8 dropped, so w3's patch of two such bytes and a newline reads blank.",
+   "edits": [
+    {
+     "find": "data.decode(\"utf-8\", \"replace\")",
+     "replace": "data.decode(\"utf-8\", \"ignore\")"
+    }
+   ],
+   "expect": {
+    "09w": {
+     "moved": {
+      "w3": "out_only"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "decode-latin1",
+   "rows": [
+    "09w"
+   ],
+   "why": "The doc's mutant: bytes read as Latin-1, so w3's two bytes read as white space (the patch reads blank), and the no-break and em spaces, which UTF-8 writes in two and three bytes, read as letters (w1's patch and w2's output hold text).",
+   "edits": [
+    {
+     "find": "data.decode(\"utf-8\", \"replace\")",
+     "replace": "data.decode(\"latin-1\")"
+    }
+   ],
+   "expect": {
+    "09w": {
+     "moved": {
+      "w1": "pairs",
+      "w2": "no_result",
+      "w3": "out_only"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "patch-needs-diff-marks",
+   "rows": [
+    "09w"
+   ],
+   "why": "The doc's mutant: a patch that must hold a diff mark, so plain words and the replaced bytes make no patch.",
+   "edits": [
+    {
+     "find": "p = patch is not None and patch.strip() != \"\"",
+     "replace": "p = patch is not None and \"@@\" in patch"
+    }
+   ],
+   "expect": {
+    "09w": {
+     "moved": {
+      "w3": "out_only",
+      "w4": "out_only"
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "ids-cut-by-rstrip",
+   "rows": [
+    "09x"
+   ],
+   "why": "The doc's mutant: the suffix taken off with rstrip, which strips characters, so output.out reads as outp and names no file.",
+   "edits": [
+    {
+     "find": "fid = name[: -len(suffix)]",
+     "replace": "fid = name.rstrip(suffix)"
+    }
+   ],
+   "expect": {
+    "09x": {
+     "moved": {
+      "output": null
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "ids-cut-by-replace",
+   "rows": [
+    "09x"
+   ],
+   "why": "The doc's mutant: the suffix taken off with replace, which cuts it from the middle too, so a.out.b.out reads as a.b and c.patch.d.patch as c.d and name no file.",
+   "edits": [
+    {
+     "find": "fid = name[: -len(suffix)]",
+     "replace": "fid = name.replace(suffix, \"\")"
+    }
+   ],
+   "expect": {
+    "09x": {
+     "moved": {
+      "a.out.b": null,
+      "c.patch.d": null
+     }
+    }
+   },
+   "today": "observed 2026-11-17: the sample meets the rows, the fault reads exactly as expect, then the first row on the real script reads red (no script)"
+  },
+  {
+   "name": "suffix-case-blind",
+   "rows": [
+    "09x"
+   ],
+   "why": "The doc's mutant: a suffix test blind to case (the files read by their listed names), so q.PATCH with q.OUT makes a pair.",
+   "edits": [
+    {
+     "find": "            if name.endswith(suffix):\n",
+     "replace": "            if name.lower().endswith(suffix):\n"
+    },
+    {
+     "find": "                    ids[fid] = True\n",
+     "replace": "                    ids.setdefault(fid, {})[suffix] = name\n"
+    },
+    {
+     "find": "        patch = text_of(os.path.join(path, fid + \".patch\"))\n",
+     "replace": "        patch = text_of(os.path.join(path, ids[fid].get(\".patch\", fid + \".patch\")))\n"
+    },
+    {
+     "find": "        run = text_of(os.path.join(path, fid + \".out\"))\n",
+     "replace": "        run = text_of(os.path.join(path, ids[fid].get(\".out\", fid + \".out\")))\n"
+    }
+   ],
+   "expect": {
+    "09x": {
+     "moved": {
+      "q": "pairs"
      }
     }
    },
