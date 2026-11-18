@@ -49,6 +49,24 @@
    "units_test_files": [
     "tests/test_old.py"
    ]
+  },
+  "none": {
+   "test_units": []
+  },
+  "one": {
+   "test_units": [
+    {
+     "key": "lane-a",
+     "claim_ids": [
+      "C-ACME-01"
+     ],
+     "brief": "the first claim",
+     "new_test_file": "tests/test_lane_a.py"
+    }
+   ],
+   "units_test_files": [
+    "tests/test_old.py"
+   ]
   }
  },
  "rows": {
@@ -391,6 +409,116 @@
     "kind_line_starts": "Judge round 2 of 4 (FROZEN): "
    },
    "today": "red: TL0 is the child today and appends no round block (its judge prompt ends with SAFETY, then Kx)"
+  },
+  "03p": {
+   "why": "test_units given as an empty array (R 1): not lane mode, so LANES is [\"all\"] (a build that reads the raw array gets [])",
+   "setup": {
+    "mode": "plain",
+    "lanes": "none",
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1
+    },
+    "kind": "FRESH",
+    "kind_line_starts": "Judge round 1 of 3 (FRESH): ",
+    "lanes_j": "[\"all\"]",
+    "kx": ""
+   },
+   "today": "red: TL0 is the child today and appends no round block (its judge prompt ends with SAFETY, then Kx)"
+  },
+  "03q": {
+   "why": "one lane [lane-a] (R 1): lane mode with a single entry, so LANES is [\"lane-a\"], never [\"all\"]",
+   "setup": {
+    "mode": "plain",
+    "lanes": "one",
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1,
+     "tests:lane-a": 1
+    },
+    "kind": "FRESH",
+    "kind_line_starts": "Judge round 1 of 3 (FRESH): ",
+    "lanes_j": "[\"lane-a\"]",
+    "kx": ""
+   },
+   "today": "red: TL0 is the child today and appends no round block (its judge prompt ends with SAFETY, then Kx)"
+  },
+  "03r": {
+   "why": "R 2, C 3 with judge_base_sha and kill_sha of 40 hex digits: the FROZEN line names both whole (git diff BASE..KS), and Kx = \\nKILL KS",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 2,
+     "judge_cap": 3,
+     "judge_base_sha": "0123456789abcdef0123456789abcdef01234567",
+     "kill_sha": "fedcba9876543210fedcba9876543210fedcba98",
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1
+    },
+    "kind": "FROZEN",
+    "kind_line_starts": "Judge round 2 of 3 (FROZEN): ",
+    "kind_line_has": [
+     "git diff 0123456789abcdef0123456789abcdef01234567..fedcba9876543210fedcba9876543210fedcba98 adds"
+    ],
+    "kx": "\nKILL fedcba9876543210fedcba9876543210fedcba98"
+   },
+   "today": "red: TL0 is the child today and appends no round block (its judge prompt ends with SAFETY, then Kx)"
+  },
+  "03s": {
+   "why": "R 1 with judge_cap 5: the FRESH line names the cap given (round 1 of 5), never the default",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 1,
+     "judge_cap": 5,
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1
+    },
+    "kind": "FRESH",
+    "kind_line_starts": "Judge round 1 of 5 (FRESH): ",
+    "kx": ""
+   },
+   "today": "red: TL0 is the child today and appends no round block (its judge prompt ends with SAFETY, then Kx)"
+  },
+  "03t": {
+   "why": "D @OUT@/q\"r$&s\\t (R 1; a double quote, $&, a backslash): RUNS names D verbatim at every mention, with no escaping, no encoding and no replace-pattern expansion",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/q\"r$&s\\t"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1
+    },
+    "kind": "FRESH",
+    "kx": "",
+    "runs_has": [
+     "Runs folder: save your runs in @OUT@/q\"r$&s\\t, outside every repo; the read-only rule and the worktree rule above do not cover @OUT@/q\"r$&s\\t. Make @OUT@/q\"r$&s\\t/<lane>/ ",
+     "save @OUT@/q\"r$&s\\t/<lane>/<id>.patch (the fault as a patch) and @OUT@/q\"r$&s\\t/<lane>/<id>.out "
+    ]
+   },
+   "today": "red: TL0 is the child today and appends no round block (its judge prompt ends with SAFETY, then Kx)"
   }
  },
  "mutants": [
@@ -589,7 +717,12 @@
     "03l",
     "03m",
     "03n",
-    "03o"
+    "03o",
+    "03p",
+    "03q",
+    "03r",
+    "03s",
+    "03t"
    ],
    "edits": [
     {
@@ -617,7 +750,12 @@
     "03l",
     "03m",
     "03n",
-    "03o"
+    "03o",
+    "03p",
+    "03q",
+    "03r",
+    "03s",
+    "03t"
    ],
    "edits": [
     {
@@ -642,6 +780,118 @@
    "problem_contains": "the prompt is not T0- + JB + Kx"
   },
   {
+   "name": "lanes-from-the-raw-test-units",
+   "why": "LANES read from the raw test_units array: an empty array gives [] where the doc says [\"all\"]",
+   "rows": [
+    "03p"
+   ],
+   "edits": [
+    {
+     "find": "const JLANES = LANE_UNITS ? LANE_UNITS.map((u) => u.key) : ['all']",
+     "replace": "const JLANES = Array.isArray(A.test_units) ? A.test_units.map((u) => u.key) : ['all']"
+    }
+   ],
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
+   "name": "one-lane-read-as-all",
+   "why": "lane mode only from two lanes up: a single lane reads [\"all\"]",
+   "rows": [
+    "03q"
+   ],
+   "edits": [
+    {
+     "find": "const JLANES = LANE_UNITS ? LANE_UNITS.map((u) => u.key) : ['all']",
+     "replace": "const JLANES = LANE_UNITS && LANE_UNITS.length > 1 ? LANE_UNITS.map((u) => u.key) : ['all']"
+    }
+   ],
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
+   "name": "base-sha-cut-to-7",
+   "why": "BASE cut to its first 7 characters in the FROZEN line",
+   "rows": [
+    "03r"
+   ],
+   "edits": [
+    {
+     "find": "git diff ${JBASE}..${KILL_SHA_ARG} adds",
+     "replace": "git diff ${JBASE.slice(0, 7)}..${KILL_SHA_ARG} adds"
+    }
+   ],
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
+   "name": "kill-sha-cut-to-7",
+   "why": "KS cut to its first 7 characters in the FROZEN line",
+   "rows": [
+    "03r"
+   ],
+   "edits": [
+    {
+     "find": "git diff ${JBASE}..${KILL_SHA_ARG} adds",
+     "replace": "git diff ${JBASE}..${KILL_SHA_ARG.slice(0, 7)} adds"
+    }
+   ],
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
+   "name": "fresh-cap-hard-coded-3",
+   "why": "the FRESH line names a cap of 3 whatever judge_cap says",
+   "rows": [
+    "03s"
+   ],
+   "edits": [
+    {
+     "find": "`Judge round ${JR} of ${JC} (FRESH)",
+     "replace": "`Judge round ${JR} of 3 (FRESH)"
+    }
+   ],
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
+   "name": "runs-folder-json-escaped",
+   "why": "D written JSON-escaped (a quote or a backslash gets a backslash) in RUNS",
+   "rows": [
+    "03t"
+   ],
+   "edits": [
+    {
+     "find": "const JD = A.judge_runs_dir",
+     "replace": "const JD = JSON.stringify(A.judge_runs_dir).slice(1, -1)"
+    }
+   ],
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
+   "name": "runs-folder-url-encoded",
+   "why": "D written URL-encoded in RUNS",
+   "rows": [
+    "03t"
+   ],
+   "edits": [
+    {
+     "find": "const JD = A.judge_runs_dir",
+     "replace": "const JD = encodeURI(A.judge_runs_dir)"
+    }
+   ],
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
+   "name": "runs-folder-filled-by-replace",
+   "why": "RUNS filled by String.replace with D as the replacement text: `$&` expands to the matched marker",
+   "rows": [
+    "03t"
+   ],
+   "edits": [
+    {
+     "find": "const JB = [JKIND_LINE, JRUNS_LINE, JCOVERAGE_LINE, JTAG_LINE].join('\\n')",
+     "replace": "const JB = [JKIND_LINE, JRUNS_LINE.split(JD).join('<D>').replace(/<D>/g, JD), JCOVERAGE_LINE, JTAG_LINE].join('\\n')"
+    }
+   ],
+   "problem_contains": "the prompt is not T0- + JB + Kx"
+  },
+  {
    "name": "null-target-base",
    "why": "B_f: the rows on TL0 itself (no round block) read red",
    "rows": [
@@ -659,7 +909,12 @@
     "03l",
     "03m",
     "03n",
-    "03o"
+    "03o",
+    "03p",
+    "03q",
+    "03r",
+    "03s",
+    "03t"
    ],
    "target": "base",
    "problem_contains": "the prompt is not T0- + JB + Kx"

@@ -27,16 +27,21 @@ lines; RUNS, COVERAGE and TAG; RC), are filled from the row's own args. SB's two
 are written here from section 0.1 (CS is checked against TL0's record); COUNT_OK, REASONS_k and LS_k are written here
 from section 0.1 to compute S, and each row's S is checked against the mutant texts the row's fixture writes by hand.
 
-C-GLB-03 (rows 03a-03o): for each equivalents-judge call (equal counts on both sides, at least one) the build's prompt is
+C-GLB-03 (rows 03a-03t): for each equivalents-judge call (equal counts on both sides, at least one) the build's prompt is
 T0- + "\n" + JB + Kx, whole, with T0- ending in SAFETY. 03m runs 03c twice and compares the two records whole; 03o runs
-03c's values at R 2 and R 3 with C 4 (both FROZEN): the two judge prompts differ only in the round number.
+03c's values at R 2 and R 3 with C 4 (both FROZEN): the two judge prompts differ only in the round number. 03p-03t hold
+the corner values of the args: an empty test_units (not lane mode: LANES is ["all"]), one lane only (LANES is that lane),
+a 40-digit judge_base_sha and kill_sha (named whole in the FROZEN line), judge_cap 5 (the FRESH line names 5), and a
+judge_runs_dir with a double quote, `$&` and a backslash (named verbatim at every mention).
 C-GLB-04 (rows 04a-04d): each judge call's schema text is J(SB), SB built on TL0's own EQUIV_SCHEMA for the same call;
 each judge-runs-check call's is J(CS); every other call's equals the schema text TL0 gives that label in the same row.
-C-GLB-05 (rows 05a-05i): exactly one judge-runs-check call, right after the judge call that answered (the first model's,
+C-GLB-05 (rows 05a-05m): exactly one judge-runs-check call, right after the judge call that answered (the first model's,
 else the fallback's), with model sonnet, effort low, phase Review, schema text J(CS) and prompt RC; every call before the
 first judge call equals TL0's for the same row and each judge call keeps TL0's label, model, effort and phase; every
-call after the relay equals TL0(row, S)'s calls after its judge call, and with S empty the first of them is TL0's handoff
-call; when no judge model answers, TL0's throw for the row and no relay.
+call after the relay equals TL0(row, S)'s calls after its judge call, and with S empty the last of them is TL0's handoff
+call; when no judge model answers, TL0's throw for the row and no relay. The relay runs in every round (05j: round 3 of 4;
+05k: the cap round) and whatever the judge answers (05m: it lists a survivor of its own). S shows only in a gate row (05i,
+05k, 05l: the second facts-write holds S), since in plain mode nothing after the relay carries S.
 
 Can say NO (R6, R18): the code faults (`mutants` in each fixture) are planted in a sample of slice B's judge part written
 here from the doc as patches over TL0 (SAMPLE_PATCHES; test-only, never shipped, never the build). The sample meets every
@@ -109,16 +114,19 @@ SB_COVERAGE = {"type": "array", "items": {"type": "object", "properties": {
 EQUIV_TOP = ["checked", "survivors", "equivalent", "summary"]
 
 ROWS = {  # the doc's rows (rows-listed guard, R10)
-    C03: [f"03{x}" for x in "abcdefghijklmno"],
+    C03: [f"03{x}" for x in "abcdefghijklmnopqrst"],
     C04: ["04a", "04b", "04c", "04d"],
-    C05: [f"05{x}" for x in "abcdefghi"],
+    C05: [f"05{x}" for x in "abcdefghijklm"],
 }
 MUTANTS = {  # the faults each claim names, plus listed extras (mutants-listed guard)
     C03: ["frozen-through-the-cap", "frozen-only-at-round-2", "fresh-through-round-2", "cap-hard-coded-3",
           "base-and-kill-sha-swapped", "runs-folder-left-out", "lanes-sorted", "lanes-without-j",
           "round-block-on-the-fallback-call-only", "round-block-on-the-first-call-only",
           "kill-line-before-the-round-block", "round-block-before-safety", "tag-line-dropped",
-          "in-that-order-dropped", "runs-folder-quoted", "null-target-base", "oracle-kind-word", "oracle-lanes-name"],
+          "in-that-order-dropped", "runs-folder-quoted", "lanes-from-the-raw-test-units", "one-lane-read-as-all",
+          "base-sha-cut-to-7", "kill-sha-cut-to-7", "fresh-cap-hard-coded-3", "runs-folder-json-escaped",
+          "runs-folder-url-encoded", "runs-folder-filled-by-replace", "null-target-base", "oracle-kind-word",
+          "oracle-lanes-name"],
     C04: ["fail-insertion-missing", "coverage-insertion-missing", "fail-not-required", "coverage-not-required",
           "counts-typed-number", "enum-upper-cased", "coverage-before-summary", "why-dropped", "round-key-added",
           "fallback-schema-left-narrow", "coverage-inside-the-survivor-item", "enum-reordered", "enum-widened",
@@ -128,7 +136,11 @@ MUTANTS = {  # the faults each claim names, plus listed extras (mutants-listed g
           "effort-medium", "schema-recheck", "script-folder-hard-coded", "relay-prompt-names-the-review-worktree",
           "two-relays", "relay-on-another-model", "relay-labelled-otherwise", "relay-in-another-phase",
           "call-between-the-judge-calls", "round-mode-always-throws", "calls-before-the-judge-changed",
-          "facts-write-without-lane-survivors", "null-target-base", "oracle-rc-word", "oracle-reason-word"],
+          "facts-write-without-lane-survivors", "relay-skipped-at-the-cap", "relay-skipped-after-round-2",
+          "relay-skipped-when-the-judge-has-survivors", "facts-write-skipped-when-s-is-empty",
+          "facts-write-skipped-at-the-cap", "second-lane-survivor-dropped", "lane-survivors-reversed",
+          "judge-effort-medium-in-round", "judge-fallback-effort-medium-in-round", "judge-phase-changed-in-round",
+          "null-target-base", "oracle-rc-word", "oracle-reason-word"],
 }
 
 
@@ -811,9 +823,9 @@ def problems_05(name, text, tmp_path, oracle=None):
         handoff = [c for c in t0["calls"] if c["label"] == "handoff"]
         if len(handoff) != 1:
             p.append(f"row check: S is empty and TL0 makes {len(handoff)} handoff calls (one expected)")
-        elif not after_b or after_b[0] != handoff[0]:
-            p.append(f"S is empty, but the call right after the relay is not TL0's handoff call: "
-                     f"{calls_gap(after_b[:1], handoff)}")
+        elif not after_b or after_b[-1] != handoff[0]:  # plain mode: the first call after the relay; gate: the last
+            p.append(f"S is empty, but the last call after the relay is not TL0's handoff call: "
+                     f"{calls_gap(after_b[-1:], handoff)}")
     return p
 
 
@@ -991,21 +1003,23 @@ def check_mutant(cid, name, tmp_path):
 # ---- tests ----------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("name", row_params(C03))
 def test_C_GLB_03_round_mode_judge_prompt_is_todays_prompt_then_the_round_block_then_the_kill_line(tmp_path, name):
-    """@claim C-GLB-03 · rows 03a-03o: with judge_round present, each equivalents-judge call (the first model's and the
+    """@claim C-GLB-03 · rows 03a-03t: with judge_round present, each equivalents-judge call (the first model's and the
     fallback's, equal counts on both sides, at least one) has the prompt T0- + "\\n" + JB + Kx, whole: T0- from TL0's
     record for the same row (ending in SAFETY), JB from the doc's text blocks with KIND chosen by R and C alone and
     LANES and D from the row, Kx last. 03m: the same row twice gives identical records; 03o: R 2 and R 3 with C 4 give
-    judge prompts that differ only in the round number."""
+    judge prompts that differ only in the round number; 03p-03t: an empty test_units, one lane, 40-digit shas, a cap of
+    5 and a D with a quote, `$&` and a backslash each give the whole, unaltered values."""
     assert_row(C03, name, tmp_path)
 
 
 @pytest.mark.parametrize("name", mutant_params(C03))
 def test_C_GLB_03_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
     """@claim C-GLB-03 · can say NO: frozen through the cap, frozen only at round 2, fresh through round 2, the cap
-    hard-coded 3, BASE and kill_sha swapped, D left out of RUNS or written through Q, LANES sorted or without J, JB on
-    one of two judge calls only, Kx before JB, JB before SAFETY, the TAG line or `in that order` dropped, TL0 as the
-    null-target, one perturbed word of a KIND line and one renamed lane of LANES each turn their rows red. Every row
-    03a-03o stands in some fault's rows."""
+    hard-coded 3, BASE and kill_sha swapped or cut to 7 digits, D left out of RUNS, written through Q, JSON-escaped,
+    URL-encoded or filled by a replace pattern, LANES sorted, without J, read from an empty test_units or from one lane
+    as ["all"], the FRESH line's cap hard-coded, JB on one of two judge calls only, Kx before JB, JB before SAFETY, the
+    TAG line or `in that order` dropped, TL0 as the null-target, one perturbed word of a KIND line and one renamed lane
+    of LANES each turn their rows red. Every row 03a-03t stands in some fault's rows."""
     check_mutant(C03, name, tmp_path)
 
 
@@ -1029,12 +1043,13 @@ def test_C_GLB_04_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
 
 @pytest.mark.parametrize("name", row_params(C05))
 def test_C_GLB_05_one_count_relay_runs_right_after_the_answering_judge_and_every_other_call_stays_todays(tmp_path, name):
-    """@claim C-GLB-05 · rows 05a-05i: with judge_round present and a judge call that answers, exactly one
+    """@claim C-GLB-05 · rows 05a-05m: with judge_round present and a judge call that answers, exactly one
     judge-runs-check call sits right after that call (the first model's, else the fallback's), with model sonnet,
-    effort low, phase Review, schema text J(CS) and prompt RC (Q(D) on the command line, SD's script, Kx last); every
-    call before the first judge call equals TL0's for the same row; every call after the relay equals TL0(row, S)'s
-    calls after its judge call, and with S empty the first of them is TL0's handoff call. With no judge model
-    answering (05d, which holds today and pairs with 05a): TL0's throw and no relay."""
+    effort low, phase Review, schema text J(CS) and prompt RC (Q(D) on the command line, SD's script, Kx last), in
+    every round and whatever the judge answers; every call before the first judge call equals TL0's for the same row and
+    each judge call keeps TL0's label, model, effort and phase; every call after the relay equals TL0(row, S)'s calls
+    after its judge call (a gate row shows S in its second facts-write), and with S empty the last of them is TL0's
+    handoff call. With no judge model answering (05d, which holds today and pairs with 05a): TL0's throw and no relay."""
     assert_row(C05, name, tmp_path)
 
 
@@ -1044,6 +1059,8 @@ def test_C_GLB_05_mutants_of_the_sample_turn_their_rows_red(tmp_path, name):
     judge call that answered nothing, a relay on the no-answer branch, python3 without -I, D unquoted, Kx missing,
     another model, effort medium, another phase or label, the re-check schema, the script folder hard-coded, the relay
     naming the review worktree, a call between the two judge calls, a round run that throws with S empty, a changed
-    call before the judge, a facts write without the lane survivors, TL0 as the null-target, one perturbed word of RC
-    and one of a reason in S each turn their rows red."""
+    call before the judge, a facts write without the lane survivors, no relay at the cap, after round 2 or when the
+    judge lists a survivor of its own, no second facts write when S is empty or at the cap, a lane survivor dropped or
+    the lane survivors reversed, a judge call at effort medium or in another phase, TL0 as the null-target, one
+    perturbed word of RC and one of a reason in S each turn their rows red."""
     check_mutant(C05, name, tmp_path)
