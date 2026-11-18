@@ -29,7 +29,13 @@ at them turn every test of this file green, and one planted fault in such a copy
 
 Red today by design: both live SKILL.md files equal SK0 (the build is not there), so 14a reads red, and every test ends
 with 14a on the real files (a half that holds today paired with a half that needs the build).
+
+The guards of the guards (review, R18): today_14 itself (pointed at SK0 copies, at the samples and at the samples with one
+word cut from each part, through slice A's PATHS), the B_f harness (a text broken on purpose, a cut that changes no line
+or two) and the pairing of every test with today_14 (this file's own syntax tree) have tests of their own, so a fault
+planted in them reads red as well, on the samples, where every other half reads green.
 """
+import ast
 import copy
 import functools
 import json
@@ -98,6 +104,9 @@ PRED_TICKS = ["skills/truth-telling/SKILL.md", "## Step 1", "## ", "truth-loop.w
               "relock", "re-lock", "orchestrator"]
 ROWS_TICKS = ["blind_lens", "judge_runs_dir", "judge_runs_dirs", "judge_runs_dir"]
 MUTANT_TICKS = ["blind_lens", "relock", "orchestrator", "## Step 3", "judge_caps", "re-lock", "test-author", "lenses"]
+# what the Predicate says that the checks rest on and no backticked word shows: (c) sits in the execute file, and a digit
+# after a step number makes another step (the readers below read both so)
+PRED_PHRASES = ["(c) In the same file, in the one section whose heading starts", "no digit may follow the step number"]
 WHOLE_RULE = "an occurrence of w with no ASCII letter, digit or `_` right before it or right after it"
 
 
@@ -116,6 +125,17 @@ DOC_MUTANTS = [f"no-{n}" for n in NAMES] + [
     "control-route-line-in-capitals", "control-re-lock-and-test-author-spellings", "control-lenses-in-the-row",
     "null-target-sk0"]
 CONTROLS = {"control-route-line-in-capitals", "control-re-lock-and-test-author-spellings", "control-lenses-in-the-row"}
+# the descriptor's own faults beyond the doc's: one for each way the Violation paragraph names (a name only in prose or in
+# another block, a second section of a name, the route line split, blind_lens in a later block or in a longer word) and
+# the nulls of section 0.4. Listed here by name, so a descriptor that drops one reads red (R10); each expectation sits in
+# the descriptor, and the mutation sweep (R18) kills a fault of the check through them.
+DESCRIPTOR_MUTANTS = [
+    "names-only-in-the-table", "names-in-a-second-block", "names-above-the-args-line", "a-second-step-1-section",
+    "blind_lens-in-a-later-block", "blind_lens-above-the-args-line", "blind_lens-only-inside-a-longer-word",
+    "blind_lens-row-without-a-lens-word", "blind_lens-only-in-a-bullet", "a-second-step-2-section",
+    "route-line-split-over-two-lines", "route-word-only-inside-a-longer-word", "a-second-blocked-section",
+    "null-target-truth", "null-target-execute", "null-oracle-blind", "null-oracle-route-word",
+    "null-oracle-digest-truth", "null-oracle-digest-execute"]
 MUTANT_ORACLE = {
     **{f"no-{n}": moved(truth={"scope": None, "missing": [n]}) for n in NAMES},
     "no-blind_lens-in-the-block": moved(execute={"scope": None, "block": False, "row": True}),
@@ -353,6 +373,10 @@ def doc_problems(text=None):
         got = ticks(doc_para(sec, para))
         if got != want:
             p.append(f"{DOC_REL}: the backticked words of the {para} are {got}; the test reads {want}")
+    flat_pred = " ".join(doc_para(sec, "Predicate").split())
+    for phrase in PRED_PHRASES:
+        if phrase not in flat_pred:
+            p.append(f"{DOC_REL}: the Predicate of {C14} no longer says {phrase!r}")
     flat = " ".join(text.split())
     for pin in (BASE, *SK0_SHA256.values()):
         if f"`{pin}`" not in flat:
@@ -387,7 +411,8 @@ def row_params(d=None):
 
 def mutant_params(d=None):
     d = fixture() if d is None else d
-    return DOC_MUTANTS + [m.get("name") for m in d.get("mutants", []) if m.get("name") not in DOC_MUTANTS]
+    listed = DOC_MUTANTS + DESCRIPTOR_MUTANTS
+    return listed + [m.get("name") for m in d.get("mutants", []) if m.get("name") not in listed]
 
 
 def mutant(name, d=None):
@@ -454,6 +479,41 @@ def write_samples(folder):
     for k, fn in SAMPLE_FILES.items():
         with open(os.path.join(folder, fn), "w", encoding="utf-8", newline="\n") as f:
             f.write(sample(k))
+
+
+def redirect(monkeypatch, folder, texts):
+    """Point the live-file reader (slice A's PATHS, which live() reads on every call) at copies of `texts` ({truth,
+    execute}) written under `folder`; the monkeypatch puts the real paths back."""
+    os.makedirs(str(folder), exist_ok=True)
+    for k, fn in SAMPLE_FILES.items():
+        path = os.path.join(str(folder), fn)
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(texts[k])
+        monkeypatch.setitem(test_loop_glue_static.PATHS, k, path)
+
+
+def cut_sample(key, find, replace):
+    """The samples with one word of one part gone: `find` (one occurrence) in file `key` swapped for `replace`."""
+    texts = dict(samples())
+    texts[key] = apply_edits(texts[key], [(find, replace)], f"cut of {key}")
+    return texts
+
+
+def reads(**part):
+    """What 14a reads when `part` (truth, execute or blocked) differs from the clean result, spelled out by hand."""
+    return dict(CLEAN, **part)
+
+
+# (file, find, replace, what 14a reads): one word of one part gone from the samples; the whole result is the oracle, so a
+# weaker expectation (one that the clean result also holds) turns the test red
+TODAY_CUTS = [
+    ("truth", "judge_round?, judge_cap?, judge_base_sha?, judge_runs_dir? }\n",
+     "judge_round?, judge_base_sha?, judge_runs_dir? }\n", reads(truth={"scope": None, "missing": ["judge_cap"]})),
+    ("execute", "build_commands?, blind_lens? }\n", "build_commands? }\n",
+     reads(execute={"scope": None, "block": False, "row": True})),
+    ("execute", "the orchestrator's own run (Step 3)", "the own run (Step 3)",
+     reads(blocked={"scope": None, "line": False})),
+]
 
 
 # ---- the mutant runner ---------------------------------------------------------------------------------------------------
@@ -581,6 +641,53 @@ def bf(cut=None):
     return {"truth": text, "execute": text}
 
 
+def bf_part(key, cut, parts):
+    """One B_f case: the text reads green in every part uncut; with `cut` taken out of the line `key`, exactly the parts
+    named in `parts` read red, and the whole result is compared."""
+    uncut = check14(bf())
+    assert uncut == CLEAN, f"B_f uncut: every part must read green: {uncut}"
+    got, want = check14(bf((key, cut))), moved(**parts)
+    assert got == want, f"B_f with {cut!r} cut from its line: got {got}, want {want}"
+
+
+# ---- the pairing of every test with 14a on the real files: read from this file's syntax tree -----------------------------
+TEST_PREFIX = "test_" + C14.replace("-", "_") + "_"
+PAIRS = {("today_14", 0), ("run_row", 1), ("check_mutant", 1)}  # (callee, argument count) a test may end with
+SKIPS = {"skip", "skipif", "xfail", "importorskip"}
+
+
+def own_nodes(fn):
+    """The nodes of `fn` (its decorators too) with the body of a function or lambda defined inside it left out: that
+    function's own return or try ends or guards that function, not this one."""
+    stack = [*fn.decorator_list, *fn.body]
+    while stack:
+        node = stack.pop()
+        yield node
+        if not isinstance(node, (ast.FunctionDef, ast.Lambda)):
+            stack.extend(ast.iter_child_nodes(node))
+
+
+def unpaired(src):
+    """What keeps a test of `src` from ending with 14a on the real files (the pairing that turns every test red today):
+    a last statement that is no call of today_14() (no argument: a list handed in reads nothing), run_row(name) or
+    check_mutant(name); a return before it, a try around a failure, a skip or an xfail; check_mutant (the runner every
+    fault test ends in) not ending with today_14(), or gone."""
+    out, seen = [], set()
+    for fn in ast.parse(src).body:
+        if not (isinstance(fn, ast.FunctionDef) and (fn.name.startswith(TEST_PREFIX) or fn.name == "check_mutant")):
+            continue
+        seen.add(fn.name)
+        last = fn.body[-1]
+        call = last.value if isinstance(last, ast.Expr) and isinstance(last.value, ast.Call) else None
+        pair = (call.func.id, len(call.args) + len(call.keywords)) if call and isinstance(call.func, ast.Name) else None
+        if pair not in ({("today_14", 0)} if fn.name == "check_mutant" else PAIRS):
+            out.append(f"{fn.name}: the last statement is no call that reads 14a on the real files ({pair})")
+        for node in own_nodes(fn):
+            if isinstance(node, (ast.Return, ast.Try)) or {getattr(node, "attr", None), getattr(node, "id", None)} & SKIPS:
+                out.append(f"{fn.name}: line {node.lineno} returns early, catches a failure, skips or expects one")
+    return out + ([] if "check_mutant" in seen else ["check_mutant: gone (every fault test ends in it)"])
+
+
 # ---- tests ---------------------------------------------------------------------------------------------------------------
 @pytest.mark.parametrize("name", row_params())
 def test_C_GLB_14_both_skill_files_name_the_change_where_their_args_and_lenses_sit(name):
@@ -601,10 +708,7 @@ def test_C_GLB_14_b_f_each_cut_word_turns_its_part_red(key, cut, parts):
     uncut; each word cut in turn from its one line (each name, the workflow name, each args: line, each heading,
     blind_lens from the block and from the row, lens and the bars of the row, each route word) turns exactly its part
     red, with the whole result named. Ends with 14a on the real files. today: RED (the last half needs the build)."""
-    uncut = check14(bf())
-    assert uncut == CLEAN, f"B_f uncut: every part must read green: {uncut}"
-    got, want = check14(bf((key, cut))), moved(**parts)
-    assert got == want, f"B_f with {cut!r} cut from its line: got {got}, want {want}"
+    bf_part(key, cut, parts)
     today_14()
 
 
@@ -705,18 +809,27 @@ def test_C_GLB_14_the_rows_read_the_texts_they_are_given_and_pair_14b_with_14a()
 
 def test_C_GLB_14_a_row_the_doc_does_not_name_or_the_descriptor_lacks_reads_red():
     """@claim C-GLB-14 · the rows-listed guard (R10): a row the doc does not name reads red; a row the doc names and the
-    descriptor lacks reads red (14b also through its pair); an empty descriptor lists the doc's rows and mutants only,
-    and a missing one stops every runner. Ends with 14a on the real files. today: RED (the last half needs the
-    build)."""
+    descriptor lacks reads red (14b also through its pair); an empty descriptor lists the doc's rows and mutants and this
+    file's 19 descriptor faults (DESCRIPTOR_MUTANTS: one for each way the Violation names, and the nulls) only; a
+    descriptor that drops any one of those 19 stops that fault's runner, and a missing descriptor stops every runner.
+    Ends with 14a on the real files. today: RED (the last half needs the build)."""
     assert "does not name" in row14_problems("14z")[0]
     empty = {"claim": C14, "lane": LANE, "doc": DOC_REL, "rows": {}, "mutants": []}
     for r in ROWS[C14]:
         got = row14_problems(r, samples(), d=empty)
         assert got and all("missing from" in x for x in got), got
-    assert row_params(empty) == ROWS[C14] and mutant_params(empty) == DOC_MUTANTS
+    listed = DOC_MUTANTS + DESCRIPTOR_MUTANTS
+    assert len(DESCRIPTOR_MUTANTS) == 19 and len(set(listed)) == len(listed), "a mutant listed twice or a name lost"
+    assert row_params(empty) == ROWS[C14] and mutant_params(empty) == listed
     refused(lambda: mutant("no-judge_cap", d=empty), "0 entries")
     extra = dict(empty, rows={"14z": {}}, mutants=[{"name": "acme-extra"}])
-    assert row_params(extra) == ROWS[C14] + ["14z"] and mutant_params(extra) == DOC_MUTANTS + ["acme-extra"]
+    assert row_params(extra) == ROWS[C14] + ["14z"] and mutant_params(extra) == listed + ["acme-extra"]
+    whole_d = fixture()
+    for name in DESCRIPTOR_MUTANTS:  # a descriptor that drops any listed fault stops that fault's runner
+        assert [m["name"] for m in whole_d["mutants"]].count(name) == 1, name
+        dropped = dict(whole_d, mutants=[m for m in whole_d["mutants"] if m["name"] != name])
+        assert name in mutant_params(dropped)
+        refused(lambda: mutant(name, d=dropped), "0 entries")
     today_14()
 
 
@@ -771,13 +884,16 @@ def test_C_GLB_14_a_problem_with_the_descriptor_or_the_doc_stops_every_runner(mo
 
 def test_C_GLB_14_a_doc_edit_this_file_does_not_follow_reads_red():
     """@claim C-GLB-14 · the doc's own text against this file: today's doc reads clean; a name, a row id, a mutant word,
-    a pinned digest or section 0.1's whole-word rule changed in the doc each reads red, and a doc without the claim's
-    section reads red. Ends with 14a on the real files. today: RED (the last half needs the build)."""
+    a pinned digest, the file (c) sits in, the step-number digit rule or section 0.1's whole-word rule changed in the doc
+    each reads red, and a doc without the claim's section reads red. Ends with 14a on the real files. today: RED (the
+    last half needs the build)."""
     assert doc_problems() == []
     faults = [("`judge_runs_dir` as a whole word", "`judge_runs_dirz` as a whole word", "backticked words of the Predicate"),
               ("a word starting `lens`", "a word starting `len`", "backticked words of the Predicate"),
               ("14c a copy", "14d a copy", "the Rows of"),
-              ("a plural (`judge_caps`)", "a plural (`judge_capz`)", "backticked words of the Mutants")]
+              ("a plural (`judge_caps`)", "a plural (`judge_capz`)", "backticked words of the Mutants"),
+              ("(c) In the same file, in the one section", "(c) In the one section", "no longer says"),
+              ("no digit may follow the step number", "a digit may follow the step number", "no longer says")]
     for find, replace, phrase in faults:
         got = doc_problems(edited_doc(find, replace))
         assert any(phrase in g for g in got), f"{find!r} -> {replace!r}: {got}"
@@ -821,4 +937,84 @@ def test_C_GLB_14_today_14_refuses_a_row_that_holds_and_passes_one_that_reads_re
     build)."""
     today_14([])
     refused(lambda: today_14(["a planted problem"]), "red today by design")
+    today_14()
+
+
+def test_C_GLB_14_today_14_reads_the_files_the_reader_gives_it_and_names_the_part_that_misses(monkeypatch, tmp_path):
+    """@claim C-GLB-14 · the default path of the last half (R18 on this file: a today_14 that reads no file would stay
+    green wherever the samples stand in): pointed through slice A's reader at copies of today's two files (SK0) it
+    refuses and names SK0's result; at the samples it passes; at the samples with one word of one part cut (judge_cap
+    from the args line, blind_lens from the block, orchestrator from the route line) it refuses and names the whole
+    result 14a reads there (a hand-written oracle: one part off the clean result, the others on it).
+    Ends with 14a on the real files. today: RED (the last half needs the build)."""
+    with monkeypatch.context() as mp:
+        redirect(mp, tmp_path / "base", {k: sk0(RELS[k]) for k in RELS})
+        refused(today_14, f"14a: got {SK0_EXPECT}, want {CLEAN}")
+    with monkeypatch.context() as mp:
+        redirect(mp, tmp_path / "sample", samples())
+        today_14()
+    for i, (key, find, replace, got) in enumerate(TODAY_CUTS):
+        with monkeypatch.context() as mp:
+            redirect(mp, tmp_path / f"cut{i}", cut_sample(key, find, replace))
+            refused(today_14, f"14a: got {got}, want {CLEAN}")
+    today_14()
+
+
+def test_C_GLB_14_the_b_f_harness_refuses_a_text_that_misses_a_part_uncut_and_a_cut_that_hits_no_line_or_two(monkeypatch):
+    """@claim C-GLB-14 · B_f's own guards (R18 on this file): the case as written passes; an expectation the cut does
+    not give, a B_f text that reads red in a part before any cut, a cut that changes no line and a cut that changes two
+    each stop it, so a B_f that took no word out, or another, or compared nothing, reads red. Ends with 14a on the
+    real files. today: RED (the last half needs the build)."""
+    here = sys.modules[__name__]
+    cap = {"truth": {"scope": None, "missing": ["judge_cap"]}}
+    bf_part("a", "judge_cap", cap)
+    refused(lambda: bf_part("a", "judge_cap", {"truth": {"scope": None, "missing": ["judge_round"]}}),
+            "B_f with 'judge_cap' cut from its line: got ")
+    refused(lambda: bf_part("a", "judge_cap", {}), "B_f with 'judge_cap' cut from its line: got ")
+    refused(lambda: bf_text(("a", "no_such_word")), "changed 0 lines; want one")
+    with monkeypatch.context() as mp:
+        mp.setattr(here, "B_F", B_F + [("a", "  args: { judge_round, judge_cap }")])
+        refused(lambda: bf_text(("a", "judge_cap")), "changed 2 lines; want one")
+    with monkeypatch.context() as mp:
+        mp.setattr(here, "B_F", [(k, x.replace("judge_cap, ", "")) if k == "a" else (k, x) for k, x in B_F])
+        refused(lambda: bf_part("a", "judge_round", {"truth": {"scope": None, "missing": ["judge_cap", "judge_round"]}}),
+                "B_f uncut: every part must read green")
+    today_14()
+
+
+def test_C_GLB_14_every_test_of_this_file_ends_with_14a_on_the_real_files():
+    """@claim C-GLB-14 · the pairing that keeps every test red today, read from this file's own syntax tree: each test
+    of the claim ends with a call of today_14(), run_row(name) or check_mutant(name), and check_mutant ends with
+    today_14(); none returns early, catches a failure, skips or expects one. The reader says NO to a test that lost its
+    last half, to today_14([]) (a list handed in reads nothing), to run_row() with no row, to a last call hidden in a
+    branch, to a return, a try, a skip or an xfail, and to a check_mutant that ends with anything else or has gone; a
+    function defined inside a test may return. Ends with 14a on the real files. today: RED (the last half needs the
+    build)."""
+    with open(os.path.abspath(__file__), encoding="utf-8") as f:
+        own = f.read()
+    assert unpaired(own) == []
+    names = [n.name for n in ast.parse(own).body if isinstance(n, ast.FunctionDef) and n.name.startswith(TEST_PREFIX)]
+    assert len(names) >= 12, f"the reader found {len(names)} tests of this claim; the file holds at least 12"
+
+    def src(body, deco="", runner="    today_14()"):
+        return f"{deco}def {TEST_PREFIX}x(name):\n{body}\n\n\ndef check_mutant(name):\n{runner}\n"
+    for good in ("    today_14()", "    run_row(name)", "    check_mutant(name)", "    assert 1\n    today_14()",
+                 "    def first(x):\n        return x\n    today_14()", "    refused(lambda: 1, 'x')\n    today_14()"):
+        assert unpaired(src(good)) == [], good
+    assert unpaired(src("    today_14()", deco="@pytest.mark.parametrize('name', [1])\n")) == []
+    for bad, deco, runner in (
+            ("    assert 1", "", "    today_14()"), ("    today_14([])", "", "    today_14()"),
+            ("    today_14(None)", "", "    today_14()"), ("    run_row()", "", "    today_14()"),
+            ("    if name:\n        today_14()", "", "    today_14()"),
+            ("    return\n    today_14()", "", "    today_14()"),
+            ("    try:\n        assert 0\n    except AssertionError:\n        pass\n    today_14()", "", "    today_14()"),
+            ("    pytest.skip('x')\n    today_14()", "", "    today_14()"),
+            ("    pytest.xfail('x')\n    today_14()", "", "    today_14()"),
+            ("    today_14()", "@pytest.mark.skip\n", "    today_14()"),
+            ("    today_14()", "@pytest.mark.skipif(True, reason='x')\n", "    today_14()"),
+            ("    today_14()", "@pytest.mark.xfail(strict=False)\n", "    today_14()"),
+            ("    today_14()", "", "    assert 1"), ("    today_14()", "", "    run_row(name)"),
+            ("    today_14()", "", "    today_14([])")):
+        assert unpaired(src(bad, deco, runner)), (bad, deco, runner)
+    assert unpaired(f"def {TEST_PREFIX}x():\n    today_14()\n") == ["check_mutant: gone (every fault test ends in it)"]
     today_14()
