@@ -185,6 +185,44 @@ NEAR_OUTS = [  # 09h: every line of the doc that is no result line, one fault ea
     ("n09", "Ran 15 tests in 0.002s\n\nOK\n"),
     ("n10", "ok   acme/pkg   0.01s\n"),
 ]
+NEAR2_OUTS = [  # 09u: more lines of the doc that are no result line (each outer-side test alone, a white space the
+    # separators do not hold, characters outside ASCII, a count of zeros), one fault each, each beside a good patch
+    ("u01", "x3 passed\n"),
+    ("u02", "_3 passed\n"),
+    ("u03", "3 passed_\n"),
+    ("u04", "3 passed7\n"),
+    ("u05", "xFailures: 1\n"),
+    ("u06", "7errors=2\n"),
+    ("u07", "_errors=2\n"),
+    ("u08", "errors=2x\n"),
+    ("u09", "errors=2_\n"),
+    ("u10", "7pass 3\n"),
+    ("u11", "_pass 3\n"),
+    ("u12", "pass 3x\n"),
+    ("u13", "pass 3_\n"),
+    ("u14", "12\npassed\n"),
+    ("u15", "Failures:\n1\n"),
+    ("u16", "3\rpassed\n"),
+    ("u17", "3\fpassed\n"),
+    ("u18", "3\u00a0passed\n"),
+    ("u19", "\u0663 passed\n"),
+    ("u20", "1 pa\u017f\u017fed\n"),
+    ("u21", "000 failed\n"),
+]
+FORMS2_OUTS = [  # 09v: more result lines of the doc, one complete fault each (leading zeros, letters outside ASCII
+    # that glue to nothing, tabs, the outcome words 09g leaves out)
+    ("v01", "007 passed\n"),
+    ("v02", "\u00e93 passed\n"),
+    ("v03", "failed 3\u00e9\n"),
+    ("v04", "1 passed\u00e9\n"),
+    ("v05", "12\tpassed\n"),
+    ("v06", "failures\t=\t2\n"),
+    ("v07", "pass\t\t2\n"),
+    ("v08", "2 passes\n"),
+    ("v09", "1 fail\n"),
+    ("v10", "3 fails\n"),
+    ("v11", "1 failing\n"),
+]
 TREE_09A = pair("x", "f1") + pair("x", "f2") + pair("x", "f3") + [F("runs/x/f4.patch", PATCH)]
 ROWS09 = {
     "09a": {"setup": {"tree": TREE_09A},
@@ -224,22 +262,105 @@ ROWS09 = {
             "expect": counted(("x", lists(pairs=["n"])))},
     "09o": {"setup": {"tree": pair("x", "C-ACME-01.m2", "1 passed\n")},
             "expect": counted(("x", lists(pairs=["C-ACME-01.m2"])))},
+    "09p": {"setup": {"tree": pair("x", "a1") + [F("runs/x/z1.patch", "  \n"), F("runs/x/z1.out", "\n\n"),
+                                                 F("runs/x/z2.patch", ""), F("runs/x/z3.out", "   ")]},
+            "expect": counted(("x", lists(pairs=["a1"])))},
+    "09q": {"setup": {"tree": pair("x", "c1") + [F("runs/x/u1.patch", PATCH), F("runs/x/u1.out", "2 passed\n"),
+                                                 F("runs/x/u2.patch", PATCH), F("runs/x/u2.out", "2 passed\n")],
+                      "mode_000": ["runs/x/u1.patch", "runs/x/u2.out"]},
+            "expect": counted(("x", lists(pairs=["c1"], patch_only=["u2"], out_only=["u1"])))},
+    "09r": {"setup": {"tree": pair("x", "c1") + [F("runs/x/d.out", "2 passed\n"), DIR("runs/x/d.patch"),
+                                                 F("runs/x/e.patch", PATCH), DIR("runs/x/e.out")]},
+            "expect": counted(("x", lists(pairs=["c1"], patch_only=["e"], out_only=["d"])))},
+    "09s": {"setup": {"tree": pair("x", "f2") + pair("x", "a") + pair("x", "f10") + pair("x", "B")  # made out of order
+                      + [F("runs/x/C-ACME-01.m2.patch", PATCH), F("runs/x/C-ACME-01.patch", PATCH),
+                         F("runs/x/o2.out", "1 failed\n"), F("runs/x/o1.out", "1 failed\n"),
+                         F("runs/x/n2.patch", PATCH), F("runs/x/n2.out", "nothing here\n"),
+                         F("runs/x/n1.patch", PATCH), F("runs/x/n1.out", "nothing here\n")]},
+            "expect": counted(("x", lists(pairs=["B", "a", "f10", "f2"], patch_only=["C-ACME-01", "C-ACME-01.m2"],
+                                          out_only=["o1", "o2"], no_result=["n1", "n2"])))},
+    "09t": {"setup": {"tree": pair("lane.v2", "p1") + pair("l2", "p1") + pair("l10", "p1") + pair("a", "p1")
+                      + pair("B", "p1")},
+            "expect": counted(("B", lists(pairs=["p1"])), ("a", lists(pairs=["p1"])), ("l10", lists(pairs=["p1"])),
+                              ("l2", lists(pairs=["p1"])), ("lane.v2", lists(pairs=["p1"])))},
+    "09u": {"setup": {"tree": [e for fid, out in NEAR2_OUTS for e in pair("x", fid, out)]},
+            "expect": counted(("x", lists(no_result=[fid for fid, _ in NEAR2_OUTS])))},
+    "09v": {"setup": {"tree": [e for fid, out in FORMS2_OUTS for e in pair("x", fid, out)]},
+            "expect": counted(("x", lists(pairs=[fid for fid, _ in FORMS2_OUTS])))},
+    "09w": {"setup": {"tree": [F("runs/x/w1.patch", "\x0b\x0c\u00a0\u2003\n"), F("runs/x/w1.out", "2 passed\n"),
+                               F("runs/x/w2.patch", PATCH), F("runs/x/w2.out", "\r\n\x0b\x0c\u00a0\n"),
+                               BYTES("runs/x/w3.patch", b"\xa0\x85\n"), F("runs/x/w3.out", "2 passed\n"),
+                               F("runs/x/w4.patch", "swap the limit from 1 to 2\n"), F("runs/x/w4.out", "2 passed\n")]},
+            "expect": counted(("x", lists(pairs=["w3", "w4"], patch_only=["w2"], out_only=["w1"])))},
+    "09x": {"setup": {"tree": pair("x", "output") + [F("runs/x/a.out.b.out", "1 failed\n"),
+                                                     F("runs/x/c.patch.d.patch", PATCH), F("runs/x/q.PATCH", PATCH),
+                                                     F("runs/x/q.OUT", RAN)]},
+            "expect": counted(("x", lists(pairs=["output"], patch_only=["c.patch.d"], out_only=["a.out.b"])))},
 }
 for _r in ROWS09.values():
     _r["kind"] = "count"
+
+
+UNESC = {"n": "\n", "r": "\r", "t": "\t", "f": "\f", "v": "\v"}
+ESC_RX = re.compile(r"\\(?:[nrtfv]|x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4})")
+
+
+def unescape(text):
+    """A tick of the doc as the text it stands for: the doc spells a control or non-ASCII character with backslash text
+    (a letter of n r t f v, x and two hex digits, u and four), so a tick never holds a raw control character."""
+    def one(m):
+        s = m.group(0)[1:]
+        return UNESC[s] if s in UNESC else chr(int(s[1:], 16))
+    return ESC_RX.sub(one, text)
+
+
+def esc(text):
+    """The doc's spelling of a text, the inverse of unescape: a letter for newline, return, tab, form feed and vertical
+    tab, x and two hex digits for any other control, u and four for each non-ASCII character; a backslash has no
+    spelling here (no row holds one)."""
+    assert "\\" not in text, "a tick text holds no backslash"
+    back = {v: k for k, v in UNESC.items()}
+    out = []
+    for ch in text:
+        c = ord(ch)
+        if ch in back:
+            out.append("\\" + back[ch])
+        elif c < 32 or c == 127:
+            out.append("\\x%02x" % c)
+        elif c > 127:
+            assert c <= 0xFFFF, "a tick spells only the first plane"
+            out.append("\\u%04x" % c)
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+def _first(outs):
+    return [out.split("\n")[0] for _, out in outs]
+
+
 DOC_TICKS = {  # the ticks each 09 row bullet of the doc holds, in order (pinned); each must show in the row's setup
     "09a": ["3 passed"], "09b": ["1 failed"], "09c": ["ran the rows", "nothing here"], "09d": ["2 passed"],
     "09e": ["@@ -1 +1 @@"], "09f": [],
-    "09g": [out.split("\n")[0] for _, out in RESULT_OUTS[:12]] + ["\\r\\n"],
+    "09g": _first(RESULT_OUTS[:12]) + _first(RESULT_OUTS[15:]) + ["\\r\\n"],
     "09h": [out.split("\n")[0] for _, out in NEAR_OUTS[:8]] + ["Ran 15 tests in 0.002s", "OK", "ok   acme/pkg   0.01s"],
     "09i": [], "09j": ["lane-b", "lane-a"],
     "09k": ["notes.txt", ".patch", ".hidden.patch", ".hidden.out", "sub/", "l.patch", "<dir>", "l.out"],
     "09l": ["<dir>", ".cache/", "lane-s", "<dir>", "readme"], "09m": [], "09n": [".out", "1 failed"],
     "09o": ["C-ACME-01.m2"],
+    "09p": [], "09q": ["u1.patch", "u1.out", "u2.out", "u2.patch"], "09r": ["d.patch", "d.out", "e.out", "e.patch"],
+    "09s": ["C-ACME-01.m2.patch", "C-ACME-01.patch", "1 failed", "nothing here"],
+    "09t": ["lane.v2", "l2", "l10", "a", "B"],
+    "09u": [esc(out[:-1]) for _, out in NEAR2_OUTS],
+    "09v": [esc(out[:-1]) for _, out in FORMS2_OUTS],
+    "09w": ["2 passed", esc("\x0b\x0c\u00a0\u2003"), esc("\r\n\x0b\x0c\u00a0"), "swap the limit from 1 to 2"],
+    "09x": ["output.out", "output.patch", "a.out.b.out", "1 failed", "c.patch.d.patch", "q.PATCH", "q.OUT"],
 }
 
 DOC_NAMED = {"09a": LISTS, "09b": ["out_only"], "09c": ["no_result"], "09d": ["out_only"], "09e": ["patch_only"],
-             "09i": ["pairs"], "09k": ["out_only"]}  # the lists each 09 row names in brackets, in order (pinned)
+             "09i": ["pairs"], "09k": ["out_only"], "09p": ["pairs"], "09q": ["pairs", "patch_only", "out_only"],
+             "09r": ["pairs", "patch_only", "out_only"], "09s": LISTS, "09w": ["out_only", "patch_only", "pairs"],
+             "09x": ["pairs", "out_only", "patch_only"]}  # the lists each 09 row names in brackets, in order (pinned)
 
 
 def _ids(lanes):
@@ -260,6 +381,15 @@ DOC_SAYS = {  # the result each 09 row states in words (pinned), and what that p
     "09n": ("→ a pair", lambda r, lanes: len(lanes) == 1 and _ids(lanes) == list(lanes.values())[0]["pairs"]
             and len(_ids(lanes)) == 1),
     "09o": ("→ that id", lambda r, lanes: _ids(lanes) == DOC_TICKS[r][-1:]),
+    "09p": ("land in no list", lambda r, lanes: _ids(lanes) == ["a1"]
+            and tree_ids(ROWS09[r]["setup"]["tree"]) == ["a1", "z1", "z2", "z3"]),
+    "09q": ("mode 000", lambda r, lanes: ROWS09[r]["setup"].get("mode_000") == ["runs/x/u1.patch", "runs/x/u2.out"]),
+    "09t": ("keys in the order B, a, l10, l2, lane.v2",
+            lambda r, lanes: list(lanes) == ["B", "a", "l10", "l2", "lane.v2"]),
+    "09u": ("(all in no_result)",
+            lambda r, lanes: lanes == {"x": lists(no_result=tree_ids(ROWS09[r]["setup"]["tree"]))}),
+    "09v": ("(all in pairs)", lambda r, lanes: lanes == {"x": lists(pairs=tree_ids(ROWS09[r]["setup"]["tree"]))}),
+    "09x": ("in no list", lambda r, lanes: "q" not in _ids(lanes) and len(_ids(lanes)) == 3),
 }
 
 OUT = "@OUT@"  # section 0.1's token: the row's fresh temp root (outside every repo), never a path of a machine
@@ -291,6 +421,9 @@ ROWS10 = {
             "expect": {"runs": [[0, 1, True], [0, 1, True]], "same": True}},
     "10n": {"kind": "text-rules", "setup": {"text": SCRIPT_NAME}, "expect": {"labels": []}},
     "10o": {"kind": "run-data", "setup": {"text": SCRIPT_NAME}, "expect": {"hits": [], "agnostic_exit": 0}},
+    "10p": {"kind": "quiet-all", "setup": {"rows": list(ROWS09)}, "expect": {"ran": len(ROWS09), "bad": []}},
+    "10q": {"kind": "refuse-same", "setup": {"rows": list(REFUSALS)},
+            "expect": {"ran": len(REFUSALS), "wrong": [], "differ": []}},
 }
 for _r, _t in REFUSALS.items():
     ROWS10[_r].update(kind="refuse", expect={"exit": 2, "token": _t})
@@ -299,6 +432,9 @@ SPECS = {C09: ROWS09, C10: ROWS10}
 
 # The doc's mutants (section 1) by the name each descriptor entry carries, with a phrase of the doc's Mutants (or B_f)
 # paragraph that names it and the rows the doc names for it: the guard that every doc mutant has its entry (R10).
+_NEITHER = "an id with neither file put in `no_result` or `patch_only` (09p)"
+_SIDES = "each outer-side test dropped alone, by form and side (09u)"
+_BLANK = "blank tested without the other white-space characters (09w)"
 DOC_MUTANTS = {
     C09: {"nonempty-as-size": ("non-empty read as `size > 0`", ["09d", "09e"]),
           "result-any-digit": ("a result line as any digit (09h)", ["09h"]),
@@ -314,6 +450,39 @@ DOC_MUTANTS = {
           "lanes-unsorted": ("lanes unsorted (09j)", ["09j"]),
           "strict-decode": ("a strict decode that drops the file (09n)", ["09n"]),
           "ids-cut-at-first-dot": ("ids cut at the first dot (09o)", ["09o"]),
+          "neither-lands-in-no_result": (_NEITHER, ["09p"]), "neither-lands-in-patch_only": (_NEITHER, ["09p"]),
+          "unreadable-file-uncaught": ("an uncaught error on an unreadable file (09q)", ["09q"]),
+          "unreadable-patch-as-present": ("an unreadable file read as text (09q)", ["09q"]),
+          "dir-as-file-uncaught": ("an uncaught error on a folder named like a file (09r)", ["09r"]),
+          "dir-counted-as-nonblank-file": ("a folder named like a file read as a file (09r)", ["09r"]),
+          "ids-sorted-case-blind": ("ids sorted case-blind (09s)", ["09s"]),
+          "ids-sorted-natural": ("ids in natural order (09s)", ["09s"]),
+          "ids-by-file-name-order": ("ids in file-name order (09s)", ["09s"]),
+          "lanes-sorted-case-blind": ("lanes sorted case-blind (09t)", ["09t"]),
+          "lanes-sorted-natural": ("lanes in natural order (09t)", ["09t"]),
+          "lane-name-cut-at-first-dot": ("a lane name cut at the first dot (09t)", ["09t"]),
+          "count-no-left-guard-form1": (_SIDES, ["09u"]), "count-no-right-guard-forms23": (_SIDES, ["09u"]),
+          "word-no-right-guard-form1": (_SIDES, ["09u"]), "word-no-left-guard-forms23": (_SIDES, ["09u"]),
+          "guard-without-underscore": ("an outer-side test without `_` (09u)", ["09u"]),
+          "guard-without-digits": ("an outer-side test without digits (09u)", ["09u"]),
+          "sep-any-space-across-lines": ("a separator of any white space across lines (09u)", ["09u"]),
+          "sep-any-space-per-line": ("a separator of any white space within a line (09u)", ["09u"]),
+          "separator-nbsp": ("a separator that takes the no-break space (09u)", ["09u"]),
+          "result-unicode-flags": ("Unicode flags (09u)", ["09u"]),
+          "count-unicode-digits": ("Unicode digits as a count (09u)", ["09u"]),
+          "count-zero-run-counts": ("a zero run read as a count (09u)", ["09u"]),
+          "separator-spaces-only": ("a separator of spaces only (09v)", ["09v"]),
+          "count-no-leading-zeros": ("a count without leading zeros (09v)", ["09v"]),
+          "result-words-cut": ("a shorter outcome-word list (09v)", ["09v"]),
+          "outer-side-unicode-word-chars": ("outer sides tested with Unicode word characters (09v)", ["09v"]),
+          "blank-by-strip-ascii": (_BLANK, ["09w"]), "blank-patch-by-strip-ascii": (_BLANK, ["09w"]),
+          "blank-out-by-strip-ascii": (_BLANK, ["09w"]),
+          "decode-ignore": ("bytes dropped, not replaced (09w)", ["09w"]),
+          "decode-latin1": ("bytes read as Latin-1 (09w)", ["09w"]),
+          "patch-needs-diff-marks": ("a patch that must hold a diff mark (09w)", ["09w"]),
+          "ids-cut-by-rstrip": ("ids cut by `rstrip` (09x)", ["09x"]),
+          "ids-cut-by-replace": ("ids cut by `replace` (09x)", ["09x"]),
+          "suffix-case-blind": ("a suffix test blind to case (09x)", ["09x"]),
           "null-oracle-moved-id": ("null-oracle: one expected id moved to another list", []),
           "null-target-no-script": ("The rows with the script absent (today) → red", list(ROWS09))},
     C10: {"empty-dir-reads-ok": ('an empty `<dir>` printing `{"ok": true, "lanes": {}}` with exit 0 (10e)', ["10e"]),
@@ -325,6 +494,10 @@ DOC_MUTANTS = {
           "plant-run-id": ("a planted run id, commit-like word and machine path (10o, one each)", ["10o"]),
           "plant-commit-word": ("a planted run id, commit-like word and machine path (10o, one each)", ["10o"]),
           "plant-machine-path": ("a planted run id, commit-like word and machine path (10o, one each)", ["10o"]),
+          "stderr-on-bad-bytes": ("stderr text on a row that exits 0 (10p)", ["10p"]),
+          "stderr-on-unreadable-file": ("stderr text on a row that exits 0 (10p)", ["10p"]),
+          "refusal-carries-a-clock": ("a refusal line that carries a clock or the cwd (10q)", ["10q"]),
+          "refusal-carries-the-cwd": ("a refusal line that carries a clock or the cwd (10q)", ["10q"]),
           "null-oracle-token": ("null-oracle: one token perturbed", []),
           "null-target-no-script": ("The rows with the script absent → red", list(ROWS10))},
 }
@@ -382,40 +555,6 @@ def tree_strings(tree):
 
 def tree_ids(tree):
     return sorted({e[1].rsplit("/", 1)[1].rsplit(".", 1)[0] for e in tree if e[1].endswith((".patch", ".out"))})
-
-
-UNESC = {"n": "\n", "r": "\r", "t": "\t", "f": "\f", "v": "\v"}
-ESC_RX = re.compile(r"\\(?:[nrtfv]|x[0-9a-fA-F]{2}|u[0-9a-fA-F]{4})")
-
-
-def unescape(text):
-    """A tick of the doc as the text it stands for: the doc spells a control or non-ASCII character with backslash text
-    (a letter of n r t f v, x and two hex digits, u and four), so a tick never holds a raw control character."""
-    def one(m):
-        s = m.group(0)[1:]
-        return UNESC[s] if s in UNESC else chr(int(s[1:], 16))
-    return ESC_RX.sub(one, text)
-
-
-def esc(text):
-    """The doc's spelling of a text, the inverse of unescape: a letter for newline, return, tab, form feed and vertical
-    tab, x and two hex digits for any other control, u and four for each non-ASCII character; a backslash has no
-    spelling here (no row holds one)."""
-    assert "\\" not in text, "a tick text holds no backslash"
-    back = {v: k for k, v in UNESC.items()}
-    out = []
-    for ch in text:
-        c = ord(ch)
-        if ch in back:
-            out.append("\\" + back[ch])
-        elif c < 32 or c == 127:
-            out.append("\\x%02x" % c)
-        elif c > 127:
-            assert c <= 0xFFFF, "a tick spells only the first plane"
-            out.append("\\u%04x" % c)
-        else:
-            out.append(ch)
-    return "".join(out)
 
 
 def doc_problems(cid, text=None):
@@ -1597,7 +1736,7 @@ def cases(table, cid):
 
 
 DOC_FAULTS = [  # (claim, case, find (once in the claim's section), replace, a phrase of the problem it must give)
-    (C09, "row-renamed", "- 09o an id with dots", "- 09p an id with dots", "the Rows of C-GLB-09 name"),
+    (C09, "row-renamed", "- 09o an id with dots", "- 09y an id with dots", "the Rows of C-GLB-09 name"),
     (C09, "word-dropped", "failures, error, errors (ASCII", "failures, error (ASCII", "the outcome words"),
     (C09, "list-renamed", '"no_result": […]}', '"no_results": […]}', "the four lists"),
     (C09, "tick-changed", "`13 passengers`, `pass_count 3`, `Ran 15", "`13 passenger`, `pass_count 3`, `Ran 15",
