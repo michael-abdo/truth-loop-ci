@@ -256,9 +256,9 @@
    "today": "red: TL0 is the child today and makes no judge-runs-check call"
   },
   "05i": {
-   "why": "lanes, R 2: one relay; S holds one survivor per lane, in LANES order",
+   "why": "gate, lanes [lane-a, lane-b], R 2: one relay; the second facts-write after it holds S, one survivor per lane in LANES order (both lanes unchecked here)",
    "setup": {
-    "mode": "plain",
+    "mode": "gate",
     "lanes": "ab",
     "args": {
      "judge_round": 2,
@@ -270,11 +270,130 @@
    "expect": {
     "labels": {
      "equivalents-judge": 1,
-     "review-merge": 1
+     "review-merge": 1,
+     "facts-write": 2,
+     "facts-commit": 2
     },
     "s_mutants": [
      "lane lane-a unchecked: no coverage entry; saved runs not counted (report unreadable)",
      "lane lane-b unchecked: no coverage entry; saved runs not counted (report unreadable)"
+    ]
+   },
+   "today": "red: TL0 is the child today and makes no judge-runs-check call"
+  },
+  "05j": {
+   "why": "plain, R 3 of C 4 (FROZEN, a round after the second): the relay still runs right after the judge",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 3,
+     "judge_cap": 4,
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1
+    },
+    "s_mutants": [
+     "lane all unchecked: no coverage entry; saved runs not counted (report unreadable)"
+    ]
+   },
+   "today": "red: TL0 is the child today and makes no judge-runs-check call"
+  },
+  "05k": {
+   "why": "gate, R 3 of C 3 (CONFIRM ONLY, the cap round): the relay still runs, and the second facts-write after it holds S",
+   "setup": {
+    "mode": "gate",
+    "args": {
+     "judge_round": 3,
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1,
+     "facts-write": 2,
+     "facts-commit": 2
+    },
+    "s_mutants": [
+     "lane all unchecked: no coverage entry; saved runs not counted (report unreadable)"
+    ]
+   },
+   "today": "red: TL0 is the child today and makes no judge-runs-check call"
+  },
+  "05l": {
+   "why": "gate, R 1, S empty (coverage planted 2, run 2, unrun 0; the relay counts 2 pairs): the second facts-write and its commit still run, then TL0's handoff call, the last call",
+   "setup": {
+    "mode": "gate",
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/runs"
+    },
+    "judge": {
+     "model-c": {
+      "checked": 2,
+      "survivors": [],
+      "equivalent": [
+       {
+        "mutant": "M2",
+        "reason": "no input the claims allow tells them apart"
+       }
+      ],
+      "summary": "two checked, none survives",
+      "coverage": [
+       {
+        "lane": "all",
+        "planted": 2,
+        "run": 2,
+        "unrun": 0,
+        "why": ""
+       }
+      ]
+     }
+    },
+    "answers": {
+     "judge-runs-check": {
+      "ok": true,
+      "exit": 0,
+      "report": "{\"ok\":true,\"lanes\":{\"all\":{\"pairs\":[\"f1\",\"g1\"],\"patch_only\":[],\"out_only\":[],\"no_result\":[]}}}"
+     }
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1,
+     "facts-write": 2,
+     "facts-commit": 2,
+     "handoff": 1
+    },
+    "s_mutants": []
+   },
+   "today": "red: TL0 is the child today and makes no judge-runs-check call"
+  },
+  "05m": {
+   "why": "plain, R 1, the judge reports a survivor of its own (M7): the relay still runs, and S = M7, then the lane survivor",
+   "setup": {
+    "mode": "plain",
+    "args": {
+     "judge_round": 1,
+     "judge_runs_dir": "@OUT@/runs"
+    },
+    "judge": {
+     "model-c": "survivors"
+    }
+   },
+   "expect": {
+    "labels": {
+     "equivalents-judge": 1
+    },
+    "s_mutants": [
+     "M7",
+     "lane all unchecked: no coverage entry; saved runs not counted (report unreadable)"
     ]
    },
    "today": "red: TL0 is the child today and makes no judge-runs-check call"
@@ -577,6 +696,147 @@
    "problem_contains": "the calls after the relay differ from TL0(row, S)'s"
   },
   {
+   "name": "relay-skipped-at-the-cap",
+   "why": "no relay in the cap round (R = C): S = the judge's survivors only",
+   "rows": [
+    "05k"
+   ],
+   "edits": [
+    {
+     "find": "let JSURV = ROUND ? await jSurvivors(equiv) : null",
+     "replace": "let JSURV = ROUND ? (JR === JC ? [...equiv.survivors] : await jSurvivors(equiv)) : null"
+    }
+   ],
+   "problem_contains": "judge-runs-check calls (exactly one expected"
+  },
+  {
+   "name": "relay-skipped-after-round-2",
+   "why": "no relay from round 3 on",
+   "rows": [
+    "05j",
+    "05k"
+   ],
+   "edits": [
+    {
+     "find": "let JSURV = ROUND ? await jSurvivors(equiv) : null",
+     "replace": "let JSURV = ROUND ? (JR > 2 ? [...equiv.survivors] : await jSurvivors(equiv)) : null"
+    }
+   ],
+   "problem_contains": "judge-runs-check calls (exactly one expected"
+  },
+  {
+   "name": "relay-skipped-when-the-judge-has-survivors",
+   "why": "no relay when the judge already lists a survivor: S = the judge's survivors only",
+   "rows": [
+    "05m"
+   ],
+   "edits": [
+    {
+     "find": "let JSURV = ROUND ? await jSurvivors(equiv) : null",
+     "replace": "let JSURV = ROUND ? (equiv.survivors.length ? [...equiv.survivors] : await jSurvivors(equiv)) : null"
+    }
+   ],
+   "problem_contains": "judge-runs-check calls (exactly one expected"
+  },
+  {
+   "name": "facts-write-skipped-when-s-is-empty",
+   "why": "gate: the second facts-write left out when S is empty",
+   "rows": [
+    "05l"
+   ],
+   "edits": [
+    {
+     "find": "if (GATE) await writeFacts(JSURV ? { ...equiv, survivors: JSURV } : equiv, equivBy)\n",
+     "replace": "if (GATE && !(JSURV && JSURV.length === 0)) await writeFacts(JSURV ? { ...equiv, survivors: JSURV } : equiv, equivBy)\n"
+    }
+   ],
+   "problem_contains": "the calls after the relay differ from TL0(row, S)'s"
+  },
+  {
+   "name": "facts-write-skipped-at-the-cap",
+   "why": "gate: the second facts-write left out in the cap round",
+   "rows": [
+    "05k"
+   ],
+   "edits": [
+    {
+     "find": "if (GATE) await writeFacts(JSURV ? { ...equiv, survivors: JSURV } : equiv, equivBy)\n",
+     "replace": "if (GATE && !(ROUND && JR === JC)) await writeFacts(JSURV ? { ...equiv, survivors: JSURV } : equiv, equivBy)\n"
+    }
+   ],
+   "problem_contains": "the calls after the relay differ from TL0(row, S)'s"
+  },
+  {
+   "name": "second-lane-survivor-dropped",
+   "why": "S keeps one lane survivor only: the second lane's is dropped",
+   "rows": [
+    "05i"
+   ],
+   "edits": [
+    {
+     "find": "  return [...eq.survivors, ...jLaneSurvivors(eq, a)]",
+     "replace": "  return [...eq.survivors, ...jLaneSurvivors(eq, a).slice(0, 1)]"
+    }
+   ],
+   "problem_contains": "the calls after the relay differ from TL0(row, S)'s"
+  },
+  {
+   "name": "lane-survivors-reversed",
+   "why": "S lists the lane survivors in reverse LANES order",
+   "rows": [
+    "05i"
+   ],
+   "edits": [
+    {
+     "find": "  return [...eq.survivors, ...jLaneSurvivors(eq, a)]",
+     "replace": "  return [...eq.survivors, ...jLaneSurvivors(eq, a).reverse()]"
+    }
+   ],
+   "problem_contains": "the calls after the relay differ from TL0(row, S)'s"
+  },
+  {
+   "name": "judge-effort-medium-in-round",
+   "why": "the first judge call at effort medium in round mode",
+   "rows": [
+    "05a"
+   ],
+   "edits": [
+    {
+     "find": "model: recheckModel, effort: 'high', schema: ROUND ? SB : EQUIV_SCHEMA })",
+     "replace": "model: recheckModel, effort: ROUND ? 'medium' : 'high', schema: ROUND ? SB : EQUIV_SCHEMA })"
+    }
+   ],
+   "problem_contains": "judge call 1: effort"
+  },
+  {
+   "name": "judge-fallback-effort-medium-in-round",
+   "why": "the fallback judge call at effort medium in round mode",
+   "rows": [
+    "05c"
+   ],
+   "edits": [
+    {
+     "find": "model: recheckAlt, effort: 'high', schema: ROUND ? SB : EQUIV_SCHEMA })",
+     "replace": "model: recheckAlt, effort: ROUND ? 'medium' : 'high', schema: ROUND ? SB : EQUIV_SCHEMA })"
+    }
+   ],
+   "problem_contains": "judge call 2: effort"
+  },
+  {
+   "name": "judge-phase-changed-in-round",
+   "why": "the first judge call names another phase in round mode",
+   "rows": [
+    "05a"
+   ],
+   "edits": [
+    {
+     "find": "{ label: 'equivalents-judge', phase: 'Review', model: recheckModel",
+     "replace": "{ label: 'equivalents-judge', phase: ROUND ? 'Judge' : 'Review', model: recheckModel"
+    }
+   ],
+   "problem_contains": "judge call 1: opts_phase"
+  },
+  {
    "name": "null-target-base",
    "why": "B_f: the rows on TL0 itself (no relay) read red; 05d holds today and is left out",
    "rows": [
@@ -587,7 +847,11 @@
     "05f",
     "05g",
     "05h",
-    "05i"
+    "05i",
+    "05j",
+    "05k",
+    "05l",
+    "05m"
    ],
    "target": "base",
    "problem_contains": "judge-runs-check calls (exactly one expected"

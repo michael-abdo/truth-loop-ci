@@ -462,8 +462,9 @@ rule.
 **Predicate.** With judge_round present, for each `equivalents-judge` call (the first model's and the fallback's; equal
 counts on both sides, at least one): P = T₀⁻ + `\n` + JB + Kx, with KIND chosen by the round kind of R and C alone, LANES
 and D from the row. So SAFETY stays where T₀ holds it, JB follows it, and Kx stays last (C-TRUTH-32's carried text
-before SAFETY, slice A's K at the end). Two rows that differ only in R (BASE, kill_sha and D fixed) give judge prompts
-that differ only in the KIND line.
+before SAFETY, slice A's K at the end). JB names BASE, kill_sha, C and D whole, as the row gives them (nothing cut,
+escaped or encoded), and LANES is `["all"]` unless test_units is a non-empty array. Two rows that differ only in R (BASE,
+kill_sha and D fixed) give judge prompts that differ only in the KIND line.
 **Scope** TL. **Evidence** E3 + E1.
 **Rows.**
 - 03a lanes [lane-a, lane-b], R 1, judge_cap absent → the FRESH line `Judge round 1 of 3 (FRESH): …`, LANES
@@ -484,20 +485,35 @@ that differ only in the KIND line.
 - 03m 03c run twice → identical records.
 - 03n lanes given as [lane-b, lane-a] → LANES `["lane-b","lane-a"]` (the order given, never sorted).
 - 03o 03c as R 2 and as R 3 with C 4 (both FROZEN) → the two judge prompts differ only in `round 2` / `round 3`.
+- 03p test_units `[]`, R 1 → LANES `["all"]` (an empty array holds no lanes; it never means lane mode).
+- 03q one lane [lane-a], R 1 → LANES `["lane-a"]` (one lane is lane mode, never `["all"]`).
+- 03r R 2, C 3, judge_base_sha `0123456789abcdef0123456789abcdef01234567`, kill_sha
+  `fedcba9876543210fedcba9876543210fedcba98` → the FROZEN line names `git diff <BASE>..<kill_sha>` with both whole, then
+  Kx = `\nKILL <kill_sha>`.
+- 03s R 1, judge_cap 5 → `Judge round 1 of 5 (FRESH): …` (the cap given, never a default).
+- 03t D `@OUT@/q"r$&s\t` (a double quote, `$&` and a backslash) → RUNS names D verbatim at every mention: not escaped,
+  not encoded, `$&` not expanded.
 
 **Violation.** JB missing, partial, reordered or doubled; a KIND line of the wrong kind (FROZEN at R = C, FRESH at
-R ≥ 2, CONFIRM before the cap); BASE and kill_sha swapped; LANES sorted, from another list, or not as J; JB before
-SAFETY, inside T₀⁻ or after Kx; JB on one of two judge calls only; a line of T₀⁻ changed.
+R ≥ 2, CONFIRM before the cap), or a FRESH line naming a cap other than C; BASE and kill_sha swapped or cut short; D
+escaped, URL-encoded or filled by a replace pattern (`$&`); LANES sorted, from another list, not as J, read from an empty
+test_units, or `["all"]` for one lane; JB before SAFETY, inside T₀⁻ or after Kx; JB on one of two judge calls only; a line
+of T₀⁻ changed.
 **B_f.** The rows on TL₀ (no JB) → red; samples with each fault below. **B_o.** The first real round that passes
 judge_round: the orchestrator reads its judge prompt in the transcript and finds JB of its kind before the KILL line.
-**Mutants.** frozen while `R <= C - 1` read as `R <= C` (03d, 03e); FROZEN only at R = 2 (03f, 03g); FRESH while R ≤ 2
-(03c); C hard-coded 3 (03f); BASE and kill_sha swapped (03c); D left out of RUNS; LANES sorted (03n); LANES as
-`lane-a, lane-b` without J (03a); JB on the fallback call only (03h) or on the first call only (03h); Kx before JB (03c,
-03j); JB before SAFETY (03i); the TAG line dropped (every row); the COVERAGE line's `in that order` dropped (every row);
-D written through Q in RUNS (03k); null-oracle: one word of a KIND line perturbed.
+**Mutants.** frozen while `R <= C - 1` read as `R <= C` (03d, 03e); FROZEN only at R = 2 (03f, 03g, 03o); FRESH while
+R ≤ 2 (03c); C hard-coded 3 (03f); the FRESH line's cap hard-coded 3 (03s); BASE and kill_sha swapped (03c); BASE cut to
+7 digits, kill_sha cut to 7 digits (03r); D left out of RUNS (03b, 03k); D written through Q in RUNS (03k); D
+JSON-escaped, URL-encoded or filled by a replace pattern (03t); LANES sorted (03n); LANES as `lane-a, lane-b` without J
+(03a); LANES read from an empty test_units (03p); one lane read as `["all"]` (03q); JB on the fallback call only (03h) or
+on the first call only (03h); Kx before JB (03c, 03j); JB before SAFETY (03i); the TAG line dropped (every row); the
+COVERAGE line's `in that order` dropped (every row); the null-target: TL₀ itself (every row); null-oracle: one word of a
+KIND line perturbed (03c, 03f), one lane name of LANES perturbed (03a).
 **Tautology.** T₀⁻ comes from TL₀'s own record for the same row and JB from this doc; never the build's text. A whole
 prompt compare, so JB anywhere else reads red. Rows 03d, 03e, 03f and 03g fix both sides of each kind boundary; 03o
-shows the round number, and nothing else, picks the words.
+shows the round number, and nothing else, picks the words; rows 03p to 03t put the args at their corners (an empty
+test_units, one lane, 40-digit shas, a cap of 5, a D with a quote, `$&` and a backslash), so a build that cuts, escapes,
+encodes or re-reads a value reads red.
 **Today.** red.
 
 #### C-GLB-04 · In round mode, the judge schema requires a coverage list and a fail tag on each survivor, and nothing else changes
@@ -510,40 +526,58 @@ relay's: J(CS), C-GLB-05).
 **Violation.** The counts typed `number`; the enum widened, reordered or upper-cased; `fail` or `coverage` not required;
 `coverage` placed before `summary`, inside the survivor item, or with `why` dropped; any further key (a `round`); the
 fallback call left with TL₀'s schema; the schema widened without judge_round (C-GLB-01).
-**B_f.** The rows on TL₀ (its schema lacks both insertions) → red.
+**B_f.** The rows on TL₀ (its schema lacks both insertions) → red. **B_o.** The first real round that passes
+judge_round: the judge's answer, read by the orchestrator in its transcript, holds a coverage list (one entry per lane)
+and a fail tag on every survivor.
 **Mutants.** each insertion missing (two); `fail` not required; `coverage` not required; the counts as `number`; the enum
-`['OPEN', 'CLOSED']`; `coverage` inserted before `summary`; `why` dropped; a key `round` added; the fallback call's
-schema left narrow (04c).
+`['OPEN', 'CLOSED']`, reordered or widened (04c); `coverage` inserted before `summary` or inside the survivor item; `why`
+dropped; a key `round` added; the fallback call's schema left narrow (04c); another call's schema widened (04d); the
+null-target: TL₀ itself (every row); null-oracle: one word of the SB enum perturbed (04a).
 **Tautology.** SB is TL₀'s schema plus this doc's insertions; the key order counts because the whole schema text is
 compared (C-GLUE-04's whole-schema rule), so a build cannot pass by matching top-level key names.
 **Today.** red.
 
 #### C-GLB-05 · In round mode, one count relay runs right after the judge answers, with an exact prompt; every other call stays today's
 
-**Predicate.** With judge_round present and a judge call that answers, the record holds exactly one call labelled
-`judge-runs-check`, placed right after that answering judge call (the first model's, else the fallback's), with model
-`sonnet`, effort `low`, phase `Review`, schema text J(CS) and prompt RC. When no judge model answers, the run throws TL₀'s
-`equivalents-judge: no model answered — …` message and holds no count relay. Every call before the first judge call
-equals TL₀'s call for the same row, so every call up to the review's end replays from the workflow cache; every call
-after the relay equals TL₀(row, S)'s call in the same place after its judge call (a facts-write prompt holds J of S,
-C-GLB-08), and when S is empty the handoff call follows and equals TL₀'s.
+**Predicate.** With judge_round present (in every round, R = 1 up to R = C) and a judge call that answers (whatever it
+answers), the record holds exactly one call labelled `judge-runs-check`, placed right after that answering judge call
+(the first model's, else the fallback's), with model `sonnet`, effort `low`, phase `Review`, schema text J(CS) and prompt
+RC. When no judge model answers, the run throws TL₀'s `equivalents-judge: no model answered — …` message and holds no
+count relay. Each judge call keeps TL₀'s label, model, effort and phase. Every call before the first judge call equals
+TL₀'s call for the same row, so every call up to the review's end replays from the workflow cache; every call after the
+relay equals TL₀(row, S)'s call in the same place after its judge call (a facts-write prompt holds J of S, C-GLB-08, so
+only a gate row shows S), and when S is empty the run goes on to the handoff call, the last call, which equals TL₀'s.
 **Scope** TL. **Evidence** E3 + E1.
 **Rows.** 05a plain, R 1, D `@OUT@/runs`; 05b gate (the relay sits before facts-write); 05c the judge's first model
 answers nothing (the relay follows the second judge call); 05d no judge model answers → TL₀'s throw, no relay; 05e
 kill_sha and kill_note `acme` → RC ends with Kx; 05f D `@OUT@/it's-r2` → RC's command line holds Q(D) =
 `'@OUT@/it'\''s-r2'` with the token filled; 05g scripts_dir `acme-tools/truth` → the command line names
-`acme-tools/truth/judge_runs_check.py`; 05h S empty → the handoff call follows the relay and equals TL₀'s; 05i lanes,
-R 2.
-**Violation.** No relay, or two; the relay before the judge, before the fallback call, or after facts-write; another
-model, effort, phase, schema or label; the command without `-I`, with D unquoted, or naming another script folder; K
-missing while kill_sha is present; a relay when no judge answered; any other call changed.
-**B_f.** The rows on TL₀ (no relay) → red; samples with each fault.
-**Mutants.** no relay; the relay before the judge; the relay after facts-write (05b); the relay after the first judge
-call even when it answered nothing (05c); a relay on the no-answer branch (05d); `python3` without `-I`; D unquoted
-(05f); Kx missing (05e); effort `medium`; schema RECHECK; the script folder hard-coded (05g); the relay prompt naming the
-review worktree; null-oracle: one word of RC perturbed.
+`acme-tools/truth/judge_runs_check.py`; 05h S empty → the handoff call follows the relay and equals TL₀'s; 05i gate,
+lanes [lane-a, lane-b], R 2 → the second facts-write holds S, one survivor per lane in LANES order; 05j plain, R 3 of C
+4 → the relay runs after round 2; 05k gate, R 3 of C 3 → the relay runs in the cap round, and the second facts-write
+follows it; 05l gate, R 1, S empty → facts-write and facts-commit, then TL₀'s handoff call, the last call; 05m plain, R
+1, the judge lists a survivor of its own (M7) → the relay still runs.
+**Violation.** No relay, or two; the relay before the judge, before the fallback call, or after facts-write; no relay at
+the cap, after round 2, or when the judge lists a survivor; another model, effort, phase, schema or label; the command
+without `-I`, with D unquoted, or naming another script folder; K missing while kill_sha is present; a relay when no
+judge answered; the second facts-write skipped (S empty, or the cap round); a lane survivor dropped, or the lane
+survivors out of LANES order; a judge call changed in effort, phase, model or label; any other call changed.
+**B_f.** The rows on TL₀ (no relay) → red; samples with each fault. **B_o.** The first real round that passes
+judge_round: the orchestrator reads one `judge-runs-check` call right after the judge call in its transcript, with RC as
+its prompt and the printed JSON in its answer.
+**Mutants.** no relay (05a, 05h, 05i) or two; the relay before the judge; the relay after facts-write (05b); the relay
+after the first judge call even when it answered nothing (05c); a relay on the no-answer branch (05d); a relay on another
+model, label or phase; `python3` without `-I`; D unquoted (05f); Kx missing (05e); effort `medium`; schema RECHECK; the
+script folder hard-coded (05g); the relay prompt naming the review worktree; a call between the two judge calls (05c); a
+round run that always throws (05h); a call before the judge changed (05a, 05i); a facts-write without the lane survivors
+(05b); no relay at the cap (05k), after round 2 (05j, 05k) or when the judge lists a survivor (05m); no second
+facts-write when S is empty (05l) or in the cap round (05k); the second lane's survivor dropped or the lane survivors
+reversed (05i); a judge call at effort `medium` (05a, 05c) or in another phase (05a); the null-target: TL₀ itself (every
+row but 05d); null-oracle: one word of RC (05a) and one word of a reason in S (05b) perturbed.
 **Tautology.** Position by index and equal counts; RC and Q from this doc; the calls before the judge and after the relay
-compared whole, so a build that moves the relay or edits a neighbour reads red.
+compared whole, so a build that moves the relay or edits a neighbour reads red. The judge calls keep TL₀'s label, model,
+effort and phase, compared call by call. Rows 05i, 05k and 05l run in gate mode because only the second facts-write shows
+S; 05j and 05k fix the rounds after the second.
 **Today.** red.
 
 #### C-GLB-06 · In round mode, the code adds one open survivor per lane whose coverage or saved runs do not check out, with every reason in order
