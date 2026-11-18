@@ -98,6 +98,7 @@ P_RELAY_PROMPT = "the authors relay's prompt differs from the claim's"
 P_ANSWER = "the authors program's answer differs from the committed authored_by"
 P_WRITES = "the authors program changed the repo"
 P_REFUSAL = "the refusal differs from the rule's"
+P_NO_ERROR = "the thrown value is no Error"
 P_MODEL = "the blind model differs from the rule's"
 P_LOGS12 = "logs differ from the anchor line, then the blind-model line"
 P_RAW = "String.raw literals"
@@ -822,6 +823,8 @@ def problems_12(case, text, tmpf, oracle):
         msg = REFUSED + want[1]
         if (rec["threw"], rec["returned"]) != (msg, None):
             p.append(f"{P_REFUSAL}: threw {rec['threw']!r}, want {msg!r}")
+        if rec["threw_name"] != "Error":  # EX0's own refusals throw `new Error(...)`; a caller reads e.message
+            p.append(f"{P_REFUSAL}: {P_NO_ERROR}: threw a {rec['threw_name']}, want an Error")
         if labs != ["anchor:start", "blind:authors"]:
             p.append(f"{P_REFUSAL}: the refusal must end the run before any builder: labels {short(labs, 500)}")
         if rec["logs"] != [anchor_line]:
@@ -1242,7 +1245,8 @@ def test_C_GLB_12_one_authors_relay_picks_the_blind_model_or_refuses(row, tmp_pa
     line and the heredoc block `cd REPO && python3 -I - <commit> <path> <<'PY'` ... `PY`, with no anchor digest; its
     answer picks M (the first of opus, fable, sonnet no test-author part matches: tests and every other string key but
     claims and review, lower-cased, split into name parts, matched by substring either way) or refuses with no_answer,
-    no_authors or no_model before any builder (the record anchor:start, blind:authors; today's anchor line alone);
+    no_authors or no_model before any builder, thrown as an Error (the record anchor:start, blind:authors; today's anchor
+    line alone);
     otherwise `blind lens on M` follows the anchor line and every blind call runs on M. 12u-12w run the program for real
     on a temp repo whose anchored commit, HEAD and working copy disagree: it prints {"authored_by": X} from the anchored
     commit (null when that text is no JSON, the path is missing, or the value is no object) and changes nothing. An
@@ -1265,7 +1269,8 @@ def test_C_GLB_12_mutants_turn_their_rows_red(name, tmp_path_factory):
     claims counted, kill_rows_after_build ignored, a blank tests value taken, a non-string read through J, two codes
     merged, a phase on the relay, the relay after the first builder, a second String.raw, an anchor digest in the
     prompt, a program that reads HEAD or the working copy, writes, or passes a non-object, no blind-model log line, the
-    blind lens on the review model, and a perturbed model each turn their rows red. Edge faults too: a match by prefix
+    blind lens on the review model, and a perturbed model each turn their rows red, as does a refusal thrown as a string or as a TypeError in place of an
+    Error (12f, 12j, 12o). Edge faults too: a match by prefix
     only or with empty parts kept, a split that keeps or cuts a wrong character (dot, underscore, dash, digit, white
     space, punctuation), a no-break space taken as text, the refusals checked in another order, a process_exit check
     looser than the number 0, a list value counted as a part, no relay for a legacy v1 anchor, and a program that keeps

@@ -2157,6 +2157,52 @@
    "problem_contains": "the refusal differs from the rule's"
   },
   {
+   "name": "refusal-thrown-as-a-string",
+   "rows": [
+    "12o",
+    "12j",
+    "12f"
+   ],
+   "edits": [
+    {
+     "find": "throw new Error('execute: blind lens refused: no_answer')",
+     "replace": "throw 'execute: blind lens refused: no_answer'"
+    },
+    {
+     "find": "throw new Error('execute: blind lens refused: no_authors')",
+     "replace": "throw 'execute: blind lens refused: no_authors'"
+    },
+    {
+     "find": "throw new Error('execute: blind lens refused: no_model')",
+     "replace": "throw 'execute: blind lens refused: no_model'"
+    }
+   ],
+   "problem_contains": "the thrown value is no Error"
+  },
+  {
+   "name": "refusal-thrown-as-a-TypeError",
+   "rows": [
+    "12o",
+    "12j",
+    "12f"
+   ],
+   "edits": [
+    {
+     "find": "throw new Error('execute: blind lens refused: no_answer')",
+     "replace": "throw new TypeError('execute: blind lens refused: no_answer')"
+    },
+    {
+     "find": "throw new Error('execute: blind lens refused: no_authors')",
+     "replace": "throw new TypeError('execute: blind lens refused: no_authors')"
+    },
+    {
+     "find": "throw new Error('execute: blind lens refused: no_model')",
+     "replace": "throw new TypeError('execute: blind lens refused: no_model')"
+    }
+   ],
+   "problem_contains": "the thrown value is no Error"
+  },
+  {
    "name": "no-model-falls-back",
    "rows": [
     "12f"
