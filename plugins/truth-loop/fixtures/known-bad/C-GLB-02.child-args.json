@@ -1416,6 +1416,148 @@
     ]
    },
    "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02j-nan": {
+   "why": "kill2: judge_cap NaN with a valid placeholder cap 3 (a JS object passed in process; the stub sets it inside the workflow's realm): never an integer, so refused naming judge_cap alone; without the hook the row reads good, so the hook is proven by the row itself",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_cap": 3,
+     "judge_runs_dir": "@OUT@/runs"
+    },
+    "nan_args": [
+     "judge_cap"
+    ]
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_cap"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02c-nan": {
+   "why": "kill2: judge_round NaN with judge_cap 5: refused by the round's own rule (names judge_round alone), never by the above-cap rule (which also names judge_cap)",
+   "setup": {
+    "args": {
+     "judge_round": 1,
+     "judge_cap": 5,
+     "judge_runs_dir": "@OUT@/runs"
+    },
+    "nan_args": [
+     "judge_round"
+    ]
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_round"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02q-in": {
+   "why": "kill2: the sha class, swept: judge_base_sha `abc` + one printable ASCII character outside 0-9a-f + `1234` (79 values, each run on its own, plain mode), every one refused naming judge_base_sha, zero calls",
+   "setup": {
+    "args": {
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs",
+     "judge_round": 2
+    },
+    "sweep": {
+     "arg": "judge_base_sha",
+     "at": "inside"
+    },
+    "modes": [
+     "plain"
+    ]
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_base_sha"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02q-end": {
+   "why": "kill2: the sha class, swept at the tail: judge_base_sha `abc1234` + one printable ASCII character outside 0-9a-f (79 values, each run on its own, plain mode), every one refused naming judge_base_sha, zero calls",
+   "setup": {
+    "args": {
+     "judge_base_sha": "abc1234",
+     "kill_sha": "def5678",
+     "judge_runs_dir": "@OUT@/runs",
+     "judge_round": 2
+    },
+    "sweep": {
+     "arg": "judge_base_sha",
+     "at": "tail"
+    },
+    "modes": [
+     "plain"
+    ]
+   },
+   "expect": {
+    "kind": "bad",
+    "names": [
+     "judge_base_sha"
+    ]
+   },
+   "today": "red: TL0 reads none of the four args, so the row runs on past its first agent call"
+  },
+  "02as-in": {
+   "why": "kill2: kill_sha's class (slice A's own pattern, TL0's check) swept inside: kill_sha `abc` + one printable ASCII character outside 0-9a-f + `1234 (79 values, plain mode) beside a valid round: TL0's message for each value, zero calls (C-GLUE-05's own rows hold no dash, underscore, dot or git suffix)",
+   "setup": {
+    "args": {
+     "judge_base_sha": "abc1234",
+     "kill_sha": "abc1234",
+     "judge_runs_dir": "@OUT@/runs",
+     "judge_round": 2
+    },
+    "sweep": {
+     "arg": "kill_sha",
+     "at": "inside"
+    },
+    "modes": [
+     "plain"
+    ]
+   },
+   "expect": {
+    "kind": "today",
+    "today_has": [
+     "kill_sha must be 7 to 40 lower-case hex characters"
+    ]
+   },
+   "pair": "02a",
+   "today": "holds (TL0 throws its own kill_sha check first, with zero calls); paired with 02a: red"
+  },
+  "02as-end": {
+   "why": "kill2: kill_sha's class (slice A's own pattern, TL0's check) swept at the tail: kill_sha `abc1234` + one printable ASCII character outside 0-9a-f (79 values, plain mode) beside a valid round: TL0's message for each value, zero calls (C-GLUE-05's own rows hold no dash, underscore, dot or git suffix)",
+   "setup": {
+    "args": {
+     "judge_base_sha": "abc1234",
+     "kill_sha": "abc1234",
+     "judge_runs_dir": "@OUT@/runs",
+     "judge_round": 2
+    },
+    "sweep": {
+     "arg": "kill_sha",
+     "at": "tail"
+    },
+    "modes": [
+     "plain"
+    ]
+   },
+   "expect": {
+    "kind": "today",
+    "today_has": [
+     "kill_sha must be 7 to 40 lower-case hex characters"
+    ]
+   },
+   "pair": "02a",
+   "today": "holds (TL0 throws its own kill_sha check first, with zero calls); paired with 02a: red"
   }
  },
  "mutants": [
@@ -2721,6 +2863,163 @@
     }
    ],
    "problem_contains": "other new args"
+  },
+  {
+   "name": "sha-class-takes-an-underscore",
+   "why": "the sha class `[0-9a-f_]`: an underscore passes, inside or at the tail (kill2: the judge's survivor, closed as a class by the sweep rows)",
+   "rows": [
+    "02q-in",
+    "02q-end"
+   ],
+   "edits": [
+    {
+     "find": "/^[0-9a-f]{7,40}$/.test(A.judge_base_sha)",
+     "replace": "/^[0-9a-f_]{7,40}$/.test(A.judge_base_sha)"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "sha-class-a-to-g",
+   "why": "the sha class `[0-9a-g]`: the letter g passes (`develop` still fails: the sweep holds g beside the other characters)",
+   "rows": [
+    "02q-in",
+    "02q-end"
+   ],
+   "edits": [
+    {
+     "find": "/^[0-9a-f]{7,40}$/.test(A.judge_base_sha)",
+     "replace": "/^[0-9a-g]{7,40}$/.test(A.judge_base_sha)"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "sha-class-takes-a-dot",
+   "why": "the sha class `[0-9a-f.]`: a dot passes, inside or at the tail",
+   "rows": [
+    "02q-in",
+    "02q-end"
+   ],
+   "edits": [
+    {
+     "find": "/^[0-9a-f]{7,40}$/.test(A.judge_base_sha)",
+     "replace": "/^[0-9a-f.]{7,40}$/.test(A.judge_base_sha)"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "sha-takes-a-git-suffix",
+   "why": "the sha pattern `^[0-9a-f]{7,40}[~^]?$`: a git suffix `~` or `^` at the tail passes",
+   "rows": [
+    "02q-end"
+   ],
+   "edits": [
+    {
+     "find": "/^[0-9a-f]{7,40}$/.test(A.judge_base_sha)",
+     "replace": "/^[0-9a-f]{7,40}[~^]?$/.test(A.judge_base_sha)"
+    }
+   ],
+   "problem_contains": "agent calls"
+  },
+  {
+   "name": "kill-sha-class-takes-an-underscore",
+   "why": "kill_sha's class `[0-9a-f_]` (TL0's own check, left in the sample as it is): an underscore passes, inside or at the tail",
+   "rows": [
+    "02as-in",
+    "02as-end"
+   ],
+   "edits": [
+    {
+     "find": "/^[0-9a-f]{7,40}$/.test(KILL_SHA_ARG)",
+     "replace": "/^[0-9a-f_]{7,40}$/.test(KILL_SHA_ARG)"
+    }
+   ],
+   "problem_contains": "is not TL0's"
+  },
+  {
+   "name": "kill-sha-class-a-to-g",
+   "why": "kill_sha's class `[0-9a-g]`",
+   "rows": [
+    "02as-in",
+    "02as-end"
+   ],
+   "edits": [
+    {
+     "find": "/^[0-9a-f]{7,40}$/.test(KILL_SHA_ARG)",
+     "replace": "/^[0-9a-g]{7,40}$/.test(KILL_SHA_ARG)"
+    }
+   ],
+   "problem_contains": "is not TL0's"
+  },
+  {
+   "name": "kill-sha-class-takes-a-dot",
+   "why": "kill_sha's class `[0-9a-f.]`",
+   "rows": [
+    "02as-in",
+    "02as-end"
+   ],
+   "edits": [
+    {
+     "find": "/^[0-9a-f]{7,40}$/.test(KILL_SHA_ARG)",
+     "replace": "/^[0-9a-f.]{7,40}$/.test(KILL_SHA_ARG)"
+    }
+   ],
+   "problem_contains": "is not TL0's"
+  },
+  {
+   "name": "kill-sha-takes-a-git-suffix",
+   "why": "kill_sha's pattern `^[0-9a-f]{7,40}[~^]?$`",
+   "rows": [
+    "02as-end"
+   ],
+   "edits": [
+    {
+     "find": "/^[0-9a-f]{7,40}$/.test(KILL_SHA_ARG)",
+     "replace": "/^[0-9a-f]{7,40}[~^]?$/.test(KILL_SHA_ARG)"
+    }
+   ],
+   "problem_contains": "is not TL0's"
+  },
+  {
+   "name": "cap-integer-test-by-modulo",
+   "why": "the cap's integer test as `typeof v !== 'number' || v < 2 || v % 1`: NaN passes it (NaN % 1 is NaN), and the above-cap rule then names judge_round too",
+   "rows": [
+    "02j-nan"
+   ],
+   "edits": [
+    {
+     "find": "!(Number.isInteger(A.judge_cap) && A.judge_cap >= 2)",
+     "replace": "(typeof A.judge_cap !== 'number' || A.judge_cap < 2 || A.judge_cap % 1)"
+    }
+   ],
+   "problem_contains": "other new args"
+  },
+  {
+   "name": "round-integer-test-by-modulo",
+   "why": "the round's integer test as `typeof R !== 'number' || R < 1 || R % 1`: NaN passes it, and the above-cap rule (NaN <= C is false) names judge_cap too",
+   "rows": [
+    "02c-nan"
+   ],
+   "edits": [
+    {
+     "find": "if (!(Number.isInteger(R) && R >= 1))",
+     "replace": "if (typeof R !== 'number' || R < 1 || R % 1)"
+    }
+   ],
+   "problem_contains": "other new args"
+  },
+  {
+   "name": "null-oracle-doc-row-dropped",
+   "why": "R18 null-oracle: the doc's row list read without 02q-dash, so the row the claims doc names reads as one the doc lacks (the rows-listed guard, doc side)",
+   "rows": [
+    "02q-dash"
+   ],
+   "oracle": {
+    "doc_rows_drop": "02q-dash"
+   },
+   "problem_contains": "the doc defines"
   }
  ]
 }

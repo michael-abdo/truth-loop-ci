@@ -349,7 +349,9 @@ from the lane-mode answer's `coverage` entries, or the count relay run there: on
 returned judge answer from today's four keys (01h: the `coverage` list goes missing); keep every key a survivor carries
 in the facts (01f-gate: a `fail` tag leaks into the facts-write prompt). A sample that names runs turns its rows red in
 exactly those runs and in no other; every row stands in at least one sample's list (the rows-covered guard).
-**Mutants.** the samples above; the null-target is TL₀ itself, which passes every row (these rows hold today).
+**Mutants.** the samples above; the null-target is TL₀ itself, which passes every row (these rows hold today); and a
+null-oracle: the doc's row list read without 01a (null-oracle-doc-row-dropped: the rows-listed guard's doc side, a row the
+doc's list lacks reads red).
 **Tautology.** TL₀ comes by git show at the pinned digest; the stub starts a fresh node process per run and throws on the
 clock and on random numbers. The rows whose judge answer carries the round-mode keys (01f, 01g, 01h, 01i, and the
 extensions 01f-gate and 01k) carry the weight: a build that keys its behaviour off the answer's shape instead of the arg
@@ -397,10 +399,17 @@ judge_cap: 02k-r2 `2.5` at R 2; 02j-inf `Infinity` (R 1; JS reads JSON `1e999` a
 trip turns it into null, so the row names `infinite_args`, keys the stub sets to Infinity inside the workflow's realm,
 beside `undefined_args`). judge_round: 02c-inf `Infinity` (the same way) with judge_cap `5`: the message names
 judge_round alone (an Infinity that slips past the round's own test lands on the above-cap rule, which names judge_cap
-too). judge_base_sha (R 2, kill_sha `def5678`): 02o-undef present with the value `undefined`;
+too). NaN beside the Infinity rows (a caller that passes a JS object in process can hand the child a NaN; the stub's
+`nan_args` sets the key to NaN inside the workflow's realm, as `infinite_args` does Infinity): 02j-nan `NaN` as
+judge_cap (R 1, a valid placeholder cap 3, so the row reads bad only through the hook: names judge_cap alone) and 02c-nan
+`NaN` as judge_round with judge_cap `5` (names judge_round alone; a NaN that slips past the round's own test lands on the
+above-cap rule, `NaN <= C` being false, which names judge_cap too). judge_base_sha (R 2, kill_sha `def5678`): 02o-undef present with the value `undefined`;
 02q-number the number `1234567` (all digits: the pattern matches its text, but the value holds no string); 02q-newline
 `"abc1234\n"` (a git read's raw output); 02q-word `"develop"` (7 lower-case letters, not all hex); 02q-dash
-`"abc-1234"` (a dash: the class is the 16 hex digits, nothing else). judge_runs_dir:
+`"abc-1234"` (a dash: the class is the 16 hex digits, nothing else); and the class itself, two generated rows, each the
+whole family (79 values, one per printable ASCII character outside 0-9a-f, each run on its own in plain mode, each held
+to the row's expectation): 02q-in `abc` + the character + `1234`, 02q-end `abc1234` + the character (so an underscore, a
+dot, a letter up to `g` and a git suffix `~` or `^` at the tail all read red, as does any other character). judge_runs_dir:
 02w-r3 missing at R 3 (judge_base_sha `abc1234`, kill_sha `def5678`); 02w-undef present with the value `undefined` (R 1);
 02aa-r2 `@OUT@/runs/` at R 2; 02ae-nbsp `@OUT@/runs` + U+00A0 + `r1` (white space is `\s`, not the ASCII blanks alone);
 02ao-double repo passed as `@REPO@//` and D `@REPO@/runs` (every trailing slash of the repo goes, not one). 02a-pipeline
@@ -409,7 +418,10 @@ judge_round `0` in the pipeline's child args (test_command alone, then with gate
 ` [facts-sha256: none]`; 02aq the same without gate_scripts_dir → no tail; 02ar `target` missing and judge_round `0` →
 TL₀'s missing-args message; 02as kill_sha `"XYZ"` and judge_round `0` → TL₀'s kill_sha message; 02at lanes with the bad
 key `Lane-A` and judge_round `0` → the judge_round message, zero calls; 02au resumed claims (claims_branch, claims_sha)
-and judge_round `0` → zero calls.
+and judge_round `0` → zero calls. kill_sha's own class (slice A's check, TL₀'s, which runs before the new ones): 02as-in
+and 02as-end, each the whole family as 02q-in and 02q-end are (79 values in plain mode; judge_round 2 and a valid
+judge_base_sha beside), each value → TL₀'s kill_sha message, zero calls (slice A's own rows for kill_sha hold letters
+past `f`, a space and a newline, no dash, underscore, dot or git suffix).
 **Rows (good: these checks let them through).** 02av R 1, D `@OUT@/runs`; 02aw R 2, judge_base_sha `abc1234`, kill_sha
 `def5678`, D; 02ax R 3 with judge_cap absent, judge_base_sha 40 hex, kill_sha; 02ay R 5, judge_cap 7, judge_base_sha,
 kill_sha; 02az R 1, judge_cap 2; 02ba R 2, judge_cap 2 (a confirm round), judge_base_sha, kill_sha; 02bb D `@REPO@-runs`
@@ -424,7 +436,8 @@ with D `@OUT@/runs` (D starts the repo's text, not the repo's text + `/`: not ab
 goes); 02bd-note R 1 with kill_sha `def5678` and kill_note `acme`.
 **Violation.** A bad value that reaches an agent call, gets ignored, coerced (`"1"` read as 1, 1.5 floored, `null` read
 as absent, an upper-case sha lower-cased, the number 1234567 read as a sha, a trailing slash or a `.` part tidied away),
-let through by a loose test (a trailing newline or a letter past `f` in the sha; a no-break space in D) or refused only
+let through by a loose test (a trailing newline, a dash, an underscore, a dot, a git suffix or any letter or character
+past `f` in the sha, inside it or at its tail; a no-break space in D) or refused only
 after an agent call; a rule that holds in round 1 alone (the cap, the folder or a missing companion at R 2 or R 3); a
 companion present as `undefined` that counts as there; a message without the names its rule names, or with another name
 of N; a missing tail under the gate; a good value refused (a round beside test_command, resumed claims or kill_note; a
@@ -445,9 +458,17 @@ helper (02ap: no tail); one generic message that names all four args (every bad 
 judge_base_sha or judge_runs_dir read from the key alone, so `undefined` counts as there and the value check answers with
 the wrong names (02o-undef, 02w-undef); the same by-key read of judge_cap and of judge_base_sha at R 1, refusing a good
 row (02av-undef); no type test on judge_base_sha (02q-number); the sha pattern ending `\s*$` (02q-newline), taking a dash (02q-dash) or taking any
-lower-case letter (02q-word); the cap's integer test as `Math.floor(v) === v` (02j-inf: an Infinity cap passes, one no
+lower-case letter (02q-word); the sha class taking one more character, an underscore (`[0-9a-f_]`), a letter up to `g`
+(`[0-9a-g]`) or a dot (`[0-9a-f.]`) in sha-class-takes-an-underscore, sha-class-a-to-g and sha-class-takes-a-dot (02q-in,
+02q-end), and the pattern ending `[~^]?` in sha-takes-a-git-suffix (02q-end), each of kill_sha's four likewise (the
+kill-sha-class-takes-an-underscore, kill-sha-class-a-to-g, kill-sha-class-takes-a-dot and kill-sha-takes-a-git-suffix
+mutants: 02as-in, 02as-end); the cap's integer test as `Math.floor(v) === v` (02j-inf: an Infinity cap passes, one no
 round reaches); the round's integer test as `typeof R !== 'number' || R < 1 || R % 1` with the cap test `R > C` (02c-inf:
-Infinity gets the above-cap message, which names judge_cap too); the missing-D check and the folder checks in round 1 alone (02w-r3, 02aa-r2); an ASCII-only
+Infinity gets the above-cap message, which names judge_cap too); the same `typeof v !== 'number' || v < 2 || v % 1` test
+on the cap (cap-integer-test-by-modulo: 02j-nan, NaN passes it and the above-cap rule then names judge_round too) and
+`typeof R !== 'number' || R < 1 || R % 1` on the round alone (round-integer-test-by-modulo: 02c-nan, the above-cap rule
+names judge_cap too); the doc's row list read without 02q-dash (null-oracle-doc-row-dropped, the rows-listed guard's
+doc side: a row the doc's list lacks reads red); the missing-D check and the folder checks in round 1 alone (02w-r3, 02aa-r2); an ASCII-only
 white-space test (02ae-nbsp); one trailing slash of the repo stripped, not every one (02ao-double); the not-above test as
 a plain prefix without the `/` (02bb-above refused); a part refused when it starts with a dot or when it holds two dots
 (02bb-dots refused); a round refused beside test_command (02av-pipeline), beside resumed claims (02av-resumed) or beside
@@ -459,9 +480,13 @@ freeze (T8): the reason a bad value throws instead of reading as absent. The nam
 arg (it holds the bad one too and points at none). Each extension good row differs from a bad row by one value as well
 (02av-undef from 02a, 02av-pipeline from 02a-pipeline, 02av-resumed from 02au, 02bb-above from 02ak, 02bb-dots from
 02ac, 02bd-note from 02v), and a companion given as `undefined` stands on both sides (02o-undef and 02w-undef bad,
-02av-undef good), so a presence test on the key alone fails one side. Infinity can reach the child (JS reads JSON `1e999` as
-Infinity; NaN has no JSON text), so 02j-inf and 02c-inf name it: an integer test that lets it through leaves a cap no
-round reaches or a refusal that names the wrong arg.
+02av-undef good), so a presence test on the key alone fails one side. Infinity and NaN can reach the child (JS reads JSON `1e999` as
+Infinity; NaN has no JSON text, yet a caller that passes a JS object in process hands the child a NaN), so 02j-inf,
+02c-inf, 02j-nan and 02c-nan name them: an integer test that lets one through leaves a cap no round reaches or a
+refusal that names the wrong arg. The sha class holds 16 characters and a value is refused when it holds any other, so
+the class gets a generated sweep (02q-in, 02q-end) and not one row per sample: a pattern that takes one more character
+reads red whichever it is. The row list and this claim's ROWS stand equal both ways (a row the list lacks, or a listed
+row the doc lacks, reads red).
 **Today.** TL₀ reads none of N: every bad row runs on → red; the good rows hold, each paired with a bad row of the same
 rule.
 
