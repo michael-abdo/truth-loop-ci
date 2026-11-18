@@ -132,6 +132,66 @@
    "today": "observed on EX0: no blind:authors call and no blind lens: 6 calls, u1 verified"
   },
   {
+   "name": "12d",
+   "why": "extension: tests opu, a part that sits inside the name opus: the candidate holds the part, so M = fable (the match runs both ways)",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "blind:authors": {
+      "authored_by": {
+       "tests": "opu"
+      },
+      "process_exit": 0
+     }
+    }
+   },
+   "expect": {
+    "model": "fable"
+   },
+   "today": "observed on EX0: no blind:authors call and no blind lens: 6 calls, u1 verified"
+  },
+  {
+   "name": "12d",
+   "why": "extension: tests `opus, sonnet`: the split leaves an empty part between the two names, and an empty part counts for nothing, so M = fable",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "blind:authors": {
+      "authored_by": {
+       "tests": "opus, sonnet"
+      },
+      "process_exit": 0
+     }
+    }
+   },
+   "expect": {
+    "model": "fable"
+   },
+   "today": "observed on EX0: no blind:authors call and no blind lens: 6 calls, u1 verified"
+  },
+  {
    "name": "12e",
    "why": "tests opus, kill_rows_after_build fable: both are test authors, so M = sonnet",
    "setup": {
@@ -213,6 +273,156 @@
      "blind:authors": {
       "authored_by": {
        "tests": "OPUS"
+      },
+      "process_exit": 0
+     }
+    }
+   },
+   "expect": {
+    "model": "fable"
+   },
+   "today": "observed on EX0: no blind:authors call and no blind lens: 6 calls, u1 verified"
+  },
+  {
+   "name": "12g",
+   "why": "extension: tests op.us: a dot stays inside a part, so no candidate matches opus and M = opus",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "blind:authors": {
+      "authored_by": {
+       "tests": "op.us"
+      },
+      "process_exit": 0
+     }
+    }
+   },
+   "expect": {
+    "model": "opus"
+   },
+   "today": "observed on EX0: no blind:authors call and no blind lens: 6 calls, u1 verified"
+  },
+  {
+   "name": "12g",
+   "why": "extension: tests op_us: an underscore stays inside a part, so M = opus",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "blind:authors": {
+      "authored_by": {
+       "tests": "op_us"
+      },
+      "process_exit": 0
+     }
+    }
+   },
+   "expect": {
+    "model": "opus"
+   },
+   "today": "observed on EX0: no blind:authors call and no blind lens: 6 calls, u1 verified"
+  },
+  {
+   "name": "12g",
+   "why": "extension: tests op-us: a dash stays inside a part, so M = opus",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "blind:authors": {
+      "authored_by": {
+       "tests": "op-us"
+      },
+      "process_exit": 0
+     }
+    }
+   },
+   "expect": {
+    "model": "opus"
+   },
+   "today": "observed on EX0: no blind:authors call and no blind lens: 6 calls, u1 verified"
+  },
+  {
+   "name": "12g",
+   "why": "extension: tests op5us: a digit stays inside a part, so M = opus",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "blind:authors": {
+      "authored_by": {
+       "tests": "op5us"
+      },
+      "process_exit": 0
+     }
+    }
+   },
+   "expect": {
+    "model": "opus"
+   },
+   "today": "observed on EX0: no blind:authors call and no blind lens: 6 calls, u1 verified"
+  },
+  {
+   "name": "12g",
+   "why": "extension: tests opu:s: a colon splits the value (every character outside a-z, 0-9, dot, underscore and dash does), so the parts opu and s match opus and M = fable",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "blind:authors": {
+      "authored_by": {
+       "tests": "opu:s"
       },
       "process_exit": 0
      }
@@ -350,6 +560,39 @@
    "today": "observed on EX0: no blind:authors call and no blind lens: 6 calls, u1 verified"
   },
   {
+   "name": "12t",
+   "why": "extension: tests sonnet and notes [opus]: a list adds no part, so only sonnet counts and M = opus",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "blind:authors": {
+      "authored_by": {
+       "tests": "sonnet",
+       "notes": [
+        "opus"
+       ]
+      },
+      "process_exit": 0
+     }
+    }
+   },
+   "expect": {
+    "model": "opus"
+   },
+   "today": "observed on EX0: no blind:authors call and no blind lens: 6 calls, u1 verified"
+  },
+  {
    "name": "12t2",
    "why": "claims opus, tests fable, review sonnet, notes {model: opus}: the object adds no part, so M = opus",
    "setup": {
@@ -466,6 +709,67 @@
      "blind:authors": {
       "authored_by": {
        "tests": "  \t "
+      },
+      "process_exit": 0
+     }
+    }
+   },
+   "expect": {
+    "refusal": "no_authors"
+   },
+   "today": "observed on EX0: no blind:authors call and no refusal: 6 calls, u1 verified"
+  },
+  {
+   "name": "12j",
+   "why": "extension: tests only a no-break space and an em space: no non white-space character, so no_authors",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "blind:authors": {
+      "authored_by": {
+       "tests": "\u00a0\u2003"
+      },
+      "process_exit": 0
+     }
+    }
+   },
+   "expect": {
+    "refusal": "no_authors"
+   },
+   "today": "observed on EX0: no blind:authors call and no refusal: 6 calls, u1 verified"
+  },
+  {
+   "name": "12j",
+   "why": "extension: tests the empty string and kill_rows_after_build `opus fable sonnet` (no model left): two refusals hold, the first listed wins, so no_authors",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "blind:authors": {
+      "authored_by": {
+       "tests": "",
+       "kill_rows_after_build": "opus fable sonnet"
       },
       "process_exit": 0
      }
@@ -653,6 +957,222 @@
    "today": "observed on EX0: no blind:authors call and no refusal: 6 calls, u1 verified"
   },
   {
+   "name": "12p",
+   "why": "extension: process_exit false with 12a's authored_by: false equals no zero, so no_answer",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "blind:authors": {
+      "authored_by": {
+       "claims": "opus",
+       "tests": "opus",
+       "review": "sonnet"
+      },
+      "process_exit": false
+     }
+    }
+   },
+   "expect": {
+    "refusal": "no_answer"
+   },
+   "today": "observed on EX0: no blind:authors call and no refusal: 6 calls, u1 verified"
+  },
+  {
+   "name": "12p",
+   "why": "extension: process_exit the string \"0\": no number zero, so no_answer",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "blind:authors": {
+      "authored_by": {
+       "claims": "opus",
+       "tests": "opus",
+       "review": "sonnet"
+      },
+      "process_exit": "0"
+     }
+    }
+   },
+   "expect": {
+    "refusal": "no_answer"
+   },
+   "today": "observed on EX0: no blind:authors call and no refusal: 6 calls, u1 verified"
+  },
+  {
+   "name": "12p",
+   "why": "extension: process_exit null: no zero, so no_answer",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "blind:authors": {
+      "authored_by": {
+       "claims": "opus",
+       "tests": "opus",
+       "review": "sonnet"
+      },
+      "process_exit": null
+     }
+    }
+   },
+   "expect": {
+    "refusal": "no_answer"
+   },
+   "today": "observed on EX0: no blind:authors call and no refusal: 6 calls, u1 verified"
+  },
+  {
+   "name": "12p",
+   "why": "extension: no process_exit key (12a's authored_by alone): no_answer",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "blind:authors": {
+      "authored_by": {
+       "claims": "opus",
+       "tests": "opus",
+       "review": "sonnet"
+      }
+     }
+    }
+   },
+   "expect": {
+    "refusal": "no_answer"
+   },
+   "today": "observed on EX0: no blind:authors call and no refusal: 6 calls, u1 verified"
+  },
+  {
+   "name": "12p",
+   "why": "extension: process_exit 1 and authored_by null: two refusals hold, the first listed wins, so no_answer",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "blind:authors": {
+      "authored_by": null,
+      "process_exit": 1
+     }
+    }
+   },
+   "expect": {
+    "refusal": "no_answer"
+   },
+   "today": "observed on EX0: no blind:authors call and no refusal: 6 calls, u1 verified"
+  },
+  {
+   "name": "12p",
+   "why": "extension: process_exit 1 and tests the empty string: no_answer comes before no_authors",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "blind:authors": {
+      "authored_by": {
+       "tests": ""
+      },
+      "process_exit": 1
+     }
+    }
+   },
+   "expect": {
+    "refusal": "no_answer"
+   },
+   "today": "observed on EX0: no blind:authors call and no refusal: 6 calls, u1 verified"
+  },
+  {
+   "name": "12p",
+   "why": "extension: process_exit 1 and every candidate taken: no_answer comes before no_model",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "blind:authors": {
+      "authored_by": {
+       "tests": "opus+fable",
+       "kill_rows_after_build": "sonnet"
+      },
+      "process_exit": 1
+     }
+    }
+   },
+   "expect": {
+    "refusal": "no_answer"
+   },
+   "today": "observed on EX0: no blind:authors call and no refusal: 6 calls, u1 verified"
+  },
+  {
    "name": "12q",
    "why": "no authored_by key (process_exit 0 alone): no_answer",
    "setup": {
@@ -793,6 +1313,97 @@
      "process_exit": 0
     },
     "model": "fable"
+   },
+   "today": "observed on EX0: no blind:authors call and no blind lens: 6 calls, u1 verified"
+  },
+  {
+   "name": "12u",
+   "why": "extension: the anchored commit's authored_by also holds kill_rows_after_build fable and a notes object: the program prints every key it finds, the object included, and M = sonnet (tests opus and kill_rows_after_build fable count, the object adds no part)",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true,
+     "repo": "@REPO@"
+    },
+    "authors": "real",
+    "env": {
+     "HOME": "@HOME@"
+    },
+    "relay": {
+     "anchor:start": {
+      "commit": "@ANCHORED@",
+      "path": "docs/x-handoff.json"
+     }
+    },
+    "git": {
+     "anchored": {
+      "docs/x-handoff.json": {
+       "json": {
+        "version": 2,
+        "claims_path": "docs/x-claims.md",
+        "authored_by": {
+         "claims": "opus",
+         "tests": "opus",
+         "review": "sonnet",
+         "kill_rows_after_build": "fable",
+         "notes": {
+          "model": "sonnet"
+         }
+        }
+       }
+      }
+     },
+     "later": {
+      "docs/x-handoff.json": {
+       "json": {
+        "version": 2,
+        "claims_path": "docs/x-claims.md",
+        "authored_by": {
+         "claims": "opus",
+         "tests": "fable",
+         "review": "sonnet"
+        }
+       }
+      }
+     },
+     "worktree": {
+      "docs/x-handoff.json": {
+       "json": {
+        "version": 2,
+        "claims_path": "docs/x-claims.md",
+        "authored_by": {
+         "claims": "opus",
+         "tests": "opus+fable",
+         "review": "sonnet",
+         "kill_rows_after_build": "sonnet"
+        }
+       }
+      }
+     }
+    }
+   },
+   "expect": {
+    "answer": {
+     "authored_by": {
+      "claims": "opus",
+      "tests": "opus",
+      "review": "sonnet",
+      "kill_rows_after_build": "fable",
+      "notes": {
+       "model": "sonnet"
+      }
+     },
+     "process_exit": 0
+    },
+    "model": "sonnet"
    },
    "today": "observed on EX0: no blind:authors call and no blind lens: 6 calls, u1 verified"
   },
@@ -1177,6 +1788,76 @@
     ],
     "args": {
      "blind_lens": true
+    },
+    "answers": {
+     "blind:authors": {
+      "authored_by": {
+       "claims": "opus",
+       "tests": "opus",
+       "review": "sonnet"
+      },
+      "process_exit": 0
+     }
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1"
+    ]
+   },
+   "today": "observed on EX0: no blind:authors call and no blind lens: 6 calls, u1 verified"
+  },
+  {
+   "name": "12x",
+   "why": "extension: a legacy v1 anchor under legacy_handoff true: the relay still runs right after anchor:start, M = fable, and the anchor line keeps today's legacy suffix",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true,
+     "legacy_handoff": true
+    },
+    "relay": {
+     "anchor:start": {
+      "version": 1,
+      "check": {
+       "ok": true,
+       "fixtures": "unlocked"
+      }
+     },
+     "guard:impl:u1": {
+      "check": {
+       "ok": true,
+       "fixtures": "unlocked"
+      }
+     },
+     "guard:fix1:u1": {
+      "check": {
+       "ok": true,
+       "fixtures": "unlocked"
+      }
+     },
+     "guard:fix2:u1": {
+      "check": {
+       "ok": true,
+       "fixtures": "unlocked"
+      }
+     }
     },
     "answers": {
      "blind:authors": {
@@ -1654,6 +2335,295 @@
     }
    ],
    "problem_contains": "the blind model differs from the rule's"
+  },
+  {
+   "name": "prefix-match-only",
+   "rows": [
+    "12d"
+   ],
+   "edits": [
+    {
+     "find": "p.includes(c) || c.includes(p)",
+     "replace": "p.includes(c)"
+    }
+   ],
+   "problem_contains": "the blind model differs from the rule's"
+  },
+  {
+   "name": "empty-parts-kept",
+   "rows": [
+    "12d"
+   ],
+   "edits": [
+    {
+     "find": "if (p) parts.push(p)",
+     "replace": "parts.push(p)"
+    }
+   ],
+   "problem_contains": "the refusal differs from the rule's"
+  },
+  {
+   "name": "dot-splits-names",
+   "rows": [
+    "12g"
+   ],
+   "edits": [
+    {
+     "find": ".toLowerCase().split(/[^a-z0-9._-]/)",
+     "replace": ".toLowerCase().split(/[^a-z0-9_-]/)"
+    }
+   ],
+   "problem_contains": "the blind model differs from the rule's"
+  },
+  {
+   "name": "underscore-splits-names",
+   "rows": [
+    "12g"
+   ],
+   "edits": [
+    {
+     "find": ".toLowerCase().split(/[^a-z0-9._-]/)",
+     "replace": ".toLowerCase().split(/[^a-z0-9.-]/)"
+    }
+   ],
+   "problem_contains": "the blind model differs from the rule's"
+  },
+  {
+   "name": "dash-splits-names",
+   "rows": [
+    "12g"
+   ],
+   "edits": [
+    {
+     "find": ".toLowerCase().split(/[^a-z0-9._-]/)",
+     "replace": ".toLowerCase().split(/[^a-z0-9._]/)"
+    }
+   ],
+   "problem_contains": "the blind model differs from the rule's"
+  },
+  {
+   "name": "digit-splits-names",
+   "rows": [
+    "12g"
+   ],
+   "edits": [
+    {
+     "find": ".toLowerCase().split(/[^a-z0-9._-]/)",
+     "replace": ".toLowerCase().split(/[^a-z._-]/)"
+    }
+   ],
+   "problem_contains": "the blind model differs from the rule's"
+  },
+  {
+   "name": "split-on-space-comma-semicolon-plus",
+   "rows": [
+    "12g"
+   ],
+   "edits": [
+    {
+     "find": ".toLowerCase().split(/[^a-z0-9._-]/)",
+     "replace": ".toLowerCase().split(/[\\s,;+]+/)"
+    }
+   ],
+   "problem_contains": "the blind model differs from the rule's"
+  },
+  {
+   "name": "split-on-word-breaks",
+   "rows": [
+    "12g"
+   ],
+   "edits": [
+    {
+     "find": ".toLowerCase().split(/[^a-z0-9._-]/)",
+     "replace": ".toLowerCase().split(/\\W/)"
+    }
+   ],
+   "problem_contains": "the blind model differs from the rule's"
+  },
+  {
+   "name": "letters-only-parts",
+   "rows": [
+    "12g"
+   ],
+   "edits": [
+    {
+     "find": ".toLowerCase().split(/[^a-z0-9._-]/)",
+     "replace": ".toLowerCase().match(/[a-z]+/g) || []"
+    }
+   ],
+   "problem_contains": "the blind model differs from the rule's"
+  },
+  {
+   "name": "no-break-space-taken-as-a-name",
+   "rows": [
+    "12j"
+   ],
+   "edits": [
+    {
+     "find": "!isObj(ab) || typeof ab.tests !== 'string' || !/\\S/.test(ab.tests)",
+     "replace": "!isObj(ab) || typeof ab.tests !== 'string' || !ab.tests.replace(/[ \\t\\r\\n]/g, '')"
+    }
+   ],
+   "problem_contains": "the refusal differs from the rule's"
+  },
+  {
+   "name": "no-model-checked-before-no-authors",
+   "rows": [
+    "12j"
+   ],
+   "edits": [
+    {
+     "find": "!isObj(ab) || typeof ab.tests !== 'string' || !/\\S/.test(ab.tests)",
+     "replace": "!isObj(ab) || typeof ab.tests !== 'string'"
+    },
+    {
+     "find": "  BLIND_MODEL = BLIND_CANDIDATES.find",
+     "replace": "  if (!/\\S/.test(ab.tests)) { if (BLIND_CANDIDATES.every((c) => parts.some((p) => p.includes(c) || c.includes(p)))) throw new Error('execute: blind lens refused: no_model'); throw new Error('execute: blind lens refused: no_authors') }\n  BLIND_MODEL = BLIND_CANDIDATES.find"
+    }
+   ],
+   "problem_contains": "the refusal differs from the rule's"
+  },
+  {
+   "name": "exit-any-falsy-value-passes",
+   "rows": [
+    "12p"
+   ],
+   "edits": [
+    {
+     "find": "!isObj(a) || a.process_exit !== 0 || !hasKey(a, 'authored_by')",
+     "replace": "!isObj(a) || a.process_exit || !hasKey(a, 'authored_by')"
+    }
+   ],
+   "problem_contains": "the refusal differs from the rule's"
+  },
+  {
+   "name": "exit-loose-equality",
+   "rows": [
+    "12p"
+   ],
+   "edits": [
+    {
+     "find": "!isObj(a) || a.process_exit !== 0 || !hasKey(a, 'authored_by')",
+     "replace": "!isObj(a) || a.process_exit != 0 || !hasKey(a, 'authored_by')"
+    }
+   ],
+   "problem_contains": "the refusal differs from the rule's"
+  },
+  {
+   "name": "exit-only-positive-refuses",
+   "rows": [
+    "12p"
+   ],
+   "edits": [
+    {
+     "find": "!isObj(a) || a.process_exit !== 0 || !hasKey(a, 'authored_by')",
+     "replace": "!isObj(a) || a.process_exit > 0 || !hasKey(a, 'authored_by')"
+    }
+   ],
+   "problem_contains": "the refusal differs from the rule's"
+  },
+  {
+   "name": "exit-missing-passes",
+   "rows": [
+    "12p"
+   ],
+   "edits": [
+    {
+     "find": "!isObj(a) || a.process_exit !== 0 || !hasKey(a, 'authored_by')",
+     "replace": "!isObj(a) || (a.process_exit !== undefined && a.process_exit !== 0) || !hasKey(a, 'authored_by')"
+    }
+   ],
+   "problem_contains": "the refusal differs from the rule's"
+  },
+  {
+   "name": "exit-checked-after-authors",
+   "rows": [
+    "12p"
+   ],
+   "edits": [
+    {
+     "find": "!isObj(a) || a.process_exit !== 0 || !hasKey(a, 'authored_by')",
+     "replace": "!isObj(a) || !hasKey(a, 'authored_by')"
+    },
+    {
+     "find": "  const ab = a.authored_by\n",
+     "replace": "  const ab = a.authored_by\n  if (a.process_exit !== 0 && isObj(ab) && typeof ab.tests === 'string' && /\\S/.test(ab.tests)) throw new Error('execute: blind lens refused: no_answer')\n"
+    }
+   ],
+   "problem_contains": "the refusal differs from the rule's"
+  },
+  {
+   "name": "null-authors-checked-before-exit",
+   "rows": [
+    "12p"
+   ],
+   "edits": [
+    {
+     "find": "!isObj(a) || a.process_exit !== 0 || !hasKey(a, 'authored_by')",
+     "replace": "!isObj(a) || !hasKey(a, 'authored_by')"
+    },
+    {
+     "find": "  const ab = a.authored_by\n",
+     "replace": "  const ab = a.authored_by\n  if (!isObj(ab)) throw new Error('execute: blind lens refused: no_authors')\n  if (a.process_exit !== 0) throw new Error('execute: blind lens refused: no_answer')\n"
+    }
+   ],
+   "problem_contains": "the refusal differs from the rule's"
+  },
+  {
+   "name": "array-values-counted",
+   "rows": [
+    "12t"
+   ],
+   "edits": [
+    {
+     "find": "typeof ab[k] === 'string')",
+     "replace": "(typeof ab[k] === 'string' || Array.isArray(ab[k])))"
+    },
+    {
+     "find": "ab[k].toLowerCase()",
+     "replace": "String(ab[k]).toLowerCase()"
+    }
+   ],
+   "problem_contains": "the blind model differs from the rule's"
+  },
+  {
+   "name": "legacy-anchor-gets-no-relay",
+   "rows": [
+    "12x"
+   ],
+   "edits": [
+    {
+     "find": "if (BLIND) await blindAuthors()",
+     "replace": "if (BLIND && !LEGACY) await blindAuthors()"
+    }
+   ],
+   "problem_contains": "the authors relay is not the one call right after anchor:start"
+  },
+  {
+   "name": "program-keeps-strings-only",
+   "rows": [
+    "12u"
+   ],
+   "edits": [
+    {
+     "find": "found = doc[\"authored_by\"]",
+     "replace": "found = {k: v for k, v in doc[\"authored_by\"].items() if isinstance(v, str)}"
+    }
+   ],
+   "problem_contains": "the authors program's answer differs from the committed authored_by"
+  },
+  {
+   "name": "program-keeps-three-keys",
+   "rows": [
+    "12u"
+   ],
+   "edits": [
+    {
+     "find": "found = doc[\"authored_by\"]",
+     "replace": "found = {k: doc[\"authored_by\"][k] for k in (\"claims\", \"tests\", \"review\") if k in doc[\"authored_by\"]}"
+    }
+   ],
+   "problem_contains": "the authors program's answer differs from the committed authored_by"
   },
   {
    "name": "null-oracle-model",
