@@ -1339,6 +1339,25 @@ string, another error type or a look-alike object (C-GLB-12, kill rounds 1 and 2
    proves the Infinity hook); the list guards have a floor, since a cut that removes a check line, its MUTANTS names
    and its descriptor entries together reads green, and only a review of the test-file diff catches it.
 
+8. **After the build** (2026-11-18): the execute loop ran three units in order (the counting script, the truth child,
+   then execute with both SKILL.md files). The first two read verified. The third read `blocked` after two fix rounds,
+   and its one blocking item named the test author: the authors relay's two guards (replace refs off, every GIT_*
+   variable dropped from its env) sat in the code, yet no row planted a replace ref or a caller's GIT_* variable. A
+   test author added rows 12ac and 12ad to C-GLB-12 (the design's test-gap route), the handoff was relocked on the
+   tests alone, and the build stays as committed. Item 1's retire commit and the relock of
+   `docs/specs/loop-glue-handoff.json` ran as a test-author step. A blind review on another model, which read only
+   the design, these claims and the diff before its findings sat in a file, found 0 fail-open and 0 fail-closed over
+   about 4,000 inputs, and four gaps, left open for the next revision of these claims (each fails closed or sits in
+   wording only): (a) the counting script answers a lane folder it may read but not enter (mode 0444) with exit 0 and
+   empty lists, and a top folder of that mode with `unreadable_lane`; C-GLB-10's rows plant mode 000 only, and the
+   empty lists then differ from the judge's count, so the lane reads unchecked; (b) a file system that gives no entry
+   type could raise past the script's refusals (a traceback, exit other than 0, which the child reads as every lane
+   unchecked); (c) C-GLB-02 says a message holds no other name of N, yet each new arg's message echoes the bad value,
+   so a value that spells another arg's name (`judge_runs_dir` given `runs/judge_round`) puts that name in the
+   message; the code still names the right arg and still throws before any call; (d) row r4 puts a lane's `why` word
+   for word into the survivors and the facts, while row 08g says a long `why` never reaches the facts-write prompt;
+   the build follows r4 and both rows read green, so the next revision words the pair as one rule.
+
 ---
 
 ## 5 · Tests, fixtures and the claims map
