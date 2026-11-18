@@ -1,0 +1,2525 @@
+{
+ "claim": "C-GLB-13",
+ "doc": "docs/specs/loop-glue-b-claims.md",
+ "lane": "execute",
+ "what": "With blind_lens true, a fourth lens verify:blind:<key>[:r<r>] runs on M after verify:tests in every round with the BLIND prompt, the later rule and its own SCOPED prior; FAIL-OPEN findings block, GAP and FAIL-CLOSED become tagged notes, a null or ill-formed answer blocks; the rest of the record is EX0's on the merged row.",
+ "cases": [
+  {
+   "name": "13a",
+   "why": "one unit, the blind lens finds nothing: the blind call follows verify:tests, the unit verifies, the round line counts 4 verdicts",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1"
+    ],
+    "statuses": {
+     "u1": "verified"
+    },
+    "round_lines": [
+     "u1: round 0 — 4 verdicts, 0 blocking"
+    ]
+   },
+   "today": "observed on EX0: three lenses per round, no blind:authors call, no verify:blind call; 6 calls, u1 verified, the round line counts 3 verdicts"
+  },
+  {
+   "name": "13b",
+   "why": "the blind lens answers one FAIL-OPEN finding in every round: it blocks like any lens, u1 ends blocked after two fix rounds (twelve lens calls) with the finding prefixed FAIL-OPEN: , and each fix prompt equals the merged row's",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "verify:blind:u1": {
+      "findings": [
+       {
+        "tag": "FAIL-OPEN",
+        "file": "src/u1/a.py",
+        "problem": "reads a missing value as a pass",
+        "required_fix": "refuse the missing value"
+       }
+      ],
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r1": {
+      "findings": [
+       {
+        "tag": "FAIL-OPEN",
+        "file": "src/u1/a.py",
+        "problem": "reads a missing value as a pass",
+        "required_fix": "refuse the missing value"
+       }
+      ],
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r2": {
+      "findings": [
+       {
+        "tag": "FAIL-OPEN",
+        "file": "src/u1/a.py",
+        "problem": "reads a missing value as a pass",
+        "required_fix": "refuse the missing value"
+       }
+      ],
+      "evidence": "stub"
+     }
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "verify:blind:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2",
+     "verify:blind:u1:r2"
+    ],
+    "lens_calls": 12,
+    "statuses": {
+     "u1": "blocked"
+    },
+    "blocking": [
+     {
+      "file": "src/u1/a.py",
+      "problem": "FAIL-OPEN: reads a missing value as a pass",
+      "required_fix": "refuse the missing value"
+     }
+    ],
+    "minor": []
+   },
+   "today": "observed on EX0: three lenses per round, no blind:authors call, no verify:blind call; 6 calls, u1 verified (the finding never reaches EX0)"
+  },
+  {
+   "name": "13c",
+   "why": "a GAP and a FAIL-CLOSED finding only: notes, each with its tag, in finding order; u1 verifies",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "verify:blind:u1": {
+      "findings": [
+       {
+        "tag": "GAP",
+        "file": "a.py",
+        "problem": "the claims leave an empty list open",
+        "required_fix": "ask the owner"
+       },
+       {
+        "tag": "FAIL-CLOSED",
+        "file": "b.py",
+        "problem": "refuses a value the claims allow",
+        "required_fix": "allow it"
+       }
+      ],
+      "evidence": "stub"
+     }
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1"
+    ],
+    "statuses": {
+     "u1": "verified"
+    },
+    "blocking": [],
+    "minor": [
+     "GAP: a.py: the claims leave an empty list open",
+     "FAIL-CLOSED: b.py: refuses a value the claims allow"
+    ]
+   },
+   "today": "observed on EX0: three lenses per round, no blind:authors call, no verify:blind call; 6 calls, u1 verified with no minor note"
+  },
+  {
+   "name": "13c",
+   "why": "extension: the same GAP and FAIL-CLOSED findings with an extra key on each finding and an extra top-level key: extra keys change nothing, the notes stay and u1 verifies",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "verify:blind:u1": {
+      "findings": [
+       {
+        "tag": "GAP",
+        "file": "a.py",
+        "problem": "the claims leave an empty list open",
+        "required_fix": "ask the owner",
+        "note": "an extra key"
+       },
+       {
+        "tag": "FAIL-CLOSED",
+        "file": "b.py",
+        "problem": "refuses a value the claims allow",
+        "required_fix": "allow it",
+        "severity": "low"
+       }
+      ],
+      "evidence": "stub",
+      "summary": "an extra top-level key"
+     }
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1"
+    ],
+    "statuses": {
+     "u1": "verified"
+    },
+    "blocking": [],
+    "minor": [
+     "GAP: a.py: the claims leave an empty list open",
+     "FAIL-CLOSED: b.py: refuses a value the claims allow"
+    ]
+   },
+   "today": "observed on EX0: three lenses per round, no blind:authors call, no verify:blind call; 6 calls, u1 verified"
+  },
+  {
+   "name": "13d",
+   "why": "the blind lens answers null in every round: the fail-closed item `blind reviewer returned nothing` blocks, u1 ends blocked",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "verify:blind:u1": null,
+     "verify:blind:u1:r1": null,
+     "verify:blind:u1:r2": null
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "verify:blind:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2",
+     "verify:blind:u1:r2"
+    ],
+    "statuses": {
+     "u1": "blocked"
+    },
+    "blocking": [
+     {
+      "file": "-",
+      "problem": "blind reviewer returned nothing",
+      "required_fix": "re-run the lens"
+     }
+    ],
+    "minor": []
+   },
+   "today": "observed on EX0: three lenses per round, no blind:authors call, no verify:blind call; 6 calls, u1 verified"
+  },
+  {
+   "name": "13d",
+   "why": "extension: two units; u1's blind lens finds nothing, u2's answers null in round 0 and nothing in round 1: u2's round 1 blind prompt carries no SCOPED (u2 has no earlier non-null answer; u1's answer belongs to u1)",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_b1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "verify:blind:u2": null
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1",
+     "implement:u2",
+     "guard:impl:u2",
+     "verify:spec:u2",
+     "verify:rules:u2",
+     "verify:tests:u2",
+     "verify:blind:u2",
+     "fix:u2:r1",
+     "guard:fix1:u2",
+     "verify:spec:u2:r1",
+     "verify:rules:u2:r1",
+     "verify:tests:u2:r1",
+     "verify:blind:u2:r1"
+    ],
+    "statuses": {
+     "u1": "verified",
+     "u2": "verified"
+    },
+    "later": {
+     "u1": [
+      "tests/test_acme.py::test_b1"
+     ],
+     "u2": []
+    }
+   },
+   "today": "observed on EX0: three lenses per round, no blind:authors call, no verify:blind call; 11 calls, u1 and u2 verified"
+  },
+  {
+   "name": "13e",
+   "why": "the blind lens gets the stub's default verdict (passed true, no findings key) in every round: the old shape never reads as a pass, `blind reviewer answer unreadable` blocks",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "blind": "stub"
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "verify:blind:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2",
+     "verify:blind:u1:r2"
+    ],
+    "statuses": {
+     "u1": "blocked"
+    },
+    "blocking": [
+     {
+      "file": "-",
+      "problem": "blind reviewer answer unreadable",
+      "required_fix": "re-run the lens"
+     }
+    ],
+    "minor": []
+   },
+   "today": "observed on EX0: three lenses per round, no blind:authors call, no verify:blind call; 6 calls, u1 verified"
+  },
+  {
+   "name": "13f",
+   "why": "a finding tagged MAYBE in every round: unreadable, it blocks",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "verify:blind:u1": {
+      "findings": [
+       {
+        "tag": "MAYBE",
+        "file": "a.py",
+        "problem": "an unknown tag",
+        "required_fix": "retag"
+       }
+      ],
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r1": {
+      "findings": [
+       {
+        "tag": "MAYBE",
+        "file": "a.py",
+        "problem": "an unknown tag",
+        "required_fix": "retag"
+       }
+      ],
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r2": {
+      "findings": [
+       {
+        "tag": "MAYBE",
+        "file": "a.py",
+        "problem": "an unknown tag",
+        "required_fix": "retag"
+       }
+      ],
+      "evidence": "stub"
+     }
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "verify:blind:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2",
+     "verify:blind:u1:r2"
+    ],
+    "statuses": {
+     "u1": "blocked"
+    },
+    "blocking": [
+     {
+      "file": "-",
+      "problem": "blind reviewer answer unreadable",
+      "required_fix": "re-run the lens"
+     }
+    ],
+    "minor": []
+   },
+   "today": "observed on EX0: three lenses per round, no blind:authors call, no verify:blind call; 6 calls, u1 verified"
+  },
+  {
+   "name": "13f",
+   "why": "extension: a finding tagged fail-open in lower case in every round: tags match by exact string, so the answer reads unreadable and blocks",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "verify:blind:u1": {
+      "findings": [
+       {
+        "tag": "fail-open",
+        "file": "a.py",
+        "problem": "a tag in lower case",
+        "required_fix": "retag"
+       }
+      ],
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r1": {
+      "findings": [
+       {
+        "tag": "fail-open",
+        "file": "a.py",
+        "problem": "a tag in lower case",
+        "required_fix": "retag"
+       }
+      ],
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r2": {
+      "findings": [
+       {
+        "tag": "fail-open",
+        "file": "a.py",
+        "problem": "a tag in lower case",
+        "required_fix": "retag"
+       }
+      ],
+      "evidence": "stub"
+     }
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "verify:blind:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2",
+     "verify:blind:u1:r2"
+    ],
+    "statuses": {
+     "u1": "blocked"
+    },
+    "blocking": [
+     {
+      "file": "-",
+      "problem": "blind reviewer answer unreadable",
+      "required_fix": "re-run the lens"
+     }
+    ],
+    "minor": []
+   },
+   "today": "observed on EX0: three lenses per round, no blind:authors call, no verify:blind call; 6 calls, u1 verified in round 0"
+  },
+  {
+   "name": "13g",
+   "why": "a finding without file in every round: unreadable, it blocks",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "verify:blind:u1": {
+      "findings": [
+       {
+        "tag": "FAIL-OPEN",
+        "problem": "no file named",
+        "required_fix": "name it"
+       }
+      ],
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r1": {
+      "findings": [
+       {
+        "tag": "FAIL-OPEN",
+        "problem": "no file named",
+        "required_fix": "name it"
+       }
+      ],
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r2": {
+      "findings": [
+       {
+        "tag": "FAIL-OPEN",
+        "problem": "no file named",
+        "required_fix": "name it"
+       }
+      ],
+      "evidence": "stub"
+     }
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "verify:blind:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2",
+     "verify:blind:u1:r2"
+    ],
+    "statuses": {
+     "u1": "blocked"
+    },
+    "blocking": [
+     {
+      "file": "-",
+      "problem": "blind reviewer answer unreadable",
+      "required_fix": "re-run the lens"
+     }
+    ],
+    "minor": []
+   },
+   "today": "observed on EX0: three lenses per round, no blind:authors call, no verify:blind call; 6 calls, u1 verified"
+  },
+  {
+   "name": "13g",
+   "why": "extension: a good GAP and a finding without problem, in every round: one bad finding makes the whole answer unreadable, it blocks",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "verify:blind:u1": {
+      "findings": [
+       {
+        "tag": "GAP",
+        "file": "a.py",
+        "problem": "the claims leave an empty list open",
+        "required_fix": "ask the owner"
+       },
+       {
+        "tag": "GAP",
+        "file": "b.py",
+        "required_fix": "name the problem"
+       }
+      ],
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r1": {
+      "findings": [
+       {
+        "tag": "GAP",
+        "file": "a.py",
+        "problem": "the claims leave an empty list open",
+        "required_fix": "ask the owner"
+       },
+       {
+        "tag": "GAP",
+        "file": "b.py",
+        "required_fix": "name the problem"
+       }
+      ],
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r2": {
+      "findings": [
+       {
+        "tag": "GAP",
+        "file": "a.py",
+        "problem": "the claims leave an empty list open",
+        "required_fix": "ask the owner"
+       },
+       {
+        "tag": "GAP",
+        "file": "b.py",
+        "required_fix": "name the problem"
+       }
+      ],
+      "evidence": "stub"
+     }
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "verify:blind:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2",
+     "verify:blind:u1:r2"
+    ],
+    "statuses": {
+     "u1": "blocked"
+    },
+    "blocking": [
+     {
+      "file": "-",
+      "problem": "blind reviewer answer unreadable",
+      "required_fix": "re-run the lens"
+     }
+    ],
+    "minor": []
+   },
+   "today": "observed on EX0: three lenses per round, no blind:authors call, no verify:blind call; 6 calls, u1 verified in round 0"
+  },
+  {
+   "name": "13g",
+   "why": "extension: a good GAP and a finding without required_fix, in every round: one bad finding makes the whole answer unreadable, it blocks",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "verify:blind:u1": {
+      "findings": [
+       {
+        "tag": "GAP",
+        "file": "a.py",
+        "problem": "the claims leave an empty list open",
+        "required_fix": "ask the owner"
+       },
+       {
+        "tag": "GAP",
+        "file": "b.py",
+        "problem": "no fix named"
+       }
+      ],
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r1": {
+      "findings": [
+       {
+        "tag": "GAP",
+        "file": "a.py",
+        "problem": "the claims leave an empty list open",
+        "required_fix": "ask the owner"
+       },
+       {
+        "tag": "GAP",
+        "file": "b.py",
+        "problem": "no fix named"
+       }
+      ],
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r2": {
+      "findings": [
+       {
+        "tag": "GAP",
+        "file": "a.py",
+        "problem": "the claims leave an empty list open",
+        "required_fix": "ask the owner"
+       },
+       {
+        "tag": "GAP",
+        "file": "b.py",
+        "problem": "no fix named"
+       }
+      ],
+      "evidence": "stub"
+     }
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "verify:blind:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2",
+     "verify:blind:u1:r2"
+    ],
+    "statuses": {
+     "u1": "blocked"
+    },
+    "blocking": [
+     {
+      "file": "-",
+      "problem": "blind reviewer answer unreadable",
+      "required_fix": "re-run the lens"
+     }
+    ],
+    "minor": []
+   },
+   "today": "observed on EX0: three lenses per round, no blind:authors call, no verify:blind call; 6 calls, u1 verified in round 0"
+  },
+  {
+   "name": "13g",
+   "why": "extension: a good GAP and a null entry in findings, in every round: one bad finding makes the whole answer unreadable, it blocks",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "verify:blind:u1": {
+      "findings": [
+       {
+        "tag": "GAP",
+        "file": "a.py",
+        "problem": "the claims leave an empty list open",
+        "required_fix": "ask the owner"
+       },
+       null
+      ],
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r1": {
+      "findings": [
+       {
+        "tag": "GAP",
+        "file": "a.py",
+        "problem": "the claims leave an empty list open",
+        "required_fix": "ask the owner"
+       },
+       null
+      ],
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r2": {
+      "findings": [
+       {
+        "tag": "GAP",
+        "file": "a.py",
+        "problem": "the claims leave an empty list open",
+        "required_fix": "ask the owner"
+       },
+       null
+      ],
+      "evidence": "stub"
+     }
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "verify:blind:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2",
+     "verify:blind:u1:r2"
+    ],
+    "statuses": {
+     "u1": "blocked"
+    },
+    "blocking": [
+     {
+      "file": "-",
+      "problem": "blind reviewer answer unreadable",
+      "required_fix": "re-run the lens"
+     }
+    ],
+    "minor": []
+   },
+   "today": "observed on EX0: three lenses per round, no blind:authors call, no verify:blind call; 6 calls, u1 verified in round 0"
+  },
+  {
+   "name": "13g",
+   "why": "extension: one finding whose file holds the number 7, in every round: one bad finding makes the whole answer unreadable, it blocks",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "verify:blind:u1": {
+      "findings": [
+       {
+        "tag": "GAP",
+        "file": 7,
+        "problem": "a file that reads as a number",
+        "required_fix": "name the path"
+       }
+      ],
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r1": {
+      "findings": [
+       {
+        "tag": "GAP",
+        "file": 7,
+        "problem": "a file that reads as a number",
+        "required_fix": "name the path"
+       }
+      ],
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r2": {
+      "findings": [
+       {
+        "tag": "GAP",
+        "file": 7,
+        "problem": "a file that reads as a number",
+        "required_fix": "name the path"
+       }
+      ],
+      "evidence": "stub"
+     }
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "verify:blind:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2",
+     "verify:blind:u1:r2"
+    ],
+    "statuses": {
+     "u1": "blocked"
+    },
+    "blocking": [
+     {
+      "file": "-",
+      "problem": "blind reviewer answer unreadable",
+      "required_fix": "re-run the lens"
+     }
+    ],
+    "minor": []
+   },
+   "today": "observed on EX0: three lenses per round, no blind:authors call, no verify:blind call; 6 calls, u1 verified in round 0"
+  },
+  {
+   "name": "13h",
+   "why": "findings \"none\" (no list) in every round: unreadable, it blocks",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "verify:blind:u1": {
+      "findings": "none",
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r1": {
+      "findings": "none",
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r2": {
+      "findings": "none",
+      "evidence": "stub"
+     }
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "verify:blind:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2",
+     "verify:blind:u1:r2"
+    ],
+    "statuses": {
+     "u1": "blocked"
+    },
+    "blocking": [
+     {
+      "file": "-",
+      "problem": "blind reviewer answer unreadable",
+      "required_fix": "re-run the lens"
+     }
+    ],
+    "minor": []
+   },
+   "today": "observed on EX0: three lenses per round, no blind:authors call, no verify:blind call; 6 calls, u1 verified"
+  },
+  {
+   "name": "13h",
+   "why": "extension: the blind lens answers false in every round: a present answer that is no object reads unreadable (only null reads as nothing), and as a non-null answer it is the prior of the next round's SCOPED",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "verify:blind:u1": false,
+     "verify:blind:u1:r1": false,
+     "verify:blind:u1:r2": false
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "verify:blind:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2",
+     "verify:blind:u1:r2"
+    ],
+    "statuses": {
+     "u1": "blocked"
+    },
+    "blocking": [
+     {
+      "file": "-",
+      "problem": "blind reviewer answer unreadable",
+      "required_fix": "re-run the lens"
+     }
+    ],
+    "minor": []
+   },
+   "today": "observed on EX0: three lenses per round, no blind:authors call, no verify:blind call; 6 calls, u1 verified"
+  },
+  {
+   "name": "13i",
+   "why": "three units: u1's blind prompt ends with the later rule of [b2, b1, c1], u2's with that of [c1], u3's carries no rule; all three verify",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_b2",
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "u3",
+      "spec": "stub unit u3: touch only src/u3/",
+      "test_ids": [
+       "tests/test_acme.py::test_c1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1",
+     "implement:u2",
+     "guard:impl:u2",
+     "verify:spec:u2",
+     "verify:rules:u2",
+     "verify:tests:u2",
+     "verify:blind:u2",
+     "implement:u3",
+     "guard:impl:u3",
+     "verify:spec:u3",
+     "verify:rules:u3",
+     "verify:tests:u3",
+     "verify:blind:u3"
+    ],
+    "statuses": {
+     "u1": "verified",
+     "u2": "verified",
+     "u3": "verified"
+    },
+    "later": {
+     "u1": [
+      "tests/test_acme.py::test_b2",
+      "tests/test_acme.py::test_b1",
+      "tests/test_acme.py::test_c1"
+     ],
+     "u2": [
+      "tests/test_acme.py::test_c1"
+     ],
+     "u3": []
+    }
+   },
+   "today": "observed on EX0: three lenses per round, no blind:authors call, no verify:blind call; 16 calls, u1, u2 and u3 verified"
+  },
+  {
+   "name": "13i",
+   "why": "extension: 13i's three units; u1's blind lens answers FAIL-OPEN in round 0 and nothing in round 1: u1's round 1 blind prompt keeps its later rule and ends with SCOPED(1, the fixer's commits, round 0's raw blind answer)",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_b2",
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "u3",
+      "spec": "stub unit u3: touch only src/u3/",
+      "test_ids": [
+       "tests/test_acme.py::test_c1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "verify:blind:u1": {
+      "findings": [
+       {
+        "tag": "FAIL-OPEN",
+        "file": "src/u1/a.py",
+        "problem": "reads a missing value as a pass",
+        "required_fix": "refuse the missing value"
+       }
+      ],
+      "evidence": "stub"
+     }
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "verify:blind:u1:r1",
+     "implement:u2",
+     "guard:impl:u2",
+     "verify:spec:u2",
+     "verify:rules:u2",
+     "verify:tests:u2",
+     "verify:blind:u2",
+     "implement:u3",
+     "guard:impl:u3",
+     "verify:spec:u3",
+     "verify:rules:u3",
+     "verify:tests:u3",
+     "verify:blind:u3"
+    ],
+    "statuses": {
+     "u1": "verified",
+     "u2": "verified",
+     "u3": "verified"
+    },
+    "later": {
+     "u1": [
+      "tests/test_acme.py::test_b2",
+      "tests/test_acme.py::test_b1",
+      "tests/test_acme.py::test_c1"
+     ],
+     "u2": [
+      "tests/test_acme.py::test_c1"
+     ],
+     "u3": []
+    },
+    "scoped_prior": {
+     "verify:blind:u1:r1": "verify:blind:u1"
+    }
+   },
+   "today": "observed on EX0: three lenses per round, no blind:authors call, no verify:blind call; 16 calls, u1, u2 and u3 verified"
+  },
+  {
+   "name": "13j",
+   "why": "the blind lens answers FAIL-OPEN in round 0, then {findings: []}: round 1's blind prompt ends with SCOPED(1, the fixer's commits, round 0's raw blind answer), never the tests lens's; u1 verifies",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "verify:blind:u1": {
+      "findings": [
+       {
+        "tag": "FAIL-OPEN",
+        "file": "src/u1/a.py",
+        "problem": "reads a missing value as a pass",
+        "required_fix": "refuse the missing value"
+       }
+      ],
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r1": {
+      "findings": []
+     }
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "verify:blind:u1:r1"
+    ],
+    "statuses": {
+     "u1": "verified"
+    },
+    "scoped_prior": {
+     "verify:blind:u1:r1": "verify:blind:u1"
+    }
+   },
+   "today": "observed on EX0: three lenses per round, no blind:authors call, no verify:blind call; 6 calls, u1 verified in round 0"
+  },
+  {
+   "name": "13j",
+   "why": "extension: FAIL-OPEN A in round 0, FAIL-OPEN B in round 1, nothing in round 2: round 2's SCOPED holds round 1's raw answer, the last non-null one, never round 0's",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "verify:blind:u1": {
+      "findings": [
+       {
+        "tag": "FAIL-OPEN",
+        "file": "src/u1/a.py",
+        "problem": "reads a missing value as a pass",
+        "required_fix": "refuse the missing value"
+       }
+      ],
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r1": {
+      "findings": [
+       {
+        "tag": "FAIL-OPEN",
+        "file": "src/u1/a.py",
+        "problem": "reads an empty list as a pass",
+        "required_fix": "refuse the empty list"
+       }
+      ],
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r2": {
+      "findings": []
+     }
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "verify:blind:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2",
+     "verify:blind:u1:r2"
+    ],
+    "statuses": {
+     "u1": "verified"
+    },
+    "blocking": [],
+    "minor": [],
+    "scoped_prior": {
+     "verify:blind:u1:r1": "verify:blind:u1",
+     "verify:blind:u1:r2": "verify:blind:u1:r1"
+    }
+   },
+   "today": "observed on EX0: three lenses per round, no blind:authors call, no verify:blind call; 6 calls, u1 verified in round 0"
+  },
+  {
+   "name": "13j",
+   "why": "extension: FAIL-OPEN in round 0, null in round 1, nothing in round 2: a null answer never replaces the prior, so round 2's SCOPED holds round 0's raw answer",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "verify:blind:u1": {
+      "findings": [
+       {
+        "tag": "FAIL-OPEN",
+        "file": "src/u1/a.py",
+        "problem": "reads a missing value as a pass",
+        "required_fix": "refuse the missing value"
+       }
+      ],
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r1": null,
+     "verify:blind:u1:r2": {
+      "findings": []
+     }
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "verify:blind:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2",
+     "verify:blind:u1:r2"
+    ],
+    "statuses": {
+     "u1": "verified"
+    },
+    "blocking": [],
+    "minor": [],
+    "scoped_prior": {
+     "verify:blind:u1:r1": "verify:blind:u1",
+     "verify:blind:u1:r2": "verify:blind:u1"
+    }
+   },
+   "today": "observed on EX0: three lenses per round, no blind:authors call, no verify:blind call; 6 calls, u1 verified in round 0"
+  },
+  {
+   "name": "13k",
+   "why": "reviewModel acme-big: the spec and tests lenses run on it as today, the blind model stays M (fable)",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true,
+     "reviewModel": "acme-big"
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1"
+    ],
+    "statuses": {
+     "u1": "verified"
+    }
+   },
+   "today": "observed on EX0: three lenses per round, no blind:authors call, no verify:blind call; 6 calls on acme-big for the spec and tests lenses, u1 verified"
+  },
+  {
+   "name": "13l",
+   "why": "implement:u1 answers null: implementer_failed after the guard, no blind call (the authors relay ran)",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "answers": {
+     "implement:u1": null
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "statuses": {
+     "u1": "implementer_failed"
+    }
+   },
+   "today": "observed on EX0: no blind:authors call; 3 calls, u1 implementer_failed"
+  },
+  {
+   "name": "13m",
+   "why": "guard:impl:u1 answers another worktree digest: failed_test_tamper after implement, no blind call",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "relay": {
+     "guard:impl:u1": {
+      "worktree": "@OTHER@"
+     }
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "statuses": {
+     "u1": "failed_test_tamper"
+    }
+   },
+   "today": "observed on EX0: no blind:authors call; 3 calls, u1 failed_test_tamper"
+  },
+  {
+   "name": "13n",
+   "why": "the spec lens blocks and the blind lens finds a GAP in every round: blocking holds the spec item only, minor ends with the GAP note",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "block": [
+     "verify:spec:u1",
+     "verify:spec:u1:r1",
+     "verify:spec:u1:r2"
+    ],
+    "answers": {
+     "verify:blind:u1": {
+      "findings": [
+       {
+        "tag": "GAP",
+        "file": "a.py",
+        "problem": "the claims leave an empty list open",
+        "required_fix": "ask the owner"
+       }
+      ],
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r1": {
+      "findings": [
+       {
+        "tag": "GAP",
+        "file": "a.py",
+        "problem": "the claims leave an empty list open",
+        "required_fix": "ask the owner"
+       }
+      ],
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r2": {
+      "findings": [
+       {
+        "tag": "GAP",
+        "file": "a.py",
+        "problem": "the claims leave an empty list open",
+        "required_fix": "ask the owner"
+       }
+      ],
+      "evidence": "stub"
+     }
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "verify:blind:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2",
+     "verify:blind:u1:r2"
+    ],
+    "statuses": {
+     "u1": "blocked"
+    },
+    "blocking": [
+     {
+      "file": "-",
+      "problem": "stub",
+      "required_fix": "stub"
+     }
+    ],
+    "minor_ends": "GAP: a.py: the claims leave an empty list open"
+   },
+   "today": "observed on EX0: three lenses per round, no blind:authors call, no verify:blind call; 16 calls, u1 blocked on the spec item, no GAP note"
+  },
+  {
+   "name": "13o",
+   "why": "the spec and tests lenses block and the blind answer holds two FAIL-OPEN findings around a GAP, in every round: blocking holds the spec item, the tests item, then the two findings in finding order",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    },
+    "block": [
+     "verify:spec:u1",
+     "verify:spec:u1:r1",
+     "verify:spec:u1:r2"
+    ],
+    "answers": {
+     "verify:tests:u1": {
+      "passed": false,
+      "blocking": [
+       {
+        "file": "tests/test_acme.py",
+        "problem": "test_a1 reads red",
+        "required_fix": "fix the code"
+       }
+      ],
+      "minor": [],
+      "evidence": "stub"
+     },
+     "verify:tests:u1:r1": {
+      "passed": false,
+      "blocking": [
+       {
+        "file": "tests/test_acme.py",
+        "problem": "test_a1 reads red",
+        "required_fix": "fix the code"
+       }
+      ],
+      "minor": [],
+      "evidence": "stub"
+     },
+     "verify:tests:u1:r2": {
+      "passed": false,
+      "blocking": [
+       {
+        "file": "tests/test_acme.py",
+        "problem": "test_a1 reads red",
+        "required_fix": "fix the code"
+       }
+      ],
+      "minor": [],
+      "evidence": "stub"
+     },
+     "verify:blind:u1": {
+      "findings": [
+       {
+        "tag": "FAIL-OPEN",
+        "file": "src/u1/a.py",
+        "problem": "first open fault",
+        "required_fix": "fix one"
+       },
+       {
+        "tag": "GAP",
+        "file": "a.py",
+        "problem": "an open case",
+        "required_fix": "ask"
+       },
+       {
+        "tag": "FAIL-OPEN",
+        "file": "src/u1/b.py",
+        "problem": "second open fault",
+        "required_fix": "fix two"
+       }
+      ],
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r1": {
+      "findings": [
+       {
+        "tag": "FAIL-OPEN",
+        "file": "src/u1/a.py",
+        "problem": "first open fault",
+        "required_fix": "fix one"
+       },
+       {
+        "tag": "GAP",
+        "file": "a.py",
+        "problem": "an open case",
+        "required_fix": "ask"
+       },
+       {
+        "tag": "FAIL-OPEN",
+        "file": "src/u1/b.py",
+        "problem": "second open fault",
+        "required_fix": "fix two"
+       }
+      ],
+      "evidence": "stub"
+     },
+     "verify:blind:u1:r2": {
+      "findings": [
+       {
+        "tag": "FAIL-OPEN",
+        "file": "src/u1/a.py",
+        "problem": "first open fault",
+        "required_fix": "fix one"
+       },
+       {
+        "tag": "GAP",
+        "file": "a.py",
+        "problem": "an open case",
+        "required_fix": "ask"
+       },
+       {
+        "tag": "FAIL-OPEN",
+        "file": "src/u1/b.py",
+        "problem": "second open fault",
+        "required_fix": "fix two"
+       }
+      ],
+      "evidence": "stub"
+     }
+    }
+   },
+   "expect": {
+    "model": "fable",
+    "labels": [
+     "anchor:start",
+     "blind:authors",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "verify:blind:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "verify:blind:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2",
+     "verify:blind:u1:r2"
+    ],
+    "statuses": {
+     "u1": "blocked"
+    },
+    "blocking": [
+     {
+      "file": "-",
+      "problem": "stub",
+      "required_fix": "stub"
+     },
+     {
+      "file": "tests/test_acme.py",
+      "problem": "test_a1 reads red",
+      "required_fix": "fix the code"
+     },
+     {
+      "file": "src/u1/a.py",
+      "problem": "FAIL-OPEN: first open fault",
+      "required_fix": "fix one"
+     },
+     {
+      "file": "src/u1/b.py",
+      "problem": "FAIL-OPEN: second open fault",
+      "required_fix": "fix two"
+     }
+    ],
+    "minor": [
+     "GAP: a.py: an open case"
+    ]
+   },
+   "today": "observed on EX0: three lenses per round, no blind:authors call, no verify:blind call; 16 calls, u1 blocked on the spec and tests items only"
+  }
+ ],
+ "mutants": [
+  {
+   "name": "null-target-ex0",
+   "rows": [
+    "13a",
+    "13b",
+    "13c",
+    "13d",
+    "13e",
+    "13f",
+    "13g",
+    "13h",
+    "13i",
+    "13j",
+    "13k",
+    "13l",
+    "13m",
+    "13n",
+    "13o"
+   ],
+   "edits": [],
+   "target": "base",
+   "problem_contains": "labels differ from the merged row's with the blind calls inserted"
+  },
+  {
+   "name": "blind-lens-before-tests",
+   "rows": [
+    "13a"
+   ],
+   "edits": [
+    {
+     "find": "    if (BLIND) await blindLens(u, round, summary, later, fixCommits, prior, verdicts)\n",
+     "replace": ""
+    },
+    {
+     "find": "    for (const l of LENSES) {\n",
+     "replace": "    for (const l of LENSES) {\n      if (BLIND && l.id === 'tests') await blindLens(u, round, summary, later, fixCommits, prior, verdicts)\n"
+    }
+   ],
+   "problem_contains": "labels differ from the merged row's with the blind calls inserted"
+  },
+  {
+   "name": "blind-lens-in-round-0-only",
+   "rows": [
+    "13b"
+   ],
+   "edits": [
+    {
+     "find": "    if (BLIND) await blindLens(u, round, summary, later, fixCommits, prior, verdicts)\n",
+     "replace": "    if (BLIND && round === 0) await blindLens(u, round, summary, later, fixCommits, prior, verdicts)\n"
+    }
+   ],
+   "problem_contains": "labels differ from the merged row's with the blind calls inserted"
+  },
+  {
+   "name": "tests-prior-in-its-scoped",
+   "rows": [
+    "13j"
+   ],
+   "edits": [
+    {
+     "find": "  const scoped = round > 0 && prior.blind !== undefined ? rescope(round, fixCommits, prior.blind) : ''\n",
+     "replace": "  const scoped = round > 0 && prior.blind !== undefined ? rescope(round, fixCommits, prior.tests) : ''\n"
+    }
+   ],
+   "problem_contains": "the blind prompt differs from BLIND + later rule + SCOPED"
+  },
+  {
+   "name": "scoped-after-a-null-answer",
+   "rows": [
+    "13d"
+   ],
+   "edits": [
+    {
+     "find": "  const scoped = round > 0 && prior.blind !== undefined ? rescope(round, fixCommits, prior.blind) : ''\n",
+     "replace": "  const scoped = round > 0 ? rescope(round, fixCommits, prior.blind) : ''\n"
+    }
+   ],
+   "problem_contains": "the blind prompt differs from BLIND + later rule + SCOPED"
+  },
+  {
+   "name": "no-later-rule",
+   "rows": [
+    "13i"
+   ],
+   "edits": [
+    {
+     "find": "blindPrompt(u, summary) + later + scoped",
+     "replace": "blindPrompt(u, summary) + scoped"
+    }
+   ],
+   "problem_contains": "the blind prompt differs from BLIND + later rule + SCOPED"
+  },
+  {
+   "name": "fail-closed-blocks",
+   "rows": [
+    "13c"
+   ],
+   "edits": [
+    {
+     "find": "blocking: v.findings.filter((f) => f.tag === 'FAIL-OPEN')",
+     "replace": "blocking: v.findings.filter((f) => f.tag !== 'GAP')"
+    },
+    {
+     "find": "minor: v.findings.filter((f) => f.tag !== 'FAIL-OPEN')",
+     "replace": "minor: v.findings.filter((f) => f.tag === 'GAP')"
+    }
+   ],
+   "problem_contains": "returned differs from the merged row's"
+  },
+  {
+   "name": "gap-blocks",
+   "rows": [
+    "13c",
+    "13n"
+   ],
+   "edits": [
+    {
+     "find": "blocking: v.findings.filter((f) => f.tag === 'FAIL-OPEN')",
+     "replace": "blocking: v.findings.filter((f) => f.tag !== 'FAIL-CLOSED')"
+    },
+    {
+     "find": "minor: v.findings.filter((f) => f.tag !== 'FAIL-OPEN')",
+     "replace": "minor: v.findings.filter((f) => f.tag === 'FAIL-CLOSED')"
+    }
+   ],
+   "problem_contains": "returned differs from the merged row's"
+  },
+  {
+   "name": "fail-open-as-a-note",
+   "rows": [
+    "13b"
+   ],
+   "edits": [
+    {
+     "find": "blocking: v.findings.filter((f) => f.tag === 'FAIL-OPEN')",
+     "replace": "blocking: v.findings.filter((f) => false)"
+    },
+    {
+     "find": "minor: v.findings.filter((f) => f.tag !== 'FAIL-OPEN')",
+     "replace": "minor: v.findings.filter((f) => true)"
+    }
+   ],
+   "problem_contains": "returned differs from the merged row's"
+  },
+  {
+   "name": "null-answer-read-as-no-finding",
+   "rows": [
+    "13d"
+   ],
+   "edits": [
+    {
+     "find": "  if (v === null || v === undefined) return { blocking: [{ file: '-', problem: 'blind reviewer returned nothing', required_fix: 're-run the lens' }], minor: [] }\n",
+     "replace": "  if (v === null || v === undefined) return { blocking: [], minor: [] }\n"
+    }
+   ],
+   "problem_contains": "returned differs from the merged row's"
+  },
+  {
+   "name": "stub-pass-read-as-a-pass",
+   "rows": [
+    "13e"
+   ],
+   "edits": [
+    {
+     "find": "  if (!blindReadable(v)) return",
+     "replace": "  if (isObj(v) && !('findings' in v)) return { blocking: [], minor: [] }\n  if (!blindReadable(v)) return"
+    }
+   ],
+   "problem_contains": "returned differs from the merged row's"
+  },
+  {
+   "name": "unknown-tag-read-as-gap",
+   "rows": [
+    "13f"
+   ],
+   "edits": [
+    {
+     "find": "BLIND_TAGS.includes(f.tag) && ",
+     "replace": ""
+    }
+   ],
+   "problem_contains": "returned differs from the merged row's"
+  },
+  {
+   "name": "no-fail-open-prefix",
+   "rows": [
+    "13b"
+   ],
+   "edits": [
+    {
+     "find": "problem: 'FAIL-OPEN: ' + f.problem",
+     "replace": "problem: f.problem"
+    }
+   ],
+   "problem_contains": "returned differs from the merged row's"
+  },
+  {
+   "name": "blind-items-first",
+   "rows": [
+    "13o"
+   ],
+   "edits": [
+    {
+     "find": "  verdicts.push(blindVerdict(v))\n",
+     "replace": "  verdicts.unshift(blindVerdict(v))\n"
+    }
+   ],
+   "problem_contains": "returned differs from the merged row's"
+  },
+  {
+   "name": "status-blocked-by-blind",
+   "rows": [
+    "13b"
+   ],
+   "edits": [
+    {
+     "find": "status: blocking.length ? 'blocked' : 'verified'",
+     "replace": "status: blocking.length ? (BLIND && blocking.every((b) => String(b.problem).startsWith('FAIL-OPEN: ')) ? 'blocked_by_blind' : 'blocked') : 'verified'"
+    }
+   ],
+   "problem_contains": "a status outside today's four"
+  },
+  {
+   "name": "round-line-counts-three",
+   "rows": [
+    "13a"
+   ],
+   "edits": [
+    {
+     "find": "log(`${u.key}: round ${round} — ${verdicts.length} verdicts",
+     "replace": "log(`${u.key}: round ${round} — ${LENSES.length} verdicts"
+    }
+   ],
+   "problem_contains": "logs differ from the merged row's with the blind line and 4 verdicts"
+  },
+  {
+   "name": "falsy-answer-read-as-null",
+   "rows": [
+    "13h"
+   ],
+   "edits": [
+    {
+     "find": "  if (v === null || v === undefined) return { blocking: [{ file: '-', problem: 'blind reviewer returned nothing', required_fix: 're-run the lens' }], minor: [] }\n",
+     "replace": "  if (!v) return { blocking: [{ file: '-', problem: 'blind reviewer returned nothing', required_fix: 're-run the lens' }], minor: [] }\n"
+    },
+    {
+     "find": "  if (v !== null && v !== undefined) prior.blind = v\n",
+     "replace": "  if (v) prior.blind = v\n"
+    }
+   ],
+   "problem_contains": "returned differs from the merged row's"
+  },
+  {
+   "name": "blind-items-merged-into-the-tests-verdict",
+   "rows": [
+    "13b"
+   ],
+   "edits": [
+    {
+     "find": "  verdicts.push(blindVerdict(v))\n",
+     "replace": "  const bv = blindVerdict(v)\n  const tv = verdicts[verdicts.length - 1]\n  tv.blocking = [...(tv.blocking || []), ...bv.blocking]\n  tv.minor = [...(tv.minor || []), ...bv.minor]\n  verdicts.push({ blocking: [], minor: [] })\n"
+    }
+   ],
+   "problem_contains": "the re-verify tests prompt differs from the merged row's read with the tests lens's own prior"
+  },
+  {
+   "name": "blind-lens-on-the-review-model",
+   "rows": [
+    "13k"
+   ],
+   "edits": [
+    {
+     "find": "schema: BLIND_SCHEMA, model: BLIND_MODEL, effort: 'high'",
+     "replace": "schema: BLIND_SCHEMA, model: REVIEW_MODEL, effort: 'high'"
+    }
+   ],
+   "problem_contains": "the blind call's options differ from the claim's"
+  },
+  {
+   "name": "blind-effort-medium",
+   "rows": [
+    "13a"
+   ],
+   "edits": [
+    {
+     "find": "schema: BLIND_SCHEMA, model: BLIND_MODEL, effort: 'high'",
+     "replace": "schema: BLIND_SCHEMA, model: BLIND_MODEL, effort: 'medium'"
+    }
+   ],
+   "problem_contains": "the blind call's options differ from the claim's"
+  },
+  {
+   "name": "blind-schema-verdict",
+   "rows": [
+    "13a"
+   ],
+   "edits": [
+    {
+     "find": "schema: BLIND_SCHEMA, model: BLIND_MODEL, effort: 'high'",
+     "replace": "schema: VERDICT, model: BLIND_MODEL, effort: 'high'"
+    }
+   ],
+   "problem_contains": "the blind call's options differ from the claim's"
+  },
+  {
+   "name": "blind-call-in-a-failed-unit",
+   "rows": [
+    "13l"
+   ],
+   "edits": [
+    {
+     "find": "  if (!summary) { results.push({ unit: u.key, status: 'implementer_failed', ...anchored() }); break }\n",
+     "replace": "  if (!summary) { if (BLIND) await blindLens(u, 0, summary, later, [], {}, []); results.push({ unit: u.key, status: 'implementer_failed', ...anchored() }); break }\n"
+    }
+   ],
+   "problem_contains": "labels differ from the merged row's with the blind calls inserted"
+  },
+  {
+   "name": "tolerant-tag-case-blocks",
+   "rows": [
+    "13f"
+   ],
+   "edits": [
+    {
+     "find": "const blindReadable = (v) => isObj(v) && Array.isArray(v.findings) && v.findings.every((f) => isObj(f) && BLIND_TAGS.includes(f.tag) && typeof f.file === 'string' && typeof f.problem === 'string' && typeof f.required_fix === 'string')",
+     "replace": "const blindReadable = (v) => isObj(v) && Array.isArray(v.findings) && v.findings.every((f) => isObj(f) && BLIND_TAGS.includes(String(f.tag).toUpperCase()) && typeof f.file === 'string' && typeof f.problem === 'string' && typeof f.required_fix === 'string')"
+    },
+    {
+     "find": "blocking: v.findings.filter((f) => f.tag === 'FAIL-OPEN')",
+     "replace": "blocking: v.findings.filter((f) => String(f.tag).toUpperCase() === 'FAIL-OPEN')"
+    },
+    {
+     "find": "minor: v.findings.filter((f) => f.tag !== 'FAIL-OPEN')",
+     "replace": "minor: v.findings.filter((f) => String(f.tag).toUpperCase() !== 'FAIL-OPEN')"
+    }
+   ],
+   "problem_contains": "returned differs from the merged row's"
+  },
+  {
+   "name": "tolerant-tag-case-notes",
+   "rows": [
+    "13f"
+   ],
+   "edits": [
+    {
+     "find": "const blindReadable = (v) => isObj(v) && Array.isArray(v.findings) && v.findings.every((f) => isObj(f) && BLIND_TAGS.includes(f.tag) && typeof f.file === 'string' && typeof f.problem === 'string' && typeof f.required_fix === 'string')",
+     "replace": "const blindReadable = (v) => isObj(v) && Array.isArray(v.findings) && v.findings.every((f) => isObj(f) && BLIND_TAGS.includes(String(f.tag).toUpperCase()) && typeof f.file === 'string' && typeof f.problem === 'string' && typeof f.required_fix === 'string')"
+    }
+   ],
+   "problem_contains": "returned differs from the merged row's"
+  },
+  {
+   "name": "extra-keys-read-unreadable",
+   "rows": [
+    "13c"
+   ],
+   "edits": [
+    {
+     "find": "const blindReadable = (v) => isObj(v) && Array.isArray(v.findings) && v.findings.every((f) => isObj(f) && BLIND_TAGS.includes(f.tag) && typeof f.file === 'string' && typeof f.problem === 'string' && typeof f.required_fix === 'string')",
+     "replace": "const blindReadable = (v) => isObj(v) && Array.isArray(v.findings) && v.findings.every((f) => isObj(f) && BLIND_TAGS.includes(f.tag) && typeof f.file === 'string' && typeof f.problem === 'string' && typeof f.required_fix === 'string' && Object.keys(f).length === 4)"
+    }
+   ],
+   "problem_contains": "returned differs from the merged row's"
+  },
+  {
+   "name": "prior-shared-by-units",
+   "rows": [
+    "13d"
+   ],
+   "edits": [
+    {
+     "find": "if (v !== null && v !== undefined) prior.blind = v",
+     "replace": "if (v !== null && v !== undefined) BLIND_PRIOR = v"
+    },
+    {
+     "find": "prior.blind !== undefined ? rescope(round, fixCommits, prior.blind)",
+     "replace": "BLIND_PRIOR !== undefined ? rescope(round, fixCommits, BLIND_PRIOR)"
+    },
+    {
+     "find": "const BLIND_TAGS = ['FAIL-OPEN', 'FAIL-CLOSED', 'GAP']\n",
+     "replace": "const BLIND_TAGS = ['FAIL-OPEN', 'FAIL-CLOSED', 'GAP']\nlet BLIND_PRIOR\n"
+    }
+   ],
+   "problem_contains": "the blind prompt differs from BLIND + later rule + SCOPED"
+  },
+  {
+   "name": "problem-unchecked",
+   "rows": [
+    "13g"
+   ],
+   "edits": [
+    {
+     "find": "const blindReadable = (v) => isObj(v) && Array.isArray(v.findings) && v.findings.every((f) => isObj(f) && BLIND_TAGS.includes(f.tag) && typeof f.file === 'string' && typeof f.problem === 'string' && typeof f.required_fix === 'string')",
+     "replace": "const blindReadable = (v) => isObj(v) && Array.isArray(v.findings) && v.findings.every((f) => isObj(f) && BLIND_TAGS.includes(f.tag) && typeof f.file === 'string' && typeof f.required_fix === 'string')"
+    }
+   ],
+   "problem_contains": "returned differs from the merged row's"
+  },
+  {
+   "name": "required-fix-unchecked",
+   "rows": [
+    "13g"
+   ],
+   "edits": [
+    {
+     "find": "const blindReadable = (v) => isObj(v) && Array.isArray(v.findings) && v.findings.every((f) => isObj(f) && BLIND_TAGS.includes(f.tag) && typeof f.file === 'string' && typeof f.problem === 'string' && typeof f.required_fix === 'string')",
+     "replace": "const blindReadable = (v) => isObj(v) && Array.isArray(v.findings) && v.findings.every((f) => isObj(f) && BLIND_TAGS.includes(f.tag) && typeof f.file === 'string' && typeof f.problem === 'string')"
+    }
+   ],
+   "problem_contains": "returned differs from the merged row's"
+  },
+  {
+   "name": "finding-object-unchecked",
+   "rows": [
+    "13g"
+   ],
+   "edits": [
+    {
+     "find": "const blindReadable = (v) => isObj(v) && Array.isArray(v.findings) && v.findings.every((f) => isObj(f) && BLIND_TAGS.includes(f.tag) && typeof f.file === 'string' && typeof f.problem === 'string' && typeof f.required_fix === 'string')",
+     "replace": "const blindReadable = (v) => isObj(v) && Array.isArray(v.findings) && v.findings.every((f) => BLIND_TAGS.includes(f.tag) && typeof f.file === 'string' && typeof f.problem === 'string' && typeof f.required_fix === 'string')"
+    }
+   ],
+   "problem_contains": "returned differs from the merged row's"
+  },
+  {
+   "name": "file-presence-only",
+   "rows": [
+    "13g"
+   ],
+   "edits": [
+    {
+     "find": "const blindReadable = (v) => isObj(v) && Array.isArray(v.findings) && v.findings.every((f) => isObj(f) && BLIND_TAGS.includes(f.tag) && typeof f.file === 'string' && typeof f.problem === 'string' && typeof f.required_fix === 'string')",
+     "replace": "const blindReadable = (v) => isObj(v) && Array.isArray(v.findings) && v.findings.every((f) => isObj(f) && BLIND_TAGS.includes(f.tag) && f.file !== undefined && typeof f.problem === 'string' && typeof f.required_fix === 'string')"
+    }
+   ],
+   "problem_contains": "returned differs from the merged row's"
+  },
+  {
+   "name": "one-readable-finding-enough",
+   "rows": [
+    "13g"
+   ],
+   "edits": [
+    {
+     "find": "const blindReadable = (v) => isObj(v) && Array.isArray(v.findings) && v.findings.every((f) => isObj(f) && BLIND_TAGS.includes(f.tag) && typeof f.file === 'string' && typeof f.problem === 'string' && typeof f.required_fix === 'string')",
+     "replace": "const blindReadable = (v) => isObj(v) && Array.isArray(v.findings) && v.findings.some((f) => isObj(f) && BLIND_TAGS.includes(f.tag) && typeof f.file === 'string' && typeof f.problem === 'string' && typeof f.required_fix === 'string')"
+    }
+   ],
+   "problem_contains": "returned differs from the merged row's"
+  },
+  {
+   "name": "scoped-before-later",
+   "rows": [
+    "13i"
+   ],
+   "edits": [
+    {
+     "find": "blindPrompt(u, summary) + later + scoped",
+     "replace": "blindPrompt(u, summary) + scoped + later"
+    }
+   ],
+   "problem_contains": "the blind prompt differs from BLIND + later rule + SCOPED"
+  },
+  {
+   "name": "later-rule-in-round-0-only",
+   "rows": [
+    "13i"
+   ],
+   "edits": [
+    {
+     "find": "blindPrompt(u, summary) + later + scoped",
+     "replace": "blindPrompt(u, summary) + (round === 0 ? later : '') + scoped"
+    }
+   ],
+   "problem_contains": "the blind prompt differs from BLIND + later rule + SCOPED"
+  },
+  {
+   "name": "prior-keeps-the-first-answer",
+   "rows": [
+    "13j"
+   ],
+   "edits": [
+    {
+     "find": "if (v !== null && v !== undefined) prior.blind = v",
+     "replace": "if (v !== null && v !== undefined && prior.blind === undefined) prior.blind = v"
+    }
+   ],
+   "problem_contains": "the blind prompt differs from BLIND + later rule + SCOPED"
+  },
+  {
+   "name": "null-answer-resets-the-prior",
+   "rows": [
+    "13j"
+   ],
+   "edits": [
+    {
+     "find": "if (v !== null && v !== undefined) prior.blind = v",
+     "replace": "prior.blind = (v !== null && v !== undefined) ? v : undefined"
+    }
+   ],
+   "problem_contains": "the blind prompt differs from BLIND + later rule + SCOPED"
+  },
+  {
+   "name": "null-oracle-blind-word",
+   "rows": [
+    "13a"
+   ],
+   "edits": [],
+   "oracle": {
+    "blind_word": [
+     [
+      "BLIND SPEC",
+      "BLIND SPECS"
+     ]
+    ]
+   },
+   "problem_contains": "the blind prompt differs from BLIND + later rule + SCOPED"
+  },
+  {
+   "name": "null-oracle-doc-row-dropped",
+   "rows": [
+    "13b"
+   ],
+   "edits": [],
+   "oracle": {
+    "doc_rows_drop": "13o"
+   },
+   "problem_contains": "differ from the doc's rows"
+  }
+ ]
+}

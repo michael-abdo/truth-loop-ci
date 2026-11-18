@@ -1,0 +1,1143 @@
+{
+ "claim": "C-GLB-11",
+ "doc": "docs/specs/loop-glue-b-claims.md",
+ "lane": "execute",
+ "what": "Without blind_lens, or with false (or present as undefined), execute runs exactly as today, whole record; any other value throws `execute: blind_lens must be true or false` before any call, after today's own checks; true passes to anchor:start; every run reads from args only the nine names of slice A plus blind_lens, and the text reads it only as args.<name> or args[<quoted name>].",
+ "cases": [
+  {
+   "name": "11a",
+   "why": "one unit, the spec lens blocks in all three rounds, blind_lens absent: EX0's whole record (16 calls, u1 blocked, today's logs and returned row)",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "block": [
+     "verify:spec:u1",
+     "verify:spec:u1:r1",
+     "verify:spec:u1:r2"
+    ]
+   },
+   "expect": {
+    "kind": "today",
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2"
+    ],
+    "returned": [
+     {
+      "unit": "u1",
+      "status": "blocked",
+      "commits": [
+       "stub",
+       "stub",
+       "stub"
+      ],
+      "notes": "stub\n--- fix round 1: stub\n--- fix round 2: stub",
+      "blocking": [
+       {
+        "file": "-",
+        "problem": "stub",
+        "required_fix": "stub"
+       }
+      ],
+      "minor": [],
+      "anchor": {
+       "commit": "@COMMIT@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@DIGEST@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "holds today: 16 calls, u1 blocked after two fix rounds, the run stops"
+  },
+  {
+   "name": "11a",
+   "why": "the same row with blind_lens false: the record equals EX0's whole",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "block": [
+     "verify:spec:u1",
+     "verify:spec:u1:r1",
+     "verify:spec:u1:r2"
+    ],
+    "args": {
+     "blind_lens": false
+    }
+   },
+   "expect": {
+    "kind": "today",
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2"
+    ],
+    "returned": [
+     {
+      "unit": "u1",
+      "status": "blocked",
+      "commits": [
+       "stub",
+       "stub",
+       "stub"
+      ],
+      "notes": "stub\n--- fix round 1: stub\n--- fix round 2: stub",
+      "blocking": [
+       {
+        "file": "-",
+        "problem": "stub",
+        "required_fix": "stub"
+       }
+      ],
+      "minor": [],
+      "anchor": {
+       "commit": "@COMMIT@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@DIGEST@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "holds today: EX0 reads no blind_lens; the same 16 calls and blocked row"
+  },
+  {
+   "name": "11a",
+   "why": "the same row with blind_lens present as undefined (the stub sets the key after parsing): the record equals EX0's whole, so a key present with the value undefined reads as absent",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "block": [
+     "verify:spec:u1",
+     "verify:spec:u1:r1",
+     "verify:spec:u1:r2"
+    ],
+    "undefined_args": [
+     "blind_lens"
+    ]
+   },
+   "expect": {
+    "kind": "today",
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "fix:u1:r1",
+     "guard:fix1:u1",
+     "verify:spec:u1:r1",
+     "verify:rules:u1:r1",
+     "verify:tests:u1:r1",
+     "fix:u1:r2",
+     "guard:fix2:u1",
+     "verify:spec:u1:r2",
+     "verify:rules:u1:r2",
+     "verify:tests:u1:r2"
+    ],
+    "returned": [
+     {
+      "unit": "u1",
+      "status": "blocked",
+      "commits": [
+       "stub",
+       "stub",
+       "stub"
+      ],
+      "notes": "stub\n--- fix round 1: stub\n--- fix round 2: stub",
+      "blocking": [
+       {
+        "file": "-",
+        "problem": "stub",
+        "required_fix": "stub"
+       }
+      ],
+      "minor": [],
+      "anchor": {
+       "commit": "@COMMIT@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@DIGEST@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "holds today: EX0 reads no blind_lens; the same 16 calls and blocked row"
+  },
+  {
+   "name": "11b",
+   "why": "three units, every lens passes, blind_lens false: EX0's whole record (16 calls, three verified rows)",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_b2",
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "u3",
+      "spec": "stub unit u3: touch only src/u3/",
+      "test_ids": [
+       "tests/test_acme.py::test_c1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": false
+    }
+   },
+   "expect": {
+    "kind": "today",
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1",
+     "verify:spec:u1",
+     "verify:rules:u1",
+     "verify:tests:u1",
+     "implement:u2",
+     "guard:impl:u2",
+     "verify:spec:u2",
+     "verify:rules:u2",
+     "verify:tests:u2",
+     "implement:u3",
+     "guard:impl:u3",
+     "verify:spec:u3",
+     "verify:rules:u3",
+     "verify:tests:u3"
+    ],
+    "returned": [
+     {
+      "unit": "u1",
+      "status": "verified",
+      "commits": [
+       "stub"
+      ],
+      "notes": "stub",
+      "blocking": [],
+      "minor": [],
+      "anchor": {
+       "commit": "@COMMIT@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@DIGEST@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     },
+     {
+      "unit": "u2",
+      "status": "verified",
+      "commits": [
+       "stub"
+      ],
+      "notes": "stub",
+      "blocking": [],
+      "minor": [],
+      "anchor": {
+       "commit": "@COMMIT@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@DIGEST@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     },
+     {
+      "unit": "u3",
+      "status": "verified",
+      "commits": [
+       "stub"
+      ],
+      "notes": "stub",
+      "blocking": [],
+      "minor": [],
+      "anchor": {
+       "commit": "@COMMIT@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@DIGEST@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "holds today: 16 calls, u1, u2 and u3 verified"
+  },
+  {
+   "name": "11c",
+   "why": "three units, guard:impl:u1 answers another worktree digest, blind_lens false: EX0's whole record (failed_test_tamper, the run stops)",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     },
+     {
+      "key": "u2",
+      "spec": "stub unit u2: touch only src/u2/",
+      "test_ids": [
+       "tests/test_acme.py::test_b2",
+       "tests/test_acme.py::test_b1"
+      ]
+     },
+     {
+      "key": "u3",
+      "spec": "stub unit u3: touch only src/u3/",
+      "test_ids": [
+       "tests/test_acme.py::test_c1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": false
+    },
+    "relay": {
+     "guard:impl:u1": {
+      "worktree": "@OTHER@"
+     }
+    }
+   },
+   "expect": {
+    "kind": "today",
+    "labels": [
+     "anchor:start",
+     "implement:u1",
+     "guard:impl:u1"
+    ],
+    "returned": [
+     {
+      "unit": "u1",
+      "status": "failed_test_tamper",
+      "guard": {
+       "reason": "handoff_changed",
+       "where": [
+        "worktree"
+       ],
+       "answer": {
+        "commit": "@COMMIT@",
+        "path": "docs/x-handoff.json",
+        "worktree": "@OTHER@",
+        "index": "@DIGEST@",
+        "head": "@DIGEST@",
+        "descends": true,
+        "version": 2,
+        "check_exit": 0,
+        "check": {
+         "ok": true,
+         "fixtures": "ok"
+        },
+        "process_exit": 0
+       }
+      },
+      "commits": [
+       "stub"
+      ],
+      "anchor": {
+       "commit": "@COMMIT@",
+       "path": "docs/x-handoff.json",
+       "sha256": "@DIGEST@",
+       "version": 2
+      },
+      "fixtures": "locked"
+     }
+    ]
+   },
+   "today": "holds today: three calls, one failed_test_tamper row"
+  },
+  {
+   "name": "11d",
+   "why": "anchor:start answers no commit (no_head), blind_lens false: EX0's whole record (today's anchor refusal after the one start call)",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": false
+    },
+    "relay": {
+     "anchor:start": {
+      "commit": null
+     }
+    }
+   },
+   "expect": {
+    "kind": "today",
+    "labels": [
+     "anchor:start"
+    ],
+    "throws": "execute: handoff anchor refused: no_head"
+   },
+   "today": "holds today: throws today's anchor refusal after anchor:start"
+  },
+  {
+   "name": "11e",
+   "why": "blind_lens null: neither true nor false, so the run throws the one message before any call, never coerced, never read as absent",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": null
+    }
+   },
+   "expect": {
+    "kind": "refuse",
+    "labels": [],
+    "throws": "execute: blind_lens must be true or false",
+    "threw_name": "Error"
+   },
+   "today": "observed on EX0: no throw; it reads no blind_lens and runs on: 6 calls (anchor:start, implement:u1, guard:impl:u1, three lenses), u1 verified"
+  },
+  {
+   "name": "11f",
+   "why": "blind_lens the string \"true\": neither true nor false, so the run throws the one message before any call, never coerced, never read as absent",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": "true"
+    }
+   },
+   "expect": {
+    "kind": "refuse",
+    "labels": [],
+    "throws": "execute: blind_lens must be true or false",
+    "threw_name": "Error"
+   },
+   "today": "observed on EX0: no throw; it reads no blind_lens and runs on: 6 calls (anchor:start, implement:u1, guard:impl:u1, three lenses), u1 verified"
+  },
+  {
+   "name": "11g",
+   "why": "blind_lens the number 1: neither true nor false, so the run throws the one message before any call, never coerced, never read as absent",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": 1
+    }
+   },
+   "expect": {
+    "kind": "refuse",
+    "labels": [],
+    "throws": "execute: blind_lens must be true or false",
+    "threw_name": "Error"
+   },
+   "today": "observed on EX0: no throw; it reads no blind_lens and runs on: 6 calls (anchor:start, implement:u1, guard:impl:u1, three lenses), u1 verified"
+  },
+  {
+   "name": "11h",
+   "why": "blind_lens the number 0: neither true nor false, so the run throws the one message before any call, never coerced, never read as absent",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": 0
+    }
+   },
+   "expect": {
+    "kind": "refuse",
+    "labels": [],
+    "throws": "execute: blind_lens must be true or false",
+    "threw_name": "Error"
+   },
+   "today": "observed on EX0: no throw; it reads no blind_lens and runs on: 6 calls (anchor:start, implement:u1, guard:impl:u1, three lenses), u1 verified"
+  },
+  {
+   "name": "11i",
+   "why": "blind_lens the empty string: neither true nor false, so the run throws the one message before any call, never coerced, never read as absent",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": ""
+    }
+   },
+   "expect": {
+    "kind": "refuse",
+    "labels": [],
+    "throws": "execute: blind_lens must be true or false",
+    "threw_name": "Error"
+   },
+   "today": "observed on EX0: no throw; it reads no blind_lens and runs on: 6 calls (anchor:start, implement:u1, guard:impl:u1, three lenses), u1 verified"
+  },
+  {
+   "name": "11j",
+   "why": "blind_lens an empty list: neither true nor false, so the run throws the one message before any call, never coerced, never read as absent",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": []
+    }
+   },
+   "expect": {
+    "kind": "refuse",
+    "labels": [],
+    "throws": "execute: blind_lens must be true or false",
+    "threw_name": "Error"
+   },
+   "today": "observed on EX0: no throw; it reads no blind_lens and runs on: 6 calls (anchor:start, implement:u1, guard:impl:u1, three lenses), u1 verified"
+  },
+  {
+   "name": "11k",
+   "why": "blind_lens an empty object: neither true nor false, so the run throws the one message before any call, never coerced, never read as absent",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": {}
+    }
+   },
+   "expect": {
+    "kind": "refuse",
+    "labels": [],
+    "throws": "execute: blind_lens must be true or false",
+    "threw_name": "Error"
+   },
+   "today": "observed on EX0: no throw; it reads no blind_lens and runs on: 6 calls (anchor:start, implement:u1, guard:impl:u1, three lenses), u1 verified"
+  },
+  {
+   "name": "11l",
+   "why": "blind_lens the string \"false\": neither true nor false, so the run throws the one message before any call, never coerced, never read as absent",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": "false"
+    }
+   },
+   "expect": {
+    "kind": "refuse",
+    "labels": [],
+    "throws": "execute: blind_lens must be true or false",
+    "threw_name": "Error"
+   },
+   "today": "observed on EX0: no throw; it reads no blind_lens and runs on: 6 calls (anchor:start, implement:u1, guard:impl:u1, three lenses), u1 verified"
+  },
+  {
+   "name": "11m",
+   "why": "args without repo and blind_lens \"x\": EX0's missing-args check speaks first (its whole record, zero calls)",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": "x"
+    },
+    "drop": [
+     "repo"
+    ]
+   },
+   "expect": {
+    "kind": "order",
+    "labels": [],
+    "throws": "execute needs args {repo, handoff (path relative to repo or absolute), check_script (abs path to check_handoff.py), units:[{key,spec,test_ids}]}"
+   },
+   "today": "holds today: throws today's missing-args text before any call"
+  },
+  {
+   "name": "11n",
+   "why": "a unit without test_ids and blind_lens \"x\": EX0's unit check speaks first",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/"
+     }
+    ],
+    "args": {
+     "blind_lens": "x"
+    }
+   },
+   "expect": {
+    "kind": "order",
+    "labels": [],
+    "throws": "unit u1: needs key, spec and a non-empty test_ids list"
+   },
+   "today": "holds today: throws today's unit text before any call"
+  },
+  {
+   "name": "11o",
+   "why": "legacy_handoff \"yes\" and blind_lens \"x\": EX0's legacy check speaks first",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "legacy_handoff": "yes",
+     "blind_lens": "x"
+    }
+   },
+   "expect": {
+    "kind": "order",
+    "labels": [],
+    "throws": "execute: legacy_handoff must be true or false"
+   },
+   "today": "holds today: throws today's legacy text before any call"
+  },
+  {
+   "name": "11p",
+   "why": "blind_lens true passes the check: the first call is anchor:start",
+   "setup": {
+    "units": [
+     {
+      "key": "u1",
+      "spec": "stub unit u1: touch only src/u1/",
+      "test_ids": [
+       "tests/test_acme.py::test_a1"
+      ]
+     }
+    ],
+    "args": {
+     "blind_lens": true
+    }
+   },
+   "expect": {
+    "kind": "passes",
+    "first_label": "anchor:start"
+   },
+   "today": "holds today: EX0 reads no blind_lens; its first call is anchor:start"
+  },
+  {
+   "name": "11q",
+   "why": "every run of every row of this lane's three descriptors reads from args only the nine names of slice A plus blind_lens, and from a unit only key, spec and test_ids; EX's text reads args only as args.<name> or args[<quoted name>] with a name from the ten (slice A's scanner, EX0's nine as its oracle)",
+   "setup": {
+    "sweep": "every row of the three execute-lane descriptors that runs EX"
+   },
+   "expect": {
+    "kind": "reads",
+    "args_keys": [
+     "repo",
+     "handoff",
+     "check_script",
+     "units",
+     "legacy_handoff",
+     "model",
+     "reviewModel",
+     "trailer",
+     "build_commands",
+     "blind_lens"
+    ],
+    "unit_keys": [
+     "key",
+     "spec",
+     "test_ids"
+    ]
+   },
+   "today": "holds today: EX0 reads only the nine names, and from a unit only key, spec and test_ids"
+  }
+ ],
+ "mutants": [
+  {
+   "name": "null-target-ex0",
+   "rows": [
+    "11e",
+    "11f",
+    "11g",
+    "11h",
+    "11i",
+    "11j",
+    "11k",
+    "11l"
+   ],
+   "edits": [],
+   "target": "base",
+   "problem_contains": "the bad blind_lens was not refused before any call"
+  },
+  {
+   "name": "null-read-as-absent",
+   "rows": [
+    "11e"
+   ],
+   "edits": [
+    {
+     "find": "if (args.blind_lens !== undefined && args.blind_lens !== true",
+     "replace": "if (args.blind_lens != null && args.blind_lens !== true"
+    }
+   ],
+   "problem_contains": "the bad blind_lens was not refused before any call"
+  },
+  {
+   "name": "truthiness-read-as-true",
+   "rows": [
+    "11f",
+    "11g"
+   ],
+   "edits": [
+    {
+     "find": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\nconst BLIND = args.blind_lens === true\n",
+     "replace": "if (args.blind_lens !== undefined && !args.blind_lens && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\nconst BLIND = !!args.blind_lens\n"
+    }
+   ],
+   "problem_contains": "the bad blind_lens was not refused before any call"
+  },
+  {
+   "name": "check-after-anchor-start",
+   "rows": [
+    "11e",
+    "11f",
+    "11g",
+    "11h",
+    "11i",
+    "11j",
+    "11k",
+    "11l"
+   ],
+   "edits": [
+    {
+     "find": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\n",
+     "replace": ""
+    },
+    {
+     "find": "const refusal = startRefusal(startAnswer)\n",
+     "replace": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\nconst refusal = startRefusal(startAnswer)\n"
+    }
+   ],
+   "problem_contains": "the bad blind_lens was not refused before any call"
+  },
+  {
+   "name": "check-before-todays-checks",
+   "rows": [
+    "11m",
+    "11n",
+    "11o"
+   ],
+   "edits": [
+    {
+     "find": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\n",
+     "replace": ""
+    },
+    {
+     "find": "// args: { repo, handoff,",
+     "replace": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\n// args: { repo, handoff,"
+    }
+   ],
+   "problem_contains": "differs from today's record for this row (today's check speaks first)"
+  },
+  {
+   "name": "in-operator-presence",
+   "rows": [
+    "11a"
+   ],
+   "edits": [
+    {
+     "find": "if (args.blind_lens !== undefined && args.blind_lens !== true",
+     "replace": "if ('blind_lens' in args && args.blind_lens !== true"
+    }
+   ],
+   "problem_contains": "record differs from today's on the same row"
+  },
+  {
+   "name": "blind-relay-for-false",
+   "rows": [
+    "11a",
+    "11b",
+    "11c"
+   ],
+   "edits": [
+    {
+     "find": "const BLIND = args.blind_lens === true\n",
+     "replace": "const BLIND = args.blind_lens !== undefined\n"
+    }
+   ],
+   "problem_contains": "record differs from today's on the same row"
+  },
+  {
+   "name": "blind-call-before-the-anchor-for-false",
+   "rows": [
+    "11a",
+    "11b",
+    "11c",
+    "11d"
+   ],
+   "edits": [
+    {
+     "find": "const BLIND = args.blind_lens === true\n",
+     "replace": "const BLIND = args.blind_lens === true\nif (args.blind_lens === false) await agent('blind lens off', { label: 'blind:authors', model: 'sonnet', effort: 'low' })\n"
+    }
+   ],
+   "problem_contains": "record differs from today's on the same row"
+  },
+  {
+   "name": "log-line-for-false",
+   "rows": [
+    "11a",
+    "11b",
+    "11c",
+    "11d"
+   ],
+   "edits": [
+    {
+     "find": "const BLIND = args.blind_lens === true\n",
+     "replace": "const BLIND = args.blind_lens === true\nif (args.blind_lens === false) log('blind lens off')\n"
+    }
+   ],
+   "problem_contains": "record differs from today's on the same row"
+  },
+  {
+   "name": "reads-args-blindLens",
+   "rows": [
+    "11q"
+   ],
+   "edits": [
+    {
+     "find": "const BLIND = args.blind_lens === true\n",
+     "replace": "const BLIND = args.blind_lens === true || args.blindLens === true\n"
+    }
+   ],
+   "problem_contains": "reads args outside the ten keys"
+  },
+  {
+   "name": "destructured-read",
+   "rows": [
+    "11q"
+   ],
+   "edits": [
+    {
+     "find": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\nconst BLIND = args.blind_lens === true\n",
+     "replace": "const { blind_lens } = args\nif (blind_lens !== undefined && blind_lens !== true && blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\nconst BLIND = blind_lens === true\n"
+    }
+   ],
+   "problem_contains": "EX's text reads args outside the ten keys"
+  },
+  {
+   "name": "another-message-for-a-bad-value",
+   "rows": [
+    "11e",
+    "11l"
+   ],
+   "edits": [
+    {
+     "find": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\n",
+     "replace": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be a boolean\")\n"
+    }
+   ],
+   "problem_contains": "the bad blind_lens was not refused before any call"
+  },
+  {
+   "name": "a-string-thrown-for-a-bad-value",
+   "rows": [
+    "11e"
+   ],
+   "edits": [
+    {
+     "find": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\n",
+     "replace": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw \"execute: blind_lens must be true or false\"\n"
+    }
+   ],
+   "problem_contains": "the bad blind_lens was not refused before any call"
+  },
+  {
+   "name": "a-log-line-before-the-refusal",
+   "rows": [
+    "11e"
+   ],
+   "edits": [
+    {
+     "find": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\n",
+     "replace": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) { log(\"blind_lens refused\"); throw new Error(\"execute: blind_lens must be true or false\") }\n"
+    }
+   ],
+   "problem_contains": "the bad blind_lens was not refused before any call"
+  },
+  {
+   "name": "true-refused-like-a-bad-value",
+   "rows": [
+    "11p"
+   ],
+   "edits": [
+    {
+     "find": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\n",
+     "replace": "if (args.blind_lens !== undefined && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\n"
+    }
+   ],
+   "problem_contains": "the first call is not anchor:start"
+  },
+  {
+   "name": "absent-runs-the-lens",
+   "rows": [
+    "11a"
+   ],
+   "edits": [
+    {
+     "find": "const BLIND = args.blind_lens === true\n",
+     "replace": "const BLIND = args.blind_lens !== false\n"
+    }
+   ],
+   "problem_contains": "record differs from today's on the same row"
+  },
+  {
+   "name": "check-before-the-unit-check",
+   "rows": [
+    "11n",
+    "11o"
+   ],
+   "edits": [
+    {
+     "find": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\n",
+     "replace": ""
+    },
+    {
+     "find": "for (const u of args.units) if (!u.key",
+     "replace": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\nfor (const u of args.units) if (!u.key"
+    }
+   ],
+   "problem_contains": "differs from today's record for this row (today's check speaks first)"
+  },
+  {
+   "name": "check-before-the-legacy-check",
+   "rows": [
+    "11o"
+   ],
+   "edits": [
+    {
+     "find": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\n",
+     "replace": ""
+    },
+    {
+     "find": "if (args.legacy_handoff !== undefined && args.legacy_handoff !== true",
+     "replace": "if (args.blind_lens !== undefined && args.blind_lens !== true && args.blind_lens !== false) throw new Error(\"execute: blind_lens must be true or false\")\nif (args.legacy_handoff !== undefined && args.legacy_handoff !== true"
+    }
+   ],
+   "problem_contains": "differs from today's record for this row (today's check speaks first)"
+  },
+  {
+   "name": "a-unit-key-read-in-every-run",
+   "rows": [
+    "11q"
+   ],
+   "edits": [
+    {
+     "find": "const LEGACY = args.legacy_handoff === true\n",
+     "replace": "const LEGACY = args.legacy_handoff === true\nconst _t = args.units.map((u) => u.title)\n"
+    }
+   ],
+   "problem_contains": "reads unit keys outside today's"
+  },
+  {
+   "name": "a-unit-key-read-in-a-true-run",
+   "rows": [
+    "11q"
+   ],
+   "edits": [
+    {
+     "find": "const BLIND = args.blind_lens === true\n",
+     "replace": "const BLIND = args.blind_lens === true\nconst _t = BLIND ? args.units.map((u) => u.model) : null\n"
+    }
+   ],
+   "problem_contains": "reads unit keys outside today's"
+  },
+  {
+   "name": "own-keys-of-args-read",
+   "rows": [
+    "11q"
+   ],
+   "edits": [
+    {
+     "find": "const BLIND = args.blind_lens === true\n",
+     "replace": "const BLIND = args.blind_lens === true\nconst _k = Object.keys(args)\n"
+    }
+   ],
+   "problem_contains": "reads args outside the ten keys"
+  },
+  {
+   "name": "args-spread-into-a-copy",
+   "rows": [
+    "11q"
+   ],
+   "edits": [
+    {
+     "find": "const BLIND = args.blind_lens === true\n",
+     "replace": "const BLIND = args.blind_lens === true\nconst _c = { ...args }\n"
+    }
+   ],
+   "problem_contains": "reads args outside the ten keys"
+  },
+  {
+   "name": "args-aliased-before-the-read",
+   "rows": [
+    "11q"
+   ],
+   "edits": [
+    {
+     "find": "const BLIND = args.blind_lens === true\n",
+     "replace": "const A = args\nconst BLIND = A.blind_lens === true\n"
+    }
+   ],
+   "problem_contains": "EX's text reads args outside the ten keys"
+  },
+  {
+   "name": "a-second-new-key-read-in-a-true-run",
+   "rows": [
+    "11q"
+   ],
+   "edits": [
+    {
+     "find": "const BLIND = args.blind_lens === true\n",
+     "replace": "const BLIND = args.blind_lens === true\nconst _x = BLIND ? args.blind_model : undefined\n"
+    }
+   ],
+   "problem_contains": "reads args outside the ten keys"
+  },
+  {
+   "name": "null-oracle-status",
+   "rows": [
+    "11a"
+   ],
+   "edits": [],
+   "oracle": {
+    "status": "verified"
+   },
+   "problem_contains": "returned differs from the doc's row"
+  },
+  {
+   "name": "null-oracle-doc-row-dropped",
+   "rows": [
+    "11a"
+   ],
+   "edits": [],
+   "oracle": {
+    "doc_rows_drop": "11e"
+   },
+   "problem_contains": "differ from the doc's rows"
+  }
+ ]
+}
