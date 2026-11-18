@@ -897,9 +897,11 @@ first fenced block that holds `truth-loop.workflow.js` holds, on its lines from 
 block's end, each of `judge_round`, `judge_cap`, `judge_base_sha` and `judge_runs_dir` as a whole word. (b) In
 `skills/execute/SKILL.md`, in the one section starting `## Step 2`: (b1) the first fenced block, from its first `args:`
 line to the block's end, holds `blind_lens` as a whole word; (b2) a table row (a line starting `|`) holds `blind_lens` as
-a whole word and a word starting `lens` in any case. (c) In the one section whose heading starts `## Blocked`, one line
-holds, as whole words in any case, `blocked`, `blocking`, `test author` or `test-author`, `relock` or `re-lock`, and
-`orchestrator`. The sections and fenced blocks come from test_handoff_anchor.py's readers (imported, never copied).
+a whole word and a word starting `lens` in any case. (c) In the same file, in the one section whose heading starts
+`## Blocked`, one line holds, as whole words in any case, `blocked`, `blocking`, `test author` or `test-author`,
+`relock` or `re-lock`, and `orchestrator`. Step headings read as in C-GLUE-12: no digit may follow the step number, so
+a Step 10 heading starts no section of step 1; the Blocked heading reads as a plain start. The sections and fenced
+blocks come from test_handoff_anchor.py's readers (imported, never copied).
 **Scope** the two SKILL.md files. **Evidence** E3.
 **Rows.** 14a the live files after the build: (a), (b) and (c) hold. 14b SK₀ (git show at the base, full sha256 checked):
 the checks say NO for exactly the four names, `blind_lens` twice and the line, and every word C-GLUE-12 and C-HAN-10 read
@@ -912,10 +914,17 @@ every part green). **B_o.** SK₀, today's real files (every part red).
 **Mutants.** each of the four names missing; `blind_lens` missing from the block, from the table; the route line without
 `relock`, without `orchestrator`, moved to `## Step 3`; a plural (`judge_caps`); null-oracle: one expected name
 perturbed. Controls, each green: the line in capitals; `re-lock` and `test-author` spellings; `lenses` in the row.
+The known-bad file adds faults of its own, one for each route the Violation paragraph names and the nulls of §0.4; the
+test file lists them by name, so a file that drops one reads red (R10).
 **Tautology.** A text check is a proxy (T4): the behaviour lives in C-GLB-01 to -13; this claim keeps the orchestrator's
 own steps in line with the code. C-GLUE-11's class rules (§0.6) read the same added lines, so the route line cites no
 claim id. The row on SK₀ holds today, so it pairs with 14a.
-**Residual (open).** Three words in one line prove no meaning (E4).
+**Residual (open).** Three words in one line prove no meaning (E4). The same proxy (T4) passes a text where the words sit
+but do no job: a name only in a comment line inside the args block, a route line inside a code fence of its section.
+It also passes a stale line: the design (open question 3, E-GLUEB-04) says the build updates the lines that say three
+adversarial lenses, and the prose that counts the optional args ("Four optional args", its table) can stay at its old
+count; (b2) asks only for a row that names the new arg. Default: wording gaps stay open (the I2 severity rule), and the
+hand scan of the added SKILL.md lines (section 4 item 13(b) of the loop-glue claims) reads them.
 **Today.** red.
 
 ---
