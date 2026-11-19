@@ -16,7 +16,7 @@ in BOX-08 (no codebase phase, no id-to-green checker, fixtures outside the hash 
 no runner-proof check), BOX-12 (no phase writes the stage the `verified` pill reads), INFRA-02 (no
 canary runner, no phase that re-runs a proof after an infra edit, no refusal of a green from a
 runner with a stale proof), the Codebase and infra-proof half of RULE, and the runner-canary half of
-INFRA-04. Draft for sign-off; nothing here builds yet.
+INFRA-04. Signed 2026-11-18 by the owner with all ten defaults (revision 2); nothing here builds yet.
 
 Every element below hangs on a new optional arg of `pipeline.workflow.js` (`infra`, `codebase`) or on
 a new optional flag or key. With every new arg, flag and key absent, each prompt, schema, label, log
@@ -386,3 +386,7 @@ Each default states what the build does until the owner decides.
   which the driver cannot write today (E-INFRA-03); a passing `codebase` row would resume past a proof
   that later turned red unless the proof read comes first (E-CODE-02); every gate writes a committed
   file, so a plain clean-tree check would fail the second run (E-CODE-05). Nothing built.
+- Revision 2, 2026-11-18: signed by the owner through one selector: the design with all ten defaults;
+  the three weighty defaults asked on their own and kept: the pill read renames `ship` to `codebase`
+  (open question 5, E-CODE-07), a tier C run may turn verified true labeled advisory (open question 6),
+  and the optional fast-forward-only `build_branch` arg (open question 2). No element text changed.
